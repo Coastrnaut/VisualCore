@@ -12,7 +12,7 @@ names `MyceliumArchitectControls.identifierNames` already pins (features 513 …
 prefix and is used once in the panel source. In the app: the registration stores both examples (its comment "Snapshot
 schema 1, so no earlier example is stored yet" corrected); app unit tests restore them, pin level 1's certified plan
 (`root.seed [2]`, east, then the run) against the Core, open the candidate through the registry and engine and confirm
-it is not available; interface tests `MAPlayUITests` and `MAReplayUITests` (namespace `MA`) in a new serial chunk
+it is not available; interface tests `MYCPlayUITests` and `MYCReplayUITests` (namespace `MYC`) in a new serial chunk
 `e4`; the Release simulator build and symbol check run as evidence (`MyceliumArchitectGolden` is forbidden since
 feature 518, `acceptanceScenarios` already). Feature 518's regression is re-run for all-level solvability. Research:
 [research.md](research.md). Data: [data-model.md](data-model.md). Contract: [contracts/api.md](contracts/api.md).
@@ -33,7 +33,7 @@ MyceliumArchitectExperienceTests` on `sim-27.2`; `release_check.py --only app-bu
 app-ui-ios27-e4 app-release-build app-release-symbols`; the 518 regression.
 **Constraints**: no new target; Mycelium Architect stays in `candidates`; no device; `xcodegen generate` after the new
 UI test folder (memory xcodegen-after-new-app-files); the chunk key `e4` grepped free in `scripts/release_check.py`
-(2026-11-28: `UI_CHUNKS` ends at `d4`, no `"e4"` anywhere; memory ui-chunk-keys-unique); no UI class uses `MA`.
+(2026-11-28: `UI_CHUNKS` ends at `d4`, no `"e4"` anywhere; memory ui-chunk-keys-unique); no UI class uses `MYC` (`MA` is Microscopic Aurora's).
 **Counted bounds**: 3 interface tests (2 play, 1 replay), each under 90 s plus about 30 s of automation-session setup
 per launch (the relaunch test: 90 + 2 × 30 = 150 s, inside the 180 s per-test allowance); a press retried at most 3
 times and counted only when its value or the actions-left count moves; at most 8 Direction presses to reach east; the
@@ -66,9 +66,9 @@ Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectSchemaE
 Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectIdentifierTests.swift  new (lead)
 Apps/VisualCore/App/ExperienceRegistry.swift                          edit  examples, comment (lead)
 Apps/VisualCore/Tests/Unit/AppModelTests.swift                        edit  examples, level 1 pins, candidate (agent B)
-Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift            new   (agent C)
-Apps/VisualCore/Tests/UI/MyceliumArchitect/MAPlayUITests.swift        new   (agent C)
-Apps/VisualCore/Tests/UI/MyceliumArchitect/MAReplayUITests.swift      new   (agent C)
+Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCSupport.swift            new   (agent C)
+Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCPlayUITests.swift        new   (agent C)
+Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCReplayUITests.swift      new   (agent C)
 scripts/release_check.py, scripts/test_scripts.py                     edit  chunk e4 serial (lead)
 project.yml + xcodegen                                                regenerate for the new UI test folder (lead)
 docs/architecture/mycelium-architect.md, Packages/ExperiencesRound02/README.md, docs/automatedtesting.md (lead)

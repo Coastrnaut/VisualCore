@@ -11,5 +11,5 @@ extension MyceliumArchitectExperienceCore {
 // MyceliumArchitectControls.identifierNames (actions, status, tutorial, failure, progress, message, column-minus, …,
 // replay, replay-position, replay-step, replay-stop), each used once in the panel.
 // ExperienceRegistry.myceliumArchitect: examples: [schemaOneExample(), schemaTwoExample()].compactMap { $0 }
-// release_check.py: UI_CHUNKS["e4"] = ["MAPlayUITests", "MAReplayUITests"]; "e4" in SERIAL_CHUNKS
+// release_check.py: UI_CHUNKS["e4"] = ["MYCPlayUITests", "MYCReplayUITests"]; "e4" in SERIAL_CHUNKS
 ```

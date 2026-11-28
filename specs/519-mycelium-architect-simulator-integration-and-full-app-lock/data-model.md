@@ -7,5 +7,5 @@
 | Schema-2 result | level 1: 2 actions spent (certified 1 + 1), 2 stars, no trace | kept, unverified |
 | Control identifier | `experience.r02-g22.mycelium-architect.<name>` in `MyceliumArchitectControls.identifierNames` | unique, once |
 | Identifier count | 55 (features 513 … 517) | pinned |
-| Interface chunk `e4` | `MAPlayUITests` (2 tests), `MAReplayUITests` (1 test) | serial; < 90 s + setup |
+| Interface chunk `e4` | `MYCPlayUITests` (2 tests), `MYCReplayUITests` (1 test) | serial; < 90 s + setup |
 | Level 1 constants | `root.seed [2]` (east, 3 of 8), run; budget 9; tutorial | = Core |

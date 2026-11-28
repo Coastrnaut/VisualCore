@@ -51,7 +51,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - **Level 1** (`docs/games/mycelium-architect/levels/001.witness.json`): budget 9, four sites, tutorial flag set (levels
   1 … 3 carry the tutorial); the certified plan is `root.seed [2]` (east, the third of the eight directions) then
   `growth.run`, one counted action.
-- **Free names:** the UI chunk keys in use run to `d4`; `e4` is free; no UI test class or folder uses the prefix `MA`.
+- **Free names:** the UI chunk keys in use run to `d4`; `e4` is free; the prefix `MA` is taken by Microscopic Aurora (`Tests/UI/MicroscopicAurora/MASupport.swift`, `MAPlayUITests`, `MAReplayUITests`), so the namespace is `MYC`, unused by any UI test class or folder.
 
 - Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
   (`experience.r02-g22.mycelium-architect.<name>`) as pinned in `MyceliumArchitectControls.identifierNames`, with a test
@@ -60,16 +60,16 @@ Answered autonomously under the owner's standing delegation, safest well-support
   stars, `actions` to confirm each action took effect, the `direction` value before and after a direction change, and
   the replay position's value for the replay. The panel's level line (a heading text, not a control) carries no
   identifier and no test reads it. Impact: FR-R02G2209-001, 002.
-- Q: Which interface tests exist and how are they grouped? → A: namespace `MA` in
-  `Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift`; `MAPlayUITests` (fresh launch with `-vcResetData
+- Q: Which interface tests exist and how are they grouped? → A: namespace `MYC` in
+  `Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCSupport.swift`; `MYCPlayUITests` (fresh launch with `-vcResetData
   -vcSkipWelcome -vcCandidates -openExperience r02-g22.mycelium-architect`: dismiss the tutorial, play level 1's
   certified plan — press Direction + (from north, the opening direction: two presses) until the `direction` value reads "direction east, 3 of 8" (each press retried
   until the value moves), press Seed (counted only when the actions-left count moves from 9 to 8), then Run; read
   "Every terminal was reached and opened." and "Best: 3 of 3 stars", the level picker shows level 2 open; relaunch
-  without reset after sending the app to the background: the stars and level 2 are kept) and `MAReplayUITests` (after
+  without reset after sending the app to the background: the stars and level 2 are kept) and `MYCReplayUITests` (after
   the win, Replay best solution, Step until the replay ends won, Stop back to the campaign). They run as a new serial chunk `e4` of
   `release_check.py` (its key checked unique); each test stays under 90 s apart from the automation-session setup of
-  each launch. Level 1's certified plan is pinned in `MA` and checked against the Core by an app unit test. Impact:
+  each launch. Level 1's certified plan is pinned in `MYC` and checked against the Core by an app unit test. Impact:
   FR-R02G2209-002, 007; SC-R02G2209-001.
 - Q: Which earlier-schema examples are stored and where do they come from? → A:
   `MyceliumArchitectExperienceCore.schemaOneExample()` (the schema-1 saved state `{level: 1, records}` of a play of

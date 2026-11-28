@@ -9,7 +9,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2209-001 Baselines on the committed tree after R02-G22-08 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2209-001 Baselines on the committed tree after R02-G22-08 is recorded: `--name baseline-host`, `--name — Verified 2026-11-28: 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G22-09.baseline-*.json)
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters, chunk 1 with
   `MyceliumArchitect`); the rendering baseline is R02-G22-08's rendering runs (exit 0)
 
@@ -36,23 +36,23 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
   carries none (spec Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing
   MyceliumArchitectExperienceTests`
-- [ ] T-R02G2209-004 [US1] Create `Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift`, `MAPlayUITests.swift`,
-  `MAReplayUITests.swift` (agent C: spec Clarifications Q2; level 1's certified plan (`root.seed [2]`, east, "direction
-  east, 3 of 8", then the run) and the budget 9 pinned in `MA`; dismiss the tutorial; Direction + pressed until the
+- [ ] T-R02G2209-004 [US1] Create `Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCSupport.swift`, `MYCPlayUITests.swift`,
+  `MYCReplayUITests.swift` (agent C: spec Clarifications Q2; level 1's certified plan (`root.seed [2]`, east, "direction
+  east, 3 of 8", then the run) and the budget 9 pinned in `MYC`; dismiss the tutorial; Direction + pressed until the
   `direction` value reads east, each press retried until the value moves; Seed counted only when the actions-left count
   of the `actions` text moves from 9 to 8; then Run; read the canvas win text "Every terminal was reached and opened."
   and "Best: 3 of 3 stars"; level 2 open; background before terminate on relaunch; the replay steps to a won end and Stop
   returns to campaign); edit `scripts/release_check.py` (`UI_CHUNKS["e4"]`, `"e4"` in `SERIAL_CHUNKS`) and
   `scripts/test_scripts.py` (the key `e4` checked unique among the keys; any new test class above the
   `if __name__ == "__main__":` block); `xcodegen generate --spec project.yml` and a grep of the project for
-  `MAPlayUITests`; `--name app-ui -- python3 scripts/release_check.py --only app-build-for-testing-ios27
+  `MYCPlayUITests`; `--name app-ui -- python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-ui-ios27-e4`
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 
 - [ ] T-R02G2209-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore through
   the app's migration check; the candidate opens through the registry and engine and plays level 1 to a win; without
-  `-vcCandidates` it is not available and not openable, `candidates` holds it and `all` does not; `MA`'s pinned level 1
+  `-vcCandidates` it is not available and not openable, `candidates` holds it and `all` does not; `MYC`'s pinned level 1
   certified plan and budget equal the Core's); `--name app-unit -- python3 scripts/release_check.py --only
   app-build-for-testing-ios27 app-unit-ios27`
 

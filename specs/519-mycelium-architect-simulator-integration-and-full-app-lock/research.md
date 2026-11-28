@@ -1,13 +1,13 @@
 # Research: R02-G22-09
 
 - **R1 — Interface test pattern.** Decision: follow feature 509 (`BG` namespace, launch arguments, identifiers via
-  `port.identifier`, a serial chunk); the namespace is `MA` (unused by any UI test class or folder) and the chunk key
+  `port.identifier`, a serial chunk); the namespace is `MYC` (unused by any UI test class or folder; `MA` belongs to Microscopic Aurora, found at implement by agent B) and the chunk key
   `e4` (grepped free in `scripts/release_check.py` on 2026-11-28). Rationale: proven in the release checks; serial
   chunks avoid idle-wait timeouts with live rendering. Alternatives: parallel clones (rejected: the oscilloscope lesson
   of feature 066).
 - **R2 — Driving a win through the interface.** Decision: the interface test cannot import the Core, so level 1's
   certified plan (read from `docs/games/mycelium-architect/levels/001.witness.json`: `{seed: 2}`, then `{run: {}}`;
-  budget 9; four sites; tutorial) is fixed in `MASupport` and asserted equal to the Core by an app unit test. The test
+  budget 9; four sites; tutorial) is fixed in `MYCSupport` and asserted equal to the Core by an app unit test. The test
   presses `direction-plus` (each press retried until the `direction` value moves) until the value reads "direction
   east, 3 of 8" (presentation only, no action spent), taps `seed` and counts it only when the `actions` text moves from
   9 to 8 actions left (never a second press once it does: a second seed in the same direction would be refused); then
