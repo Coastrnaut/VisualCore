@@ -161,11 +161,14 @@ refused.
   the material ledger never changes by an edit.
 - **Placing rain on a cell that already has rain, beyond the level's cloud count, or clearing rain the player did not
   place:** refused without cost.
-- **Flat ground or equal drops:** water follows the fixed tie-break, so flow is never ambiguous.
+- **Equal drops:** water follows the lower direction number, so flow is never ambiguous; **flat ground** (no strictly
+  lower neighbour) is a pit, where water pools.
 - **A cell lower than all its neighbours (a pit):** its water pools there; a pit inside the flood basin floods it.
 - **Water carrying more ground than it can hold:** the excess is dropped where it is, so carried material never exceeds
   capacity.
-- **Erosion that would cut below the bedrock floor:** clamped at the floor; the ledger stays exact.
+- **Erosion that would cut below the bedrock floor or below its receiver:** limited by the cut limit; the ledger stays
+  exact.
+- **Deposits above the ceiling:** allowed; the ceiling bounds only the player's raises, so the ledger stays exact.
 - **A canyon depth exactly at the tolerance:** allowed; failure needs one more unit.
 - **A ridge cell exactly at its guarded height:** allowed; failure needs one unit below.
 - **The action budget spent:** further edits are refused; running is still allowed.
@@ -253,7 +256,7 @@ refused.
 - "Raise and lower terrain" are the raise and lower actions, "tap cloud cells" is placing and clearing rain, "run/pause
   epochs" is the run (pause is the level's pause stage), "brush height with two-finger scale" is a presentation of
   repeated raises and lowers (R02-G23-04); the manifest's `raise terrain`, `lower terrain`, `place rain`, `dig spillway`
-  (a deeper cut through a rim cell) and `simulate erosion` (the run) map to them.
+  (a two-unit cut on an editable cell, typically through a rim) and `simulate erosion` (the run) map to them.
 - "Drainage graph and canyon height profile match target within tolerances" is the won rule; "protected ridges
   disappear or target region floods" is the ridge and flood failures; a drainage or depth miss is the honest failure
   of the won rule's two halves.
