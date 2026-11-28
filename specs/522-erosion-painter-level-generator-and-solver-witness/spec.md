@@ -64,31 +64,32 @@ this section, research.md, data-model.md and plan.md in the same commit.
 - Q: How is a level built from its manifest entry? → A: the 100 entries are a table in `ErosionPainterManifest` with
   their provenance. Candidate c of entry n draws from `SeededRandom(seed: SeedDerivation.derive(plannedSeed, index:
   c))`, in this order: the grid (the band's side W = H), the floor 0 and the ceiling 40, one outlet on the bottom edge
-  (column 1 … W − 2), the start heights (a table-land falling toward the outlet: 10 + 2 · (row distance to the bottom) +
-  (column distance to the outlet), plus a seeded bump 0 … the band's relief per cell, clamped to the ceiling), the
+  (column 1 … W − 2), the start heights (a table-land falling toward the outlet: 10 + 2 · (row distance to the bottom)
+  + (column distance to the outlet), plus a seeded bump 0 … the band's relief per cell, clamped to the ceiling), the
   editable cells (the band's count, distinct, not the outlet), the rain sites (the band's count, distinct, not the
-  outlet), one fixed rain cell (not the outlet, not a rain site), the rain amount, the erosion rate, the capacity and the
-  epochs (the band's ranges), the reserve (the band's), the plan (the band's length p of actions, each a raise, lower or
-  spillway on an editable cell or a rain on a free rain site, the emphasised kind first — `raise terrain` a raise,
-  `lower terrain` a lower, `dig spillway` a spillway, `place rain` a rain, `simulate erosion` any kind — the rest drawn
-  uniformly among the kinds still possible, never two edits that cancel). The winning arrangement is the plan. It is
-  run on a probe level (no ridges, basin or canyon judged; a placeholder canyon) to get the final heights and drains.
-  The canyon is the cells, other than the outlet, that drain toward a neighbour on the final heights and carried flow in
-  the last epoch, in ascending (row, column), at most the band's canyon length, always including the cell whose height
-  changed most (ties by cell order); each canyon cell's target drain and height are its final drain and height. The
-  ridges (the band's count) are the cells, other than the outlet, canyon and editable cells, whose height never fell in
-  the run, with the guard their lowest height in the run; the basin (the band's count) is the cells, other than the
+  outlet), one fixed rain cell (not the outlet, not a rain site), the rain amount, the erosion rate, the capacity and
+  the epochs (the band's ranges), the reserve (the band's), the plan (the band's length p of actions, each a raise,
+  lower or spillway on an editable cell or a rain on a free rain site, the emphasised kind first — `raise terrain` a
+  raise, `lower terrain` a lower, `dig spillway` a spillway, `place rain` a rain, `simulate erosion` any kind — the
+  rest drawn uniformly among the kinds still possible, never two edits that cancel). The winning arrangement is the
+  plan. It is run on a probe level (no ridges, basin or canyon judged; a placeholder canyon) to get the final heights
+  and drains. The canyon is the cells, other than the outlet, that drain toward a neighbour on the final heights and
+  carried flow in the last epoch, in ascending (row, column), at most the band's canyon length, always including the
+  cell whose height changed most (ties by cell order); each canyon cell's target drain and height are its final drain
+  and height. The ridges (at most the band's count, fewer when fewer cells qualify) are the first cells, in ascending
+  (row, column), other than the outlet, canyon and editable cells, whose height never fell in the run, with the guard
+  their lowest height in the run; the basin (at most the band's count, likewise) is the first cells, other than the
   outlet, ridges, canyon and editable cells, that never were a pit receiving water. Tolerances t_d and t_h are the
   band's. Band profiles (side, relief, editable cells, rain sites, rain a, rate k, capacity q, epochs, reserve, canyon
-  length, ridges, basin cells, t_d, t_h, plan p): band 1 (6, 1, 3, 2, 2 … 3, 1, 2 … 3, 4 … 6, 4, 6, 1, 1, 0, 1, 1), band 2
-  (7, 2, 4, 3, 2 … 3, 1 … 2, 2 … 4, 5 … 7, 6, 8, 1 … 2, 1 … 2, 0 … 1, 1, 2), band 3 (8, 2, 5, 3, 2 … 4, 1 … 2, 2 … 4,
-  5 … 8, 8, 10, 2, 2, 0 … 1, 0 … 1, 3), band 4 (9, 3, 6, 4, 3 … 4, 1 … 2, 3 … 5, 6 … 9, 10, 12, 2 … 3, 2, 0 … 1, 0 … 1,
-  3), band 5 (10, 3, 6, 4, 3 … 5, 1 … 2, 3 … 6, 6 … 10, 12, 12, 3, 2 … 3, 0, 0 … 1, 4). Cloud limit = the plan's rains
-  plus 1 (at most 6); budget = the manifest's; ids `erosion-painter-NNN`; tutorial on levels 1 … 3; difficulty = band.
-  A candidate is skipped when the level rules refuse it (including a start that already wins), its grid (start heights,
-  outlet, editable cells, rain sites) equals the previous level's, the solver's minimal plan is not p actions long, or
-  the plan does not win through the play; at most 1 024 candidates, then `generation(n)`. Impact: FR-R02G2302-001, 007;
-  SC-R02G2302-001, 003, 004.
+  length, ridges, basin cells, t_d, t_h, plan p): band 1 (6, 1, 3, 2, 2 … 3, 1, 2 … 3, 4 … 6, 4, 6, 1, 1, 0, 1, 1),
+  band 2 (7, 2, 4, 3, 2 … 3, 1 … 2, 2 … 4, 5 … 7, 6, 8, 1 … 2, 1 … 2, 0 … 1, 1, 2), band 3 (8, 2, 5, 3, 2 … 4, 1 … 2,
+  2 … 4, 5 … 8, 8, 10, 2, 2, 0 … 1, 0 … 1, 3), band 4 (9, 3, 6, 4, 3 … 4, 1 … 2, 3 … 5, 6 … 9, 10, 12, 2 … 3, 2, 0 …
+  1, 0 … 1, 3), band 5 (10, 3, 6, 4, 3 … 5, 1 … 2, 3 … 6, 6 … 10, 12, 12, 3, 2 … 3, 0, 0 … 1, 4). Cloud limit = the
+  plan's rains plus 1 (at most 6); budget = the manifest's; ids `erosion-painter-NNN`; tutorial on levels 1 … 3;
+  difficulty = band. A candidate is skipped when the level rules refuse it (including a start that already wins), its
+  grid (start heights, outlet, editable cells, rain sites) equals the previous level's, the solver's minimal plan is
+  not p actions long, or the plan does not win through the play; at most 1 024 candidates, then `generation(n)`.
+  Impact: FR-R02G2302-001, 007; SC-R02G2302-001, 003, 004.
 - Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first over
   arrangements by the number of actions from the start (the shortest path in the graph of arrangements). Depth 0 is the
   start. Depth d + 1 takes the arrangements of depth d in ascending order of their loss (ties keep their discovery order)
