@@ -95,7 +95,7 @@ their reasons as they are added (feature 501's convergence lesson).
   wins"; rulesID "r02-g23-erosion-painter") with
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPuzzleTests.swift` (agreement with the play on 200
   walks); `--name host-4`
-- [ ] T-R02G2301-006 [P] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterInvariantTests.swift`
+- [X] T-R02G2301-006 [P] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterInvariantTests.swift` — Verified 2026-11-28: 2026-11-28: ErosionPainterInvariantTests (agent D: nine named invariants, seed 2_526) installed; host-5 exit=0 (37 XCTest + 19 Swift Testing)
   (agent D: `testErosionPainterTimeBoundary`, `…InputbudgetBoundary`, `…GoalBoundary`, `…RepeatabilityBoundary`,
   `…UndoBoundary`, `…FailurehonestyBoundary`, `…StabilityBoundary`, `…SaveBoundary`, `…RendererpurityBoundary`, each with
   a seeded neighbouring-input check, seed 2_526); `--name host-5`
