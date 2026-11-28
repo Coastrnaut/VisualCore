@@ -82,7 +82,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 
 ## Phase 4: Panel and simulator proof
 
-- [ ] T-R02G2207-006 [US3] Edit `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectPresenter.swift`
+- [X] T-R02G2207-006 [US3] Edit `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectPresenter.swift` — Verified 2026-11-28: 2026-11-28: sim-27 exit=0 (sim-27.2, MyceliumArchitectExperienceTests: 69 tests in 8 suites; 6 replay tests; the Sound toggle saves through settings.sound; one accessibility assertion updated in place)
   and `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectControls.swift` (Replay for a verified solved
   level, Step and Stop with labels and values, the replay position; the Sound toggle sends `settings.sound` and the
   presenter applies the restored `soundOn` when the experience opens, replacing R02-G22-06's presenter-held choice; the

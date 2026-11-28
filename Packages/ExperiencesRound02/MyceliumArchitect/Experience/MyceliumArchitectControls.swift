@@ -44,6 +44,14 @@
 // only, saving it is R02-G22-07); button rows that become columns at accessibility text sizes; wrapping text and a
 // 520-point readable width (iPad). The existing identifiers and actions are unchanged. Modelled on
 // `BinaryGardensControls` (feature 506).
+// Feature 517 (R02-G22-07) T-R02G2207-006 (FR-R02G2207-004, 007, 008, 009; clarifications Q4, Q5): "Replay best
+// solution" (identifier `replay`, value "level n") for a level with a verified stored result, outside replay; during
+// replay its position ("Replay: step k of n", identifier `replay-position`) with Step (identifier `replay-step`, value
+// "step k of n") and Stop (identifier `replay-stop`, value the trace's actions, "n steps"), each with a label; the
+// replay controls send through the presenter (`replay.start [level]`, `replay.step`, `replay.stop`), so a refusal reads
+// in words and its bare code is logged; the Sound toggle saves the choice through `settings.sound [1/0]` and reads the
+// mirror's choice, which comes from the state. The existing identifiers and actions are unchanged. Modelled on
+// `BinaryGardensControls` (feature 507).
 #if os(iOS)
 import MyceliumArchitectCore
 import SwiftUI
@@ -76,7 +84,8 @@ struct MyceliumArchitectControls: View {
         "unseed", "pulse-minus", "pulse", "pulse-plus", "run", "terminals", "undo", "redo", "next-level",
         "tool-nutrient", "tool-blocker", "place", "preview", "inspect-cursor", "inspect-none", "inspect-detail",
         "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "stars", "goal", "mode", "campaign", "daily",
-        "practice", "level-picker", "play-level", "column", "row", "summary", "sound",
+        "practice", "level-picker", "play-level", "column", "row", "summary", "sound", "replay", "replay-position",
+        "replay-step", "replay-stop",
     ]
 
     /// The text size: rows become columns at accessibility sizes (feature 516).
@@ -102,6 +111,7 @@ struct MyceliumArchitectControls: View {
                 playRow
                 viewRow
                 progressRows
+                replaySection
                 soundToggle
             }
             .padding()
@@ -121,13 +131,58 @@ struct MyceliumArchitectControls: View {
         }
     }
 
-    /// The Sound toggle (feature 516; a Toggle, off by default; presentation only).
+    /// The Sound toggle (feature 516; a Toggle, off by default; since feature 517 saved through `settings.sound`).
     @ViewBuilder private var soundToggle: some View {
-        Toggle("Sound", isOn: Binding(get: { mirror.soundOn }, set: { (on: Bool) in presenter?.setSound(on: on) }))
+        Toggle("Sound", isOn: Binding(get: { mirror.soundOn }, set: { (on: Bool) in saveSound(on: on) }))
             .disabled(presenter == nil)
             .accessibilityLabel("Sound of the network")
             .accessibilityValue(mirror.soundOn ? "on" : "off")
             .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// Saves the sound choice through the presenter (`settings.sound [1/0]`, feature 517), or sends it directly
+    /// without one.
+    private func saveSound(on: Bool) {
+        if let presenter { presenter.saveSound(on: on, port: port) } else { send("settings.sound", [on ? 1 : 0]) }
+    }
+
+    /// Replay of the verified stored result (feature 517): Replay outside replay for a level with a verified result,
+    /// or during replay its position with Step and Stop.
+    @ViewBuilder private var replaySection: some View {
+        if mirror.replaying {
+            Text(mirror.replayPositionLabel).font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(port.identifier("replay-position"))
+            row {
+                Button("Step") { replay("replay.step") }
+                    .accessibilityLabel("Apply the next action of the replay")
+                    .accessibilityValue(mirror.replayStepValue)
+                    .accessibilityIdentifier(port.identifier("replay-step"))
+                Button("Stop") { replay("replay.stop") }
+                    .accessibilityLabel("Stop the replay")
+                    .accessibilityValue(mirror.replayStopValue)
+                    .accessibilityIdentifier(port.identifier("replay-stop"))
+            }
+        } else if mirror.replayAvailable {
+            Button("Replay best solution") { replay("replay.start") }
+                .accessibilityLabel("Replay your best solution of this level")
+                .accessibilityValue(mirror.replayValue)
+                .accessibilityIdentifier(port.identifier("replay"))
+        }
+    }
+
+    /// Sends a replay control through the presenter (refusals in words and logged), or directly without one
+    /// (feature 517).
+    private func replay(_ control: String) {
+        guard let presenter else {
+            send(control, control == "replay.start" ? [Double(mirror.levelNumber)] : [])
+            return
+        }
+        switch control {
+        case "replay.start": presenter.startReplay(port: port)
+        case "replay.step": presenter.stepReplay(port: port)
+        default: presenter.stopReplay(port: port)
+        }
     }
 
     /// The step of an adjustable element's action (feature 516): +1 for increment, −1 for decrement, nil otherwise.

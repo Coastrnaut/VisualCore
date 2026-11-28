@@ -34,6 +34,8 @@
 // level-2 and in the fallback gives equal feedback logs, and a tier change or a memory warning resets no eased level,
 // feedback log or sound state. Explicit timestamps, synthetic data, explicit types, plain loops, no sleep (except the
 // bounded hint-search poll of the teaching helpers), no wall-clock assertion; each test well under 10 s.
+// Feature 517 (R02-G22-07) T-R02G2207-006: the Sound toggle's source now saves the choice (`saveSound(on: on)`, sending
+// `settings.sound`); `setSound(on:)`, which these tests drive, stays the presenter's presentation-only path.
 #if os(iOS)
 import CoreGraphics
 import Foundation
@@ -532,7 +534,8 @@ enum MyceliumArchitectA11y {
         #expect(!source.contains(".pickerStyle(.segmented)"), "never a segmented picker")
         let sound: Substring? = Access.modifierRun("sound", in: source)
         #expect(sound?.contains("mirror.soundOn ? \"on\" : \"off\"") == true, "Sound reads on or off")
-        #expect(sound?.contains("presenter?.setSound(on: on)") == true, "the toggle sets the presenter's sound")
+        // Since feature 517 (R02-G22-07) T-R02G2207-006 the toggle saves the choice through `settings.sound`.
+        #expect(sound?.contains("saveSound(on: on)") == true, "the toggle saves the sound choice")
         let summary: Substring? = Access.modifierRun("summary", in: source)
         #expect(summary?.contains(".accessibilityValue(mirror.summary)") == true, "the summary reads the plan's words")
         #expect(MyceliumArchitectControls.readableWidth == 520)
