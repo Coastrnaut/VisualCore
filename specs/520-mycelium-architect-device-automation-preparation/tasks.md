@@ -42,7 +42,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G22-05 …
 - [X] T-R02G2210-005 Docs: `docs/architecture/mycelium-architect.md` (device preparation), — Verified 2026-11-28: 2026-11-28: docs (architecture device preparation, package README, automatedtesting); validate_docs PASS; round02-host-1/2/3c/3e/3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
-- [ ] T-R02G2210-006 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2210-006 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full exit=0
   host-full` (nothing in the app changes)
 - [ ] T-R02G2210-007 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2210-008 Reference regression chunk 2 (`--name reference-2`)
