@@ -19,6 +19,11 @@
 // of 2026-11-27 is 31 (330 days × 11 mod 100 + 1) and of 2026-01-01 level 1. No random source: every input is fixed.
 // Explicit types, plain loops, no nested closure literals, no wall-clock asserts. Modelled on feature 505's
 // BinaryGardensProgressionCoreTests.
+// Feature 517 (R02-G22-07) T-R02G2207-003 (clarification Q5): schema 3 and digest v3, nineteen controls, wins store
+// their trace (the effective nutrient, blocker, clear, seed and unseed actions, an undone detour left out, then `.run`)
+// as a verified result, the schema-3 payload carries the traces and the sound choice, the migration 1 → 2 → 3 of every
+// level (sound off, nothing to reconcile), and the refusal of schema 4; the replay, reconciliation-on-restore and sound
+// rules are in `MyceliumArchitectExperienceCoreTests` and `MyceliumArchitectReconciliationTests`.
 import Foundation
 @testable import MyceliumArchitectCore
 import Testing
@@ -95,19 +100,21 @@ import VisualCoreSimulation
         return ["level": core.levelNumber, "records": recordsObject]
     }
 
-    @Test func theFifteenControlsAreDeclaredInOrder() {
-        #expect(Core.schemaVersion == 2 && Core.digestDomain == "r02-g22.mycelium-architect.v2")
+    @Test func theNineteenControlsAreDeclaredInOrder() {
+        #expect(Core.schemaVersion == 3 && Core.digestDomain == "r02-g22.mycelium-architect.v3")
         let ids: [String] = ["cell.nutrient", "cell.blocker", "cell.clear", "root.seed", "root.unseed", "growth.run",
                              "play.undo", "play.redo", "level.next", "growth.show", "level.select", "mode.daily",
-                             "mode.practice", "mode.campaign", "tutorial.dismiss"]
+                             "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                             "replay.stop", "settings.sound"]
         var declared: [String] = []
         for control in Core.controls { declared.append(control.id) }
-        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 15)
+        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 19)
         #expect(Core.controls[10].ranges == [1...100])
         #expect(Core.controls[11].ranges == [1...9999, 1...12, 1...31])
-        let plainIndices: [Int] = [5, 6, 7, 8, 12, 13, 14]
+        #expect(Core.controls[15].ranges == [1...100] && Core.controls[18].ranges == [0...1])
+        let plainIndices: [Int] = [5, 6, 7, 8, 12, 13, 14, 16, 17]
         for index in plainIndices { #expect(Core.controls[index].ranges.isEmpty, "\(Core.controls[index].id)") }
-        #expect(Core.migrations.currentVersion == 2)
+        #expect(Core.migrations.currentVersion == 3)
         #expect(MyceliumArchitectExperienceRule.locked == "r02-g22.locked")
         #expect(MyceliumArchitectExperienceRule.date == "r02-g22.date")
         #expect(MyceliumArchitectExperienceRule.notWhole == "r02-g22.not-whole")
@@ -180,7 +187,9 @@ import VisualCoreSimulation
         #expect(core.progress.solved.isEmpty && core.progress.frontier == 1)
         #expect(core.apply(Self.act("growth.run")) == .accepted)
         #expect(core.play.stage == .won && MyceliumArchitectProgress.actionsSpent(core.play) == certified)
-        let best: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(actionsSpent: certified, stars: 3)
+        // Feature 517: the result carries the winning trace (the certified actions, then the run), verified.
+        let best: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(
+            actionsSpent: certified, stars: 3, trace: actions + [.run], verified: true)
         #expect(core.progress.solved[1] == best && core.progress.stars(of: 1) == 3)
         #expect(core.progress.frontier == 2 && core.progress.isOpen(2) && !core.progress.isOpen(3))
         // level.next goes to the newly opened level 2, fresh, with its tutorial and certified plan.
@@ -207,7 +216,9 @@ import VisualCoreSimulation
     }
 
     @Test func detoursGiveTwoOrOneStarsAndTheBestResultIsKept() async throws {
-        let certified: Int = try Self.plan(1).count
+        let actions: [Action] = try Self.plan(1)
+        let certified: Int = actions.count
+        let trace: [Action] = actions + [.run]
         let detour: ExperienceAction = try Self.detour()
         // One undone change more than the plan: 2 stars.
         var undone: Core = try await Core.prepare(seed: 0)
@@ -216,7 +227,7 @@ import VisualCoreSimulation
         #expect(try Self.win(&undone))
         #expect(MyceliumArchitectProgress.actionsSpent(undone.play) == certified + 1)
         let twoStars: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(
-            actionsSpent: certified + 1, stars: 2)
+            actionsSpent: certified + 1, stars: 2, trace: trace, verified: true)   // feature 517: detour left out
         #expect(undone.progress.solved[1] == twoStars && undone.progress.frontier == 2)
         // Two undone changes more than the plan: still 2 stars.
         var twice: Core = try await Core.prepare(seed: 0)
@@ -226,7 +237,7 @@ import VisualCoreSimulation
         }
         #expect(try Self.win(&twice))
         let twiceResult: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(
-            actionsSpent: certified + 2, stars: 2)
+            actionsSpent: certified + 2, stars: 2, trace: trace, verified: true)
         #expect(twice.progress.solved[1] == twiceResult)
         // Three undone changes more than the plan: 1 star.
         var many: Core = try await Core.prepare(seed: 0)
@@ -237,12 +248,13 @@ import VisualCoreSimulation
         #expect(try Self.win(&many))
         #expect(MyceliumArchitectProgress.actionsSpent(many.play) == certified + 3)
         let oneStar: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(
-            actionsSpent: certified + 3, stars: 1)
+            actionsSpent: certified + 3, stars: 1, trace: trace, verified: true)
         #expect(many.progress.solved[1] == oneStar)
         // A better result replaces the stored one; a worse one keeps it.
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(try Self.win(&many))
-        let best: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(actionsSpent: certified, stars: 3)
+        let best: MyceliumArchitectProgress.Result = MyceliumArchitectProgress.Result(
+            actionsSpent: certified, stars: 3, trace: trace, verified: true)
         #expect(many.progress.solved[1] == best)
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(many.apply(detour) == .accepted)
@@ -303,7 +315,8 @@ import VisualCoreSimulation
         #expect(try Self.win(&core))
         #expect(core.progress.frontier == 1 && !core.progress.isOpen(daily))
         let result: MyceliumArchitectProgress.Result = try #require(core.progress.solved[daily])
-        #expect(result == MyceliumArchitectProgress.Result(actionsSpent: dailyActions.count, stars: 3))
+        #expect(result == MyceliumArchitectProgress.Result(actionsSpent: dailyActions.count, stars: 3,
+                                                            trace: dailyActions + [.run], verified: true))
         // Campaign from a level that is not open goes to the frontier.
         #expect(core.apply(Self.act("mode.campaign")) == .accepted)
         #expect(core.mode == .campaign && core.levelNumber == 1 && core.play.level == certified)
@@ -470,7 +483,7 @@ import VisualCoreSimulation
         #expect(failed.hint(level: 2)?.kind == .retry)
     }
 
-    @Test func theSchemaTwoPayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
+    @Test func theSchemaThreePayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
         // Campaign with progress: level 1 won, level 2 reached with level.next.
         var campaign: Core = try await Core.prepare(seed: 0)
         #expect(try Self.win(&campaign))
@@ -509,9 +522,14 @@ import VisualCoreSimulation
         #expect(restoredPractice.play.level.budget == 24 && restoredPractice.mode == .practice)
         let campaignText: String = String(decoding: try campaign.snapshotPayload(), as: UTF8.self)
         let certified: Int = try Self.plan(1).count
+        // Feature 517: each result carries its trace (the certified actions, then the run) and its verification.
+        let traceText: String = String(decoding: try Core.payloadEncoder().encode(try Self.plan(1) + [.run]),
+                                       as: UTF8.self)
         let progressText: String = "\"progress\":{\"frontier\":2,"
-            + "\"solved\":[{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3}]}"
+            + "\"solved\":[{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3,\"trace\":" + traceText
+            + ",\"verified\":true}]}"
         #expect(campaignText.contains(progressText))
+        #expect(campaignText.contains(",\"sound\":false,\"tutorial\":\"place\"}"))
         #expect(campaignText.hasPrefix("{\"level\":2,\"mode\":{\"mode\":\"campaign\"},"))
         #expect(campaignText.hasSuffix(",\"tutorial\":\"place\"}"))
         let dailyText: String = String(decoding: try daily.snapshotPayload(), as: UTF8.self)
@@ -556,7 +574,7 @@ import VisualCoreSimulation
         #expect(throws: MyceliumArchitectRestoreRefusal.kernel(.malformed("seed 0"))) {
             try Core.restore(payload: otherTrace, seed: 0)
         }
-        // A schema-1 object is no schema-2 payload (the engine migrates it first).
+        // A schema-1 object is no schema-3 payload (the engine migrates it first).
         #expect(throws: MyceliumArchitectRestoreRefusal.damaged) {
             try Core.restore(payload: Data("{\"level\":2,\"records\":[]}".utf8), seed: 0)
         }
@@ -575,7 +593,7 @@ import VisualCoreSimulation
         #expect(core.apply(Self.act(first)) == .accepted)
         #expect(core.tutorial == .grow)
         let schemaOne: [String: Any] = try Self.schemaOne(core)
-        let migrated: [String: Any] = try Core.migratedToSchemaTwo(schemaOne)
+        let migrated: [String: Any] = try Core.migratedToSchemaThree(try Core.migratedToSchemaTwo(schemaOne))
         let chained: [String: Any] = try Core.migrations.migrate(schemaOne, from: 1)
         let data: Data = try JSONSerialization.data(withJSONObject: migrated, options: [.sortedKeys])
         let chainedData: Data = try JSONSerialization.data(withJSONObject: chained, options: [.sortedKeys])
@@ -585,18 +603,22 @@ import VisualCoreSimulation
         #expect(restored.progress.frontier == 3 && restored.progress.solved.isEmpty)
         #expect(restored.progress.isOpen(1) && restored.progress.isOpen(3) && !restored.progress.isOpen(4))
         #expect(restored.tutorial == .place && restored.tutorial == MyceliumArchitectTutorialStep.initial(level: 3))
+        // Feature 517: the migration 2 → 3 sets the sound off; nothing to reconcile.
+        #expect(migrated["sound"] as? Bool == false && !restored.soundOn && restored.reconciliationDropped == 0)
         // The tutorial step is not digested, so the migrated state digests as the saved one.
         #expect(try Self.digest(restored) == Self.digest(core))
         // A schema-1 object that is not one is refused.
         #expect(throws: MyceliumArchitectRestoreRefusal.damaged) { try Core.migratedToSchemaTwo(["level": "3"]) }
         #expect(throws: MyceliumArchitectRestoreRefusal.damaged) { try Core.migratedToSchemaTwo(["level": 3]) }
         // A newer schema is refused by the chain.
-        #expect(throws: MigrationError.newerVersion(3)) { try Core.migrations.migrate(schemaOne, from: 3) }
+        #expect(Core.schemaVersion == 3)
+        #expect(throws: MigrationError.newerVersion(4)) { try Core.migrations.migrate(schemaOne, from: 4) }
     }
 
     /// SC-R02G2205-005: a schema-1 payload of every level 1 … 100 (after its first certified action, so the trace
     /// replays) migrates to levels 1 … n open, nothing won, campaign, the tutorial's first step, the same play and the
-    /// same digest. Ten groups of ten levels.
+    /// same digest. Ten groups of ten levels. Since feature 517 the chain runs 1 → 2 → 3 (SC-R02G2207-002): the sound
+    /// off and nothing dropped.
     @Test(arguments: 0..<10) func aSchemaOnePayloadOfEveryLevelMigrates(group: Int) async throws {
         for offset in 1...10 {
             let number: Int = group * 10 + offset
@@ -614,6 +636,8 @@ import VisualCoreSimulation
             #expect(restored.tutorial == step, "level \(number)")
             #expect(restored.certifiedPlan == core.certifiedPlan && restored.openingNumber == number)
             #expect(try Self.digest(restored) == Self.digest(core), "level \(number)")
+            #expect(object["sound"] as? Bool == false && !restored.soundOn, "level \(number)")
+            #expect(restored.reconciliationDropped == 0 && restored.progress == core.progress, "level \(number)")
         }
     }
 
@@ -637,17 +661,17 @@ import VisualCoreSimulation
         let migrated: Core = try #require(engine.core)
         #expect(migrated.levelNumber == 3 && migrated.play == played.play && migrated.mode == .campaign)
         #expect(migrated.progress.frontier == 3 && migrated.progress.solved.isEmpty)
-        #expect(migrated.tutorial == .place)
+        #expect(migrated.tutorial == .place && !migrated.soundOn)
         #expect(try engine.digest() == saved.digest)
-        // An envelope of schema 3 is refused and changes nothing.
-        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 3, seed: saved.seed,
+        // An envelope of schema 4 is refused and changes nothing.
+        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 4, seed: saved.seed,
                                                                stepIndex: saved.stepIndex, digest: saved.digest,
                                                                payload: Data(saved.payload.utf8))
         var refused: Bool = false
         do {
             try engine.restore(newer)
         } catch {
-            refused = error == .snapshot(.newerSchema(found: 3, current: 2))
+            refused = error == .snapshot(.newerSchema(found: 4, current: 3))
         }
         #expect(refused)
         #expect(engine.core == migrated)

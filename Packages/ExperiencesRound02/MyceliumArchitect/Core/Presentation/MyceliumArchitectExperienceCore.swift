@@ -101,6 +101,35 @@
 // —, an unknown mode or tutorial step, a daily mode naming another level) throws `.damaged`, a level outside 1 … 100
 // `.levelNumber`, a trace the kernel refuses `.kernel`; an envelope of a newer schema is refused by the engine.
 // Modelled on feature 505's `BinaryGardensExperienceCore`.
+//
+// Feature 517 (R02-G22-07) T-R02G2207-003 (FR-R02G2207-001 … 009; clarifications Q1–Q5; research R2 … R12): a campaign
+// or daily win records its winning trace (`MyceliumArchitectReconciliation.netTrace` of the play's records: the
+// effective nutrient, blocker, clear, seed and unseed actions, an undone action left out unless redone, then the run)
+// as a verified result; restore reconciles every result (`MyceliumArchitectReconciliation.reconcile`, the frontier as
+// saved) and exposes `reconciliationDropped` (not digested, not in `==`); the replay mode `replay(level)` plays a
+// verified trace action by action:
+//   replay.start [1…100]  a fresh play of that level in mode `replay(level)` (campaign budget) with the pulses run
+//                         shown and the tutorial done (`r02-g22.no-replay` without a verified result with a trace);
+//                         during a replay it restarts it;
+//   replay.step           the next action of the trace, a nutrient, blocker, clear, seed or unseed action or finally
+//                         the run (`r02-g22.replay-end` after the last or once the run ended; `r02-g22.no-replay`
+//                         outside replay); after a step the pulses run are shown, as after any accepted action;
+//   replay.stop           campaign at that level, the frontier when it is not open (`r02-g22.no-replay` outside
+//                         replay);
+//   settings.sound [0…1]  the sound choice: 1 on, 0 off; whole (`r02-g22.not-whole`); allowed in every mode; the
+//                         shown pulse and the preview are kept.
+// In replay every other action except `tutorial.dismiss`, `growth.show` (presentation) and `settings.sound` is refused
+// with `r02-g22.replay`, and nothing is recorded. A restored replay whose nutrient, blocker, clear, seed, unseed and run
+// records are not exactly the first actions of its level's verified trace (in order, no undo or redo) is refused as
+// `damaged`; a restored replay whose result did not survive reconciliation, or was never verified, returns to campaign
+// at that level (the frontier when it is not open). Digest "r02-g22.mycelium-architect.v3" (the same parts as v2, the
+// progress now with traces; never the tutorial step, the shown pulse, the sound choice or the dropped count); snapshot
+// schema 3 `{"level", "mode", "progress", "records", "sound", "tutorial"}` (results carry `trace` and `verified`),
+// migrating 1 → 2 → 3 (2 → 3: every result an empty trace and `verified` false, sound off). The snapshot always writes
+// the `"sound"` key; a result's `trace` and `verified` keys follow `MyceliumArchitectProgress`'s encoding (written when
+// the trace is not empty or the result is verified; the decoder reads both forms). A refused restore throws
+// `MyceliumArchitectRestoreRefusal`, whose reason the caller keeps for diagnostics (FR-R02G2207-009). Modelled on
+// feature 507's `BinaryGardensExperienceCore`.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
@@ -117,6 +146,12 @@ public enum MyceliumArchitectExperienceRule {
     public static let locked = "r02-g22.locked"
     /// An impossible calendar date (`mode.daily`, feature 515).
     public static let date = "r02-g22.date"
+    /// No verified result with a trace to replay, or a replay control outside replay (feature 517).
+    public static let noReplay = "r02-g22.no-replay"
+    /// The replay has no further action: the trace is over or the run ended (feature 517).
+    public static let replayEnd = "r02-g22.replay-end"
+    /// An action that is not allowed during replay (feature 517).
+    public static let replay = "r02-g22.replay"
 }
 
 /// Why a saved Mycelium Architect state was refused on restore (feature 513). A refused restore changes nothing.
@@ -130,18 +165,21 @@ public enum MyceliumArchitectRestoreRefusal: Error, Equatable, Sendable {
     case kernel(MyceliumArchitectError)
 }
 
-/// The state of Mycelium Architect as an experience (see the file header). Snapshot schema 2.
+/// The state of Mycelium Architect as an experience (see the file header). Snapshot schema 3.
 public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
     /// The experience's id in the catalog.
     public static let experienceID = "r02-g22.mycelium-architect"
     /// The snapshot schema this build writes.
-    public static let schemaVersion = 2
-    /// The digest's domain string (schema 2).
-    public static let digestDomain = "r02-g22.mycelium-architect.v2"
+    public static let schemaVersion = 3
+    /// The digest's domain string (schema 3, feature 517).
+    public static let digestDomain = "r02-g22.mycelium-architect.v3"
     /// The action ids in declaration order.
     public static let actionIDs = ["cell.nutrient", "cell.blocker", "cell.clear", "root.seed", "root.unseed",
                                    "growth.run", "play.undo", "play.redo", "level.next", "growth.show",
-                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss"]
+                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss",
+                                   "replay.start", "replay.step", "replay.stop", "settings.sound"]
+    /// The declared range of `settings.sound`: 0 off, 1 on (feature 517).
+    public static let soundRange: ClosedRange<Int> = 0...1
     /// The budget of a practice play: the kernel's maximum (`MyceliumArchitectMode.practiceBudget`, 24).
     public static let practiceBudget: Int = MyceliumArchitectMode.practiceBudget
     /// The level numbers of the catalog.
@@ -188,6 +226,12 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
     public private(set) var inspectedCell: MyceliumArchitectCell? = nil
     /// The view orbit, clamped (feature 514); presentation only — not in the digest, the snapshot payload or `==`.
     public private(set) var orbit: MyceliumArchitectViewOrbit = .authored
+    /// How many saved results the last restore dropped because they did not verify (feature 517); not in the digest,
+    /// the snapshot or `==`. 0 at an opening.
+    public private(set) var reconciliationDropped = 0
+    /// The player's sound choice (feature 517), set by `settings.sound`: in the snapshot (key `"sound"`) and `==`,
+    /// never in the digest; off at an opening, after a reset and in a migrated save.
+    public private(set) var soundOn = false
 
     /// What a reset restores (feature 515).
     struct Opening: Sendable {
@@ -475,18 +519,46 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number, the play, the progress, the mode and the tutorial step (not the shown pulse, the
-    /// quality tier, the opening level or the presentation state of feature 514).
+    /// Equal states: the level number, the play, the progress, the mode, the tutorial step and the sound choice (not
+    /// the shown pulse, the quality tier, the dropped count, the opening level or the presentation state of feature
+    /// 514).
     public static func == (lhs: MyceliumArchitectExperienceCore, rhs: MyceliumArchitectExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play && lhs.progress == rhs.progress
-            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial
+            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial && lhs.soundOn == rhs.soundOn
     }
 
     // MARK: Contract
 
-    /// Schema 2 with the step 1 → 2 (``migratedToSchemaTwo(_:)``); a payload that does not decode is refused.
+    /// Schema 3 with the steps 1 → 2 (``migratedToSchemaTwo(_:)``) and 2 → 3 (``migratedToSchemaThree(_:)``,
+    /// feature 517); a payload that does not decode is refused.
     public static var migrations: MigrationChain {
-        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) }])
+        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) },
+                                                             2: { payload in try migratedToSchemaThree(payload) }])
+    }
+
+    /// The schema-3 object of a schema-2 object (feature 517): every won result gains an empty `trace` and `verified`
+    /// false, and the sound choice is off.
+    ///
+    /// - Throws: ``MyceliumArchitectRestoreRefusal/damaged`` when `object` has no progress with a solved list.
+    public static func migratedToSchemaThree(_ object: [String: Any]) throws -> [String: Any] {
+        guard var progress = object["progress"] as? [String: Any], let solved = progress["solved"] as? [Any] else {
+            throw MyceliumArchitectRestoreRefusal.damaged
+        }
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any] else {
+                entries.append(entry)
+                continue
+            }
+            result["trace"] = [Any]()
+            result["verified"] = false
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var migrated: [String: Any] = object
+        migrated["progress"] = progress
+        migrated["sound"] = false
+        return migrated
     }
 
     /// The schema-2 object of a schema-1 object `{"level", "records"}` (feature 515): no won levels with levels 1 … the
@@ -531,6 +603,10 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         ExperienceControl(id: "mode.practice"),
         ExperienceControl(id: "mode.campaign"),
         ExperienceControl(id: "tutorial.dismiss"),
+        ExperienceControl(id: "replay.start", ranges: [declared(levelNumbers)]),
+        ExperienceControl(id: "replay.step"),
+        ExperienceControl(id: "replay.stop"),
+        ExperienceControl(id: "settings.sound", ranges: [declared(soundRange)]),
     ]
 
     /// `range` as the `Double` range a control declares.
@@ -538,8 +614,9 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The fifteen controls with their declared ranges (see the file header); `growth.run`, `play.undo`, `play.redo`,
-    /// `level.next`, `mode.practice`, `mode.campaign` and `tutorial.dismiss` take no values.
+    /// The nineteen controls with their declared ranges (see the file header); `growth.run`, `play.undo`, `play.redo`,
+    /// `level.next`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`, `replay.step` and `replay.stop` take no
+    /// values.
     public static var controls: [ExperienceControl] { declaredControls }
 
     /// The opening state of level `seed % 100 + 1`, in stage `playing` with the pulses run shown; no clock is read.
@@ -585,6 +662,10 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
                 return .rejected(.rule(code: MyceliumArchitectExperienceRule.notWhole))
             }
             values.append(whole)
+        }
+        // Feature 517: during a replay only the replay controls, `tutorial.dismiss`, `growth.show` and `settings.sound`.
+        if case .replay = mode, !Self.replayControls.contains(action.control) {
+            return .rejected(.rule(code: MyceliumArchitectExperienceRule.replay))
         }
         do throws(MyceliumArchitectError) {
             if let kernel = Self.kernelAction(action.control, values) {
@@ -632,6 +713,33 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
                     try open(number: levelNumber, mode: .practice)
                 case "mode.campaign":
                     try open(number: progress.isOpen(levelNumber) ? levelNumber : progress.frontier, mode: .campaign)
+                case "replay.start":
+                    // Feature 517: a verified result with a trace; during a replay this restarts it.
+                    guard canReplay(level: values[0]) else {
+                        return .rejected(.rule(code: MyceliumArchitectExperienceRule.noReplay))
+                    }
+                    try open(number: values[0], mode: .replay(level: values[0]))
+                    tutorial = .done
+                case "replay.step":
+                    guard case .replay(let level) = mode, let result = progress.solved[level], result.verified else {
+                        return .rejected(.rule(code: MyceliumArchitectExperienceRule.noReplay))
+                    }
+                    // Replay never undoes, so each trace action made exactly one nutrient, blocker, clear, seed, unseed
+                    // or run record (the fresh play's begin and tutorial records are not counted).
+                    let index: Int = replayPosition
+                    guard play.stage == .playing, index < result.trace.count else {
+                        return .rejected(.rule(code: MyceliumArchitectExperienceRule.replayEnd))
+                    }
+                    try play.apply(result.trace[index], expecting: play.fingerprint)
+                case "replay.stop":
+                    guard case .replay(let level) = mode else {
+                        return .rejected(.rule(code: MyceliumArchitectExperienceRule.noReplay))
+                    }
+                    try open(number: progress.isOpen(level) ? level : progress.frontier, mode: .campaign)
+                case "settings.sound":
+                    // Feature 517: the sound choice; the play, the shown pulse and the preview do not change.
+                    soundOn = values[0] == 1
+                    return .accepted
                 default:   // tutorial.dismiss: the play, the shown pulse and the preview do not change.
                     tutorial = tutorial.dismissed()
                     return .accepted
@@ -685,13 +793,62 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
     /// nothing). A won play is final, so a win is recorded once.
     private mutating func recordIfWon() {
         guard play.stage == .won else { return }
+        if case .replay = mode { return }
         progress.record(level: levelNumber, actionsSpent: MyceliumArchitectProgress.actionsSpent(play),
-                        certified: certifiedActionCount, mode: mode)
+                        certified: certifiedActionCount, mode: mode, trace: winningTrace)
+    }
+
+    /// The controls accepted during replay (feature 517): the replay controls, `tutorial.dismiss` and `growth.show`
+    /// (presentation) and `settings.sound`.
+    public static let replayControls: Set<String> = ["replay.start", "replay.step", "replay.stop", "tutorial.dismiss",
+                                                     "growth.show", "settings.sound"]
+
+    /// The winning trace of the current play (feature 517): its effective nutrient, blocker, clear, seed and unseed
+    /// actions in order, then the run (``MyceliumArchitectReconciliation/netTrace(_:)``), never an undo or a redo.
+    var winningTrace: [MyceliumArchitectAction] { MyceliumArchitectReconciliation.netTrace(play.records) }
+
+    /// The number of nutrient, blocker, clear, seed, unseed and run records among `records` (feature 517): in a
+    /// replay, the trace actions applied so far.
+    static func actionRecordCount(_ records: [MyceliumArchitectRecord]) -> Int {
+        var count: Int = 0
+        for record in records {
+            switch record.kind {
+            case .nutrient, .blocker, .clear, .seed, .unseed, .run: count += 1
+            case .undo, .redo, .begin, .dismissTutorial, .pause, .resume, .showResult: break
+            }
+        }
+        return count
+    }
+
+    /// Whether `replay.start` can start a replay of `level`: a verified result with a trace is stored for it (feature
+    /// 517). Reads only.
+    public func canReplay(level: Int) -> Bool {
+        guard let result = progress.solved[level] else { return false }
+        return result.verified && !result.trace.isEmpty
+    }
+
+    /// Whether the mode is a replay (feature 517).
+    public var isReplaying: Bool {
+        if case .replay = mode { return true }
+        return false
+    }
+
+    /// In a replay, the trace actions applied so far (0 … ``replayLength``); 0 outside a replay (feature 517).
+    public var replayPosition: Int {
+        guard isReplaying else { return 0 }
+        return Self.actionRecordCount(play.records)
+    }
+
+    /// In a replay, the length of the replayed trace (its arrangement actions and the run); 0 outside a replay
+    /// (feature 517).
+    public var replayLength: Int {
+        guard case .replay(let level) = mode else { return 0 }
+        return progress.solved[level]?.trace.count ?? 0
     }
 
     /// Back to the opening state the seed chose (levels 1 … the opening level open, none won, campaign mode, the
-    /// tutorial at its first step, the pulses run shown) with the presentation state at its defaults (feature 514);
-    /// the quality tier, which is not state, is kept.
+    /// tutorial at its first step, the pulses run shown, sound off — feature 517) with the presentation state at its
+    /// defaults (feature 514); the quality tier and the dropped count, which are not state, are kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = opening.play
@@ -700,6 +857,7 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         tutorial = opening.tutorial
         certifiedPlan = opening.certifiedPlan
         shownPulse = play.report.pulsesRun
+        soundOn = false
         resetPresentation()
     }
 
@@ -712,9 +870,10 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         }
     }
 
-    /// "r02-g22.mycelium-architect.v2", then the level number, the play's fingerprint (actions spent, blockers,
-    /// failure, level, nutrients, seeds, stage), the progress and the mode (their sorted JSON); never the tutorial
-    /// step, the shown pulse, the presentation state, the quality tier or a time.
+    /// "r02-g22.mycelium-architect.v3", then the level number, the play's fingerprint (actions spent, blockers,
+    /// failure, level, nutrients, seeds, stage), the progress (with its traces and verified flags) and the mode (their
+    /// sorted JSON); never the tutorial step, the shown pulse, the sound choice, the dropped count, the presentation
+    /// state, the quality tier or a time.
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
         builder.add(Self.digestDomain)
         builder.add(levelNumber)
@@ -728,7 +887,7 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
 
     // MARK: Snapshot
 
-    /// The payload's JSON form (schema 2); `tutorial` is absent in a migrated schema-1 payload.
+    /// The payload's JSON form (schema 3); `tutorial` is absent in a migrated schema-1 payload.
     private struct Payload: Codable {
         /// The level number.
         var level: Int
@@ -740,22 +899,29 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         var records: [MyceliumArchitectRecord]
         /// The tutorial step; nil in a migrated schema-1 payload.
         var tutorial: MyceliumArchitectTutorialStep?
+        /// The sound choice (feature 517); nil (off) in a payload written before schema 3.
+        var sound: Bool?
     }
 
-    /// The JSON object `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys and unescaped slashes.
+    /// The JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys and unescaped
+    /// slashes.
     public func snapshotPayload() throws -> Data {
         try Self.payloadEncoder().encode(Payload(level: levelNumber, mode: mode, progress: progress,
-                                                 records: play.records, tutorial: tutorial))
+                                                 records: play.records, tutorial: tutorial, sound: soundOn))
     }
 
-    /// The core of `payload` (schema 2): the records replayed on a fresh play of the saved level (the practice copy in
-    /// practice mode) with the saved progress, mode and tutorial step (the first step when absent), the pulses run
-    /// shown and the presentation state at its defaults; a reset returns to the opening state `seed` chooses.
+    /// The core of `payload` (schema 3): the records replayed on a fresh play of the saved level (the practice copy in
+    /// practice mode) with the saved progress (reconciled, feature 517: results that do not replay are dropped and
+    /// counted in ``reconciliationDropped``; the frontier as saved), mode, tutorial step (the first step when absent)
+    /// and sound choice (off when absent), the pulses run shown and the presentation state at its defaults; a saved
+    /// replay whose result was dropped or is not verified returns to campaign at that level (the frontier when it is
+    /// not open); a reset returns to the opening state `seed` chooses.
     ///
     /// - Throws: ``MyceliumArchitectRestoreRefusal`` for a damaged payload (invalid progress — a frontier or a won
-    ///   level outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, or a
-    ///   daily mode naming another level among them), a level number outside 1 … 100 or a level or trace the kernel
-    ///   refuses.
+    ///   level outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, a
+    ///   daily or replay mode naming another level, or a saved replay whose action records are not exactly the first
+    ///   actions of its level's verified trace among them), a level number outside 1 … 100 or a level or trace the
+    ///   kernel refuses. The caller keeps the refusal's reason for diagnostics (FR-R02G2207-009).
     public static func restore(payload: Data, seed: UInt64) throws -> MyceliumArchitectExperienceCore {
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw MyceliumArchitectRestoreRefusal.damaged
@@ -767,6 +933,28 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
         if case .daily(let daily) = decoded.mode, daily != decoded.level {
             throw MyceliumArchitectRestoreRefusal.damaged
         }
+        if case .replay(let replayed) = decoded.mode, replayed != decoded.level {
+            throw MyceliumArchitectRestoreRefusal.damaged
+        }
+        // Feature 517: a saved replay's nutrient, blocker, clear, seed, unseed and run records are exactly the first
+        // actions of its level's saved trace — in order, no undo or redo — or the payload is damaged.
+        if case .replay(let replayed) = decoded.mode, let saved = decoded.progress.solved[replayed], saved.verified {
+            var applied: [MyceliumArchitectAction] = []
+            for record in decoded.records {
+                switch record.kind {
+                case .nutrient, .blocker, .clear, .seed, .unseed, .run:
+                    guard let action = record.action else { throw MyceliumArchitectRestoreRefusal.damaged }
+                    applied.append(action)
+                case .undo, .redo:
+                    throw MyceliumArchitectRestoreRefusal.damaged
+                case .begin, .dismissTutorial, .pause, .resume, .showResult:
+                    continue
+                }
+            }
+            guard applied.count <= saved.trace.count, Array(saved.trace.prefix(applied.count)) == applied else {
+                throw MyceliumArchitectRestoreRefusal.damaged
+            }
+        }
         do throws(MyceliumArchitectError) {
             let certified: MyceliumArchitectGeneratedLevel = try generated(number: decoded.level)
             let play: MyceliumArchitectPlay = try MyceliumArchitectPlay.replay(
@@ -774,11 +962,20 @@ public struct MyceliumArchitectExperienceCore: ExperienceCore, Equatable {
             let tutorial: MyceliumArchitectTutorialStep = decoded.tutorial
                 ?? MyceliumArchitectTutorialStep.initial(level: decoded.level)
             let openingCore: MyceliumArchitectExperienceCore = try opening(number: levelNumber(forSeed: seed))
-            return MyceliumArchitectExperienceCore(levelNumber: decoded.level, play: play, progress: decoded.progress,
-                                                   mode: decoded.mode, tutorial: tutorial,
-                                                   certifiedPlan: arrangementPlan(of: certified),
-                                                   openingNumber: openingCore.openingNumber,
-                                                   opening: openingCore.opening)
+            // Feature 517: every saved result is checked by replaying its trace; the frontier stays as saved.
+            let reconciled: (progress: MyceliumArchitectProgress, dropped: Int) =
+                MyceliumArchitectReconciliation.reconcile(decoded.progress)
+            var core: MyceliumArchitectExperienceCore = MyceliumArchitectExperienceCore(
+                levelNumber: decoded.level, play: play, progress: reconciled.progress, mode: decoded.mode,
+                tutorial: tutorial, certifiedPlan: arrangementPlan(of: certified),
+                openingNumber: openingCore.openingNumber, opening: openingCore.opening)
+            core.reconciliationDropped = reconciled.dropped
+            core.soundOn = decoded.sound ?? false
+            // A replay whose result did not survive the check returns to campaign at that level (or the frontier).
+            if case .replay(let level) = decoded.mode, !core.canReplay(level: level) {
+                try core.open(number: core.progress.isOpen(level) ? level : core.progress.frontier, mode: .campaign)
+            }
+            return core
         } catch {
             throw MyceliumArchitectRestoreRefusal.kernel(error)
         }

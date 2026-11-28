@@ -46,6 +46,15 @@
 // refusal is `refused(code:)`: `rejection`, haptic `error`, the trigger the bare code; its sentence is the presenter's
 // refusal words (until now `MyceliumArchitectMirror.refusalText(code:)`, which forwards here) with the first letter
 // capitalised and a full stop. Integers only; no clock, no randomness.
+//
+// Feature 517 (R02-G22-07) T-R02G2207-003 (FR-R02G2207-004; clarifications Q2, Q4): the replay refusals have their words
+// ("There is no saved solution to replay for this level." for `r02-g22.no-replay`, "The replay is over." for
+// `r02-g22.replay-end`, "Stop the replay first." for `r02-g22.replay`); a `replay.step` adds one record to the same
+// play, so it is announced like the action it applies (case 2, the trigger that action's control), and `replay.start`
+// and `replay.stop` open a fresh play (case 1, mode "replay" or "campaign"); a replayed win claims no stars (replay
+// never awards them, `MyceliumArchitectMode.awardsStars`). The results a restore dropped are said once by
+// ``MyceliumArchitectFeedbackPlan/droppedText(_:)`` ("n saved results could not be checked and were removed.", "1 saved
+// result could not be checked and was removed.") as a `state` plan (``MyceliumArchitectFeedbackPlan/dropped(count:)``).
 import Foundation
 import VisualCoreSimulation
 
@@ -144,7 +153,8 @@ public struct MyceliumArchitectFeedbackPlan: Sendable, Equatable {
     /// "The next level could not be made." (`r02-g22.level`, `r02-g22.generation`), "That level is not open yet."
     /// (`r02-g22.locked`), "That date cannot be used." (`r02-g22.date`), "The column, row, direction and pulse must be
     /// whole numbers." (`r02-g22.not-whole`), "Only the pulses the growth has run can be shown." (`r02-g22.pulse`);
-    /// any other code (the kernel's `newer-schema`, `malformed`, `witness`, the engine's own codes such as
+    /// since feature 517 "There is no saved solution to replay for this level." (`r02-g22.no-replay`), "The replay is
+    /// over." (`r02-g22.replay-end`) and "Stop the replay first." (`r02-g22.replay`); any other code (the kernel's `newer-schema`, `malformed`, `witness`, the engine's own codes such as
     /// `action.out-of-range`) ``defaultRefusalText``.
     public static func refusalText(code: String) -> String {
         switch bareCode(code) {
@@ -162,8 +172,32 @@ public struct MyceliumArchitectFeedbackPlan: Sendable, Equatable {
         case MyceliumArchitectExperienceRule.notWhole:
             return "The column, row, direction and pulse must be whole numbers."
         case MyceliumArchitectExperienceRule.pulse: return "Only the pulses the growth has run can be shown."
+        // Feature 517: the replay refusals.
+        case MyceliumArchitectExperienceRule.noReplay: return "There is no saved solution to replay for this level."
+        case MyceliumArchitectExperienceRule.replayEnd: return "The replay is over."
+        case MyceliumArchitectExperienceRule.replay: return "Stop the replay first."
         default: return defaultRefusalText
         }
+    }
+
+    /// The trigger of the dropped-results announcement (feature 517).
+    public static let droppedTrigger: String = "reconciliation"
+
+    /// The words for `count` saved results a restore could not check and removed (feature 517, clarification Q2):
+    /// "n saved results could not be checked and were removed." ("1 saved result could not be checked and was
+    /// removed." for one); empty for 0 or fewer.
+    public static func droppedText(_ count: Int) -> String {
+        if count <= 0 { return "" }
+        if count == 1 { return "1 saved result could not be checked and was removed." }
+        return "\(count) saved results could not be checked and were removed."
+    }
+
+    /// The plan of `count` dropped results (feature 517): kind `state` with ``droppedText(_:)``, no haptic, trigger
+    /// ``droppedTrigger``; ``none`` for 0 or fewer.
+    public static func dropped(count: Int) -> MyceliumArchitectFeedbackPlan {
+        guard count > 0 else { return .none }
+        return MyceliumArchitectFeedbackPlan(text: droppedText(count), kind: .state, haptic: nil,
+                                             trigger: droppedTrigger)
     }
 
     /// The plan of a revealed hint (clarification Q1): kind `state` with the hint's words `text`, no haptic, trigger
@@ -187,7 +221,8 @@ public struct MyceliumArchitectFeedbackPlan: Sendable, Equatable {
             + "\(core.band)."
     }
 
-    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 515).
+    /// The name of a mode in a level announcement: "campaign", "practice", "daily" (feature 515) or "replay" (feature
+    /// 517).
     public static func modeName(_ mode: MyceliumArchitectMode) -> String {
         switch mode {
         case .campaign: "campaign"
@@ -276,8 +311,8 @@ public struct MyceliumArchitectFeedbackPlan: Sendable, Equatable {
     }
 
     /// The `outcome` plan of `core`'s ended play: the win with its actions spent (and stars against its
-    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice), haptic `success`; or
-    /// its `failureExplanation`, haptic `warning`.
+    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice or replay — feature 517),
+    /// haptic `success`; or its `failureExplanation`, haptic `warning`.
     static func outcomePlan(_ core: MyceliumArchitectExperienceCore,
                             trigger: String) -> MyceliumArchitectFeedbackPlan {
         let play: MyceliumArchitectPlay = core.play

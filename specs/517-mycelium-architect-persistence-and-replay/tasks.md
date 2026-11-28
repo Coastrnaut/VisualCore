@@ -38,7 +38,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 
 ## Phase 3: Stories 1 and 3 — save, migrate, replay (P1, P2)
 
-- [ ] T-R02G2207-003 [US1] [US2] [US3] Edit
+- [X] T-R02G2207-003 [US1] [US2] [US3] Edit — Verified 2026-11-28: 2026-11-28: host-2 exit=0 (swift test --filter MyceliumArchitect: 276 Swift Testing + 33 XCTest; schema 3, digest v3, migrations 1→3 and 2→3, reconciliation on restore, replay rules, sound setting; manifest regenerated; Q5 assertions updated in place)
   `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectExperienceCore.swift` (schema 3, migration 2 → 3
   "results with an empty trace and verified false, sound off" (1 → 2 is R02-G22-05's step), digest domain
   `"r02-g22.mycelium-architect.v3"` over the level, the play fingerprint, the progress with its traces and the mode (never

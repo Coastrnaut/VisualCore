@@ -12,6 +12,9 @@
 // of feature 511's play tests (9 × 5, root (1, 2), terminal (7, 2); seeded east the tip reaches the terminal, seeded
 // west it does not); level 1's certified plan is one action and it carries the tutorial; the daily level of
 // 2026-11-27 is 31. Explicit types, plain loops, no nested closure literals; each test well under 10 s; no clock.
+// Feature 517 (R02-G22-07) T-R02G2207-003 (clarifications Q2, Q4): the replay refusal codes have their sentences and the
+// mode name "replay"; a replay step is announced like the action it applies, replay start and stop like a fresh
+// opening, a replayed win claims no stars; the dropped-results sentence for one and for several results.
 import Foundation
 @testable import MyceliumArchitectCore
 import Testing
@@ -231,7 +234,8 @@ import VisualCoreSimulation
     @Test func refusalsOfEveryCodeAreOneSentenceBareAndPrefixed() throws {
         let codes: [String] = ["r02-g22.locked", "r02-g22.date", "r02-g22.action", "r02-g22.budget", "r02-g22.stage",
                                "r02-g22.stale", "r02-g22.level", "r02-g22.generation", "r02-g22.not-whole",
-                               "r02-g22.pulse", "r02-g22.malformed", "action.out-of-range", ""]
+                               "r02-g22.pulse", "r02-g22.no-replay", "r02-g22.replay-end", "r02-g22.replay",
+                               "r02-g22.malformed", "action.out-of-range", ""]
         let texts: [String] = [
             "That level is not open yet.",
             "That date cannot be used.",
@@ -244,6 +248,9 @@ import VisualCoreSimulation
             "The next level could not be made.",
             "The column, row, direction and pulse must be whole numbers.",
             "Only the pulses the growth has run can be shown.",
+            "There is no saved solution to replay for this level.",
+            "The replay is over.",
+            "Stop the replay first.",
             "That action is not available now.",
             "That action is not available now.",
             "That action is not available now.",
@@ -258,6 +265,9 @@ import VisualCoreSimulation
         #expect(MyceliumArchitectError.generation(3).reasonCode == codes[7])
         #expect(MyceliumArchitectExperienceRule.notWhole == codes[8])
         #expect(MyceliumArchitectExperienceRule.pulse == codes[9])
+        #expect(MyceliumArchitectExperienceRule.noReplay == codes[10])
+        #expect(MyceliumArchitectExperienceRule.replayEnd == codes[11])
+        #expect(MyceliumArchitectExperienceRule.replay == codes[12])
         #expect(Plan.rulePrefix == "action.rule.")
         #expect(Plan.defaultRefusalText == "That action is not available now.")
         for index in codes.indices {
@@ -318,6 +328,55 @@ import VisualCoreSimulation
         #expect(Plan.modeName(.campaign) == "campaign")
         #expect(Plan.modeName(.practice) == "practice")
         #expect(Plan.modeName(.daily(level: 31)) == "daily")
+        #expect(Plan.modeName(.replay(level: 31)) == "replay")
+    }
+
+    // MARK: Replay and reconciliation (feature 517)
+
+    @Test func aReplayIsAnnouncedLikeItsActionsAndItsWinClaimsNoStars() throws {
+        var core: Core = try Core.opening(number: 1)
+        let plan: [Action] = Core.arrangementPlan(of: try Core.generated(number: 1))
+        try #require(plan == [.seed(.east)])
+        var campaignStep: Core = core
+        let (control, values): (String, [Double]) = Self.input(plan[0])
+        let expectedStep: Plan = try Self.step(&campaignStep, control, values)
+        _ = try Self.step(&core, control, values)
+        _ = try Self.step(&core, "growth.run")
+        // Replay start: a fresh opening in mode replay, the tutorial done.
+        #expect(try Self.step(&core, "replay.start", [1])
+                == Plan(text: "Level 1, band 1, replay.", kind: .level, haptic: nil, trigger: "level"))
+        // A step: announced and felt like the seed it applies, its trigger that action's control.
+        let step: Plan = try Self.step(&core, "replay.step")
+        #expect(step == expectedStep && step.trigger == "root.seed" && step.haptic == .selection)
+        // The final step is the run: the win without stars.
+        #expect(try Self.step(&core, "replay.step")
+                == Plan(text: "Every terminal reached within the limits. Level won spending 1 action.",
+                        kind: .outcome, haptic: .success, trigger: "growth.run"))
+        // Refusals in replay read their sentences.
+        let ended: ActionResult = Self.apply(&core, "replay.step")
+        #expect(Plan.refused(code: ended.code).text == "The replay is over.")
+        let blocked: ActionResult = Self.apply(&core, "level.next")
+        #expect(Plan.refused(code: blocked.code) == Plan(text: "Stop the replay first.", kind: .rejection,
+                                                         haptic: .error, trigger: "r02-g22.replay"))
+        // Replay stop: campaign at the level, with its tutorial.
+        #expect(try Self.step(&core, "replay.stop")
+                == Plan(text: "Level 1, band 1, campaign. " + Self.placeText, kind: .level, haptic: nil,
+                        trigger: "level"))
+        let missing: ActionResult = Self.apply(&core, "replay.step")
+        #expect(Plan.refused(code: missing.code).text == "There is no saved solution to replay for this level.")
+        // The sound setting plans nothing.
+        let quiet: Core = core
+        _ = Self.apply(&core, "settings.sound", [1])
+        #expect(core.soundOn && Plan.after(old: quiet, new: core) == Plan.none)
+    }
+
+    @Test func droppedResultsAreSaidOnce() {
+        #expect(Plan.droppedText(1) == "1 saved result could not be checked and was removed.")
+        #expect(Plan.droppedText(3) == "3 saved results could not be checked and were removed.")
+        #expect(Plan.droppedText(0).isEmpty && Plan.droppedText(-1).isEmpty)
+        #expect(Plan.dropped(count: 2) == Plan(text: "2 saved results could not be checked and were removed.",
+                                               kind: .state, haptic: nil, trigger: Plan.droppedTrigger))
+        #expect(Plan.dropped(count: 0) == Plan.none)
     }
 
     // MARK: Nothing to say

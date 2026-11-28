@@ -15,7 +15,12 @@
 // `BinaryGardensExperienceCoreTests` and `BinaryGardensScenariosTests` (feature 503). Feature 515 (R02-G22-05)
 // T-R02G2205-004 (clarification Q5): schema 2 `{level, mode, progress, records, tutorial}` and digest v2, fifteen
 // controls, `level.next` to the next open level (no wrap; `r02-g22.locked` when none); the progression itself is tested
-// in `MyceliumArchitectProgressionCoreTests`.
+// in `MyceliumArchitectProgressionCoreTests`. Feature 517 (R02-G22-07) T-R02G2207-003 (clarification Q5): schema 3
+// `{level, mode, progress, records, sound, tutorial}` and digest v3, nineteen controls; a win records its effective
+// trace (digested); the replay controls and their codes (`r02-g22.no-replay`, `r02-g22.replay-end`, `r02-g22.replay`);
+// a replay saved mid-way restores while a changed, reordered or undo-carrying one is refused `damaged`; reconciliation
+// on restore (dropped results counted, never digested or compared, a replay whose result is gone back to campaign);
+// the sound setting (saved and compared, not digested); migrations 2 → 3 and 1 → 3. Seed 2_517.
 import Foundation
 @testable import MyceliumArchitectCore
 import Testing
@@ -73,12 +78,12 @@ private let builtManifest: ScenarioManifest = MyceliumArchitectExperienceCore.ma
     /// The values of `cell`.
     static func values(_ cell: Cell) -> [Double] { [Double(cell.column), Double(cell.row)] }
 
-    @Test func theFifteenControlsAreDeclaredWithTheirRanges() {
+    @Test func theNineteenControlsAreDeclaredWithTheirRanges() {
         var ids: [String] = []
         for control in Core.controls { ids.append(control.id) }
-        #expect(ids == Core.actionIDs && ids.count == 15)
-        #expect(Core.experienceID == "r02-g22.mycelium-architect" && Core.schemaVersion == 2)
-        #expect(Core.digestDomain == "r02-g22.mycelium-architect.v2")
+        #expect(ids == Core.actionIDs && ids.count == 19)
+        #expect(Core.experienceID == "r02-g22.mycelium-architect" && Core.schemaVersion == 3)
+        #expect(Core.digestDomain == "r02-g22.mycelium-architect.v3")
         for control in Core.controls {
             switch control.id {
             case "cell.nutrient", "cell.blocker", "cell.clear":
@@ -87,8 +92,10 @@ private let builtManifest: ScenarioManifest = MyceliumArchitectExperienceCore.ma
                 #expect(control.ranges == [0...7], "\(control.id)")
             case "growth.show":
                 #expect(control.ranges == [0...128], "\(control.id)")
-            case "level.select":
+            case "level.select", "replay.start":
                 #expect(control.ranges == [1...100], "\(control.id)")
+            case "settings.sound":
+                #expect(control.ranges == [0...1], "\(control.id)")
             case "mode.daily":
                 #expect(control.ranges == [1...9999, 1...12, 1...31], "\(control.id)")
             default:
@@ -303,7 +310,8 @@ private let builtManifest: ScenarioManifest = MyceliumArchitectExperienceCore.ma
         #expect(digests.count > 20, "the samples cover many states: \(digests.count)")
     }
 
-    /// The fields of a schema-2 payload after its level number: campaign mode, level 1 open, no records (feature 515).
+    /// The fields of a schema-3 payload after its level number: campaign mode, level 1 open, no records (feature 515;
+    /// the sound key absent reads as off, feature 517).
     static let restOfPayload: String = ",\"mode\":{\"mode\":\"campaign\"},"
         + "\"progress\":{\"frontier\":1,\"solved\":[]},\"records\":[]}"
 
@@ -316,7 +324,7 @@ private let builtManifest: ScenarioManifest = MyceliumArchitectExperienceCore.ma
         core = Self.accepted(core, "growth.show", [0])
         let payload: Data = try core.snapshotPayload()
         let object: [String: Any] = try #require(try JSONSerialization.jsonObject(with: payload) as? [String: Any])
-        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "tutorial"])
+        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "sound", "tutorial"])
         let restored: Core = try Core.restore(payload: payload, seed: Self.seed)
         let restoredDigest: String = try digest(of: restored)
         let savedDigest: String = try digest(of: core)
@@ -388,6 +396,348 @@ private let builtManifest: ScenarioManifest = MyceliumArchitectExperienceCore.ma
         #expect(MyceliumArchitectGenerator.digest(levels) == pinnedCatalogDigest)
         #expect(Core.levelNumber(forSeed: 0) == 1 && Core.levelNumber(forSeed: 2_513) == 14)
         #expect(throws: MyceliumArchitectError.level("number")) { _ = try Core.level(number: 0) }
+    }
+
+    // MARK: Feature 517 — traces, replay, reconciliation on restore, the sound setting, migrations 1 → 3 and 2 → 3
+
+    /// The seed of feature 517's tests (restores and resets).
+    static let replaySeed: UInt64 = 2_517
+
+    /// The control and values of kernel action `action`.
+    static func input(_ action: MyceliumArchitectAction) -> (control: String, values: [Double]) {
+        switch action {
+        case .nutrient(let cell): return ("cell.nutrient", values(cell))
+        case .blocker(let cell): return ("cell.blocker", values(cell))
+        case .clear(let cell): return ("cell.clear", values(cell))
+        case .seed(let direction): return ("root.seed", [Double(direction.rawValue)])
+        case .unseed(let direction): return ("root.unseed", [Double(direction.rawValue)])
+        case .run: return ("growth.run", [])
+        }
+    }
+
+    /// `core` after kernel action `action`, which must be accepted.
+    static func accepted(_ core: Core, _ action: MyceliumArchitectAction) -> Core {
+        let pair: (control: String, values: [Double]) = input(action)
+        return accepted(core, pair.control, pair.values)
+    }
+
+    /// The certified plan's arrangement actions of level `number` (the run excluded).
+    static func plan(_ number: Int) throws -> [MyceliumArchitectAction] {
+        Core.arrangementPlan(of: try Core.generated(number: number))
+    }
+
+    /// `core` after the certified plan of its level and the run (a win).
+    static func won(_ core: Core) throws -> Core {
+        var next: Core = core
+        let steps: [MyceliumArchitectAction] = try plan(core.levelNumber) + [.run]
+        for step in steps { next = accepted(next, step) }
+        #expect(next.play.stage == .won, "level \(core.levelNumber) won")
+        return next
+    }
+
+    /// The JSON object of `core`'s snapshot payload.
+    static func object(_ core: Core) throws -> [String: Any] {
+        try #require(try JSONSerialization.jsonObject(with: core.snapshotPayload()) as? [String: Any])
+    }
+
+    /// The sorted JSON data of `object`.
+    static func data(_ object: [String: Any]) throws -> Data {
+        try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+    }
+
+    /// `object` in mode `replay(level)`.
+    static func inReplay(_ object: [String: Any], level: Int) -> [String: Any] {
+        var changed: [String: Any] = object
+        changed["mode"] = ["level": level, "mode": "replay"] as [String: Any]
+        return changed
+    }
+
+    /// `object` with the saved result of `level` changed by `fields` (a key mapped to NSNull is removed).
+    static func withResult(_ object: [String: Any], level: Int, fields: [String: Any]) throws -> [String: Any] {
+        var progress: [String: Any] = try #require(object["progress"] as? [String: Any])
+        let solved: [Any] = try #require(progress["solved"] as? [Any])
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any], result["level"] as? Int == level else {
+                entries.append(entry)
+                continue
+            }
+            for (key, value) in fields {
+                if value is NSNull { result[key] = nil } else { result[key] = value }
+            }
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var changed: [String: Any] = object
+        changed["progress"] = progress
+        return changed
+    }
+
+    /// `object` with one more saved result `result` (level, actions spent and stars, no trace).
+    static func addingResult(_ object: [String: Any], _ result: [String: Any]) throws -> [String: Any] {
+        var progress: [String: Any] = try #require(object["progress"] as? [String: Any])
+        var solved: [Any] = try #require(progress["solved"] as? [Any])
+        solved.append(result)
+        progress["solved"] = solved
+        var changed: [String: Any] = object
+        changed["progress"] = progress
+        return changed
+    }
+
+    @Test func aWinRecordsItsEffectiveTraceAndTheDigestCoversIt() throws {
+        // Level 1: a nutrient placed and undone, then the certified seed and the run: actions spent 2, trace seed, run.
+        let opening: Core = try Self.core(1)
+        let sites: [Cell] = try #require(opening.play.level.sites)
+        var core: Core = Self.accepted(opening, "cell.nutrient", Self.values(sites[0]))
+        core = Self.accepted(core, "play.undo")
+        core = try Self.won(core)
+        let result: MyceliumArchitectProgress.Result = try #require(core.progress.solved[1])
+        #expect(result.trace == [.seed(.east), .run] && result.verified && result.actionsSpent == 2)
+        #expect(result.stars == 2 && MyceliumArchitectReconciliation.verifies(level: 1, result: result))
+        #expect(core.canReplay(level: 1) && !core.canReplay(level: 2) && !core.isReplaying)
+        #expect(core.replayPosition == 0 && core.replayLength == 0 && core.winningTrace == result.trace)
+        // The digest covers the trace: the same progress without it digests differently.
+        let untraced: [String: Any] = try Self.withResult(try Self.object(core), level: 1,
+                                                          fields: ["trace": NSNull(), "verified": NSNull()])
+        let plain: Core = try Core.restore(payload: try Self.data(untraced), seed: Self.replaySeed)
+        #expect(plain.progress.solved[1] == MyceliumArchitectProgress.Result(actionsSpent: 2, stars: 2))
+        #expect(!plain.canReplay(level: 1) && plain.reconciliationDropped == 0 && plain != core)
+        #expect(try digest(of: plain) != digest(of: core))
+        // A practice win records nothing.
+        let practice: Core = try Self.won(Self.accepted(opening, "mode.practice"))
+        #expect(practice.progress.solved.isEmpty)
+    }
+
+    @Test func theReplayControlsFollowTheirRules() throws {
+        let opening: Core = try Self.core(1)
+        let noReplay: String = "action.rule.r02-g22.no-replay"
+        let replayEnd: String = "action.rule.r02-g22.replay-end"
+        let inReplay: String = "action.rule.r02-g22.replay"
+        // Without a verified traced result, and outside replay.
+        #expect(try Self.code(opening, "replay.start", [1]) == noReplay)
+        #expect(try Self.code(opening, "replay.step") == noReplay)
+        #expect(try Self.code(opening, "replay.stop") == noReplay)
+        #expect(try Self.code(opening, "replay.start", [1.5]) == "action.rule.r02-g22.not-whole")
+        #expect(try Self.code(opening, "replay.start", [0]) == "action.out-of-range")
+        #expect(try Self.code(opening, "replay.start", [101]) == "action.out-of-range")
+        let counted: [(String, [Double])] = [("replay.start", []), ("replay.start", [1, 1]), ("replay.step", [1]),
+                                             ("replay.stop", [1]), ("settings.sound", []), ("settings.sound", [1, 1])]
+        for (control, values) in counted {
+            #expect(try Self.code(opening, control, values) == "action.wrong-value-count", "\(control) \(values)")
+        }
+        // Level 1 won with a detour, then replayed: a fresh play, tutorial done, the pulses run shown.
+        let sites: [Cell] = try #require(opening.play.level.sites)
+        let won: Core = try Self.won(Self.accepted(Self.accepted(opening, "cell.nutrient", Self.values(sites[0])),
+                                                   "play.undo"))
+        let progress: MyceliumArchitectProgress = won.progress
+        var replay: Core = Self.accepted(won, "replay.start", [1])
+        #expect(replay.mode == .replay(level: 1) && replay.isReplaying && replay.tutorial == .done)
+        #expect(replay.levelNumber == 1 && replay.play.actionsSpent == 0 && replay.play.stage == .playing)
+        #expect(replay.play.level == (try Core.level(number: 1)), "the campaign budget")
+        #expect(replay.shownPulse == replay.play.report.pulsesRun && replay.outcome == nil)
+        #expect(replay.replayPosition == 0 && replay.replayLength == 2 && replay.progress == progress)
+        // Every other action is refused, except tutorial.dismiss, growth.show and settings.sound.
+        let refused: [(String, [Double])] = [
+            ("cell.nutrient", Self.values(sites[0])), ("cell.blocker", Self.values(sites[1])),
+            ("cell.clear", Self.values(sites[0])), ("root.seed", [2]), ("root.unseed", [2]), ("growth.run", []),
+            ("play.undo", []), ("play.redo", []), ("level.next", []), ("level.select", [1]),
+            ("mode.daily", [2026, 11, 27]), ("mode.practice", []), ("mode.campaign", []),
+        ]
+        for (control, values) in refused {
+            #expect(try Self.code(replay, control, values) == inReplay, "\(control) \(values)")
+        }
+        replay = Self.accepted(replay, "tutorial.dismiss")
+        replay = Self.accepted(replay, "settings.sound", [1])
+        #expect(replay.soundOn && replay.isReplaying)
+        replay = Self.accepted(replay, "growth.show", [0])
+        #expect(replay.shownPulse == 0)
+        // A step applies the next trace action and shows the pulses run.
+        replay = Self.accepted(replay, "replay.step")
+        #expect(replay.play.arrangement.seeds == [.east] && replay.replayPosition == 1)
+        #expect(replay.shownPulse == replay.play.report.pulsesRun && replay.play.report.pulsesRun > 0)
+        replay = Self.accepted(replay, "growth.show", [1])
+        #expect(replay.shownPulse == 1)
+        // The final step is the run: won, recorded nowhere.
+        replay = Self.accepted(replay, "replay.step")
+        #expect(replay.play.stage == .won && replay.replayPosition == 2 && replay.progress == progress)
+        #expect(replay.outcome?.code == Core.wonCode && replay.shownPulse == replay.play.report.pulsesRun)
+        #expect(try Self.code(replay, "replay.step") == replayEnd)
+        // replay.start during a replay restarts it.
+        let restarted: Core = Self.accepted(replay, "replay.start", [1])
+        #expect(restarted.replayPosition == 0 && restarted.play.stage == .playing)
+        #expect(restarted.mode == .replay(level: 1))
+        // replay.stop returns to campaign at that level, fresh, with the level's tutorial.
+        let stopped: Core = Self.accepted(replay, "replay.stop")
+        #expect(stopped.mode == .campaign && stopped.levelNumber == 1 && stopped.play.actionsSpent == 0)
+        #expect(stopped.tutorial == MyceliumArchitectTutorialStep.initial(level: 1) && stopped.progress == progress)
+        #expect(!stopped.isReplaying && stopped.replayLength == 0 && stopped.soundOn)
+        // A daily win of a level that is not open: replay.stop goes to the frontier.
+        var daily: Core = Self.accepted(opening, "mode.daily", [2026, 11, 27])
+        let dailyLevel: Int = daily.levelNumber
+        #expect(dailyLevel == 31 && !daily.progress.isOpen(dailyLevel))
+        daily = try Self.won(daily)
+        #expect(daily.canReplay(level: dailyLevel))
+        let dailyReplay: Core = Self.accepted(daily, "replay.start", [Double(dailyLevel)])
+        let dailyPlan: [MyceliumArchitectAction] = try Self.plan(dailyLevel)
+        #expect(dailyReplay.mode == .replay(level: dailyLevel) && dailyReplay.replayLength == dailyPlan.count + 1)
+        let back: Core = Self.accepted(dailyReplay, "replay.stop")
+        #expect(back.mode == .campaign && back.levelNumber == back.progress.frontier && back.levelNumber == 1)
+    }
+
+    @Test func aReplaySavedMidwayRestoresAndAChangedOneIsRefusedDamaged() throws {
+        // A level whose certified plan has at least two actions.
+        let number: Int = 41
+        let actions: [MyceliumArchitectAction] = try Self.plan(number)
+        try #require(actions.count >= 2 && actions[0] != actions[1])
+        let won: Core = try Self.won(try Self.core(number))
+        var replay: Core = Self.accepted(won, "replay.start", [Double(number)])
+        replay = Self.accepted(replay, "replay.step")
+        replay = Self.accepted(replay, "settings.sound", [1])
+        // Saved mid-way: restored as it was, the pulses run shown, nothing dropped.
+        let restored: Core = try Core.restore(payload: try replay.snapshotPayload(), seed: Self.replaySeed)
+        #expect(restored == replay && restored.replayPosition == 1 && restored.isReplaying)
+        #expect(restored.reconciliationDropped == 0 && restored.soundOn)
+        #expect(try digest(of: restored) == digest(of: replay))
+        let resumed: Core = Self.accepted(restored, "replay.step")
+        let twoActions: Core = Self.accepted(Self.accepted(try Self.core(number), actions[0]), actions[1])
+        #expect(resumed.replayPosition == 2 && resumed.play.arrangement == twoActions.play.arrangement)
+        // A changed replay (another action first), a reordered one and one carrying an undo are damaged.
+        let campaign: Core = Self.accepted(won, "level.select", [Double(number)])
+        let sites: [Cell] = try #require(campaign.play.level.sites)
+        var changedPlay: Core = campaign
+        for site in sites where changedPlay.play.actionsSpent == 0 {
+            var probe: Core = changedPlay
+            let attempt: ActionResult = probe.apply(ExperienceAction(control: "cell.nutrient",
+                                                                     values: Self.values(site), step: 0))
+            if attempt.isAccepted && probe.play.records.last?.action != actions[0] { changedPlay = probe }
+        }
+        try #require(changedPlay.play.actionsSpent == 1)
+        let reordered: Core = Self.accepted(Self.accepted(campaign, actions[1]), actions[0])
+        let undone: Core = Self.accepted(Self.accepted(Self.accepted(campaign, actions[0]), "play.undo"),
+                                         "play.redo")
+        let tampered: [Core] = [changedPlay, reordered, undone]
+        for core in tampered {
+            let payload: Data = try Self.data(Self.inReplay(try Self.object(core), level: number))
+            #expect(throws: MyceliumArchitectRestoreRefusal.damaged) {
+                _ = try Core.restore(payload: payload, seed: Self.replaySeed)
+            }
+        }
+        // A replay naming another level than the saved one is damaged.
+        let otherLevel: Data = try Self.data(Self.inReplay(try Self.object(replay), level: number - 1))
+        #expect(throws: MyceliumArchitectRestoreRefusal.damaged) {
+            _ = try Core.restore(payload: otherLevel, seed: Self.replaySeed)
+        }
+    }
+
+    @Test func restoreReconcilesTheSavedResults() throws {
+        let won: Core = try Self.won(try Self.core(1))
+        let honest: [String: Any] = try Self.addingResult(try Self.object(won),
+                                                          ["level": 5, "actionsSpent": 4, "stars": 1])
+        // An honest save keeps everything; the untraced, unverified result of level 5 is kept unverified.
+        let kept: Core = try Core.restore(payload: try Self.data(honest), seed: Self.replaySeed)
+        #expect(kept.reconciliationDropped == 0 && kept.progress.solved.count == 2 && kept.canReplay(level: 1))
+        #expect(kept.progress.solved[5] == MyceliumArchitectProgress.Result(actionsSpent: 4, stars: 1))
+        // Edited results that do not replay are dropped and counted; the frontier stays as saved.
+        let runOnly: Any = try JSONSerialization.jsonObject(
+            with: try Core.payloadEncoder().encode([MyceliumArchitectAction.run]))
+        let edits: [[String: Any]] = [
+            ["stars": 2],                                                          // stars against the rule
+            ["trace": runOnly],                                                    // a failing run
+            ["trace": NSNull()],                                                   // verified, without a trace
+        ]
+        for fields in edits {
+            let edited: [String: Any] = try Self.withResult(honest, level: 1, fields: fields)
+            let restored: Core = try Core.restore(payload: try Self.data(edited), seed: Self.replaySeed)
+            #expect(restored.reconciliationDropped == 1 && restored.progress.solved[1] == nil, "\(fields)")
+            #expect(restored.progress.frontier == won.progress.frontier && restored.progress.solved[5] != nil)
+            // The dropped count is neither digested nor part of ==: equal to the save without that result.
+            var without: [String: Any] = honest
+            var progress: [String: Any] = try #require(without["progress"] as? [String: Any])
+            progress["solved"] = [["level": 5, "actionsSpent": 4, "stars": 1]]
+            without["progress"] = progress
+            let clean: Core = try Core.restore(payload: try Self.data(without), seed: Self.replaySeed)
+            #expect(clean.reconciliationDropped == 0 && restored == clean, "\(fields)")
+            #expect(try digest(of: restored) == digest(of: clean), "\(fields)")
+        }
+        // A saved replay whose result is dropped returns to campaign at that level (open: frontier 2).
+        let replayStarted: Core = Self.accepted(won, "replay.start", [1])
+        let badReplay: [String: Any] = try Self.withResult(try Self.object(replayStarted), level: 1,
+                                                           fields: ["stars": 2])
+        let returned: Core = try Core.restore(payload: try Self.data(badReplay), seed: Self.replaySeed)
+        #expect(returned.mode == .campaign && returned.levelNumber == 1 && returned.reconciliationDropped == 1)
+        #expect(!returned.isReplaying && returned.play.actionsSpent == 0)
+        // A saved replay of an unverified result (never replayable) returns to campaign, the frontier when not open.
+        let unverified: [String: Any] = try Self.withResult(try Self.object(replayStarted), level: 1,
+                                                            fields: ["trace": NSNull(), "verified": NSNull()])
+        var closed: [String: Any] = unverified
+        var closedProgress: [String: Any] = try #require(closed["progress"] as? [String: Any])
+        closedProgress["frontier"] = 1
+        closed["progress"] = closedProgress
+        let toCampaign: Core = try Core.restore(payload: try Self.data(closed), seed: Self.replaySeed)
+        #expect(toCampaign.mode == .campaign && toCampaign.levelNumber == 1 && toCampaign.reconciliationDropped == 0)
+    }
+
+    @Test func theSoundSettingIsSavedAndComparedButNotDigested() throws {
+        let opening: Core = try Self.core(1)
+        #expect(!opening.soundOn)
+        let shown: Core = Self.accepted(opening, "growth.show", [0])
+        let on: Core = Self.accepted(shown, "settings.sound", [1])
+        #expect(on.soundOn && on != shown && on.shownPulse == 0 && on.play == shown.play)
+        #expect(try digest(of: on) == digest(of: shown))
+        let text: String = String(decoding: try on.snapshotPayload(), as: UTF8.self)
+        #expect(text.contains(",\"sound\":true,"))
+        #expect(Set(try Self.object(on).keys) == ["level", "mode", "progress", "records", "sound", "tutorial"])
+        let restored: Core = try Core.restore(payload: try on.snapshotPayload(), seed: Self.replaySeed)
+        #expect(restored.soundOn && restored == on)
+        let off: Core = Self.accepted(on, "settings.sound", [0])
+        #expect(!off.soundOn && off == shown)
+        #expect(try Self.code(on, "settings.sound", [0.5]) == "action.rule.r02-g22.not-whole")
+        #expect(try Self.code(on, "settings.sound", [2]) == "action.out-of-range")
+        #expect(try Self.code(on, "settings.sound", [-1]) == "action.out-of-range")
+        var reset: Core = on
+        reset.reset()
+        #expect(!reset.soundOn)
+        // A payload without the key (before schema 3) restores with the sound off.
+        var object: [String: Any] = try Self.object(on)
+        object["sound"] = nil
+        let silent: Core = try Core.restore(payload: try Self.data(object), seed: Self.replaySeed)
+        #expect(!silent.soundOn && silent == shown)
+    }
+
+    @Test func schemaTwoAndSchemaOnePayloadsMigrateToSchemaThree() throws {
+        // 2 → 3: a schema-2 object (results without trace or verified, no sound) gains empty traces, verified false
+        // and sound off; restored, the results are kept unverified and nothing is dropped.
+        let won: Core = try Self.won(try Self.core(1))
+        var schemaTwo: [String: Any] = try Self.withResult(try Self.object(won), level: 1,
+                                                           fields: ["trace": NSNull(), "verified": NSNull()])
+        schemaTwo["sound"] = nil
+        let migrated: [String: Any] = try Core.migratedToSchemaThree(schemaTwo)
+        let chained: [String: Any] = try Core.migrations.migrate(schemaTwo, from: 2)
+        #expect(try Self.data(migrated) == Self.data(chained))
+        #expect(migrated["sound"] as? Bool == false)
+        let progress: [String: Any] = try #require(migrated["progress"] as? [String: Any])
+        let solved: [Any] = try #require(progress["solved"] as? [Any])
+        let entry: [String: Any] = try #require(solved.first as? [String: Any])
+        #expect((entry["trace"] as? [Any])?.isEmpty == true && entry["verified"] as? Bool == false)
+        let restored: Core = try Core.restore(payload: try Self.data(migrated), seed: Self.replaySeed)
+        #expect(!restored.soundOn && restored.reconciliationDropped == 0 && !restored.canReplay(level: 1))
+        #expect(restored.progress.solved[1] == MyceliumArchitectProgress.Result(
+            actionsSpent: won.progress.solved[1]?.actionsSpent ?? 0, stars: 3))
+        #expect(restored.progress.frontier == 2 && restored.play == won.play)
+        #expect(throws: MyceliumArchitectRestoreRefusal.damaged) { try Core.migratedToSchemaThree(["level": 1]) }
+        #expect(throws: MyceliumArchitectRestoreRefusal.damaged) {
+            try Core.migratedToSchemaThree(["progress": ["frontier": 1] as [String: Any]])
+        }
+        // 1 → 3 through the chain: levels 1 … n open, nothing won, campaign, sound off.
+        let played: Core = Self.accepted(try Self.core(3), try #require(try Self.plan(3).first))
+        let records: Any = try JSONSerialization.jsonObject(with: try Core.payloadEncoder().encode(played.play.records))
+        let schemaOne: [String: Any] = ["level": 3, "records": records]
+        let fromOne: [String: Any] = try Core.migrations.migrate(schemaOne, from: 1)
+        #expect(fromOne["sound"] as? Bool == false)
+        let restoredOne: Core = try Core.restore(payload: try Self.data(fromOne), seed: Self.replaySeed)
+        #expect(restoredOne.play == played.play && restoredOne.progress.frontier == 3)
+        #expect(restoredOne.progress.solved.isEmpty && !restoredOne.soundOn && restoredOne.mode == .campaign)
+        #expect(try digest(of: restoredOne) == digest(of: played))
     }
 
     #if DEBUG || VISUALCORE_AUTOMATION

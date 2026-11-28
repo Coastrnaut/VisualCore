@@ -10,7 +10,8 @@
 // cursor, direction and pulse stay inside the level's ranges; and a refused action is named in words with or without
 // the engine's `action.rule.` prefix. iOS only, as the target. Feature 515 (R02-G22-05) T-R02G2205-004 (clarification
 // Q5): fifteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`
-// added) and schema 2.
+// added) and schema 2. Feature 517 (R02-G22-07) T-R02G2207-003 (clarification Q5): nineteen declared actions
+// (`replay.start`, `replay.step`, `replay.stop`, `settings.sound` added) and schema 3.
 #if os(iOS)
 import Foundation
 import MyceliumArchitectCore
@@ -27,12 +28,12 @@ import VisualCoreExperienceHost
         #expect(MyceliumArchitectExperienceCore.experienceID == "r02-g22.mycelium-architect")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 2 (feature 515), three tiers, the five-colour
-    /// palette.
+    /// The registration's content facts: 100 certified levels, schema 3 (since feature 517), three tiers, the
+    /// five-colour palette.
     @Test func theRegistrationFactsHold() {
         #expect(MyceliumArchitectExperienceCore.levelNumbers == 1...100)
         #expect(MyceliumArchitectExperienceCore.certifiedCandidates.count == 100)
-        #expect(MyceliumArchitectExperienceCore.schemaVersion == 2)
+        #expect(MyceliumArchitectExperienceCore.schemaVersion == 3)
         var names: [String] = []
         for level in MyceliumArchitectExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -47,7 +48,8 @@ import VisualCoreExperienceHost
         #expect(ids == MyceliumArchitectExperienceCore.actionIDs)
         #expect(ids == ["cell.nutrient", "cell.blocker", "cell.clear", "root.seed", "root.unseed", "growth.run",
                         "play.undo", "play.redo", "level.next", "growth.show", "level.select", "mode.daily",
-                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"])
     }
 
     /// The presenter's quality levels are as many as the Core's `qualityTiers` and equal the names of its
