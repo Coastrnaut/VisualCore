@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "MyceliumArchitectRegressionGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter MyceliumArchitectRegressionGoldenTests",
+  "elapsed_seconds": 7.97,
+  "exit_code": 0,
+  "finished": "2026-11-28T16:17:11+00:00",
+  "gate": "R02-G22-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G22-08.host-2.log",
+  "log_sha256": "1c3a05089c3d71db0cf2bc115fa52bae0a7fc87b0a78607639ac652d70f29902",
+  "name": "host-2",
+  "started": "2026-11-28T16:17:03+00:00",
+  "timed_out": false
+}

@@ -41,7 +41,7 @@ Features 514 … 517 (R02-G22-04 … 07) are recorded, so the golden baseline is
   name; JSON with sorted keys; SHA-256"; manifest; compare with the one-quantum fallback and the pinned-digest
   self-check), generate `Packages/ExperiencesRound02/MyceliumArchitect/golden-frames.json` (schema 1) with `MYCELIUM_ARCHITECT_WRITE_GOLDEN=1`, and add
   `MyceliumArchitectGolden` to `RELEASE_FORBIDDEN` in `scripts/release_check.py`
-- [ ] T-R02G2208-004 [P] [US2] Create `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectRegressionGoldenTests.swift` (agent C: every frame's
+- [X] T-R02G2208-004 [P] [US2] Create `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectRegressionGoldenTests.swift` (agent C: every frame's — Verified 2026-11-28: 2026-11-28: host-2 exit=0 (MyceliumArchitectRegressionGoldenTests: 13 tests; full filter 300 Swift Testing + 33 XCTest pass)
   recomputed description matches its pinned one; each pinned digest equals the digest of its pinned description; a
   moved position beyond a quantum, a changed colour, material entry or count, a missing frame, an unknown frame, schema
   ≠ 1 and a hand-edited description all fail naming the frame and the first differing value; the file is rewritten only
