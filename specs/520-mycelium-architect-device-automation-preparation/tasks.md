@@ -30,7 +30,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G22-05 …
 
 ## Phase 3: Story 2 — a person can follow the plan (P2)
 
-- [ ] T-R02G2210-004 [P] [US2] Create `docs/apps/mycelium-architect/device-campaign.md` (agent B, modelled on
+- [X] T-R02G2210-004 [P] [US2] Create `docs/apps/mycelium-architect/device-campaign.md` (agent B, modelled on — Verified 2026-11-28: 2026-11-28: device-campaign.md installed (agent B draft; MYC-D4 pass extended by the lead in both files); lead review by script: ids MYC-D1 … MYC-D8, titles, devices D1/D2/D3, gating (MYC-D6 non-gating) and status equal the definition; docs exit=0
   `docs/apps/binary-gardens/device-campaign.md`, read against the gestures of feature 514: devices and order, D3 on
   iPadOS 26.5 never updated, owner actions as BLOCKED_OWNER_ACTION, every row MYC-D1 … MYC-D8 with devices, procedure,
   pass condition and "pending device campaign", no number claimed, the stress session only in the device campaign);
