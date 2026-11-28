@@ -109,3 +109,10 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
 012. 011 stays open until device testing. Shared files (Package.swift, presenter, scene, controls, render and teaching
 tests, docs) stay with the lead. MVP: Stories 1 and 2. Requirement coverage: FR-001/005 → 005; FR-002/003 → 003, 005;
 FR-004 → 004, 005; FR-006 → 004, 005; FR-007 → 004, 005; FR-008 → 003, 005; FR-009 → 005 … 010.
+
+## Phase 5: Convergence
+
+- [ ] T-R02G2206-013 State in `docs/architecture/mycelium-architect.md` that the lights settle at once when a frame's
+  time is equal to or earlier than the last frame's (an off-screen still drawn after live frames, or two stills at one
+  time), so stills never show a half-finished fade, per spec Clarifications Q2 (unrequested: a rule beyond the eased
+  stepping, kept for the still-frame tests)
