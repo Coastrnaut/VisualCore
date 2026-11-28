@@ -8,6 +8,12 @@
 // equal to the cell centres and inside the view; the camera holding the box with a margin of at least 5 % for aspects
 // 0.4 … 2.5 and a zero-size view handled; tiers differing only in tessellation, fuzz, spores and glow; the shown pulse
 // changing only the pulse-dependent parts; each failure kind marked on a failed play only. Explicit types, plain loops.
+//
+// Feature 516 (R02-G22-06) T-R02G2206-004 (FR-R02G2206-004; SC-R02G2206-003; clarification Q3; research R3) adds: nil
+// shell levels, and the settled lights' levels, give today's glow mesh bit for bit (every extreme snapshot and the
+// branching network at pulses 0 … 3, every tier); fractional levels set each shell's factor (ring factor × level) and
+// change nothing else; a fading shell is drawn at its element's place, a shell at level 0 or a non-finite level is
+// not, a missing key keeps today's level, levels above 1 clamp; a fade-out draws every step until the shells drop.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -151,7 +157,7 @@ import VisualCoreScenes
     }
 
     /// A 4 × 8 board with six terminals and two sites, budget 24, a short branching network with a bloom.
-    static func branching() throws -> Snapshot {
+    static func branching(shownPulse: Int = 4_096) throws -> Snapshot {
         let terminals: [Cell] = [Cell(column: 1, row: 2), Cell(column: 3, row: 7), Cell(column: 0, row: 7),
                                  Cell(column: 3, row: 0), Cell(column: 2, row: 5), Cell(column: 0, row: 4)]
         let level: MyceliumArchitectLevel = try level(width: 4, height: 8, root: Cell(column: 1, row: 1),
@@ -174,7 +180,7 @@ import VisualCoreScenes
                                              terminalPathWeights: [2, nil, nil, nil, nil, nil], failure: nil)
         let arrangement = MyceliumArchitectArrangement(nutrients: [Cell(column: 1, row: 2)], blockers: [],
                                                        seeds: [.south])
-        return snapshot(level, arrangement, report, actionsLeft: 24)
+        return snapshot(level, arrangement, report, actionsLeft: 24, shownPulse: shownPulse)
     }
 
     /// The extreme snapshots of the task.
@@ -664,5 +670,116 @@ import VisualCoreScenes
         var glowItems: [Int] = []
         for element in G.paintOrder(snapshot) where element.kind == .glow { glowItems.append(element.item) }
         #expect(glowItems == [0, 1, 1 + 6])
+    }
+
+    // MARK: Eased shell levels (feature 516, R02-G22-06, T-R02G2206-004; FR-R02G2206-004; research R3)
+
+    /// The a_uv.x values of `mesh` in hundredths of a thousandth (rounded), as a set.
+    static func factorSet(_ mesh: Mesh) -> Set<Int> {
+        var result: Set<Int> = []
+        for uv in mesh.uvs { result.insert(Int((uv.x * 1000).rounded())) }
+        return result
+    }
+
+    @Test func nilShellLevelsAndTodaysLevelsGiveTodaysMesh() throws {
+        var snapshots: [Snapshot] = try Self.extremes()
+        for pulse in [0, 1, 2, 3] { snapshots.append(try Self.branching(shownPulse: pulse)) }
+        for (index, snapshot) in snapshots.enumerated() {
+            var lights: MyceliumArchitectLights = MyceliumArchitectLights(reducedFlash: false)
+            lights.settle(to: snapshot)
+            for tier in MyceliumArchitectTier.all {
+                let today: MyceliumArchitectColouredMesh = G.glowPart(snapshot, tier: tier)
+                #expect(G.glowPart(snapshot, tier: tier, shells: nil) == today, "snapshot \(index)")
+                #expect(G.glow(snapshot, tier: tier, shells: nil) == today.mesh, "snapshot \(index)")
+                // The settled lights' levels are today's factors: the same mesh, bit for bit.
+                #expect(G.glowPart(snapshot, tier: tier, shells: lights.shells) == today, "snapshot \(index)")
+                // Today's glow: per shell ring an annulus (48 welded vertices) per glowing element, factors 1 and ½.
+                var listed: Int = 0
+                for element in G.paintOrder(snapshot) where element.kind == .glow { listed += 1 }
+                #expect(lights.shells.count == listed, "snapshot \(index)")
+                #expect(today.mesh.positions.count == listed * tier.glowShells * G.glowSides * 2, "snapshot \(index)")
+                if tier.glowShells == 2 { #expect(Self.factorSet(today.mesh) == [1000, 500], "snapshot \(index)") }
+                // Levels above 1 clamp to 1: today's mesh.
+                var high: [MyceliumArchitectShellKey: Double] = [:]
+                for key in lights.shells.keys { high[key] = 7 }
+                #expect(G.glowPart(snapshot, tier: tier, shells: high) == today, "snapshot \(index)")
+            }
+        }
+    }
+
+    @Test func fractionalShellLevelsSetTheShellFactor() throws {
+        let snapshot: Snapshot = try Self.branching()
+        let bloom: Cell = Cell(column: 1, row: 2)
+        let levels: [MyceliumArchitectShellKey: Double] = [.root: 0.5, .terminal(0): 0.25, .bloom(bloom): 0.75]
+        for tier in MyceliumArchitectTier.all {
+            let today: Mesh = G.glow(snapshot, tier: tier)
+            let eased: Mesh = G.glow(snapshot, tier: tier, shells: levels)
+            #expect(G.glowPart(snapshot, tier: tier, shells: levels).mesh == eased)
+            // Positions, normals, radial shares and indices are today's; only the factor changes.
+            #expect(eased.positions == today.positions && eased.normals == today.normals)
+            #expect(eased.indices == today.indices)
+            for k in eased.uvs.indices { #expect(eased.uvs[k].y == today.uvs[k].y) }
+            // Per ring (outermost first): root, terminal 0, bloom, each 24 sides of 2 vertices.
+            let band: Int = G.glowSides * 2
+            let shellLevels: [Double] = [0.5, 0.25, 0.75]
+            for ring in 0..<tier.glowShells {
+                let k: Int = tier.glowShells - ring
+                let factor: Double = 1 - Double(k - 1) / Double(tier.glowShells)
+                for element in 0..<3 {
+                    let first: Int = (ring * 3 + element) * band
+                    for vertex in first..<(first + band) {
+                        #expect(abs(eased.uvs[vertex].x - factor * shellLevels[element]) < 1e-6,
+                                "tier \(tier.index), ring \(ring), element \(element)")
+                    }
+                }
+            }
+            if tier.glowShells == 2 { #expect(Self.factorSet(eased) == [125, 250, 375, 500, 750]) }
+            if tier.glowShells == 1 { #expect(Self.factorSet(eased) == [250, 500, 750]) }
+        }
+    }
+
+    @Test func fadingShellsAreDrawnAndShellsAtZeroAreNot() throws {
+        let lit: Snapshot = try Self.branching()
+        let bloom: Cell = Cell(column: 1, row: 2)
+        // At pulse 0 terminal 0 is not reached and the bloom not shown: today only the root glows.
+        let dark: Snapshot = try Self.branching(shownPulse: 0)
+        #expect(G.glow(dark, tier: MyceliumArchitectTier.of(0)).positions.count == G.glowSides * 2 * 2)
+        let report: MyceliumArchitectReport = MyceliumArchitectReport(
+            field: [], steps: [], grown: [lit.level.root], grownPulses: [0], parents: [nil], totalWeight: 0,
+            pulsesRun: 0, terminalPulses: [nil, nil, nil, nil, nil, nil],
+            terminalPathWeights: [nil, nil, nil, nil, nil, nil], failure: nil)
+        let rootAlone: Snapshot = Self.snapshot(lit.level, lit.arrangement, report, actionsLeft: 24)
+        let tier: MyceliumArchitectTier = MyceliumArchitectTier.of(0)
+        let band: Int = G.glowSides * 2 * tier.glowShells
+        #expect(G.glow(rootAlone, tier: tier).positions.count == band)
+        // Fading shells (in the levels, no longer glowing) are drawn at their elements' places with their levels.
+        let fading: [MyceliumArchitectShellKey: Double] = [.terminal(0): 1, .bloom(bloom): 1]
+        let drawn: Mesh = G.glow(rootAlone, tier: tier, shells: fading)
+        #expect(drawn == G.glow(lit, tier: tier))
+        let half: Mesh = G.glow(rootAlone, tier: tier, shells: [.terminal(0): 0.5, .bloom(bloom): 0.5])
+        #expect(half.positions == drawn.positions)
+        #expect(Self.factorSet(half) == [1000, 500, 250])
+        // A shell at level 0 (or a non-finite level) is not drawn; a missing key keeps today's level.
+        #expect(G.glow(lit, tier: tier, shells: [.root: 0]).positions.count == 2 * band)
+        #expect(G.glow(lit, tier: tier, shells: [.root: .nan, .terminal(0): -1]).positions.count == band)
+        #expect(G.glow(lit, tier: tier, shells: [:]) == G.glow(lit, tier: tier))
+        #expect(G.glow(rootAlone, tier: tier, shells: [.root: 0]).positions.isEmpty)
+        // A terminal the level lacks is ignored; level-2 stays empty.
+        #expect(G.glow(rootAlone, tier: tier, shells: [.terminal(40): 1]) == G.glow(rootAlone, tier: tier))
+        #expect(G.glow(lit, tier: MyceliumArchitectTier.of(2), shells: fading).positions.isEmpty)
+        // The lights fading out of the lit snapshot into the root alone draw every step between.
+        for reduced in [false, true] {
+            var lights: MyceliumArchitectLights = MyceliumArchitectLights(reducedFlash: reduced)
+            lights.settle(to: lit)
+            var frames: Int = 0
+            while lights.shells.count > 1 && frames < 60 {
+                lights.step(toward: rootAlone, elapsed: 1.0 / 60)
+                let mesh: Mesh = G.glow(rootAlone, tier: tier, shells: lights.shells)
+                #expect(mesh.positions.count == (lights.shells.count == 1 ? band : 3 * band))
+                frames += 1
+            }
+            #expect(frames == (reduced ? 27 : 9))
+            #expect(G.glow(rootAlone, tier: tier, shells: lights.shells) == G.glow(rootAlone, tier: tier))
+        }
     }
 }

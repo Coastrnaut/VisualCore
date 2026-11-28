@@ -41,7 +41,7 @@
 //   15. pip: per terminal a pip of half 0.018 on the row y = −1.24, 0.06 apart, filled when reached;
 //   16. actions: `budget` bars at y = −1.34, each 1.9 / budget wide with a fifth as gap, 0.035 tall, lit for the
 //       actions left;
-//   17. glow: the glow mesh, drawn last and additively (``glow(_:tier:)``).
+//   17. glow: the glow mesh, drawn last and additively (``glow(_:tier:shells:)``).
 // A solid (rock, tube, dome) emits its triangles facing away from the eye first, so its near side covers its far side.
 //
 // Failures (clarification Q4) are marked only on a play that failed (stage `failed`, or `result` after a failed run),
@@ -97,6 +97,12 @@
 //     over every cap.
 // Without a preview and an inspection, at the authored orbit, every mesh is R02-G22-03's. The orbit, the tool, the
 // preview and the inspection are presentation only: never saved, never read by the rules.
+//
+// Feature 516 (R02-G22-06) T-R02G2206-004 (FR-R02G2206-004; SC-R02G2206-003; clarification Q3; research R3): `glow` and
+// `glowPart` take optional shell levels keyed by `MyceliumArchitectShellKey` (the root, terminal t, the bloom at cell
+// c), the presenter's eased `MyceliumArchitectLights.shells`; each shell's a_uv.x is its ring factor times its level, a
+// shell fading out keeps being drawn at its element's place until its level reaches 0, and nil levels give today's mesh
+// bit for bit.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -807,8 +813,13 @@ public enum MyceliumArchitectSceneGeometry {
     /// first, factor 1 − (k − 1) / shells),
     /// each a flat annulus around the root (0.9 · 0.36·s … 0.36·s + 0.08·s · k), every open terminal cap (from 0.42·s)
     /// and every shown bloom (from 0.22·s). Empty at level-2.
-    public static func glow(_ snapshot: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier) -> Mesh {
-        glowPart(snapshot, tier: tier).mesh
+    ///
+    /// Feature 516 (R02-G22-06) T-R02G2206-004 (FR-R02G2206-004; clarification Q3; research R3): `shells`, the eased
+    /// level of each glow shell (`MyceliumArchitectLights.shells`), sets each shell's factor as described at
+    /// ``glowPart(_:tier:shells:)``; nil (the default) gives today's mesh bit for bit.
+    public static func glow(_ snapshot: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier,
+                            shells: [MyceliumArchitectShellKey: Double]? = nil) -> Mesh {
+        glowPart(snapshot, tier: tier, shells: shells).mesh
     }
 
     /// The board mesh with fallback colours for the shared unlit renderer: each vertex in its material's palette
@@ -837,35 +848,85 @@ public enum MyceliumArchitectSceneGeometry {
         boardPart(snapshot, tier: MyceliumArchitectTier.of(2))
     }
 
-    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:)``.
-    public static func glowPart(_ snapshot: MyceliumArchitectSceneSnapshot,
-                                tier: MyceliumArchitectTier) -> MyceliumArchitectColouredMesh {
+    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:shells:)``.
+    ///
+    /// Feature 516 (R02-G22-06) T-R02G2206-004 (FR-R02G2206-004; clarification Q3; research R3): with `shells` (the
+    /// eased level of each glow shell, keyed by ``MyceliumArchitectShellKey``) every shell's a_uv.x is its ring factor
+    /// 1 − (k − 1) / shells times its level, clamped to 0 … 1 (a non-finite level counts as 0); a shell at level 0 or
+    /// below is not drawn. A key `shells` lacks keeps today's level: 1 for the root, a terminal reached at the shown
+    /// pulse and a shown bloom, else not drawn. A key `shells` holds whose element does not glow today (a terminal not
+    /// reached at the shown pulse, a bloom no longer shown: a shell fading out) is drawn at its element's place — the
+    /// terminal's cell, the bloom's cell — with its level. Per ring, in order: the root, the terminals in level order,
+    /// the shown blooms in step order, then the fading blooms in ascending (row, column). Positions, sides, radii,
+    /// a_normal and the fallback colours are today's. Nil `shells`, or every shell at level 1 with no shell fading,
+    /// gives today's mesh bit for bit.
+    public static func glowPart(_ snapshot: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier,
+                                shells levels: [MyceliumArchitectShellKey: Double]? = nil)
+        -> MyceliumArchitectColouredMesh {
         var parts: Parts = Parts()
         let shells: Int = max(tier.glowShells, 0)
         guard shells > 0 else { return parts.built() }
         let s: Double = snapshot.fitScale
         let level: MyceliumArchitectLevel = snapshot.level
         let blooms: [(index: Int, cell: MyceliumArchitectCell)] = shownBlooms(snapshot)
+        var shown: Set<MyceliumArchitectCell> = []
+        for bloom in blooms { shown.insert(bloom.cell) }
+        var fading: [MyceliumArchitectCell] = []
+        if let given = levels {
+            for key in given.keys {
+                if case .bloom(let cell) = key, !shown.contains(cell) { fading.append(cell) }
+            }
+            fading.sort()
+        }
         do {
             for k in stride(from: shells, through: 1, by: -1) {
                 let grow: Double = glowGrowth * s * Double(k)
                 let factor: Double = 1 - Double(k - 1) / Double(shells)
-                try parts.glowBand(centre: centre(level.root, snapshot), inner: glowInner * rootCapRadius * s,
-                                   outer: rootCapRadius * s + grow, factor: factor, kind: .root)
-                for (index, cell) in level.terminals.enumerated() where snapshot.isReached(index) {
+                let rootLevel: Double = shellLevel(.root, today: true, levels)
+                if rootLevel > 0 {
+                    try parts.glowBand(centre: centre(level.root, snapshot), inner: glowInner * rootCapRadius * s,
+                                       outer: rootCapRadius * s + grow, factor: shellFactor(factor, rootLevel),
+                                       kind: .root)
+                }
+                for (index, cell) in level.terminals.enumerated() {
+                    let terminalLevel: Double = shellLevel(.terminal(index), today: snapshot.isReached(index), levels)
+                    guard terminalLevel > 0 else { continue }
                     try parts.glowBand(centre: centre(cell, snapshot), inner: glowInner * terminalCapRadius * s,
-                                       outer: terminalCapRadius * s + grow, factor: factor,
-                                       kind: .terminal)
+                                       outer: terminalCapRadius * s + grow,
+                                       factor: shellFactor(factor, terminalLevel), kind: .terminal)
                 }
                 for bloom in blooms {
+                    let bloomLevel: Double = shellLevel(.bloom(bloom.cell), today: true, levels)
+                    guard bloomLevel > 0 else { continue }
                     try parts.glowBand(centre: centre(bloom.cell, snapshot), inner: glowInner * bloomRadius * s,
-                                       outer: bloomRadius * s + grow, factor: factor, kind: .bloom)
+                                       outer: bloomRadius * s + grow, factor: shellFactor(factor, bloomLevel),
+                                       kind: .bloom)
+                }
+                for cell in fading {
+                    let bloomLevel: Double = shellLevel(.bloom(cell), today: false, levels)
+                    guard bloomLevel > 0 else { continue }
+                    try parts.glowBand(centre: centre(cell, snapshot), inner: glowInner * bloomRadius * s,
+                                       outer: bloomRadius * s + grow, factor: shellFactor(factor, bloomLevel),
+                                       kind: .bloom)
                 }
             }
         } catch {
             return parts.built()
         }
         return parts.built()
+    }
+
+    /// The level shell `key` is drawn at (feature 516): its level in `levels` clamped to 0 … 1 (non-finite: 0) when
+    /// `levels` holds it, else today's — 1 when the element glows `today`, else 0 (not drawn).
+    static func shellLevel(_ key: MyceliumArchitectShellKey, today: Bool,
+                           _ levels: [MyceliumArchitectShellKey: Double]?) -> Double {
+        guard let given = levels?[key] else { return today ? 1 : 0 }
+        return given.isFinite ? min(max(given, 0), 1) : 0
+    }
+
+    /// A shell's a_uv.x (feature 516): the ring `factor` times the shell's `level` (1 keeps the factor exactly).
+    static func shellFactor(_ factor: Double, _ level: Double) -> Double {
+        level == 1 ? factor : min(max(factor * level, 0), 1)
     }
 
     /// The a_uv.x of `material` with `value` and the broken mark.

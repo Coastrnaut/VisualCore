@@ -38,7 +38,7 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
   (toxic, starved, unreached, overweight), level and mode changes compare texts, kinds, haptics and triggers exactly;
   showing a pulse plans nothing; equal inputs give equal plans); agent B; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter MyceliumArchitect`
-- [ ] T-R02G2206-004 [P] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectLights.swift` ("glow 0.7
+- [X] T-R02G2206-004 [P] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectLights.swift` ("glow 0.7 — Verified 2026-11-27: 2026-11-27: host-3 exit=0 (swift test --filter MyceliumArchitect: 236 Swift Testing + 33 XCTest; Lights 9, SoundRecipe 7, SceneGeometry +3; nil shell levels give today's mesh bit for bit)
   playing / 1 won / 0.35 failed (only once the run failed); won 1 once won, else 0; a shell 1 when its element glows at
   the drawn shown pulse or the level is won, else 0", shells keyed by `MyceliumArchitectShellKey` (root, terminal t,
   bloom at cell c), eased linearly over 0.15 s, 0.45 s under Reduce Flashing, a started fade finishing before turning
