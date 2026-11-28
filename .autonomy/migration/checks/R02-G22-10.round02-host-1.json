@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "VoxelOrigami|MyceliumArchitect"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'VoxelOrigami|MyceliumArchitect'",
+  "elapsed_seconds": 78.077,
+  "exit_code": 0,
+  "finished": "2026-11-28T18:12:30+00:00",
+  "gate": "R02-G22-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G22-10.round02-host-1.log",
+  "log_sha256": "d1f0436ea136fa62cc82922952cab4c18ac1ca4314abff38dbc2623cef7da024",
+  "name": "round02-host-1",
+  "started": "2026-11-28T18:11:12+00:00",
+  "timed_out": false
+}

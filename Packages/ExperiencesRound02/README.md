@@ -1110,5 +1110,7 @@ Feature 518 (R02-G22-08) adds the regression net: a solver regression over all 1
 alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
 "Mycelium Architect regression (host)" with the local command `scripts/mycelium_architect_regression.py`.
 Feature 519 (R02-G22-09) adds the in-app integration: 56 pinned panel identifiers, the `MYC` interface tests (chunk
-`e4`), the registered schema-1 and schema-2 examples and the app unit tests.
+`e4`), the registered schema-1 and schema-2 examples and the app unit tests. Feature 520 (R02-G22-10) adds its
+device-row definition and written campaign plan (`docs/apps/mycelium-architect/`), checked by
+`scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/mycelium-architect.md](../../docs/architecture/mycelium-architect.md).
