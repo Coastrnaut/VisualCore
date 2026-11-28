@@ -9,7 +9,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2302-001 Baselines after R02-G23-01 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+- [X] T-R02G2302-001 Baselines after R02-G23-01 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name — Verified 2026-11-28: 2026-11-28: baseline-host, baseline-timing, baseline-round02-1 (VoxelOrigami|MyceliumArchitect|ErosionPainter)/2/3c/3e/3f exit=0
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter`), `-2`, `-3c`, `-3e`, `-3f` on the committed tree
 
 ## Phase 2: Foundational

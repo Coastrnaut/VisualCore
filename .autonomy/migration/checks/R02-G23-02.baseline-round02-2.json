@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "MoonlitMechanism|AcousticConstellator|HarmonicBridges|BinaryGardens"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'MoonlitMechanism|AcousticConstellator|HarmonicBridges|BinaryGardens'",
+  "elapsed_seconds": 86.633,
+  "exit_code": 0,
+  "finished": "2026-11-28T20:41:46+00:00",
+  "gate": "R02-G23-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-02.baseline-round02-2.log",
+  "log_sha256": "a47f7eaa78f312cdf22873b9f80141de9bc901556c464896a7c759d8f64b5033",
+  "name": "baseline-round02-2",
+  "started": "2026-11-28T20:40:20+00:00",
+  "timed_out": false
+}
