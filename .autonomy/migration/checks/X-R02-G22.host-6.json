@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g22-host-6",
+    "--only-testing",
+    "ApsidesWorkshopCoreTests",
+    "ApsidesWorkshopExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g22-host-6 --only-testing ApsidesWorkshopCoreTests ApsidesWorkshopExperienceTests",
+  "elapsed_seconds": 30.868,
+  "exit_code": 0,
+  "finished": "2026-11-28T18:49:02+00:00",
+  "gate": "X-R02-G22",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G22.host-6.log",
+  "log_sha256": "424bb1a8214bcbd6d2a30e6fa80745bd31dccd6e0ec6ff499788d4859ce14d4b",
+  "name": "host-6",
+  "started": "2026-11-28T18:48:31+00:00",
+  "timed_out": false
+}

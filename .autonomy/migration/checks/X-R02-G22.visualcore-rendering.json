@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g22-rendering"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr02g22-rendering",
+  "elapsed_seconds": 47.137,
+  "exit_code": 0,
+  "finished": "2026-11-28T18:33:59+00:00",
+  "gate": "X-R02-G22",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G22.visualcore-rendering.log",
+  "log_sha256": "2755df549285ef01484ac869713822df2db6cf40b3581205cac26e5fecff1606",
+  "name": "visualcore-rendering",
+  "started": "2026-11-28T18:33:12+00:00",
+  "timed_out": false
+}
