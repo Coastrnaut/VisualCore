@@ -59,7 +59,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 - [X] T-R02G2302-008 Docs: `docs/architecture/erosion-painter.md` (content pipeline), — Verified 2026-11-28: 2026-11-28: docs (architecture content pipeline, package README, automatedtesting; contracts/api.md public names beyond the contract); validate_docs PASS; round02-host-1/2/3c/3e/3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
-- [ ] T-R02G2302-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2302-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full exit=0
   host-full`
 - [ ] T-R02G2302-010 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2302-011 Reference regression chunk 2 (`--name reference-2`)
