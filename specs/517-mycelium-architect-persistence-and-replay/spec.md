@@ -210,7 +210,7 @@ actions other than stepping, stopping, showing a pulse and the sound setting are
   most its recorded actions and its stars match the stars rule for those actions; the frontier is restored as saved and
   the number of dropped results MUST be reported.
 - **FR-R02G2207-004**: A replay mode MUST play a stored trace action by action from a fresh level without changing
-  progress, keeping the shown pulse and allowing `growth.show`, and refusing other play actions with a named reason.
+  progress, showing the pulses run after each step and allowing `growth.show`, and refusing other play actions with a named reason.
 - **FR-R02G2207-005**: All randomness MUST derive from fixed seeds or the given calendar date; no clock or random source
   is read by the state.
 - **FR-R02G2207-006**: Invalid requests MUST be refused with stable reason codes (`r02-g22.no-replay`,
