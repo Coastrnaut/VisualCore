@@ -8,6 +8,11 @@
 // its canonical JSON (schema 1, sorted keys, fingerprint excluded; cell lists in ascending (row, column) except
 // outlets and canyon, which keep their numbered order; heights row by row); decode re-checks every rule. Modelled on
 // `MyceliumArchitectLevel` (feature 511).
+// Feature 522 (R02-G23-02) T-R02G2302-002 (FR-R02G2302-009; clarification Q1) adds optional rain sites: nil (the
+// default, omitted from the stored form and the fingerprint, so such a level is exactly feature 521's) or 2 … 12
+// distinct cells on the board, neither an outlet nor a fixed rain cell, stored in ascending (row, column); with rain
+// sites, clouds may be placed only on them. Refusals "rain site count", "rain site" (off the board) and "rain site
+// taken" come after the range and overlap checks and before "nothing playable".
 
 import Foundation
 import VisualCoreMath
@@ -48,6 +53,8 @@ public struct ErosionPainterLevel: Sendable, Equatable {
     public static let epochRange = 1...32
     /// The action budget range.
     public static let budgets = 1...24
+    /// The rain site count range (feature 522).
+    public static let rainSiteCounts = 2...12
 
     /// The level's slug.
     public let id: String
@@ -97,6 +104,9 @@ public struct ErosionPainterLevel: Sendable, Equatable {
     public let budget: Int
     /// Whether a tutorial precedes play.
     public let tutorial: Bool
+    /// The rain sites, 2 … 12 cells in ascending (row, column), the only cells that take a placed cloud; or nil:
+    /// clouds anywhere (feature 521's behaviour; omitted from the stored form and the fingerprint). Feature 522.
+    public let rainSites: [ErosionPainterCell]?
     /// The SHA-256 hex of the canonical JSON content.
     public let fingerprint: String
 
@@ -108,13 +118,13 @@ public struct ErosionPainterLevel: Sendable, Equatable {
                 basin: [ErosionPainterCell], canyon: [ErosionPainterCanyonCell], drainageTolerance: Int,
                 depthTolerance: Int, editable: [ErosionPainterCell], reserve: Int, maxClouds: Int,
                 fixedRain: [ErosionPainterCell], rainAmount: Int, erosionRate: Int, capacity: Int, epochs: Int,
-                budget: Int, tutorial: Bool) throws(ErosionPainterError) {
+                budget: Int, tutorial: Bool, rainSites: [ErosionPainterCell]? = nil) throws(ErosionPainterError) {
         try self.init(id: id, seed: seed, difficulty: difficulty, width: width, height: height, heights: heights,
                       floor: floor, ceiling: ceiling, outlets: outlets, ridges: ridges, basin: basin, canyon: canyon,
                       drainageTolerance: drainageTolerance, depthTolerance: depthTolerance, editable: editable,
                       reserve: reserve, maxClouds: maxClouds, fixedRain: fixedRain, rainAmount: rainAmount,
                       erosionRate: erosionRate, capacity: capacity, epochs: epochs, budget: budget,
-                      tutorial: tutorial, refusingAWin: true)
+                      tutorial: tutorial, refusingAWin: true, rainSites: rainSites)
     }
 
     /// A level of the given values, checked; the "already won" rule only when `refusingAWin` (a probe that only reads
@@ -124,7 +134,7 @@ public struct ErosionPainterLevel: Sendable, Equatable {
          canyon: [ErosionPainterCanyonCell], drainageTolerance: Int, depthTolerance: Int,
          editable: [ErosionPainterCell], reserve: Int, maxClouds: Int, fixedRain: [ErosionPainterCell],
          rainAmount: Int, erosionRate: Int, capacity: Int, epochs: Int, budget: Int, tutorial: Bool,
-         refusingAWin: Bool) throws(ErosionPainterError) {
+         refusingAWin: Bool, rainSites: [ErosionPainterCell]? = nil) throws(ErosionPainterError) {
         guard Self.isSlug(id) else { throw .level("id") }
         guard Self.difficulties.contains(difficulty) else { throw .level("difficulty") }
         guard Self.sides.contains(width) else { throw .level("width") }
@@ -178,6 +188,16 @@ public struct ErosionPainterLevel: Sendable, Equatable {
         guard capacity >= erosionRate, capacity <= Self.capacityLimit else { throw .level("capacity") }
         guard Self.epochRange.contains(epochs) else { throw .level("epochs") }
         guard Self.budgets.contains(budget) else { throw .level("budget") }
+        if let rainSites {
+            guard Self.rainSiteCounts.contains(rainSites.count), Set(rainSites).count == rainSites.count else {
+                throw .level("rain site count")
+            }
+            guard rainSites.allSatisfy(onBoard) else { throw .level("rain site") }
+            let fixedSet = Set(fixedRain)
+            guard rainSites.allSatisfy({ !outletSet.contains($0) && !fixedSet.contains($0) }) else {
+                throw .level("rain site taken")
+            }
+        }
         guard !editable.isEmpty || maxClouds > 0 else { throw .level("nothing playable") }
         guard !fixedRain.isEmpty || maxClouds > 0 else { throw .level("no rain") }
         let sortedRidges = ridges.sorted { $0.cell < $1.cell }
@@ -187,7 +207,8 @@ public struct ErosionPainterLevel: Sendable, Equatable {
                               drainageTolerance: drainageTolerance, depthTolerance: depthTolerance,
                               editable: editable.sorted(), reserve: reserve, maxClouds: maxClouds,
                               fixedRain: fixedRain.sorted(), rainAmount: rainAmount, erosionRate: erosionRate,
-                              capacity: capacity, epochs: epochs, budget: budget, tutorial: tutorial)
+                              capacity: capacity, epochs: epochs, budget: budget, tutorial: tutorial,
+                              rainSites: rainSites?.sorted())
         guard let data = try? Self.encoder.encode(content) else { throw .malformed("encode") }
         self.id = id
         self.seed = seed
@@ -213,6 +234,7 @@ public struct ErosionPainterLevel: Sendable, Equatable {
         self.epochs = epochs
         self.budget = budget
         self.tutorial = tutorial
+        self.rainSites = rainSites?.sorted()
         self.fingerprint = StableHash.sha256Hex(Array(data))
         if refusingAWin {
             guard !ErosionPainterErosion.report(self, arrangement: start).wins else { throw .level("already won") }
@@ -237,6 +259,13 @@ public struct ErosionPainterLevel: Sendable, Equatable {
     /// Whether `cell` is on the board.
     public func contains(_ cell: ErosionPainterCell) -> Bool {
         (0..<width).contains(cell.column) && (0..<height).contains(cell.row)
+    }
+
+    /// Whether `cell` may take a placed cloud as far as rain sites go: every cell without rain sites, else only a rain
+    /// site (feature 522).
+    public func isRainSite(_ cell: ErosionPainterCell) -> Bool {
+        guard let rainSites else { return true }
+        return rainSites.contains(cell)
     }
 
     /// The heights with `arrangement`'s edits applied, [row][column] (edits off the board are ignored).
@@ -419,13 +448,15 @@ public struct ErosionPainterLevel: Sendable, Equatable {
         let epochs: Int
         let budget: Int
         let tutorial: Bool
+        /// The rain sites when declared; nil (omitted from the JSON and the fingerprint text) otherwise.
+        let rainSites: [ErosionPainterCell]?
 
         init(schema: Int, id: String, seed: UInt64, difficulty: Int, width: Int, height: Int, heights: [[Int]],
              floor: Int, ceiling: Int, outlets: [ErosionPainterCell], ridges: [ErosionPainterRidge],
              basin: [ErosionPainterCell], canyon: [ErosionPainterCanyonCell], drainageTolerance: Int,
              depthTolerance: Int, editable: [ErosionPainterCell], reserve: Int, maxClouds: Int,
              fixedRain: [ErosionPainterCell], rainAmount: Int, erosionRate: Int, capacity: Int, epochs: Int,
-             budget: Int, tutorial: Bool) {
+             budget: Int, tutorial: Bool, rainSites: [ErosionPainterCell]? = nil) {
             self.schema = schema
             self.id = id
             self.seed = seed
@@ -451,6 +482,7 @@ public struct ErosionPainterLevel: Sendable, Equatable {
             self.epochs = epochs
             self.budget = budget
             self.tutorial = tutorial
+            self.rainSites = rainSites
         }
 
         init(level: ErosionPainterLevel) {
@@ -461,7 +493,7 @@ public struct ErosionPainterLevel: Sendable, Equatable {
                       depthTolerance: level.depthTolerance, editable: level.editable, reserve: level.reserve,
                       maxClouds: level.maxClouds, fixedRain: level.fixedRain, rainAmount: level.rainAmount,
                       erosionRate: level.erosionRate, capacity: level.capacity, epochs: level.epochs,
-                      budget: level.budget, tutorial: level.tutorial)
+                      budget: level.budget, tutorial: level.tutorial, rainSites: level.rainSites)
         }
 
         /// The level of this content, re-checked.
@@ -472,7 +504,8 @@ public struct ErosionPainterLevel: Sendable, Equatable {
                                     drainageTolerance: drainageTolerance, depthTolerance: depthTolerance,
                                     editable: editable, reserve: reserve, maxClouds: maxClouds,
                                     fixedRain: fixedRain, rainAmount: rainAmount, erosionRate: erosionRate,
-                                    capacity: capacity, epochs: epochs, budget: budget, tutorial: tutorial)
+                                    capacity: capacity, epochs: epochs, budget: budget, tutorial: tutorial,
+                                    rainSites: rainSites)
         }
     }
 

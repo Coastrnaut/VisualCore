@@ -15,6 +15,8 @@
 // `playing` with actions left, and both produce the same arrangement; a move the play would refuse, or the run, is
 // refused (nil). The rules carry no stage, fingerprints, report, failure, records, undo or redo: those belong to the
 // play. Integers only; no clock, no random source. Modelled on `MyceliumArchitectPuzzle` (feature 511).
+// Feature 522 (R02-G23-02) T-R02G2302-002 (FR-R02G2302-009): with rain sites the rain candidates are the rain sites in
+// ascending (row, column) instead of every board cell, so the play's "not a rain site" rule never has to refuse one.
 import VisualCoreSimulation
 
 /// The pure rules of one Erosion Painter level as an R02-F23 puzzle contract.
@@ -60,16 +62,20 @@ public struct ErosionPainterPuzzle: PuzzleRules {
     }
 
     /// Every arrangement action of `arrangement` in the order of research R14, legal or not: raises on the editable
-    /// cells in ascending (row, column), lowers likewise, spillways likewise, rains on every board cell in ascending
-    /// (row, column), clearRains of the placed clouds in ascending (row, column).
+    /// cells in ascending (row, column), lowers likewise, spillways likewise, rains on every board cell (or every rain
+    /// site, feature 522) in ascending (row, column), clearRains of the placed clouds in ascending (row, column).
     func candidates(_ arrangement: ErosionPainterArrangement) -> [ErosionPainterAction] {
         var result: [ErosionPainterAction] = []
         let editable: [ErosionPainterCell] = level.editable.sorted()
         for cell in editable { result.append(.raise(cell)) }
         for cell in editable { result.append(.lower(cell)) }
         for cell in editable { result.append(.spillway(cell)) }
-        for row in 0..<level.height {
-            for column in 0..<level.width { result.append(.rain(ErosionPainterCell(column: column, row: row))) }
+        if let sites = level.rainSites {
+            for cell in sites { result.append(.rain(cell)) }
+        } else {
+            for row in 0..<level.height {
+                for column in 0..<level.width { result.append(.rain(ErosionPainterCell(column: column, row: row))) }
+            }
         }
         for cell in arrangement.clouds.sorted() { result.append(.clearRain(cell)) }
         return result

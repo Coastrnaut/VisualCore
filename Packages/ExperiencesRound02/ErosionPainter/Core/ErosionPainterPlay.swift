@@ -330,8 +330,10 @@ public struct ErosionPainterPlay: Sendable, Equatable {
     ///   `.action("ceiling")` for a raise above the ceiling; `.action("reserve")` for a raise without reserve left;
     ///   `.action("floor")` for a lower below the floor or a spillway with h − 2 below the floor; `.action("rain")`
     ///   for rain off the board, on an outlet or on a cell with a fixed or placed cloud; `.action("cloud limit")` for
-    ///   rain with the placed clouds at their limit; `.action("clear rain")` for clearRain on a cell without a placed
-    ///   cloud; `.action("run")` for the run, which is not an arrangement action.
+    ///   rain with the placed clouds at their limit; `.action("not a rain site")` for rain off the level's rain sites
+    ///   when it declares them (feature 522, checked after `"rain"` and before `"cloud limit"`);
+    ///   `.action("clear rain")` for clearRain on a cell without a placed cloud; `.action("run")` for the run, which
+    ///   is not an arrangement action.
     static func changed(_ level: ErosionPainterLevel, _ arrangement: ErosionPainterArrangement,
                         by action: ErosionPainterAction) throws(ErosionPainterError) -> ErosionPainterArrangement {
         switch action {
@@ -356,6 +358,7 @@ public struct ErosionPainterPlay: Sendable, Equatable {
         case .rain(let cell):
             guard isOnBoard(cell, level), !level.outlets.contains(cell), !level.fixedRain.contains(cell),
                   !arrangement.clouds.contains(cell) else { throw .action("rain") }
+            guard level.isRainSite(cell) else { throw .action("not a rain site") }
             guard arrangement.clouds.count < level.maxClouds else { throw .action("cloud limit") }
             var clouds: [ErosionPainterCell] = arrangement.clouds
             clouds.append(cell)

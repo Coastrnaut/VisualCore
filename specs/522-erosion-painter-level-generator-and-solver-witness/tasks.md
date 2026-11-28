@@ -14,7 +14,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2302-002 Kernel extension: before editing record one literal fingerprint of a hand level from the
+- [X] T-R02G2302-002 Kernel extension: before editing record one literal fingerprint of a hand level from the — Verified 2026-11-28: 2026-11-28: rain-sites extension (level, play, puzzle, error generation/witness) and ErosionPainterRainSitesTests (pinned fingerprint 99e87910… and stored form without rain sites unchanged) installed; host exit=0 (37 XCTest + 25 Swift Testing)
   unchanged kernel; edit `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterLevel.swift` (optional
   `rainSites`: "nil or 2 … 12 distinct cells, on the board, not an outlet or a fixed rain cell, ascending; refusals
   "rain site count", "rain site", "rain site taken" after the overlap checks and before "nothing playable"; omitted from
