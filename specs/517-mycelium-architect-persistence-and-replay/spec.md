@@ -81,7 +81,8 @@ Answered autonomously under the owner's standing delegation, safest well-support
   saved results could not be checked and were removed.", "1 saved result could not be checked and was removed.").
   Results without a trace that are not marked verified (written under schema 1 or 2) are kept, unverified. The frontier
   is restored as saved. Restore work: at most 100 results, each one replay of at most 64 actions on a certified level
-  generated once per process; no other search. Impact: FR-R02G2207-003, 009; SC-R02G2207-003.
+  generated once per process (its first use runs the certifying solver, at most 20,000 arrangements judged); no other
+  search. Impact: FR-R02G2207-003, 009; SC-R02G2207-003.
 - Q: How do migrations work? → A: schema 3 adds the trace and `verified` to each result, the mode `replay(level)` and
   the sound choice (key `"sound"`). 1 → 2 is feature 515's step; 2 → 3 copies results with an empty trace and
   `verified: false` and sets the sound choice off. Schema 4 or newer is refused by the shared store
@@ -110,7 +111,9 @@ Answered autonomously under the owner's standing delegation, safest well-support
   the digest, and applied by the presenter when the experience opens or the value changes (replacing R02-G22-06's
   presenter-only choice); a reset turns it off. Existing tests change only where this feature deliberately changes them,
   updated in place and named in the tasks: the declared control list (four new controls: `replay.start`, `replay.step`,
-  `replay.stop`, `settings.sound`), the schema version 3 (the newer-schema refusal test's literal versions included), the
+  `replay.stop`, `settings.sound`), the schema version 3 (the newer-schema refusal test's literal versions and the schema assertions of
+  `MyceliumArchitectExperienceCoreTests`, `MyceliumArchitectProgressionCoreTests` and
+  `MyceliumArchitectExperienceIdentityTests` included), the
   digest domain v3 (over the level, the play fingerprint, the progress with its traces and the mode; never the tutorial
   step, the shown pulse, the sound choice or the dropped count), and R02-G22-06's presenter-held sound choice, which now
   comes from the state. Impact: FR-R02G2207-005, 006, 007; SC-R02G2207-005.
@@ -193,7 +196,9 @@ actions other than stepping, stopping, showing a pulse and the sound setting are
 - **Practice wins:** practice records nothing, so reconciliation always replays with the campaign budget.
 - **Presentation values** (the shown pulse, the cursor, the tool, previews, the inspected cell, the hint level, the view,
   the eased lights): not saved, so a restored state shows the pulses run and the defaults.
-- **Restore work:** at most 100 results, each a replay on a certified level, counted and bounded; no other search runs.
+- **Restore work:** at most 100 results, each a replay of at most 64 actions on a certified level generated once per
+  process (the first use of a level in a process runs its certifying solver, at most 20,000 arrangements judged; later
+  restores in the process reuse it); no other search runs during a restore.
 - **Deterministic seeds:** the opening level, the daily level and every certified level come from fixed seeds and dates,
   so the same save replays identically on every device.
 
