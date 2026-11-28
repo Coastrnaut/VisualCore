@@ -28,7 +28,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 
 ## Phase 3: Story 1 — the game works inside the real app (P1) 🎯
 
-- [ ] T-R02G2209-003 [US1] Create
+- [X] T-R02G2209-003 [US1] Create — Verified 2026-11-28: 2026-11-28: sim-27 exit=0 (sim-27.2, MyceliumArchitectExperienceTests: 81 tests in 11 suites; identifierNames of 56 unique names, the failure explanation given its own name explanation, each used once in the panel)
   `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectIdentifierTests.swift`: the 55 names
   of `MyceliumArchitectControls.identifierNames` are listed once each, carry the prefix
   `experience.r02-g22.mycelium-architect.` through the port, and the panel source

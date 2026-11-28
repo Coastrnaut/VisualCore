@@ -85,7 +85,7 @@ struct MyceliumArchitectControls: View {
         "tool-nutrient", "tool-blocker", "place", "preview", "inspect-cursor", "inspect-none", "inspect-detail",
         "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "stars", "goal", "mode", "campaign", "daily",
         "practice", "level-picker", "play-level", "column", "row", "summary", "sound", "replay", "replay-position",
-        "replay-step", "replay-stop",
+        "replay-step", "replay-stop", "explanation",
     ]
 
     /// The text size: rows become columns at accessibility sizes (feature 516).
@@ -313,7 +313,8 @@ struct MyceliumArchitectControls: View {
         }
         if let explanation = mirror.explanation {
             Text(explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier(port.identifier("failure"))
+                // Its own identifier since feature 519 (R02-G22-09; it shared `failure` with the failure line).
+                .accessibilityIdentifier(port.identifier("explanation"))
         }
         row {
             Text(mirror.bandLabel).font(.footnote)
