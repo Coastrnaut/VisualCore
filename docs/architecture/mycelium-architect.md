@@ -196,3 +196,28 @@ presentation of later features.
 - **Settings.** The sound choice is saved through `settings.sound [0 … 1]` (the panel's Sound toggle), snapshotted but
   never digested, and applied by the presenter when the experience opens or the choice changes; a reset and a migrated
   save turn it off.
+
+## Regression net (feature 518, R02-G22-08)
+
+- **Solver regression.** For all 100 levels the generated level equals its witness part by part, the witness replays
+  to a win on exactly its final run (not before) with its fingerprints, digests and report, and the solver returns
+  exactly the witness's actions with its count below the plan's depth, nearest miss and work, within its work bound of
+  20,000 (counted, never timed); sixteen kinds of alteration on levels 1, 41 and 81 (a terminal, toxin, rock, fixed
+  nutrient, site or root cell, the growth strength or reach, the curvature or obstacle penalty, the pulses, the nutrient
+  budget, the weight limit, the action budget, the seed limit or a starting seed, a plan or witness action, a
+  per-action fingerprint or digest, the counterexample's count) are each detected and named ("level N: <part>
+  differs"). Ten tests of ten levels.
+- **Golden frames.** `MyceliumArchitectGolden` (debug and automation builds only; forbidden in Release) describes 17
+  frames (levels 1, 21, 41, 61 and 81 at three tiers after their certified actions but not the run with the full growth
+  shown, the hero frame and the failed frame of level 1 after an immediate run) by projected positions in eighths of a
+  pixel (the root, the terminals, the first site, the weight gauge's left end, the first actions bar and the first
+  terminal pip of the gauge row), element counts, the shown pulse, pulses run, weight, limit and actions left, the whole
+  palette and the material table, pinned with SHA-256 digests in `golden-frames.json` and rewritten only with
+  `MYCELIUM_ARCHITECT_WRITE_GOLDEN=1`. The simulator renders the same frames and checks them with the feature-513
+  tolerances.
+- **Memory.** Twelve open–draw–warn–close cycles stay within 16 MB of the first (asserted when the memory class runs
+  alone with `TEST_RUNNER_MYCELIUM_ARCHITECT_MEMORY_ISOLATED=1`), and the board scene holds no GPU objects after each
+  close and memory warning.
+- **CI and local command.** CI's round-two half b runs "Mycelium Architect regression (host)";
+  `python3 scripts/mycelium_architect_regression.py` runs the host and simulator parts with one summary line each
+  (`--dry-run`, `--skip-simulator`).

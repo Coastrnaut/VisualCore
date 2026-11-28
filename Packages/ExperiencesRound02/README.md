@@ -1106,4 +1106,7 @@ and ambient sound (off by default), adjustable panel controls, a summary element
 Feature 517 (R02-G22-07) adds persistence and replay: snapshot schema 3 with migrations from 1 and 2, results that
 carry their winning trace and are replayed on restore (edited results dropped and counted), a replay mode with Step and
 Stop, and the saved sound setting.
+Feature 518 (R02-G22-08) adds the regression net: a solver regression over all 100 levels with sixteen named
+alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
+"Mycelium Architect regression (host)" with the local command `scripts/mycelium_architect_regression.py`.
 See [docs/architecture/mycelium-architect.md](../../docs/architecture/mycelium-architect.md).

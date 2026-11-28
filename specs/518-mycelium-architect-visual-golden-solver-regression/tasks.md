@@ -72,7 +72,7 @@ Features 514 … 517 (R02-G22-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2208-007 Docs: `docs/architecture/mycelium-architect.md` (regression net),
+- [X] T-R02G2208-007 Docs: `docs/architecture/mycelium-architect.md` (regression net), — Verified 2026-11-28: 2026-11-28: round02-host-1/2/3c/3e/3f exit=0; docs: architecture regression section, package README, automatedtesting
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-001)
 - [ ] T-R02G2208-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
