@@ -33,4 +33,4 @@
 
 - Validated 2026-11-27 inside /speckit-specify (the draft was written just before the invocation, a sequencing slip;
   validated and committed inside it). Announcement kinds, haptic kinds and the 520-point width are the player-visible
-  contract shared with feature 506; exact texts, fade times and recipes are settled in /speckit-clarify.
+  contract shared with feature 506; exact texts, fade times and recipes were settled in /speckit-clarify (five answers, 2026-11-27): 16/16 still pass.
