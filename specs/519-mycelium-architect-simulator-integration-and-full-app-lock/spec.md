@@ -63,11 +63,11 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - Q: Which interface tests exist and how are they grouped? → A: namespace `MA` in
   `Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift`; `MAPlayUITests` (fresh launch with `-vcResetData
   -vcSkipWelcome -vcCandidates -openExperience r02-g22.mycelium-architect`: dismiss the tutorial, play level 1's
-  certified plan — press Direction + until the `direction` value reads "direction east, 3 of 8" (each press retried
+  certified plan — press Direction + (from north, the opening direction: two presses) until the `direction` value reads "direction east, 3 of 8" (each press retried
   until the value moves), press Seed (counted only when the actions-left count moves from 9 to 8), then Run; read
   "Every terminal was reached and opened." and "Best: 3 of 3 stars", the level picker shows level 2 open; relaunch
   without reset after sending the app to the background: the stars and level 2 are kept) and `MAReplayUITests` (after
-  the win, Replay, Step until the replay ends won, Stop back to the campaign). They run as a new serial chunk `e4` of
+  the win, Replay best solution, Step until the replay ends won, Stop back to the campaign). They run as a new serial chunk `e4` of
   `release_check.py` (its key checked unique); each test stays under 90 s apart from the automation-session setup of
   each launch. Level 1's certified plan is pinned in `MA` and checked against the Core by an app unit test. Impact:
   FR-R02G2209-002, 007; SC-R02G2209-001.
