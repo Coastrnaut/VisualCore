@@ -39,7 +39,9 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 - [ ] T-R02G2303-005 [US1] [US3] Create the iOS experience `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterExperience.swift`,
   `ErosionPainterPresenter.swift` (frame `probes(_:)`, quality levels equal to the Core's `qualityTiers`,
   `tierLog`, `fallbackReason`), `ErosionPainterBoardScene.swift`, `ErosionPainterControls.swift` (labelled
-  minimal panel) and `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRenderTests.swift` (agent C: frames of levels 1, 21, 41, 61,
+  minimal panel) and, in `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/`, `ErosionPainterTestSupport.swift`,
+  `ErosionPainterFallbackTests.swift`, `ErosionPainterTierTests.swift`, `ErosionPainterExperienceIdentityTests.swift` and
+  `ErosionPainterRenderTests.swift` (agent C: frames of levels 1, 21, 41, 61,
   81 at each tier against the CPU reference; forced shader failure shows the fallback; tier changes and the shown epoch keep
   the digest); `--name sim-27` (`xcodebuild_package.py … --only-testing ErosionPainterExperienceTests`)
 
