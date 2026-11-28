@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py"
+  ],
+  "command": "python3 scripts/test_scripts.py",
+  "elapsed_seconds": 289.076,
+  "exit_code": 0,
+  "finished": "2026-11-28T19:39:03+00:00",
+  "gate": "X-R02-G22",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G22.followthrough-scripts.log",
+  "log_sha256": "9fafbdbf5f839536f030ff3b1793ab8bf3ec8f8a0b4173c9b914e16134c8199e",
+  "name": "followthrough-scripts",
+  "started": "2026-11-28T19:34:14+00:00",
+  "timed_out": false
+}
