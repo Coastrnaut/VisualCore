@@ -19,6 +19,7 @@ import HueCompassCore
 import LissajousLabyrinthCore
 import MicroscopicAuroraCore
 import MushroomWeatherCore
+import MyceliumArchitectCore
 import MoonlitMechanismCore
 import NocturneGardenCore
 import StarlitCartoucheCore
@@ -4234,6 +4235,172 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(opening.play.stage, BinaryGardensStage.playing, "the opening accepts actions")
         XCTAssertEqual(opening.certifiedActionCount, plan.count, "stars are counted against the witness")
         XCTAssertEqual(BinaryGardensExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+    }
+
+    // MARK: Mycelium Architect in the app (feature 519, R02-G22-09; T-R02G2209-005, FR-R02G2209-003, 006;
+    // SC-R02G2209-002)
+
+    /// Mycelium Architect's registration: a candidate until X-R02-G22 (feature 519, T-R02G2209-005).
+    private func myceliumArchitectRegistration() throws -> ExperienceRegistration {
+        let id = try ExperienceID(MyceliumArchitectExperienceCore.experienceID)
+        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id },
+                             "Mycelium Architect is a candidate")
+    }
+
+    /// Feature 519, T-R02G2209-005, FR-R02G2209-003: the snapshot is schema 3 and the stored schema-1 and schema-2
+    /// examples restore to their digests through the migrations (the app's migration check, which also reports a
+    /// version without a stored example).
+    func testTheMyceliumArchitectRegistrationRestoresItsStoredExamples() async throws {
+        let registration = try myceliumArchitectRegistration()
+        XCTAssertEqual(MyceliumArchitectExperienceCore.schemaVersion, 3)
+        let one = try XCTUnwrap(MyceliumArchitectExperienceCore.schemaOneExample(), "schema-1 example")
+        let two = try XCTUnwrap(MyceliumArchitectExperienceCore.schemaTwoExample(), "schema-2 example")
+        let versions: [Int] = [one.version, two.version]
+        XCTAssertEqual(versions, [1, 2])
+        XCTAssertNotEqual(one.expectedDigest, two.expectedDigest)
+        let problems: [String] = await registration.migrationProblems()
+        XCTAssertEqual(problems, [], "\(registration.id)")
+    }
+
+    /// Feature 519, T-R02G2209-005, FR-R02G2209-006: without `-vcCandidates` Mycelium Architect is a candidate only:
+    /// in `candidates`, outside `all`, listed in the bundled catalog as not available, without a tile and not opened.
+    func testMyceliumArchitectIsACandidateAndNotAvailableWithoutTheCandidatesArgument() async throws {
+        let id = try ExperienceID(MyceliumArchitectExperienceCore.experienceID)
+        XCTAssertEqual(id.rawValue, "r02-g22.mycelium-architect")
+        XCTAssertTrue(ExperienceRegistry.candidates.map(\.id).contains(id))
+        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id))
+        XCTAssertEqual(try myceliumArchitectRegistration().openingSeed, 0)
+        let categories = try CategoryList(data: bundled("categories"))
+        let manifest = try CatalogManifest(data: bundled("experiences"), categories: categories)
+        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
+        XCTAssertFalse(manifest.available.contains { $0.id == id }, "not available")
+        let storage = try TestStorage(self)
+        let model = AppModel(environment: storage.environment(catalog: try bundled("experiences"),
+                                                              categories: try bundled("categories"),
+                                                              registry: ExperienceRegistry.all))
+        XCTAssertFalse(model.shown.map(\.id).contains(id), "no tile")
+        let opened = await model.open(id)
+        XCTAssertFalse(opened)
+        XCTAssertNil(model.session.experience)
+    }
+
+    /// Feature 519, T-R02G2209-005, FR-R02G2209-003, SC-R02G2209-002: with `-vcCandidates` Mycelium Architect is
+    /// shown, opens through the registry and engine with seed 0 (level 1), and level 1 is won by its certified plan
+    /// (`arrangementPlan(of: generated(number: 1))`: seed the root east, direction 2, "3 of 8") sent as
+    /// `root.seed [direction]`, then `growth.run` (which spends no action), with three stars (the opening play is
+    /// already in stage `playing`, its kernel tutorial dismissed; the teaching tutorial step is presentation and blocks
+    /// no action, so no `tutorial.dismiss` is needed); the win is recorded verified with its trace (the plan, then the
+    /// run), opens level 2, and `level.next` plays it.
+    func testMyceliumArchitectOpensAsACandidateAndLevelOneIsWonByItsCertifiedPlan() async throws {
+        let registration = try myceliumArchitectRegistration()
+        let id = registration.id
+        let storage = try TestStorage(self)
+        let base = try storage.environment(catalog: bundled("experiences"), categories: bundled("categories"),
+                                           registry: ExperienceRegistry.all,
+                                           arguments: [DebugLaunch.candidatesArgument])
+        let environment = DebugLaunch.environment(base: base, candidates: [registration])
+        XCTAssertTrue(environment.registry.map(\.id).contains(id))
+        XCTAssertEqual(environment.registry.filter { $0.id == id }.count, 1, "registered once")
+        let categories = try CategoryList(data: try XCTUnwrap(environment.categoriesData))
+        let manifest = try CatalogManifest(data: try XCTUnwrap(environment.catalogData), categories: categories)
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with the candidates argument")
+        let model = AppModel(environment: environment)
+        XCTAssertTrue(model.shown.map(\.id).contains(id), "the launcher shows the candidate")
+        let controls: [String] = registration.controls.map(\.id)
+        for control in MyceliumArchitectExperienceCore.actionIDs {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        for control in ["cell.nutrient", "cell.blocker", "cell.clear", "root.seed", "root.unseed", "growth.run",
+                        "play.undo", "play.redo", "level.next", "growth.show", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"] {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        XCTAssertEqual(registration.openingSeed, 0)
+        XCTAssertEqual(MyceliumArchitectExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+
+        var engine = ExperienceEngine<MyceliumArchitectExperienceCore>(id: id)
+        try await engine.prepare(seed: 0)
+        try engine.activate()
+        XCTAssertNil(engine.outcome)
+        XCTAssertEqual(engine.core?.levelNumber, 1)
+        XCTAssertEqual(engine.core?.play.stage, MyceliumArchitectStage.playing, "the opening play accepts actions")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9, "level 1's budget")
+        let certified = try MyceliumArchitectExperienceCore.generated(number: 1)
+        let plan: [MyceliumArchitectAction] = MyceliumArchitectExperienceCore.arrangementPlan(of: certified)
+        let expectedPlan: [MyceliumArchitectAction] = [.seed(.east)]
+        XCTAssertEqual(plan, expectedPlan, "level 1's certified plan")
+        for action in plan {
+            switch action {
+            case .seed(let direction):
+                let values: [Double] = [Double(direction.rawValue)]
+                XCTAssertEqual(engine.handle(control: "root.seed", values: values), .accepted, "seed \(values)")
+            case .nutrient, .blocker, .clear, .unseed, .run:
+                XCTFail("level 1's certified plan holds one seed only")
+            }
+        }
+        XCTAssertNil(engine.outcome, "the arrangement actions alone do not end the level")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9 - plan.count, "each arrangement action spends one action")
+        XCTAssertEqual(engine.handle(control: "growth.run"), .accepted)
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9 - plan.count, "the run spends no action")
+        XCTAssertEqual(engine.outcome?.code, MyceliumArchitectExperienceCore.wonCode)
+        XCTAssertEqual(MyceliumArchitectExperienceCore.wonCode, "won")
+        XCTAssertEqual(engine.core?.play.stage, MyceliumArchitectStage.won)
+        XCTAssertEqual(engine.core?.progress.solved[1]?.stars, 3, "the certified plan earns three stars")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.verified, true, "the win is recorded with its trace")
+        let trace: [MyceliumArchitectAction] = plan + [.run]
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace, trace, "the trace is the certified plan, then the run")
+        XCTAssertEqual(engine.core?.progress.isOpen(2), true, "the win opens level 2")
+        XCTAssertEqual(engine.handle(control: "level.next"), .accepted)
+        XCTAssertEqual(engine.core?.levelNumber, 2)
+        XCTAssertNil(engine.outcome, "level 2 is being played")
+    }
+
+    /// Feature 519, T-R02G2209-005 (the convergence lesson of feature 319): the interface tests pin level 1 in `MYC`
+    /// (their own literals in Tests/UI/MyceliumArchitect/MYCSupport.swift, which this target cannot import); the same
+    /// literals equal the Core's certified level 1 (data-model.md "Level 1 constants",
+    /// docs/games/mycelium-architect/levels/001.witness.json): the plan is `root.seed [2]` (east, the Direction
+    /// picker's "3 of 8"), then the run; the budget is 9; the level allows one seed and starts with none; the cell east
+    /// of the root is inside the board and not a rock; the level carries the tutorial. Seed 0 opens level 1.
+    func testMyceliumArchitectLevelOnePinsInMYCEqualTheCore() throws {
+        // The same literals as MYCSupport.swift's level 1 constants (`MYC.levelOneSeedDirection`, `MYC.levelOneBudget`,
+        // agent C of feature 519); keep both in step.
+        let levelOneSeedDirection = 2
+        let levelOneBudget = 9
+        let directionCount = 8
+
+        XCTAssertEqual(MyceliumArchitectDirection.allCases.count, directionCount, "eight directions")
+        let direction = try XCTUnwrap(MyceliumArchitectDirection(rawValue: levelOneSeedDirection), "a direction")
+        XCTAssertEqual(direction, MyceliumArchitectDirection.east, "direction 2 is east (3 of 8)")
+        XCTAssertTrue(MyceliumArchitectExperienceCore.directionRange.contains(levelOneSeedDirection),
+                      "a declared direction")
+
+        let certified = try MyceliumArchitectExperienceCore.generated(number: 1)
+        let plan: [MyceliumArchitectAction] = MyceliumArchitectExperienceCore.arrangementPlan(of: certified)
+        let pinnedPlan: [MyceliumArchitectAction] = [.seed(direction)]
+        XCTAssertEqual(plan, pinnedPlan, "level 1's certified plan (the seed direction)")
+        XCTAssertEqual(plan.count, 1, "the certified action count (the run not counted)")
+        let witness: [MyceliumArchitectAction] = pinnedPlan + [.run]
+        XCTAssertEqual(certified.solution.actions, witness, "the certified witness: the seed, then the run")
+
+        let level: MyceliumArchitectLevel = certified.level
+        XCTAssertEqual(level.budget, levelOneBudget, "level 1's budget")
+        XCTAssertGreaterThanOrEqual(level.budget, plan.count, "the witness fits the budget")
+        XCTAssertEqual(level.maxSeeds, 1, "one seed allowed")
+        XCTAssertEqual(level.startSeeds, [], "no seed at the start")
+        let target = MyceliumArchitectCell(column: level.root.column + direction.offset.column,
+                                           row: level.root.row + direction.offset.row)
+        XCTAssertTrue((0..<level.width).contains(target.column), "the seeded cell's column is on the board")
+        XCTAssertTrue((0..<level.height).contains(target.row), "the seeded cell's row is on the board")
+        XCTAssertFalse(level.rocks.contains(target), "the seeded cell is not a rock")
+        XCTAssertTrue(level.tutorial, "level 1 carries the tutorial")
+
+        let opening = try MyceliumArchitectExperienceCore.opening(number: 1)
+        XCTAssertEqual(opening.play.actionsLeft, levelOneBudget, "the opening's actions left")
+        XCTAssertEqual(opening.play.level.id, level.id, "the opening plays certified level 1")
+        XCTAssertEqual(opening.play.stage, MyceliumArchitectStage.playing, "the opening accepts actions")
+        XCTAssertEqual(opening.certifiedActionCount, plan.count, "stars are counted against the witness")
+        XCTAssertEqual(MyceliumArchitectExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
     }
     #endif
 }

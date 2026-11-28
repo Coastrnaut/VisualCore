@@ -50,7 +50,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 
-- [ ] T-R02G2209-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore through
+- [X] T-R02G2209-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore through — Verified 2026-11-28: 2026-11-28: app-unit exit=0 (build-for-testing pass, app-unit-ios27 pass: 167 tests, up from 163; four Mycelium Architect app tests: stored examples restore, a candidate not available without -vcCandidates, opens and wins level 1, MYC pins equal the Core)
   the app's migration check; the candidate opens through the registry and engine and plays level 1 to a win; without
   `-vcCandidates` it is not available and not openable, `candidates` holds it and `all` does not; `MYC`'s pinned level 1
   certified plan and budget equal the Core's); `--name app-unit -- python3 scripts/release_check.py --only
