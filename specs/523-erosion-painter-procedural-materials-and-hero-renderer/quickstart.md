@@ -1,0 +1,38 @@
+# Quickstart: R02-G23-03
+
+Host: `swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter` — adapter controls and refusals
+(`r02-g23.not-whole`, `r02-g23.epoch`, `action.out-of-range`, the kernel's `r02-g23.*` codes), digest purity under
+tier, time and shown-epoch changes on 200 seeded snapshots, the shown epoch reset after every action, geometry
+finiteness, bounds and vertex limits for extreme levels, painter's order, the CPU reference, shader sources (uniform
+slots ≤ 16, no samplers, bounded loops, palette and material table equal to Swift), scenario manifest. The kernel's
+existing tests (features 521 and 522) run unchanged in the same filter. Simulator: `python3
+scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination
+sim-27.2 --action test --only-testing ErosionPainterExperienceTests` — frames of levels 1, 21, 41, 61, 81 at each tier
+match the CPU reference; forced shader failure shows the unlit fallback. App: `python3 scripts/release_check.py --only
+app-build-for-testing-ios27 app-unit-ios27` — the candidate opens and is not available.
+
+Evidence (gate R02-G23-03), run-check names and commands:
+
+| Name | Command |
+|---|---|
+| `baseline-host`, `host-full` | `swift test --package-path Packages/VisualCore` |
+| `baseline-timing` | `env VC_TIMING_ASSERTS=1 swift test --package-path Packages/VisualCore --filter '…'` (513's) |
+| `baseline-round02-1`, `round02-host-1` | `… --filter 'VoxelOrigami\|MyceliumArchitect\|ErosionPainter'` |
+| `baseline-round02-2`, `round02-host-2` | `… --filter 'MoonlitMechanism\|…\|BinaryGardens'` (as R02-G23-02) |
+| `baseline-round02-3c`, `round02-host-3c` | `… --filter 'AuroraLoom\|…\|CelestialEclipseLab'` (as R02-G23-02) |
+| `baseline-round02-3e`, `round02-host-3e` | `… --filter 'FacetedForge\|…\|MicroscopicAurora'` (as R02-G23-02) |
+| `baseline-round02-3f`, `round02-host-3f` | `… --filter 'EchoCartographer\|…\|MushroomWeather'` (as R02-G23-02) |
+| `host`, `host-2`, `host-3` … | `swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter` |
+| `sim-27`, `sim-27-2` … | `python3 scripts/xcodebuild_package.py … --only-testing ErosionPainterExperienceTests` |
+| `packages` | `python3 scripts/check_experience_packages.py` |
+| `catalog-search` | `swift test … VisualCore --filter 'CatalogSearchTests\|RealCatalogTests\|RegistryReportTests'` |
+| `app-unit` | `python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27` |
+| `rendering-27`, `rendering-26` | `xcodebuild_package.py … VisualCoreRendering … sim-27.2` / `sim-26.5` |
+| `experiences` | `xcodebuild_package.py --package Packages/ExperiencesCreative … --destination sim-27.2` |
+| `reference-1` | `release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim …` |
+| `reference-2` | `release_check.py --only reference-test-anglerendering-ios27 … projectm-reference-ios26` |
+| `script-tests` | `python3 scripts/test_scripts.py` (alone, no run-check or tick meanwhile) |
+
+The round02 chunks and baselines use R02-G23-02's filters (chunk 1 already holds `ErosionPainter`); the full filters
+and the elided `…` parts are those of `.autonomy/migration/checks/R02-G23-02.*.json`. The baselines run once on the
+recorded R02-G23-02 commit; no rerun on an unchanged commit.
