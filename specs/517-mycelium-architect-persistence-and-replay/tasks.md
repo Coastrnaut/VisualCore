@@ -71,7 +71,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
   dropped and counted; FR-R02G2207-005: the same save restores to an equal digest twice and the daily level depends
   only on the date given); `--name host-3 -- swift test --package-path Packages/ExperiencesRound02 --filter
   MyceliumArchitect`
-- [ ] T-R02G2207-005 [P] [US3] Create
+- [X] T-R02G2207-005 [P] [US3] Create — Verified 2026-11-28: 2026-11-28: host-4 exit=0 (MyceliumArchitectReplayCatalogTests: every certified level won then replayed against its witness fingerprints, 10 groups)
   `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectReplayCatalogTests.swift`: for each of the 100
   certified levels (10 groups of 10, each under 10 s) win the level in campaign through the adapter with its certified
   actions and the run, then `replay.start [level]` and `replay.step` to the end, checking each step's play fingerprint
