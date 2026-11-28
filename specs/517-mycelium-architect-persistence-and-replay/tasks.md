@@ -16,7 +16,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
 
-- [ ] T-R02G2207-002 [P] [US2] Edit `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectProgress.swift`
+- [X] T-R02G2207-002 [P] [US2] Edit `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectProgress.swift` — Verified 2026-11-28: 2026-11-28: host-1 exit=0 (swift test --filter MyceliumArchitect: 268 Swift Testing + 33 XCTest; Reconciliation 27, Progress 25; all 100 witnesses verify); mode replay added to the two mode-name switches (feedback plan, presenter)
   (Result gains "trace: [MyceliumArchitectAction]" (effective `.nutrient(cell)`, `.blocker(cell)`, `.clear(cell)`,
   `.seed(direction)` and `.unseed(direction)` actions, then `.run`) and "verified: Bool";
   `record(level:actionsSpent:certified:mode:trace:)` stores a verified result, replacing only when it spends fewer
