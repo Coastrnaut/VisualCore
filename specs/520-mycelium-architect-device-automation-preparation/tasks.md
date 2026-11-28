@@ -21,7 +21,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G22-05 …
   MYC-D5 quotes feature 516's spoken win announcement); edit `scripts/release_check.py` (step
   `device-rows-r02-g22`); `--name device-rows -- python3 scripts/check_device_rows.py --experience
   r02-g22.mycelium-architect` (expected `device-rows r02-g22.mycelium-architect: PASS (8 rows, 12 scenarios)`)
-- [ ] T-R02G2210-003 [P] [US1] Write `MyceliumArchitectDeviceRowsCheckTests` (agent A, as a separate file the lead inserts
+- [X] T-R02G2210-003 [P] [US1] Write `MyceliumArchitectDeviceRowsCheckTests` (agent A, as a separate file the lead inserts — Verified 2026-11-28: 2026-11-28: MyceliumArchitectDeviceRowsCheckTests (8 tests: real definition passes, five named defects fail, release step) inserted into test_scripts.py by the lead; script-tests exit=0 (run alone)
   into `scripts/test_scripts.py` above the `if __name__ == "__main__":` block: the real Mycelium Architect definition passes;
   a copy with a scenario removed, a copy with MYC-D1's `pass` field removed, a copy naming an unknown scenario, a copy
   with T-R02G2209-011 and a copy with T-R02G2204-012 dropped from every row's covers each fail by name with the five
