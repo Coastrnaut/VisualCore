@@ -83,24 +83,25 @@ this section, research.md, data-model.md and plan.md in the same commit.
   band's. Band profiles (side, relief, editable cells, rain sites, rain a, rate k, capacity q, epochs, reserve, canyon
   length, ridges, basin cells, t_d, t_h, plan p): band 1 (6, 1, 3, 2, 2 … 3, 1, 2 … 3, 4 … 6, 4, 6, 1, 1, 0, 1, 1),
   band 2 (7, 2, 4, 3, 2 … 3, 1 … 2, 2 … 4, 5 … 7, 6, 8, 1 … 2, 1 … 2, 0 … 1, 1, 2), band 3 (8, 2, 5, 3, 2 … 4, 1 … 2,
-  2 … 4, 5 … 8, 8, 10, 2, 2, 0 … 1, 0 … 1, 3), band 4 (9, 3, 6, 4, 3 … 4, 1 … 2, 3 … 5, 6 … 9, 10, 12, 2 … 3, 2, 0 …
-  1, 0 … 1, 3), band 5 (10, 3, 6, 4, 3 … 5, 1 … 2, 3 … 6, 6 … 10, 12, 12, 3, 2 … 3, 0, 0 … 1, 4). Cloud limit = the
+  2 … 4, 5 … 8, 8, 10, 2, 2, 0 … 1, 0 … 1, 3), band 4 (9, 3, 6, 4, 3 … 4, 1 … 2, 3 … 5, 2 … 4, 10, 12, 2 … 3, 2, 0 …
+  1, 0 … 1, 3), band 5 (10, 3, 6, 4, 3 … 5, 1 … 2, 3 … 6, 1 … 3, 12, 12, 3, 2 … 3, 0, 0 … 1, 4). Cloud limit = the
   plan's rains plus 1 (at most 6); budget = the manifest's; ids `erosion-painter-NNN`; tutorial on levels 1 … 3;
   difficulty = band. A candidate is skipped when the level rules refuse it (including a start that already wins), its
   grid (start heights, outlet, editable cells, rain sites) equals the previous level's, the solver's minimal plan is
-  not p actions long, or the plan does not win through the play; at most 1 024 candidates, then `generation(n)`.
+  not p actions long, or the plan does not win through the play; at most 4 096 candidates, then `generation(n)`.
   Impact: FR-R02G2302-001, 007; SC-R02G2302-001, 003, 004.
 - Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first over
-  arrangements by the number of actions from the start (the shortest path in the graph of arrangements). Depth 0 is the
-  start. Depth d + 1 takes the arrangements of depth d in ascending order of their loss (ties keep their discovery order)
-  and, from each, the puzzle contract's moves in its fixed order (research R14 of feature 521), skipping arrangements
-  already reached at any depth (reachability, never pruning by outcome); each new arrangement is judged on discovery by
-  the kernel's erosion. Loss = 16 × the canyon cells draining elsewhere than their target + 4 × Σ over canyon cells of
-  max(0, |h − target| − t_h) + 1 024 when the run fails `flood` or `ridge`. The first winning arrangement ends the
-  search; the plan is its path of moves, then `run`, replayed through the play, whose report must agree. Work =
-  arrangements judged, bounded at 20 000 per candidate as a guard (over it the candidate is skipped; counted, never
-  timed). Search depth: at most the band's p. The minimality proof is the count of arrangements at each smaller depth,
-  every one judged and none winning. Impact: FR-R02G2302-002; SC-R02G2302-001, 002, 005.
+  arrangements by the number of actions from the start (the shortest path in the graph of arrangements). Depth 0 is
+  the start. Depth d + 1 takes the arrangements of depth d in ascending order of their loss (ties keep their discovery
+  order) and, from each, the puzzle contract's moves in its fixed order (research R14 of feature 521), skipping
+  arrangements already reached at any depth (reachability, never pruning by outcome); each new arrangement is judged
+  on discovery by the kernel's erosion. Loss = 16 × max(0, the canyon cells draining elsewhere than their target −
+  t_d) + 4 × Σ over canyon cells of max(0, |h − target| − t_h) + 1 024 when the run fails `flood` or `ridge`. The
+  first winning arrangement ends the search; the plan is its path of moves, then `run`, replayed through the play,
+  whose report must agree. Work = arrangements judged, bounded at 20 000 per candidate as a guard (over it the
+  candidate is skipped; counted, never timed). Search depth: at most the band's p. The minimality proof is the count
+  of arrangements at each smaller depth, every one judged and none winning. Impact: FR-R02G2302-002; SC-R02G2302-001,
+  002, 005.
 - Q: What difficulty metrics are stored and what progression is required? → A: `ErosionPainterDifficulty` holds the
   witness length, the canyon cells, the board cells, the ridges, the basin cells, the editable cells, the rain sites, the
   move space (the number of moves from the start), the arrangements judged at smaller depths, the solver work and the
@@ -195,7 +196,7 @@ file is refused.
 ### Edge Cases
 
 - **A seed whose candidate is unsuitable for its band:** the generator moves to the next candidate deterministically
-  (at most 1 024) and records how many it skipped; no candidate within the bound is a named refusal.
+  (at most 4 096) and records how many it skipped; no candidate within the bound is a named refusal.
 - **A candidate whose starting arrangement already wins:** never emitted (the kernel refuses it).
 - **More than one minimal arrangement:** allowed; the witness is the one the solver finds in its fixed order.
 - **Adjacent levels with the same board:** the later candidate is skipped.

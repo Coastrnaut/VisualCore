@@ -27,11 +27,11 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 
 ## Phase 3: Stories 1 and 2 — solvable levels from planned seeds (P1) 🎯
 
-- [ ] T-R02G2302-003 [US1] [US2] Create `Core/Content/ErosionPainterManifest.swift` (the 100 entries with
+- [X] T-R02G2302-003 [US1] [US2] Create `Core/Content/ErosionPainterManifest.swift` (the 100 entries with — Verified 2026-11-28: 2026-11-28: manifest, difficulty, solver (loss with the drainage tolerance), generator and the lean judge with its equivalence tests installed; catalog measured in an isolated copy (all 100 generate, about 21 s; research R4) with band 4 and 5 epochs and the candidate bound 4 096 written back to spec Q2, research, data model and plan; host-2 exit=0 (37 XCTest + 28 Swift Testing)
   provenance), `ErosionPainterDifficulty.swift`, `ErosionPainterSolver.swift` (clarification Q3: breadth-first by
   action count, loss order, reachability, depth ≤ p, work bound 20 000, replay through the play) and
   `ErosionPainterGenerator.swift` (clarification Q2: draw order, band profiles, canyon, ridges and basin from the
-  winning run, skips, at most 1 024 candidates, `generation(n)`, catalog, digest); measure the whole catalog once in an isolated copy
+  winning run, skips, at most 4 096 candidates (measured, research R4), `generation(n)`, catalog, digest); measure the whole catalog once in an isolated copy
   (accepted candidate index per band, work, witness lengths, slowest level and group of five) and record it in
   research R4 (profile changes written back to spec Q2, research, data model and plan in the same commit); `--name
   host-2`

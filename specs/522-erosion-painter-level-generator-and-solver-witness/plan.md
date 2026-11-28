@@ -26,8 +26,8 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. **Performance**: an erosio
 100 cells (band 5) — a few thousand integer steps; the solver judges at most 20 000 arrangements per candidate (band 5:
 6 editable cells with three edit kinds and 4 rain sites give at most 22 moves from any arrangement, so within plan length
 4 at most 1 + 22 + 22² + 22³ + 22⁴ ≈ 245 000 sequences but far fewer distinct arrangements — edits on one cell commute
-and cancel — bounded as a guard at 20 000); the catalog's measured figures (research R4) are recorded at the first
-implementation task;
+and cancel — bounded as a guard at 20 000); the measured catalog (research R4) takes about 21 s with a candidate bound of 4 096, its slowest
+group of five 2.54 s;
 certification is split into 20 groups of 5 levels, each measured under 10 s locally (never asserted on CI); generated
 levels are cached per process. **Constraints**: additive changes only; reason codes `r02-g23.*` (new `generation`,
 `witness`); the new sources sit in `Core/Content/` so feature 521's source scans of `Core/` keep their file lists. **Scale/Scope**:
@@ -66,9 +66,11 @@ Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterPuzzle.swift      
 Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterManifest.swift    new  100 entries (lead)
 Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterDifficulty.swift  new  plan, difficulty (lead)
 Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterSolver.swift      new  breadth-first search, loss, work (lead)
+Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterJudge.swift       new  lean judge for the search (lead)
 Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterGenerator.swift   new  profiles, candidates, catalog, digest (lead)
 Packages/ExperiencesRound02/ErosionPainter/Core/Content/ErosionPainterWitness.swift     new  digests, terminal erosion report, counterexample (agent B)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRainSitesTests.swift new  kernel extension (lead)
+Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterJudgeTests.swift     new  judge equals the report (lead)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterSolverTests.swift    new  incl. independent enumeration (agent A)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterGeneratorTests.swift new (agent C)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterWitnessTests.swift   new (agent B)
