@@ -106,7 +106,7 @@ their reasons as they are added (feature 501's convergence lesson).
   `docs/automatedtesting.md` (ErosionPainter in local chunk round02-host-1 and in CI half b); `--name round02-host-1`,
   `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains ErosionPainter: `swift test --package-path Packages/ExperiencesRound02 --filter
   'VoxelOrigami|MyceliumArchitect|ErosionPainter'`; the other four filters unchanged)
-- [ ] T-R02G2301-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2301-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full exit=0
   host-full`
 - [ ] T-R02G2301-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2301-010 Reference regression chunk 2 (`--name reference-2`)
