@@ -96,7 +96,7 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
   `-3f`
 - [X] T-R02G2206-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full, app-unit exit=0
   `--name host-full`, `--name app-unit`
-- [ ] T-R02G2206-008 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2206-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-28: 2026-11-28: reference-1 exit=0 (.autonomy/migration/checks/R02-G22-06.reference-1.json)
 - [ ] T-R02G2206-009 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2206-010 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2206-011 {device} After ImplementationLock-100: sound, haptics and VoiceOver on D1/D2/D3 (SC-R02G2206-006)
