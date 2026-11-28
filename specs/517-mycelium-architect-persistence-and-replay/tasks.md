@@ -102,7 +102,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 - [X] T-R02G2207-007 Docs: `docs/architecture/mycelium-architect.md` (persistence and replay), — Verified 2026-11-28: 2026-11-28: round02-host-1/2/3c/3e/3f exit=0; docs: architecture persistence section, package README, automatedtesting
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the five round-two filters)
-- [ ] T-R02G2207-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2207-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full, app-unit exit=0
   host-full`, `--name app-unit`
 - [ ] T-R02G2207-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2207-010 Reference regression chunk 2 (`--name reference-2`)
