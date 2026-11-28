@@ -62,7 +62,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 - [X] T-R02G2302-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-28: 2026-11-28: rendering-27, rendering-26, experiences, host-full exit=0
   host-full`
 - [X] T-R02G2302-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-28: 2026-11-28: reference-1 exit=0
-- [ ] T-R02G2302-011 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2302-011 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-28: 2026-11-28: reference-2 exit=0
 - [ ] T-R02G2302-012 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2302-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
   README row and gate list updated
