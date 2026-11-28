@@ -32,5 +32,5 @@
 ## Notes
 
 - Validated 2026-11-28 inside /speckit-specify in one pass. Schema 3, the shared store and the replay controls are the
-  player-visible contract shared with feature 507; exact reason codes, trace rules and restore bounds are settled in
-  /speckit-clarify.
+  player-visible contract shared with feature 507; exact reason codes, trace rules and restore bounds were settled in
+  /speckit-clarify (five answers, 2026-11-28): 16/16 still pass.
