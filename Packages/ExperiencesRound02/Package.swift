@@ -1087,7 +1087,9 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               // Feature 516 (R02-G22-06): the ambient recipe.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore)],
                 path: "MyceliumArchitect/Core"),
         .testTarget(name: "MyceliumArchitectCoreTests",
                     dependencies: ["MyceliumArchitectCore",
@@ -1096,7 +1098,9 @@ let package = Package(
                                    // Feature 513 (R02-G22-03): meshes, quality profiles and the experience contract.
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   // Feature 516 (R02-G22-06): the ambient recipe.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore)],
                     path: "MyceliumArchitect/CoreTests"),
         // Feature 513 (R02-G22-03): Mycelium Architect's experience (presenter, board scene, controls).
         .target(name: "MyceliumArchitectExperience",
@@ -1106,7 +1110,10 @@ let package = Package(
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                               // Feature 516 (R02-G22-06): the ambient loop and the audition.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore),
+                               .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "MyceliumArchitect/Experience"),
         // Feature 513 (R02-G22-03): the simulator tests of Mycelium Architect's experience.
         .testTarget(name: "MyceliumArchitectExperienceTests",
@@ -1117,7 +1124,10 @@ let package = Package(
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                                   // Feature 516 (R02-G22-06): the sound seams.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore),
+                                   .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "MyceliumArchitect/ExperienceTests"),
     ]
 )
