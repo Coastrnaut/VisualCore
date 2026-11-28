@@ -38,5 +38,5 @@
   SC-003.
 - Dependencies: features 515 … 519 recorded first; UA-F13 writes the campaign script; ImplementationLock-100 precedes
   any device row (SC-004 is a {device} item).
-- The row ids, scenario set, definition, check and pass conditions are settled in /speckit-clarify, modelled on
-  feature 510.
+- The device rows, scenario set, definition, check and pass conditions are answered in Clarifications (Session
+  2026-11-28), modelled on feature 510; re-validated after clarify, all items pass.

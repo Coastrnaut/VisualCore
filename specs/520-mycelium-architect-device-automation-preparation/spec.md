@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G22-10 (migration ledger, game feature of experience R02-G22) · ID namespace FR-R02G2210-###,
 SC-R02G2210-###, T-R02G2210-###
@@ -30,6 +30,63 @@ Canonical overrides:
   updated); manual VoiceOver testing is non-gating (P-08). **Owner-only items:** every device handling step (unlock,
   trust, signing, settings, charging) is the owner's, written as such in the plan and recorded by the campaign as
   BLOCKED_OWNER_ACTION with its steps.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+510's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the gestures,
+the panel journey and the identifiers differ). Facts checked (read-only, 2026-11-28): the ledger holds DEV1-R02-G22 (D1
+iPhone 15), DEV2-R02-G22 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G22 (D3 iPad (A16), must stay on iPadOS 26.5), each
+pending until after ImplementationLock-100 and UA-F13; Mycelium Architect's manifest
+(`Packages/ExperiencesRound02/MyceliumArchitect/scenario-manifest.json`) has 94 scenarios (11 standard and game
+scenarios, 3 fixtures `fixture-level-1-solved`, `fixture-run-fails`, `fixture-undo-redo`, 80 acceptance rows); the open
+{device} tasks are T-R02G2203-012 (frame time per tier), T-R02G2204-012 (touch feel and latency), T-R02G2206-011
+(sound, haptics and VoiceOver), T-R02G2207-012 (a save across a real termination), T-R02G2208-012 (frame time and memory
+of the golden levels) and T-R02G2209-011 (the journeys); features 511, 512 and 515 have no {device} task;
+`scripts/check_device_rows.py` (feature 310) is generic over experience ids, reads features 511 … 519 for R02-G22 by its
+round-two numbering, and has no extra device items for R02-G22; `release_check.py` runs it as `device-rows` …
+`device-rows-r02-g21`; feature 510's plan is `docs/apps/binary-gardens/device-campaign.md` (rows BG-D1 … BG-D8) and its
+check test is `BinaryGardensDeviceRowsCheckTests` in `scripts/test_scripts.py`; the gestures of feature 514 are a tap on
+an empty site that places the chosen tool's nutrient or blocker, a tap on a placed item that clears it (each previewed
+with the kernel's report while pressed, set on release over the same cell), a drag from the root that previews and sets
+a seed in the dragged direction, a drag of a sprout back onto the root that unseeds it, a tap or drag on the weight gauge
+that scrubs the shown pulse, a tap on any other cell that inspects it, a double tap on empty space (Reset view) and
+two-finger orbit; the panel identifiers are `experience.r02-g22.mycelium-architect.<name>` (`MyceliumArchitectControls`,
+56 names); feature 519 names the interface namespace `MYC` (`MYCPlayUITests`, `MYCReplayUITests`, serial chunk `e4`),
+so the rows are MYC-D1 … MYC-D8; level 1's certified plan is one seed east from the root, then the run.
+
+- Q: Which device rows exist and which tasks does each cover? → A: MYC-D1 launch and first frame (UA-F13 launch,
+  first-frame); MYC-D2 frame pacing and frame time per tier (T-R02G2203-012, T-R02G2208-012, UA-F13 frame-pacing);
+  MYC-D3 memory per tier and thermal state with the round-two stress session (T-R02G2208-012, UA-F13 memory, thermal,
+  stress); MYC-D4 touch feel and touch-to-frame latency of a tap on an empty site that places a nutrient or a blocker, a
+  tap on a placed item that clears it, a seed drag from the root that previews and sets the seed, a sprout drag back onto
+  the root that unseeds it, a gauge tap and drag that scrub the pulse, a tap on a cell that inspects it, a double tap on
+  empty space that resets the view and two-finger orbit (T-R02G2204-012); MYC-D5 sound and haptics heard and felt
+  (T-R02G2206-011); MYC-D6 VoiceOver walk-through at the largest text size, non-gating (T-R02G2206-011, P-08); MYC-D7
+  progress across a real termination (T-R02G2207-012); MYC-D8 panel journeys: win level 1 with Direction + to east, Seed
+  and Run, reading "Every terminal was reached and opened." and "Best: 3 of 3 stars", replay, relaunch
+  (T-R02G2209-011). All rows run on D1, D2, D3 in that order. Impact: FR-R02G2210-001, 003; SC-R02G2210-001.
+- Q: What is the device scenario set? → A: the 11 standard and game scenarios (`launch-first-frame`, `input-response`,
+  `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`,
+  `full-playthrough`, `hero`) and `fixture-level-1-solved`; the 80 acceptance rows and the other two fixtures stay
+  simulator-only. Impact: FR-R02G2210-001.
+- Q: What does the machine-readable definition look like? → A: `docs/apps/mycelium-architect/device-rows.json`, the
+  schema of feature 310 (schema 1, sorted keys: `experience`, `devices` with the ledger row of each, `scenarios`, `rows`
+  with `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true except MYC-D6), `covers`,
+  `owner_steps`, `status` "pending device campaign"); the written plan is
+  `docs/apps/mycelium-architect/device-campaign.md`. Impact: FR-R02G2210-001, 002; data model.
+- Q: Where does the check run? → A: the existing `scripts/check_device_rows.py --experience r02-g22.mycelium-architect`
+  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g22`; `scripts/test_scripts.py` gains a test
+  class (`MyceliumArchitectDeviceRowsCheckTests`) that the real definition passes (8 rows, 12 scenarios) and that removing
+  a covered task, a row field or a scenario fails with a named reason. Impact: FR-R02G2210-004, 006; SC-R02G2210-001,
+  002.
+- Q: What pass conditions do the rows use? → A: those of features 310 … 510: the app's proposed budgets where they exist
+  (no shader compiled after interaction; 60 fps with automatic levels, 30 fps acceptable on the last level; memory flat
+  over the stress session; 200 samples per device), otherwise "recorded" or a stated observation (sound audible, haptic
+  felt, VoiceOver reads every control, progress kept, level 1 won with 3 of 3 stars). Every row stays "pending device
+  campaign". Impact: FR-R02G2210-002; SC-R02G2210-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,7 +163,7 @@ number.
 ### Key Entities
 
 - **Device scenario set**: the manifest scenarios the campaign runs on each device.
-- **Device row**: id (MYC-D1 … MYC-D8, settled in /speckit-clarify), title, devices, procedure, measurements, pass condition,
+- **Device row**: id (MYC-D1 … MYC-D8, clarification Q1), title, devices, procedure, measurements, pass condition,
   gating, covered tasks, owner steps, status.
 - **Coverage**: the mapping from each deferred {device} task and UA-F13 measurement to its rows.
 
