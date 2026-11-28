@@ -11,7 +11,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2207-001 Baselines on the committed tree after R02-G22-06 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2207-001 Baselines on the committed tree after R02-G22-06 is recorded: `--name baseline-host`, `--name — Verified 2026-11-28: 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G22-07.baseline-*.json)
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters)
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
