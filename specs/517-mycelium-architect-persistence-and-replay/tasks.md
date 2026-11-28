@@ -64,7 +64,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
   `damaged`, the sound setting), `MyceliumArchitectProgressionCoreTests.swift`, `MyceliumArchitectPreviewTests.swift`
   (only if it asserts the schema) and `MyceliumArchitectFeedbackPlanTests.swift`; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter MyceliumArchitect`
-- [ ] T-R02G2207-004 [P] [US1] [US2] Create
+- [X] T-R02G2207-004 [P] [US1] [US2] Create — Verified 2026-11-28: 2026-11-28: host-3 exit=0 (MyceliumArchitectPersistenceTests: 9 functions, 41 cases — 500 round trips, 100+100 migrations, 200 reconciled saves, daily by date); full filter 287 Swift Testing + 33 XCTest pass
   `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectPersistenceTests.swift` (agent C: 500 seeded
   states round-trip with equal digests, the sound choice included and never digested; schema 1 and 2 payloads of 100
   seeded states migrate and restore with progress kept; 200 seeded saves: honest results survive, edited ones are
