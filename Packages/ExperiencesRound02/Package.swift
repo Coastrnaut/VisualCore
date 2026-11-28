@@ -75,6 +75,8 @@ let package = Package(
         .library(name: "MyceliumArchitectCore", targets: ["MyceliumArchitectCore"]),
         // Feature 513 (R02-G22-03): Mycelium Architect's experience (iOS only; a registered candidate until X-R02-G22).
         .library(name: "MyceliumArchitectExperience", targets: ["MyceliumArchitectExperience"]),
+        // Feature 521 (R02-G23-01): Erosion Painter's rule kernel, a candidate until X-R02-G23.
+        .library(name: "ErosionPainterCore", targets: ["ErosionPainterCore"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1129,5 +1131,15 @@ let package = Package(
                                    .product(name: "VisualCoreAudioDSP", package: visualCore),
                                    .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "MyceliumArchitect/ExperienceTests"),
+        // Feature 521 (R02-G23-01): Erosion Painter's pure rule kernel.
+        .target(name: "ErosionPainterCore",
+                dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "ErosionPainter/Core"),
+        .testTarget(name: "ErosionPainterCoreTests",
+                    dependencies: ["ErosionPainterCore",
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "ErosionPainter/CoreTests"),
     ]
 )

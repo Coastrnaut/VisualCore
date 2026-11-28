@@ -20,7 +20,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2301-002 Edit `Packages/ExperiencesRound02/Package.swift` (+ `ErosionPainterCore` depending on
+- [X] T-R02G2301-002 Edit `Packages/ExperiencesRound02/Package.swift` (+ `ErosionPainterCore` depending on — Verified 2026-11-28: 2026-11-28: package targets, CI half b filter, error, erosion, level, fixtures and level tests installed (core agent draft; flood judged after routing with nothing applied, by the lead); host exit=0 (17 tests)
   VisualCoreSimulation and VisualCoreMath, path `ErosionPainter/Core`; `ErosionPainterCoreTests`, path
   `ErosionPainter/CoreTests`, depending on ErosionPainterCore, VisualCoreSimulation and VisualCoreMath; product) and
   `.github/workflows/ci.yml` (job `round02-host-tests`, matrix `group: b`: `|ErosionPainter` appended after
