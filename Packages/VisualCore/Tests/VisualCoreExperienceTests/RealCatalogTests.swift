@@ -29,7 +29,7 @@ enum CatalogFixture {
     }
 
     @Test func onlyExperiencesWithAPassingIntegrationGateAreAvailable() throws {
-        // X-A01 to X-A25 and X-R02-G01 … G21 are pass in the migration ledger (2026-11-13 to 2026-11-26); the build tool
+        // X-A01 to X-A25 and X-R02-G01 … G22 are pass in the migration ledger (2026-11-13 to 2026-11-28); the build tool
         // is the only writer of this flag.
         #expect(try CatalogFixture.manifest().available.map(\.id.rawValue) == ["a01.generative-art-studio", "a02.fluid-art-playground", "a03.fractal-explorer",
                          "a04.particle-universe", "a05.infinite-geometry", "a06.visualcore-music-lab",
@@ -65,7 +65,8 @@ enum CatalogFixture {
                          "r02-g18.apsides-workshop",
                          "r02-g19.microscopic-aurora",
                          "r02-g20.mushroom-weather",
-                         "r02-g21.binary-gardens"])
+                         "r02-g21.binary-gardens",
+                         "r02-g22.mycelium-architect"])
     }
 
     @Test func everyIdIsInTheGoldenListAndWellFormed() throws {
@@ -194,7 +195,7 @@ enum CatalogFixture {
                                "r02-g20.mushroom-weather",
                                // Feature 503 (R02-G21-03); integrated at X-R02-G21.
                                "r02-g21.binary-gardens",
-                               // Feature 513 (R02-G22-03); a registered candidate until X-R02-G22.
+                               // Feature 513 (R02-G22-03); integrated at X-R02-G22.
                                "r02-g22.mycelium-architect"],
                 "the registrations of Catalog/registrations.json")
     }

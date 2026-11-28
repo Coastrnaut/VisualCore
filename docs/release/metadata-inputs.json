@@ -381,9 +381,17 @@
       "name": "Binary Gardens",
       "permissions": [],
       "tier": "free"
+    },
+    {
+      "category": "puzzle",
+      "code": "R02-G22",
+      "id": "r02-g22.mycelium-architect",
+      "name": "Mycelium Architect",
+      "permissions": [],
+      "tier": "free"
     }
   ],
-  "ledger_sha256": "125fe24aa1290468d419c2625793aaad5981d5cb51f221ec0968b1ac2a91fb7b",
+  "ledger_sha256": "a7ceed56496975530550a276651ed785e2b007ddf99680b5a244e731687ed5a8",
   "privacy_answers": "unproven",
   "schema": 1
 }
