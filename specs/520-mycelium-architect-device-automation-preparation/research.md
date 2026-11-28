@@ -14,7 +14,7 @@
 - **R4 — Release step.** Decision: a step `device-rows-r02-g22` after `device-rows-r02-g21`. Rationale: existing step
   names stay stable for their recorded evidence; each experience fails separately.
 - **R5 — Row wording.** Decision: MYC-D4 names feature 514's gestures and constants (tap under 10 points and 0.5 s,
-  drag from 16 points, a seed set when the cast drag travels at least half a cell, double tap within 0.35 s and 22
+  drag from 16 points, a seed set when the cast drag travels at least 0.5 of the board fit scale, double tap within 0.35 s and 22
   points); MYC-D8 follows feature 519's journey (level 1's one-action plan: Direction + to "direction east, 3 of 8",
   Seed, then Run, "Every terminal was reached and opened.", 3 of 3 stars, replay, relaunch). Rationale: the rows describe
   the experience as 514 … 519 leave it, all recorded.
