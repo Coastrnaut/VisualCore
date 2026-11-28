@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "VC_TIMING_ASSERTS=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "aMeshAtTheBudgetBuildsAndValidates|analysisTimingLevelZeroMeanBelowBudget|wholeRunForTheSampleTakesLessThanTenSeconds|aPreparationOverItsLimitTimesOut|aCancelledPreparationEndsWithinOneSecond"
+  ],
+  "command": "env VC_TIMING_ASSERTS=1 swift test --package-path Packages/VisualCore --filter 'aMeshAtTheBudgetBuildsAndValidates|analysisTimingLevelZeroMeanBelowBudget|wholeRunForTheSampleTakesLessThanTenSeconds|aPreparationOverItsLimitTimesOut|aCancelledPreparationEndsWithinOneSecond'",
+  "elapsed_seconds": 20.643,
+  "exit_code": 1,
+  "finished": "2026-11-28T19:42:47+00:00",
+  "gate": "R02-G23-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-01.baseline-timing.log",
+  "log_sha256": "8c5103c79598771e32ca389e320525c5689a495a7cd67ca4d9f8ea005d93b8c8",
+  "name": "baseline-timing",
+  "started": "2026-11-28T19:42:27+00:00",
+  "timed_out": false
+}

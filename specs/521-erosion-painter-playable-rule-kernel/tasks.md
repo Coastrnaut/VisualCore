@@ -13,7 +13,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2301-001 Baselines after X-R02-G22's follow-through is committed: `--name baseline-host`, `--name
+- [X] T-R02G2301-001 Baselines after X-R02-G22's follow-through is committed: `--name baseline-host`, `--name — Verified 2026-11-28: 2026-11-28: baseline-round02-1/2/3c/3e/3f exit=0; baseline-host and baseline-timing exit=1 on the first attempt (wall-clock asserts under the load of five drafting agents: manifest load median, analysis timing), rerun alone as baseline-host-2 and baseline-timing-2 exit=0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters as at R02-G22-10,
   without `ErosionPainter`, on the committed tree before the targets exist); the rendering baseline is X-R02-G22's
   visualcore-rendering run
