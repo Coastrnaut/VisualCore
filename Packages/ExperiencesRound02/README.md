@@ -1122,5 +1122,7 @@ arithmetic (`ErosionPainterErosion`: steepest single-direction drainage over fou
 pits, capacity-capped erosion with a cut limit, deposition at pits, export at outlets, the exact material ledger), the
 judge (`flood`, `ridge`, `drainage`, `depth`), `ErosionPainterLevel` (immutable, fingerprinted, JSON schema 1, with
 names in words), the play state `ErosionPainterPlay` with raise, lower, spillway, rain and clearRain actions and the
-run, records, undo and redo, and `ErosionPainterPuzzle` (an R02-F23 `PuzzleRules` over arrangements).
+run, records, undo and redo, and `ErosionPainterPuzzle` (an R02-F23 `PuzzleRules` over arrangements). Feature 522
+(R02-G23-02) adds rain sites, the 100-entry manifest, the seeded generator, the breadth-first solver with its minimality
+proof, difficulty metrics, the witness files under `docs/games/erosion-painter/levels/` and the pinned catalog digest.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

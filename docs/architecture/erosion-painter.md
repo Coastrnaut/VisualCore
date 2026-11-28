@@ -34,3 +34,26 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   next fingerprints replay a play exactly; the level's stored form is JSON schema 1 with sorted keys and a SHA-256
   fingerprint, re-checked on decode in a fixed order (`r02-g23.malformed`, `.newer-schema`, `.level`). The rules are an
   R02-F23 `PuzzleRules` (`ErosionPainterPuzzle`) over arrangements; play and puzzle share one rule for legal moves.
+
+## Content pipeline (feature 522, R02-G23-02)
+
+- **Rain sites.** A level may declare 2 … 12 rain sites; clouds are then placed only there (refused "not a rain site"),
+  which bounds the move space the solver must search. A level without rain sites keeps feature 521's stored form and
+  fingerprint.
+- **Manifest and generator.** The 100 archived entries (bands 1 … 5, budgets 8 … 19) each draw seeded candidates: a
+  table-land falling toward one bottom-edge outlet with seeded bumps, editable cells, rain sites, one fixed rain cell,
+  the band's rain, rate, capacity and epochs, and a winning plan of the band's length (1, 2, 3, 3, 4 actions). The plan
+  is run; the canyon is taken from the cells it leaves draining toward a neighbour (always including the most changed
+  cell), the ridges from cells whose height never fell (guard = their lowest height) and the basin from cells never a
+  wet pit. Candidates are skipped when the level is refused (including a start that already wins), the grid repeats the
+  previous level's, a shorter plan wins or the plan does not replay; at most 4 096 candidates.
+- **Solver.** Breadth-first over arrangements by action count, each depth expanded in ascending loss (16 × drainage
+  misses beyond the tolerance + 4 × depth misses beyond the tolerance + 1 024 for flood or ridge), reachability checks,
+  a counted work bound of 20 000; the first win is minimal and the per-depth counts below it are the proof. A lean
+  judge on flat arrays, equal to the kernel's report by test, makes the search about three times faster; every plan is
+  replayed through the play.
+- **Witnesses and catalog.** `docs/games/erosion-painter/levels/NNN.witness.json` (schema 1): the level, the plan and
+  `run`, per-action state digests and play fingerprints, the terminal erosion report (the material ledger and the outlet
+  drainage graph, canyon depths, ridge heights, basin water), the counterexample with its nearest miss, the difficulty
+  and the candidates skipped; edited, newer or unbalanced witnesses are refused. The catalog digest is pinned and the
+  witness length keeps the standard progression rule (band means 1, 2, 3, 3, 4).

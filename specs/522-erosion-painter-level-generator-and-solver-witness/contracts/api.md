@@ -36,3 +36,25 @@ public struct ErosionPainterWitness: Sendable, Equatable, Codable {
     public static func decode(_ data: Data) throws(ErosionPainterError) -> ErosionPainterWitness
     public func verify() throws(ErosionPainterError) }                         // replays the actions; .witness on mismatch
 ```
+
+## Public names beyond this contract (feature 522, T-R02G2302-002 … 007)
+
+The implementation exposes these additional public names; each is documented in the source:
+
+- `ErosionPainterLevel.isRainSite(_:)` and `rainSiteCounts`: the play's and puzzle's cloud rule and the rain-site range.
+- `ErosionPainterBandProfile` (with `band(_:)` and its initializer): the measured band profiles (research R4), read by
+  the generator tests and later features.
+- `ErosionPainterGenerator.catalogID` ("erosion-painter"), `candidateBound` (4 096), `floor` (0) and `ceiling` (40):
+  the digest id, the candidate bound and the generated height range, named once for the tests.
+- `ErosionPainterManifest.provenance` and `ErosionPainterManifestEntry`'s memberwise initializer.
+- `ErosionPainterSolution.length` and its initializer; `ErosionPainterDifficulty.init(level:solution:)`.
+- `ErosionPainterWitnessReport` (with `Ledger`, the canyon and ridge entries, `drainCode(_:)` and
+  `catchments(_:outlets:)`) and `ErosionPainterCounterexample`: the witness file's terminal erosion report and
+  counterexample as typed values; `ErosionPainterWitness`'s stored fields, `canonicalText(arrangement:spent:)` and
+  `digest(arrangement:spent:)`, the per-action state digest.
+
+The solver and the generator's probe judge arrangements with the internal `ErosionPainterJudge` (flat arrays, the same
+rules as `ErosionPainterErosion.report`, proved equal by `ErosionPainterJudgeTests`); every reported plan is replayed
+through the play, whose report must equal the kernel's. `ErosionPainterWitness.verify()` regenerates the accepted
+candidate without a previous level: the candidate draw does not depend on the previous level, only the neighbour
+rule's skip does, and the neighbour rule is checked by the catalog tests over the whole catalog.
