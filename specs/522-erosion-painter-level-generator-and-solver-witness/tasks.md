@@ -38,7 +38,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 - [X] T-R02G2302-004 [P] [US1] Create `CoreTests/ErosionPainterSolverTests.swift` (agent A: minimal plans; the — Verified 2026-11-28: 2026-11-28: ErosionPainterSolverTests (agent A: minimal plans, independent enumeration on the two smallest levels per band, work and loss on one shared sweep per band, replay; each test under 7 s serially) installed; host-3 exit=0 (37 XCTest + 36 Swift Testing)
   independent enumeration of every shorter action sequence through the puzzle moves, no visited set, on the two levels
   with the smallest move space per band; per-depth counts equal; work counted; plans replay); `--name host-3`
-- [ ] T-R02G2302-005 [P] [US2] Create `CoreTests/ErosionPainterGeneratorTests.swift` (agent C: determinism,
+- [X] T-R02G2302-005 [P] [US2] Create `CoreTests/ErosionPainterGeneratorTests.swift` (agent C: determinism, — Verified 2026-11-28: 2026-11-28: ErosionPainterGeneratorTests (agent C: manifest, pinned band profiles as measured, determinism, grid rules, skip reasons, neighbour rule, generation(n), source scan; 16 tests) installed; host-4 exit=0 (37 XCTest + 52 Swift Testing)
   manifest budgets, band profiles respected, skip reasons, neighbour rule, `generation(n)` on an impossible profile,
   source scan of `Core/Content/` for clock and floating-point tokens); `--name host-4`
 
