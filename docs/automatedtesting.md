@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G22-10: Mycelium Architect device rows).
+Last updated: 2026-11-28 (R02-G23-01: Erosion Painter rule kernel).
 
 ## 1. What is tested, and where
 
@@ -1008,6 +1008,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   tests build them once in a static. Lessons: with rates at most 200 and moonlight at most 3 a cell loses under 35 % a
   cycle, so the evaporation cap can never bind and is tested as a bound; the round-two host chunk 3f now also covers
   `MushroomWeather`.
+- **Erosion Painter rule kernel** (R02-G23-01, 2026-11-28). `swift test --package-path Packages/ExperiencesRound02
+  --filter ErosionPainter` (56 tests: 37 XCTest in three classes and 19 Swift Testing in two suites, about 5 s): level
+  checks and the stored form, the erosion against an independent reference over 500 seeded runs with the material
+  ledger exact after every edit and epoch, 500 seeded traces replaying exactly, the puzzle contract (200 walks) and nine
+  boundary invariants. Erosion Painter joins the local round-two chunk 1 (`VoxelOrigami|MyceliumArchitect|ErosionPainter`)
+  and CI's round02-host-tests half b. Lesson: timing baselines run while five agents drafted failed two wall-clock
+  asserts; rerun them alone (a new attempt name), never with agents working.
 - **Mycelium Architect device rows** (R02-G22-10, 2026-11-28). `python3 scripts/check_device_rows.py --experience
   r02-g22.mycelium-architect` (release step `device-rows-r02-g22`, tests `MyceliumArchitectDeviceRowsCheckTests`, 8)
   checks the definition (rows MYC-D1 … MYC-D8, 12 device scenarios) against the scenario manifest, the ledger's

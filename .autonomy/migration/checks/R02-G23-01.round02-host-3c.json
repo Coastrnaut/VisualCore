@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "AuroraLoom|LissajousLabyrinth|HueCompass|WaveKnotKeeper|ChronoConstellator|AmethystEscape|CelestialEclipseLab"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'AuroraLoom|LissajousLabyrinth|HueCompass|WaveKnotKeeper|ChronoConstellator|AmethystEscape|CelestialEclipseLab'",
+  "elapsed_seconds": 134.455,
+  "exit_code": 0,
+  "finished": "2026-11-28T20:12:29+00:00",
+  "gate": "R02-G23-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-01.round02-host-3c.log",
+  "log_sha256": "3d8db20a7da9b671603edc16024f851136f10512243711b18145a4b9624fddf9",
+  "name": "round02-host-3c",
+  "started": "2026-11-28T20:10:14+00:00",
+  "timed_out": false
+}

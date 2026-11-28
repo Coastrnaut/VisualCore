@@ -1114,3 +1114,13 @@ Feature 519 (R02-G22-09) adds the in-app integration: 56 pinned panel identifier
 device-row definition and written campaign plan (`docs/apps/mycelium-architect/`), checked by
 `scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/mycelium-architect.md](../../docs/architecture/mycelium-architect.md).
+
+## Erosion Painter (R02-G23, `r02-g23.erosion-painter`, free)
+
+`ErosionPainterCore` (feature 521, R02-G23-01) is the playable rule kernel: the grid erosion in deterministic integer
+arithmetic (`ErosionPainterErosion`: steepest single-direction drainage over four neighbours with fixed tie-breaks,
+pits, capacity-capped erosion with a cut limit, deposition at pits, export at outlets, the exact material ledger), the
+judge (`flood`, `ridge`, `drainage`, `depth`), `ErosionPainterLevel` (immutable, fingerprinted, JSON schema 1, with
+names in words), the play state `ErosionPainterPlay` with raise, lower, spillway, rain and clearRain actions and the
+run, records, undo and redo, and `ErosionPainterPuzzle` (an R02-F23 `PuzzleRules` over arrangements).
+See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

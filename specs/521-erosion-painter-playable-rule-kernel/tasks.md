@@ -102,7 +102,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2301-007 Docs: `docs/architecture/erosion-painter.md` (new: rules), `Packages/ExperiencesRound02/README.md`,
+- [X] T-R02G2301-007 Docs: `docs/architecture/erosion-painter.md` (new: rules), `Packages/ExperiencesRound02/README.md`, — Verified 2026-11-28: 2026-11-28: docs (architecture erosion-painter.md new, package README, automatedtesting; contracts/api.md public names beyond the contract); validate_docs PASS; round02-host-1 (VoxelOrigami|MyceliumArchitect|ErosionPainter)/2/3c/3e/3f exit=0
   `docs/automatedtesting.md` (ErosionPainter in local chunk round02-host-1 and in CI half b); `--name round02-host-1`,
   `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains ErosionPainter: `swift test --package-path Packages/ExperiencesRound02 --filter
   'VoxelOrigami|MyceliumArchitect|ErosionPainter'`; the other four filters unchanged)

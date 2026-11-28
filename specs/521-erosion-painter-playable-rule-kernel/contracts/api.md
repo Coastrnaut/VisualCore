@@ -124,3 +124,28 @@ public struct ErosionPainterPuzzle: PuzzleRules {
 `ErosionPainterPlay` and `ErosionPainterPuzzle` agree: a move is legal in the puzzle exactly when `apply(_:expecting:)`
 accepts it in `playing` with actions left, and both produce the same arrangement. No existing module's API changes; no
 VisualCore API baseline update is needed.
+
+## Public names beyond this contract (feature 521, T-R02G2301-002 … 006)
+
+The implementation exposes these additional public names; each is documented in the source:
+
+- Range constants on `ErosionPainterLevel` (`difficulties`, `sides`, `floors`, `ceilingLimit`, `outletCounts`,
+  `canyonCounts`, `drainageTolerances`, `depthTolerances`, `reserves`, `cloudLimits`, `fixedRainCounts`, `rainAmounts`,
+  `erosionRates`, `capacityLimit`, `epochRange`, `budgets`): the limits as integer ranges for the play, the generator of
+  R02-G23-02 and the tests, as in `MyceliumArchitectLevel`.
+- `ErosionPainterLevel.startReport` (the start's report), `materialTotal` (Σ heights + reserve, the ledger invariant),
+  `contains(_:)` (the on-board check of the play) and `grouped(_:)` (number words).
+- `ErosionPainterDrain.words` ("drains east", "drains off the land at outlet 1", "pools here") for FR-R02G2301-014.
+- `ErosionPainterArrangement.delta(at:)` (the play's raise, lower and spillway checks) and its `init(from:)` /
+  `encode(to:)`, which decode through the canonical initializer (edits summed per cell, zero edits dropped, clouds
+  sorted and distinct).
+- Memberwise initializers of `ErosionPainterEpoch`, `ErosionPainterLedger`, `ErosionPainterReport` and
+  `ErosionPainterRecord`: tests, the independent reference and later features build these values directly, and stored
+  records are decoded.
+- `ErosionPainterCell` and `ErosionPainterDirection` are `Comparable` (by (row, column) and by number): the processing
+  order, the sorted stored lists and the puzzle's move order.
+
+The puzzle applies a move through the play's internal `ErosionPainterPlay.changed(_:_:by:)`, so the two share one rule
+for legal moves. A load arriving at a non-pit cell never exceeds its capacity (each donor passes at most q times its own
+flow, and flow only grows downstream), so deposition happens only at pits; the over-capacity branch of the cell rule is
+kept as a guard and tested directly.
