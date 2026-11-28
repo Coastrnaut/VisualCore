@@ -59,7 +59,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 3: Story 1 — shape the land so the rain carves the target canyon (P1) 🎯
 
-- [ ] T-R02G2301-003 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterErosionTests.swift`
+- [X] T-R02G2301-003 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterErosionTests.swift` — Verified 2026-11-28: 2026-11-28: ErosionPainterErosionTests (agent A: independent reference from the spec, 500 seeded runs equal to the kernel, ledger exact, 10 hand cases; the over-capacity deposit is unreachable outside pits and is asserted never to fire) installed; host-2 exit=0 (28 tests)
   (agent A: an independent reimplementation of the drains, order, flow, loads, erosion, deposition, export, the epoch
   update, the ledger and the judge, written from the spec's clarifications and data-model.md only, compared with the
   kernel on 500 seeded runs: every epoch's heights, drains, flow, eroded, deposited and exported values, the final
