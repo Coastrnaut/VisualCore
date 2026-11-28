@@ -39,7 +39,7 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
 ## Phase 3: Stories 1 and 3 — save, migrate, replay (P1, P2)
 
 - [ ] T-R02G2207-003 [US1] [US2] [US3] Edit
-  `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectExperienceCore.swift` (schema 3, migration 2 → 3
+  `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectExperienceCore.swift` (schema 3, migration 2 → 3
   "results with an empty trace and verified false, sound off" (1 → 2 is R02-G22-05's step), digest domain
   `"r02-g22.mycelium-architect.v3"` over the level, the play fingerprint, the progress with its traces and the mode (never
   the tutorial step, the shown pulse, the sound choice or the dropped count); a campaign or daily win records the winning
@@ -53,9 +53,9 @@ Prerequisites: R02-G22-04, R02-G22-05 and R02-G22-06 recorded (they are).
   actions then the run, in order, no undo or redo) is refused as `damaged`; a replay whose
   result was dropped on restore returns to campaign; "settings.sound [0 … 1]" sets `soundOn` (non-whole values
   `r02-g22.not-whole`), snapshotted in schema 3 under `"sound"`, part of `==` and not digested, off after migration),
-  `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectScenarios.swift` and the regenerated
+  `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectScenarios.swift` and the regenerated
   `Packages/ExperiencesRound02/MyceliumArchitect/scenario-manifest.json`,
-  `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectFeedbackPlan.swift` (refusal words "There is no saved
+  `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectFeedbackPlan.swift` (refusal words "There is no saved
   solution to replay for this level.", "The replay is over.", "Stop the replay first."; a replay step announced like
   the action it applies; a replayed win claims no stars) with the updates named in clarification Q5 in place —
   `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectExperienceCoreTests.swift` (control list, schema 3,

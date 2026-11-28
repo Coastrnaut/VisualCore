@@ -95,22 +95,22 @@ Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectReconci
     new   honest and edited traces, net traces with undo, redo and an undone failed run (agent B)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectProgressTests.swift
     edit  traced records, ties keep the earlier trace, replay records nothing, Codable with traces (agent B)
-Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectExperienceCore.swift
+Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectExperienceCore.swift
     edit  schema 3, migration 2 → 3, digest v3, traces, reconcile, replay, settings.sound (lead)
-Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectScenarios.swift
+Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectScenarios.swift
 Packages/ExperiencesRound02/MyceliumArchitect/scenario-manifest.json
     edit  wrong value counts of the four controls; manifest regenerated (UPDATE_SCENARIO_MANIFEST=1) (lead)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectExperienceCoreTests.swift
     edit  control list, schema 3, digest v3, newer-schema literal 4 / 3; schema 3, migrations, replay (lead)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectProgressionCoreTests.swift
     edit  replay and sound beside the modes; 1 → 2 → 3 migration of every level (lead)
-Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectSceneSnapshotTests.swift
-    edit  the schema version assertion only (lead)
+Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectExperienceIdentityTests.swift
+    edit  the schema version and control list assertions only (lead)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectPersistenceTests.swift
     new   500 round trips, 100 schema-1 and schema-2 migrations, 200 honest and edited saves (agent C)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectReplayCatalogTests.swift
     new   every certified level won, then replayed against its witness fingerprints, 10 groups (agent C)
-Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectFeedbackPlan.swift
+Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectFeedbackPlan.swift
     edit  replay refusal words, replay step, replay start and stop, dropped text (lead)
 Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectFeedbackPlanTests.swift
     edit  added cases for the three codes and the replay step (lead)
@@ -129,7 +129,7 @@ README.md
     edit  schema 3, reconciliation, replay, sound setting, the new tests (lead)
 ```
 
-The new Core file sits in `Core/` beside the kernel; the invariant test's fixed 10-file kernel list is unchanged.
+The new Core file sits in `Core/` beside the kernel, where the kernel invariant test scans it for clock and random tokens (it reads none).
 Files are picked up by path; no app file is added, so `xcodegen generate` is not needed.
 
 **Dependency graph**: features 514, 515 and 516 recorded → progress traces and reconciliation (B) → adapter (schema 3,
