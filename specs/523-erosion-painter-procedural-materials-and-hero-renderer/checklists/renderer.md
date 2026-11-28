@@ -48,7 +48,7 @@ passed at first reading.
 - [x] CHK016 Are the registration fields (tiers, palette, manifest, content facts) and the candidate state defined?
   [Completeness, Spec §Clarifications Q5]
 - [x] CHK017 Does FR-R02G2303-009 describe how the kernel's source scans stay unchanged in terms that match the
-  scans' actual reach? [Consistency, Spec §FR-R02G2303-009] (fixed 2026-11-28)
+  scans' actual reach? [Consistency, Spec §FR-R02G2303-009]
 - [x] CHK018 Are the adapter's controls, declared ranges and its own refusal for the shown epoch defined? [Clarity, Spec
   §Clarifications Q5]
 - [x] CHK019 Are the vertex streams' material encoding and the shader limits stated? [Clarity, Spec §Clarifications Q5]
