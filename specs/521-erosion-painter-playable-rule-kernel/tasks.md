@@ -88,7 +88,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 5: Story 4 — contract and invariants (P2)
 
-- [ ] T-R02G2301-005 [P] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterPuzzle.swift`
+- [X] T-R02G2301-005 [P] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterPuzzle.swift` — Verified 2026-11-28: 2026-11-28: ErosionPainterPuzzle (agent C; applies ErosionPainterPlay.changed so puzzle and play cannot drift) and its tests installed; host-4 exit=0 (28 XCTest + 19 Swift Testing)
   (agent C: `PuzzleRules`: State = position (arrangement, actions spent), Move = an arrangement action; legal moves
   "every legal arrangement action while actions are left" in the order of research R14 (raises on editable cells in
   ascending (row, column), lowers likewise, spillways likewise, rains ascending, then clearRains); goal "the predicted run
