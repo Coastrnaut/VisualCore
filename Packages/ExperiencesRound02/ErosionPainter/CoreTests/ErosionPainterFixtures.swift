@@ -29,6 +29,25 @@ struct ErosionPainterFixture: Sendable {
     /// spillway; one per cloud).
     var winningActions: Int { winning.edits.count + winning.clouds.count }
 
+    /// The arrangement actions that reach ``winning`` from the start — for each edit in cell order its raises (+1 each)
+    /// or its spillways (−2 each) and a lower for an odd remainder, then a rain per cloud in cell order — followed by
+    /// `.run`.
+    var actions: [ErosionPainterAction] {
+        var list: [ErosionPainterAction] = []
+        for edit in winning.edits {
+            if edit.delta > 0 {
+                for _ in 0..<edit.delta { list.append(.raise(edit.cell)) }
+            } else {
+                let depth: Int = -edit.delta
+                for _ in 0..<(depth / 2) { list.append(.spillway(edit.cell)) }
+                if depth % 2 == 1 { list.append(.lower(edit.cell)) }
+            }
+        }
+        for cloud in winning.clouds { list.append(.rain(cloud)) }
+        list.append(.run)
+        return list
+    }
+
     /// `count` fixtures from `seed`, in order (fewer only if the bounded number of draws runs out).
     static func all(count: Int, seed: UInt64 = seed) -> [ErosionPainterFixture] {
         var random = SeededRandom(seed: seed)

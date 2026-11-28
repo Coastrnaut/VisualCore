@@ -71,7 +71,7 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 4: Stories 2 and 3 — failures, undo, redo, replay (P1)
 
-- [ ] T-R02G2301-004 [P] [US1] [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterPlay.swift`
+- [X] T-R02G2301-004 [P] [US1] [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterPlay.swift` — Verified 2026-11-28: 2026-11-28: ErosionPainterPlay and its tests (agent B; 15 Swift Testing tests) and the fixtures' action list installed; host-3 exit=0 (28 XCTest + 15 Swift Testing)
   (agent B: stages "loading, tutorial, playing, paused, won, failed, result"; `raise(cell)`, `lower(cell)`,
   `spillway(cell)`, `rain(cell)` and `clearRain(cell)` validated in the order stage, previous fingerprint, action ("raise,
   lower or spillway on a cell off the board or not editable; a raise above the ceiling or without reserve; a lower below
