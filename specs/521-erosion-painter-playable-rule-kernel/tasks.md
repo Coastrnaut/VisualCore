@@ -110,7 +110,7 @@ their reasons as they are added (feature 501's convergence lesson).
   host-full`
 - [X] T-R02G2301-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-28: 2026-11-28: reference-1 exit=0
 - [X] T-R02G2301-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-28: 2026-11-28: reference-2 exit=0
-- [ ] T-R02G2301-011 Script tests, run alone (`--name script-tests`)
+- [X] T-R02G2301-011 Script tests, run alone (`--name script-tests`) — Verified 2026-11-28: 2026-11-28: script-tests exit=0, run alone
 - [ ] T-R02G2301-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
   README row and gate list updated
 
