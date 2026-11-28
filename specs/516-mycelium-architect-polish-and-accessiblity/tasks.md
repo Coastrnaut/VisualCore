@@ -18,7 +18,7 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
 
 ## Phase 2: Stories 1, 2 and 3 — feedback plan, lights, shell levels and sound recipes (P1, P2) 🎯
 
-- [ ] T-R02G2206-003 [P] [US1] [US3] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectFeedbackPlan.swift` (text, kind,
+- [X] T-R02G2206-003 [P] [US1] [US3] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectFeedbackPlan.swift` (text, kind, — Verified 2026-11-27: 2026-11-27: host-2 exit=0 (swift test --filter MyceliumArchitect: 217 Swift Testing + 33 XCTest; MyceliumArchitectFeedbackPlanTests 12 pass)
   haptic and trigger; the texts and kinds of clarification Q1 word for word — "Nutrient placed at (c, r).", "Blocker
   placed at (c, r).", "Cleared (c, r).", "Filament seeded to the <direction>.", "Filament to the <direction> removed.",
   "Undone.", "Redone.", each followed by " t of n terminals reached, running now would win (or fail), a actions left."
