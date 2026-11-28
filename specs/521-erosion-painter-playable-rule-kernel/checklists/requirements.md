@@ -34,3 +34,5 @@
 - The feature is a pure rule kernel, so its requirements name rules and outcomes (heights, outlets, ridges,
   the flood basin, rain, epochs, the material ledger, the stored form) rather than how; exact values are settled in clarify
   and plan, as in features 501 and 511 (the models).
+- Re-validated 2026-11-28 after /speckit-clarify: the exact integer law (grid, flow, erosion and deposition, ledger,
+  actions, failures and tolerances) is in Clarifications; all items pass.
