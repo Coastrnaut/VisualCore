@@ -44,7 +44,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
 
 ## Phase 4: Stories 3 and 4 — difficulty and witnesses (P2)
 
-- [ ] T-R02G2302-006 [P] [US4] Create `Core/Content/ErosionPainterWitness.swift` and
+- [X] T-R02G2302-006 [P] [US4] Create `Core/Content/ErosionPainterWitness.swift` and — Verified 2026-11-28: 2026-11-28: ErosionPainterWitness (agent B: schema 1, digests, fingerprints, erosion report with ledger and outlet graph, counterexample, difficulty; unbalanced ledger refused) and its tests (12) installed; host-5 exit=0 (37 XCTest + 64 Swift Testing)
   `CoreTests/ErosionPainterWitnessTests.swift` (agent B: clarification Q5 layout; digests, fingerprints, terminal
   erosion report (ledger and outlet graph; an unbalanced ledger refused), counterexample, difficulty, skipped; schema 1 sorted keys; damaged, edited and newer refused; verify replays);
   `--name host-5`
