@@ -73,7 +73,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 - [X] T-R02G2209-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-28: 2026-11-28: reference-2 exit=0
 - [ ] T-R02G2209-011 {device} After ImplementationLock-100: the same journeys on D1/D2/D3 (SC-R02G2209-006; feature 520
   prepares them)
-- [ ] T-R02G2209-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2209-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-28: 2026-11-28: converge round 1 converged (nothing appended); README row and gate list updated
   README row and gate list updated; after the record push, check its CI run with `gh run list`
 
 ## Dependencies and parallel work
