@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G22-08: Mycelium Architect visual golden and solver regression).
+Last updated: 2026-11-28 (R02-G22-09: Mycelium Architect in-app integration).
 
 ## 1. What is tested, and where
 
@@ -1008,6 +1008,11 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   tests build them once in a static. Lessons: with rates at most 200 and moonlight at most 3 a cell loses under 35 % a
   cycle, so the evaporation cap can never bind and is tested as a bound; the round-two host chunk 3f now also covers
   `MushroomWeather`.
+- **Mycelium Architect in-app integration** (R02-G22-09, 2026-11-28). Host: schema examples (8). Simulator: identifier
+  tests (81 tests in the suite). App: `MYCPlayUITests` (2) and `MYCReplayUITests` (1) in the serial chunk `e4`
+  (`python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-e4`), four app unit tests. Lesson:
+  grep `Apps/VisualCore/Tests/UI` for a namespace before naming UI test classes; `MA` was already Microscopic Aurora's,
+  and a repeated class name would break the whole UI test target.
 - **Mycelium Architect visual golden and solver regression** (R02-G22-08, 2026-11-28). Host:
   `MyceliumArchitectRegressionSolverTests` (16 tests: all 100 levels in 10 groups match their witnesses and re-solve
   exactly within 20,000 arrangements; sixteen alterations named on levels 1, 41 and 81, about 2 s per group) and

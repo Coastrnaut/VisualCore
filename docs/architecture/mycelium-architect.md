@@ -221,3 +221,20 @@ presentation of later features.
 - **CI and local command.** CI's round-two half b runs "Mycelium Architect regression (host)";
   `python3 scripts/mycelium_architect_regression.py` runs the host and simulator parts with one summary line each
   (`--dry-run`, `--skip-simulator`).
+
+## In-app integration (feature 519, R02-G22-09)
+
+- **Identifiers.** Every panel element has an identifier `experience.r02-g22.mycelium-architect.<name>`; the 56 names
+  are pinned in `MyceliumArchitectControls.identifierNames` and each is used once (the failure explanation now has its
+  own `explanation`, apart from the failure line's `failure`; the level line carries none).
+- **Interface tests.** `MYCPlayUITests` opens the candidate in the one app, wins level 1 through the panel alone
+  (Direction + to east, Seed, then Run) with "Every terminal was reached and opened." and "Best: 3 of 3 stars", sees
+  level 2 open and keeps the progress over a relaunch; `MYCReplayUITests` replays the solved level to its end and stops
+  back to the campaign. They run in the serial release-check chunk `e4`; the namespace is `MYC` because `MA` belongs to
+  Microscopic Aurora.
+- **Stored examples.** `schemaOneExample()` (level 1 after a nutrient on the site at column 6, row 1) and
+  `schemaTwoExample()` (level 1 solved with 2 actions and 2 stars) are registered with the app, which restores both into
+  schema 3; app unit tests also open the candidate through the registry and engine, win level 1 and confirm it is not
+  available without the testing argument.
+- **Builds.** The app compiles in debug and release for the simulator with the game linked; the release symbol check
+  confirms the test-only golden source and scenarios are absent; the solver regression passes for 100 of 100 levels.
