@@ -32,4 +32,4 @@
 ## Notes
 
 - Validated 2026-11-28 inside /speckit-specify in one pass. The golden set, the alteration kinds, the memory bound and
-  the switch name are settled in /speckit-clarify.
+  the switch name were settled in /speckit-clarify (five answers, 2026-11-28): 16/16 still pass.

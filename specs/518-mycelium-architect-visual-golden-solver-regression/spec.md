@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G22-08 (migration ledger, game feature of experience R02-G22) · ID namespace FR-R02G2208-###,
 SC-R02G2208-###, T-R02G2208-###
@@ -26,6 +26,85 @@ Canonical overrides:
   after ImplementationLock-100. **Owner-only items:** none.
 - **Model:** feature 508 (Binary Gardens' visual golden and solver regression), adapted to the board, the growth and
   the gauges of Mycelium Architect.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+508's answers where the games agree. Facts checked in committed code (read-only, 2026-11-28):
+`MyceliumArchitectSolver.solve(_:maxDepth:)` certifies a level by a breadth-first search over arrangements (expanded in
+ascending loss within a depth, judged by the growth), returning `actions` (the plan, then `run`), `work` (arrangements
+judged, the start included), `countsByDepth`, `nearestMissLoss`, `nearestMiss` and `nearestMissFailure`, bounded by
+`workBound` = 20,000; the largest catalog work is 2,219 (level 92); the 100 witness files
+`docs/games/mycelium-architect/levels/NNN.witness.json` hold the number, the level, the actions, the per-action state
+digests and fingerprints, the report, the counterexample (`depth`, `arrangements`, `nearestMiss`, `arrangement`,
+`failure`, `failureWords`), the difficulty (`work` included) and the skipped count; the catalog test pins the catalog
+digest (`3a2b82b6…b040`); the feature-513 render tests draw at 1,152 × 768, frame time 0, levels 1, 21, 41, 61 and 81
+with the certified plan made and the full growth shown, at tiers level-0 … level-2, with FrameChecks probes and
+tolerances; `MyceliumArchitectPalette.all` (module-internal) has 24 named colours; `MyceliumArchitectMaterial` has 24
+cases, codes 0 … 23; the board scene's `release()` frees its renderers and `liveObjectCount` counts them, and the
+presenter calls `release()` at teardown and on a memory warning; the hero scenario plays level 1's certified plan
+without the run and shows the hero pulse; the CI job `round02-host-tests` half b's filter includes `MyceliumArchitect`
+and half b carries one named regression step per game ("Binary Gardens regression (host)" the latest);
+`ProcessMemory.footprint()` reads the footprint; Binary Gardens' `scripts/binary_gardens_regression.py` and
+`golden-frames.json` are the models.
+
+- Q: What exactly does the solver regression check, and how is "within its work bound" measured? → A: for every one of
+  the 100 levels: the generated level (`MyceliumArchitectExperienceCore.generated(number:)`) equals its witness's level
+  part by part and by fingerprint; the witness's actions replay on a fresh play (begun, the tutorial dismissed on
+  levels 1 … 3) to a win on exactly the final `run` and not before (no proper prefix of the arrangement actions
+  followed by `run` wins), within the budget, with exactly its per-action fingerprints, state digests and terminal
+  report; and `solve` at the band's plan length returns exactly the witness's actions, with the arrangements judged at
+  the depth below the plan equal to the counterexample's `arrangements`, `nearestMissLoss` and `nearestMiss` equal to
+  its `nearestMiss` and `arrangement`, and `work` at most `workBound` and equal to the witness difficulty's `work`
+  (counted, never timed). The run is split into 10 tests of 10 levels, each under 10 s. Impact: FR-R02G2208-001;
+  SC-R02G2208-001.
+- Q: Which alterations must the regression detect and how is each named? → A: sixteen kinds, each applied to a copy of
+  level 1 (band 1, tutorial), 41 (band 3) or 81 (band 5) and each producing a failure message naming the level and the
+  part: a terminal's cell, a toxin cell, a rock cell, a fixed nutrient, a placement site, the root's cell, the growth
+  strength or reach, the curvature or obstacle penalty, the pulses, the nutrient budget, the weight limit, the action
+  budget, the seed limit or a starting seed (each rebuilt through the level initialiser, the first copy the level rules
+  accept and whose fingerprint changes; a refused construction is itself a failure naming the part); a plan action; a
+  witness action, a per-action fingerprint or a per-action digest; the counterexample's arrangements count. Altered
+  cells are chosen from the fixed seed 2_518 (no random source). The unaltered input gives no failure. Impact:
+  FR-R02G2208-002; SC-R02G2208-002.
+- Q: What is a golden frame description, where is its digest pinned, and how is it regenerated? → A: the golden set is
+  17 frames: levels 1, 21, 41, 61 and 81 at tiers 0, 1 and 2 (the feature-513 frame-check levels), each after all of the
+  witness's arrangement actions but before the `run` (the predicted run the winning one), with the full growth shown
+  (the pulses run), at presentation time 0, the authored view orbit, no preview and no inspected cell; plus the hero
+  frame (the level the scenario manifest's hero scenario opens after its entries, tier 0) and the failed frame (level 1
+  at tier 0 after an immediate `run`, so the broken marks are pinned). For each frame the Core computes, at 1,152 × 768:
+  the projected pixel positions, rounded to 1/8 pixel (a point behind the eye is null), of the root's centre, every
+  terminal's centre (terminal order), the first site, the weight gauge plate's left end, the first actions bar and the
+  first terminal pip; the counts of sites, rocks, toxins, fixed and placed nutrients, blockers, seeds, grown cells at
+  the shown pulse, blooms shown, open terminals, lit and total actions bars, lit and total terminal pips and broken
+  elements; the shown pulse, the pulses run, the branch weight, the weight limit and the actions left; every palette
+  colour of `MyceliumArchitectPalette.all` as 8-bit sRGB (24 today); and every material code with its name (24 today,
+  codes 0 … 23). The palette and the material table are taken whole. The whole is serialized as JSON with sorted keys and
+  hashed with SHA-256. The 17 descriptions and their digests live in
+  `Packages/ExperiencesRound02/MyceliumArchitect/golden-frames.json`; the host test recomputes each: an equal digest
+  passes; otherwise every position must lie within one 1/8-pixel quantum and every other value must be equal, or the
+  test fails naming the frame and the first differing value; each pinned digest must also equal the digest of its pinned
+  description. The file is rewritten only when `MYCELIUM_ARCHITECT_WRITE_GOLDEN=1` is set. The simulator test renders
+  the 17 frames and checks each against the same description with the feature-513 tolerances. Impact:
+  FR-R02G2208-003, 004; SC-R02G2208-003.
+- Q: How is memory measured and what releases are checked? → A: on the simulator, 12 cycles of open (prepare seed 0,
+  level 1), draw 3 frames at tier 0, send a memory warning, draw 1 frame, close (teardown); the footprint is read with
+  `ProcessMemory.footprint()` after each cycle; every reading of cycles 2 … 12 stays within 16 MB of cycle 1's reading,
+  applied only when the memory test class runs alone (`TEST_RUNNER_MYCELIUM_ARCHITECT_MEMORY_ISOLATED=1`; in the full
+  parallel suite the readings are only printed). After each close and each memory warning the board scene holds no GPU
+  objects of its own (`liveObjectCount` is 0) and the next frame rebuilds them. An unavailable footprint fails with a
+  named reason. Impact: FR-R02G2208-005; SC-R02G2208-004.
+- Q: How do CI and the local command report, which existing tests may change, and when may the baseline be pinned? →
+  A: CI's `round02-host-tests` job keeps its two halves and adds to half b a named step "Mycelium Architect regression
+  (host)" that runs the Mycelium Architect regression filter alone; no change to the halves' filters (half b already
+  includes `MyceliumArchitect`). The local command `python3 scripts/mycelium_architect_regression.py` runs the host
+  regression filter and then the simulator regression test classes through `xcodebuild_package.py --only-testing` on
+  `sim-27.2`, and prints one summary line per part with pass or fail and the first failing name; its exit code is
+  non-zero on any failure; `--dry-run` prints the commands and `--skip-simulator` runs the host part only; the script
+  tests cover it. No existing test changes. The baseline is pinned now: features 514 … 517 (R02-G22-04 … 07) are
+  recorded, so the picture it pins is final for this game. Impact: FR-R02G2208-006, 007, 008; SC-R02G2208-005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -102,7 +181,7 @@ simulator parts and reports one summary.
 - **A baseline that must change on purpose:** regenerating it is an explicit step with an environment switch, never
   automatic, and the new digest is committed with the change.
 - **A search that would exceed its bound:** the check fails with the level number instead of hanging; the bound is
-  counted in arrangements judged.
+  20,000 arrangements judged, about nine times the largest catalog search (2,219).
 - **The deepest levels:** the band-5 searches are the most expensive, so the solver part runs in groups and every test
   stays under 10 seconds.
 - **Tutorial levels (1 … 3):** the replay dismisses the tutorial after `begin`, and the fingerprint after that is
@@ -125,14 +204,14 @@ simulator parts and reports one summary.
   nearest miss and the recorded work, within the search's work bound.
 - **FR-R02G2208-002**: An altered level, plan or witness MUST make the regression fail, naming the level and the
   differing part, for each kind of alteration listed in the clarifications.
-- **FR-R02G2208-003**: A golden set of frames MUST have a code-computed description (projected positions of key scene
-  elements, counts of drawn elements, the shown pulse, every palette colour and every material code) pinned in the
-  repository with its digest; a recomputed description matches when its digest is equal or every position lies within
-  one sub-pixel quantum and every other value is equal.
+- **FR-R02G2208-003**: A golden set of 17 frames (five levels at three tiers, the hero frame and the failed frame)
+  MUST have a code-computed description (the positions, counts, values, palette and material table of clarification
+  Q3) pinned in the repository with its digest; a recomputed description matches when its digest is equal or every
+  position lies within one 1/8-pixel quantum and every other value is equal.
 - **FR-R02G2208-004**: Rendered frames of the golden set on the simulator MUST match their descriptions within the
-  feature-513 tolerances; regenerating a baseline MUST need an explicit environment switch.
+  feature-513 tolerances; regenerating a baseline MUST need the explicit switch `MYCELIUM_ARCHITECT_WRITE_GOLDEN=1`.
 - **FR-R02G2208-005**: Repeatedly opening, drawing and closing the experience with memory warnings MUST keep the
-  footprint growth within a fixed bound of the first cycle and MUST release the game's GPU objects after each close and
+  footprint growth within 16 MB of the first cycle and MUST release the game's GPU objects after each close and
   each warning.
 - **FR-R02G2208-006**: The continuous-integration workflow MUST run the host part of the regression on every push in a
   named step; one documented local command MUST run the host and simulator parts with one summary.
@@ -156,12 +235,12 @@ simulator parts and reports one summary.
 
 - **SC-R02G2208-001**: All 100 levels replay their witnesses and re-plan to their certified actions within the search's
   work bound; 100 of 100.
-- **SC-R02G2208-002**: Each kind of alteration listed in the clarifications is detected and named on each of levels 1,
-  41 and 81.
-- **SC-R02G2208-003**: Every frame of the golden set matches its description within tolerance and every recomputed
-  description matches its pinned entry.
-- **SC-R02G2208-004**: Over the memory cycles, every footprint reading after the first stays within the bound of the
-  first, and the game's GPU objects are released after each close and each memory warning.
+- **SC-R02G2208-002**: Each of the 16 kinds of alteration listed in the clarifications is detected and named; 16 of 16
+  on each of levels 1, 41 and 81.
+- **SC-R02G2208-003**: Every one of the 17 golden frames matches its description within tolerance and every recomputed
+  description matches its pinned entry; 17 of 17.
+- **SC-R02G2208-004**: Over 12 open-draw-warn-close cycles, every footprint reading of cycles 2 … 12 stays within 16 MB
+  of cycle 1's, and the game's GPU objects are released after each close and each memory warning.
 - **SC-R02G2208-005**: The workflow runs the host part on every push and passes; the local command runs all parts and
   prints one summary line per part and an overall line.
 - **SC-R02G2208-006**: Existing tests pass; the reference regression passes 7 of 7; each test finishes in under 10
