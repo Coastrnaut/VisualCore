@@ -266,8 +266,8 @@ file is refused.
 - **SC-R02G2302-006**: Existing tests pass unchanged; the reference regression passes 7 of 7; each unit test finishes in
   under 10 seconds on a debug host build, the catalog certification split as needed.
 - **SC-R02G2302-007**: The content and novelty boundary tests pass on all 100 levels with their neighbouring-input
-  checks; a level with sites round-trips with its fingerprint and refuses an off-site placement, and a level without
-  them keeps its feature-511 fingerprint.
+  checks; a level with rain sites round-trips with its fingerprint and refuses an off-site cloud, and a level
+  without them keeps its feature-521 fingerprint.
 
 ## Assumptions
 
