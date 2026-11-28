@@ -63,8 +63,9 @@ so the rows are MYC-D1 … MYC-D8; level 1's certified plan is one seed east fro
   stress); MYC-D4 touch feel and touch-to-frame latency of a tap on an empty site that places a nutrient or a blocker, a
   tap on a placed item that clears it, a seed drag from the root that previews and sets the seed, a sprout drag back onto
   the root that unseeds it, a gauge tap and drag that scrub the pulse, a tap on a cell that inspects it, a double tap on
-  empty space that resets the view and two-finger orbit (T-R02G2204-012); MYC-D5 sound and haptics heard and felt
-  (T-R02G2206-011); MYC-D6 VoiceOver walk-through at the largest text size, non-gating (T-R02G2206-011, P-08); MYC-D7
+  empty space that resets the view and two-finger orbit (T-R02G2204-012); MYC-D5 sound and haptics heard and felt,
+  with feature 516's spoken win announcement "Every terminal reached within the limits. Level won spending 1 action, 3
+  of 3 stars." and the success haptic (T-R02G2206-011); MYC-D6 VoiceOver walk-through at the largest text size, non-gating (T-R02G2206-011, P-08); MYC-D7
   progress across a real termination (T-R02G2207-012); MYC-D8 panel journeys: win level 1 with Direction + to east, Seed
   and Run, reading "Every terminal was reached and opened." and "Best: 3 of 3 stars", replay, relaunch
   (T-R02G2209-011). All rows run on D1, D2, D3 in that order. Impact: FR-R02G2210-001, 003; SC-R02G2210-001.
