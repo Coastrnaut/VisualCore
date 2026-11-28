@@ -1,0 +1,75 @@
+# Tasks: R02-G23-02 — Mycelium Architect: level generator and solver witness
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md). Gate R02-G23-02. Evidence: `python3
+scripts/migration_ledger.py run-check --gate R02-G23-02 --name <check> -- <command>` (never a scratchpad path; recorded
+only after every agent has reported; read `exit=` before ticking). Commit after every task (no trailers). Tests short
+(< 10 s each). No {owner} or {device} tasks. Every `host` … `host-5` check runs `swift test --package-path
+Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `ErosionPainter/Core/Content/`.
+
+## Phase 1: Setup
+
+- [ ] T-R02G2302-001 Baselines after R02-G23-01 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+  baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter`), `-2`, `-3c`, `-3e`, `-3f` on the committed tree
+
+## Phase 2: Foundational
+
+- [ ] T-R02G2302-002 Kernel extension: before editing record one literal fingerprint of a hand level from the
+  unchanged kernel; edit `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterLevel.swift` (optional
+  `rainSites`: "nil or 2 … 12 distinct cells, on the board, not an outlet or a fixed rain cell, ascending; refusals
+  "rain site count", "rain site", "rain site taken" after the overlap checks and before "nothing playable"; omitted from
+  the stored form and fingerprint when nil"), `ErosionPainterPlay.swift` (`changed` refuses `.action("not a rain
+  site")` for a rain off the level's rain sites), `ErosionPainterPuzzle.swift` (rains on rain sites only, through the
+  play's rule), `ErosionPainterError.swift` (`generation(Int)` → "r02-g23.generation", `witness(String)` →
+  "r02-g23.witness"); create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRainSitesTests.swift`
+  (the pinned fingerprint and byte-identical stored form without rain sites, round trip with rain sites, the refusals
+  in order, the play's and puzzle's off-site refusal); `--name host`
+
+## Phase 3: Stories 1 and 2 — solvable levels from planned seeds (P1) 🎯
+
+- [ ] T-R02G2302-003 [US1] [US2] Create `Core/Content/ErosionPainterManifest.swift` (the 100 entries with
+  provenance), `ErosionPainterDifficulty.swift`, `ErosionPainterSolver.swift` (clarification Q3: breadth-first by
+  action count, loss order, reachability, depth ≤ p, work bound 20 000, replay through the play) and
+  `ErosionPainterGenerator.swift` (clarification Q2: draw order, band profiles, canyon, ridges and basin from the
+  winning run, skips, at most 1 024 candidates, `generation(n)`, catalog, digest); measure the whole catalog once in an isolated copy
+  (accepted candidate index per band, work, witness lengths, slowest level and group of five) and record it in
+  research R4 (profile changes written back to spec Q2, research, data model and plan in the same commit); `--name
+  host-2`
+- [ ] T-R02G2302-004 [P] [US1] Create `CoreTests/ErosionPainterSolverTests.swift` (agent A: minimal plans; the
+  independent enumeration of every shorter action sequence through the puzzle moves, no visited set, on the two levels
+  with the smallest move space per band; per-depth counts equal; work counted; plans replay); `--name host-3`
+- [ ] T-R02G2302-005 [P] [US2] Create `CoreTests/ErosionPainterGeneratorTests.swift` (agent C: determinism,
+  manifest budgets, band profiles respected, skip reasons, neighbour rule, `generation(n)` on an impossible profile,
+  source scan of `Core/Content/` for clock and floating-point tokens); `--name host-4`
+
+## Phase 4: Stories 3 and 4 — difficulty and witnesses (P2)
+
+- [ ] T-R02G2302-006 [P] [US4] Create `Core/Content/ErosionPainterWitness.swift` and
+  `CoreTests/ErosionPainterWitnessTests.swift` (agent B: clarification Q5 layout; digests, fingerprints, terminal
+  erosion report (ledger and outlet graph; an unbalanced ledger refused), counterexample, difficulty, skipped; schema 1 sorted keys; damaged, edited and newer refused; verify replays);
+  `--name host-5`
+- [ ] T-R02G2302-007 [US3] [US4] Create `CoreTests/ErosionPainterCatalogTests.swift` (20 groups of 5 levels: witness
+  replay wins within budget, minimality counts, byte-identical witness files, pinned digest, progression rule, band
+  means not falling, neighbour rule, `testErosionPainterContentBoundary` and `testErosionPainterNoveltyBoundary`
+  with seeded neighbouring-input checks) and write `docs/games/erosion-painter/levels/001.witness.json` … `100` once
+  with `EROSION_PAINTER_WRITE_WITNESSES=1`; `--name host-6`
+
+## Phase 5: Regression, documentation and close
+
+- [ ] T-R02G2302-008 Docs: `docs/architecture/erosion-painter.md` (content pipeline),
+  `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
+  `-3f`
+- [ ] T-R02G2302-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+  host-full`
+- [ ] T-R02G2302-010 Reference regression chunk 1 (`--name reference-1`)
+- [ ] T-R02G2302-011 Reference regression chunk 2 (`--name reference-2`)
+- [ ] T-R02G2302-012 Script tests, run alone (`--name script-tests`)
+- [ ] T-R02G2302-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+  README row and gate list updated
+
+## Dependencies and parallel work
+
+001 → 002 → 003 (lead) → {004 (agent A), 005 (agent C), 006 (agent B)} → 007 (lead) → 008 … 013. Shared files
+(kernel, manifest, difficulty, solver, generator, catalog tests, docs) stay with the lead. MVP: Stories 1 and 2.
+Coverage: FR-001, 007 → 003, 005; FR-002 → 003, 004; FR-003, 005 → 003, 007; FR-004 → 006, 007; FR-006 → 002, 008 …
+012; FR-008 → 007; FR-009 → 002; SC-001 … 005, 007 → 003 … 007; SC-006 → 008 … 012.
