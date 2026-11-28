@@ -78,7 +78,7 @@ dependency, target, public VisualCore name or state change).
 ## Project Structure
 
 ```text
-Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectGolden.swift
+Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectGolden.swift
     new   frames, snapshot, description, digest, manifest, compare, writeIfRequested (lead)
 Packages/ExperiencesRound02/MyceliumArchitect/golden-frames.json
     new   17 frames, schema 1; written with MYCELIUM_ARCHITECT_WRITE_GOLDEN=1 (lead)
@@ -106,8 +106,8 @@ README.md
 ```
 
 `golden-frames.json` sits beside `scenario-manifest.json`, outside the Core target's path, and is read by `#filePath`.
-Files are picked up by path; no app file is added, so `xcodegen generate` is not needed. The invariant test's fixed
-10-file kernel list is unchanged (the new Core file is not a kernel file).
+Files are picked up by path; no app file is added, so `xcodegen generate` is not needed. The new file sits in
+`Core/Presentation/`, outside the directory the kernel invariant test scans.
 
 **Dependency graph**: features 514 … 517 recorded → baselines → solver regression (B; may be drafted
 earlier, spec Q6) → `MyceliumArchitectGolden` and the pinned manifest (lead) → golden description tests (C) → simulator
