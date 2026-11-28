@@ -5,7 +5,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G22-09 (migration ledger, game feature of experience R02-G22) · ID namespace FR-R02G2209-###,
 SC-R02G2209-###, T-R02G2209-###
@@ -24,11 +24,70 @@ Canonical overrides:
   X-R02-G22.
 - **Superseded parts of the source prompt:** price, "no IAP", the Round 2 lock and the per-round device campaign.
   **Device-only items:** the same journeys on D1/D2/D3 after ImplementationLock-100. **Owner-only items:** none.
-- **Prerequisites recorded first:** R02-G22-04 (feature 504, recorded pass on 2026-11-28), R02-G22-05 … R02-G22-08 (features
-  505 … 508, specified and planned, not yet in code). This feature's interface tests, schema examples and regression
-  evidence depend on what those features build, so its implementation starts only after their gates are recorded.
+- **Prerequisites recorded first:** R02-G22-04 … R02-G22-08 (features 514 … 518), all recorded pass by 2026-11-28; this
+  feature's interface tests, schema examples and regression evidence build on what they built.
 - **Model:** feature 509 (Binary Gardens' simulator integration and full app lock), adapted to placing on sites,
   seeding from the root with the panel's direction and Seed buttons and running the growth.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+509's answers where the games agree. Facts checked in committed code (read-only, 2026-11-28):
+
+- **Model as built (feature 509):** `Apps/VisualCore/Tests/UI/BinaryGardens` holds `BGSupport.swift`,
+  `BGPlayUITests.swift` and `BGReplayUITests.swift`, run as the serial chunk `d4` of `release_check.py`; the schema-1
+  and schema-2 examples are registered with `examples:`; each launch carries `-vcResetData -vcSkipWelcome -vcCandidates
+  -openExperience <id>`.
+- **Mycelium Architect today:** the only entry of `ExperienceRegistry.candidates` (opening seed 0, scenario manifest under
+  `DEBUG || VISUALCORE_AUTOMATION`, no `examples:`, its comment still saying "Snapshot schema 1"); the snapshot is at
+  schema 3 since feature 517 (`{level, mode, progress, records, sound, tutorial}`). `MyceliumArchitectControls.identifierNames`
+  already pins 55 names (features 513 … 517), among them `actions` ("Level n · a of b actions left"), `status`
+  ("Won" after a win), `stars` ("Best: s of 3 stars"), `direction` (value "direction <words>, k of 8"),
+  `direction-minus`, `direction-plus`, `seed`, `run`, `dismiss-tutorial`, `level-picker`, `play-level`, `replay`,
+  `replay-step`, `replay-position` and `replay-stop`. The canvas description of a won level ends "Every terminal was
+  reached and opened." (`MyceliumArchitectPresenter.describe`).
+- **Level 1** (`docs/games/mycelium-architect/levels/001.witness.json`): budget 9, four sites, tutorial flag set (levels
+  1 … 3 carry the tutorial); the certified plan is `root.seed [2]` (east, the third of the eight directions) then
+  `growth.run`, one counted action.
+- **Free names:** the UI chunk keys in use run to `d4`; `e4` is free; no UI test class or folder uses the prefix `MA`.
+
+- Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
+  (`experience.r02-g22.mycelium-architect.<name>`) as pinned in `MyceliumArchitectControls.identifierNames`, with a test
+  that every name is unique and used once in the panel (kept from features 513 … 517, extended only if this feature adds
+  a control). The tests read the canvas description for the level and the win, `status` for "Won", `stars` for the
+  stars, `actions` to confirm each action took effect, the `direction` value before and after a direction change, and
+  the replay position's value for the replay. Impact: FR-R02G2209-001, 002.
+- Q: Which interface tests exist and how are they grouped? → A: namespace `MA` in
+  `Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift`; `MAPlayUITests` (fresh launch with `-vcResetData
+  -vcSkipWelcome -vcCandidates -openExperience r02-g22.mycelium-architect`: dismiss the tutorial, play level 1's
+  certified plan — press Direction + until the `direction` value reads "direction east, 3 of 8" (each press retried
+  until the value moves), press Seed (counted only when the actions-left count moves from 9 to 8), then Run; read
+  "Every terminal was reached and opened." and "Best: 3 of 3 stars", the level picker shows level 2 open; relaunch
+  without reset after sending the app to the background: the stars and level 2 are kept) and `MAReplayUITests` (after
+  the win, Replay, Step until the replay ends won, Stop back to the campaign). They run as a new serial chunk `e4` of
+  `release_check.py` (its key checked unique); each test stays under 90 s apart from the automation-session setup of
+  each launch. Level 1's certified plan is pinned in `MA` and checked against the Core by an app unit test. Impact:
+  FR-R02G2209-002, 007; SC-R02G2209-001.
+- Q: Which earlier-schema examples are stored and where do they come from? → A:
+  `MyceliumArchitectExperienceCore.schemaOneExample()` (the schema-1 saved state `{level: 1, records}` of a play of
+  level 1 with one accepted action other than the certified seed — a nutrient placed on the site at column 6, row 1,
+  accepted by the kernel as the host test proves — which leaves the play unwon and still playing) and
+  `schemaTwoExample()` (schema 2 with progress, the campaign mode, the tutorial done and level 1 solved with 2 actions
+  spent and 2 stars, one above the certified count of 1, no trace), both `MigrationExample`s built in the Core
+  (`MyceliumArchitectSchemaExamples.swift`, modelled on `BinaryGardensSchemaExamples`), registered with `examples:`;
+  the app's migration check restores both into schema 3 with progress kept (a schema-2 result without a trace keeps
+  its stars unverified, as feature 517 reconciles). The registration's comment is corrected. Impact: FR-R02G2209-003;
+  SC-R02G2209-002.
+- Q: How is the release configuration proven? → A: as for feature 509, by the app's Release build
+  (`release_check.py` `app-release-build`) and the Release symbol check (`app-release-symbols`), which must find no
+  `MyceliumArchitectGolden` and no scenario manifest symbol; the solver regression of all 100 levels
+  (`scripts/mycelium_architect_regression.py`, feature 518) is the all-level solvability proof. Impact: FR-R02G2209-004,
+  005; SC-R02G2209-003.
+- Q: How is it shown that the experience stays a candidate? → A: an app unit test that without `-vcCandidates` the
+  catalog does not list `r02-g22.mycelium-architect` and `ExperienceRegistry.all` does not contain it, while the
+  candidate list does; the move to `all` happens only at X-R02-G22. Impact: FR-R02G2209-006.
 
 ## User Scenarios & Testing *(mandatory)*
 

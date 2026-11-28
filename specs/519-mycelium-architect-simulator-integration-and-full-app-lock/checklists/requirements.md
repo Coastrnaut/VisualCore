@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Validated 2026-11-28 inside /speckit-specify in one pass. The identifier names, the interface test group, the stored
-  examples and the win text are settled in /speckit-clarify.
+- Validated 2026-11-28 inside /speckit-specify in one pass. Re-validated 2026-11-28 after /speckit-clarify: five answers
+  (identifiers, interface tests in chunk `e4`, stored examples 1 and 2, release proof, candidate check); all items pass.
