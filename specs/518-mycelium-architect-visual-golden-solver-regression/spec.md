@@ -54,8 +54,8 @@ and half b carries one named regression step per game ("Binary Gardens regressio
   the 100 levels: the generated level (`MyceliumArchitectExperienceCore.generated(number:)`) equals its witness's level
   part by part and by fingerprint; the witness's actions replay on a fresh play (begun, the tutorial dismissed on
   levels 1 … 3) to a win on exactly the final `run` and not before (no proper prefix of the arrangement actions
-  followed by `run` wins), within the budget, with exactly its per-action fingerprints, state digests and terminal
-  report; and `solve` at the band's plan length returns exactly the witness's actions, with the arrangements judged at
+  followed by `run` wins), within the budget, with exactly its fingerprints (after `begin`, after the tutorial's dismissal on levels
+  1 … 3, then one per action), its per-action state digests and its terminal report; and `solve` at the band's plan length returns exactly the witness's actions, with the arrangements judged at
   the depth below the plan equal to the counterexample's `arrangements`, `nearestMissLoss` and `nearestMiss` equal to
   its `nearestMiss` and `arrangement`, and `work` at most `workBound` and equal to the witness difficulty's `work`
   (counted, never timed). The run is split into 10 tests of 10 levels, each under 10 s. Impact: FR-R02G2208-001;
