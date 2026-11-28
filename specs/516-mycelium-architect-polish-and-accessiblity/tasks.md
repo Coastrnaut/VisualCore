@@ -79,7 +79,8 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
   rows wrapping into a column at accessibility sizes; at most 520 points wide on iPad; never a segmented picker); edit
   `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectRenderTests.swift` (`aWonLevelOpensEveryTerminal` draws settling frames before
   its checked frame if it checks the won look) and update in place the refusal lines of
-  `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectTeachingTests.swift` and any other test asserting "That change was refused: …"
+  `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectTeachingTests.swift` (its `refusalMessage` helper and lines 523, 568) and
+  `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectGestureWiringTests.swift` (line 599), the tests asserting the refusal line
   (FR-R02G2206-009); agent D writes `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectAccessibilityTests.swift` (labels and non-empty
   values; the adjustables; level 1 won through accessibility operations with every step announced; recorded
   announcements and haptics equal the plan; Reduce Motion and Reduce Flashing frames still between actions; the sound
