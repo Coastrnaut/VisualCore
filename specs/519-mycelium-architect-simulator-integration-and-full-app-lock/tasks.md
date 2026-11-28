@@ -58,7 +58,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 
 ## Phase 5: Story 3 — builds and solvability (P2)
 
-- [ ] T-R02G2209-006 [US3] Release build and symbols (`MyceliumArchitectGolden`, `acceptanceScenarios` forbidden):
+- [X] T-R02G2209-006 [US3] Release build and symbols (`MyceliumArchitectGolden`, `acceptanceScenarios` forbidden): — Verified 2026-11-28: 2026-11-28: release exit=0 (app-release-build and app-release-symbols pass; MyceliumArchitectGolden and acceptanceScenarios forbidden); regression exit=0 (mycelium_architect_regression.py, 100 of 100 levels)
   `--name release -- python3 scripts/release_check.py --only app-release-build app-release-symbols`; `--name regression
   -- python3 scripts/mycelium_architect_regression.py` (100 of 100 levels, SC-R02G2209-004)
 
