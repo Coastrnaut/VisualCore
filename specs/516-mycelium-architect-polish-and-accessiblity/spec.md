@@ -263,9 +263,11 @@ logs, equal sound decisions and, under Reduce Flashing, the same fade bounds.
   or the sound state.
 - **FR-R02G2206-008**: The presenter MUST keep a feedback log (each announcement's kind and text and each haptic's kind
   with its trigger), alongside the tier log and the refusal log, for tests and diagnostics; nothing leaves the device.
-- **FR-R02G2206-009**: Existing tests pass except the assertions this feature deliberately changes, updated in place and
-  named in the tasks; no state, digest or snapshot schema change; new public names documented; the reference regression
-  passes.
+- **FR-R02G2206-009**: Existing tests pass except the assertions this feature deliberately changes (the refusal line of
+  `MyceliumArchitectTeachingTests` and any other test asserting "That change was refused: …", which becomes the refusal
+  sentence, and `MyceliumArchitectRenderTests.aWonLevelOpensEveryTerminal` if it checks the won look on the first frame,
+  which then draws settling frames first because the won look fades in), updated in place and named in the tasks; no
+  state, digest or snapshot schema change; new public names documented; the reference regression passes.
 
 ### Key Entities
 
