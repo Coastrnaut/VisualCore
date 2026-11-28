@@ -140,3 +140,34 @@ presentation of later features.
   ("Failed: …"), which the feature-513 render tests assert, while the panel and the description show the full
   explanation.
 
+## Polish and accessibility (feature 516, R02-G22-06)
+
+- **Feedback.** `MyceliumArchitectFeedbackPlan.after(old:new:)` turns each change of the adapter core into one
+  announcement and one haptic through the shared route: a placement ("Nutrient placed at (c, r)."), a clear, a seed
+  ("Filament seeded to the north-east."), an unseed, undo and redo, each followed by the terminals reached, whether
+  running now would win or fail and the actions left (`state`, selection); a won run (`outcome`, success, with the
+  actions spent and stars outside practice), a failed run (the failure explanation, `outcome`, warning), a level or
+  mode change (`level`) and refusals as sentences (`rejection`, error); the run plans only its outcome; showing a
+  pulse, moving the cursor, previews, tools, inspection and the view plan nothing. The presenter keeps a feedback log
+  beside the tier log and the refusal log; the panel shows the same refusal sentence.
+- **Comfort.** `MyceliumArchitectLights` eases the glow (0.7 playing, 1 won, 0.35 failed), the won look and each glow
+  shell (the root, each terminal reached at the shown pulse, each bloom shown), keyed by element, over 0.15 s (0.45 s
+  under Reduce Flashing, a started fade finishing before it turns back) by the frame clock's elapsed time; the glow
+  mesh takes each shell's eased level as its factor (nil levels give the feature-513 mesh bit for bit) and is rebuilt
+  when a level crosses a 1/32 step. Under Reduce Motion or Reduce Flashing the vein pulses, toxin ripples, fuzz and
+  spores hold their time-zero places, so the board is still between actions; the Reduce Flashing glow cap stays.
+  Host tests sample a scripted win and adversarial flicker every 1/60 s: at most 3 half-range crossings per second and
+  every half-range fade at least 0.4 s.
+- **Sound.** Off by default. The cursor cell's audition is 220 Hz × 2^(2·min(column, 7) / 12) with a fifth when a
+  change can be made there, else a 3 Hz beat, 0.6 s; the ambient loop (`MyceliumArchitectSoundRecipe`) is built from
+  the actions left (root step), the quarters of the terminals reached, the network's weight against its limit and the
+  stage (an octave and swells when won, halved when failed), at most 6 partials with whole cycles, rebuilt only when
+  it changes; it plays exactly while the choice is on, the controls are on screen and the scene is active.
+- **Panel.** Every control has a label and a value in words; the cursor's column and row ("column c of W, <the cell in
+  words>", counted from 1), the direction ("direction north-east, 2 of 8") and the shown pulse ("pulse p of P") are
+  adjustable and presentation only; a summary element ("Network") reads the actions left, the progress in words, the
+  cursor cell, the shown pulse and the level; a Sound toggle (off by default); rows become columns at accessibility
+  text sizes; at most 520 points wide on iPad. The unlit fallback draws the won look in colours (veins and luminous
+  caps brightened as the board shader does at `u_won` 1), blended by the eased won level. A preview's refusal keeps
+  feature 514's lower-case words ("Preview refused: …"); a sent refusal shows the announced sentence.
+

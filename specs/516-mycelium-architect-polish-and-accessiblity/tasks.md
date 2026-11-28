@@ -91,7 +91,7 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
 
 ## Phase 4: Regression, documentation and close
 
-- [ ] T-R02G2206-006 Docs: `docs/architecture/mycelium-architect.md` (polish and accessibility),
+- [X] T-R02G2206-006 Docs: `docs/architecture/mycelium-architect.md` (polish and accessibility), — Verified 2026-11-28: 2026-11-28: round02-host-1/2/3c/3e/3f exit=0; docs: architecture polish section, package README, automatedtesting
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
 - [ ] T-R02G2206-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,

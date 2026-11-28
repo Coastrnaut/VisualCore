@@ -1100,4 +1100,7 @@ and the panel's tool buttons, "Place at cursor", inspection and "Reset view".
 Feature 515 (R02-G22-05) adds teaching and progression: hints from the certified witness or a bounded search in three
 levels, failure explanations, a tutorial on levels 1 … 3, stars and unlocks, the daily level (× 11), practice (budget
 24) and snapshot schema 2 with a migration from 1.
+Feature 516 (R02-G22-06) adds polish and accessibility: announcements and haptics through the shared route with a
+feedback log, eased glow and won look with still frames under Reduce Motion or Reduce Flashing, a code-made audition
+and ambient sound (off by default), adjustable panel controls, a summary element and Dynamic Type layout.
 See [docs/architecture/mycelium-architect.md](../../docs/architecture/mycelium-architect.md).

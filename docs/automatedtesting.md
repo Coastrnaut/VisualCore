@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-27 (R02-G22-05: Mycelium Architect progression and player teaching).
+Last updated: 2026-11-28 (R02-G22-06: Mycelium Architect polish and accessibility).
 
 ## 1. What is tested, and where
 
@@ -1008,6 +1008,15 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   tests build them once in a static. Lessons: with rates at most 200 and moonlight at most 3 a cell loses under 35 % a
   cycle, so the evaporation cap can never bind and is tested as a bound; the round-two host chunk 3f now also covers
   `MushroomWeather`.
+- **Mycelium Architect polish and accessibility** (R02-G22-06, 2026-11-28). Host: the `MyceliumArchitect` filter now
+  runs 33 XCTest and 236 Swift Testing tests (about 17 s): feedback plans (12: every action, refusal code, win and
+  failure kind compared word for word), lights (9: a scripted win and seven flicker patterns sampled every 1/60 s, at
+  most 3 half-range crossings per second and every half-range fade ≥ 0.4 s under Reduce Flashing), sound recipes (7:
+  every reachable recipe of the 100 levels valid) and glow shell levels (nil levels give the feature-513 mesh bit for
+  bit). Simulator: `MyceliumArchitectExperienceTests` now runs 63 (13 accessibility tests: labels and values, level 1
+  won through accessibility operations, still frames under both reductions, the sound state table, equal feedback logs
+  at every tier and in the fallback). Lesson: level 1's certified plan is a single seed, so a test that needs a cell
+  change takes the puzzle's first legal nutrient placement instead of searching the plan.
 - **Mycelium Architect progression and player teaching** (R02-G22-05, 2026-11-27). Host: the `MyceliumArchitect`
   filter now runs 33 XCTest and 205 Swift Testing tests (about 16 s): hints (30: exact hints from every opening win all
   100 levels with the certified count, 200 seeded reachable states, 500 seeded failures over all four causes, off-path
