@@ -50,7 +50,7 @@ Features 514 … 517 (R02-G22-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 4: Stories 2 and 3 — simulator frames and memory (P1, P2)
 
-- [ ] T-R02G2208-005 [US2] [US3] Create `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectRegressionGoldenFrameTests.swift` and
+- [X] T-R02G2208-005 [US2] [US3] Create `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectRegressionGoldenFrameTests.swift` and — Verified 2026-11-28: 2026-11-28: sim-27 exit=0 (sim-27.2, MyceliumArchitectExperienceTests: 76 tests in 10 suites; 17 golden frames rendered against their descriptions; 12 memory cycles with releases checked)
   `Packages/ExperiencesRound02/MyceliumArchitect/ExperienceTests/MyceliumArchitectRegressionMemoryTests.swift` (agent C: the 17 frames rendered and checked against
   their descriptions with the feature-513 tolerances; points on screen where the description puts them; 12
   open-draw-warn-close cycles (prepare seed 0, level 1, 3 frames at tier 0, a memory warning, 1 frame, teardown) with
