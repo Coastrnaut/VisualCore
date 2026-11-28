@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-02 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2302-###,
 SC-R02G2302-###, T-R02G2302-###
@@ -33,6 +33,99 @@ Canonical overrides:
   sites keeps feature 521's behaviour, stored form and fingerprint.
 - **Model:** feature 512 (Mycelium Architect's content pipeline) and feature 502 (Binary Gardens') for manifest,
   generator, solver, witness files, digest and progression, adapted to the erosion rules of feature 521.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following features
+512 and 502 where the games agree. Facts checked (read-only, 2026-11-28): feature 521's specification, data model and
+contract (`ErosionPainterLevel` with a 4 … 16 grid, heights floor … ceiling ≤ 60, 1 … 3 edge outlets, ridges with
+guards, basin, canyon of 1 … 32 cells with target drains and heights, tolerances t_d 0 … 2 and t_h 0 … 4, editable
+cells, reserve 0 … 64, up to 6 placed clouds besides 0 … 8 fixed rain cells, rain 1 … 8, rate k 1 … 4, capacity q
+k … 8, epochs 1 … 32, budget 1 … 24; the judge flood → ridge → drainage → depth; `ErosionPainterPuzzle` whose moves are
+the legal raises, lowers, spillways, rains and clearRains while actions are left); the kernel is installed with
+R02-G23-01 (56 host tests); R02-F24's `PuzzleCatalog.digest(id:identities:)` and the standard `ProgressionRule` (drop at
+most 1, jump at most 3); `SeedDerivation.derive(_:index:)` and `SeededRandom`; the canonical manifest's 100 entries
+(bands 1 … 5 × 20, budgets as above, five control emphases and five required concepts, 20 each). The search sizes below
+are arithmetic bounds, not measurements; the first implementation task runs the real generator and solver over the real
+100 entries and records in research.md R4 the largest candidate index per band, the work per level and for the catalog,
+the witness lengths by band and the slowest level and group of five; a profile value changed there is written back into
+this section, research.md, data-model.md and plan.md in the same commit.
+
+- Q: How does the kernel change, and what is a rain site? → A: the level gains optional rain sites, 2 … 12 distinct
+  cells that are not outlets and carry no fixed rain, stored in ascending (row, column); with rain sites, `rain(cell)`
+  on a cell that is not a rain site is refused `r02-g23.action` ("not a rain site") by the play and is not a move of the
+  puzzle contract; without rain sites (the default, omitted from the stored form) a level encodes, fingerprints and
+  plays exactly as in feature 521. The level refuses "rain site count", "rain site" (off the board) and "rain site
+  taken" (an outlet or a fixed rain cell) after feature 521's range and overlap checks and before "nothing playable",
+  "no rain" and "already won" (a level with rain sites counts them as rainable cells). Every catalog level declares rain
+  sites. Impact: FR-R02G2302-009; SC-R02G2302-007.
+- Q: How is a level built from its manifest entry? → A: the 100 entries are a table in `ErosionPainterManifest` with
+  their provenance. Candidate c of entry n draws from `SeededRandom(seed: SeedDerivation.derive(plannedSeed, index:
+  c))`, in this order: the grid (the band's side W = H), the floor 0 and the ceiling 40, one outlet on the bottom edge
+  (column 1 … W − 2), the start heights (a table-land falling toward the outlet: 10 + 2 · (row distance to the bottom) +
+  (column distance to the outlet), plus a seeded bump 0 … the band's relief per cell, clamped to the ceiling), the
+  editable cells (the band's count, distinct, not the outlet), the rain sites (the band's count, distinct, not the
+  outlet), one fixed rain cell (not the outlet, not a rain site), the rain amount, the erosion rate, the capacity and the
+  epochs (the band's ranges), the reserve (the band's), the plan (the band's length p of actions, each a raise, lower or
+  spillway on an editable cell or a rain on a free rain site, the emphasised kind first — `raise terrain` a raise,
+  `lower terrain` a lower, `dig spillway` a spillway, `place rain` a rain, `simulate erosion` any kind — the rest drawn
+  uniformly among the kinds still possible, never two edits that cancel). The winning arrangement is the plan. It is
+  run on a probe level (no ridges, basin or canyon judged; a placeholder canyon) to get the final heights and drains.
+  The canyon is the cells, other than the outlet, that drain toward a neighbour on the final heights and carried flow in
+  the last epoch, in ascending (row, column), at most the band's canyon length, always including the cell whose height
+  changed most (ties by cell order); each canyon cell's target drain and height are its final drain and height. The
+  ridges (the band's count) are the cells, other than the outlet, canyon and editable cells, whose height never fell in
+  the run, with the guard their lowest height in the run; the basin (the band's count) is the cells, other than the
+  outlet, ridges, canyon and editable cells, that never were a pit receiving water. Tolerances t_d and t_h are the
+  band's. Band profiles (side, relief, editable cells, rain sites, rain a, rate k, capacity q, epochs, reserve, canyon
+  length, ridges, basin cells, t_d, t_h, plan p): band 1 (6, 1, 3, 2, 2 … 3, 1, 2 … 3, 4 … 6, 4, 6, 1, 1, 0, 1, 1), band 2
+  (7, 2, 4, 3, 2 … 3, 1 … 2, 2 … 4, 5 … 7, 6, 8, 1 … 2, 1 … 2, 0 … 1, 1, 2), band 3 (8, 2, 5, 3, 2 … 4, 1 … 2, 2 … 4,
+  5 … 8, 8, 10, 2, 2, 0 … 1, 0 … 1, 3), band 4 (9, 3, 6, 4, 3 … 4, 1 … 2, 3 … 5, 6 … 9, 10, 12, 2 … 3, 2, 0 … 1, 0 … 1,
+  3), band 5 (10, 3, 6, 4, 3 … 5, 1 … 2, 3 … 6, 6 … 10, 12, 12, 3, 2 … 3, 0, 0 … 1, 4). Cloud limit = the plan's rains
+  plus 1 (at most 6); budget = the manifest's; ids `erosion-painter-NNN`; tutorial on levels 1 … 3; difficulty = band.
+  A candidate is skipped when the level rules refuse it (including a start that already wins), its grid (start heights,
+  outlet, editable cells, rain sites) equals the previous level's, the solver's minimal plan is not p actions long, or
+  the plan does not win through the play; at most 1 024 candidates, then `generation(n)`. Impact: FR-R02G2302-001, 007;
+  SC-R02G2302-001, 003, 004.
+- Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first over
+  arrangements by the number of actions from the start (the shortest path in the graph of arrangements). Depth 0 is the
+  start. Depth d + 1 takes the arrangements of depth d in ascending order of their loss (ties keep their discovery order)
+  and, from each, the puzzle contract's moves in its fixed order (research R14 of feature 521), skipping arrangements
+  already reached at any depth (reachability, never pruning by outcome); each new arrangement is judged on discovery by
+  the kernel's erosion. Loss = 16 × the canyon cells draining elsewhere than their target + 4 × Σ over canyon cells of
+  max(0, |h − target| − t_h) + 1 024 when the run fails `flood` or `ridge`. The first winning arrangement ends the
+  search; the plan is its path of moves, then `run`, replayed through the play, whose report must agree. Work =
+  arrangements judged, bounded at 20 000 per candidate as a guard (over it the candidate is skipped; counted, never
+  timed). Search depth: at most the band's p. The minimality proof is the count of arrangements at each smaller depth,
+  every one judged and none winning. Impact: FR-R02G2302-002; SC-R02G2302-001, 002, 005.
+- Q: What difficulty metrics are stored and what progression is required? → A: `ErosionPainterDifficulty` holds the
+  witness length, the canyon cells, the board cells, the ridges, the basin cells, the editable cells, the rain sites, the
+  move space (the number of moves from the start), the arrangements judged at smaller depths, the solver work and the
+  nearest miss (the smallest loss among the arrangements judged at smaller depths, the start included). The catalog
+  keeps R02-F24's standard `ProgressionRule` on the witness length; band means do not fall (by construction 1, 2, 3, 3,
+  4). Impact: FR-R02G2302-003, 005; SC-R02G2302-004.
+- Q: What is in a witness file, how is the catalog identified and how is certification split? → A:
+  `docs/games/erosion-painter/levels/NNN.witness.json`, JSON schema 1 with sorted keys: number, the level's stored form,
+  the actions (the plan, then `run`), the state digest after every action (16 hex characters of the SHA-256 of the
+  arrangement and the actions spent), the play fingerprints after `begin` (and `dismissTutorial` when the level has one)
+  and after each action, the terminal report (the truth metric: the material ledger — ground, reserve, exported, total —
+  the outlet drainage graph of the final heights, the canyon depths against their targets, the ridge heights against
+  their guards, the basin water, the outcome), the counterexample (the depth one below the plan, the number of
+  arrangements at that depth, none winning, and the nearest miss: its loss, its arrangement and its first failure in
+  words), the difficulty and the candidates skipped. A test rebuilds every witness and compares bytes; it writes the
+  files only with `EROSION_PAINTER_WRITE_WITNESSES=1`. Decoding refuses newer schemas (`r02-g23.newer-schema`), damaged
+  files, a ledger that does not balance and witnesses that no longer replay (`r02-g23.witness`). The digest is
+  `PuzzleCatalog<ErosionPainterPuzzle>.digest(id: "erosion-painter", identities:)` over the 100 fingerprints, pinned in a
+  test. Certification tests are split into 20 groups of 5 levels, each under 10 s on a debug host build (measured
+  locally, not asserted on CI); generated levels are cached per process. New refusals: `generation(Int)`
+  (`r02-g23.generation`) and `witness(String)` (`r02-g23.witness`). The independent check of SC-R02G2302-002 enumerates
+  every action sequence shorter than the plan through the puzzle contract's moves, with no visited set and no loss
+  ordering, on the two levels with the smallest move space in each band: none wins, and the arrangements first reached
+  at each length equal the solver's count. INV-06 and INV-12 get `testErosionPainterContentBoundary` and
+  `testErosionPainterNoveltyBoundary`, each with a seeded neighbouring-input check. Impact: FR-R02G2302-004, 005, 006,
+  008; SC-R02G2302-002, 003, 005, 006, 007.
 
 ## User Scenarios & Testing *(mandatory)*
 

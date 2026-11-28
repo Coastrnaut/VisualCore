@@ -34,3 +34,5 @@
 - A content-pipeline feature: its requirements name outcomes (solvable, minimal, reproducible, honest witnesses,
   progression) rather than how; generator profiles, solver order and witness layout are settled in clarify and plan,
   as in features 502 and 512 (the models).
+- Re-validated 2026-11-28 after /speckit-clarify: rain sites, generator and band profiles, solver order and loss,
+  difficulty and progression, witness format and digest are in Clarifications; all items pass.
