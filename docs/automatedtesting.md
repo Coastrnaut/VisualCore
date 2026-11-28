@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G22-06: Mycelium Architect polish and accessibility).
+Last updated: 2026-11-28 (R02-G22-07: Mycelium Architect persistence and replay).
 
 ## 1. What is tested, and where
 
@@ -1008,6 +1008,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   tests build them once in a static. Lessons: with rates at most 200 and moonlight at most 3 a cell loses under 35 % a
   cycle, so the evaporation cap can never bind and is tested as a bound; the round-two host chunk 3f now also covers
   `MushroomWeather`.
+- **Mycelium Architect persistence and replay** (R02-G22-07, 2026-11-28). Host: the `MyceliumArchitect` filter now
+  runs 33 XCTest and 287 Swift Testing tests (about 18 s): reconciliation (27: every witness verifies, edited results
+  dropped and counted, net traces over undo and redo), progress with traces (25), persistence (9 functions, 41 cases:
+  500 round trips, 100 schema-1 and 100 schema-2 migrations, 200 reconciled saves, the daily level by date) and the
+  replay catalog (every certified level won then replayed against its witness fingerprints, 10 groups). Simulator:
+  `MyceliumArchitectExperienceTests` now runs 69 (6 replay tests through the presenter). Lesson: zsh does not split a
+  `$LIST` of file names in a `for` loop; copying agent files needs the names written out.
 - **Mycelium Architect polish and accessibility** (R02-G22-06, 2026-11-28). Host: the `MyceliumArchitect` filter now
   runs 33 XCTest and 236 Swift Testing tests (about 17 s): feedback plans (12: every action, refusal code, win and
   failure kind compared word for word), lights (9: a scripted win and seven flicker patterns sampled every 1/60 s, at

@@ -173,3 +173,26 @@ presentation of later features.
   caps brightened as the board shader does at `u_won` 1), blended by the eased won level. A preview's refusal keeps
   feature 514's lower-case words ("Preview refused: …"); a sent refusal shows the announced sentence.
 
+## Persistence and replay (feature 517, R02-G22-07)
+
+- **Saves.** The one app's shared saved-state store writes the snapshot atomically; schema 3 is `{"level", "mode",
+  "progress", "records", "sound", "tutorial"}` (digest domain `r02-g22.mycelium-architect.v3` over the level, the play
+  fingerprint, the progress with its traces and the mode) and migrates from schema 1 and 2 (2 → 3: every result an
+  empty trace, unverified, sound off). The shown pulse, the cursor, the tool, previews, the inspected cell, the hint
+  level, the view and the eased lights are presentation and are not saved.
+- **Reconcilable scores.** A campaign or daily win stores the winning trace: the effective nutrient, blocker, clear,
+  seed and unseed actions in order (an undone action left out unless redone), then the run. On restore
+  `MyceliumArchitectReconciliation` replays every trace (at most 64 actions) on a fresh play of its certified level and
+  keeps the result only when it wins, spends at most the recorded actions and its stars match the stars rule; the
+  frontier is restored as saved. Dropped results are counted (`reconciliationDropped`, never digested) and announced
+  once ("n saved results could not be checked and were removed.").
+- **Replay.** `replay.start [level]` opens mode `replay(level)` for a level with a verified trace (else
+  `r02-g22.no-replay`) with the pulses run shown; `replay.step` applies the next action (finally the run;
+  `r02-g22.replay-end` after it) and shows the pulses run again; `replay.stop` returns to the campaign; showing a pulse,
+  dismissing the tutorial and the sound setting stay allowed, other play actions are refused (`r02-g22.replay`, "Stop
+  the replay first."), nothing is recorded and no stars are claimed. A save taken mid-replay restores only when its
+  records are the start of that trace. The panel offers "Replay best solution", Step and Stop with the position
+  ("Replay: step k of n").
+- **Settings.** The sound choice is saved through `settings.sound [0 … 1]` (the panel's Sound toggle), snapshotted but
+  never digested, and applied by the presenter when the experience opens or the choice changes; a reset and a migrated
+  save turn it off.

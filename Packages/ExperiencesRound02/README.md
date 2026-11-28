@@ -1103,4 +1103,7 @@ levels, failure explanations, a tutorial on levels 1 … 3, stars and unlocks, t
 Feature 516 (R02-G22-06) adds polish and accessibility: announcements and haptics through the shared route with a
 feedback log, eased glow and won look with still frames under Reduce Motion or Reduce Flashing, a code-made audition
 and ambient sound (off by default), adjustable panel controls, a summary element and Dynamic Type layout.
+Feature 517 (R02-G22-07) adds persistence and replay: snapshot schema 3 with migrations from 1 and 2, results that
+carry their winning trace and are replayed on restore (edited results dropped and counted), a replay mode with Step and
+Stop, and the saved sound setting.
 See [docs/architecture/mycelium-architect.md](../../docs/architecture/mycelium-architect.md).
