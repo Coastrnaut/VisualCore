@@ -48,7 +48,7 @@ Packages/ExperiencesRound02 --filter ErosionPainter`. New sources go in `Erosion
   `CoreTests/ErosionPainterWitnessTests.swift` (agent B: clarification Q5 layout; digests, fingerprints, terminal
   erosion report (ledger and outlet graph; an unbalanced ledger refused), counterexample, difficulty, skipped; schema 1 sorted keys; damaged, edited and newer refused; verify replays);
   `--name host-5`
-- [ ] T-R02G2302-007 [US3] [US4] Create `CoreTests/ErosionPainterCatalogTests.swift` (20 groups of 5 levels: witness
+- [X] T-R02G2302-007 [US3] [US4] Create `CoreTests/ErosionPainterCatalogTests.swift` (20 groups of 5 levels: witness — Verified 2026-11-28: 2026-11-28: ErosionPainterCatalogTests (pinned digest 4237a40d…, progression, band means 1, 2, 3, 3, 4, neighbour rule, content and novelty boundaries seed 2_527, 20 groups each under 3 s) and the 100 witness files (written once with EROSION_PAINTER_WRITE_WITNESSES=1, then byte-identical) installed; host-6 exit=0 (37 XCTest + 73 Swift Testing)
   replay wins within budget, minimality counts, byte-identical witness files, pinned digest, progression rule, band
   means not falling, neighbour rule, `testErosionPainterContentBoundary` and `testErosionPainterNoveltyBoundary`
   with seeded neighbouring-input checks) and write `docs/games/erosion-painter/levels/001.witness.json` … `100` once

@@ -1,0 +1,386 @@
+{
+  "actions" : [
+    {
+      "rain" : {
+        "_0" : {
+          "column" : 5,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "lower" : {
+        "_0" : {
+          "column" : 5,
+          "row" : 6
+        }
+      }
+    },
+    {
+      "rain" : {
+        "_0" : {
+          "column" : 4,
+          "row" : 1
+        }
+      }
+    },
+    {
+      "run" : {
+
+      }
+    }
+  ],
+  "counterexample" : {
+    "arrangement" : {
+      "clouds" : [
+        {
+          "column" : 5,
+          "row" : 0
+        }
+      ],
+      "edits" : [
+        {
+          "cell" : {
+            "column" : 5,
+            "row" : 6
+          },
+          "delta" : -1
+        }
+      ]
+    },
+    "arrangements" : 231,
+    "depth" : 2,
+    "failure" : {
+      "depth" : {
+        "cell" : {
+          "column" : 5,
+          "row" : 1
+        },
+        "height" : 23,
+        "target" : 24,
+        "tolerance" : 0
+      }
+    },
+    "failureWords" : "canyon (5, 1) depth 23 of target 24, tolerance 0",
+    "nearestMiss" : 4
+  },
+  "difficulty" : {
+    "basinCells" : 2,
+    "boardCells" : 81,
+    "canyonCells" : 2,
+    "editableCells" : 6,
+    "moveSpace" : 22,
+    "nearestMiss" : 4,
+    "rainSites" : 4,
+    "ridges" : 2,
+    "searchedBelow" : 254,
+    "witnessLength" : 3,
+    "work" : 271
+  },
+  "digests" : [
+    "4d0b3b83a07f3749",
+    "1d0ee5cd9c4034a8",
+    "a6efb313a2c19ebd",
+    "a6efb313a2c19ebd"
+  ],
+  "fingerprints" : [
+    "161a81d05661dc1aa9b1b327d6ca18d234a914743c895ff7a72da763ceb3a4d9",
+    "c5c4f43a81b930c4c426b26dadab36f79b2cd4ba7930532e7df2f954a5441af5",
+    "db80d9abff3bca660307db1f8d2fc85ab4770f9198c9f0d69393510af179c4fc",
+    "4aeb6d6160b924f296b84b70b25de2187c3be1bd1c33c2f0927b1c16f95ee210",
+    "3a5d3ef046325a1e46ba66a9132d513a6afa304827ad2e37637aab17a1a39e03"
+  ],
+  "level" : {
+    "basin" : [
+      {
+        "column" : 2,
+        "row" : 0
+      },
+      {
+        "column" : 3,
+        "row" : 0
+      }
+    ],
+    "budget" : 17,
+    "canyon" : [
+      {
+        "cell" : {
+          "column" : 5,
+          "row" : 1
+        },
+        "drain" : 0,
+        "targetHeight" : 24
+      },
+      {
+        "cell" : {
+          "column" : 5,
+          "row" : 5
+        },
+        "drain" : 1,
+        "targetHeight" : 15
+      }
+    ],
+    "capacity" : 4,
+    "ceiling" : 40,
+    "depthTolerance" : 0,
+    "difficulty" : 4,
+    "drainageTolerance" : 0,
+    "editable" : [
+      {
+        "column" : 4,
+        "row" : 1
+      },
+      {
+        "column" : 0,
+        "row" : 3
+      },
+      {
+        "column" : 1,
+        "row" : 4
+      },
+      {
+        "column" : 7,
+        "row" : 5
+      },
+      {
+        "column" : 5,
+        "row" : 6
+      },
+      {
+        "column" : 6,
+        "row" : 7
+      }
+    ],
+    "epochs" : 3,
+    "erosionRate" : 1,
+    "fingerprint" : "73aae87a46820366a7093fe9c276bb2f05203ef67651ed673db1737bc573a9c7",
+    "fixedRain" : [
+      {
+        "column" : 6,
+        "row" : 5
+      }
+    ],
+    "floor" : 0,
+    "height" : 9,
+    "heights" : [
+      [
+        33,
+        32,
+        29,
+        30,
+        30,
+        29,
+        28,
+        29,
+        32
+      ],
+      [
+        32,
+        30,
+        27,
+        27,
+        25,
+        27,
+        26,
+        26,
+        30
+      ],
+      [
+        29,
+        27,
+        25,
+        26,
+        23,
+        22,
+        25,
+        27,
+        28
+      ],
+      [
+        28,
+        27,
+        25,
+        25,
+        21,
+        20,
+        23,
+        23,
+        25
+      ],
+      [
+        26,
+        24,
+        22,
+        20,
+        20,
+        20,
+        19,
+        20,
+        21
+      ],
+      [
+        23,
+        20,
+        20,
+        21,
+        19,
+        17,
+        19,
+        20,
+        22
+      ],
+      [
+        21,
+        18,
+        19,
+        19,
+        17,
+        16,
+        18,
+        17,
+        19
+      ],
+      [
+        18,
+        17,
+        16,
+        16,
+        15,
+        13,
+        13,
+        16,
+        15
+      ],
+      [
+        16,
+        17,
+        14,
+        14,
+        12,
+        13,
+        11,
+        13,
+        16
+      ]
+    ],
+    "id" : "erosion-painter-079",
+    "maxClouds" : 3,
+    "outlets" : [
+      {
+        "column" : 5,
+        "row" : 8
+      }
+    ],
+    "rainAmount" : 4,
+    "rainSites" : [
+      {
+        "column" : 5,
+        "row" : 0
+      },
+      {
+        "column" : 4,
+        "row" : 1
+      },
+      {
+        "column" : 0,
+        "row" : 4
+      },
+      {
+        "column" : 2,
+        "row" : 5
+      }
+    ],
+    "reserve" : 10,
+    "ridges" : [
+      {
+        "cell" : {
+          "column" : 0,
+          "row" : 0
+        },
+        "guardHeight" : 33
+      },
+      {
+        "cell" : {
+          "column" : 1,
+          "row" : 0
+        },
+        "guardHeight" : 32
+      }
+    ],
+    "schema" : 1,
+    "seed" : 17605912746054332992,
+    "tutorial" : false,
+    "width" : 9
+  },
+  "number" : 79,
+  "report" : {
+    "basinWater" : 0,
+    "canyon" : [
+      {
+        "cell" : {
+          "column" : 5,
+          "row" : 1
+        },
+        "drain" : "N",
+        "finalHeight" : 24,
+        "index" : 0,
+        "targetDrain" : "N",
+        "targetHeight" : 24
+      },
+      {
+        "cell" : {
+          "column" : 5,
+          "row" : 5
+        },
+        "drain" : "E",
+        "finalHeight" : 15,
+        "index" : 1,
+        "targetDrain" : "E",
+        "targetHeight" : 15
+      }
+    ],
+    "catchments" : [
+      1
+    ],
+    "drains" : [
+      "EESSE.WSW",
+      "SESE.NW.W",
+      "EE.E.WSSS",
+      "SSSE.SSSS",
+      "SSE.SSSWW",
+      "ESSEEE.WS",
+      "ESSSSNNSS",
+      "SESSSESS.",
+      ".E.E.0.WW"
+    ],
+    "epochsRun" : 3,
+    "ledger" : {
+      "exported" : 0,
+      "ground" : 1772,
+      "reserve" : 11,
+      "total" : 1783
+    },
+    "outcome" : "won",
+    "pooled" : 80,
+    "ridges" : [
+      {
+        "cell" : {
+          "column" : 0,
+          "row" : 0
+        },
+        "finalHeight" : 33,
+        "guardHeight" : 33
+      },
+      {
+        "cell" : {
+          "column" : 1,
+          "row" : 0
+        },
+        "finalHeight" : 32,
+        "guardHeight" : 32
+      }
+    ]
+  },
+  "schema" : 1,
+  "skipped" : 437
+}
