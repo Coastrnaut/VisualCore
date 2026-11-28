@@ -33,3 +33,5 @@
 
 - A renderer feature: its requirements name what is drawn, purity, tiers and registration rather than how; the
   geometry, shader limits and frame checks are settled in clarify and plan, as in features 503 and 513 (the models).
+- Re-validated 2026-11-28 after /speckit-clarify: geometry and camera, palette and twins, tiers and the shown epoch,
+  adapter and manifest, frame checks and registration are in Clarifications; all items pass.
