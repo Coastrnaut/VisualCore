@@ -58,7 +58,8 @@ Answered autonomously under the owner's standing delegation, safest well-support
   that every name is unique and used once in the panel (kept from features 513 … 517, extended only if this feature adds
   a control). The tests read the canvas description for the level and the win, `status` for "Won", `stars` for the
   stars, `actions` to confirm each action took effect, the `direction` value before and after a direction change, and
-  the replay position's value for the replay. Impact: FR-R02G2209-001, 002.
+  the replay position's value for the replay. The panel's level line (a heading text, not a control) carries no
+  identifier and no test reads it. Impact: FR-R02G2209-001, 002.
 - Q: Which interface tests exist and how are they grouped? → A: namespace `MA` in
   `Apps/VisualCore/Tests/UI/MyceliumArchitect/MASupport.swift`; `MAPlayUITests` (fresh launch with `-vcResetData
   -vcSkipWelcome -vcCandidates -openExperience r02-g22.mycelium-architect`: dismiss the tutorial, play level 1's
@@ -84,7 +85,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
   (`release_check.py` `app-release-build`) and the Release symbol check (`app-release-symbols`), which must find no
   `MyceliumArchitectGolden` and no scenario manifest symbol; the solver regression of all 100 levels
   (`scripts/mycelium_architect_regression.py`, feature 518) is the all-level solvability proof. Impact: FR-R02G2209-004,
-  005; SC-R02G2209-003.
+  005; SC-R02G2209-003, 004.
 - Q: How is it shown that the experience stays a candidate? → A: an app unit test that without `-vcCandidates` the
   catalog does not list `r02-g22.mycelium-architect` and `ExperienceRegistry.all` does not contain it, while the
   candidate list does; the move to `all` happens only at X-R02-G22. Impact: FR-R02G2209-006.
