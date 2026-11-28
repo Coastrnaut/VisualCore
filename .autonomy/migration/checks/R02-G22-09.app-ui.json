@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-ui-ios27-e4"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-e4",
+  "elapsed_seconds": 345.268,
+  "exit_code": 0,
+  "finished": "2026-11-28T17:20:50+00:00",
+  "gate": "R02-G22-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G22-09.app-ui.log",
+  "log_sha256": "a93302f6a62aaf56b107388d229a82e040186b3e34048146ef44d087d55b426d",
+  "name": "app-ui",
+  "started": "2026-11-28T17:15:05+00:00",
+  "timed_out": false
+}

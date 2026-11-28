@@ -1382,6 +1382,25 @@ class ReleaseCheckTests(unittest.TestCase):
         self.assertEqual(argv[start:start + 2],
                          ["VisualCoreUITests/BGPlayUITests", "VisualCoreUITests/BGReplayUITests"])
 
+    def test_mycelium_architect_ui_chunk(self):
+        """Feature 519 R02-G22-09 (T-R02G2209-004): the serial chunk `e4` runs the Mycelium Architect interface
+        journeys (namespace `MYC`, since `MA` is Microscopic Aurora's); its key appears once in the `UI_CHUNKS`
+        literal and its classes in no other chunk."""
+        self.assertEqual(relcheck.UI_CHUNKS["e4"], ["MYCPlayUITests", "MYCReplayUITests"])
+        self.assertIn("e4", relcheck.SERIAL_CHUNKS)
+        source = Path(relcheck.__file__).read_text(encoding="utf-8")
+        self.assertEqual(source.count('"e4": ['), 1)
+        for name, chunk in relcheck.UI_CHUNKS.items():
+            if name != "e4":
+                self.assertNotIn("MYCPlayUITests", chunk, name)
+                self.assertNotIn("MYCReplayUITests", chunk, name)
+        steps = {s.name: s.argv for s in relcheck.unified_app_steps("X")}
+        argv = steps["app-ui-ios27-e4"]
+        self.assertNotIn("--parallel", argv)
+        start = argv.index("--only-testing") + 1
+        self.assertEqual(argv[start:start + 2],
+                         ["VisualCoreUITests/MYCPlayUITests", "VisualCoreUITests/MYCReplayUITests"])
+
     def test_ui_chunk_keys_are_unique_in_source(self):
         """Feature 319 (T-R02G0209-004): a repeated key in the `UI_CHUNKS` literal would silently drop the earlier
         chunk's test classes, so the source literal is parsed and every key must appear once."""

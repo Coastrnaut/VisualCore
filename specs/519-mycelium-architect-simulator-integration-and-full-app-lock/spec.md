@@ -43,7 +43,8 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - **Mycelium Architect today:** the only entry of `ExperienceRegistry.candidates` (opening seed 0, scenario manifest under
   `DEBUG || VISUALCORE_AUTOMATION`, no `examples:`, its comment still saying "Snapshot schema 1"); the snapshot is at
   schema 3 since feature 517 (`{level, mode, progress, records, sound, tutorial}`). `MyceliumArchitectControls.identifierNames`
-  already pins 55 names (features 513 … 517), among them `actions` ("Level n · a of b actions left"), `status`
+  already pins 55 names (features 513 … 517; this feature adds `explanation`, for the failure explanation that
+  shared `failure` with the failure line, so 56), among them `actions` ("Level n · a of b actions left"), `status`
   ("Won" after a win), `stars` ("Best: s of 3 stars"), `direction` (value "direction <words>, k of 8"),
   `direction-minus`, `direction-plus`, `seed`, `run`, `dismiss-tutorial`, `level-picker`, `play-level`, `replay`,
   `replay-step`, `replay-position` and `replay-stop`. The canvas description of a won level ends "Every terminal was

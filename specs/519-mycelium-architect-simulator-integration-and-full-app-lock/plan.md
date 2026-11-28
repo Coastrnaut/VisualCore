@@ -7,8 +7,7 @@
 
 Prove Mycelium Architect inside the one app on the simulator while it stays a candidate, on feature 509's pattern. In
 the host-tested `MyceliumArchitectCore`: `MyceliumArchitectExperienceCore.schemaOneExample()` and `schemaTwoExample()`
-(stored migration examples, the envelope of `BinaryGardensSchemaExamples`, seed 2_519). In the experience: the 55
-names `MyceliumArchitectControls.identifierNames` already pins (features 513 … 517) gain a test that each carries the
+(stored migration examples, the envelope of `BinaryGardensSchemaExamples`, seed 2_519). In the experience: the 56 names `MyceliumArchitectControls.identifierNames` already pins (features 513 … 517) gain a test that each carries the
 prefix and is used once in the panel source. In the app: the registration stores both examples (its comment "Snapshot
 schema 1, so no earlier example is stored yet" corrected); app unit tests restore them, pin level 1's certified plan
 (`root.seed [2]`, east, then the run) against the Core, open the candidate through the registry and engine and confirm
@@ -38,7 +37,7 @@ UI test folder (memory xcodegen-after-new-app-files); the chunk key `e4` grepped
 per launch (the relaunch test: 90 + 2 × 30 = 150 s, inside the 180 s per-test allowance); a press retried at most 3
 times and counted only when its value or the actions-left count moves; at most 8 Direction presses to reach east; the
 replay of level 1's two-step trace (seed, run) stepped at most 4 times; 2 stored examples; 4 app unit tests; host
-example tests under 10 s each; `identifierNames` 55 names.
+example tests under 10 s each; `identifierNames` 56 names (55 plus `explanation`).
 
 No NEEDS CLARIFICATION remains.
 

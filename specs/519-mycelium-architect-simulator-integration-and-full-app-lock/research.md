@@ -23,7 +23,8 @@
 - **R4 — Release exclusion.** Decision: no new forbidden symbol; `MyceliumArchitectGolden` was added to
   `RELEASE_FORBIDDEN` by feature 518 and `acceptanceScenarios` is already there. Rationale: the existing symbol check
   proves absence; the scenarios are compiled only under `DEBUG || VISUALCORE_AUTOMATION`.
-- **R5 — Identifier list.** Decision: keep `MyceliumArchitectControls.identifierNames` (55 names, features 513 … 517);
+- **R5 — Identifier list.** Decision: keep `MyceliumArchitectControls.identifierNames` (55 names, features 513 … 517) and add `explanation` (56), since
+  the failure explanation shared `failure` with the failure line (found at implement, as feature 509 found it);
   a new experience test checks the names are unique, that each appears exactly once as `port.identifier("<name>")` in
   the panel source and that the prefix is `experience.r02-g22.mycelium-architect.`. Rationale: one identifier per
   element keeps lookups unambiguous; the list exists, only the once-in-source and prefix checks are new.

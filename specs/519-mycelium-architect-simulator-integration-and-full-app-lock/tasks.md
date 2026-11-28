@@ -36,7 +36,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
   carries none (spec Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing
   MyceliumArchitectExperienceTests`
-- [ ] T-R02G2209-004 [US1] Create `Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCSupport.swift`, `MYCPlayUITests.swift`,
+- [X] T-R02G2209-004 [US1] Create `Apps/VisualCore/Tests/UI/MyceliumArchitect/MYCSupport.swift`, `MYCPlayUITests.swift`, — Verified 2026-11-28: 2026-11-28: app-ui exit=0 (app-build-for-testing-ios27 pass; app-ui-ios27-e4: MYCPlayUITests 2 and MYCReplayUITests 1 pass, 3 tests in 311 s); namespace MYC because MA is Microscopic Aurora's; chunk e4 serial with its script test; xcodegen generated
   `MYCReplayUITests.swift` (agent C: spec Clarifications Q2; level 1's certified plan (`root.seed [2]`, east, "direction
   east, 3 of 8", then the run) and the budget 9 pinned in `MYC`; dismiss the tutorial; Direction + pressed until the
   `direction` value reads east, each press retried until the value moves; Seed counted only when the actions-left count
