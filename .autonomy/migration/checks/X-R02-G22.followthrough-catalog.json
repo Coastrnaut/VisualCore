@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreExperienceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreExperienceTests",
+  "elapsed_seconds": 5.654,
+  "exit_code": 0,
+  "finished": "2026-11-28T19:18:38+00:00",
+  "gate": "X-R02-G22",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G22.followthrough-catalog.log",
+  "log_sha256": "1c16d568811cd9e734e662cddd40012afbc84fd076f1cb122a6ca171087fa0a9",
+  "name": "followthrough-catalog",
+  "started": "2026-11-28T19:18:32+00:00",
+  "timed_out": false
+}
