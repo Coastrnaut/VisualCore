@@ -15,7 +15,7 @@ reference change. Prerequisites: R02-G22-04 … R02-G22-08 recorded.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2209-002 Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectSchemaExamples.swift`
+- [X] T-R02G2209-002 Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/MyceliumArchitectSchemaExamples.swift` — Verified 2026-11-28: 2026-11-28: host-2 exit=0 (swift test --filter MyceliumArchitectSchemaExampleTests: 8 tests; schema 1 and 2 examples restore to schema 3, digests pinned); registry examples registered (host after the line wrap of host)
   (contracts/api.md; schema 1 "`{level: 1, records}` of a play of level 1 with a nutrient placed on the site at column
   6, row 1, accepted (playing, not won)"; schema 2 "campaign mode, the tutorial done, progress (frontier 2, level 1
   solved with 2 actions spent and 2 stars, one above the certified count of 1), the records of a fresh play", "the
