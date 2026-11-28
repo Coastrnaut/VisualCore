@@ -112,7 +112,7 @@ FR-004 → 004, 005; FR-006 → 004, 005; FR-007 → 004, 005; FR-008 → 003, 0
 
 ## Phase 5: Convergence
 
-- [ ] T-R02G2206-013 State in `docs/architecture/mycelium-architect.md` that the lights settle at once when a frame's
+- [X] T-R02G2206-013 State in `docs/architecture/mycelium-architect.md` that the lights settle at once when a frame's — Verified 2026-11-28: 2026-11-28: docs/architecture/mycelium-architect.md states the still-frame settling rule; validate_docs PASS
   time is equal to or earlier than the last frame's (an off-screen still drawn after live frames, or two stills at one
   time), so stills never show a half-finished fade, per spec Clarifications Q2 (unrequested: a rule beyond the eased
   stepping, kept for the still-frame tests)

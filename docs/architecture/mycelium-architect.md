@@ -157,7 +157,9 @@ presentation of later features.
   when a level crosses a 1/32 step. Under Reduce Motion or Reduce Flashing the vein pulses, toxin ripples, fuzz and
   spores hold their time-zero places, so the board is still between actions; the Reduce Flashing glow cap stays.
   Host tests sample a scripted win and adversarial flicker every 1/60 s: at most 3 half-range crossings per second and
-  every half-range fade at least 0.4 s.
+  every half-range fade at least 0.4 s. The presenter settles the lights at once on the first frame and whenever a
+  frame's time is equal to or earlier than the last frame's (an off-screen still drawn after live frames, or two stills
+  at one time), so a still never shows a half-finished fade; live frames, whose clock always advances, fade as above.
 - **Sound.** Off by default. The cursor cell's audition is 220 Hz × 2^(2·min(column, 7) / 12) with a fifth when a
   change can be made there, else a 3 Hz beat, 0.6 s; the ambient loop (`MyceliumArchitectSoundRecipe`) is built from
   the actions left (root step), the quarters of the terminals reached, the network's weight against its limit and the
