@@ -1,0 +1,7726 @@
+{
+  "controls" : [
+    "cell.raise",
+    "cell.lower",
+    "cell.spillway",
+    "cell.rain",
+    "cell.clear",
+    "erosion.run",
+    "play.undo",
+    "play.redo",
+    "level.next",
+    "erosion.show"
+  ],
+  "experience" : "r02-g23.erosion-painter",
+  "kind" : "game",
+  "round" : 2,
+  "scenarios" : [
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "launch-first-frame",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "input-response",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "outcome" : "won"
+      },
+      "name" : "completion",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0.5
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              1.5,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              2.5
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              1.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0.5
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              5
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              32
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0,
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              0,
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0,
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "rejection",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "save-restore",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "resetDigest" : true
+      },
+      "name" : "reset",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "suspend-resume",
+      "seed" : "0"
+    },
+    {
+      "cycles" : 5,
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "teardown-reentry",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "cancel-prepare",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f49e271768394cf77a27195291f3103aa36b091098ddbcff6a19abdb69e48660",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "outcome" : "won"
+      },
+      "name" : "full-playthrough",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "hero",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              4
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "bfd80472160a2ba1cd4f72d737cba23a1ed81c9d3fad554b09e93192d3297fd4",
+        "initialDigest" : "b59c434094ecd6acf49ee720871cbdafb8414c903abbd2a29997265d9475989e",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-001",
+      "seed" : "76"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "54b4b614b463f3925c471b1b395e125bb7245522c106739502c88f0100bda302",
+        "initialDigest" : "32d61dfc641b34d9b489c786701768aa1d2b11447815802241418db123345aa6"
+      },
+      "name" : "acceptance-002",
+      "seed" : "83"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "8ac525b4ab6cd5028e1986e31039d52933c1e78f3000e7e00dc4e3625ceadeb0",
+        "initialDigest" : "ed11afdf1494ba063eef893a8d17f3bcad68dd9201cbe8f770bc159781967a1d"
+      },
+      "name" : "acceptance-003",
+      "seed" : "90"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              7
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "58f73ddb77683094b3c464b4455a339a316b6551518bcb62fa7840cfeaf04a57",
+        "initialDigest" : "0445f7ca8bb90f116171dd616e44ea8dfbb1a5963d270c4e86f0f789ded0cab2"
+      },
+      "name" : "acceptance-004",
+      "seed" : "97"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              5
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "451f304ebaefb3ee447150abb6c4101c3189889fba894794cab934f875faa8f8",
+        "initialDigest" : "8bd70d06078f94b169f3a87d3842aeca51734db1fc4924940e20afb6dae34c4b"
+      },
+      "name" : "acceptance-005",
+      "seed" : "4"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              7
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "783ac8f1529a971e2ed75dfacfdef53f8225a9cd8cbea099df6c30971daa8601",
+        "initialDigest" : "71023633e7ab70d8075b19bbdcdfb1bb12515c93f673bfd4e7a60eebf4acba82",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-006",
+      "seed" : "11"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f0fd1e4176d4eaf834f58323d4ebd746a8516638ddc1b31927bb88e6a4d3a5c5",
+        "initialDigest" : "81cecbe619722a3c1cd6ab46ab13ec91d8da5dc0ed60cad24e3f98c30dd2ed29"
+      },
+      "name" : "acceptance-007",
+      "seed" : "18"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              5,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "09a1e79cf09e491dc8b0adbe4c6b54bb57fd0b116722379cfbc897bd5fff1740",
+        "initialDigest" : "b3825354f36b0833a701a98965d52e44fd7dc0313dfdaa08638285c74953f32a"
+      },
+      "name" : "acceptance-008",
+      "seed" : "25"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e636e47f431229dec0fc385c6ef9c21f04fa89dad53bf5ddd8772bc7470b3b28",
+        "initialDigest" : "613757bf74f90438cabb03a4a140f684ef6bcf13461aa68fd7e34f3e046ee732"
+      },
+      "name" : "acceptance-009",
+      "seed" : "32"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a804d9749c3000cb06ea5c8d91495bf4d2a0766faae1300a60b93824468a771b",
+        "initialDigest" : "ead4350997837fd2109777e05a642814787b7b1ed0e10db7c6c72f1dd2762c85"
+      },
+      "name" : "acceptance-010",
+      "seed" : "39"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "4ff44df33f1600e8b6b901a6591603825c262b003b78b547f31d0e78658994d8",
+        "initialDigest" : "88ee0980c0e813f46375ef5b065faf879b5217b418b1e2968f3ca272f8214896",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-011",
+      "seed" : "46"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "action.rule.r02-g23.budget",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "935af841856c2428d87c565c45366e71f7fed497b047fedb02e5bb52ddc998e2",
+        "initialDigest" : "ad8605a39e35ab9a777c9f00363754ba5e67cd0e9c5176576f25ef2f9f4e15e0",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-012",
+      "seed" : "53"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              7,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0d21e546b43f56b150ef86089579f8f7da918678fc066639da8b59e47f7b7a9",
+        "initialDigest" : "2bd2752de8eae4ec142cc993f3c4217b35396db9ccba761d4de2617a44c37271",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-013",
+      "seed" : "60"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.budget",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "3b7a56253d084d9a5d438c5dec3bedcd16d3a110b27ef5bca0b2af2272397e2a",
+        "initialDigest" : "4a38f354788a524c3a9188c5590d10458440744637644871656b39fdbd169195",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-014",
+      "seed" : "67"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              7,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c296851733e756d1192589febdd8fbc063c46d4f758c93eb1458066fa6f4a34c",
+        "initialDigest" : "4ac12f633d30c4346c0d09031f67031b7078096a7575a886ad2dca61aa8db289",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-015",
+      "seed" : "74"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.budget",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "11099234aabccf88fa22a820f653a8bab02dcb5dc0dc94be990dced31a602af7",
+        "initialDigest" : "456906c3f4b6c3b32c2dea39f350ae15d0f05844b2b71d7af0b963bd2e8eb70a",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-016",
+      "seed" : "81"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              8,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "6279234eafc4c9c313908d77a0c9beecdd9ff0b66e8a5a6c7b076465774aae30",
+        "initialDigest" : "9b57c38c83c77ef3c907cf12a6197e446b3292ad257f9981f69a6f837d4f3a20",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-017",
+      "seed" : "88"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.budget",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "9a20a6312a501f70252db07b57ab2327409f35eca7577739f98218d95fae990c",
+        "initialDigest" : "d9a5a7ec291d17fd3b3c68d9e7941179d4e75f9f1ba41211d8aee4ffc5df509d",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-018",
+      "seed" : "95"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f49e271768394cf77a27195291f3103aa36b091098ddbcff6a19abdb69e48660",
+        "initialDigest" : "d32e6f4dc32492f3e2af774dc46490591f64ff5a04467b7bc6b305c0462eef69",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-019",
+      "seed" : "2"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.budget",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b41d3fdcfebbd50836f5c01f379f0f09e446bc05fd5843101db4fbfb713c1fb9",
+        "initialDigest" : "94490e4c2e47e7a1420f521fa2c12c6eaf27bb8e49e03f74e251be149a2546f5",
+        "outcome" : "failed"
+      },
+      "name" : "acceptance-020",
+      "seed" : "9"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              5,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5",
+        "initialDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5"
+      },
+      "name" : "acceptance-021",
+      "seed" : "16"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              7,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              5,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402",
+        "initialDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402"
+      },
+      "name" : "acceptance-022",
+      "seed" : "23"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              7,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              7
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee",
+        "initialDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee"
+      },
+      "name" : "acceptance-023",
+      "seed" : "30"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              7,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              8
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "288cb4b360a1766867abed0b3e64c37f204d5d4453c729427c45ee312e355101",
+        "initialDigest" : "288cb4b360a1766867abed0b3e64c37f204d5d4453c729427c45ee312e355101"
+      },
+      "name" : "acceptance-024",
+      "seed" : "37"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b4d4ba6650daea061ee2046b2a855cb4f92e0183ed24ff69e2308abcdc5cf3f0",
+        "initialDigest" : "b4d4ba6650daea061ee2046b2a855cb4f92e0183ed24ff69e2308abcdc5cf3f0"
+      },
+      "name" : "acceptance-025",
+      "seed" : "44"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              6
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              2,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e4f773c8ccc0c3bc504bf402c3b9e73855b921ec9111652a7a2e8ebf91a7e339",
+        "initialDigest" : "e4f773c8ccc0c3bc504bf402c3b9e73855b921ec9111652a7a2e8ebf91a7e339"
+      },
+      "name" : "acceptance-026",
+      "seed" : "51"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              8,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              8
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0b0dc77fac0e9503c8c5694937ab1d304d6e3c6a20646e025613eacfbdf5914f",
+        "initialDigest" : "0b0dc77fac0e9503c8c5694937ab1d304d6e3c6a20646e025613eacfbdf5914f"
+      },
+      "name" : "acceptance-027",
+      "seed" : "58"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              9,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              5
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              7,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              7,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f708be10a9957cbd1935eac242a16e038434db10eefbd61c85feaae6dc37117e",
+        "initialDigest" : "f708be10a9957cbd1935eac242a16e038434db10eefbd61c85feaae6dc37117e"
+      },
+      "name" : "acceptance-028",
+      "seed" : "65"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              16,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              -1,
+              0
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              9,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              5,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0869f465f3cf57578f36f2d40e29ed2c58ee7253abea930cd0a2cf7506cf286b",
+        "initialDigest" : "0869f465f3cf57578f36f2d40e29ed2c58ee7253abea930cd0a2cf7506cf286b"
+      },
+      "name" : "acceptance-029",
+      "seed" : "72"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              16
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              9,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.clear",
+            "values" : [
+              0.5,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g23.not-whole",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              4
+            ]
+          },
+          "result" : "action.rule.r02-g23.epoch",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              33
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              2,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b24d1c63740fbf225c6336794ed5a7a6f0605738d121420998b0f5413d83d673",
+        "initialDigest" : "b24d1c63740fbf225c6336794ed5a7a6f0605738d121420998b0f5413d83d673"
+      },
+      "name" : "acceptance-030",
+      "seed" : "79"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "94e6888022b847b47306f70914791e2b50e4a648c971555f765ddf3f20ce4351",
+        "initialDigest" : "513fb7edd9c68d1cd0ac6987e8fe1e40ae7ed078752c4fad122e6d21a576f8ee"
+      },
+      "name" : "acceptance-031",
+      "seed" : "86"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d421df74cd0d5492f8237a9a844e120fa52750158fbf896276bbb3a17d3b1dcb",
+        "initialDigest" : "9dcf751395bd3e6841c070657d488f3e7384da2520773400d86165240da3f85d"
+      },
+      "name" : "acceptance-032",
+      "seed" : "93"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "acceptance-033",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "939407f8c729d0de39e5ba88454b021a0753e1000cdccd08f8a793a3ce40d915",
+        "initialDigest" : "dae8f6a22f6c2f83c44c1c5da04807163564ae13b29cb285c1aec86aa69b0742"
+      },
+      "name" : "acceptance-034",
+      "seed" : "7"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0b911a758f93402aaba9b3c9757d83647210c4bd069376e7fed94824338bd5ff",
+        "initialDigest" : "de57ddd81d47534a652a78a4b0543360218e3f4934bef4c7e87fe5e795abd624"
+      },
+      "name" : "acceptance-035",
+      "seed" : "14"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b5df7aa068ce41e2b88664383d3c1ba5fa45b2b8540f7ea153ff39816ded928f",
+        "initialDigest" : "94752683b8222198d89185426964fc0c64914a6b1eaa3a926fe8e237e0e22018"
+      },
+      "name" : "acceptance-036",
+      "seed" : "21"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "011368daaf1db188c45536e42f66c65ea34219f416d4c459469b15e3472d4fc8",
+        "initialDigest" : "740bab253365324dfbf27d147fdd2423cb7bc9b5e670cf6b20a845d51775f6a1"
+      },
+      "name" : "acceptance-037",
+      "seed" : "28"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e88494044887a9c016ed5633c373441b38c8b20332bda4755c62f18de0f21548",
+        "initialDigest" : "13cc9ba864f14a821046de4fb278621d9555d7ecf67906e58e3014fc94510856"
+      },
+      "name" : "acceptance-038",
+      "seed" : "35"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e6d507e17f1b7d1a8d847dccf8877a34863ef7fe6c59aa9f8b30a25a19dfada2",
+        "initialDigest" : "184ea5cee5369dd3167267420f743a340ea7de039b78faccf1dd7bd6fccebaed"
+      },
+      "name" : "acceptance-039",
+      "seed" : "42"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.show",
+            "values" : [
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "885967e2e6967e0300cb6bfd3173c9e5ee716135c0a2c2717284639513b48bfc",
+        "initialDigest" : "e2d88c6549a1289e2bec698e784007f509ed204f871ca1a9e2ed816aa69a19cc"
+      },
+      "name" : "acceptance-040",
+      "seed" : "49"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "225b5572298397315232320e8d3f4c8128f478a8416938198995d07396d55657",
+        "initialDigest" : "230aba9bd68568fd716b4b990b5b89678f95cbd642fe46bfa1ce1e64bfd54612",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-041",
+      "seed" : "56"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              5,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "3d638d61180789a5f48e00d1b7f8c4c67f625426d84e177c6d90a4fac5d9709a",
+        "initialDigest" : "684f221a14f85ddfc8bf3b5c5534e4c617d71cbdec729325702e08547cc37196",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-042",
+      "seed" : "63"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "228de492ee82ec88e7c4788515833d4b73905b11bd1a0e6e65069baa66c0cd01",
+        "initialDigest" : "a8f5c69639ce135f365b07978b5f0f43f6052a587b5b3831c406b6a33eb55a51",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-043",
+      "seed" : "70"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              7,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "718445258f103442ecfa6c9519d3042092d0f7e65889b645b3b8f99f95bfe576",
+        "initialDigest" : "ab6c163cad090918bb53a28cc37bd8ff086715112edcaffedd53e04022acd454",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-044",
+      "seed" : "77"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a8f59f3462482242485d9ead5a65907ed00c5ff37723ed25e9757a64880631f0",
+        "initialDigest" : "39697c1c599e324bd2a31e81ef346a3b5a9fa1c01ec9b4eaa20e81606eb5c665",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-045",
+      "seed" : "84"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "5b85f1aa257054daa2eb65e6fd8c08cf55aa4a7f97968ad13ed87f7dd86f5372",
+        "initialDigest" : "1116693a1d3a9cffc5ec17835ed5014fd179e65b08e39740fd37383300ad7fc9",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-046",
+      "seed" : "91"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "df89d22e45e3b75a6c7faaac4cf0f1f82b372daa83d2ea94a8e391514a59b800",
+        "initialDigest" : "f1a3bd882ffdbbda5ea586a107bbbf4537c4164d56a05a4ef46701d959cbf374",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-047",
+      "seed" : "98"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e48d629d71ee92d06ee6c83db8fa05226f01ef1a2435f9e41432e41b97d32d23",
+        "initialDigest" : "da65cba3abe383485c785e92844a126d6a18e7e9e5f198b1884a5953acc73510",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-048",
+      "seed" : "5"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d32b893815b1b25ad5e105d03e0000980ac1d54a668860e7f7f42ee62ccf896a",
+        "initialDigest" : "366268755515eefbed7528dd9f7b70607334e51100e689baef8b930379ea5336",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-049",
+      "seed" : "12"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f2641a674444feebc46748be6f7f00f7a68e6b2719b5f0a6260f70d518021063",
+        "initialDigest" : "2bd0104df041bf637e6b02c3a66c1d983b0224206985a2028308ea2fc2a13050",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-050",
+      "seed" : "19"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "93267ffbbe4526e9df5ac9cac03a847271409eeb7674307690d112f0748bd09a",
+        "initialDigest" : "335973a18644b35f2eb549d9693705650917acd3221205cf804a9b70a4f7521f"
+      },
+      "name" : "acceptance-051",
+      "seed" : "26"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "5455e43325c08c08ceb31ae4dbfaebd03a228e48698fa5e86cdcdf31c857e7fc",
+        "initialDigest" : "5455e43325c08c08ceb31ae4dbfaebd03a228e48698fa5e86cdcdf31c857e7fc"
+      },
+      "name" : "acceptance-052",
+      "seed" : "33"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "66d2e6b50f0d22c910449b95636056aaa40f5d13129f72fbc4c9584f7a84d949",
+        "initialDigest" : "66d2e6b50f0d22c910449b95636056aaa40f5d13129f72fbc4c9584f7a84d949"
+      },
+      "name" : "acceptance-053",
+      "seed" : "40"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d384418321e3df9fb49c9fc83a5be011cbfa3e2019444d7be8c9297332732497",
+        "initialDigest" : "d384418321e3df9fb49c9fc83a5be011cbfa3e2019444d7be8c9297332732497"
+      },
+      "name" : "acceptance-054",
+      "seed" : "47"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "22ccf467fee850dbfae56aee13bb2461ad2711a27a611ef3e5464b998751784c",
+        "initialDigest" : "ea68a3322be5e1f7695283dddb140172ace24a05c30e5534d085e520fee31f13"
+      },
+      "name" : "acceptance-055",
+      "seed" : "54"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c7afc14423a026745418c9d3072f576e728bb13b059b713330deb9ede739afc0",
+        "initialDigest" : "4091b9aff012e7063c028a30795ef8357b83961b5fa3382d66dea3964901c8e5"
+      },
+      "name" : "acceptance-056",
+      "seed" : "61"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "5b18c72e09e85668f492e538f9e6997a87d451554c03489226b2d35899f688fc",
+        "initialDigest" : "5b18c72e09e85668f492e538f9e6997a87d451554c03489226b2d35899f688fc"
+      },
+      "name" : "acceptance-057",
+      "seed" : "68"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a0b7fc32503d10718812bb7e8783fef8c45aa5c7a9e5eb808ed9569412768524",
+        "initialDigest" : "a0b7fc32503d10718812bb7e8783fef8c45aa5c7a9e5eb808ed9569412768524"
+      },
+      "name" : "acceptance-058",
+      "seed" : "75"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "5b7b23760e8a457af1088ad64450426fd68b501b8b1712245411eb9853acf468",
+        "initialDigest" : "5b7b23760e8a457af1088ad64450426fd68b501b8b1712245411eb9853acf468"
+      },
+      "name" : "acceptance-059",
+      "seed" : "82"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cdd7100e3c66717460aa2d1266f3119e5ac087c2dde3ee933fdfe79337bd0029",
+        "initialDigest" : "cdd7100e3c66717460aa2d1266f3119e5ac087c2dde3ee933fdfe79337bd0029"
+      },
+      "name" : "acceptance-060",
+      "seed" : "89"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              7,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              7,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "65ce3e07271c5c29b5e2ef7db09fd85447721d3914c59ecb1f66c082ab56a9ad",
+        "initialDigest" : "72b614d7e4458548829a9a0e7d7232810841245df47ccdfaa73179dd410105d4",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-061",
+      "seed" : "96"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              0,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "97efffd17e93aac9e43d7fc926b2ce653bfce83067765eb496b98757ac866871",
+        "initialDigest" : "2613c691bb191d3d7c64306b0b5b1962495a2461846c381712dcea923edc5e21",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-062",
+      "seed" : "3"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f156678890de3964d0b6d15104a70b363c2201de78f1dd3819757d35055760f7",
+        "initialDigest" : "ad6bdfc1176fa2c42f17cd0770d0480671c53bff18b3f70846af4f871b862c30",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-063",
+      "seed" : "10"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "fdd9895e7eb5976aebfd08471ecd01db818d84f3abb3d1498881211d9e6300cd",
+        "initialDigest" : "528cd29bf8c6cd23cc0a7a79b5d29f564ebea41108612029d84541eaa20fea52",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-064",
+      "seed" : "17"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "08e6e0fff7b161160ccf6a9ed942d252f15beab41db6e84b7161ddb03bf851bb",
+        "initialDigest" : "80bd4687cd8ea2f374c7b66ca4b2f223f7ed8aedc69024aee38e86d19694560a",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-065",
+      "seed" : "24"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "50711d041a5051df9715f6c1bcf4d894c691917720aa976faed33cefac755d9b",
+        "initialDigest" : "59360a2b3de2db7de60b14ae810856df41f381ef7394d6a86a8e850b9807c4b0",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-066",
+      "seed" : "31"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              5,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "9b1b57d0f26d02887b16826063fb406339b4dcd7e25208eb8d18701a8d0febef",
+        "initialDigest" : "c4f21b5bf7ea46fbd377c02cd013fc67ba75fa036331088df046e41f658c1b6f",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-067",
+      "seed" : "38"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              5,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eab111ddb192d6d700599df50e72d34808ac6b06d74f7729bf4e6cceb1a701f7",
+        "initialDigest" : "d75f259eb5ef26da9a0ab913a068b82ffa242193ecc0bfdd67e9e2e5a57ecd03",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-068",
+      "seed" : "45"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "63f47a4bcc9ece68a7d746e6f1894d8c74d2f52b2086e8bc827271c21196d3c8",
+        "initialDigest" : "f4595556965676ae27ddbbf7a9d9dc496af92e50f91e699be19716a2988bfc56",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-069",
+      "seed" : "52"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0fd9df93c65c577a5117c528aedb832a09d1b796d42e74b603d4c9cee4f64085",
+        "initialDigest" : "4ec3c208dc77910fb29b8cdb16d0dd952de769867196194c26636f2071320f48",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-070",
+      "seed" : "59"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              7
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              8,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "4a38f354788a524c3a9188c5590d10458440744637644871656b39fdbd169195",
+        "initialDigest" : "475fe18b1d01b97bb95fe0def074bd8bf25b8ef0f0f333cf8f2de083fbc6b8f7"
+      },
+      "name" : "acceptance-071",
+      "seed" : "66"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              6,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              6,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              7,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "4ac12f633d30c4346c0d09031f67031b7078096a7575a886ad2dca61aa8db289",
+        "initialDigest" : "011440b99b1442bb5cdc4da8d807b164a53fed6ea04cc934d5dab6ff75954353"
+      },
+      "name" : "acceptance-072",
+      "seed" : "73"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              4,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "456906c3f4b6c3b32c2dea39f350ae15d0f05844b2b71d7af0b963bd2e8eb70a",
+        "initialDigest" : "b6fac2592efbf1341b653b5df652bb3196f47c0047cb0e968532e4f3e29e846c"
+      },
+      "name" : "acceptance-073",
+      "seed" : "80"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              8,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              6,
+              9
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              2,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              7,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "9b57c38c83c77ef3c907cf12a6197e446b3292ad257f9981f69a6f837d4f3a20",
+        "initialDigest" : "7ecfb68297e431527300a3b8effc341547a323cde8f4358f618598cfcf2a5d46"
+      },
+      "name" : "acceptance-074",
+      "seed" : "87"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              9,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              2,
+              8
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              9,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d9a5a7ec291d17fd3b3c68d9e7941179d4e75f9f1ba41211d8aee4ffc5df509d",
+        "initialDigest" : "bfb27f9597985226b66d60570daf8349f9b7d0f9efd77d25fce4c0ee6e1e0b5f"
+      },
+      "name" : "acceptance-075",
+      "seed" : "94"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              0,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d32e6f4dc32492f3e2af774dc46490591f64ff5a04467b7bc6b305c0462eef69",
+        "initialDigest" : "a583b87f5d7f5ef6bc3b2e52a3fa4c2b3ff82ab531b260084261f4bdaad9be8b"
+      },
+      "name" : "acceptance-076",
+      "seed" : "1"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              3,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              5
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "94490e4c2e47e7a1420f521fa2c12c6eaf27bb8e49e03f74e251be149a2546f5",
+        "initialDigest" : "7520ef3640a13cb2c8d90931e6245873ecec02733cd90ef25f3085ab44cfc401"
+      },
+      "name" : "acceptance-077",
+      "seed" : "8"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.lower",
+            "values" : [
+              4,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              3,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5",
+        "initialDigest" : "6c40fab436e9bf08a8dd76ca4a388bec98997e0dfd6fda79588647f629d2eddb"
+      },
+      "name" : "acceptance-078",
+      "seed" : "15"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              4,
+              0
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              3,
+              2
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402",
+        "initialDigest" : "ae3bd2c6d72379e02542d08a174aad9fc2a3a2e6972333419540a5b50ce7ff8f"
+      },
+      "name" : "acceptance-079",
+      "seed" : "22"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.raise",
+            "values" : [
+              6,
+              4
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              5,
+              3
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "cell.rain",
+            "values" : [
+              0,
+              6
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g23.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee",
+        "initialDigest" : "9b539e3509b2ff3e32615b2c6c9ee4a63fdc48e85b5ff05ee0c20c95a0af781c"
+      },
+      "name" : "acceptance-080",
+      "seed" : "29"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "3e16127f175398eb1672fb7c93fa3e9ca6ce8e18d5efeb83faeb68bbf0aafbb9",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "outcome" : "won"
+      },
+      "name" : "fixture-level-1-solved",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "erosion.run",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eb64272144ba782b82d00c09bb813fda7866c4c19471160b0336e512f1db967e",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "outcome" : "failed"
+      },
+      "name" : "fixture-run-fails",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "cell.spillway",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
+        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+      },
+      "name" : "fixture-undo-redo",
+      "seed" : "0"
+    }
+  ],
+  "schema" : 1
+}

@@ -77,6 +77,8 @@ let package = Package(
         .library(name: "MyceliumArchitectExperience", targets: ["MyceliumArchitectExperience"]),
         // Feature 521 (R02-G23-01): Erosion Painter's rule kernel, a candidate until X-R02-G23.
         .library(name: "ErosionPainterCore", targets: ["ErosionPainterCore"]),
+        // Feature 523 (R02-G23-03): Erosion Painter's experience (iOS only; a registered candidate until X-R02-G23).
+        .library(name: "ErosionPainterExperience", targets: ["ErosionPainterExperience"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1134,12 +1136,31 @@ let package = Package(
         // Feature 521 (R02-G23-01): Erosion Painter's pure rule kernel.
         .target(name: "ErosionPainterCore",
                 dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // Feature 523 (R02-G23-03): the adapter, snapshot, geometry and scenarios.
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "ErosionPainter/Core"),
         .testTarget(name: "ErosionPainterCoreTests",
                     dependencies: ["ErosionPainterCore",
                                    .product(name: "VisualCoreSimulation", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // Feature 523 (R02-G23-03): meshes, quality profiles and the experience contract.
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
                     path: "ErosionPainter/CoreTests"),
+        // Feature 523 (R02-G23-03): Erosion Painter's experience (presenter, terrain scene, controls).
+        .target(name: "ErosionPainterExperience",
+                dependencies: ["ErosionPainterCore",
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                path: "ErosionPainter/Experience"),
     ]
 )

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "ErosionPainter"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter",
+  "elapsed_seconds": 170.187,
+  "exit_code": 0,
+  "finished": "2026-11-28T23:41:23+00:00",
+  "gate": "R02-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-03.host.log",
+  "log_sha256": "7f01da6e1e3373ddbb0f2bedb125695d3d2a8c89dbd8b9bd7d191380238daf58",
+  "name": "host",
+  "started": "2026-11-28T23:38:33+00:00",
+  "timed_out": false
+}

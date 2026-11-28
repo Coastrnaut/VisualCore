@@ -14,10 +14,11 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2303-002 Edit `Packages/ExperiencesRound02/Package.swift` (ErosionPainterCore gains VisualCoreScenes,
+- [X] T-R02G2303-002 Edit `Packages/ExperiencesRound02/Package.swift` (ErosionPainterCore gains VisualCoreScenes, — Verified 2026-11-28: run-check R02-G23-03/host exit=0 (86 Swift Testing tests in 9 suites, 37 XCTest; adapter suite 13 tests serially 29.1 s, slowest case 1.4 s)
   VisualCoreExperience, VisualCoreDiagnostics, VisualCorePersistence; its tests gain VisualCoreScenes,
   VisualCoreExperience, VisualCoreDiagnostics; new `ErosionPainterExperience` (path `ErosionPainter/Experience`,
-  iOS rendering dependencies with `.when(platforms: [.iOS])`), `ErosionPainterExperienceTests` and the product);
+  iOS rendering dependencies with `.when(platforms: [.iOS])`), and the product; the `ErosionPainterExperienceTests` target lands with its test files in T-R02G2303-005, since git
+  keeps no empty directory);
   create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterSceneSnapshot.swift` (snapshot with the shown epoch's derived values, palette of clarification Q2, tiers of
   Q3), `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterExperienceCore.swift` (adapter of Q4: certified candidate table, the
   ten controls with declared ranges, `r02-g23.not-whole` and `r02-g23.epoch`, digest domain `r02-g23.erosion-painter.v1`, snapshot schema 1
@@ -36,7 +37,7 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 - [ ] T-R02G2303-004 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterShaders.swift` (agent B: GLSL ES 3.00
   board and glow programs, at most 16 vec4 uniforms, no samplers, bounded loops, fixed hash, palette equal to Swift)
   with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterShaderSourceTests.swift`; `--name host-3`
-- [ ] T-R02G2303-005 [US1] [US3] Create the iOS experience `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterExperience.swift`,
+- [ ] T-R02G2303-005 [US1] [US3] Add the `ErosionPainterExperienceTests` target to `Package.swift`; create the iOS experience `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterExperience.swift`,
   `ErosionPainterPresenter.swift` (frame `probes(_:)`, quality levels equal to the Core's `qualityTiers`,
   `tierLog`, `fallbackReason`), `ErosionPainterBoardScene.swift`, `ErosionPainterControls.swift` (labelled
   minimal panel) and, in `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/`, `ErosionPainterTestSupport.swift`,

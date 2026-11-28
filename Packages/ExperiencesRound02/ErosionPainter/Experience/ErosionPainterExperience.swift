@@ -1,0 +1,8 @@
+// ErosionPainterExperience — feature 523 (R02-G23-03) T-R02G2303-002 placeholder (FR-R02G2303-008). SwiftPM refuses a
+// library product whose target has no source file, so this file holds only the namespace of the framework
+// `ErosionPainterExperience` until T-R02G2303-005 replaces it with the experience's id and factory. iOS only: the Core
+// builds on the host, this target needs the GL host.
+#if os(iOS)
+/// Builds Erosion Painter as an experience of the one app (the factory arrives with T-R02G2303-005).
+public enum ErosionPainterExperience {}
+#endif
