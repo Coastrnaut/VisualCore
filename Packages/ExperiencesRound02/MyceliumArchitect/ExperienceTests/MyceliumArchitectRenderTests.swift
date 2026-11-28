@@ -17,6 +17,8 @@
 // past the limit) where it was not broken before the run, moves nothing, is named in words, and undo draws the frame
 // before it again; level 1 won by its certified plan and `growth.run` opens every terminal and brightens the veins and
 // caps (`u_won`) without moving any position and passes the same checks. Each test well under 10 s.
+// Since feature 516 (R02-G22-06, T-R02G2206-005, FR-R02G2206-009) the won test draws one settling still (time 10)
+// before its checked stills, since the presenter eases the won look, the glow and the glow shells by the frame clock.
 #if os(iOS)
 import Foundation
 @testable import MyceliumArchitectCore
@@ -195,6 +197,12 @@ import VisualCoreScenes
         _ = shell.presenter.describe(core)
         #expect(shell.presenter.mirror.status == "Won")
         #expect(shell.presenter.mirror.failureText == nil)
+        // Feature 516 (R02-G22-06, FR-R02G2206-009): the won look, the glow and the glow shells fade in by the frame
+        // clock (0.15 s), so one settling still well after the last frame settles them; the checked stills are then
+        // drawn at time 0 again (a frame clock that did not move forward settles the lights).
+        _ = try MyceliumArchitectTest.still(session, time: 10)
+        #expect(shell.presenter.lights.isSettled, "the settling frame settles the lights")
+        #expect(shell.presenter.lights.won == 1, "the won look rests at 1")
         let reference: MyceliumArchitectSceneSnapshot = try MyceliumArchitectTest.coreAfter(1, plan + [.run])
             .snapshot(time: 0)
         var pixels: [[SIMD2<Double>?]] = []

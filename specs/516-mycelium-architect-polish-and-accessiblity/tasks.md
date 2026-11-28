@@ -64,7 +64,7 @@ tests stay short (< 10 s each). Agents model their files on Binary Gardens' (fea
 
 ## Phase 3: Wiring — presenter, scene, sound and panel
 
-- [ ] T-R02G2206-005 [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectSound.swift` (the ambient loop over
+- [X] T-R02G2206-005 [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectSound.swift` (the ambient loop over — Verified 2026-11-28: 2026-11-28: sim-27 exit=0 (sim-27.2, MyceliumArchitectExperienceTests: 63 tests in 7 suites; 13 accessibility tests; teaching, wiring and render tests updated in place per FR-009; audition test uses level 1's first legal nutrient placement since its certified plan is a single seed)
   `AmbientLoopPlayer` and the audition over `SoundEffectPlayer`, playing exactly while the Sound toggle is on, the
   controls are on screen and the scene is active); edit `Packages/ExperiencesRound02/MyceliumArchitect/Experience/MyceliumArchitectPresenter.swift` (feedback
   through `ExperienceFeedback` with a feedback log beside the tier log and the refusal log; lights stepped per frame by

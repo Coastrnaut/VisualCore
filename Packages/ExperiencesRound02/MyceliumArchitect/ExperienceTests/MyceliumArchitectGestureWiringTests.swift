@@ -597,6 +597,9 @@ enum MyceliumArchitectGestureScript {
         #expect(result.code.hasSuffix(Script.actionCode), "\(result.code)")
         #expect(shell.presenter.refusalLog == [Script.actionCode], "the bare code is logged once")
         #expect(shell.presenter.mirror.message == Mirror.refusalMessage(code: result.code))
+        // Since feature 516 (R02-G22-06, FR-R02G2206-009) the panel shows the feedback plan's sentence alone.
+        #expect(shell.presenter.mirror.message == MyceliumArchitectFeedbackPlan.refusalText(code: result.code))
+        #expect(shell.presenter.mirror.message?.hasPrefix("That cell or direction cannot be changed that way") == true)
         #expect(try T.digest(shell) == digest)
     }
 

@@ -31,6 +31,19 @@
 // values and identifiers, never a segmented picker; all wrapping text in the panel, never over the scene; refusals
 // read in words. The existing rows, identifiers and the feature 514 controls are unchanged. Modelled on
 // `BinaryGardensControls` (feature 505).
+// Feature 516 (R02-G22-06) T-R02G2206-005 (FR-R02G2206-001, 005, 006; clarification Q4): the summary element
+// ("Network", identifier `summary`, the words of `MyceliumArchitectFeedbackPlan.summaryText(core:cursor:)`); the
+// cursor's column and row, the direction and the shown pulse as adjustable elements (`accessibilityAdjustableAction`,
+// identifiers `column`, `row`, `direction` and `pulse`) with their values in words ("column c of W, <the cell in
+// words>", "row r of H, <the cell in words>", "direction <compass name>, d of 8", "pulse p of P"): incrementing or
+// decrementing them changes only the presentation (the cursor through the presenter, which plays its audition when the
+// sound is on; the direction cyclically like its − and + buttons; the pulse through `growth.show`, clamped to 0 … the
+// pulses run); a label and a value in words on every control (Run the progress, Undo and Redo the actions made, Next
+// level the next open level, Dismiss tutorial the instruction, Sound "on" or "off"); refusals in the feedback plan's
+// sentences; the Sound toggle (a `Toggle`, never a segmented picker; off by default, identifier `sound`; presentation
+// only, saving it is R02-G22-07); button rows that become columns at accessibility text sizes; wrapping text and a
+// 520-point readable width (iPad). The existing identifiers and actions are unchanged. Modelled on
+// `BinaryGardensControls` (feature 506).
 #if os(iOS)
 import MyceliumArchitectCore
 import SwiftUI
@@ -63,8 +76,16 @@ struct MyceliumArchitectControls: View {
         "unseed", "pulse-minus", "pulse", "pulse-plus", "run", "terminals", "undo", "redo", "next-level",
         "tool-nutrient", "tool-blocker", "place", "preview", "inspect-cursor", "inspect-none", "inspect-detail",
         "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "stars", "goal", "mode", "campaign", "daily",
-        "practice", "level-picker", "play-level",
+        "practice", "level-picker", "play-level", "column", "row", "summary", "sound",
     ]
+
+    /// The text size: rows become columns at accessibility sizes (feature 516).
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Whether the app's scene is active: the sound plays only while it is (feature 516).
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// The widest the panel's content grows, padding included (clarification Q4 of feature 516).
+    static let readableWidth: CGFloat = 520
 
     /// The panel.
     var body: some View {
@@ -81,9 +102,63 @@ struct MyceliumArchitectControls: View {
                 playRow
                 viewRow
                 progressRows
+                soundToggle
             }
             .padding()
+            .frame(maxWidth: Self.readableWidth, alignment: .leading)
         }
+        .onAppear { presenter?.controlsAppeared() }
+        .onDisappear { presenter?.controlsDisappeared() }
+        .onChange(of: scenePhase) { _, phase in presenter?.sceneActive(phase == .active) }
+    }
+
+    /// A row of controls that becomes a column at accessibility text sizes (feature 516).
+    @ViewBuilder private func row(@ViewBuilder _ content: () -> some View) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) { content() }
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+    }
+
+    /// The Sound toggle (feature 516; a Toggle, off by default; presentation only).
+    @ViewBuilder private var soundToggle: some View {
+        Toggle("Sound", isOn: Binding(get: { mirror.soundOn }, set: { (on: Bool) in presenter?.setSound(on: on) }))
+            .disabled(presenter == nil)
+            .accessibilityLabel("Sound of the network")
+            .accessibilityValue(mirror.soundOn ? "on" : "off")
+            .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// The step of an adjustable element's action (feature 516): +1 for increment, −1 for decrement, nil otherwise.
+    private static func step(_ direction: AccessibilityAdjustmentDirection) -> Int? {
+        switch direction {
+        case .increment: return 1
+        case .decrement: return -1
+        @unknown default: return nil
+        }
+    }
+
+    /// Moves the cursor through the presenter (which plays its audition when the sound is on), or directly without one
+    /// (feature 516; presentation only).
+    private func moveCursor(columns: Int, rows: Int) {
+        if let presenter {
+            presenter.moveCursor(columns: columns, rows: rows)
+        } else {
+            mirror.moveColumn(columns)
+            mirror.moveRow(rows)
+        }
+    }
+
+    /// An adjustable element's action (feature 516): increment and decrement move the cursor's column or row, the
+    /// direction (cyclic) or the shown pulse (`growth.show`, clamped), all presentation only.
+    private func adjust(_ direction: AccessibilityAdjustmentDirection, column: Bool = false, row: Bool = false,
+                        compass: Bool = false, pulse: Bool = false) {
+        guard let step = Self.step(direction) else { return }
+        if column { moveCursor(columns: step, rows: 0) }
+        if row { moveCursor(columns: 0, rows: step) }
+        if compass { mirror.direction = mirror.direction(moved: step) }
+        if pulse { send("growth.show", [Double(mirror.pulse(moved: step))]) }
     }
 
     /// The level, actions, status, failure (while no explanation replaces it; feature 515), progress, refusal and
@@ -98,22 +173,28 @@ struct MyceliumArchitectControls: View {
             Text(failure).font(.footnote)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        Text(mirror.measureLabel).font(.footnote)
+        Text(mirror.measureLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("progress"))
-        Text(mirror.targetLabel).font(.footnote)
+        Text(mirror.summary).font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Network")
+            .accessibilityValue(mirror.summary)
+            .accessibilityIdentifier(port.identifier("summary"))
+        Text(mirror.targetLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
         if let message = mirror.message {
-            Text(message).font(.footnote)
+            Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("message"))
         }
         if let preview = mirror.previewLabel {
-            Text(preview).font(.footnote)
+            Text(preview).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("preview"))
         }
     }
 
     /// The placement tool as two buttons (feature 514; never a segmented picker) and "Place at cursor".
     @ViewBuilder private var toolRow: some View {
-        HStack(spacing: 12) {
+        row {
             toolButton(.nutrient, title: "Nutrient tool", name: "tool-nutrient")
             toolButton(.blocker, title: "Blocker tool", name: "tool-blocker")
             Button("Place at cursor") { placeAtCursor() }
@@ -137,7 +218,7 @@ struct MyceliumArchitectControls: View {
 
     /// Inspect the cursor's cell or nothing (feature 514; presentation only), with the inspected cell in words.
     @ViewBuilder private var inspectRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Inspect cursor") { inspect(mirror.cursor) }
                 .accessibilityLabel("Inspect the cursor's cell")
                 .accessibilityValue(mirror.cellLabel)
@@ -148,7 +229,7 @@ struct MyceliumArchitectControls: View {
                 .accessibilityIdentifier(port.identifier("inspect-none"))
         }
         if let words = mirror.inspectedLabel {
-            Text("Inspected " + words).font(.footnote)
+            Text("Inspected " + words).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("Inspected cell")
                 .accessibilityValue(words)
                 .accessibilityIdentifier(port.identifier("inspect-detail"))
@@ -163,6 +244,7 @@ struct MyceliumArchitectControls: View {
                 .accessibilityIdentifier(port.identifier("tutorial"))
             Button("Dismiss tutorial") { dismissTutorial() }
                 .accessibilityLabel("Dismiss the tutorial")
+                .accessibilityValue(tutorial)
                 .accessibilityIdentifier(port.identifier("dismiss-tutorial"))
         }
         Button("Hint") { presenter?.showHint() }
@@ -178,7 +260,7 @@ struct MyceliumArchitectControls: View {
             Text(explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        HStack(spacing: 12) {
+        row {
             Text(mirror.bandLabel).font(.footnote)
                 .accessibilityIdentifier(port.identifier("band"))
             Text(mirror.starsLabel).font(.footnote)
@@ -193,7 +275,7 @@ struct MyceliumArchitectControls: View {
     @ViewBuilder private var progressRows: some View {
         Text(mirror.modeLabel).font(.footnote)
             .accessibilityIdentifier(port.identifier("mode"))
-        HStack(spacing: 12) {
+        row {
             Button("Campaign") { campaign() }
                 .accessibilityLabel("Play the campaign")
                 .accessibilityValue(modeValue("campaign"))
@@ -207,7 +289,7 @@ struct MyceliumArchitectControls: View {
                 .accessibilityValue(modeValue("practice"))
                 .accessibilityIdentifier(port.identifier("practice"))
         }
-        HStack(spacing: 12) {
+        row {
             Stepper(mirror.levelLabel(mirror.pickedLevel),
                     onIncrement: { mirror.pickedLevel = min(mirror.pickedLevel + 1, mirror.frontier) },
                     onDecrement: { mirror.pickedLevel = max(mirror.pickedLevel - 1, 1) })
@@ -265,25 +347,41 @@ struct MyceliumArchitectControls: View {
 
     /// Move the cell cursor by a column or a row.
     @ViewBuilder private var cursorRow: some View {
-        HStack(spacing: 12) {
-            Button("Column −") { mirror.moveColumn(-1) }
+        row {
+            Button("Column −") { moveCursor(columns: -1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column left")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-minus"))
-            Button("Column +") { mirror.moveColumn(1) }
+            Button("Column +") { moveCursor(columns: 1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column right")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-plus"))
-            Button("Row −") { mirror.moveRow(-1) }
+            Button("Row −") { moveCursor(columns: 0, rows: -1) }
                 .accessibilityLabel("Move the cursor one row up")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-minus"))
-            Button("Row +") { mirror.moveRow(1) }
+            Button("Row +") { moveCursor(columns: 0, rows: 1) }
                 .accessibilityLabel("Move the cursor one row down")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-plus"))
         }
-        Text("Cell " + mirror.cellLabel).font(.footnote)
+        row {
+            Text("column \(mirror.cursorColumn + 1) of \(mirror.boardWidth)").font(.footnote)
+                .accessibilityLabel("Cursor column")
+                .accessibilityValue(mirror.columnValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, column: true)
+                }
+                .accessibilityIdentifier(port.identifier("column"))
+            Text("row \(mirror.cursorRow + 1) of \(mirror.boardHeight)").font(.footnote)
+                .accessibilityLabel("Cursor row")
+                .accessibilityValue(mirror.rowValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, row: true)
+                }
+                .accessibilityIdentifier(port.identifier("row"))
+        }
+        Text("Cell " + mirror.cellLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Cursor cell")
             .accessibilityValue(mirror.cellLabel)
             .accessibilityIdentifier(port.identifier("cell"))
@@ -291,7 +389,7 @@ struct MyceliumArchitectControls: View {
 
     /// Place a nutrient or a blocker on the cursor's cell, or clear it.
     @ViewBuilder private var cellRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Nutrient") { send("cell.nutrient", cellValues) }
                 .accessibilityLabel("Place a nutrient on the cursor's cell")
                 .accessibilityValue(mirror.cellLabel)
@@ -309,21 +407,24 @@ struct MyceliumArchitectControls: View {
 
     /// Choose a direction and seed or unseed it at the root.
     @ViewBuilder private var directionRow: some View {
-        HStack(spacing: 12) {
-            Button("Direction −") { mirror.direction = (mirror.selectedDirection.rawValue + 7) % 8 }
+        row {
+            Button("Direction −") { mirror.direction = mirror.direction(moved: -1) }
                 .accessibilityLabel("Choose the previous direction")
                 .accessibilityValue(mirror.directionLabel)
                 .accessibilityIdentifier(port.identifier("direction-minus"))
             Text(mirror.directionLabel)
                 .accessibilityLabel("Direction")
-                .accessibilityValue(mirror.directionLabel)
+                .accessibilityValue(mirror.directionValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, compass: true)
+                }
                 .accessibilityIdentifier(port.identifier("direction"))
-            Button("Direction +") { mirror.direction = (mirror.selectedDirection.rawValue + 1) % 8 }
+            Button("Direction +") { mirror.direction = mirror.direction(moved: 1) }
                 .accessibilityLabel("Choose the next direction")
                 .accessibilityValue(mirror.directionLabel)
                 .accessibilityIdentifier(port.identifier("direction-plus"))
         }
-        HStack(spacing: 16) {
+        row {
             Button("Seed") { send("root.seed", [Double(mirror.selectedDirection.rawValue)]) }
                 .accessibilityLabel("Seed a filament from the root in the chosen direction")
                 .accessibilityValue(mirror.directionLabel)
@@ -337,12 +438,17 @@ struct MyceliumArchitectControls: View {
 
     /// Show an earlier or later pulse of the growth, and run it.
     @ViewBuilder private var pulseRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Pulse −") { send("growth.show", [Double(mirror.pulse(moved: -1))]) }
                 .accessibilityLabel("Show the growth one pulse earlier")
                 .accessibilityValue(mirror.pulseLabel)
                 .accessibilityIdentifier(port.identifier("pulse-minus"))
             Text(mirror.pulseLabel)
+                .accessibilityLabel("Shown pulse")
+                .accessibilityValue(mirror.pulseValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, pulse: true)
+                }
                 .accessibilityIdentifier(port.identifier("pulse"))
             Button("Pulse +") { send("growth.show", [Double(mirror.pulse(moved: 1))]) }
                 .accessibilityLabel("Show the growth one pulse later")
@@ -353,21 +459,24 @@ struct MyceliumArchitectControls: View {
                 .accessibilityValue(mirror.measureLabel)
                 .accessibilityIdentifier(port.identifier("run"))
         }
-        Text(mirror.terminalsLabel).font(.footnote)
+        Text(mirror.terminalsLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("terminals"))
     }
 
     /// Undo, redo and next level.
     @ViewBuilder private var playRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Undo") { send("play.undo") }
                 .accessibilityLabel("Undo the last placement, clear, seed or run")
+                .accessibilityValue(mirror.actionsMadeLabel)
                 .accessibilityIdentifier(port.identifier("undo"))
             Button("Redo") { send("play.redo") }
                 .accessibilityLabel("Redo the placement, clear, seed or run")
+                .accessibilityValue(mirror.actionsMadeLabel)
                 .accessibilityIdentifier(port.identifier("redo"))
             Button("Next level") { send("level.next") }
                 .accessibilityLabel("Go to the next level")
+                .accessibilityValue(mirror.nextLevelLabel)
                 .accessibilityIdentifier(port.identifier("next-level"))
         }
     }

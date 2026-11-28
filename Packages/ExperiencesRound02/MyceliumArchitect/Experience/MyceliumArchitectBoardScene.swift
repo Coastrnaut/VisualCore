@@ -22,6 +22,19 @@
 // picker reads, so drawing and picking agree; the meshes also depend on the snapshot's presentation state (the ghost
 // veins of a preview, the inspection ring and the orbit's drawn eye and backdrop), so a change of the preview, the
 // inspected cell or the orbit rebuilds them. The orbit last drawn is kept for diagnostics.
+// Feature 516 (R02-G22-06) T-R02G2206-005 (FR-R02G2206-004, 007; clarifications Q2, Q3; research R2 … R5): the
+// presenter's eased lights (`MyceliumArchitectLights`) are drawn: the glow gain is multiplied by the glow level, `u_won`
+// is the won level, and each glow shell's factor is its eased level (vertex data of the glow mesh, built by
+// `MyceliumArchitectSceneGeometry.glow(_:tier:shells:)`; only the glow mesh is rebuilt, at most once per drawn frame,
+// when a level crosses a 1/32 step, the set of shells changes or the lights come to rest). `u_motion` is 0 under Reduce
+// Motion or Reduce Flashing, so the vein pulses, toxin ripples, fuzz and spores hold their time-zero places and the
+// board is still between actions. The unlit fallback has no won uniform, so its won look is drawn in colours: the
+// not-won colours are the palette's, the won colours add to the veins a quarter of the emerald and to the luminous caps
+// (the root and the open terminals) a quarter of the glow colour, as the board fragment does at `u_won` 1
+// (`wonColours(_:)`), and the fallback board blends the two by the won level (`blendedColours(off:on:level:)`), rebuilt
+// when that level moves by a tenth or more. Without lights the snapshot's levels are drawn at once (today's look). A
+// tier change or a memory warning resets none of the presenter's levels. Modelled on `BinaryGardensSystemScene`
+// (feature 506).
 #if os(iOS)
 import Foundation
 import MyceliumArchitectCore
@@ -38,17 +51,43 @@ final class MyceliumArchitectBoardScene {
     var boardFragment: String = MyceliumArchitectShaders.boardFragment
     /// Whether the vein pulses, ripples, fuzz and spores stand still (Reduce Motion): `u_motion` 0.
     var reducedMotion: Bool = false
-    /// Whether the glow gain is capped (Reduce Flashing).
+    /// Whether the glow gain is capped (Reduce Flashing); since feature 516 the vein pulses, ripples, fuzz and spores
+    /// stand still too.
     var reducedFlash: Bool = false
     /// How many times the board mesh was built (tests: it is not rebuilt while nothing it reads changes).
     private(set) var boardBuilds: Int = 0
     /// How many times the glow mesh was built (tests).
     private(set) var glowBuilds: Int = 0
-    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion,
-    /// where `u_motion` 0 keeps everything still).
+    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion or
+    /// Reduce Flashing, where `u_motion` 0 keeps everything still).
     private(set) var lastShaderTime: Double = 0
     /// The view orbit of the last frame drawn (feature 514; diagnostics and tests).
     private(set) var orbit: MyceliumArchitectViewOrbit = .authored
+    /// The eased light levels the presenter steps every frame (feature 516): the glow gain is multiplied by
+    /// `lights.glow`, `u_won` is `lights.won`, each glow shell's factor is its level in `lights.shells` (the glow mesh
+    /// rebuilt when a level crosses a 1/32 step) and the fallback board's won colours are blended by `lights.won`
+    /// (rebuilt when it moves by a tenth or more). Nil draws the snapshot's levels at once (the renderer tests' default).
+    var lights: MyceliumArchitectLights?
+    /// The shell steps the glow mesh was last built with (feature 516); nil without lights.
+    private var glowKey: GlowKey?
+    /// The steps of a shell level (feature 516).
+    static let shellStepsPerUnit: Double = 32
+    /// The board material code of a grown vein (`MyceliumArchitectMaterial.vein`), brightened by the won look.
+    static let veinCode: Int = 9
+    /// The board material codes of the luminous caps (`root`, `terminalOpen`), brightened by the won look.
+    static let luminousCodes: [Int] = [12, 14]
+    /// The share of the emerald a won vein adds, and of the glow colour a won luminous cap adds (the board fragment's
+    /// 0.25 at `u_won` 1).
+    static let wonShare: Double = 0.25
+
+    /// What the glow mesh's shell factors depend on (feature 516): every shell's level in 1/32 steps and whether the
+    /// lights rest (a settled build carries the exact levels).
+    private struct GlowKey: Equatable {
+        /// Each shell's level in steps of 1/32 (a non-finite level reads 0).
+        let steps: [MyceliumArchitectShellKey: Int]
+        /// Whether the lights rest at their targets.
+        let settled: Bool
+    }
 
     /// The glow limit passed normally (no cap below the glow program's highest gain).
     static let standardGlowLimit: Double = MyceliumArchitectShaders.maxGlowGain
@@ -97,6 +136,8 @@ final class MyceliumArchitectBoardScene {
         let inspectedCell: MyceliumArchitectCell?
         /// The view orbit (feature 514: the drawn eye and the backdrop face it).
         let orbit: MyceliumArchitectViewOrbit
+        /// The won level in tenths, in the fallback only (feature 516): the fallback's colours depend on it.
+        let wonTenths: Int
     }
 
     private var registry: ResourceRegistry?
@@ -129,6 +170,7 @@ final class MyceliumArchitectBoardScene {
         glowRenderer = nil
         fallbackRenderers = []
         geometryKey = nil
+        glowKey = nil
     }
 
     /// The number of GPU objects the scene holds: 0 after ``release()`` and positive after a frame was drawn.
@@ -142,8 +184,8 @@ final class MyceliumArchitectBoardScene {
     /// The glow limit passed as `u_glowLimit`.
     var glowLimit: Double { Self.glowLimit(reduceFlashing: reducedFlash) }
 
-    /// The motion passed as `u_motion`: 0 under Reduce Motion, else 1.
-    var motion: Double { Self.motion(reduceMotion: reducedMotion) }
+    /// The motion passed as `u_motion`: 0 under Reduce Motion or (feature 516) Reduce Flashing, else 1.
+    var motion: Double { Self.motion(reduceMotion: reducedMotion || reducedFlash) }
 
     /// Draws `snapshot` at `tier` into `context`'s framebuffer.
     func render(_ snapshot: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier, context: RenderContext,
@@ -159,18 +201,24 @@ final class MyceliumArchitectBoardScene {
         orbit = snapshot.orbit
         let camera: MyceliumArchitectCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
-        if next != geometryKey { try rebuild(snapshot, tier: tier) }
+        if next != geometryKey {
+            try rebuild(snapshot, tier: tier)
+        } else if fallbackReason == nil, tier.glowShells > 0, currentGlowKey() != glowKey {
+            // Feature 516: a shell level crossed a 1/32 step (or the lights came to rest); only the glow mesh.
+            try rebuildGlow(snapshot, tier: tier)
+        }
         geometryKey = key(snapshot, tier: tier)
         if fallbackReason != nil {
             try drawFallback(camera)
             return
         }
-        let won: Float = snapshot.isWon ? 1 : 0
+        let won: Float = Float(wonLevel(snapshot))
         let time: Double = Self.shaderTime(snapshot.time)
         lastShaderTime = time
         try drawBoard(camera, time: time, won: won)
-        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty.
-        let gain: Double = Self.glowGain(for: tier)
+        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty. Feature 516 eases the
+        // glow gain by the glow level.
+        let gain: Double = Self.glowGain(for: tier) * (lights?.glow ?? 1)
         guard gain > 0 else { return }
         try drawGlow(camera, gain: gain, won: won)
     }
@@ -179,7 +227,105 @@ final class MyceliumArchitectBoardScene {
     private func key(_ s: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier) -> GeometryKey {
         GeometryKey(levelNumber: s.levelNumber, arrangement: s.arrangement, shownPulse: s.shownPulse, stage: s.stage,
                     failure: s.failure, actionsLeft: s.actionsLeft, tier: tier.index, fallback: fallbackReason != nil,
-                    preview: s.preview, inspectedCell: s.inspectedCell, orbit: s.orbit)
+                    preview: s.preview, inspectedCell: s.inspectedCell, orbit: s.orbit,
+                    wonTenths: fallbackReason != nil ? Int((wonLevel(s) * 10).rounded(.down)) : 0)
+    }
+
+    /// The won level drawn (feature 516): the eased `lights.won` clamped to 0 … 1 (a non-finite level reads 0), or 1 on
+    /// a won snapshot and 0 otherwise without lights.
+    private func wonLevel(_ snapshot: MyceliumArchitectSceneSnapshot) -> Double {
+        guard let level = lights?.won else { return snapshot.isWon ? 1 : 0 }
+        return level.isFinite ? min(max(level, 0), 1) : 0
+    }
+
+    /// The glow key of the current lights (feature 516): each shell's level in 1/32 steps and whether they rest; nil
+    /// without lights.
+    private func currentGlowKey() -> GlowKey? {
+        guard let lights else { return nil }
+        var steps: [MyceliumArchitectShellKey: Int] = [:]
+        for (shell, level) in lights.shells {
+            let clamped: Double = level.isFinite ? min(max(level, 0), 1) : 0
+            steps[shell] = Int((clamped * Self.shellStepsPerUnit).rounded(.down))
+        }
+        return GlowKey(steps: steps, settled: lights.isSettled)
+    }
+
+    /// The won colours of a fallback part (feature 516): each vertex of a grown vein (code 9) adds ``wonShare`` of the
+    /// emerald and each vertex of a luminous cap (the root 12, an open terminal 14) ``wonShare`` of the glow colour,
+    /// clamped to 1, as the board fragment brightens them at `u_won` 1; a broken mark and every other material keep
+    /// their colour. The material is read from the vertex's a_uv.x as the shader decodes it (code = ⌊x + 0.001⌋,
+    /// broken when the remainder is at least 0.375). A part whose uv and colour counts differ is returned unchanged.
+    /// Pure.
+    static func wonColours(_ part: MyceliumArchitectColouredMesh) -> [Vec4] {
+        let uvs: [Vec2] = part.mesh.uvs
+        guard uvs.count == part.colours.count else { return part.colours }
+        let emerald: Vec4 = MyceliumArchitectPalette.emerald
+        let glow: Vec4 = MyceliumArchitectPalette.glow
+        var result: [Vec4] = []
+        result.reserveCapacity(part.colours.count)
+        for index in part.colours.indices {
+            let colour: Vec4 = part.colours[index]
+            let x: Double = Double(uvs[index].x)
+            let safe: Double = x.isFinite ? max(x, 0) : 0
+            let whole: Double = (safe + 0.001).rounded(.down)
+            let broken: Bool = safe - whole >= 0.375
+            let code: Int = Int(whole)
+            var add: Vec4?
+            if !broken && code == Self.veinCode { add = emerald }
+            if !broken && Self.luminousCodes.contains(code) { add = glow }
+            guard let add else {
+                result.append(colour)
+                continue
+            }
+            let share: Double = Self.wonShare
+            result.append(Vec4(min(Double(colour.x) + share * Double(add.x), 1),
+                               min(Double(colour.y) + share * Double(add.y), 1),
+                               min(Double(colour.z) + share * Double(add.z), 1), Double(colour.w)))
+        }
+        return result
+    }
+
+    /// The colours of the fallback board at won level `level` (feature 516): each colour of `off` (the not-won
+    /// colours) moved toward the same vertex's colour of `on` (the won colours) by `level`, clamped to 0 … 1 (a
+    /// non-finite level reads 0). Lists of different lengths cannot be blended vertex by vertex: then `on` from a level
+    /// of 0.5 up, `off` below. Pure.
+    static func blendedColours(off: [Vec4], on: [Vec4], level: Double) -> [Vec4] {
+        let t: Double = level.isFinite ? min(max(level, 0), 1) : 0
+        guard off.count == on.count else { return t >= 0.5 ? on : off }
+        var result: [Vec4] = []
+        result.reserveCapacity(off.count)
+        for index in off.indices {
+            let a: Vec4 = off[index]
+            let b: Vec4 = on[index]
+            result.append(Vec4(Double(a.x) + (Double(b.x) - Double(a.x)) * t,
+                               Double(a.y) + (Double(b.y) - Double(a.y)) * t,
+                               Double(a.z) + (Double(b.z) - Double(a.z)) * t,
+                               Double(a.w) + (Double(b.w) - Double(a.w)) * t))
+        }
+        return result
+    }
+
+    /// Rebuilds only the glow mesh for the current shell levels (feature 516: a level crossed a 1/32 step, the set of
+    /// shells changed or the lights came to rest while nothing else the meshes read changed). A failing glow program
+    /// falls back like ``rebuild(_:tier:)``.
+    private func rebuildGlow(_ snapshot: MyceliumArchitectSceneSnapshot, tier: MyceliumArchitectTier) throws {
+        guard let registry else { return }
+        glowRenderer?.release()
+        glowRenderer = nil
+        glowKey = currentGlowKey()
+        do {
+            let glow: Mesh = MyceliumArchitectSceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
+            glowBuilds += 1
+            if !glow.indices.isEmpty {
+                glowRenderer = try Self.renderer(glow, vertex: MyceliumArchitectShaders.glowVertex,
+                                                 fragment: MyceliumArchitectShaders.glowFragment,
+                                                 name: "mycelium-architect-glow", registry: registry)
+            }
+        } catch {
+            release()
+            fallbackReason = "mycelium-architect shader: \(error)"
+            try rebuild(snapshot, tier: tier)
+        }
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the two programs, or the unlit fallback.
@@ -195,7 +341,9 @@ final class MyceliumArchitectBoardScene {
                                                   fragment: boardFragment, name: "mycelium-architect-board",
                                                   registry: registry)
                 boardBuilds += 1
-                let glow: Mesh = MyceliumArchitectSceneGeometry.glow(snapshot, tier: tier)
+                // Feature 516: each shell's factor is its eased level (nil lights: today's factors).
+                glowKey = currentGlowKey()
+                let glow: Mesh = MyceliumArchitectSceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
                 glowBuilds += 1
                 if !glow.indices.isEmpty {
                     glowRenderer = try Self.renderer(glow, vertex: MyceliumArchitectShaders.glowVertex,
@@ -216,7 +364,10 @@ final class MyceliumArchitectBoardScene {
             // The normal slot carries shader data (quad-local coordinates, plane offsets); lighting is off (ambient 1),
             // so every vertex gets a real normal and the fallback reads the colour stream.
             mesh.normals = Array(repeating: Vec3(0, 0, 1), count: mesh.positions.count)
-            let renderer: MeshRenderer = try MeshRenderer(mesh: mesh, colors: part.colours, registry: registry)
+            // Feature 516: the won look in colours, blended by the won level (0 without lights on a board not won).
+            let colours: [Vec4] = Self.blendedColours(off: part.colours, on: Self.wonColours(part),
+                                                      level: wonLevel(snapshot))
+            let renderer: MeshRenderer = try MeshRenderer(mesh: mesh, colors: colours, registry: registry)
             renderer.ambient = 1
             fallbackRenderers.append(renderer)
         }

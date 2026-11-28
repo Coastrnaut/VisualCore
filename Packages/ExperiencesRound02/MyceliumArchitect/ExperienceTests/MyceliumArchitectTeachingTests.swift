@@ -22,7 +22,9 @@
 // today's local date; a locked level, `level.next` on the last open level and an impossible date (2027-02-29) are
 // refused in words ("that level is not open yet", "that date cannot be used"), logged by code and change nothing; the
 // panel lists the new identifiers once each. Fixed dates except the today check, no wall-clock assertion; each test
-// short. Explicit types and plain loops (CI type-check rule). Synthetic data only.
+// short. Explicit types and plain loops (CI type-check rule). Synthetic data only. Since feature 516 (R02-G22-06,
+// T-R02G2206-005, FR-R02G2206-009) the refusal lines are the feedback plan's sentences ("That level is not open yet.",
+// "That date cannot be used.").
 #if os(iOS)
 import CoreGraphics
 import Foundation
@@ -64,9 +66,9 @@ enum MyceliumArchitectTeaching {
     /// The most hint-guided steps tried when following the hints (at most 4 certified actions, then the run).
     nonisolated static let followLimit: Int = 7
 
-    /// The panel message of a refusal with reason `code`.
+    /// The panel message of a refusal with reason `code` (since feature 516 the feedback plan's sentence).
     static func refusalMessage(_ code: String) -> String {
-        "That change was refused: " + MyceliumArchitectMirror.refusalText(code: code) + "."
+        MyceliumArchitectMirror.refusalMessage(code: code)
     }
 
     /// Opens level `number` (seed `number − 1`) at a small view (one frame drawn, the full growth shown) and describes
@@ -520,7 +522,7 @@ enum MyceliumArchitectTeaching {
         #expect(code == "r02-g22.locked")
         #expect(Teaching.isRefusal(locked, code), "\(locked.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that level is not open yet.")
+        #expect(message == "That level is not open yet.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == code)
         #expect(try Teaching.core(shell) == before, "a refused pick changes nothing")
@@ -565,7 +567,7 @@ enum MyceliumArchitectTeaching {
         #expect(code == "r02-g22.date")
         #expect(Teaching.isRefusal(refused, code), "\(refused.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that date cannot be used.")
+        #expect(message == "That date cannot be used.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == code)
         #expect(try Teaching.core(shell) == before, "a refused date changes nothing")
