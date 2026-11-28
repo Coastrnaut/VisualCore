@@ -388,7 +388,9 @@ RELEASE_FORBIDDEN = ["DebugLaunch", "DebugExperience", "DebugInventory", "Scenar
                      # Feature 498 (R02-G20-08): Mushroom Weather's golden frames, test builds only.
                      "MushroomWeatherGolden",
                      # Feature 508 (R02-G21-08): Binary Gardens' golden frames, test builds only.
-                     "BinaryGardensGolden"]
+                     "BinaryGardensGolden",
+                     # Feature 518 (R02-G22-08): Mycelium Architect's golden frames, test builds only.
+                     "MyceliumArchitectGolden"]
 
 
 def registered_ids(root: Path = ROOT) -> list[str]:

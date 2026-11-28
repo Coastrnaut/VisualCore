@@ -30,7 +30,7 @@ Features 514 … 517 (R02-G22-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 3: Story 2 — the picture does not drift (P1)
 
-- [ ] T-R02G2208-003 [US2] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectGolden.swift` (DEBUG or VISUALCORE_AUTOMATION;
+- [X] T-R02G2208-003 [US2] Create `Packages/ExperiencesRound02/MyceliumArchitect/Core/Presentation/MyceliumArchitectGolden.swift` (DEBUG or VISUALCORE_AUTOMATION; — Verified 2026-11-28: 2026-11-28: MyceliumArchitectGolden (DEBUG or VISUALCORE_AUTOMATION), golden-frames.json pinned (schema 1, 17 frames) with MYCELIUM_ARCHITECT_WRITE_GOLDEN=1; MyceliumArchitectGolden added to RELEASE_FORBIDDEN; host-2 exit=0
   "17 frames: levels 1, 21, 41, 61, 81 at tiers 0 … 2, each after all of the witness's arrangement actions but not the
   run, the full growth shown, presentation time 0, the authored orbit, no preview and no inspected cell, plus the hero
   frame of `scenario-manifest.json` at tier 0 (`MyceliumArchitectScenarios.heroPulse(_:)`) and the failed frame (level 1
