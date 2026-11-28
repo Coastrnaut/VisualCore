@@ -1,0 +1,227 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R02-G22",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R02-G22",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R02-G22",
+      "name": "D3"
+    }
+  ],
+  "experience": "r02-g22.mycelium-architect",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D1",
+      "measurements": [
+        "launch",
+        "first-frame"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive; stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal).",
+      "procedure": "Open Mycelium Architect from the catalog with the testing argument, 200 times per device across the three host tiers; the campaign records preparation, shader set-up and first present as stage times.",
+      "status": "pending device campaign",
+      "title": "Launch and first frame"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R02G2203-012",
+        "T-R02G2208-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "60 frames per second with automatic levels (a documented 30 frames per second mode is acceptable on the last level), 200 samples per device; frame time per pinned tier and per golden level recorded.",
+      "procedure": "Run the hero and full-playthrough scenarios and the golden levels (1, 21, 41, 61, 81) pinned to tiers 0, 1 and 2 in turn, then with automatic levels; the campaign records each frame's interval while the growth pulses play.",
+      "status": "pending device campaign",
+      "title": "Frame pacing and frame time per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R02G2208-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner keeps the device unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192), 200 samples per device; memory per tier, thermal state and any tier change recorded.",
+      "procedure": "Run the 30-minute round-two stress session of UA-F13 (levels opened, nutrients and blockers placed and cleared on sites with the ghost-vein preview, seeds dragged from the root and sprouts dragged back, the growth run, the weight gauge scrubbed, cells inspected, actions undone and redone, the camera orbited, levels retried and replayed) on each device in turn; the campaign samples memory, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the round-two stress session"
+    },
+    {
+      "covers": [
+        "T-R02G2204-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D4",
+      "measurements": [
+        "touch-to-frame"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner taps sites and cells, drags from the root and back onto it, drags along the gauge, double-taps empty space and orbits with two fingers; the campaign does not synthesise touches on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device; a tap (travel under 10 points, lifted within 0.5 s) on an empty site places the chosen tool's item and on a placed item clears it, only when released over the same cell; a drag (from 16 points) from the root sets a seed when its cast travel reaches 0.5 of the board fit scale; a sprout dragged back onto the root unseeds its direction; a drag along the weight gauge shows each pulse it crosses; a tap on another cell inspects it; a double tap within 0.35 s and 22 points resets the view; every gesture feels immediate to the owner (recorded observation).",
+      "procedure": "Tap an empty site with the nutrient tool and with the blocker tool to place them, tap a placed item to clear it (each previewed with the ghost veins while pressed), drag from the root to seed a filament in the dragged direction, drag a sprout back onto the root to unseed it, tap and drag along the weight gauge to scrub the shown pulse, tap another cell to inspect it, double-tap empty space to reset the view and orbit the camera with two fingers.",
+      "status": "pending device campaign",
+      "title": "Touch feel and touch-to-frame latency"
+    },
+    {
+      "covers": [
+        "T-R02G2206-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D5",
+      "measurements": [
+        "sound-audible",
+        "haptics-felt"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner listens and feels, and sets the silent switch and the system haptics setting."
+      ],
+      "pass": "The sound is audible only while it is on, the panel is shown and the scene is active, and follows the silent switch; each planned haptic is felt (where the device has no haptic engine, the haptic part is recorded as not applicable); recorded observation.",
+      "procedure": "Turn the Sound toggle on and play a level to a win and to a failure with the haptics switch on, including one refused action (a nutrient beyond the level's limit, which the rules refuse); observe the ambient sound and the selection, success, warning and error haptics, with the announcements of feature 516 (\"Nutrient placed at (c, r).\", \"Filament seeded to the <direction>.\", and on a win \"Every terminal reached within the limits. Level won spending 1 action, 3 of 3 stars.\").",
+      "status": "pending device campaign",
+      "title": "Sound heard and haptics felt"
+    },
+    {
+      "covers": [
+        "T-R02G2206-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "MYC-D6",
+      "measurements": [
+        "voiceover-observation"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "Every control and the summary element are read with their label and value; each placement (\"Nutrient placed at (c, r).\"), seed (\"Filament seeded to the <direction>.\") and the win (\"Every terminal reached within the limits. Level won spending a actions, k of 3 stars.\") is spoken; recorded observation, non-gating (P-08).",
+      "procedure": "With VoiceOver on and the largest accessibility text size, move the cursor with the adjustable Column and Row controls, place a nutrient, choose a direction with the adjustable Direction control and seed it, scrub the pulse with the adjustable Pulse control, inspect a cell and run the growth with Run to hear each change and the win; replay it.",
+      "status": "pending device campaign",
+      "title": "VoiceOver walk-through (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R02G2207-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D7",
+      "measurements": [
+        "progress-kept"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner ends the app from the app switcher."
+      ],
+      "pass": "Level 1 is solved with its stars, level 2 is open and the replay of level 1 is offered after the reopen; an unfinished level restores to the same placements, seeds, actions left and records; recorded observation.",
+      "procedure": "Win level 1, leave the app to the background, end it from the app switcher, reopen Mycelium Architect.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination"
+    },
+    {
+      "covers": [
+        "T-R02G2209-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "MYC-D8",
+      "measurements": [
+        "scenarios",
+        "journeys"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "Every scenario of the device set passes; level 1 is won with its certified plan (one seed east from the root, \"direction east, 3 of 8\", then the run) and the panel reads \"Every terminal was reached and opened.\" and \"Best: 3 of 3 stars\"; the replay ends won and the progress survives the relaunch.",
+      "procedure": "Run the device scenario set by id and the interface journeys of chunk e4 (MYCPlayUITests and MYCReplayUITests: win level 1 with Direction + to east, Seed and Run, reading the panel's win text, replay, relaunch).",
+      "status": "pending device campaign",
+      "title": "Panel journeys in the app"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero",
+    "fixture-level-1-solved"
+  ],
+  "schema": 1
+}

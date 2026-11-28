@@ -14,7 +14,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G22-05 …
 
 ## Phase 2: Story 1 — the campaign knows what to run (P1) 🎯
 
-- [ ] T-R02G2210-002 [US1] Create `docs/apps/mycelium-architect/device-rows.json` (data-model.md: "schema 1, sorted keys";
+- [X] T-R02G2210-002 [US1] Create `docs/apps/mycelium-architect/device-rows.json` (data-model.md: "schema 1, sorted keys"; — Verified 2026-11-28: 2026-11-28: device-rows.json (8 rows MYC-D1 … MYC-D8, 12 scenarios) and release step device-rows-r02-g22 installed; device-rows exit=0 (PASS (8 rows, 12 scenarios))
   devices D1 → DEV1-R02-G22, D2 → DEV2-R02-G22, D3 → DEV3-R02-G22; the 12 scenarios of clarification Q2; rows MYC-D1 …
   MYC-D8 of clarification Q1 with title, devices, procedure, measurements, pass (clarification Q5), gating (false only
   for MYC-D6), covers, owner_steps, status "pending device campaign"; no result field; MYC-D8 reads the panel's win text,

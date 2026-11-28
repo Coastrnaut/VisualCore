@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r02-g22.mycelium-architect"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r02-g22.mycelium-architect",
+  "elapsed_seconds": 0.032,
+  "exit_code": 0,
+  "finished": "2026-11-28T18:06:14+00:00",
+  "gate": "R02-G22-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G22-10.device-rows.log",
+  "log_sha256": "52944b09c997ffc124a8e2064affb44fa871ce262164fd325c69ea8f363f2158",
+  "name": "device-rows",
+  "started": "2026-11-28T18:06:14+00:00",
+  "timed_out": false
+}
