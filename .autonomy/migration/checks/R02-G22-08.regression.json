@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/mycelium_architect_regression.py"
+  ],
+  "command": "python3 scripts/mycelium_architect_regression.py",
+  "elapsed_seconds": 22.729,
+  "exit_code": 0,
+  "finished": "2026-11-28T16:26:03+00:00",
+  "gate": "R02-G22-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G22-08.regression.log",
+  "log_sha256": "7bff29b023ffd6c84091772c2bc0d8290e4da5bc6bf3d156a7741686efc8b916",
+  "name": "regression",
+  "started": "2026-11-28T16:25:40+00:00",
+  "timed_out": false
+}
