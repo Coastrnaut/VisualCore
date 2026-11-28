@@ -15,7 +15,7 @@ Features 514 … 517 (R02-G22-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 2: Story 1 — every level stays solvable as certified (P1) 🎯
 
-- [ ] T-R02G2208-002 [P] [US1] Create `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectRegressionSolverTests.swift` (agent B: for every
+- [X] T-R02G2208-002 [P] [US1] Create `Packages/ExperiencesRound02/MyceliumArchitect/CoreTests/MyceliumArchitectRegressionSolverTests.swift` (agent B: for every — Verified 2026-11-28: 2026-11-28: host exit=0 (MyceliumArchitectRegressionSolverTests: 16 tests — all 100 levels in 10 groups match their witnesses and re-solve exactly within 20,000; sixteen alterations named on levels 1, 41, 81)
   level in ten groups of 10, "the generated level equals its witness's level (part by part and by fingerprint); the
   witness's actions replay on a fresh play to a win on exactly the final run and not before, within the budget, with its
   fingerprints (after begin, after the tutorial on levels 1 … 3, then one per action), digests and report; solve at the
