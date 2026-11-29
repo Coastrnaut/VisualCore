@@ -107,7 +107,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
   `-3f` (the chunks of T-R02G2408-001)
 - [X] T-R02G2408-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: run-checks R02-G24-08/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0
   `--name host-full`, `--name app-unit`
-- [ ] T-R02G2408-009 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2408-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G24-08/reference-1 exit=0
 - [ ] T-R02G2408-010 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2408-011 Script tests, run alone (`--name script-tests -- python3 scripts/test_scripts.py`; no run-check or
   tick meanwhile)
