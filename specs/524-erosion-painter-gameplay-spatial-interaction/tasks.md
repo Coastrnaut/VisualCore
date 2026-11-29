@@ -25,7 +25,7 @@ ErosionPainter`.
 
 ## Phase 3: Stories 1–5 — gestures (P1) 🎯
 
-- [ ] T-R02G2304-003 [P] [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterPicker.swift` (agent A:
+- [X] T-R02G2304-003 [P] [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterPicker.swift` (agent A: — Verified 2026-11-28: run-check R02-G23-04/host-2 exit=0 (144 Swift Testing tests in 14 suites, 37 XCTest; picker matches an independent projection on 500 seeded cases; tall mesa hides the cell behind it)
   clarification Q1 priority and hit rules — gauge by the cast onto z = 0, clouds by their main dome's projected radius
   plus 12 points, cells by their projected tops at the shown height in reverse drawing order — and the epoch by the
   gauge formula) with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPickerTests.swift` (500 seeded cases against an independent
