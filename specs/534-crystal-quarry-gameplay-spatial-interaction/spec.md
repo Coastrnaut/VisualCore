@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-04 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2404-###,
 SC-R02G2404-###, T-R02G2404-###
@@ -31,6 +31,81 @@ Canonical overrides:
 - **Model:** feature 524 (Erosion Painter's gameplay spatial interaction: gesture controller, picker, view orbit and
   presenter wiring, itself modelled on features 514 and 504), adapted to cleavage strokes across the slab that select
   and split, touches on loose pieces that lift or put them back, and inspection of gems and cells.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+524's answers where the games agree. Facts checked in committed code (read-only, 2026-11-29): feature 524's constants as
+implemented (`ErosionPainterGestureController`: `tapDistance` 10 points, `dragDistance` 16 points, `tapDuration` 0.5 s,
+`doubleTapWindow` 0.35 s, `doubleTapDistance` 22 points, `yawPerViewWidth` 90°, `pitchPerViewHeight` 60°;
+`ErosionPainterViewOrbit`: yaw ±60°, pitch −20° … +35°; `ErosionPainterPicker.allowance` 12 points). Feature 531's
+kernel (`CrystalQuarryPlay`): cells (column, row) from (0, 0) at the top left; `selected` is always one of the level's
+`planes`; `select` and `rotate`, `unsplit`, `unlift` and `commit` spend no action, `split` and `lift` spend one; the
+change rule refuses with `r02-g24.action` and a reason (`plane`, `selected`, `rotate`, `cell`, `bedrock`, `lifted`,
+`repeated`, `empty side`, `unsplit`, `unsplit lifted`, `not lifted`), with no action left (`r02-g24.budget`) and outside
+playing (`r02-g24.stage`); planes: horizontal r < k, vertical c < k, rising c + r < k, falling c − r < k, so plane k of
+each direction runs where the matching value (r, c, c + r or c − r, in cell-centre coordinates) equals k − 0.5; the
+report judges any plan. Feature 533's scene (spec Q on the scene): the front face at y = −0.2, s = min(1.9 / W, 1.5 /
+H), cell (c, r) centred at ((c + 0.5 − W/2)·s, −0.2, 0.1 + (H − r − 0.5)·s); before a commit lifted pieces are drawn
+raised 0.05, after it up to 0.45 above their place; gems of radius ≤ 0.32·s at node centres; the gauge plate in y =
+−0.34, x −0.95 … 0.95, z −0.36 … 0.0; the authored eye (0, −3.2, 1.6) looking at (0, 0, 0.75) fitted with a 5 % margin.
+
+- Q: How is a touch picked, and how is a point on the slab read in lattice terms? → A: at touch-down the targets are
+  projected through the drawn camera (orbit included) and the one drawn last wins, in the reverse of the painter's
+  order: (1) the gauge plate, the pips and the actions bars are empty space; (2) a lifted piece: the projected front
+  face of one of its cells at its drawn height (pieces in the reverse of their drawing order); (3) a gem: within its
+  projected radius grown by feature 524's 12-point allowance (later gems first); (4) a cell of a remaining piece: its
+  projected front-face square contains the finger; (5) anything else, and unusable input (a non-finite point, a size
+  that is not finite and positive), is empty space. A finger point is read on the slab by casting it onto the plane
+  y = −0.2 and converting to fractional cell-centre coordinates c = x / s + W/2 − 0.5 and r = H − 0.5 − (z − 0.1) / s,
+  so directions and planes never depend on the orbit. Impact: FR-R02G2404-007; SC-R02G2404-001.
+- Q: How exactly is a cleavage stroke recognised, classified, snapped and sent? → A: a press on a cell of a remaining
+  piece (not a gem: a gem press is a lift press, Q3) becomes a stroke once the finger has moved 16 points (feature 524's
+  drag distance) while playing; a release that has moved 10 points or more but never 16 sends nothing. The stroke's
+  segment runs from the touch-down point to the current point, clipped to the slab rectangle −0.5 ≤ c ≤ W − 0.5,
+  −0.5 ≤ r ≤ H − 0.5 (a segment wholly outside gives "start the stroke on the slab"). Its angle θ = atan2(−Δr, Δc)
+  folded into [0°, 180°) picks the sector centred on horizontal 0°, rising 45°, vertical 90° or falling 135° (each 45°
+  wide); within 5° of a sector boundary (22.5°, 67.5°, 112.5°, 157.5°) the direction is ambiguous. With the segment's
+  midpoint (c, r), the plane is the level plane of that direction whose k − 0.5 is nearest to r, c, c + r or c − r
+  respectively, ties to the lower k; with no plane of that direction it says "no <direction> plane in this level". The
+  split cell is the cell picked at touch-down (the stroke's start). The preview applies `select(plane)` (omitted when
+  that plane is already selected) then `split(cell)` to a copy of the play with the kernel's own `apply` (the split
+  needs one action left; the select is free), giving its split record (cost, energy before, crossed seams), the plan's
+  report and its verdict, or the first refusal with its reason code. Release sends the same actions in the same order,
+  each once, only when the preview was accepted; otherwise nothing, the selection unchanged. Undo then takes back the
+  split, and a second undo the selection, one record at a time. Impact: FR-R02G2404-001, 002, 009, 010, 012;
+  SC-R02G2404-001, 006.
+- Q: What do taps and presses on pieces, gems and bedrock do? → A: while playing, a tap (under 10 points and 0.5 s) on
+  a plain cell of a remaining non-bedrock piece sends `lift(cell)`, on a lifted piece `unlift(cell)`; a tap on a gem
+  (of a remaining or a lifted piece) or on a bedrock cell, and any tap on a cell outside playing, inspects that cell
+  (ringed; the description gives the kernel's `cellDescription` for the current plan and report); a second tap on the
+  inspected cell or "Inspect: none" clears it. A press (held 0.5 s or more without moving 16 points) on a loose piece,
+  its gems included, previews its `lift` or `unlift` on a copy of the play with the kernel's `apply` (exposure, support
+  and verdict of the changed plan, or the refusal) and sends it once on release over the same piece; release elsewhere
+  sends nothing. A press on bedrock previews nothing and says "Bedrock stays". A refused tap action is sent once and
+  its refusal shown with its reason code, as feature 524 does. Outside playing kernel actions send nothing and say
+  "The play is over: undo or go to the next level" (won or failed) or "The level is not being played" (loading,
+  tutorial, paused). Impact: FR-R02G2404-003, 004, 005, 009.
+- Q: How do the orbit and the view reset work? → A: two fingers orbit around the authored target (0, 0, 0.75): yaw
+  changes by 90° per view width and pitch by 60° per view height of the two fingers' mean travel, clamped to yaw ±60°
+  and pitch −20° … +35° (feature 524's constants and bounds); the camera distance is refitted at each orbit so the box
+  of feature 533 (the slab, lifted pieces at their highest, the gauges) stays inside the view with a 5 % margin at every
+  aspect 0.4 … 2.5. A second finger cancels any one-finger gesture (nothing sent) and starts the orbit; lifting one of
+  two fingers ends it. Two taps on empty space within 0.35 s and 22 points, or "Reset view", return to the authored
+  view. The orbit is never saved and never enters the digest. Impact: FR-R02G2404-008, 014; SC-R02G2404-003, 004.
+- Q: How are the gestures tested and observed, and how is panel parity proven? → A: host tests drive the gesture
+  controller with scripted pointer sequences: 500 cases drawn from the fixed seed 2_524 (no random source) over
+  certified levels of every lattice size band, orbits within bounds and aspects 0.4 … 2.5, compared with an independent
+  computation in the test (the projection and the formulas above restated); 200 previews compared with the kernel's
+  report on the changed plan; every refusal path named. The simulator sends 12 of those cases through the experience's
+  pointer entry on the iOS 27 runtime and compares the actions. Panel parity: every certified witness is replayed
+  through the panel's controls (cell cursor, plane −/+, rotate, split, unsplit, lift, unlift, commit, undo, redo, next
+  level) on the host and wins within its budget, split into 10 tests of 10 levels, each under 10 s. The presenter
+  exposes its gesture state, preview, inspected cell and orbit for diagnostics, and logs each refusal with its reason
+  code and the level id; no telemetry leaves the device. Impact: FR-R02G2404-011, 012, 013; SC-R02G2404-001, 002, 005,
+  006, 007.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,8 +180,8 @@ every certified level can be won without touching the slab.
 ### Edge Cases
 
 - **A touch that never moves far enough:** a tap is below 10 points and lifted within 0.5 s; a press lifted at 0.5 s or
-  later without moving commits the previewed lift or unlift only if a ghost was shown; a stroke that ends within 10
-  points of its start sends nothing; two taps on empty space within 0.35 s and 22 points reset the view.
+  later without moving commits the previewed lift or unlift only if a ghost was shown; a release that has moved 10
+  points or more but never 16 sends nothing; two taps on empty space within 0.35 s and 22 points reset the view.
 - **An ambiguous stroke direction:** the stroke's direction is measured in lattice coordinates on the slab's front face
   (so the orbit never changes it), in four sectors 45° wide centred on horizontal (0°), rising (45°), vertical (90°)
   and falling (135°); a stroke within 5° of a sector boundary is ambiguous: no ghost, nothing sent, "ambiguous
