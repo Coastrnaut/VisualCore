@@ -64,7 +64,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 
 ## Phase 3: Wiring — presenter, scene, sound and panel
 
-- [ ] T-R02G2306-005 [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterSound.swift` (the ambient loop over
+- [X] T-R02G2306-005 [US1] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterSound.swift` (the ambient loop over — Verified 2026-11-28: run-check R02-G23-06/sim-27 exit=0 (64 ErosionPainterExperienceTests on iOS 27.2 in 12.3 s, incl. 13 accessibility tests: labels and values, adjustables, level 1 won through accessibility operations, feedback logs equal the plan, fade bounds and stillness, tier parity, sound state table); render, teaching and wiring refusal/won-look assertions updated in place
   `AmbientLoopPlayer` and the audition over `SoundEffectPlayer`, playing exactly while the Sound toggle is on, the
   controls are on screen and the scene is active); edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift` (feedback
   through `ExperienceFeedback` with a feedback log beside the tier log and the refusal log; lights stepped per frame by

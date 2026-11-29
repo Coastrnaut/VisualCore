@@ -32,6 +32,19 @@
 // tests tap buttons); all text wraps in the panel, never over the scene; refusals read in words (the presenter's
 // message) and their codes are logged. The existing rows, identifiers and the feature 524 controls are unchanged.
 // Modelled on `MyceliumArchitectControls` (feature 515).
+// Feature 526 (R02-G23-06) T-R02G2306-005 (FR-R02G2306-001, 005, 006; clarification Q4): the summary element
+// ("Terrain", identifier `summary`, the words of `ErosionPainterFeedbackPlan.summaryText(core:cursor:)`); the cursor's
+// column and row and the shown epoch as adjustable elements (`accessibilityAdjustableAction`, identifiers `column`,
+// `row` and `epoch`) with their values in words ("column c of W, <the cell in words>", "row r of H, <the cell in
+// words>", "epoch e of E"): incrementing or decrementing them changes only the presentation (the cursor through the
+// presenter, which plays its audition when the sound is on; the epoch through `erosion.show`, clamped to 0 … the epochs
+// run); a label and a value in words on every control (Run the progress, Undo and Redo the actions made, Next level the
+// next open level, Dismiss tutorial the instruction, Sound "on" or "off"); refusals in the feedback plan's sentences;
+// the Sound toggle as a Button (never a segmented picker or a Toggle switch the interface tests would have to drive
+// differently; off by default, identifier `sound`; presentation only, saving it is R02-G23-07); button rows that become
+// columns at accessibility text sizes; wrapping text and a 520-point readable width (iPad); the sound plays only while
+// the panel is on screen and the scene is active. The existing identifiers and actions are unchanged. Modelled on
+// `MyceliumArchitectControls` (feature 516).
 #if os(iOS)
 import ErosionPainterCore
 import SwiftUI
@@ -64,8 +77,16 @@ struct ErosionPainterControls: View {
         "apply", "inspect-none", "inspect-detail", "raise", "lower", "spillway", "rain", "clear", "epoch-minus",
         "epoch", "epoch-plus", "run", "undo", "redo", "next-level", "reset-view", "dismiss-tutorial", "hint",
         "hint-text", "band", "stars", "goal", "mode", "campaign", "daily", "practice", "level-minus", "level-picked",
-        "level-plus", "play-level",
+        "level-plus", "play-level", "column", "row", "summary", "sound",
     ]
+
+    /// The text size: rows become columns at accessibility sizes (feature 526).
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Whether the app's scene is active: the sound plays only while it is (feature 526).
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// The widest the panel's content grows, padding included (clarification Q4 of feature 526).
+    static let readableWidth: CGFloat = 520
 
     /// The panel.
     var body: some View {
@@ -82,9 +103,63 @@ struct ErosionPainterControls: View {
                 playRow
                 viewRow
                 progressRows
+                soundButton
             }
             .padding()
+            .frame(maxWidth: Self.readableWidth, alignment: .leading)
         }
+        .onAppear { presenter?.controlsAppeared() }
+        .onDisappear { presenter?.controlsDisappeared() }
+        .onChange(of: scenePhase) { _, phase in presenter?.sceneActive(phase == .active) }
+    }
+
+    /// A row of controls that becomes a column at accessibility text sizes (feature 526).
+    @ViewBuilder private func row(@ViewBuilder _ content: () -> some View) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) { content() }
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+    }
+
+    /// The Sound toggle (feature 526): a Button that turns the sound on or off, off by default, reading "on" or
+    /// "off" (presentation only; never a segmented picker).
+    @ViewBuilder private var soundButton: some View {
+        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { presenter?.setSound(on: !mirror.soundOn) }
+            .disabled(presenter == nil)
+            .accessibilityLabel("Sound of the terrain")
+            .accessibilityValue(mirror.soundOn ? "on" : "off")
+            .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// The step of an adjustable element's action (feature 526): +1 for increment, −1 for decrement, nil otherwise.
+    private static func step(_ direction: AccessibilityAdjustmentDirection) -> Int? {
+        switch direction {
+        case .increment: return 1
+        case .decrement: return -1
+        @unknown default: return nil
+        }
+    }
+
+    /// Moves the cursor through the presenter (which plays its audition when the sound is on), or directly without one
+    /// (feature 526; presentation only).
+    private func moveCursor(columns: Int, rows: Int) {
+        if let presenter {
+            presenter.moveCursor(columns: columns, rows: rows)
+        } else {
+            mirror.moveColumn(columns)
+            mirror.moveRow(rows)
+        }
+    }
+
+    /// An adjustable element's action (feature 526): increment and decrement move the cursor's column or row, or the
+    /// shown epoch (`erosion.show`, clamped), all presentation only.
+    private func adjust(_ direction: AccessibilityAdjustmentDirection, column: Bool = false, row: Bool = false,
+                        epoch: Bool = false) {
+        guard let step = Self.step(direction) else { return }
+        if column { moveCursor(columns: step, rows: 0) }
+        if row { moveCursor(columns: 0, rows: step) }
+        if epoch { send("erosion.show", [Double(mirror.epoch(moved: step))]) }
     }
 
     /// The level, actions, status, failure (while no explanation replaces it; feature 525), progress, ledger, level,
@@ -99,17 +174,23 @@ struct ErosionPainterControls: View {
             Text(failure).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        Text(mirror.measureLabel).font(.footnote)
+        Text(mirror.measureLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("progress"))
-        Text(mirror.ledgerLabel).font(.footnote)
+        Text(mirror.summary).font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Terrain")
+            .accessibilityValue(mirror.summary)
+            .accessibilityIdentifier(port.identifier("summary"))
+        Text(mirror.ledgerLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("ledger"))
-        Text(mirror.targetLabel).font(.footnote)
+        Text(mirror.targetLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
         if let message = mirror.message {
-            Text(message).font(.footnote)
+            Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("message"))
         }
         if let preview = mirror.previewLabel {
-            Text(preview).font(.footnote)
+            Text(preview).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("preview"))
         }
     }
@@ -138,7 +219,7 @@ struct ErosionPainterControls: View {
             Text(explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        HStack(spacing: 12) {
+        row {
             Text(mirror.bandLabel).font(.footnote)
                 .accessibilityIdentifier(port.identifier("band"))
             Text(mirror.starsLabel).font(.footnote)
@@ -153,7 +234,7 @@ struct ErosionPainterControls: View {
     @ViewBuilder private var progressRows: some View {
         Text(mirror.modeLabel).font(.footnote)
             .accessibilityIdentifier(port.identifier("mode"))
-        HStack(spacing: 12) {
+        row {
             Button("Campaign") { campaign() }
                 .accessibilityLabel("Play the campaign")
                 .accessibilityValue(modeValue("campaign"))
@@ -167,7 +248,7 @@ struct ErosionPainterControls: View {
                 .accessibilityValue(modeValue("practice"))
                 .accessibilityIdentifier(port.identifier("practice"))
         }
-        HStack(spacing: 12) {
+        row {
             Button("Level -") { mirror.movePicked(-1) }
                 .accessibilityLabel("Pick the previous open level")
                 .accessibilityValue(mirror.levelLabel(mirror.pickedLevel))
@@ -223,7 +304,7 @@ struct ErosionPainterControls: View {
 
     /// The tool as four buttons (feature 524; never a segmented picker) and "Apply at cursor".
     @ViewBuilder private var toolRow: some View {
-        HStack(spacing: 12) {
+        row {
             toolButton(.raise, title: "Raise tool", name: "tool-raise")
             toolButton(.lower, title: "Lower tool", name: "tool-lower")
             toolButton(.spillway, title: "Spillway tool", name: "tool-spillway")
@@ -254,7 +335,7 @@ struct ErosionPainterControls: View {
             .accessibilityValue(mirror.inspectedLabel ?? "none")
             .accessibilityIdentifier(port.identifier("inspect-none"))
         if let words = mirror.inspectedLabel {
-            Text("Inspected " + words).font(.footnote)
+            Text("Inspected " + words).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("Inspected cell")
                 .accessibilityValue(words)
                 .accessibilityIdentifier(port.identifier("inspect-detail"))
@@ -271,25 +352,41 @@ struct ErosionPainterControls: View {
 
     /// Move the cell cursor by a column or a row.
     @ViewBuilder private var cursorRow: some View {
-        HStack(spacing: 12) {
-            Button("Column -") { mirror.moveColumn(-1) }
+        row {
+            Button("Column -") { moveCursor(columns: -1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column left")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-minus"))
-            Button("Column +") { mirror.moveColumn(1) }
+            Button("Column +") { moveCursor(columns: 1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column right")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-plus"))
-            Button("Row -") { mirror.moveRow(-1) }
+            Button("Row -") { moveCursor(columns: 0, rows: -1) }
                 .accessibilityLabel("Move the cursor one row up")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-minus"))
-            Button("Row +") { mirror.moveRow(1) }
+            Button("Row +") { moveCursor(columns: 0, rows: 1) }
                 .accessibilityLabel("Move the cursor one row down")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-plus"))
         }
-        Text("Cell " + mirror.cellLabel).font(.footnote)
+        row {
+            Text("column \(mirror.cursorColumn + 1) of \(mirror.boardWidth)").font(.footnote)
+                .accessibilityLabel("Cursor column")
+                .accessibilityValue(mirror.columnValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, column: true)
+                }
+                .accessibilityIdentifier(port.identifier("column"))
+            Text("row \(mirror.cursorRow + 1) of \(mirror.boardHeight)").font(.footnote)
+                .accessibilityLabel("Cursor row")
+                .accessibilityValue(mirror.rowValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, row: true)
+                }
+                .accessibilityIdentifier(port.identifier("row"))
+        }
+        Text("Cell " + mirror.cellLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Cursor cell")
             .accessibilityValue(mirror.cellLabel)
             .accessibilityIdentifier(port.identifier("cell"))
@@ -297,7 +394,7 @@ struct ErosionPainterControls: View {
 
     /// Raise, lower or dig a spillway on the cursor's cell.
     @ViewBuilder private var terrainRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Raise") { send("cell.raise", cellValues) }
                 .accessibilityLabel("Raise the cursor's cell by one from the reserve")
                 .accessibilityValue(mirror.cellLabel)
@@ -315,7 +412,7 @@ struct ErosionPainterControls: View {
 
     /// Place or clear a rain cloud on the cursor's cell.
     @ViewBuilder private var rainRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Rain") { send("cell.rain", cellValues) }
                 .accessibilityLabel("Place a rain cloud over the cursor's cell")
                 .accessibilityValue(mirror.cellLabel)
@@ -329,12 +426,17 @@ struct ErosionPainterControls: View {
 
     /// Show an earlier or later epoch of the erosion, and run it.
     @ViewBuilder private var epochRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Epoch -") { send("erosion.show", [Double(mirror.epoch(moved: -1))]) }
                 .accessibilityLabel("Show the erosion one epoch earlier")
                 .accessibilityValue(mirror.epochLabel)
                 .accessibilityIdentifier(port.identifier("epoch-minus"))
             Text(mirror.epochLabel)
+                .accessibilityLabel("Shown epoch")
+                .accessibilityValue(mirror.epochValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, epoch: true)
+                }
                 .accessibilityIdentifier(port.identifier("epoch"))
             Button("Epoch +") { send("erosion.show", [Double(mirror.epoch(moved: 1))]) }
                 .accessibilityLabel("Show the erosion one epoch later")
@@ -349,15 +451,18 @@ struct ErosionPainterControls: View {
 
     /// Undo, redo and next level.
     @ViewBuilder private var playRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Undo") { send("play.undo") }
                 .accessibilityLabel("Undo the last raise, lower, spillway, cloud or run")
+                .accessibilityValue(mirror.actionsMadeLabel)
                 .accessibilityIdentifier(port.identifier("undo"))
             Button("Redo") { send("play.redo") }
                 .accessibilityLabel("Redo the raise, lower, spillway, cloud or run")
+                .accessibilityValue(mirror.actionsMadeLabel)
                 .accessibilityIdentifier(port.identifier("redo"))
             Button("Next level") { send("level.next") }
                 .accessibilityLabel("Go to the next level")
+                .accessibilityValue(mirror.nextLevelLabel)
                 .accessibilityIdentifier(port.identifier("next-level"))
         }
     }

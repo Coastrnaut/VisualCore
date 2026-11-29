@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ErosionPainterExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing ErosionPainterExperienceTests",
+  "elapsed_seconds": 29.538,
+  "exit_code": 0,
+  "finished": "2026-11-29T04:14:15+00:00",
+  "gate": "R02-G23-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-06.sim-27.log",
+  "log_sha256": "7ede944520be4415b55c22ea4a0fc83f33a3efc27c36743b52d0e112cbb3c176",
+  "name": "sim-27",
+  "started": "2026-11-29T04:13:45+00:00",
+  "timed_out": false
+}

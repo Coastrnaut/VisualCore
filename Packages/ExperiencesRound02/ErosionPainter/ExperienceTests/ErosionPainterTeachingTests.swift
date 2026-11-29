@@ -23,7 +23,8 @@
 // words ("that level is not open yet", "that date cannot be used"), logged by code and change nothing; the level
 // picker's "Level -" and "Level +" stay within the open levels; the panel lists the new identifiers once each. Fixed
 // dates except the today check, no wall-clock assertion; each test short. Explicit types and plain loops (CI
-// type-check rule). Synthetic data only.
+// type-check rule). Synthetic data only. Since feature 526 (R02-G23-06, T-R02G2306-005, FR-R02G2306-009) the refusal
+// lines are the feedback plan's sentences ("That level is not open yet.", "That date cannot be used.").
 #if os(iOS)
 import CoreGraphics
 import ErosionPainterCore
@@ -71,9 +72,9 @@ enum ErosionPainterTeaching {
     /// The most hint-guided steps tried when following the hints (at most 4 certified actions, then the run).
     nonisolated static let followLimit: Int = 7
 
-    /// The panel message of a refusal with reason `code`.
+    /// The panel message of a refusal with reason `code` (since feature 526 the feedback plan's sentence).
     static func refusalMessage(_ code: String) -> String {
-        "That change was refused: " + ErosionPainterMirror.refusalText(code: code) + "."
+        ErosionPainterMirror.refusalMessage(code: code)
     }
 
     /// Opens level `number` (seed `number − 1`) at a small view (one frame drawn, the epochs run shown) and describes
@@ -544,7 +545,7 @@ enum ErosionPainterTeaching {
         #expect(code == "r02-g23.locked")
         #expect(Teaching.isRefusal(locked, code), "\(locked.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that level is not open yet.")
+        #expect(message == "That level is not open yet.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == code)
         #expect(try Teaching.core(shell) == before, "a refused pick changes nothing")
@@ -589,7 +590,7 @@ enum ErosionPainterTeaching {
         #expect(code == "r02-g23.date")
         #expect(Teaching.isRefusal(refused, code), "\(refused.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that date cannot be used.")
+        #expect(message == "That date cannot be used.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == code)
         #expect(try Teaching.core(shell) == before, "a refused date changes nothing")

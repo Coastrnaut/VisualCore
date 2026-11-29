@@ -25,6 +25,8 @@
 //   i. the gesture actions are the six canvas controls and the native actions every declared control.
 // Explicit synthetic timestamps (no clock, no sleep, no wall-clock assertion). Explicit types and plain loops (CI
 // type-check rule); no nested closure literals. Synthetic data only. Each test well under 10 s.
+// Since feature 526 (R02-G23-06, T-R02G2306-005, FR-R02G2306-009) the refusal line of g. is the feedback plan's
+// sentence ("That cell cannot be changed that way …").
 #if os(iOS)
 import CoreGraphics
 @testable import ErosionPainterCore
@@ -690,6 +692,9 @@ enum ErosionPainterGestureScript {
         #expect(refused.code.hasSuffix(Script.actionCode), "\(refused.code)")
         #expect(shell.presenter.refusalLog == [Script.actionCode], "the bare code is logged once")
         #expect(shell.presenter.mirror.message == Mirror.refusalMessage(code: refused.code))
+        // Since feature 526 (R02-G23-06, FR-R02G2306-009) the panel shows the feedback plan's sentence alone.
+        #expect(shell.presenter.mirror.message == ErosionPainterFeedbackPlan.refusalText(code: refused.code))
+        #expect(shell.presenter.mirror.message?.hasPrefix("That cell cannot be changed that way") == true)
         #expect(try T.digest(shell) == afterLower)
     }
 

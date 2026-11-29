@@ -49,10 +49,32 @@
 // `level.select` or `level.next` (`r02-g23.locked`: "that level is not open yet") and an impossible date
 // (`r02-g23.date`: "that date cannot be used") read in words and are logged by code like every refusal. Modelled on
 // `MyceliumArchitectPresenter` (feature 515).
+// Feature 526 (R02-G23-06) T-R02G2306-005 (FR-R02G2306-001 … 009; clarifications Q1 … Q5): the presenter routes
+// `ErosionPainterFeedbackPlan.after(old:new:)` (an announcement and a haptic) through its feedback route (`feedback`,
+// injectable; the shared `ExperienceFeedback` by default) once for every new core it takes in, from the frame or the
+// description, and keeps a feedback log (`feedbackLog`, at most 256 plans) beside the tier log and the refusal log;
+// refusals are announced and felt (`refused(code:)`) and the panel shows exactly the plan's sentence
+// (`refusalText(code:)`, e.g. "That level is not open yet.") in place of the former "That change was refused: …" line;
+// a revealed hint is announced as `state` (`hint(text:)`). Moving the cursor, previews, the shown epoch, an inspection,
+// the view, choosing a tool, dismissing the tutorial and the Sound toggle are not announced (the controls speak their
+// own values). The scene's lights (`ErosionPainterLights`: the glow, the won look and each glow shell) step toward the
+// drawn snapshot every drawn frame by the frame clock's elapsed time (0.15 s fades, 0.45 s under Reduce Flashing); the
+// first frame, and a frame whose clock did not move forward (an off-screen still at the same or an earlier time than
+// the last frame), settle them. The ambient loop (`ErosionPainterSound`) is offered the recipe of the canyon cells on
+// target, the ridges held, the actions left and the stage when the first core is taken in, when a level or mode opens
+// and when that recipe changes; a move of the panel's cursor (`moveCursor(columns:rows:)`: the column and row buttons
+// and the adjustable column and row) and an accepted change of the cursor cell (its edit or its cloud changed) play its
+// audition (`ErosionPainterAudition.of(column:canChange:)`) when the sound is on, on screen and active; previews play
+// none. A tier change or a memory warning resets no eased level, feedback log or sound state. The mirror carries the
+// summary element's text (`ErosionPainterFeedbackPlan.summaryText(core:cursor:)`), the adjustable controls' values in
+// words (clarification Q4: "column c of W, …", "row r of H, …", "epoch e of E") and the sound choice (off by default;
+// saving it is R02-G23-07). A preview's refusal keeps feature 524's lower-case words inside "Preview refused (…): …" (a
+// preview is never sent nor announced). Presentation only. Modelled on `MyceliumArchitectPresenter` (feature 516).
 #if os(iOS)
 import ErosionPainterCore
 import Foundation
 import SwiftUI
+import VisualCoreAudioDSP
 import VisualCoreExperience
 import VisualCoreExperienceHost
 import VisualCoreMath
@@ -244,7 +266,7 @@ final class ErosionPainterMirror {
         if let refusal = preview.refusal {
             var code: String = refusal.reasonCode
             if case .action(let reason) = refusal { code += ": " + reason }
-            return "Preview refused (" + code + "): " + refusalText(code: refusal.reasonCode)
+            return "Preview refused (" + code + "): " + previewReasonText(code: refusal.reasonCode)
         }
         if let failure = preview.failure {
             return "Preview: the erosion would fail: " + level.failureDescription(failure)
@@ -257,9 +279,10 @@ final class ErosionPainterMirror {
         code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
     }
 
-    /// The panel's sentence for a refused action of reason code `code` (the sentence of feature 523's panel).
+    /// The panel's sentence for a refused action of reason code `code`: since feature 526 exactly the feedback plan's
+    /// sentence (`ErosionPainterFeedbackPlan.refusalText(code:)`, clarification Q1), the words that are announced.
     static func refusalMessage(code: String) -> String {
-        "That change was refused: \(refusalText(code: code))."
+        ErosionPainterFeedbackPlan.refusalText(code: code)
     }
 
     /// A failure in words, naming what the kernel's reason names (the level's failure description, first letter in
@@ -272,9 +295,17 @@ final class ErosionPainterMirror {
     /// The prefix the engine puts before a rule's code in an action result's code.
     static let rulePrefix: String = "action.rule."
 
-    /// A refused action's reason code in words: the rule's code (`r02-g23....`), with or without the engine's
-    /// `action.rule.` prefix (an action result's code carries it).
+    /// A refused action's reason code in words, read with or without the engine's ``rulePrefix``. Since feature 526 it
+    /// forwards to `ErosionPainterFeedbackPlan.refusalText(code:)` (clarification Q1's sentences, e.g. "That level is
+    /// not open yet.").
     static func refusalText(code: String) -> String {
+        ErosionPainterFeedbackPlan.refusalText(code: code)
+    }
+
+    /// A refused preview's reason code in lower-case words, inside "Preview refused (…): …" (feature 523's words,
+    /// unchanged by feature 526: a preview is not a sent action and is never announced), with or without the engine's
+    /// ``rulePrefix``.
+    static func previewReasonText(code: String) -> String {
         let rule: String = code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
         switch rule {
         case "r02-g23.stage": return "the play is over: undo a failed run or go to the next level"
@@ -291,6 +322,43 @@ final class ErosionPainterMirror {
         case ErosionPainterExperienceRule.epoch: return "only the epochs the erosion has run can be shown"
         default: return "that action is not available now"
         }
+    }
+
+    // MARK: Accessibility (feature 526, R02-G23-06)
+
+    /// The latest core taken in, for the summary element (feature 526); nil before the first.
+    var summaryCore: ErosionPainterExperienceCore?
+    /// Whether the sound is on (feature 526; off by default; presentation only, saving it is R02-G23-07).
+    var soundOn: Bool = false
+
+    /// The summary element's text (feature 526, clarification Q4): `ErosionPainterFeedbackPlan.summaryText(core:
+    /// cursor:)` of the latest core and the panel's cursor cell; empty before the first core.
+    var summary: String {
+        guard let core = summaryCore else { return "" }
+        return ErosionPainterFeedbackPlan.summaryText(core: core, cursor: cursor)
+    }
+
+    /// The adjustable column's value (clarification Q4): "column c of W, " and the cursor cell in words (c counted
+    /// from 1, W the board's width).
+    var columnValue: String { "column \(cursorColumn + 1) of \(boardWidth), " + cellLabel }
+
+    /// The adjustable row's value (clarification Q4): "row r of H, " and the cursor cell in words (r counted from 1,
+    /// H the board's height).
+    var rowValue: String { "row \(cursorRow + 1) of \(boardHeight), " + cellLabel }
+
+    /// The adjustable shown epoch's value (clarification Q4): "epoch e of E" (``epochLabel``).
+    var epochValue: String { epochLabel }
+
+    /// The actions spent of the budget, in words (feature 526; Undo and Redo's value): "k actions made" ("1 action
+    /// made" for one).
+    var actionsMadeLabel: String {
+        let made: Int = max(budget - actionsLeft, 0)
+        return made == 1 ? "1 action made" : "\(made) actions made"
+    }
+
+    /// Next level's value (feature 526): "level n" when the next level is open, else "no further level open".
+    var nextLevelLabel: String {
+        levelNumber < frontier ? "level \(levelNumber + 1)" : "no further level open"
     }
 }
 
@@ -364,6 +432,19 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     static let searchingText: String = "Finding a hint…"
     /// What the hint line shows when the play has no hint (won, or not under way; feature 525).
     static let noHintText: String = "No hint now: the level is not being played."
+    /// The feedback route of announcements and haptics (feature 526; tests inject their own).
+    var feedback: ExperienceFeedback = .shared
+    /// Every routed feedback plan, oldest first, at most ``feedbackLogLimit`` (feature 526; tests and diagnostics:
+    /// each plan holds the announcement's kind and text, the haptic and the trigger).
+    private(set) var feedbackLog: [ErosionPainterFeedbackPlan] = []
+    /// The most feedback plans kept (feature 526).
+    static let feedbackLogLimit: Int = 256
+    /// The eased light levels drawn by the scene (feature 526).
+    private(set) var lights: ErosionPainterLights
+    /// The frame time of the last draw, for easing the lights; nil before the first frame (which settles them).
+    private var lastFrameTime: Double?
+    /// The ambient loop and the cursor cell's audition (feature 526).
+    let sound: ErosionPainterSound
 
     /// What a presented core depends on (feature 524): the host's core (its `==` compares the level and the play),
     /// the shown epoch (not in `==`) and the presentation state.
@@ -397,6 +478,9 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         self.reduceFlashing = reduceFlashing
         scene.reducedMotion = reduceMotion
         scene.reducedFlash = reduceFlashing
+        lights = ErosionPainterLights(reducedFlash: reduceFlashing)
+        // A placeholder recipe until the first core is taken in, which offers its own (feature 526).
+        sound = ErosionPainterSound(recipe: AmbientLoopRecipe.gentle)
     }
 
     /// The tests' seam: before `setup`, replaces the board program's fragment source with one that does not compile.
@@ -520,13 +604,31 @@ final class ErosionPainterPresenter: ExperiencePresenter {
             tierLog.append(ErosionPainterTierChange(tier: drawn.index, reason: reason))
         }
         follow(core)
-        if latestCore != core { absorbProgress(core) }
+        if latestCore != core {
+            absorbFeedback(core)
+            absorbProgress(core)
+        }
+        if mirror.summaryCore?.shownEpoch != core.shownEpoch || mirror.summaryCore != core {
+            mirror.summaryCore = core
+        }
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
         lastTime = time
         let shown: ErosionPainterExperienceCore = presented(core)
         absorb(shown)
         let snapshot: ErosionPainterSceneSnapshot = shown.snapshot(time: time)
         lastSnapshot = snapshot
+        // The lights settle on the very first frame; every later change, a level change included, fades, stepped by
+        // the frame clock from the drawn snapshot (feature 526). A frame whose clock did not move forward (an
+        // off-screen still drawn at the same or an earlier time than the last frame, never a live frame) is not a
+        // frame sequence and settles them too, so a still shows the state at rest. A tier change or a memory warning
+        // resets nothing.
+        if let last = lastFrameTime, frame.time.isFinite, frame.time > last {
+            lights.step(toward: snapshot, elapsed: frame.time - last)
+        } else {
+            lights.settle(to: snapshot)
+        }
+        if frame.time.isFinite { lastFrameTime = frame.time }
+        scene.lights = lights
         try scene.render(snapshot, tier: drawn, context: context, frame: frame)
     }
 
@@ -564,7 +666,9 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         let level: ErosionPainterLevel = play.level
         follow(core)
         refresh()
+        absorbFeedback(core)
         absorbProgress(core)
+        mirror.summaryCore = core
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
@@ -738,6 +842,7 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         let result: ActionResult = port.send(control, values)
         if !result.isAccepted {
             mirror.message = ErosionPainterMirror.refusalMessage(code: result.code)
+            route(ErosionPainterFeedbackPlan.refused(code: result.code))   // feature 526: announced and felt
             refusalLog.append(ErosionPainterMirror.bareCode(result.code))
             if refusalLog.count > Self.refusalLogLimit {
                 refusalLog.removeFirst(refusalLog.count - Self.refusalLogLimit)
@@ -860,15 +965,22 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     }
 
     /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint.
+    /// Since feature 526 a newly shown hint (or the no-hint line) is announced as `state` (`hint(text:)`); the
+    /// searching line is not.
     private func reveal(_ texts: [String]?, level: Int, play: ErosionPainterPlay) {
         hintPlay = play
-        guard let texts, texts.indices.contains(level - 1) else {
+        let beforeLevel: Int = mirror.hintLevel
+        let beforeText: String? = mirror.hintText
+        if let texts, texts.indices.contains(level - 1) {
+            mirror.hintLevel = level
+            mirror.hintText = texts[level - 1]
+        } else {
             mirror.hintLevel = 0
             mirror.hintText = Self.noHintText
-            return
         }
-        mirror.hintLevel = level
-        mirror.hintText = texts[level - 1]
+        if let text = mirror.hintText, beforeLevel != mirror.hintLevel || beforeText != text {
+            route(ErosionPainterFeedbackPlan.hint(text: text))
+        }
     }
 
     /// Ends the tutorial of the current level (`tutorial.dismiss`).
@@ -912,5 +1024,94 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     static func dateValues(_ date: DateComponents) -> [Double] {
         [Double(date.year ?? 0), Double(date.month ?? 0), Double(date.day ?? 0)]
     }
+
+    // MARK: Feedback and sound (feature 526, R02-G23-06)
+
+    /// Plays `plan` through the feedback route (its haptic and its announcement) and logs it (at most
+    /// ``feedbackLogLimit``); ``ErosionPainterFeedbackPlan/none`` does nothing.
+    func route(_ plan: ErosionPainterFeedbackPlan) {
+        guard plan != ErosionPainterFeedbackPlan.none else { return }
+        if let haptic = plan.haptic { feedback.haptic(haptic) }
+        if let text = plan.text, let kind = plan.kind { feedback.announce(text, kind: kind) }
+        feedbackLog.append(plan)
+        if feedbackLog.count > Self.feedbackLogLimit {
+            feedbackLog.removeFirst(feedbackLog.count - Self.feedbackLogLimit)
+        }
+    }
+
+    /// Takes a new core into the feedback and the sound, once per core (from the frame or the description): routes the
+    /// plan of the change from the latest core, plays the cursor cell's audition after an accepted change of that cell
+    /// (its edit or its cloud changed), and offers the ambient recipe when a level or mode opened or the recipe
+    /// changed. The first core only offers its recipe, so the sound never holds the placeholder. Runs before
+    /// ``absorbProgress(_:)``, which takes the core as the latest.
+    private func absorbFeedback(_ core: ErosionPainterExperienceCore) {
+        guard let previous = latestCore else {
+            sound.offer(Self.recipe(core))
+            return
+        }
+        guard previous != core else { return }
+        let plan: ErosionPainterFeedbackPlan = ErosionPainterFeedbackPlan.after(old: previous, new: core)
+        route(plan)
+        let opened: Bool = previous.levelNumber != core.levelNumber || previous.mode != core.mode
+        if !opened, plan.trigger != ErosionPainterFeedbackPlan.levelTrigger, !plan.trigger.isEmpty, mirror.soundOn {
+            let cell: ErosionPainterCell = mirror.cursor
+            if Self.cellState(of: cell, in: previous.play) != Self.cellState(of: cell, in: core.play) {
+                sound.audition(Self.audition(cell: cell, play: core.play))
+            }
+        }
+        if opened || Self.recipe(previous) != Self.recipe(core) { sound.offer(Self.recipe(core)) }
+    }
+
+    /// What the arrangement of `play` holds on `cell`: its edit delta and whether a cloud is placed over it.
+    static func cellState(of cell: ErosionPainterCell, in play: ErosionPainterPlay) -> [Int] {
+        [play.arrangement.delta(at: cell), play.arrangement.clouds.contains(cell) ? 1 : 0]
+    }
+
+    /// The ambient recipe of `core`: its canyon cells on target, ridges held, actions left and stage.
+    static func recipe(_ core: ErosionPainterExperienceCore) -> AmbientLoopRecipe {
+        ErosionPainterSoundRecipe.recipe(play: core.play)
+    }
+
+    /// The audition of `cell` in `play`: `ErosionPainterAudition.of(column:canChange:)` of its column and whether a
+    /// change can be made on it now.
+    static func audition(cell: ErosionPainterCell, play: ErosionPainterPlay) -> ErosionPainterAudition {
+        ErosionPainterAudition.of(column: cell.column, canChange: ErosionPainterAudition.canChange(cell, play: play))
+    }
+
+    /// The audition of the panel's cursor cell; the first column's tone that cannot change while no play is followed.
+    var cursorAudition: ErosionPainterAudition {
+        guard let play = mirror.play else { return ErosionPainterAudition.of(column: 0, canChange: false) }
+        return Self.audition(cell: mirror.cursor, play: play)
+    }
+
+    /// Moves the panel's cursor `columns` columns and `rows` rows, clamped to the board (presentation only: the column
+    /// and row buttons and the adjustable column and row); when the cursor cell changed (once per move) and the sound
+    /// is on, plays its audition (feature 526). Previews never come here.
+    func moveCursor(columns: Int, rows: Int) {
+        let before: ErosionPainterCell = mirror.cursor
+        if columns != 0 { mirror.moveColumn(columns) }
+        if rows != 0 { mirror.moveRow(rows) }
+        guard mirror.soundOn, mirror.cursor != before else { return }
+        sound.audition(cursorAudition)
+    }
+
+    /// Turns the sound on or off (presentation only); turning it on plays the recipe of the current play.
+    func setSound(on: Bool) {
+        if on, let core = latestCore { sound.offer(Self.recipe(core)) }
+        sound.setWanted(on)
+        mirror.soundOn = on
+    }
+
+    /// The controls view appeared (the loop may play).
+    func controlsAppeared() { sound.setOnScreen(true) }
+
+    /// The controls view disappeared (the loop and any audition stop).
+    func controlsDisappeared() { sound.setOnScreen(false) }
+
+    /// The scene became active or inactive.
+    func sceneActive(_ active: Bool) { sound.setActive(active) }
+
+    /// The summary element's words (feature 526): the mirror's summary of the latest core and the cursor cell.
+    var summaryText: String { mirror.summary }
 }
 #endif
