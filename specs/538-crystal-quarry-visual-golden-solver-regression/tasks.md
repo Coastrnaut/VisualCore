@@ -62,7 +62,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
   `Packages/ExperiencesRound02/CrystalQuarry/golden-frames.json` (schema 1) with `CRYSTAL_QUARRY_WRITE_GOLDEN=1` only
   once R02-G24-05 … 07 are recorded, and add `CrystalQuarryGolden` to `RELEASE_FORBIDDEN` in
   `scripts/release_check.py`
-- [ ] T-R02G2408-004 [P] [US2] Create
+- [X] T-R02G2408-004 [P] [US2] Create — Verified 2026-11-29: run-check R02-G24-08/host-2 exit=0: CrystalQuarryRegressionGoldenTests 13 tests (17 frames match pinned descriptions, digest self-check, named failures for moved positions, colours, materials, counts, values, missing/unknown frames, schema, unreadable file, hand edits; writer tried on a temporary file)
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryRegressionGoldenTests.swift` (agent C: the fixed
   set of 17 frames in order; every frame's recomputed description matches its pinned one; each pinned digest equals
   the digest of its pinned description; a moved position beyond a quantum, a changed colour, material entry, count or
