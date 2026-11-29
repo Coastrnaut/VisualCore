@@ -21,7 +21,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G23-05 …
   text, ERO-D5 quotes feature 526's spoken win announcement); edit `scripts/release_check.py` (step
   `device-rows-r02-g23`); `--name device-rows -- python3 scripts/check_device_rows.py --experience
   r02-g23.erosion-painter` (expected `device-rows r02-g23.erosion-painter: PASS (8 rows, 12 scenarios)`)
-- [ ] T-R02G2310-003 [P] [US1] Write `ErosionPainterDeviceRowsCheckTests` (agent A, as a separate file the lead inserts
+- [X] T-R02G2310-003 [P] [US1] Write `ErosionPainterDeviceRowsCheckTests` (agent A, as a separate file the lead inserts — Verified 2026-11-29: run-check R02-G23-10/script-tests exit=0 (853 tests, run alone; ErosionPainterDeviceRowsCheckTests 8: real definition passes, five named failures, release step runs the check)
   into `scripts/test_scripts.py` above the `if __name__ == "__main__":` block: the real Erosion Painter definition
   passes; a copy with a scenario removed, a copy with ERO-D1's `pass` field removed, a copy naming an unknown scenario,
   a copy with T-R02G2309-011 and a copy with T-R02G2304-012 dropped from every row's covers each fail by name with the
