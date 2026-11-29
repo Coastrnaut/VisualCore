@@ -1222,6 +1222,34 @@
       "manifest": "Packages/ExperiencesRound02/MyceliumArchitect/scenario-manifest.json",
       "permissions": [],
       "summary": "Seed filaments from the root, place nutrients that pull growth and blockers that turn it from toxin, then advance the growth pulses so the glowing veins join every terminal within the branch-weight limit, without touching toxin or running out of nutrient."
+    },
+    "r02-g23.erosion-painter": {
+      "capabilities": [
+        "Carve a target canyon with rain",
+        "Erosion in exact whole units",
+        "100 solver-certified levels",
+        "Every action can be undone",
+        "Three quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2"
+      ],
+      "palette": [
+        "#070A1C",
+        "#E2532D",
+        "#2EE6D6",
+        "#3A2350",
+        "#1C1030"
+      ],
+      "content": {
+        "catalog_sha256": "4237a40d4bf37d5afd9d7508ffc636bd6cc40b8bf237fa70fee0a4cb5b0aae83",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound02/ErosionPainter/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Place rain clouds and spillways and raise or lower the mesas, then run the erosion epochs so the water carves the target canyon and drains to the outlets, without flooding the basin or wearing a ridge below its guard."
     }
   }
 }

@@ -68,6 +68,8 @@ import BinaryGardensCore
 import BinaryGardensExperience
 import MyceliumArchitectCore
 import MyceliumArchitectExperience
+import ErosionPainterCore
+import ErosionPainterExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -151,7 +153,26 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [erosionPainter].compactMap { $0 }
+
+    /// R02-G23 Erosion Painter (feature 523, R02-G23-03): a candidate until X-R02-G23. Snapshot schema 1, so no
+    /// earlier example is stored yet.
+    fileprivate static var erosionPainter: ExperienceRegistration? {
+        guard let id = ErosionPainterExperience.id else { return nil }
+        var registration = ExperienceRegistration(id: id, core: ErosionPainterExperienceCore.self) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return ErosionPainterExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Seed 0 opens certified level 1, as for the other round-two puzzles.
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.scenarioManifest = ErosionPainterExperienceCore.manifest(for: id)
+        #endif
+        return registration
+    }
 
     /// R02-G22 Mycelium Architect (features 511–520, R02-G22-01…10): integrated at X-R02-G22 (2026-11-28). Snapshot
     /// schema 3 since feature 517 (R02-G22-07); its schema-1 and schema-2 examples are registered since feature 519

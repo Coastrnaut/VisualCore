@@ -48,7 +48,7 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 
 ## Phase 4: Story 4 — a registered candidate (P2)
 
-- [ ] T-R02G2303-006 [US4] Registration: `Catalog/registrations.json` (Q5), `build_catalog.py` (catalog and VisualCore
+- [X] T-R02G2303-006 [US4] Registration: `Catalog/registrations.json` (Q5), `build_catalog.py` (catalog and VisualCore — Verified 2026-11-28: run-check R02-G23-03/app-unit exit=0 (app build-for-testing and app unit tests on iOS 27.2); catalog-search exit=0 (CatalogSearch, RealCatalog, RegistryReport); packages-2 exit=0 (packages exit=1 was before the experience test target landed with T-005)
   fixtures), `project.yml` (two products) and `xcodegen generate`, `Apps/VisualCore/App/ExperienceRegistry.swift`
   (candidate, opening seed 0), `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (synthetic candidate
   `r02-g24.crystal-quarry`), `Packages/VisualCore/Tests/VisualCoreExperienceTests/RealCatalogTests.swift`,

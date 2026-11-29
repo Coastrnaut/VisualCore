@@ -196,7 +196,9 @@ enum CatalogFixture {
                                // Feature 503 (R02-G21-03); integrated at X-R02-G21.
                                "r02-g21.binary-gardens",
                                // Feature 513 (R02-G22-03); integrated at X-R02-G22.
-                               "r02-g22.mycelium-architect"],
+                               "r02-g22.mycelium-architect",
+                               // Feature 523 (R02-G23-03); a registered candidate until X-R02-G23.
+                               "r02-g23.erosion-painter"],
                 "the registrations of Catalog/registrations.json")
     }
 

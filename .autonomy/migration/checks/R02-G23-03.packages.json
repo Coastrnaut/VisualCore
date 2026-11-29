@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_experience_packages.py"
+  ],
+  "command": "python3 scripts/check_experience_packages.py",
+  "elapsed_seconds": 0.03,
+  "exit_code": 1,
+  "finished": "2026-11-29T00:04:50+00:00",
+  "gate": "R02-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-03.packages.log",
+  "log_sha256": "6f1ecdf2db84bbaa244d478e55d92273f47fc444eed1aa13fd3f69fe7fefa9d7",
+  "name": "packages",
+  "started": "2026-11-29T00:04:50+00:00",
+  "timed_out": false
+}
