@@ -14,7 +14,7 @@ ErosionPainter`.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2304-002 Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterViewOrbit.swift` (yaw ±60°, pitch −20° … +35°,
+- [X] T-R02G2304-002 Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterViewOrbit.swift` (yaw ±60°, pitch −20° … +35°, — Verified 2026-11-28: run-check R02-G23-04/host exit=0 (136 Swift Testing tests in 13 suites, 37 XCTest; orbit margin at 29 orbits x 7 aspects, 200 previews equal the kernel's, ghosts within budgets); iOS type-check of the experience passes
   re-fitted camera keeping the board, clouds and gauges with ≥ 5 % margin at aspects 0.4 … 2.5); edit
   `ErosionPainterSceneSnapshot.swift` (tool, preview, inspected cell, orbit as presentation state, never in the digest),
   `ErosionPainterSceneGeometry.swift` (dashed ghost streaks of the previewed final drainage, inspection ring, orbit

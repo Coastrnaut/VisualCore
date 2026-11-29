@@ -15,6 +15,17 @@
 // renderer never holds the kernel, so no drawing result can change the game (renderer purity). Lives in
 // `Core/Presentation/`, outside the kernel's source scans of features 521 and 522 (research R2). Modelled on
 // `MyceliumArchitectSceneSnapshot` (feature 513).
+//
+// Feature 524 (R02-G23-04) T-R02G2304-002 (FR-R02G2304-002, 003, 005, 006, 008, 013, 014; SC-R02G2304-003, 006;
+// clarifications Q2, Q3, Q4, Q5; research R3, R4, R5, R7) adds, presentation only: the tool (``ErosionPainterTool``:
+// raise, lower, spillway or rain, chosen by four panel buttons); the preview of a press or a cloud drag
+// (``ErosionPainterPreview``: the change as kernel actions — one action, or a clear then a rain — and either the
+// changed arrangement with the kernel's own report and verdict of it — the kernel's change rule
+// `ErosionPainterPlay.changed` applied to each action in turn and `ErosionPainterErosion.report`, never a second
+// implementation — or the kernel's first refusal in the order the play gives it: stage, then per action the change
+// rule and the budget); the inspected cell; and the view orbit (``ErosionPainterViewOrbit``). Every initialiser leaves
+// the tool at raise, no preview, no inspection and the authored orbit, so the drawing of R02-G23-03 is unchanged; none
+// of it enters the digest (the snapshot never does) and nothing is saved (snapshot schema 1).
 import Foundation
 import VisualCoreMath
 
@@ -157,6 +168,118 @@ public struct ErosionPainterTier: Sendable, Equatable, Hashable {
     }
 }
 
+/// The tool of the panel and the gestures (feature 524, clarification Q2): what a tap on a cell the tool acts on
+/// sends. Presentation only; never in the digest or the save.
+public enum ErosionPainterTool: String, Sendable, CaseIterable {
+    /// Raise an editable cell by 1 (`cell.raise`); the default.
+    case raise
+    /// Lower an editable cell by 1 (`cell.lower`).
+    case lower
+    /// Dig a spillway into an editable cell, −2 (`cell.spillway`).
+    case spillway
+    /// Place a cloud (`cell.rain`).
+    case rain
+
+    /// The adapter control the tool sends for a cell: `cell.raise`, `cell.lower`, `cell.spillway` or `cell.rain`.
+    public var controlID: String {
+        switch self {
+        case .raise: "cell.raise"
+        case .lower: "cell.lower"
+        case .spillway: "cell.spillway"
+        case .rain: "cell.rain"
+        }
+    }
+
+    /// Whether the tool changes terrain (raise, lower, spillway), so it acts on editable cells only.
+    public var isTerrain: Bool { self != .rain }
+
+    /// The kernel action of this tool on `cell`: `.raise`, `.lower`, `.spillway` or `.rain` of `cell`.
+    public func action(_ cell: ErosionPainterCell) -> ErosionPainterAction {
+        switch self {
+        case .raise: .raise(cell)
+        case .lower: .lower(cell)
+        case .spillway: .spillway(cell)
+        case .rain: .rain(cell)
+        }
+    }
+}
+
+/// The preview of one press or cloud drag (feature 524, clarification Q3, Q4): the change as kernel actions (one
+/// action, or a clear then a rain) and what the kernel makes of them — the changed arrangement with the kernel's report
+/// of it, or the kernel's first refusal. Presentation only; never in the digest, the snapshot's game state or the
+/// kernel.
+public struct ErosionPainterPreview: Sendable, Equatable {
+    /// What the kernel makes of the actions.
+    public enum Outcome: Sendable, Equatable {
+        /// The kernel accepts every action: the changed arrangement and the kernel's erosion report of it.
+        case accepted(arrangement: ErosionPainterArrangement, report: ErosionPainterReport)
+        /// The kernel refuses with this refusal (`.stage`, the change rule's `.action(reason)`, or `.budget`).
+        case refused(ErosionPainterError)
+    }
+
+    /// The actions previewed, in the order they would be sent (one action, or `.clearRain` then `.rain`).
+    public let actions: [ErosionPainterAction]
+    /// What the kernel makes of them.
+    public let outcome: Outcome
+
+    /// A preview of the given values (unchecked; ``of(_:level:arrangement:stage:actionsLeft:)`` computes one).
+    public init(actions: [ErosionPainterAction], outcome: Outcome) {
+        self.actions = actions
+        self.outcome = outcome
+    }
+
+    /// The previewed report; nil when refused.
+    public var report: ErosionPainterReport? {
+        if case .accepted(_, let report) = outcome { return report }
+        return nil
+    }
+
+    /// The previewed arrangement; nil when refused.
+    public var arrangement: ErosionPainterArrangement? {
+        if case .accepted(let arrangement, _) = outcome { return arrangement }
+        return nil
+    }
+
+    /// The kernel's refusal; nil when accepted.
+    public var refusal: ErosionPainterError? {
+        if case .refused(let error) = outcome { return error }
+        return nil
+    }
+
+    /// The predicted verdict: whether running the changed arrangement would win; nil when refused.
+    public var wins: Bool? { report?.wins }
+
+    /// The predicted failure of running the changed arrangement (nil when it would win or the change is refused).
+    public var failure: ErosionPainterFailure? { report?.failure }
+
+    /// The preview of `actions` from `arrangement` in `level` at `stage` with `actionsLeft` actions left, judged in the
+    /// order the play's `apply(_:expecting:)` judges arrangement actions sent one after the other: `.stage` outside
+    /// `playing`; then for action k (0, 1, …) the kernel's change rule (`ErosionPainterPlay.changed` on the arrangement
+    /// the earlier actions made: a cell off the board or not editable, the ceiling, the reserve, the floor, rain off a
+    /// rain site, on an outlet or a cloud, the cloud limit, nothing to clear; `.action("run")` for `.run`), then
+    /// `.budget` when no more than k actions are left (so a clear-then-rain pair needs two); then
+    /// `ErosionPainterErosion.report` of the arrangement after the last action. No actions previews the arrangement as
+    /// it is. Pure; the kernel is not changed.
+    public static func of(_ actions: [ErosionPainterAction], level: ErosionPainterLevel,
+                          arrangement: ErosionPainterArrangement, stage: ErosionPainterStage,
+                          actionsLeft: Int) -> ErosionPainterPreview {
+        guard stage == .playing else { return ErosionPainterPreview(actions: actions, outcome: .refused(.stage)) }
+        var next: ErosionPainterArrangement = arrangement
+        for (index, action) in actions.enumerated() {
+            do throws(ErosionPainterError) {
+                next = try ErosionPainterPlay.changed(level, next, by: action)
+            } catch {
+                return ErosionPainterPreview(actions: actions, outcome: .refused(error))
+            }
+            guard actionsLeft > index else {
+                return ErosionPainterPreview(actions: actions, outcome: .refused(.budget))
+            }
+        }
+        let report: ErosionPainterReport = ErosionPainterErosion.report(level, arrangement: next)
+        return ErosionPainterPreview(actions: actions, outcome: .accepted(arrangement: next, report: report))
+    }
+}
+
 /// An immutable copy of what the renderer may read (see the file header).
 public struct ErosionPainterSceneSnapshot: Sendable, Equatable {
     /// The side of the square every grid fills (clarification Q1).
@@ -201,6 +324,15 @@ public struct ErosionPainterSceneSnapshot: Sendable, Equatable {
     /// The ledger at the shown epoch: ground Σ shown heights, the report's reserve, the exported ground summed over
     /// epochs 1 … e.
     public let shownLedger: ErosionPainterLedger
+    /// The tool; raise from every initialiser (feature 524; presentation only; never in the digest).
+    public private(set) var tool: ErosionPainterTool = .raise
+    /// The previewed press or cloud drag; nil from every initialiser (feature 524; presentation only; never in the
+    /// digest).
+    public private(set) var preview: ErosionPainterPreview? = nil
+    /// The inspected cell; nil from every initialiser (feature 524; presentation only; never in the digest).
+    public private(set) var inspected: ErosionPainterCell? = nil
+    /// The view orbit; the authored view from every initialiser (feature 524; presentation only; never in the digest).
+    public private(set) var orbit: ErosionPainterViewOrbit = .authored
 
     /// A snapshot of `play` with epoch `shownEpoch` shown (clamped to 0 … the epochs run), at presentation time `time`
     /// (a non-finite or negative time becomes 0). Copies the play's report; never holds the kernel.
@@ -333,5 +465,58 @@ public struct ErosionPainterSceneSnapshot: Sendable, Equatable {
             if epoch.drains[cell.row][cell.column] == .pit && epoch.flow[cell.row][cell.column] > 0 { return false }
         }
         return true
+    }
+
+    // MARK: Presentation state (feature 524)
+
+    /// This snapshot with `tool` chosen (presentation only: nothing else changes).
+    public func choosing(_ tool: ErosionPainterTool) -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = self
+        copy.tool = tool
+        return copy
+    }
+
+    /// This snapshot with `actions` previewed: ``preview`` is
+    /// ``ErosionPainterPreview/of(_:level:arrangement:stage:actionsLeft:)`` of this snapshot's level, arrangement,
+    /// stage and actions left — the kernel's own judgement. Presentation only: nothing else changes.
+    public func previewing(_ actions: [ErosionPainterAction]) -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = self
+        copy.preview = ErosionPainterPreview.of(actions, level: level, arrangement: arrangement, stage: stage,
+                                                actionsLeft: actionsLeft)
+        return copy
+    }
+
+    /// This snapshot without a preview (presentation only).
+    public func clearingPreview() -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = self
+        copy.preview = nil
+        return copy
+    }
+
+    /// This snapshot with `cell` inspected (nil, or a cell off the board, clears the inspection); presentation only.
+    public func inspecting(_ cell: ErosionPainterCell?) -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = self
+        if let target = cell, level.contains(target) {
+            copy.inspected = target
+        } else {
+            copy.inspected = nil
+        }
+        return copy
+    }
+
+    /// This snapshot seen from `orbit` (clamped); presentation only.
+    public func orbiting(_ orbit: ErosionPainterViewOrbit) -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = self
+        copy.orbit = orbit.clamped()
+        return copy
+    }
+
+    /// This snapshot with the adapter's presentation state: `tool`, `preview` as given (the adapter computed it from
+    /// the same play), the inspected `cell` (off the board: none) and `orbit` (clamped).
+    func presenting(tool: ErosionPainterTool, preview: ErosionPainterPreview?, inspected cell: ErosionPainterCell?,
+                    orbit: ErosionPainterViewOrbit) -> ErosionPainterSceneSnapshot {
+        var copy: ErosionPainterSceneSnapshot = choosing(tool).inspecting(cell).orbiting(orbit)
+        copy.preview = preview
+        return copy
     }
 }

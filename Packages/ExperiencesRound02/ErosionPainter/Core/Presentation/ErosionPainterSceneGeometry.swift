@@ -79,6 +79,38 @@
 // tessellation and rims, the walls, the dash counts, the rain streaks, the particles and the glow: every element
 // centre is the same at every tier. Doubles are used for drawing only. Modelled on `MyceliumArchitectSceneGeometry`
 // (feature 513).
+//
+// Feature 524 (R02-G23-04) T-R02G2304-002 (FR-R02G2304-005, 006, 008, 013, 014; SC-R02G2304-003, 004, 006;
+// clarifications Q2, Q3, Q5; research R4, R6, R7) adds, presentation only and modelled on feature 514:
+//   * the player's view orbit (``ErosionPainterViewOrbit``, carried by the snapshot) and `camera(aspect:orbit:)`: the
+//     authored camera frame (eye, look-at point and up direction) is turned rigidly by the pitch about the authored
+//     right axis (+x) through the look-at point (positive raises the eye), then by the yaw about the vertical axis (+z)
+//     through the look-at point, so the camera always looks at (0, −0.2, 0.35); the field of view stays the authored
+//     one for the aspect and the eye moves along the turned view axis to the larger of the authored distance (≈ 3.38)
+//     and the distance at which every corner of the authored box lies inside the view with ``refitMargin`` per side, so
+//     everything inside the box (board and relief, clouds, gauge, pips, actions bars) keeps a margin of at least 5 % at
+//     every orbit within bounds and every aspect 0.4 … 2.5, and the eye stays in front of every corner. At the authored
+//     orbit it is `camera(aspect:)`, bit for bit;
+//   * the drawn eye (``drawnEye(_:)``): the solids emit their far triangles first as seen from the orbit's eye, and the
+//     backdrop stands perpendicular to the orbit's view axis, ``backdropDistance`` − the authored eye distance beyond
+//     the look-at point, enlarged so it fills the view of every orbit camera for the aspects 0.25 … 4
+//     (``backdropFrame(_:)``); at the authored orbit both are R02-G23-03's. The cells keep R02-G23-03's drawing order
+//     (``cellOrder(width:height:)``) at every orbit;
+//   * the ghost streaks of an accepted preview (``ghostStreaks(_:)``, clarification Q3): the previewed final drainage
+//     (every cell with flow above 0 in the previewed report's last epoch and a final drain toward a cell on the board
+//     or an outlet) as straight segments from the cell's centre to the receiver's centre (to the outlet edge for an
+//     outlet), each end ``ghostLift`` above the higher of the shown and the previewed final top there, cut into
+//     ``ghostDashes`` dashes (one on an outlet half) of duty ``ghostDuty`` (``ghostDashSegments(from:to:count:)``),
+//     each dash a water ribbon (value 0) ``ghostWidth``·s wide whose a_normal carries the ghost mark ``ghostMark`` in
+//     y ((±1, 1, 0); the board shader reads only x of a ribbon's a_normal, so it needs no new material or uniform) and
+//     whose a_uv.y runs 0 … 1 along the dash. The dashes are the non-colour cue; a refused preview draws nothing
+//     ghostly (the refusal is named in words by the presenter);
+//   * the inspection ring (FR-R02G2304-005, 013): a `pipHollow` ring of half ``inspectRing``·s ``inspectLift`` above
+//     the inspected cell's shown top.
+// The ghosts, then the ring, are drawn right after the terrain (before the first outlet, cloud or weather element),
+// so over every committed streak and top and under the outlets, the clouds and the gauges. Without a preview and an
+// inspection, at the authored orbit, every mesh is R02-G23-03's. The orbit, the tool, the preview and the inspection
+// are presentation only: never saved, never read by the rules.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -564,6 +596,28 @@ public enum ErosionPainterSceneGeometry {
     static let outletGlowRadius: Double = 0.2
     /// An outlet glow's centre inset from the board edge as a share of s.
     static let outletGlowInset: Double = 0.25
+    /// The margin per side in view coordinates an orbiting camera refits the authored box to (feature 524; equal to
+    /// ``fitMargin``, so the refit is continuous at the authored orbit).
+    public static let refitMargin: Double = 0.06
+    /// The width of a ghost streak's dashes as a share of s (feature 524).
+    public static let ghostWidth: Double = 0.08
+    /// How far above the higher of the shown and the previewed top a ghost streak runs (feature 524; above every
+    /// committed streak, pool and ring, 0.006 … 0.008).
+    public static let ghostLift: Double = 0.012
+    /// The dashes along one ghost streak between two cell centres (one along an outlet half) (feature 524).
+    public static let ghostDashes: Int = 2
+    /// The share of each dash's slot a ghost dash fills (feature 524).
+    public static let ghostDuty: Double = 0.55
+    /// The ghost mark: the y of a ghost ribbon's a_normal (committed ribbons carry 0) (feature 524).
+    public static let ghostMark: Double = 1
+    /// The half size of the inspection ring around the inspected cell as a share of s (feature 524).
+    public static let inspectRing: Double = 0.56
+    /// How far above the inspected cell's shown top its ring lies (feature 524).
+    public static let inspectLift: Double = 0.01
+    /// The aspects whose orbit cameras the orbit backdrop is sized for (feature 524; spans ``backdropAspects``).
+    static let orbitBackdropAspects: [Double] = [0.25, 0.4, 0.6, 0.8, 1, 1.25, 1.6, 2, 2.5, 3.2, 4]
+    /// The safety factor on the orbit backdrop's size (feature 524).
+    static let orbitBackdropSlack: Double = 1.1
 
     // MARK: Places (the CPU reference)
 
@@ -958,7 +1012,7 @@ public enum ErosionPainterSceneGeometry {
             list.append(E(kind: kind, index: counts[kind.rawValue], cell: cell, item: item, centre: centre))
             counts[kind.rawValue] += 1
         }
-        add(.backdrop, nil, 0, backdropCentre())
+        add(.backdrop, nil, 0, backdropFrame(snapshot.orbit).centre)
         add(.bedrock, nil, 0, gridCentre)
         let basin: Set<Cell> = Set(level.basin)
         let rain: Set<Cell> = Set(rainCells(snapshot).map { $0.cell })
@@ -1065,8 +1119,17 @@ public enum ErosionPainterSceneGeometry {
     public static func boardPart(_ snapshot: ErosionPainterSceneSnapshot,
                                  tier: ErosionPainterTier) -> ErosionPainterColouredMesh {
         var parts: Parts = Parts()
+        parts.eye = drawnEye(snapshot.orbit)
+        parts.forward = drawnForward(snapshot.orbit)
+        var overlays: Bool = false
         do {
             for element in paintOrder(snapshot) where element.kind != .glow {
+                // Feature 524: the ghost streaks and the inspection ring right after the terrain.
+                if !overlays && element.kind.rawValue >= ErosionPainterElement.Kind.outlet.rawValue {
+                    overlays = true
+                    try ghosts(&parts, snapshot)
+                    try inspection(&parts, snapshot)
+                }
                 try draw(element, into: &parts, snapshot, tier: tier)
             }
         } catch {
@@ -1117,7 +1180,7 @@ public enum ErosionPainterSceneGeometry {
         let c: SIMD3<Double> = element.centre
         switch element.kind {
         case .backdrop:
-            try backdrop(&parts)
+            try backdrop(&parts, orbit: snapshot.orbit)
         case .bedrock:
             try parts.plate(left: bedrockLow.x, right: bedrockHigh.x, low: bedrockLow.y, high: bedrockHigh.y, z: 0,
                             code: code(.bedrock))
@@ -1577,11 +1640,15 @@ public enum ErosionPainterSceneGeometry {
     }
 
     /// Draws the backdrop: a quad on the view axis at ``backdropDistance``, perpendicular to it (a_normal its plane
-    /// offsets, a_uv.y the height; colours the gradient at its bottom and top).
-    static func backdrop(_ parts: inout Parts) throws(MeshError) {
-        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
-        let half: SIMD2<Double> = backdropHalf()
-        let c: SIMD3<Double> = backdropCentre()
+    /// offsets, a_uv.y the height; colours the gradient at its bottom and top); for a non-authored `orbit` the quad of
+    /// ``backdropFrame(_:)`` (feature 524).
+    static func backdrop(_ parts: inout Parts, orbit: ErosionPainterViewOrbit = .authored) throws(MeshError) {
+        let frame: (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+                    half: SIMD2<Double>) = backdropFrame(orbit)
+        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) =
+            (forward: frame.forward, right: frame.right, up: frame.up)
+        let half: SIMD2<Double> = frame.half
+        let c: SIMD3<Double> = frame.centre
         let w: SIMD3<Double> = basis.right * half.x
         let h: SIMD3<Double> = basis.up * half.y
         let low: Vec4 = backdropColour(height: 0)
@@ -1683,6 +1750,239 @@ public enum ErosionPainterSceneGeometry {
         return SIMD2(p.x, p.y)
     }
 
+    // MARK: Orbit, ghosts and inspection (feature 524)
+
+    /// The camera for `orbit` (clamped, see ``ErosionPainterViewOrbit/clamped()``) and `aspect` (feature 524,
+    /// T-R02G2304-002; FR-R02G2304-008): the authored frame turned by the orbit (``orbitFrame(_:)``), the authored
+    /// field of view for the aspect, and the eye on the turned view axis at the larger of the authored distance
+    /// (≈ 3.38) and the distance at which every corner of the authored box lies inside the view with ``refitMargin``
+    /// per side, so everything inside the box keeps a margin of at least 5 % at every orbit and aspect 0.4 … 2.5; every
+    /// corner stays in front of the eye. The target is always the look-at point (the yaw pivot). Near half the nearest
+    /// corner's depth (at least 0.001), far 2 past the larger of the farthest corner's depth + 1 and the orbit
+    /// backdrop. At the authored orbit it is ``camera(aspect:)``, bit for bit. Presentation only; independent of the
+    /// snapshot, the tier and the time.
+    public static func camera(aspect: Double, orbit: ErosionPainterViewOrbit) -> ErosionPainterCamera {
+        let o: ErosionPainterViewOrbit = orbit.clamped()
+        guard o.yaw != 0 || o.pitch != 0 else { return camera(aspect: aspect) }
+        let a: Double = usableAspect(aspect)
+        let fovY: Double = camera(aspect: a).fovY
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(o)
+        let forward: SIMD3<Double> = -frame.back
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        let tanHalf: Double = tan(fovY / 2)
+        let limit: Double = 1 - 2 * refitMargin
+        var distance: Double = authoredDistance
+        for index in 0..<8 {
+            let r: SIMD3<Double> = corner(index) - frame.target
+            let along: Double = dot(r, forward)
+            let vertical: Double = abs(dot(r, up)) / (limit * tanHalf) - along
+            let horizontal: Double = abs(dot(r, right)) / (limit * tanHalf * a) - along
+            distance = max(distance, vertical, horizontal)
+        }
+        let eyePoint: SIMD3<Double> = frame.target + frame.back * distance
+        var nearest: Double = Double.infinity
+        var farthest: Double = 0
+        for index in 0..<8 {
+            let depth: Double = dot(corner(index) - eyePoint, forward)
+            nearest = min(nearest, depth)
+            farthest = max(farthest, depth)
+        }
+        let near: Double = max(nearest * 0.5, 1e-3)
+        let far: Double = max(farthest + 1, distance + orbitBackdropOffset) + 2
+        let view: Mat4 = Mat4.lookAt(eye: vec(eyePoint), target: vec(frame.target), up: vec(up))
+        let projection: Mat4 = Mat4.perspective(fovY: fovY, aspect: a, near: near, far: far)
+        return ErosionPainterCamera(eye: eyePoint, target: frame.target, fovY: fovY, aspect: a, near: near, far: far,
+                                    view: view, projection: projection, viewProjection: projection * view)
+    }
+
+    /// The authored distance from the eye to the look-at point, |(0, −2.1, 2.65)| ≈ 3.38 (feature 524).
+    static var authoredDistance: Double {
+        let d: SIMD3<Double> = eye - lookAt
+        return dot(d, d).squareRoot()
+    }
+
+    /// How far beyond the look-at point an orbit's backdrop stands along the view axis: ``backdropDistance`` − the
+    /// authored distance (≈ 4.62; the authored backdrop's offset) (feature 524).
+    static var orbitBackdropOffset: Double { backdropDistance - authoredDistance }
+
+    /// `v` turned by `angle` radians about +x (the authored right axis), counter-clockwise seen from +x.
+    static func pitched(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x, v.y * c - v.z * s, v.y * s + v.z * c)
+    }
+
+    /// `v` turned by `angle` radians about +z, counter-clockwise seen from above.
+    static func yawed(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x * c - v.y * s, v.x * s + v.y * c, v.z)
+    }
+
+    /// The frame of `orbit` (clamped; feature 524): the look-at point, the unit direction from it back towards the eye
+    /// and the unit up direction. The authored frame (back along (0, −2.1, 2.65), up ``viewBasis()``'s) is turned
+    /// rigidly by −pitch about +x (so a positive pitch raises the eye; the frame never rolls, even with the eye near
+    /// the vertical at pitch +35°), then by the yaw about +z; the look-at point is the pivot and stays put.
+    static func orbitFrame(_ orbit: ErosionPainterViewOrbit)
+        -> (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) {
+        let o: ErosionPainterViewOrbit = orbit.clamped()
+        let back0: SIMD3<Double> = unit(eye - lookAt)
+        let up0: SIMD3<Double> = viewBasis().up
+        let back1: SIMD3<Double> = pitched(back0, -o.pitch)
+        let up1: SIMD3<Double> = pitched(up0, -o.pitch)
+        return (target: lookAt, back: unit(yawed(back1, o.yaw)), up: unit(yawed(up1, o.yaw)))
+    }
+
+    /// `camera`'s unit forward, right and up vectors, read from its view matrix (feature 524): for the authored camera
+    /// those of ``viewBasis()`` within rounding.
+    public static func viewBasis(_ camera: ErosionPainterCamera)
+        -> (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) {
+        let v: Mat4 = camera.view
+        let right: SIMD3<Double> = SIMD3(v.c0.x, v.c1.x, v.c2.x)
+        let up: SIMD3<Double> = SIMD3(v.c0.y, v.c1.y, v.c2.y)
+        let forward: SIMD3<Double> = SIMD3(-v.c0.z, -v.c1.z, -v.c2.z)
+        return (forward: forward, right: right, up: up)
+    }
+
+    /// The eye the board mesh is built for (feature 524): ``eye`` at the authored orbit, else the eye of the orbit's
+    /// camera at aspect 1 (an orbit camera's eye moves only along its view axis with the aspect, so the far-first
+    /// emission of the solids is the same for every aspect but in extreme cases).
+    public static func drawnEye(_ orbit: ErosionPainterViewOrbit) -> SIMD3<Double> {
+        guard !orbit.isAuthored else { return eye }
+        return camera(aspect: 1, orbit: orbit).eye
+    }
+
+    /// The view axis the board mesh is built for (feature 524): ``viewBasis()``'s forward at the authored orbit, else
+    /// the orbit frame's forward (the unit direction from the eye to the look-at point).
+    static func drawnForward(_ orbit: ErosionPainterViewOrbit) -> SIMD3<Double> {
+        guard !orbit.isAuthored else { return viewBasis().forward }
+        return -orbitFrame(orbit).back
+    }
+
+    /// The backdrop quad of `orbit` (feature 524): its centre, the view axis it is perpendicular to, its right and up
+    /// directions and its half size. At the authored orbit R02-G23-03's (``backdropCentre()``, ``viewBasis()``,
+    /// ``backdropHalf()``); otherwise centred ``orbitBackdropOffset`` beyond the look-at point on the orbit's view
+    /// axis, with ``backdropHalf()`` scaled by the largest (eye distance + offset) / ``backdropDistance`` of the
+    /// orbit's cameras at ``orbitBackdropAspects`` and by ``orbitBackdropSlack``, so it fills the view of every orbit
+    /// camera.
+    static func backdropFrame(_ orbit: ErosionPainterViewOrbit)
+        -> (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+            half: SIMD2<Double>) {
+        guard !orbit.isAuthored else {
+            let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
+            return (centre: backdropCentre(), forward: basis.forward, right: basis.right, up: basis.up,
+                    half: backdropHalf())
+        }
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(orbit)
+        let forward: SIMD3<Double> = -frame.back
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        var scale: Double = 1
+        for aspect in orbitBackdropAspects {
+            let view: ErosionPainterCamera = camera(aspect: aspect, orbit: orbit)
+            let d: SIMD3<Double> = view.eye - view.target
+            scale = max(scale, (dot(d, d).squareRoot() + orbitBackdropOffset) / backdropDistance)
+        }
+        let half: SIMD2<Double> = backdropHalf() * (scale * orbitBackdropSlack)
+        return (centre: frame.target + forward * orbitBackdropOffset, forward: forward, right: right, up: up,
+                half: half)
+    }
+
+    /// The backdrop's centre seen from `orbit` (feature 524): ``backdropFrame(_:)``'s centre; ``backdropCentre()`` at
+    /// the authored orbit.
+    public static func backdropCentre(orbit: ErosionPainterViewOrbit) -> SIMD3<Double> {
+        backdropFrame(orbit).centre
+    }
+
+    /// The point a ghost streak passes over `cell` (feature 524): the cell's centre at ``ghostLift`` above the higher
+    /// of its shown top and its top at the previewed final height in `report`.
+    static func ghostPoint(_ cell: Cell, _ report: ErosionPainterReport, _ snapshot: Snapshot) -> SIMD3<Double> {
+        let c: SIMD3<Double> = centre(cell, snapshot)
+        let shown: Double = shownZ(cell, snapshot) ?? heightBase
+        var previewed: Double = shown
+        if report.finalHeights.indices.contains(cell.row),
+           report.finalHeights[cell.row].indices.contains(cell.column) {
+            previewed = topZ(report.finalHeights[cell.row][cell.column], floor: snapshot.level.floor)
+        }
+        return SIMD3(c.x, c.y, max(shown, previewed) + ghostLift)
+    }
+
+    /// The ghost streaks of `snapshot`'s preview (feature 524, clarification Q3): for an accepted preview, in cell
+    /// drawing order, every cell with flow above 0 in the previewed report's last epoch whose final drain leads to a
+    /// cell on the board (the segment between the two ``ghostPoint(_:_:_:)``s) or to an outlet (from its ghost point
+    /// half a cell to the outlet edge, `outlet` true); empty without a preview, for a refused one or for a report
+    /// without epochs.
+    static func ghostStreaks(_ snapshot: Snapshot)
+        -> [(from: SIMD3<Double>, to: SIMD3<Double>, outlet: Bool)] {
+        guard let report = snapshot.preview?.report, let last = report.epochs.last else { return [] }
+        let level: ErosionPainterLevel = snapshot.level
+        let s: Double = snapshot.fitScale
+        var streaks: [(from: SIMD3<Double>, to: SIMD3<Double>, outlet: Bool)] = []
+        for cell in cellOrder(width: level.width, height: level.height) {
+            guard last.flow.indices.contains(cell.row), last.flow[cell.row].indices.contains(cell.column),
+                  last.flow[cell.row][cell.column] > 0, report.finalDrains.indices.contains(cell.row),
+                  report.finalDrains[cell.row].indices.contains(cell.column) else { continue }
+            let from: SIMD3<Double> = ghostPoint(cell, report, snapshot)
+            switch report.finalDrains[cell.row][cell.column] {
+            case .toward(let direction):
+                let receiver: Cell = cell.moved(direction)
+                guard level.contains(receiver) else { continue }
+                streaks.append((from: from, to: ghostPoint(receiver, report, snapshot), outlet: false))
+            case .outlet:
+                let to: SIMD3<Double> = from + planeDirection(outletEdge(cell, snapshot)) * (0.5 * s)
+                streaks.append((from: from, to: to, outlet: true))
+            case .pit:
+                continue
+            }
+        }
+        return streaks
+    }
+
+    /// The `count` dashes (at least 1) of a ghost streak from `a` to `b` (feature 524): dash k spans the shares
+    /// (k + (1 − duty) / 2) / n … (k + (1 + duty) / 2) / n of the segment, duty ``ghostDuty``.
+    static func ghostDashSegments(from a: SIMD3<Double>, to b: SIMD3<Double>, count: Int)
+        -> [(from: SIMD3<Double>, to: SIMD3<Double>)] {
+        let n: Int = max(count, 1)
+        var dashes: [(from: SIMD3<Double>, to: SIMD3<Double>)] = []
+        for k in 0..<n {
+            let t0: Double = (Double(k) + (1 - ghostDuty) / 2) / Double(n)
+            let t1: Double = (Double(k) + (1 + ghostDuty) / 2) / Double(n)
+            dashes.append((from: a + (b - a) * t0, to: a + (b - a) * t1))
+        }
+        return dashes
+    }
+
+    /// Draws the ghost streaks of `snapshot`'s accepted preview (feature 524): each dash a water ribbon (value 0)
+    /// ``ghostWidth``·s wide, facing up, a_normal (−1, ``ghostMark``, 0) on its left edge and (1, ``ghostMark``, 0) on
+    /// its right, a_uv.y 0 at its start and 1 at its end; ``ghostDashes`` dashes per streak between two cells, one on
+    /// an outlet half; nothing without a preview or for a refused one.
+    static func ghosts(_ parts: inout Parts, _ snapshot: Snapshot) throws(MeshError) {
+        let width: Double = ghostWidth * snapshot.fitScale
+        let value: Double = code(.water)
+        let left: SIMD3<Double> = SIMD3(-1, ghostMark, 0)
+        let right: SIMD3<Double> = SIMD3(1, ghostMark, 0)
+        for streak in ghostStreaks(snapshot) {
+            let run: SIMD3<Double> = streak.to - streak.from
+            let across: SIMD3<Double> = SIMD3(-run.y, run.x, 0)
+            guard length(across) > 0 else { continue }
+            let h: SIMD3<Double> = unit(across) * (width / 2)
+            for dash in ghostDashSegments(from: streak.from, to: streak.to, count: streak.outlet ? 1 : ghostDashes) {
+                try parts.quad([dash.from - h, dash.to - h, dash.to + h, dash.from + h], code: value,
+                               local: [0, 1, 1, 0], normals: [left, left, right, right])
+            }
+        }
+    }
+
+    /// Draws the inspection ring (feature 524): a `pipHollow` ring of half ``inspectRing``·s ``inspectLift`` above the
+    /// inspected cell's shown top; nothing without an inspection or for a cell off the board.
+    static func inspection(_ parts: inout Parts, _ snapshot: Snapshot) throws(MeshError) {
+        guard let cell = snapshot.inspected, snapshot.level.contains(cell) else { return }
+        let half: Double = inspectRing * snapshot.fitScale
+        try parts.flatQuad(centre: topCentre(cell, snapshot) + SIMD3(0, 0, inspectLift), half: SIMD2(half, half),
+                           code: code(.pipHollow))
+    }
+
     // MARK: Building
 
     /// `a` mixed toward `b` by `t` (clamped to 0 … 1; non-finite as 0), alpha 1.
@@ -1763,13 +2063,15 @@ public enum ErosionPainterSceneGeometry {
         /// from the side its mean normal points to.
         func emit(into parts: inout Parts) throws(MeshError) {
             typealias G = ErosionPainterSceneGeometry
-            let forward: SIMD3<Double> = G.viewBasis().forward
+            // Feature 524: the drawn eye and view axis of the snapshot's orbit (the authored ones by default).
+            let forward: SIMD3<Double> = parts.forward
+            let eye: SIMD3<Double> = parts.eye
             var keyed: [(index: Int, back: Bool, depth: Double)] = []
             for (index, t) in triangles.enumerated() {
                 let outward: SIMD3<Double> = vertices[t.x].n + vertices[t.y].n + vertices[t.z].n
                 let middle: SIMD3<Double> = (vertices[t.x].p + vertices[t.y].p + vertices[t.z].p) / 3
-                let back: Bool = G.dot(outward, G.eye - middle) <= 0
-                keyed.append((index, back, G.dot(middle - G.eye, forward)))
+                let back: Bool = G.dot(outward, eye - middle) <= 0
+                keyed.append((index, back, G.dot(middle - eye, forward)))
             }
             keyed.sort { a, b in
                 if a.back != b.back { return a.back }
@@ -1795,6 +2097,12 @@ public enum ErosionPainterSceneGeometry {
         var builder: MeshBuilder = MeshBuilder()
         /// One colour per welded vertex.
         var colours: [Vec4] = []
+        /// The eye the solids are emitted for, far triangles first (feature 524: ``drawnEye(_:)`` of the snapshot's
+        /// orbit; the authored eye by default).
+        var eye: SIMD3<Double> = ErosionPainterSceneGeometry.eye
+        /// The view axis the solids are sorted along (feature 524: ``drawnForward(_:)`` of the snapshot's orbit; the
+        /// authored one by default).
+        var forward: SIMD3<Double> = ErosionPainterSceneGeometry.viewBasis().forward
         /// The side flats face: up.
         static let up: SIMD3<Double> = SIMD3(0, 0, 1)
         /// The zero vector.

@@ -53,6 +53,16 @@
 // and no budget may rise); `qualityTiers` is their count and the profile's level names are `ErosionPainterTier.all`'s
 // names (`level-0`, `level-1`, `level-2`). Host tier `t` draws `ErosionPainterTier.of(t)`. Outcome: `won` or `failed`
 // while the play is in that stage, else nil. Rules use integers only.
+//
+// Feature 524 (R02-G23-04) T-R02G2304-002 (FR-R02G2304-002, 003, 005, 006, 008, 014; SC-R02G2304-003, 006;
+// clarifications Q2, Q3, Q4, Q5; research R4, R5, R7): the core also holds the presentation state of the gestures and
+// the panel — the tool (raise by default), the preview (``ErosionPainterPreview``, computed by the kernel's change rule
+// and erosion), the inspected cell and the view orbit — never in the digest, the snapshot payload or `==`, and carried
+// into `snapshot(time:)`. ``previewReport(_:)`` gives the kernel's report of the arrangement one action or a
+// clear-then-rain pair would make, or the first refusal, without changing anything. The tool, the preview, the
+// inspection and the orbit return to their defaults at an opening, at `level.next`, at `reset()` and at restore (with
+// the shown epoch at the epochs run, as before); every other accepted action but `erosion.show` clears the preview
+// (its arrangement is gone), keeping the tool, the inspection and the orbit. The snapshot schema stays 1.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
@@ -112,6 +122,14 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
     /// The host quality tier (0 = level-0, the best, … 2, clamped); presentation only — not in the digest, the snapshot
     /// or `==`.
     public private(set) var qualityTier = 0
+    /// The tool (feature 524); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var tool: ErosionPainterTool = .raise
+    /// The previewed change (feature 524); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var preview: ErosionPainterPreview? = nil
+    /// The inspected cell (feature 524); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var inspected: ErosionPainterCell? = nil
+    /// The view orbit, clamped (feature 524); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var orbit: ErosionPainterViewOrbit = .authored
 
     /// A state playing `play` of level `levelNumber` with the epochs run shown, whose reset returns to `openingPlay` of
     /// `openingNumber`.
@@ -204,6 +222,7 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
     /// negative time becomes 0). Reads only; the state and its digest do not change.
     public func snapshot(time: Double) -> ErosionPainterSceneSnapshot {
         ErosionPainterSceneSnapshot(play: play, shownEpoch: shownEpoch, levelNumber: levelNumber, time: time)
+            .presenting(tool: tool, preview: preview, inspected: inspected, orbit: orbit)
     }
 
     /// The snapshot the renderer reads at presentation time 0 (``snapshot(time:)``); the presenter supplies its own
@@ -212,6 +231,68 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
 
     /// The tier the host quality tier draws: `ErosionPainterTier.of(qualityTier)` (both ordered richest first).
     public var renderTier: ErosionPainterTier { ErosionPainterTier.of(qualityTier) }
+
+    // MARK: Presentation state (feature 524)
+
+    /// The kernel's erosion report of the arrangement `actions` would make applied in turn (one action, or a clear
+    /// then a rain), or the first refusal the play would give them, in the play's order (`.stage` outside `playing`;
+    /// per action the change rule `ErosionPainterPlay.changed`, then `.budget` when fewer actions are left than it
+    /// previews), through ``ErosionPainterPreview/of(_:level:arrangement:stage:actionsLeft:)`` —
+    /// `ErosionPainterPlay.changed` and `ErosionPainterErosion.report`, never a second implementation. Reads only: the
+    /// state, its digest and the preview do not change.
+    public func previewReport(_ actions: [ErosionPainterAction]) -> Result<ErosionPainterReport, ErosionPainterError> {
+        let previewed: ErosionPainterPreview = ErosionPainterPreview.of(
+            actions, level: play.level, arrangement: play.arrangement, stage: play.stage,
+            actionsLeft: play.actionsLeft)
+        switch previewed.outcome {
+        case .accepted(_, let report): return .success(report)
+        case .refused(let error): return .failure(error)
+        }
+    }
+
+    /// Chooses `tool`; the state and its digest do not change.
+    public mutating func setTool(_ tool: ErosionPainterTool) {
+        self.tool = tool
+    }
+
+    /// Previews `actions` (``ErosionPainterPreview/of(_:level:arrangement:stage:actionsLeft:)`` of the play); the
+    /// state and its digest do not change.
+    public mutating func setPreview(_ actions: [ErosionPainterAction]) {
+        preview = ErosionPainterPreview.of(actions, level: play.level, arrangement: play.arrangement,
+                                           stage: play.stage, actionsLeft: play.actionsLeft)
+    }
+
+    /// Clears the preview; the state and its digest do not change.
+    public mutating func clearPreview() {
+        preview = nil
+    }
+
+    /// Inspects `cell` (nil, or a cell off the board, clears the inspection); the state and its digest do not change.
+    public mutating func inspect(_ cell: ErosionPainterCell?) {
+        if let target = cell, play.level.contains(target) {
+            inspected = target
+        } else {
+            inspected = nil
+        }
+    }
+
+    /// Sets the view orbit (clamped); the state and its digest do not change.
+    public mutating func setOrbit(_ orbit: ErosionPainterViewOrbit) {
+        self.orbit = orbit.clamped()
+    }
+
+    /// Returns to the authored view; the state and its digest do not change.
+    public mutating func resetView() {
+        orbit = .authored
+    }
+
+    /// The tool, the preview, the inspection and the orbit back to their defaults (an opening, `level.next`, reset).
+    mutating func resetPresentation() {
+        tool = .raise
+        preview = nil
+        inspected = nil
+        orbit = .authored
+    }
 
     // MARK: Quality
 
@@ -239,7 +320,8 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number and the play (not the shown epoch, the quality tier or the opening level).
+    /// Equal states: the level number and the play (not the shown epoch, the quality tier, the opening level or the
+    /// presentation state of feature 524).
     public static func == (lhs: ErosionPainterExperienceCore, rhs: ErosionPainterExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play
     }
@@ -345,13 +427,15 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
                     let fresh: ErosionPainterPlay = try Self.freshPlay(of: try Self.level(number: next))
                     levelNumber = next
                     play = fresh
+                    resetPresentation()
                 }
             }
         } catch {
             return .rejected(.rule(code: error.reasonCode))
         }
-        // Every accepted action but `erosion.show` shows the epochs run again.
+        // Every accepted action but `erosion.show` shows the epochs run again, and its preview is gone.
         shownEpoch = play.report.epochs.count
+        preview = nil
         return .accepted
     }
 
@@ -361,12 +445,13 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         return Int(value)
     }
 
-    /// Back to the opening state the seed chose with the epochs run shown; the quality tier, which is not state, is
-    /// kept.
+    /// Back to the opening state the seed chose with the epochs run shown and the presentation state at its defaults
+    /// (feature 524); the quality tier, which is not state, is kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = openingPlay
         shownEpoch = play.report.epochs.count
+        resetPresentation()
     }
 
     /// `won` or `failed` while the play is in that stage; nil otherwise.
