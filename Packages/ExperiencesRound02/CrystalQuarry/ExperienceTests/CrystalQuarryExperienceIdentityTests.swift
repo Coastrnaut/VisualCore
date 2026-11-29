@@ -10,6 +10,8 @@
 // inside the level's ranges; and a refused action is named in words with or without the engine's `action.rule.`
 // prefix. iOS only, as the target. Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): fifteen declared
 // actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added) and schema 2.
+// Feature 537 (R02-G24-07) T-R02G2407-003 (clarification Q5): nineteen declared actions (`replay.start`, `replay.step`,
+// `replay.stop`, `settings.sound` added) and schema 3.
 #if os(iOS)
 import CrystalQuarryCore
 @testable import CrystalQuarryExperience
@@ -27,12 +29,12 @@ import VisualCoreExperienceHost
         #expect(CrystalQuarryExperienceCore.experienceID == "r02-g24.crystal-quarry")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 2 (feature 535), three tiers, the five-colour
+    /// The registration's content facts: 100 certified levels, schema 3 (feature 537), three tiers, the five-colour
     /// palette.
     @Test func theRegistrationFactsHold() {
         #expect(CrystalQuarryExperienceCore.levelNumbers == 1...100)
         #expect(CrystalQuarryExperienceCore.certifiedCandidates.count == 100)
-        #expect(CrystalQuarryExperienceCore.schemaVersion == 2)
+        #expect(CrystalQuarryExperienceCore.schemaVersion == 3)
         var names: [String] = []
         for level in CrystalQuarryExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -47,7 +49,8 @@ import VisualCoreExperienceHost
         #expect(ids == CrystalQuarryExperienceCore.actionIDs)
         #expect(ids == ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift", "cell.unlift",
                         "quarry.commit", "play.undo", "play.redo", "level.next", "level.select", "mode.daily",
-                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"])
     }
 
     /// The presenter's quality levels are as many as the Core's `qualityTiers` and equal the names of its

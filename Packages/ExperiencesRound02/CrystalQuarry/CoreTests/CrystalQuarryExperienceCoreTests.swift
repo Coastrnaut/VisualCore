@@ -17,6 +17,13 @@
 // `ErosionPainterExperienceCoreTests` (feature 523). Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): schema
 // 2 `{level, mode, progress, records, tutorial}` and digest v2, fifteen controls, `level.next` to the next open level
 // (no wrap; `r02-g24.locked` when none); the progression itself is tested in `CrystalQuarryProgressionCoreTests`.
+// Feature 537 (R02-G24-07) T-R02G2407-003 (clarification Q5): schema 3 `{level, mode, progress, records, sound,
+// tutorial}` and digest v3, nineteen controls; a win records its winning trace (digested); the replay controls and
+// their codes (`r02-g24.no-replay`, `r02-g24.replay-end`, `r02-g24.replay`), the hint empty and only `tutorial.dismiss`
+// and `settings.sound` allowed beside them during replay; a replay saved mid-way restores while a changed, reordered,
+// rotate-, unsplit-, unlift- or undo-carrying one is refused `damaged`; reconciliation on restore (dropped results
+// counted, never digested or compared, a replay whose result is gone back to campaign or the frontier); the sound
+// setting (saved and compared, not digested); migrations 2 → 3 and 1 → 3. Seed 5_370.
 import Foundation
 @testable import CrystalQuarryCore
 import Testing
@@ -90,15 +97,22 @@ private let builtManifest: ScenarioManifest = CrystalQuarryExperienceCore.manife
         return core
     }
 
-    @Test func theFifteenControlsAreDeclaredWithTheirRanges() {
+    @Test func theNineteenControlsAreDeclaredWithTheirRanges() {
         var ids: [String] = []
         for control in Core.controls { ids.append(control.id) }
-        #expect(ids == Core.actionIDs && ids.count == 15)
+        #expect(ids == Core.actionIDs && ids.count == 19)
         #expect(ids == ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift", "cell.unlift",
                         "quarry.commit", "play.undo", "play.redo", "level.next", "level.select", "mode.daily",
-                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
-        #expect(Core.experienceID == "r02-g24.crystal-quarry" && Core.schemaVersion == 2)
-        #expect(Core.digestDomain == "r02-g24.crystal-quarry.v2")
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"])
+        #expect(Core.experienceID == "r02-g24.crystal-quarry" && Core.schemaVersion == 3)
+        #expect(Core.digestDomain == "r02-g24.crystal-quarry.v3")
+        #expect(CrystalQuarryExperienceRule.noReplay == "r02-g24.no-replay")
+        #expect(CrystalQuarryExperienceRule.replayEnd == "r02-g24.replay-end")
+        #expect(CrystalQuarryExperienceRule.replay == "r02-g24.replay")
+        #expect(Core.soundRange == 0...1)
+        #expect(Core.replayControls == ["replay.start", "replay.step", "replay.stop", "tutorial.dismiss",
+                                        "settings.sound"])
         #expect(CrystalQuarryExperienceRule.notWhole == "r02-g24.not-whole")
         #expect(CrystalQuarryExperienceRule.plane == "r02-g24.plane")
         #expect(Core.columnRange == 0...11 && Core.rowRange == 0...9 && Core.planeRange == 0...15)
@@ -109,8 +123,10 @@ private let builtManifest: ScenarioManifest = CrystalQuarryExperienceCore.manife
                 #expect(control.ranges == [0...11, 0...9], "\(control.id)")
             case "plane.select":
                 #expect(control.ranges == [0...15], "\(control.id)")
-            case "level.select":
+            case "level.select", "replay.start":
                 #expect(control.ranges == [1...100], "\(control.id)")
+            case "settings.sound":
+                #expect(control.ranges == [0...1], "\(control.id)")
             case "mode.daily":
                 #expect(control.ranges == [1...9999, 1...12, 1...31], "\(control.id)")
             default:
@@ -478,7 +494,8 @@ private let builtManifest: ScenarioManifest = CrystalQuarryExperienceCore.manife
         #expect(edge == CrystalQuarryEdge(a: Cell(column: 0, row: 0), b: Cell(column: 1, row: 0)))
     }
 
-    /// The fields of a schema-2 payload after its level number: campaign mode, level 1 open, no records (feature 535).
+    /// The fields of a schema-3 payload after its level number: campaign mode, level 1 open, no records (feature 535;
+    /// the sound key absent reads as off, feature 537).
     static let restOfPayload: String = ",\"mode\":{\"mode\":\"campaign\"},"
         + "\"progress\":{\"frontier\":1,\"solved\":[]},\"records\":[]}"
 
@@ -490,7 +507,7 @@ private let builtManifest: ScenarioManifest = CrystalQuarryExperienceCore.manife
         core = Self.accepted(core, "plane.select", [1])
         let payload: Data = try core.snapshotPayload()
         let object: [String: Any] = try #require(try JSONSerialization.jsonObject(with: payload) as? [String: Any])
-        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "tutorial"])
+        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "sound", "tutorial"])
         let restored: Core = try Core.restore(payload: payload, seed: Self.seed)
         let restoredDigest: String = try digest(of: restored)
         let savedDigest: String = try digest(of: core)
@@ -526,6 +543,370 @@ private let builtManifest: ScenarioManifest = CrystalQuarryExperienceCore.manife
         let failed: Core = Self.accepted(opening, "quarry.commit")
         let backFailed: Core = try Core.restore(payload: try failed.snapshotPayload(), seed: 0)
         #expect(backFailed == failed && backFailed.outcome?.code == Core.failedCode)
+    }
+
+    // MARK: Feature 537 — traces, replay, reconciliation on restore, the sound setting, migrations 1 → 3 and 2 → 3
+
+    /// The seed of feature 537's tests (restores and resets).
+    static let replaySeed: UInt64 = 5_370
+
+    /// `core` after the certified plan of its level and the commit (a win).
+    static func won(_ core: Core) -> Core {
+        var next: Core = core
+        let steps: [CrystalQuarryAction] = Core.certifiedActions(core.levelNumber) + [.commit]
+        for step in steps { next = accepted(next, step) }
+        #expect(next.play.stage == .won, "level \(core.levelNumber) won")
+        return next
+    }
+
+    /// Level 1's opening after a lift of its first node's piece, undone (a detour the trace leaves out; 1 action).
+    static func detoured() throws -> Core {
+        let opening: Core = try core(1)
+        let node: Cell = opening.play.level.nodes[0].cell
+        return accepted(accepted(opening, "cell.lift", values(node)), "play.undo")
+    }
+
+    /// Level 1's winning trace: the certified split and lift of piece (2, 0), then the commit.
+    static let levelOneTrace: [CrystalQuarryAction] = [.split(Cell(column: 2, row: 0)), .lift(Cell(column: 2, row: 0)),
+                                                       .commit]
+
+    /// The JSON object of `core`'s snapshot payload.
+    static func object(_ core: Core) throws -> [String: Any] {
+        try #require(try JSONSerialization.jsonObject(with: core.snapshotPayload()) as? [String: Any])
+    }
+
+    /// The sorted JSON data of `object`.
+    static func data(_ object: [String: Any]) throws -> Data {
+        try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+    }
+
+    /// `object` in mode `replay(level)`.
+    static func inReplay(_ object: [String: Any], level: Int) -> [String: Any] {
+        var changed: [String: Any] = object
+        changed["mode"] = ["level": level, "mode": "replay"] as [String: Any]
+        return changed
+    }
+
+    /// `object` with the saved result of `level` changed by `fields` (a key mapped to NSNull is removed).
+    static func withResult(_ object: [String: Any], level: Int, fields: [String: Any]) throws -> [String: Any] {
+        var progress: [String: Any] = try #require(object["progress"] as? [String: Any])
+        let solved: [Any] = try #require(progress["solved"] as? [Any])
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any], result["level"] as? Int == level else {
+                entries.append(entry)
+                continue
+            }
+            for (key, value) in fields {
+                if value is NSNull { result[key] = nil } else { result[key] = value }
+            }
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var changed: [String: Any] = object
+        changed["progress"] = progress
+        return changed
+    }
+
+    /// `object` with one more saved result `result` (level, actions spent and stars, no trace).
+    static func addingResult(_ object: [String: Any], _ result: [String: Any]) throws -> [String: Any] {
+        var progress: [String: Any] = try #require(object["progress"] as? [String: Any])
+        var solved: [Any] = try #require(progress["solved"] as? [Any])
+        solved.append(result)
+        progress["solved"] = solved
+        var changed: [String: Any] = object
+        changed["progress"] = progress
+        return changed
+    }
+
+    /// `object` with the frontier `frontier`.
+    static func withFrontier(_ object: [String: Any], _ frontier: Int) throws -> [String: Any] {
+        var progress: [String: Any] = try #require(object["progress"] as? [String: Any])
+        progress["frontier"] = frontier
+        var changed: [String: Any] = object
+        changed["progress"] = progress
+        return changed
+    }
+
+    @Test func aWinRecordsItsWinningTraceAndTheDigestCoversIt() throws {
+        // Level 1: a lift made and undone, then the certified split, lift and commit: actions spent 3 (2 stars), the
+        // trace the plan alone.
+        let core: Core = Self.won(try Self.detoured())
+        let result: CrystalQuarryProgress.Result = try #require(core.progress.solved[1])
+        #expect(result.trace == Self.levelOneTrace && result.verified)
+        #expect(result.actionsSpent == 3 && result.stars == 2)
+        #expect(CrystalQuarryReconciliation.verifies(level: 1, result: result))
+        #expect(result.trace == CrystalQuarryReconciliation.winningTrace(core.play))
+        #expect(core.canReplay(level: 1) && !core.canReplay(level: 2) && !core.isReplaying)
+        #expect(core.replayPosition == 0 && core.replayLength == 0)
+        // The digest covers the trace: the same progress without it digests differently.
+        let untraced: [String: Any] = try Self.withResult(try Self.object(core), level: 1,
+                                                          fields: ["trace": NSNull(), "verified": NSNull()])
+        let plain: Core = try Core.restore(payload: try Self.data(untraced), seed: Self.replaySeed)
+        #expect(plain.progress.solved[1] == CrystalQuarryProgress.Result(actionsSpent: 3, stars: 2))
+        #expect(!plain.canReplay(level: 1) && plain.reconciliationDropped == 0 && plain != core)
+        #expect(try digest(of: plain) != digest(of: core))
+        // A practice win records nothing.
+        let practice: Core = Self.won(Self.accepted(try Self.core(1), "mode.practice"))
+        #expect(practice.progress.solved.isEmpty)
+    }
+
+    @Test func theReplayControlsFollowTheirRules() throws {
+        let opening: Core = try Self.core(1)
+        let noReplay: String = "action.rule.r02-g24.no-replay"
+        let replayEnd: String = "action.rule.r02-g24.replay-end"
+        let inReplay: String = "action.rule.r02-g24.replay"
+        // Without a verified traced result, and outside replay.
+        #expect(try Self.code(opening, "replay.start", [1]) == noReplay)
+        #expect(try Self.code(opening, "replay.step") == noReplay)
+        #expect(try Self.code(opening, "replay.stop") == noReplay)
+        #expect(try Self.code(opening, "replay.start", [1.5]) == "action.rule.r02-g24.not-whole")
+        #expect(try Self.code(opening, "replay.start", [0]) == "action.out-of-range")
+        #expect(try Self.code(opening, "replay.start", [101]) == "action.out-of-range")
+        let counted: [(String, [Double])] = [("replay.start", []), ("replay.start", [1, 1]), ("replay.step", [1]),
+                                             ("replay.stop", [1]), ("settings.sound", []), ("settings.sound", [1, 1])]
+        for (control, values) in counted {
+            #expect(try Self.code(opening, control, values) == "action.wrong-value-count", "\(control) \(values)")
+        }
+        // Level 1 won with a detour, then replayed: a fresh certified play, tutorial done, no hint, presentation reset.
+        let won: Core = Self.won(try Self.detoured())
+        let progress: CrystalQuarryProgress = won.progress
+        var dressed: Core = won
+        dressed.setOrbit(CrystalQuarryViewOrbit(yaw: 0.3, pitch: 0.2))
+        dressed.inspect(Cell(column: 2, row: 0))
+        var replay: Core = Self.accepted(dressed, "replay.start", [1])
+        #expect(replay.mode == .replay(level: 1) && replay.isReplaying && replay.tutorial == .done)
+        #expect(replay.levelNumber == 1 && replay.play.actionsSpent == 0 && replay.play.stage == .playing)
+        #expect(replay.play.level == (try Core.level(number: 1)), "the campaign budget")
+        #expect(replay.outcome == nil && replay.hint(level: 3) == nil && replay.inspected == nil)
+        #expect(replay.orbit == .authored && replay.previewed == nil)
+        #expect(replay.replayPosition == 0 && replay.replayLength == 3 && replay.progress == progress)
+        // Every other action is refused, except tutorial.dismiss and settings.sound.
+        let node: Cell = opening.play.level.nodes[0].cell
+        let refused: [(String, [Double])] = [
+            ("plane.select", [1]), ("plane.select", [3]), ("plane.rotate", []), ("cell.split", [2, 0]),
+            ("plan.unsplit", []), ("cell.lift", Self.values(node)), ("cell.unlift", [2, 0]), ("quarry.commit", []),
+            ("play.undo", []), ("play.redo", []), ("level.next", []), ("level.select", [1]),
+            ("mode.daily", [2026, 11, 29]), ("mode.practice", []), ("mode.campaign", []),
+        ]
+        for (control, values) in refused {
+            #expect(try Self.code(replay, control, values) == inReplay, "\(control) \(values)")
+        }
+        replay = Self.accepted(replay, "tutorial.dismiss")
+        replay = Self.accepted(replay, "settings.sound", [1])
+        #expect(replay.soundOn && replay.isReplaying && replay.replayPosition == 0)
+        // Each step applies the next trace action, as the action itself would.
+        let split: Core = Self.accepted(opening, "cell.split", [2, 0])
+        replay = Self.accepted(replay, "replay.step")
+        #expect(replay.play.plan == split.play.plan && replay.play.report == split.play.report)
+        #expect(replay.replayPosition == 1 && replay.tutorial == .done)
+        let lifted: Core = Self.accepted(split, "cell.lift", [2, 0])
+        replay = Self.accepted(replay, "replay.step")
+        #expect(replay.play.plan == lifted.play.plan && replay.replayPosition == 2 && replay.play.report.wins)
+        // The final step is the commit: won, the pieces rising from the next frame drawn, recorded nowhere.
+        replay = Self.accepted(replay, "replay.step")
+        #expect(replay.play.stage == .won && replay.replayPosition == 3 && replay.progress == progress)
+        #expect(replay.outcome?.code == Core.wonCode && replay.committedAt == nil && !replay.liftSettled)
+        #expect(try Self.code(replay, "replay.step") == replayEnd)
+        // replay.start during a replay restarts it.
+        let restarted: Core = Self.accepted(replay, "replay.start", [1])
+        #expect(restarted.replayPosition == 0 && restarted.play.stage == .playing)
+        #expect(restarted.mode == .replay(level: 1))
+        // replay.stop returns to campaign at that level, fresh, with the level's tutorial.
+        let stopped: Core = Self.accepted(replay, "replay.stop")
+        #expect(stopped.mode == .campaign && stopped.levelNumber == 1 && stopped.play.actionsSpent == 0)
+        #expect(stopped.tutorial == CrystalQuarryTutorialStep.initial(level: 1) && stopped.progress == progress)
+        #expect(!stopped.isReplaying && stopped.replayLength == 0 && stopped.soundOn)
+        #expect(try Self.code(stopped, "replay.stop") == noReplay)
+        // A daily win of a level that is not open: replay.stop goes to the frontier.
+        var daily: Core = Self.accepted(opening, "mode.daily", [2026, 11, 29])
+        let dailyLevel: Int = daily.levelNumber
+        #expect(dailyLevel == 97 && !daily.progress.isOpen(dailyLevel))
+        daily = Self.won(daily)
+        #expect(daily.canReplay(level: dailyLevel))
+        let dailyReplay: Core = Self.accepted(daily, "replay.start", [Double(dailyLevel)])
+        let dailyPlan: [CrystalQuarryAction] = Core.certifiedActions(dailyLevel)
+        #expect(dailyReplay.mode == .replay(level: dailyLevel) && dailyReplay.replayLength == dailyPlan.count + 1)
+        let back: Core = Self.accepted(dailyReplay, "replay.stop")
+        #expect(back.mode == .campaign && back.levelNumber == back.progress.frontier && back.levelNumber == 1)
+    }
+
+    @Test func aReplaySavedMidwayRestoresAndAChangedOneIsRefusedDamaged() throws {
+        let won: Core = Self.won(try Self.core(1))
+        var replay: Core = Self.accepted(won, "replay.start", [1])
+        replay = Self.accepted(replay, "replay.step")
+        replay = Self.accepted(replay, "settings.sound", [1])
+        // Saved mid-way: restored as it was, nothing dropped.
+        let restored: Core = try Core.restore(payload: try replay.snapshotPayload(), seed: Self.replaySeed)
+        #expect(restored == replay && restored.replayPosition == 1 && restored.isReplaying)
+        #expect(restored.reconciliationDropped == 0 && restored.soundOn && restored.replayLength == 3)
+        #expect(try digest(of: restored) == digest(of: replay))
+        let resumed: Core = Self.accepted(restored, "replay.step")
+        let twoActions: Core = Self.accepted(Self.accepted(try Self.core(1), "cell.split", [2, 0]), "cell.lift", [2, 0])
+        #expect(resumed.replayPosition == 2 && resumed.play.plan == twoActions.play.plan)
+        // Saved after its last step: restored won, settled.
+        let finished: Core = Self.accepted(resumed, "replay.step")
+        let backFinished: Core = try Core.restore(payload: try finished.snapshotPayload(), seed: Self.replaySeed)
+        #expect(backFinished == finished && backFinished.play.stage == .won && backFinished.replayPosition == 3)
+        #expect(backFinished.liftSettled)
+        // A changed replay (another first action) and replays carrying a rotate, an unsplit, an unlift or an undo are
+        // damaged.
+        let campaign: Core = Self.accepted(won, "level.select", [1])
+        let node: Cell = campaign.play.level.nodes[0].cell
+        let changed: Core = Self.accepted(campaign, "cell.lift", Self.values(node))
+        let rotated: Core = Self.accepted(campaign, "plane.rotate")
+        let unsplit: Core = Self.accepted(Self.accepted(campaign, "cell.split", [2, 0]), "plan.unsplit")
+        let unlifted: Core = Self.accepted(Self.accepted(Self.accepted(campaign, "cell.split", [2, 0]), "cell.lift",
+                                                         [2, 0]), "cell.unlift", [2, 0])
+        let undone: Core = Self.accepted(Self.accepted(Self.accepted(campaign, "cell.split", [2, 0]), "play.undo"),
+                                         "play.redo")
+        let tampered: [Core] = [changed, rotated, unsplit, unlifted, undone]
+        for core in tampered {
+            let payload: Data = try Self.data(Self.inReplay(try Self.object(core), level: 1))
+            #expect(throws: CrystalQuarryRestoreRefusal.damaged) {
+                _ = try Core.restore(payload: payload, seed: Self.replaySeed)
+            }
+        }
+        // A reordered replay: the split and lift records of a replay saved after two steps swapped.
+        var object: [String: Any] = try Self.object(resumed)
+        var records: [Any] = try #require(object["records"] as? [Any])
+        try #require(records.count >= 2)
+        records.swapAt(records.count - 1, records.count - 2)
+        object["records"] = records
+        let reordered: Data = try Self.data(object)
+        #expect(throws: CrystalQuarryRestoreRefusal.damaged) {
+            _ = try Core.restore(payload: reordered, seed: Self.replaySeed)
+        }
+        // A replay naming another level than the saved one is damaged.
+        let otherLevel: Data = try Self.data(Self.inReplay(try Self.object(replay), level: 2))
+        #expect(throws: CrystalQuarryRestoreRefusal.damaged) {
+            _ = try Core.restore(payload: otherLevel, seed: Self.replaySeed)
+        }
+    }
+
+    @Test func restoreReconcilesTheSavedResults() throws {
+        let won: Core = Self.won(try Self.core(1))
+        let honest: [String: Any] = try Self.addingResult(try Self.object(won),
+                                                          ["level": 5, "actionsSpent": 4, "stars": 1])
+        // An honest save keeps everything; the untraced, unverified result of level 5 is kept unverified.
+        let kept: Core = try Core.restore(payload: try Self.data(honest), seed: Self.replaySeed)
+        #expect(kept.reconciliationDropped == 0 && kept.progress.solved.count == 2 && kept.canReplay(level: 1))
+        #expect(kept.progress.solved[5] == CrystalQuarryProgress.Result(actionsSpent: 4, stars: 1))
+        // Edited results that do not replay are dropped and counted; the frontier stays as saved.
+        let commitOnly: Any = try JSONSerialization.jsonObject(
+            with: try Core.payloadEncoder().encode([CrystalQuarryAction.commit]))
+        let edits: [[String: Any]] = [
+            ["stars": 2],                                                          // stars against the rule
+            ["actionsSpent": 1],                                                   // below what the trace spends
+            ["trace": commitOnly],                                                 // a failing commit
+            ["trace": NSNull()],                                                   // verified, without a trace
+        ]
+        for fields in edits {
+            let edited: [String: Any] = try Self.withResult(honest, level: 1, fields: fields)
+            let restored: Core = try Core.restore(payload: try Self.data(edited), seed: Self.replaySeed)
+            #expect(restored.reconciliationDropped == 1 && restored.progress.solved[1] == nil, "\(fields)")
+            #expect(restored.progress.frontier == won.progress.frontier && restored.progress.solved[5] != nil)
+            // The dropped count is neither digested nor part of ==: equal to the save without that result.
+            var without: [String: Any] = honest
+            var progress: [String: Any] = try #require(without["progress"] as? [String: Any])
+            progress["solved"] = [["level": 5, "actionsSpent": 4, "stars": 1]]
+            without["progress"] = progress
+            let clean: Core = try Core.restore(payload: try Self.data(without), seed: Self.replaySeed)
+            #expect(clean.reconciliationDropped == 0 && restored == clean, "\(fields)")
+            #expect(try digest(of: restored) == digest(of: clean), "\(fields)")
+        }
+        // A saved replay whose result is dropped returns to campaign at that level (open: frontier 2).
+        let replayStarted: Core = Self.accepted(won, "replay.start", [1])
+        let badReplay: [String: Any] = try Self.withResult(try Self.object(replayStarted), level: 1,
+                                                           fields: ["stars": 2])
+        let returned: Core = try Core.restore(payload: try Self.data(badReplay), seed: Self.replaySeed)
+        #expect(returned.mode == .campaign && returned.levelNumber == 1 && returned.reconciliationDropped == 1)
+        #expect(!returned.isReplaying && returned.play.actionsSpent == 0 && !returned.liftSettled)
+        // A saved replay of an unverified result (never replayable) returns to campaign.
+        let unverified: [String: Any] = try Self.withResult(try Self.object(replayStarted), level: 1,
+                                                            fields: ["trace": NSNull(), "verified": NSNull()])
+        let toCampaign: Core = try Core.restore(payload: try Self.data(try Self.withFrontier(unverified, 1)),
+                                                seed: Self.replaySeed)
+        #expect(toCampaign.mode == .campaign && toCampaign.levelNumber == 1 && toCampaign.reconciliationDropped == 0)
+        // A dropped replay of a level that is not open (a daily win) returns to the frontier.
+        var daily: Core = Self.accepted(try Self.core(1), "mode.daily", [2026, 11, 29])
+        daily = Self.won(daily)
+        let dailyReplay: Core = Self.accepted(daily, "replay.start", [97])
+        let dailyResult: CrystalQuarryProgress.Result = try #require(daily.progress.solved[97])
+        let badStars: Int = dailyResult.stars == 3 ? 2 : 3
+        let badDaily: [String: Any] = try Self.withResult(try Self.object(dailyReplay), level: 97,
+                                                          fields: ["stars": badStars])
+        let toFrontier: Core = try Core.restore(payload: try Self.data(badDaily), seed: Self.replaySeed)
+        #expect(toFrontier.mode == .campaign && toFrontier.levelNumber == 1 && toFrontier.progress.frontier == 1)
+        #expect(toFrontier.reconciliationDropped == 1 && toFrontier.progress.solved[97] == nil)
+    }
+
+    @Test func theSoundSettingIsSavedAndComparedButNotDigested() throws {
+        let opening: Core = try Self.core(1)
+        #expect(!opening.soundOn && opening.reconciliationDropped == 0)
+        var previewing: Core = opening
+        previewing.setPreview([.lift(Cell(column: 2, row: 0))])
+        let on: Core = Self.accepted(previewing, "settings.sound", [1])
+        #expect(on.soundOn && on != opening && on.play == opening.play && on.previewed != nil)
+        #expect(try digest(of: on) == digest(of: opening))
+        let text: String = String(decoding: try on.snapshotPayload(), as: UTF8.self)
+        #expect(text.contains(",\"sound\":true,"))
+        #expect(Set(try Self.object(on).keys) == ["level", "mode", "progress", "records", "sound", "tutorial"])
+        let restored: Core = try Core.restore(payload: try on.snapshotPayload(), seed: Self.replaySeed)
+        #expect(restored.soundOn && restored == on)
+        let off: Core = Self.accepted(on, "settings.sound", [0])
+        #expect(!off.soundOn && off == opening)
+        #expect(try Self.code(on, "settings.sound", [0.5]) == "action.rule.r02-g24.not-whole")
+        #expect(try Self.code(on, "settings.sound", [2]) == "action.out-of-range")
+        #expect(try Self.code(on, "settings.sound", [-1]) == "action.out-of-range")
+        // Allowed in every mode; the mode is kept.
+        let practice: Core = Self.accepted(Self.accepted(opening, "mode.practice"), "settings.sound", [1])
+        #expect(practice.soundOn && practice.mode == .practice)
+        var reset: Core = on
+        reset.reset()
+        #expect(!reset.soundOn)
+        // A payload without the key (before schema 3) restores with the sound off.
+        var object: [String: Any] = try Self.object(on)
+        object["sound"] = nil
+        let silent: Core = try Core.restore(payload: try Self.data(object), seed: Self.replaySeed)
+        #expect(!silent.soundOn && silent == opening)
+    }
+
+    @Test func schemaTwoAndSchemaOnePayloadsMigrateToSchemaThree() throws {
+        // 2 → 3: a schema-2 object (results without trace or verified, no sound) gains empty traces, verified false
+        // and sound off; restored, the results are kept unverified and nothing is dropped.
+        let won: Core = Self.won(try Self.core(1))
+        var schemaTwo: [String: Any] = try Self.withResult(try Self.object(won), level: 1,
+                                                           fields: ["trace": NSNull(), "verified": NSNull()])
+        schemaTwo["sound"] = nil
+        let migrated: [String: Any] = try Core.migratedToSchemaThree(schemaTwo)
+        let chained: [String: Any] = try Core.migrations.migrate(schemaTwo, from: 2)
+        #expect(try Self.data(migrated) == Self.data(chained))
+        #expect(migrated["sound"] as? Bool == false)
+        let progress: [String: Any] = try #require(migrated["progress"] as? [String: Any])
+        let solved: [Any] = try #require(progress["solved"] as? [Any])
+        let entry: [String: Any] = try #require(solved.first as? [String: Any])
+        #expect((entry["trace"] as? [Any])?.isEmpty == true && entry["verified"] as? Bool == false)
+        let restored: Core = try Core.restore(payload: try Self.data(migrated), seed: Self.replaySeed)
+        #expect(!restored.soundOn && restored.reconciliationDropped == 0 && !restored.canReplay(level: 1))
+        #expect(restored.progress.solved[1] == CrystalQuarryProgress.Result(actionsSpent: 2, stars: 3))
+        #expect(restored.progress.frontier == 2 && restored.play == won.play)
+        #expect(throws: CrystalQuarryRestoreRefusal.damaged) { try Core.migratedToSchemaThree(["level": 1]) }
+        #expect(throws: CrystalQuarryRestoreRefusal.damaged) {
+            try Core.migratedToSchemaThree(["progress": ["frontier": 1] as [String: Any]])
+        }
+        // 1 → 3 through the chain: levels 1 … n open, nothing won, campaign, sound off.
+        let first: CrystalQuarryAction = try #require(Core.certifiedActions(3).first)
+        let played: Core = Self.accepted(try Self.core(3), first)
+        let records: Any = try JSONSerialization.jsonObject(with: try Core.payloadEncoder().encode(played.play.records))
+        let schemaOne: [String: Any] = ["level": 3, "records": records]
+        let fromOne: [String: Any] = try Core.migrations.migrate(schemaOne, from: 1)
+        #expect(fromOne["sound"] as? Bool == false)
+        let restoredOne: Core = try Core.restore(payload: try Self.data(fromOne), seed: Self.replaySeed)
+        #expect(restoredOne.play == played.play && restoredOne.progress.frontier == 3)
+        #expect(restoredOne.progress.solved.isEmpty && !restoredOne.soundOn && restoredOne.mode == .campaign)
+        #expect(restoredOne.reconciliationDropped == 0)
+        #expect(try digest(of: restoredOne) == digest(of: played))
     }
 
     @Test func level1IsWonThroughTheControlsByItsWitnessPlan() async throws {

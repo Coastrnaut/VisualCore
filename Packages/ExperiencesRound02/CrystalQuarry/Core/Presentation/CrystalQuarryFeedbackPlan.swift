@@ -49,6 +49,14 @@
 // game's `r02-g24.` read off), one sentence (``refusalText(code:)``). An outcome is never talked over:
 // ``speaks(_:at:lastOutcomeAt:)`` says a `state` or `rejection` routed within ``outcomeHold`` (0.5 s) of the last
 // routed `outcome` is logged and felt but not spoken. Integers only; no clock, no randomness.
+//
+// Feature 537 (R02-G24-07) T-R02G2407-003 (FR-R02G2407-004; clarifications Q2, Q4): the replay refusals have their
+// words ("There is no saved solution to replay for this level." for `r02-g24.no-replay`, "The replay is over." for
+// `r02-g24.replay-end`, "Stop the replay first." for `r02-g24.replay`); a `replay.step` adds one record to the same
+// play, so it is planned like the action it applies (case 2, the trigger that action's control; a replayed select
+// alone plans nothing, as any plane selection), and `replay.start` and `replay.stop` open a fresh play (case 1, mode
+// "replay" or "campaign"); a replayed win claims no stars (replay never awards them, `CrystalQuarryMode.awardsStars`);
+// `modeName(.replay)` is "replay". The `settings.sound` choice is presentation for the plan and plans nothing.
 import Foundation
 import VisualCoreSimulation
 
@@ -158,9 +166,10 @@ public struct CrystalQuarryFeedbackPlan: Sendable, Equatable {
     /// stop), "No actions are left: take back a split or a lift, or commit." (`budget`), "The play changed before the
     /// action arrived." (`stale`), "The next level could not be made." (`level`, `generation`), "That level is not
     /// open yet, or there is no next open level." (`locked`), "That date cannot be used." (`date`), "The values must
-    /// be whole numbers." (`not-whole`), "This level has no plane of that number." (`plane`); any other code (the
-    /// kernel's `newer-schema`, `malformed`, `witness`, the engine's own codes such as `action.out-of-range`)
-    /// ``defaultRefusalText``.
+    /// be whole numbers." (`not-whole`), "This level has no plane of that number." (`plane`); since feature 537 "There
+    /// is no saved solution to replay for this level." (`no-replay`), "The replay is over." (`replay-end`) and "Stop
+    /// the replay first." (`replay`); any other code (the kernel's `newer-schema`, `malformed`, `witness`, the
+    /// engine's own codes such as `action.out-of-range`) ``defaultRefusalText``.
     public static func refusalText(code: String) -> String {
         switch bareCode(code) {
         case "stage": return "The level is over: undo a failed commit or go to the next level."
@@ -175,6 +184,10 @@ public struct CrystalQuarryFeedbackPlan: Sendable, Equatable {
         case "date": return "That date cannot be used."
         case "not-whole": return "The values must be whole numbers."
         case "plane": return "This level has no plane of that number."
+        // Feature 537: the replay refusals.
+        case "no-replay": return "There is no saved solution to replay for this level."
+        case "replay-end": return "The replay is over."
+        case "replay": return "Stop the replay first."
         default: return defaultRefusalText
         }
     }
@@ -255,7 +268,8 @@ public struct CrystalQuarryFeedbackPlan: Sendable, Equatable {
         return "plane \(place) of \(planes.count), " + play.selected.words
     }
 
-    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 535).
+    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 535); "replay" (feature
+    /// 537).
     public static func modeName(_ mode: CrystalQuarryMode) -> String {
         switch mode {
         case .campaign: "campaign"
@@ -333,8 +347,8 @@ public struct CrystalQuarryFeedbackPlan: Sendable, Equatable {
     }
 
     /// The `outcome` plan of `core`'s ended play: the win with its actions spent (and stars against its
-    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice), haptic `success`; or
-    /// its `failureExplanation`, haptic `warning`.
+    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice or replay — feature 537),
+    /// haptic `success`; or its `failureExplanation`, haptic `warning`.
     static func outcomePlan(_ core: CrystalQuarryExperienceCore, trigger: String) -> CrystalQuarryFeedbackPlan {
         let play: CrystalQuarryPlay = core.play
         if play.stage == .won {

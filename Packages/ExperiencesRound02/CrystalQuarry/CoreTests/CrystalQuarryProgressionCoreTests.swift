@@ -21,6 +21,12 @@
 // level 1 and of 2028-02-29 level 68. No random source: every input is fixed (the feature's seed 2_535 is not needed).
 // Explicit types, plain loops, no nested closure literals, no wall-clock asserts. Modelled on feature 525's
 // ErosionPainterProgressionCoreTests.
+// Feature 537 (R02-G24-07) T-R02G2407-003 (clarification Q5): schema 3 and digest v3, nineteen controls, wins store
+// their winning trace (the splits and lifts of the final plan by piece name, a select before a split on another plane,
+// an undone detour left out, then `.commit`) as a verified result, the schema-3 payload carries the traces and the
+// sound choice and round-trips in replay and with the sound on beside the modes, the migration 1 → 2 → 3 of every
+// level (sound off, nothing to reconcile), and the refusal of schema 4; the replay, reconciliation-on-restore and sound
+// rules are in `CrystalQuarryExperienceCoreTests` and `CrystalQuarryReconciliationTests`.
 import Foundation
 @testable import CrystalQuarryCore
 import Testing
@@ -113,19 +119,21 @@ import VisualCoreSimulation
         return ["level": core.levelNumber, "records": recordsObject]
     }
 
-    @Test func theFifteenControlsAreDeclaredInOrder() {
-        #expect(Core.schemaVersion == 2 && Core.digestDomain == "r02-g24.crystal-quarry.v2")
+    @Test func theNineteenControlsAreDeclaredInOrder() {
+        #expect(Core.schemaVersion == 3 && Core.digestDomain == "r02-g24.crystal-quarry.v3")
         let ids: [String] = ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift", "cell.unlift",
                              "quarry.commit", "play.undo", "play.redo", "level.next", "level.select", "mode.daily",
-                             "mode.practice", "mode.campaign", "tutorial.dismiss"]
+                             "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                             "replay.stop", "settings.sound"]
         var declared: [String] = []
         for control in Core.controls { declared.append(control.id) }
-        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 15)
+        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 19)
         #expect(Core.controls[10].ranges == [1...100])
         #expect(Core.controls[11].ranges == [1...9999, 1...12, 1...31])
-        let plainIndices: [Int] = [1, 3, 6, 7, 8, 9, 12, 13, 14]
+        #expect(Core.controls[15].ranges == [1...100] && Core.controls[18].ranges == [0...1])
+        let plainIndices: [Int] = [1, 3, 6, 7, 8, 9, 12, 13, 14, 16, 17]
         for index in plainIndices { #expect(Core.controls[index].ranges.isEmpty, "\(Core.controls[index].id)") }
-        #expect(Core.migrations.currentVersion == 2)
+        #expect(Core.migrations.currentVersion == 3)
         #expect(CrystalQuarryExperienceRule.locked == "r02-g24.locked")
         #expect(CrystalQuarryExperienceRule.date == "r02-g24.date")
         #expect(CrystalQuarryExperienceRule.notWhole == "r02-g24.not-whole")
@@ -200,7 +208,9 @@ import VisualCoreSimulation
         #expect(core.progress.solved.isEmpty && core.progress.frontier == 1)
         #expect(core.apply(Self.act("quarry.commit")) == .accepted)
         #expect(core.play.stage == .won && core.outcome?.code == Core.wonCode)
-        let best: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(actionsSpent: certified, stars: 3)
+        // Feature 537: the result carries the winning trace (the certified actions, then the commit), verified.
+        let best: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(
+            actionsSpent: certified, stars: 3, trace: actions + [.commit], verified: true)
         #expect(core.progress.solved[1] == best && core.progress.frontier == 2 && core.progress.stars(of: 1) == 3)
         // level.next: level 2, fresh, campaign, the tutorial at its first step.
         var next: Core = core
@@ -226,6 +236,8 @@ import VisualCoreSimulation
 
     @Test func detoursGiveTwoOrOneStarsAndTheBestResultIsKept() async throws {
         let certified: Int = try Core.generated(number: 1).solution.moves.count
+        // Feature 537: every win of level 1 below stores the same trace, the undone detours left out.
+        let trace: [Action] = try Self.plan(1) + [.commit]
         let detour: ExperienceAction = try Self.detour()
         // One undone lift more than the plan: 2 stars.
         var undone: Core = try await Core.prepare(seed: 0)
@@ -233,7 +245,8 @@ import VisualCoreSimulation
         #expect(undone.apply(Self.act("play.undo")) == .accepted)
         #expect(try Self.win(&undone))
         #expect(CrystalQuarryProgress.actionsSpent(undone.play) == certified + 1)
-        let twoStars: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(actionsSpent: certified + 1, stars: 2)
+        let twoStars: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(
+            actionsSpent: certified + 1, stars: 2, trace: trace, verified: true)
         #expect(undone.progress.solved[1] == twoStars && undone.progress.frontier == 2)
         // Two undone lifts more than the plan: still 2 stars.
         var twice: Core = try await Core.prepare(seed: 0)
@@ -242,8 +255,8 @@ import VisualCoreSimulation
             #expect(twice.apply(Self.act("play.undo")) == .accepted)
         }
         #expect(try Self.win(&twice))
-        let twiceResult: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(actionsSpent: certified + 2,
-                                                                                     stars: 2)
+        let twiceResult: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(
+            actionsSpent: certified + 2, stars: 2, trace: trace, verified: true)
         #expect(twice.progress.solved[1] == twiceResult)
         // Three undone lifts more than the plan: 1 star.
         var many: Core = try await Core.prepare(seed: 0)
@@ -253,12 +266,14 @@ import VisualCoreSimulation
         }
         #expect(try Self.win(&many))
         #expect(CrystalQuarryProgress.actionsSpent(many.play) == certified + 3)
-        let oneStar: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(actionsSpent: certified + 3, stars: 1)
+        let oneStar: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(
+            actionsSpent: certified + 3, stars: 1, trace: trace, verified: true)
         #expect(many.progress.solved[1] == oneStar)
         // A better result replaces the stored one; a worse one keeps it.
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(try Self.win(&many))
-        let best: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(actionsSpent: certified, stars: 3)
+        let best: CrystalQuarryProgress.Result = CrystalQuarryProgress.Result(
+            actionsSpent: certified, stars: 3, trace: trace, verified: true)
         #expect(many.progress.solved[1] == best)
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(many.apply(detour) == .accepted)
@@ -329,7 +344,8 @@ import VisualCoreSimulation
         #expect(try Self.win(&core))
         #expect(core.progress.frontier == 1 && !core.progress.isOpen(daily))
         let result: CrystalQuarryProgress.Result = try #require(core.progress.solved[daily])
-        #expect(result == CrystalQuarryProgress.Result(actionsSpent: dailyMoves.count, stars: 3))
+        #expect(result == CrystalQuarryProgress.Result(actionsSpent: dailyMoves.count, stars: 3,
+                                                       trace: try Self.plan(daily) + [.commit], verified: true))
         // Campaign from a level that is not open goes to the frontier.
         #expect(core.apply(Self.act("mode.campaign")) == .accepted)
         #expect(core.mode == .campaign && core.levelNumber == 1 && core.play.level == certified)
@@ -516,7 +532,7 @@ import VisualCoreSimulation
         #expect(practice.certifiedMoves == core.certifiedMoves && practice.hint(level: 3)?.action == hint.action)
     }
 
-    @Test func theSchemaTwoPayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
+    @Test func theSchemaThreePayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
         // Campaign with progress: level 1 won, level 2 reached with level.next.
         var campaign: Core = try await Core.prepare(seed: 0)
         #expect(try Self.win(&campaign))
@@ -532,7 +548,14 @@ import VisualCoreSimulation
         #expect(daily.apply(Self.act("mode.daily", dailyDate)) == .accepted)
         let dailyFirst: Action = try #require(try Self.plan(dailyLevel).first)
         #expect(daily.apply(try Self.act(dailyFirst, in: daily.play.level)) == .accepted)
-        let cores: [Core] = [campaign, practice, daily]
+        // Feature 537: a replay of the won level 1 after one step, and the sound on, beside the modes.
+        var replay: Core = try await Core.prepare(seed: 0)
+        #expect(try Self.win(&replay))
+        #expect(replay.apply(Self.act("replay.start", [1])) == .accepted)
+        #expect(replay.apply(Self.act("replay.step")) == .accepted && replay.mode == .replay(level: 1))
+        var sounding: Core = try await Core.prepare(seed: 0)
+        #expect(sounding.apply(Self.act("settings.sound", [1])) == .accepted && sounding.soundOn)
+        let cores: [Core] = [campaign, practice, daily, replay, sounding]
         let openingOne: Core = try Core.opening(number: 1)
         for core in cores {
             let payload: Data = try core.snapshotPayload()
@@ -541,6 +564,7 @@ import VisualCoreSimulation
             let restoredDigest: StateDigest = try Self.digest(restored)
             let savedDigest: StateDigest = try Self.digest(core)
             #expect(restored == core && restoredDigest == savedDigest, "\(core.mode)")
+            #expect(restored.soundOn == core.soundOn && restored.replayPosition == core.replayPosition)
             #expect(restored.certifiedMoves == core.certifiedMoves && restored.openingNumber == 1)
             // Reset returns to the opening state: level 1, campaign, nothing won, the tutorial's first step.
             var reset: Core = restored
@@ -554,9 +578,18 @@ import VisualCoreSimulation
         #expect(restoredPractice.play.level.budget == 24 && restoredPractice.mode == .practice)
         let campaignText: String = String(decoding: try campaign.snapshotPayload(), as: UTF8.self)
         let certified: Int = try Core.generated(number: 1).solution.moves.count
+        // Feature 537: each result carries its trace (the certified actions, then the commit) and its verification.
+        let traceText: String = String(decoding: try Core.payloadEncoder().encode(try Self.plan(1) + [.commit]),
+                                       as: UTF8.self)
         let progressText: String = "\"progress\":{\"frontier\":2,"
-            + "\"solved\":[{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3}]}"
+            + "\"solved\":[{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3,\"trace\":" + traceText
+            + ",\"verified\":true}]}"
         #expect(campaignText.contains(progressText))
+        #expect(campaignText.contains(",\"sound\":false,\"tutorial\":\"cleave\"}"))
+        let replayText: String = String(decoding: try replay.snapshotPayload(), as: UTF8.self)
+        #expect(replayText.hasPrefix("{\"level\":1,\"mode\":{\"level\":1,\"mode\":\"replay\"},"))
+        let soundText: String = String(decoding: try sounding.snapshotPayload(), as: UTF8.self)
+        #expect(soundText.contains(",\"sound\":true,\"tutorial\":\"cleave\"}"))
         #expect(campaignText.hasPrefix("{\"level\":2,\"mode\":{\"mode\":\"campaign\"},"))
         #expect(campaignText.hasSuffix(",\"tutorial\":\"cleave\"}"))
         let dailyText: String = String(decoding: try daily.snapshotPayload(), as: UTF8.self)
@@ -601,7 +634,7 @@ import VisualCoreSimulation
         #expect(throws: CrystalQuarryRestoreRefusal.kernel(.malformed("seed 0"))) {
             try Core.restore(payload: otherTrace, seed: 0)
         }
-        // A schema-1 object is no schema-2 payload (the engine migrates it first).
+        // A schema-1 object is no schema-3 payload (the engine migrates it first).
         #expect(throws: CrystalQuarryRestoreRefusal.damaged) {
             try Core.restore(payload: Data("{\"level\":2,\"records\":[]}".utf8), seed: 0)
         }
@@ -624,7 +657,7 @@ import VisualCoreSimulation
         }
         #expect(core.tutorial == .lift)
         let schemaOne: [String: Any] = try Self.schemaOne(core)
-        let migrated: [String: Any] = try Core.migratedToSchemaTwo(schemaOne)
+        let migrated: [String: Any] = try Core.migratedToSchemaThree(try Core.migratedToSchemaTwo(schemaOne))
         let chained: [String: Any] = try Core.migrations.migrate(schemaOne, from: 1)
         let data: Data = try JSONSerialization.data(withJSONObject: migrated, options: [.sortedKeys])
         let chainedData: Data = try JSONSerialization.data(withJSONObject: chained, options: [.sortedKeys])
@@ -634,18 +667,22 @@ import VisualCoreSimulation
         #expect(restored.progress.frontier == 3 && restored.progress.solved.isEmpty)
         #expect(restored.progress.isOpen(1) && restored.progress.isOpen(3) && !restored.progress.isOpen(4))
         #expect(restored.tutorial == .cleave && restored.tutorial == CrystalQuarryTutorialStep.initial(level: 3))
+        // Feature 537: the migration 2 → 3 sets the sound off; nothing to reconcile.
+        #expect(migrated["sound"] as? Bool == false && !restored.soundOn && restored.reconciliationDropped == 0)
         // The tutorial step is not digested, so the migrated state digests as the saved one.
         #expect(try Self.digest(restored) == Self.digest(core))
         // A schema-1 object that is not one is refused.
         #expect(throws: CrystalQuarryRestoreRefusal.damaged) { try Core.migratedToSchemaTwo(["level": "3"]) }
         #expect(throws: CrystalQuarryRestoreRefusal.damaged) { try Core.migratedToSchemaTwo(["level": 3]) }
         // A newer schema is refused by the chain.
-        #expect(throws: MigrationError.newerVersion(3)) { try Core.migrations.migrate(schemaOne, from: 3) }
+        #expect(Core.schemaVersion == 3)
+        #expect(throws: MigrationError.newerVersion(4)) { try Core.migrations.migrate(schemaOne, from: 4) }
     }
 
     /// SC-R02G2405-005: a schema-1 payload of every level 1 … 100 (after its first certified action, so the trace
     /// replays) migrates to levels 1 … n open, nothing won, campaign, the tutorial's first step, the same play and the
-    /// same digest. Ten groups of ten levels.
+    /// same digest. Ten groups of ten levels. Since feature 537 the chain runs 1 → 2 → 3 (SC-R02G2407-002): the sound
+    /// off and nothing dropped.
     @Test(arguments: 0..<10) func aSchemaOnePayloadOfEveryLevelMigrates(group: Int) async throws {
         for offset in 1...10 {
             let number: Int = group * 10 + offset
@@ -663,6 +700,8 @@ import VisualCoreSimulation
             #expect(restored.tutorial == step, "level \(number)")
             #expect(restored.certifiedMoves == core.certifiedMoves && restored.openingNumber == number)
             #expect(try Self.digest(restored) == Self.digest(core), "level \(number)")
+            #expect(object["sound"] as? Bool == false && !restored.soundOn, "level \(number)")
+            #expect(restored.reconciliationDropped == 0 && restored.progress == core.progress, "level \(number)")
         }
     }
 
@@ -686,17 +725,17 @@ import VisualCoreSimulation
         let migrated: Core = try #require(engine.core)
         #expect(migrated.levelNumber == 3 && migrated.play == played.play && migrated.mode == .campaign)
         #expect(migrated.progress.frontier == 3 && migrated.progress.solved.isEmpty)
-        #expect(migrated.tutorial == .cleave)
+        #expect(migrated.tutorial == .cleave && !migrated.soundOn)
         #expect(try engine.digest() == saved.digest)
-        // An envelope of schema 3 is refused and changes nothing.
-        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 3, seed: saved.seed,
+        // An envelope of schema 4 is refused and changes nothing.
+        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 4, seed: saved.seed,
                                                                stepIndex: saved.stepIndex, digest: saved.digest,
                                                                payload: Data(saved.payload.utf8))
         var refused: Bool = false
         do {
             try engine.restore(newer)
         } catch {
-            refused = error == .snapshot(.newerSchema(found: 3, current: 2))
+            refused = error == .snapshot(.newerSchema(found: 4, current: 3))
         }
         #expect(refused)
         #expect(engine.core == migrated)

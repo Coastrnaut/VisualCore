@@ -111,13 +111,47 @@
 // 1 … 100, stars outside 1 … 3, actions below 1 —, an unknown mode or tutorial step, a daily mode naming another
 // level) throws `.damaged`, a level outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; an envelope
 // of a newer schema is refused by the engine. Modelled on feature 525's `ErosionPainterExperienceCore`.
+//
+// Feature 537 (R02-G24-07) T-R02G2407-003 (FR-R02G2407-001 … 009; clarifications Q1–Q5; research R2 … R7): a campaign
+// or daily win records its winning trace (`CrystalQuarryReconciliation.winningTrace(play)`: the splits and lifts still
+// in the final plan in the order accepted, each named by its piece's name cell, a `select(plane)` before each split
+// whose plane is not the one then selected, then the one `commit`) as a verified result; practice and replay record
+// nothing. Restore reconciles every result (`CrystalQuarryReconciliation.reconcile`, the frontier as saved) and exposes
+// `reconciliationDropped` (not digested, not in `==`). The replay mode `replay(level)` plays a verified trace action by
+// action on the certified level with the campaign budget, the tutorial done, the presentation at its defaults and the
+// hint empty (`hint(level:)` nil):
+//   replay.start [1…100]  a fresh play of that level in mode `replay(level)` (`r02-g24.no-replay` without a verified
+//                         result with a trace); during a replay it restarts it;
+//   replay.step           the next action of the trace — a select, a split, a lift or finally the commit
+//                         (`r02-g24.replay-end` after the last or once the play is won; `r02-g24.no-replay` outside
+//                         replay); the commit step settles the plan and the lifted pieces rise as after any commit;
+//   replay.stop           campaign at that level, the frontier when it is not open (`r02-g24.no-replay` outside
+//                         replay);
+//   settings.sound [0…1]  the sound choice: 1 on, 0 off; whole (`r02-g24.not-whole`); allowed in every mode; the play,
+//                         the preview and the lift state are kept.
+// In replay every other action except `tutorial.dismiss` and `settings.sound` is refused with `r02-g24.replay`, and
+// nothing is recorded. `replayPosition` is the play's select, split, lift and commit records (replay never undoes) and
+// `replayLength` the trace's count. A restored replay whose select, split, lift and commit records are not exactly
+// the first actions of its level's verified trace (in order, with no rotate, unsplit, unlift, undo or redo record), or
+// whose mode names another level, is refused as `damaged`; a restored replay whose result did not survive
+// reconciliation, or was never verified, returns to campaign at that level (the frontier when it is not open). Digest
+// "r02-g24.crystal-quarry.v3" (the same parts as v2, the progress now with its traces and verified flags; never the
+// tutorial step, the sound choice, the dropped count, the lift fraction or committedAt, the preview, the inspected
+// cell, the orbit, the hint level, the quality tier or a time); snapshot schema 3 `{"level", "mode", "progress",
+// "records", "sound", "tutorial"}` (results carry `trace` and `verified`), migrating 1 → 2 → 3 (2 → 3,
+// ``migratedToSchemaThree``: every result an empty trace and `verified` false, sound off). The snapshot always writes
+// the `"sound"` key; a result's `trace` and `verified` keys follow `CrystalQuarryProgress`'s encoding (written when the
+// trace is not empty or the result is verified; the decoder reads both forms). A refused restore throws
+// `CrystalQuarryRestoreRefusal`, whose reason the caller keeps for diagnostics (FR-R02G2407-009). Modelled on feature
+// 527's `ErosionPainterExperienceCore`.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCorePersistence
 
-/// The rule codes of Crystal Quarry's adapter refusals (feature 533; `locked` and `date` since feature 535).
+/// The rule codes of Crystal Quarry's adapter refusals (feature 533; `locked` and `date` since feature 535;
+/// `noReplay`, `replayEnd` and `replay` since feature 537).
 public enum CrystalQuarryExperienceRule {
     /// A value that must be a whole number (a column, a row, a plane index, a level or a date part) and is not.
     public static let notWhole = "r02-g24.not-whole"
@@ -127,12 +161,19 @@ public enum CrystalQuarryExperienceRule {
     public static let locked = "r02-g24.locked"
     /// An impossible calendar date (`mode.daily`, feature 535).
     public static let date = "r02-g24.date"
+    /// No verified result with a trace to replay, or a replay control outside replay (feature 537).
+    public static let noReplay = "r02-g24.no-replay"
+    /// The replay has no further action: the trace is over or the play is won (feature 537).
+    public static let replayEnd = "r02-g24.replay-end"
+    /// An action that is not allowed during replay (feature 537).
+    public static let replay = "r02-g24.replay"
 }
 
 /// Why a saved Crystal Quarry state was refused on restore (feature 533). A refused restore changes nothing.
 public enum CrystalQuarryRestoreRefusal: Error, Equatable, Sendable {
     /// The payload is not the JSON object of its schema, a field has the wrong type, or the progress, the mode or the
-    /// tutorial step is invalid (feature 535).
+    /// tutorial step is invalid (feature 535); or a saved replay is not on its level's verified trace or names another
+    /// level (feature 537).
     case damaged
     /// The level number is outside 1 … 100; the value is that number.
     case levelNumber(Int)
@@ -140,18 +181,21 @@ public enum CrystalQuarryRestoreRefusal: Error, Equatable, Sendable {
     case kernel(CrystalQuarryError)
 }
 
-/// The state of Crystal Quarry as an experience (see the file header). Snapshot schema 2.
+/// The state of Crystal Quarry as an experience (see the file header). Snapshot schema 3.
 public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     /// The experience's id in the catalog.
     public static let experienceID = "r02-g24.crystal-quarry"
     /// The snapshot schema this build writes.
-    public static let schemaVersion = 2
-    /// The digest's domain string (schema 2).
-    public static let digestDomain = "r02-g24.crystal-quarry.v2"
+    public static let schemaVersion = 3
+    /// The digest's domain string (schema 3, feature 537).
+    public static let digestDomain = "r02-g24.crystal-quarry.v3"
     /// The action ids in declaration order.
     public static let actionIDs = ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift",
                                    "cell.unlift", "quarry.commit", "play.undo", "play.redo", "level.next",
-                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss"]
+                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss",
+                                   "replay.start", "replay.step", "replay.stop", "settings.sound"]
+    /// The declared range of `settings.sound`: 0 off, 1 on (feature 537).
+    public static let soundRange: ClosedRange<Int> = 0...1
     /// The budget of a practice play: the kernel's maximum (`CrystalQuarryMode.practiceBudget`, 24).
     public static let practiceBudget: Int = CrystalQuarryMode.practiceBudget
     /// The level numbers of the catalog.
@@ -203,6 +247,12 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     public private(set) var inspected: CrystalQuarryCell? = nil
     /// The view orbit, clamped (feature 534); presentation only — not in the digest, the snapshot payload or `==`.
     public private(set) var orbit: CrystalQuarryViewOrbit = .authored
+    /// How many saved results the last restore dropped because they did not verify (feature 537); not in the digest,
+    /// the snapshot or `==`. 0 at an opening.
+    public private(set) var reconciliationDropped: Int = 0
+    /// The player's sound choice (feature 537), set by `settings.sound`: in the snapshot (key `"sound"`) and `==`,
+    /// never in the digest; off at an opening, after a reset and in a migrated save.
+    public private(set) var soundOn: Bool = false
 
     /// What a reset restores (feature 535).
     struct Opening: Sendable {
@@ -244,10 +294,11 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
 
     /// The hint at `level` (1 … 3) for the current play against the certified plan
     /// (`CrystalQuarryHints.hint(level:play:certified:)`); nil when the play is won or not playing (a failed play
-    /// gives the retry advice). Reads only; it may judge up to `CrystalQuarryHints.workBound` plans, so the presenter
-    /// runs it off the main actor.
+    /// gives the retry advice), and nil in replay (feature 537: the hint shows nothing). Reads only; it may judge up
+    /// to `CrystalQuarryHints.workBound` plans, so the presenter runs it off the main actor.
     public func hint(level: Int) -> CrystalQuarryHint? {
-        CrystalQuarryHints.hint(level: level, play: play, certified: certifiedMoves)
+        if case .replay = mode { return nil }
+        return CrystalQuarryHints.hint(level: level, play: play, certified: certifiedMoves)
     }
 
     /// The explanation of the play's failure (`CrystalQuarryFailureExplanation(play:)`); nil unless it failed.
@@ -483,18 +534,46 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number, the play, the progress, the mode and the tutorial step (not the lift state, the
-    /// quality tier, the opening level or the presentation state of feature 534).
+    /// Equal states: the level number, the play, the progress, the mode, the tutorial step and the sound choice (not
+    /// the lift state, the quality tier, the dropped count, the opening level or the presentation state of feature
+    /// 534).
     public static func == (lhs: CrystalQuarryExperienceCore, rhs: CrystalQuarryExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play && lhs.progress == rhs.progress
-            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial
+            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial && lhs.soundOn == rhs.soundOn
     }
 
     // MARK: Contract
 
-    /// Schema 2 with the step 1 → 2 (``migratedToSchemaTwo(_:)``); a payload that does not decode is refused.
+    /// Schema 3 with the steps 1 → 2 (``migratedToSchemaTwo(_:)``) and 2 → 3 (``migratedToSchemaThree(_:)``,
+    /// feature 537); a payload that does not decode is refused.
     public static var migrations: MigrationChain {
-        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) }])
+        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) },
+                                                             2: { payload in try migratedToSchemaThree(payload) }])
+    }
+
+    /// The schema-3 object of a schema-2 object (feature 537, clarification Q1): every won result gains an empty
+    /// `trace` and `verified` false, and the sound choice is off; everything else is copied.
+    ///
+    /// - Throws: ``CrystalQuarryRestoreRefusal/damaged`` when `object` has no progress with a solved list.
+    public static func migratedToSchemaThree(_ object: [String: Any]) throws -> [String: Any] {
+        guard var progress = object["progress"] as? [String: Any], let solved = progress["solved"] as? [Any] else {
+            throw CrystalQuarryRestoreRefusal.damaged
+        }
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any] else {
+                entries.append(entry)
+                continue
+            }
+            result["trace"] = [Any]()
+            result["verified"] = false
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var migrated: [String: Any] = object
+        migrated["progress"] = progress
+        migrated["sound"] = false
+        return migrated
     }
 
     /// The schema-2 object of a schema-1 object `{"level", "records"}` (feature 535, clarification Q5): no won levels
@@ -539,6 +618,10 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         ExperienceControl(id: "mode.practice"),
         ExperienceControl(id: "mode.campaign"),
         ExperienceControl(id: "tutorial.dismiss"),
+        ExperienceControl(id: "replay.start", ranges: [declared(levelNumbers)]),
+        ExperienceControl(id: "replay.step"),
+        ExperienceControl(id: "replay.stop"),
+        ExperienceControl(id: "settings.sound", ranges: [declared(soundRange)]),
     ]
 
     /// `range` as the `Double` range a control declares.
@@ -546,9 +629,9 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The fifteen controls with their declared ranges (see the file header); `plane.rotate`, `plan.unsplit`,
-    /// `quarry.commit`, `play.undo`, `play.redo`, `level.next`, `mode.practice`, `mode.campaign` and
-    /// `tutorial.dismiss` take no values.
+    /// The nineteen controls with their declared ranges (see the file header); `plane.rotate`, `plan.unsplit`,
+    /// `quarry.commit`, `play.undo`, `play.redo`, `level.next`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`,
+    /// `replay.step` and `replay.stop` take no values.
     public static var controls: [ExperienceControl] { declaredControls }
 
     /// The opening state of level `seed % 100 + 1`, in stage `playing`; no clock is read.
@@ -596,6 +679,10 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
             }
             values.append(whole)
         }
+        // Feature 537: during a replay only the replay controls, `tutorial.dismiss` and `settings.sound`.
+        if case .replay = mode, !Self.replayControls.contains(action.control) {
+            return .rejected(.rule(code: CrystalQuarryExperienceRule.replay))
+        }
         // A plane index the level lacks: the adapter's own code, the kernel untouched.
         if action.control == "plane.select" && values[0] >= play.level.planes.count {
             return .rejected(.rule(code: CrystalQuarryExperienceRule.plane))
@@ -637,6 +724,34 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
                     try open(number: levelNumber, mode: .practice)
                 case "mode.campaign":
                     try open(number: progress.isOpen(levelNumber) ? levelNumber : progress.frontier, mode: .campaign)
+                case "replay.start":
+                    // Feature 537: a verified result with a trace; during a replay this restarts it.
+                    guard canReplay(level: values[0]) else {
+                        return .rejected(.rule(code: CrystalQuarryExperienceRule.noReplay))
+                    }
+                    try open(number: values[0], mode: .replay(level: values[0]))
+                    tutorial = .done
+                case "replay.step":
+                    guard case .replay(let level) = mode, let result = progress.solved[level], result.verified else {
+                        return .rejected(.rule(code: CrystalQuarryExperienceRule.noReplay))
+                    }
+                    // Replay never undoes, so each trace action made exactly one select, split, lift or commit record
+                    // (the fresh play's begin and tutorial records are not counted).
+                    let index: Int = replayPosition
+                    guard play.stage == .playing, index < result.trace.count else {
+                        return .rejected(.rule(code: CrystalQuarryExperienceRule.replayEnd))
+                    }
+                    // Applied like the action itself; the tutorial is done and replay records nothing.
+                    try play.apply(result.trace[index], expecting: play.fingerprint)
+                case "replay.stop":
+                    guard case .replay(let level) = mode else {
+                        return .rejected(.rule(code: CrystalQuarryExperienceRule.noReplay))
+                    }
+                    try open(number: progress.isOpen(level) ? level : progress.frontier, mode: .campaign)
+                case "settings.sound":
+                    // Feature 537: the sound choice; the play, the preview and the lift state do not change.
+                    soundOn = values[0] == 1
+                    return .accepted
                 default:   // tutorial.dismiss: the play, the preview and the lift state do not change.
                     tutorial = tutorial.dismissed()
                     return .accepted
@@ -686,18 +801,68 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     }
 
     /// After an accepted action that won the play: records the actions spent
-    /// (`CrystalQuarryProgress.actionsSpent(_:)`) against the certified plan's length in the current mode (campaign
-    /// opens the next level; daily records the best result and stars and opens nothing; practice records nothing). A
-    /// won play is final, so a win is recorded once.
+    /// (`CrystalQuarryProgress.actionsSpent(_:)`) against the certified plan's length in the current mode with the
+    /// play's winning trace (``CrystalQuarryReconciliation/winningTrace(_:)``, feature 537) as a verified result
+    /// (campaign opens the next level; daily records the best result and stars and opens nothing; practice and replay
+    /// record nothing). A won play is final, so a win is recorded once.
     private mutating func recordIfWon() {
-        guard play.stage == .won else { return }
+        guard play.stage == .won, mode.awardsStars else { return }
         progress.record(level: levelNumber, actionsSpent: CrystalQuarryProgress.actionsSpent(play),
-                        certified: certifiedActionCount, mode: mode)
+                        certified: certifiedActionCount, mode: mode,
+                        trace: CrystalQuarryReconciliation.winningTrace(play))
+    }
+
+    // MARK: Replay (feature 537)
+
+    /// The controls accepted during replay (feature 537): the replay controls, `tutorial.dismiss` and
+    /// `settings.sound`.
+    public static let replayControls: Set<String> = ["replay.start", "replay.step", "replay.stop", "tutorial.dismiss",
+                                                     "settings.sound"]
+
+    /// The number of select, split, lift and commit records among `records` (feature 537): in a replay, the trace
+    /// actions applied so far.
+    static func actionRecordCount(_ records: [CrystalQuarryRecord]) -> Int {
+        var count: Int = 0
+        for record in records {
+            switch record.kind {
+            case .select, .split, .lift, .commit: count += 1
+            case .rotate, .unsplit, .unlift, .undo, .redo, .begin, .dismissTutorial, .pause, .resume, .showResult:
+                break
+            }
+        }
+        return count
+    }
+
+    /// Whether `replay.start` can start a replay of `level`: a verified result with a trace is stored for it (feature
+    /// 537). Reads only.
+    public func canReplay(level: Int) -> Bool {
+        guard let result = progress.solved[level] else { return false }
+        return result.verified && !result.trace.isEmpty
+    }
+
+    /// Whether the mode is a replay (feature 537).
+    var isReplaying: Bool {
+        if case .replay = mode { return true }
+        return false
+    }
+
+    /// In a replay, the trace actions applied so far: the play's select, split, lift and commit records
+    /// (0 … ``replayLength``); 0 outside a replay (feature 537).
+    public var replayPosition: Int {
+        guard isReplaying else { return 0 }
+        return Self.actionRecordCount(play.records)
+    }
+
+    /// In a replay, the length of the replayed trace (its selects, splits and lifts and the commit); 0 outside a
+    /// replay (feature 537).
+    public var replayLength: Int {
+        guard case .replay(let level) = mode else { return 0 }
+        return progress.solved[level]?.trace.count ?? 0
     }
 
     /// Back to the opening state the seed chose (levels 1 … the opening level open, none won, campaign mode, the
-    /// tutorial at its first step), with the lift state cleared and the presentation state at its defaults (feature
-    /// 534); the quality tier, which is not state, is kept.
+    /// tutorial at its first step, sound off — feature 537), with the lift state cleared and the presentation state at
+    /// its defaults (feature 534); the quality tier and the dropped count, which are not state, are kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = opening.play
@@ -707,6 +872,7 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         certifiedMoves = opening.certifiedMoves
         committedAt = nil
         liftSettled = false
+        soundOn = false
         resetPresentation()
     }
 
@@ -719,9 +885,10 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         }
     }
 
-    /// "r02-g24.crystal-quarry.v2", then the level number, the play's fingerprint (actions spent, failure, plan,
-    /// selection, stage), the progress and the mode (their sorted JSON); never the tutorial step, the lift fraction,
-    /// the presentation state, the quality tier or a time.
+    /// "r02-g24.crystal-quarry.v3", then the level number, the play's fingerprint (actions spent, failure, plan,
+    /// selection, stage), the progress (with its traces and verified flags) and the mode (their sorted JSON); never the
+    /// tutorial step, the sound choice, the dropped count, the lift fraction, the presentation state, the hint level,
+    /// the quality tier or a time.
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
         builder.add(Self.digestDomain)
         builder.add(levelNumber)
@@ -735,7 +902,7 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
 
     // MARK: Snapshot
 
-    /// The payload's JSON form (schema 2); `tutorial` is absent in a migrated schema-1 payload.
+    /// The payload's JSON form (schema 3); `tutorial` is absent in a migrated schema-1 payload.
     private struct Payload: Codable {
         /// The level number.
         var level: Int
@@ -747,23 +914,53 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         var records: [CrystalQuarryRecord]
         /// The tutorial step; nil in a migrated schema-1 payload.
         var tutorial: CrystalQuarryTutorialStep?
+        /// The sound choice (feature 537); nil (off) in a payload written before schema 3.
+        var sound: Bool?
     }
 
-    /// The JSON object `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys and unescaped slashes.
+    /// The JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys and unescaped
+    /// slashes.
     public func snapshotPayload() throws -> Data {
         try Self.payloadEncoder().encode(Payload(level: levelNumber, mode: mode, progress: progress,
-                                                 records: play.records, tutorial: tutorial))
+                                                 records: play.records, tutorial: tutorial, sound: soundOn))
     }
 
-    /// The core of `payload` (schema 2): the records replayed on a fresh play of the saved level (the practice copy in
-    /// practice mode) with the saved progress, mode and tutorial step (the first step when absent), the lifted pieces
-    /// standing risen when the play is committed (f = 1) and down while playing, and the presentation state at its
-    /// defaults; a reset returns to the opening state `seed` chooses.
+    /// Checks a saved replay of `level` (feature 537): its select, split, lift and commit records are exactly the
+    /// first actions of `trace`, in order, and it holds no rotate, unsplit, unlift, undo or redo record; event records
+    /// are skipped.
+    ///
+    /// - Throws: ``CrystalQuarryRestoreRefusal/damaged`` otherwise.
+    static func checkReplayPrefix(_ records: [CrystalQuarryRecord], trace: [CrystalQuarryAction]) throws {
+        var applied: [CrystalQuarryAction] = []
+        for record in records {
+            switch record.kind {
+            case .select, .split, .lift, .commit:
+                guard let action = record.action else { throw CrystalQuarryRestoreRefusal.damaged }
+                applied.append(action)
+            case .rotate, .unsplit, .unlift, .undo, .redo:
+                throw CrystalQuarryRestoreRefusal.damaged
+            case .begin, .dismissTutorial, .pause, .resume, .showResult:
+                continue
+            }
+        }
+        guard applied.count <= trace.count, Array(trace.prefix(applied.count)) == applied else {
+            throw CrystalQuarryRestoreRefusal.damaged
+        }
+    }
+
+    /// The core of `payload` (schema 3): the records replayed on a fresh play of the saved level (the practice copy in
+    /// practice mode) with the saved progress (reconciled, feature 537: results that do not replay are dropped and
+    /// counted in ``reconciliationDropped``; the frontier as saved), mode, tutorial step (the first step when absent)
+    /// and sound choice (off when absent), the lifted pieces standing risen when the play is committed (f = 1) and down
+    /// while playing, and the presentation state at its defaults; a saved replay whose result was dropped or is not
+    /// verified returns to campaign at that level (the frontier when it is not open); a reset returns to the opening
+    /// state `seed` chooses.
     ///
     /// - Throws: ``CrystalQuarryRestoreRefusal`` for a damaged payload (invalid progress — a frontier or a won level
-    ///   outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, or a daily
-    ///   mode naming another level among them), a level number outside 1 … 100 or a level or trace the kernel
-    ///   refuses.
+    ///   outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, a daily or
+    ///   replay mode naming another level, or a saved replay whose action records are not exactly the first actions of
+    ///   its level's verified trace among them), a level number outside 1 … 100 or a level or trace the kernel
+    ///   refuses. The caller keeps the refusal's reason for diagnostics (FR-R02G2407-009).
     public static func restore(payload: Data, seed: UInt64) throws -> CrystalQuarryExperienceCore {
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw CrystalQuarryRestoreRefusal.damaged
@@ -775,6 +972,14 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         if case .daily(let daily) = decoded.mode, daily != decoded.level {
             throw CrystalQuarryRestoreRefusal.damaged
         }
+        if case .replay(let replayed) = decoded.mode, replayed != decoded.level {
+            throw CrystalQuarryRestoreRefusal.damaged
+        }
+        // Feature 537: a saved replay's select, split, lift and commit records are exactly the first actions of its
+        // level's saved trace — in order, no rotate, unsplit, unlift, undo or redo — or the payload is damaged.
+        if case .replay(let replayed) = decoded.mode, let saved = decoded.progress.solved[replayed], saved.verified {
+            try checkReplayPrefix(decoded.records, trace: saved.trace)
+        }
         do throws(CrystalQuarryError) {
             let certified: CrystalQuarryGeneratedLevel = try generated(number: decoded.level)
             let play: CrystalQuarryPlay = try CrystalQuarryPlay.replay(
@@ -782,11 +987,21 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
             let tutorial: CrystalQuarryTutorialStep = decoded.tutorial
                 ?? CrystalQuarryTutorialStep.initial(level: decoded.level)
             let openingCore: CrystalQuarryExperienceCore = try opening(number: levelNumber(forSeed: seed))
-            return CrystalQuarryExperienceCore(levelNumber: decoded.level, play: play, progress: decoded.progress,
-                                               mode: decoded.mode, tutorial: tutorial,
-                                               certifiedMoves: certified.solution.moves,
-                                               openingNumber: openingCore.openingNumber,
-                                               opening: openingCore.opening, settled: true)
+            // Feature 537: every saved result is checked by replaying its trace; the frontier stays as saved.
+            let reconciled: (progress: CrystalQuarryProgress, dropped: Int) =
+                CrystalQuarryReconciliation.reconcile(decoded.progress)
+            var core: CrystalQuarryExperienceCore = CrystalQuarryExperienceCore(
+                levelNumber: decoded.level, play: play, progress: reconciled.progress, mode: decoded.mode,
+                tutorial: tutorial, certifiedMoves: certified.solution.moves, openingNumber: openingCore.openingNumber,
+                opening: openingCore.opening, settled: true)
+            core.reconciliationDropped = reconciled.dropped
+            core.soundOn = decoded.sound ?? false
+            // A replay whose result did not survive the check returns to campaign at that level (or the frontier).
+            if case .replay(let level) = decoded.mode, !core.canReplay(level: level) {
+                try core.open(number: core.progress.isOpen(level) ? level : core.progress.frontier, mode: .campaign)
+                core.liftSettled = false
+            }
+            return core
         } catch {
             throw CrystalQuarryRestoreRefusal.kernel(error)
         }

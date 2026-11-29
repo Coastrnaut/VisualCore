@@ -11,7 +11,10 @@
 // undo out of it and the redo that fails again; level and mode changes with the tutorial instruction and a reset; a
 // revealed hint; the outcome hold at 0.49 s and 0.5 s; the summary element and the plane value of clarification Q2;
 // the feedback entry; and 200 seeded steps (8 scripts × 25 from seed 2_546) compared with a plan restated here, equal
-// inputs giving equal plans.
+// inputs giving equal plans. Feature 537 (R02-G24-07) T-R02G2407-003 (clarifications Q2, Q4): the replay refusal
+// codes (no-replay, replay-end, replay) have their sentences and the mode name "replay"; a replay step is planned like
+// the action it applies (a replayed select alone plans nothing), replay start and stop like a fresh opening, a replayed
+// win claims no stars, and the sound setting plans nothing.
 //
 // Level facts used (the stored witness docs/games/crystal-quarry/levels/001.witness.json, read 2026-11-29, and the
 // kernel's rules): level 1 is 5 × 4 with seeds (2, 3), (3, 3), (2, 2), (0, 0) (chunk 0 bedrock), energy 2, budget 9,
@@ -653,6 +656,88 @@ import VisualCoreSimulation
         #expect(Plan.modeName(.campaign) == "campaign")
         #expect(Plan.modeName(.practice) == "practice")
         #expect(Plan.modeName(.daily(level: 97)) == "daily")
+    }
+
+    // MARK: Replay (feature 537)
+
+    /// Applies kernel `action` through its control on `core`'s level; it must be accepted.
+    static func play(_ core: inout Core, _ action: CrystalQuarryAction) throws {
+        let scripted: ScriptedAction = Core.scripted(action, in: core.play.level)
+        try #require(apply(&core, scripted.control, scripted.values) == .accepted, "\(action) was refused")
+    }
+
+    @Test func theReplayRefusalsAreOneSentenceBareAndPrefixed() {
+        let codes: [String] = ["no-replay", "replay-end", "replay"]
+        let texts: [String] = [
+            "There is no saved solution to replay for this level.",
+            "The replay is over.",
+            "Stop the replay first.",
+        ]
+        #expect(CrystalQuarryExperienceRule.noReplay == "r02-g24." + codes[0])
+        #expect(CrystalQuarryExperienceRule.replayEnd == "r02-g24." + codes[1])
+        #expect(CrystalQuarryExperienceRule.replay == "r02-g24." + codes[2])
+        for index in codes.indices {
+            let bare: String = codes[index]
+            let expected: Plan = Plan(text: texts[index], kind: .rejection, haptic: .error, trigger: bare)
+            let spellings: [String] = [bare, "r02-g24." + bare, "action.rule.r02-g24." + bare]
+            for code in spellings {
+                #expect(Plan.refused(code: code) == expected, "code \(code)")
+                #expect(Plan.refusalText(code: code) == texts[index], "text \(code)")
+                #expect(Plan.bareCode(code) == bare, "bare \(code)")
+            }
+        }
+        #expect(Plan.modeName(.replay(level: 97)) == "replay")
+    }
+
+    @Test func aReplayIsPlannedLikeItsActionsAndItsWinClaimsNoStars() throws {
+        // The campaign plans of level 1's certified split and lift, from its opening.
+        var campaign: Core = try Core.opening(number: 1)
+        let expectedSplit: Plan = try Self.step(&campaign, "cell.split", Self.values(Self.piece))
+        let expectedLift: Plan = try Self.step(&campaign, "cell.lift", Self.values(Self.piece))
+        #expect(expectedSplit.trigger == "cell.split" && expectedLift.trigger == "cell.lift")
+        var core: Core = campaign
+        _ = try Self.step(&core, "quarry.commit")
+        try #require(core.canReplay(level: 1))
+        // Replay start: a fresh opening in mode replay, the tutorial done.
+        #expect(try Self.step(&core, "replay.start", [1]) == Self.level("Level 1, band 1, replay."))
+        // Each step is announced and felt like the action it applies, its trigger that action's control.
+        #expect(try Self.step(&core, "replay.step") == expectedSplit)
+        #expect(try Self.step(&core, "replay.step") == expectedLift)
+        // The final step is the commit: the win without stars.
+        #expect(try Self.step(&core, "replay.step") == Self.won(Self.wonText + " Level won spending 2 actions."))
+        // Refusals in replay read their sentences.
+        #expect(try Self.refusal(&core, "replay.step") == Plan(text: "The replay is over.", kind: .rejection,
+                                                               haptic: .error, trigger: "replay-end"))
+        #expect(try Self.refusal(&core, "level.next") == Plan(text: "Stop the replay first.", kind: .rejection,
+                                                              haptic: .error, trigger: "replay"))
+        // The sound setting plans nothing, in replay or not.
+        let quiet: Core = core
+        #expect(Self.apply(&core, "settings.sound", [1]) == .accepted)
+        #expect(core.soundOn && Plan.after(old: quiet, new: core) == Plan.none)
+        // Replay stop: campaign at the level, with its tutorial.
+        #expect(try Self.step(&core, "replay.stop") == Self.level("Level 1, band 1, campaign. " + Self.cleaveText))
+        #expect(try Self.refusal(&core, "replay.step")
+                == Plan(text: "There is no saved solution to replay for this level.", kind: .rejection,
+                        haptic: .error, trigger: "no-replay"))
+        #expect(try Self.refusal(&core, "replay.start", [2]).trigger == "no-replay")
+    }
+
+    @Test func aReplayedSelectPlansNothingLikeAnyPlaneSelection() throws {
+        // Level 3's certified plan begins with a select (its first split is on another plane than the first).
+        var core: Core = try Core.opening(number: 3)
+        let actions: [CrystalQuarryAction] = Core.certifiedActions(3)
+        let first: CrystalQuarryAction = try #require(actions.first)
+        guard case .select = first else {
+            Issue.record("level 3's plan does not begin with a select: \(actions)")
+            return
+        }
+        for action in actions + [.commit] { try Self.play(&core, action) }
+        try #require(core.play.stage == .won)
+        #expect(try Self.step(&core, "replay.start", [3]) == Self.level("Level 3, band 1, replay."))
+        #expect(try Self.step(&core, "replay.step") == Plan.none)
+        #expect(core.replayPosition == 1)
+        let split: Plan = try Self.step(&core, "replay.step")
+        #expect(split.trigger == "cell.split" && split.kind == .state && split.haptic == .selection)
     }
 
     // MARK: Nothing to say

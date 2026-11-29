@@ -14,7 +14,8 @@
 // the vertex budgets on the 12 × 10 extreme. Host-run (`swift test`); explicit types, plain loops (CI type-check rule);
 // seed 2_524; no wall-clock assertion. Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): schema 2, and
 // `level.next` needs the next level open, so the presentation test first wins the opening level's certified plan and
-// the commit (an unwon level opens nothing).
+// the commit (an unwon level opens nothing). Feature 537 (R02-G24-07) T-R02G2407-003 (clarification Q5): schema 3 (the
+// presentation state stays out of the schema-3 payload and the v3 digest).
 import Foundation
 @testable import CrystalQuarryCore
 import Testing
@@ -357,7 +358,7 @@ private func orbitDigest(of core: CrystalQuarryExperienceCore) throws -> String 
         #expect(shown == core && shownDigest == digest && shownPayload == payload)
         let snapshot: Snapshot = shown.snapshot(time: 0, reduceMotion: false)
         #expect(snapshot.inspected == cell && snapshot.orbit == shown.orbit && snapshot.preview == shown.previewed)
-        #expect(Core.schemaVersion == 2)
+        #expect(Core.schemaVersion == 3)
         shown.inspect(Cell(column: -1, row: 0))
         #expect(shown.inspected == nil)
         shown.inspect(Cell(column: core.play.level.width, row: 0))

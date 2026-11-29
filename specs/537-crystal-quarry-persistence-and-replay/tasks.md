@@ -55,7 +55,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
 
 ## Phase 3: Stories 1 and 3 — save, migrate, replay (P1, P2)
 
-- [ ] T-R02G2407-003 [US1] [US2] [US3] Edit
+- [X] T-R02G2407-003 [US1] [US2] [US3] Edit — Verified 2026-11-29: run-check R02-G24-07/host-3 exit=0 (265 Swift Testing + XCTest in the CrystalQuarry filter: schema 3 with sound, migrations 1->2->3 for every level, digest v3, 19 controls, wins record their winning trace, replay rules and codes, mid-way replays restore and altered ones are refused damaged, restore reconciles; manifest regenerated)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryExperienceCore.swift` (schema 3, the
   sorted-key JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}`; migration 2 → 3
   (`migratedToSchemaThree(_:)`: every result an empty trace and `verified` false, `"sound"` false; 1 → 2 is
