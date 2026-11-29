@@ -17,7 +17,7 @@ docs/` after every agent run.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2402-002 Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryError.swift` (`generation(Int)`
+- [X] T-R02G2402-002 Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryError.swift` (`generation(Int)` — Verified 2026-11-29: run-check R02-G24-02/host exit=0 (34 XCTest + 29 Swift Testing; manifest tests: 100 entries, bands, budgets, emphases, concepts and pinned entries equal the archived manifest); error cases generation and witness added
   → "r02-g24.generation", `witness(String)` → "r02-g24.witness"; no other kernel change); create
   `Core/Content/CrystalQuarryManifest.swift` (the 100 entries with provenance) with
   `CoreTests/CrystalQuarryManifestTests.swift` (agent C may draft: 100 entries, bands, budgets, emphases and concepts

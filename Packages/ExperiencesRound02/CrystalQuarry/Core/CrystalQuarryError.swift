@@ -1,7 +1,8 @@
 // CrystalQuarryError — feature 531 (R02-G24-01) T-R02G2401-002 (FR-R02G2401-006, 009, 011; clarification Q4). The
 // refusals of Crystal Quarry's rule kernel, each with a stable reason code `r02-g24.*` that the experience logs with
 // the level id and the action. Modelled on `ErosionPainterError` (feature 521) and `MyceliumArchitectError`
-// (feature 511).
+// (feature 511). Feature 532 (R02-G24-02) T-R02G2402-002 adds `generation(Int)` and `witness(String)` (clarification
+// Q5).
 
 /// A refusal of a Crystal Quarry level, action or event.
 public enum CrystalQuarryError: Error, Equatable, Sendable {
@@ -20,6 +21,12 @@ public enum CrystalQuarryError: Error, Equatable, Sendable {
     case newerSchema(Int)
     /// A stored level or trace is damaged or breaks a rule; the payload describes the damage.
     case malformed(String)
+    /// No candidate of a manifest entry qualified within the candidate bound; the payload is the level number
+    /// (feature 532).
+    case generation(Int)
+    /// A witness no longer replays, its chunks no longer match its seeds or it disagrees with the level; the payload
+    /// names the mismatch (feature 532).
+    case witness(String)
 
     /// The stable reason code, `r02-g24.<kebab-case>`.
     public var reasonCode: String {
@@ -31,6 +38,8 @@ public enum CrystalQuarryError: Error, Equatable, Sendable {
         case .stale: "r02-g24.stale"
         case .newerSchema: "r02-g24.newer-schema"
         case .malformed: "r02-g24.malformed"
+        case .generation: "r02-g24.generation"
+        case .witness: "r02-g24.witness"
         }
     }
 }
