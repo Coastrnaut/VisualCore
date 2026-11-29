@@ -34,7 +34,7 @@ docs/` after every agent run.
   measure the whole catalog once in an isolated copy (accepted candidate index per band, work, witness lengths, slowest
   level and group of five) and record it in research R4 (profile changes written back to spec Q2, research, data model
   and plan in the same commit); `--name host-2`
-- [ ] T-R02G2402-004 [P] [US1] Create `CoreTests/CrystalQuarrySolverTests.swift` (agent A: minimal plans; the
+- [X] T-R02G2402-004 [P] [US1] Create `CoreTests/CrystalQuarrySolverTests.swift` (agent A: minimal plans; the — Verified 2026-11-29: run-check R02-G24-02/host-3 exit=0 (35 Swift Testing tests in 4 suites; 6 solver tests: minimal plans on all 100, independent enumeration on the two smallest per band, work counts, loss formula, replay through the play, nil below the minimal length)
   independent enumeration of every shorter action sequence through the puzzle moves, no visited set, on the two levels
   with the smallest move space per band; per-depth counts equal; work counted; plans replay); `--name host-3`
 - [ ] T-R02G2402-005 [P] [US2] Create `CoreTests/CrystalQuarryGeneratorTests.swift` (agent C: determinism, manifest
