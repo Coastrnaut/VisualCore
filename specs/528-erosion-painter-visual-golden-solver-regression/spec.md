@@ -44,8 +44,8 @@ digest (`4237a40d…0aae83`); the feature-523 render tests draw at 1,152 × 768,
 with the certified plan made and the epochs run shown, at tiers level-0 … level-2, with FrameChecks probes and
 tolerances; `ErosionPainterPalette.all` (module-internal) has 26 named colours; `ErosionPainterMaterial` has 29
 cases, codes 0 … 28; the board scene's `release()` frees its renderers and `liveObjectCount` counts them, and the
-presenter calls `release()` at teardown and on a memory warning; the hero scenario opens level 1 at seed 0 and shows its
-epochs run; the CI job `round02-host-tests` half b's filter includes `ErosionPainter`
+presenter calls `release()` at teardown and on a memory warning; the hero scenario plays level 1's certified plan without
+the run and shows the hero epoch (`ErosionPainterScenarios.heroEpoch(_:)`, the last epoch of the predicted run); the CI job `round02-host-tests` half b's filter includes `ErosionPainter`
 and half b carries one named regression step per game ("Mycelium Architect regression (host)" the latest);
 `ProcessMemory.footprint()` reads the footprint; Mycelium Architect's `scripts/mycelium_architect_regression.py` and
 `golden-frames.json` are the models.
