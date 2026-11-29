@@ -397,9 +397,17 @@
       "name": "Erosion Painter",
       "permissions": [],
       "tier": "free"
+    },
+    {
+      "category": "puzzle",
+      "code": "R02-G24",
+      "id": "r02-g24.crystal-quarry",
+      "name": "Crystal Quarry",
+      "permissions": [],
+      "tier": "free"
     }
   ],
-  "ledger_sha256": "73308c92c417ad1a7c829bed0e7fbc7de04451903d03adbc00f61e9899c47604",
+  "ledger_sha256": "9c0f809b6cf49be6a312090bdf34a0b72d38e83b81e43afb038069c685e73ff7",
   "privacy_answers": "unproven",
   "schema": 1
 }

@@ -1816,7 +1816,7 @@
         "catalog_sha256": "eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r02-g25.starlight-surveyors",
