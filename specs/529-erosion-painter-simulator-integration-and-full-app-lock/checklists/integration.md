@@ -12,7 +12,8 @@ items were generated in this skill invocation; failures were corrected in the ar
 ## Identifiers
 
 - [x] CHK001 Is every panel control the tests use named with its exact identifier and the shared prefix, and is the
-  full list pinned and checked unique and used once? [Completeness, Spec §FR-R02G2309-001; Clarifications Q1]
+  full list pinned and checked unique and used once (the tool buttons' names and the two exclusive `failure`
+  uses stated)? [Completeness, Spec §FR-R02G2309-001; Clarifications Q1]
 - [x] CHK002 Is it stated whether any panel text is exempt from carrying an identifier (none is; the level and actions
   line is `actions`), so FR-001's scope is exact? [Clarity, Spec §Clarifications Q1]
 - [x] CHK003 Is it stated that the list is the one features 523 … 527 built, extended only if this feature adds a

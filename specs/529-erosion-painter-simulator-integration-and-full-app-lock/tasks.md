@@ -29,11 +29,12 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 ## Phase 3: Story 1 — the game works inside the real app (P1) 🎯
 
 - [ ] T-R02G2309-003 [US1] Create
-  `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterIdentifierTests.swift`: the 55 names
-  of `ErosionPainterControls.identifierNames` are listed once each, carry the prefix
-  `experience.r02-g23.erosion-painter.` through the port, and the panel source
-  (`Experience/ErosionPainterControls.swift`) uses each exactly once as `port.identifier("<name>")`; no panel text
-  is exempt (spec Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
+  `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterIdentifierTests.swift`: the 55 names of
+  `ErosionPainterControls.identifierNames` are listed once each, carry the prefix `experience.r02-g23.erosion-painter.`
+  through the port, and the panel source (`Experience/ErosionPainterControls.swift`) uses each once as
+  `port.identifier("<name>")` or, for the four `tool-` names, as `name: "<name>"` of a tool button, and `failure`
+  exactly twice (the failure line and the explanation, never shown together); no panel text is exempt (spec
+  Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing
   ErosionPainterExperienceTests`
 - [ ] T-R02G2309-004 [US1] Create `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`, `EROPlayUITests.swift`,
@@ -41,12 +42,11 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
   run), the board 6 × 6 and the budget 9 pinned in `ERO`; dismiss the tutorial; Column + pressed until the `column`
   value starts "column 3 of 6" and Row + until the `row` value starts "row 2 of 6", each press retried until the value
   moves; Spillway counted only when the actions-left count of the `actions` text moves from 9 to 8; then Run; read
-  `status` "Won" and "Best: 3 of 3 stars"; level 2 open; background before terminate on relaunch; the replay steps to
-  a won end and Stop returns to campaign); edit `scripts/release_check.py` (`UI_CHUNKS["f4"]`, `"f4"` in `SERIAL_CHUNKS`) and
-  `scripts/test_scripts.py` (the key `f4` checked unique among the keys; any new test class above the
-  `if __name__ == "__main__":` block); `xcodegen generate --spec project.yml` and a grep of the project for
-  `EROPlayUITests`; `--name app-ui -- python3 scripts/release_check.py --only app-build-for-testing-ios27
-  app-ui-ios27-f4`
+  `status` "Won" and "Best: 3 of 3 stars"; level 2 open; background before terminate on relaunch; the replay steps to a
+  won end and Stop returns to campaign); edit `scripts/release_check.py` (`UI_CHUNKS["f4"]`, `"f4"` in `SERIAL_CHUNKS`)
+  and `scripts/test_scripts.py` (the key `f4` checked unique among the keys; any new test class above the `if __name__
+  == "__main__":` block); `xcodegen generate --spec project.yml` and a grep of the project for `EROPlayUITests`; `--name
+  app-ui -- python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-f4`
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 

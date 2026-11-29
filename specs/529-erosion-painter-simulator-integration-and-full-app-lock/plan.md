@@ -5,18 +5,18 @@
 
 ## Summary
 
-Prove Erosion Painter inside the one app on the simulator while it stays a candidate, on feature 519's pattern. In
-the host-tested `ErosionPainterCore`: `ErosionPainterExperienceCore.schemaOneExample()` and `schemaTwoExample()`
-(stored migration examples, the envelope of `MyceliumArchitectSchemaExamples`, seed 2_529). In the experience: the 55
-names `ErosionPainterControls.identifierNames` already pins (features 523 … 527) gain a test that each carries the
-prefix and is used once in the panel source. In the app: the registration stores both examples (its comment "Snapshot
-schema 1, so no earlier example is stored yet" corrected); app unit tests restore them, pin level 1's certified plan
-(`cell.spillway [2, 1]`, then the run) against the Core, open the candidate through the registry and engine and confirm
-it is not available; interface tests `EROPlayUITests` and `EROReplayUITests` (namespace `ERO`) in a new serial chunk
-`f4`; the Release simulator build and symbol check run as evidence (`ErosionPainterGolden` is forbidden since
-feature 528, `acceptanceScenarios` already). Feature 528's regression is re-run for all-level solvability. Research:
-[research.md](research.md). Data: [data-model.md](data-model.md). Contract: [contracts/api.md](contracts/api.md).
-Quickstart: [quickstart.md](quickstart.md).
+Prove Erosion Painter inside the one app on the simulator while it stays a candidate, on feature 519's pattern. In the
+host-tested `ErosionPainterCore`: `ErosionPainterExperienceCore.schemaOneExample()` and `schemaTwoExample()` (stored
+migration examples, the envelope of `MyceliumArchitectSchemaExamples`, seed 2_529). In the experience: the 55 names
+`ErosionPainterControls.identifierNames` already pins (features 523 … 527) gain a test that each carries the prefix and
+is used once in the panel source (`failure` on two exclusive branches). In the app: the registration stores both
+examples (its comment "Snapshot schema 1, so no earlier example is stored yet" corrected); app unit tests restore them,
+pin level 1's certified plan (`cell.spillway [2, 1]`, then the run) against the Core, open the candidate through the
+registry and engine and confirm it is not available; interface tests `EROPlayUITests` and `EROReplayUITests` (namespace
+`ERO`) in a new serial chunk `f4`; the Release simulator build and symbol check run as evidence (`ErosionPainterGolden`
+is forbidden since feature 528, `acceptanceScenarios` already). Feature 528's regression is re-run for all-level
+solvability. Research: [research.md](research.md). Data: [data-model.md](data-model.md). Contract:
+[contracts/api.md](contracts/api.md). Quickstart: [quickstart.md](quickstart.md).
 
 **Prerequisites recorded first**: R02-G23-04 … R02-G23-07 (features 524 … 527) recorded pass by 2026-11-29 and
 R02-G23-08 (feature 528) recorded before this feature's implementation starts; the stars, level picker, tutorial

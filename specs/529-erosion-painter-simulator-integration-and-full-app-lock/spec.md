@@ -57,11 +57,12 @@ Answered autonomously under the owner's standing delegation, safest well-support
 
 - Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
   (`experience.r02-g23.erosion-painter.<name>`) as pinned in `ErosionPainterControls.identifierNames`, with a test that
-  every name is unique and used once in the panel (kept from features 523 … 527, extended only if this feature adds a
-  control). The tests read `status` for "Won", `stars` for the stars, `actions` to confirm each action took effect, the
-  `column` and `row` values before and after each cursor move, and the replay position's value for the replay. Every
-  panel text and control carries an identifier (the level and actions line is `actions`); none is exempt. Impact:
-  FR-R02G2309-001, 002.
+  every name is unique and appears once in the panel source — as `port.identifier("<name>")`, or as the `name:` of a
+  tool button for the four `tool-` names — except `failure`, which appears on two branches never shown together (the
+  failure line and the explanation); kept from features 523 … 527, extended only if this feature adds a control. The
+  tests read `status` for "Won", `stars` for the stars, `actions` to confirm each action took effect, the `column` and
+  `row` values before and after each cursor move, and the replay position's value for the replay. Every panel text and
+  control carries an identifier (the level and actions line is `actions`); none is exempt. Impact: FR-R02G2309-001, 002.
 - Q: Which interface tests exist and how are they grouped? → A: namespace `ERO` in
   `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`; `EROPlayUITests` (fresh launch with `-vcResetData
   -vcSkipWelcome -vcCandidates -openExperience r02-g23.erosion-painter`: dismiss the tutorial, play level 1's certified
