@@ -3,11 +3,11 @@
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
 [contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md). Gate R02-G24-02. Evidence: `python3
 scripts/migration_ledger.py run-check --gate R02-G24-02 --name <check> -- <command>` (never a scratchpad path; recorded
-only after every agent has reported; read `exit=` before ticking). Commit after every task (no trailers). Tests short
-(< 10 s each). No {owner} or {device} tasks. Every `host` … `host-6` check runs `swift test --package-path
+only after every agent has reported; read `exit=` before ticking). Commit after every task (no trailers). Tests short (<
+10 s each). No {owner} or {device} tasks. Every `host` … `host-6` check runs `swift test --package-path
 Packages/ExperiencesRound02 --filter CrystalQuarry`. New sources go in `CrystalQuarry/Core/Content/`. No agent sets
-`CRYSTAL_QUARRY_WRITE_WITNESSES` (an isolated copy's `docs` may be the repo's); the lead checks `git status --short docs/`
-after every agent run.
+`CRYSTAL_QUARRY_WRITE_WITNESSES` (an isolated copy's `docs` may be the repo's); the lead checks `git status --short
+docs/` after every agent run.
 
 ## Phase 1: Setup
 
