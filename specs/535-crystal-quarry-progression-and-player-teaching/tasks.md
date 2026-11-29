@@ -74,7 +74,7 @@ change: the texts are panel text; the CPU reference for hints and failures is th
   move past a level first win its certified plan, a row on level 100 uses `level.select [1]`) and regenerate
   `Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json` (`UPDATE_SCENARIO_MANIFEST=1`); lead; `--name host-4 -- swift test --package-path
   Packages/ExperiencesRound02 --filter CrystalQuarry`
-- [ ] T-R02G2405-005 Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift` (the tutorial step text replacing the single
+- [X] T-R02G2405-005 Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift` (the tutorial step text replacing the single — Verified 2026-11-29: run-check R02-G24-05/sim-27 exit=0 (53 CrystalQuarryExperienceTests on iOS 27.2 incl. 11 teaching tests: tutorial steps, three hint levels equal the engine, stale search never owns the hint, hints followed to a 3-star win, failure explanation, band/goal/stars, practice/daily/campaign, locked and impossible-date refusals in words)
   tutorial sentence, the hint at its current level — "Hint" raises the level 1 → 2 → 3, any play change resets it, the
   search off the main actor with a generation counter — and the failure explanation as panel text, with "Band b of 5",
   the goal "Win in at most k actions for 3 stars" and "Best: s of 3 stars" or "Best: not won yet"; wrapping panel

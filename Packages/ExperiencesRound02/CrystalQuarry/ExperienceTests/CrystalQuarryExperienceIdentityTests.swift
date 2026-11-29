@@ -152,7 +152,7 @@ import VisualCoreExperienceHost
         #expect(mirror.actionsLeft == core.play.actionsLeft)
         #expect(mirror.status == "Ready")
         #expect(!mirror.planLabel.isEmpty)
-        #expect(mirror.tutorialText == (core.play.level.tutorial ? CrystalQuarryPresenter.tutorial : nil))
+        #expect(mirror.tutorialText == (core.tutorial == .done ? nil : core.tutorial.text))
         #expect(shell.presenter.lastSnapshot?.levelNumber == 34)
     }
 
