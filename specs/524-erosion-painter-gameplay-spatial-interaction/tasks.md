@@ -9,7 +9,7 @@ ErosionPainter`.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2304-001 Baselines after R02-G23-03 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+- [X] T-R02G2304-001 Baselines after R02-G23-03 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name — Verified 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G23-04.baseline-*.json)
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter`), `-2`, `-3c`, `-3e`, `-3f`
 
 ## Phase 2: Foundational
