@@ -64,7 +64,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 4: Stories 2 and 3 — failures, undo, redo, replay (P1)
 
-- [ ] T-R02G2401-004 [P] [US1] [US2] [US3] Create
+- [X] T-R02G2401-004 [P] [US1] [US2] [US3] Create — Verified 2026-11-29: run-check R02-G24-01/host-3 exit=0 (25 XCTest + 18 Swift Testing play tests: 500 fixtures win on commit, every failure named, budget, no refunds, rotation, refusals reachable, undo/redo fingerprints, 500 traces replay, tampered traces refused); fixtures gain the actions helper
   `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPlay.swift` (agent B: stages "loading, tutorial, playing,
   paused, won, failed, result"; `select(plane)`, `rotate`, `split(cell)`, `unsplit`, `lift(cell)`, `unlift(cell)`
   validated in the order stage, previous fingerprint, action ("a plane not in the set or already selected; rotate with

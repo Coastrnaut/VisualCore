@@ -26,6 +26,24 @@ struct CrystalQuarryFixture: Sendable {
     /// The number of planning actions that reach the winning plan: one per split, one per lift.
     var winningActions: Int { winning.splits.count + winning.lifts.count }
 
+    /// The play actions that reach the winning plan from a new play and commit it (feature 531 T-R02G2401-004): for
+    /// each split in plan order a `select` of its plane when that plane is not selected (a play starts with
+    /// `level.planes[0]`) and the split of its piece, then the lifts in name order, then `commit`.
+    var actions: [CrystalQuarryAction] {
+        var actions: [CrystalQuarryAction] = []
+        var selected: CrystalQuarryPlane = level.planes[0]
+        for split in winning.splits {
+            if split.plane != selected {
+                actions.append(.select(split.plane))
+                selected = split.plane
+            }
+            actions.append(.split(split.piece))
+        }
+        for lift in winning.lifts { actions.append(.lift(lift)) }
+        actions.append(.commit)
+        return actions
+    }
+
     /// The energy the winning plan spends.
     var winningCost: Int { CrystalQuarryRock.report(level, plan: winning).energySpent }
 
