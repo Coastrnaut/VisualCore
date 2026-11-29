@@ -14,7 +14,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G24-05 …
 
 ## Phase 2: Story 1 — the campaign knows what to run (P1) 🎯
 
-- [ ] T-R02G2410-002 [US1] Create `docs/apps/crystal-quarry/device-rows.json` (data-model.md: "schema 1, sorted keys";
+- [X] T-R02G2410-002 [US1] Create `docs/apps/crystal-quarry/device-rows.json` (data-model.md: "schema 1, sorted keys"; — Verified 2026-11-29: run-check R02-G24-10/device-rows exit=0: device-rows r02-g24.crystal-quarry: PASS (8 rows, 12 scenarios); release step device-rows-r02-g24 added
   devices D1 → DEV1-R02-G24, D2 → DEV2-R02-G24, D3 → DEV3-R02-G24; the 12 scenarios of clarification Q2; rows CQ-D1 …
   CQ-D8 of clarification Q1 with title, devices, procedure, measurements, pass (clarification Q5), gating (false only
   for CQ-D6), covers, owner_steps, status "pending device campaign"; no result field; CQ-D8 reads the panel's "Won" and

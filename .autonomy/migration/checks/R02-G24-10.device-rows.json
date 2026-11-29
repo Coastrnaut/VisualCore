@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r02-g24.crystal-quarry"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r02-g24.crystal-quarry",
+  "elapsed_seconds": 0.03,
+  "exit_code": 0,
+  "finished": "2026-11-29T18:54:46+00:00",
+  "gate": "R02-G24-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-10.device-rows.log",
+  "log_sha256": "6848e3f210b53ff8f53021f6356a38fae995a63dfce2311e501b959dbe941e8f",
+  "name": "device-rows",
+  "started": "2026-11-29T18:54:46+00:00",
+  "timed_out": false
+}
