@@ -13,7 +13,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2403-001 Baselines after R02-G24-02 is recorded (its pinned catalog digest and the witnesses' `skipped`
+- [X] T-R02G2403-001 Baselines after R02-G24-02 is recorded (its pinned catalog digest and the witnesses' `skipped` — Verified 2026-11-29: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-03.baseline-*.json)
   indices are inputs of T-R02G2403-002 and -006), once on the recorded commit: `--name baseline-host`, `--name
   baseline-timing` (R02-G24-02's filter), `--name baseline-round02-1`
   (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`), `-2`, `-3c`, `-3e`, `-3f` (filters of
