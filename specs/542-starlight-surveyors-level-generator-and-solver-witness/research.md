@@ -11,8 +11,10 @@
 - **R2 Winning plan first.** Decision: candidate c of entry n draws from `SeededRandom(seed:
   SeedDerivation.derive(plannedSeed, index: c))` in the order of clarification Q1: the turnable gimbals (distinct,
   ascending), the zoom list (consecutive settings of `StarlightSurveyorsLevel.zoomSettings`, the first drawn), the
-  start (x, z in 0 … 71, y in −10 … 10, zoom one of the list), the plan of p turns and zooms (kinds uniformly among the
-  legal ones in contract order, each kind keeping its first direction, the emphasis fixing the first action), the
+  start (x, z in 0 … 71, y in −10 … 10, zoom one of the list), the plan of p turns and zooms (kinds uniformly among
+  those with a legal move at the current pose, in contract order; a kind's direction drawn at its first use among its
+  legal directions, −1 before +1, and kept, the zoom dropping out at the list's end; none legal fails the draw; the
+  emphasis fixing the first action), the
   checkpoint positions (last after action p, the others distinct in 1 … p − 1, ascending), per checkpoint and pair a
   lens and a designated star (centre max(|Lx|, |Ly|) ≥ 64, |Lx| + r ≤ 252, |Ly| + r ≤ 252; depth d* in 384 … 512;
   w = round(R·c*, S) with `StarlightSurveyorsSky.basis` at the checkpoint pose; c recomputed by

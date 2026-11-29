@@ -68,9 +68,11 @@ Crystal Quarry's `Core/Content` (manifest, generator with `candidateBound` 1,024
   with their provenance. Candidate c of entry n draws from `SeededRandom(seed: SeedDerivation.derive(plannedSeed,
   index: c))`, in this order: the turnable gimbals (the band's count, distinct, ascending); the zoom list (the band's
   count of consecutive settings of the seven, the first one drawn); the start pose (x and z in 0 … 71, y in −10 … 10,
-  the zoom one of the list); the plan of the band's length p, action by action, uniformly among the legal kinds in the
-  puzzle contract's order (a turnable gimbal or the zoom), each kind keeping the direction drawn at its first use, so
-  the plan never turns back and is a shortest path between its poses; the emphasis fixes the first action (`rotate
+  the zoom one of the list); the plan of the band's length p, action by action, uniformly among the kinds (a turnable
+  gimbal or the zoom) that have a legal move at the current pose, in the puzzle contract's order; at a kind's first use
+  its direction is drawn uniformly among its legal directions (−1 before +1) and kept, a kind whose kept direction is
+  no longer legal (the zoom at the end of the list) drops out, and no legal kind fails the draw; so the plan never
+  turns back and is a shortest path between its poses; the emphasis fixes the first action (`rotate
   observatory` a turn of the lowest turnable gimbal, `move sightline` of the highest, `inspect parallax` a zoom, the
   others drawn); the checkpoint positions (the last after action p, the others distinct in 1 … p − 1, ascending), each
   checkpoint's pose the plan's pose there; per checkpoint and pair in order a new lens and a designated star by feature
@@ -294,8 +296,10 @@ file is refused.
   progression rule.
 - **SC-R02G2502-005**: For every level, no plan with fewer turns and zooms than its witness wins, and the solver's
   counted work stays within its stated bound; edited, newer and damaged witness files are refused.
-- **SC-R02G2502-006**: Existing tests pass unchanged; the reference regression passes 7 of 7; each unit test finishes in
-  under 10 seconds on a debug host build, the catalog certification split as needed.
+- **SC-R02G2502-006**: Existing tests pass unchanged; the reference regression passes 7 of 7; each unit test's own work
+  finishes in under 10 seconds on a debug host build, the catalog certification split as needed; the catalog build, a
+  shared per-process fixture paid once by the first test that touches it (as feature 532), is measured locally and
+  recorded in research R4, never asserted on CI.
 - **SC-R02G2502-007**: The content and novelty boundary tests pass on all 100 levels with their neighbouring-input
   checks.
 
@@ -377,3 +381,6 @@ file is refused.
 - No rendering, gestures, hints, adapter, catalog registration or persistence in this feature; no platform floating
   point or trigonometry in the generator or solver; no enumeration of the whole pose space; no timed search bound; no
   content beyond the 100 manifest entries; no kernel rule change; no device run before ImplementationLock-100.
+- Host tests only: this feature's proof is `swift test` on a debug host build; the simulator runs in its gate evidence
+  (`rendering-27`, `rendering-26`, `experiences`) are the standing regressions of other packages, not proof of this
+  feature, and it adds no simulator, UI or device (D1, D2, D3) test.
