@@ -149,7 +149,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
   replay, sound setting), `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new tests and the
   round-two chunks); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters; chunk 1
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`)
-- [ ] T-R02G2407-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2407-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G24-07/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0
   host-full`, `--name app-unit`
 - [ ] T-R02G2407-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2407-010 Reference regression chunk 2 (`--name reference-2`)
