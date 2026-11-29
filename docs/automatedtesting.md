@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-08: Crystal Quarry visual golden and solver regression).
+Last updated: 2026-11-29 (R02-G24-09: Crystal Quarry in-app integration).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,12 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry in-app integration** (R02-G24-09, 2026-11-29). Host: schema examples (8; the `CrystalQuarry`
+  filter now runs 315 tests in 26 suites). Simulator: identifier tests (5; 80 tests in the suite). App: `CQPlayUITests`
+  (2) and `CQReplayUITests` (1) in the serial chunk `g4` (`python3 scripts/release_check.py --only
+  app-build-for-testing-ios27 app-ui-ios27-g4`; replay 87 s, 3 tests 324 s), four app unit tests (175 in all). Lesson:
+  an agent cannot compute a digest that needs the generator and the restore without running them; it left named
+  placeholder constants, the first host run printed the real digests, and they were pinned before the tick.
 - **Crystal Quarry visual golden and solver regression** (R02-G24-08, 2026-11-29). Host:
   `CrystalQuarryRegressionSolverTests` (16 tests: all 100 levels in 10 groups match their witnesses and re-solve
   exactly within 50,000 plans; sixteen alterations named on levels 1, 41 and 81) and

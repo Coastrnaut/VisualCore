@@ -198,3 +198,26 @@ presentation of later features.
 - **CI and local command.** CI's round-two half b runs "Crystal Quarry regression (host)".
   `python3 scripts/crystal_quarry_regression.py` runs the host and simulator parts and prints one summary line for
   each (`--dry-run`, `--skip-simulator`).
+
+## In-app integration (feature 539, R02-G24-09)
+
+- **Identifiers.** Every panel element has an identifier `experience.r02-g24.crystal-quarry.<name>`. The 51 names are
+  pinned in `CrystalQuarryControls.identifierNames` and each is used once, except `failure`, which sits on the failure
+  line and on the explanation, never shown together.
+- **Interface tests.** `CQPlayUITests` opens the candidate in the one app and wins level 1 through the panel alone:
+  the tutorial dismissed, Column + to column 3 (the first plane already selected), then Split, Lift and Commit. It then
+  checks:
+  - "Won" and "Best: 3 of 3 stars";
+  - level 2 open;
+  - the progress kept over a relaunch.
+
+  `CQReplayUITests` replays the solved level step by step to its won end and stops back to the campaign. Both run in
+  the serial release-check chunk `g4`.
+- **Stored examples.** Both are registered with the app, which restores them into schema 3:
+  - `schemaOneExample()`: level 1 after one rotate, the selection on rising plane 3;
+  - `schemaTwoExample()`: level 1 solved with 3 actions and 2 stars, no trace (kept unverified).
+
+  App unit tests also open the candidate through the registry and engine, win level 1 by its certified plan, and
+  confirm it is not available without the testing argument.
+- **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
+  confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.

@@ -68,7 +68,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2409-007 Docs: `docs/architecture/crystal-quarry.md` (in-app integration),
+- [X] T-R02G2409-007 Docs: `docs/architecture/crystal-quarry.md` (in-app integration), — Verified 2026-11-29: docs updated (architecture in-app integration, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0; script-tests exit=0 (run alone)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`; `--name script-tests` (alone)
 - [ ] T-R02G2409-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name

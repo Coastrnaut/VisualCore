@@ -1169,4 +1169,6 @@ with migrations, a step-by-step replay of the best solution and the saved sound 
 Feature 538 (R02-G24-08) adds the regression net: a solver regression over all 100 levels with sixteen named
 alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
 "Crystal Quarry regression (host)" with the local command `scripts/crystal_quarry_regression.py`.
+Feature 539 (R02-G24-09) adds the in-app integration: 51 pinned panel identifiers, the `CQ` interface tests (chunk
+`g4`), the registered schema-1 and schema-2 examples and the app unit tests.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).
