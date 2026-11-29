@@ -62,7 +62,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 5: Story 4 — the checks run on every change (P2)
 
-- [ ] T-R02G2308-006 [P] [US4] Create `scripts/erosion_painter_regression.py` (agent B: host filter
+- [X] T-R02G2308-006 [P] [US4] Create `scripts/erosion_painter_regression.py` (agent B: host filter — Verified 2026-11-29: run-check R02-G23-08/regression exit=0 (host PASS, simulator PASS, overall PASS); the script's 6 tests in scripts/test_scripts.py pass (full script tests at T-011); CI step 'Erosion Painter regression (host)' added to round02 half b, no filter change
   `ErosionPainterRegression`, then the simulator classes through `xcodebuild_package.py --only-testing` on
   `sim-27.2` with the isolation variable; one summary line per part with pass or fail and the first failing name;
   non-zero exit on any failure; `--dry-run` and `--skip-simulator`; usage lines naming this script) and its test class,
