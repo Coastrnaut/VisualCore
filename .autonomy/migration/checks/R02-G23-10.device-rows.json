@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r02-g23.erosion-painter"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r02-g23.erosion-painter",
+  "elapsed_seconds": 0.039,
+  "exit_code": 0,
+  "finished": "2026-11-29T07:37:21+00:00",
+  "gate": "R02-G23-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-10.device-rows.log",
+  "log_sha256": "ff4db18318a19c369ddf5d2bd94b57df46b5a20441816114826fa12bd6584f59",
+  "name": "device-rows",
+  "started": "2026-11-29T07:37:21+00:00",
+  "timed_out": false
+}

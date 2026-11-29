@@ -14,7 +14,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G23-05 …
 
 ## Phase 2: Story 1 — the campaign knows what to run (P1) 🎯
 
-- [ ] T-R02G2310-002 [US1] Create `docs/apps/erosion-painter/device-rows.json` (data-model.md: "schema 1, sorted keys";
+- [X] T-R02G2310-002 [US1] Create `docs/apps/erosion-painter/device-rows.json` (data-model.md: "schema 1, sorted keys"; — Verified 2026-11-29: run-check R02-G23-10/device-rows exit=0: device-rows r02-g23.erosion-painter: PASS (8 rows, 12 scenarios); release step device-rows-r02-g23 added
   devices D1 → DEV1-R02-G23, D2 → DEV2-R02-G23, D3 → DEV3-R02-G23; the 12 scenarios of clarification Q2; rows ERO-D1 …
   ERO-D8 of clarification Q1 with title, devices, procedure, measurements, pass (clarification Q5), gating (false only
   for ERO-D6), covers, owner_steps, status "pending device campaign"; no result field; ERO-D8 reads the panel's win
