@@ -54,7 +54,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 
-- [ ] T-R02G2409-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore
+- [X] T-R02G2409-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore — Verified 2026-11-29: run-check R02-G24-09/app-unit exit=0: 175 tests (171 before; 4 Crystal Quarry tests: stored examples restore, candidate not available without -vcCandidates, opens as a candidate and level 1 is won by its certified plan, CQ pins equal the Core)
   through the app's migration check; the candidate opens through the registry and engine and plays level 1 to a win;
   without `-vcCandidates` it is not available and not openable, `candidates` holds it and `all` does not; `CQ`'s pinned
   level 1 certified plan, rock size, budget and certified count equal the Core's); `--name app-unit -- python3

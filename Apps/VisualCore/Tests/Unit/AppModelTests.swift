@@ -11,6 +11,7 @@ import BinaryGardensCore
 import CelestialEclipseLabCore
 import ChronoConstellatorCore
 import ColorfallCanyonsCore
+import CrystalQuarryCore
 import EchoCartographerCore
 import ErosionPainterCore
 import FacetedForgeCore
@@ -4568,6 +4569,196 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(opening.play.stage, ErosionPainterStage.playing, "the opening accepts actions")
         XCTAssertEqual(opening.certifiedActionCount, plan.count, "stars are counted against the witness")
         XCTAssertEqual(ErosionPainterExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+    }
+
+    // MARK: Crystal Quarry in the app (feature 539, R02-G24-09; T-R02G2409-005, FR-R02G2409-003, 006;
+    // SC-R02G2409-002)
+
+    /// Crystal Quarry's registration: a candidate until X-R02-G24 (feature 539, T-R02G2409-005).
+    private func crystalQuarryRegistration() throws -> ExperienceRegistration {
+        let id = try ExperienceID(CrystalQuarryExperienceCore.experienceID)
+        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id },
+                             "Crystal Quarry is a candidate")
+    }
+
+    /// Feature 539, T-R02G2409-005, FR-R02G2409-003: the snapshot is schema 3 and the stored schema-1 and schema-2
+    /// examples restore to their digests through the migrations 1 → 2 → 3 (the app's migration check, which also
+    /// reports a version without a stored example).
+    func testTheCrystalQuarryRegistrationRestoresItsStoredExamples() async throws {
+        let registration = try crystalQuarryRegistration()
+        XCTAssertEqual(CrystalQuarryExperienceCore.schemaVersion, 3)
+        let one = try XCTUnwrap(CrystalQuarryExperienceCore.schemaOneExample(), "schema-1 example")
+        let two = try XCTUnwrap(CrystalQuarryExperienceCore.schemaTwoExample(), "schema-2 example")
+        let versions: [Int] = [one.version, two.version]
+        XCTAssertEqual(versions, [1, 2])
+        XCTAssertNotEqual(one.expectedDigest, two.expectedDigest)
+        let problems: [String] = await registration.migrationProblems()
+        XCTAssertEqual(problems, [], "\(registration.id)")
+    }
+
+    /// Feature 539, T-R02G2409-005, FR-R02G2409-006: without `-vcCandidates` Crystal Quarry is a candidate only:
+    /// in `candidates`, outside `all`, listed in the bundled catalog as not available, without a tile and not opened.
+    func testCrystalQuarryIsACandidateAndNotAvailableWithoutTheCandidatesArgument() async throws {
+        let id = try ExperienceID(CrystalQuarryExperienceCore.experienceID)
+        XCTAssertEqual(id.rawValue, "r02-g24.crystal-quarry")
+        XCTAssertTrue(ExperienceRegistry.candidates.map(\.id).contains(id))
+        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id))
+        XCTAssertEqual(try crystalQuarryRegistration().openingSeed, 0)
+        let categories = try CategoryList(data: bundled("categories"))
+        let manifest = try CatalogManifest(data: bundled("experiences"), categories: categories)
+        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
+        XCTAssertFalse(manifest.available.contains { $0.id == id }, "not available")
+        let storage = try TestStorage(self)
+        let model = AppModel(environment: storage.environment(catalog: try bundled("experiences"),
+                                                              categories: try bundled("categories"),
+                                                              registry: ExperienceRegistry.all))
+        XCTAssertFalse(model.shown.map(\.id).contains(id), "no tile")
+        let opened = await model.open(id)
+        XCTAssertFalse(opened)
+        XCTAssertNil(model.session.experience)
+    }
+
+    /// Feature 539, T-R02G2409-005, FR-R02G2409-003, SC-R02G2409-002: with `-vcCandidates` Crystal Quarry is shown,
+    /// opens through the registry and engine with seed 0 (level 1), and level 1 is won by its certified plan (the
+    /// certified witness's actions: `split (2, 0)` on the level's first plane, vertical plane 2, then `lift (2, 0)`,
+    /// then the commit — "column 3 of 5", "row 1 of 4") sent as `cell.split [column, row]`, `cell.lift [column, row]`
+    /// and `quarry.commit`, with three stars (the opening play is already in stage `playing`, its kernel tutorial
+    /// dismissed; the teaching tutorial step is presentation and blocks no action, so no `tutorial.dismiss` is needed);
+    /// the win is recorded verified with its trace (the split, the lift, the commit), opens level 2, and `level.next`
+    /// plays it.
+    func testCrystalQuarryOpensAsACandidateAndLevelOneIsWonByItsCertifiedPlan() async throws {
+        let registration = try crystalQuarryRegistration()
+        let id = registration.id
+        let storage = try TestStorage(self)
+        let base = try storage.environment(catalog: bundled("experiences"), categories: bundled("categories"),
+                                           registry: ExperienceRegistry.all,
+                                           arguments: [DebugLaunch.candidatesArgument])
+        let environment = DebugLaunch.environment(base: base, candidates: [registration])
+        XCTAssertTrue(environment.registry.map(\.id).contains(id))
+        XCTAssertEqual(environment.registry.filter { $0.id == id }.count, 1, "registered once")
+        let categories = try CategoryList(data: try XCTUnwrap(environment.categoriesData))
+        let manifest = try CatalogManifest(data: try XCTUnwrap(environment.catalogData), categories: categories)
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with the candidates argument")
+        let model = AppModel(environment: environment)
+        XCTAssertTrue(model.shown.map(\.id).contains(id), "the launcher shows the candidate")
+        let controls: [String] = registration.controls.map(\.id)
+        for control in CrystalQuarryExperienceCore.actionIDs {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        for control in ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift", "cell.unlift",
+                        "quarry.commit", "play.undo", "play.redo", "level.next", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"] {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        XCTAssertEqual(registration.openingSeed, 0)
+        XCTAssertEqual(CrystalQuarryExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+
+        var engine = ExperienceEngine<CrystalQuarryExperienceCore>(id: id)
+        try await engine.prepare(seed: 0)
+        try engine.activate()
+        XCTAssertNil(engine.outcome)
+        XCTAssertEqual(engine.core?.levelNumber, 1)
+        XCTAssertEqual(engine.core?.play.stage, CrystalQuarryStage.playing, "the opening play accepts actions")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9, "level 1's budget")
+        let certified = try CrystalQuarryExperienceCore.generated(number: 1)
+        XCTAssertEqual(engine.core?.play.selected, certified.level.planes.first, "the level's first plane selected")
+        let plan: [CrystalQuarryAction] = certified.solution.actions
+        let cell = CrystalQuarryCell(column: 2, row: 0)
+        let expectedPlan: [CrystalQuarryAction] = [.split(cell), .lift(cell), .commit]
+        XCTAssertEqual(plan, expectedPlan, "level 1's certified actions")
+        var spent = 0
+        for action in plan {
+            switch action {
+            case .split(let target):
+                let values: [Double] = [Double(target.column), Double(target.row)]
+                XCTAssertEqual(engine.handle(control: "cell.split", values: values), .accepted, "split \(values)")
+                spent += 1
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "a split spends one action")
+                XCTAssertNil(engine.outcome, "a split does not end the level")
+            case .lift(let target):
+                let values: [Double] = [Double(target.column), Double(target.row)]
+                XCTAssertEqual(engine.handle(control: "cell.lift", values: values), .accepted, "lift \(values)")
+                spent += 1
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "a lift spends one action")
+                XCTAssertNil(engine.outcome, "a lift does not end the level")
+            case .commit:
+                XCTAssertEqual(engine.handle(control: "quarry.commit"), .accepted)
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "the commit spends no action")
+            case .select, .rotate, .unsplit, .unlift:
+                XCTFail("level 1's certified actions hold one split, one lift and the commit only")
+            }
+        }
+        XCTAssertEqual(spent, 2, "the certified count")
+        XCTAssertEqual(engine.outcome?.code, CrystalQuarryExperienceCore.wonCode)
+        XCTAssertEqual(CrystalQuarryExperienceCore.wonCode, "won")
+        XCTAssertEqual(engine.core?.play.stage, CrystalQuarryStage.won)
+        XCTAssertEqual(engine.core?.progress.solved[1]?.actionsSpent, 2, "two actions spent")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.stars, 3, "the certified plan earns three stars")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.verified, true, "the win is recorded with its trace")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace.count, 3, "the trace: the split, the lift, the commit")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace.last, CrystalQuarryAction.commit, "it ends committed")
+        XCTAssertEqual(engine.core?.canReplay(level: 1), true, "the win can be replayed")
+        XCTAssertEqual(engine.core?.progress.isOpen(2), true, "the win opens level 2")
+        XCTAssertEqual(engine.handle(control: "level.next"), .accepted)
+        XCTAssertEqual(engine.core?.levelNumber, 2)
+        XCTAssertNil(engine.outcome, "level 2 is being played")
+    }
+
+    /// Feature 539, T-R02G2409-005 (the convergence lesson of feature 319): the interface tests pin level 1 in `CQ`
+    /// (their own literals in Tests/UI/CrystalQuarry/CQSupport.swift, which this target cannot import); the same
+    /// literals equal the Core's certified level 1 (data-model.md "Level 1 constants",
+    /// docs/games/crystal-quarry/levels/001.witness.json): the certified plan is `split (2, 0)` with the default plane
+    /// (the first of three, vertical plane 2), then `lift (2, 0)` (zero-based; the pickers' "column 3 of 5" and "row 1
+    /// of 4"), then the commit; the rock is 5 × 4; the budget is 9; the certified count is 2; the level carries the
+    /// tutorial; the certified win's trace holds three steps. Seed 0 opens level 1.
+    func testCrystalQuarryLevelOnePinsInCQEqualTheCore() throws {
+        // The same literals as CQSupport.swift's level 1 constants (`CQ.levelOneColumn`, `CQ.levelOneRow`,
+        // `CQ.rockWidth`, `CQ.rockHeight`, `CQ.levelOnePlaneCount`, `CQ.levelOneBudget`, `CQ.certifiedCount`,
+        // `CQ.openingColumn`, `CQ.openingRow`, `CQ.levelOneTraceLength`); keep both in step.
+        let levelOneColumn = 2
+        let levelOneRow = 0
+        let rockWidth = 5
+        let rockHeight = 4
+        let levelOnePlaneCount = 3
+        let levelOneBudget = 9
+        let certifiedCount = 2
+        let openingColumn = 0
+        let openingRow = 0
+        let levelOneTraceLength = 3
+
+        let cell = CrystalQuarryCell(column: levelOneColumn, row: levelOneRow)
+        XCTAssertTrue(CrystalQuarryExperienceCore.columnRange.contains(levelOneColumn), "a declared column")
+        XCTAssertTrue(CrystalQuarryExperienceCore.rowRange.contains(levelOneRow), "a declared row")
+
+        let certified = try CrystalQuarryExperienceCore.generated(number: 1)
+        let pinnedActions: [CrystalQuarryAction] = [.split(cell), .lift(cell), .commit]
+        XCTAssertEqual(certified.solution.actions, pinnedActions, "level 1's certified actions (no select)")
+        let pinnedMoves: Int = certifiedCount
+        XCTAssertEqual(certified.solution.moves.count, pinnedMoves, "the certified count (the commit not counted)")
+        XCTAssertEqual(pinnedActions.count, levelOneTraceLength, "the stored trace's length")
+
+        let level: CrystalQuarryLevel = certified.level
+        XCTAssertEqual(level.width, rockWidth, "level 1's rock width")
+        XCTAssertEqual(level.height, rockHeight, "level 1's rock height")
+        XCTAssertEqual(level.planes.count, levelOnePlaneCount, "level 1's plane count")
+        let verticalTwo = CrystalQuarryPlane(direction: .vertical, offset: 2)
+        XCTAssertEqual(level.planes.first, verticalTwo, "vertical plane 2 first")
+        XCTAssertEqual(level.budget, levelOneBudget, "level 1's budget")
+        XCTAssertGreaterThanOrEqual(level.budget, certifiedCount, "the witness fits the budget")
+        XCTAssertTrue(level.contains(cell), "the split and lift cell is on the rock")
+        XCTAssertTrue((0..<level.width).contains(openingColumn), "the cursor opens on the rock")
+        XCTAssertTrue((0..<level.height).contains(openingRow), "the cursor opens on the rock")
+        XCTAssertTrue(level.tutorial, "level 1 carries the tutorial")
+
+        let opening = try CrystalQuarryExperienceCore.opening(number: 1)
+        XCTAssertEqual(opening.play.actionsLeft, levelOneBudget, "the opening's actions left")
+        XCTAssertEqual(opening.play.level.id, level.id, "the opening plays certified level 1")
+        XCTAssertEqual(opening.play.stage, CrystalQuarryStage.playing, "the opening accepts actions")
+        XCTAssertEqual(opening.play.selected, level.planes[0], "the opening selects the first plane")
+        XCTAssertEqual(opening.certifiedActionCount, certifiedCount, "stars are counted against the witness")
+        XCTAssertEqual(CrystalQuarryProgress.stars(actionsSpent: certifiedCount, certified: certifiedCount), 3)
+        XCTAssertEqual(CrystalQuarryExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
     }
     #endif
 }
