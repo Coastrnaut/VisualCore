@@ -45,7 +45,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
   copy (accepted candidate index and skip reasons per band, work per level and catalog, witness lengths, slowest level
   and group of five, enumeration and validator times) and record it in research R4 (profile changes by the R4 ladder
   written back to spec Q2, research, data model and plan in the same commit); `--name host-2`
-- [ ] T-R02G2502-004 [P] [US1] Create `CoreTests/StarlightSurveyorsSolverTests.swift` (agent A: minimal plans of
+- [X] T-R02G2502-004 [P] [US1] Create `CoreTests/StarlightSurveyorsSolverTests.swift` (agent A: minimal plans of — Verified 2026-11-29: run-check R02-G25-02/host-3 exit=0: StarlightSurveyorsSolverTests (minimal plans on all 100, counted work and recount, exact loss order, kernel agreement (failing-pair errors only, spec Q3), replay, nil below p, validator in bands 1-2, enumeration in bands 3-5)
   length p on all 100; work counted and ≤ 486_031; loss order and exact error sums; plans replay through the play; nil
   below the minimal length; independent check on the two levels with the least solver work per band:
   `PuzzleValidator.certify` with `FairnessBudget(minLength: p + C, maxLength: p + C, maxBranching: 9, nodeBudget:
