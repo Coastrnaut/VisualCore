@@ -62,7 +62,8 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
   the newer-schema refusal test's literal versions, digest v3, migrations 1 → 3 and 2 → 3, reconciliation on restore,
   replay rules and codes, a replay saved mid-way restores while a changed, reordered or undo-carrying replay is refused
   `damaged`, the sound setting), `ErosionPainterProgressionCoreTests.swift`, `ErosionPainterViewOrbitTests.swift`
-  (only if it asserts the schema) and `ErosionPainterFeedbackPlanTests.swift`; `--name host-2 -- swift test --package-path
+  (only if it asserts the schema), `ErosionPainterGestureControllerTests.swift` (only if it asserts the control
+  list) and `ErosionPainterFeedbackPlanTests.swift`; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter ErosionPainter`
 - [ ] T-R02G2307-004 [P] [US1] [US2] Create
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPersistenceTests.swift` (agent C: 500 seeded
@@ -92,7 +93,8 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
   the port reproduces the fingerprints action by action and ends won; epoch scrubbing allowed and other actions refused
   during replay; progress unchanged; the dropped announcement once; the saved sound choice applied on open); update in
   place `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterExperienceIdentityTests.swift` and
-  `ErosionPainterAccessibilityTests.swift` only where they assert the schema version or the presenter-held sound choice; the stored schema
+  `ErosionPainterAccessibilityTests.swift` only where they assert the schema version or the presenter-held sound choice,
+  and `ErosionPainterGestureWiringTests.swift` only where it asserts the control list; the stored schema
   examples of the app registry come with R02-G23-09; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing
   ErosionPainterExperienceTests`
