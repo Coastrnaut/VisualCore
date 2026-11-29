@@ -51,13 +51,14 @@ bound, witness files, pinned digest, split certification) and feature 531's kern
   the emphasised kind first — `split chunk` and `select fracture seam` a split, `rotate cleavage` a split on a plane of
   a different direction from the first, `expose gem` a lift, `commit path` any kind). The plan's pieces, lifts, exposure
   and support are found with the kernel's own rock rules (a probe, since a level needs gems); a candidate whose lifts
-  leave rock unsupported is skipped. The targets (the band's count) are cells the plan exposes below row 0, in ascending
-  (row, column) after a seeded shuffle; the other gem nodes (the band's count) are cells in pieces the plan keeps; the
-  seams join pairs of nodes within three cells; a seam the plan's splits cross is plain, the others critical with the
-  band's chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the
-  band's slack; the budget is the manifest's. When fewer cells qualify than the band's count of targets or other nodes,
-  or no pair of nodes lies within three cells, the candidate is skipped. The level must pass feature 531's initializer
-  (else the candidate is skipped). Impact: FR-R02G2402-001, 007.
+  leave rock unsupported is skipped. The targets (the band's count) are cells the plan exposes below row 0, outside the
+  bedrock chunk and lifted pieces, chosen by a seeded shuffle; the other gem nodes (the band's count) are cells in
+  pieces the plan keeps; the seams are every pair of nodes within three cells, in ascending (a, b) order over the nodes
+  in (row, column) order, at most 24; a seam the plan's splits cross is plain, the others critical with the band's
+  chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the band's
+  slack, at least 1 (an all-lift plan costs nothing); the budget is the manifest's. When fewer cells qualify than the
+  band's count of targets or other nodes, or no pair of nodes lies within three cells, the candidate is skipped. The
+  level must pass feature 531's initializer (else the candidate is skipped). Impact: FR-R02G2402-001, 007.
 - Q: What are the band profiles? → A: band 1: lattice 5 × 4, 4 seeds, 3 planes, plan length 2, 1 target, 3 other nodes,
   energy slack 2; band 2: 6 × 5, 4 seeds, 3 planes, p 2, 2 targets, 3 others, slack 2; band 3: 6 × 5, 5 seeds, 4 planes,
   p 3, 2 targets, 4 others, slack 1; band 4: 7 × 6, 5 seeds, 4 planes, p 3, 3 targets, 4 others, slack 1; band 5: 8 × 6,

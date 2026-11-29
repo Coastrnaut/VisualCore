@@ -25,7 +25,7 @@ docs/` after every agent run.
 
 ## Phase 3: Stories 1 and 2 — solvable levels from planned seeds (P1) 🎯
 
-- [ ] T-R02G2402-003 [US1] [US2] Create `Core/Content/CrystalQuarryDifficulty.swift`, `CrystalQuarrySolver.swift`
+- [X] T-R02G2402-003 [US1] [US2] Create `Core/Content/CrystalQuarryDifficulty.swift`, `CrystalQuarrySolver.swift` — Verified 2026-11-29: run-check R02-G24-02/host-2 exit=0 (existing CrystalQuarry tests pass with the pipeline); the whole catalog measured in an isolated copy: all 100 entries accepted at the spec's profiles, witness lengths 2,2,3,3,4, highest work 1 840 (bound 50 000), catalog about 15 s, slowest group of five 3.4–4.0 s; recorded in research R4; generator interpretations (energy at least 1, seam rule, target cells) written into spec Q1
   (clarification Q3: breadth-first by action count, loss 16 × buried + 1 024 on `energy`, `gem` or `collapse`, plans as
   ordered splits and a set of lifts, reachability, depth ≤ p, work bound 50 000, replay through the play),
   `CrystalQuarryGenerator.swift` (clarifications Q1–Q2: draw order, band profiles, the probe with the kernel's rock

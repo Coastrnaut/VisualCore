@@ -27,7 +27,15 @@
   kernel's report and move order by test, as feature 522's `ErosionPainterJudge`; every reported plan is still replayed
   through the play), then the band's critical chances, then its energy slack (toward 0), then its other-node count,
   never the lattice, p or the manifest's budgets; the candidate bound may be raised (candidates are cheap; feature 522
-  went from 1 024 to 4 096).
+  went from 1 024 to 4 096). Measured 2026-11-29 (T-R02G2402-003, debug host build, one full catalog build, while
+  another host run was going): every entry accepted at the spec's profiles with no ladder step; witness length 2 (bands
+  1, 2), 3 (bands 3, 4) and 4 (band 5) for all levels; highest accepted candidate index 182, 8, 123, 130 and 247 by
+  band; highest solver work 32, 54, 142, 390 and 1 840 by band (bound 50 000); the whole catalog about 14–16 s, the
+  slowest level 97 (about 1.1 s, mostly skipped candidates) and the slowest group of five levels 96 … 100 (about 3.4–4.0
+  s); skips over the build: 1 133 shorter, 503 too few qualifying cells, 340 unsupported, 119 disconnected chunks, 31
+  not minimal, 1 draw. The catalog build is a shared per-process fixture (cached by `CrystalQuarryCatalog.levels()`):
+  the first test that touches it pays the build once; every test's own work stays well under 10 s (measured locally,
+  never asserted).
 - **R5 Loss.** Decision: 16 × the targets buried + 1 024 when the commit fails `energy`, `gem` (cleaved or carried) or
   `collapse`. Rationale: whole numbers; zero exactly when won; plans opening more targets first.
 - **R6 Witness layout.** Decision: as feature 522 (schema 1, sorted keys, pretty-printed, one trailing newline;
