@@ -105,7 +105,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 - [X] T-R02G2408-007 Docs: `docs/architecture/crystal-quarry.md` (regression net), — Verified 2026-11-29: docs updated (architecture regression net, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-R02G2408-001)
-- [ ] T-R02G2408-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2408-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: run-checks R02-G24-08/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0
   `--name host-full`, `--name app-unit`
 - [ ] T-R02G2408-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2408-010 Reference regression chunk 2 (`--name reference-2`)
