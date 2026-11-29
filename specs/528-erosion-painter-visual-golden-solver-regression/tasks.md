@@ -30,7 +30,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 3: Story 2 — the picture does not drift (P1)
 
-- [ ] T-R02G2308-003 [US2] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterGolden.swift` (DEBUG or VISUALCORE_AUTOMATION;
+- [X] T-R02G2308-003 [US2] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterGolden.swift` (DEBUG or VISUALCORE_AUTOMATION; — Verified 2026-11-29: golden source (17 frames, DEBUG/automation only) and pinned golden-frames.json (schema 1, 17 digests); ErosionPainterGolden added to RELEASE_FORBIDDEN; evidence run-check R02-G23-08/host-2 exit=0 with the T-004 tests
   "17 frames: levels 1, 21, 41, 61, 81 at tiers 0 … 2, each after all of the witness's arrangement actions but not the
   run, the epochs run shown, presentation time 0, the authored orbit, no preview and no inspected cell, plus the hero
   frame of `scenario-manifest.json` at tier 0 (`ErosionPainterScenarios.heroEpoch(_:)`) and the failed frame (level 1

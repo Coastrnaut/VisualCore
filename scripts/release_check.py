@@ -394,7 +394,9 @@ RELEASE_FORBIDDEN = ["DebugLaunch", "DebugExperience", "DebugInventory", "Scenar
                      # Feature 508 (R02-G21-08): Binary Gardens' golden frames, test builds only.
                      "BinaryGardensGolden",
                      # Feature 518 (R02-G22-08): Mycelium Architect's golden frames, test builds only.
-                     "MyceliumArchitectGolden"]
+                     "MyceliumArchitectGolden",
+                     # Feature 528 (R02-G23-08): Erosion Painter's golden frames, test builds only.
+                     "ErosionPainterGolden"]
 
 
 def registered_ids(root: Path = ROOT) -> list[str]:
