@@ -72,7 +72,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
   dropped and counted; FR-R02G2307-005: the same save restores to an equal digest twice and the daily level depends
   only on the date given); `--name host-3 -- swift test --package-path Packages/ExperiencesRound02 --filter
   ErosionPainter`
-- [ ] T-R02G2307-005 [P] [US3] Create
+- [X] T-R02G2307-005 [P] [US3] Create — Verified 2026-11-29: run-check R02-G23-07/host-5 exit=0 (279 Swift Testing tests in 23 suites, 37 XCTest; all 100 witness traces recorded verified and replayed step by step to their fingerprints, refusals, epoch scrubbing, stop). Check names ran one ahead of the task text (T-002 host-2, T-003 host-3, T-005 host-5)
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterReplayCatalogTests.swift`: for each of the 100
   certified levels (10 groups of 10, each under 10 s) win the level in campaign through the adapter with its certified
   actions and the run, then `replay.start [level]` and `replay.step` to the end, checking each step's play fingerprint
