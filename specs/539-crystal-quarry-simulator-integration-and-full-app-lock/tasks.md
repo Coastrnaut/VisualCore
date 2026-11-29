@@ -71,7 +71,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 - [X] T-R02G2409-007 Docs: `docs/architecture/crystal-quarry.md` (in-app integration), — Verified 2026-11-29: docs updated (architecture in-app integration, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0; script-tests exit=0 (run alone)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`; `--name script-tests` (alone)
-- [ ] T-R02G2409-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2409-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G24-09/rendering-27, rendering-26, experiences, host-full all exit=0 (app-unit and app-ui are this gate's own runs)
   host-full` (app-unit and app-ui are this gate's own runs)
 - [ ] T-R02G2409-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2409-010 Reference regression chunk 2 (`--name reference-2`)
