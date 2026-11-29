@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-07 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2307-###,
 SC-R02G2307-###, T-R02G2307-###
@@ -30,6 +30,93 @@ Canonical overrides:
   route), and R02-G23-01 … 06 in code.
 - **Model:** feature 517 (Mycelium Architect's persistence and replay), adapted to raise, lower, spillway, rain and
   clear actions, the run of the erosion and the shown epoch, keeping its lesson that the saved frontier is restored as saved.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+517's answers where the games agree. Facts checked in committed code (read-only, 2026-11-28):
+
+- **Shared store:** `SavedStateStore` (VisualCoreExperience) keeps one `state.json` per experience folder, writes a
+  temporary file and then replaces the target, quarantines an unreadable file (at most 3 kept) and reports a newer schema
+  as `snapshot.newer-schema`; the engine applies the experience's `MigrationChain`.
+- **Adapter (features 523 … 526):** `ErosionPainterExperienceCore` writes snapshot schema 2 `{"level", "mode",
+  "progress", "records", "tutorial"}` (sorted keys) with a 1 → 2 migration, digests `"r02-g23.erosion-painter.v2"`
+  (level, play fingerprint, progress, mode), declares fifteen controls (`cell.raise`, `cell.lower`, `cell.clear`,
+  `cell.rain`, `cell.spillway`, `erosion.run`, `play.undo`, `play.redo`, `level.next`, `erosion.show`, `level.select`,
+  `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`), refuses a restore as
+  `ErosionPainterRestoreRefusal` (`damaged`, `levelNumber(n)`, `kernel(error)`), restores by replaying the records on
+  a fresh play, and shows the epochs run after an opening, `level.next`, a reset and a restore; the shown epoch, tool,
+  preview, inspection and orbit are presentation; the core reads no clock. `ErosionPainterProgress` keeps least
+  actions spent and stars per level and the frontier (actions spent count every accepted raise, lower, spillway, rain
+  and clearRain record, undone ones included); `ErosionPainterMode` is campaign, practice (budget 24 on a copy) or
+  daily(level).
+- **Kernel (feature 521):** a record carries the kind (raise, lower, spillway, rain, clearRain, run, undo, redo and the
+  stage events), the action and the fingerprints; each arrangement action spends 1 action, the run spends none and ends
+  the level won or failed; undo and redo restore exact moments, undo works in a failed play, a won play is final;
+  `ErosionPainterPlay.replay(level:records:)` reproduces every record or throws; level budgets lie in 1 … 24.
+- **Content (feature 522):** the 100 witnesses `docs/games/erosion-painter/levels/NNN.witness.json` store the actions
+  (the certified plan, then the run) and the fingerprints after each action; certified levels come from
+  `ErosionPainterExperienceCore.generated(number:)` (solver work bound 20,000 per level, once per process).
+- **Presenter (features 525, 526):** refusals are shown and announced as sentences of `ErosionPainterFeedbackPlan`;
+  the Sound toggle is held by the presenter (`soundOn`, off by default, "saving it is R02-G23-07").
+
+- Q: What is stored for each result, and when is it written? → A: each result keeps its least actions spent, its stars
+  and the winning trace — the ordered effective arrangement actions of the play that earned it (a raise, lower,
+  spillway, rain or clearRain with its cell), each as the kernel applied it, followed by the run; an
+  action that was undone and not redone is left out (a failed run that was undone included), so the trace never holds an
+  undo or a redo — plus `verified`. Actions spent still count every arrangement record, undone ones included, so they are
+  at least the actions the trace spends (the run spends none). A campaign or daily win replaces the stored result only
+  when it spends fewer actions (ties keep the earlier trace); practice and replay record nothing. The shared store writes
+  at the app's save points; this feature does not change when. Impact: FR-R02G2307-001, 003; SC-R02G2307-001.
+- Q: How are scores reconciled on restore? → A: for every result with a trace or marked verified: the certified level is
+  generated, a fresh play (campaign budget, begun with its tutorial dismissed as the adapter does) replays the trace
+  (each arrangement action accepted while the play is playing, then exactly one final run), and the result is kept only
+  if the play ends won, the actions the trace spends are at most `actionsSpent`, and `stars` equals the stars rule for
+  `actionsSpent` and the level's certified action count; otherwise it is dropped. A trace longer than 64 actions, an
+  action the kernel refuses, an action after the run, a failing run, a trace without a final run and a result marked
+  verified with an empty trace never verify (an honest trace holds at most 24 arrangement actions and the run). The
+  adapter exposes the number dropped (never in the digest or `==`) and the presenter announces it once as `state` ("n
+  saved results could not be checked and were removed.", "1 saved result could not be checked and was removed.").
+  Results without a trace that are not marked verified (written under schema 1 or 2) are kept, unverified. The frontier
+  is restored as saved. Restore work: at most 100 results, each one replay of at most 64 actions on a certified level
+  generated once per process (its first use runs the certifying solver, at most 20,000 arrangements judged); no other
+  search. Impact: FR-R02G2307-003, 009; SC-R02G2307-003.
+- Q: How do migrations work? → A: schema 3 adds the trace and `verified` to each result, the mode `replay(level)` and
+  the sound choice (key `"sound"`). 1 → 2 is feature 525's step; 2 → 3 copies results with an empty trace and
+  `verified: false` and sets the sound choice off. Schema 4 or newer is refused by the shared store
+  (`snapshot.newer-schema`); a damaged payload is refused with `damaged` and the opening state is used. Impact:
+  FR-R02G2307-002, 007; SC-R02G2307-002.
+- Q: How does replay work, and what does it do with the shown epoch? → A: `replay.start [level]` (1 … 100) opens mode
+  `replay(level)` with a fresh play of that level (campaign budget), the epochs run shown and the tutorial done, when a
+  verified result with a trace exists (`r02-g23.no-replay` otherwise; during a replay it restarts it); `replay.step`
+  applies the next action of the trace — an arrangement action, or finally the run (`r02-g23.replay-end` after the last
+  or once the run ended; `r02-g23.no-replay` outside replay); `replay.stop` returns to campaign at that level (the
+  frontier when it is not open; `r02-g23.no-replay` outside replay). Replay steps by action, never by time; after each
+  step the shown epoch is the epochs run (as after any accepted action), and `erosion.show` stays allowed so the player
+  can scrub the epochs at any step. During replay every other control except `tutorial.dismiss`, `erosion.show` and
+  `settings.sound` is refused with `r02-g23.replay` (cursor, tool, previews, inspection and the view are presentation
+  and stay allowed, but an action they would send is refused); replay never records a result and never changes
+  progress. The refusals read "There is no saved solution to replay for this level.", "The replay is over." and "Stop
+  the replay first."; a replay step is announced and felt like the action it applies, and a replayed win claims no
+  stars. A save taken during a replay restores the replay only when its arrangement and run records are exactly the
+  first actions of that level's verified trace, in order, with no undo or redo; otherwise it is refused as `damaged`. A
+  restored replay whose result did not survive reconciliation, or was not verified, returns to campaign at that level
+  (the frontier when it is not open). Impact: FR-R02G2307-004, 008; SC-R02G2307-004, 006.
+- Q: How is the sound choice changed, what makes the state deterministic, and which existing tests may change? → A: the
+  seed (opening level), the certified catalog, the calendar date given to `mode.daily` and the recorded actions; the
+  state reads no clock and no random source. The sound choice is changed by `settings.sound [0 … 1]` (whole numbers,
+  `r02-g23.not-whole` otherwise; 1 on, 0 off; allowed in every mode), stored in the snapshot, part of `==` but never of
+  the digest, and applied by the presenter when the experience opens or the value changes (replacing R02-G23-06's
+  presenter-only choice); a reset turns it off. Existing tests change only where this feature deliberately changes them,
+  updated in place and named in the tasks: the declared control list (four new controls: `replay.start`, `replay.step`,
+  `replay.stop`, `settings.sound`), the schema version 3 (the newer-schema refusal test's literal versions and the schema assertions of
+  `ErosionPainterExperienceCoreTests`, `ErosionPainterProgressionCoreTests`,
+  `ErosionPainterViewOrbitTests` and `ErosionPainterExperienceIdentityTests` included), the
+  digest domain v3 (over the level, the play fingerprint, the progress with its traces and the mode; never the tutorial
+  step, the shown epoch, the sound choice or the dropped count), and R02-G23-06's presenter-held sound choice, which now
+  comes from the state. Impact: FR-R02G2307-005, 006, 007; SC-R02G2307-005.
 
 ## User Scenarios & Testing *(mandatory)*
 

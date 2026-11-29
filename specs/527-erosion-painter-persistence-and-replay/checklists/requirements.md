@@ -32,4 +32,4 @@
 ## Notes
 
 - The snapshot schema and replay controls are the experience's public contract, kept as in feature 517's spec.
-- The schema 3 shape, reconciliation rules, replay controls and sound persistence are settled in `/speckit-clarify`.
+- The schema 3 shape, reconciliation rules, replay controls and sound persistence are settled in the clarifications of 2026-11-28.
