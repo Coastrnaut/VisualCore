@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G25-02 (migration ledger, game feature of experience R02-G25) · ID namespace FR-R02G2502-###,
 SC-R02G2502-###, T-R02G2502-###
@@ -36,9 +36,109 @@ Canonical overrides:
   the kernel measures each checkpoint at its own pose, so no kernel extension is needed.
 - **Search bound (feature 541, research R15):** the whole pose space, 72 · 35 · 72 · 7 = 1,270,080 poses, exceeds the
   shared fairness budget's node limit of 1,000,000, so the solver never enumerates it: it searches only the poses
-  reachable from the start within the level's budget, and its work bound is stated and counted (FR-R02G2502-002).
+  reachable from the start within the band's plan length (never beyond the level's budget), and its work bound is
+  stated and counted (FR-R02G2502-002).
 - **Model:** feature 532 (Crystal Quarry's content pipeline, itself after 522 and 512) for manifest, generator, solver,
   witness files, digest and progression, adapted to the sky rules of feature 541.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+532's answers where the games agree (manifest table, seeded candidates, breadth-first minimal solver with a counted work
+bound, witness files, pinned digest, split certification) and feature 541's kernel as built. Facts checked read-only in
+committed code on 2026-11-29: the kernel (`Packages/ExperiencesRound02/StarlightSurveyors/Core`, five files) bounds a
+level to 2 … 24 stars (1 … 8 designated, 0 … 4 bright; components −1024 … 1024), 1 … 8 lenses of radius 4 … 128 wholly
+inside the viewport, near 1 … 256, 1 … 7 zoom settings from the seven quarters 4, 5, 6, 8, 10, 12, 16, 1 … 3 turnable
+gimbals, 1 … 6 checkpoints of 1 … 4 pairs and a budget of 1 … 24; it refuses a start pose that wins and judges each
+locked checkpoint alone at its own pose (`StarlightSurveyorsSky.checkpointReport`: depth, edge, aperture, then glare);
+`StarlightSurveyorsPuzzle` (rules id `r02-g25-starlight-surveyors`) has the position (pose, locks, actions spent) and
+the moves turn x −1 … z +1, zoom −1, zoom +1, lock; `StarlightSurveyorsError` has the codes `level`, `action`,
+`budget`, `stage`, `stale`, `newer-schema` and `malformed` only. VisualCoreSimulation: `FairnessBudget` caps nodes at
+1,000,000 and branching at 1,024; `PuzzleValidator.certify` searches breadth-first to `maxLength`, counts every state
+it discovers (no early stop) and reports the shortest solution; `ProgressionRule.standard` allows a drop of 1 and a
+jump of 3; `PuzzleCatalog.digest(id:identities:)` digests a catalog. The manifest has 100 rows, 20 per band, budgets
+8 … 11 up to 16 … 19; emphasis and concept repeat with period 5 in manifest order (level n: `inspect parallax`, `commit
+alignment`, `rotate observatory`, `align aperture`, `move sightline` for n mod 5 = 1, 2, 3, 4, 0), 4 of each per band.
+Crystal Quarry's `Core/Content` (manifest, generator with `candidateBound` 1,024 and `drawTries` 64, solver with
+`workBound` 50,000, difficulty, witness schema 1, cached catalog) is the model.
+
+- Q: How is a level built from its manifest entry? → A: the 100 entries are a table in `StarlightSurveyorsManifest`
+  with their provenance. Candidate c of entry n draws from `SeededRandom(seed: SeedDerivation.derive(plannedSeed,
+  index: c))`, in this order: the turnable gimbals (the band's count, distinct, ascending); the zoom list (the band's
+  count of consecutive settings of the seven, the first one drawn); the start pose (x and z in 0 … 71, y in −10 … 10,
+  the zoom one of the list); the plan of the band's length p, action by action, uniformly among the legal kinds in the
+  puzzle contract's order (a turnable gimbal or the zoom), each kind keeping the direction drawn at its first use, so
+  the plan never turns back and is a shortest path between its poses; the emphasis fixes the first action (`rotate
+  observatory` a turn of the lowest turnable gimbal, `move sightline` of the highest, `inspect parallax` a zoom, the
+  others drawn); the checkpoint positions (the last after action p, the others distinct in 1 … p − 1, ascending), each
+  checkpoint's pose the plan's pose there; per checkpoint and pair in order a new lens and a designated star by feature
+  541's construction (research R18): a centre with max(|Lx|, |Ly|) ≥ 64 and |Lx| + r ≤ 252, |Ly| + r ≤ 252, a depth d*
+  in 384 … 512, the camera point c* aimed at it, w = round(R·c*, S) at the checkpoint pose, c recomputed by the kernel
+  and the centre moved to (round(256·u), round(256·v)); then the bright stars, each aimed inside a lens of a drawn
+  checkpoint at a pose one turn or zoom off that checkpoint's pose and kept only when it glares at no locked pose of
+  the plan (at most 64 draws); then the plain stars (components in −1024 … 1024, not all zero). `align aperture` gives
+  the last checkpoint's lenses the band's radius minus 4 (the level's tightest); `commit alignment` gives the level one
+  checkpoint more than the band's. A candidate is skipped when a draw fails, the kernel's initializer refuses it, the
+  plan does not win through the play, the solver's minimal plan is not exactly p turns and zooms within its work bound,
+  or its sky or fingerprint equals the previous level's; at most 1,024 candidates, then the refusal
+  `r02-g25.generation`. Impact: FR-R02G2502-001, 007, 009.
+- Q: What are the band profiles? → A: band 1: gimbals 2, zoom settings 2, 1 checkpoint of 1 pair, plan length p 3,
+  1 bright and 4 plain stars, lens radius 16, near 16; band 2: gimbals 2, zooms 3, 2 checkpoints of 1 pair, p 4,
+  1 bright, 5 plain, radius 14, near 32; band 3: gimbals 3, zooms 3, 2 checkpoints of 2 pairs, p 5, 2 bright, 6 plain,
+  radius 12, near 48; band 4: gimbals 3, zooms 4, 3 checkpoints of 2 pairs, p 6, 2 bright, 7 plain, radius 10, near
+  64; band 5: gimbals 3, zooms 5, 3 checkpoints of 2 pairs, p 7, 3 bright, 8 plain, radius 8, near 64. One designated
+  star and one lens per pair (at most 4 · 2 = 8 with `commit alignment`, at most 19 stars). The budget is the
+  manifest's, so the slack is at least 5, 6, 7, 8, 9 by band; the tutorial flag is set on levels 1 … 3. The witness
+  length is p in every band (3, 4, 5, 6, 7), so band means never fall and neighbours differ by at most 1, inside
+  `ProgressionRule.standard`. Impact: FR-R02G2502-001, 003, 005; SC-R02G2502-004.
+- Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first by turns and
+  zooms over states (pose, checkpoints locked), visited across all depths. Layer 0 holds the start with none locked;
+  the states of a layer are settled in discovery order; settling a state counts one unit of work; a state with every
+  checkpoint locked wins and the first one settled ends the search; otherwise, when the next checkpoint passes at the
+  state's pose (the kernel's checkpoint report: every pair inside its lens, no glare), the state with one more lock
+  joins the same layer (a lock is free), and the turns and zooms in the puzzle contract's order add unvisited states to
+  the next layer (reachability, never pruning by outcome; the failing lock is never taken, as it cannot be repaired).
+  The search stops at the band's p, never beyond the budget. The actions are the path's turns, zooms and locks, then
+  `commit`, replayed through the play, whose report must win and agree. `workBound` is 486,031 (Assumptions; over it
+  the candidate is skipped, counted, never timed); with the band profiles the work is at most 5 · 2,239 = 11,195 (the
+  poses within 7 turns and zooms on three gimbals and seven settings, five lock counts). The minimality proof is the
+  count of states settled at each depth below the witness length, none with every checkpoint locked. The nearest miss
+  is the state settled below the witness length (start included) with the most checkpoints locked, then the fewest
+  failing pairs and glare entries of its next checkpoint at its pose, then the least sum of their aperture errors (exact
+  fractions), then the earliest settled; its failure is the kernel's first failure with its pose locked for that
+  checkpoint, in words. Impact: FR-R02G2502-002; SC-R02G2502-001, 005.
+- Q: What difficulty metrics are stored, and which levels are re-checked independently? → A:
+  `StarlightSurveyorsDifficulty` holds the witness length, its turns and its zooms, the checkpoints, the required pairs,
+  the stars by kind, the lenses and the smallest radius, the turnable gimbals, the zoom settings, the poses settled
+  within the witness length, the passing poses per checkpoint among them, the budget slack, the states settled at each
+  smaller depth, the solver work and the nearest miss; the catalog keeps `ProgressionRule.standard` on the witness
+  length. SC-R02G2502-002's independent check runs on the two levels with the least solver work in each band: in
+  bands 1 and 2 `PuzzleValidator.certify` over the full position with the witness's moves, uniqueness none and
+  `FairnessBudget(minLength: p + checkpoints, maxLength: p + checkpoints, maxBranching: 9, nodeBudget: 1_000_000)`
+  must be valid with the shortest p + checkpoints; in bands 3 … 5, where that search would exceed the node budget, an
+  enumeration of every sequence of exactly p − 1 turns and zooms through the puzzle contract (no visited set; at most
+  8⁶ = 262,144), each judged with every checkpoint locked at its earliest passing visited pose, finds no win (a shorter
+  winning plan extends to p − 1 by turns after its last lock, which the commit never judges). Impact: FR-R02G2502-003,
+  005, 008; SC-R02G2502-002, 004.
+- Q: What is in a witness file, how is the catalog identified and how is certification split? → A:
+  `docs/games/starlight-surveyors/levels/NNN.witness.json`, JSON schema 1, sorted keys, pretty-printed, one final
+  newline: number, the level's stored form, the actions (turns, zooms and locks, then `commit`), the state digest after
+  every action (16 hex characters of the SHA-256 of `pose=[x,y,z,q];locks=[x,y,z,q],…;spent=s`, locks in lock order),
+  the play fingerprints after `begin` (and `dismissTutorial` when the level has one) and after each action, the
+  terminal report (per locked checkpoint its pose and per pair the star, lens, camera coordinates, u, v, reprojection
+  residual and aperture intersection error as reduced fractions; the outcome), the counterexample (the depth one below
+  the plan, the states settled there and at each smaller depth, none winning, and the nearest miss: its loss, actions
+  and failure in words), the difficulty and the candidates skipped. A test rebuilds every witness and compares bytes; it
+  writes files only with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1`. Decoding refuses newer schemas
+  (`r02-g25.newer-schema`), damaged files and levels the kernel refuses (`r02-g25.malformed`), and witnesses that no
+  longer replay or differ from their recomputation (`r02-g25.witness`). The digest is
+  `PuzzleCatalog<StarlightSurveyorsPuzzle>.digest(id: "starlight-surveyors", identities:)` over the 100 fingerprints,
+  pinned in a test. Certification runs in 20 groups of 5 levels, each under 10 s on a debug host build (measured
+  locally, not asserted on CI); the catalog is cached per process. New refusals: `generation(Int)`
+  (`r02-g25.generation`) and `witness(String)` (`r02-g25.witness`). Impact: FR-R02G2502-004, 005, 006;
+  SC-R02G2502-003, 005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -80,7 +180,8 @@ the pinned fingerprints and fails the checks.
 
 Each level carries difficulty metrics from the solver's actual result: the turns and zooms the witness needs, the
 checkpoints and required rays, the stars by kind, the lenses and their sizes, the turnable gimbals and zoom settings,
-how many reachable poses pass each checkpoint, the budget slack, the states searched and the solver's work. Harder
+how many poses within the witness length pass each checkpoint, the budget slack, the states searched and the solver's
+work. Harder
 bands mean more gimbals, more checkpoints and longer plans working together, never faster reactions.
 
 **Independent Test**: band by band, the mean witness length does not fall; the catalog keeps the progression rule.
@@ -109,7 +210,8 @@ file is refused.
 ### Edge Cases
 
 - **A seed whose candidate is unsuitable for its band:** the generator moves to the next candidate deterministically
-  (a bounded number) and records how many it skipped; no candidate within the bound is a named refusal.
+  (at most 1,024 candidates) and records how many it skipped; no candidate within the bound is the refusal
+  `r02-g25.generation`.
 - **A candidate whose start pose already wins:** never emitted (the kernel's initializer refuses it).
 - **More than one minimal plan:** allowed; the witness is the one the solver finds in its fixed move order.
 - **A shorter plan than the band intends:** the candidate is skipped (its minimal length must be the band's).
@@ -136,20 +238,20 @@ file is refused.
 - **FR-R02G2502-002**: A solver MUST find a minimal winning plan — the fewest turns and zooms (the actions that spend
   budget) after which every checkpoint is locked in order and the commit wins; locks are free and every winning plan
   holds exactly one lock per checkpoint — by a breadth-first search over the poses reachable from the start within the
-  budget (finite camera-angle and zoom quantization: 5° gimbal steps, x and z wrapping in 0 … 71, y in −17 … 17, the
-  level's zoom list), each lock judged by feature 541's exact checkpoint measure (analytic projective ray
-  intersection), with reachability checks (never pruning by outcome, except the exact rule that a failing lock cannot
-  be repaired), with its work counted and bounded by a stated limit no larger than the shared fairness budget's node
-  limit, and MUST prove that no plan with fewer turns and zooms wins; every plan it reports MUST be replayed through
-  the kernel's play.
+  band's plan length, never beyond the budget (finite camera-angle and zoom quantization: 5° gimbal steps, x and z
+  wrapping in 0 … 71, y in −17 … 17, the level's zoom list), each lock judged by feature 541's exact checkpoint measure
+  (analytic projective ray intersection), with reachability checks (never pruning by outcome, except the exact rule
+  that a failing lock cannot be repaired), with its work counted and bounded by a stated limit no larger than the
+  shared fairness budget's node limit, and MUST prove that no plan with fewer turns and zooms wins; every plan it
+  reports MUST be replayed through the kernel's play.
 - **FR-R02G2502-003**: Each level MUST carry difficulty metrics (witness length in turns and zooms, its turns and its
   zooms, checkpoints, required pairs, stars by kind, lenses and the smallest lens radius, turnable gimbals, zoom
-  settings, reachable poses within the budget, passing poses per checkpoint, budget slack, states searched at smaller
-  depths, solver work, nearest miss) derived from the level and the solver.
+  settings, poses settled within the witness length, passing poses per checkpoint among them, budget slack, states
+  settled at each smaller depth, solver work, nearest miss) derived from the level and the solver.
 - **FR-R02G2502-004**: Each level MUST have a versioned witness record (level, actions, per-action state digests,
   play fingerprints, terminal commit report with each required pair's reprojection residual and aperture intersection
-  error, counterexample proof at the depth one below the plan with the nearest miss and its failure); damaged, newer
-  and edited files MUST be refused.
+  error, counterexample proof at the depth one below the plan with the nearest miss below the witness length and its
+  failure); damaged, newer and edited files MUST be refused.
 - **FR-R02G2502-005**: The catalog of 100 levels MUST have a digest pinned in tests and MUST satisfy the shared
   progression rule; band means of the witness length never fall.
 - **FR-R02G2502-006**: Invalid requests MUST be refused with stable reason codes `r02-g25.*`; existing code MUST change
@@ -183,8 +285,8 @@ file is refused.
 
 - **SC-R02G2502-001**: All 100 catalog levels are won by replaying their witness and committing, within the budget.
 - **SC-R02G2502-002**: The minimality proof equals an independent check that does not use the solver's search (the
-  shared puzzle validator over the full position, locks included, or exhaustive enumeration) on sampled catalog levels
-  (at least two per band).
+  shared puzzle validator over the full position, locks included, in bands 1 and 2, exhaustive enumeration in bands
+  3 … 5) on the two catalog levels with the least solver work in each band.
 - **SC-R02G2502-003**: Building the catalog twice gives identical levels and the pinned digest; each witness file
   matches the regenerated witness byte for byte.
 - **SC-R02G2502-004**: The mean witness length does not fall from one band to the next; the catalog keeps its
@@ -205,25 +307,28 @@ file is refused.
 - **Search and work bound:** the kernel measures each checkpoint at its own locked pose, so a state that matters is a
   pose and the number of checkpoints locked; a lock is taken only where its checkpoint passes (a failing lock can never
   be repaired, edge case above). The solver searches breadth-first by turns and zooms from the start, a lock moving to
-  the next layer at no cost, up to the band's plan length and never beyond the budget. Work = states settled, counted,
-  never timed. Its bound follows by arithmetic: the poses within 19 turns and zooms of a start are at most 7 zoom
-  settings × 9,919 gimbal offsets (the three-dimensional L1 ball of radius 19; wrapping never folds it since 19 < 36),
-  i.e. 69,433, and with at most 6 checkpoints the layers number 7, so at most 486,031 states, below the fairness
-  budget's 1,000,000; a per-candidate guard at that limit skips a candidate rather than timing out.
-- **Generator by band (to be fixed in clarify):** candidate c of entry n draws from a seeded random source derived from
-  the planned seed and c: the turnable gimbals, the zoom list and start, a plan of the band's length (turns and zooms
-  in the puzzle contract's order of kinds, the emphasis first), the checkpoint poses along it, then for each checkpoint
-  designated stars placed by feature 541's construction (research R18: a camera point inside the lens, the world
-  direction from the exact basis, the lens fitted around the recomputed projection), bright decoy stars that glare at
-  nearby poses but at no locked pose, and plain stars; the level must pass the kernel's initializer and the solver must
-  find a minimal plan of exactly the band's length, its sky must differ from the previous level's and its fingerprint
-  be new, else the next candidate (bounded; beyond it the refusal `r02-g25.generation`). A draft profile: plan lengths
-  rising by band (for example 3, 4, 5, 6, 7, each below the band's smallest budget of 8, 10, 12, 14, 16), gimbals
-  1 → 3, checkpoints 1 → 3, zoom lists growing with the band; the tutorial flag on levels 1 … 3.
-- **Control emphases:** quantized to legal values (5° steps, the level's zoom list): `rotate observatory` and `move
-  sightline` start the plan with a turn (`move sightline` on a second gimbal), `inspect parallax` with a zoom, `align
-  aperture` makes the level's tightest lens the last checkpoint's, `commit alignment` gives the level at least two
-  checkpoints where the band allows it, else a final lock of a held pose; exact rules settled in clarify.
+  the next lock count at no cost (within the same depth), up to the band's plan length and never beyond the budget.
+  Work = states settled, counted, never timed. Its bound follows by arithmetic: the poses within 19 turns and zooms of
+  a start are at most 7 zoom settings × 9,919 gimbal offsets (the three-dimensional L1 ball of radius 19; wrapping
+  never folds it since 19 < 36), i.e. 69,433, and with at most 6 checkpoints the lock counts number 7, so at most
+  486,031 states, below the fairness budget's 1,000,000; a per-candidate guard at that limit skips a candidate rather
+  than timing out. With the band profiles (p ≤ 7, at most 4 checkpoints) the work is at most 5 · 2,239 = 11,195
+  states.
+- **Generator by band (clarifications):** candidate c of entry n draws from a seeded random source derived from the
+  planned seed and c: the turnable gimbals, the zoom list and the start, a plan of the band's length that never turns
+  back (turns and zooms in the puzzle contract's order of kinds, the emphasis fixing the first), the checkpoint poses
+  along it, then for each pair a lens and a designated star placed by feature 541's construction (research R18: a
+  camera point inside the lens, the world direction from the exact basis, the lens centred on the recomputed
+  projection), bright decoy stars that glare one turn or zoom off a checkpoint pose but at no locked pose of the plan,
+  and plain stars; the level must pass the kernel's initializer and the solver must find a minimal plan of exactly the
+  band's length, its sky must differ from the previous level's and its fingerprint be new, else the next candidate (at
+  most 1,024; beyond it the refusal `r02-g25.generation`). The band profile is fixed in the clarifications: plan
+  lengths 3, 4, 5, 6, 7, each below the band's smallest budget of 8, 10, 12, 14, 16; gimbals 2, 2, 3, 3, 3;
+  checkpoints 1, 2, 2, 3, 3; zoom settings 2, 3, 3, 4, 5; the tutorial flag on levels 1 … 3.
+- **Control emphases:** quantized to legal values (5° steps, the level's zoom list): `rotate observatory` starts the
+  plan with a turn of the lowest turnable gimbal, `move sightline` with a turn of the highest (every band has two or
+  more), `inspect parallax` with a zoom, `align aperture` gives the last checkpoint's lenses the band's radius minus 4
+  (the level's tightest), `commit alignment` gives the level one checkpoint more than the band's.
 - **Required concepts and keep-out phrases:** `pinhole projection residual` by the exact lens residual,
   `three-axis rotation bounds` by the turnable gimbals, wrapping x and z and y in ±17, `aperture intersection` by the
   aperture failure, `near-plane positive depth` by the depth failure, `target ray uniqueness` by the kernel's
@@ -232,13 +337,15 @@ file is refused.
   or before the near depth never being projected, `unreachable target ray` by certification within the budget, and
   `viewpoint affects win` by deciding the win only on the kernel's integers at the locked poses, never on a rendered
   view.
-- **Counterexamples:** the manifest's "counterexample that violates" its concept is the nearest-miss proof (the plan at
-  the depth one below the witness that comes closest, with its first failure in words) plus a test that an edited
+- **Counterexamples:** the manifest's "counterexample that violates" its concept is the nearest-miss proof (the state
+  settled below the witness length that comes closest, with its first failure in words) plus a test that an edited
   witness is refused; "ambiguity" in the source's refusal list is read as a non-deterministic witness: ties go to the
   first plan in the fixed move order, and the source's "timeout" is replaced by the counted work bound.
 - **Witness files:** `docs/games/starlight-surveyors/levels/NNN.witness.json` (the manifest's "Required artifact"),
-  schema 1, sorted keys; regenerated only by a test run with an explicit opt-in and checked byte for byte otherwise;
-  the catalog digest is the shared puzzle catalog's digest over the 100 level fingerprints, pinned in a test.
+  schema 1, sorted keys; regenerated only by a test run with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1` and checked byte
+  for byte otherwise;
+  the catalog digest is the shared puzzle catalog's digest (id `starlight-surveyors`) over the 100 level
+  fingerprints, pinned in a test.
 - Levels are presented, hinted and played through later features (R02-G25-03 … 07); this feature draws nothing.
 - Accessibility and observability: every generated level is described in words by feature 541's kernel; the witness
   files and difficulty metrics are the content pipeline's observable record; skipped candidates are counted, not
