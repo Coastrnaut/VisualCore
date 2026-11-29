@@ -75,7 +75,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 - [X] T-R02G2308-007 Docs: `docs/architecture/erosion-painter.md` (regression net), — Verified 2026-11-29: docs updated (architecture regression net, package README, automatedtesting.md); run-checks R02-G23-08/round02-host-1, -2, -3c, -3e, -3f all exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-001)
-- [ ] T-R02G2308-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2308-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: run-checks R02-G23-08/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0
   `--name host-full`, `--name app-unit`
 - [X] T-R02G2308-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G23-08/reference-1 exit=0 (engine xcframework, projectM iOS simulator build, clean)
 - [X] T-R02G2308-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: run-check R02-G23-08/reference-2 exit=0 (4 of 4: projectM reference iOS 27 and 26, ANGLE rendering iOS 27 and 26)
