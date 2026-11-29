@@ -14,7 +14,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2503-001 Baselines after R02-G25-02 is recorded (its pinned catalog digest
+- [X] T-R02G2503-001 Baselines after R02-G25-02 is recorded (its pinned catalog digest — Verified 2026-11-29: run-checks R02-G25-03/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after R02-G25-02's record
   `c96489928486697434c08de96a6e22bfac4267aa47fdb4d39cd6c81ae3696e53` and the witnesses' `skipped` indices are inputs
   of T-R02G2503-002 and -006), once on the recorded commit: `--name baseline-host`, `--name baseline-timing`
   (R02-G25-02's filter), `--name baseline-round02-1`
