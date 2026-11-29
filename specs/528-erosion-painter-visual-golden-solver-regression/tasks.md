@@ -82,7 +82,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 - [X] T-R02G2308-011 Script tests, run alone (`--name script-tests`) — Verified 2026-11-29: run-check R02-G23-08/script-tests exit=0 (run alone)
 - [ ] T-R02G2308-012 {device} After ImplementationLock-100, on D1, D2 and D3: frame time and memory of the golden levels
   (SC-R02G2308-007). Not run before the lock.
-- [ ] T-R02G2308-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2308-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: /speckit-converge 2026-11-29: converged, nothing appended (T-012 device task open until ImplementationLock-100); README row and gate list updated; seal and record follow
   README row and gate list updated
 
 ## Dependencies and parallel work
