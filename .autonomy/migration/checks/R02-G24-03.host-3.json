@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "CrystalQuarryShaderSourceTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarryShaderSourceTests",
+  "elapsed_seconds": 7.541,
+  "exit_code": 0,
+  "finished": "2026-11-29T11:43:02+00:00",
+  "gate": "R02-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-03.host-3.log",
+  "log_sha256": "3fe8518d59413234ea1100fcd72d038341852b2070ec252929977c620c2e19e5",
+  "name": "host-3",
+  "started": "2026-11-29T11:42:55+00:00",
+  "timed_out": false
+}

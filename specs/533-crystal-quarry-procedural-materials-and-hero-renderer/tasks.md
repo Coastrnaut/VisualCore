@@ -62,7 +62,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarrySceneGeometryTests.swift` (finiteness and bounds
   for the 12 × 10 extreme at f = 0 and 1, board vertices ≤ 40 000 / 20 000 / 10 000 and glow ≤ 3 000 by tier, order,
   reference agreement, aspect 0.4 … 2.5 margins); `--name host-2` (`--filter CrystalQuarrySceneGeometryTests`)
-- [ ] T-R02G2403-004 [P] [US1] Create
+- [X] T-R02G2403-004 [P] [US1] Create — Verified 2026-11-29: run-check R02-G24-03/host-3 exit=0 (20 shader-source tests: 7/7 uniform slots, no samplers, bounded loops, palette and 30-code material table equal to the CPU's)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryShaders.swift` (agent B: GLSL ES 3.00
   board and glow programs, at most 16 vec4 uniforms, no samplers, bounded loops, fixed hash, `u_motion` and
   `u_glowLimit`, blaze toward #FFF1E0 by at most 0.5, palette equal to Swift, material table
