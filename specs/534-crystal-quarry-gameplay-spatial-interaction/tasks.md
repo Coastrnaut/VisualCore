@@ -38,7 +38,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPickerTests.swift` (500 cases from seed 2_524
   against an independent computation at several sizes, orbits and aspects; ambiguous bands; missing directions;
   unusable input); `--name host-2`
-- [ ] T-R02G2404-004 [P] [US1] [US2] [US3] [US4] Create
+- [X] T-R02G2404-004 [P] [US1] [US2] [US3] [US4] Create — Verified 2026-11-29: run-check R02-G24-04/host-3 exit=0 (15 controller tests: strokes in every direction sending what the kernel accepts, refused strokes, taps, presses, second fingers, cancels, outside playing, double-tap reset, undo of a stroke one record at a time); test compares the kernel code inside the adapter's action.rule. prefix
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryGestureController.swift` (agent B:
   clarification Q2–Q4 state machine, feature 524's constants, reasons in words; a stroke sends `plane.select` (only
   when another plane is selected) then `cell.split` only when the preview was accepted; a press sends its lift or
