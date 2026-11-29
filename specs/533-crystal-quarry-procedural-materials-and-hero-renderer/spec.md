@@ -176,19 +176,19 @@ constellations".
   candidate no longer certifies), begun with its tutorial dismissed so the play is `playing`; seed 0 opens level 1, as
   for the other round-two games. Controls: `plane.select [index]` (the level's planes in ascending order),
   `plane.rotate`, `cell.split [column, row]`, `plan.unsplit`, `cell.lift [column, row]`, `cell.unlift [column, row]`,
-  `quarry.commit`, `play.undo`, `play.redo` and `level.next` (the next certified level with a fresh play, 100 wraps to
-  1 until progression at R02-G24-05), lower-case ids only, whole numbers only (`r02-g24.not-whole` otherwise). The
-  declared ranges are column 0 … 11 and row 0 … 9 (`CrystalQuarryLevel.widths` and `heights` upper bounds − 1) and
-  index 0 … 15 (`planeCounts` upper bound − 1), so the engine refuses only values outside them (`action.out-of-range`);
-  an index at or above the level's plane count is refused `r02-g24.plane` without touching the kernel; the kernel
-  refuses selecting the selected plane, rotate with one direction, a split off the lattice, on a bedrock or lifted
-  piece, repeated or with an empty side, unsplit with nothing to take back or under a lifted piece, a lift off the
-  lattice, of a bedrock or lifted piece, an unlift of a piece not lifted and nothing to undo or redo with
-  `r02-g24.action`, a split or lift with no action left with `r02-g24.budget` and anything outside `playing` (undo
-  also in `failed`) with `r02-g24.stage`; every action is applied with the play's fingerprint, so `r02-g24.stale` cannot
-  arise; a refused action changes nothing. Digest (domain `r02-g24.crystal-quarry.v1`): the level number and the play's
-  fingerprint (never the record history, the lift fraction, the tier or a time). Snapshot schema 1: `{level, records}`
-  with sorted keys; restore replays the records on a fresh play of that level (`CrystalQuarryPlay.replay`) and throws
+  `quarry.commit`, `play.undo`, `play.redo` and `level.next` (the next certified level with a fresh play, 100 wraps to 1
+  until progression at R02-G24-05), lower-case ids only, whole numbers only (`r02-g24.not-whole` otherwise). The
+  declared ranges are column 0 … 11 and row 0 … 9 (`CrystalQuarryLevel.widths` and `heights` upper bounds − 1) and index
+  0 … 15 (`planeCounts` upper bound − 1), so the engine refuses only values outside them (`action.out-of-range`); an
+  index at or above the level's plane count is refused `r02-g24.plane` without touching the kernel; the kernel refuses
+  selecting the selected plane, rotate with one direction, a split off the lattice, on a bedrock or lifted piece,
+  repeated or with an empty side, unsplit with nothing to take back or under a lifted piece, a lift off the lattice, of
+  a bedrock or lifted piece, an unlift of a piece not lifted and nothing to undo or redo with `r02-g24.action`, a split
+  or lift with no action left with `r02-g24.budget` and anything outside `playing` (undo also in `failed`) with
+  `r02-g24.stage`; every action is applied with the play's fingerprint, so `r02-g24.stale` cannot arise; a refused
+  action changes nothing. Digest (domain `r02-g24.crystal-quarry.v1`): the level number and the play's fingerprint
+  (never the record history, the lift fraction, the tier or a time). Snapshot schema 1: `{level, records}` with sorted
+  keys; restore replays the records on a fresh play of that level (`CrystalQuarryPlay.replay`) and throws
   `CrystalQuarryRestoreRefusal` for a damaged payload, a level outside 1 … 100 or a trace the kernel refuses. Outcome
   `won` or `failed` while the play is in that stage, else nil. The scenario manifest
   `Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json` (kind `game`, round 2, schema 1, the ten controls)
@@ -200,18 +200,18 @@ constellations".
   the first node's cell after the level ended (`r02-g24.stage`); select fracture seam — `plane.select [1]`, then
   inconsistent chunk identity — `cell.split [12, 0]` (`action.out-of-range`); rotate cleavage — `plane.rotate` when the
   level's set has two directions, else `plane.select [1]`, then non-manifold shard — `plan.unsplit` with no split
-  (`r02-g24.action`); split chunk — the certified plan's first split (its `plane.select` and `cell.split`), then small
-  chunk explosion — the same `cell.split` repeated (`r02-g24.action`); expose gem — the certified plan up to its first
-  lift, then occluded seam — the same `cell.lift` repeated (`r02-g24.action`)) and the fixtures
+  (`r02-g24.action`); split chunk — the certified plan's first split (its `plane.select` and `cell.split`), or on the 16
+  levels whose certified plan only lifts the first legal split in the rules' move order (with its `plane.select` when
+  needed), then small chunk explosion — the same `cell.split` repeated (`r02-g24.action`); expose gem — the certified
+  plan up to its first lift, then occluded seam — the same `cell.lift` repeated (`r02-g24.action`)) and the fixtures
   `fixture-level-1-solved`, `fixture-commit-fails` (the start plan's commit fails `buried`) and `fixture-undo-redo`;
   every certified action comes from the generated level's minimal plan. The minimal control panel (labelled buttons, no
-  segmented picker): a cell cursor with column −/+ and row −/+, Plane −/+, Rotate, Split, Unsplit, Lift, Unlift,
-  Commit, Undo, Redo, Next level, and a text line with the kernel's cell, progress and failure words. Vertex streams as
-  feature 523: `a_uv.x` = material code + 0.25 · value (a fraction 0 … 1 for valued materials: a seam's exposure, a
-  chunk's hash, an energy segment's fill) + 0.5 when broken; flats cut out by signed distance; a solid carries its unit
-  normal. Programs are GLSL ES 3.00 with at most 16 vec4 uniforms, no texture samplers and only bounded loops;
-  sparkle, dust and zigzags come from a fixed hash, never a random source. Impact: FR-R02G2403-003, 005, 008, 010;
-  SC-R02G2403-002, 004.
+  segmented picker): a cell cursor with column −/+ and row −/+, Plane −/+, Rotate, Split, Unsplit, Lift, Unlift, Commit,
+  Undo, Redo, Next level, and a text line with the kernel's cell, progress and failure words. Vertex streams as feature
+  523: `a_uv.x` = material code + 0.25 · value (a fraction 0 … 1 for valued materials: a seam's exposure, a chunk's
+  hash, an energy segment's fill) + 0.5 when broken; flats cut out by signed distance; a solid carries its unit normal.
+  Programs are GLSL ES 3.00 with at most 16 vec4 uniforms, no texture samplers and only bounded loops; sparkle, dust and
+  zigzags come from a fixed hash, never a random source. Impact: FR-R02G2403-003, 005, 008, 010; SC-R02G2403-002, 004.
 - Q: How are rendered frames checked, and how is the candidate registered and packaged? → A: the Core's CPU reference
   projects through the same camera the front-face centre of the largest chunk, every gem centre and every critical
   gem's ring point (at 0.27·s to its right), the midpoint of the selected plane line inside the slab, the midpoint of
