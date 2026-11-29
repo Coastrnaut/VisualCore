@@ -107,7 +107,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
   `snapshot.newer-schema`; FR-R02G2407-005: the same save restores to an equal digest twice and the daily level
   depends only on the date given; SplitMix64 streams from seed 5_370 + group, explicit types, plain loops); `--name
   host-4 -- swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarry` (SC-R02G2407-001, 002, 003)
-- [ ] T-R02G2407-005 [P] [US3] Create
+- [X] T-R02G2407-005 [P] [US3] Create — Verified 2026-11-29: run-check R02-G24-07/host-5 exit=0: CrystalQuarryReplayCatalogTests (100 levels in 10 groups of 10: each won, trace verified, replayed step by step to the witness fingerprints)
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryReplayCatalogTests.swift`: for each of the 100
   certified levels (10 groups of 10, each under 10 s; the levels certified once per process) win the level in
   campaign through the adapter with its certified actions (the commit last), check the stored trace equals the
