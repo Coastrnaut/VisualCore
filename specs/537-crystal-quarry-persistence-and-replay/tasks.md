@@ -119,7 +119,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
 
 ## Phase 4: Panel and simulator proof
 
-- [ ] T-R02G2407-006 [US3] Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift`
+- [X] T-R02G2407-006 [US3] Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift` — Verified 2026-11-29: run-check R02-G24-07/sim-27 exit=0: CrystalQuarryExperienceTests 68 tests on sim-27.2 (CrystalQuarryReplayTests 5: replay of level 1 step by step, refusals in words, mid-way save, sound saved through settings.sound)
   and `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryControls.swift` (`startReplay(port:)`,
   `stepReplay(port:)`, `stopReplay(port:)`; Replay for a verified solved level, Step and Stop with labels and values,
   identifiers `replay`, `replay-step`, `replay-stop`, `replay-position` and the position "Step p of n"; the mirror's

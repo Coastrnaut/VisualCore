@@ -11,7 +11,8 @@
 // prefix. iOS only, as the target. Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): fifteen declared
 // actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added) and schema 2.
 // Feature 537 (R02-G24-07) T-R02G2407-003 (clarification Q5): nineteen declared actions (`replay.start`, `replay.step`,
-// `replay.stop`, `settings.sound` added) and schema 3.
+// `replay.stop`, `settings.sound` added) and schema 3. Feature 537 (R02-G24-07) T-R02G2407-006: the replay refusal
+// codes (`r02-g24.no-replay`, `r02-g24.replay-end`, `r02-g24.replay`) are named in words too.
 #if os(iOS)
 import CrystalQuarryCore
 @testable import CrystalQuarryExperience
@@ -184,10 +185,12 @@ import VisualCoreExperienceHost
         #expect(mirror.planLabel == "no splits and no lifts planned", "\(mirror.planLabel)")
     }
 
-    /// A refused action's code is named in words with or without the engine's `action.rule.` prefix.
+    /// A refused action's code is named in words with or without the engine's `action.rule.` prefix (the replay codes
+    /// since feature 537).
     @Test func refusalsAreNamedInWords() {
         let codes: [String] = ["r02-g24.stage", "r02-g24.action", "r02-g24.budget", CrystalQuarryExperienceRule.plane,
-                               CrystalQuarryExperienceRule.notWhole]
+                               CrystalQuarryExperienceRule.notWhole, CrystalQuarryExperienceRule.noReplay,
+                               CrystalQuarryExperienceRule.replayEnd, CrystalQuarryExperienceRule.replay]
         let fallback: String = CrystalQuarryMirror.refusalText(code: "unknown")
         for code in codes {
             let bare: String = CrystalQuarryMirror.refusalText(code: code)

@@ -27,6 +27,11 @@
 // level-1, level-2 and in the fallback gives equal feedback logs and ambient recipes, and a memory warning or a tier
 // change resets no eased level, feedback log or sound state. Explicit timestamps, synthetic data, explicit types,
 // plain loops, no sleep (except the bounded hint poll of the teaching helpers, unused here), no wall-clock assertion.
+// Feature 537 (R02-G24-07) T-R02G2407-006: the control list gains Replay, Step, Stop replay and the replay position
+// (identifiers `replay`, `replay-step`, `replay-stop`, `replay-position`); the Sound button's source now saves the
+// choice (`saveSound(on: !mirror.soundOn)`, sending `settings.sound`) and the mirror's choice is the state's
+// `soundOn`, applied at the first core taken in; `setSound(on:)`, which these tests drive, stays the presenter's
+// presentation-only path.
 #if os(iOS)
 import CoreGraphics
 @testable import CrystalQuarryCore
@@ -169,7 +174,8 @@ enum CrystalQuarryA11y {
         "sound", "summary", "column-minus", "column-plus", "row-minus", "row-plus", "column", "row", "cell",
         "plane-minus", "plane-plus", "rotate", "plane", "split", "unsplit", "lift", "unlift", "commit", "undo",
         "redo", "next-level", "inspect-none", "reset-view", "hint", "dismiss-tutorial", "campaign", "daily",
-        "practice", "level-minus", "level-plus", "play-level", "level-picked",
+        "practice", "level-minus", "level-plus", "play-level", "level-picked", "replay", "replay-step", "replay-stop",
+        "replay-position",
     ]
     /// The adjustable elements (increment and decrement) and the mirror value each reads.
     nonisolated static let adjustables: [(name: String, value: String)] = [
@@ -538,12 +544,15 @@ enum CrystalQuarryA11y {
         #expect(!source.contains("Toggle("), "the Sound toggle is a Button")
         let sound: Substring? = Access.modifierRun("sound", in: source)
         #expect(sound?.contains("mirror.soundOn ? \"on\" : \"off\"") == true, "Sound reads on or off")
+        // Since feature 537 (R02-G24-07) T-R02G2407-006 the button saves the choice through `settings.sound`.
+        #expect(sound?.contains("saveSound(on: !mirror.soundOn)") == true, "the button saves the sound choice")
         let summary: Substring? = Access.modifierRun("summary", in: source)
         #expect(summary?.contains(".accessibilityValue(mirror.summary)") == true, "the summary reads the plan's words")
         #expect(CrystalQuarryControls.readableWidth == 520)
         let names: [String] = CrystalQuarryControls.identifierNames
         #expect(Set(names).count == names.count, "every identifier name is listed once")
-        for name in ["column", "row", "plane", "summary", "sound"] {
+        for name in ["column", "row", "plane", "summary", "sound", "replay", "replay-step", "replay-stop",
+                     "replay-position"] {
             #expect(names.contains(name), "\(name) is listed")
         }
     }
@@ -568,7 +577,8 @@ enum CrystalQuarryA11y {
         #expect(presenter.summaryText == summary)
         #expect(mirror.summary.hasSuffix(". Level 1, band 1."), "\(mirror.summary)")
         #expect(presenter.feedbackLog.isEmpty, "describing the opening plans nothing")
-        #expect(!mirror.soundOn, "the Sound toggle is off by default")
+        #expect(!core.soundOn, "the saved sound choice is off by default (feature 537)")
+        #expect(!mirror.soundOn, "the Sound toggle reads the state's choice: off by default")
         for entry in Access.refusalSentences {
             let plan: Plan = Plan.refused(code: entry.code)
             #expect(plan.text == entry.text, "\(entry.code): \(plan.text ?? "nil")")
@@ -959,7 +969,8 @@ enum CrystalQuarryA11y {
         Access.quiet(presenter)
         let opening: Core = try Core.opening(number: 1)
         _ = presenter.describe(opening)
-        #expect(!presenter.mirror.soundOn, "the sound is off by default")
+        #expect(!opening.soundOn, "the saved choice is off by default (feature 537)")
+        #expect(!presenter.mirror.soundOn, "the sound is off by default: the state's choice is applied")
         #expect(!presenter.sound.wanted)
         #expect(presenter.sound.recipe == CrystalQuarrySoundRecipe.recipe(play: opening.play))
         presenter.controlsAppeared()
