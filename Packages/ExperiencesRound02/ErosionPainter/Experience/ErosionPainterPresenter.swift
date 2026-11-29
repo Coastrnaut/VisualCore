@@ -70,6 +70,23 @@
 // words (clarification Q4: "column c of W, …", "row r of H, …", "epoch e of E") and the sound choice (off by default;
 // saving it is R02-G23-07). A preview's refusal keeps feature 524's lower-case words inside "Preview refused (…): …" (a
 // preview is never sent nor announced). Presentation only. Modelled on `MyceliumArchitectPresenter` (feature 516).
+// Feature 527 (R02-G23-07) T-R02G2307-006 (FR-R02G2307-004, 007, 008, 009; clarifications Q2, Q4, Q5): the mirror
+// carries whether the current level has a verified result to replay (`replayAvailable`: the core's `canReplay(level:)`
+// for its level, outside replay), whether a replay runs (`replaying`, the core's `isReplaying`) and its position
+// (`replayPosition`, the trace actions applied, and `replayLength`, the trace's actions with the run: the core's own
+// counts), read as "Replay: action k of n"; the mode's name is `ErosionPainterFeedbackPlan.modeName(_:)` (campaign,
+// practice, daily or replay), so the panel and the announcements use the same word; `startReplay`, `stepReplay` and
+// `stopReplay` send `replay.start [level]`, `replay.step` and `replay.stop` through ``send(_:_:port:)``, so a refusal
+// (`r02-g23.no-replay`, `r02-g23.replay-end` or `r02-g23.replay`) is shown and announced in the plan's words and its
+// bare code kept in the refusal log like every other refusal; the Sound button saves the choice through
+// `settings.sound [1/0]` (`saveSound(on:port:)`, through ``send(_:_:port:)``), and the saved choice (`core.soundOn`)
+// is applied when the experience opens or is restored (the first core taken in) and whenever it changes, replacing
+// R02-G23-06's presenter-held choice (`setSound(on:)` stays as a presentation-only path that saves nothing); the
+// results a restore dropped (`core.reconciliationDropped`) are announced once per presenter (a restore opens the
+// experience with a fresh presenter) through the feedback route as `ErosionPainterFeedbackPlan.dropped(count:)`, whose
+// words ``ErosionPainterPresenter/droppedText(_:)`` forwards ("n saved results could not be checked and were
+// removed.", "1 saved result could not be checked and was removed."). Modelled on `MyceliumArchitectPresenter`
+// (feature 517).
 #if os(iOS)
 import ErosionPainterCore
 import Foundation
@@ -156,17 +173,14 @@ final class ErosionPainterMirror {
         bestStars > 0 ? "Best: \(bestStars) of 3 stars" : "Best: not won yet"
     }
 
-    /// "Mode: campaign", "Mode: practice" or "Mode: daily" (feature 525).
+    /// "Mode: campaign", "Mode: practice", "Mode: daily" or "Mode: replay" (feature 525; replay since feature 527).
     var modeLabel: String { "Mode: " + Self.modeName(mode) }
 
-    /// The mode's name: campaign, practice or daily (feature 525), or replay (feature 527, T-R02G2307-002).
+    /// The mode's name: campaign, practice or daily (feature 525), or replay (feature 527); since feature 527
+    /// T-R02G2307-006 the feedback plan's `ErosionPainterFeedbackPlan.modeName(_:)`, so the panel and the
+    /// announcements use the same word.
     nonisolated static func modeName(_ mode: ErosionPainterMode) -> String {
-        switch mode {
-        case .campaign: return "campaign"
-        case .practice: return "practice"
-        case .daily: return "daily"
-        case .replay: return "replay"
-        }
+        ErosionPainterFeedbackPlan.modeName(mode)
     }
 
     /// The picker's line for level `level`: "Level n, band b", with ", s of 3 stars" once it has been won
@@ -329,8 +343,28 @@ final class ErosionPainterMirror {
 
     /// The latest core taken in, for the summary element (feature 526); nil before the first.
     var summaryCore: ErosionPainterExperienceCore?
-    /// Whether the sound is on (feature 526; off by default; presentation only, saving it is R02-G23-07).
+    /// Whether the sound is on (feature 526; off by default; since feature 527 the core's saved choice, `soundOn`).
     var soundOn: Bool = false
+    /// Whether the current level has a verified result to replay, outside replay (feature 527).
+    var replayAvailable: Bool = false
+    /// Whether a replay is running (feature 527).
+    var replaying: Bool = false
+    /// The trace actions of the running replay applied so far (0 when no replay runs; feature 527).
+    var replayPosition: Int = 0
+    /// The actions of the running replay's trace, the run included (0 when no replay runs; feature 527).
+    var replayLength: Int = 0
+
+    /// The replay position line (feature 527): "Replay: action k of n".
+    var replayPositionLabel: String { "Replay: action \(replayPosition) of \(replayLength)" }
+
+    /// Step's value (feature 527): "action k of n", the trace actions applied of the trace's.
+    var replayStepValue: String { "action \(replayPosition) of \(replayLength)" }
+
+    /// Stop's value (feature 527): the trace's actions, "n actions" ("1 action" for one).
+    var replayStopValue: String { replayLength == 1 ? "1 action" : "\(replayLength) actions" }
+
+    /// Replay's value (feature 527): "level n", the level whose verified result it replays.
+    var replayValue: String { "level \(levelNumber)" }
 
     /// The summary element's text (feature 526, clarification Q4): `ErosionPainterFeedbackPlan.summaryText(core:
     /// cursor:)` of the latest core and the panel's cursor cell; empty before the first core.
@@ -758,7 +792,8 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear", "erosion.show"]
     }
 
-    /// The native controls send every declared control.
+    /// The native controls send every declared control (since feature 527 the panel's Replay, Step, Stop and Sound send
+    /// `replay.start`, `replay.step`, `replay.stop` and `settings.sound`).
     var nativeActions: Set<String> { Set(Core.actionIDs) }
 
     /// Routes a canvas touch through the gesture controller with the drawn snapshot, the view size in points, the tool
@@ -875,6 +910,8 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     /// of the play (or of the level or the mode: a fresh opening) hides the hint, so the next press shows level 1.
     private func absorbProgress(_ core: ErosionPainterExperienceCore) {
         let previous: ErosionPainterExperienceCore? = latestCore
+        absorbSaved(core, previous: previous)    // feature 527: the first core and a change of the choice are seen
+        absorbReplay(core)
         if previous?.levelNumber != core.levelNumber { mirror.pickedLevel = core.levelNumber }
         var reopened: Bool = false
         if let previous, previous.levelNumber != core.levelNumber || previous.mode != core.mode { reopened = true }
@@ -1096,7 +1133,9 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         sound.audition(cursorAudition)
     }
 
-    /// Turns the sound on or off (presentation only); turning it on plays the recipe of the current play.
+    /// Turns the sound on or off (presentation only, saves nothing; since feature 527 the Sound button saves the choice
+    /// through ``saveSound(on:port:)`` and the saved choice is applied by ``absorbSaved(_:previous:)``); turning it on
+    /// plays the recipe of the current play.
     func setSound(on: Bool) {
         if on, let core = latestCore { sound.offer(Self.recipe(core)) }
         sound.setWanted(on)
@@ -1114,5 +1153,75 @@ final class ErosionPainterPresenter: ExperiencePresenter {
 
     /// The summary element's words (feature 526): the mirror's summary of the latest core and the cursor cell.
     var summaryText: String { mirror.summary }
+
+    // MARK: Persistence and replay (feature 527, R02-G23-07)
+
+    /// Saves the sound choice through `settings.sound [1]` or `[0]` (feature 527) with ``send(_:_:port:)``, so a
+    /// refusal is worded and logged; the change taken in turns the loop on or off (``absorbSaved(_:previous:)``
+    /// applies `core.soundOn`).
+    @discardableResult
+    func saveSound(on: Bool, port: ExperienceActionPort) -> ActionResult {
+        send("settings.sound", [on ? 1 : 0], port: port)
+    }
+
+    /// Starts the replay of the current level's verified result (`replay.start [level]`; refused in words without
+    /// one).
+    @discardableResult
+    func startReplay(port: ExperienceActionPort) -> ActionResult {
+        let level: Int = latestCore?.levelNumber ?? mirror.levelNumber
+        return send("replay.start", [Double(level)], port: port)
+    }
+
+    /// Applies the next action of the running replay (`replay.step`; refused in words after the last or outside
+    /// replay).
+    @discardableResult
+    func stepReplay(port: ExperienceActionPort) -> ActionResult {
+        send("replay.step", [], port: port)
+    }
+
+    /// Stops the running replay and returns to the campaign (`replay.stop`; refused in words outside replay).
+    @discardableResult
+    func stopReplay(port: ExperienceActionPort) -> ActionResult {
+        send("replay.stop", [], port: port)
+    }
+
+    /// The words for `count` saved results a restore could not check and removed (feature 527): exactly
+    /// `ErosionPainterFeedbackPlan.droppedText(_:)` ("n saved results could not be checked and were removed.", "1
+    /// saved result could not be checked and was removed."; empty for 0 or fewer).
+    static func droppedText(_ count: Int) -> String {
+        ErosionPainterFeedbackPlan.droppedText(count)
+    }
+
+    /// Whether the dropped-results announcement was made (once per presenter; feature 527).
+    private(set) var droppedAnnounced: Bool = false
+
+    /// Takes the saved parts of `core` in (feature 527): the saved sound choice when the first core arrives (the
+    /// experience opens or is restored: `previous` is nil) or the choice changes, and the dropped results announced
+    /// once through the feedback route (`ErosionPainterFeedbackPlan.dropped(count:)`). `previous` is the core taken in
+    /// before `core`.
+    private func absorbSaved(_ core: ErosionPainterExperienceCore, previous: ErosionPainterExperienceCore?) {
+        if previous == nil || previous?.soundOn != core.soundOn {
+            // As `setSound(on:)`, with the recipe of this core (`latestCore` is still the previous one).
+            if core.soundOn { sound.offer(Self.recipe(core)) }
+            sound.setWanted(core.soundOn)
+            if mirror.soundOn != core.soundOn { mirror.soundOn = core.soundOn }
+        }
+        if !droppedAnnounced, core.reconciliationDropped > 0 {
+            droppedAnnounced = true
+            route(ErosionPainterFeedbackPlan.dropped(count: core.reconciliationDropped))
+        }
+    }
+
+    /// Takes the replay state of `core` into the mirror (feature 527): Replay is offered for a level with a verified
+    /// result that has a trace, outside replay; during replay the position is the core's trace actions applied of the
+    /// trace's actions.
+    private func absorbReplay(_ core: ErosionPainterExperienceCore) {
+        let replaying: Bool = core.isReplaying
+        if mirror.replaying != replaying { mirror.replaying = replaying }
+        let available: Bool = !replaying && core.canReplay(level: core.levelNumber)
+        if mirror.replayAvailable != available { mirror.replayAvailable = available }
+        if mirror.replayPosition != core.replayPosition { mirror.replayPosition = core.replayPosition }
+        if mirror.replayLength != core.replayLength { mirror.replayLength = core.replayLength }
+    }
 }
 #endif

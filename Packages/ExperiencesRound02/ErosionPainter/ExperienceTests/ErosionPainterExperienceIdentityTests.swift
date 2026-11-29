@@ -12,6 +12,8 @@
 // fifteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added)
 // and schema 2. Feature 525 (R02-G23-05) T-R02G2305-005 (clarification Q2): the mirror's tutorial is the tutorial
 // step's instruction (`core.tutorial.text` until `done`), no longer the presenter's single sentence.
+// Feature 527 (R02-G23-07) T-R02G2307-006 (clarification Q5): nineteen declared actions (`replay.start`,
+// `replay.step`, `replay.stop`, `settings.sound` added) and schema 3.
 #if os(iOS)
 import ErosionPainterCore
 @testable import ErosionPainterExperience
@@ -29,12 +31,12 @@ import VisualCoreExperienceHost
         #expect(ErosionPainterExperienceCore.experienceID == "r02-g23.erosion-painter")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 2 (feature 525), three tiers, the five-colour
-    /// palette.
+    /// The registration's content facts: 100 certified levels, schema 3 (feature 527; 2 since feature 525), three
+    /// tiers, the five-colour palette.
     @Test func theRegistrationFactsHold() {
         #expect(ErosionPainterExperienceCore.levelNumbers == 1...100)
         #expect(ErosionPainterExperienceCore.certifiedCandidates.count == 100)
-        #expect(ErosionPainterExperienceCore.schemaVersion == 2)
+        #expect(ErosionPainterExperienceCore.schemaVersion == 3)
         var names: [String] = []
         for level in ErosionPainterExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -49,7 +51,8 @@ import VisualCoreExperienceHost
         #expect(ids == ErosionPainterExperienceCore.actionIDs)
         #expect(ids == ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear", "erosion.run",
                         "play.undo", "play.redo", "level.next", "erosion.show", "level.select", "mode.daily",
-                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"])
     }
 
     /// The presenter's quality levels are as many as the Core's `qualityTiers` and equal the names of its

@@ -45,6 +45,15 @@
 // columns at accessibility text sizes; wrapping text and a 520-point readable width (iPad); the sound plays only while
 // the panel is on screen and the scene is active. The existing identifiers and actions are unchanged. Modelled on
 // `MyceliumArchitectControls` (feature 516).
+// Feature 527 (R02-G23-07) T-R02G2307-006 (FR-R02G2307-004, 007, 008, 009; clarifications Q4, Q5): "Replay best
+// solution" (identifier `replay`, value "level n") for a level with a verified stored result, outside replay; during
+// replay its position ("Replay: action k of n", identifier `replay-position`) with "Step" (identifier `replay-step`,
+// value "action k of n") and "Stop replay" (identifier `replay-stop`, value the trace's actions, "n actions"), each a
+// Button with a label; the replay controls send through the presenter (`replay.start [level]`, `replay.step`,
+// `replay.stop`), so a refusal reads in words and its bare code is logged; the Sound button saves the choice through
+// `settings.sound [1/0]` and reads the mirror's choice, which comes from the state. Buttons only, never a segmented
+// picker or a Toggle. The existing identifiers and actions are unchanged. Modelled on `MyceliumArchitectControls`
+// (feature 517).
 #if os(iOS)
 import ErosionPainterCore
 import SwiftUI
@@ -77,7 +86,8 @@ struct ErosionPainterControls: View {
         "apply", "inspect-none", "inspect-detail", "raise", "lower", "spillway", "rain", "clear", "epoch-minus",
         "epoch", "epoch-plus", "run", "undo", "redo", "next-level", "reset-view", "dismiss-tutorial", "hint",
         "hint-text", "band", "stars", "goal", "mode", "campaign", "daily", "practice", "level-minus", "level-picked",
-        "level-plus", "play-level", "column", "row", "summary", "sound",
+        "level-plus", "play-level", "column", "row", "summary", "sound", "replay", "replay-position", "replay-step",
+        "replay-stop",
     ]
 
     /// The text size: rows become columns at accessibility sizes (feature 526).
@@ -103,6 +113,7 @@ struct ErosionPainterControls: View {
                 playRow
                 viewRow
                 progressRows
+                replaySection
                 soundButton
             }
             .padding()
@@ -123,13 +134,58 @@ struct ErosionPainterControls: View {
     }
 
     /// The Sound toggle (feature 526): a Button that turns the sound on or off, off by default, reading "on" or
-    /// "off" (presentation only; never a segmented picker).
+    /// "off" (never a segmented picker); since feature 527 it saves the choice through `settings.sound`.
     @ViewBuilder private var soundButton: some View {
-        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { presenter?.setSound(on: !mirror.soundOn) }
+        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { saveSound(on: !mirror.soundOn) }
             .disabled(presenter == nil)
             .accessibilityLabel("Sound of the terrain")
             .accessibilityValue(mirror.soundOn ? "on" : "off")
             .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// Saves the sound choice through the presenter (`settings.sound [1/0]`, feature 527), or sends it directly
+    /// without one.
+    private func saveSound(on: Bool) {
+        if let presenter { presenter.saveSound(on: on, port: port) } else { send("settings.sound", [on ? 1 : 0]) }
+    }
+
+    /// Replay of the verified stored result (feature 527): Replay outside replay for a level with a verified result,
+    /// or during replay its position with Step and Stop replay (Buttons only).
+    @ViewBuilder private var replaySection: some View {
+        if mirror.replaying {
+            Text(mirror.replayPositionLabel).font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(port.identifier("replay-position"))
+            row {
+                Button("Step") { replay("replay.step") }
+                    .accessibilityLabel("Apply the next action of the replay")
+                    .accessibilityValue(mirror.replayStepValue)
+                    .accessibilityIdentifier(port.identifier("replay-step"))
+                Button("Stop replay") { replay("replay.stop") }
+                    .accessibilityLabel("Stop the replay")
+                    .accessibilityValue(mirror.replayStopValue)
+                    .accessibilityIdentifier(port.identifier("replay-stop"))
+            }
+        } else if mirror.replayAvailable {
+            Button("Replay best solution") { replay("replay.start") }
+                .accessibilityLabel("Replay your best solution of this level")
+                .accessibilityValue(mirror.replayValue)
+                .accessibilityIdentifier(port.identifier("replay"))
+        }
+    }
+
+    /// Sends a replay control through the presenter (refusals in words and logged), or directly without one
+    /// (feature 527).
+    private func replay(_ control: String) {
+        guard let presenter else {
+            send(control, control == "replay.start" ? [Double(mirror.levelNumber)] : [])
+            return
+        }
+        switch control {
+        case "replay.start": presenter.startReplay(port: port)
+        case "replay.step": presenter.stepReplay(port: port)
+        default: presenter.stopReplay(port: port)
+        }
     }
 
     /// The step of an adjustable element's action (feature 526): +1 for increment, −1 for decrement, nil otherwise.

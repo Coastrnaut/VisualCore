@@ -35,6 +35,9 @@
 // cursor's audition), and a tier change or a memory warning resets no eased level, feedback log or sound state.
 // Explicit timestamps, synthetic data, explicit types, plain loops, no sleep (except the bounded hint-search poll of
 // the teaching helpers), no wall-clock assertion; each test well under 10 s.
+// Feature 527 (R02-G23-07) T-R02G2307-006: the Sound button's source now saves the choice (`saveSound(on:
+// !mirror.soundOn)`, sending `settings.sound`); `setSound(on:)`, which these tests drive, stays the presenter's
+// presentation-only path.
 #if os(iOS)
 import CoreGraphics
 @testable import ErosionPainterCore
@@ -536,7 +539,8 @@ enum ErosionPainterA11y {
         #expect(!source.contains("Toggle("), "the Sound toggle is a Button")
         let sound: Substring? = Access.modifierRun("sound", in: source)
         #expect(sound?.contains("mirror.soundOn ? \"on\" : \"off\"") == true, "Sound reads on or off")
-        #expect(sound?.contains("presenter?.setSound(on: !mirror.soundOn)") == true, "the button sets the sound")
+        // Since feature 527 (R02-G23-07) T-R02G2307-006 the button saves the choice through `settings.sound`.
+        #expect(sound?.contains("saveSound(on: !mirror.soundOn)") == true, "the button saves the sound choice")
         let summary: Substring? = Access.modifierRun("summary", in: source)
         #expect(summary?.contains(".accessibilityValue(mirror.summary)") == true, "the summary reads the plan's words")
         #expect(ErosionPainterControls.readableWidth == 520)

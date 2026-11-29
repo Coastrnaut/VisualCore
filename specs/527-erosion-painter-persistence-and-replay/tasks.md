@@ -83,7 +83,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 
 ## Phase 4: Panel and simulator proof
 
-- [ ] T-R02G2307-006 [US3] Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift`
+- [X] T-R02G2307-006 [US3] Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift` — Verified 2026-11-29: run-check R02-G23-07/sim-27 exit=0 (70 ErosionPainterExperienceTests on iOS 27.2 in 12.7 s, incl. 5 replay tests: replay through the port, epoch scrubbing during replay, progress unchanged, dropped results announced once, saved sound applied on open); identity and accessibility assertions updated in place
   and `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterControls.swift` (Replay for a verified solved
   level, Step and Stop with labels and values, the replay position; the Sound toggle sends `settings.sound` and the
   presenter applies the restored `soundOn` when the experience opens, replacing R02-G23-06's presenter-held choice; the
