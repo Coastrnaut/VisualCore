@@ -164,3 +164,22 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
 - **Panel.** Every control has a label and a value in words; the cursor column and row and the shown epoch are
   adjustable; a summary element reads the actions left, the progress, the cursor cell, the shown epoch and the level;
   Dynamic Type up to the largest accessibility size, rows wrapping into a column, at most 520 points wide on iPad.
+
+## Persistence and replay (feature 527, R02-G23-07)
+
+- **Traces.** Each result keeps its least actions spent, its stars and the winning trace: the effective raise, lower,
+  spillway, rain and clearRain actions of the play that earned it (undone actions left out), then the run, plus
+  `verified`. A campaign or daily win replaces a stored result only when it spends fewer actions; practice and replay
+  record nothing.
+- **Reconciliation.** On restore every traced or verified result is replayed on a fresh play of its certified level
+  (`ErosionPainterReconciliation`): it is kept only if the play wins, the trace spends no more than the stored actions
+  and the stars match the rule; otherwise it is dropped, counted and announced once. A trace longer than 64 actions, a
+  refused action, an action after the run or a failing run never verifies. The frontier is restored as saved.
+- **Schema 3.** The snapshot adds the trace and `verified` to each result, the mode `replay(level)` and the sound choice
+  (`"sound"`, in `==` but never in the digest; digest domain `r02-g23.erosion-painter.v3`); 1 → 2 → 3 migrations keep
+  results unverified and the sound off; schema 4 or newer is refused by the shared store.
+- **Replay.** `replay.start [level]`, `replay.step` and `replay.stop` step through a verified trace action by action;
+  the shown epoch can be scrubbed at any step; every other action is refused (`r02-g23.replay`), and a replayed win
+  claims no stars. A save taken mid-replay restores only when its records are an exact prefix of that trace.
+- **Sound setting.** `settings.sound [0 … 1]` stores the sound choice in the state; the presenter applies it on open and
+  when it changes.

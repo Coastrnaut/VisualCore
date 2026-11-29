@@ -1133,5 +1133,7 @@ rain sites, the epoch scrub, a bounded two-finger orbit) and the panel's tool bu
 adds teaching and progression: hints from the witness prefix or a bounded search, failure explanations, a three-step
 tutorial, stars, unlocks, daily and practice modes and the snapshot schema 2 with its migration. Feature 526
 (R02-G23-06) adds polish and accessibility: VoiceOver announcements, haptics, eased lights under Reduce Flashing or
-Reduce Motion, a code-made audition and ambient sound, and an accessible panel.
+Reduce Motion, a code-made audition and ambient sound, and an accessible panel. Feature 527 (R02-G23-07) adds
+persistence and replay: winning traces reconciled on restore, snapshot schema 3 with migrations, a step-by-step replay of
+the best solution and the saved sound setting.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

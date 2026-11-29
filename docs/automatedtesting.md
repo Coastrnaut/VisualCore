@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G23-06: Erosion Painter polish and accessibility).
+Last updated: 2026-11-29 (R02-G23-07: Erosion Painter persistence and replay).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,11 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Erosion Painter persistence and replay** (R02-G23-07, 2026-11-29). Host: traces, reconciliation, schema 3,
+  persistence and replay-catalog tests in the `ErosionPainter` filter (289 Swift Testing, 37 XCTest; 500 round trips,
+  schema 1/2 migrations, 200 honest and edited saves, all 100 witness traces replayed to their fingerprints).
+  Simulator: `ErosionPainterExperienceTests` (70 tests, replay included). Lesson: the T-002 and T-003 drafts came from
+  one agent in two hand-over stages, so the lead could still install, test and commit each task on its own.
 - **Erosion Painter rule kernel** (R02-G23-01, 2026-11-28). `swift test --package-path Packages/ExperiencesRound02
   --filter ErosionPainter` (56 tests: 37 XCTest in three classes and 19 Swift Testing in two suites, about 5 s): level
   checks and the stored form, the erosion against an independent reference over 500 seeded runs with the material
