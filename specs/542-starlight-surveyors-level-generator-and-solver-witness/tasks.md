@@ -14,7 +14,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2502-001 Baselines after R02-G25-01 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+- [X] T-R02G2502-001 Baselines after R02-G25-01 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name — Verified 2026-11-29: run-checks R02-G25-02/baseline-host, baseline-timing, baseline-round02-1 (with StarlightSurveyors), -2, -3c, -3e, -3f all exit=0 after R02-G25-01's record
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`, `-3c`,
   `-3e`, `-3f` on the committed tree
 
