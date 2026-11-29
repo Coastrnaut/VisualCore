@@ -96,7 +96,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
   `-3f`
 - [X] T-R02G2306-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-28: run-checks R02-G23-06/rendering-27, rendering-26, experiences, host-full, app-unit exit=0
   `--name host-full`, `--name app-unit`
-- [ ] T-R02G2306-008 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2306-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-28: run-check R02-G23-06/reference-1 exit=0
 - [ ] T-R02G2306-009 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2306-010 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2306-011 {device} After ImplementationLock-100: sound, haptics and VoiceOver on D1/D2/D3 (SC-R02G2306-006)
