@@ -65,3 +65,19 @@ The solver's moves are legal puzzle moves of `StarlightSurveyorsPuzzle` in order
 `actions(_:)` maps `turn`, `zoom` and `lock` to the play actions of the same names and appends `.commit`. Public names
 beyond this contract, if the implementation needs them, are added in the task that introduces them with a reason, as
 features 531 and 541 did.
+
+## Public names added beyond the contract (feature 542, T-R02G2502-002 … 006; listed by T-R02G2502-014)
+
+- Memberwise `public init` of `StarlightSurveyorsLoss` (`unlocked:failing:errors:`), `StarlightSurveyorsSolution`,
+  `StarlightSurveyorsDifficulty`, `StarlightSurveyorsGeneratedLevel`, `StarlightSurveyorsBandProfile`
+  (`turnable:zooms:checkpoints:pairs:plan:bright:plain:radius:near:`, with its nine public fields) and
+  `StarlightSurveyorsManifestEntry` (`number:plannedSeed:band:budget:emphasis:concept:keepOut:`): the solver, generator,
+  witness and tests build expected values with them (the loss-order tests, the impossible-profile refusal, the edited
+  witnesses), as feature 532's content types do.
+- The public stored fields of `StarlightSurveyorsWitness` (`number`, `level`, `actions`, `digests`, `fingerprints`,
+  `report`, `counterexample`, `difficulty`, `skipped`) with its `init(from:)` and `encode(to:)`, and the witness parts
+  `StarlightSurveyorsCounterexample` (`depth`, `states`, `countsByDepth`, `nearestMiss`, `moves`, `failure`,
+  `failureWords`), `StarlightSurveyorsWitnessPair` (`star`, `lens`, `camera`, `u`, `v`, `residual`, `error`),
+  `StarlightSurveyorsWitnessCheckpoint` (`checkpoint`, `pose`, `pairs`) and `StarlightSurveyorsWitnessReport`
+  (`checkpoints`, `outcome`): the stored form of clarification Q5, readable by the later renderer, the regression net of
+  R02-G25-08 and the tests.

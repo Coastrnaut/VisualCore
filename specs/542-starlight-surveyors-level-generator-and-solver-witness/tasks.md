@@ -93,3 +93,11 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 Stories 1 and 2. Coverage: FR-001, 007 → 003, 005; FR-002 → 003, 004; FR-003, 005 → 003, 007; FR-004 → 006, 007;
 FR-006 → 002, 008 … 012; FR-008 → 007; FR-009 → 002, 003, 005, 007; SC-001 … 005, 007 → 003 … 007; SC-006 → 003,
 008 … 012.
+
+## Phase 7: Convergence
+
+- [X] T-R02G2502-014 List in `specs/542-starlight-surveyors-level-generator-and-solver-witness/contracts/api.md`, — Verified 2026-11-29: contracts/api.md lists every public name beyond the contract with its reason (a scripted comparison of the public declarations of Core/Content/*.swift against the contract text found no other); validate_docs PASS
+  each with its reason, the public names the implementation added beyond the contract (the memberwise initializers of
+  `StarlightSurveyorsLoss`, `StarlightSurveyorsSolution`, `StarlightSurveyorsDifficulty`,
+  `StarlightSurveyorsGeneratedLevel`, `StarlightSurveyorsBandProfile` and `StarlightSurveyorsManifestEntry`, and the
+  public stored fields of the witness types) per plan: contract rule (partial)
