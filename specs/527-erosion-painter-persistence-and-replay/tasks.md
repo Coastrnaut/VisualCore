@@ -104,7 +104,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 - [X] T-R02G2307-007 Docs: `docs/architecture/erosion-painter.md` (persistence and replay), — Verified 2026-11-29: run-checks R02-G23-07/round02-host-1, -2, -3c, -3e, -3f exit=0; docs: architecture persistence section, package README, automatedtesting.md
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the five round-two filters)
-- [ ] T-R02G2307-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2307-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G23-07/rendering-27, rendering-26, experiences, host-full, app-unit exit=0
   host-full`, `--name app-unit`
 - [ ] T-R02G2307-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2307-010 Reference regression chunk 2 (`--name reference-2`)
