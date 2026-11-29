@@ -55,8 +55,9 @@ bound, witness files, pinned digest, split certification) and feature 531's kern
   (row, column) after a seeded shuffle; the other gem nodes (the band's count) are cells in pieces the plan keeps; the
   seams join pairs of nodes within three cells; a seam the plan's splits cross is plain, the others critical with the
   band's chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the
-  band's slack; the budget is the manifest's. The level must pass feature 531's initializer (else the candidate is
-  skipped). Impact: FR-R02G2402-001, 007.
+  band's slack; the budget is the manifest's. When fewer cells qualify than the band's count of targets or other nodes,
+  or no pair of nodes lies within three cells, the candidate is skipped. The level must pass feature 531's initializer
+  (else the candidate is skipped). Impact: FR-R02G2402-001, 007.
 - Q: What are the band profiles? → A: band 1: lattice 5 × 4, 4 seeds, 3 planes, plan length 2, 1 target, 3 other nodes,
   energy slack 2; band 2: 6 × 5, 4 seeds, 3 planes, p 2, 2 targets, 3 others, slack 2; band 3: 6 × 5, 5 seeds, 4 planes,
   p 3, 2 targets, 4 others, slack 1; band 4: 7 × 6, 5 seeds, 4 planes, p 3, 3 targets, 4 others, slack 1; band 5: 8 × 6,
