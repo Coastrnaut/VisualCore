@@ -74,20 +74,22 @@ raised 0.05, after it up to 0.45 above their place; gems of radius ≤ 0.32·s a
   (omitted when that plane is already selected) then `split(cell)` to a copy of the play with the kernel's own `apply`
   (the split needs one action left; the select is free), giving its split record (cost, energy before, crossed seams),
   the plan's report and its verdict, or the first refusal with its reason code. Release sends the same actions in the
-  same order, each once, only when the preview was accepted; otherwise nothing, the selection unchanged. Undo then takes
-  back the split, and a second undo the selection, one record at a time. Impact: FR-R02G2404-001, 002, 009, 010, 012;
-  SC-R02G2404-001, 006.
-- Q: What do taps and presses on pieces, gems and bedrock do? → A: while playing, a tap (under 10 points and 0.5 s) on
-  a plain cell of a remaining non-bedrock piece sends `lift(cell)`, on a lifted piece `unlift(cell)`; a tap on a gem
-  (of a remaining or a lifted piece) or on a bedrock cell, and any tap on a cell outside playing, inspects that cell
-  (ringed; the description gives the kernel's `cellDescription` for the current plan and report); a second tap on the
-  inspected cell or "Inspect: none" clears it. A press (held 0.5 s or more without moving 16 points) on a loose piece,
-  its gems included, previews its `lift` or `unlift` on a copy of the play with the kernel's `apply` (exposure, support
-  and verdict of the changed plan, or the refusal) and sends it once on release over the same piece; release elsewhere
-  sends nothing. A press on bedrock previews nothing and says "Bedrock stays". A refused tap action is sent once and
-  its refusal shown with its reason code, as feature 524 does. Outside playing kernel actions send nothing and say
-  "The play is over: undo or go to the next level" (won or failed) or "The level is not being played" (loading,
-  tutorial, paused). Impact: FR-R02G2404-003, 004, 005, 009.
+  same order, as the adapter's controls `plane.select [index]` (the plane's index in the level's planes in ascending
+  order) and `cell.split [column, row]`, each once, only when the preview was accepted; otherwise nothing, the selection
+  unchanged. Undo then takes back the split, and a second undo the selection, one record at a time. Impact:
+  FR-R02G2404-001, 002, 009, 010, 012; SC-R02G2404-001, 006.
+- Q: What do taps and presses on pieces, gems and bedrock do? → A: while playing, a tap (under 10 points and 0.5 s) on a
+  plain cell of a remaining non-bedrock piece sends `lift(cell)` (`cell.lift [column, row]`), on a lifted piece
+  `unlift(cell)` (`cell.unlift [column, row]`); a tap on a gem (of a remaining or a lifted piece) or on a bedrock cell,
+  and any tap on a cell outside playing, inspects that cell (ringed; the description gives the kernel's
+  `cellDescription` for the current plan and report); a second tap on the inspected cell or "Inspect: none" clears it. A
+  press (held 0.5 s or more without moving 16 points) on a loose piece, its gems included, previews its `lift` or
+  `unlift` on a copy of the play with the kernel's `apply` (exposure, support and verdict of the changed plan, or the
+  refusal) and sends it once on release over the same piece; release elsewhere sends nothing. A press on bedrock
+  previews nothing and says "Bedrock stays". A refused tap action is sent once and its refusal shown with its reason
+  code, as feature 524 does. Outside playing kernel actions send nothing and say "The play is over: undo or go to the
+  next level" (won or failed) or "The level is not being played" (loading, tutorial, paused). Impact: FR-R02G2404-003,
+  004, 005, 009.
 - Q: How do the orbit and the view reset work? → A: two fingers orbit around the authored target (0, 0, 0.75): yaw
   changes by 90° per view width and pitch by 60° per view height of the two fingers' mean travel, clamped to yaw ±60°
   and pitch −20° … +35° (feature 524's constants and bounds); the camera distance is refitted at each orbit so the box
