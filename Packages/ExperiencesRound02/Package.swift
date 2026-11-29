@@ -79,6 +79,8 @@ let package = Package(
         .library(name: "ErosionPainterCore", targets: ["ErosionPainterCore"]),
         // Feature 523 (R02-G23-03): Erosion Painter's experience (iOS only; a registered candidate until X-R02-G23).
         .library(name: "ErosionPainterExperience", targets: ["ErosionPainterExperience"]),
+        // Feature 531 (R02-G24-01): Crystal Quarry's rule kernel, a candidate until X-R02-G24.
+        .library(name: "CrystalQuarryCore", targets: ["CrystalQuarryCore"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1183,5 +1185,15 @@ let package = Package(
                                    .product(name: "VisualCoreAudioDSP", package: visualCore),
                                    .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "ErosionPainter/ExperienceTests"),
+        // Feature 531 (R02-G24-01): Crystal Quarry's pure rule kernel.
+        .target(name: "CrystalQuarryCore",
+                dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "CrystalQuarry/Core"),
+        .testTarget(name: "CrystalQuarryCoreTests",
+                    dependencies: ["CrystalQuarryCore",
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "CrystalQuarry/CoreTests"),
     ]
 )

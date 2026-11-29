@@ -20,7 +20,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2401-002 Edit `Packages/ExperiencesRound02/Package.swift` (+ `CrystalQuarryCore` depending on
+- [X] T-R02G2401-002 Edit `Packages/ExperiencesRound02/Package.swift` (+ `CrystalQuarryCore` depending on — Verified 2026-11-29: run-check R02-G24-01/host exit=0 (16 XCTest level tests in 0.86 s: ranges, refusals, stored form, chunk ties, plane sides, costs, piece names, exposure, support, hand cases, 500 fixtures, words); package targets and CI half b filter + CrystalQuarry; extra public names listed in contracts/api.md
   VisualCoreSimulation and VisualCoreMath, path `CrystalQuarry/Core`; `CrystalQuarryCoreTests`, path
   `CrystalQuarry/CoreTests`, depending on CrystalQuarryCore, VisualCoreSimulation and VisualCoreMath; product) and
   `.github/workflows/ci.yml` (job `round02-host-tests`, matrix `group: b`: `|CrystalQuarry` appended after

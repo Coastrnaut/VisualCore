@@ -128,3 +128,15 @@ public struct CrystalQuarryPuzzle: PuzzleRules {
 `apply(.split(cell), expecting:)` accepts it in `playing` with actions left and `plane` selected, a move `lift(cell)`
 exactly when `apply(.lift(cell), expecting:)` accepts it, and both produce the same plan. No existing module's API
 changes; no VisualCore API baseline update is needed.
+
+## Public names beyond the contract (added in T-R02G2401-002, with reasons)
+
+- `CrystalQuarryLevel.difficulties`, `widths`, `heights`, `seedCounts`, `bedrockCounts`, `planeCounts`, `nodeCounts`,
+  `targetCounts`, `seamCounts`, `seamReach`, `energies`, `budgets`: the range constants, so the generator (R02-G24-02)
+  and tests read the same bounds as the initializer.
+- Memberwise `public init` of `CrystalQuarryStep` and `CrystalQuarryReport`: the adapter and tests build expected values.
+- `CrystalQuarryNode.Kind.words` ("gem", "critical gem", "target gem"): the words of FR-R02G2401-013.
+- `CrystalQuarryRock.sides(_:piece:pieces:) -> (low, high)`: the play and the puzzle refuse an empty side by count, since
+  a piece may be disconnected and a cost of 0 does not prove the plane missed it.
+- `CrystalQuarryLevel.isBedrock(chunk:)`, `nodeDescription(_:report:)` ("target (5, 3) exposed") and
+  `seamDescription(_:)`: the per-chunk rule and the node and seam words of the clarifications' report.
