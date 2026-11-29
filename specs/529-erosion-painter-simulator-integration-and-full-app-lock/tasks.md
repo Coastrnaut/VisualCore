@@ -28,7 +28,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 
 ## Phase 3: Story 1 — the game works inside the real app (P1) 🎯
 
-- [ ] T-R02G2309-003 [US1] Create
+- [X] T-R02G2309-003 [US1] Create — Verified 2026-11-29: run-check R02-G23-09/sim-27 exit=0 (82 tests in 11 suites on iOS 27.2; 5 identifier tests: 55 names as built, failure on two exclusive branches, tool buttons' names, port prefix, unique)
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterIdentifierTests.swift`: the 55 names of
   `ErosionPainterControls.identifierNames` are listed once each, carry the prefix `experience.r02-g23.erosion-painter.`
   through the port, and the panel source (`Experience/ErosionPainterControls.swift`) uses each once as
