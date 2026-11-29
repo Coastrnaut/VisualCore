@@ -51,7 +51,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
   `PuzzleValidator.certify` with `FairnessBudget(minLength: p + C, maxLength: p + C, maxBranching: 9, nodeBudget:
   1_000_000)` valid with shortest p + C in bands 1–2; every sequence of exactly p − 1 turns and zooms (no visited set,
   greedy earliest passing locks, kernel verdict memo) finds no win in bands 3–5, one test per band); `--name host-3`
-- [ ] T-R02G2502-005 [P] [US2] Create `CoreTests/StarlightSurveyorsGeneratorTests.swift` (agent C: determinism,
+- [X] T-R02G2502-005 [P] [US2] Create `CoreTests/StarlightSurveyorsGeneratorTests.swift` (agent C: determinism, — Verified 2026-11-29: run-check R02-G25-02/host-4 exit=0: StarlightSurveyorsGeneratorTests 21 (band profiles, emphasis rules, skip reasons, determinism, generation refusal)
   manifest budgets, band profiles respected, emphasis rules (first action, tightest radius, extra checkpoint), plan
   never turns back, bright stars glare at no locked pose, skip reasons forced, neighbour rule, `generation(n)` on an
   impossible profile, source scan of `Core/Content/` for clock and floating-point tokens); `--name host-4`
