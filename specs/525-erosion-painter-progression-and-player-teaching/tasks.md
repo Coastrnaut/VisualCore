@@ -40,7 +40,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
 
 ## Phase 3: Stories 1 and 4 — tutorial and progress (P1, P2)
 
-- [ ] T-R02G2305-003 [P] [US1] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterProgress.swift`
+- [X] T-R02G2305-003 [P] [US1] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterProgress.swift` — Verified 2026-11-28: run-check R02-G23-05/host-3 exit=0 (181 Swift Testing tests in 16 suites, 37 XCTest incl. the Core clock/random scan; tutorial on levels 1-3 via witnesses, stars, frontier, daily x 7 over 2026-2036, Codable)
   (`ErosionPainterTutorialStep` shape → erode → recover → done with the texts of clarification Q2, advanced by an
   accepted arrangement action (shape → erode), a second accepted arrangement action in this opening (erode → recover)
   or the level's end (→ done), never moved back by undo or redo — an undo passes no action, a redo that restores a won
