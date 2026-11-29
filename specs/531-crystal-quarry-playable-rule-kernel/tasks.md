@@ -54,7 +54,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 3: Story 1 — plan the breaks that open the rock onto the gem network (P1) 🎯
 
-- [ ] T-R02G2401-003 [P] [US1] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryRockTests.swift`
+- [X] T-R02G2401-003 [P] [US1] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryRockTests.swift` — Verified 2026-11-29: run-check R02-G24-01/host-2 exit=0 (25 XCTest tests; 9 rock tests: an independent reference equal to the kernel on 500 seeded runs, energy, critical seam, collapse, ties, plane extremes, piece names, open face, walls)
   (agent A: an independent reimplementation of the chunks, planes, splits, costs, piece names, seam crossing,
   exposure, support and the commit judge, written from the spec's clarifications and data-model.md only, compared with
   the kernel on 500 seeded runs: every piece map, cost, exposed node and seam, supported piece and the outcome equal;
