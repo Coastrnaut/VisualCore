@@ -214,3 +214,26 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
 - **CI and local command.** CI's round-two half b runs "Erosion Painter regression (host)".
   `python3 scripts/erosion_painter_regression.py` runs the host and simulator parts and prints one summary line for
   each (`--dry-run`, `--skip-simulator`).
+
+## In-app integration (feature 529, R02-G23-09)
+
+- **Identifiers.** Every panel element has an identifier `experience.r02-g23.erosion-painter.<name>`. The 55 names
+  are pinned in `ErosionPainterControls.identifierNames` and each is used once, with two exceptions:
+  - the four tool buttons give theirs through `toolButton(…, name:)`;
+  - `failure` sits on the failure line and on the explanation, which are never shown together.
+- **Interface tests.** `EROPlayUITests` opens the candidate in the one app and wins level 1 through the panel alone:
+  Column + and Row + to column 3, row 2, then Spillway, then Run. It then checks:
+  - "Won" and "Best: 3 of 3 stars";
+  - level 2 open;
+  - the progress kept over a relaunch.
+
+  `EROReplayUITests` replays the solved level to its end and stops back to the campaign. Both run in the serial
+  release-check chunk `f4`.
+- **Stored examples.** Both are registered with the app, which restores them into schema 3:
+  - `schemaOneExample()`: level 1 after a raise of the editable cell at column 4, row 1;
+  - `schemaTwoExample()`: level 1 solved with 2 actions and 2 stars, no trace.
+
+  App unit tests also open the candidate through the registry and engine, win level 1, and confirm it is not available
+  without the testing argument.
+- **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
+  confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G23-08: Erosion Painter visual golden and solver regression).
+Last updated: 2026-11-29 (R02-G23-09: Erosion Painter in-app integration).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Erosion Painter in-app integration** (R02-G23-09, 2026-11-29). Host: schema examples (8; the `ErosionPainter`
+  filter now runs 327 tests in 27 suites). Simulator: identifier tests (5; 82 tests in the suite). App: `EROPlayUITests`
+  (2) and `EROReplayUITests` (1) in the serial chunk `f4` (`python3 scripts/release_check.py --only
+  app-build-for-testing-ios27 app-ui-ios27-f4`; play 83 s, relaunch 142 s, replay 82 s), four app unit tests. Lesson:
+  an identifier may legitimately sit on two branches that are never shown together (Erosion's `failure` line and
+  explanation); the identifier test counts that name twice and checks the two branch conditions in the source instead
+  of renaming a shipped identifier.
 - **Erosion Painter visual golden and solver regression** (R02-G23-08, 2026-11-29). Host:
   `ErosionPainterRegressionSolverTests` (17 tests: all 100 levels in 10 groups match their witnesses and re-solve
   exactly within 20,000 arrangements; eighteen alterations named on levels 1, 41 and 81) and
