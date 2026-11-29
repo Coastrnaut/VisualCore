@@ -12,6 +12,7 @@ import CelestialEclipseLabCore
 import ChronoConstellatorCore
 import ColorfallCanyonsCore
 import EchoCartographerCore
+import ErosionPainterCore
 import FacetedForgeCore
 import Foundation
 import HarmonicBridgesCore
@@ -4402,6 +4403,170 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(opening.play.stage, MyceliumArchitectStage.playing, "the opening accepts actions")
         XCTAssertEqual(opening.certifiedActionCount, plan.count, "stars are counted against the witness")
         XCTAssertEqual(MyceliumArchitectExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+    }
+
+    // MARK: Erosion Painter in the app (feature 529, R02-G23-09; T-R02G2309-005, FR-R02G2309-003, 006;
+    // SC-R02G2309-002)
+
+    /// Erosion Painter's registration: a candidate until X-R02-G23 (feature 529, T-R02G2309-005).
+    private func erosionPainterRegistration() throws -> ExperienceRegistration {
+        let id = try ExperienceID(ErosionPainterExperienceCore.experienceID)
+        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id },
+                             "Erosion Painter is a candidate")
+    }
+
+    /// Feature 529, T-R02G2309-005, FR-R02G2309-003: the snapshot is schema 3 and the stored schema-1 and schema-2
+    /// examples restore to their digests through the migrations (the app's migration check, which also reports a
+    /// version without a stored example).
+    func testTheErosionPainterRegistrationRestoresItsStoredExamples() async throws {
+        let registration = try erosionPainterRegistration()
+        XCTAssertEqual(ErosionPainterExperienceCore.schemaVersion, 3)
+        let one = try XCTUnwrap(ErosionPainterExperienceCore.schemaOneExample(), "schema-1 example")
+        let two = try XCTUnwrap(ErosionPainterExperienceCore.schemaTwoExample(), "schema-2 example")
+        let versions: [Int] = [one.version, two.version]
+        XCTAssertEqual(versions, [1, 2])
+        XCTAssertNotEqual(one.expectedDigest, two.expectedDigest)
+        let problems: [String] = await registration.migrationProblems()
+        XCTAssertEqual(problems, [], "\(registration.id)")
+    }
+
+    /// Feature 529, T-R02G2309-005, FR-R02G2309-006: without `-vcCandidates` Erosion Painter is a candidate only:
+    /// in `candidates`, outside `all`, listed in the bundled catalog as not available, without a tile and not opened.
+    func testErosionPainterIsACandidateAndNotAvailableWithoutTheCandidatesArgument() async throws {
+        let id = try ExperienceID(ErosionPainterExperienceCore.experienceID)
+        XCTAssertEqual(id.rawValue, "r02-g23.erosion-painter")
+        XCTAssertTrue(ExperienceRegistry.candidates.map(\.id).contains(id))
+        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id))
+        XCTAssertEqual(try erosionPainterRegistration().openingSeed, 0)
+        let categories = try CategoryList(data: bundled("categories"))
+        let manifest = try CatalogManifest(data: bundled("experiences"), categories: categories)
+        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
+        XCTAssertFalse(manifest.available.contains { $0.id == id }, "not available")
+        let storage = try TestStorage(self)
+        let model = AppModel(environment: storage.environment(catalog: try bundled("experiences"),
+                                                              categories: try bundled("categories"),
+                                                              registry: ExperienceRegistry.all))
+        XCTAssertFalse(model.shown.map(\.id).contains(id), "no tile")
+        let opened = await model.open(id)
+        XCTAssertFalse(opened)
+        XCTAssertNil(model.session.experience)
+    }
+
+    /// Feature 529, T-R02G2309-005, FR-R02G2309-003, SC-R02G2309-002: with `-vcCandidates` Erosion Painter is shown,
+    /// opens through the registry and engine with seed 0 (level 1), and level 1 is won by its certified plan
+    /// (`arrangementPlan(of: generated(number: 1))`: a spillway at column 2, row 1 zero-based, "column 3 of 6",
+    /// "row 2 of 6") sent as `cell.spillway [column, row]`, then `erosion.run` (which spends no action), with three
+    /// stars (the opening play is already in stage `playing`, its kernel tutorial dismissed; the teaching tutorial step
+    /// is presentation and blocks no action, so no `tutorial.dismiss` is needed); the win is recorded verified with its
+    /// trace (the plan, then the run), opens level 2, and `level.next` plays it.
+    func testErosionPainterOpensAsACandidateAndLevelOneIsWonByItsCertifiedPlan() async throws {
+        let registration = try erosionPainterRegistration()
+        let id = registration.id
+        let storage = try TestStorage(self)
+        let base = try storage.environment(catalog: bundled("experiences"), categories: bundled("categories"),
+                                           registry: ExperienceRegistry.all,
+                                           arguments: [DebugLaunch.candidatesArgument])
+        let environment = DebugLaunch.environment(base: base, candidates: [registration])
+        XCTAssertTrue(environment.registry.map(\.id).contains(id))
+        XCTAssertEqual(environment.registry.filter { $0.id == id }.count, 1, "registered once")
+        let categories = try CategoryList(data: try XCTUnwrap(environment.categoriesData))
+        let manifest = try CatalogManifest(data: try XCTUnwrap(environment.catalogData), categories: categories)
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with the candidates argument")
+        let model = AppModel(environment: environment)
+        XCTAssertTrue(model.shown.map(\.id).contains(id), "the launcher shows the candidate")
+        let controls: [String] = registration.controls.map(\.id)
+        for control in ErosionPainterExperienceCore.actionIDs {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        for control in ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear", "erosion.run",
+                        "play.undo", "play.redo", "level.next", "erosion.show", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step",
+                        "replay.stop", "settings.sound"] {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        XCTAssertEqual(registration.openingSeed, 0)
+        XCTAssertEqual(ErosionPainterExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+
+        var engine = ExperienceEngine<ErosionPainterExperienceCore>(id: id)
+        try await engine.prepare(seed: 0)
+        try engine.activate()
+        XCTAssertNil(engine.outcome)
+        XCTAssertEqual(engine.core?.levelNumber, 1)
+        XCTAssertEqual(engine.core?.play.stage, ErosionPainterStage.playing, "the opening play accepts actions")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9, "level 1's budget")
+        let certified = try ErosionPainterExperienceCore.generated(number: 1)
+        let plan: [ErosionPainterAction] = ErosionPainterExperienceCore.arrangementPlan(of: certified)
+        let expectedPlan: [ErosionPainterAction] = [.spillway(ErosionPainterCell(column: 2, row: 1))]
+        XCTAssertEqual(plan, expectedPlan, "level 1's certified plan")
+        for action in plan {
+            switch action {
+            case .spillway(let cell):
+                let values: [Double] = [Double(cell.column), Double(cell.row)]
+                XCTAssertEqual(engine.handle(control: "cell.spillway", values: values), .accepted, "spillway \(values)")
+            case .raise, .lower, .rain, .clearRain, .run:
+                XCTFail("level 1's certified plan holds one spillway only")
+            }
+        }
+        XCTAssertNil(engine.outcome, "the arrangement actions alone do not end the level")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9 - plan.count, "each arrangement action spends one action")
+        XCTAssertEqual(engine.handle(control: "erosion.run"), .accepted)
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9 - plan.count, "the run spends no action")
+        XCTAssertEqual(engine.outcome?.code, ErosionPainterExperienceCore.wonCode)
+        XCTAssertEqual(ErosionPainterExperienceCore.wonCode, "won")
+        XCTAssertEqual(engine.core?.play.stage, ErosionPainterStage.won)
+        XCTAssertEqual(engine.core?.progress.solved[1]?.stars, 3, "the certified plan earns three stars")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.verified, true, "the win is recorded with its trace")
+        let trace: [ErosionPainterAction] = plan + [.run]
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace, trace, "the trace is the certified plan, then the run")
+        XCTAssertEqual(engine.core?.progress.isOpen(2), true, "the win opens level 2")
+        XCTAssertEqual(engine.handle(control: "level.next"), .accepted)
+        XCTAssertEqual(engine.core?.levelNumber, 2)
+        XCTAssertNil(engine.outcome, "level 2 is being played")
+    }
+
+    /// Feature 529, T-R02G2309-005 (the convergence lesson of feature 319): the interface tests pin level 1 in `ERO`
+    /// (their own literals in Tests/UI/ErosionPainter/EROSupport.swift, which this target cannot import); the same
+    /// literals equal the Core's certified level 1 (data-model.md "Level 1 constants",
+    /// docs/games/erosion-painter/levels/001.witness.json): the plan is `cell.spillway [2, 1]` (zero-based; the
+    /// pickers' "column 3 of 6" and "row 2 of 6"), then the run; the board is 6 × 6; the budget is 9; the spillway
+    /// cell is editable and inside the board; the level carries the tutorial. Seed 0 opens level 1.
+    func testErosionPainterLevelOnePinsInEROEqualTheCore() throws {
+        // The same literals as EROSupport.swift's level 1 constants (`ERO.levelOneSpillwayColumn`,
+        // `ERO.levelOneSpillwayRow`, `ERO.boardWidth`, `ERO.boardHeight`, `ERO.levelOneBudget`); keep both in step.
+        let levelOneColumn = 2
+        let levelOneRow = 1
+        let levelOneWidth = 6
+        let levelOneHeight = 6
+        let levelOneBudget = 9
+
+        let cell = ErosionPainterCell(column: levelOneColumn, row: levelOneRow)
+        XCTAssertTrue(ErosionPainterExperienceCore.cellRange.contains(levelOneColumn), "a declared column")
+        XCTAssertTrue(ErosionPainterExperienceCore.cellRange.contains(levelOneRow), "a declared row")
+
+        let certified = try ErosionPainterExperienceCore.generated(number: 1)
+        let plan: [ErosionPainterAction] = ErosionPainterExperienceCore.arrangementPlan(of: certified)
+        let pinnedPlan: [ErosionPainterAction] = [.spillway(cell)]
+        XCTAssertEqual(plan, pinnedPlan, "level 1's certified plan (the spillway cell)")
+        XCTAssertEqual(plan.count, 1, "the certified action count (the run not counted)")
+        let witness: [ErosionPainterAction] = pinnedPlan + [.run]
+        XCTAssertEqual(certified.solution.actions, witness, "the certified witness: the spillway, then the run")
+
+        let level: ErosionPainterLevel = certified.level
+        XCTAssertEqual(level.width, levelOneWidth, "level 1's board width")
+        XCTAssertEqual(level.height, levelOneHeight, "level 1's board height")
+        XCTAssertEqual(level.budget, levelOneBudget, "level 1's budget")
+        XCTAssertGreaterThanOrEqual(level.budget, plan.count, "the witness fits the budget")
+        XCTAssertTrue((0..<level.width).contains(cell.column), "the spillway cell's column is on the board")
+        XCTAssertTrue((0..<level.height).contains(cell.row), "the spillway cell's row is on the board")
+        XCTAssertTrue(level.editable.contains(cell), "the spillway cell is editable")
+        XCTAssertTrue(level.tutorial, "level 1 carries the tutorial")
+
+        let opening = try ErosionPainterExperienceCore.opening(number: 1)
+        XCTAssertEqual(opening.play.actionsLeft, levelOneBudget, "the opening's actions left")
+        XCTAssertEqual(opening.play.level.id, level.id, "the opening plays certified level 1")
+        XCTAssertEqual(opening.play.stage, ErosionPainterStage.playing, "the opening accepts actions")
+        XCTAssertEqual(opening.certifiedActionCount, plan.count, "stars are counted against the witness")
+        XCTAssertEqual(ErosionPainterExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
     }
     #endif
 }

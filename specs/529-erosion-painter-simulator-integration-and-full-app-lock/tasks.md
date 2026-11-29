@@ -50,7 +50,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 
-- [ ] T-R02G2309-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore through
+- [X] T-R02G2309-005 [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B: both examples restore through — Verified 2026-11-29: run-check R02-G23-09/app-unit exit=0; the four new Erosion Painter app tests passed (examples restore, candidate not available, opens and wins level 1, ERO pins equal the Core)
   the app's migration check; the candidate opens through the registry and engine and plays level 1 to a win; without
   `-vcCandidates` it is not available and not openable, `candidates` holds it and `all` does not; `ERO`'s pinned level 1
   certified plan, board size and budget equal the Core's); `--name app-unit -- python3 scripts/release_check.py --only
