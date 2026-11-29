@@ -16,7 +16,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
 
-- [ ] T-R02G2307-002 [P] [US2] Edit `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterProgress.swift`
+- [X] T-R02G2307-002 [P] [US2] Edit `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterProgress.swift` — Verified 2026-11-28: run-check R02-G23-07/host-2 exit=0 (269 Swift Testing tests in 22 suites, 37 XCTest; result traces and reconciliation of honest and edited saves); iOS type-check of the experience passes
   (Result gains "trace: [ErosionPainterAction]" (effective `.raise(cell)`, `.lower(cell)`, `.spillway(cell)`,
   `.rain(cell)` and `.clearRain(cell)` actions, then `.run`) and "verified: Bool";
   `record(level:actionsSpent:certified:mode:trace:)` stores a verified result, replacing only when it spends fewer

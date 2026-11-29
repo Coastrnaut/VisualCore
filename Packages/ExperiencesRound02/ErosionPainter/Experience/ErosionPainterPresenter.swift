@@ -159,12 +159,13 @@ final class ErosionPainterMirror {
     /// "Mode: campaign", "Mode: practice" or "Mode: daily" (feature 525).
     var modeLabel: String { "Mode: " + Self.modeName(mode) }
 
-    /// The mode's name: campaign, practice or daily (feature 525).
+    /// The mode's name: campaign, practice or daily (feature 525), or replay (feature 527, T-R02G2307-002).
     nonisolated static func modeName(_ mode: ErosionPainterMode) -> String {
         switch mode {
         case .campaign: return "campaign"
         case .practice: return "practice"
         case .daily: return "daily"
+        case .replay: return "replay"
         }
     }
 

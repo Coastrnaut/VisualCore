@@ -188,12 +188,14 @@ public struct ErosionPainterFeedbackPlan: Sendable, Equatable {
             + "\(core.band)."
     }
 
-    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 525).
+    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 525), or "replay"
+    /// (feature 527, T-R02G2307-002).
     public static func modeName(_ mode: ErosionPainterMode) -> String {
         switch mode {
         case .campaign: "campaign"
         case .practice: "practice"
         case .daily: "daily"
+        case .replay: "replay"
         }
     }
 
