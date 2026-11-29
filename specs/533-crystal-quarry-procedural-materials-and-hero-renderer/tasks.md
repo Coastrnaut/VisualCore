@@ -69,7 +69,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
   `CrystalQuarryShaderMaterial`) with
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryShaderSourceTests.swift` (uniform slots, palette
   and material table equal to `CrystalQuarryPalette` and `CrystalQuarryMaterial`, loops, codes); `--name host-3`
-- [ ] T-R02G2403-005 [US1] [US3] Add the `CrystalQuarryExperienceTests` target to `Package.swift` (lead); create the
+- [X] T-R02G2403-005 [US1] [US3] Add the `CrystalQuarryExperienceTests` target to `Package.swift` (lead); create the — Verified 2026-11-29: run-check R02-G24-03/sim-27 exit=0 (29 CrystalQuarryExperienceTests on iOS 27.2: renders of levels 1/21/41/61/81 at 3 tiers at opening and after commit at f=1 against the CPU reference, fallback, tiers, identity; a won commit refuses undo, as the kernel rules); no change to A's or B's files
   iOS experience `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryExperience.swift`,
   `CrystalQuarryPresenter.swift` (frame `probes(_:)` at (0.02, 0.02) and (0.98, 0.02), class `dark`; quality levels
   equal to the Core's `qualityTiers`, `tierLog`, `fallbackReason`), `CrystalQuarryBoardScene.swift` (unlit `level-2`
