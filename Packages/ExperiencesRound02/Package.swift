@@ -1141,7 +1141,9 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               // Feature 526 (R02-G23-06): code-made sound recipes.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore)],
                 path: "ErosionPainter/Core"),
         .testTarget(name: "ErosionPainterCoreTests",
                     dependencies: ["ErosionPainterCore",
@@ -1150,7 +1152,9 @@ let package = Package(
                                    // Feature 523 (R02-G23-03): meshes, quality profiles and the experience contract.
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   // Feature 526 (R02-G23-06): code-made sound recipes.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore)],
                     path: "ErosionPainter/CoreTests"),
         // Feature 523 (R02-G23-03): Erosion Painter's experience (presenter, terrain scene, controls).
         .target(name: "ErosionPainterExperience",
@@ -1160,7 +1164,10 @@ let package = Package(
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                               // Feature 526 (R02-G23-06): code-made sound recipes and the shared players.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore),
+                               .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "ErosionPainter/Experience"),
         // Feature 523 (R02-G23-03): the simulator tests of Erosion Painter's experience.
         .testTarget(name: "ErosionPainterExperienceTests",
@@ -1171,7 +1178,10 @@ let package = Package(
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                                   // Feature 526 (R02-G23-06): code-made sound recipes and the shared players.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore),
+                                   .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "ErosionPainter/ExperienceTests"),
     ]
 )

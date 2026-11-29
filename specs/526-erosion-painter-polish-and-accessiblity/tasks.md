@@ -11,7 +11,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 - [X] T-R02G2306-001 Baselines on the committed tree after R02-G23-05 is recorded: `--name baseline-host`, `--name — Verified 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G23-06.baseline-*.json); rendering baseline: R02-G23-05's rendering runs exit 0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f`; the rendering baseline is R02-G23-05's
   rendering runs (exit 0)
-- [ ] T-R02G2306-002 Edit `Packages/ExperiencesRound02/Package.swift` (`ErosionPainterCore` and its tests gain
+- [X] T-R02G2306-002 Edit `Packages/ExperiencesRound02/Package.swift` (`ErosionPainterCore` and its tests gain — Verified 2026-11-28: run-check R02-G23-06/host exit=0 (205 Swift Testing tests in 18 suites, 37 XCTest) with VisualCoreAudioDSP on the Core and its tests and VisualCoreAudioDSP + VisualCoreAudio (iOS) on the experience and its tests
   VisualCoreAudioDSP (the tests also VisualCoreExperience if missing); `ErosionPainterExperience` and its tests gain
   VisualCoreAudioDSP and VisualCoreAudio, iOS-conditioned, as Mycelium Architect's targets have); `--name host -- swift
   test --package-path Packages/ExperiencesRound02 --filter ErosionPainter`
