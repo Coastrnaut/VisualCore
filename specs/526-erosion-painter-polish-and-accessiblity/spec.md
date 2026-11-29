@@ -131,9 +131,9 @@ Answered autonomously under the owner's standing delegation, safest well-support
   SC-R02G2306-001.
 - Q: Which existing tests may change? → A: only the assertions this feature deliberately changes, updated in place and
   named in the tasks: the refusal line ("That change was refused: …" becomes the refusal sentence) in
-  `ErosionPainterTeachingTests`, `ErosionPainterGestureWiringTests` and any other test asserting it, and `ErosionPainterRenderTests.aWonLevelCarvesTheCanyon`
-  if it checks the won look on the first frame (it draws settling frames first, because the won
-  look now fades in); every other existing test passes unchanged; no state, digest or snapshot schema change. Impact:
+  `ErosionPainterTeachingTests`, `ErosionPainterGestureWiringTests` and any other test asserting it, and
+  `ErosionPainterRenderTests.aWonLevelCarvesTheCanyon` if it checks the won look on the first frame (it draws settling
+  frames first, because the won look now fades in); every other existing test passes unchanged; no state, digest or snapshot schema change. Impact:
   FR-R02G2306-009; SC-R02G2306-005.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -260,8 +260,8 @@ logs, equal sound decisions and, under Reduce Flashing, the same fade bounds.
   with its trigger), alongside the tier log and the refusal log, for tests and diagnostics; nothing leaves the device.
 - **FR-R02G2306-009**: Existing tests pass except the assertions this feature deliberately changes (the refusal line of
   `ErosionPainterTeachingTests` and any other test asserting "That change was refused: …", which becomes the refusal
-  sentence, and any `ErosionPainterRenderTests` frame check of the won look on the first frame, which then draws
-  settling frames first because the won look fades in), updated in place and named in the tasks; no
+  sentence, and `ErosionPainterRenderTests.aWonLevelCarvesTheCanyon` if it checks the won look on the first frame,
+  which then draws settling frames first because the won look fades in), updated in place and named in the tasks; no
   state, digest or snapshot schema change; new public names documented; the reference regression passes.
 
 ### Key Entities
