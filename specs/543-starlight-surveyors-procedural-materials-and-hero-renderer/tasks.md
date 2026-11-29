@@ -67,7 +67,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
 
 ## Phase 3: Stories 1 and 2 — the hero scene, pure (P1) 🎯
 
-- [ ] T-R02G2503-003 [P] [US1] [US2] Create
+- [X] T-R02G2503-003 [P] [US1] [US2] Create — Verified 2026-11-29: run-check R02-G25-03/host-2 exit=0: StarlightSurveyorsSceneGeometryTests 14 (material table, plate and lens rules agreeing with the kernel, extreme levels within the vertex limits and draw calls, camera aspect 0.4-2.5, painter's order, reference points, fallback, glow)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsSceneGeometry.swift` (agent A:
   the transform adapter (x, y, z) → (x, z, y) for sky anchors and ring orientations only, the plate rule (0.5·u,
   −0.004, 1.0 + 0.5·v), the lens rule (centre (0.5·Lx/256, 1.0 + 0.5·Ly/256), radius 0.5·r/256, line 0.008), anchors
