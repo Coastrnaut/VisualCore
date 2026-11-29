@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-06 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2406-###,
 SC-R02G2406-###, T-R02G2406-###
@@ -33,6 +33,155 @@ Canonical overrides:
   rotations, splits, take-backs, lifts and put-backs on pieces of the slab, the commit that ends the level, the target
   gems exposed, the critical gems kept whole, the pieces supported, the energy left and the energy, gem, collapse and
   buried failures.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+526's answers (Erosion Painter, as built) where the games agree. Facts checked in committed code (read-only,
+2026-11-29):
+
+- **Shared facilities:** the shared route `ExperienceFeedback` (VisualCoreExperienceHost); `AnnouncementKind`
+  (`rejection`, `outcome`, `level`, `state`) and `HapticKind` (`selection`, `success`, `warning`, `error`) with
+  `AnnouncementPlanner` (at most one announcement per 0.5 s; a burst is held as its newest and posted by `flush(now:)`;
+  VoiceOver off posts and holds nothing) and the haptic planner (at most one per 0.05 s, extras dropped);
+  `AmbientLoopRecipe` (48 kHz, `secondsRange` 4 … 16 s, 1 … 6 partials, `gainRange` 0 … 0.3) played by
+  `AmbientLoopPlayer`, and `SoundEffectPlayer` for one-shot sounds, both in the ambient session category (mixes, follows
+  the silent switch, never opens the input). Feature 526 built exactly these as `ErosionPainterFeedbackPlan`,
+  `ErosionPainterLights` (fades 0.15 s, 0.45 s under Reduce Flashing; glow 0.7 / 1 / 0.35), `ErosionPainterSoundRecipe`
+  (audition 220 Hz × 2^(2 · min(column, 7) / 12), partials at gain 0.04, 0.6 s; ambient root 110 Hz, base amplitude
+  0.6, gain 0.2) and `ErosionPainterSound` (plays exactly while wanted, on screen and active); its scene holds
+  `u_motion` at 0 under Reduce Motion or Reduce Flashing.
+- **Kernel, adapter and presenter (features 531 … 533, as built):** play records `select`, `rotate`, `split`,
+  `unsplit`, `lift`, `unlift`, `commit`, `undo`, `redo` (plus `begin`, `dismissTutorial`, `pause`, `resume`,
+  `showResult`); controls `plane.select [0…15]`, `plane.rotate`, `cell.split`, `plan.unsplit`, `cell.lift`,
+  `cell.unlift [0…11, 0…9]`, `quarry.commit`, `play.undo`, `play.redo`, `level.next`; refusal codes `r02-g24.stage`,
+  `action`, `budget`, `stale`, `level`, `generation`, `not-whole`, `plane` (`CrystalQuarryMirror.refusalText(code:)`);
+  failures `energy`, `cleaved`, `carried`, `collapse`, `buried` (codes energy, gem, gem, collapse, buried); words
+  `stepDescription` ("split 2: falling plane 3 across piece (2, 1), cost 4 of 9 energy left"), `failureDescription`,
+  `cellDescription`, `progressDescription`, `CrystalQuarryPlane.words`; `CrystalQuarryPuzzle.moves(in:)` lists every
+  legal `split(piece, plane)` and `lift(piece)`, none with no action left. The lift fraction is
+  `CrystalQuarryExperienceCore.liftFraction(time:reduceMotion:)`: 0 while playing; after a commit smoothstep over
+  `liftSeconds` 0.5 s from `noteShown(time:)`; 1 at once under Reduce Motion. The scene passes `u_motion`
+  (`motion(reduceMotion:)`, Reduce Motion only) to the dashes (`dashRate` 0.5 /s), sparkle (`sparkleRate` 0.5 /s) and
+  dust (`dustRate` 0.05 /s); `u_won` = `CrystalQuarryShaders.wonLight(won:limit:)` (0 or 1, 0.5 under Reduce Flashing,
+  no easing), which blazes exposed gems and seams by at most `blazeMax` 0.5 and raises the sparkle by `wonSparkle` 0.3;
+  glow gain `glowGain(for:)` level-0 1.5, level-1 1.0, level-2 0, capped by `glowLimit(reduceFlashing:)` 0.5; glow
+  shells (tiers 2, 1, 0) around every gem, every exposed seam of the current report and, after a commit, the first
+  `glowFractureLimit` 64 fractures, switching at once; the unlit fallback draws no blaze or glow. The panel is a
+  vertical `ScrollView` of Buttons (Column ±, Row ±, Plane ±, …) with a "That change was refused: …" line. There is no
+  announcement, haptic, sound, feedback log or sound choice today.
+- **Features 534 and 535 (specified, not built):** strokes send `plane.select` then `cell.split`; taps send
+  `cell.lift` / `cell.unlift`; gesture notes ("Bedrock stays", "start the stroke on the slab", "no rising plane in this
+  level") send nothing; new controls `level.select`, `mode.campaign`, `mode.practice`, `mode.daily`,
+  `tutorial.dismiss`, codes `r02-g24.locked`, `r02-g24.date`; hints, tutorial steps, failure explanations ("… Undo the
+  last action or retry the level."), `CrystalQuarryProgress.stars(actionsSpent:certified:)` and bands; digest
+  `"r02-g24.crystal-quarry.v2"`, snapshot schema 2. Seed 2_536 is taken (`CrystalQuarryInvariantTests`); 2_546 is
+  unused.
+
+- Q: What is announced, felt and heard, with which kind and text, and are plane selections and rotations among them?
+  → A: a pure plan of the old and new core (or a refusal code, or a hint's text), first match wins: (1) a level or
+  mode change (`level.next`, `level.select`, `mode.*`, reset) → `level`, "Level n, band b, <campaign|practice|daily>."
+  plus the tutorial instruction while shown, no haptic; (2) a new end (a commit, or a redo that commits again) →
+  `outcome` only: a win "The slate parts and every target gem is exposed. Level won spending a actions, k of 3 stars."
+  ("1 action"; practice without the stars; a and k by feature 535's rules), haptic `success`; a failure the failure
+  explanation of feature 535, haptic `warning`; (3) accepted player records → `state`, haptic `selection`: a split
+  "Split n: <plane words> across piece p, cost c of e energy left." (the new report's last step, `stepDescription`
+  capitalised), "Split n taken back.", "Lifted piece p.", "Put back piece p." (p the piece holding the cell),
+  "Undone.", "Redone." (an undo out of a failed play is a `state`; undo or redo of a won play is a refusal); several
+  player records in one change (a stroke's select and split) plan the last one; each followed by " t of n target gems
+  exposed, energy e of E left, committing now would win (or would fail), a actions left." ("1 action left"; t from the
+  new report's `exposedNodes`; e may read with a true minus sign by `crystalQuarryNumber`); (4) a refusal →
+  `rejection`, haptic `error`, one sentence the panel shows in place of the "That change was refused: …" line:
+  "The level is over: undo a failed commit or go to the next level." (`stage`), the mirror's `action` words
+  capitalised with a full stop, "No actions are left: take back a split or a lift, or commit." (`budget`), "The play
+  changed before the action arrived." (`stale`), "The next level could not be made." (`level`, `generation`), "That
+  level is not open yet, or there is no next open level." (`locked`), "That date cannot be used." (`date`), "The
+  values must be whole numbers." (`not-whole`), "This level has no plane of that number." (`plane`), any other code
+  "That action is not available now."; the engine's `action.rule.` prefix read as the bare code; (5) a revealed hint →
+  `state` with its text, no haptic. Open choice 1: a plane selection or rotation alone (panel, adjustable plane
+  element, Rotate or a stroke's select whose split was refused) plans nothing — no announcement, no haptic — because it
+  spends nothing and changes no rock; the plane element and the Plane and Rotate buttons carry the selected plane as
+  their value ("plane 2 of 5, vertical plane 3") and the split that follows names its plane. Never announced or felt:
+  cursor moves, previews (a stroke's ghost fracture, a press's ghost exposure, gesture notes that send nothing),
+  inspections, the view, the tutorial's dismissal and the Sound toggle. Bursts follow the shared planners; in
+  addition an `outcome` waiting in the planner is never replaced: a later `state` or `rejection` in its 0.5 s is logged
+  and felt but not spoken, so an outcome is never lost. The feedback log (`CrystalQuarryFeedbackEntry`: kind, text,
+  haptic, trigger — the control, the bare code, "hint" or "level") records every plan routed, with VoiceOver on or
+  off. Impact: FR-R02G2406-002, 003, 008; SC-R02G2406-001, 002.
+- Q: Which VoiceOver elements, labels, values and adjustable controls does the panel have? → A: every native control
+  has a label and a value in words, the selected or cursor state read through the level's own words: the cursor's
+  column and row are one adjustable element each ("column c of W, <cellDescription>", "row r of H, <cellDescription>",
+  increment and decrement move the cursor by one, clamped, presentation only, no announcement); the selected plane is
+  an adjustable element ("plane i of P, <plane words>"; increment and decrement send `plane.select [i ± 1]`, clamped,
+  so its new value is spoken and nothing else is posted); the Column ±, Row ± and Plane ± buttons stay for interface
+  tests and switch users; Rotate (value the selected plane), Split (value "along <plane words> at <cell>"), Unsplit
+  (value the last step's words or "nothing to take back"), Lift and Unlift (value the piece at the cursor and
+  "lifted" or "not lifted"), Commit (value "would win" or "would fail: <failureDescription>"), Undo and Redo
+  ("available" or "not available"), Next level, Inspect: none, Reset view, the hint ("none shown" or "level h of 3"), tutorial,
+  level, mode controls and Sound ("on" or "off"). A summary element reads "a actions left. <progressDescription>.
+  Committing now would win. (or: would fail: <failureDescription>.) Cursor: <cellDescription>. Plane: plane i of P,
+  <plane words>. Level n, band b." Cells and pieces are named "(c, r)", planes by direction and number, amounts in
+  words; no colour, glow or shape is needed. Impact: FR-R02G2406-001; SC-R02G2406-001.
+- Q: What exactly do Reduce Motion and Reduce Flashing change (lift rise, blaze, glow, shells, dashes, sparkle)? → A:
+  `CrystalQuarryLights` as `ErosionPainterLights`: eased levels for the glow (0.7 while playing, 1 once won, 0.35 once
+  failed — the play's failure, never the report's prediction), the won level (1 once won, else 0) and one level per
+  glow shell keyed by element (`CrystalQuarryShellKey`: gem node i, seam i, fracture i; target 1 when
+  `CrystalQuarrySceneGeometry.glowItems(_:)` lists it, else 0; a new shell starts at 0, a vanished one fades out and is
+  dropped). Each moves linearly toward its target by the frame clock's elapsed time: 0.15 s normally, 0.45 s under
+  Reduce Flashing, where a fade that has started finishes before it may turn back; the first snapshot settles at once.
+  The scene draws the glow gain times the glow level, each shell's factor times its level (vertex data: the glow mesh
+  rebuilt when a level crosses a 1/32 step), and `u_won` = the won level × `wonLight(won: true, limit:)` (so 1 or 0.5
+  at rest), which also fades the won sparkle; the fallback keeps the same levels and logs. Open choice 2: under Reduce
+  Flashing the lift shows at once like Reduce Motion (`liftFraction` 1 at once when either is on), and the blaze, the
+  fracture shells and the won sparkle fade in over 0.45 s from that frame. Under Reduce Motion or Reduce Flashing
+  `u_motion` is 0, holding the dashes, sparkle and dust still; every periodic motion runs at most 0.5 cycles per second
+  normally. The planned fractures, lift outlines, gauges, pips and actions bars change with the player's action, not
+  faded. Measure: sampling every 1/60 s through a scripted win and adversarial flicker (a lift planned and taken back,
+  a split taken back and redone, a failed commit undone and redone, a level change, each every frame for 2 s), no eased
+  element crosses half its range more than 3 times per second and every complete one-way fade of more than half the
+  range takes at least 0.4 s under Reduce Flashing; two frames of one state at times 0 and 1.3 s after any fade are
+  byte-identical under either setting. State and digest never see these levels. Impact: FR-R02G2406-004, 007;
+  SC-R02G2406-003.
+- Q: What does the sound play, from which inputs, at what level and when? → A: a Sound button in the panel, off by
+  default, held by the presenter (presentation only; nothing saved before R02-G24-07). Open choice 3, audition: a
+  pure function of (column, can act): the tone 220 Hz × 2^(2 · min(column, 7) / 12); "can act" when the play is
+  playing and `moves(in:)` holds `split(p, selected plane)` or `lift(p)` for the piece p holding the cursor cell; then
+  the tone and its fifth (× 3/2), otherwise (bedrock, a lifted piece, no action left, outside playing) the tone and a
+  partial 3 Hz above it, an audible beat, never silence; gain 0.04 each, 0.6 s with a linear decay, through
+  `SoundEffectPlayer`; played once per cursor move, after an accepted change and after a plane selection or rotation
+  (which can change "can act"), a new one replacing the last; never for previews. Ambient: a pure function of the
+  target gems exposed t of n, the energy left e of E, the actions left of the budget and the stage: root 110 Hz ×
+  (1, 9/8, 5/4, 4/3) by 4·left > 3·budget, 2·left > budget, 4·left > budget; one partial per reached quarter
+  ⌊4t / n⌋ at the root × (5/4, 3/2, 2, 5/2)[q − 1], amplitude 0.6; an energy partial at the root × 3 with 0.6 ×
+  max(e, 0) / E when e > 0; a won play adds the octave (merged with the root × 2 partial, so at most 6 partials) and
+  swells twice per loop; a failed play halves every amplitude and the gain 0.2; the loop is the longest of 4 … 16 s at
+  which every partial has whole cycles (16 s, 15 s for the 4/3 root). The supported pieces and the critical gems kept
+  whole do not enter (they are pass or fail facts the progress already says). The loop is rebuilt only on a level
+  opening, an accepted change that alters the quarters, root step, energy partial or stage, or the toggle turning on,
+  never per frame. Sound plays exactly while the choice is on, the controls are on screen and the scene is active; off
+  makes no player and touches no audio session; a failed start leaves the game silent and the choice on; the silent
+  switch mutes it. Impact: FR-R02G2406-006, 007; SC-R02G2406-004.
+- Q: What proves tier parity, text size and contrast, and which tests change? → A: the panel uses system text styles up
+  to the largest accessibility size, wraps rather than truncates, uses system colours (Increase Contrast applies),
+  wraps button rows into a column at accessibility sizes and keeps at most 520 points of width on iPad. New tests
+  (host, deterministic, seed 2_546, explicit types and plain loops, each under 10 s asserted locally only):
+  `CrystalQuarryFeedbackPlanTests` (every refusal code's sentence; a scripted session with selections, rotations,
+  splits, take-backs, lifts, put-backs, undo, redo and one failure of each of the five causes found in the catalog;
+  200 seeded scripts, 8 × 25, compared with a restated plan), `CrystalQuarryLightsTests` (the flash measure, shells),
+  `CrystalQuarrySoundRecipeTests` (equal inputs equal, each input changes the recipe; 400 ambient recipes — the 100
+  levels' start plan, certified plan, won and failed stages — valid for the shared player) and
+  `CrystalQuarryAccessibilityTests` (level 1 won through the panel's controls with every step announced; labels and
+  values; the sound state table; the same scripted session at level-0, level-1, level-2 and in the fallback giving
+  equal feedback logs, sound decisions and fade bounds; a tier change or memory warning mid-fade or mid-rise resets
+  nothing). Changed in place and named in the tasks: `CrystalQuarryRenderTests.aWonCommitPartsTheSlate` (draws
+  settling frames before checking `u_won` 1, as the blaze now fades in), any test of features 534 and 535 asserting
+  the "That change was refused: …" line; `CrystalQuarryFallbackTests.reduceFlashingCapsTheGlow` and
+  `reduceMotionKeepsTheFrameStill` are expected unchanged (their plays are committed before the first frame, which
+  settles at once); every other test passes unchanged; no state, digest or snapshot schema change; the reference
+  regression passes 7 of 7. {device}: sound, haptics and VoiceOver on D1/D2/D3 after ImplementationLock-100. Impact:
+  FR-R02G2406-005, 007, 009; SC-R02G2406-005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
