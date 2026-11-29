@@ -58,7 +58,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 
 ## Phase 4: Stories 3 and 4 — difficulty and witnesses (P2)
 
-- [ ] T-R02G2502-006 [P] [US4] Create `Core/Content/StarlightSurveyorsWitness.swift` and
+- [X] T-R02G2502-006 [P] [US4] Create `Core/Content/StarlightSurveyorsWitness.swift` and — Verified 2026-11-29: run-check R02-G25-02/host-5 exit=0: StarlightSurveyorsWitnessTests (stored form, digests, decode refusals newer-schema/malformed/witness, replay)
   `CoreTests/StarlightSurveyorsWitnessTests.swift` (agent B: clarification Q5 and research R7 layout; state digests
   of `pose=[x,y,z,q];locks=[x,y,z,q],…;spent=s` (16 hex), fingerprints, terminal report (per locked checkpoint its
   pose; per pair star, lens, camera, u, v, residual, error as reduced fractions; outcome), counterexample, difficulty,
