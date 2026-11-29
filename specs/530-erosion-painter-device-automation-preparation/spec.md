@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-10 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2310-###,
 SC-R02G2310-###, T-R02G2310-###
@@ -30,6 +30,62 @@ Canonical overrides:
   updated); manual VoiceOver testing is non-gating (P-08). **Owner-only items:** every device handling step (unlock,
   trust, signing, settings, charging) is the owner's, written as such in the plan and recorded by the campaign as
   BLOCKED_OWNER_ACTION with its steps.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+520's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the gestures,
+the panel journey and the identifiers differ). Facts checked (read-only, 2026-11-29): the ledger holds DEV1-R02-G23 (D1
+iPhone 15), DEV2-R02-G23 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G23 (D3 iPad (A16), must stay on iPadOS 26.5), each
+pending until after ImplementationLock-100 and UA-F13; Erosion Painter's manifest
+(`Packages/ExperiencesRound02/ErosionPainter/scenario-manifest.json`) has 94 scenarios (11 standard and game scenarios,
+3 fixtures `fixture-level-1-solved`, `fixture-run-fails`, `fixture-undo-redo`, 80 acceptance rows); the open {device}
+tasks are T-R02G2303-012 (frame time per tier), T-R02G2304-012 (touch feel and latency), T-R02G2306-011 (sound, haptics
+and VoiceOver), T-R02G2307-012 (a save across a real termination), T-R02G2308-012 (frame time and memory of the golden
+levels) and T-R02G2309-011 (the journeys); features 521, 522 and 525 have no {device} task;
+`scripts/check_device_rows.py` (feature 310) is generic over experience ids and reads features 521 … 529 for R02-G23 by
+its round-two numbering, with no extra device items for R02-G23; `release_check.py` runs it as `device-rows` …
+`device-rows-r02-g22`; feature 520's plan is `docs/apps/mycelium-architect/device-campaign.md` (rows MYC-D1 … MYC-D8)
+and its check test is `MyceliumArchitectDeviceRowsCheckTests` in `scripts/test_scripts.py`; the gestures of feature 524
+are a press on a cell that previews the current tool's change (raise, lower, spillway or rain) and sends it on release
+over the same cell, a press on a placed cloud that previews and sends its clear, a drag of a placed cloud to another
+rain site (clear, then rain, sent only when both are accepted), a tap on a cell the tool cannot change that inspects it,
+a tap or scrub on the ledger gauge that shows an epoch, a double tap on empty space (Reset view) and two-finger orbit;
+the panel identifiers are `experience.r02-g23.erosion-painter.<name>` (`ErosionPainterControls`, 55 names); feature 529
+names the interface namespace `ERO` (`EROPlayUITests`, `EROReplayUITests`, serial chunk `f4`), so the rows are ERO-D1 …
+ERO-D8; level 1's certified plan is one spillway at column 3, row 2, then the run.
+
+- Q: Which device rows exist and which tasks does each cover? → A: ERO-D1 launch and first frame (UA-F13 launch,
+  first-frame); ERO-D2 frame pacing and frame time per tier (T-R02G2303-012, T-R02G2308-012, UA-F13 frame-pacing);
+  ERO-D3 memory per tier and thermal state with the round-two stress session (T-R02G2308-012, UA-F13 memory, thermal,
+  stress); ERO-D4 touch feel and touch-to-frame latency of a press on a cell that previews and sends the tool's change,
+  a press on a placed cloud that clears it, a cloud drag to another rain site, a tap that inspects a cell, a gauge tap
+  and scrub that show an epoch, a double tap on empty space that resets the view and two-finger orbit (T-R02G2304-012);
+  ERO-D5 sound and haptics heard and felt (T-R02G2306-011); ERO-D6 VoiceOver walk-through at the largest text size,
+  non-gating (T-R02G2306-011, P-08); ERO-D7 progress across a real termination (T-R02G2307-012); ERO-D8 panel journeys:
+  win level 1 with Column + and Row + to column 3, row 2, Spillway and Run, reading "Won" and "Best: 3 of 3 stars",
+  replay, relaunch (T-R02G2309-011). All rows run on D1, D2, D3 in that order. Impact: FR-R02G2310-001, 003;
+  SC-R02G2310-001.
+- Q: What is the device scenario set? → A: the 11 standard and game scenarios (`launch-first-frame`, `input-response`,
+  `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`,
+  `full-playthrough`, `hero`) and `fixture-level-1-solved`; the 80 acceptance rows and the other two fixtures stay
+  simulator-only. Impact: FR-R02G2310-001.
+- Q: What does the machine-readable definition look like? → A: `docs/apps/erosion-painter/device-rows.json`, the
+  schema of feature 310 (schema 1, sorted keys: `experience`, `devices` with the ledger row of each, `scenarios`, `rows`
+  with `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true except ERO-D6), `covers`,
+  `owner_steps`, `status` "pending device campaign"); the written plan is `docs/apps/erosion-painter/device-campaign.md`.
+  Impact: FR-R02G2310-001, 002; data model.
+- Q: Where does the check run? → A: the existing `scripts/check_device_rows.py --experience r02-g23.erosion-painter`
+  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g23`; `scripts/test_scripts.py` gains a test
+  class (`ErosionPainterDeviceRowsCheckTests`) that the real definition passes (8 rows, 12 scenarios) and that removing a
+  covered task, a row field or a scenario fails with a named reason. Impact: FR-R02G2310-004, 006; SC-R02G2310-001, 002.
+- Q: What pass conditions do the rows use? → A: those of features 310 … 520: the app's proposed budgets where they exist
+  (no shader compiled after interaction; 60 fps with automatic levels, 30 fps acceptable on the last level; memory flat
+  over the stress session; 200 samples per device), otherwise "recorded" or a stated observation (sound audible, haptic
+  felt, VoiceOver reads every control, progress kept, level 1 won with 3 of 3 stars). Every row stays "pending device
+  campaign". Impact: FR-R02G2310-002; SC-R02G2310-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,7 +162,7 @@ number.
 ### Key Entities
 
 - **Device scenario set**: the manifest scenarios the campaign runs on each device.
-- **Device row**: id (ERO-D1 … ERO-D8, settled in /speckit-clarify), title, devices, procedure, measurements, pass
+- **Device row**: id (ERO-D1 … ERO-D8, clarification Q1), title, devices, procedure, measurements, pass
   condition, gating, covered tasks, owner steps, status.
 - **Coverage**: the mapping from each deferred {device} task and UA-F13 measurement to its rows.
 
