@@ -21,7 +21,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G24-05 …
   "Best: 3 of 3 stars", CQ-D5 quotes feature 536's spoken win announcement); edit `scripts/release_check.py` (step
   `device-rows-r02-g24`); `--name device-rows -- python3 scripts/check_device_rows.py --experience
   r02-g24.crystal-quarry` (expected `device-rows r02-g24.crystal-quarry: PASS (8 rows, 12 scenarios)`)
-- [ ] T-R02G2410-003 [P] [US1] Write `CrystalQuarryDeviceRowsCheckTests` (agent A, as a separate file the lead inserts
+- [X] T-R02G2410-003 [P] [US1] Write `CrystalQuarryDeviceRowsCheckTests` (agent A, as a separate file the lead inserts — Verified 2026-11-29: run-check R02-G24-10/script-tests exit=0 (868 tests, run alone; CrystalQuarryDeviceRowsCheckTests 8: real definition passes, five named failures, release step runs the check)
   into `scripts/test_scripts.py` above the `if __name__ == "__main__":` block: the real Crystal Quarry definition
   passes; a copy with a scenario removed, a copy with CQ-D1's `pass` field removed, a copy naming an unknown scenario,
   a copy with T-R02G2409-011 and a copy with T-R02G2404-012 dropped from every row's covers each fail by name with the
