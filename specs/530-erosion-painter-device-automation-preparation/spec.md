@@ -36,10 +36,10 @@ Canonical overrides:
 ### Session 2026-11-29
 
 Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
-520's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the gestures,
-the panel journey and the identifiers differ). Facts checked (read-only, 2026-11-29): the ledger holds DEV1-R02-G23 (D1
-iPhone 15), DEV2-R02-G23 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G23 (D3 iPad (A16), must stay on iPadOS 26.5), each
-pending until after ImplementationLock-100 and UA-F13; Erosion Painter's manifest
+520's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the
+gestures, the panel journey and the identifiers differ). Facts checked (read-only, 2026-11-29): the ledger holds
+DEV1-R02-G23 (D1 iPhone 15), DEV2-R02-G23 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G23 (D3 iPad (A16), must stay on
+iPadOS 26.5), each pending until after ImplementationLock-100 and UA-F13; Erosion Painter's manifest
 (`Packages/ExperiencesRound02/ErosionPainter/scenario-manifest.json`) has 94 scenarios (11 standard and game scenarios,
 3 fixtures `fixture-level-1-solved`, `fixture-run-fails`, `fixture-undo-redo`, 80 acceptance rows); the open {device}
 tasks are T-R02G2303-012 (frame time per tier), T-R02G2304-012 (touch feel and latency), T-R02G2306-011 (sound, haptics
@@ -72,15 +72,16 @@ ERO-D8; level 1's certified plan is one spillway at column 3, row 2, then the ru
   `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`,
   `full-playthrough`, `hero`) and `fixture-level-1-solved`; the 80 acceptance rows and the other two fixtures stay
   simulator-only. Impact: FR-R02G2310-001.
-- Q: What does the machine-readable definition look like? → A: `docs/apps/erosion-painter/device-rows.json`, the
-  schema of feature 310 (schema 1, sorted keys: `experience`, `devices` with the ledger row of each, `scenarios`, `rows`
-  with `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true except ERO-D6), `covers`,
-  `owner_steps`, `status` "pending device campaign"); the written plan is `docs/apps/erosion-painter/device-campaign.md`.
-  Impact: FR-R02G2310-001, 002; data model.
+- Q: What does the machine-readable definition look like? → A: `docs/apps/erosion-painter/device-rows.json`, the schema
+  of feature 310 (schema 1, sorted keys: `experience`, `devices` with the ledger row of each, `scenarios`, `rows` with
+  `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true except ERO-D6), `covers`, `owner_steps`,
+  `status` "pending device campaign"); the written plan is `docs/apps/erosion-painter/device-campaign.md`. Impact:
+  FR-R02G2310-001, 002; data model.
 - Q: Where does the check run? → A: the existing `scripts/check_device_rows.py --experience r02-g23.erosion-painter`
-  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g23`; `scripts/test_scripts.py` gains a test
-  class (`ErosionPainterDeviceRowsCheckTests`) that the real definition passes (8 rows, 12 scenarios) and that removing a
-  covered task, a row field or a scenario fails with a named reason. Impact: FR-R02G2310-004, 006; SC-R02G2310-001, 002.
+  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g23`; `scripts/test_scripts.py` gains a
+  test class (`ErosionPainterDeviceRowsCheckTests`) that the real definition passes (8 rows, 12 scenarios) and that
+  removing a covered task, a row field or a scenario fails with a named reason. Impact: FR-R02G2310-004, 006;
+  SC-R02G2310-001, 002.
 - Q: What pass conditions do the rows use? → A: those of features 310 … 520: the app's proposed budgets where they exist
   (no shader compiled after interaction; 60 fps with automatic levels, 30 fps acceptable on the last level; memory flat
   over the stress session; 200 samples per device), otherwise "recorded" or a stated observation (sound audible, haptic
@@ -91,7 +92,7 @@ ERO-D8; level 1's certified plan is one spillway at column 3, row 2, then the ru
 
 ### User Story 1 - The device campaign knows exactly what to run for Erosion Painter (Priority: P1) 🎯
 
-When the device lab starts after the lock, it finds a single, checked definition of Erosion Painter' device scenarios
+When the device lab starts after the lock, it finds a single, checked definition of Erosion Painter's device scenarios
 and rows, so nothing is improvised on the devices and every earlier "after the lock" promise is measured.
 
 **Why this priority**: without it the device campaign would have to guess what each earlier deferred promise means.
@@ -146,7 +147,7 @@ number.
 
 ### Functional Requirements
 
-- **FR-R02G2310-001**: A machine-readable definition MUST name Erosion Painter' device scenario set (scenarios from its
+- **FR-R02G2310-001**: A machine-readable definition MUST name Erosion Painter's device scenario set (scenarios from its
   manifest) and its device rows (id, title, devices, procedure, measurements, pass condition, gating, the earlier tasks
   it covers, owner steps, status pending).
 - **FR-R02G2310-002**: A written plan MUST describe every row for a person: devices in order, owner steps, procedure,
