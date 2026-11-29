@@ -43,7 +43,7 @@ docs/` after every agent run.
 
 ## Phase 4: Stories 3 and 4 — difficulty and witnesses (P2)
 
-- [ ] T-R02G2402-006 [P] [US4] Create `Core/Content/CrystalQuarryWitness.swift` and
+- [X] T-R02G2402-006 [P] [US4] Create `Core/Content/CrystalQuarryWitness.swift` and — Verified 2026-11-29: run-check R02-G24-02/host-5 exit=0 (67 Swift Testing tests in 6 suites; 14 witness tests: round trip byte-identical, digests pinned, chunk grid and adjacency against the seeds, every refusal and tampering named)
   `CoreTests/CrystalQuarryWitnessTests.swift` (agent B: clarification Q5 layout; digests, fingerprints, terminal commit
   report (reachable exposed seam count, pieces, support graph, energy), chunk grid and adjacency checked against the
   seeds, counterexample, difficulty, skipped; schema 1 sorted keys; damaged, edited and newer refused; verify replays);
