@@ -1,0 +1,354 @@
+{
+  "actions" : [
+    {
+      "split" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 3
+        }
+      }
+    },
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 3
+        }
+      }
+    },
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 3,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "commit" : {
+
+      }
+    }
+  ],
+  "counterexample" : {
+    "depth" : 2,
+    "failure" : {
+      "buried" : {
+        "node" : 4
+      }
+    },
+    "failureWords" : "target (2, 2) buried",
+    "nearestMiss" : 16,
+    "plan" : {
+      "lifts" : [
+        {
+          "column" : 0,
+          "row" : 3
+        }
+      ],
+      "splits" : [
+        {
+          "piece" : {
+            "column" : 0,
+            "row" : 3
+          },
+          "plane" : {
+            "direction" : 1,
+            "offset" : 2
+          }
+        }
+      ]
+    },
+    "plans" : 59
+  },
+  "difficulty" : {
+    "chunks" : 5,
+    "criticalNodes" : 1,
+    "criticalSeams" : 7,
+    "energySlack" : 1,
+    "gemNodes" : 7,
+    "latticeCells" : 42,
+    "moveSpace" : 9,
+    "nearestMiss" : 16,
+    "planes" : 4,
+    "searchedBelow" : 69,
+    "targets" : 3,
+    "witnessLength" : 3,
+    "work" : 75
+  },
+  "digests" : [
+    "63d2d33e00ae0e90",
+    "e06801853d2b5cc5",
+    "06e32b0b82b8d87d",
+    "06e32b0b82b8d87d"
+  ],
+  "fingerprints" : [
+    "93ef54b773d2235c5cf09cbfd596ffae3ad1840b6b69ce1cab753aa2f56d89c1",
+    "60ebf8e20cbc69a224c832816e1084492f4a78f6424ade01370306e8709eb7c8",
+    "7344e0a5528d9bfa4e0906c5292db272dd846f95103c4a2f823f80dec4bd9875",
+    "4fa3a4974167ed307caac0e636a9131ac347f50a4e2702aad3a40f518c1e1fb8",
+    "eed71a15005761933d92ba1b481b7d109828200ea1718b33c23facf88a8500a0"
+  ],
+  "level" : {
+    "bedrock" : [
+      0
+    ],
+    "budget" : 15,
+    "difficulty" : 4,
+    "energy" : 4,
+    "fingerprint" : "abac8e6e1a562012fcf8053ac69254b1ee797e8c96946a9bf1f027a2766a61a2",
+    "height" : 6,
+    "id" : "crystal-quarry-077",
+    "nodes" : [
+      {
+        "cell" : {
+          "column" : 1,
+          "row" : 0
+        },
+        "kind" : "critical"
+      },
+      {
+        "cell" : {
+          "column" : 2,
+          "row" : 0
+        },
+        "kind" : "plain"
+      },
+      {
+        "cell" : {
+          "column" : 0,
+          "row" : 1
+        },
+        "kind" : "plain"
+      },
+      {
+        "cell" : {
+          "column" : 1,
+          "row" : 2
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 2,
+          "row" : 2
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 5,
+          "row" : 2
+        },
+        "kind" : "plain"
+      },
+      {
+        "cell" : {
+          "column" : 2,
+          "row" : 5
+        },
+        "kind" : "target"
+      }
+    ],
+    "planes" : [
+      {
+        "direction" : 1,
+        "offset" : 2
+      },
+      {
+        "direction" : 2,
+        "offset" : 3
+      },
+      {
+        "direction" : 3,
+        "offset" : 0
+      },
+      {
+        "direction" : 3,
+        "offset" : 1
+      }
+    ],
+    "schema" : 1,
+    "seams" : [
+      {
+        "a" : 0,
+        "b" : 1,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 2,
+        "critical" : false
+      },
+      {
+        "a" : 0,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 4,
+        "critical" : false
+      },
+      {
+        "a" : 1,
+        "b" : 2,
+        "critical" : true
+      },
+      {
+        "a" : 1,
+        "b" : 3,
+        "critical" : false
+      },
+      {
+        "a" : 1,
+        "b" : 4,
+        "critical" : false
+      },
+      {
+        "a" : 1,
+        "b" : 5,
+        "critical" : false
+      },
+      {
+        "a" : 2,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 2,
+        "b" : 4,
+        "critical" : true
+      },
+      {
+        "a" : 3,
+        "b" : 4,
+        "critical" : false
+      },
+      {
+        "a" : 3,
+        "b" : 6,
+        "critical" : true
+      },
+      {
+        "a" : 4,
+        "b" : 5,
+        "critical" : false
+      },
+      {
+        "a" : 4,
+        "b" : 6,
+        "critical" : true
+      },
+      {
+        "a" : 5,
+        "b" : 6,
+        "critical" : false
+      }
+    ],
+    "seed" : 52167265713276467,
+    "seeds" : [
+      {
+        "column" : 5,
+        "row" : 4
+      },
+      {
+        "column" : 1,
+        "row" : 0
+      },
+      {
+        "column" : 5,
+        "row" : 1
+      },
+      {
+        "column" : 0,
+        "row" : 5
+      },
+      {
+        "column" : 4,
+        "row" : 1
+      }
+    ],
+    "tutorial" : false,
+    "width" : 7
+  },
+  "number" : 77,
+  "report" : {
+    "chunkAdjacency" : [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "chunks" : [
+      "1114422",
+      "1114422",
+      "1114422",
+      "3330000",
+      "3330000",
+      "3330000"
+    ],
+    "energyLeft" : 1,
+    "energySpent" : 3,
+    "exposedSeams" : 11,
+    "outcome" : "won",
+    "pieces" : 6,
+    "supportGraph" : [
+      [
+        {
+          "column" : 0,
+          "row" : 0
+        },
+        {
+          "column" : 2,
+          "row" : 3
+        }
+      ],
+      [
+        {
+          "column" : 5,
+          "row" : 0
+        },
+        {
+          "column" : 3,
+          "row" : 3
+        }
+      ],
+      [
+        {
+          "column" : 2,
+          "row" : 3
+        },
+        {
+          "column" : 3,
+          "row" : 3
+        }
+      ]
+    ],
+    "supported" : 4,
+    "targets" : 3,
+    "targetsExposed" : 3
+  },
+  "schema" : 1,
+  "skipped" : 20
+}

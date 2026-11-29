@@ -1,0 +1,228 @@
+{
+  "actions" : [
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 4,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "commit" : {
+
+      }
+    }
+  ],
+  "counterexample" : {
+    "depth" : 1,
+    "failure" : {
+      "buried" : {
+        "node" : 1
+      }
+    },
+    "failureWords" : "target (4, 2) buried",
+    "nearestMiss" : 16,
+    "plan" : {
+      "lifts" : [
+
+      ],
+      "splits" : [
+
+      ]
+    },
+    "plans" : 6
+  },
+  "difficulty" : {
+    "chunks" : 4,
+    "criticalNodes" : 2,
+    "criticalSeams" : 4,
+    "energySlack" : 2,
+    "gemNodes" : 4,
+    "latticeCells" : 20,
+    "moveSpace" : 6,
+    "nearestMiss" : 16,
+    "planes" : 3,
+    "searchedBelow" : 7,
+    "targets" : 1,
+    "witnessLength" : 2,
+    "work" : 16
+  },
+  "digests" : [
+    "23f1da42301b2f03",
+    "550c43aac026263d",
+    "550c43aac026263d"
+  ],
+  "fingerprints" : [
+    "c8b8585d8a26cb3e65f3ef7754efecd2fd58871d7931cdf90af421cec97498df",
+    "9619d17bf425bf7212ca24778a78e1ef7b1c7cc3c6c6b568eecf81361648c7b9",
+    "473f5cb5a6690dbc67464ffc81fafe7b70f10f6c034d7d88d575fc409bd5ecff",
+    "b76187e6b9ff04460d09c2049bb9c4cef196ac29898fb9a2a430a71990a0c048"
+  ],
+  "level" : {
+    "bedrock" : [
+      2
+    ],
+    "budget" : 8,
+    "difficulty" : 1,
+    "energy" : 2,
+    "fingerprint" : "6c7a9d437750c453cb767913ba4e203cf374b146ea3b2fd5f40dfe1e588dedd2",
+    "height" : 4,
+    "id" : "crystal-quarry-016",
+    "nodes" : [
+      {
+        "cell" : {
+          "column" : 3,
+          "row" : 2
+        },
+        "kind" : "plain"
+      },
+      {
+        "cell" : {
+          "column" : 4,
+          "row" : 2
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 3,
+          "row" : 3
+        },
+        "kind" : "critical"
+      },
+      {
+        "cell" : {
+          "column" : 4,
+          "row" : 3
+        },
+        "kind" : "critical"
+      }
+    ],
+    "planes" : [
+      {
+        "direction" : 1,
+        "offset" : 2
+      },
+      {
+        "direction" : 2,
+        "offset" : 3
+      },
+      {
+        "direction" : 3,
+        "offset" : 3
+      }
+    ],
+    "schema" : 1,
+    "seams" : [
+      {
+        "a" : 0,
+        "b" : 1,
+        "critical" : false
+      },
+      {
+        "a" : 0,
+        "b" : 2,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 1,
+        "b" : 2,
+        "critical" : true
+      },
+      {
+        "a" : 1,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 2,
+        "b" : 3,
+        "critical" : false
+      }
+    ],
+    "seed" : 16989291510335995272,
+    "seeds" : [
+      {
+        "column" : 3,
+        "row" : 1
+      },
+      {
+        "column" : 4,
+        "row" : 0
+      },
+      {
+        "column" : 1,
+        "row" : 3
+      },
+      {
+        "column" : 3,
+        "row" : 2
+      }
+    ],
+    "tutorial" : false,
+    "width" : 5
+  },
+  "number" : 16,
+  "report" : {
+    "chunkAdjacency" : [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "chunks" : [
+      "00001",
+      "20000",
+      "22333",
+      "22233"
+    ],
+    "energyLeft" : 2,
+    "energySpent" : 0,
+    "exposedSeams" : 1,
+    "outcome" : "won",
+    "pieces" : 4,
+    "supportGraph" : [
+      [
+        {
+          "column" : 0,
+          "row" : 1
+        },
+        {
+          "column" : 2,
+          "row" : 2
+        }
+      ]
+    ],
+    "supported" : 2,
+    "targets" : 1,
+    "targetsExposed" : 1
+  },
+  "schema" : 1,
+  "skipped" : 29
+}

@@ -48,7 +48,7 @@ docs/` after every agent run.
   report (reachable exposed seam count, pieces, support graph, energy), chunk grid and adjacency checked against the
   seeds, counterexample, difficulty, skipped; schema 1 sorted keys; damaged, edited and newer refused; verify replays);
   `--name host-5`
-- [ ] T-R02G2402-007 [US3] [US4] Create `CoreTests/CrystalQuarryCatalogTests.swift` (20 groups of 5 levels: witness
+- [X] T-R02G2402-007 [US3] [US4] Create `CoreTests/CrystalQuarryCatalogTests.swift` (20 groups of 5 levels: witness — Verified 2026-11-29: witnesses-write (CRYSTAL_QUARRY_WRITE_WITNESSES=1) wrote 001 … 100 (SHA-256 of the concatenation 5377e66b…3883, equal to the isolated copy's); its exit=1 was only the file-count test racing the parallel writes; host-6 exit=0 without the flag (74 Swift Testing tests in 7 suites: 20 witness groups byte-identical and verified, pinned digest eae8c1a8…01ef, progression, neighbour rule, content and novelty boundaries)
   replay wins within budget, minimality counts, byte-identical witness files, pinned digest, progression rule, band
   means not falling, neighbour rule, `testCrystalQuarryContentBoundary` and `testCrystalQuarryNoveltyBoundary` with
   seeded neighbouring-input checks, seeds 2_532 and 2_537) and write `docs/games/crystal-quarry/levels/001.witness.json`

@@ -1,0 +1,407 @@
+{
+  "actions" : [
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 1
+        }
+      }
+    },
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 7,
+          "row" : 3
+        }
+      }
+    },
+    {
+      "split" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "lift" : {
+        "_0" : {
+          "column" : 0,
+          "row" : 0
+        }
+      }
+    },
+    {
+      "commit" : {
+
+      }
+    }
+  ],
+  "counterexample" : {
+    "depth" : 3,
+    "failure" : {
+      "buried" : {
+        "node" : 4
+      }
+    },
+    "failureWords" : "target (2, 2) buried",
+    "nearestMiss" : 16,
+    "plan" : {
+      "lifts" : [
+        {
+          "column" : 0,
+          "row" : 1
+        },
+        {
+          "column" : 7,
+          "row" : 3
+        }
+      ],
+      "splits" : [
+
+      ]
+    },
+    "plans" : 321
+  },
+  "difficulty" : {
+    "chunks" : 6,
+    "criticalNodes" : 3,
+    "criticalSeams" : 12,
+    "energySlack" : 2,
+    "gemNodes" : 8,
+    "latticeCells" : 48,
+    "moveSpace" : 10,
+    "nearestMiss" : 16,
+    "planes" : 4,
+    "searchedBelow" : 394,
+    "targets" : 3,
+    "witnessLength" : 4,
+    "work" : 398
+  },
+  "digests" : [
+    "43d9580b2c79a7de",
+    "fbb4f25ea7abb7f3",
+    "95d60d6d53e0bb5a",
+    "00fdbd3d89fedef3",
+    "00fdbd3d89fedef3"
+  ],
+  "fingerprints" : [
+    "c152ef1c12110ca8d68dc44ba062e55d6362e8231f27a3d3c372f314ced13b8b",
+    "0fa648292f9d2df772e193c4ff2af33447adb5bef6ec05df99e42bcf0e1d2bae",
+    "6463661ce7a76f90e565965161abafb33e1be9b65c3abdd18efa72e1d64542e7",
+    "6af01bd6926f565265b03bbcd3b6f6f0c5541201e69b8710ae6144148641e64e",
+    "b40f33ee88166692ef1f3edc9ac707477753bd84849d8bebb75e60badf42e6b2",
+    "adcb4fff5b33b7bd95bc590e23e869900954b503f2af35c36d3e5c6c24c3348b"
+  ],
+  "level" : {
+    "bedrock" : [
+      1
+    ],
+    "budget" : 17,
+    "difficulty" : 5,
+    "energy" : 4,
+    "fingerprint" : "1a5d01081546e9de491f608687cf88c71d0a6d87f3ee8725af7d782f098799b6",
+    "height" : 6,
+    "id" : "crystal-quarry-085",
+    "nodes" : [
+      {
+        "cell" : {
+          "column" : 3,
+          "row" : 0
+        },
+        "kind" : "critical"
+      },
+      {
+        "cell" : {
+          "column" : 3,
+          "row" : 1
+        },
+        "kind" : "plain"
+      },
+      {
+        "cell" : {
+          "column" : 7,
+          "row" : 1
+        },
+        "kind" : "critical"
+      },
+      {
+        "cell" : {
+          "column" : 0,
+          "row" : 2
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 2,
+          "row" : 2
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 2,
+          "row" : 3
+        },
+        "kind" : "critical"
+      },
+      {
+        "cell" : {
+          "column" : 6,
+          "row" : 3
+        },
+        "kind" : "target"
+      },
+      {
+        "cell" : {
+          "column" : 0,
+          "row" : 5
+        },
+        "kind" : "plain"
+      }
+    ],
+    "planes" : [
+      {
+        "direction" : 1,
+        "offset" : 3
+      },
+      {
+        "direction" : 2,
+        "offset" : 11
+      },
+      {
+        "direction" : 3,
+        "offset" : 2
+      },
+      {
+        "direction" : 3,
+        "offset" : 6
+      }
+    ],
+    "schema" : 1,
+    "seams" : [
+      {
+        "a" : 0,
+        "b" : 1,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 4,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 5,
+        "critical" : true
+      },
+      {
+        "a" : 0,
+        "b" : 6,
+        "critical" : true
+      },
+      {
+        "a" : 1,
+        "b" : 3,
+        "critical" : true
+      },
+      {
+        "a" : 1,
+        "b" : 4,
+        "critical" : false
+      },
+      {
+        "a" : 1,
+        "b" : 5,
+        "critical" : false
+      },
+      {
+        "a" : 1,
+        "b" : 6,
+        "critical" : true
+      },
+      {
+        "a" : 2,
+        "b" : 6,
+        "critical" : true
+      },
+      {
+        "a" : 3,
+        "b" : 4,
+        "critical" : false
+      },
+      {
+        "a" : 3,
+        "b" : 5,
+        "critical" : true
+      },
+      {
+        "a" : 3,
+        "b" : 7,
+        "critical" : true
+      },
+      {
+        "a" : 4,
+        "b" : 5,
+        "critical" : false
+      },
+      {
+        "a" : 4,
+        "b" : 7,
+        "critical" : true
+      },
+      {
+        "a" : 5,
+        "b" : 7,
+        "critical" : true
+      }
+    ],
+    "seed" : 13016670597751947890,
+    "seeds" : [
+      {
+        "column" : 1,
+        "row" : 0
+      },
+      {
+        "column" : 4,
+        "row" : 5
+      },
+      {
+        "column" : 6,
+        "row" : 2
+      },
+      {
+        "column" : 0,
+        "row" : 2
+      },
+      {
+        "column" : 0,
+        "row" : 1
+      },
+      {
+        "column" : 7,
+        "row" : 4
+      }
+    ],
+    "tutorial" : false,
+    "width" : 8
+  },
+  "number" : 85,
+  "report" : {
+    "chunkAdjacency" : [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "chunks" : [
+      "00002222",
+      "40002222",
+      "33302222",
+      "33311225",
+      "33111155",
+      "31111155"
+    ],
+    "energyLeft" : 2,
+    "energySpent" : 2,
+    "exposedSeams" : 8,
+    "outcome" : "won",
+    "pieces" : 7,
+    "supportGraph" : [
+      [
+        {
+          "column" : 3,
+          "row" : 0
+        },
+        {
+          "column" : 4,
+          "row" : 0
+        }
+      ],
+      [
+        {
+          "column" : 3,
+          "row" : 0
+        },
+        {
+          "column" : 0,
+          "row" : 2
+        }
+      ],
+      [
+        {
+          "column" : 3,
+          "row" : 0
+        },
+        {
+          "column" : 3,
+          "row" : 3
+        }
+      ],
+      [
+        {
+          "column" : 4,
+          "row" : 0
+        },
+        {
+          "column" : 3,
+          "row" : 3
+        }
+      ],
+      [
+        {
+          "column" : 0,
+          "row" : 2
+        },
+        {
+          "column" : 3,
+          "row" : 3
+        }
+      ]
+    ],
+    "supported" : 4,
+    "targets" : 3,
+    "targetsExposed" : 3
+  },
+  "schema" : 1,
+  "skipped" : 2
+}
