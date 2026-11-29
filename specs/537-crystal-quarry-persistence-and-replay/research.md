@@ -22,9 +22,9 @@
   plan's splits and lifts. A play that used only the witness's actions yields the witness's actions
   (`CrystalQuarrySolver.actions(_:_:)` uses the same select rule and piece names). Alternative: 527's net record list
   (rejected by clarification Q2: unbounded).
-- **R3 Reconciliation on restore.** Decision: replay each result with a trace or marked verified on a fresh play of
-  its certified level (campaign budget, begun with its tutorial dismissed,
-  `CrystalQuarryExperienceCore.freshPlay(of:)`); keep it only when the trace holds 1 … 64 actions, every action is accepted while playing, the last is the only
+- **R3 Reconciliation on restore.** Decision: replay each result with a trace or marked verified on a fresh play of its
+  certified level (campaign budget, begun with its tutorial dismissed, `CrystalQuarryExperienceCore.freshPlay(of:)`);
+  keep it only when the trace holds 1 … 64 actions, every action is accepted while playing, the last is the only
   `commit` and the play ends won, the trace equals `winningTrace` of the replayed play (so a rotate, an unsplit, an
   unlift, an unneeded select or a non-name cell never verifies), the actions it spends (the replayed play's
   `actionsSpent`) are at most `actionsSpent`, and `stars` is 535's stars rule for `actionsSpent` against the certified
@@ -45,12 +45,12 @@
   replay a long list (at most 100 × 64 = 6,400 kernel actions per restore).
 - **R7 Actions spent versus trace.** Decision: `actionsSpent` keeps counting every accepted split and lift record,
   undone ones included (R02-G24-05's rule), so reconciliation requires the trace's spent actions to be at most
-  `actionsSpent`, not equal. Rationale: an honest play with undos or take-backs spends more than its plan. The
-  clarification's further clause "`actionsSpent` is at most the level's budget" is not applied: under 535's count a
-  player who splits and undoes repeatedly records more split records than the budget while the play's own
-  `actionsSpent` (restored by undo) stays within it, so the clause would drop honest results; a raised `actionsSpent`
-  can only lower the stars, which must then match the rule. Spec follow-up for the lead: drop that clause from
-  clarification Q3 (or bound `actionsSpent` by nothing beyond the stars match).
+  `actionsSpent`, not equal. Rationale: an honest play with undos or take-backs spends more than its plan. A first draft
+  of the clarification also bounded `actionsSpent` by the level's budget; that clause was removed from the spec at plan
+  time: under 535's count a player who splits and undoes repeatedly records more split records than the budget while the
+  play's own `actionsSpent` (restored by undo) stays within it, so the clause would drop honest results; a raised
+  `actionsSpent` can only lower the stars, which must then match the rule. Spec follow-up for the lead: drop that clause
+  from clarification Q3 (or bound `actionsSpent` by nothing beyond the stars match).
 - **R8 The rise in replay.** Decision: replay steps by action, never by time; the commit step settles the plan and the
   presenter's `noteShown(time:)` starts the rise as after any commit (0.5 s after the first frame, at once under Reduce
   Motion); orbit, inspection and preview stay available as presentation (they are core methods, not controls); the hint
