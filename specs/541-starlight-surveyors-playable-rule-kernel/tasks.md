@@ -122,7 +122,7 @@ reasons as they are added (feature 501's convergence lesson).
   round02-host-1 and in CI half b); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains
   StarlightSurveyors: `swift test --package-path Packages/ExperiencesRound02 --filter
   'VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors'`; the other four filters unchanged)
-- [ ] T-R02G2501-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2501-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G25-01/rendering-27, rendering-26, experiences, host-full all exit=0
   host-full`
 - [ ] T-R02G2501-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2501-010 Reference regression chunk 2 (`--name reference-2`)
