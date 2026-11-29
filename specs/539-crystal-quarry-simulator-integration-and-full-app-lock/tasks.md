@@ -38,7 +38,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
   together); no panel text is exempt (spec Clarifications Q1); lead; `--name sim-27 -- python3
   scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package
   --destination sim-27.2 --action test --only-testing CrystalQuarryExperienceTests`
-- [ ] T-R02G2409-004 [US1] Create `Apps/VisualCore/Tests/UI/CrystalQuarry/CQSupport.swift`, `CQPlayUITests.swift`,
+- [X] T-R02G2409-004 [US1] Create `Apps/VisualCore/Tests/UI/CrystalQuarry/CQSupport.swift`, `CQPlayUITests.swift`, — Verified 2026-11-29: run-check R02-G24-09/app-ui exit=0: chunk g4 on iOS 27.2 (CQPlayUITests 2: level 1 won with 3 of 3 stars, progress kept over a relaunch; CQReplayUITests 1: replay to a won end, Stop returns to campaign; 3 tests 324 s, as Erosion Painter's 313 s); xcodegen generate, CQPlayUITests in the project; UI_CHUNKS g4 serial; test_crystal_quarry_ui_chunk passes
   `CQReplayUITests.swift` (agent C: spec Clarifications Q2; level 1's certified plan (`split (2, 0)`, `lift (2, 0)`,
   then the commit), the rock 5 × 4, the budget 9 and the certified count 2 pinned in `CQ`; dismiss the tutorial; the
   `plane` value starts "plane 1 of 3" (no Plane or Rotate press); Column + pressed until the `column` value starts
