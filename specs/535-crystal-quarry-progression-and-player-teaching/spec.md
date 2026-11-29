@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-05 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2405-###,
 SC-R02G2405-###, T-R02G2405-###
@@ -31,6 +31,154 @@ Canonical overrides:
   `ErosionPainterProgress`): hints from the current state with the certified plan first and a bounded search second, a
   state-derived tutorial, failure text in the kernel's words, progress and stars against the certified action count,
   daily and practice modes and the snapshot migration 1 → 2.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+525's answers (Erosion Painter, as built in `ErosionPainterHints` and `ErosionPainterProgress`) where the games agree.
+Facts checked in code and content (read-only, 2026-11-29):
+
+- **Kernel (feature 531):** a plan is its splits in plan order and its lifted piece names as a sorted set; a piece is
+  named by its first cell in (row, column) order; `select(plane)`, `rotate`, `unsplit` and `unlift(cell)` spend
+  nothing and never refund, `split(cell)` (along the selected plane, the level's first plane at the opening) and
+  `lift(cell)` spend 1 action each and are the only actions refused `r02-g24.budget`; `commit` spends nothing and ends
+  the level, won or failed with `energy(step, plane, piece, cost, energyLeft)`, `cleaved(step, seam)`,
+  `carried(piece, node)`, `collapse(piece)` or `buried(node)` (codes energy, gem, gem, collapse, buried); undo works in
+  playing and failed (it takes the commit back), redo in playing (a redo after that undo commits again to the same
+  failure), a won play is final; the level gives words for cells, nodes, seams, steps, failures and progress
+  (`cellDescription`, `nodeDescription`, `seamDescription`, `stepDescription`, `failureDescription` — "split 2: falling
+  plane 3 across piece (2, 1) costs 12, above the 9 energy left" —, `progressDescription`); the budget range is 1 … 24
+  (`CrystalQuarryLevel.budgets`); cleavage directions read "horizontal", "vertical", "rising", "falling" and a plane
+  "falling plane 3" (`CrystalQuarryPlane.words`), a cell "(column, row)".
+- **Puzzle and content (features 531, 532):** `CrystalQuarryPuzzle.moves(in:)` lists the legal moves in a fixed order
+  (for each plane ascending (direction, offset) a split of each piece ascending by name, then a lift of each piece),
+  skipping refused ones and empty with no action left; a move names its plane, never a select; the solver
+  (`CrystalQuarrySolver`, work bound 50,000) turns moves into play actions with a `select(plane)` before each split
+  whose plane is not the selected one, then `commit`. The 100 stored witnesses (`docs/games/crystal-quarry/levels/
+  NNN.witness.json`, read 2026-11-29): certified lengths exactly 2, 2, 3, 3 and 4 planning actions by band (band
+  profiles `CrystalQuarryBandProfile.band(1 … 5)`: 5 × 4 to 8 × 6 lattices, 4 … 6 seeds, 3 or 4 planes, one bedrock
+  chunk per level); budgets 8 … 19 (8 … 11, 10 … 13, 12 … 15, 14 … 17, 16 … 19 by band), at least 6 above the certified
+  length; levels 1 … 3 carry the tutorial flag (level 1: split (2, 0), lift (2, 0); level 2: split (2, 0), lift
+  (2, 0); level 3: select horizontal plane 2, split (0, 0), lift (0, 2)); 55 levels need 59 selects in all; 16 levels
+  (16, 21, 22, 26, 27, 36, 37, 56, 61, 66, 76, 81, 86, 87, 91, 96) only lift; the largest solver work is 1,840 (level
+  94). Counted with a Python model of the piece rules (it reproduces every witness's `moveSpace` exactly): at most 9,
+  10, 13, 14 and 17 legal moves from any plan by band (exhaustively within 3 actions of every opening and on 6,000
+  seeded split walks to the budget), and at most 198 distinct plans within 2 actions of any sampled plan (179 from
+  an opening, level 94); within 3 actions of an opening up to 1,821.
+- **Adapter (feature 533):** `CrystalQuarryExperienceCore` prepares level (seed mod 100) + 1, begun with its kernel
+  tutorial dismissed, keeps the lift fraction, the quality tier and committedAt outside the play, declares
+  `plane.select`, `plane.rotate`, `cell.split`, `plan.unsplit`, `cell.lift`, `cell.unlift`, `quarry.commit`,
+  `play.undo`, `play.redo` and `level.next` (100 wraps to 1; `CrystalQuarryScenarios.nextLevel(after:)` likewise),
+  refuses non-whole values `r02-g24.not-whole` and plane indices at or above the plane count `r02-g24.plane`, digests
+  `"r02-g24.crystal-quarry.v1"` (level number and play fingerprint) and snapshots `{level, records}` as schema 1; the
+  presenter shows one fixed sentence (`CrystalQuarryPresenter.tutorial`) on tutorial levels; the core reads no clock.
+- **Daily multipliers in use** (grep of `dailyMultiplier` outside tests in `Packages`, 53 files, 2026-11-29): 7, 11,
+  13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89 and 97. 3 is the only prime coprime with
+  100 left unused. Seed 2_535 appears nowhere in `Packages`.
+
+- Q: What does a hint suggest, how is it computed and what does each level reveal? → A: from the current state. A won
+  play (or `result` after a win) and a play in loading, tutorial or paused have no hint; a failed play's hint (also in
+  `result` after a failure) is "Undo the last action or retry the level." While playing: (a) when the current plan
+  already wins (`CrystalQuarryRock.report(level, plan:).wins`), the hint is "Every target is exposed, the gems are
+  whole and the rock stands: commit the plan"; (b) otherwise, when the current plan equals the plan after the first k
+  of the certified witness's m planning moves (k = 0 … m − 1; splits compared in order, lifts as a set — the plan's
+  own normal form, each move applied with `CrystalQuarryPuzzle.apply`; the selected plane is ignored) and the actions
+  left cover m − k, the suggested step is witness move k + 1 — preceded by `select(plane)` when it is a split whose
+  plane is not the selected one, so exact hints from a level's start replay the witness's action list (selects, splits
+  and lifts) with no search; (c) otherwise a bounded breadth-first search from the current plan looks for a winning
+  plan within min(actions left, 2) planning actions, an action being any legal move of
+  `CrystalQuarryPuzzle.moves(in:)` in its fixed order (never select, rotate, unsplit, unlift or a refused step); one
+  action is tried before two; every reached plan is judged once (the current one never again); work = plans judged,
+  bounded at 2,000 (above 17 + 17 × 17 = 306, the two-action space at the most legal moves counted on any catalog plan,
+  and ten times the 198 counted); the first move of the first winning sequence found gives the step (a split's
+  `select(plane)` first when needed); when none is found within the actions left or the bound would be exceeded, the
+  hint is "No way to win was found in the actions left: undo the last action or retry the level." Level 1 names the
+  kind of step ("Choose another cleavage plane", "Split a piece" or "Lift a piece"); level 2 adds where ("Choose a
+  falling plane"; "Split a piece in the upper left along a falling plane"; "Lift a piece in the lower right" — the
+  piece's name cell: a column below W / 2 is left, a row below H / 2 upper, compared as 2 · column < W and
+  2 · row < H); level 3 the exact step ("Choose falling plane 3", "Split piece (2, 1) along falling plane 3", "Lift
+  piece (4, 2)", the level's plane and cell words). Hints never change the state, are unlimited, do not affect stars
+  and return to level 1 after any change of the play (any accepted action — a select or rotate included —, undo, redo
+  or opening). Impact: FR-R02G2405-002, 009; SC-R02G2405-002.
+- Q: What does the tutorial show, and when does it advance? → A: on the levels with a tutorial flag (1 … 3), in every
+  mode, three instructions in order, each derived from the play's state: (1) `cleave` — "Cleave the rock: choose a
+  cleavage plane (Plane or Rotate), pick a piece and press Split; the ghost fracture shows the cut and its energy
+  cost" — it advances once a split or a lift has been accepted (so a lift alone also advances it); (2) `lift` — "Lift
+  loose pieces to expose the target gems: pick a piece and press Lift; keep critical gems whole and every other piece
+  supported — a hint shows what to do next" — it advances once a second split or lift has been accepted in this
+  opening (counted as for the stars, undone ones included) or the level ends; (3) `recover` — "Press Commit to break
+  the rock along the plan. Too little energy, a cleaved critical seam, a critical gem carried away, an unsupported
+  piece or a buried target fails it: undo and try another plan" — until the level ends. Any step goes to `done` when
+  the level ends (a won or failed commit, or a redo that commits again). `tutorial.dismiss` ends it for that opening;
+  select, rotate, unsplit, unlift, undo and redo never move it (a redo only by ending the level), never back. The step
+  text replaces `CrystalQuarryPresenter.tutorial`. Scripted witness plays of levels 1 … 3 go cleave → lift → recover →
+  done. Impact: FR-R02G2405-001; SC-R02G2405-001.
+- Q: How is a failure explained, and what do the stuck and retry texts say? → A: from the play's failure in the
+  level's own words (`failureDescription`), its first letter capitalised, then ". " and "Undo the last action or retry
+  the level.": energy — "Split 2: falling plane 3 across piece (2, 1) costs 12, above the 9 energy left. …" (the split
+  numbered from 1, its plane, the piece, the cost and the energy left before it, numbers grouped by
+  `crystalQuarryNumber`); cleaved — "Split 1 crosses critical seam (3, 2) to (4, 2). …"; carried — "Lifting piece
+  (2, 1) carries critical gem (3, 2) away. …"; collapse — "Piece (0, 4) unsupported. …" (the first unsupported piece
+  by name); buried — "Target (5, 3) buried. …" (the first buried target in (row, column) order). The stuck text "No way
+  to win was found in the actions left: undo the last action or retry the level." is shown at every hint level, and
+  with no action left the search depth is 0 so only the commit hint or the stuck text can result; the retry text "Undo
+  the last action or retry the level." is a failed play's hint. Each text appears as wrapping panel text. Impact:
+  FR-R02G2405-003, 008, 010; SC-R02G2405-003.
+- Q: What are the goals, star rules, daily level and practice budget? → A: actions spent for stars count every accepted
+  split and lift record of the play, undone ones included (an undo does not refund effort; select, rotate, unsplit,
+  unlift, commit, undo and redo records never count): 3 stars when at most the certified witness's length (2, 2, 3, 3
+  or 4 by band), 2 when at most that + 2, else 1 (2 stars always fit, as every budget is at least 6 above the
+  length). Per level the best (least) actions spent of a won campaign or daily play and its stars; a better result
+  replaces a worse one, never the reverse. The five bands of 20 are shown as "Band b of 5" with the goal ("Win in at
+  most k actions for 3 stars", k the certified length) and the best result ("Best: s of 3 stars" or "Best: not won
+  yet"). The daily level is (days from 2026-01-01 to the given calendar date × 3) mod 100 + 1, negative day counts
+  wrapped into 0 … 99, on the proleptic Gregorian calendar in integer arithmetic (3 is coprime with 100, so 100
+  consecutive days visit every level once, and differs from every other multiplier in use); known values:
+  2026-01-01 → 1, 2026-01-02 → 4, 2026-11-29 → 97, 2027-01-01 → 96, 2025-12-31 → 98, 2028-02-29 → 68,
+  2036-12-31 → 52. The date reaches the core as `mode.daily [year, month, day]` (years 1 … 9999; an impossible date
+  such as 2027-02-29 is refused `r02-g24.date`; a non-whole value `r02-g24.not-whole`); daily play follows campaign
+  rules (a daily win records that level's best result and stars) but opens no level, and a daily level still locked in
+  the campaign is playable without being opened. `mode.practice` replays the current level fresh with the budget
+  raised to the kernel's maximum 24 (`CrystalQuarryLevel.budgets.upperBound`) on a copy of the level; practice never
+  awards stars or opens levels. `mode.campaign` returns the current level fresh in campaign mode (the frontier level
+  when the current one is not open). Choosing a level or a mode starts a fresh play (records dropped, the level's first
+  plane selected, lift fraction 0, the tutorial at its first step on levels 1 … 3). Impact: FR-R02G2405-004, 005, 006,
+  009; SC-R02G2405-004.
+- Q: How are levels locked, how is progress versioned and refused, and how is it tested? → A: level 1 is open; a
+  campaign win (the play reaching `won` on an accepted `quarry.commit` or redo) opens the next level (up to 100);
+  locked means not yet unlocked, never paid for. `level.select [1 … 100]` opens an open level fresh in campaign mode
+  and refuses others `r02-g24.locked`; `level.next` moves to the next open level in campaign mode and is refused
+  `r02-g24.locked` when there is none (100 no longer wraps to 1, so `level.next` from level 100 is always refused;
+  `CrystalQuarryScenarios.nextLevel(after:)` follows); a fresh opening of level N (prepare, reset) has levels 1 … N
+  open and nothing won. Progress and the mode are part of the experience state and its digest (domain
+  `"r02-g24.crystal-quarry.v2"`: level number, play fingerprint, progress, mode); the tutorial step is snapshotted but
+  not digested; the hint level is presentation (held by the presenter, its search off the main actor with a generation
+  counter so a stale search never owns the hint), as are the lift fraction, the preview, the orbit and the inspected
+  cell. The snapshot payload becomes schema 2 (`{"level", "mode", "progress", "records", "tutorial"}`, sorted keys,
+  the mode `{"mode": "campaign" | "practice"}` or `{"level": n, "mode": "daily"}`) with a migration from schema 1: no
+  won levels, levels 1 … the restored level open, campaign mode, the tutorial at its first step (`cleave` on levels
+  1 … 3, else `done`), the records replayed exactly; a damaged payload, a level or frontier outside 1 … 100, a result
+  with stars outside 1 … 3 or actions below 1, an unknown mode or tutorial step or a daily mode naming another level
+  throws `.damaged`, a level outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is
+  refused by the engine. New reason codes `r02-g24.locked` (level not yet open, or no next open level) and
+  `r02-g24.date` (impossible date), logged as the presenter logs refusals and said in words in the panel;
+  `r02-g24.not-whole` covers the new controls' values. New controls: `level.select [n]`, `mode.campaign`,
+  `mode.practice`, `mode.daily [year, month, day]`, `tutorial.dismiss`. Tests (host, deterministic, `SeededRandom`,
+  explicit types and plain loops, each under 10 s asserted locally only): hints — per band of 20 every opening's hint
+  plan is the witness, exact hints re-asked after every action then the commit win with the certified length; 200
+  seeded reachable states (seed 2_535 + group, 8 × 25: 0 … 4 random legal actions, selects included, from a random
+  certified opening, sometimes one undone) get a hint the kernel accepts (stuck only when an independent brute force
+  over min(actions left, 2) finds no win) with work ≤ 2,000; failures — 500 seeded failures (seed 2_535 + 100 +
+  quarter, 4 × 125, every fifth aimed at one of the five causes in turn) cover energy, cleaved, carried, collapse and
+  buried in every quarter with their true step, plane, piece, seam, node, cost and energy and the texts written here;
+  progress — the tutorial on levels 1 … 3, 500 seeded (seed 2_535) step walks never moving back, the star edges, a
+  100-level progress script, every date 2026-01-01 … 2036-12-31 against an independent day count; migration — a
+  schema-1 snapshot of every level 1 … 100 (from the stored witnesses), schema-2 round trips reproducing the digest and
+  every malformed payload refused. The existing tests that may change are only those naming the digest domain, the
+  snapshot schema, the declared controls (10 → 15, and the scenario manifest's control list), `level.next`'s wrap and
+  the single tutorial sentence. Impact: FR-R02G2405-004, 006, 007, 010; SC-R02G2405-004, 005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
