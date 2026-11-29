@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r02-g23.erosion-painter",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r02-g23.erosion-painter --runtime 27",
+  "elapsed_seconds": 528.232,
+  "exit_code": 0,
+  "finished": "2026-11-29T09:20:59+00:00",
+  "gate": "X-R02-G23",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G23.followthrough-verify27.log",
+  "log_sha256": "5a94ea16826fcc2b87c39215a135e05e23a36c526a390a17234137b78119b4b4",
+  "name": "followthrough-verify27",
+  "started": "2026-11-29T09:12:11+00:00",
+  "timed_out": false
+}
