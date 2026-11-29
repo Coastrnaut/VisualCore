@@ -37,7 +37,7 @@ docs/` after every agent run.
 - [X] T-R02G2402-004 [P] [US1] Create `CoreTests/CrystalQuarrySolverTests.swift` (agent A: minimal plans; the — Verified 2026-11-29: run-check R02-G24-02/host-3 exit=0 (35 Swift Testing tests in 4 suites; 6 solver tests: minimal plans on all 100, independent enumeration on the two smallest per band, work counts, loss formula, replay through the play, nil below the minimal length)
   independent enumeration of every shorter action sequence through the puzzle moves, no visited set, on the two levels
   with the smallest move space per band; per-depth counts equal; work counted; plans replay); `--name host-3`
-- [ ] T-R02G2402-005 [P] [US2] Create `CoreTests/CrystalQuarryGeneratorTests.swift` (agent C: determinism, manifest
+- [X] T-R02G2402-005 [P] [US2] Create `CoreTests/CrystalQuarryGeneratorTests.swift` (agent C: determinism, manifest — Verified 2026-11-29: run-check R02-G24-02/host-4 exit=0 (53 Swift Testing tests in 5 suites; 17 generator tests: band profiles, determinism, gems and plan rules, energy at least 1, skip reasons forced, neighbour rule, generation(7), content source scan)
   budgets, band profiles respected, skip reasons, neighbour rule, `generation(n)` on an impossible profile, source scan
   of `Core/Content/` for clock and floating-point tokens); `--name host-4`
 
