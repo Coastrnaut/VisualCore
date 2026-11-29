@@ -15,7 +15,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2309-002 Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterSchemaExamples.swift`
+- [X] T-R02G2309-002 Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterSchemaExamples.swift` — Verified 2026-11-29: run-check R02-G23-09/host exit=0 (8 schema-example tests: both restore to schema 3, digests pinned, registry check no problems, other versions nil) and host-2 exit=0 (327 tests in 27 suites); registry stores both examples, comment corrected
   (contracts/api.md; schema 1 "`{level: 1, records}` of a play of level 1 with the editable cell at column 4, row 1
   raised, accepted (playing, not won)"; schema 2 "campaign mode, the tutorial done, progress (frontier 2, level 1
   solved with 2 actions spent and 2 stars, one above the certified count of 1), the records of a fresh play", "the

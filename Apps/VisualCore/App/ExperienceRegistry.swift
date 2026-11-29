@@ -155,11 +155,14 @@ enum ExperienceRegistry {
     /// gate moves its registration from here to `all`.
     static let candidates: [ExperienceRegistration] = [erosionPainter].compactMap { $0 }
 
-    /// R02-G23 Erosion Painter (feature 523, R02-G23-03): a candidate until X-R02-G23. Snapshot schema 1, so no
-    /// earlier example is stored yet.
+    /// R02-G23 Erosion Painter (feature 523, R02-G23-03): a candidate until X-R02-G23. Snapshot schema 3 since
+    /// feature 527 (R02-G23-07); its schema-1 and schema-2 examples are registered since feature 529 (R02-G23-09).
     fileprivate static var erosionPainter: ExperienceRegistration? {
         guard let id = ErosionPainterExperience.id else { return nil }
-        var registration = ExperienceRegistration(id: id, core: ErosionPainterExperienceCore.self) { launch in
+        let examples = [ErosionPainterExperienceCore.schemaOneExample(),
+                        ErosionPainterExperienceCore.schemaTwoExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: ErosionPainterExperienceCore.self,
+                                                  examples: examples) { launch in
             let system = SystemAccessibilityObserver.systemValues()
             return ErosionPainterExperience.make(
                 id: id, storage: launch.storage,
