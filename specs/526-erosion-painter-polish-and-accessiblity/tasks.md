@@ -100,7 +100,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 - [X] T-R02G2306-009 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-28: run-check R02-G23-06/reference-2 exit=0
 - [X] T-R02G2306-010 Script tests, run alone (`--name script-tests`) — Verified 2026-11-28: run-check R02-G23-06/script-tests exit=0
 - [ ] T-R02G2306-011 {device} After ImplementationLock-100: sound, haptics and VoiceOver on D1/D2/D3 (SC-R02G2306-006)
-- [ ] T-R02G2306-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2306-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-28: speckit-converge 2026-11-28: converged, nothing appended (T-011 device task open); README row, feature count and gate list updated
   README row and gate list updated
 
 ## Dependencies and parallel work
