@@ -80,36 +80,36 @@ Answered autonomously under the owner's standing delegation, safest well-support
   `"r02-g24.crystal-quarry.v2"`, snapshot schema 2. Seed 2_536 is taken (`CrystalQuarryInvariantTests`); 2_546 is
   unused.
 
-- Q: What is announced, felt and heard, with which kind and text, and are plane selections and rotations among them?
-  → A: a pure plan of the old and new core (or a refusal code, or a hint's text), first match wins: (1) a level or
-  mode change (`level.next`, `level.select`, `mode.*`, reset) → `level`, "Level n, band b, <campaign|practice|daily>."
-  plus the tutorial instruction while shown, no haptic; (2) a new end (a commit, or a redo that commits again) →
-  `outcome` only: a win "The slate parts and every target gem is exposed. Level won spending a actions, k of 3 stars."
-  ("1 action"; practice without the stars; a and k by feature 535's rules), haptic `success`; a failure the failure
+- Q: What is announced, felt and heard, with which kind and text, and are plane selections and rotations among them? →
+  A: a pure plan of the old and new core (or a refusal code, or a hint's text), first match wins: (1) a level or mode
+  change (`level.next`, `level.select`, `mode.*`, reset) → `level`, "Level n, band b, <campaign|practice|daily>." plus
+  the tutorial instruction while shown, no haptic; (2) a new end (a commit, or a redo that commits again) → `outcome`
+  only: a win "The slate parts and every target gem is exposed. Level won spending a actions, k of 3 stars." ("1
+  action"; practice without the stars; a and k by feature 535's rules), haptic `success`; a failure the failure
   explanation of feature 535, haptic `warning`; (3) accepted player records → `state`, haptic `selection`: a split
   "Split n: <plane words> across piece p, cost c of e energy left." (the new report's last step, `stepDescription`
-  capitalised), "Split n taken back.", "Lifted piece p.", "Put back piece p." (p the piece holding the cell),
-  "Undone.", "Redone." (an undo out of a failed play is a `state`; undo or redo of a won play is a refusal); several
-  player records in one change (a stroke's select and split) plan the last one; each followed by " t of n target gems
-  exposed, energy e of E left, committing now would win (or would fail), a actions left." ("1 action left"; t from the
-  new report's `exposedNodes`; e may read with a true minus sign by `crystalQuarryNumber`); (4) a refusal →
-  `rejection`, haptic `error`, one sentence the panel shows in place of the "That change was refused: …" line:
-  "The level is over: undo a failed commit or go to the next level." (`stage`), the mirror's `action` words
-  capitalised with a full stop, "No actions are left: take back a split or a lift, or commit." (`budget`), "The play
-  changed before the action arrived." (`stale`), "The next level could not be made." (`level`, `generation`), "That
-  level is not open yet, or there is no next open level." (`locked`), "That date cannot be used." (`date`), "The
-  values must be whole numbers." (`not-whole`), "This level has no plane of that number." (`plane`), any other code
-  "That action is not available now."; the engine's `action.rule.` prefix read as the bare code; (5) a revealed hint →
-  `state` with its text, no haptic. Open choice 1: a plane selection or rotation alone (panel, adjustable plane
-  element, Rotate or a stroke's select whose split was refused) plans nothing — no announcement, no haptic — because it
-  spends nothing and changes no rock; the plane element and the Plane and Rotate buttons carry the selected plane as
-  their value ("plane 2 of 5, vertical plane 3") and the split that follows names its plane. Never announced or felt:
-  cursor moves, previews (a stroke's ghost fracture, a press's ghost exposure, gesture notes that send nothing),
-  inspections, the view, the tutorial's dismissal and the Sound toggle. Bursts follow the shared planners; in
-  addition an `outcome` waiting in the planner is never replaced: a later `state` or `rejection` in its 0.5 s is logged
-  and felt but not spoken, so an outcome is never lost. The feedback log (`CrystalQuarryFeedbackEntry`: kind, text,
-  haptic, trigger — the control, the bare code, "hint" or "level") records every plan routed, with VoiceOver on or
-  off. Impact: FR-R02G2406-002, 003, 008; SC-R02G2406-001, 002.
+  capitalised), "Split n taken back.", "Lifted piece p.", "Put back piece p." (p the piece holding the cell), "Undone.",
+  "Redone." (an undo out of a failed play is a `state`; undo or redo of a won play is a refusal); several player records
+  in one change (a stroke's select and split) plan the last one; each followed by " t of n target gems exposed, energy e
+  of E left, committing now would win (or would fail), a actions left." ("1 action left"; t the target nodes among the
+  new report's `exposedNodes`, as `progressDescription` counts them; e may read with a true minus sign by
+  `crystalQuarryNumber`); (4) a refusal → `rejection`, haptic `error`, one sentence the panel shows in place of the
+  "That change was refused: …" line: "The level is over: undo a failed commit or go to the next level." (`stage`), the
+  mirror's `action` words capitalised with a full stop, "No actions are left: take back a split or a lift, or commit."
+  (`budget`), "The play changed before the action arrived." (`stale`), "The next level could not be made." (`level`,
+  `generation`), "That level is not open yet, or there is no next open level." (`locked`), "That date cannot be used."
+  (`date`), "The values must be whole numbers." (`not-whole`), "This level has no plane of that number." (`plane`), any
+  other code "That action is not available now."; the engine's `action.rule.` prefix read as the bare code; (5) a
+  revealed hint → `state` with its text, no haptic. Open choice 1: a plane selection or rotation alone (panel,
+  adjustable plane element, Rotate or a stroke's select whose split was refused) plans nothing — no announcement, no
+  haptic — because it spends nothing and changes no rock; the plane element and the Plane and Rotate buttons carry the
+  selected plane as their value ("plane 2 of 5, vertical plane 3") and the split that follows names its plane. Never
+  announced or felt: cursor moves, previews (a stroke's ghost fracture, a press's ghost exposure, gesture notes that
+  send nothing), inspections, the view, the tutorial's dismissal and the Sound toggle. Bursts follow the shared
+  planners; in addition an `outcome` waiting in the planner is never replaced: a later `state` or `rejection` in its 0.5
+  s is logged and felt but not spoken, so an outcome is never lost. The feedback log (`CrystalQuarryFeedbackEntry`:
+  kind, text, haptic, trigger — the control, the bare code, "hint" or "level") records every plan routed, with VoiceOver
+  on or off. Impact: FR-R02G2406-002, 003, 008; SC-R02G2406-001, 002.
 - Q: Which VoiceOver elements, labels, values and adjustable controls does the panel have? → A: every native control has
   a label and a value in words, the selected or cursor state read through the level's own words: the cursor's column and
   row are one adjustable element each ("column c of W, <cellDescription>", "row r of H, <cellDescription>", increment
