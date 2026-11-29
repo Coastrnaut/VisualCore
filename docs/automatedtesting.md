@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-01: Crystal Quarry rule kernel).
+Last updated: 2026-11-29 (R02-G24-02: Crystal Quarry level generator and solver witness).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,14 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry level generator and solver witness** (R02-G24-02, 2026-11-29). The `CrystalQuarry` filter now runs
+  34 XCTest and 74 Swift Testing tests (about 25 s): manifest, generator (band profiles, forced skips, determinism),
+  solver (minimal plans, an independent enumeration on the two smallest levels per band, work counts), witness (round
+  trip and every refusal) and catalog (20 groups of 5: byte-identical witness files, pinned digest, progression,
+  content and novelty boundaries). The catalog build (about 14 s) is a shared per-process fixture paid by the first test
+  that touches it. Lesson: write witness files with `--no-parallel`
+  (`CRYSTAL_QUARRY_WRITE_WITNESSES=1 swift test --no-parallel --filter CrystalQuarryCatalog`); in parallel the
+  file-count test runs before the writes finish and fails that run.
 - **Crystal Quarry rule kernel** (R02-G24-01, 2026-11-29). `swift test --package-path Packages/ExperiencesRound02
   --filter CrystalQuarry` (57 tests: 34 XCTest in three classes and 23 Swift Testing in two suites, about 6 s): level
   checks and the stored form, the rock against an independent reference over 500 seeded runs, 500 seeded traces

@@ -1153,4 +1153,7 @@ centres, splits with exact cut costs, canonical piece names, seam crossing, expo
 `gem`, `collapse`, `buried`), `CrystalQuarryLevel` (immutable, fingerprinted, JSON schema 1, with names in words), the
 play state `CrystalQuarryPlay` with select, rotate, split, unsplit, lift, unlift and commit, records, undo and redo, and
 `CrystalQuarryPuzzle` (an R02-F23 `PuzzleRules` over plans).
+Feature 532 (R02-G24-02) adds the content pipeline in `Core/Content/`: the 100-entry manifest, a seeded generator by
+band, a breadth-first minimal solver with a counted work bound, witness files in `docs/games/crystal-quarry/levels/`
+and a pinned catalog digest.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

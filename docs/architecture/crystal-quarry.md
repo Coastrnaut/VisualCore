@@ -33,3 +33,21 @@ presentation of later features.
   next fingerprints replay a play exactly; the level's stored form is JSON schema 1 with sorted keys and a SHA-256
   fingerprint, re-checked on decode in a fixed order (`r02-g24.malformed`, `.newer-schema`, `.level`). The rules are an
   R02-F23 `PuzzleRules` (`CrystalQuarryPuzzle`) over plans, with moves `split(cell, plane)` and `lift(cell)`.
+
+## Content pipeline (feature 532, R02-G24-02)
+
+- **Manifest.** The 100 entries of the archived design (`CrystalQuarryManifest`): 20 levels per band, planned seeds,
+  budgets 8 … 19, five control emphases and five required concepts, 20 each.
+- **Generator.** Candidate c of an entry draws from the derived seed: the lattice, seeds and bedrock, the cleavage
+  planes, a plan of the band's length (splits, then lifts, the emphasised kind first), then targets among the cells the
+  plan exposes, other gems in kept pieces, seams within three cells and critical parts the plan respects; energy is the
+  plan's cost plus the band's slack (at least 1). A candidate is kept only when the solver's minimal plan has exactly
+  the band's length (2, 2, 3, 3, 4), its rock differs from the previous level's and its fingerprint is new.
+- **Solver.** Breadth-first over plans (splits ordered, lifts a set) by action count, judged by the kernel's commit,
+  ordered by a loss (16 per buried target, 1 024 on energy, gem or collapse), with its work counted against 50 000; the
+  per-depth counts are the minimality proof. The highest work in the catalog is 1 840.
+- **Witnesses and catalog.** `docs/games/crystal-quarry/levels/NNN.witness.json` holds each level, its actions with a
+  state digest and play fingerprint after each, the terminal report (exposed seams, targets, pieces, support graph,
+  energy, chunk grid and adjacency), the counterexample with its nearest miss, the difficulty and the skipped
+  candidates; decoding re-verifies everything. The catalog digest
+  `eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef` is pinned in a test.
