@@ -92,5 +92,8 @@
   (`r02-g24.action`, the split repeated) and occluded seam (`r02-g24.action`, the lift repeated); rotate cleavage uses
   `plane.rotate` when the level's set has more than one direction, else `plane.select [1]`. Rationale: spec
   clarification Q4; every refusal is reachable on every catalog level (column 12 lies outside 0 … 11, a fresh play has
-  no split, every level has at least two planes); the scenario tests assert that every row's certified plan holds a
-  split and a lift, so the repeated split and lift exist.
+  no split, every level has at least two planes); the scenario tests assert that every row has a split command and a
+  lift command, so the repeated split and lift exist: the certified plan's first split, or, on the 16 catalog levels
+  whose certified plan only lifts (16, 21, 22, 26, 27, 36, 37, 56, 61, 66, 76, 81, 86, 87, 91, 96; split-chunk rows 9,
+  29, 44, 49, 59, 64, 69, 74 and 79), the first legal split in the rules' move order with its `plane.select` when needed
+  (found at implementation, 2026-11-29).
