@@ -85,6 +85,8 @@ let package = Package(
         .library(name: "CrystalQuarryExperience", targets: ["CrystalQuarryExperience"]),
         // Feature 541 (R02-G25-01): Starlight Surveyors' rule kernel, a candidate until X-R02-G25.
         .library(name: "StarlightSurveyorsCore", targets: ["StarlightSurveyorsCore"]),
+        // Feature 543 (R02-G25-03): Starlight Surveyors' experience (iOS only; a registered candidate until X-R02-G25).
+        .library(name: "StarlightSurveyorsExperience", targets: ["StarlightSurveyorsExperience"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1242,12 +1244,31 @@ let package = Package(
         // Feature 541 (R02-G25-01): Starlight Surveyors' pure rule kernel.
         .target(name: "StarlightSurveyorsCore",
                 dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // Feature 543 (R02-G25-03): the adapter, snapshot, geometry and scenarios.
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "StarlightSurveyors/Core"),
         .testTarget(name: "StarlightSurveyorsCoreTests",
                     dependencies: ["StarlightSurveyorsCore",
                                    .product(name: "VisualCoreSimulation", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // Feature 543 (R02-G25-03): meshes, quality profiles and the experience contract.
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
                     path: "StarlightSurveyors/CoreTests"),
+        // Feature 543 (R02-G25-03): Starlight Surveyors' experience (presenter, instrument scene, controls).
+        .target(name: "StarlightSurveyorsExperience",
+                dependencies: ["StarlightSurveyorsCore",
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                path: "StarlightSurveyors/Experience"),
     ]
 )

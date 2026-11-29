@@ -1,0 +1,7243 @@
+{
+  "controls" : [
+    "gimbal.turn",
+    "zoom.step",
+    "checkpoint.lock",
+    "checkpoint.unlock",
+    "alignment.commit",
+    "play.undo",
+    "play.redo",
+    "level.next"
+  ],
+  "experience" : "r02-g25.starlight-surveyors",
+  "kind" : "game",
+  "round" : 2,
+  "scenarios" : [
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "launch-first-frame",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eec1ec643f360e8c3950fc27492ece2be208f2dab04a0520c5ee2fc55d6e3a24",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "input-response",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "outcome" : "won"
+      },
+      "name" : "completion",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              3,
+              1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              -1,
+              1
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              2
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -2
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              2
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -2
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0.5,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              0.5
+            ]
+          },
+          "result" : "action.rule.r02-g25.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0.5
+            ]
+          },
+          "result" : "action.rule.r02-g25.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -0.5
+            ]
+          },
+          "result" : "action.rule.r02-g25.not-whole",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1,
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "rejection",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eec1ec643f360e8c3950fc27492ece2be208f2dab04a0520c5ee2fc55d6e3a24",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "save-restore",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 10
+        }
+      ],
+      "expect" : {
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "resetDigest" : true
+      },
+      "name" : "reset",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "suspend-resume",
+      "seed" : "0"
+    },
+    {
+      "cycles" : 5,
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "teardown-reentry",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+
+      ],
+      "expect" : {
+
+      },
+      "name" : "cancel-prepare",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "level.next",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "372dfa7b0000021861edda2d1da40168aca6e79c24b28acffaf4f4d408060ea9",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "outcome" : "won"
+      },
+      "name" : "full-playthrough",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0a691feeb01c853faa58615b17dee583dc2e178779b68466957d4c9721704a52",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "outcome" : "won"
+      },
+      "name" : "hero",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "53b080a71555419205f995faee88e02459327d3c6c3987b65b9580bde27976a4",
+        "initialDigest" : "53ee8d26a874c1e831935606e091a0afbd0c07ce252cf1254f375f72d49ef321",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-001",
+      "seed" : "82"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "74f283b80983624c3caa557a078946789d68c506dbcd2e85781d38836f1a884b",
+        "initialDigest" : "211b9560090491d7d0bf62aa08cbfa520a5d2cbdce94772d86d9b498ca0522cd"
+      },
+      "name" : "acceptance-002",
+      "seed" : "89"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f80ccbc1efaff6a69da255c8aebcdb60951bed8cef07306fbc570bf61a256fcf",
+        "initialDigest" : "b1ab1d119926ab3bf666d3ab3f29a7038952bec3ee6a2cce37e10261b1f790f6"
+      },
+      "name" : "acceptance-003",
+      "seed" : "96"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a3025777cc9492f005349b706f312a34f4243181d68c883fc2c7c802c9b0536c",
+        "initialDigest" : "825550ca4c8f127222db480c288547940bac444b4155f02cc2d135e097c57019"
+      },
+      "name" : "acceptance-004",
+      "seed" : "3"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "63e03cf4d078103c571ffacac19803df61dab1fe24c4c860313720eb34848f32",
+        "initialDigest" : "6b5bd88f8ddc6d7bfc77326bf7b6409a6635e8fd2510485216ad52f6df7648d6"
+      },
+      "name" : "acceptance-005",
+      "seed" : "10"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "4db8ef5e001d9273cb7a0d4d8066a49cefaab693aa6890c454a1692c059e8ff7",
+        "initialDigest" : "9de8307dd843950fe058300b866d9904c9f97229dc80d98fc8ead9aba31bd830",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-006",
+      "seed" : "17"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "8d455213a544c8c7a525d2814cbfc4e617581c4af65132589c50b69b075dcb92",
+        "initialDigest" : "0e8ab3686368ca3cae70dc5268613706d5dfea998aa8362e4f891f65d57d1499"
+      },
+      "name" : "acceptance-007",
+      "seed" : "24"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "baaf9a97aa2c122e80f95c51e6954edc8feeb7591b962233f661844da87e6904",
+        "initialDigest" : "d8747257ebfe2391c55b584bb21023d36cdd533c322a6e2c539b1ac62e3358f8"
+      },
+      "name" : "acceptance-008",
+      "seed" : "31"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cc5c19d609e8575c63c6cdbb9f9d9cc12210d5018929aab1648724cadcf95fa0",
+        "initialDigest" : "fa2ca346a0d22a7ac86eacd6b47212edefd7684d9a0a60465a5d7f77a9ca8358"
+      },
+      "name" : "acceptance-009",
+      "seed" : "38"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "34d9111e8c177cad7a0c0b8caeffa0a5cde5e312917cea1b02bd4fc287719e6b",
+        "initialDigest" : "2341ff55af6899961ceb58cd0cea9def9e5d24296ef0c5c7bda7b39bd87cdde5"
+      },
+      "name" : "acceptance-010",
+      "seed" : "45"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eff0316057df0678f91a5471f1ae31c4cb0732434e23cb59b6e8cd4f9f4301f6",
+        "initialDigest" : "26dfea857d2615d554902f9b6cf426efd8a2af63e93d925933dac74b879b7aa1",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-011",
+      "seed" : "52"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "1402ecd81e7195e52d8c80a209d5e1bb2cd9ccc352ab3ca923dadb099f9e506a",
+        "initialDigest" : "f9bb0fb21101284618d564c9a2aa4bb5f8fbb7260b879d1a869541e4a205fc68"
+      },
+      "name" : "acceptance-012",
+      "seed" : "59"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "5b2a102d9bbd01ac99ce2d93c1438139746307eec30d8a2a5af13e7c4a22758b",
+        "initialDigest" : "3fe20682cd276632e744989becb950a3d91717e6ca7d9485a49dbde0ea89105f"
+      },
+      "name" : "acceptance-013",
+      "seed" : "66"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "ef204d512209d1eea65fb801ae183eab874783f734f70ebc79d9485dc96dd4d9",
+        "initialDigest" : "a36fdf088b0e307471dd9b8840d6fd5e092d20ca86569ff01e28937f216658dd"
+      },
+      "name" : "acceptance-014",
+      "seed" : "73"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "75bfb812b05a30d80d3b964dfe2d646165647cf29e3349c22869f27f9b15fcc6",
+        "initialDigest" : "55cc8720cf1ec3183519f30875c604706525e57d6a22173812f9cd33551aee1c"
+      },
+      "name" : "acceptance-015",
+      "seed" : "80"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "47b2de8a43e8e4525aa77792682482144eae2e2477f1da08f9639e835202ac2d",
+        "initialDigest" : "0b7ca71389ee10c5e8de60f1ddf5aecce0e3e30a3f399b90bb01f2ba4ad43699",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-016",
+      "seed" : "87"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "49c715baac37a555638e52f0c0cf896d985eff68359d6c4c2797ff28da580576",
+        "initialDigest" : "cfe586c1e9ecd98b75b3e8f5fa2028e7ffbafa5cf9ee258ade291721d60d382f"
+      },
+      "name" : "acceptance-017",
+      "seed" : "94"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "42d5afb78b54073acd3476ee6f3ffb96629f5f23777d79f3ce0b5944eb761719",
+        "initialDigest" : "d72da291a9c56a3c480245962b819079e47bfae45ae8a81f16cef755f10cf266"
+      },
+      "name" : "acceptance-018",
+      "seed" : "1"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "20a4c802b1403261244cc3f115888cbe241b796b22086da15bcddd250369817c",
+        "initialDigest" : "922ba8da0471c00ec6398083a1dc08889cde8ca3b7f080883ed2f6597bb2fc65"
+      },
+      "name" : "acceptance-019",
+      "seed" : "8"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e67307c3752a15ec86078c5edb4c3e91aae2a1f5834337de7fff30e655a06d30",
+        "initialDigest" : "9c3010559ff44afce96958d59fbfe4996ba3a001b85d491f4f8277e8010ae480"
+      },
+      "name" : "acceptance-020",
+      "seed" : "15"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "ffb82d6fed85e2c0eddfd8470ac4655822432caf09b71d7a44ca045441712290",
+        "initialDigest" : "62d9beb6fed5360f90fbf3cec25369206f7e28964911c313b2dda4bf9b0bbffa",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-021",
+      "seed" : "22"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0b413df937beb2945861e5da4cd963bb9b755dceaf55f8f234dd68290f6a68cf",
+        "initialDigest" : "b281eec5f395295ca688930252d8a4d60e6a5a7ba3163749701231add0c53849"
+      },
+      "name" : "acceptance-022",
+      "seed" : "29"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "21434579f4a2da6efd22b9b5a0671693c11694be3c167ebdbc8fe2d519a97f08",
+        "initialDigest" : "a56c4b64d086396eda3321b2863d62e82c133a1e19c2a09e4fac7cd53fd973dc"
+      },
+      "name" : "acceptance-023",
+      "seed" : "36"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "3f0587c58a7b7f9512bbd00c4ab5fa4a5b1d735aa48f705b6237229638d6e23c",
+        "initialDigest" : "53b8f2abf89e83babff8ba9ec72f20103cab9305c874e3f148fdda444b567faf"
+      },
+      "name" : "acceptance-024",
+      "seed" : "43"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "7a747a079a0ba22c47e30c44ea40d3aae5f65c0601d5b4540758668df669c1a9",
+        "initialDigest" : "8f08e800ce610e337dbe28ef39041f3608ad08d7387fa627e70ee70d4efb64e3"
+      },
+      "name" : "acceptance-025",
+      "seed" : "50"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f8fa1ab095810bc0da2d824fe6cdfa5abf2b292e094782bcb3009389edb234c0",
+        "initialDigest" : "309a2206764e37d736b90b0def4e196da59cd46ab9d10c5c932ceaaa42eecc3c",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-026",
+      "seed" : "57"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f4d4fc31e5a52b9b22ec84735606611fcb019a18c4526dceb5945efc065f145f",
+        "initialDigest" : "f78c4dcc6595de05315e14ddcdf5e301a3e2ee5578145c68c789230ca45f04ce"
+      },
+      "name" : "acceptance-027",
+      "seed" : "64"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "54d6cafa46330d7080ec3b82dfac5b760ac288b813b104b79e2dfad48552931b",
+        "initialDigest" : "81459034ec63f53fa367d50cfbfa66caa7fd6229705ba5ba174e2b75bb1f595a"
+      },
+      "name" : "acceptance-028",
+      "seed" : "71"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e455d1a8f719e0825556ae6772d9d59868f89bb1f2080a6964c8c5b75e027233",
+        "initialDigest" : "e3b3b5d608393d32c39d3f050df5994453e2e956eea72a435d518d7996dcf36f"
+      },
+      "name" : "acceptance-029",
+      "seed" : "78"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "1023513f583754f7b28a7f2e40c32bb5dd11080052bd2ce1e238bd35a0b9ef09",
+        "initialDigest" : "3e7919daa423c56237efe3efce79ab59591ce32e002ed44f1cb0c17188c1d441"
+      },
+      "name" : "acceptance-030",
+      "seed" : "85"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "2c340856044cfddc4cc0af6cd26b1675ecdd0910f7ab3391f1a68cec9640389b",
+        "initialDigest" : "588cc32b1021f7fe20c7c8d86c4276a94cf055d4cfa137ab03bf7d1d71288279",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-031",
+      "seed" : "92"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eaecddbf4c6f013c9a209dfead1d166b04bd2dfc3ad169d489cbe70b812971f4",
+        "initialDigest" : "5a0f6b3e1d2b568267ea0119437bd0c4ec1acd3a93ac7aefbb58285c6d0b9476"
+      },
+      "name" : "acceptance-032",
+      "seed" : "99"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c60f1a575721a949840e7b2e4a2bf8cc2c345eb69053d31d7952b6376ccfc18a",
+        "initialDigest" : "90f44de16faa5e2316796afb15b284eb4a2c528f9fedabb90e5662e01632274d"
+      },
+      "name" : "acceptance-033",
+      "seed" : "6"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0cdd6bdc8ea91fc77a554b52884ebff1d37b4988d6cef309772e73418864374d",
+        "initialDigest" : "261d2911b95dad027a7873406a15143d431581947dc317ecc1aadf913287316c"
+      },
+      "name" : "acceptance-034",
+      "seed" : "13"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "51d8b50cca1b1978a6113886874b9c21d91301cf65f02cb4411094c38573e154",
+        "initialDigest" : "f13ae134ba687075faf702fd9c6a6859311cc6956a7fe4cf1a0f29e69fba8b7f"
+      },
+      "name" : "acceptance-035",
+      "seed" : "20"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "8c98748eb75d52b0ed305d0e3afcb10b301877ec1a1c102650570c8f87306fda",
+        "initialDigest" : "e59a65ebd6b554e2a549a07afbdf66ba65b114a6183ff6e51bcda3676e7f9167",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-036",
+      "seed" : "27"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "aeae1765bc6d76cd93b4c692da5ab87fa9fecb9dfb5bfa1d2c7f314cb326ab55",
+        "initialDigest" : "527c04ccf8804da69f3ba0007e61ba22353a3f9d0d4f881f49961e8a5cbe89ee"
+      },
+      "name" : "acceptance-037",
+      "seed" : "34"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e02f047de403b96c20020a6e309538e1c59feb0d28d5a15932be5622c468d609",
+        "initialDigest" : "b1a8df6eb6c44929772e4559756a0d08998a2bca0d7a19f25745bf988c679cc3"
+      },
+      "name" : "acceptance-038",
+      "seed" : "41"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "6598d2c1fa337ec7a5d2d2d055a6d4dd9131c93f54beb470a5ef7569ef1215d0",
+        "initialDigest" : "2f73d674774bd064fdaf3697240bcf657afce28ef9cea7db7e6ed77fe0bc721b"
+      },
+      "name" : "acceptance-039",
+      "seed" : "48"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a48e449129540d6b245699bcea35d901755961be6956c380d7f483cf6b648366",
+        "initialDigest" : "ad503e7a7a69abc3e2553ea4d66a4a4316d7193113f8273f3f9b3092cd54f891"
+      },
+      "name" : "acceptance-040",
+      "seed" : "55"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "da19e6c5896b7037197bb29cfe18812285092b2c5c1e10570a0d38a89aff4be2",
+        "initialDigest" : "e57af89ba0251563857acd12e0c326181706c9f70cce18b3aaec92727b4231fb",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-041",
+      "seed" : "62"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "60a916ab89999ff45ff6d6ceddf8cd1d4e3b208c04d55b1afa55d9de114f3982",
+        "initialDigest" : "d38b0aac5db4c54a68afce020b43e37394d0c2a34d9a9877a4b1671bab68f7de"
+      },
+      "name" : "acceptance-042",
+      "seed" : "69"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0901da73e23a846a9b6196937f6b9d7808cfc007022dbca1cd0a1117b3ce389e",
+        "initialDigest" : "1b1b4d10b648950180a0c67c25afd52ef366750c3e3f8aa5cfb74ee895f7c228"
+      },
+      "name" : "acceptance-043",
+      "seed" : "76"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "f8c4b34ab19eb56f6260740fe7dc669764e6d7c3e7d44307054691d2042ff27b",
+        "initialDigest" : "f57eaa8cc8504116f79a4077fa273c85e3c23046a3460b17474b8c790abf5fac"
+      },
+      "name" : "acceptance-044",
+      "seed" : "83"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "85a9b079924442cb9314fad9c62f3a763a913b2ca303d4360674d00d36f61610",
+        "initialDigest" : "6638e15b800b832af8689d5f12a747ce56752d58dbc5847e7d99056c4a6a3cc5"
+      },
+      "name" : "acceptance-045",
+      "seed" : "90"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "1a5ff04eb52a7ddb25b9e733cafdf64de0f5b68cb0b25a8fd0fad437ca46e3a1",
+        "initialDigest" : "53d515aeb9fc4620b8dbb0b172d4dabdcfb3a2b5c34592b732f556ff8e9c111b",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-046",
+      "seed" : "97"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "48635c37e6e64d3342b1870f83fabfdb4b74b2b530630db592ccc0662f087d69",
+        "initialDigest" : "09a197468630be74bb40de78051bd0f20ac7949232e3318b1424618070fe76cb"
+      },
+      "name" : "acceptance-047",
+      "seed" : "4"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "c705c11433680277e72aa0ec85b7953e41922298cac5c8d4369ded2499871d5c",
+        "initialDigest" : "ca0f5f32cbd6c617215ee5b419fbb35d13e52225a4521fbe3cc5481283ae0b23"
+      },
+      "name" : "acceptance-048",
+      "seed" : "11"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "ae0aa8e301de340bfc25382e56e34d212b7acfed5e43b1cf1a246d3a725dda53",
+        "initialDigest" : "ce16f57f82960b9d7ad42f0c07f3488854be090e0d7d866947274ce03953a5b3"
+      },
+      "name" : "acceptance-049",
+      "seed" : "18"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cd53151ed63dba3db12c9127b6862ec705bef73e8d1452b2cda22154a3d361a1",
+        "initialDigest" : "d4e893f666accb0a12de2b0d2b2bc7c2bda09e1da23e0b0393b78c4de105b0dd"
+      },
+      "name" : "acceptance-050",
+      "seed" : "25"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "616833f69cde223cfa5435f4db76d63a44db5cdc77047fbaae2417355419f2cd",
+        "initialDigest" : "490b23fb887e7f9db9e10cb56168853d64ee883d1ef013e3f0114e894c5d486c",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-051",
+      "seed" : "32"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cb5e7a430e7b37cbbbd6923448d04961dd77d64dc85779da265a23fcf95b3b9e",
+        "initialDigest" : "9bdd0ae84a17f97e96e7ad875ff92c82b80dc26ac520cde3e557216155ead95c"
+      },
+      "name" : "acceptance-052",
+      "seed" : "39"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d1657243f00b203d13e81dafaae0d85891bde9e641199de3d7a56b4bf2b8eb4c",
+        "initialDigest" : "24ce07647702e0a0a3af99d18e7eb2df93a52c6ddeea6f69b8eb4d17cbd4dc11"
+      },
+      "name" : "acceptance-053",
+      "seed" : "46"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "33e266b474fe44e84558c28080816da7d8539eb4f24f6cd95c4cd8962d0ec561",
+        "initialDigest" : "0c6fd00af5e44169e6ae01b0acd1a1895fb4f470b703678d124715ee4b8ea0ff"
+      },
+      "name" : "acceptance-054",
+      "seed" : "53"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "daa123906a6221aaa7f0cc2a1ee90ca12b8853b0eb81f4e76d7ba52da31f1a9a",
+        "initialDigest" : "58b827a0b172f162e6f427c59295a68ed2a51cb4f3d3dfcc0f8ac2ac6985a1d6"
+      },
+      "name" : "acceptance-055",
+      "seed" : "60"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "49578df394efb16b223c37b6a57632dceed3dd8876e92d067a34fa6dd4a3d3fb",
+        "initialDigest" : "5d353691792fe09fa3df56cd9c5ddb6b474b9d53d4974dc2a5cf25f033c01f6d",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-056",
+      "seed" : "67"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "23677c0bb890ecab7e15c20937c376f552a9ebe41e5b4b7896950dbbd66b4aff",
+        "initialDigest" : "cadfce59b41d9345b13abca53714ea79dcf13f5e3ca57362f36ad1a3394968cc"
+      },
+      "name" : "acceptance-057",
+      "seed" : "74"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "1ea743fe6b6e531365ca6787602c6873eeb041b3cb3f24df0c3207a457f7c4b1",
+        "initialDigest" : "91a1bda9bec12cdf06413fd4ff4559f34392f45d666fc76fde46f6aac7997e64"
+      },
+      "name" : "acceptance-058",
+      "seed" : "81"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "ea9a26f642c127efa2d920ae6e6e51c7ec31d5baec50640abd2f93b55d0a5eaf",
+        "initialDigest" : "3362ced2b4905307f511b52addcc007412c6bf46f2e77bc2dae4c2828d132f9c"
+      },
+      "name" : "acceptance-059",
+      "seed" : "88"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "574e5e9ac9b3ab2d3b92201740a69cc54b3c6f71ee3cb2447891598f7ac04f88",
+        "initialDigest" : "ecb6687a3f97cdff49952700ee43dc932e4dff35e27130f0a1b6e8d9a8db0e2d"
+      },
+      "name" : "acceptance-060",
+      "seed" : "95"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "372dfa7b0000021861edda2d1da40168aca6e79c24b28acffaf4f4d408060ea9",
+        "initialDigest" : "5af7caf94f4ced81f69b0d78d5ddd191b9cadf7a51c728e44094f5956babf905",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-061",
+      "seed" : "2"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b3134a2ab05cd7a0804f11a9d408795174d39f259b5d465452c88ff249189c8e",
+        "initialDigest" : "c79ba545814fd7cf33450bacb67e4680e6dd14ae095fe645e71557360f589653"
+      },
+      "name" : "acceptance-062",
+      "seed" : "9"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "7112f8f06de2701d8ffa2f2ce27ce51c7ffac682cb904182ba31295b3b457de7",
+        "initialDigest" : "469779f277a2680c08465b403595950406ad41d8aedc9dc3b35447580f64c382"
+      },
+      "name" : "acceptance-063",
+      "seed" : "16"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "e818812f6a61025d44fd8216264f131b533a38861603d38d16cc72112ef91b47",
+        "initialDigest" : "57df0e6599f06da0ca4347ccb1e74a6272958b5e7fb9742d73aad5c34b37e47f"
+      },
+      "name" : "acceptance-064",
+      "seed" : "23"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "735cce6e4d683288f92c019d9a0f950b07ec310b3a2f3727c7ba8d9f6d320fdc",
+        "initialDigest" : "3ff3d4833624a2a974d51fce67b83748c62773c37c683e89fb9ecf70584c6d1c"
+      },
+      "name" : "acceptance-065",
+      "seed" : "30"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "a70adda8bbd3aa3de609c2e02630279b7555b0cc4abb133bbfc33f6eddf0f4ba",
+        "initialDigest" : "8286ccd8eee6d1fb1b48201740dc16cc57cd1a73484016aca37208c7c31443af",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-066",
+      "seed" : "37"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "245c971620359e67893ab6521e0b3d78db803662f4086dd53f314db70912d7a9",
+        "initialDigest" : "65dfa56b71d69ee781eafb208263632769f6f8b2b64ecf1b201f0987503c0cff"
+      },
+      "name" : "acceptance-067",
+      "seed" : "44"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "048ff732a1d1372f98e99995577ae6a6e9b972383092e16f90f5a3fbbfcfa91a",
+        "initialDigest" : "849267dd0854b0b452a247b32b6bbf258980e1060f99297ae2d339d0df155fe8"
+      },
+      "name" : "acceptance-068",
+      "seed" : "51"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "07f7bcf30d119546fb962c88578113f280ca09a193388dedf76de3a9a6f22340",
+        "initialDigest" : "3daae89f85eef1f8662c77a1a7ce19977d0e2912c67f5b633b04392a91934248"
+      },
+      "name" : "acceptance-069",
+      "seed" : "58"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d5891ec7beb0c8e725c43b7591b5cacdfd7f57458f19cdb7b573286142d99658",
+        "initialDigest" : "2d8ab435bfaac7c8d418f40045f50804e8c986c9e1151ddf673b260c0267bae5"
+      },
+      "name" : "acceptance-070",
+      "seed" : "65"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "95fc3f262df054011d893cf9f2bd1bd34daa1ba2a7f9c42ceba2faaf21b5cd98",
+        "initialDigest" : "2f7f11687126174079d155913fdfabbf0b134c8e18650261834de67cac95388e",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-071",
+      "seed" : "72"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "514bd51c9f021a5ac6994306f60a4152be1ee665766bc376828f021b90bd6df9",
+        "initialDigest" : "c9327ba0aacb7e72ee624324ea14b1138b42af5b7ca8d2d3c91586b6397bbe99"
+      },
+      "name" : "acceptance-072",
+      "seed" : "79"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "56d0ad5e45a174a15822b07f0f018ad6daa5b7f1fa91ae6720b02c45762891c9",
+        "initialDigest" : "2d209f824ec7d63a68bb97ca6886953b9913de96eb91c5a66db823460abb32dd"
+      },
+      "name" : "acceptance-073",
+      "seed" : "86"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "fee93408e2ffbb2cfd16ff4bda4e6dd02ecb53ea50a1ca26232bb5c92cadad53",
+        "initialDigest" : "da6b58662c428f3ae18bea045c90ff326bb6115bceb3cf3dae42117ace8df998"
+      },
+      "name" : "acceptance-074",
+      "seed" : "93"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cfff64cb3ccd4da31fc7e332595baea8403b2ed3aefe396fb13ed26d789fb47c",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "acceptance-075",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.stage",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "d1926a1e65fa75dbef5f4cb7081aec5483e4fe544a41c76fc4e661839d7ebb32",
+        "initialDigest" : "50c9eb7f95113d0ab71c88239628d0a3e7d3315acc35903ac85c4471560e739f",
+        "outcome" : "won"
+      },
+      "name" : "acceptance-076",
+      "seed" : "7"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.rule.r02-g25.action",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "324a58aca5c25572cb06e758e597fd07663acc0677165b57dcff98b64359c72a",
+        "initialDigest" : "7b152aa327bee62941bb6e75272b045c1507d4bff03a49555700b85906e55167"
+      },
+      "name" : "acceptance-077",
+      "seed" : "14"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              18
+            ]
+          },
+          "result" : "action.out-of-range",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "cf926191a9aade3058fe194519005ffec93d4d6c9975e0e1224f559133d6e156",
+        "initialDigest" : "550cb679a2088c050414fcecfcf3d766eb0cc5778da02d1707744fc6b0f69911"
+      },
+      "name" : "acceptance-078",
+      "seed" : "21"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              0
+            ]
+          },
+          "result" : "action.rule.r02-g25.step",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "1b21086e5f9facc645fc4ea816bbd84a2ab715968693eacc3ed97b3239e318f3",
+        "initialDigest" : "839c5ef7bdb6652176ad12cd1c3899a203d9dd2ea0e659aea3c6c711419a38fc"
+      },
+      "name" : "acceptance-079",
+      "seed" : "28"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.unlock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.rule.r02-g25.budget",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "152d62db7ac55cacf3e731a4cb65567d99b247c8b348d026e7c1ccc09891a993",
+        "initialDigest" : "77072b525edb4be6b7db4abb644a5a73eb419605856e97d47629e68d523b60d5"
+      },
+      "name" : "acceptance-080",
+      "seed" : "35"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              2,
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "zoom.step",
+            "values" : [
+              -1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "checkpoint.lock",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "0a691feeb01c853faa58615b17dee583dc2e178779b68466957d4c9721704a52",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "outcome" : "won"
+      },
+      "name" : "fixture-level-1-solved",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "alignment.commit",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "b145aa57d681e40ce9ff7b63bcc6ebb080398b2a3f4f8556e4e877a6fc1bb920",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6",
+        "outcome" : "failed"
+      },
+      "name" : "fixture-commit-fails",
+      "seed" : "0"
+    },
+    {
+      "entries" : [
+        {
+          "action" : {
+            "control" : "gimbal.turn",
+            "values" : [
+              0,
+              1
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.undo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        },
+        {
+          "action" : {
+            "control" : "play.redo",
+            "values" : [
+
+            ]
+          },
+          "result" : "accepted",
+          "steps" : 1
+        }
+      ],
+      "expect" : {
+        "finalDigest" : "eec1ec643f360e8c3950fc27492ece2be208f2dab04a0520c5ee2fc55d6e3a24",
+        "initialDigest" : "a4afaf28c89189430dded6018d12bdd1a7680257480af05b6c741e715f4c41e6"
+      },
+      "name" : "fixture-undo-redo",
+      "seed" : "0"
+    }
+  ],
+  "schema" : 1
+}

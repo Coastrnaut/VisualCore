@@ -23,7 +23,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2503-002 Edit `Packages/ExperiencesRound02/Package.swift` (StarlightSurveyorsCore gains VisualCoreScenes,
+- [X] T-R02G2503-002 Edit `Packages/ExperiencesRound02/Package.swift` (StarlightSurveyorsCore gains VisualCoreScenes, — Verified 2026-11-29: run-check R02-G25-03/host exit=0: StarlightSurveyorsExperienceCoreTests 14 (adapter controls and refusal mapping, digest purity, sky helper equal to the kernel, certified candidate table against the pinned catalog digest, scenario manifest 94 scenarios); Package.swift product and targets with the placeholder experience
   VisualCoreExperience, VisualCoreDiagnostics, VisualCorePersistence; its tests gain VisualCoreScenes,
   VisualCoreExperience, VisualCoreDiagnostics; new `StarlightSurveyorsExperience` (path
   `StarlightSurveyors/Experience`, iOS rendering dependencies VisualCoreRendering, VisualCoreExperienceHost,

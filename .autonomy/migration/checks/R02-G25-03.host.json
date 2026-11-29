@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "StarlightSurveyors"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyors",
+  "elapsed_seconds": 21.742,
+  "exit_code": 0,
+  "finished": "2026-11-29T23:33:04+00:00",
+  "gate": "R02-G25-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G25-03.host.log",
+  "log_sha256": "a2d4433901b437e189e5d6e8a230f964a9af94d36b6d85aaf0a0a5f7ed9df0bb",
+  "name": "host",
+  "started": "2026-11-29T23:32:42+00:00",
+  "timed_out": false
+}
