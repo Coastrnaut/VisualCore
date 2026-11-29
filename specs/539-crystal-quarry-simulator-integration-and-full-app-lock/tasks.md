@@ -29,7 +29,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 
 ## Phase 3: Story 1 — the game works inside the real app (P1) 🎯
 
-- [ ] T-R02G2409-003 [US1] Create
+- [X] T-R02G2409-003 [US1] Create — Verified 2026-11-29: run-check R02-G24-09/sim-27 exit=0: CrystalQuarryExperienceTests on sim-27.2 incl. CrystalQuarryIdentifierTests 5 (51 names each once, the panel source gives each once through port.identifier, failure twice on exclusive branches, the port prefixes every name experience.r02-g24.crystal-quarry.)
   `Packages/ExperiencesRound02/CrystalQuarry/ExperienceTests/CrystalQuarryIdentifierTests.swift`: the 51 names of
   `CrystalQuarryControls.identifierNames` (47 of features 533 … 536 plus `replay`, `replay-step`, `replay-stop`,
   `replay-position`) are listed once each, carry the prefix `experience.r02-g24.crystal-quarry.` through the port, and
