@@ -30,7 +30,7 @@ ErosionPainter`.
   plus 12 points, cells by their projected tops at the shown height in reverse drawing order — and the epoch by the
   gauge formula) with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPickerTests.swift` (500 seeded cases against an independent
   projection at several sizes and orbits; a tall mesa hides the cell behind it); `--name host-2`
-- [ ] T-R02G2304-004 [P] [US1] [US2] [US3] [US4] [US5] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterGestureController.swift`
+- [X] T-R02G2304-004 [P] [US1] [US2] [US3] [US4] [US5] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterGestureController.swift` — Verified 2026-11-28: run-check R02-G23-04/host-3 exit=0 (161 Swift Testing tests in 15 suites, 37 XCTest; controller against the real picker: taps per tool, same-cell release, cloud drags incl. refusal and budget, fixed clouds, scrubs, orbit, outside playing; 200 previews equal the kernel's)
   (agent B: clarification Q2–Q5 state machine, feature 514's constants, reasons in words; a cell press sends its change
   only when the release point picks the same cell, feature 514's convergence lesson; cloud drags as clear-then-rain)
   with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterGestureControllerTests.swift` (taps with each tool, presses, previews, cloud drags,
