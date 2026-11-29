@@ -221,3 +221,22 @@ presentation of later features.
   confirm it is not available without the testing argument.
 - **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
   confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.
+
+## Device preparation (feature 540, R02-G24-10)
+
+Nothing here touches a device. `docs/apps/crystal-quarry/device-rows.json` defines:
+- the device scenario set: the 11 standard and game scenarios and `fixture-level-1-solved`;
+- rows CQ-D1 … CQ-D8 for D1, D2 and D3 (the ledger's DEV1/2/3-R02-G24 rows):
+  - launch and first frame;
+  - frame pacing and frame time per tier;
+  - memory and thermal state with the round-two stress session;
+  - touch feel and touch-to-frame latency (the gestures of feature 534);
+  - sound heard and haptics felt (CQ-D5 quotes the spoken win announcement);
+  - a non-gating VoiceOver walk-through;
+  - progress across a real termination;
+  - the panel journeys in the app (CQ-D8).
+
+Every row is "pending device campaign". The rows cover the open {device} tasks of features 533, 534 and 536 … 539 and
+UA-F13's measurements. `scripts/check_device_rows.py --experience r02-g24.crystal-quarry` (release step
+`device-rows-r02-g24`) keeps the definition true. The written plan is `docs/apps/crystal-quarry/device-campaign.md`.
+D3 stays on iPadOS 26.5.

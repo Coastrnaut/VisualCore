@@ -39,7 +39,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G24-05 …
 
 ## Phase 4: Regression, documentation and close
 
-- [ ] T-R02G2410-005 Docs: `docs/architecture/crystal-quarry.md` (device preparation),
+- [X] T-R02G2410-005 Docs: `docs/architecture/crystal-quarry.md` (device preparation), — Verified 2026-11-29: docs updated (architecture device preparation, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
 - [ ] T-R02G2410-006 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name

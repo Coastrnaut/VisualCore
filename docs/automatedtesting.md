@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-09: Crystal Quarry in-app integration).
+Last updated: 2026-11-29 (R02-G24-10: Crystal Quarry device rows).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,12 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry device rows** (R02-G24-10, 2026-11-29). `python3 scripts/check_device_rows.py --experience
+  r02-g24.crystal-quarry` (release step `device-rows-r02-g24`, tests `CrystalQuarryDeviceRowsCheckTests`, 8) checks the
+  definition (rows CQ-D1 … CQ-D8, 12 device scenarios) against the scenario manifest, the ledger's DEV1/2/3-R02-G24
+  rows and the open {device} tasks of features 531 … 539; nothing contacts a device. Lesson: when two agents draft the
+  definition and the written plan in parallel, the lead compares ids, titles, devices and gating by script and aligns
+  the procedures' examples (CQ-D5's refused action differed) before the plan is installed.
 - **Crystal Quarry in-app integration** (R02-G24-09, 2026-11-29). Host: schema examples (8; the `CrystalQuarry`
   filter now runs 315 tests in 26 suites). Simulator: identifier tests (5; 80 tests in the suite). App: `CQPlayUITests`
   (2) and `CQReplayUITests` (1) in the serial chunk `g4` (`python3 scripts/release_check.py --only
