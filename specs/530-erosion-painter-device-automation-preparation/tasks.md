@@ -44,7 +44,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G23-05 …
   `-3f`
 - [X] T-R02G2310-006 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G23-10/rendering-27, rendering-26, experiences, host-full all exit=0
   host-full` (nothing in the app changes)
-- [ ] T-R02G2310-007 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2310-007 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G23-10/reference-1 exit=0
 - [ ] T-R02G2310-008 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2310-009 {device} After ImplementationLock-100: the device campaign (UA-F13) runs rows ERO-D1 … ERO-D8 on
   D1, D2, D3 (SC-R02G2310-004)
