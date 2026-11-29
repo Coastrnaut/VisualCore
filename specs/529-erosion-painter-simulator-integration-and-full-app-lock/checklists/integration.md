@@ -44,7 +44,8 @@ items were generated in this skill invocation; failures were corrected in the ar
 
 ## Prerequisites and evidence
 
-- [x] CHK012 Is the prerequisite state current (R02-G23-04 … 07 recorded, 08 recorded before implementation)? [Consistency, Spec §Canonical overrides]
+- [x] CHK012 Is the prerequisite state current (R02-G23-04 … 07 recorded, 08 recorded before implementation)?
+  [Consistency, Spec §Canonical overrides]
 - [x] CHK013 Are both build configurations and the reference regression named as required evidence? [Completeness,
   Spec §SC-R02G2309-003, 005]
 - [x] CHK014 Are device-only journeys separated as {device} with their later feature (520)? [Scope, Spec
@@ -56,4 +57,5 @@ items were generated in this skill invocation; failures were corrected in the ar
 
 - `/speckit-implement` reads this checklist's state and does not change its markers.
 - CHK002 and CHK011 failed at first reading and were corrected in the spec: it was not stated whether any panel text
-  is exempt from an identifier (none is), and clarification Q4's impact did not name SC-R02G2309-004 (the 100-of-100 regression).
+  is exempt from an identifier (none is), and clarification Q4's impact did not name SC-R02G2309-004 (the 100-of-100
+  regression).
