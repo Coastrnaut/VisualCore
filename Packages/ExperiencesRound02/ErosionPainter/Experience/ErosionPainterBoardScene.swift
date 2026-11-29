@@ -17,6 +17,12 @@
 // (`ErosionPainterSceneGeometry.fallback`: ambient 1, the palette colours, the broken marks included) and keeps the
 // reason; nothing here can reach the kernel. A zero-sized drawable is cleared and nothing else is drawn. Modelled on
 // `MyceliumArchitectBoardScene` (feature 513).
+// Feature 524 (R02-G23-04) T-R02G2304-006 (FR-R02G2304-002, 005, 006, 008, 013): the scene draws with the snapshot's
+// view orbit, `snapshot.orbit.camera(aspect:)` (at the authored orbit the fixed camera of R02-G23-03, bit for bit), the
+// camera the picker reads, so drawing and picking agree; the meshes also depend on the snapshot's presentation state
+// (the dashed ghost streaks of an accepted preview, the inspection ring and the orbit's drawn eye and backdrop, all
+// built by the geometry from the snapshot), so a change of the preview, the inspected cell or the orbit rebuilds them.
+// The orbit last drawn is kept for diagnostics.
 #if os(iOS)
 import ErosionPainterCore
 import Foundation
@@ -42,6 +48,8 @@ final class ErosionPainterBoardScene {
     /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion,
     /// where `u_motion` 0 keeps everything still).
     private(set) var lastShaderTime: Double = 0
+    /// The view orbit of the last frame drawn (feature 524; diagnostics and tests).
+    private(set) var orbit: ErosionPainterViewOrbit = .authored
 
     /// The glow limit passed normally (no cap below the glow program's highest gain).
     static let standardGlowLimit: Double = ErosionPainterShaders.maxGlowGain
@@ -76,7 +84,8 @@ final class ErosionPainterBoardScene {
     }
 
     /// What the meshes depend on: everything of the snapshot that the geometry reads, the tier and the fallback (the
-    /// report follows from the level and the arrangement).
+    /// report follows from the level and the arrangement); since feature 524 also the preview, the inspected cell and
+    /// the orbit.
     private struct GeometryKey: Equatable {
         /// The level number.
         let levelNumber: Int
@@ -94,6 +103,12 @@ final class ErosionPainterBoardScene {
         let tier: Int
         /// Whether the fallback is drawn.
         let fallback: Bool
+        /// The previewed change and its verdict (feature 524: the ghost streaks).
+        let preview: ErosionPainterPreview?
+        /// The inspected cell (feature 524: the inspection ring).
+        let inspected: ErosionPainterCell?
+        /// The view orbit (feature 524: the drawn eye and the backdrop face it).
+        let orbit: ErosionPainterViewOrbit
     }
 
     /// The registry the GPU objects are made in.
@@ -115,8 +130,8 @@ final class ErosionPainterBoardScene {
         resize(context)
     }
 
-    /// Records the new aspect; the camera follows on the next draw. The meshes face the authored eye, so they are
-    /// rebuilt only when the aspect really changed.
+    /// Records the new aspect; the camera follows on the next draw. The meshes face the drawn eye of the snapshot's
+    /// orbit, so they are rebuilt only when the aspect really changed (or the orbit, see the geometry key).
     func resize(_ context: RenderContext) {
         let next: Double = Double(max(1, context.pixelWidth)) / Double(max(1, context.pixelHeight))
         if next != aspect { geometryKey = nil }
@@ -158,7 +173,9 @@ final class ErosionPainterBoardScene {
         try clear.render(context, frame: frame)
         guard context.pixelWidth > 0, context.pixelHeight > 0 else { return }
         aspect = Double(context.pixelWidth) / Double(context.pixelHeight)
-        let camera: ErosionPainterCamera = ErosionPainterSceneGeometry.camera(aspect: aspect)
+        // The snapshot's orbit (feature 524): the camera the picker reads; the authored orbit is R02-G23-03's camera.
+        orbit = snapshot.orbit
+        let camera: ErosionPainterCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
         if next != geometryKey { try rebuild(snapshot, tier: tier) }
         geometryKey = key(snapshot, tier: tier)
@@ -179,7 +196,8 @@ final class ErosionPainterBoardScene {
     /// The geometry key of `s` at `tier`.
     private func key(_ s: ErosionPainterSceneSnapshot, tier: ErosionPainterTier) -> GeometryKey {
         GeometryKey(levelNumber: s.levelNumber, arrangement: s.arrangement, shownEpoch: s.shownEpoch, stage: s.stage,
-                    failure: s.failure, actionsLeft: s.actionsLeft, tier: tier.index, fallback: fallbackReason != nil)
+                    failure: s.failure, actionsLeft: s.actionsLeft, tier: tier.index, fallback: fallbackReason != nil,
+                    preview: s.preview, inspected: s.inspected, orbit: s.orbit)
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the two programs, or the unlit fallback.

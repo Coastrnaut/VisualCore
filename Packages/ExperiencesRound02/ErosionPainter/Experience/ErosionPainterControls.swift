@@ -12,6 +12,15 @@
 // words and a refused action in words, so no information is carried by colour alone. Touching the terrain, scrubbing
 // the erosion and full accessibility come in later features of R02-G23. Modelled on `MyceliumArchitectControls`
 // (feature 513).
+// Feature 524 (R02-G23-04) T-R02G2304-006 (FR-R02G2304-005, 011, 013; clarifications Q2, Q5): every kernel control
+// sends through the presenter (so refusals are shown and logged with their reason code) and every row is kept. The
+// panel gains the tool as four buttons, "Raise tool", "Lower tool", "Spillway tool" and "Rain tool" (never a segmented
+// picker, which interface tests cannot tap; the chosen one carries the selected trait and the value "selected"), which
+// choose what a tap on a cell changes; "Apply at cursor" (one `cell.raise`, `cell.lower`, `cell.spillway` or
+// `cell.rain [column, row]` by the tool on the cursor's cell); "Inspect: none" (presentation only) with the inspected
+// cell's words; "Reset view" (the authored camera, presentation only; its value "authored" or "orbited"); and the
+// preview in words (the predicted verdict or the refusal), so no preview or inspection is carried by colour alone.
+// Modelled on `MyceliumArchitectControls` (feature 514).
 #if os(iOS)
 import ErosionPainterCore
 import SwiftUI
@@ -23,17 +32,39 @@ struct ErosionPainterControls: View {
     let port: ExperienceActionPort
     /// What the panel shows (and the panel's selection).
     @Bindable var mirror: ErosionPainterMirror
+    /// Sends a kernel control with its values through the presenter (feature 524: refusals shown and logged).
+    let sendAction: (String, [Double]) -> Void
+    /// Chooses the tool through the presenter (feature 524; presentation only).
+    let chooseTool: (ErosionPainterTool) -> Void
+    /// Sends the tool's change on the cursor's cell through the presenter (feature 524).
+    let applyAtCursor: () -> Void
+    /// Inspects a cell, or clears the inspection with nil, through the presenter (feature 524; presentation only).
+    let inspect: (ErosionPainterCell?) -> Void
+    /// Returns the camera to the authored view through the presenter (feature 524; presentation only).
+    let resetView: () -> Void
+
+    /// The accessibility identifier names of the panel's elements (each prefixed by the experience's prefix), as
+    /// built: the interface tests find the controls by these names.
+    static let identifierNames: [String] = [
+        "actions", "status", "tutorial", "failure", "progress", "ledger", "message", "preview", "column-minus",
+        "column-plus", "row-minus", "row-plus", "cell", "tool-raise", "tool-lower", "tool-spillway", "tool-rain",
+        "apply", "inspect-none", "inspect-detail", "raise", "lower", "spillway", "rain", "clear", "epoch-minus",
+        "epoch", "epoch-plus", "run", "undo", "redo", "next-level", "reset-view",
+    ]
 
     /// The panel.
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 8) {
                 header
+                toolRow
                 cursorRow
+                inspectRow
                 terrainRow
                 rainRow
                 epochRow
                 playRow
+                viewRow
             }
             .padding()
         }
@@ -63,6 +94,58 @@ struct ErosionPainterControls: View {
             Text(message).font(.footnote)
                 .accessibilityIdentifier(port.identifier("message"))
         }
+        if let preview = mirror.previewLabel {
+            Text(preview).font(.footnote)
+                .accessibilityIdentifier(port.identifier("preview"))
+        }
+    }
+
+    /// The tool as four buttons (feature 524; never a segmented picker) and "Apply at cursor".
+    @ViewBuilder private var toolRow: some View {
+        HStack(spacing: 12) {
+            toolButton(.raise, title: "Raise tool", name: "tool-raise")
+            toolButton(.lower, title: "Lower tool", name: "tool-lower")
+            toolButton(.spillway, title: "Spillway tool", name: "tool-spillway")
+            toolButton(.rain, title: "Rain tool", name: "tool-rain")
+        }
+        Button("Apply at cursor") { applyAtCursor() }
+            .accessibilityLabel("Apply the chosen tool to the cursor's cell")
+            .accessibilityValue(mirror.toolLabel + " at " + mirror.cellLabel)
+            .accessibilityIdentifier(port.identifier("apply"))
+    }
+
+    /// One tool button: chooses `tool` (presentation only); the chosen one is marked selected in words and by trait.
+    private func toolButton(_ tool: ErosionPainterTool, title: String, name: String) -> some View {
+        let chosen: Bool = mirror.tool == tool
+        let traits: AccessibilityTraits = chosen ? .isSelected : []
+        let shown: String = chosen ? title + " ✓" : title
+        return Button(shown) { chooseTool(tool) }
+            .accessibilityLabel(title)
+            .accessibilityValue(chosen ? "selected" : "not selected")
+            .accessibilityAddTraits(traits)
+            .accessibilityIdentifier(port.identifier(name))
+    }
+
+    /// Clear the inspection (feature 524; presentation only), with the inspected cell in words.
+    @ViewBuilder private var inspectRow: some View {
+        Button("Inspect: none") { inspect(nil) }
+            .accessibilityLabel("Clear the inspection")
+            .accessibilityValue(mirror.inspectedLabel ?? "none")
+            .accessibilityIdentifier(port.identifier("inspect-none"))
+        if let words = mirror.inspectedLabel {
+            Text("Inspected " + words).font(.footnote)
+                .accessibilityLabel("Inspected cell")
+                .accessibilityValue(words)
+                .accessibilityIdentifier(port.identifier("inspect-detail"))
+        }
+    }
+
+    /// Return the camera to the authored view (feature 524; presentation only).
+    @ViewBuilder private var viewRow: some View {
+        Button("Reset view") { resetView() }
+            .accessibilityLabel("Return the camera to the authored view")
+            .accessibilityValue(mirror.orbited ? "orbited" : "authored")
+            .accessibilityIdentifier(port.identifier("reset-view"))
     }
 
     /// Move the cell cursor by a column or a row.
@@ -161,11 +244,9 @@ struct ErosionPainterControls: View {
     /// The cursor's column and row as action values.
     private var cellValues: [Double] { [Double(mirror.cursorColumn), Double(mirror.cursorRow)] }
 
-    /// Sends `control` and shows a refusal in words.
+    /// Sends `control` through the presenter, which shows a refusal in words and logs its code (feature 524).
     private func send(_ control: String, _ values: [Double] = []) {
-        let result = port.send(control, values)
-        mirror.message = result.isAccepted
-            ? nil : "That change was refused: \(ErosionPainterMirror.refusalText(code: result.code))."
+        sendAction(control, values)
     }
 }
 #endif

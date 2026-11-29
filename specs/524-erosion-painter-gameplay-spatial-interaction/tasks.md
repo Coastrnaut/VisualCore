@@ -40,7 +40,7 @@ ErosionPainter`.
 
 - [X] T-R02G2304-005 [US6] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPanelWinTests.swift` (all 100 certified witnesses won — Verified 2026-11-28: run-check R02-G23-04/host-4 exit=0 (124 Swift Testing tests in 12 suites, 37 XCTest; all 100 witnesses won through panel actions within budget, named buttons on odd levels and tool + Apply at cursor on even levels; undo/redo digests on levels 1, 50, 100)
   through panel actions within their budgets, in groups); `--name host-4`
-- [ ] T-R02G2304-006 [US1] [US6] Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift`, `ErosionPainterBoardScene.swift`,
+- [X] T-R02G2304-006 [US1] [US6] Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift`, `ErosionPainterBoardScene.swift`, — Verified 2026-11-28: run-check R02-G23-04/sim-27 exit=0 (38 ErosionPainterExperienceTests on iOS 27.2 in 7.8 s, incl. the gesture wiring tests: tool taps, preview and commit, cloud drag, scrub, orbit and reset, finished play, panel buttons)
   `ErosionPainterControls.swift` (pointer routing through the controller, tool buttons Raise, Lower, Spillway and Rain,
   apply at cursor, Inspect: none, Reset view, ghosts and inspection drawn) and create
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterGestureWiringTests.swift` (agent C); `--name sim-27`
