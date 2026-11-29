@@ -8,7 +8,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2306-001 Baselines on the committed tree after R02-G23-05 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2306-001 Baselines on the committed tree after R02-G23-05 is recorded: `--name baseline-host`, `--name — Verified 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G23-06.baseline-*.json); rendering baseline: R02-G23-05's rendering runs exit 0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f`; the rendering baseline is R02-G23-05's
   rendering runs (exit 0)
 - [ ] T-R02G2306-002 Edit `Packages/ExperiencesRound02/Package.swift` (`ErosionPainterCore` and its tests gain
