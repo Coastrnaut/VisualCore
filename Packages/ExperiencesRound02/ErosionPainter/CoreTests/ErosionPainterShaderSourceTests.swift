@@ -599,5 +599,9 @@ import Testing
                 #expect(shader.isValued == material.isValued, "valued flag of code \(material.rawValue)")
             }
         }
+        // The sunset band is the same in the shader and the CPU sky the frame checks read.
+        #expect(Shaders.sunsetCentre == ErosionPainterSceneGeometry.sunsetCentre)
+        #expect(Shaders.sunsetPeak == ErosionPainterSceneGeometry.sunsetPeak)
+        #expect(Shaders.sunsetWidth == ErosionPainterSceneGeometry.sunsetWidth)
     }
 }

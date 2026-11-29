@@ -1162,7 +1162,8 @@ public enum ErosionPainterSceneGeometry {
         case .outlet:
             let cell: Cell = level.outlets[element.item]
             let out: SIMD3<Double> = planeDirection(outletEdge(cell, snapshot))
-            let along: SIMD3<Double> = SIMD3(-out.y, out.x, 0)
+            // along × out points up (the notch is symmetric across `along`), so culling keeps the notch.
+            let along: SIMD3<Double> = SIMD3(out.y, -out.x, 0)
             try parts.shapeQuad(centre: c, u: along, v: out, half: SIMD2(notchHalfAlong * s, notchHalfOut * s),
                                 code: code(.outlet))
         case .cloud:

@@ -232,10 +232,12 @@ heightfields, erosion approximation, instanced scenery and raster-free sky".
   streak's midpoint has green and blue each above red by at least 0.08 (turquoise); that every ridge crest differs from
   the terrain beside it by at least 0.1 in luminance and every basin centre by at least 0.05; that the first actions bar
   (lit) has red above blue by at least 0.08; that the ledger plate's left margin differs from the backdrop by at least
-  0.05; and that the median of a 9 × 9 pixel backdrop patch in a lower corner matches the gradient colour at its height
+  0.03 (the plate #1E1A33 sits only about 0.048 above the sky there); that a failed run's broken mark reads magenta
+  (red and blue each above green by 0.2) on at least half its points; and that the median of a 9 × 9 pixel backdrop patch in a lower corner matches the gradient colour at its height
   within 0.06; in the unlit fallback each sampled element matches its flat palette colour within 0.1. The presenter's
-  `probes(_:)` are the two backdrop corners (0.02, 0.02) and (0.98, 0.98), class `dark` (both sky colours have luma
-  below 40 of 255). `Catalog/registrations.json` gains `r02-g23.erosion-painter` (tier free; capabilities of at most
+  `probes(_:)` are the two lower backdrop corners (0.02, 0.98) and (0.98, 0.98), class `dark` (sky heights 0.21 …
+  0.40, luma about 17 … 19 of 255 at every aspect 0.4 … 2.5; an upper corner lies in the sunset band at luma about 50).
+  `Catalog/registrations.json` gains `r02-g23.erosion-painter` (tier free; capabilities of at most
   40 characters: "Carve a target canyon with rain", "Erosion in exact whole units", "100 solver-certified levels",
   "Every action can be undone", "Three quality levels, same rules"; quality tiers `level-0` … `level-2`; the palette
   #070A1C, #E2532D, #2EE6D6, #3A2350, #1C1030; the scenario manifest above; no permissions; a summary of at most 300

@@ -1162,5 +1162,16 @@ let package = Package(
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "ErosionPainter/Experience"),
+        // Feature 523 (R02-G23-03): the simulator tests of Erosion Painter's experience.
+        .testTarget(name: "ErosionPainterExperienceTests",
+                    dependencies: ["ErosionPainterExperience", "ErosionPainterCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                    path: "ErosionPainter/ExperienceTests"),
     ]
 )

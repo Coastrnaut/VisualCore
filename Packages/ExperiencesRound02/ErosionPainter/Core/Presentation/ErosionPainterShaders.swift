@@ -263,7 +263,7 @@ public enum ErosionPainterShaders {
     /// The sunset band's peak share (at most 35 %, clarification Q1).
     public static let sunsetPeak: Double = 0.35
     /// The sunset band's Gaussian width, as a share of the sky's height.
-    public static let sunsetWidth: Double = 0.1
+    public static let sunsetWidth: Double = 0.07
     /// The weather wisp lattice density (cells per plane unit).
     public static let wispDensity: Double = 3
     /// The share of wisp lattice cells holding a wisp.
