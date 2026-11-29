@@ -1021,7 +1021,8 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   first simulator run found the outlet notch wound facing down, so the culled notch let the streak beneath show
   through; a quad's u × v must point toward the eye. Two agents drafting geometry and shaders in parallel must share
   one written stream convention (which material carries a value, what `a_uv.y` means); a test comparing the two
-  material tables caught the drift before any frame was drawn.
+  material tables caught the drift before any frame was drawn. CI's experience-packages check fails while an experience
+  target exists without its registration, so a new iOS experience target lands with the registration task, not before.
 - **Erosion Painter rule kernel** (R02-G23-01, 2026-11-28). `swift test --package-path Packages/ExperiencesRound02
   --filter ErosionPainter` (56 tests: 37 XCTest in three classes and 19 Swift Testing in two suites, about 5 s): level
   checks and the stored form, the erosion against an independent reference over 500 seeded runs with the material
