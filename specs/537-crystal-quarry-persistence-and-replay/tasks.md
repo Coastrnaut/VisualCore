@@ -16,7 +16,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2407-001 Baselines on the committed tree after R02-G24-06 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2407-001 Baselines on the committed tree after R02-G24-06 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-07.baseline-*.json)
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters; chunk 1
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`); rendering baseline: R02-G24-06's rendering runs
 
