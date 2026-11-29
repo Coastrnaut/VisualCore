@@ -1822,7 +1822,7 @@
       "id": "r02-g25.starlight-surveyors",
       "code": "R02-G25",
       "title": "Starlight Surveyors",
-      "summary": "Rotate a 3D observatory until starlight aligns through viewports",
+      "summary": "Turn a three-gimbal observatory in 5° steps and change its zoom, lock a pose for each checkpoint, then commit, so that every required star lands inside its lens on every checkpoint, without a star falling behind the near depth or off the viewport, or a bright star glaring through a lens.",
       "kind": "game",
       "tier": "free",
       "category": "puzzle",
@@ -1831,11 +1831,30 @@
         "cosmic-puzzles"
       ],
       "order": 50,
-      "palette": [],
+      "palette": [
+        "#03050C",
+        "#10162B",
+        "#E9E4F7",
+        "#D4A443",
+        "#0B1022"
+      ],
       "tile_seed": 1919287216,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Turn a three-gimbal observatory",
+        "Align starlight through every lens",
+        "Exact whole-number projection",
+        "100 solver-certified levels",
+        "Three quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2"
+      ],
+      "content": {
+        "catalog_sha256": "c96489928486697434c08de96a6e22bfac4267aa47fdb4d39cd6c81ae3696e53",
+        "levels": 100
+      },
       "available": false
     },
     {

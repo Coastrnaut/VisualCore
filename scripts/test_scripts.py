@@ -1764,7 +1764,10 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     "ErosionPainterCore", "ErosionPainterExperience",
                                     # Feature 533 (R02-G24-03): Crystal Quarry, a registered candidate until
                                     # X-R02-G24.
-                                    "CrystalQuarryCore", "CrystalQuarryExperience"])
+                                    "CrystalQuarryCore", "CrystalQuarryExperience",
+                                    # Feature 543 (R02-G25-03): Starlight Surveyors, a registered candidate until
+                                    # X-R02-G25.
+                                    "StarlightSurveyorsCore", "StarlightSurveyorsExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],

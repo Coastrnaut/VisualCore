@@ -202,7 +202,9 @@ enum CatalogFixture {
                                // Feature 523 (R02-G23-03); integrated at X-R02-G23.
                                "r02-g23.erosion-painter",
                                // Feature 533 (R02-G24-03); integrated at X-R02-G24.
-                               "r02-g24.crystal-quarry"],
+                               "r02-g24.crystal-quarry",
+                               // Feature 543 (R02-G25-03); a registered candidate until X-R02-G25.
+                               "r02-g25.starlight-surveyors"],
                 "the registrations of Catalog/registrations.json")
     }
 

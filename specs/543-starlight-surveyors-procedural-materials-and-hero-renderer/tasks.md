@@ -117,7 +117,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
 
 ## Phase 4: Story 4 — a registered candidate (P2)
 
-- [ ] T-R02G2503-006 [US4] Registration: `Catalog/registrations.json` (Q5: `r02-g25.starlight-surveyors`, tier free, the
+- [X] T-R02G2503-006 [US4] Registration: `Catalog/registrations.json` (Q5: `r02-g25.starlight-surveyors`, tier free, the — Verified 2026-11-29: 2026-11-29: packages, catalog-search, app-unit exit=0 (.autonomy/migration/checks/R02-G25-03.{packages,catalog-search,app-unit}.json)
   five capabilities, quality tiers `level-0` … `level-2`, palette #03050C, #10162B, #E9E4F7, #D4A443, #0B1022, the
   scenario manifest, no permissions, the summary of research R17 (≤ 300 characters), content facts 100 levels and
   the catalog digest pinned by R02-G25-02 copied in), `build_catalog.py` (catalog `available: false` and VisualCore

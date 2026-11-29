@@ -72,6 +72,8 @@ import ErosionPainterCore
 import ErosionPainterExperience
 import CrystalQuarryCore
 import CrystalQuarryExperience
+import StarlightSurveyorsCore
+import StarlightSurveyorsExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -156,7 +158,26 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [starlightSurveyors].compactMap { $0 }
+
+    /// R02-G25 Starlight Surveyors (feature 543, R02-G25-03): a candidate until X-R02-G25. Snapshot schema 1, so no
+    /// earlier example is stored yet.
+    fileprivate static var starlightSurveyors: ExperienceRegistration? {
+        guard let id = StarlightSurveyorsExperience.id else { return nil }
+        var registration = ExperienceRegistration(id: id, core: StarlightSurveyorsExperienceCore.self) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return StarlightSurveyorsExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Seed 0 opens certified level 1, as for the other round-two puzzles.
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.scenarioManifest = StarlightSurveyorsExperienceCore.manifest(for: id)
+        #endif
+        return registration
+    }
 
     /// R02-G24 Crystal Quarry (features 531–540, R02-G24-01…10): integrated at X-R02-G24 (2026-11-29). Snapshot
     /// schema 3 since feature 537 (R02-G24-07); its schema-1 and schema-2 examples are registered since feature 539

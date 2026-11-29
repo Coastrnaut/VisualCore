@@ -1278,6 +1278,34 @@
       "manifest": "Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json",
       "permissions": [],
       "summary": "Choose cleavage planes, plan splits of the rock's chunks and lift loose pieces away, then commit so the slate parts and every target gem opens to the air, without cleaving a critical gem, running out of energy or leaving rock unsupported."
+    },
+    "r02-g25.starlight-surveyors": {
+      "capabilities": [
+        "Turn a three-gimbal observatory",
+        "Align starlight through every lens",
+        "Exact whole-number projection",
+        "100 solver-certified levels",
+        "Three quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2"
+      ],
+      "palette": [
+        "#03050C",
+        "#10162B",
+        "#E9E4F7",
+        "#D4A443",
+        "#0B1022"
+      ],
+      "content": {
+        "catalog_sha256": "c96489928486697434c08de96a6e22bfac4267aa47fdb4d39cd6c81ae3696e53",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound02/StarlightSurveyors/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Turn a three-gimbal observatory in 5° steps and change its zoom, lock a pose for each checkpoint, then commit, so that every required star lands inside its lens on every checkpoint, without a star falling behind the near depth or off the viewport, or a bright star glaring through a lens."
     }
   }
 }
