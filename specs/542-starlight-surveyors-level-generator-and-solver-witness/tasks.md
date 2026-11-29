@@ -30,7 +30,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 
 ## Phase 3: Stories 1 and 2 — solvable levels from planned seeds (P1) 🎯
 
-- [ ] T-R02G2502-003 [US1] [US2] Create `Core/Content/StarlightSurveyorsDifficulty.swift` (loss, solution, difficulty;
+- [X] T-R02G2502-003 [US1] [US2] Create `Core/Content/StarlightSurveyorsDifficulty.swift` (loss, solution, difficulty; — Verified 2026-11-29: run-check R02-G25-02/host-2 exit=0 (sources compile with the kernel; all kernel and manifest tests pass); research R4 records the measured catalog: 100 levels within 1,024 candidates, build 4.1-4.9 s, digest c964…6e53
   loss ordered by unlocked, failing, then the exact error sum over a common denominator in `Int128`, compared by
   `multipliedFullWidth`, research R5), `StarlightSurveyorsSolver.swift` (clarification Q3: breadth-first by turns and
   zooms over states (pose, checkpoints locked), visited across all depths, a layer settled in discovery order, one unit

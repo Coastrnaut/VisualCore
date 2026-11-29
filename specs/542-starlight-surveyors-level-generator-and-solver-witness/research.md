@@ -50,7 +50,13 @@
   memo and a lean pass check (internal, equal to the kernel's checkpoint report by test, every reported plan still
   replayed through the play), then the band's bright-star count, then its radius (larger, toward a level where one
   step off fails), never p, the gimbal or checkpoint counts or the manifest's budgets; the candidate bound may be raised
-  (feature 522 went from 1,024 to 4,096). Measured: (filled in at T-R02G2502-003).
+  (feature 522 went from 1,024 to 4,096). Measured (T-R02G2502-003, 2026-11-29, a scratch
+  build at -Onone, local only): all 100 levels generate within 1,024 candidates (largest accepted index 2; skips 8 and 6
+  `shorter` in bands 1 and 2, none in bands 3 … 5); solver work per level 39 … 65, 86 … 178, 433 … 754, 919 … 1,801 and
+  1,480 … 3,234 by band (catalog total 89,979); the catalog builds once in 4.1 … 4.9 s, the slowest level (92) in
+  0.196 s and the slowest group of five in 0.70 s; witness lengths 3, 4, 5, 6, 7 by band; independent checks: validator
+  valid on levels 1, 3 (316 explored) and 23, 26 (5,825), enumeration 0 wins on levels 41, 43, 64, 78, 93, 98 (at most
+  171,670 nodes, 0.17 s); catalog digest c96489928486697434c08de96a6e22bfac4267aa47fdb4d39cd6c81ae3696e53.
 - **R5 Nearest miss and its loss.** Decision: the nearest miss is the state settled below the witness length (start
   included) ranked by `StarlightSurveyorsLoss`: fewest checkpoints unlocked, then fewest failing pairs plus glare
   entries of its next checkpoint at its pose, then the least sum of those pairs' aperture errors, then the earliest
