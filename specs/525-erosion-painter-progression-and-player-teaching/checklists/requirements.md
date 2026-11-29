@@ -32,4 +32,4 @@
 ## Notes
 
 - Reason codes in the requirements are the experience's public contract, kept as in feature 515's spec.
-- The tutorial levels, hint bound, star thresholds, daily multiplier and practice budget are settled in `/speckit-clarify`.
+- The tutorial levels, hint bound, star thresholds, daily multiplier and practice budget are settled in the clarifications of 2026-11-28.

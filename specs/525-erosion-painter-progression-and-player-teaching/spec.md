@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-05 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2305-###,
 SC-R02G2305-###, T-R02G2305-###
@@ -28,6 +28,104 @@ Canonical overrides:
 - **Model:** feature 515 (Mycelium Architect's progression and teaching): hints from the current state with the
   certified witness first and a bounded search second, a state-derived tutorial, failure text, progress and stars
   against the certified action count, daily and practice modes and the snapshot migration 1 → 2.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+515's answers where the games agree. Facts checked in code and content (read-only, 2026-11-28):
+
+- **Kernel (feature 521, with 522's rain sites):** a report depends only on the arrangement (per-cell edits and placed
+  clouds); the five arrangement actions `raise(cell)` (+1), `lower(cell)` (−1), `spillway(cell)` (−2), `rain(cell)` and
+  `clearRain(cell)` each spend 1 action; the run (`erosion.run`) spends none and ends the level, won or failed with
+  `flood(epoch, cell, flow)`, `ridge(epoch, cell, height, guard)`, `drainage(cell, drain, target, mismatches,
+  tolerance)` or `depth(cell, height, target, tolerance)`; a change the change rule refuses is refused `r02-g23.action`
+  with a reason, one with no action left `r02-g23.budget`; undo works in playing and failed plays, redo in playing, a
+  won play is final; the level gives words for cells, failures, the ledger and progress (`cellDescription`,
+  `failureDescription` — "flood basin (3, 4) floods with flow 12 on epoch 5" —, `ledgerDescription`,
+  `progressDescription`, `grouped`).
+- **Content (feature 522):** `ErosionPainterPuzzle(level:).moves(in:)` lists the legal arrangement moves in a fixed
+  order, skipping refused ones; the certified witnesses are exactly 1, 2, 3, 3 and 4 arrangement actions by band, then
+  the run, and are minimal; catalog budgets are 8 … 19 (8 … 11, 10 … 13, 12 … 15, 14 … 17, 16 … 19 by band; the kernel
+  allows 1 … 24); levels 1 … 3 carry the tutorial flag; catalog levels have at most 6 editable cells, 4 rain sites and
+  5 clouds, so at most 6 · 3 + 4 + 5 = 27 one-action moves from any arrangement.
+- **Adapter (feature 523) and gestures (524):** `ErosionPainterExperienceCore` prepares level (seed mod 100) + 1, begun
+  with its kernel tutorial dismissed, keeps the shown epoch, the tool, the preview, the orbit and the inspected cell
+  outside the play, declares `cell.raise`, `cell.lower`, `cell.spillway`, `cell.rain`, `cell.clear`, `erosion.run`,
+  `play.undo`, `play.redo`, `level.next` (100 wraps to 1) and `erosion.show`, refuses non-whole values
+  `r02-g23.not-whole` and epochs outside 0 … epochs run `r02-g23.epoch`, digests `"r02-g23.erosion-painter.v1"` (level
+  number and play fingerprint) and snapshots `{level, records}` as schema 1; the core may not read a clock.
+- **Daily multipliers in use** (grep of `dailyMultiplier` in `Packages`, 2026-11-28): 11, 13, 17, 19, 23, 29, 31, 37,
+  41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89 and 97. 7 is unused and coprime with 100.
+
+- Q: How is a hint computed and what does each level reveal? → A: from the current state. A won play (or `result`
+  after a win) and a play in loading, tutorial or paused have no hint; a failed play's hint (also in `result` after a
+  failure) is "Undo the last action or retry the level." While playing: (a) when the current arrangement already wins,
+  the hint is "The water carves the target canyon: run the erosion"; (b) otherwise, when the current arrangement equals
+  the arrangement after the first k of the certified witness's arrangement actions (k = 0 … m − 1, a prefix of the
+  witness; edits sum per cell, so the order of raises and lowers on one cell does not matter) and the actions left
+  cover the remaining m − k, the hint is witness action k + 1 (so exact hints from a level's start replay its witness,
+  of 1 … 4 actions, with no search); (c) otherwise a bounded breadth-first search from the current arrangement looks for
+  a winning arrangement reachable within min(actions left, 2) actions, an action being any legal move of the puzzle
+  contract in its fixed order; one action is tried before two; every reached arrangement is judged once (the current
+  one never again); work = arrangements judged, bounded at 2,000 (above any catalog level's two-action space: at most
+  27 + 27 × 27 = 756); the first action of the first winning sequence found is the hint; when none is found within the
+  actions left or the bound would be exceeded, the hint is "No way to win was found in the actions left: undo the last
+  action or retry the level." Level 1 names the kind of change ("Raise the ground", "Lower the ground", "Cut a
+  spillway", "Place a rain cloud" or "Clear a rain cloud"); level 2 adds where: the cell's part of the board ("in the
+  upper left", "upper right", "lower left" or "lower right" — a column below W / 2 is left, a row below H / 2 upper,
+  rows counted from the top); level 3 the exact action (the level-1 words, then "at" and the level's words for the
+  cell). Hints never change the state, are unlimited, do not affect stars and reset to level 1 after any change of the
+  play (any accepted action, undo, redo or opening). Impact: FR-R02G2305-002, 009; SC-R02G2305-002.
+- Q: What does the tutorial show, and when does it advance? → A: on the levels with a tutorial flag (1 … 3), in every
+  mode, three instructions in order, each derived from the play's state: (1) `shape` — "Shape the land: tap a cell to
+  raise it (choose Lower, Spillway or Rain for other changes); the ghost streaks show where the water will run" — it
+  advances once an arrangement action has been accepted; (2) `erode` — "Carve the target canyon without flooding the
+  basin or wearing a ridge below its guard, then press Run — a hint shows what to change" — it advances once a second
+  arrangement action has been accepted in this opening or the level ends; (3) `recover` — "A flooded basin, a worn
+  ridge, drainage off the target or a canyon off its depth fails the run: undo and try another change" — until the
+  level ends. Any step goes to `done` when the level ends (a won or failed run, or a redo that restores a won or failed
+  moment). `tutorial.dismiss` ends it for that opening; undo and redo never move it back; `erosion.show` never moves it.
+  The step text replaces the presenter's single tutorial sentence. Impact: FR-R02G2305-001; SC-R02G2305-001.
+- Q: What are the progress and star rules? → A: actions spent for stars count every accepted raise, lower, spillway,
+  rain and clearRain record of the play, undone ones included (an undo does not refund effort): 3 stars when at most
+  the certified witness's action count (1, 2, 3, 3 or 4 by band), 2 when at most that + 2, else 1. Per level the best
+  (least) actions spent of a won campaign or daily play and its stars; a better result replaces a worse one, never the
+  reverse. Level 1 is open; a campaign win opens the next level (up to 100). `level.select [n]` opens an open level
+  fresh in campaign mode and refuses others (`r02-g23.locked`); `level.next` moves to the next open level in campaign
+  mode and is refused `r02-g23.locked` when there is none (100 no longer wraps to 1). The five bands of 20 are the
+  certified difficulty bands, shown as "Band b of 5" with the goal ("Win in at most k actions for 3 stars", k the
+  certified count) and the best result ("Best: s of 3 stars" or "Best: not won yet"). Locked means not yet unlocked,
+  never paid for. Impact: FR-R02G2305-004, 006; SC-R02G2305-004.
+- Q: How do the daily level and practice mode work? → A: the daily level is (days from 2026-01-01 to the given
+  calendar date × 7) mod 100 + 1, negative day counts wrapped into 0 … 99, on the proleptic Gregorian calendar in
+  integer arithmetic (7 is coprime with 100, so 100 consecutive days visit every level once, and differs from every
+  other round-two game's multiplier); the date reaches the core as `mode.daily [year, month, day]` (years 1 … 9999; an
+  impossible date such as 2027-02-29 is refused `r02-g23.date`; a non-whole value `r02-g23.not-whole`). Daily play
+  follows campaign rules (a daily win records that level's best result and stars) but opens no level; a daily level
+  still locked in the campaign is playable without being opened. `mode.practice` replays the current level fresh with
+  the budget raised to the kernel's maximum (24) on a copy of the level; practice results never award stars or open
+  levels. `mode.campaign` returns the current level fresh in campaign mode (the frontier level when the current one is
+  not open). Choosing a level or a mode starts a fresh play (records dropped, the epochs run shown, tutorial at its
+  first step on levels 1 … 3). Impact: FR-R02G2305-005; SC-R02G2305-004.
+- Q: Where does progress live, how is it versioned and refused, how is a failure explained, and which existing tests
+  may change? → A: as feature 515: progress and the mode are part of the experience state and its digest (domain
+  `"r02-g23.erosion-painter.v2"`: level, play fingerprint, progress, mode); the tutorial step is snapshotted but not
+  digested; the hint level is presentation (held by the presenter, its search off the main actor with a generation
+  counter so a stale search never owns the hint); the shown epoch, the tool, the preview, the orbit and the inspected
+  cell stay presentation. The snapshot payload becomes schema 2 (`{"level", "mode", "progress", "records",
+  "tutorial"}`, sorted keys) with a migration from schema 1: no won levels, levels 1 … the restored level open,
+  campaign mode, the tutorial at its first step (`shape` on levels 1 … 3, else `done`); a damaged payload, a level
+  outside 1 … 100, a frontier outside 1 … 100, a result with stars outside 1 … 3 or actions below 1, or a trace the
+  kernel refuses throws the restore refusal; a newer envelope is refused by the engine. New reason codes:
+  `r02-g23.locked` (level not yet open, or no next open level) and `r02-g23.date` (impossible date);
+  `r02-g23.not-whole` covers the new controls' values. A failure is explained from the play's failure with the level's
+  own words (`failureDescription`), its first letter capitalised, then ". " and "Undo the last action or retry the
+  level." New controls: `level.select [n]`, `mode.campaign`, `mode.practice`, `mode.daily [year, month, day]`,
+  `tutorial.dismiss`. The existing tests that may change are only those naming the digest domain, the snapshot schema,
+  the declared controls, `level.next`'s wrap and the single tutorial sentence. Impact: FR-R02G2305-003, 007, 010;
+  SC-R02G2305-003, 005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,7 +213,7 @@ from the date; practice relaxes the budget without affecting progress.
   falls to the bounded search.
 - **A hint when no win was found in the actions left:** it says so and never suggests a useless action.
 - **A hint with no action left:** the search depth is 0, so only "run the erosion" or the stuck text can result.
-- **A hint search that would run long:** bounded by counted work (a stated number of arrangements judged); it never
+- **A hint search that would run long:** bounded by counted work (2,000 arrangements judged); it never
   stalls a frame.
 - **A refused change (above the ceiling, below the floor, no reserve, not a rain site, the cloud limit):** never
   suggested (only legal moves are tried).
@@ -147,8 +245,8 @@ from the date; practice relaxes the budget without affecting progress.
 - **FR-R02G2305-004**: Progress MUST follow defined rules: the first level open, a campaign win opens the next, the five
   difficulty bands of 20 shown, a goal (the certified action count) and a result (1 … 3 stars by actions spent) per
   level, the best result kept.
-- **FR-R02G2305-005**: A daily level MUST be a deterministic function of the local calendar date with a stated
-  multiplier; a practice mode MUST raise the budget to a stated value without affecting progress.
+- **FR-R02G2305-005**: A daily level MUST be a deterministic function of the local calendar date with the stated
+  multiplier 7; a practice mode MUST raise the budget to 24 without affecting progress.
 - **FR-R02G2305-006**: All 100 levels MUST be playable without payment, advertising, accounts or network.
 - **FR-R02G2305-007**: Progress, the mode and the tutorial step MUST be part of the experience snapshot, schema 2, with
   a migration from schema 1; progress and the mode are digested (domain v2), the tutorial step and every presentation
@@ -180,7 +278,7 @@ from the date; practice relaxes the budget without affecting progress.
   matches the state it was shown in.
 - **SC-R02G2305-002**: For all 100 certified levels, following exact hints from the start and then running the erosion
   wins in the certified action count; for 200 seeded reachable states every exact hint is an action the rules accept,
-  and every hint computation stays within its stated work bound.
+  and every hint computation judges at most 2,000 arrangements.
 - **SC-R02G2305-003**: Every failure explanation in 500 seeded failures, covering all four causes, names the true cell,
   epoch, heights, flows, targets and tolerances.
 - **SC-R02G2305-004**: Scripted progress through 100 levels obeys the unlock, star, daily and practice rules; the daily
