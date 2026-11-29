@@ -94,51 +94,52 @@ Crystal Quarry's `Core/Content` (manifest, generator with `candidateBound` 1,024
   length is p in every band (3, 4, 5, 6, 7), so band means never fall and neighbours differ by at most 1, inside
   `ProgressionRule.standard`. Impact: FR-R02G2502-001, 003, 005; SC-R02G2502-004.
 - Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first by turns and
-  zooms over states (pose, checkpoints locked), visited across all depths. Layer 0 holds the start with none locked;
-  the states of a layer are settled in discovery order; settling a state counts one unit of work; a state with every
+  zooms over states (pose, checkpoints locked), visited across all depths. Layer 0 holds the start with none locked; the
+  states of a layer are settled in discovery order; settling a state counts one unit of work; a state with every
   checkpoint locked wins and the first one settled ends the search; otherwise, when the next checkpoint passes at the
   state's pose (the kernel's checkpoint report: every pair inside its lens, no glare), the state with one more lock
   joins the same layer (a lock is free), and the turns and zooms in the puzzle contract's order add unvisited states to
   the next layer (reachability, never pruning by outcome; the failing lock is never taken, as it cannot be repaired).
   The search stops at the band's p, never beyond the budget. The actions are the path's turns, zooms and locks, then
-  `commit`, replayed through the play, whose report must win and agree. `workBound` is 486,031 (Assumptions; over it
-  the candidate is skipped, counted, never timed); with the band profiles the work is at most 5 · 2,239 = 11,195 (the
-  poses within 7 turns and zooms on three gimbals and seven settings, five lock counts). The minimality proof is the
-  count of states settled at each depth below the witness length, none with every checkpoint locked. The nearest miss
-  is the state settled below the witness length (start included) with the most checkpoints locked, then the fewest
-  failing pairs and glare entries of its next checkpoint at its pose, then the least sum of their aperture errors (exact
-  fractions), then the earliest settled; its failure is the kernel's first failure with its pose locked for that
-  checkpoint, in words. Impact: FR-R02G2502-002; SC-R02G2502-001, 005.
+  `commit`, replayed through the play, whose report must win and agree. `workBound` is 486,031 (Assumptions; over it the
+  candidate is skipped, counted, never timed); with the band profiles the work is at most 5 · 2,239 = 11,195 (the poses
+  within 7 turns and zooms on three gimbals and seven settings, five lock counts). The minimality proof is the count of
+  states settled at each depth below the witness length, none with every checkpoint locked. The nearest miss is the
+  state settled below the witness length (start included) with the most checkpoints locked, then the fewest failing
+  pairs and glare entries of its next checkpoint at its pose, then the least sum of their aperture errors (exact
+  fractions summed over a common denominator in 128-bit integers and compared in 256 bits; the witness stores the error
+  of each pair, not the sum), then the earliest settled; its failure is the kernel's first failure with its pose locked
+  for that checkpoint, in words. Impact: FR-R02G2502-002; SC-R02G2502-001, 005.
 - Q: What difficulty metrics are stored, and which levels are re-checked independently? → A:
   `StarlightSurveyorsDifficulty` holds the witness length, its turns and its zooms, the checkpoints, the required pairs,
   the stars by kind, the lenses and the smallest radius, the turnable gimbals, the zoom settings, the poses settled
   within the witness length, the passing poses per checkpoint among them, the budget slack, the states settled at each
   smaller depth, the solver work and the nearest miss; the catalog keeps `ProgressionRule.standard` on the witness
-  length. SC-R02G2502-002's independent check runs on the two levels with the least solver work in each band: in
-  bands 1 and 2 `PuzzleValidator.certify` over the full position with the witness's moves, uniqueness none and
-  `FairnessBudget(minLength: p + checkpoints, maxLength: p + checkpoints, maxBranching: 9, nodeBudget: 1_000_000)`
-  must be valid with the shortest p + checkpoints; in bands 3 … 5, where that search would exceed the node budget, an
-  enumeration of every sequence of exactly p − 1 turns and zooms through the puzzle contract (no visited set; at most
-  8⁶ = 262,144), each judged with every checkpoint locked at its earliest passing visited pose, finds no win (a shorter
-  winning plan extends to p − 1 by turns after its last lock, which the commit never judges). Impact: FR-R02G2502-003,
-  005, 008; SC-R02G2502-002, 004.
+  length. SC-R02G2502-002's independent check runs on the two levels with the least solver work in each band: in bands 1
+  and 2 `PuzzleValidator.certify` over the full position with the witness's moves, uniqueness none and
+  `FairnessBudget(minLength: p + checkpoints, maxLength: p + checkpoints, maxBranching: 9, nodeBudget: 1_000_000)` must
+  be valid with the shortest p + checkpoints; in bands 3 … 5, where that search would exceed the node budget (bands 4
+  and 5) or the 10 s test bound (band 3, up to 613,486 positions), an enumeration of every sequence of exactly p − 1
+  turns and zooms through the puzzle contract (no visited set; at most 8⁶ = 262,144), each judged with every checkpoint
+  locked at its earliest passing visited pose, finds no win (a shorter winning plan extends to p − 1 by turns after its
+  last lock, which the commit never judges). Impact: FR-R02G2502-003, 005, 008; SC-R02G2502-002, 004.
 - Q: What is in a witness file, how is the catalog identified and how is certification split? → A:
   `docs/games/starlight-surveyors/levels/NNN.witness.json`, JSON schema 1, sorted keys, pretty-printed, one final
   newline: number, the level's stored form, the actions (turns, zooms and locks, then `commit`), the state digest after
   every action (16 hex characters of the SHA-256 of `pose=[x,y,z,q];locks=[x,y,z,q],…;spent=s`, locks in lock order),
-  the play fingerprints after `begin` (and `dismissTutorial` when the level has one) and after each action, the
-  terminal report (per locked checkpoint its pose and per pair the star, lens, camera coordinates, u, v, reprojection
-  residual and aperture intersection error as reduced fractions; the outcome), the counterexample (the depth one below
-  the plan, the states settled there and at each smaller depth, none winning, and the nearest miss: its loss, actions
-  and failure in words), the difficulty and the candidates skipped. A test rebuilds every witness and compares bytes; it
-  writes files only with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1`. Decoding refuses newer schemas
-  (`r02-g25.newer-schema`), damaged files and levels the kernel refuses (`r02-g25.malformed`), and witnesses that no
-  longer replay or differ from their recomputation (`r02-g25.witness`). The digest is
+  the play fingerprints after `begin` (and `dismissTutorial` when the level has one) and after each action, the terminal
+  report (per locked checkpoint its pose and per pair the star, lens, camera coordinates, u, v, reprojection residual
+  and aperture intersection error as reduced fractions; the outcome), the counterexample (the depth one below the plan,
+  the states settled there and at each smaller depth, none winning, and the nearest miss: its loss, actions and failure
+  in words), the difficulty and the candidates skipped. A test rebuilds every witness and compares bytes; it writes
+  files only with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1`. Decoding refuses newer schemas (`r02-g25.newer-schema`),
+  damaged files and levels the kernel refuses (`r02-g25.malformed`, a refused level mapped to `malformed("level")`), and
+  witnesses that no longer replay or differ from their recomputation (`r02-g25.witness`). The digest is
   `PuzzleCatalog<StarlightSurveyorsPuzzle>.digest(id: "starlight-surveyors", identities:)` over the 100 fingerprints,
   pinned in a test. Certification runs in 20 groups of 5 levels, each under 10 s on a debug host build (measured
   locally, not asserted on CI); the catalog is cached per process. New refusals: `generation(Int)`
-  (`r02-g25.generation`) and `witness(String)` (`r02-g25.witness`). Impact: FR-R02G2502-004, 005, 006;
-  SC-R02G2502-003, 005, 006.
+  (`r02-g25.generation`) and `witness(String)` (`r02-g25.witness`). Impact: FR-R02G2502-004, 005, 006; SC-R02G2502-003,
+  005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
