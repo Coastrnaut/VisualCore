@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesCreative",
+    "--scheme",
+    "ExperiencesCreative-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesCreative --scheme ExperiencesCreative-Package --destination sim-27.2 --action test",
+  "elapsed_seconds": 368.39,
+  "exit_code": 0,
+  "finished": "2026-11-29T00:53:55+00:00",
+  "gate": "R02-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-03.experiences.log",
+  "log_sha256": "31ea9544aafcdf822b1bdd449ce7a60e81a88a5b54a135656e6bccd853bfe742",
+  "name": "experiences",
+  "started": "2026-11-29T00:47:47+00:00",
+  "timed_out": false
+}
