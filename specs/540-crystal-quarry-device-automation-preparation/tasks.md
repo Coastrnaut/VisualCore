@@ -48,7 +48,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G24-05 …
 - [X] T-R02G2410-008 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: run-check R02-G24-10/reference-2 exit=0
 - [ ] T-R02G2410-009 {device} After ImplementationLock-100: the device campaign (UA-F13) runs rows CQ-D1 … CQ-D8 on
   D1, D2, D3 (SC-R02G2410-004)
-- [ ] T-R02G2410-010 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2410-010 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: /speckit-converge 2026-11-29: converged, nothing appended (T-009 device task open until ImplementationLock-100); README row and gate list updated; seal and record follow; the record push's CI run is checked with gh run list
   README row and gate list updated; after the record push, check its CI run with `gh run list`
 
 ## Dependencies and parallel work
