@@ -115,17 +115,18 @@ Facts checked in code and content (read-only, 2026-11-29):
   select, rotate, unsplit, unlift, undo and redo never move it (a redo only by ending the level), never back. The step
   text replaces `CrystalQuarryPresenter.tutorial`. Scripted witness plays of levels 1 … 3 go cleave → lift → recover →
   done. Impact: FR-R02G2405-001; SC-R02G2405-001.
-- Q: How is a failure explained, and what do the stuck and retry texts say? → A: from the play's failure in the
-  level's own words (`failureDescription`), its first letter capitalised, then ". " and "Undo the last action or retry
-  the level.": energy — "Split 2: falling plane 3 across piece (2, 1) costs 12, above the 9 energy left. …" (the split
-  numbered from 1, its plane, the piece, the cost and the energy left before it, numbers grouped by
-  `crystalQuarryNumber`); cleaved — "Split 1 crosses critical seam (3, 2) to (4, 2). …"; carried — "Lifting piece
-  (2, 1) carries critical gem (3, 2) away. …"; collapse — "Piece (0, 4) unsupported. …" (the first unsupported piece
-  by name); buried — "Target (5, 3) buried. …" (the first buried target in (row, column) order). The stuck text "No way
-  to win was found in the actions left: undo the last action or retry the level." is shown at every hint level, and
-  with no action left the search depth is 0 so only the commit hint or the stuck text can result; the retry text "Undo
-  the last action or retry the level." is a failed play's hint. Each text appears as wrapping panel text. Impact:
-  FR-R02G2405-003, 008, 010; SC-R02G2405-003.
+- Q: How is a failure explained, and what do the stuck and retry texts say? → A: from the play's failure in the level's
+  own words (`failureDescription`), its first letter capitalised, then ". " and "Undo the last action or retry the
+  level.": energy — "Split 2: falling plane 3 across piece (2, 1) costs 12, above the 9 energy left. …" (the split
+  numbered from 1, its plane, the piece, the cost and the energy left before it, numbers written by
+  `crystalQuarryNumber`, which writes a true minus sign); cleaved — "Split 1 crosses critical seam (3, 2) to (4, 2). …";
+  carried — "Lifting piece (2, 1) carries critical gem (3, 2) away. …" (the gem named by its kind's words: "critical
+  gem", "target gem" or "gem"); collapse — "Piece (0, 4) unsupported. …" (the first unsupported piece by name); buried —
+  "Target (5, 3) buried. …" (the first buried target in (row, column) order). The stuck text "No way to win was found in
+  the actions left: undo the last action or retry the level." is shown at every hint level, and with no action left the
+  search depth is 0 so only the commit hint or the stuck text can result; the retry text "Undo the last action or retry
+  the level." is a failed play's hint. Each text appears as wrapping panel text. Impact: FR-R02G2405-003, 008, 010;
+  SC-R02G2405-003.
 - Q: What are the goals, star rules, daily level and practice budget? → A: actions spent for stars count every accepted
   split and lift record of the play, undone ones included (an undo does not refund effort; select, rotate, unsplit,
   unlift, commit, undo and redo records never count): 3 stars when at most the certified witness's length (2, 2, 3, 3
