@@ -105,19 +105,20 @@ content (read-only, 2026-11-29):
 - Q: What trace does a result store, how long may it be, and when is it written or replaced? → A: the winning plan in
   the order played, not the effective records: because select, rotate, unsplit and unlift spend nothing, a play's
   records less undo and redo (527's form) have no bound (a player can switch planes or split and unsplit without end),
-  while the plan is bounded by the budget. The trace (`CrystalQuarryReconciliation.winningTrace(_:)`, on the winning
-  play's records) keeps, in the order they were accepted, the splits and lifts still in the final plan — an action
-  undone and not redone, a split later taken back by `unsplit` and a lift later taken back by `unlift` are left out
-  with their take-backs, and select and rotate records are dropped — each written with its piece's name cell
+  while the plan is bounded by the budget. The trace (`CrystalQuarryReconciliation.winningTrace(_:)`, taking the winning
+  play, whose records are read against its level since a split record names the tapped cell, not the piece; on the
+  winning play's records) keeps, in the order they were accepted, the splits and lifts still in the final plan — an
+  action undone and not redone, a split later taken back by `unsplit` and a lift later taken back by `unlift` are left
+  out with their take-backs, and select and rotate records are dropped — each written with its piece's name cell
   (`split(name)`, `lift(name)`), with a `select(plane)` inserted before each split whose plane is not the one then
   selected (from the level's first plane), then the one `commit`. It replays on a fresh play to the same plan, report
   and win (splits form a stack, so each kept split meets the same earlier splits; a kept lift's piece cannot be merged
   by an unsplit), spends exactly the plan's splits and lifts (≤ the actions spent) and, for a play that used only the
-  witness's actions, equals the witness's actions, so SC-R02G2407-004 compares fingerprints action by action. Bound:
-  at most 64 actions verify (as 527 and the restore-work edge case); an honest trace holds at most 24 splits and lifts
-  (the largest budget), at most 24 selects and the commit, 49 in all, and the certified traces at most 7. A campaign or
-  daily win records the trace with its result (`verified` true); it replaces a stored result only when it spends fewer
-  actions (a tie keeps the older result and trace); practice and replay record nothing; when the shared store saves is
+  witness's actions, equals the witness's actions, so SC-R02G2407-004 compares fingerprints action by action. Bound: at
+  most 64 actions verify (as 527 and the restore-work edge case); an honest trace holds at most 24 splits and lifts (the
+  largest budget), at most 24 selects and the commit, 49 in all, and the certified traces at most 7. A campaign or daily
+  win records the trace with its result (`verified` true); it replaces a stored result only when it spends fewer actions
+  (a tie keeps the older result and trace); practice and replay record nothing; when the shared store saves is
   unchanged. Impact: FR-R02G2407-001, 003; SC-R02G2407-001, 003, 004.
 - Q: How are scores reconciled on restore? → A: every result with a non-empty trace or marked verified is checked by
   `CrystalQuarryReconciliation.verifies(level:result:)`: the certified level (`generated(number:)`, once per process,
@@ -125,7 +126,7 @@ content (read-only, 2026-11-29):
   `freshPlay(of:)`); the trace holds 1 … 64 actions, every action is accepted while the play is playing, the last is
   the only `commit` and the play ends won; the trace equals `winningTrace` of the replayed records (so a rotate, an
   unsplit, an unlift, a select the split does not need or a cell that is not a piece's name never verifies); the
-  actions the trace spends are at most `actionsSpent`, `actionsSpent` is at most the level's budget, and `stars` equals
+  actions the trace spends are at most `actionsSpent`, and `stars` equals
   the stars rule for `actionsSpent` against the witness's certified length. Anything else is dropped (an edited star,
   actions spent below what the trace spends, a changed step, an illegal, failing, commit-less or overlong trace, a
   verified result with an empty trace, a level that cannot be generated); results without a trace that are not marked
