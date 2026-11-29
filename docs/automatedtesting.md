@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G23-10: Erosion Painter device rows).
+Last updated: 2026-11-29 (R02-G24-01: Crystal Quarry rule kernel).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry rule kernel** (R02-G24-01, 2026-11-29). `swift test --package-path Packages/ExperiencesRound02
+  --filter CrystalQuarry` (57 tests: 34 XCTest in three classes and 23 Swift Testing in two suites, about 6 s): level
+  checks and the stored form, the rock against an independent reference over 500 seeded runs, 500 seeded traces
+  replaying exactly, the puzzle contract (200 walks agreeing with the play) and nine boundary invariants. Crystal Quarry
+  joins the local round-two chunk 1 (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`) and CI's
+  round02-host-tests half b. Lesson: when moves may name any cell of a piece but the legal-move list names pieces by
+  their first cell, an agreement test must name the move's piece before comparing it with the list.
 - **Erosion Painter device rows** (R02-G23-10, 2026-11-29). `python3 scripts/check_device_rows.py --experience
   r02-g23.erosion-painter` (release step `device-rows-r02-g23`, tests `ErosionPainterDeviceRowsCheckTests`, 8) checks
   the definition (rows ERO-D1 … ERO-D8, 12 device scenarios) against the scenario manifest, the ledger's DEV1/2/3-R02-G23

@@ -1144,3 +1144,13 @@ Feature 529 (R02-G23-09) adds the in-app integration: 55 pinned panel identifier
 device-row definition and written campaign plan (`docs/apps/erosion-painter/`), checked by
 `scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).
+
+## Crystal Quarry (R02-G24, `r02-g24.crystal-quarry`, free)
+
+`CrystalQuarryCore` (feature 531, R02-G24-01) is the playable rule kernel: the rock in deterministic integer arithmetic
+(`CrystalQuarryRock`: Voronoi chunks on a lattice with fixed tie-breaks, four cleavage-plane directions between cell
+centres, splits with exact cut costs, canonical piece names, seam crossing, exposure and support), the judge (`energy`,
+`gem`, `collapse`, `buried`), `CrystalQuarryLevel` (immutable, fingerprinted, JSON schema 1, with names in words), the
+play state `CrystalQuarryPlay` with select, rotate, split, unsplit, lift, unlift and commit, records, undo and redo, and
+`CrystalQuarryPuzzle` (an R02-F23 `PuzzleRules` over plans).
+See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

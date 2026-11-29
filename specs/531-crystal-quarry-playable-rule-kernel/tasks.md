@@ -96,7 +96,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2401-007 Docs: `docs/architecture/crystal-quarry.md` (new: rules), `Packages/ExperiencesRound02/README.md`,
+- [X] T-R02G2401-007 Docs: `docs/architecture/crystal-quarry.md` (new: rules), `Packages/ExperiencesRound02/README.md`, — Verified 2026-11-29: docs: docs/architecture/crystal-quarry.md (new: rules), package README, automatedtesting.md; run-checks round02-host-1 (chunk 1 with CrystalQuarry), -2, -3c, -3e, -3f exit=0
   `docs/automatedtesting.md` (CrystalQuarry in local chunk round02-host-1 and in CI half b); `--name round02-host-1`,
   `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains CrystalQuarry: `swift test --package-path Packages/ExperiencesRound02
   --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry'`; the other four filters unchanged)
