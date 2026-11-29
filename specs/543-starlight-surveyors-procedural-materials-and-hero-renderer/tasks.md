@@ -89,7 +89,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
   tier, draw calls 3, 3, 2, painter's order, reference agreement (plate points from the kernel's u, v, lens compass
   points on dash centres), catalog levels 1, 21, 41, 61, 81 at opening and won, aspect 0.4 … 2.5 margins);
   `--name host-2` (`--filter StarlightSurveyorsSceneGeometryTests`)
-- [ ] T-R02G2503-004 [P] [US1] Create
+- [X] T-R02G2503-004 [P] [US1] Create — Verified 2026-11-29: run-check R02-G25-03/host-3 exit=0: StarlightSurveyorsShaderSourceTests 19 (uniform slots 8/7/8, palette constants equal StarlightSurveyorsPalette, the material table agreeing with the geometry; the edge marker carries no value since the geometry turns its quad outward)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsShaders.swift` (agent B: GLSL ES
   3.00 instrument, sprite and glow programs with 8, 7 and 8 vec4 uniform slots (at most 16), no samplers, bounded
   loops, fixed hash, key light (−0.4, −0.6, 0.7) as a constant, `u_motion`, `u_detail`, `u_won`, `u_crystal` and
