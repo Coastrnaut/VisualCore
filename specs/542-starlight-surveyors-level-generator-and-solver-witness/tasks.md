@@ -75,7 +75,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2502-008 Docs: `docs/architecture/starlight-surveyors.md` (content pipeline),
+- [X] T-R02G2502-008 Docs: `docs/architecture/starlight-surveyors.md` (content pipeline), — Verified 2026-11-29: docs updated (architecture generator and witness, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
 - [ ] T-R02G2502-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name

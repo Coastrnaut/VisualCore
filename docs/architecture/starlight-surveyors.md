@@ -32,3 +32,26 @@ player locks.
 - **Puzzle contract.** `StarlightSurveyorsPuzzle` (R02-F23, rulesID `r02-g25-starlight-surveyors`): the position is the
   pose, the locked poses and the actions spent; the moves, in order, are the six turns, the two zooms and lock (legal
   only, at most 9); solved means every checkpoint is locked and the commit wins.
+
+## Level generator and solver witness (feature 542, R02-G25-02)
+
+- **Manifest.** 100 levels from the archived plan, 20 per band, with budgets 8 … 11 up to 16 … 19 by band and five
+  control emphases (inspect parallax, commit alignment, rotate observatory, align aperture, move sightline) repeating
+  every five levels.
+- **Generator.** Seeded per candidate: turnable gimbals, zoom list, start pose, then a plan of p turns and zooms that
+  never turns back (the emphasis fixes its first action), one lens and one designated star per pair placed at its
+  checkpoint pose, bright decoys that glare one move off a checkpoint pose but at no locked pose, then plain stars. Band
+  profiles fix p = 3 … 7, 1 … 3 checkpoints, 2 … 3 gimbals, 2 … 5 zoom settings, lens radius 16 … 8 and near 16 … 64. A
+  candidate is skipped when the kernel refuses it, the plan does not win, the minimal plan is shorter than p or the sky
+  repeats; after 1,024 candidates the refusal is `r02-g25.generation`. All 100 levels are accepted within 3 candidates.
+- **Solver.** Breadth-first over (pose, checkpoints locked) by turns and zooms in the contract's order, locks free and
+  taken only where the next checkpoint passes, depth at most p; work is the states settled (counted, never timed,
+  bounded by 486,031; the largest catalog level settles 3,234). Below the plan it records the states per depth and the
+  nearest miss (most checkpoints locked, then fewest failing pairs and glare, then the least exact sum of their
+  aperture errors).
+- **Independent check.** The shared puzzle validator confirms the minimal length on two levels of bands 1 and 2; an
+  enumeration of every shorter sequence of turns and zooms finds no win on two levels of each of bands 3 … 5.
+- **Witnesses and catalog.** `docs/games/starlight-surveyors/levels/NNN.witness.json` (schema 1, sorted keys) holds the
+  actions, per-action digests and fingerprints, the terminal report, the counterexample with its nearest miss, the
+  difficulty and the candidates skipped; files are rewritten only with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1`; decoding
+  refuses newer schemas, damaged files and witnesses that no longer replay. The catalog digest is pinned in a test.

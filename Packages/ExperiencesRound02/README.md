@@ -1183,4 +1183,7 @@ camera coordinates rounded once, the near plane, the viewport and lens tests as 
 residuals), the judge (`depth`, `edge`, `aperture`, `glare`, `unfinished`), `StarlightSurveyorsLevel` (immutable,
 fingerprinted, JSON schema 1, with names in words), the play state `StarlightSurveyorsPlay` with turn, zoom, lock,
 unlock and commit, records, undo, redo and replay, and `StarlightSurveyorsPuzzle` (an R02-F23 `PuzzleRules` over poses).
+Feature 542 (R02-G25-02) adds the content pipeline in `Core/Content/`: the 100-entry manifest, a seeded generator by
+band, a breadth-first minimal solver with a counted work bound, witness files in
+`docs/games/starlight-surveyors/levels/` and a pinned catalog digest.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).
