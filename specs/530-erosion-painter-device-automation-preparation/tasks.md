@@ -30,7 +30,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G23-05 …
 
 ## Phase 3: Story 2 — a person can follow the plan (P2)
 
-- [ ] T-R02G2310-004 [P] [US2] Create `docs/apps/erosion-painter/device-campaign.md` (agent B, modelled on
+- [X] T-R02G2310-004 [P] [US2] Create `docs/apps/erosion-painter/device-campaign.md` (agent B, modelled on — Verified 2026-11-29: run-check R02-G23-10/docs exit=0; lead review 2026-11-29: the plan's ERO-D1 … ERO-D8 ids, titles, devices (D1, D2, D3) and gating (all yes, ERO-D6 no) equal the definition's; quoted refusal and announcement wording found in ErosionPainterPlay.swift and ErosionPainterFeedbackPlan.swift
   `docs/apps/mycelium-architect/device-campaign.md`, read against the gestures of feature 524: devices and order, D3 on
   iPadOS 26.5 never updated, owner actions as BLOCKED_OWNER_ACTION, every row ERO-D1 … ERO-D8 with devices, procedure,
   pass condition and "pending device campaign", no number claimed, the stress session only in the device campaign);
