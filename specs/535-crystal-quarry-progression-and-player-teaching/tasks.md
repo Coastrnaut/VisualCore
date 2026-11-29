@@ -38,7 +38,7 @@ change: the texts are panel text; the CPU reference for hints and failures is th
 
 ## Phase 3: Stories 1 and 4 — tutorial and progress (P1, P2)
 
-- [ ] T-R02G2405-003 [P] [US1] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryProgress.swift` (`CrystalQuarryTutorialStep`
+- [X] T-R02G2405-003 [P] [US1] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryProgress.swift` (`CrystalQuarryTutorialStep` — Verified 2026-11-29: run-check R02-G24-05/host-3 exit=0 (19 progress tests: tutorial walks on levels 1-3 by the witnesses, stars and frontier over 100 levels, every date 2026-2036 and 100-day coverage, Q4 known values, Codable round trips)
   cleave → lift → recover → done with the texts of clarification Q2, advanced by the first accepted split or lift
   (cleave → lift), a second accepted split or lift in this opening (lift → recover) or the level's end (→ done), never
   moved by select, rotate, unsplit, unlift, undo or redo; `CrystalQuarryProgress` "3 when at most the certified

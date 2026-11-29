@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "CrystalQuarry"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarry",
+  "elapsed_seconds": 55.7,
+  "exit_code": 0,
+  "finished": "2026-11-29T13:47:17+00:00",
+  "gate": "R02-G24-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-05.host-3.log",
+  "log_sha256": "3cc3976c2eb131792049d1bf4afe57342a36647f07d33983af46dc67101d056c",
+  "name": "host-3",
+  "started": "2026-11-29T13:46:21+00:00",
+  "timed_out": false
+}
