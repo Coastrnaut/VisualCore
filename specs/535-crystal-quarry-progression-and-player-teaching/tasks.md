@@ -17,7 +17,7 @@ change: the texts are panel text; the CPU reference for hints and failures is th
 
 ## Phase 2: Stories 2 and 3 — hints and failure explanation (P1) 🎯
 
-- [ ] T-R02G2405-002 [P] [US2] [US3] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryHints.swift` (the hint plan, kinds select, rotate,
+- [X] T-R02G2405-002 [P] [US2] [US3] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryHints.swift` (the hint plan, kinds select, rotate, — Verified 2026-11-29: run-check R02-G24-05/host-2 exit=0 (hints: exact hints from the opening win all 100 certified levels within the certified count; 200 seeded reachable states accepted by the kernel; 500 seeded failures over all five causes; bounded search equals a reference and a brute force; work bound 2,000)
   split, lift, commit, stuck, retry, and `CrystalQuarryHint` with levels 1 … 3 and the texts of clarification Q1 —
   level 1 the kind of step, level 2 adding the direction and the quarter of the slab (a column with 2·column < W is
   left, a row with 2·row < H upper), level 3 the exact plane and piece in the level's words; already winning the commit
