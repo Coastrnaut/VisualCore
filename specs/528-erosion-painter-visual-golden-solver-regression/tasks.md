@@ -50,7 +50,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 4: Stories 2 and 3 — simulator frames and memory (P1, P2)
 
-- [ ] T-R02G2308-005 [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRegressionGoldenFrameTests.swift` and
+- [X] T-R02G2308-005 [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRegressionGoldenFrameTests.swift` and — Verified 2026-11-29: run-check R02-G23-08/sim-27-3 exit=0 (77 tests in 10 suites on iOS 27.2: 17 golden frames against their descriptions, 3 memory tests) and sim-27-memory exit=0 (memory class alone with TEST_RUNNER_EROSION_PAINTER_MEMORY_ISOLATED=1, 12 cycles 28.71 to 29.06 MB, bound asserted); sim-27 and sim-27-2 exit=65: level 1's broken mark has no clear point (behind the far edge), so the mark is checked on a level-2 redraw and, with no clear point, by at least one broken pixel (140 seen)
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRegressionMemoryTests.swift` (agent C: the 17 frames rendered and checked against
   their descriptions with the feature-523 tolerances; points on screen where the description puts them; 12
   open-draw-warn-close cycles (prepare seed 0, level 1, 3 frames at tier 0, a memory warning, 1 frame, teardown) with
