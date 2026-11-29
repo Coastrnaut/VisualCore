@@ -41,10 +41,9 @@
   stars from the kernel's sky), the ray-tube anchoring, the adapter's seed rule, digest and snapshot schema, the tier
   shape, the acceptance-row level formula (7 · (r − 1) + 82) mod 100 + 1 checked against the archived matrix rows
   001 … 016, and the next synthetic candidate `r03-g01.harmonic-helix` (catalog order 51).
-- Left to clarify and plan (deliberately, as in feature 533's draft): exact scene coordinates, camera, palette hex
-  values, tier counts and vertex limits, frame-check sample points and colour bounds, and the precise mapping of the
-  five illegal acceptance conditions to kernel or engine refusals. These are "stated bounds" the requirements already
-  oblige the plan to fix; they do not block testability of the requirements as written.
+- Settled by /speckit-clarify (2026-11-29, Clarifications Q1 … Q5): the scene coordinates and camera, the palette as
+  27 hex colours, the tier counts and vertex limits, the frame-check sample points and colour bounds, the adapter's
+  controls and the exact mapping of the five illegal acceptance conditions to refusals; every item still passes.
 - The left-handed viewing frame of feature 541 (research R2) is captured in FR-R02G2503-003: the presentation draws at
   the kernel's (u, v) as given and never re-derives or mirrors the projection.
 - Validated 2026-11-29: lines ≤ 120 characters, LF endings, ids FR-R02G2503-001 … 011 and SC-R02G2503-001 … 007, one
