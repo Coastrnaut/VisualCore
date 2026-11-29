@@ -32,8 +32,8 @@ Canonical overrides:
   with stable near-plane constraints) is evaluated in integer and fixed-point arithmetic: gimbal angles are whole
   steps, sines and cosines come from a fixed integer table carried in the source (never from platform trigonometry),
   the basis, the camera coordinates, the near-plane test, the viewport test and the aperture test are whole numbers
-  or exact predicates, rounded half away from zero, q = sign(n)·⌊(|n| + D/2)/D⌋, once for R (D = 16384²) and once
-  for c (D = 16384), so every device projects the same sky the same way and a trace replays bit for bit. The
+  or exact predicates, rounded half away from zero by round(n, D) = sign(n)·⌊(|n| + D/2)/D⌋, once for R (D = 16384²) and
+  once for c (D = 16384), so every device projects the same sky the same way and a trace replays bit for bit. The
   catalog's 0.008333 s timestep is the presentation clock of later features; the kernel's "checkpoint ticks" are the
   checkpoints the player locks, it counts actions and never reads a clock.
 - **Shared features used:** R02-F03 (numbers) and R02-F23 (puzzle contract: the kernel's rules are a puzzle
@@ -71,12 +71,12 @@ unreachable target ray), `move sightline` (target ray uniqueness / viewpoint aff
   16384 and rounded to the nearest whole number; every other sine and cosine of the 72 angles follows by exact symmetry
   (sin(90° + a) = cos a, sin(−a) = −sin a), so sin 0 = 0, cos 0 = 16384 and the pose (0, 0, 0) gives exactly S·I. Rx,
   Ry, Rz are the standard right-handed rotation matrices on the table; R = Rz·Ry·Rx is computed exactly in 64-bit
-  integers (scale S³) and rounded once to scale S by q = sign(n)·⌊(|n| + S²/2) / S²⌋ (half away from zero). Camera
-  coordinates are c = Rᵀ·w for a star direction w (components −1024 … 1024, not all zero), rounded once to whole units
-  by the same rule with divisor S; c_x is right, c_y up, c_z forward (the depth), which at pose (0, 0, 0) are world +x,
-  +y, +z (the viewing frame right, up, forward is left-handed; presentation draws at (u, v) as given), so boundary
-  fixtures can place c = w exactly. Platform trigonometry appears only in a test that checks every table entry within
-  0.5 of S·sin, and |sin² + cos² − S²| ≤ 23,171 (⌈S·√2 + 0.5⌉, the bound implied by half-unit entries) for all 72
+  integers (scale S³) and rounded once to scale S by round(n, S²) = sign(n)·⌊(|n| + S²/2) / S²⌋ (half away from zero).
+  Camera coordinates are c = Rᵀ·w for a star direction w (components −1024 … 1024, not all zero), rounded once to whole
+  units by the same rule with divisor S; c_x is right, c_y up, c_z forward (the depth), which at pose (0, 0, 0) are
+  world +x, +y, +z (the viewing frame right, up, forward is left-handed; presentation draws at (u, v) as given), so
+  boundary fixtures can place c = w exactly. Platform trigonometry appears only in a test that checks every table entry
+  within 0.5 of S·sin, and |sin² + cos² − S²| ≤ 23,171 (⌈S·√2 + 0.5⌉, the bound implied by half-unit entries) for all 72
   angles. Impact: FR-R02G2501-002, 003; SC-R02G2501-003.
 - Q: How are projection, viewport, lens and near plane decided exactly, and what is "one unit"? → A: zoom settings
   are quarters q ∈ {4, 5, 6, 8, 10, 12, 16} (factor q/4, 1× … 4×); a level lists 1 … 7 of them ascending and its
@@ -86,7 +86,7 @@ unreachable target ray), `move sightline` (target ray uniqueness / viewpoint aff
   (|Lx| + r ≤ 256 and |Ly| + r ≤ 256, else the level is refused), so inside a lens implies inside the viewport. With
   N = (64·q·c_x − d·Lx)² + (64·q·c_y − d·Ly)², inside the lens ⟺ N ≤ (d·r)²; the reprojection residual is
   N / (256·d)² and the aperture intersection error max(0, N − (d·r)²) / (256·d)², both exact (all terms fit in 64
-  bits). Every boundary counts as inside; "one unit" means one unit of the integer compared: d = near (refused) vs
+  bits). Every boundary counts as inside; "one unit" means one unit of the integer compared: d = near (not projected) vs
   near + 1, q·|c| = 4d vs 4d + 1, N = (d·r)² vs (d·r)² + 1. Impact: FR-R02G2501-004, 014; SC-R02G2501-003, 004.
 - Q: What is a checkpoint tick, in which order is the commit judged and what does each failure name? → A: a checkpoint
   tick is a locked checkpoint: the k-th lock holds the full pose (x, y, z, zoom) for checkpoint k, and commit judges
@@ -166,7 +166,8 @@ the predicted camera coordinates, projections, residuals and outcome equal an in
 Committing fails the level when, on a checkpoint, a required star lies on or behind the near plane or projects outside
 the viewport, when it projects inside the viewport but outside its required lens, when a bright star glares through a
 lens that checkpoint uses, or when a checkpoint was never locked. Each failure names its reason, the checkpoint, the
-star and lens, and the measured value against the allowed one; the player can undo the commit and turn again.
+star (except `unfinished`), the lens (`aperture` and `glare` only) and the measured value against the allowed one; the
+player can undo the commit and turn again.
 
 **Independent Test**: scripted sequences end failed with the named reason on the commit.
 
@@ -252,8 +253,9 @@ refused.
   overshoot (q·|c| − 4d)/(4d)), failed `aperture` when it projects inside the viewport but outside its lens; then
   failed `glare` when a bright star (in ascending number, against the checkpoint's lenses in pair order) projects
   inside a lens the checkpoint requires; after the locked checkpoints, failed `unfinished` when a checkpoint was not
-  locked; otherwise won. Plain stars are never judged. Each failure MUST name the checkpoint, the star and lens, and
-  the value against the allowed one.
+  locked; otherwise won. Plain stars are never judged. Each failure MUST name the checkpoint, the star (except
+  `unfinished`), the lens (`aperture` and `glare` only) and the measured value against the allowed one (`unfinished`: k
+  of n locked).
 - **FR-R02G2501-006**: An action MUST turn one gimbal one step either way, change the zoom one setting either way,
   lock, unlock or commit; turning and zooming MUST spend one action; locking, unlocking and committing spend nothing;
   inspecting is a query, not an action; every action MUST be validated in the order stage, previous fingerprint,
@@ -381,7 +383,7 @@ refused.
 
 ## Negative Requirements / Excluded scope
 
-- No rendering, gestures, generator, solver certification, adapter to the app's experience host, catalog registration
-  or persistence in this feature; no platform floating point or trigonometry in the rules; no device run before
-  ImplementationLock-100; no app target, bundle identifier, scheme or store listing; no advertising, tracking or
-  purchase code (the free tier comes from the shared purchase controller).
+- No rendering, iPhone or iPad layout, gestures, generator, solver certification, adapter to the app's experience host,
+  catalog registration or persistence in this feature; no platform floating point or trigonometry in the rules; no
+  device run before ImplementationLock-100; no app target, bundle identifier, scheme or store listing; no advertising,
+  tracking or purchase code (the free tier comes from the shared purchase controller).
