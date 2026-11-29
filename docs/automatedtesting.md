@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-03: Crystal Quarry hero renderer).
+Last updated: 2026-11-29 (R02-G24-04: Crystal Quarry gameplay spatial interaction).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,14 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry gameplay spatial interaction** (R02-G24-04, 2026-11-29). Host: in the `CrystalQuarry` filter, the
+  orbit and preview tests (12: 203 orbit × aspect cameras within 5 %, 200 previews equal the kernel's copy-apply), the
+  picker and stroke classifier (500 seeded picks and 500 seeded strokes against an independent computation), the
+  gesture controller (15) and the panel-win tests (all 100 witnesses through panel actions in 10 groups). Simulator:
+  `CrystalQuarryExperienceTests` gains 12 gesture wiring cases (41 in all). Lessons: an adapter rejection code reads
+  `action.rule.<kernel code>`, so a test comparing it with the kernel's words strips the prefix; splits alone rarely
+  spend a level's whole budget, so a scripted "no action left" state also lifts spare pieces; a lifted piece's own gems
+  are picked before its cells, or a gem on a raised piece could never be touched.
 - **Crystal Quarry hero renderer** (R02-G24-03, 2026-11-29). Host: in the `CrystalQuarry` filter, the adapter (14 tests:
   controls and refusals, digest purity over 200 seeded snapshots, the certified-candidate table equal to the generator's
   skips in 20 groups, 80 acceptance rows, the committed manifest), the geometry (14) and the shader sources (20).

@@ -59,7 +59,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2404-007 Docs: `docs/architecture/crystal-quarry.md` (gestures), `Packages/ExperiencesRound02/README.md`,
+- [X] T-R02G2404-007 Docs: `docs/architecture/crystal-quarry.md` (gestures), `Packages/ExperiencesRound02/README.md`, — Verified 2026-11-29: run-checks R02-G24-04/round02-host-1, -2, -3c, -3e, -3f exit=0 (2026-11-29); docs: architecture gestures section, package README, automatedtesting.md
   `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f`
 - [ ] T-R02G2404-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
   `--name host-full`

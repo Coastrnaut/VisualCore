@@ -82,3 +82,29 @@ presentation of later features.
   the one app as a candidate (not available) with 100 levels and the pinned catalog digest; simulator tests check
   frames of levels 1, 21, 41, 61 and 81 at every tier, at opening and after the certified plan's commit, against the
   CPU reference.
+
+## Gameplay spatial interaction (feature 534, R02-G24-04)
+
+- **Picking.** A touch is picked analytically through the drawn camera, orbit included, in the reverse of the painter's
+  order: each lifted piece (its own gems first, then its cells at their drawn height), then the gems of the remaining
+  pieces (projected radius grown by 12 points), then the cells' projected front-face squares; the gauge plate, pips and
+  actions bars are empty space, and so is unusable input. A finger point is read on the slab by casting it onto the
+  front face (y = −0.2) and converting to fractional cell-centre coordinates, so directions and planes never depend on
+  the orbit.
+- **Cleavage stroke.** A press on any slab target becomes a stroke after 16 points. Its angle in lattice coordinates
+  picks horizontal, rising, vertical or falling (45° sectors; within 5° of a boundary it is ambiguous and sends
+  nothing); the plane is the level's plane of that direction nearest to the segment's midpoint (k − 0.5 rule, ties to
+  the lower k). The split cell is the cell under the touch-down point. While held, a ghost fracture (dashed zigzags)
+  shows the split the kernel would make, with its cost, energy left, crossed seams and verdict; release sends
+  `plane.select` (only when another plane is selected) and `cell.split`, both or neither, and undo takes them back one
+  record at a time.
+- **Taps, presses and inspection.** A tap on a plain cell of a loose piece lifts it, on a lifted piece puts it back; a
+  tap on a gem, on bedrock or on any cell outside playing inspects it in the kernel's words (a ring marks it); a press
+  previews the lift or put-back as a dashed outline and sends it on release over the same piece. Every preview applies
+  the actions to a copy of the play with the kernel's own `apply`.
+- **Orbit and panel.** Two fingers orbit around (0, 0, 0.75) within yaw ±60° and pitch −20° … +35°, the camera refitted
+  so the slab, lifted pieces and gauges keep a 5 % margin at aspects 0.4 … 2.5; a double tap on empty space or "Reset
+  view" returns to the authored view. The panel keeps every action (cursor, Plane −/+, Rotate, Split, Unsplit, Lift,
+  Unlift, Commit, Undo, Redo, Next level, Inspect at cursor, Inspect: none, Reset view), and all 100 certified levels
+  are won through it. Preview, inspection and orbit are presentation state, never in the digest; the snapshot schema
+  stays 1. Refusals are logged with their reason code and the level number.
