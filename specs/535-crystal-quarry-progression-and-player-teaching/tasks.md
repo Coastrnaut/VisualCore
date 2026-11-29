@@ -104,4 +104,5 @@ change: the texts are panel text; the CPU reference for hints and failures is th
 001 → {002 (agent B), 003 (agent C)} → 004 (lead) → 005 (lead; agent D writes the teaching tests) → 006 … 010, 011.
 Agents may draft in isolated copies before 001 (new files only). MVP: Stories 2 and 3. Requirement coverage: FR-001 →
 003, 005; FR-002 → 002, 005; FR-003 → 002, 005; FR-004 → 003, 004, 005; FR-005 → 003, 004; FR-006 → 004; FR-007 →
-004, 006 … 010; FR-008 → 005; FR-009 → 002, 003, 004; FR-010 → 004, 005.
+004, 006 … 010; FR-008 → 005; FR-009 → 002, 003, 004; FR-010 → 004, 005. Success criteria: SC-001 → 003; SC-002,
+003 → 002; SC-004 → 003, 004; SC-005 → 004; SC-006 → 006 … 010.
