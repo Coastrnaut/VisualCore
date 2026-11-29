@@ -99,7 +99,7 @@ sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests`.
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsShaderSourceTests.swift` (uniform slots,
   no samplers, palette and material table equal to `StarlightSurveyorsPalette` and `StarlightSurveyorsMaterial`,
   loops, codes); `--name host-3`
-- [ ] T-R02G2503-005 [US1] [US3] Add the `StarlightSurveyorsExperienceTests` target to `Package.swift` (lead); create
+- [X] T-R02G2503-005 [US1] [US3] Add the `StarlightSurveyorsExperienceTests` target to `Package.swift` (lead); create — Verified 2026-11-29: run-check R02-G25-03/sim-27 exit=0: StarlightSurveyorsExperienceTests 30 on sim-27.2 (frames of levels 1, 21, 41, 61, 81 at each tier at opening and won, fallback, tiers, identity, Reduce Motion still; the Reduce Motion frame is not compared with the full-motion frame at 0 s because the twinkle stands at 1)
   the iOS experience `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsExperience.swift`
   (replacing the placeholder), `StarlightSurveyorsPresenter.swift` (frame `probes(_:)` at (0.02, 0.02) and (0.98,
   0.02), class `dark`; quality levels equal to the Core's `qualityTiers`, `tierLog`, `fallbackReason`,

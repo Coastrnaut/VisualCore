@@ -1270,5 +1270,15 @@ let package = Package(
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "StarlightSurveyors/Experience"),
+        .testTarget(name: "StarlightSurveyorsExperienceTests",
+                    dependencies: ["StarlightSurveyorsExperience", "StarlightSurveyorsCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                    path: "StarlightSurveyors/ExperienceTests"),
     ]
 )
