@@ -57,7 +57,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
 
 ## Phase 4: Adapter, scenarios, presenter
 
-- [ ] T-R02G2305-004 Edit `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterExperienceCore.swift` (controls `level.select
+- [X] T-R02G2305-004 Edit `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterExperienceCore.swift` (controls `level.select — Verified 2026-11-28: run-check R02-G23-05/host-4 exit=0 (205 Swift Testing tests in 18 suites, 37 XCTest; 15 controls, schema 2 with migration of every level 1-100, digest v2, no level.next wrap; regenerated scenario manifest)
   [1 … 100]`, `mode.daily [year, month, day]`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`; codes
   `r02-g23.locked`, `r02-g23.date`, non-whole values `r02-g23.not-whole`; practice budget 24 on a copy of the level,
   no stars, no unlocks; the daily level is playable even while still locked in the campaign, and a daily win records

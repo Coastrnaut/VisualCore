@@ -11,7 +11,9 @@
 // restore; the ghost streaks dashed (two marked water dashes per previewed streak, one on an outlet half), nothing
 // ghostly for a refused preview, the inspection ring, and the ghost and ring geometry finite and inside the box within
 // the vertex budgets on the 16 × 16 extreme. Host-run (`swift test`); explicit types, plain loops (CI type-check rule).
-// Seed 2_524.
+// Seed 2_524. Feature 525 (R02-G23-05) T-R02G2305-004 (clarification Q5): schema 2, and `level.next` needs the next
+// level open, so the presentation test first wins the opening level's certified plan and the run (an unwon level opens
+// nothing).
 import Foundation
 @testable import ErosionPainterCore
 import Testing
@@ -374,7 +376,7 @@ private func orbitDigest(of core: ErosionPainterExperienceCore) throws -> String
         let snapshot: Snapshot = shown.snapshot(time: 0)
         #expect(snapshot.tool == .spillway && snapshot.inspected == cell)
         #expect(snapshot.orbit == shown.orbit && snapshot.preview == shown.preview)
-        #expect(Core.schemaVersion == 1)
+        #expect(Core.schemaVersion == 2)
         shown.inspect(Cell(column: -1, row: 0))
         #expect(shown.inspected == nil)
         shown.resetView()
@@ -415,7 +417,14 @@ private func orbitDigest(of core: ErosionPainterExperienceCore) throws -> String
     @Test func presentationStateReturnsToItsDefaults() throws {
         let opening: Core = try Core.opening(number: 3)
         #expect(Self.isPlain(opening))
-        var next: Core = Self.dressed(opening)
+        // Feature 525: `level.next` needs level 4 open, so level 3 is first won (its certified plan and the run).
+        var won: Core = opening
+        for action in opening.certifiedPlan + [.run] {
+            let scripted: ScriptedAction = Core.scripted(action)
+            #expect(Self.applied(&won, scripted.control, scripted.values))
+        }
+        #expect(won.play.stage == .won && won.progress.isOpen(4))
+        var next: Core = Self.dressed(won)
         #expect(Self.applied(&next, "level.next"))
         #expect(Self.isPlain(next) && next.levelNumber == 4)
         var reset: Core = Self.dressed(next)

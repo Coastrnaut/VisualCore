@@ -9,7 +9,12 @@
     "play.undo",
     "play.redo",
     "level.next",
-    "erosion.show"
+    "erosion.show",
+    "level.select",
+    "mode.daily",
+    "mode.practice",
+    "mode.campaign",
+    "tutorial.dismiss"
   ],
   "experience" : "r02-g23.erosion-painter",
   "kind" : "game",
@@ -20,7 +25,7 @@
 
       ],
       "expect" : {
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "launch-first-frame",
       "seed" : "0"
@@ -61,8 +66,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "9da7ebf6cce571abfc6fa90fc41b72d43081565ecd0e3ae385fece304f14f617",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "input-response",
       "seed" : "0"
@@ -590,11 +595,73 @@
           },
           "result" : "action.wrong-value-count",
           "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "level.select",
+            "values" : [
+
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "level.select",
+            "values" : [
+              1,
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "mode.daily",
+            "values" : [
+              2026,
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "mode.practice",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "mode.campaign",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
+        },
+        {
+          "action" : {
+            "control" : "tutorial.dismiss",
+            "values" : [
+              1
+            ]
+          },
+          "result" : "action.wrong-value-count",
+          "steps" : 0
         }
       ],
       "expect" : {
-        "finalDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "rejection",
       "seed" : "0"
@@ -635,8 +702,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "9da7ebf6cce571abfc6fa90fc41b72d43081565ecd0e3ae385fece304f14f617",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "save-restore",
       "seed" : "0"
@@ -677,7 +744,7 @@
         }
       ],
       "expect" : {
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100",
         "resetDigest" : true
       },
       "name" : "reset",
@@ -801,8 +868,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f49e271768394cf77a27195291f3103aa36b091098ddbcff6a19abdb69e48660",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "finalDigest" : "803423c861b64b696e123dbb0b1f94b861029ffbb6e87d491ea409138e445bd7",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100",
         "outcome" : "won"
       },
       "name" : "full-playthrough",
@@ -833,8 +900,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "9da7ebf6cce571abfc6fa90fc41b72d43081565ecd0e3ae385fece304f14f617",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "hero",
       "seed" : "0"
@@ -863,8 +930,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "bfd80472160a2ba1cd4f72d737cba23a1ed81c9d3fad554b09e93192d3297fd4",
-        "initialDigest" : "b59c434094ecd6acf49ee720871cbdafb8414c903abbd2a29997265d9475989e",
+        "finalDigest" : "1865f2b89f5f91842dd1d9dfba5d18d95295165189c92944b0f003c6b264123d",
+        "initialDigest" : "ad08075b957662e4c3dbfd13e08454a2f5715b6b525fc649388f1c3b1c5e9ff6",
         "outcome" : "failed"
       },
       "name" : "acceptance-001",
@@ -896,8 +963,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "54b4b614b463f3925c471b1b395e125bb7245522c106739502c88f0100bda302",
-        "initialDigest" : "32d61dfc641b34d9b489c786701768aa1d2b11447815802241418db123345aa6"
+        "finalDigest" : "6dbae90c70966403c9d505591cea6a89b5957ed7f817f28580f11898b520c846",
+        "initialDigest" : "6f8d49705449aea69a5c7bec5820e60e97c176a089cd3f2fb0f5ac472dfaf3ad"
       },
       "name" : "acceptance-002",
       "seed" : "83"
@@ -928,8 +995,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "8ac525b4ab6cd5028e1986e31039d52933c1e78f3000e7e00dc4e3625ceadeb0",
-        "initialDigest" : "ed11afdf1494ba063eef893a8d17f3bcad68dd9201cbe8f770bc159781967a1d"
+        "finalDigest" : "ef8d14000086bc7251a28169575caff9f88ca929b28d588861e9fb8b91c0c9e2",
+        "initialDigest" : "4893cec963551f3d416b51530ddc8b16cb4f41a3222fa2bf336bb61dc2d30df0"
       },
       "name" : "acceptance-003",
       "seed" : "90"
@@ -960,8 +1027,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "58f73ddb77683094b3c464b4455a339a316b6551518bcb62fa7840cfeaf04a57",
-        "initialDigest" : "0445f7ca8bb90f116171dd616e44ea8dfbb1a5963d270c4e86f0f789ded0cab2"
+        "finalDigest" : "78cb1a335eca12d573a82dac897c3da6d4b9ec56cb1ad5db09fe0ded4c62dcba",
+        "initialDigest" : "f4dee8191c5c30177321ec928919f042088e86bd01c372ecb0b35ebe78b2777e"
       },
       "name" : "acceptance-004",
       "seed" : "97"
@@ -992,8 +1059,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "451f304ebaefb3ee447150abb6c4101c3189889fba894794cab934f875faa8f8",
-        "initialDigest" : "8bd70d06078f94b169f3a87d3842aeca51734db1fc4924940e20afb6dae34c4b"
+        "finalDigest" : "8572e98d0dce4d629ba21f231c48805594fe58dac9dbeb9755cb9f85f3754a49",
+        "initialDigest" : "4793e68861cfad6eb60a87bb660ceaab6f58d6f7a66821f63791f6274d19f670"
       },
       "name" : "acceptance-005",
       "seed" : "4"
@@ -1022,8 +1089,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "783ac8f1529a971e2ed75dfacfdef53f8225a9cd8cbea099df6c30971daa8601",
-        "initialDigest" : "71023633e7ab70d8075b19bbdcdfb1bb12515c93f673bfd4e7a60eebf4acba82",
+        "finalDigest" : "32af8d6bc9c5654e2068c13d7bb1bdb42cc6810c024313e763b5a6277ba897d6",
+        "initialDigest" : "c49e335d72702d81af2951d8f6b4b93eb0f1f4d846d3b34178d228ac1382f623",
         "outcome" : "failed"
       },
       "name" : "acceptance-006",
@@ -1055,8 +1122,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f0fd1e4176d4eaf834f58323d4ebd746a8516638ddc1b31927bb88e6a4d3a5c5",
-        "initialDigest" : "81cecbe619722a3c1cd6ab46ab13ec91d8da5dc0ed60cad24e3f98c30dd2ed29"
+        "finalDigest" : "92e4219d0bf32e61eecda964138ab738afac2c7ada0d6ab63cf87225677bffc1",
+        "initialDigest" : "363d5abb7cba80ecbb66c3efdc3537f8fe3f2cd63959f4b4c50058e2b128208b"
       },
       "name" : "acceptance-007",
       "seed" : "18"
@@ -1087,8 +1154,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "09a1e79cf09e491dc8b0adbe4c6b54bb57fd0b116722379cfbc897bd5fff1740",
-        "initialDigest" : "b3825354f36b0833a701a98965d52e44fd7dc0313dfdaa08638285c74953f32a"
+        "finalDigest" : "ad799c1460c385e56dfda36a0853dc4447a0fe6d7e21c705fdc5883b52c212c4",
+        "initialDigest" : "677c0c53a1fa2b2772a8057db0fa8aa9ea34f6808061960c6a2d1a89c5ade5fa"
       },
       "name" : "acceptance-008",
       "seed" : "25"
@@ -1119,8 +1186,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "e636e47f431229dec0fc385c6ef9c21f04fa89dad53bf5ddd8772bc7470b3b28",
-        "initialDigest" : "613757bf74f90438cabb03a4a140f684ef6bcf13461aa68fd7e34f3e046ee732"
+        "finalDigest" : "d6df5e2e0f0b62dfe3ebc8471102cecea7f5c6feb22c6b4aa34ad5c6ede93a2d",
+        "initialDigest" : "be2687bc3616220d6a4462d54736ad155d9b11978560a48f710425ac9fd1b2d9"
       },
       "name" : "acceptance-009",
       "seed" : "32"
@@ -1151,8 +1218,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "a804d9749c3000cb06ea5c8d91495bf4d2a0766faae1300a60b93824468a771b",
-        "initialDigest" : "ead4350997837fd2109777e05a642814787b7b1ed0e10db7c6c72f1dd2762c85"
+        "finalDigest" : "d5c6aaf54a479024e78adb632d3e6e257e5505d7b7b44c0e9c1c75379d82f8fb",
+        "initialDigest" : "c764febbf4ce288cf41c93b1dad88350b36b3515fc1230b2a6f760d25db9ee32"
       },
       "name" : "acceptance-010",
       "seed" : "39"
@@ -1245,8 +1312,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "4ff44df33f1600e8b6b901a6591603825c262b003b78b547f31d0e78658994d8",
-        "initialDigest" : "88ee0980c0e813f46375ef5b065faf879b5217b418b1e2968f3ca272f8214896",
+        "finalDigest" : "605f90ed6664ebe0cfd2cbee7abb8f3ef52c59680e62463b31045697e026cba8",
+        "initialDigest" : "f15b06978546a034afd097155e671960829e6a153f33a3187c34d12162f43256",
         "outcome" : "won"
       },
       "name" : "acceptance-011",
@@ -1442,8 +1509,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "935af841856c2428d87c565c45366e71f7fed497b047fedb02e5bb52ddc998e2",
-        "initialDigest" : "ad8605a39e35ab9a777c9f00363754ba5e67cd0e9c5176576f25ef2f9f4e15e0",
+        "finalDigest" : "0557ec142835b58487a27e599055f34c249f04b244b50f9f619bab5e9e579ed5",
+        "initialDigest" : "bcb48d81a824c8dc68fe83dd2c3914de02e9dea5aa2a68b2cd8f7fc703b075e3",
         "outcome" : "failed"
       },
       "name" : "acceptance-012",
@@ -1537,8 +1604,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0d21e546b43f56b150ef86089579f8f7da918678fc066639da8b59e47f7b7a9",
-        "initialDigest" : "2bd2752de8eae4ec142cc993f3c4217b35396db9ccba761d4de2617a44c37271",
+        "finalDigest" : "6ab18dc718359bf024cdc086622d80f36cccd1f567bf0a8c1192e19e2a9e3842",
+        "initialDigest" : "2c0ddc728649c774b4dd33043a0bd4eb163f70c35e9aa7c5a2ad99cd117f0721",
         "outcome" : "won"
       },
       "name" : "acceptance-013",
@@ -1734,8 +1801,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "3b7a56253d084d9a5d438c5dec3bedcd16d3a110b27ef5bca0b2af2272397e2a",
-        "initialDigest" : "4a38f354788a524c3a9188c5590d10458440744637644871656b39fdbd169195",
+        "finalDigest" : "1fab1d9f2f4f7cdcead1001cfdd73be880c13f915f0ed696f6fb9855606d7da7",
+        "initialDigest" : "be3e876e2d12e5bdfc3839a729617fb6f2767535cf5142c0e6e8d78874169bfc",
         "outcome" : "failed"
       },
       "name" : "acceptance-014",
@@ -1829,8 +1896,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c296851733e756d1192589febdd8fbc063c46d4f758c93eb1458066fa6f4a34c",
-        "initialDigest" : "4ac12f633d30c4346c0d09031f67031b7078096a7575a886ad2dca61aa8db289",
+        "finalDigest" : "a4a87737a0268b5429dd19e3f4d0d9de9cbcd665a4e36b675fd6a4adf181f3c2",
+        "initialDigest" : "5fcf7188e9aee90e4b9eb974efa900c9ee08af3fdc7f3e21e0c4134271207836",
         "outcome" : "won"
       },
       "name" : "acceptance-015",
@@ -2070,8 +2137,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "11099234aabccf88fa22a820f653a8bab02dcb5dc0dc94be990dced31a602af7",
-        "initialDigest" : "456906c3f4b6c3b32c2dea39f350ae15d0f05844b2b71d7af0b963bd2e8eb70a",
+        "finalDigest" : "85fa6952f7c29aca6ee7a01a3335617312b5ec7e0e5f60c987fb7619de47aa08",
+        "initialDigest" : "8ffa94359d69de5ddb60f7a61d915308cd38a0b9e72166d9b21806c8fc46eca3",
         "outcome" : "failed"
       },
       "name" : "acceptance-016",
@@ -2176,8 +2243,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "6279234eafc4c9c313908d77a0c9beecdd9ff0b66e8a5a6c7b076465774aae30",
-        "initialDigest" : "9b57c38c83c77ef3c907cf12a6197e446b3292ad257f9981f69a6f837d4f3a20",
+        "finalDigest" : "e0f15b74d98fae637aeb5bcc00ca1eaf158974c43a45d86c76aa9ded6832663f",
+        "initialDigest" : "db9208e8e33524869ac67e42b995dada12d4f123b1672583a801ce5f9d84b488",
         "outcome" : "won"
       },
       "name" : "acceptance-017",
@@ -2395,8 +2462,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "9a20a6312a501f70252db07b57ab2327409f35eca7577739f98218d95fae990c",
-        "initialDigest" : "d9a5a7ec291d17fd3b3c68d9e7941179d4e75f9f1ba41211d8aee4ffc5df509d",
+        "finalDigest" : "03f1beac2af36027c0963c5de8c75bffdc3dcc5f83bc39607eec6ffb5e8103c3",
+        "initialDigest" : "e435ad9f31280356f41c135386449be0caaf8148199f5ebfb7b57c8fa8f54b36",
         "outcome" : "failed"
       },
       "name" : "acceptance-018",
@@ -2468,8 +2535,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f49e271768394cf77a27195291f3103aa36b091098ddbcff6a19abdb69e48660",
-        "initialDigest" : "d32e6f4dc32492f3e2af774dc46490591f64ff5a04467b7bc6b305c0462eef69",
+        "finalDigest" : "2aa7c5c96641edff862a257f6e2e1088c1f15f96df92fa23ed85a8a973fad008",
+        "initialDigest" : "1f5de9f34c05d3c5cce8ab190062c877af45c0d8edba3d53519bee28279469a9",
         "outcome" : "won"
       },
       "name" : "acceptance-019",
@@ -2621,8 +2688,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "b41d3fdcfebbd50836f5c01f379f0f09e446bc05fd5843101db4fbfb713c1fb9",
-        "initialDigest" : "94490e4c2e47e7a1420f521fa2c12c6eaf27bb8e49e03f74e251be149a2546f5",
+        "finalDigest" : "5675a739bdc1c6076d3550750389c47ff9bdbe865c5b730531bd615f509dc771",
+        "initialDigest" : "3333511b3408d144845d2dcb46521de7a677926493933003b2f64a7907ac0d70",
         "outcome" : "failed"
       },
       "name" : "acceptance-020",
@@ -2790,8 +2857,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5",
-        "initialDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5"
+        "finalDigest" : "f50143606f40b2409b18b018e1ec908e828d80f6ce5737ebe490464d0216caf6",
+        "initialDigest" : "f50143606f40b2409b18b018e1ec908e828d80f6ce5737ebe490464d0216caf6"
       },
       "name" : "acceptance-021",
       "seed" : "16"
@@ -2958,8 +3025,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402",
-        "initialDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402"
+        "finalDigest" : "328d75ef05f9c9e5da2d3f719de548693080fa393093c1f1b7795ef0aa27b283",
+        "initialDigest" : "328d75ef05f9c9e5da2d3f719de548693080fa393093c1f1b7795ef0aa27b283"
       },
       "name" : "acceptance-022",
       "seed" : "23"
@@ -3126,8 +3193,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee",
-        "initialDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee"
+        "finalDigest" : "de54a7b5b5363ae4601da8c5fb86dc1907718d526cf5eabb8d4bfbcf6c197106",
+        "initialDigest" : "de54a7b5b5363ae4601da8c5fb86dc1907718d526cf5eabb8d4bfbcf6c197106"
       },
       "name" : "acceptance-023",
       "seed" : "30"
@@ -3294,8 +3361,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "288cb4b360a1766867abed0b3e64c37f204d5d4453c729427c45ee312e355101",
-        "initialDigest" : "288cb4b360a1766867abed0b3e64c37f204d5d4453c729427c45ee312e355101"
+        "finalDigest" : "45a7b953fee2130c09e871e342ac824c233497d3d8dcbf76e35660f24e7e2cb7",
+        "initialDigest" : "45a7b953fee2130c09e871e342ac824c233497d3d8dcbf76e35660f24e7e2cb7"
       },
       "name" : "acceptance-024",
       "seed" : "37"
@@ -3462,8 +3529,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "b4d4ba6650daea061ee2046b2a855cb4f92e0183ed24ff69e2308abcdc5cf3f0",
-        "initialDigest" : "b4d4ba6650daea061ee2046b2a855cb4f92e0183ed24ff69e2308abcdc5cf3f0"
+        "finalDigest" : "71f3266a95a27ec4e324cb9d785699b2c749c2a3f7eb0fdcb98618fadc4bee6f",
+        "initialDigest" : "71f3266a95a27ec4e324cb9d785699b2c749c2a3f7eb0fdcb98618fadc4bee6f"
       },
       "name" : "acceptance-025",
       "seed" : "44"
@@ -3630,8 +3697,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "e4f773c8ccc0c3bc504bf402c3b9e73855b921ec9111652a7a2e8ebf91a7e339",
-        "initialDigest" : "e4f773c8ccc0c3bc504bf402c3b9e73855b921ec9111652a7a2e8ebf91a7e339"
+        "finalDigest" : "9b65a06959bfab9d62251cb1a2de41286c019fc1be88da61e7810e84ab4ee529",
+        "initialDigest" : "9b65a06959bfab9d62251cb1a2de41286c019fc1be88da61e7810e84ab4ee529"
       },
       "name" : "acceptance-026",
       "seed" : "51"
@@ -3798,8 +3865,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "0b0dc77fac0e9503c8c5694937ab1d304d6e3c6a20646e025613eacfbdf5914f",
-        "initialDigest" : "0b0dc77fac0e9503c8c5694937ab1d304d6e3c6a20646e025613eacfbdf5914f"
+        "finalDigest" : "368c09fe388af0e588a6f770f2945d47d7d44c7635fad27a1f954a06f06cb0f1",
+        "initialDigest" : "368c09fe388af0e588a6f770f2945d47d7d44c7635fad27a1f954a06f06cb0f1"
       },
       "name" : "acceptance-027",
       "seed" : "58"
@@ -3966,8 +4033,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f708be10a9957cbd1935eac242a16e038434db10eefbd61c85feaae6dc37117e",
-        "initialDigest" : "f708be10a9957cbd1935eac242a16e038434db10eefbd61c85feaae6dc37117e"
+        "finalDigest" : "abc783cca5a6e69fe82b217b73452dcafa611415cdb216cb20b0bf2d5ed37624",
+        "initialDigest" : "abc783cca5a6e69fe82b217b73452dcafa611415cdb216cb20b0bf2d5ed37624"
       },
       "name" : "acceptance-028",
       "seed" : "65"
@@ -4134,8 +4201,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "0869f465f3cf57578f36f2d40e29ed2c58ee7253abea930cd0a2cf7506cf286b",
-        "initialDigest" : "0869f465f3cf57578f36f2d40e29ed2c58ee7253abea930cd0a2cf7506cf286b"
+        "finalDigest" : "dce5e19b110c01738c712f793636e173ec84284416af737d83fa5d2f07208386",
+        "initialDigest" : "dce5e19b110c01738c712f793636e173ec84284416af737d83fa5d2f07208386"
       },
       "name" : "acceptance-029",
       "seed" : "72"
@@ -4302,8 +4369,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "b24d1c63740fbf225c6336794ed5a7a6f0605738d121420998b0f5413d83d673",
-        "initialDigest" : "b24d1c63740fbf225c6336794ed5a7a6f0605738d121420998b0f5413d83d673"
+        "finalDigest" : "be59cd4b93df270baf1491c300c0468cea7046303b05dab2e57aebb64c5b1945",
+        "initialDigest" : "be59cd4b93df270baf1491c300c0468cea7046303b05dab2e57aebb64c5b1945"
       },
       "name" : "acceptance-030",
       "seed" : "79"
@@ -4363,8 +4430,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "94e6888022b847b47306f70914791e2b50e4a648c971555f765ddf3f20ce4351",
-        "initialDigest" : "513fb7edd9c68d1cd0ac6987e8fe1e40ae7ed078752c4fad122e6d21a576f8ee"
+        "finalDigest" : "b778751fb48824188f577b129bc4c098d4ee7f6466ff95ad8b10df08c690e0cd",
+        "initialDigest" : "85e7d0b9d42a6b96ec5131d3e24ca8a85be1c6147c6be4a40b0e7a80b73a3f13"
       },
       "name" : "acceptance-031",
       "seed" : "86"
@@ -4424,8 +4491,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d421df74cd0d5492f8237a9a844e120fa52750158fbf896276bbb3a17d3b1dcb",
-        "initialDigest" : "9dcf751395bd3e6841c070657d488f3e7384da2520773400d86165240da3f85d"
+        "finalDigest" : "ed8d0934406efeadf0c176da86a929974c1e1aeb91279fbff1aa21c18603ea42",
+        "initialDigest" : "ea96800a0bbf8c66400637799c05ee007ad28937ac6e9b7b05820e79db1fdffa"
       },
       "name" : "acceptance-032",
       "seed" : "93"
@@ -4485,8 +4552,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "9da7ebf6cce571abfc6fa90fc41b72d43081565ecd0e3ae385fece304f14f617",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "acceptance-033",
       "seed" : "0"
@@ -4546,8 +4613,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "939407f8c729d0de39e5ba88454b021a0753e1000cdccd08f8a793a3ce40d915",
-        "initialDigest" : "dae8f6a22f6c2f83c44c1c5da04807163564ae13b29cb285c1aec86aa69b0742"
+        "finalDigest" : "22e53af2a5bb12e3d7b3b49d7c2423dd724f0173f30cd9b837b09416f6a756b9",
+        "initialDigest" : "fad913898c73b427f8b8dedf97aa9b7c93de0a42bd54da928ba8c62f3d28164b"
       },
       "name" : "acceptance-034",
       "seed" : "7"
@@ -4607,8 +4674,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "0b911a758f93402aaba9b3c9757d83647210c4bd069376e7fed94824338bd5ff",
-        "initialDigest" : "de57ddd81d47534a652a78a4b0543360218e3f4934bef4c7e87fe5e795abd624"
+        "finalDigest" : "a34f45aa2ecc5201dcef624de7f2fc2354f74583f21a8c00ac0272ea506e42ac",
+        "initialDigest" : "210b672b52ea77a3484fdedb055ab0e1fc6d3f88ced40f4ed0617daf03aa4dd6"
       },
       "name" : "acceptance-035",
       "seed" : "14"
@@ -4668,8 +4735,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "b5df7aa068ce41e2b88664383d3c1ba5fa45b2b8540f7ea153ff39816ded928f",
-        "initialDigest" : "94752683b8222198d89185426964fc0c64914a6b1eaa3a926fe8e237e0e22018"
+        "finalDigest" : "cecce23a7bf71e99667558647888b78c3db8f9659a44841428f54a243ed523ad",
+        "initialDigest" : "4ec6ebaa4fc226cae2b707c218a32ec31a94e36a2417a03e79515fbccc502dd7"
       },
       "name" : "acceptance-036",
       "seed" : "21"
@@ -4729,8 +4796,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "011368daaf1db188c45536e42f66c65ea34219f416d4c459469b15e3472d4fc8",
-        "initialDigest" : "740bab253365324dfbf27d147fdd2423cb7bc9b5e670cf6b20a845d51775f6a1"
+        "finalDigest" : "eeed626d3e02b57c30d9a33e8b481e44f77987656f62f22a6139b76694fdf2eb",
+        "initialDigest" : "5237904a5cd03022ce0bcee928c26b154dff16592067cdc4255f63ad73d10b72"
       },
       "name" : "acceptance-037",
       "seed" : "28"
@@ -4790,8 +4857,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "e88494044887a9c016ed5633c373441b38c8b20332bda4755c62f18de0f21548",
-        "initialDigest" : "13cc9ba864f14a821046de4fb278621d9555d7ecf67906e58e3014fc94510856"
+        "finalDigest" : "561d9a85f8cace452f419626cdfb5c2ceb3056f626066a7b252f93a363c2c166",
+        "initialDigest" : "88b7ca0956b76aa9fb8b43e347f301ea5abd2249b7be7233ddfd01f5d97ecba1"
       },
       "name" : "acceptance-038",
       "seed" : "35"
@@ -4851,8 +4918,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "e6d507e17f1b7d1a8d847dccf8877a34863ef7fe6c59aa9f8b30a25a19dfada2",
-        "initialDigest" : "184ea5cee5369dd3167267420f743a340ea7de039b78faccf1dd7bd6fccebaed"
+        "finalDigest" : "9b80d3eeea838517904f54022db5abc8b6e3e2a5a7173bfc287a930153f2ecea",
+        "initialDigest" : "9ccd1f7cf87a28c26afd12ddc1dfe46c80cf331f5407d544b4a7319a9ca4ab07"
       },
       "name" : "acceptance-039",
       "seed" : "42"
@@ -4912,8 +4979,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "885967e2e6967e0300cb6bfd3173c9e5ee716135c0a2c2717284639513b48bfc",
-        "initialDigest" : "e2d88c6549a1289e2bec698e784007f509ed204f871ca1a9e2ed816aa69a19cc"
+        "finalDigest" : "198c6b40bad19043932848e13e166242fc513a7521ce7cc857f654ecba2b8e46",
+        "initialDigest" : "0e121a669a2687ec7d1032b5ee5248a1f15631506e05989206641f8421c1e00a"
       },
       "name" : "acceptance-040",
       "seed" : "49"
@@ -4975,8 +5042,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "225b5572298397315232320e8d3f4c8128f478a8416938198995d07396d55657",
-        "initialDigest" : "230aba9bd68568fd716b4b990b5b89678f95cbd642fe46bfa1ce1e64bfd54612",
+        "finalDigest" : "c89d6aa581c3c010fd8b61862e74bbdad2f44301756b849f17cf81059ecaf5f8",
+        "initialDigest" : "8714d2ef8ad854273d4d18d09da1a36eb151d14bb43dd13025d34a497d5380aa",
         "outcome" : "won"
       },
       "name" : "acceptance-041",
@@ -5039,8 +5106,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "3d638d61180789a5f48e00d1b7f8c4c67f625426d84e177c6d90a4fac5d9709a",
-        "initialDigest" : "684f221a14f85ddfc8bf3b5c5534e4c617d71cbdec729325702e08547cc37196",
+        "finalDigest" : "95443a1295687f7508545a49281b6fd027e4e18b77cf520ff9f5c09588c36562",
+        "initialDigest" : "279ea4bb8ba01639a20195dbd940fe43ddcbc3b8d2b73b23cd15e8961c4183d3",
         "outcome" : "won"
       },
       "name" : "acceptance-042",
@@ -5103,8 +5170,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "228de492ee82ec88e7c4788515833d4b73905b11bd1a0e6e65069baa66c0cd01",
-        "initialDigest" : "a8f5c69639ce135f365b07978b5f0f43f6052a587b5b3831c406b6a33eb55a51",
+        "finalDigest" : "89e3cfd3f0904311abe931753bfa206107aa14ec47e839e2525bdb638d860005",
+        "initialDigest" : "6634a312d76fd833e8f5d6aefc3fa85ab71a0eaf14274ce44319ccdaee4fc057",
         "outcome" : "won"
       },
       "name" : "acceptance-043",
@@ -5167,8 +5234,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "718445258f103442ecfa6c9519d3042092d0f7e65889b645b3b8f99f95bfe576",
-        "initialDigest" : "ab6c163cad090918bb53a28cc37bd8ff086715112edcaffedd53e04022acd454",
+        "finalDigest" : "b5892a4907b5b32f199815c49d519332d9bf09305b6266877f786bdddfab71d9",
+        "initialDigest" : "0fb3073228ddc0baf41bfd18042890ead29b317932dcba91846900eca413195c",
         "outcome" : "won"
       },
       "name" : "acceptance-044",
@@ -5242,8 +5309,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "a8f59f3462482242485d9ead5a65907ed00c5ff37723ed25e9757a64880631f0",
-        "initialDigest" : "39697c1c599e324bd2a31e81ef346a3b5a9fa1c01ec9b4eaa20e81606eb5c665",
+        "finalDigest" : "d6a7066e3808368c080e618e36cd76d2f1423a24d8daef1399c752b69b2b48b8",
+        "initialDigest" : "f9356a93f2c3cf27f192b74cbd8ee41c50b7633a5ab5b43f0721d3f926eebeab",
         "outcome" : "won"
       },
       "name" : "acceptance-045",
@@ -5317,8 +5384,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "5b85f1aa257054daa2eb65e6fd8c08cf55aa4a7f97968ad13ed87f7dd86f5372",
-        "initialDigest" : "1116693a1d3a9cffc5ec17835ed5014fd179e65b08e39740fd37383300ad7fc9",
+        "finalDigest" : "2f8a58a73a00184d6b42f1f070be3c3e03bb125c92b7f316eafd861a73fff1b3",
+        "initialDigest" : "b30f38504b507f20e569c5e56b24c7da681a9e7e23095e56e72298c17ff6e0f1",
         "outcome" : "won"
       },
       "name" : "acceptance-046",
@@ -5392,8 +5459,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "df89d22e45e3b75a6c7faaac4cf0f1f82b372daa83d2ea94a8e391514a59b800",
-        "initialDigest" : "f1a3bd882ffdbbda5ea586a107bbbf4537c4164d56a05a4ef46701d959cbf374",
+        "finalDigest" : "f8d2fe6363cd7113a2a462db614cd8221fe438220ad739016ea141dca3a93283",
+        "initialDigest" : "dc87f2e73c9299761ddd89130e9c072b2698f48174aee41a115a5a96783c38ab",
         "outcome" : "won"
       },
       "name" : "acceptance-047",
@@ -5434,8 +5501,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "e48d629d71ee92d06ee6c83db8fa05226f01ef1a2435f9e41432e41b97d32d23",
-        "initialDigest" : "da65cba3abe383485c785e92844a126d6a18e7e9e5f198b1884a5953acc73510",
+        "finalDigest" : "db7919b129bf9dde83f93a83c84f949b465bc3e7d538bfa939561a9c8e13f1ac",
+        "initialDigest" : "652f1b4776963d372cbfe662a1efe9b180002e86f8ea52b2afa8a837afa1ec20",
         "outcome" : "won"
       },
       "name" : "acceptance-048",
@@ -5476,8 +5543,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d32b893815b1b25ad5e105d03e0000980ac1d54a668860e7f7f42ee62ccf896a",
-        "initialDigest" : "366268755515eefbed7528dd9f7b70607334e51100e689baef8b930379ea5336",
+        "finalDigest" : "ff95d79f4fe4a1f0babe144e7bef12ae69c10c670df4331486a0ce321fae2fab",
+        "initialDigest" : "f4985b66070e73392e94a8a30124b89a86fa42cd3bf88562f5dbca7f7c56d596",
         "outcome" : "won"
       },
       "name" : "acceptance-049",
@@ -5518,8 +5585,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f2641a674444feebc46748be6f7f00f7a68e6b2719b5f0a6260f70d518021063",
-        "initialDigest" : "2bd0104df041bf637e6b02c3a66c1d983b0224206985a2028308ea2fc2a13050",
+        "finalDigest" : "653e2241c10384d893272f2b022603a524feebe3f53664ee8966aa968e984c2a",
+        "initialDigest" : "1fe1839c0157f5c12e4ab6d4496a816b25e464aecbe3aa6b0f6d02d55b04fb32",
         "outcome" : "won"
       },
       "name" : "acceptance-050",
@@ -5571,8 +5638,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "93267ffbbe4526e9df5ac9cac03a847271409eeb7674307690d112f0748bd09a",
-        "initialDigest" : "335973a18644b35f2eb549d9693705650917acd3221205cf804a9b70a4f7521f"
+        "finalDigest" : "7233b46bdd2db610d9cc2a381451aa77e52ab1b83a0c6ed28e1e08f91c8c39aa",
+        "initialDigest" : "0dc42b307f14a018b14d053ea0479bb0c461fa749fb909b6b2a743d8aadaa7b2"
       },
       "name" : "acceptance-051",
       "seed" : "26"
@@ -5601,8 +5668,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "5455e43325c08c08ceb31ae4dbfaebd03a228e48698fa5e86cdcdf31c857e7fc",
-        "initialDigest" : "5455e43325c08c08ceb31ae4dbfaebd03a228e48698fa5e86cdcdf31c857e7fc"
+        "finalDigest" : "01ca6e43504c6b9761dcdcc6f0b85bc04ad548e15285a37a94f739e27da5c2fd",
+        "initialDigest" : "01ca6e43504c6b9761dcdcc6f0b85bc04ad548e15285a37a94f739e27da5c2fd"
       },
       "name" : "acceptance-052",
       "seed" : "33"
@@ -5631,8 +5698,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "66d2e6b50f0d22c910449b95636056aaa40f5d13129f72fbc4c9584f7a84d949",
-        "initialDigest" : "66d2e6b50f0d22c910449b95636056aaa40f5d13129f72fbc4c9584f7a84d949"
+        "finalDigest" : "6ecbdc9eedc82c64d8332c4ada4bc0edc9c62957b4a104c7b39cd88fa0308541",
+        "initialDigest" : "6ecbdc9eedc82c64d8332c4ada4bc0edc9c62957b4a104c7b39cd88fa0308541"
       },
       "name" : "acceptance-053",
       "seed" : "40"
@@ -5661,8 +5728,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d384418321e3df9fb49c9fc83a5be011cbfa3e2019444d7be8c9297332732497",
-        "initialDigest" : "d384418321e3df9fb49c9fc83a5be011cbfa3e2019444d7be8c9297332732497"
+        "finalDigest" : "5f4d1f05aa23475144c60410ffa3b485442b6fe9dc99436f8d9b2efbd579e9f1",
+        "initialDigest" : "5f4d1f05aa23475144c60410ffa3b485442b6fe9dc99436f8d9b2efbd579e9f1"
       },
       "name" : "acceptance-054",
       "seed" : "47"
@@ -5702,8 +5769,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "22ccf467fee850dbfae56aee13bb2461ad2711a27a611ef3e5464b998751784c",
-        "initialDigest" : "ea68a3322be5e1f7695283dddb140172ace24a05c30e5534d085e520fee31f13"
+        "finalDigest" : "599a55b72e62cb999801764c4498a67be62f08b5dbbb6b4f730a9779871d362c",
+        "initialDigest" : "0cba2bb00dc70828ae2434398ce20ab7f38e54c513a9d64c62a8196cd4834208"
       },
       "name" : "acceptance-055",
       "seed" : "54"
@@ -5754,8 +5821,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c7afc14423a026745418c9d3072f576e728bb13b059b713330deb9ede739afc0",
-        "initialDigest" : "4091b9aff012e7063c028a30795ef8357b83961b5fa3382d66dea3964901c8e5"
+        "finalDigest" : "323b2f600216f8561ffe11272fa056f474863f14a10fe0926feabd9b1a9f40c4",
+        "initialDigest" : "93a6273122ad5615ea186c5fc95ae914c645f5ff7cd88503dcb9d61f139aa5e6"
       },
       "name" : "acceptance-056",
       "seed" : "61"
@@ -5784,8 +5851,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "5b18c72e09e85668f492e538f9e6997a87d451554c03489226b2d35899f688fc",
-        "initialDigest" : "5b18c72e09e85668f492e538f9e6997a87d451554c03489226b2d35899f688fc"
+        "finalDigest" : "338bd921416b5b314ae7d19ce7903e8a27f33999552de338352de039a091a5d9",
+        "initialDigest" : "338bd921416b5b314ae7d19ce7903e8a27f33999552de338352de039a091a5d9"
       },
       "name" : "acceptance-057",
       "seed" : "68"
@@ -5814,8 +5881,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "a0b7fc32503d10718812bb7e8783fef8c45aa5c7a9e5eb808ed9569412768524",
-        "initialDigest" : "a0b7fc32503d10718812bb7e8783fef8c45aa5c7a9e5eb808ed9569412768524"
+        "finalDigest" : "3e877a06f3bffaa869e7a708b944a9c31a8db02c1946c0d776b7a992adfe5bf2",
+        "initialDigest" : "3e877a06f3bffaa869e7a708b944a9c31a8db02c1946c0d776b7a992adfe5bf2"
       },
       "name" : "acceptance-058",
       "seed" : "75"
@@ -5844,8 +5911,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "5b7b23760e8a457af1088ad64450426fd68b501b8b1712245411eb9853acf468",
-        "initialDigest" : "5b7b23760e8a457af1088ad64450426fd68b501b8b1712245411eb9853acf468"
+        "finalDigest" : "35cf6b8322d5e3fa30a60824c1e8df4b1179b4f14fdd1786d08458c46d302635",
+        "initialDigest" : "35cf6b8322d5e3fa30a60824c1e8df4b1179b4f14fdd1786d08458c46d302635"
       },
       "name" : "acceptance-059",
       "seed" : "82"
@@ -5874,8 +5941,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "cdd7100e3c66717460aa2d1266f3119e5ac087c2dde3ee933fdfe79337bd0029",
-        "initialDigest" : "cdd7100e3c66717460aa2d1266f3119e5ac087c2dde3ee933fdfe79337bd0029"
+        "finalDigest" : "1d906bc047ddb8ad9376ec6792512ef0f657b980d25940389abd025908b450ea",
+        "initialDigest" : "1d906bc047ddb8ad9376ec6792512ef0f657b980d25940389abd025908b450ea"
       },
       "name" : "acceptance-060",
       "seed" : "89"
@@ -5979,8 +6046,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "65ce3e07271c5c29b5e2ef7db09fd85447721d3914c59ecb1f66c082ab56a9ad",
-        "initialDigest" : "72b614d7e4458548829a9a0e7d7232810841245df47ccdfaa73179dd410105d4",
+        "finalDigest" : "c2221b02432b4f3f697550611c4b678750f746eef08071fdddbd982e867843df",
+        "initialDigest" : "05f8139eab26a50a0c0ce37027ed8d2aef4e1c7c53d37a60fada08f6ea1af089",
         "outcome" : "won"
       },
       "name" : "acceptance-061",
@@ -6052,8 +6119,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "97efffd17e93aac9e43d7fc926b2ce653bfce83067765eb496b98757ac866871",
-        "initialDigest" : "2613c691bb191d3d7c64306b0b5b1962495a2461846c381712dcea923edc5e21",
+        "finalDigest" : "de2776353c9863ffb1949001b35a299896cc945644779a665b0ca9f093769dd2",
+        "initialDigest" : "10091e9d315c50fed294878cec70b2f5e167d76d97166035a256cb54736669e4",
         "outcome" : "won"
       },
       "name" : "acceptance-062",
@@ -6125,8 +6192,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "f156678890de3964d0b6d15104a70b363c2201de78f1dd3819757d35055760f7",
-        "initialDigest" : "ad6bdfc1176fa2c42f17cd0770d0480671c53bff18b3f70846af4f871b862c30",
+        "finalDigest" : "8a5398f750ac87b70f97019b0f62921a22b132420818be10b5f1db5a19a87abd",
+        "initialDigest" : "e88ecc56e6fda13b5d4d6e1f8a4b7dc952c2ca3469fe3967f3265723d129329a",
         "outcome" : "won"
       },
       "name" : "acceptance-063",
@@ -6198,8 +6265,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "fdd9895e7eb5976aebfd08471ecd01db818d84f3abb3d1498881211d9e6300cd",
-        "initialDigest" : "528cd29bf8c6cd23cc0a7a79b5d29f564ebea41108612029d84541eaa20fea52",
+        "finalDigest" : "c390c45bc1fd6b681f8ab9ccf1c87cce3194ebefe08229ebf6a3d280e6bb42f1",
+        "initialDigest" : "164cef67532f04eeb77b376c5b9328362097975ab17307ba007e6eef1b394cfe",
         "outcome" : "won"
       },
       "name" : "acceptance-064",
@@ -6282,8 +6349,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "08e6e0fff7b161160ccf6a9ed942d252f15beab41db6e84b7161ddb03bf851bb",
-        "initialDigest" : "80bd4687cd8ea2f374c7b66ca4b2f223f7ed8aedc69024aee38e86d19694560a",
+        "finalDigest" : "206854ced44f311c5da875dd9c6a430c88cce31dcda506bab8297c479eeb9190",
+        "initialDigest" : "d76acb153ce2fffd9101ca3b52e8617ab7fa272eb8f4333e92e99be482383815",
         "outcome" : "won"
       },
       "name" : "acceptance-065",
@@ -6366,8 +6433,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "50711d041a5051df9715f6c1bcf4d894c691917720aa976faed33cefac755d9b",
-        "initialDigest" : "59360a2b3de2db7de60b14ae810856df41f381ef7394d6a86a8e850b9807c4b0",
+        "finalDigest" : "be31409ba4dfec4b5e398ca5292fc9951c3c0a6c9b9de353a6580dde9f58ddc6",
+        "initialDigest" : "d57fb45890c24051c90fcc91ee220dd668f01b2ffd942c3d5104c323c6dafc3e",
         "outcome" : "won"
       },
       "name" : "acceptance-066",
@@ -6450,8 +6517,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "9b1b57d0f26d02887b16826063fb406339b4dcd7e25208eb8d18701a8d0febef",
-        "initialDigest" : "c4f21b5bf7ea46fbd377c02cd013fc67ba75fa036331088df046e41f658c1b6f",
+        "finalDigest" : "17d06978194be5414260bbf59c22d4c1926c88778d1282a70bf4c98fe7cf6fd8",
+        "initialDigest" : "e52e12c91f31eebd620a61f7564cc5dfcc1308e065398a2e71bba8d121fe824c",
         "outcome" : "won"
       },
       "name" : "acceptance-067",
@@ -6545,8 +6612,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "eab111ddb192d6d700599df50e72d34808ac6b06d74f7729bf4e6cceb1a701f7",
-        "initialDigest" : "d75f259eb5ef26da9a0ab913a068b82ffa242193ecc0bfdd67e9e2e5a57ecd03",
+        "finalDigest" : "654dc6605a05addf6e6572174d4a438a0aa7eb674ffdacc43beca6a5831a8ced",
+        "initialDigest" : "2a84979f7656b01f6bf713f7565a227dffeb20be3e5d9c97d8329e66ab7f264b",
         "outcome" : "won"
       },
       "name" : "acceptance-068",
@@ -6640,8 +6707,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "63f47a4bcc9ece68a7d746e6f1894d8c74d2f52b2086e8bc827271c21196d3c8",
-        "initialDigest" : "f4595556965676ae27ddbbf7a9d9dc496af92e50f91e699be19716a2988bfc56",
+        "finalDigest" : "a0ce4a0aa2f46f2aa64b8f0a6fc3d4706bdc234241bf588422d109376866b0b6",
+        "initialDigest" : "0c5396891771f9de4eadf8e635a311c032815b324ffa22e098e8153d6f32258f",
         "outcome" : "won"
       },
       "name" : "acceptance-069",
@@ -6735,8 +6802,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "0fd9df93c65c577a5117c528aedb832a09d1b796d42e74b603d4c9cee4f64085",
-        "initialDigest" : "4ec3c208dc77910fb29b8cdb16d0dd952de769867196194c26636f2071320f48",
+        "finalDigest" : "eb59958242502f1df98fff02fc6224d1ea511ba80da3d1c7f950176a6216e7a2",
+        "initialDigest" : "14d04b42c96e5debcbae8d2105d182b56f0ba7783a7a687cd5ac1c0b15f058a7",
         "outcome" : "won"
       },
       "name" : "acceptance-070",
@@ -6830,8 +6897,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "4a38f354788a524c3a9188c5590d10458440744637644871656b39fdbd169195",
-        "initialDigest" : "475fe18b1d01b97bb95fe0def074bd8bf25b8ef0f0f333cf8f2de083fbc6b8f7"
+        "finalDigest" : "8c14a82427403d307b33dec71639eac54ba9e412c4c05866dcaa30826069fe60",
+        "initialDigest" : "fafa7b613ae31f9a26932f72b2102ae0b93d5cc65c517b6d171bf2fb85bdf4b3"
       },
       "name" : "acceptance-071",
       "seed" : "66"
@@ -6924,8 +6991,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "4ac12f633d30c4346c0d09031f67031b7078096a7575a886ad2dca61aa8db289",
-        "initialDigest" : "011440b99b1442bb5cdc4da8d807b164a53fed6ea04cc934d5dab6ff75954353"
+        "finalDigest" : "b8f51151b2ef4df00440223363799558623b29be05ae30b71acccfc67b1268dc",
+        "initialDigest" : "dd001ca68213ac95fa98d024069b46fe9d06858f878d58e0aac603055edf9170"
       },
       "name" : "acceptance-072",
       "seed" : "73"
@@ -7029,8 +7096,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "456906c3f4b6c3b32c2dea39f350ae15d0f05844b2b71d7af0b963bd2e8eb70a",
-        "initialDigest" : "b6fac2592efbf1341b653b5df652bb3196f47c0047cb0e968532e4f3e29e846c"
+        "finalDigest" : "37f498a9f3f303e6c3d774b37ad0db5126579fcfb9987b2993f00d9c88bf5020",
+        "initialDigest" : "536258eb31c2a5d312fe2a1102b4838c7b1d7273c5057084492dddb9a8580308"
       },
       "name" : "acceptance-073",
       "seed" : "80"
@@ -7134,8 +7201,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "9b57c38c83c77ef3c907cf12a6197e446b3292ad257f9981f69a6f837d4f3a20",
-        "initialDigest" : "7ecfb68297e431527300a3b8effc341547a323cde8f4358f618598cfcf2a5d46"
+        "finalDigest" : "dadf59b969afd5035fbb2dac93223477d7154539ffdf7245e2c43ff682618049",
+        "initialDigest" : "be8802aa579b622c882909b480a125fd7262bd10436375232d34c50d965ec17d"
       },
       "name" : "acceptance-074",
       "seed" : "87"
@@ -7239,8 +7306,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d9a5a7ec291d17fd3b3c68d9e7941179d4e75f9f1ba41211d8aee4ffc5df509d",
-        "initialDigest" : "bfb27f9597985226b66d60570daf8349f9b7d0f9efd77d25fce4c0ee6e1e0b5f"
+        "finalDigest" : "91de7920886746fa03817c955c4c7c86684ba9da723d1dc6b0675077007622f2",
+        "initialDigest" : "94d981cb1310f5f9aeb3b1590cb7328b2f39580c5906f1a835a8d27b15c456d9"
       },
       "name" : "acceptance-075",
       "seed" : "94"
@@ -7311,8 +7378,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d32e6f4dc32492f3e2af774dc46490591f64ff5a04467b7bc6b305c0462eef69",
-        "initialDigest" : "a583b87f5d7f5ef6bc3b2e52a3fa4c2b3ff82ab531b260084261f4bdaad9be8b"
+        "finalDigest" : "c04da51e49f0920360bf9929c44ab2348aae2dfb5f4a442235f005d3fbe0f24a",
+        "initialDigest" : "ce86d5dabe7366dc6ecba960994cf5837d5a8197a20c285c5aa0df856380391d"
       },
       "name" : "acceptance-076",
       "seed" : "1"
@@ -7383,8 +7450,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "94490e4c2e47e7a1420f521fa2c12c6eaf27bb8e49e03f74e251be149a2546f5",
-        "initialDigest" : "7520ef3640a13cb2c8d90931e6245873ecec02733cd90ef25f3085ab44cfc401"
+        "finalDigest" : "985cf61c9b34e2e1b2ccc56ae975dcebd81911c6b9e8bbcefef7be9457555710",
+        "initialDigest" : "8681c92da6c652ecb7366c7d5702c9beeb8b0e59e53860145ed9e70356ce797d"
       },
       "name" : "acceptance-077",
       "seed" : "8"
@@ -7455,8 +7522,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "57979f8d7b970efc28aab3761d9ead5fb48d0853f1eee80d88ad8e5f00119ab5",
-        "initialDigest" : "6c40fab436e9bf08a8dd76ca4a388bec98997e0dfd6fda79588647f629d2eddb"
+        "finalDigest" : "e9af5593a4c06927180dc8f3a1cd004b0b4ad7e0d30edda583d7140733e25626",
+        "initialDigest" : "9a2a1919af409dcaf0db3340e815f0f3dc3272c10a9ab0b7e3958fc3892a8d83"
       },
       "name" : "acceptance-078",
       "seed" : "15"
@@ -7538,8 +7605,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "d5e48501db25214e895f291bd5e3f3b0eda15e5b090498c9c01a3950fc424402",
-        "initialDigest" : "ae3bd2c6d72379e02542d08a174aad9fc2a3a2e6972333419540a5b50ce7ff8f"
+        "finalDigest" : "e824ca2297ea5bc51a61c3eabbf6f1bf345fe5f7bba42d870457b2ecadfbe39a",
+        "initialDigest" : "d92a07895de8d2ec9074f8b1d038c159b694a41bf7a75593252c697efcb2603b"
       },
       "name" : "acceptance-079",
       "seed" : "22"
@@ -7621,8 +7688,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "7bb2e913f2f6b2d2a49b524fc2d19020753ac8b7c21256254f1f9d30ff36aeee",
-        "initialDigest" : "9b539e3509b2ff3e32615b2c6c9ee4a63fdc48e85b5ff05ee0c20c95a0af781c"
+        "finalDigest" : "3617abe43622c73271b71e176771942164d75a66bf1e0f9fc32cef080e3d65df",
+        "initialDigest" : "6eee7302949378ccad9d1487909c5a412290c4150f31b27e6980fd8f9eebf0e0"
       },
       "name" : "acceptance-080",
       "seed" : "29"
@@ -7652,8 +7719,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "3e16127f175398eb1672fb7c93fa3e9ca6ce8e18d5efeb83faeb68bbf0aafbb9",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "finalDigest" : "3d6c204111a3639b754c8d2cf4911dbdb0571b4c14fb3f21e13eafac82203889",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100",
         "outcome" : "won"
       },
       "name" : "fixture-level-1-solved",
@@ -7673,8 +7740,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "eb64272144ba782b82d00c09bb813fda7866c4c19471160b0336e512f1db967e",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d",
+        "finalDigest" : "b2d089eaada8f22c87475d7666b0298f06308c34e9f38ed654d37c44b70c5cc0",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100",
         "outcome" : "failed"
       },
       "name" : "fixture-run-fails",
@@ -7715,8 +7782,8 @@
         }
       ],
       "expect" : {
-        "finalDigest" : "c0b5c9dd207c0a000b987ea15a8cc03dd37022fb17ea3a31956ed23234ef06cd",
-        "initialDigest" : "3ab9f49aae86e10f581c8822c3a7b4b164010327e0f9c089c2cff1ef9cb5045d"
+        "finalDigest" : "9da7ebf6cce571abfc6fa90fc41b72d43081565ecd0e3ae385fece304f14f617",
+        "initialDigest" : "2f147fc713237bb5c397e5936a9267605c6f590415b7497661146a4e37bd3100"
       },
       "name" : "fixture-undo-redo",
       "seed" : "0"

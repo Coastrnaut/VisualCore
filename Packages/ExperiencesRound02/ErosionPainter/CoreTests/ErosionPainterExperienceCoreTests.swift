@@ -13,7 +13,10 @@
 // 080 and three fixtures) valid, equal to the committed `scenario-manifest.json` (`UPDATE_SCENARIO_MANIFEST=1` rewrites
 // it) and its digests, results and outcomes equal to what `ExperienceEngine` gives, every acceptance row ending in the
 // state of its family. Host-run (`swift test`); explicit types, plain loops (CI type-check rule). Modelled on
-// `MyceliumArchitectExperienceCoreTests` (feature 513).
+// `MyceliumArchitectExperienceCoreTests` (feature 513). Feature 525 (R02-G23-05) T-R02G2305-004 (clarification
+// Q5): schema 2 `{level, mode, progress, records, tutorial}` and digest v2, fifteen controls, `level.next` to the next
+// open level (no wrap; `r02-g23.locked` when none); the progression itself is tested in
+// `ErosionPainterProgressionCoreTests`.
 import Foundation
 @testable import ErosionPainterCore
 import Testing
@@ -73,14 +76,15 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
     /// The values of `cell`.
     static func values(_ cell: Cell) -> [Double] { [Double(cell.column), Double(cell.row)] }
 
-    @Test func theTenControlsAreDeclaredWithTheirRanges() {
+    @Test func theFifteenControlsAreDeclaredWithTheirRanges() {
         var ids: [String] = []
         for control in Core.controls { ids.append(control.id) }
-        #expect(ids == Core.actionIDs && ids.count == 10)
+        #expect(ids == Core.actionIDs && ids.count == 15)
         #expect(ids == ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear", "erosion.run",
-                        "play.undo", "play.redo", "level.next", "erosion.show"])
-        #expect(Core.experienceID == "r02-g23.erosion-painter" && Core.schemaVersion == 1)
-        #expect(Core.digestDomain == "r02-g23.erosion-painter.v1")
+                        "play.undo", "play.redo", "level.next", "erosion.show", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
+        #expect(Core.experienceID == "r02-g23.erosion-painter" && Core.schemaVersion == 2)
+        #expect(Core.digestDomain == "r02-g23.erosion-painter.v2")
         #expect(ErosionPainterExperienceRule.notWhole == "r02-g23.not-whole")
         #expect(ErosionPainterExperienceRule.epoch == "r02-g23.epoch")
         #expect(Core.cellRange == 0...15 && Core.epochRange == 0...32)
@@ -90,6 +94,10 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
                 #expect(control.ranges == [0...15, 0...15], "\(control.id)")
             case "erosion.show":
                 #expect(control.ranges == [0...32], "\(control.id)")
+            case "level.select":
+                #expect(control.ranges == [1...100], "\(control.id)")
+            case "mode.daily":
+                #expect(control.ranges == [1...9999, 1...12, 1...31], "\(control.id)")
             default:
                 #expect(control.ranges.isEmpty, "\(control.id)")
             }
@@ -196,12 +204,11 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
         #expect(planned.shownEpoch == planned.play.report.epochs.count, "the run shows the epochs run again")
         planned = Self.accepted(planned, "erosion.show", [1])
         #expect(planned.shownEpoch == 1)
-        // The next level, a fresh play; 100 wraps to 1.
+        // The next level (opened by the campaign win), a fresh play; since feature 525 no wrap from 100 to 1.
         let next: Core = Self.accepted(planned, "level.next")
         #expect(next.levelNumber == 2 && next.play.actionsSpent == 0 && next.play.stage == .playing)
         #expect(next.shownEpoch == next.play.report.epochs.count && next.outcome == nil)
-        let last: Core = Self.accepted(try Self.core(100), "level.next")
-        #expect(last.levelNumber == 1 && last.play == opening.play)
+        #expect(try Self.code(try Self.core(100), "level.next") == "action.rule.r02-g23.locked")
         // A reset returns to the opening with the epochs run shown.
         var reset: Core = Self.accepted(next, "erosion.show", [0])
         reset.reset()
@@ -434,6 +441,10 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
         #expect(high.shownHeight(Cell(column: -1, row: 0)) == nil)
     }
 
+    /// The fields of a schema-2 payload after its level number: campaign mode, level 1 open, no records (feature 525).
+    static let restOfPayload: String = ",\"mode\":{\"mode\":\"campaign\"},"
+        + "\"progress\":{\"frontier\":1,\"solved\":[]},\"records\":[]}"
+
     @Test func theSnapshotRoundTripsAndDamagedPayloadsAreRefused() throws {
         let opening: Core = try Self.core(1)
         let sites: [Cell] = try #require(opening.play.level.rainSites)
@@ -444,7 +455,7 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
         core = Self.accepted(core, "erosion.show", [0])
         let payload: Data = try core.snapshotPayload()
         let object: [String: Any] = try #require(try JSONSerialization.jsonObject(with: payload) as? [String: Any])
-        #expect(Set(object.keys) == ["level", "records"])
+        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "tutorial"])
         let restored: Core = try Core.restore(payload: payload, seed: Self.seed)
         let restoredDigest: String = try digest(of: restored)
         let savedDigest: String = try digest(of: core)
@@ -463,10 +474,10 @@ private let builtManifest: ScenarioManifest = ErosionPainterExperienceCore.manif
             _ = try Core.restore(payload: Data("not json".utf8), seed: 0)
         }
         #expect(throws: ErosionPainterRestoreRefusal.levelNumber(0)) {
-            _ = try Core.restore(payload: Data("{\"level\":0,\"records\":[]}".utf8), seed: 0)
+            _ = try Core.restore(payload: Data(("{\"level\":0" + Self.restOfPayload).utf8), seed: 0)
         }
         #expect(throws: ErosionPainterRestoreRefusal.levelNumber(101)) {
-            _ = try Core.restore(payload: Data("{\"level\":101,\"records\":[]}".utf8), seed: 0)
+            _ = try Core.restore(payload: Data(("{\"level\":101" + Self.restOfPayload).utf8), seed: 0)
         }
         var moved: [String: Any] = object
         moved["level"] = 2

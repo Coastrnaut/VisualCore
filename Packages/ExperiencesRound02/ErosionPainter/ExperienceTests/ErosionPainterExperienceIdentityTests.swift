@@ -8,7 +8,9 @@
 // scene (`motion` 0) and Reduce Flashing caps the glow; the presenter declares its two frame probes (the lower backdrop
 // corners) once a frame was drawn; the feature's seed 2_523 opens level 24 with the epochs run shown; the panel's
 // cursor and epoch stay inside the level's ranges; and a refused action is named in words with or without the engine's
-// `action.rule.` prefix. iOS only, as the target.
+// `action.rule.` prefix. iOS only, as the target. Feature 525 (R02-G23-05) T-R02G2305-004 (clarification Q5):
+// fifteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added)
+// and schema 2.
 #if os(iOS)
 import ErosionPainterCore
 @testable import ErosionPainterExperience
@@ -26,11 +28,12 @@ import VisualCoreExperienceHost
         #expect(ErosionPainterExperienceCore.experienceID == "r02-g23.erosion-painter")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 1, three tiers, the five-colour palette.
+    /// The registration's content facts: 100 certified levels, schema 2 (feature 525), three tiers, the five-colour
+    /// palette.
     @Test func theRegistrationFactsHold() {
         #expect(ErosionPainterExperienceCore.levelNumbers == 1...100)
         #expect(ErosionPainterExperienceCore.certifiedCandidates.count == 100)
-        #expect(ErosionPainterExperienceCore.schemaVersion == 1)
+        #expect(ErosionPainterExperienceCore.schemaVersion == 2)
         var names: [String] = []
         for level in ErosionPainterExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -44,7 +47,8 @@ import VisualCoreExperienceHost
         for control in ErosionPainterExperienceCore.controls { ids.append(control.id) }
         #expect(ids == ErosionPainterExperienceCore.actionIDs)
         #expect(ids == ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear", "erosion.run",
-                        "play.undo", "play.redo", "level.next", "erosion.show"])
+                        "play.undo", "play.redo", "level.next", "erosion.show", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
     }
 
     /// The presenter's quality levels are as many as the Core's `qualityTiers` and equal the names of its
