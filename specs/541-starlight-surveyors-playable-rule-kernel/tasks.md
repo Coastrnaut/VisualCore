@@ -137,3 +137,12 @@ against the play contract in contracts/api.md; shared files (package, ci.yml, er
 with the lead. Agents may draft in isolated copies before 001 (new files only). MVP: Story 1. Requirement coverage:
 FR-001, 009, 013 → 002; FR-002, 003, 004, 005, 014 → 002, 003; FR-006, 007, 008 → 004; FR-011 → 002, 004; FR-010 →
 005; FR-012 → 006; SC-001 → 002, 004; SC-002 → 004; SC-003 → 003; SC-004 → 003, 004; SC-005 → 002; SC-006 → 007 … 011.
+
+## Phase 7: Convergence
+
+- [X] T-R02G2501-013 List in `specs/541-starlight-surveyors-playable-rule-kernel/contracts/api.md`, each with its — Verified 2026-11-29: contracts/api.md lists every public name beyond the contract with its reason (a scripted comparison of the public declarations of Core/*.swift against the contract text found no other); validate_docs PASS
+  reason, the public names the implementation added beyond the contract (the `StarlightSurveyorsLevel` range
+  constants, `StarlightSurveyorsPose.stepsPerTurn`, `angles` and `tilts`, the memberwise initializers of
+  `StarlightSurveyorsCamera`, `PairReport`, `Glare`, `CheckpointReport` and `Report`, `StarlightSurveyorsFraction`'s
+  reducing Codable conformance and `StarlightSurveyorsRecord.init(schema:levelSeed:index:kind:action:previous:next:)`)
+  per plan: contract rule (partial)

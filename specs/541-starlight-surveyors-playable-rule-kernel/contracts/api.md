@@ -153,3 +153,19 @@ The `start` parameter of the initializer is a tuple so the starting zoom is give
 `StarlightSurveyorsPose` whose zoom equals `zoom`. Public names beyond this contract, if the implementation needs them
 (range constants such as `StarlightSurveyorsLevel.budgets`, `nears`, `zoomSettings`, memberwise initializers of the
 report types for tests and the adapter), are added in the task that introduces them with a reason, as feature 531 did.
+
+## Public names added beyond the contract (feature 541, T-R02G2501-002 … 005; listed by T-R02G2501-013)
+
+- `StarlightSurveyorsLevel.difficulties`, `starCounts`, `designatedCounts`, `brightCounts`, `coordinates`,
+  `lensCounts`, `lensCentres`, `lensRadii`, `nears`, `zoomSettings`, `zoomCounts`, `turnableCounts`,
+  `checkpointCounts`, `pairCounts`, `budgets` (ranges, `ClosedRange<Int>` or `[Int]`): the initializer's limits, read
+  by the tests, fixtures and the later generator so that no range is restated.
+- `StarlightSurveyorsPose.stepsPerTurn` (72), `angles` (0 … 71) and `tilts` (−17 … 17): the pose bounds, read by the
+  play and the puzzle so both turn and refuse at the same limits.
+- Memberwise `public init` of `StarlightSurveyorsCamera`, `StarlightSurveyorsPairReport`, `StarlightSurveyorsGlare`,
+  `StarlightSurveyorsCheckpointReport` and `StarlightSurveyorsReport`: so the R02-F23 adapter, the later renderer
+  (R02-G25-03) and the tests can build expected values.
+- `StarlightSurveyorsFraction`'s own `Codable` (`init(from:)`, `encode(to:)`): reduces on decode and refuses a zero
+  denominator, so a stored fraction is always in lowest terms.
+- `StarlightSurveyorsRecord.init(schema:levelSeed:index:kind:action:previous:next:)`: the play builds its records with
+  it and the replay and tamper tests construct edited records, as feature 531's record does.
