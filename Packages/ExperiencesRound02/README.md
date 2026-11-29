@@ -1160,5 +1160,7 @@ Feature 533 (R02-G24-03) adds the hero renderer: the adapter, scene snapshot, sl
 GLSL programs, three quality tiers, the iOS experience `CrystalQuarryExperience` (presenter, slab scene, panel) and
 the candidate registration in the one app. Feature 534 (R02-G24-04) adds the touch controls: an analytic picker,
 cleavage strokes classified in lattice coordinates with ghost fractures, lift taps and presses with ghost outlines,
-inspection, a bounded view orbit and the presenter wiring.
+inspection, a bounded view orbit and the presenter wiring. Feature 535 (R02-G24-05) adds teaching and progression:
+the tutorial, three-level hints from the witness or a bounded search, failure explanations, stars, daily and practice
+modes, and snapshot schema 2.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

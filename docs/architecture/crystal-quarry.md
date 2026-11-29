@@ -108,3 +108,24 @@ presentation of later features.
   Unlift, Commit, Undo, Redo, Next level, Inspect at cursor, Inspect: none, Reset view), and all 100 certified levels
   are won through it. Preview, inspection and orbit are presentation state, never in the digest; the snapshot schema
   stays 1. Refusals are logged with their reason code and the level number.
+
+## Teaching and progression (feature 535, R02-G24-05)
+
+- **Tutorial.** Levels 1 … 3 open with a three-step tutorial in plain panel text — cleave, lift, recover — advanced by
+  the first accepted split or lift, a second accepted split or lift in the opening, or the level's end; selecting,
+  rotating, taking back, undo and redo never move it, and "Dismiss tutorial" ends it.
+- **Hints.** "Hint" reveals three levels: the kind of step, then the direction and quarter of the slab, then the exact
+  plane and piece in the level's words. While the plan follows the certified witness the hint is its next move (a plane
+  selection first when the split needs one); otherwise a breadth-first search of at most two actions over the puzzle's
+  moves, judged by the kernel and bounded at 2,000 plans, finds the first win or says so. The search runs off the main
+  actor and a stale search never owns the hint.
+- **Failure explanation.** A failed commit is explained in the kernel's own words (energy, a cleaved or carried
+  critical gem, an unsupported piece, a buried target) followed by "Undo the last action or retry the level."
+- **Progress.** Level 1 is open; a campaign win opens the next level. Stars count accepted split and lift records,
+  undone ones included: 3 at the certified length (2, 2, 3, 3 or 4 by band), 2 within two more, else 1; the best result
+  is kept. A daily level is (days from 2026-01-01 × 3) mod 100 + 1 and plays even while locked; practice raises the
+  budget to 24 on a copy of the level and awards nothing. `level.next` goes to the next open level and no longer wraps
+  from 100. Locked levels and impossible dates are refused as `r02-g24.locked` and `r02-g24.date`.
+- **Versioning.** The snapshot is schema 2 `{level, mode, progress, records, tutorial}` with digest domain
+  `r02-g24.crystal-quarry.v2` over level, play fingerprint, progress and mode; a schema-1 snapshot migrates to levels 1
+  … its level open, campaign mode and the level's first tutorial step. The panel has 15 controls.
