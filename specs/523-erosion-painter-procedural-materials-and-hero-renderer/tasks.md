@@ -34,7 +34,7 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
   streaks by flow, sediment, ridges, basin, outlets, clouds, canyon ghost, sky, gauges, materials in uv, CPU reference
   points) with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterSceneGeometryTests.swift`
   (finiteness and bounds for extreme levels, order, reference agreement, aspect 0.4 … 2.5 margins); `--name host-2`
-- [ ] T-R02G2303-004 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterShaders.swift` (agent B: GLSL ES 3.00
+- [X] T-R02G2303-004 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterShaders.swift` (agent B: GLSL ES 3.00 — Verified 2026-11-28: run-check R02-G23-03/host-4 exit=0 (18 shader-source + 18 geometry tests; host-3 exit=1 was the valued-flag list before the stream conventions were reconciled with the geometry: wall/skirt t in the value, pips, pool and ridge crest valued)
   board and glow programs, at most 16 vec4 uniforms, no samplers, bounded loops, fixed hash, palette equal to Swift)
   with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterShaderSourceTests.swift`; `--name host-3`
 - [ ] T-R02G2303-005 [US1] [US3] Add the `ErosionPainterExperienceTests` target to `Package.swift`; create the iOS experience `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterExperience.swift`,
