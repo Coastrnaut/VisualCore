@@ -79,6 +79,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterExperienceCoreTests.swift`, `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterViewOrbitTests.swift`,
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPanelWinTests.swift`,
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterExperienceIdentityTests.swift` (control list) and
+  `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterGestureControllerTests.swift`,
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterGestureWiringTests.swift` where they assert them — the preview test's and the
   wiring test's `level.next` on a fresh opening now first win the level's certified plan and the run (an unwon level
   opens nothing, so `level.next` would be refused `r02-g23.locked`); update `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterScenarios.swift` (`nextLevel` without wrap; as feature

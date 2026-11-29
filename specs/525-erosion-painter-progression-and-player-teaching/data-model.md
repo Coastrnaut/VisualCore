@@ -2,7 +2,7 @@
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `ErosionPainterHintPlan` | actions (raise, lower, spillway, rain, clearRain) | the first is the hint; the witness's remaining actions while on its way, else a shortest winning completion within min(actions left, 2); empty when the current arrangement already wins; nil when none fits the actions left or 2,000 arrangements would be exceeded |
+| `ErosionPainterHintPlan` | actions (raise, lower, spillway, rain, clearRain) | the first is the hint; the witness's remaining actions while the arrangement equals a prefix of the witness (edits summed per cell), else a shortest winning completion within min(actions left, 2); empty when the current arrangement already wins; nil when none fits the actions left or 2,000 arrangements would be exceeded |
 | `ErosionPainterHint` | level 1 … 3, kind (raise, lower, spillway, rain, clearRain, run, stuck, retry), action, text | won, loading, tutorial, paused: none; failed: retry text; never changes the state; resets to level 1 after any change of the play |
 | `ErosionPainterFailureExplanation` | failure, text | the level's failure words (flood, ridge, drainage, depth), first letter capitalised, followed by ". Undo the last action or retry the level." |
 | `ErosionPainterTutorialStep` | shape, erode, recover, done | levels 1 … 3; shape → erode after an accepted arrangement action; erode → recover after a second one or the level's end; any → done at the level's end; dismiss → done; undo, redo, erosion.show never move it back |
