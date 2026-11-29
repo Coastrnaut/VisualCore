@@ -16,7 +16,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 2: Story 1 — every level stays solvable as certified (P1) 🎯
 
-- [ ] T-R02G2408-002 [P] [US1] Create
+- [X] T-R02G2408-002 [P] [US1] Create — Verified 2026-11-29: run-check R02-G24-08/host exit=0: CrystalQuarryRegressionSolverTests 16 tests (100 levels in 10 groups, 16 alteration kinds on levels 1, 41, 81; on the complete seam graphs of levels 1 and 41 the seam-endpoint alteration removes a seam)
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryRegressionSolverTests.swift` (agent B: for every
   level in ten groups of 10, "the generated level (`CrystalQuarryExperienceCore.generated(number:)`) equals its
   witness's level part by part (id, seed, difficulty, width, height, chunk seeds, bedrock, nodes, seams, planes,

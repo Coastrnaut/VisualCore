@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "CrystalQuarryRegressionSolverTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarryRegressionSolverTests",
+  "elapsed_seconds": 13.15,
+  "exit_code": 0,
+  "finished": "2026-11-29T17:11:33+00:00",
+  "gate": "R02-G24-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-08.host.log",
+  "log_sha256": "796008137c9c511299b941288f32519bd9199319e45e64f804c26d4cd1d277e9",
+  "name": "host",
+  "started": "2026-11-29T17:11:19+00:00",
+  "timed_out": false
+}
