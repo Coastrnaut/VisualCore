@@ -66,7 +66,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 3: Story 1 — turn the observatory until the starlight threads the lenses (P1) 🎯
 
-- [ ] T-R02G2501-003 [P] [US1] Create
+- [X] T-R02G2501-003 [P] [US1] Create — Verified 2026-11-29: run-check R02-G25-01/host-2 exit=0: StarlightSurveyorsSky suite (table within 0.5 and the 23,171 bound, identity pose, closed-form basis, rounding, 500 seeded runs equal to an independent reference, one-unit boundary hand cases)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsSkyTests.swift` (agent A: the 19 table
   entries within 0.5 of 16384·sin, the only use of platform trigonometry, and |sin² + cos² − 16384²| ≤ 23,171 for all
   72 angles; pose (0, 0, 0) gives exactly 16384·I and c = w; rounding half away from zero on both signs; an independent
