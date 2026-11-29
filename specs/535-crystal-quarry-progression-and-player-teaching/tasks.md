@@ -11,7 +11,7 @@ change: the texts are panel text; the CPU reference for hints and failures is th
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2405-001 Baselines on the committed tree after R02-G24-04 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2405-001 Baselines on the committed tree after R02-G24-04 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-05.baseline-*.json); rendering baseline is R02-G24-04's rendering runs (exit 0)
   baseline-timing`, `--name baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`),
   `-2`, `-3c`, `-3e`, `-3f`; the rendering baseline is R02-G24-04's rendering runs (exit 0)
 
