@@ -21,7 +21,7 @@ built) and draft in isolated copies.
 
 ## Phase 2: Stories 1, 2 and 3 — feedback plan, lights, shell levels and sound recipes (P1, P2) 🎯
 
-- [ ] T-R02G2406-003 [P] [US1] [US3] Create
+- [X] T-R02G2406-003 [P] [US1] [US3] Create — Verified 2026-11-29: run-check R02-G24-06/host-2 exit=0 (15 feedback-plan tests: every Q1 text, five failure causes, 200 seeded steps from seed 2_546, outcome hold 0.5 s, plane select/rotate silent, several records plan the last)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryFeedbackPlan.swift`
   (`CrystalQuarryFeedbackPlan` text, kind, haptic and trigger and `CrystalQuarryFeedbackEntry`, per contracts/api.md;
   first match wins, the texts and kinds of clarification Q1 word for word: (1) a level or mode change (`level.next`,
