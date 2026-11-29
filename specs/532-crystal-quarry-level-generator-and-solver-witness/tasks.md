@@ -61,7 +61,7 @@ docs/` after every agent run.
   `-3f`
 - [X] T-R02G2402-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: rendering-27, rendering-26, experiences, host-full all exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.{rendering-27,rendering-26,experiences,host-full}.json)
   host-full`
-- [ ] T-R02G2402-010 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2402-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: reference-1 exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.reference-1.json)
 - [ ] T-R02G2402-011 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2402-012 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2402-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
