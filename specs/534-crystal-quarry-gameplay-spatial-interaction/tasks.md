@@ -15,7 +15,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2404-002 Create `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryViewOrbit.swift`
+- [X] T-R02G2404-002 Create `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryViewOrbit.swift` — Verified 2026-11-29: run-check R02-G24-04/host exit=0 (12 orbit tests: 203 orbit x aspect cameras within 5 %, 200 previews equal the kernel's copy-apply on seed 2_524, digest and payload unchanged by preview, inspection and orbit, ghosts and ring within budgets); existing geometry, adapter and shader tests unchanged
   (yaw ±60°, pitch −20° … +35°, around the authored target (0, 0, 0.75), camera re-fitted keeping feature 533's box —
   the slab, lifted pieces at their highest, the gauges — with ≥ 5 % margin at aspects 0.4 … 2.5); edit
   `CrystalQuarrySceneSnapshot.swift` (preview, inspected cell, orbit as presentation state, never in the digest),

@@ -85,6 +85,37 @@
 // Sparkle, dust and zigzags come from a fixed integer hash, never a random source. Tiers change only the bevels (and so
 // the front faces' inner rectangles), the sparkle, the dust and the glow: every element centre is the same at every
 // tier. Doubles are used for drawing only. Modelled on `ErosionPainterSceneGeometry` (feature 523).
+//
+// Feature 534 (R02-G24-04) T-R02G2404-002 (FR-R02G2404-002, 004, 005, 006, 008, 013, 014; SC-R02G2404-003, 004, 006;
+// clarifications Q2–Q4; research R6–R9) adds, presentation only and modelled on feature 524:
+//   * the player's view orbit (``CrystalQuarryViewOrbit``, carried by the snapshot) and `camera(aspect:orbit:)`: the
+//     authored camera frame (eye, look-at point and up direction) is turned rigidly by the pitch about the authored
+//     right axis (+x) through the look-at point (positive raises the eye), then by the yaw about the vertical axis (+z)
+//     through the look-at point, so the camera always looks at (0, 0, 0.75); the field of view stays the authored one
+//     for the aspect and the eye moves along the turned view axis to the larger of the authored distance (≈ 3.31) and
+//     the distance at which every corner of the authored box lies inside the view with ``refitMargin`` per side, so
+//     everything inside the box (the slab, lifted pieces at their highest, the gauges) keeps a margin of at least 5 %
+//     at every orbit within bounds and every aspect 0.4 … 2.5. At the authored orbit it is `camera(aspect:)`, bit for
+//     bit;
+//   * the drawn eye (``drawnEye(_:)``): the solids emit their far triangles first as seen from the orbit's eye, and the
+//     backdrop stands perpendicular to the orbit's view axis, ``backdropDistance`` − the authored eye distance beyond
+//     the look-at point, enlarged so it fills the view of every orbit camera for the aspects 0.25 … 4
+//     (``backdropFrame(_:)``); at the authored orbit both are R02-G24-03's. The cells keep R02-G24-03's drawing order
+//     (``cellOrder(width:height:)``) at every orbit;
+//   * the ghost fractures of an accepted preview with a split (``previewFractures(_:)``, clarification Q2): every unit
+//     edge the previewed split would add (the divided piece's cells on different sides of the recorded plane), cut
+//     into ``previewDashes`` dashes of duty ``previewDuty`` (``previewDashShares()``), each dash a fracture-ghost line
+//     ``fractureShare``·s wide ``previewFractureLift`` in front of the face whose a_uv.y runs over the dash's share of
+//     the edge (so the shader's zigzag stays in phase): dashed zigzags over the planned ones;
+//   * the ghost lifts of an accepted preview (``previewLifts(_:)``, clarification Q3): each `lift` or `unlift`
+//     action's piece outlined with the dashed lift outline (value 0), raised ``ghostLift`` for a lift and at rest for
+//     an unlift. A refused preview draws nothing ghostly (the refusal is named in words by the presenter);
+//   * the inspection ring (FR-R02G2404-005, 013): a `pipHollow` ring of half ``inspectRing``·s ``inspectLift`` in
+//     front of the inspected cell's front face at its drawn height.
+// The ghosts, then the ring, are drawn right after the lifted pieces (before the sparkle, the dust and the gauges), so
+// over every piece, seam, gem, plane and outline. Without a preview and an inspection, at the authored orbit, every
+// mesh is R02-G24-03's. The orbit, the preview and the inspection are presentation only: never saved, never read by
+// the rules.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -591,6 +622,24 @@ public enum CrystalQuarrySceneGeometry {
     static let seamGlowGrowth: Double = 0.04
     /// A fracture glow's growth per shell as a share of s.
     static let fractureGlowGrowth: Double = 0.03
+    /// The margin per side in view coordinates an orbiting camera refits the authored box to (feature 534; equal to
+    /// ``fitMargin``, so the refit is continuous at the authored orbit).
+    public static let refitMargin: Double = 0.06
+    /// The dashes each ghost fracture edge is cut into (feature 534).
+    public static let previewDashes: Int = 2
+    /// The share of each dash's slot a ghost fracture dash fills (feature 534).
+    public static let previewDuty: Double = 0.55
+    /// How far in front of the face the ghost fractures lie (feature 534; in front of the planned fractures, seams,
+    /// gems and plane lines).
+    public static let previewFractureLift: Double = 0.0095
+    /// The half size of the inspection ring around the inspected cell as a share of s (feature 534).
+    public static let inspectRing: Double = 0.56
+    /// How far in front of the inspected cell's front face its ring lies (feature 534).
+    public static let inspectLift: Double = 0.0105
+    /// The aspects whose orbit cameras the orbit backdrop is sized for (feature 534; spans ``backdropAspects``).
+    static let orbitBackdropAspects: [Double] = [0.25, 0.4, 0.6, 0.8, 1, 1.25, 1.6, 2, 2.5, 3.2, 4]
+    /// The safety factor on the orbit backdrop's size (feature 534).
+    static let orbitBackdropSlack: Double = 1.1
 
     // MARK: Places (the CPU reference)
 
@@ -912,7 +961,7 @@ public enum CrystalQuarrySceneGeometry {
                           lifted: lifted))
             counts[kind.rawValue] += 1
         }
-        add(.backdrop, nil, 0, backdropCentre(), false)
+        add(.backdrop, nil, 0, backdropFrame(snapshot.orbit).centre, false)
         add(.floor, nil, 0, SIMD3(0, 0, slabBase), false)
         if layout.committed {
             for index in layout.fractureEdges.indices {
@@ -1049,8 +1098,15 @@ public enum CrystalQuarrySceneGeometry {
                                  tier: CrystalQuarryTier) -> CrystalQuarryColouredMesh {
         let layout: Layout = Layout(snapshot)
         var parts: Parts = Parts()
+        parts.eye = drawnEye(snapshot.orbit)
+        parts.forward = drawnForward(snapshot.orbit)
         do {
             for element in paintOrder(layout) where element.kind != .glow {
+                // Feature 534: the ghosts and the inspection ring right after the lifted pieces.
+                if element.kind == .sparkle {
+                    try ghosts(&parts, layout)
+                    try inspection(&parts, layout)
+                }
                 try draw(element, into: &parts, layout, tier: tier)
             }
         } catch {
@@ -1113,7 +1169,7 @@ public enum CrystalQuarrySceneGeometry {
         let c: SIMD3<Double> = element.centre
         switch element.kind {
         case .backdrop:
-            try backdrop(&parts)
+            try backdrop(&parts, orbit: snapshot.orbit)
         case .floor:
             try floor(&parts)
         case .groove:
@@ -1565,11 +1621,15 @@ public enum CrystalQuarrySceneGeometry {
     }
 
     /// Draws the backdrop: a quad on the view axis at ``backdropDistance``, perpendicular to it (a_normal its plane
-    /// offsets, a_uv.y the height; colours the gradient at its bottom and top).
-    static func backdrop(_ parts: inout Parts) throws(MeshError) {
-        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
-        let half: SIMD2<Double> = backdropHalf()
-        let c: SIMD3<Double> = backdropCentre()
+    /// offsets, a_uv.y the height; colours the gradient at its bottom and top); for a non-authored `orbit` the quad of
+    /// ``backdropFrame(_:)`` (feature 534).
+    static func backdrop(_ parts: inout Parts, orbit: CrystalQuarryViewOrbit = .authored) throws(MeshError) {
+        let frame: (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+                    half: SIMD2<Double>) = backdropFrame(orbit)
+        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) =
+            (forward: frame.forward, right: frame.right, up: frame.up)
+        let half: SIMD2<Double> = frame.half
+        let c: SIMD3<Double> = frame.centre
         let w: SIMD3<Double> = basis.right * half.x
         let h: SIMD3<Double> = basis.up * half.y
         let low: Vec4 = backdropColour(height: 0)
@@ -1667,6 +1727,255 @@ public enum CrystalQuarrySceneGeometry {
                                                viewport: Vec2(1, 1))?.point,
               p.x.isFinite, p.y.isFinite else { return nil }
         return SIMD2(p.x, p.y)
+    }
+
+    // MARK: Orbit, ghosts and inspection (feature 534)
+
+    /// The camera for `orbit` (clamped, see ``CrystalQuarryViewOrbit/clamped()``) and `aspect` (feature 534,
+    /// T-R02G2404-002; FR-R02G2404-008): the authored frame turned by the orbit (``orbitFrame(_:)``), the authored
+    /// field of view for the aspect, and the eye on the turned view axis at the larger of the authored distance
+    /// (≈ 3.31) and the distance at which every corner of the authored box lies inside the view with ``refitMargin``
+    /// per side, so everything inside the box keeps a margin of at least 5 % at every orbit and aspect 0.4 … 2.5; every
+    /// corner stays in front of the eye. The target is always the look-at point (the yaw pivot). Near half the nearest
+    /// corner's depth (at least 0.001), far 2 past the larger of the farthest corner's depth + 1 and the orbit
+    /// backdrop. At the authored orbit it is ``camera(aspect:)``, bit for bit. Presentation only; independent of the
+    /// snapshot, the tier and the time.
+    public static func camera(aspect: Double, orbit: CrystalQuarryViewOrbit) -> CrystalQuarryCamera {
+        let o: CrystalQuarryViewOrbit = orbit.clamped()
+        guard o.yaw != 0 || o.pitch != 0 else { return camera(aspect: aspect) }
+        let a: Double = usableAspect(aspect)
+        let fovY: Double = camera(aspect: a).fovY
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(o)
+        let forward: SIMD3<Double> = -frame.back
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        let tanHalf: Double = tan(fovY / 2)
+        let limit: Double = 1 - 2 * refitMargin
+        var distance: Double = authoredDistance
+        for index in 0..<8 {
+            let r: SIMD3<Double> = corner(index) - frame.target
+            let along: Double = dot(r, forward)
+            let vertical: Double = abs(dot(r, up)) / (limit * tanHalf) - along
+            let horizontal: Double = abs(dot(r, right)) / (limit * tanHalf * a) - along
+            distance = max(distance, vertical, horizontal)
+        }
+        let eyePoint: SIMD3<Double> = frame.target + frame.back * distance
+        var nearest: Double = Double.infinity
+        var farthest: Double = 0
+        for index in 0..<8 {
+            let depth: Double = dot(corner(index) - eyePoint, forward)
+            nearest = min(nearest, depth)
+            farthest = max(farthest, depth)
+        }
+        let near: Double = max(nearest * 0.5, 1e-3)
+        let far: Double = max(farthest + 1, distance + orbitBackdropOffset) + 2
+        let view: Mat4 = Mat4.lookAt(eye: vec(eyePoint), target: vec(frame.target), up: vec(up))
+        let projection: Mat4 = Mat4.perspective(fovY: fovY, aspect: a, near: near, far: far)
+        return CrystalQuarryCamera(eye: eyePoint, target: frame.target, fovY: fovY, aspect: a, near: near, far: far,
+                                   view: view, projection: projection, viewProjection: projection * view)
+    }
+
+    /// The authored distance from the eye to the look-at point, |(0, −3.2, 0.85)| ≈ 3.31 (feature 534).
+    static var authoredDistance: Double {
+        let d: SIMD3<Double> = eye - lookAt
+        return dot(d, d).squareRoot()
+    }
+
+    /// How far beyond the look-at point an orbit's backdrop stands along the view axis: ``backdropDistance`` − the
+    /// authored distance (≈ 4.69; the authored backdrop's offset) (feature 534).
+    static var orbitBackdropOffset: Double { backdropDistance - authoredDistance }
+
+    /// `v` turned by `angle` radians about +x (the authored right axis), counter-clockwise seen from +x.
+    static func pitched(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x, v.y * c - v.z * s, v.y * s + v.z * c)
+    }
+
+    /// `v` turned by `angle` radians about +z, counter-clockwise seen from above.
+    static func yawed(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x * c - v.y * s, v.x * s + v.y * c, v.z)
+    }
+
+    /// The frame of `orbit` (clamped; feature 534): the look-at point, the unit direction from it back towards the eye
+    /// and the unit up direction. The authored frame (back along (0, −3.2, 0.85), up ``viewBasis()``'s) is turned
+    /// rigidly by −pitch about +x (so a positive pitch raises the eye; the frame never rolls), then by the yaw about
+    /// +z; the look-at point is the pivot and stays put.
+    static func orbitFrame(_ orbit: CrystalQuarryViewOrbit)
+        -> (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) {
+        let o: CrystalQuarryViewOrbit = orbit.clamped()
+        let back0: SIMD3<Double> = unit(eye - lookAt)
+        let up0: SIMD3<Double> = viewBasis().up
+        let back1: SIMD3<Double> = pitched(back0, -o.pitch)
+        let up1: SIMD3<Double> = pitched(up0, -o.pitch)
+        return (target: lookAt, back: unit(yawed(back1, o.yaw)), up: unit(yawed(up1, o.yaw)))
+    }
+
+    /// `camera`'s unit forward, right and up vectors, read from its view matrix (feature 534): for the authored camera
+    /// those of ``viewBasis()`` within rounding.
+    public static func viewBasis(_ camera: CrystalQuarryCamera)
+        -> (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) {
+        let v: Mat4 = camera.view
+        let right: SIMD3<Double> = SIMD3(v.c0.x, v.c1.x, v.c2.x)
+        let up: SIMD3<Double> = SIMD3(v.c0.y, v.c1.y, v.c2.y)
+        let forward: SIMD3<Double> = SIMD3(-v.c0.z, -v.c1.z, -v.c2.z)
+        return (forward: forward, right: right, up: up)
+    }
+
+    /// The eye the board mesh is built for (feature 534): ``eye`` at the authored orbit, else the eye of the orbit's
+    /// camera at aspect 1 (an orbit camera's eye moves only along its view axis with the aspect, so the far-first
+    /// emission of the solids is the same for every aspect but in extreme cases).
+    public static func drawnEye(_ orbit: CrystalQuarryViewOrbit) -> SIMD3<Double> {
+        guard !orbit.isAuthored else { return eye }
+        return camera(aspect: 1, orbit: orbit).eye
+    }
+
+    /// The view axis the board mesh is built for (feature 534): ``viewBasis()``'s forward at the authored orbit, else
+    /// the orbit frame's forward (the unit direction from the eye to the look-at point).
+    static func drawnForward(_ orbit: CrystalQuarryViewOrbit) -> SIMD3<Double> {
+        guard !orbit.isAuthored else { return viewBasis().forward }
+        return -orbitFrame(orbit).back
+    }
+
+    /// The backdrop quad of `orbit` (feature 534): its centre, the view axis it is perpendicular to, its right and up
+    /// directions and its half size. At the authored orbit R02-G24-03's (``backdropCentre()``, ``viewBasis()``,
+    /// ``backdropHalf()``); otherwise centred ``orbitBackdropOffset`` beyond the look-at point on the orbit's view
+    /// axis, with ``backdropHalf()`` scaled by the largest (eye distance + offset) / ``backdropDistance`` of the
+    /// orbit's cameras at ``orbitBackdropAspects`` and by ``orbitBackdropSlack``, so it fills the view of every orbit
+    /// camera.
+    static func backdropFrame(_ orbit: CrystalQuarryViewOrbit)
+        -> (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+            half: SIMD2<Double>) {
+        guard !orbit.isAuthored else {
+            let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
+            return (centre: backdropCentre(), forward: basis.forward, right: basis.right, up: basis.up,
+                    half: backdropHalf())
+        }
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(orbit)
+        let forward: SIMD3<Double> = -frame.back
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        var scale: Double = 1
+        for aspect in orbitBackdropAspects {
+            let view: CrystalQuarryCamera = camera(aspect: aspect, orbit: orbit)
+            let d: SIMD3<Double> = view.eye - view.target
+            scale = max(scale, (dot(d, d).squareRoot() + orbitBackdropOffset) / backdropDistance)
+        }
+        let half: SIMD2<Double> = backdropHalf() * (scale * orbitBackdropSlack)
+        return (centre: frame.target + forward * orbitBackdropOffset, forward: forward, right: right, up: up,
+                half: half)
+    }
+
+    /// The backdrop's centre seen from `orbit` (feature 534): ``backdropFrame(_:)``'s centre; ``backdropCentre()`` at
+    /// the authored orbit.
+    public static func backdropCentre(orbit: CrystalQuarryViewOrbit) -> SIMD3<Double> {
+        backdropFrame(orbit).centre
+    }
+
+    /// The unit edges the preview's split would add (feature 534, clarification Q2): for an accepted preview with a
+    /// split record, the unit edges between cells of the piece it divides (the piece holding the recorded piece name
+    /// after the snapshot's planned splits) on different sides of the recorded plane, ascending by (a, b); empty
+    /// without a preview, for a refused one or one without a split.
+    public static func previewFractures(_ snapshot: CrystalQuarrySceneSnapshot) -> [CrystalQuarryEdge] {
+        guard let preview = snapshot.preview, preview.isAccepted, let split = preview.split else { return [] }
+        let divided: (cells: [Cell], edges: Set<EdgeKey>) = Layout.divided(
+            snapshot, step: snapshot.plan.splits.count, piece: split.piece, plane: split.plane)
+        var edges: [CrystalQuarryEdge] = []
+        for key in divided.edges { edges.append(CrystalQuarryEdge(key.a, key.b)) }
+        edges.sort { p, q in p.a != q.a ? p.a < q.a : p.b < q.b }
+        return edges
+    }
+
+    /// The line of the ghost fracture on `edge` (feature 534): the cell boundary between its cells on the front face,
+    /// ``previewFractureLift`` in front, oriented as R02-G24-03's fracture lines (a vertical edge from its bottom up, a
+    /// horizontal edge from its west end east).
+    static func previewEdgeLine(_ edge: CrystalQuarryEdge, _ layout: Layout)
+        -> (from: SIMD3<Double>, to: SIMD3<Double>) {
+        let y: Double = frontY - previewFractureLift
+        let u: Double = Double(edge.a.column)
+        let v: Double = Double(edge.a.row)
+        if edge.isVertical {
+            return (layout.lattice(u + 0.5, v + 0.5, y: y), layout.lattice(u + 0.5, v - 0.5, y: y))
+        }
+        return (layout.lattice(u - 0.5, v + 0.5, y: y), layout.lattice(u + 0.5, v + 0.5, y: y))
+    }
+
+    /// The shares of a unit edge the ``previewDashes`` dashes of a ghost fracture span (feature 534): dash k spans
+    /// (k + (1 − duty) / 2) / n … (k + (1 + duty) / 2) / n, duty ``previewDuty``.
+    public static func previewDashShares() -> [(start: Double, end: Double)] {
+        let n: Int = max(previewDashes, 1)
+        var shares: [(start: Double, end: Double)] = []
+        for k in 0..<n {
+            shares.append((start: (Double(k) + (1 - previewDuty) / 2) / Double(n),
+                           end: (Double(k) + (1 + previewDuty) / 2) / Double(n)))
+        }
+        return shares
+    }
+
+    /// The ghost lifts of the preview (feature 534, clarification Q3): for an accepted preview, each `lift` and
+    /// `unlift` action on the lattice in order, with its piece's cells (by the snapshot's piece names, in drawing
+    /// order) and the height its dashed outline is drawn at — ``ghostLift`` for a lift (where the planned lift would
+    /// raise it), 0 for an unlift (where it would rest); empty without a preview or for a refused one.
+    public static func previewLifts(_ snapshot: CrystalQuarrySceneSnapshot)
+        -> [(cells: [CrystalQuarryCell], lift: Double)] {
+        previewLifts(Layout(snapshot))
+    }
+
+    /// ``previewLifts(_:)`` from a layout.
+    static func previewLifts(_ layout: Layout) -> [(cells: [Cell], lift: Double)] {
+        guard let preview = layout.snapshot.preview, preview.isAccepted else { return [] }
+        var ghosts: [(cells: [Cell], lift: Double)] = []
+        for action in preview.actions {
+            switch action {
+            case .lift(let cell) where layout.contains(cell):
+                ghosts.append((cells: layout.pieceCells[layout.pieceOf(cell)] ?? [], lift: ghostLift))
+            case .unlift(let cell) where layout.contains(cell):
+                ghosts.append((cells: layout.pieceCells[layout.pieceOf(cell)] ?? [], lift: 0))
+            default:
+                continue
+            }
+        }
+        return ghosts
+    }
+
+    /// Draws the ghosts of the snapshot's accepted preview (feature 534): every ghost fracture edge as
+    /// ``previewDashes`` fracture-ghost dashes ``fractureShare``·s wide (a_uv.y the dash's share of the edge), then
+    /// every ghost lift as a dashed lift outline (value 0) at its height; nothing without a preview or for a refused
+    /// one.
+    static func ghosts(_ parts: inout Parts, _ layout: Layout) throws(MeshError) {
+        let width: Double = fractureShare * layout.s
+        let lineCode: Double = code(.fractureGhost)
+        let shares: [(start: Double, end: Double)] = previewDashShares()
+        for edge in previewFractures(layout.snapshot) {
+            let ends: (from: SIMD3<Double>, to: SIMD3<Double>) = previewEdgeLine(edge, layout)
+            let run: SIMD3<Double> = ends.to - ends.from
+            for share in shares {
+                try parts.line(from: ends.from + run * share.start, to: ends.from + run * share.end, width: width,
+                               code: lineCode, start: share.start, end: share.end)
+            }
+        }
+        for ghost in previewLifts(layout) {
+            try outline(ghost.cells, lift: ghost.lift, value: 0, broken: false, &parts, layout)
+        }
+    }
+
+    /// The centre of the inspection ring (feature 534): the inspected cell's front-face centre at its drawn height,
+    /// ``inspectLift`` in front; nil without an inspection or for a cell off the lattice.
+    public static func inspectionCentre(_ snapshot: CrystalQuarrySceneSnapshot) -> SIMD3<Double>? {
+        let layout: Layout = Layout(snapshot)
+        guard let cell = snapshot.inspected, layout.contains(cell) else { return nil }
+        return layout.front(cell) + SIMD3(0, -inspectLift, 0)
+    }
+
+    /// Draws the inspection ring (feature 534): a `pipHollow` ring of half ``inspectRing``·s at
+    /// ``inspectionCentre(_:)``; nothing without an inspection or for a cell off the lattice.
+    static func inspection(_ parts: inout Parts, _ layout: Layout) throws(MeshError) {
+        guard let cell = layout.snapshot.inspected, layout.contains(cell) else { return }
+        let half: Double = inspectRing * layout.s
+        try parts.shapeQuad(centre: layout.front(cell) + SIMD3(0, -inspectLift, 0), u: flatU, v: flatV,
+                            half: SIMD2(half, half), code: code(.pipHollow))
     }
 
     // MARK: Building
@@ -2048,13 +2357,15 @@ public enum CrystalQuarrySceneGeometry {
         /// from the side its mean normal points to.
         func emit(into parts: inout Parts) throws(MeshError) {
             typealias G = CrystalQuarrySceneGeometry
-            let forward: SIMD3<Double> = G.viewBasis().forward
+            // Feature 534: the drawn eye and view axis of the snapshot's orbit (the authored ones by default).
+            let forward: SIMD3<Double> = parts.forward
+            let eye: SIMD3<Double> = parts.eye
             var keyed: [(index: Int, back: Bool, depth: Double)] = []
             for (index, t) in triangles.enumerated() {
                 let outward: SIMD3<Double> = vertices[t.x].n + vertices[t.y].n + vertices[t.z].n
                 let middle: SIMD3<Double> = (vertices[t.x].p + vertices[t.y].p + vertices[t.z].p) / 3
-                let back: Bool = G.dot(outward, G.eye - middle) <= 0
-                keyed.append((index, back, G.dot(middle - G.eye, forward)))
+                let back: Bool = G.dot(outward, eye - middle) <= 0
+                keyed.append((index, back, G.dot(middle - eye, forward)))
             }
             keyed.sort { a, b in
                 if a.back != b.back { return a.back }
@@ -2080,6 +2391,12 @@ public enum CrystalQuarrySceneGeometry {
         var builder: MeshBuilder = MeshBuilder()
         /// One colour per welded vertex.
         var colours: [Vec4] = []
+        /// The eye the solids are emitted for, far triangles first (feature 534: ``drawnEye(_:)`` of the snapshot's
+        /// orbit; the authored eye by default).
+        var eye: SIMD3<Double> = CrystalQuarrySceneGeometry.eye
+        /// The view axis the solids are sorted along (feature 534: ``drawnForward(_:)`` of the snapshot's orbit; the
+        /// authored one by default).
+        var forward: SIMD3<Double> = CrystalQuarrySceneGeometry.viewBasis().forward
         /// The side flats and lines face: toward the camera (−y).
         static let toward: SIMD3<Double> = SIMD3(0, -1, 0)
         /// The zero vector.

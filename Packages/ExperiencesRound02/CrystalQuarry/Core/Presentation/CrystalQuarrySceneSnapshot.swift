@@ -14,6 +14,15 @@
 // (ties to the lowest index). The renderer never holds the kernel, so no drawing result can change the game (renderer
 // purity). Lives in `Core/Presentation/`, outside the kernel's source scans of features 531 and 532 (research R2).
 // Modelled on `ErosionPainterSceneSnapshot` (feature 523).
+//
+// Feature 534 (R02-G24-04) T-R02G2404-002 (FR-R02G2404-002, 004, 005, 006, 008, 013, 014; SC-R02G2404-003, 006;
+// clarifications Q2–Q4; research R6, R7, R9) adds, presentation only: the preview of a stroke, a piece press or a panel
+// request (``CrystalQuarryPreview``: the kernel actions — a split with the select it needs, or a lift or an unlift —
+// and what the kernel's own play makes of them applied in turn to a copy of the play with `CrystalQuarryPlay.apply`,
+// never a second implementation: the changed plan's commit report and verdict with the split's record, or the first
+// refusal); the inspected cell; and the view orbit (``CrystalQuarryViewOrbit``). Every initialiser leaves no preview,
+// no inspection and the authored orbit, so the drawing of R02-G24-03 is unchanged; none of it enters the digest (the
+// snapshot never does) and nothing is saved (snapshot schema 1).
 import Foundation
 import VisualCoreMath
 
@@ -181,6 +190,71 @@ public struct CrystalQuarryEdge: Sendable, Hashable {
     public var isVertical: Bool { a.row == b.row }
 }
 
+/// The preview of one stroke, piece press or panel request (feature 534, clarifications Q2, Q3): the kernel actions
+/// (a split with the select it needs, or a lift or an unlift) and what the kernel's own play makes of them applied in
+/// turn to a copy of the play — the changed plan's commit report (its verdict and failure) with the split's record —
+/// or the first refusal. Presentation only; never in the digest, the snapshot's game state or the kernel.
+public struct CrystalQuarryPreview: Sendable, Equatable {
+    /// The actions previewed, in the order they would be sent (`select` before `split` when the plane changes).
+    public let actions: [CrystalQuarryAction]
+    /// The kernel's commit report of the plan after every action (its verdict and predicted failure), or the first
+    /// refusal (`.stage` outside playing, `.action(reason)`, `.budget`).
+    public let outcome: Result<CrystalQuarryReport, CrystalQuarryError>
+    /// The record of the last split among the actions (cost, energy before, crossed seams): the changed report's last
+    /// step; nil without a split or when refused.
+    public let step: CrystalQuarryStep?
+
+    /// A preview of the given values (unchecked; ``of(_:play:)`` computes one).
+    public init(actions: [CrystalQuarryAction], outcome: Result<CrystalQuarryReport, CrystalQuarryError>,
+                step: CrystalQuarryStep?) {
+        self.actions = actions
+        self.outcome = outcome
+        self.step = step
+    }
+
+    /// The previewed report; nil when refused.
+    public var report: CrystalQuarryReport? {
+        if case .success(let report) = outcome { return report }
+        return nil
+    }
+
+    /// The kernel's refusal; nil when accepted.
+    public var refusal: CrystalQuarryError? {
+        if case .failure(let error) = outcome { return error }
+        return nil
+    }
+
+    /// Whether the kernel accepts every action.
+    public var isAccepted: Bool { refusal == nil }
+
+    /// The predicted verdict: whether committing the changed plan would win; nil when refused.
+    public var wins: Bool? { report?.wins }
+
+    /// The predicted failure of committing the changed plan (nil when it would win or the change is refused).
+    public var failure: CrystalQuarryFailure? { report?.failure }
+
+    /// The split the actions plan (the piece name and the plane, as recorded); nil without one or when refused.
+    public var split: CrystalQuarrySplit? { step?.split }
+
+    /// The preview of `actions` on `play`: each applied in turn to a copy of the play with the kernel's own
+    /// `apply(_:expecting:)` (the copy's fingerprint expected, so `.stale` cannot arise); the first refusal, or the
+    /// copy's report with the record of the last split (`report.steps.last` after it). No actions previews the
+    /// current report. Pure: `play` is not changed.
+    public static func of(_ actions: [CrystalQuarryAction], play: CrystalQuarryPlay) -> CrystalQuarryPreview {
+        var copy: CrystalQuarryPlay = play
+        var step: CrystalQuarryStep? = nil
+        for action in actions {
+            do throws(CrystalQuarryError) {
+                try copy.apply(action, expecting: copy.fingerprint)
+            } catch {
+                return CrystalQuarryPreview(actions: actions, outcome: .failure(error), step: nil)
+            }
+            if case .split = action { step = copy.report.steps.last }
+        }
+        return CrystalQuarryPreview(actions: actions, outcome: .success(copy.report), step: step)
+    }
+}
+
 /// An immutable copy of what the renderer may read (see the file header).
 public struct CrystalQuarrySceneSnapshot: Sendable, Equatable {
     /// The widest extent of the slab, x −0.95 … 0.95 (clarification Q1).
@@ -213,6 +287,13 @@ public struct CrystalQuarrySceneSnapshot: Sendable, Equatable {
     public let liftFraction: Double
     /// The presentation time in seconds (never negative or non-finite).
     public let time: Double
+    /// The previewed actions with the kernel's judgement; nil from every initialiser (feature 534; presentation only;
+    /// never in the digest).
+    public private(set) var preview: CrystalQuarryPreview? = nil
+    /// The inspected cell; nil from every initialiser (feature 534; presentation only; never in the digest).
+    public private(set) var inspected: CrystalQuarryCell? = nil
+    /// The view orbit; the authored view from every initialiser (feature 534; presentation only; never in the digest).
+    public private(set) var orbit: CrystalQuarryViewOrbit = .authored
 
     /// A snapshot of `play` with lift fraction `liftFraction` (clamped to 0 … 1; non-finite becomes 0), at
     /// presentation time `time` (a non-finite or negative time becomes 0). Copies the play's report; never holds the
@@ -323,5 +404,46 @@ public struct CrystalQuarrySceneSnapshot: Sendable, Equatable {
         var edges: [CrystalQuarryEdge] = []
         for edge in unitEdges() where chunk(edge.a) != chunk(edge.b) { edges.append(edge) }
         return edges
+    }
+
+    // MARK: Presentation state (feature 534)
+
+    /// This snapshot with `preview` shown (nil: none), as computed from the same play
+    /// (``CrystalQuarryPreview/of(_:play:)`` or `CrystalQuarryExperienceCore.preview(_:)`). Presentation only: nothing
+    /// else changes.
+    public func previewing(_ preview: CrystalQuarryPreview?) -> CrystalQuarrySceneSnapshot {
+        var copy: CrystalQuarrySceneSnapshot = self
+        copy.preview = preview
+        return copy
+    }
+
+    /// This snapshot without a preview (presentation only).
+    public func clearingPreview() -> CrystalQuarrySceneSnapshot {
+        previewing(nil)
+    }
+
+    /// This snapshot with `cell` inspected (nil, or a cell off the lattice, clears the inspection); presentation only.
+    public func inspecting(_ cell: CrystalQuarryCell?) -> CrystalQuarrySceneSnapshot {
+        var copy: CrystalQuarrySceneSnapshot = self
+        if let target = cell, contains(target) {
+            copy.inspected = target
+        } else {
+            copy.inspected = nil
+        }
+        return copy
+    }
+
+    /// This snapshot seen from `orbit` (clamped); presentation only.
+    public func orbiting(_ orbit: CrystalQuarryViewOrbit) -> CrystalQuarrySceneSnapshot {
+        var copy: CrystalQuarrySceneSnapshot = self
+        copy.orbit = orbit.clamped()
+        return copy
+    }
+
+    /// This snapshot with the adapter's presentation state: `preview` as given (the adapter computed it from the same
+    /// play), the inspected `cell` (off the lattice: none) and `orbit` (clamped).
+    func presenting(preview: CrystalQuarryPreview?, inspected cell: CrystalQuarryCell?,
+                    orbit: CrystalQuarryViewOrbit) -> CrystalQuarrySceneSnapshot {
+        previewing(preview).inspecting(cell).orbiting(orbit)
     }
 }

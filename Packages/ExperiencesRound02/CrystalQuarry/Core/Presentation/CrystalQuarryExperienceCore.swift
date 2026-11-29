@@ -63,6 +63,16 @@
 // and no budget may rise); `qualityTiers` is their count and the profile's level names are `CrystalQuarryTier.all`'s
 // names (`level-0`, `level-1`, `level-2`). Host tier `t` draws `CrystalQuarryTier.of(t)`. Outcome: `won` or `failed`
 // while the play is in that stage, else nil. Rules use integers only.
+//
+// Feature 534 (R02-G24-04) T-R02G2404-002 (FR-R02G2404-002, 004, 005, 006, 008, 014; SC-R02G2404-003, 006;
+// clarifications Q2–Q4; research R6, R7, R9): the core also holds the presentation state of the gestures and the
+// panel — the preview (``CrystalQuarryPreview``, computed by the kernel's own `apply` on a copy of the play), the
+// inspected cell and the view orbit — never in the digest, the snapshot payload or `==`, and carried into
+// `snapshot(time:reduceMotion:)` and `snapshotForRendering`. ``preview(_:)`` gives the kernel's judgement of a split
+// with its select, or a lift or an unlift, without changing anything. The preview, the inspection and the orbit return
+// to their defaults at an opening, at `level.next`, at `reset()` and at restore; every other accepted action clears the
+// preview (its plan is gone), keeping the inspection and the orbit; a refused action changes nothing. The snapshot
+// schema stays 1.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
@@ -130,6 +140,13 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     /// Whether the lifted pieces stand risen without a rise (after a restore of a committed play). Presentation only —
     /// not in the digest, the snapshot payload or `==`.
     public private(set) var liftSettled = false
+    /// The previewed actions with the kernel's judgement (feature 534); presentation only — not in the digest, the
+    /// snapshot payload or `==`.
+    public private(set) var previewed: CrystalQuarryPreview? = nil
+    /// The inspected cell (feature 534); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var inspected: CrystalQuarryCell? = nil
+    /// The view orbit, clamped (feature 534); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var orbit: CrystalQuarryViewOrbit = .authored
 
     /// A state playing `play` of level `levelNumber`, whose reset returns to `openingPlay` of `openingNumber`; the
     /// lifted pieces stand risen when `settled` (a restored committed play).
@@ -252,6 +269,7 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     public func snapshot(time: Double, reduceMotion: Bool) -> CrystalQuarrySceneSnapshot {
         CrystalQuarrySceneSnapshot(play: play, liftFraction: liftFraction(time: time, reduceMotion: reduceMotion),
                                    levelNumber: levelNumber, time: time)
+            .presenting(preview: previewed, inspected: inspected, orbit: orbit)
     }
 
     /// The settled snapshot the frame checks draw: presentation time 0, f = 1 when the plan is committed (0 while
@@ -259,10 +277,58 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
     public var snapshotForRendering: CrystalQuarrySceneSnapshot {
         CrystalQuarrySceneSnapshot(play: play, liftFraction: Self.isCommitted(play.stage) ? 1 : 0,
                                    levelNumber: levelNumber, time: 0)
+            .presenting(preview: previewed, inspected: inspected, orbit: orbit)
     }
 
     /// The tier the host quality tier draws: `CrystalQuarryTier.of(qualityTier)` (both ordered richest first).
     public var renderTier: CrystalQuarryTier { CrystalQuarryTier.of(qualityTier) }
+
+    // MARK: Presentation state (feature 534)
+
+    /// What the kernel's own play makes of `actions` applied in turn to a copy of the play
+    /// (``CrystalQuarryPreview/of(_:play:)``: `CrystalQuarryPlay.apply`, never a second implementation): the changed
+    /// plan's report and verdict with the split's record, or the first refusal (`.stage` outside playing). Reads only:
+    /// the state, its digest and the shown preview do not change.
+    public func preview(_ actions: [CrystalQuarryAction]) -> CrystalQuarryPreview {
+        CrystalQuarryPreview.of(actions, play: play)
+    }
+
+    /// Shows the preview of `actions` (``preview(_:)``); the state and its digest do not change.
+    public mutating func setPreview(_ actions: [CrystalQuarryAction]) {
+        previewed = preview(actions)
+    }
+
+    /// Clears the preview; the state and its digest do not change.
+    public mutating func clearPreview() {
+        previewed = nil
+    }
+
+    /// Inspects `cell` (nil, or a cell off the lattice, clears the inspection); the state and its digest do not
+    /// change.
+    public mutating func inspect(_ cell: CrystalQuarryCell?) {
+        if let target = cell, play.level.contains(target) {
+            inspected = target
+        } else {
+            inspected = nil
+        }
+    }
+
+    /// Sets the view orbit (clamped); the state and its digest do not change.
+    public mutating func setOrbit(_ orbit: CrystalQuarryViewOrbit) {
+        self.orbit = orbit.clamped()
+    }
+
+    /// Returns to the authored view; the state and its digest do not change.
+    public mutating func resetView() {
+        orbit = .authored
+    }
+
+    /// The preview, the inspection and the orbit back to their defaults (an opening, `level.next`, reset).
+    mutating func resetPresentation() {
+        previewed = nil
+        inspected = nil
+        orbit = .authored
+    }
 
     // MARK: Quality
 
@@ -291,7 +357,8 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number and the play (not the lift state, the quality tier or the opening level).
+    /// Equal states: the level number and the play (not the lift state, the quality tier, the opening level or the
+    /// presentation state of feature 534).
     public static func == (lhs: CrystalQuarryExperienceCore, rhs: CrystalQuarryExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play
     }
@@ -395,6 +462,7 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
                     let fresh: CrystalQuarryPlay = try Self.freshPlay(of: try Self.level(number: next))
                     levelNumber = next
                     play = fresh
+                    resetPresentation()
                 }
             }
         } catch {
@@ -403,6 +471,8 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         // Every accepted action restarts the lift state: a commit rises from the next frame drawn, anything else plays.
         committedAt = nil
         liftSettled = false
+        // Feature 534: the previewed plan is gone.
+        previewed = nil
         return .accepted
     }
 
@@ -412,13 +482,14 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
         return Int(value)
     }
 
-    /// Back to the opening state the seed chose, with the lift state cleared; the quality tier, which is not state, is
-    /// kept.
+    /// Back to the opening state the seed chose, with the lift state cleared and the presentation state at its
+    /// defaults (feature 534); the quality tier, which is not state, is kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = openingPlay
         committedAt = nil
         liftSettled = false
+        resetPresentation()
     }
 
     /// `won` or `failed` while the play is in that stage; nil otherwise.
