@@ -9,7 +9,7 @@ built) and draft in isolated copies.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2406-001 Baselines on the committed tree after R02-G24-05 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2406-001 Baselines on the committed tree after R02-G24-05 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-06.baseline-*.json)
   baseline-timing`, `--name baseline-round02-1` (chunk 1 filter
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`), `-2`, `-3c`, `-3e`, `-3f`; the rendering baseline is
   R02-G24-05's rendering runs (exit 0)
