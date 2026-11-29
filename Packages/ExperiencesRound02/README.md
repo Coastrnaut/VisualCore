@@ -1166,4 +1166,7 @@ modes, and snapshot schema 2. Feature 536 (R02-G24-06) adds polish and accessibi
 announcements and haptics, VoiceOver values and adjustable elements, eased lights for Reduce Flashing and code-made
 sound. Feature 537 (R02-G24-07) adds persistence and replay: winning traces reconciled on restore, snapshot schema 3
 with migrations, a step-by-step replay of the best solution and the saved sound setting.
+Feature 538 (R02-G24-08) adds the regression net: a solver regression over all 100 levels with sixteen named
+alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
+"Crystal Quarry regression (host)" with the local command `scripts/crystal_quarry_regression.py`.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

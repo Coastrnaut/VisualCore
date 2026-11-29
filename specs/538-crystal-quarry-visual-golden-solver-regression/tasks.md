@@ -102,7 +102,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2408-007 Docs: `docs/architecture/crystal-quarry.md` (regression net),
+- [X] T-R02G2408-007 Docs: `docs/architecture/crystal-quarry.md` (regression net), — Verified 2026-11-29: docs updated (architecture regression net, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-R02G2408-001)
 - [ ] T-R02G2408-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,

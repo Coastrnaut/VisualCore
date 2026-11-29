@@ -168,3 +168,33 @@ presentation of later features.
   mid-replay restores only when its records are an exact prefix of that trace.
 - **Sound setting.** `settings.sound [0 … 1]` stores the sound choice in the state; the presenter applies it on open and
   when it changes.
+
+## Regression net (feature 538, R02-G24-08)
+
+- **Solver regression.** For all 100 levels the generated level equals its witness part by part, the witness replays
+  to a win on exactly its final commit (not before) with its fingerprints, plan digests and report, and the solver
+  returns exactly the witness's actions with its counts below the plan's depth, nearest miss and work, within its work
+  bound of 50,000 (counted, never timed). Sixteen kinds of alteration on levels 1, 41 and 81 are each detected and
+  named ("level N: <part> differs"): eleven level parts (the lattice size, a chunk seed's cell, the bedrock set, a
+  cleavage plane, a node's cell or kind, a seam's endpoint or critical flag, the energy, the action budget, the
+  tutorial flag), plus a plan action, a witness action, fingerprint or plan digest, and the counterexample's count. On
+  levels 1 and 41, whose seams join every pair of nodes, the seam-endpoint alteration removes a seam, since any moved
+  endpoint would repeat a seam the level rules refuse. Ten tests of ten levels each.
+- **Golden frames.** `CrystalQuarryGolden` exists only in debug and automation builds and is forbidden in Release. It
+  describes 17 frames:
+  - levels 1, 21, 41, 61 and 81 at three tiers, after their certified plans but not the commit;
+  - the hero frame (level 1 committed and won);
+  - the failed frame (level 1 after an immediate commit, failing `buried`).
+
+  Each description holds projected positions in eighths of a pixel (the largest chunk, every gem, every critical ring,
+  the selected plane, the first fracture, every lifted piece, the gauge margin and the first actions bar), element
+  counts (gauge ticks from `gaugeTicks(_:)`), the stage, energy and actions values, the whole palette and the material
+  table. The descriptions are pinned with SHA-256 digests in `golden-frames.json`, rewritten only with
+  `CRYSTAL_QUARRY_WRITE_GOLDEN=1`. The simulator draws the same frames and checks them with the feature-533
+  tolerances.
+- **Memory.** Twelve open–draw–warn–close cycles stay within 16 MB of the first; the bound is asserted only when the
+  memory class runs alone with `TEST_RUNNER_CRYSTAL_QUARRY_MEMORY_ISOLATED=1`. The board scene holds no GPU objects
+  after each close and each memory warning.
+- **CI and local command.** CI's round-two half b runs "Crystal Quarry regression (host)".
+  `python3 scripts/crystal_quarry_regression.py` runs the host and simulator parts and prints one summary line for
+  each (`--dry-run`, `--skip-simulator`).

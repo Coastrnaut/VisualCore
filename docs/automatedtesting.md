@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-07: Crystal Quarry persistence and replay).
+Last updated: 2026-11-29 (R02-G24-08: Crystal Quarry visual golden and solver regression).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,17 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry visual golden and solver regression** (R02-G24-08, 2026-11-29). Host:
+  `CrystalQuarryRegressionSolverTests` (16 tests: all 100 levels in 10 groups match their witnesses and re-solve
+  exactly within 50,000 plans; sixteen alterations named on levels 1, 41 and 81) and
+  `CrystalQuarryRegressionGoldenTests` (13 tests over the 17 pinned descriptions in `golden-frames.json`, rewritten
+  only with `CRYSTAL_QUARRY_WRITE_GOLDEN=1`); the `CrystalQuarry` filter now runs 307 Swift Testing tests in 25 suites
+  (about 50 s). Simulator: `CrystalQuarryExperienceTests` now runs 75 (the 17 golden frames drawn against their
+  descriptions, the memory tests; the 16 MB bound asserted alone with
+  `TEST_RUNNER_CRYSTAL_QUARRY_MEMORY_ISOLATED=1`). Local: `python3 scripts/crystal_quarry_regression.py`
+  (`--dry-run`, `--skip-simulator`); CI: "Crystal Quarry regression (host)" in round-two half b. Lessons: on a level
+  whose seams join every pair of nodes, no seam endpoint can move without repeating a seam, so that alteration removes
+  a seam instead; static helpers called from an instance test need `Self.`, which a parse-only check does not catch.
 - **Crystal Quarry persistence and replay** (R02-G24-07, 2026-11-29). Host: traces, reconciliation, schema 3,
   persistence and replay-catalog tests in the `CrystalQuarry` filter (278 Swift Testing tests in 23 suites; 500 round
   trips, schema 1/2 migrations, 200 honest and edited saves, all 100 certified traces replayed to their witness
