@@ -32,7 +32,7 @@
 ## Notes
 
 - Validated 2026-11-29 on the first pass. File names, script names and the check's output line appear only where the
-  device-row contract of feature 310 fixes them (as in feature 510); they name the contract, not a design choice.
+  device-row contract of feature 310 fixes them (as in feature 520); they name the contract, not a design choice.
 - Each FR maps to a test: FR-001 and FR-003 to the check's PASS on the real definition (SC-001); FR-004 to the defect
   self-tests (SC-002); FR-006 to the release-check step test; FR-002 to the plan review of User Story 2; FR-005 to
   SC-003.
