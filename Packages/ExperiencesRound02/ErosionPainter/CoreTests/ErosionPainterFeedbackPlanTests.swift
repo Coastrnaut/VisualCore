@@ -14,6 +14,9 @@
 // guard 7 fails the ridge, target south the drainage, target 4 the depth); level 1's certified plan is one action and
 // levels 1 … 3 carry the tutorial; the daily level of 2026-11-28 is 18. Explicit types, plain loops, no nested closure
 // literals; each test well under 10 s; no clock.
+// Feature 527 (R02-G23-07) T-R02G2307-003 (clarifications Q2, Q4): the replay refusal codes have their sentences and
+// the mode name "replay"; a replay step is announced like the action it applies, replay start and stop like a fresh
+// opening, a replayed win claims no stars; the dropped-results sentence for one and for several results.
 import Foundation
 @testable import ErosionPainterCore
 import Testing
@@ -267,7 +270,8 @@ import VisualCoreSimulation
     @Test func refusalsOfEveryCodeAreOneSentenceBareAndPrefixed() throws {
         let codes: [String] = ["r02-g23.locked", "r02-g23.date", "r02-g23.action", "r02-g23.budget", "r02-g23.stage",
                                "r02-g23.stale", "r02-g23.level", "r02-g23.generation", "r02-g23.not-whole",
-                               "r02-g23.epoch", "r02-g23.malformed", "action.out-of-range", ""]
+                               "r02-g23.epoch", "r02-g23.no-replay", "r02-g23.replay-end", "r02-g23.replay",
+                               "r02-g23.malformed", "action.out-of-range", ""]
         let texts: [String] = [
             "That level is not open yet.",
             "That date cannot be used.",
@@ -281,6 +285,9 @@ import VisualCoreSimulation
             "The next level could not be made.",
             "The column, row and epoch must be whole numbers.",
             "Only the epochs the erosion has run can be shown.",
+            "There is no saved solution to replay for this level.",
+            "The replay is over.",
+            "Stop the replay first.",
             "That action is not available now.",
             "That action is not available now.",
             "That action is not available now.",
@@ -295,7 +302,10 @@ import VisualCoreSimulation
         #expect(ErosionPainterError.generation(3).reasonCode == codes[7])
         #expect(ErosionPainterExperienceRule.notWhole == codes[8])
         #expect(ErosionPainterExperienceRule.epoch == codes[9])
-        #expect(ErosionPainterError.malformed("x").reasonCode == codes[10])
+        #expect(ErosionPainterExperienceRule.noReplay == codes[10])
+        #expect(ErosionPainterExperienceRule.replayEnd == codes[11])
+        #expect(ErosionPainterExperienceRule.replay == codes[12])
+        #expect(ErosionPainterError.malformed("x").reasonCode == codes[13])
         #expect(Plan.rulePrefix == "action.rule.")
         #expect(Plan.defaultRefusalText == "That action is not available now.")
         for index in codes.indices {
@@ -351,6 +361,54 @@ import VisualCoreSimulation
         #expect(Plan.modeName(.campaign) == "campaign")
         #expect(Plan.modeName(.practice) == "practice")
         #expect(Plan.modeName(.daily(level: 18)) == "daily")
+        #expect(Plan.modeName(.replay(level: 18)) == "replay")
+    }
+
+    // MARK: Replay and reconciliation (feature 527)
+
+    @Test func aReplayIsAnnouncedLikeItsActionsAndItsWinClaimsNoStars() throws {
+        var core: Core = try Core.opening(number: 1)
+        let plan: [Action] = Core.arrangementPlan(of: try Core.generated(number: 1))
+        try #require(plan == [.spillway(Cell(column: 2, row: 1))])
+        var campaignStep: Core = core
+        let (control, values): (String, [Double]) = Self.input(plan[0])
+        let expectedStep: Plan = try Self.step(&campaignStep, control, values)
+        _ = try Self.step(&core, control, values)
+        _ = try Self.step(&core, "erosion.run")
+        // Replay start: a fresh opening in mode replay, the tutorial done.
+        #expect(try Self.step(&core, "replay.start", [1]) == Self.level("Level 1, band 1, replay."))
+        // A step: announced and felt like the spillway it applies, its trigger that action's control.
+        let step: Plan = try Self.step(&core, "replay.step")
+        #expect(step == expectedStep && step.trigger == "cell.spillway" && step.haptic == .selection)
+        // Scrubbing the epochs during the replay plans nothing.
+        #expect(try Self.step(&core, "erosion.show", [0]) == Plan.none)
+        // The final step is the run: the win without stars.
+        #expect(try Self.step(&core, "replay.step")
+                == Plan(text: "The water carves the target canyon. Level won spending 1 action.",
+                        kind: .outcome, haptic: .success, trigger: "erosion.run"))
+        // Refusals in replay read their sentences.
+        let ended: ActionResult = Self.apply(&core, "replay.step")
+        #expect(Plan.refused(code: ended.code).text == "The replay is over.")
+        let blocked: ActionResult = Self.apply(&core, "level.next")
+        #expect(Plan.refused(code: blocked.code) == Plan(text: "Stop the replay first.", kind: .rejection,
+                                                         haptic: .error, trigger: "r02-g23.replay"))
+        // Replay stop: campaign at the level, with its tutorial.
+        #expect(try Self.step(&core, "replay.stop") == Self.level("Level 1, band 1, campaign. " + Self.shapeText))
+        let missing: ActionResult = Self.apply(&core, "replay.step")
+        #expect(Plan.refused(code: missing.code).text == "There is no saved solution to replay for this level.")
+        // The sound setting plans nothing.
+        let quiet: Core = core
+        _ = Self.apply(&core, "settings.sound", [1])
+        #expect(core.soundOn && Plan.after(old: quiet, new: core) == Plan.none)
+    }
+
+    @Test func droppedResultsAreSaidOnce() {
+        #expect(Plan.droppedText(1) == "1 saved result could not be checked and was removed.")
+        #expect(Plan.droppedText(3) == "3 saved results could not be checked and were removed.")
+        #expect(Plan.droppedText(0).isEmpty && Plan.droppedText(-1).isEmpty)
+        #expect(Plan.dropped(count: 2) == Plan(text: "2 saved results could not be checked and were removed.",
+                                               kind: .state, haptic: nil, trigger: Plan.droppedTrigger))
+        #expect(Plan.dropped(count: 0) == Plan.none)
     }
 
     // MARK: Nothing to say

@@ -38,7 +38,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 
 ## Phase 3: Stories 1 and 3 — save, migrate, replay (P1, P2)
 
-- [ ] T-R02G2307-003 [US1] [US2] [US3] Edit
+- [X] T-R02G2307-003 [US1] [US2] [US3] Edit — Verified 2026-11-29: run-check R02-G23-07/host-3 exit=0 (277 Swift Testing tests in 22 suites, 37 XCTest; schema 3 with migrations 1/2 -> 3, digest v3, replay controls and codes, reconciliation on restore, sound setting; regenerated manifest; pinned tests updated in place)
   `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterExperienceCore.swift` (schema 3, migration 2 → 3
   "results with an empty trace and verified false, sound off" (1 → 2 is R02-G23-05's step), digest domain
   `"r02-g23.erosion-painter.v3"` over the level, the play fingerprint, the progress with its traces and the mode (never

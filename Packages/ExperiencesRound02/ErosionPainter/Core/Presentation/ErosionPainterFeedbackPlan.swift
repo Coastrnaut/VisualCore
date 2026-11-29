@@ -45,6 +45,15 @@
 // `refused(code:)`: `rejection`, haptic `error`, the trigger the bare code; its sentence is the presenter's refusal
 // words (until now `ErosionPainterMirror.refusalText(code:)`) with the first letter capitalised and a full stop.
 // Integers only; no clock, no randomness.
+//
+// Feature 527 (R02-G23-07) T-R02G2307-003 (FR-R02G2307-004; clarifications Q2, Q4): the replay refusals have their
+// words ("There is no saved solution to replay for this level." for `r02-g23.no-replay`, "The replay is over." for
+// `r02-g23.replay-end`, "Stop the replay first." for `r02-g23.replay`); a `replay.step` adds one record to the same
+// play, so it is announced like the action it applies (case 2, the trigger that action's control), and `replay.start`
+// and `replay.stop` open a fresh play (case 1, mode "replay" or "campaign"); a replayed win claims no stars (replay
+// never awards them, `ErosionPainterMode.awardsStars`). The results a restore dropped are said once by
+// ``ErosionPainterFeedbackPlan/droppedText(_:)`` ("n saved results could not be checked and were removed.", "1 saved
+// result could not be checked and was removed.") as a `state` plan (``ErosionPainterFeedbackPlan/dropped(count:)``).
 import Foundation
 import VisualCoreSimulation
 
@@ -143,9 +152,10 @@ public struct ErosionPainterFeedbackPlan: Sendable, Equatable {
     /// (`r02-g23.budget`), "The play changed before the action arrived." (`r02-g23.stale`), "The next level could not
     /// be made." (`r02-g23.level`, `r02-g23.generation`), "That level is not open yet." (`r02-g23.locked`), "That date
     /// cannot be used." (`r02-g23.date`), "The column, row and epoch must be whole numbers." (`r02-g23.not-whole`),
-    /// "Only the epochs the erosion has run can be shown." (`r02-g23.epoch`); any other code (the kernel's
-    /// `newer-schema`, `malformed`, `witness`, the engine's own codes such as `action.out-of-range`)
-    /// ``defaultRefusalText``.
+    /// "Only the epochs the erosion has run can be shown." (`r02-g23.epoch`); since feature 527 "There is no saved
+    /// solution to replay for this level." (`r02-g23.no-replay`), "The replay is over." (`r02-g23.replay-end`) and
+    /// "Stop the replay first." (`r02-g23.replay`); any other code (the kernel's `newer-schema`, `malformed`,
+    /// `witness`, the engine's own codes such as `action.out-of-range`) ``defaultRefusalText``.
     public static func refusalText(code: String) -> String {
         switch bareCode(code) {
         case ErosionPainterError.stage.reasonCode:
@@ -162,8 +172,31 @@ public struct ErosionPainterFeedbackPlan: Sendable, Equatable {
         case ErosionPainterExperienceRule.date: return "That date cannot be used."
         case ErosionPainterExperienceRule.notWhole: return "The column, row and epoch must be whole numbers."
         case ErosionPainterExperienceRule.epoch: return "Only the epochs the erosion has run can be shown."
+        // Feature 527: the replay refusals.
+        case ErosionPainterExperienceRule.noReplay: return "There is no saved solution to replay for this level."
+        case ErosionPainterExperienceRule.replayEnd: return "The replay is over."
+        case ErosionPainterExperienceRule.replay: return "Stop the replay first."
         default: return defaultRefusalText
         }
+    }
+
+    /// The trigger of the dropped-results announcement (feature 527).
+    public static let droppedTrigger: String = "reconciliation"
+
+    /// The words for `count` saved results a restore could not check and removed (feature 527, clarification Q2):
+    /// "n saved results could not be checked and were removed." ("1 saved result could not be checked and was
+    /// removed." for one); empty for 0 or fewer.
+    public static func droppedText(_ count: Int) -> String {
+        if count <= 0 { return "" }
+        if count == 1 { return "1 saved result could not be checked and was removed." }
+        return "\(count) saved results could not be checked and were removed."
+    }
+
+    /// The plan of `count` dropped results (feature 527): kind `state` with ``droppedText(_:)``, no haptic, trigger
+    /// ``droppedTrigger``; ``none`` for 0 or fewer.
+    public static func dropped(count: Int) -> ErosionPainterFeedbackPlan {
+        guard count > 0 else { return .none }
+        return ErosionPainterFeedbackPlan(text: droppedText(count), kind: .state, haptic: nil, trigger: droppedTrigger)
     }
 
     /// The plan of a revealed hint (clarification Q1): kind `state` with the hint's words `text`, no haptic, trigger
@@ -292,8 +325,8 @@ public struct ErosionPainterFeedbackPlan: Sendable, Equatable {
     }
 
     /// The `outcome` plan of `core`'s ended play: the win with its actions spent (and stars against its
-    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice), haptic `success`; or
-    /// its `failureExplanation`, haptic `warning`.
+    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice or replay — feature 527),
+    /// haptic `success`; or its `failureExplanation`, haptic `warning`.
     static func outcomePlan(_ core: ErosionPainterExperienceCore, trigger: String) -> ErosionPainterFeedbackPlan {
         let play: ErosionPainterPlay = core.play
         if play.stage == .won {

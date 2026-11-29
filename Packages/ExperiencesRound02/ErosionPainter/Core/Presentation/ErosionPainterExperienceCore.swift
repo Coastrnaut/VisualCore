@@ -101,13 +101,43 @@
 // outside 1 … 3, actions below 1 —, an unknown mode or tutorial step, a daily mode naming another level) throws
 // `.damaged`, a level outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; an envelope of a newer
 // schema is refused by the engine. Modelled on feature 515's `MyceliumArchitectExperienceCore`.
+//
+// Feature 527 (R02-G23-07) T-R02G2307-003 (FR-R02G2307-001 … 009; clarifications Q1–Q5; research R2 … R12): a campaign
+// or daily win records its winning trace (`ErosionPainterReconciliation.netTrace` of the play's records: the effective
+// raise, lower, spillway, rain and clearRain actions, an undone action left out unless redone, then the run) as a
+// verified result; restore reconciles every result (`ErosionPainterReconciliation.reconcile`, the frontier as saved)
+// and exposes `reconciliationDropped` (not digested, not in `==`); the replay mode `replay(level)` plays a verified
+// trace action by action:
+//   replay.start [1…100]  a fresh play of that level in mode `replay(level)` (campaign budget) with the epochs run
+//                         shown and the tutorial done (`r02-g23.no-replay` without a verified result with a trace);
+//                         during a replay it restarts it;
+//   replay.step           the next action of the trace, a raise, lower, spillway, rain or clearRain or finally the run
+//                         (`r02-g23.replay-end` after the last or once the run ended; `r02-g23.no-replay` outside
+//                         replay); after a step the epochs run are shown, as after any accepted action;
+//   replay.stop           campaign at that level, the frontier when it is not open (`r02-g23.no-replay` outside
+//                         replay);
+//   settings.sound [0…1]  the sound choice: 1 on, 0 off; whole (`r02-g23.not-whole`); allowed in every mode; the
+//                         shown epoch and the preview are kept.
+// In replay every other action except `tutorial.dismiss`, `erosion.show` (presentation, so the player can scrub the
+// epochs at any step) and `settings.sound` is refused with `r02-g23.replay`, and nothing is recorded. A restored replay
+// whose raise, lower, spillway, rain, clearRain and run records are not exactly the first actions of its level's
+// verified trace (in order, no undo or redo) is refused as `damaged`; a restored replay whose result did not survive
+// reconciliation, or was never verified, returns to campaign at that level (the frontier when it is not open). Digest
+// "r02-g23.erosion-painter.v3" (the same parts as v2, the progress now with traces; never the tutorial step, the shown
+// epoch, the sound choice or the dropped count); snapshot schema 3 `{"level", "mode", "progress", "records", "sound",
+// "tutorial"}` (results carry `trace` and `verified`), migrating 1 → 2 → 3 (2 → 3: every result an empty trace and
+// `verified` false, sound off). The snapshot always writes the `"sound"` key; a result's `trace` and `verified` keys
+// follow `ErosionPainterProgress`'s encoding (written when the trace is not empty or the result is verified; the
+// decoder reads both forms). A refused restore throws `ErosionPainterRestoreRefusal`, whose reason the caller keeps for
+// diagnostics (FR-R02G2307-009). Modelled on feature 517's `MyceliumArchitectExperienceCore`.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCorePersistence
 
-/// The rule codes of Erosion Painter's adapter refusals (feature 523; `locked` and `date` since feature 525).
+/// The rule codes of Erosion Painter's adapter refusals (feature 523; `locked` and `date` since feature 525;
+/// `noReplay`, `replayEnd` and `replay` since feature 527).
 public enum ErosionPainterExperienceRule {
     /// A value that must be a whole number (a column, a row, an epoch, a level or a date part) and is not.
     public static let notWhole = "r02-g23.not-whole"
@@ -117,6 +147,12 @@ public enum ErosionPainterExperienceRule {
     public static let locked = "r02-g23.locked"
     /// An impossible calendar date (`mode.daily`, feature 525).
     public static let date = "r02-g23.date"
+    /// No verified result with a trace to replay, or a replay control outside replay (feature 527).
+    public static let noReplay = "r02-g23.no-replay"
+    /// The replay has no further action: the trace is over or the run ended (feature 527).
+    public static let replayEnd = "r02-g23.replay-end"
+    /// An action that is not allowed during replay (feature 527).
+    public static let replay = "r02-g23.replay"
 }
 
 /// Why a saved Erosion Painter state was refused on restore (feature 523). A refused restore changes nothing.
@@ -130,18 +166,21 @@ public enum ErosionPainterRestoreRefusal: Error, Equatable, Sendable {
     case kernel(ErosionPainterError)
 }
 
-/// The state of Erosion Painter as an experience (see the file header). Snapshot schema 2.
+/// The state of Erosion Painter as an experience (see the file header). Snapshot schema 3.
 public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
     /// The experience's id in the catalog.
     public static let experienceID = "r02-g23.erosion-painter"
     /// The snapshot schema this build writes.
-    public static let schemaVersion = 2
-    /// The digest's domain string (schema 2).
-    public static let digestDomain = "r02-g23.erosion-painter.v2"
+    public static let schemaVersion = 3
+    /// The digest's domain string (schema 3, feature 527).
+    public static let digestDomain = "r02-g23.erosion-painter.v3"
     /// The action ids in declaration order.
     public static let actionIDs = ["cell.raise", "cell.lower", "cell.spillway", "cell.rain", "cell.clear",
                                    "erosion.run", "play.undo", "play.redo", "level.next", "erosion.show",
-                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss"]
+                                   "level.select", "mode.daily", "mode.practice", "mode.campaign", "tutorial.dismiss",
+                                   "replay.start", "replay.step", "replay.stop", "settings.sound"]
+    /// The declared range of `settings.sound`: 0 off, 1 on (feature 527).
+    public static let soundRange: ClosedRange<Int> = 0...1
     /// The budget of a practice play: the kernel's maximum (`ErosionPainterMode.practiceBudget`, 24).
     public static let practiceBudget: Int = ErosionPainterMode.practiceBudget
     /// The level numbers of the catalog.
@@ -186,6 +225,12 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
     public private(set) var inspected: ErosionPainterCell? = nil
     /// The view orbit, clamped (feature 524); presentation only — not in the digest, the snapshot payload or `==`.
     public private(set) var orbit: ErosionPainterViewOrbit = .authored
+    /// How many saved results the last restore dropped because they did not verify (feature 527); not in the digest,
+    /// the snapshot or `==`. 0 at an opening.
+    public private(set) var reconciliationDropped = 0
+    /// The player's sound choice (feature 527), set by `settings.sound`: in the snapshot (key `"sound"`) and `==`,
+    /// never in the digest; off at an opening, after a reset and in a migrated save.
+    public private(set) var soundOn = false
 
     /// What a reset restores (feature 525).
     struct Opening: Sendable {
@@ -459,18 +504,46 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number, the play, the progress, the mode and the tutorial step (not the shown epoch, the
-    /// quality tier, the opening level or the presentation state of feature 524).
+    /// Equal states: the level number, the play, the progress, the mode, the tutorial step and the sound choice (not
+    /// the shown epoch, the quality tier, the dropped count, the opening level or the presentation state of feature
+    /// 524).
     public static func == (lhs: ErosionPainterExperienceCore, rhs: ErosionPainterExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play && lhs.progress == rhs.progress
-            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial
+            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial && lhs.soundOn == rhs.soundOn
     }
 
     // MARK: Contract
 
-    /// Schema 2 with the step 1 → 2 (``migratedToSchemaTwo(_:)``); a payload that does not decode is refused.
+    /// Schema 3 with the steps 1 → 2 (``migratedToSchemaTwo(_:)``) and 2 → 3 (``migratedToSchemaThree(_:)``,
+    /// feature 527); a payload that does not decode is refused.
     public static var migrations: MigrationChain {
-        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) }])
+        MigrationChain(currentVersion: schemaVersion, steps: [1: { payload in try migratedToSchemaTwo(payload) },
+                                                             2: { payload in try migratedToSchemaThree(payload) }])
+    }
+
+    /// The schema-3 object of a schema-2 object (feature 527): every won result gains an empty `trace` and `verified`
+    /// false, and the sound choice is off.
+    ///
+    /// - Throws: ``ErosionPainterRestoreRefusal/damaged`` when `object` has no progress with a solved list.
+    public static func migratedToSchemaThree(_ object: [String: Any]) throws -> [String: Any] {
+        guard var progress = object["progress"] as? [String: Any], let solved = progress["solved"] as? [Any] else {
+            throw ErosionPainterRestoreRefusal.damaged
+        }
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any] else {
+                entries.append(entry)
+                continue
+            }
+            result["trace"] = [Any]()
+            result["verified"] = false
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var migrated: [String: Any] = object
+        migrated["progress"] = progress
+        migrated["sound"] = false
+        return migrated
     }
 
     /// The schema-2 object of a schema-1 object `{"level", "records"}` (feature 525): no won levels with levels 1 … the
@@ -515,6 +588,10 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         ExperienceControl(id: "mode.practice"),
         ExperienceControl(id: "mode.campaign"),
         ExperienceControl(id: "tutorial.dismiss"),
+        ExperienceControl(id: "replay.start", ranges: [declared(levelNumbers)]),
+        ExperienceControl(id: "replay.step"),
+        ExperienceControl(id: "replay.stop"),
+        ExperienceControl(id: "settings.sound", ranges: [declared(soundRange)]),
     ]
 
     /// `range` as the `Double` range a control declares.
@@ -522,8 +599,9 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The fifteen controls with their declared ranges (see the file header); `erosion.run`, `play.undo`, `play.redo`,
-    /// `level.next`, `mode.practice`, `mode.campaign` and `tutorial.dismiss` take no values.
+    /// The nineteen controls with their declared ranges (see the file header); `erosion.run`, `play.undo`,
+    /// `play.redo`, `level.next`, `mode.practice`, `mode.campaign`, `tutorial.dismiss`, `replay.step` and `replay.stop`
+    /// take no values.
     public static var controls: [ExperienceControl] { declaredControls }
 
     /// The opening state of level `seed % 100 + 1`, in stage `playing` with the epochs run shown; no clock is read.
@@ -569,6 +647,11 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
                 return .rejected(.rule(code: ErosionPainterExperienceRule.notWhole))
             }
             values.append(whole)
+        }
+        // Feature 527: during a replay only the replay controls, `tutorial.dismiss`, `erosion.show` and
+        // `settings.sound`.
+        if case .replay = mode, !Self.replayControls.contains(action.control) {
+            return .rejected(.rule(code: ErosionPainterExperienceRule.replay))
         }
         do throws(ErosionPainterError) {
             if let kernel = Self.kernelAction(action.control, values) {
@@ -616,6 +699,33 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
                     try open(number: levelNumber, mode: .practice)
                 case "mode.campaign":
                     try open(number: progress.isOpen(levelNumber) ? levelNumber : progress.frontier, mode: .campaign)
+                case "replay.start":
+                    // Feature 527: a verified result with a trace; during a replay this restarts it.
+                    guard canReplay(level: values[0]) else {
+                        return .rejected(.rule(code: ErosionPainterExperienceRule.noReplay))
+                    }
+                    try open(number: values[0], mode: .replay(level: values[0]))
+                    tutorial = .done
+                case "replay.step":
+                    guard case .replay(let level) = mode, let result = progress.solved[level], result.verified else {
+                        return .rejected(.rule(code: ErosionPainterExperienceRule.noReplay))
+                    }
+                    // Replay never undoes, so each trace action made exactly one raise, lower, spillway, rain,
+                    // clearRain or run record (the fresh play's begin and tutorial records are not counted).
+                    let index: Int = replayPosition
+                    guard play.stage == .playing, index < result.trace.count else {
+                        return .rejected(.rule(code: ErosionPainterExperienceRule.replayEnd))
+                    }
+                    try play.apply(result.trace[index], expecting: play.fingerprint)
+                case "replay.stop":
+                    guard case .replay(let level) = mode else {
+                        return .rejected(.rule(code: ErosionPainterExperienceRule.noReplay))
+                    }
+                    try open(number: progress.isOpen(level) ? level : progress.frontier, mode: .campaign)
+                case "settings.sound":
+                    // Feature 527: the sound choice; the play, the shown epoch and the preview do not change.
+                    soundOn = values[0] == 1
+                    return .accepted
                 default:   // tutorial.dismiss: the play, the shown epoch and the preview do not change.
                     tutorial = tutorial.dismissed()
                     return .accepted
@@ -669,13 +779,62 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
     /// nothing). A won play is final, so a win is recorded once.
     private mutating func recordIfWon() {
         guard play.stage == .won else { return }
+        if case .replay = mode { return }
         progress.record(level: levelNumber, actionsSpent: ErosionPainterProgress.actionsSpent(play),
-                        certified: certifiedActionCount, mode: mode)
+                        certified: certifiedActionCount, mode: mode, trace: winningTrace)
+    }
+
+    /// The controls accepted during replay (feature 527): the replay controls, `tutorial.dismiss` and `erosion.show`
+    /// (presentation) and `settings.sound`.
+    public static let replayControls: Set<String> = ["replay.start", "replay.step", "replay.stop", "tutorial.dismiss",
+                                                     "erosion.show", "settings.sound"]
+
+    /// The winning trace of the current play (feature 527): its effective raise, lower, spillway, rain and clearRain
+    /// actions in order, then the run (``ErosionPainterReconciliation/netTrace(_:)``), never an undo or a redo.
+    var winningTrace: [ErosionPainterAction] { ErosionPainterReconciliation.netTrace(play.records) }
+
+    /// The number of raise, lower, spillway, rain, clearRain and run records among `records` (feature 527): in a
+    /// replay, the trace actions applied so far.
+    static func actionRecordCount(_ records: [ErosionPainterRecord]) -> Int {
+        var count: Int = 0
+        for record in records {
+            switch record.kind {
+            case .raise, .lower, .spillway, .rain, .clearRain, .run: count += 1
+            case .undo, .redo, .begin, .dismissTutorial, .pause, .resume, .showResult: break
+            }
+        }
+        return count
+    }
+
+    /// Whether `replay.start` can start a replay of `level`: a verified result with a trace is stored for it (feature
+    /// 527). Reads only.
+    public func canReplay(level: Int) -> Bool {
+        guard let result = progress.solved[level] else { return false }
+        return result.verified && !result.trace.isEmpty
+    }
+
+    /// Whether the mode is a replay (feature 527).
+    public var isReplaying: Bool {
+        if case .replay = mode { return true }
+        return false
+    }
+
+    /// In a replay, the trace actions applied so far (0 … ``replayLength``); 0 outside a replay (feature 527).
+    public var replayPosition: Int {
+        guard isReplaying else { return 0 }
+        return Self.actionRecordCount(play.records)
+    }
+
+    /// In a replay, the length of the replayed trace (its arrangement actions and the run); 0 outside a replay
+    /// (feature 527).
+    public var replayLength: Int {
+        guard case .replay(let level) = mode else { return 0 }
+        return progress.solved[level]?.trace.count ?? 0
     }
 
     /// Back to the opening state the seed chose (levels 1 … the opening level open, none won, campaign mode, the
-    /// tutorial at its first step, the epochs run shown) with the presentation state at its defaults (feature 524);
-    /// the quality tier, which is not state, is kept.
+    /// tutorial at its first step, the epochs run shown, sound off — feature 527) with the presentation state at its
+    /// defaults (feature 524); the quality tier and the dropped count, which are not state, are kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = opening.play
@@ -684,6 +843,7 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         tutorial = opening.tutorial
         certifiedPlan = opening.certifiedPlan
         shownEpoch = play.report.epochs.count
+        soundOn = false
         resetPresentation()
     }
 
@@ -696,9 +856,10 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         }
     }
 
-    /// "r02-g23.erosion-painter.v2", then the level number, the play's fingerprint (actions spent, clouds, edits,
-    /// failure, level, schema, stage), the progress and the mode (their sorted JSON); never the tutorial step, the
-    /// shown epoch, the presentation state, the quality tier or a time.
+    /// "r02-g23.erosion-painter.v3", then the level number, the play's fingerprint (actions spent, clouds, edits,
+    /// failure, level, schema, stage), the progress (with its traces and verified flags) and the mode (their sorted
+    /// JSON); never the tutorial step, the shown epoch, the sound choice, the dropped count, the presentation state,
+    /// the quality tier or a time.
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
         builder.add(Self.digestDomain)
         builder.add(levelNumber)
@@ -712,7 +873,7 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
 
     // MARK: Snapshot
 
-    /// The payload's JSON form (schema 2); `tutorial` is absent in a migrated schema-1 payload.
+    /// The payload's JSON form (schema 3); `tutorial` is absent in a migrated schema-1 payload.
     private struct Payload: Codable {
         /// The level number.
         var level: Int
@@ -724,22 +885,29 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         var records: [ErosionPainterRecord]
         /// The tutorial step; nil in a migrated schema-1 payload.
         var tutorial: ErosionPainterTutorialStep?
+        /// The sound choice (feature 527); nil (off) in a payload written before schema 3.
+        var sound: Bool?
     }
 
-    /// The JSON object `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys and unescaped slashes.
+    /// The JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys and unescaped
+    /// slashes.
     public func snapshotPayload() throws -> Data {
         try Self.payloadEncoder().encode(Payload(level: levelNumber, mode: mode, progress: progress,
-                                                 records: play.records, tutorial: tutorial))
+                                                 records: play.records, tutorial: tutorial, sound: soundOn))
     }
 
-    /// The core of `payload` (schema 2): the records replayed on a fresh play of the saved level (the practice copy in
-    /// practice mode) with the saved progress, mode and tutorial step (the first step when absent), the epochs run
-    /// shown and the presentation state at its defaults; a reset returns to the opening state `seed` chooses.
+    /// The core of `payload` (schema 3): the records replayed on a fresh play of the saved level (the practice copy in
+    /// practice mode) with the saved progress (reconciled, feature 527: results that do not replay are dropped and
+    /// counted in ``reconciliationDropped``; the frontier as saved), mode, tutorial step (the first step when absent)
+    /// and sound choice (off when absent), the epochs run shown and the presentation state at its defaults; a saved
+    /// replay whose result was dropped or is not verified returns to campaign at that level (the frontier when it is
+    /// not open); a reset returns to the opening state `seed` chooses.
     ///
     /// - Throws: ``ErosionPainterRestoreRefusal`` for a damaged payload (invalid progress — a frontier or a won level
-    ///   outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, or a daily
-    ///   mode naming another level among them), a level number outside 1 … 100 or a level or trace the kernel
-    ///   refuses.
+    ///   outside 1 … 100, stars outside 1 … 3, actions spent below 1 —, an unknown mode or tutorial step, a daily or
+    ///   replay mode naming another level, or a saved replay whose action records are not exactly the first actions of
+    ///   its level's verified trace among them), a level number outside 1 … 100 or a level or trace the kernel
+    ///   refuses. The caller keeps the refusal's reason for diagnostics (FR-R02G2307-009).
     public static func restore(payload: Data, seed: UInt64) throws -> ErosionPainterExperienceCore {
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw ErosionPainterRestoreRefusal.damaged
@@ -751,6 +919,28 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
         if case .daily(let daily) = decoded.mode, daily != decoded.level {
             throw ErosionPainterRestoreRefusal.damaged
         }
+        if case .replay(let replayed) = decoded.mode, replayed != decoded.level {
+            throw ErosionPainterRestoreRefusal.damaged
+        }
+        // Feature 527: a saved replay's raise, lower, spillway, rain, clearRain and run records are exactly the first
+        // actions of its level's saved trace — in order, no undo or redo — or the payload is damaged.
+        if case .replay(let replayed) = decoded.mode, let saved = decoded.progress.solved[replayed], saved.verified {
+            var applied: [ErosionPainterAction] = []
+            for record in decoded.records {
+                switch record.kind {
+                case .raise, .lower, .spillway, .rain, .clearRain, .run:
+                    guard let action = record.action else { throw ErosionPainterRestoreRefusal.damaged }
+                    applied.append(action)
+                case .undo, .redo:
+                    throw ErosionPainterRestoreRefusal.damaged
+                case .begin, .dismissTutorial, .pause, .resume, .showResult:
+                    continue
+                }
+            }
+            guard applied.count <= saved.trace.count, Array(saved.trace.prefix(applied.count)) == applied else {
+                throw ErosionPainterRestoreRefusal.damaged
+            }
+        }
         do throws(ErosionPainterError) {
             let certified: ErosionPainterGeneratedLevel = try generated(number: decoded.level)
             let play: ErosionPainterPlay = try ErosionPainterPlay.replay(
@@ -758,11 +948,20 @@ public struct ErosionPainterExperienceCore: ExperienceCore, Equatable {
             let tutorial: ErosionPainterTutorialStep = decoded.tutorial
                 ?? ErosionPainterTutorialStep.initial(level: decoded.level)
             let openingCore: ErosionPainterExperienceCore = try opening(number: levelNumber(forSeed: seed))
-            return ErosionPainterExperienceCore(levelNumber: decoded.level, play: play, progress: decoded.progress,
-                                                mode: decoded.mode, tutorial: tutorial,
-                                                certifiedPlan: arrangementPlan(of: certified),
-                                                openingNumber: openingCore.openingNumber,
-                                                opening: openingCore.opening)
+            // Feature 527: every saved result is checked by replaying its trace; the frontier stays as saved.
+            let reconciled: (progress: ErosionPainterProgress, dropped: Int) =
+                ErosionPainterReconciliation.reconcile(decoded.progress)
+            var core: ErosionPainterExperienceCore = ErosionPainterExperienceCore(
+                levelNumber: decoded.level, play: play, progress: reconciled.progress, mode: decoded.mode,
+                tutorial: tutorial, certifiedPlan: arrangementPlan(of: certified),
+                openingNumber: openingCore.openingNumber, opening: openingCore.opening)
+            core.reconciliationDropped = reconciled.dropped
+            core.soundOn = decoded.sound ?? false
+            // A replay whose result did not survive the check returns to campaign at that level (or the frontier).
+            if case .replay(let level) = decoded.mode, !core.canReplay(level: level) {
+                try core.open(number: core.progress.isOpen(level) ? level : core.progress.frontier, mode: .campaign)
+            }
+            return core
         } catch {
             throw ErosionPainterRestoreRefusal.kernel(error)
         }

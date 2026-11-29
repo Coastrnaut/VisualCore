@@ -13,7 +13,8 @@
 // the vertex budgets on the 16 × 16 extreme. Host-run (`swift test`); explicit types, plain loops (CI type-check rule).
 // Seed 2_524. Feature 525 (R02-G23-05) T-R02G2305-004 (clarification Q5): schema 2, and `level.next` needs the next
 // level open, so the presentation test first wins the opening level's certified plan and the run (an unwon level opens
-// nothing).
+// nothing). Feature 527 (R02-G23-07) T-R02G2307-003 (clarification Q5): schema 3 (the presentation state stays out
+// of the schema-3 payload and the v3 digest).
 import Foundation
 @testable import ErosionPainterCore
 import Testing
@@ -376,7 +377,7 @@ private func orbitDigest(of core: ErosionPainterExperienceCore) throws -> String
         let snapshot: Snapshot = shown.snapshot(time: 0)
         #expect(snapshot.tool == .spillway && snapshot.inspected == cell)
         #expect(snapshot.orbit == shown.orbit && snapshot.preview == shown.preview)
-        #expect(Core.schemaVersion == 2)
+        #expect(Core.schemaVersion == 3)
         shown.inspect(Cell(column: -1, row: 0))
         #expect(shown.inspected == nil)
         shown.resetView()
