@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-04 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2304-###,
 SC-R02G2304-###, T-R02G2304-###
@@ -30,6 +30,76 @@ Canonical overrides:
 - **Model:** feature 514 (Mycelium Architect's gameplay spatial interaction: gesture controller, picker, view orbit and
   presenter wiring, itself modelled on feature 504), adapted to terrain tools on editable cells, clouds dragged between
   rain sites, the epoch scrub on the ledger gauge and cell inspection.
+
+## Clarifications
+
+### Session 2026-11-28
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+514's answers where the games agree. Facts checked (read-only, 2026-11-28): the host's `PointerEvent` (id, phase
+began/moved/ended/cancelled, location in view points with the origin top-left, monotonic timestamp in seconds); feature
+514's constants as implemented (`MyceliumArchitectGestureController`: tap below 10 points and 0.5 s, drag from 16 points,
+double tap within 0.35 s and 22 points, orbit 90° per view width and 60° per view height; `MyceliumArchitectViewOrbit`:
+yaw ±60°, pitch −20° … +35°; `MyceliumArchitectPicker`: allowance 12 points). Feature 523 (R02-G23-03) gives the scene:
+cell (c, r) centred at ((c + 0.5 − W/2)·s, 0.05 + (H/2 − r − 0.5)·s) with s = 1.9 / max(W, H), its top at z(h) of the
+shown height (capped at 64 units); clouds as three domes centred over their cell at z = 1.42 (main radius 0.3·s); the
+ledger plate x −0.95 … 0.95 at y −1.12 ± 0.045; the pips at y −1.24 and the actions bars at y −1.34; painter's order
+(cells in their drawing order, then outlets, clouds, gauges); the authored camera eye (0, −2.3, 3.0) looking at
+(0, −0.2, 0.35) fitted with a 6 % margin for aspects 0.4 … 2.5. Its adapter declares `cell.raise`, `cell.lower`,
+`cell.spillway`, `cell.rain` and `cell.clear` (each [column, row]), `erosion.run`, `play.undo`, `play.redo`, `level.next`
+and `erosion.show [epoch]` (0 … epochs run, presentation only). The kernel's change rule (`ErosionPainterPlay.changed`)
+refuses with `r02-g23.action` and a reason (`cell`, `ceiling`, `reserve`, `floor`, `rain`, `not a rain site`,
+`cloud limit`, `clear rain`); the play refuses with no action left (`r02-g23.budget`) and outside playing
+(`r02-g23.stage`).
+
+- Q: How is a touch picked? → A: at touch-down the targets are projected through the drawn camera (orbit included) and
+  the one drawn last wins, in the reverse of the painter's order: (1) the actions bars and the pip row are empty space;
+  (2) the ledger gauge: the finger cast onto the plane z = 0 lies inside the plate rectangle; (3) a cloud (placed or
+  fixed): within its main dome's projected radius grown by 12 points (later clouds first); (4) a cell: the projected
+  square of its top at z(shown height) contains the finger, cells tested in the reverse of their drawing order, so a
+  tall mesa in front hides the cell behind it as drawn; (5) anything else, and unusable input (a non-finite point, a
+  size that is not finite and positive), is empty space. Thresholds and the 12-point allowance are feature 514's.
+  Impact: FR-R02G2304-007, 010; SC-R02G2304-001.
+- Q: What do taps do, and how is the tool chosen? → A: four tools chosen in the panel by buttons (never a segmented
+  picker): Raise (the default), Lower, Spillway and Rain. While playing, a tap on a cell sends the tool's change for it
+  (`cell.raise`, `cell.lower`, `cell.spillway` or `cell.rain`) when the cell is one the tool acts on (an editable cell
+  for the three terrain tools; any cell without a cloud for rain, the kernel deciding rain sites and outlets); a tap on
+  a placed cloud sends `cell.clear`, whatever the tool; a tap on any other cell (a terrain tool on a cell that is not
+  editable) or on a fixed cloud inspects it (ringed in the marker colour; the description gives the kernel's
+  `cellDescription` for the shown epoch), and so does any cell tap outside playing; a second tap on the inspected cell
+  or "Inspect: none" clears it. A tap on the gauge sets the shown epoch to clamp(round((x + 0.95) / 1.9 · epochs run), 0,
+  epochs run) in any stage. Two taps on empty space within 0.35 s and 22 points reset the view. A kernel action outside
+  playing sends nothing and says "The play is over: undo or go to the next level" (won or failed) or "The level is not
+  being played" (loading, tutorial, paused); a refused change is sent once and its refusal shown with its reason code,
+  as feature 514 does. Impact: FR-R02G2304-001, 004, 005, 009.
+- Q: What is previewed while a finger rests on a cell? → A: at touch-down on a cell the tool acts on, or on a placed
+  cloud, while playing, the preview is the change (or the clear) as a kernel action with the report of the changed
+  arrangement computed by the kernel's own change rule and erosion (never a second implementation), or the change
+  rule's refusal (and `r02-g23.budget` with no action left); the scene draws the previewed final drainage as dashed
+  ghost streaks over the committed ones and the predicted verdict in words; a refused preview names the refusal and
+  draws nothing ghostly. Release within the tap thresholds, or after a longer press without moving 16 points, sends the
+  previewed change once; moving 16 points or more from a cell cancels the preview and sends nothing; a cancel or a
+  second finger clears it. Previews never enter the digest, the snapshot's game state or the kernel. Impact:
+  FR-R02G2304-002, 006; SC-R02G2304-003, 006.
+- Q: How do the cloud drag and the epoch scrub work? → A: a press on a placed cloud that travels 16 points or more while
+  playing becomes a cloud drag: the finger is picked as a cell by the same rule (clouds skipped); over a cell other than
+  the source, the preview is `cell.clear` of the source then `cell.rain` of that cell applied in turn by the kernel's
+  change rule, with its ghost drainage, or the first refusal (a drag needs two actions left, else `r02-g23.budget`);
+  release over an accepted cell sends the clear and then the rain, each once; release off the board sends the clear
+  only; release over the source, over a refused cell or elsewhere sends nothing. A press on a fixed cloud does not drag.
+  A press on the gauge that travels 16 points or more becomes a scrub: the shown epoch follows the finger by the tap
+  formula, in any stage, sending only `erosion.show`. Impact: FR-R02G2304-003, 004; SC-R02G2304-001.
+- Q: How do orbit, the panel and the stored state behave? → A: orbit as feature 514: a second finger cancels the
+  gesture and orbits by 90° per view width and 60° per view height within yaw ±60° and pitch −20° … +35°, the camera
+  re-fitted so the board, the clouds and the gauges keep a margin of at least 5 % at every aspect 0.4 … 2.5; a double
+  tap on empty space or "Reset view" returns to the authored view. The gesture constants are public and equal to feature
+  514's; only event timestamps are read. The panel gains the four tool buttons, a direct "apply at cursor" for the
+  chosen tool, "Inspect: none" and "Reset view", keeping every existing control, so every certified witness (raises,
+  lowers, spillways and clouds, then the run) replays through panel actions within its budget. The snapshot schema
+  stays 1: the orbit, the tool, the preview, the inspected cell and the shown epoch are presentation state, not saved,
+  and return to their defaults at opening, next level, reset and restore. The presenter exposes its gesture state,
+  preview, inspected cell, tool and orbit for diagnostics. Impact: FR-R02G2304-008, 010, 011, 013, 014;
+  SC-R02G2304-004, 005.
 
 ## User Scenarios & Testing *(mandatory)*
 

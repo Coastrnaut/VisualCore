@@ -32,4 +32,4 @@
 ## Notes
 
 - The adapter's control names in Assumptions are the experience's public contract, kept as in feature 514's spec.
-- Thresholds, picking order, the ghost and the cloud move are settled in `/speckit-clarify`.
+- Thresholds, picking order, the ghost and the cloud move are settled in the spec's clarifications (2026-11-28).
