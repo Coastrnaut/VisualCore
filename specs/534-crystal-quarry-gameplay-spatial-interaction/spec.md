@@ -61,21 +61,21 @@ raised 0.05, after it up to 0.45 above their place; gems of radius ≤ 0.32·s a
   that is not finite and positive), is empty space. A finger point is read on the slab by casting it onto the plane
   y = −0.2 and converting to fractional cell-centre coordinates c = x / s + W/2 − 0.5 and r = H − 0.5 − (z − 0.1) / s,
   so directions and planes never depend on the orbit. Impact: FR-R02G2404-007; SC-R02G2404-001.
-- Q: How exactly is a cleavage stroke recognised, classified, snapped and sent? → A: a press on a cell of a remaining
-  piece (not a gem: a gem press is a lift press, Q3) becomes a stroke once the finger has moved 16 points (feature 524's
-  drag distance) while playing; a release that has moved 10 points or more but never 16 sends nothing. The stroke's
-  segment runs from the touch-down point to the current point, clipped to the slab rectangle −0.5 ≤ c ≤ W − 0.5,
-  −0.5 ≤ r ≤ H − 0.5 (a segment wholly outside gives "start the stroke on the slab"). Its angle θ = atan2(−Δr, Δc)
-  folded into [0°, 180°) picks the sector centred on horizontal 0°, rising 45°, vertical 90° or falling 135° (each 45°
-  wide); within 5° of a sector boundary (22.5°, 67.5°, 112.5°, 157.5°) the direction is ambiguous. With the segment's
-  midpoint (c, r), the plane is the level plane of that direction whose k − 0.5 is nearest to r, c, c + r or c − r
-  respectively, ties to the lower k; with no plane of that direction it says "no <direction> plane in this level". The
-  split cell is the cell picked at touch-down (the stroke's start). The preview applies `select(plane)` (omitted when
-  that plane is already selected) then `split(cell)` to a copy of the play with the kernel's own `apply` (the split
-  needs one action left; the select is free), giving its split record (cost, energy before, crossed seams), the plan's
-  report and its verdict, or the first refusal with its reason code. Release sends the same actions in the same order,
-  each once, only when the preview was accepted; otherwise nothing, the selection unchanged. Undo then takes back the
-  split, and a second undo the selection, one record at a time. Impact: FR-R02G2404-001, 002, 009, 010, 012;
+- Q: How exactly is a cleavage stroke recognised, classified, snapped and sent? → A: a press on any slab target (a cell,
+  a gem: its node's cell, or a lifted piece: its cell under the finger) becomes a stroke once the finger has moved 16
+  points (feature 524's drag distance) while playing; a release that has moved 10 points or more but never 16 sends
+  nothing. The stroke's segment runs from the touch-down point to the current point, clipped to the slab rectangle −0.5
+  ≤ c ≤ W − 0.5, −0.5 ≤ r ≤ H − 0.5 (a segment wholly outside gives "start the stroke on the slab"). Its angle θ =
+  atan2(−Δr, Δc) folded into [0°, 180°) picks the sector centred on horizontal 0°, rising 45°, vertical 90° or falling
+  135° (each 45° wide); within 5° of a sector boundary (22.5°, 67.5°, 112.5°, 157.5°) the direction is ambiguous. With
+  the segment's midpoint (c, r), the plane is the level plane of that direction whose k − 0.5 is nearest to r, c, c + r
+  or c − r respectively, ties to the lower k; with no plane of that direction it says "no <direction> plane in this
+  level". The split cell is the cell picked at touch-down (the stroke's start). The preview applies `select(plane)`
+  (omitted when that plane is already selected) then `split(cell)` to a copy of the play with the kernel's own `apply`
+  (the split needs one action left; the select is free), giving its split record (cost, energy before, crossed seams),
+  the plan's report and its verdict, or the first refusal with its reason code. Release sends the same actions in the
+  same order, each once, only when the preview was accepted; otherwise nothing, the selection unchanged. Undo then takes
+  back the split, and a second undo the selection, one record at a time. Impact: FR-R02G2404-001, 002, 009, 010, 012;
   SC-R02G2404-001, 006.
 - Q: What do taps and presses on pieces, gems and bedrock do? → A: while playing, a tap (under 10 points and 0.5 s) on
   a plain cell of a remaining non-bedrock piece sends `lift(cell)`, on a lifted piece `unlift(cell)`; a tap on a gem
