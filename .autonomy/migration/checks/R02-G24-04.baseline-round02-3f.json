@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "EchoCartographer|ColorfallCanyons|StarlitCartouche|ApsidesWorkshop|MushroomWeather"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'EchoCartographer|ColorfallCanyons|StarlitCartouche|ApsidesWorkshop|MushroomWeather'",
+  "elapsed_seconds": 158.642,
+  "exit_code": 0,
+  "finished": "2026-11-29T12:36:34+00:00",
+  "gate": "R02-G24-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-04.baseline-round02-3f.log",
+  "log_sha256": "7e0ae1df3cec2b23bdf7164de4f1ba510712f5a16b1039feea968ba5a24cdcf4",
+  "name": "baseline-round02-3f",
+  "started": "2026-11-29T12:33:55+00:00",
+  "timed_out": false
+}
