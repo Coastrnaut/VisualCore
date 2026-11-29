@@ -82,7 +82,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 5: Story 4 — contract and invariants (P2)
 
-- [ ] T-R02G2401-005 [P] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPuzzle.swift` (agent
+- [X] T-R02G2401-005 [P] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPuzzle.swift` (agent — Verified 2026-11-29: run-check R02-G24-01/host-4b exit=0 (23 Swift Testing tests in 2 suites; puzzle: rules id, goal, R15 order, refusals, determinism, agreement with the play on 200 walks); host-4 exit=1: the walk compared an accepted move naming a non-first cell with the legal list's piece names; the test now names the move's piece before comparing (the puzzle itself unchanged)
   C: `PuzzleRules`: State = position (plan, actions spent), Move = `CrystalQuarryMove` (`split(cell, plane)`,
   `lift(cell)`); legal moves "every legal split and lift while actions are left" in the order of the research (splits
   for each plane of the cleavage set in ascending order and each piece in ascending name, then lifts by piece name);
