@@ -51,7 +51,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
 
 ## Phase 3: Stories 1 and 2 — the hero scene, pure (P1) 🎯
 
-- [ ] T-R02G2403-003 [P] [US1] [US2] Create
+- [X] T-R02G2403-003 [P] [US1] [US2] Create — Verified 2026-11-29: run-check R02-G24-03/host-2 exit=0 (14 geometry tests: 12x10 extreme finite and within 40000/20000/10000 board and 3000 glow vertices, catalog levels 1/21/41/61/81 at opening and won, camera margin at 7 aspects, painter's order, reference agreement)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarrySceneGeometry.swift` (agent A: fit rule,
   front-face cell centres at y = −0.2, camera eye (0, −3.2, 1.6) looking at (0, 0, 0.75) and the fitted box of Q1,
   lift 0.05 as a ghost while playing and 0.45 · f committed, painter's order, backdrop, quarry floor, the slab block

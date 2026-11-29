@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "CrystalQuarrySceneGeometryTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarrySceneGeometryTests",
+  "elapsed_seconds": 23.145,
+  "exit_code": 0,
+  "finished": "2026-11-29T11:42:50+00:00",
+  "gate": "R02-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-03.host-2.log",
+  "log_sha256": "1c1bac4fdbe743e2f1cb28be275661fc3743d705ad4e4993c68a9bd899404236",
+  "name": "host-2",
+  "started": "2026-11-29T11:42:27+00:00",
+  "timed_out": false
+}
