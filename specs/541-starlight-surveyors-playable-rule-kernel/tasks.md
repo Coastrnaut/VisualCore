@@ -100,7 +100,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 5: Story 4 — contract and invariants (P2)
 
-- [ ] T-R02G2501-005 [P] [US4] Create
+- [X] T-R02G2501-005 [P] [US4] Create — Verified 2026-11-29: run-check R02-G25-01/host-4 exit=0: StarlightSurveyorsPuzzleTests (rulesID, nine moves in order, refusals and spent budget, 200 walks agreeing with the play)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsPuzzle.swift` (agent C: `PuzzleRules`: State
   = `Position` (pose, locks, actions spent), Move = `StarlightSurveyorsMove` (`turn(axis, step)`, `zoom(step)`,
   `lock`); legal moves in the order of research R15 (turn x −1, x +1, y −1, y +1, z −1, z +1 for turnable axes, y
