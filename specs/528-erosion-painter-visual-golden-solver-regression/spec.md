@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-08 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2308-###,
 SC-R02G2308-###, T-R02G2308-###
@@ -26,6 +26,85 @@ Canonical overrides:
   after ImplementationLock-100. **Owner-only items:** none.
 - **Model:** feature 518 (Mycelium Architect's visual golden and solver regression), adapted to the terrain, the
   erosion and the gauges of Erosion Painter.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+518's answers where the games agree. Facts checked in committed code (read-only, 2026-11-29):
+`ErosionPainterSolver.solve(_:maxDepth:)` certifies a level by a breadth-first search over arrangements (expanded in
+ascending loss within a depth, judged by the lean judge), returning `actions` (the plan, then `run`), `work` (arrangements
+judged, the start included), `countsByDepth`, `nearestMissLoss`, `nearestMiss` and `nearestMissFailure`, bounded by
+`workBound` = 20,000; the largest catalog work is 1,990 (level 91); the 100 witness files
+`docs/games/erosion-painter/levels/NNN.witness.json` hold the number, the level, the actions, the per-action state
+digests and fingerprints, the report, the counterexample (`depth`, `arrangements`, `nearestMiss`, `arrangement`,
+`failure`, `failureWords`), the difficulty (`work` included) and the skipped count; the catalog test pins the catalog
+digest (`4237a40d…0aae83`); the feature-523 render tests draw at 1,152 × 768, frame time 0, levels 1, 21, 41, 61 and 81
+with the certified plan made and the epochs run shown, at tiers level-0 … level-2, with FrameChecks probes and
+tolerances; `ErosionPainterPalette.all` (module-internal) has 26 named colours; `ErosionPainterMaterial` has 29
+cases, codes 0 … 28; the board scene's `release()` frees its renderers and `liveObjectCount` counts them, and the
+presenter calls `release()` at teardown and on a memory warning; the hero scenario opens level 1 at seed 0 and shows its
+epochs run; the CI job `round02-host-tests` half b's filter includes `ErosionPainter`
+and half b carries one named regression step per game ("Mycelium Architect regression (host)" the latest);
+`ProcessMemory.footprint()` reads the footprint; Mycelium Architect's `scripts/mycelium_architect_regression.py` and
+`golden-frames.json` are the models.
+
+- Q: What exactly does the solver regression check, and how is "within its work bound" measured? → A: for every one of
+  the 100 levels: the generated level (`ErosionPainterExperienceCore.generated(number:)`) equals its witness's level
+  part by part and by fingerprint; the witness's actions replay on a fresh play (begun, the tutorial dismissed on
+  levels 1 … 3) to a win on exactly the final `run` and not before (no proper prefix of the arrangement actions
+  followed by `run` wins), within the budget, with exactly its fingerprints (after `begin`, after the tutorial's dismissal on levels
+  1 … 3, then one per action), its per-action state digests and its terminal report; and `solve` at the band's plan length returns exactly the witness's actions, with the arrangements judged at
+  the depth below the plan equal to the counterexample's `arrangements`, `nearestMissLoss` and `nearestMiss` equal to
+  its `nearestMiss` and `arrangement`, and `work` at most `workBound` and equal to the witness difficulty's `work`
+  (counted, never timed). The run is split into 10 tests of 10 levels, each under 10 s. Impact: FR-R02G2308-001;
+  SC-R02G2308-001.
+- Q: Which alterations must the regression detect and how is each named? → A: sixteen kinds, each applied to a copy of
+  level 1 (band 1, tutorial), 41 (band 3) or 81 (band 5) and each producing a failure message naming the level and the
+  part: a starting height, an editable cell, a canyon cell's target height or drain, a ridge's guard, a basin cell,
+  an outlet, a rain site, a fixed cloud, the erosion rate, the capacity, the epochs, the rain amount, the reserve, the
+  depth or drainage tolerance, the action budget or the cloud limit (each rebuilt through the level initialiser, the first copy the level rules
+  accept and whose fingerprint changes; a refused construction is itself a failure naming the part); a plan action; a
+  witness action, a per-action fingerprint or a per-action digest; the counterexample's arrangements count. Altered
+  cells are chosen from the fixed seed 2_528 (no random source). The unaltered input gives no failure. Impact:
+  FR-R02G2308-002; SC-R02G2308-002.
+- Q: What is a golden frame description, where is its digest pinned, and how is it regenerated? → A: the golden set is
+  17 frames: levels 1, 21, 41, 61 and 81 at tiers 0, 1 and 2 (the feature-523 frame-check levels), each after all of the
+  witness's arrangement actions but before the `run` (the predicted run the winning one), with the epochs run shown, at presentation time 0, the authored view orbit, no preview and no inspected cell; plus the hero
+  frame (the level the scenario manifest's hero scenario opens after its entries, tier 0) and the failed frame (level 1
+  at tier 0 after an immediate `run`, so the broken marks are pinned). For each frame the Core computes, at 1,152 × 768:
+  the projected pixel positions, rounded to 1/8 pixel (a point behind the eye is null), of the CPU reference points
+  (the grid centre, the highest top, every outlet notch, every ridge, the first basin cell, every cloud, the largest
+  streak's midpoint, the ledger margin and the first actions bar); the counts of editable and edited cells, canyon cells
+  on target and in all, ridges held and in all, basin cells, outlets, fixed and placed clouds, streaks and wet pools at
+  the shown epoch, lit and total actions bars, filled and total pips and broken elements; the shown epoch, the epochs
+  run, the ledger's ground, reserve and exported material and the actions left; every palette colour of
+  `ErosionPainterPalette.all` as 8-bit sRGB (26 today); and every material code with its name (29 today, codes
+  0 … 28). The palette and the material table are taken whole. The whole is serialized as JSON with sorted keys and
+  hashed with SHA-256. The 17 descriptions and their digests live in
+  `Packages/ExperiencesRound02/ErosionPainter/golden-frames.json`; the host test recomputes each: an equal digest
+  passes; otherwise every position must lie within one 1/8-pixel quantum and every other value must be equal, or the
+  test fails naming the frame and the first differing value; each pinned digest must also equal the digest of its pinned
+  description. The file is rewritten only when `EROSION_PAINTER_WRITE_GOLDEN=1` is set. The simulator test renders
+  the 17 frames and checks each against the same description with the feature-523 tolerances. Impact:
+  FR-R02G2308-003, 004; SC-R02G2308-003.
+- Q: How is memory measured and what releases are checked? → A: on the simulator, 12 cycles of open (prepare seed 0,
+  level 1), draw 3 frames at tier 0, send a memory warning, draw 1 frame, close (teardown); the footprint is read with
+  `ProcessMemory.footprint()` after each cycle; every reading of cycles 2 … 12 stays within 16 MB of cycle 1's reading,
+  applied only when the memory test class runs alone (`TEST_RUNNER_EROSION_PAINTER_MEMORY_ISOLATED=1`; in the full
+  parallel suite the readings are only printed). After each close and each memory warning the board scene holds no GPU
+  objects of its own (`liveObjectCount` is 0) and the next frame rebuilds them. An unavailable footprint fails with a
+  named reason. Impact: FR-R02G2308-005; SC-R02G2308-004.
+- Q: How do CI and the local command report, which existing tests may change, and when may the baseline be pinned? →
+  A: CI's `round02-host-tests` job keeps its two halves and adds to half b a named step "Erosion Painter regression
+  (host)" that runs the Erosion Painter regression filter alone; no change to the halves' filters (half b already
+  includes `ErosionPainter`). The local command `python3 scripts/erosion_painter_regression.py` runs the host
+  regression filter and then the simulator regression test classes through `xcodebuild_package.py --only-testing` on
+  `sim-27.2`, and prints one summary line per part with pass or fail and the first failing name; its exit code is
+  non-zero on any failure; `--dry-run` prints the commands and `--skip-simulator` runs the host part only; the script
+  tests cover it. No existing test changes. The baseline is pinned now: features 524 … 527 (R02-G23-04 … 07) are
+  recorded, so the picture it pins is final for this game. Impact: FR-R02G2308-006, 007, 008; SC-R02G2308-005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 

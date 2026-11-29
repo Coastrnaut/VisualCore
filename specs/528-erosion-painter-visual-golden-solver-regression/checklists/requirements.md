@@ -32,4 +32,4 @@
 ## Notes
 
 - The golden-set membership and the work bounds are the regression's contract, kept as in feature 518's spec.
-- The golden set, digests, tolerances, memory bound and CI step are settled in `/speckit-clarify`.
+- The golden set, digests, tolerances, memory bound and CI step are settled in the clarifications of 2026-11-29.
