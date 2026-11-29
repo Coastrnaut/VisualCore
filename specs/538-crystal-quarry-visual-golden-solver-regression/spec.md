@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-08 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2408-###,
 SC-R02G2408-###, T-R02G2408-###
@@ -26,6 +26,106 @@ Canonical overrides:
   time and memory on D1–D3 after ImplementationLock-100. **Owner-only items:** none.
 - **Model:** feature 528 (Erosion Painter's visual golden and solver regression), adapted to the slab, the fractures,
   the gems and the gauges of Crystal Quarry.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+528's answers where the games agree. Facts checked in committed code (read-only, 2026-11-29):
+`CrystalQuarrySolver.solve(_:maxDepth:)` certifies a level by a breadth-first search over plans (a plan is its splits
+in order and its lifts as a set; expanded in ascending loss within a depth, each judged by
+`CrystalQuarryRock.report`), returning `moves`, `actions` (a `select` before each split on another plane, the splits
+and lifts, then `commit`), `work` (plans judged, the start included), `countsByDepth`, `nearestMissLoss`,
+`nearestMiss` and `nearestMissFailure`, bounded by `workBound` = 50,000; the generator calls it with the band's plan
+length (`CrystalQuarryBandProfile.plan`: 2, 2, 3, 3, 4); the largest catalog work is 1,840 (level 94); the 100 witness
+files `docs/games/crystal-quarry/levels/NNN.witness.json` (schema 1) hold the number, the level, the actions, the
+per-action plan digests, the fingerprints (after `begin`, after `dismissTutorial` on the three tutorial levels 1 … 3,
+then one per action), the report (`exposedSeams`, `targetsExposed`, `targets`, `chunks`, `chunkAdjacency`, `pieces`,
+`supported`, `supportGraph`, `energySpent`, `energyLeft`, `outcome`), the counterexample (`depth`, `plans`,
+`nearestMiss`, `plan`, `failure`, `failureWords`), the difficulty (`work` and `searchedBelow` included) and the skipped
+count; the catalog test pins the catalog digest (`eae8c1a8…07501ef`); the feature-533 render tests draw at
+1,152 × 768, levels 1, 21, 41, 61 and 81 (seeds 0, 20, 40, 60, 80) at tiers level-0 … level-2 (`CrystalQuarryTier.all`:
+bevel segments 3, 1, 0; sparkle 48, 24, 0; dust 64, 32, 0; glow shells 2, 1, 0), at opening and after the certified
+plan's commit (won, lift fraction 1), against `CrystalQuarrySceneGeometry.referencePoints` and `project` with a
+6-pixel position tolerance; the reference points are of eight kinds (largest chunk, gem, critical ring, selected
+plane, fracture, lifted, gauge margin, actions bar); `CrystalQuarryPalette.all` (module-internal) has 27 named
+colours; `CrystalQuarryMaterial` has 30 cases, codes 0 … 29; the snapshot carries `liftFraction`, `time` and the
+orbit (`CrystalQuarryViewOrbit.authored` from every initialiser, no preview, no inspected cell); the board scene's
+`release()` frees its renderers and `liveObjectCount` counts them, and the presenter calls `release()` at
+`teardown` and in `shedCaches()` (memory warning); the hero scenario (`CrystalQuarryScenarios.heroEntries`) plays
+level 1's certified plan and its commit; the CI job `round02-host-tests` half b's filter already includes
+`CrystalQuarry` and half b carries one named regression step per game ("Erosion Painter regression (host)" the
+latest); `ProcessMemory.footprint()` reads the footprint; Erosion Painter's `scripts/erosion_painter_regression.py`,
+`golden-frames.json` (schema 1, 17 frames), `ErosionPainterGolden.swift` (Core, excluded from the release audit) and
+the four `ErosionPainterRegression*Tests` (R02-G23-08) are the models; the seed 2_538 is taken (the neighbour seed of
+`CrystalQuarryExperienceCoreTests`) and 2_539 is used nowhere in `Packages`.
+
+- Q: What exactly does the solver regression check, and how is "within its work bound" measured? → A: for every one of
+  the 100 levels: the generated level (`CrystalQuarryExperienceCore.generated(number:)`) equals its witness's level
+  part by part and by fingerprint; the witness's actions replay on a fresh play (begun, the tutorial dismissed on
+  levels 1 … 3) to a win on exactly the final `commit` and not before (no proper prefix of the planning actions
+  followed by `commit` wins), within the energy and the action budget, with exactly its fingerprints, its per-action
+  plan digests and its report; and `solve` at the band's plan length returns exactly the witness's actions, with
+  `countsByDepth` at the depth below the plan equal to the counterexample's `plans` and their sum equal to the
+  difficulty's `searchedBelow`, `nearestMissLoss`, `nearestMiss` and `nearestMissFailure` equal to its `nearestMiss`,
+  `plan` and `failure`, and `work` at most `workBound` (50,000) and equal to the witness difficulty's `work` (counted,
+  never timed; the largest is 1,840). The run is split into 10 tests of 10 levels, each under 10 s. Impact:
+  FR-R02G2408-001, 007; SC-R02G2408-001.
+- Q: Which alterations must the regression detect and how is each named? → A: sixteen kinds (eleven level parts and
+  five plan or witness kinds), each applied to a copy of level 1 (band 1, tutorial), 41 (band 3) or 81 (band 5) and
+  each producing a failure message naming the level and the part ("level 41: seam differs (…)"): the lattice size,
+  a chunk seed's cell, the bedrock set, a cleavage plane, a node's cell, a node's kind, a seam's endpoint, a seam's
+  critical flag, the energy, the action budget or the tutorial flag (each rebuilt through the public level
+  initialiser, the first copy of a fixed candidate list the level rules accept and whose fingerprint changes; a
+  refused construction is itself a failure naming the part); a plan action; a witness action (one the commit does not
+  win with), a per-action fingerprint or a per-action plan digest; the counterexample's `plans` count. Cells, planes
+  and values are chosen from the fixed seed 2_539 by one integer rule (indices tried from seed mod count, around; no
+  random source). The unaltered input gives no failure. Impact: FR-R02G2408-002, 007; SC-R02G2408-002.
+- Q: What is a golden frame description, where is its digest pinned, and how is it regenerated? → A: the golden set is
+  17 frames: levels 1, 21, 41, 61 and 81 at tiers 0, 1 and 2 (the feature-533 render-test levels), each after all of
+  the witness's planning actions but before the `commit` (stage playing, the predicted report drawn as ghosts, lifted
+  pieces raised 0.05, dashed outlines), at presentation time 0 and lift fraction 0, the authored view orbit, no preview
+  and no inspected cell; plus the hero frame (the level the scenario manifest's hero scenario opens after its entries:
+  level 1's certified plan committed, won, tier 0, lift fraction 1) and the failed frame (level 1 at tier 0 after an
+  immediate `commit` of the start plan, failing `buried`, lift fraction 1, so the broken mark is pinned). For each
+  frame the Core computes, at 1,152 × 768: the projected pixel positions, rounded to 1/8 pixel (a point behind the eye
+  is null), of the CPU reference points (`referencePoints`: the largest chunk's cell, every gem, every critical ring,
+  the selected plane, the first fracture, every lifted piece, the gauge margin and the first actions bar); the counts
+  of pieces, lifted and supported pieces, chunk edges, fracture edges and grooves, gems by kind, targets exposed and in
+  all, seams exposed and in all, planes, gauge ticks, filled and total pips, lit and total actions bars and broken
+  elements; the stage, the lift fraction, the selected plane, the fit scale, the energy spent, left and in all, the
+  actions left and the budget; every palette colour of `CrystalQuarryPalette.all` as 8-bit sRGB (27 today); and every
+  material code with its name (30 today, codes 0 … 29). The palette and the material table are taken whole; the
+  tier-only parts (bevel segments, sparkle points, dust motes, glow shells) are not described. The whole is serialized
+  as JSON with sorted keys and hashed with SHA-256. The 17 descriptions and their digests live in
+  `Packages/ExperiencesRound02/CrystalQuarry/golden-frames.json` (schema 1); the host test recomputes each: an equal
+  digest passes; otherwise every position must lie within one 1/8-pixel quantum and every other value must be equal,
+  or the test fails naming the frame and the first differing value; each pinned digest must also equal the digest of
+  its pinned description; a missing, unreadable or incomplete file fails naming the file and the frame. The file is
+  rewritten only when `CRYSTAL_QUARRY_WRITE_GOLDEN=1` is set. The simulator test renders the 17 frames and checks each
+  against the same description with the feature-533 tolerances. Impact: FR-R02G2408-003, 004; SC-R02G2408-003.
+- Q: How is memory measured and what releases are checked? → A: on the simulator, 12 cycles of open (prepare seed 0,
+  level 1), draw 3 frames at tier 0, send a memory warning, draw 1 frame, close (teardown); the footprint is read with
+  `ProcessMemory.footprint()` after each cycle; every reading of cycles 2 … 12 stays within 16 MB of cycle 1's reading,
+  applied only when the memory test class runs alone (`TEST_RUNNER_CRYSTAL_QUARRY_MEMORY_ISOLATED=1`, passed by
+  xcodebuild as `CRYSTAL_QUARRY_MEMORY_ISOLATED`; in the full parallel suite the readings are only printed). After
+  each close and each memory warning the board scene holds no GPU objects of its own (`liveObjectCount` is 0) and the
+  next frame rebuilds them. An unavailable footprint fails with a named reason. Impact: FR-R02G2408-005;
+  SC-R02G2408-004.
+- Q: How do CI and the local command report, which existing tests may change, and when may the baseline be pinned? →
+  A: CI's `round02-host-tests` job keeps its two halves and adds to half b, after "Erosion Painter regression (host)",
+  a named step "Crystal Quarry regression (host)" that runs the `CrystalQuarryRegression` filter alone; no change to
+  the halves' filters (half b already includes `CrystalQuarry`). The local command
+  `python3 scripts/crystal_quarry_regression.py` runs the host regression filter and then the simulator regression
+  test classes through `xcodebuild_package.py --only-testing` on `sim-27.2`, and prints one summary line per part with
+  pass or fail and the first failing name, then an overall line; its exit code is non-zero on any failure; `--dry-run`
+  prints the commands and `--skip-simulator` runs the host part only; the script tests cover it. No existing test
+  changes. The baseline is pinned at this feature's implement step only once R02-G24-05 (teaching), 06 (polish:
+  lights, blaze fades) and 07 (saves) are recorded in the migration ledger, which the gate order guarantees before
+  R02-G24-08 is recorded; if implement reaches the golden-file task earlier, that task waits while the solver
+  regression, the memory check, the command and the CI step proceed, and any later change to the picture regenerates
+  the file with the switch in the same commit. Impact: FR-R02G2408-006, 007, 008; SC-R02G2408-005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 
