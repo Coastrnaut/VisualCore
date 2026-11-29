@@ -14,7 +14,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2501-001 Baselines after X-R02-G24 is recorded and its follow-through committed: `--name baseline-host`
+- [X] T-R02G2501-001 Baselines after X-R02-G24 is recorded and its follow-through committed: `--name baseline-host` — Verified 2026-11-29: run-checks R02-G25-01/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after X-R02-G24's record and follow-through
   (`swift test --package-path Packages/VisualCore`), `--name baseline-timing` (`env VC_TIMING_ASSERTS=1 swift test
   --package-path Packages/VisualCore --filter` with the five timing tests of quickstart.md), `--name
   baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters as at R02-G24-10, chunk 1
