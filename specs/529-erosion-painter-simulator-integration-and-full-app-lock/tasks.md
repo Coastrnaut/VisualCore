@@ -37,7 +37,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
   Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing
   ErosionPainterExperienceTests`
-- [ ] T-R02G2309-004 [US1] Create `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`, `EROPlayUITests.swift`,
+- [X] T-R02G2309-004 [US1] Create `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`, `EROPlayUITests.swift`, — Verified 2026-11-29: run-check R02-G23-09/app-ui exit=0 (chunk f4, 3 tests on the iOS 27.2 phone: play 83 s, relaunch 142 s, replay 82 s); xcodegen regenerated, EROPlayUITests in the project; chunk key f4 script test passes
   `EROReplayUITests.swift` (agent C: spec Clarifications Q2; level 1's certified plan (`cell.spillway [2, 1]`, then the
   run), the board 6 × 6 and the budget 9 pinned in `ERO`; dismiss the tutorial; Column + pressed until the `column`
   value starts "column 3 of 6" and Row + until the `row` value starts "row 2 of 6", each press retried until the value
