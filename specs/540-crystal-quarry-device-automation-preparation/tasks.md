@@ -30,7 +30,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G24-05 …
 
 ## Phase 3: Story 2 — a person can follow the plan (P2)
 
-- [ ] T-R02G2410-004 [P] [US2] Create `docs/apps/crystal-quarry/device-campaign.md` (agent B, modelled on
+- [X] T-R02G2410-004 [P] [US2] Create `docs/apps/crystal-quarry/device-campaign.md` (agent B, modelled on — Verified 2026-11-29: run-check R02-G24-10/docs exit=0; lead review 2026-11-29: the plan's CQ-D1 … CQ-D8 ids, titles, devices (D1, D2, D3) and gating (all yes, CQ-D6 no) equal the definition's; CQ-D5's refused action aligned with the definition; quoted texts found in CrystalQuarryFeedbackPlan.swift, CrystalQuarryControls.swift, CrystalQuarryGestureController.swift
   `docs/apps/erosion-painter/device-campaign.md`, read against the gestures of feature 534: devices and order, D3 on
   iPadOS 26.5 never updated, owner actions as BLOCKED_OWNER_ACTION, every row CQ-D1 … CQ-D8 with devices, procedure,
   pass condition and "pending device campaign", no number claimed, the stress session only in the device campaign);
