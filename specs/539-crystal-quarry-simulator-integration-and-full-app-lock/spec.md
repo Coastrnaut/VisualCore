@@ -5,7 +5,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-09 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2409-###,
 SC-R02G2409-###, T-R02G2409-###
@@ -33,6 +33,80 @@ Canonical overrides:
 - **Model:** feature 529 (Erosion Painter's simulator integration and full app lock, as built at R02-G23-09), adapted
   to moving the panel's cell cursor (Column and Row buttons), choosing the cleavage plane (Plane buttons, Rotate),
   planning a split and a lift at the cursor and committing the plan.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+529's answers where the games agree. Facts checked in committed code (read-only, 2026-11-29):
+
+- **Model as built (feature 529, `git log --grep R02-G23-09`):** `Apps/VisualCore/Tests/UI/ErosionPainter` holds
+  `EROSupport.swift`, `EROPlayUITests.swift` and `EROReplayUITests.swift`, run as the serial chunk `f4` of
+  `release_check.py` (pinned by `test_erosion_painter_ui_chunk` in `scripts/test_scripts.py`); the schema-1 and
+  schema-2 examples (`ErosionPainterSchemaExamples.swift`, `ErosionPainterSchemaExampleTests.swift`) are registered
+  with `examples:` in `ExperienceRegistry.swift`; `ErosionPainterIdentifierTests.swift` pins the names; four
+  `AppModelTests` cases restore the examples, check availability, win level 1 through the engine and compare the `ERO`
+  pins with the Core; each launch carries `-vcResetData -vcSkipWelcome -vcCandidates -openExperience <id>`.
+- **Crystal Quarry today:** the only entry of `ExperienceRegistry.candidates` (opening seed 0, scenario manifest under
+  `DEBUG || VISUALCORE_AUTOMATION`, no `examples:`, its comment still saying "Snapshot schema 1"); the snapshot is at
+  schema 2 since feature 535 (`CrystalQuarryExperienceCore.schemaVersion = 2`, step 1 → 2 `migratedToSchemaTwo`);
+  feature 537 specifies schema 3 (steps 1 → 2 → 3, `migratedToSchemaThree`: empty traces, `verified` false).
+  `CrystalQuarryControls.identifierNames` pins 47 names (features 533 … 536), among them `actions` ("Level n: a of b
+  actions left"), `status` ("Ready", "Planning", "Won" or "Failed: …"), `stars` ("Best: s of 3 stars"), `column` and
+  `row` (values "column c of W, …" and "row r of H, …"), `column-plus`, `row-plus`, `plane` ("plane i of P, <plane
+  words>"), `plane-minus`, `plane-plus`, `rotate`, `split`, `lift`, `commit`, `dismiss-tutorial`, `level-picked`,
+  `play-level`, `summary` and `sound`; feature 537 adds `replay`, `replay-step`, `replay-stop` and `replay-position`.
+  Every name appears once as `port.identifier("<name>")` in the panel except `failure` (two exclusive branches). The
+  presenter's cursor starts at column 1, row 1 (`column = 0`, `row = 0`); a play starts with the level's first plane
+  selected (`selected = level.planes[0]`).
+- **Level 1** (`docs/games/crystal-quarry/levels/001.witness.json`): a 5 × 4 rock, budget 9, tutorial flag set, planes
+  vertical 2, rising 3 and falling 0; the certified actions are `split (2, 0)`, `lift (2, 0)`, `commit`, with no select
+  or rotate, so the split uses the default plane ("plane 1 of 3, vertical plane 2"). Two splits and lifts spend two
+  actions against a certified count of two, so `CrystalQuarryProgress.stars(actionsSpent: 2, certified: 2)` is 3.
+- **Free names:** the UI chunk keys in use end with `e4` (Mycelium Architect) and `f4` (Erosion Painter); `g2` and `g3`
+  belong to Generative Art Studio and `g4` appears nowhere in `release_check.py`; no UI test class or folder uses the
+  prefix `CQ`. A new folder under `Apps/VisualCore/Tests/UI/` runs no tests until `xcodegen generate`; the interface
+  tests press Buttons only, never a segmented picker.
+
+- Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
+  (`experience.r02-g24.crystal-quarry.<name>`) as pinned in `CrystalQuarryControls.identifierNames`, with a test
+  (`CrystalQuarryIdentifierTests`) that every name is unique and appears once in the panel source as
+  `port.identifier("<name>")`, except `failure`, which appears on two branches never shown together; kept from features
+  533 … 537, extended only if this feature adds a control. The tests read `status` for "Won", `stars` for the stars,
+  `actions` to confirm each split and lift took effect, the `column` and `row` values before and after each cursor
+  move, the `plane` value before Split, and the replay position's value for the replay. Every panel text and control
+  carries an identifier; none is exempt. Impact: FR-R02G2409-001, 002.
+- Q: Which interface tests exist and how are they grouped? → A: namespace `CQ` in
+  `Apps/VisualCore/Tests/UI/CrystalQuarry/CQSupport.swift`; `CQPlayUITests` (fresh launch with `-vcResetData
+  -vcSkipWelcome -vcCandidates -openExperience r02-g24.crystal-quarry`: dismiss the tutorial, play level 1's certified
+  plan — check the `plane` value starts "plane 1 of 3" (no plane change), press Column + until the `column` value starts
+  "column 3 of 5" while `row` stays "row 1 of 4" (each press retried until the value moves), press Split (counted only
+  when the actions left move from 9 to 8), Lift (8 to 7), then Commit; read "Won" and "Best: 3 of 3 stars", the level
+  picker shows level 2 open; relaunch without reset after sending the app to the background: the stars and level 2 are
+  kept) and `CQReplayUITests` (after the win, Replay, Step until the replay ends won, Stop back to the campaign). They
+  run as a new serial chunk `g4` of `release_check.py` (its key checked unique, pinned by
+  `test_crystal_quarry_ui_chunk`), after `xcodegen generate`; each test stays under 90 s apart from the
+  automation-session setup of each launch. Level 1's certified plan is pinned in `CQ` and checked against the Core by
+  an app unit test. Impact: FR-R02G2409-002, 007; SC-R02G2409-001.
+- Q: Which earlier-schema examples are stored and where do they come from? → A:
+  `CrystalQuarryExperienceCore.schemaOneExample()` (the schema-1 `{level, records}` saved state of a play of level 1
+  with one accepted action other than the certified split — a rotate, which the kernel accepts because level 1's set
+  holds three directions, moving the selection to rising plane 3 — which leaves the play unwon and uncommitted) and
+  `schemaTwoExample()` (schema 2 with progress, the campaign mode, the tutorial done and level 1 solved with 3 actions
+  spent and 2 stars, one above the certified count of 2, no trace), both `MigrationExample`s built in the Core
+  (`CrystalQuarrySchemaExamples.swift`, modelled on `ErosionPainterSchemaExamples`), registered with `examples:`; the
+  app's migration check restores both into schema 3 with progress kept (a result without a trace keeps its stars
+  unverified, as feature 537 reconciles). The registration's comment is corrected. Impact: FR-R02G2409-003;
+  SC-R02G2409-002.
+- Q: How is the release configuration proven? → A: as for feature 529, by the app's Release build (`release_check.py`
+  `app-release-build`) and the Release symbol check (`app-release-symbols`), which must find no Crystal Quarry golden
+  symbol (feature 538's golden type, listed in `RELEASE_FORBIDDEN` beside `ErosionPainterGolden`) and no scenario
+  manifest symbol; the solver regression of all 100 levels (`scripts/crystal_quarry_regression.py`, feature 538) is the
+  all-level solvability proof. Impact: FR-R02G2409-004, 005; SC-R02G2409-003, 004.
+- Q: How is it shown that the experience stays a candidate? → A: an app unit test that without `-vcCandidates` the
+  catalog does not list `r02-g24.crystal-quarry` and `ExperienceRegistry.all` does not contain it, while the candidate
+  list does; the move to `all` happens only at X-R02-G24. Impact: FR-R02G2409-006.
 
 ## User Scenarios & Testing *(mandatory)*
 
