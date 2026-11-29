@@ -109,7 +109,7 @@ covered by a row.
    and the status "pending device campaign".
 2. **Given** the {device} tasks of features 521–529, **When** they are compared with the rows, **Then** each one is
    covered by at least one row.
-3. **Given** the release check, **When** its steps are listed, **Then** it contains `device-rows-r02-g22` running the
+3. **Given** the release check, **When** its steps are listed, **Then** it contains `device-rows-r02-g23` running the
    check for `r02-g23.erosion-painter`.
 
 ### User Story 2 - A person can follow the plan on the devices (Priority: P2)
