@@ -62,7 +62,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 
 ## Phase 5: Story 3 — builds and solvability (P2)
 
-- [ ] T-R02G2409-006 [US3] Release build and symbols (`CrystalQuarryGolden`, `acceptanceScenarios` forbidden):
+- [X] T-R02G2409-006 [US3] Release build and symbols (`CrystalQuarryGolden`, `acceptanceScenarios` forbidden): — Verified 2026-11-29: run-checks R02-G24-09/release exit=0 (app-release-build, app-release-symbols: CrystalQuarryGolden and acceptanceScenarios absent) and regression exit=0 (host and simulator PASS, 100 of 100 levels)
   `--name release -- python3 scripts/release_check.py --only app-release-build app-release-symbols`; `--name
   regression -- python3 scripts/crystal_quarry_regression.py` (100 of 100 levels, SC-R02G2409-004)
 
