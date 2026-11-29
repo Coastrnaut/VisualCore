@@ -62,8 +62,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
   selected (`selected = level.planes[0]`).
 - **Level 1** (`docs/games/crystal-quarry/levels/001.witness.json`): a 5 × 4 rock, budget 9, tutorial flag set, planes
   vertical 2, rising 3 and falling 0; the certified actions are `split (2, 0)`, `lift (2, 0)`, `commit`, with no select
-  or rotate, so the split uses the default plane ("plane 1 of 3, vertical plane 2"). Two splits and lifts spend two
-  actions against a certified count of two, so `CrystalQuarryProgress.stars(actionsSpent: 2, certified: 2)` is 3.
+  or rotate, so the split uses the default plane ("plane 1 of 3, vertical plane 2"). One split and one lift spend two actions against a certified count of two, so `CrystalQuarryProgress.stars(actionsSpent: 2, certified: 2)` is 3.
 - **Free names:** the UI chunk keys in use end with `e4` (Mycelium Architect) and `f4` (Erosion Painter); `g2` and `g3`
   belong to Generative Art Studio and `g4` appears nowhere in `release_check.py`; no UI test class or folder uses the
   prefix `CQ`. A new folder under `Apps/VisualCore/Tests/UI/` runs no tests until `xcodegen generate`; the interface
