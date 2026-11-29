@@ -83,7 +83,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 - [X] T-R02G2502-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G25-02/reference-1 exit=0
 - [X] T-R02G2502-011 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: run-check R02-G25-02/reference-2 exit=0
 - [X] T-R02G2502-012 Script tests, run alone (`--name script-tests`) — Verified 2026-11-29: run-check R02-G25-02/script-tests exit=0 (run alone)
-- [ ] T-R02G2502-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2502-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: /speckit-converge 2026-11-29: round 1 appended T-014 (contract list), implemented; round 2 converged, nothing appended; README row and gate list updated; seal and record follow
   README row and gate list updated
 
 ## Dependencies and parallel work
