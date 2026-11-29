@@ -98,26 +98,28 @@ ray tubes" and the timestep 0.008333 s.
   with square pivots. A designated star's sky anchor is O + 1.4·ŵ (ŵ its direction through the adapter, normalised), a
   pearl pinpoint of radius 0.012; plain and bright stars have none. Painter's order with depth testing off and no face
   culling: the backdrop (a quad perpendicular to the view axis, a still vertical gradient from ink low #0B1022 at the
-  bottom to ink high #03050C at the top, per fragment, the same at every tier); stardust and sky anchors; the gimbal
-  rings outer, middle, inner (always behind the plate); bezel and plate; lens rings in level order; constellation lines;
-  ghost markers of the locked checkpoints; plain stars; bright stars; ray tubes (swept tubes of radius 0.006 from each
-  anchor to its plate point: the preview's pairs while playing, every locked checkpoint's pairs from the commit report
-  after a commit); designated stars, edge markers and failure marks; the gauges; the glow, additive, last. Sprites on
-  the plate: a designated star a four-ray star of radius 0.035; a bright star a disc of radius 0.03 inside a dashed halo
-  ring 0.05 … 0.058; a plain star a round point of radius 0.016; a ghost marker a hollow diamond of 0.02 with its
-  checkpoint's number as 1 … 6 dots; an edge marker a pearl chevron of 0.03 pointing outward at the rim point (±1,
-  clamp(v, −1, 1)) for right or left and (clamp(u, −1, 1), ±1) for top or bottom of the kernel's u, v and edge (a clamp
-  of the kernel's values, never a projection). Plain and bright stars come from the kernel's sky at the current pose by
-  the same exact (u, v) law; one outside the viewport or not beyond the near depth is not drawn. The gauge plate lies in
-  the plane y = 0 below the instrument, x −1.0 … 1.0, z −1.0 … −0.5 (gauge plate #121829): the zoom dial at the left (a
-  half ring of radius 0.18 centred at x = −0.75, z = −0.9, one segment per zoom of the level, those up to the current
-  zoom lit and the current one wider), the checkpoint pips at z = −0.62 (x −0.45 … 0.95, one per checkpoint, filled when
-  locked, diameter min(0.06, 1.4 / (2 · count))), the behind tray at z = −0.75 (a hollow pearl marker per required
-  preview star not beyond the near depth) and the actions bars at z = −0.9 (each 1.4 / budget wide with a gap of a
-  fifth, 0.04 tall, lit for the actions left). The camera is a fixed authored perspective (eye (0, −5.6, 0.9) looking at
-  (0, 0, 0.7)) fitted to the box x −1.45 … 1.45, y −1.45 … 1.45, z −1.05 … 2.45 (sky anchors at 1.4 from O, rings to
-  1.09, sparkle to 1.45, gauges to z = −1.0) with a 5 % margin for aspect 0.4 … 2.5. Nothing drawn is consulted by the
-  rules. Impact: FR-R02G2503-001, 002, 003, 006; SC-R02G2503-003.
+  bottom to ink high #03050C at the top, per fragment, the same at every tier); stardust and sky anchors behind the
+  plate are skipped where they overlap the bezel disc; then, in three draw calls (Q3), the instrument mesh: the gimbal
+  rings outer, middle, inner (always behind the plate), bezel and plate, lens rings in level order, constellation lines,
+  ray tubes (swept tubes of radius 0.006 from each anchor to its plate point: the preview's pairs while playing, every
+  locked checkpoint's pairs from the commit report after a commit), edge markers, failure marks and the gauges; the
+  sprite mesh: stardust and sky anchors, ghost markers of the locked checkpoints, plain stars, bright stars and
+  designated stars (so plain and bright stars and ghost markers lie over the ray tubes); the glow, additive, last.
+  Sprites on the plate: a designated star a four-ray star of radius 0.035; a bright star a disc of radius 0.03 inside a
+  dashed halo ring 0.05 … 0.058; a plain star a round point of radius 0.016; a ghost marker a hollow diamond of 0.02
+  with its checkpoint's number as 1 … 6 dots; an edge marker a pearl chevron of 0.03 pointing outward at the rim point
+  (±1, clamp(v, −1, 1)) for right or left and (clamp(u, −1, 1), ±1) for top or bottom of the kernel's u, v and edge (a
+  clamp of the kernel's values, never a projection). Plain and bright stars come from the kernel's sky at the current
+  pose by the same exact (u, v) law; one outside the viewport or not beyond the near depth is not drawn. The gauge plate
+  lies in the plane y = 0 below the instrument, x −1.0 … 1.0, z −1.0 … −0.5 (gauge plate #121829): the zoom dial at the
+  left (a half ring of radius 0.18 centred at x = −0.75, z = −0.9, one segment per zoom of the level, those up to the
+  current zoom lit and the current one wider), the checkpoint pips at z = −0.62 (x −0.45 … 0.95, one per checkpoint,
+  filled when locked, diameter min(0.06, 1.4 / (2 · count))), the behind tray at z = −0.75 (a hollow pearl marker per
+  required preview star not beyond the near depth) and the actions bars at z = −0.9 (each 1.4 / budget wide with a gap
+  of a fifth, 0.04 tall, lit for the actions left). The camera is a fixed authored perspective (eye (0, −5.6, 0.9)
+  looking at (0, 0, 0.7)) fitted to the box x −1.45 … 1.45, y −1.45 … 1.45, z −1.05 … 2.45 (sky anchors at 1.4 from O,
+  rings to 1.09, sparkle to 1.45, gauges to z = −1.0) with a 5 % margin for aspect 0.4 … 2.5. Nothing drawn is consulted
+  by the rules. Impact: FR-R02G2503-001, 002, 003, 006; SC-R02G2503-003.
 - Q: Which materials and palette are used, how are the non-colour twins drawn, and how close must colours be? → A:
   materials are computed in the fragment shaders, never sampled: the deep-ink sky of Q1; star volumes — a designated
   star pearl with brightness (1 − (d/R)²)² plus four rays along the plate's axes, a bright star gold-white with its
@@ -238,15 +240,16 @@ ray tubes" and the timestep 0.008333 s.
   catalog digest pinned by R02-G25-02), and the bundled catalog is rebuilt from it with `available: false`. The package
   gains `StarlightSurveyorsExperience` (iOS only, `Packages/ExperiencesRound02/StarlightSurveyors/Experience`:
   experience, presenter, instrument scene, controls) and `StarlightSurveyorsExperienceTests`
-  (`…/StarlightSurveyors/ExperienceTests`) with the dependencies of Crystal Quarry's; the adapter, snapshot, tier,
-  palette, geometry, shaders and scenarios live in `StarlightSurveyors/Core/Presentation/` inside
-  `StarlightSurveyorsCore`, which gains VisualCoreScenes, VisualCoreExperience, VisualCoreDiagnostics and
-  VisualCorePersistence (and its tests the first three), so the kernel's source scans and files stay unchanged and the
-  Core still runs with `swift test` on the host. `project.yml` links `StarlightSurveyorsCore` and
-  `StarlightSurveyorsExperience`; `ExperienceRegistry.candidates` gains `starlightSurveyors` (examples none at schema 1,
-  `openingSeed` 0, the scenario manifest in debug and automation builds), outside `all` until X-R02-G25; `AppModelTests`
-  switches its synthetic unregistered candidate to `r03-g01.harmonic-helix`. New names avoid the dependency audit's
-  denylist. Impact: FR-R02G2503-006, 008, 009; SC-R02G2503-001, 004, 005.
+  (`…/StarlightSurveyors/ExperienceTests`) with the dependencies of Crystal Quarry's at R02-G24-03 (without the audio
+  products added at R02-G24-06); the adapter, snapshot, tier, palette, geometry, shaders and scenarios live in
+  `StarlightSurveyors/Core/Presentation/` inside `StarlightSurveyorsCore`, which gains VisualCoreScenes,
+  VisualCoreExperience, VisualCoreDiagnostics and VisualCorePersistence (and its tests the first three), so the kernel's
+  source scans and files stay unchanged and the Core still runs with `swift test` on the host. `project.yml` links
+  `StarlightSurveyorsCore` and `StarlightSurveyorsExperience`; `ExperienceRegistry.candidates` gains
+  `starlightSurveyors` (examples none at schema 1, `openingSeed` 0, the scenario manifest in debug and automation
+  builds), outside `all` until X-R02-G25; `AppModelTests` switches its synthetic unregistered candidate to
+  `r03-g01.harmonic-helix`. New names avoid the dependency audit's denylist. Impact: FR-R02G2503-006, 008, 009;
+  SC-R02G2503-001, 004, 005.
 
 ## User Scenarios & Testing *(mandatory)*
 

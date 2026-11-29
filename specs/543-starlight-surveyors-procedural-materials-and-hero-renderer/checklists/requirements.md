@@ -42,7 +42,7 @@
   shape, the acceptance-row level formula (7 · (r − 1) + 82) mod 100 + 1 checked against the archived matrix rows
   001 … 016, and the next synthetic candidate `r03-g01.harmonic-helix` (catalog order 51).
 - Settled by /speckit-clarify (2026-11-29, Clarifications Q1 … Q5): the scene coordinates and camera, the palette as
-  27 hex colours, the tier counts and vertex limits, the frame-check sample points and colour bounds, the adapter's
+  26 named hex colours, the tier counts and vertex limits, the frame-check sample points and colour bounds, the adapter's
   controls and the exact mapping of the five illegal acceptance conditions to refusals; every item still passes.
 - The left-handed viewing frame of feature 541 (research R2) is captured in FR-R02G2503-003: the presentation draws at
   the kernel's (u, v) as given and never re-derives or mirrors the projection.
