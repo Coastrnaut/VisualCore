@@ -59,7 +59,7 @@ docs/` after every agent run.
 - [X] T-R02G2402-008 Docs: `docs/architecture/crystal-quarry.md` (content pipeline), — Verified 2026-11-29: docs: architecture content pipeline, package README, automatedtesting.md (with the --no-parallel witness-write lesson); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
-- [ ] T-R02G2402-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2402-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: rendering-27, rendering-26, experiences, host-full all exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.{rendering-27,rendering-26,experiences,host-full}.json)
   host-full`
 - [ ] T-R02G2402-010 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2402-011 Reference regression chunk 2 (`--name reference-2`)
