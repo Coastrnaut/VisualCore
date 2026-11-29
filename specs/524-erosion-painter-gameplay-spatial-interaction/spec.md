@@ -86,7 +86,8 @@ refuses with `r02-g23.action` and a reason (`cell`, `ceiling`, `reserve`, `floor
   the source, the preview is `cell.clear` of the source then `cell.rain` of that cell applied in turn by the kernel's
   change rule, with its ghost drainage, or the first refusal (a drag needs two actions left, else `r02-g23.budget`);
   release over an accepted cell sends the clear and then the rain, each once; release off the board sends the clear
-  only; release over the source, over a refused cell or elsewhere sends nothing. A press on a fixed cloud does not drag.
+  only; release over the source, over a refused cell or elsewhere sends nothing. A press on a fixed cloud does not drag:
+  travelling 16 points from it sends nothing and says "This cloud is fixed by the level".
   A press on the gauge that travels 16 points or more becomes a scrub: the shown epoch follows the finger by the tap
   formula, in any stage, sending only `erosion.show`. Impact: FR-R02G2304-003, 004; SC-R02G2304-001.
 - Q: How do orbit, the panel and the stored state behave? → A: orbit as feature 514: a second finger cancels the
