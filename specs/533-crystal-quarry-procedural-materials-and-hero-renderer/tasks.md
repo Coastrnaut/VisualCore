@@ -98,7 +98,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2403-007 Docs: `docs/architecture/crystal-quarry.md` (hero renderer), package README,
+- [X] T-R02G2403-007 Docs: `docs/architecture/crystal-quarry.md` (hero renderer), package README, — Verified 2026-11-29: run-checks R02-G24-03/round02-host-1, -2, -3c, -3e, -3f exit=0 (2026-11-29); docs: architecture hero renderer section, package README, automatedtesting.md
   `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f`
 - [ ] T-R02G2403-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
   `--name host-full`

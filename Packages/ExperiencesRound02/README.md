@@ -1156,4 +1156,7 @@ play state `CrystalQuarryPlay` with select, rotate, split, unsplit, lift, unlift
 Feature 532 (R02-G24-02) adds the content pipeline in `Core/Content/`: the 100-entry manifest, a seeded generator by
 band, a breadth-first minimal solver with a counted work bound, witness files in `docs/games/crystal-quarry/levels/`
 and a pinned catalog digest.
+Feature 533 (R02-G24-03) adds the hero renderer: the adapter, scene snapshot, slab geometry with a CPU reference,
+GLSL programs, three quality tiers, the iOS experience `CrystalQuarryExperience` (presenter, slab scene, panel) and
+the candidate registration in the one app.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

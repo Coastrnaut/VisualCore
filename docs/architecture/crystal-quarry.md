@@ -51,3 +51,34 @@ presentation of later features.
   energy, chunk grid and adjacency), the counterexample with its nearest miss, the difficulty and the skipped
   candidates; decoding re-verifies everything. The catalog digest
   `eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef` is pinned in a test.
+
+## Hero renderer (feature 533, R02-G24-03)
+
+- **Scene.** The lattice is a vertical slab in the plane y = 0, extruded to y −0.2 … 0.2 with its front face toward the
+  camera; one fit rule per level (s = min(1.9 / W, 1.5 / H)) puts cell (c, r)'s front-face centre at
+  ((c + 0.5 − W/2)·s, −0.2, 0.1 + (H − r − 0.5)·s). A fixed authored perspective (eye (0, −3.2, 1.6), target
+  (0, 0, 0.75)) keeps the box x −1.05 … 1.05, y −0.36 … 0.32, z −0.38 … 2.1 inside the view with a 5 % margin for
+  aspects 0.4 … 2.5. Painter's order with depth testing off: the backdrop gradient, the quarry floor and the parting
+  grooves, the remaining pieces cell by cell (slate or hatched bedrock faces, bevels, chunk edges, zigzag fracture
+  lines), the seam ribbons, the gems (star targets, ringed critical gems, round plain gems), the dashed plane lines
+  (the selected one solid), the lifted pieces with their outlines, sparkle and dust, the energy gauge, pips and actions
+  bars, and the additive glow.
+- **Lift.** Before a commit the planned lifts are drawn raised 0.05 as a ghost with dashed outlines; after a commit the
+  pieces part and the lifted ones rise 0.45 · f, f a smoothstep over 0.5 s (1 at once under Reduce Motion and after
+  restoring a committed play, 0 after undo, `level.next` or reset). The lift fraction is presentation state, never in
+  the digest or the payload; a won commit is final (the kernel refuses an undo after a win).
+- **Tiers.** `level-0` (3 bevel segments, 48 sparkle, 64 dust, 2 glow shells), `level-1` (1, 24, 32, 1) and `level-2`
+  (square edges, no particles, no glow), within 40,000, 20,000 and 10,000 board vertices and 3,000 glow vertices on the
+  12 × 10 extreme; every element centre is the same at every tier.
+- **Materials.** GLSL ES 3.00 board and glow programs (7 uniform slots each, no samplers, two constant-bounded loops, a
+  fixed hash, the constant key light (−0.4, −0.6, 0.7)); the 27 palette colours are generated from the Swift palette;
+  the material code (30 codes), a value and a broken mark travel in `a_uv.x`; fracture zigzags are cut in the shader
+  from straight quads. Reduce Motion stops moving elements through `u_motion`; the blaze of a win is limited through
+  `u_won = wonLight(won:limit:)` and the glow gain by `u_glowLimit` (Reduce Flashing). A failed program falls back to
+  the unlit renderer with the level-2 geometry in flat palette colours, keeping the reason.
+- **Candidate.** `CrystalQuarryExperienceCore` adapts the kernel (ten controls with declared ranges, refusals
+  `r02-g24.not-whole` and `r02-g24.plane`, digest domain `r02-g24.crystal-quarry.v1`, snapshot schema 1
+  `{level, records}`); its certified-candidate table is copied from the witnesses' skipped counts. It is registered in
+  the one app as a candidate (not available) with 100 levels and the pinned catalog digest; simulator tests check
+  frames of levels 1, 21, 41, 61 and 81 at every tier, at opening and after the certified plan's commit, against the
+  CPU reference.
