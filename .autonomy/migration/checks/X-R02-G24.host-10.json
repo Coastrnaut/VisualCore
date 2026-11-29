@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g24-host-10",
+    "--only-testing",
+    "MyceliumArchitectCoreTests",
+    "MyceliumArchitectExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g24-host-10 --only-testing MyceliumArchitectCoreTests MyceliumArchitectExperienceTests",
+  "elapsed_seconds": 46.431,
+  "exit_code": 0,
+  "finished": "2026-11-29T19:44:37+00:00",
+  "gate": "X-R02-G24",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G24.host-10.log",
+  "log_sha256": "bdddc51842640a7fb3e133259a951c236e235e5de04063f1e56b39a03a776b6f",
+  "name": "host-10",
+  "started": "2026-11-29T19:43:51+00:00",
+  "timed_out": false
+}

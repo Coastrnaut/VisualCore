@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g24-host-12",
+    "--only-testing",
+    "CrystalQuarryCoreTests",
+    "CrystalQuarryExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g24-host-12 --only-testing CrystalQuarryCoreTests CrystalQuarryExperienceTests",
+  "elapsed_seconds": 94.5,
+  "exit_code": 0,
+  "finished": "2026-11-29T19:47:23+00:00",
+  "gate": "X-R02-G24",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G24.host-12.log",
+  "log_sha256": "7c33e3d26d24b47846fa4e73535862ed0216697769f5a53db541fbbdba75d00d",
+  "name": "host-12",
+  "started": "2026-11-29T19:45:48+00:00",
+  "timed_out": false
+}
