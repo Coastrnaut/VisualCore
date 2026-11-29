@@ -107,7 +107,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 - [X] T-R02G2307-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G23-07/rendering-27, rendering-26, experiences, host-full, app-unit exit=0
   host-full`, `--name app-unit`
 - [X] T-R02G2307-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G23-07/reference-1 exit=0
-- [ ] T-R02G2307-010 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2307-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: run-check R02-G23-07/reference-2 exit=0
 - [ ] T-R02G2307-011 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2307-012 {device} After ImplementationLock-100: a save survives a real app termination on D1/D2/D3
   (SC-R02G2307-007)
