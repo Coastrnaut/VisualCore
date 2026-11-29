@@ -45,10 +45,10 @@
   with an empty plan every piece is supported (the lattice is edge-connected), so a level can only fail at load by
   exposing every target.
 - **R9 Commit order.** Decision: splits in plan order: a cost above the energy left fails `energy` (equal is allowed),
-  then a split crossing a critical seam fails `gem`; then lifts in plan order: a lift holding a critical node fails
-  `gem`; then the first unsupported remaining piece by name fails `collapse`; then the first target node not exposed in
-  ascending (row, column) fails `buried`; otherwise won. Rationale: the order the planned work happens; the earliest
-  failure is named with its step, place and value.
+  then a split crossing a critical seam fails `gem`; then lifts in ascending piece-name order: a lift holding a critical
+  node fails `gem`; then the first unsupported remaining piece by name fails `collapse`; then the first target node not
+  exposed in ascending (row, column) fails `buried`; otherwise won. Rationale: the order the planned work happens; the
+  earliest failure is named with its step, place and value.
 - **R10 The report shows the whole plan.** Decision: the report applies every planned split (energy spent = Σ costs,
   energy left = energy − spent, negative only when a step failed `energy`) and every lift, and names the first failure.
   Rationale: the player sees the rock the plan would leave, and the predicted outcome is exactly the commit's.

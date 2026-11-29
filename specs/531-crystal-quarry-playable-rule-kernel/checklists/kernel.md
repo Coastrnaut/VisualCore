@@ -22,8 +22,8 @@ but CHK013 and CHK016 passed at first reading; those two were fixed in the spec 
   §Clarifications Q1]
 - [x] CHK004 Is the chunk rule (least squared distance, ties to the lower seed index, connected chunks) defined, and a
   disconnected chunk refused? [Clarity, Spec §Clarifications Q1; FR-R02G2401-001]
-- [x] CHK005 Is the bedrock (quarry floor) rule defined, including that bedrock chunks touch the bottom row? [Consistency,
-  Spec §Clarifications Q1; Research]
+- [x] CHK005 Is the bedrock (quarry floor) rule defined, including that bedrock chunks touch the bottom row?
+  [Consistency, Spec §Clarifications Q1; Research]
 - [x] CHK006 Are pieces named canonically (first cell in (row, column) order) so no ids are stored? [Clarity, Spec
   §Clarifications Q1]
 

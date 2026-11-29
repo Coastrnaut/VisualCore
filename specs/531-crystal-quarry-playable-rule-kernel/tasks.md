@@ -5,11 +5,11 @@
 `python3 scripts/migration_ledger.py run-check --gate R02-G24-01 --name <check> -- <command>` (never a scratchpad path;
 recorded only after every agent has reported). Commit after every task with its check record (no trailers). Fixture seed
 2_531, neighbouring checks seed 2_536; tests stay short (< 10 s each). No {owner} or {device} tasks (pure logic); no
-GLSL in this feature (the pieces, energy, lifts, support, exposure and outcome of the commit report are the CPU reference
-the renderer of R02-G24-03 will consume). Agents compile but run no tests while the lead's baselines or chain run. Every
-`host` … `host-5` check runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarry`. Public
-names beyond the contract (memberwise initializers, word helpers, range constants) are listed in contracts/api.md with
-their reasons as they are added (feature 501's convergence lesson).
+GLSL in this feature (the pieces, energy, lifts, support, exposure and outcome of the commit report are the CPU
+reference the renderer of R02-G24-03 will consume). Agents compile but run no tests while the lead's baselines or chain
+run. Every `host` … `host-5` check runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarry`.
+Public names beyond the contract (memberwise initializers, word helpers, range constants) are listed in contracts/api.md
+with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 1: Setup
 
@@ -64,39 +64,42 @@ their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 4: Stories 2 and 3 — failures, undo, redo, replay (P1)
 
-- [ ] T-R02G2401-004 [P] [US1] [US2] [US3] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPlay.swift`
-  (agent B: stages "loading, tutorial, playing, paused, won, failed, result"; `select(plane)`, `rotate`, `split(cell)`,
-  `unsplit`, `lift(cell)`, `unlift(cell)` validated in the order stage, previous fingerprint, action ("a plane not in the
-  set or already selected; rotate with one direction; split off the lattice, on a bedrock or lifted piece, with an empty
-  side or repeated; unsplit with no split or while a lift names a piece it made; lift off the lattice, on a bedrock
-  piece or a piece already lifted; unlift of a piece not lifted"), budget ("no action left; only split and lift spend.
-  `commit` never checks the budget"); `commit` spending nothing and ending the level won or failed; records with
-  previous and next fingerprints; full undo and redo (from failed back to playing with the plan before the commit; won
-  is final; undo or redo with nothing to undo or redo refused `.action`); replay ("a replayed chain must start at the
-  initial fingerprint and link every next to the following previous")) with
+- [ ] T-R02G2401-004 [P] [US1] [US2] [US3] Create
+  `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPlay.swift` (agent B: stages "loading, tutorial, playing,
+  paused, won, failed, result"; `select(plane)`, `rotate`, `split(cell)`, `unsplit`, `lift(cell)`, `unlift(cell)`
+  validated in the order stage, previous fingerprint, action ("a plane not in the set or already selected; rotate with
+  one direction; split off the lattice, on a bedrock or lifted piece, with an empty side or repeated; unsplit with no
+  split or while a lift names a piece it made; lift off the lattice, on a bedrock piece or a piece already lifted;
+  unlift of a piece not lifted"), budget ("no action left; only split and lift spend. `commit` never checks the
+  budget"); `commit` spending nothing and ending the level won or failed; records with previous and next fingerprints;
+  full undo and redo (from failed back to playing with the plan before the commit; won is final; undo or redo with
+  nothing to undo or redo refused `.action`); replay ("a replayed chain must start at the initial fingerprint and link
+  every next to the following previous")) with
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPlayTests.swift` (known plans win on the commit on
-  500 seeded fixtures (SC-R02G2401-001); each failure named; the budget refusal on the exact action with the commit still
-  allowed; 500 seeded traces replay; undo restores exact fingerprints; every refusal reason reachable); `--name host-3`
+  500 seeded fixtures (SC-R02G2401-001); each failure named; the budget refusal on the exact action with the commit
+  still allowed; 500 seeded traces replay; undo restores exact fingerprints; every refusal reason reachable); `--name
+  host-3`
 
 ## Phase 5: Story 4 — contract and invariants (P2)
 
-- [ ] T-R02G2401-005 [P] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPuzzle.swift`
-  (agent C: `PuzzleRules`: State = position (plan, actions spent), Move = `CrystalQuarryMove` (`split(cell, plane)`,
+- [ ] T-R02G2401-005 [P] [US4] Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryPuzzle.swift` (agent
+  C: `PuzzleRules`: State = position (plan, actions spent), Move = `CrystalQuarryMove` (`split(cell, plane)`,
   `lift(cell)`); legal moves "every legal split and lift while actions are left" in the order of the research (splits
-  by piece name then plane order, then lifts by piece name); goal "the predicted commit wins"; rulesID
-  "r02-g24-crystal-quarry") with `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPuzzleTests.swift`
-  (agreement with the play on 200 walks); `--name host-4`
+  for each plane of the cleavage set in ascending order and each piece in ascending name, then lifts by piece name);
+  goal "the predicted commit wins"; rulesID "r02-g24-crystal-quarry") with
+  `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPuzzleTests.swift` (agreement with the play on 200
+  walks); `--name host-4`
 - [ ] T-R02G2401-006 [P] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryInvariantTests.swift`
   (agent D: `testCrystalQuarryTimeBoundary`, `…InputbudgetBoundary`, `…GoalBoundary`, `…RepeatabilityBoundary`,
-  `…UndoBoundary`, `…FailurehonestyBoundary`, `…StabilityBoundary`, `…SaveBoundary`, `…RendererpurityBoundary`, each with
-  a seeded neighbouring-input check, seed 2_536); `--name host-5`
+  `…UndoBoundary`, `…FailurehonestyBoundary`, `…StabilityBoundary`, `…SaveBoundary`, `…RendererpurityBoundary`, each
+  with a seeded neighbouring-input check, seed 2_536); `--name host-5`
 
 ## Phase 6: Regression, documentation and close
 
 - [ ] T-R02G2401-007 Docs: `docs/architecture/crystal-quarry.md` (new: rules), `Packages/ExperiencesRound02/README.md`,
   `docs/automatedtesting.md` (CrystalQuarry in local chunk round02-host-1 and in CI half b); `--name round02-host-1`,
-  `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains CrystalQuarry: `swift test --package-path Packages/ExperiencesRound02 --filter
-  'VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry'`; the other four filters unchanged)
+  `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains CrystalQuarry: `swift test --package-path Packages/ExperiencesRound02
+  --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry'`; the other four filters unchanged)
 - [ ] T-R02G2401-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
   host-full`
 - [ ] T-R02G2401-009 Reference regression chunk 1 (`--name reference-1`)
