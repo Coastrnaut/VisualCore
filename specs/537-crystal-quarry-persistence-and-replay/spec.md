@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-07 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2407-###,
 SC-R02G2407-###, T-R02G2407-###
@@ -33,6 +33,148 @@ Canonical overrides:
 - **Model:** feature 527 (Erosion Painter's persistence and replay, as built at R02-G23-07), adapted to the plane
   select and rotate, split, unsplit, lift, unlift and commit actions of a quarry plan and the rise of the lifted pieces,
   keeping its lessons that the saved frontier is restored as saved and that undone actions never enter a trace.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+527's answers (Erosion Painter, as built at R02-G23-07) where the games agree. Facts checked in committed code and
+content (read-only, 2026-11-29):
+
+- **Shared store:** `SavedStateStore` (VisualCoreExperience) keeps one `state.json` per experience folder, writes a
+  temporary file and then replaces the target, quarantines an unreadable file and reports a newer schema as
+  `snapshot.newer-schema`; the engine applies the experience's `MigrationChain` before the core sees the payload.
+- **Kernel (feature 531):** `CrystalQuarryPlay` (play and record schema 1) applies `select(plane)`, `rotate`,
+  `split(cell)`, `unsplit`, `lift(cell)`, `unlift(cell)` and `commit`; only split and lift spend (1 each) and only they
+  are refused `r02-g24.budget`; select, rotate, unsplit and unlift spend nothing and never refund; a select of the
+  selected plane is `.action("selected")`; commit ends the level won or failed; undo works in playing and failed, redo
+  in playing, a won play is final. The plan is its splits in plan order (a stack: unsplit drops the last) and its lifts
+  as a sorted set of piece names (`CrystalQuarryPlan.init` de-duplicates and sorts); a piece is named by its first cell;
+  an unsplit is refused (`.action("unsplit lifted")`) while a lifted piece holds a cell of the piece the last split
+  divided, so a lift that stays in the plan keeps its piece and name. A record carries the schema, the level seed, its
+  index, the kind (the seven actions, undo, redo and the five events), the action and the fingerprints before and
+  after; `CrystalQuarryPlay.replay(level:records:)` reproduces every record or throws `.malformed(…)` or the kernel's
+  refusal. `CrystalQuarryError` codes: level, action, budget, stage, stale, newer-schema, malformed, generation,
+  witness. `CrystalQuarryLevel.budgets` is 1 … 24.
+- **Content (feature 532):** `CrystalQuarrySolver` (work bound 50,000 plans judged) turns its moves
+  (`CrystalQuarryMove.split(name, plane)`, `.lift(name)`, pieces by name) into play actions with
+  `CrystalQuarrySolver.actions(_:_:)`: a `select(plane)` before each split whose plane is not the selected one (the
+  level's first plane at first), the splits and lifts in move order (lifts may come before later splits: levels 41 …
+  100 mostly), then `commit`. The 100 witnesses `docs/games/crystal-quarry/levels/NNN.witness.json` store those actions
+  and the play fingerprints after `begin`, after `dismissTutorial` when the level has the tutorial flag, and after each
+  action; so level 1 (tutorial) has 3 actions (`split (2, 0)`, `lift (2, 0)`, `commit`) and 5 fingerprints, and every
+  level has actions + 1 + (1 on the tutorial levels 1 … 3) fingerprints (checked on all 100 with Python). The longest
+  witness has 7 actions (level 82); 59 selects in all; budgets 8 … 19.
+- **Adapter (feature 533, today):** `CrystalQuarryExperienceCore` writes snapshot schema 1 `{"level", "records"}`
+  (sorted keys), `MigrationChain(currentVersion: 1)` with no steps, digest `"r02-g24.crystal-quarry.v1"` (level number
+  and play fingerprint), refuses a restore as `CrystalQuarryRestoreRefusal` (`damaged`, `levelNumber(n)`,
+  `kernel(error)`), restores by replaying the records on a fresh play of the certified level
+  (`generated(number:)`, once per process, then `freshPlay(of:)`, begun with its tutorial dismissed); the lift fraction
+  (`liftSeconds` 0.5), committedAt, preview, inspected cell, view orbit and quality tier are presentation, never in the
+  digest, payload or `==`; the core reads no clock. Feature 535's spec makes it schema 2 `{"level", "mode", "progress",
+  "records", "tutorial"}` with a 1 → 2 step and digest `"r02-g24.crystal-quarry.v2"` (level, play fingerprint,
+  progress, mode); its stars are 3 when actions spent ≤ the certified length (the witness's splits and lifts), 2 when ≤
+  that + 2, else 1, actions spent counting every accepted split and lift record, undone ones included. Feature 536's
+  spec keeps the Sound button in the presenter, off by default, "nothing saved before R02-G24-07".
+- **Model (feature 527, commits fe4ac1064 … e2859e8bd):** `ErosionPainterReconciliation` (`maxTraceLength` 64,
+  `netTrace(_:)`, `verifies(level:result:)`, `reconcile(_:)`), schema 3 `{"level", "mode", "progress", "records",
+  "sound", "tutorial"}` with steps 1 → 2 → 3 (`migratedToSchemaThree`: empty trace, `verified` false, sound false),
+  digest `"r02-g23.erosion-painter.v3"`, `reconciliationDropped`, `soundOn`, `replay.start [1…100]`, `replay.step`,
+  `replay.stop`, `settings.sound [0…1]`, `replayControls`, `replayPosition`, `replayLength`, the codes
+  `r02-g23.no-replay`, `r02-g23.replay-end`, `r02-g23.replay`, tests `ErosionPainterReconciliationTests`,
+  `ErosionPainterPersistenceTests` (seed 2_527), `ErosionPainterReplayCatalogTests`, `ErosionPainterReplayTests`;
+  stored schema examples come with the -09 gate.
+- **Seeds:** 2_537 is taken (`CrystalQuarryCatalogTests.noveltySeed`) and 2_535 is feature 535's; 5_370 appears nowhere
+  in `Packages` (grep, 2026-11-29).
+
+- Q: What is the snapshot schema 3, how do schemas 1 and 2 migrate, and what is digested? → A: schema 3 is the JSON
+  object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys: schema 2's fields, the
+  mode gaining `{"level": n, "mode": "replay"}`, each result `{"actionsSpent", "level", "stars", "trace",
+  "verified"}` (`trace` written only when not empty and `verified` only when true, so an untraced, unverified result keeps its schema 2 form;
+  the decoder reads both) and the sound choice `"sound"` (always written). `migrations` has the steps 1 → 2 (feature
+  535's) and 2 → 3 (every result an empty trace and `verified` false, `"sound"` false); a schema 1 save therefore
+  restores with levels 1 … its level open, campaign mode, the tutorial at its first step and sound off. Digest domain
+  `"r02-g24.crystal-quarry.v3"`: the level number, the play fingerprint (not the record history, so undo restores the
+  digest), the progress with its traces and verified flags, and the mode (their sorted JSON); never the tutorial step,
+  the sound choice, the dropped count, the lift fraction or committedAt, the preview, the inspected cell, the orbit, the
+  hint level, the quality tier or a time. The sound choice is part of the payload and `==` but not the digest, set by
+  `settings.sound [0 … 1]` (1 on, 0 off; whole, `r02-g24.not-whole` otherwise; allowed in every mode, replay included),
+  applied by the presenter when the experience opens or the value changes (replacing R02-G24-06's presenter-held
+  choice); a reset turns it off. Impact: FR-R02G2407-001, 002, 007; SC-R02G2407-001, 002.
+- Q: What trace does a result store, how long may it be, and when is it written or replaced? → A: the winning plan in
+  the order played, not the effective records: because select, rotate, unsplit and unlift spend nothing, a play's
+  records less undo and redo (527's form) have no bound (a player can switch planes or split and unsplit without end),
+  while the plan is bounded by the budget. The trace (`CrystalQuarryReconciliation.winningTrace(_:)`, on the winning
+  play's records) keeps, in the order they were accepted, the splits and lifts still in the final plan — an action
+  undone and not redone, a split later taken back by `unsplit` and a lift later taken back by `unlift` are left out
+  with their take-backs, and select and rotate records are dropped — each written with its piece's name cell
+  (`split(name)`, `lift(name)`), with a `select(plane)` inserted before each split whose plane is not the one then
+  selected (from the level's first plane), then the one `commit`. It replays on a fresh play to the same plan, report
+  and win (splits form a stack, so each kept split meets the same earlier splits; a kept lift's piece cannot be merged
+  by an unsplit), spends exactly the plan's splits and lifts (≤ the actions spent) and, for a play that used only the
+  witness's actions, equals the witness's actions, so SC-R02G2407-004 compares fingerprints action by action. Bound:
+  at most 64 actions verify (as 527 and the restore-work edge case); an honest trace holds at most 24 splits and lifts
+  (the largest budget), at most 24 selects and the commit, 49 in all, and the certified traces at most 7. A campaign or
+  daily win records the trace with its result (`verified` true); it replaces a stored result only when it spends fewer
+  actions (a tie keeps the older result and trace); practice and replay record nothing; when the shared store saves is
+  unchanged. Impact: FR-R02G2407-001, 003; SC-R02G2407-001, 003, 004.
+- Q: How are scores reconciled on restore? → A: every result with a non-empty trace or marked verified is checked by
+  `CrystalQuarryReconciliation.verifies(level:result:)`: the certified level (`generated(number:)`, once per process,
+  its solver bounded at 50,000 plans judged) gets a fresh play with the campaign budget (begun, tutorial dismissed, as
+  `freshPlay(of:)`); the trace holds 1 … 64 actions, every action is accepted while the play is playing, the last is
+  the only `commit` and the play ends won; the trace equals `winningTrace` of the replayed records (so a rotate, an
+  unsplit, an unlift, a select the split does not need or a cell that is not a piece's name never verifies); the
+  actions the trace spends are at most `actionsSpent`, `actionsSpent` is at most the level's budget, and `stars` equals
+  the stars rule for `actionsSpent` against the witness's certified length. Anything else is dropped (an edited star,
+  actions spent below what the trace spends, a changed step, an illegal, failing, commit-less or overlong trace, a
+  verified result with an empty trace, a level that cannot be generated); results without a trace that are not marked
+  verified (schema 1 or 2) are kept, unverified (they open levels, cannot be replayed). The frontier is restored as
+  saved (dropping never closes a level). `CrystalQuarryReconciliation.reconcile(_:)` returns the kept progress and the
+  dropped count, which the adapter exposes as `reconciliationDropped` (not digested, not in `==`, kept for diagnostics)
+  and the presenter announces once as `state`: "n saved results could not be checked and were removed." or "1 saved
+  result could not be checked and was removed."; the restore refusal's reason is kept and logged. Restore work: at most
+  100 replays of at most 64 actions each, no other search. Impact: FR-R02G2407-003, 008, 009; SC-R02G2407-003.
+- Q: How does replay work, step by step, and what does a save during a replay restore? → A: one step per trace action
+  (a select is its own step, so each step's fingerprint is one witness fingerprint: step i of level k equals the
+  witness's fingerprint i + 1, or i + 2 on the tutorial levels 1 … 3). `replay.start [1 … 100]` (whole, otherwise
+  `r02-g24.not-whole`) opens mode `replay(level)` with a fresh play of that level (campaign budget, tutorial done,
+  presentation at its defaults) when it has a verified result with a trace (`r02-g24.no-replay` otherwise; during a
+  replay it restarts it); `replay.step` applies the next trace action (`r02-g24.replay-end` after the last or once the
+  play is won; `r02-g24.no-replay` outside replay); `replay.stop` returns to campaign at that level (the frontier when
+  it is not open; `r02-g24.no-replay` outside replay). `replayPosition` is the play's select, split, lift and commit
+  records (replay never undoes) and `replayLength` the trace's count, shown as "Step p of n". The commit step settles
+  the plan and the lifted pieces rise from the parting slate as after any commit (0.5 s after the first frame, at once
+  under Reduce Motion); orbit, inspection and preview stay available as presentation, the hint shows nothing. During
+  replay every control but `replay.start`, `replay.step`, `replay.stop`, `tutorial.dismiss` and `settings.sound` is
+  refused `r02-g24.replay` and nothing is recorded; replay never changes progress and a replayed win claims no stars.
+  Texts: "There is no saved solution to replay for this level.", "The replay is over.", "Stop the replay first."; a
+  step is announced and felt like the action it applies. A save in replay restores the replay only when its select,
+  split, lift and commit records are exactly the first actions of that level's verified trace, in order, with no
+  rotate, unsplit, unlift, undo or redo, and its mode names its level; otherwise it is refused `damaged` and the opening
+  state is used. A restored replay whose result was dropped or is unverified returns to campaign at that level (the
+  frontier when it is not open). Impact: FR-R02G2407-004, 006, 008; SC-R02G2407-004, 006.
+- Q: How are saves kept safe, what is refused, which existing tests change and how is it tested? → A: the shared store
+  saves atomically (temporary file, then replace; unreadable files quarantined) and refuses schema 4 or newer
+  (`snapshot.newer-schema`); the core refuses as `CrystalQuarryRestoreRefusal`: `damaged` (not the schema's JSON, a
+  frontier or won level outside 1 … 100, stars outside 1 … 3, actions below 1, an unknown mode or tutorial step, a daily
+  or replay mode naming another level, a replay save not on its trace), `levelNumber(n)`, `kernel(error)` (a record
+  trace the kernel refuses); a refused restore uses the opening state and its reason is logged. Seeds: the opening
+  level (seed mod 100 + 1), the certified catalog, the date given to `mode.daily` and the recorded actions; no clock or
+  random source. Existing tests change only where this feature changes them, in place and named in the tasks: the
+  schema version 3 and the newer-schema literals and digest domain v3 (`CrystalQuarryExperienceCoreTests`,
+  `CrystalQuarryProgressionCoreTests`, `CrystalQuarryViewOrbitTests`, `CrystalQuarryExperienceIdentityTests`), the
+  declared controls (four new: `replay.start`, `replay.step`, `replay.stop`, `settings.sound`; the scenario manifest,
+  `CrystalQuarryGestureControllerTests`, `CrystalQuarryGestureWiringTests`, `CrystalQuarryAccessibilityTests`) and
+  R02-G24-06's presenter-held sound choice. New host tests (deterministic SplitMix64 streams from seed 5_370 + group,
+  explicit types, plain loops, each under 10 s asserted locally only): `CrystalQuarryReconciliationTests`
+  (`winningTrace` with undo, redo, unsplit, unlift, select and rotate; every edit kind dropped),
+  `CrystalQuarryPersistenceTests` (500 reachable states round-trip with equal digests, sound on and off; 100 schema 1
+  and 100 schema 2 payloads migrate; 200 saves with honest and edited results, frontier unchanged; damaged and newer
+  payloads), `CrystalQuarryReplayCatalogTests` (the 100 witness plays' traces equal the witness actions and replay with
+  its fingerprints) and on the iOS 27 simulator `CrystalQuarryReplayTests` (SC-R02G2407-006). Reference regression 7 of
+  7 in two chunks. {device}: a save survives a real app termination on D1, D2 and D3 after ImplementationLock-100.
+  Impact: FR-R02G2407-001, 005, 006, 009; SC-R02G2407-002, 005, 006, 007.
 
 ## User Scenarios & Testing *(mandatory)*
 
