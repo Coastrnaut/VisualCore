@@ -59,7 +59,8 @@ Answered autonomously under the owner's standing delegation, safest well-support
   (`experience.r02-g23.erosion-painter.<name>`) as pinned in `ErosionPainterControls.identifierNames`, with a test that
   every name is unique and used once in the panel (kept from features 523 … 527, extended only if this feature adds a
   control). The tests read `status` for "Won", `stars` for the stars, `actions` to confirm each action took effect, the
-  `column` and `row` values before and after each cursor move, and the replay position's value for the replay. Impact:
+  `column` and `row` values before and after each cursor move, and the replay position's value for the replay. Every
+  panel text and control carries an identifier (the level and actions line is `actions`); none is exempt. Impact:
   FR-R02G2309-001, 002.
 - Q: Which interface tests exist and how are they grouped? → A: namespace `ERO` in
   `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`; `EROPlayUITests` (fresh launch with `-vcResetData
@@ -84,7 +85,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - Q: How is the release configuration proven? → A: as for feature 519, by the app's Release build (`release_check.py`
   `app-release-build`) and the Release symbol check (`app-release-symbols`), which must find no `ErosionPainterGolden`
   and no scenario manifest symbol; the solver regression of all 100 levels (`scripts/erosion_painter_regression.py`,
-  feature 528) is the all-level solvability proof. Impact: FR-R02G2309-004, 005; SC-R02G2309-003.
+  feature 528) is the all-level solvability proof. Impact: FR-R02G2309-004, 005; SC-R02G2309-003, 004.
 - Q: How is it shown that the experience stays a candidate? → A: an app unit test that without `-vcCandidates` the
   catalog does not list `r02-g23.erosion-painter` and `ExperienceRegistry.all` does not contain it, while the candidate
   list does; the move to `all` happens only at X-R02-G23. Impact: FR-R02G2309-006.
