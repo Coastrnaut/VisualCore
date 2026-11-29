@@ -109,7 +109,7 @@ reasons as they are added (feature 501's convergence lesson).
   "r02-g25-starlight-surveyors") with
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsPuzzleTests.swift` (rules id, move
   order, refusals, determinism, agreement with the play on 200 walks); `--name host-4`
-- [ ] T-R02G2501-006 [P] Create
+- [X] T-R02G2501-006 [P] Create — Verified 2026-11-29: run-check R02-G25-01/host-5 exit=0: Starlight Surveyors invariants suite (nine invariants, seed 2_546)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsInvariantTests.swift` (agent D:
   `testStarlightSurveyorsTimeBoundary`, `…InputbudgetBoundary`, `…GoalBoundary`, `…RepeatabilityBoundary`,
   `…UndoBoundary`, `…FailurehonestyBoundary`, `…StabilityBoundary`, `…SaveBoundary`, `…RendererpurityBoundary`, each
