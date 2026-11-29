@@ -18,7 +18,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 
 ## Phase 2: Stories 1, 2 and 3 — feedback plan, lights, shell levels and sound recipes (P1, P2) 🎯
 
-- [ ] T-R02G2306-003 [P] [US1] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterFeedbackPlan.swift` (text, kind,
+- [X] T-R02G2306-003 [P] [US1] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterFeedbackPlan.swift` (text, kind, — Verified 2026-11-28: run-check R02-G23-06/host-2 exit=0 (218 Swift Testing tests in 19 suites, 37 XCTest; feedback plan texts, kinds, haptics and triggers for every action, refusal code, outcome and level change)
   haptic and trigger; the texts and kinds of clarification Q1 word for word — "Raised (c, r).", "Lowered (c, r).",
   "Spillway cut at (c, r).", "Rain cloud placed at (c, r).", "Rain cloud cleared from (c, r).",
   "Undone.", "Redone.", each followed by " t of n canyon cells on target, running now would win (or fail), a actions left."
