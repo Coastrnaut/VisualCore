@@ -13,7 +13,7 @@ built) and draft in isolated copies.
   baseline-timing`, `--name baseline-round02-1` (chunk 1 filter
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`), `-2`, `-3c`, `-3e`, `-3f`; the rendering baseline is
   R02-G24-05's rendering runs (exit 0)
-- [ ] T-R02G2406-002 Edit `Packages/ExperiencesRound02/Package.swift` (`CrystalQuarryCore` and its tests gain
+- [X] T-R02G2406-002 Edit `Packages/ExperiencesRound02/Package.swift` (`CrystalQuarryCore` and its tests gain — Verified 2026-11-29: run-check R02-G24-06/host exit=0 (CrystalQuarryCore and its tests gain VisualCoreAudioDSP; the experience and its tests gain VisualCoreAudioDSP and iOS VisualCoreAudio, as Erosion Painter's)
   VisualCoreAudioDSP (the tests also VisualCoreExperience if missing); `CrystalQuarryExperience` and its tests gain
   VisualCoreAudioDSP and VisualCoreAudio, iOS-conditioned, as Erosion Painter's targets have; no new target,
   `project.yml` unchanged); `--name host -- swift test --package-path Packages/ExperiencesRound02 --filter

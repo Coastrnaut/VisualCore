@@ -1195,7 +1195,9 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               // Feature 536 (R02-G24-06): code-made sound recipes.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore)],
                 path: "CrystalQuarry/Core"),
         .testTarget(name: "CrystalQuarryCoreTests",
                     dependencies: ["CrystalQuarryCore",
@@ -1204,7 +1206,9 @@ let package = Package(
                                    // Feature 533 (R02-G24-03): meshes, quality profiles and the experience contract.
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   // Feature 536 (R02-G24-06): code-made sound recipes.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore)],
                     path: "CrystalQuarry/CoreTests"),
         // Feature 533 (R02-G24-03): Crystal Quarry's experience (presenter, slab scene, controls).
         .target(name: "CrystalQuarryExperience",
@@ -1214,7 +1218,10 @@ let package = Package(
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                               // Feature 536 (R02-G24-06): code-made sound recipes and the shared players.
+                               .product(name: "VisualCoreAudioDSP", package: visualCore),
+                               .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "CrystalQuarry/Experience"),
         // Feature 533 (R02-G24-03): the simulator tests of Crystal Quarry's experience.
         .testTarget(name: "CrystalQuarryExperienceTests",
@@ -1225,7 +1232,10 @@ let package = Package(
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                                   // Feature 536 (R02-G24-06): code-made sound recipes and the shared players.
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore),
+                                   .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "CrystalQuarry/ExperienceTests"),
     ]
 )
