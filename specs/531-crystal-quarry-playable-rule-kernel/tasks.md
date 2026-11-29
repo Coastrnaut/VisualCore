@@ -13,7 +13,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2401-001 Baselines after X-R02-G23's follow-through is committed: `--name baseline-host`, `--name
+- [X] T-R02G2401-001 Baselines after X-R02-G23's follow-through is committed: `--name baseline-host`, `--name — Verified 2026-11-29: run-checks R02-G24-01/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 on the committed tree after X-R02-G23's follow-through; rendering baseline = X-R02-G23 visualcore-rendering exit=0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters as at R02-G23-10,
   without `CrystalQuarry`, on the committed tree before the targets exist); the rendering baseline is X-R02-G23's
   visualcore-rendering run
