@@ -73,7 +73,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 4: Stories 2 and 3 — simulator frames and memory (P1, P2)
 
-- [ ] T-R02G2408-005 [US2] [US3] Create
+- [X] T-R02G2408-005 [US2] [US3] Create — Verified 2026-11-29: run-checks R02-G24-08/sim-27 exit=0 (CrystalQuarryExperienceTests 75 tests on sim-27.2: 17 golden frames drawn and checked against their descriptions) and sim-27-memory exit=0 (12 cycles, isolated, within 16 MB; liveObjectCount 0 after each close and warning)
   `Packages/ExperiencesRound02/CrystalQuarry/ExperienceTests/CrystalQuarryRegressionGoldenFrameTests.swift` and
   `Packages/ExperiencesRound02/CrystalQuarry/ExperienceTests/CrystalQuarryRegressionMemoryTests.swift` (agent C: the
   17 frames opened through the session, their actions issued, the tier pinned, drawn at 1,152 × 768 (an open level at

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "CrystalQuarryExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing CrystalQuarryExperienceTests",
+  "elapsed_seconds": 19.339,
+  "exit_code": 0,
+  "finished": "2026-11-29T17:16:20+00:00",
+  "gate": "R02-G24-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-08.sim-27.log",
+  "log_sha256": "72f9fd0e89dc62e07338ceaa4c55ad26644d75a081de808a4667b3213505d9b0",
+  "name": "sim-27",
+  "started": "2026-11-29T17:16:01+00:00",
+  "timed_out": false
+}

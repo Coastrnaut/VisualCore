@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_CRYSTAL_QUARRY_MEMORY_ISOLATED=1",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "CrystalQuarryExperienceTests/CrystalQuarryRegressionMemoryTests"
+  ],
+  "command": "env TEST_RUNNER_CRYSTAL_QUARRY_MEMORY_ISOLATED=1 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing CrystalQuarryExperienceTests/CrystalQuarryRegressionMemoryTests",
+  "elapsed_seconds": 11.42,
+  "exit_code": 0,
+  "finished": "2026-11-29T17:16:32+00:00",
+  "gate": "R02-G24-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-08.sim-27-memory.log",
+  "log_sha256": "b07a28b15ca904d0649ffd294f13644d876e1e1b7dc74c600588e4bbb5dc1a8f",
+  "name": "sim-27-memory",
+  "started": "2026-11-29T17:16:20+00:00",
+  "timed_out": false
+}
