@@ -237,3 +237,22 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   without the testing argument.
 - **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
   confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.
+
+## Device preparation (feature 530, R02-G23-10)
+
+Nothing here touches a device. `docs/apps/erosion-painter/device-rows.json` defines:
+- the device scenario set: the 11 standard and game scenarios and `fixture-level-1-solved`;
+- rows ERO-D1 … ERO-D8 for D1, D2 and D3 (the ledger's DEV1/2/3-R02-G23 rows):
+  - launch and first frame;
+  - frame pacing and frame time per tier;
+  - memory and thermal state with the round-two stress session;
+  - touch feel and touch-to-frame latency (the gestures of feature 524);
+  - sound heard and haptics felt (ERO-D5 quotes the spoken win announcement);
+  - a non-gating VoiceOver walk-through;
+  - progress across a real termination;
+  - the panel journeys in the app (ERO-D8).
+
+Every row is "pending device campaign". The rows cover the open {device} tasks of features 523, 524 and 526 … 529 and
+UA-F13's measurements. `scripts/check_device_rows.py --experience r02-g23.erosion-painter` (release step
+`device-rows-r02-g23`) keeps the definition true. The written plan is `docs/apps/erosion-painter/device-campaign.md`.
+D3 stays on iPadOS 26.5.

@@ -1140,5 +1140,7 @@ Feature 528 (R02-G23-08) adds the regression net: a solver regression over all 1
 alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
 "Erosion Painter regression (host)" with the local command `scripts/erosion_painter_regression.py`.
 Feature 529 (R02-G23-09) adds the in-app integration: 55 pinned panel identifiers, the `ERO` interface tests (chunk
-`f4`), the registered schema-1 and schema-2 examples and the app unit tests.
+`f4`), the registered schema-1 and schema-2 examples and the app unit tests. Feature 530 (R02-G23-10) adds its
+device-row definition and written campaign plan (`docs/apps/erosion-painter/`), checked by
+`scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).
