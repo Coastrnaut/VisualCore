@@ -15,7 +15,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
 
 ## Phase 2: Stories 2 and 3 — hints and failure explanation (P1) 🎯
 
-- [ ] T-R02G2305-002 [P] [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterHints.swift`
+- [X] T-R02G2305-002 [P] [US2] [US3] Create `Packages/ExperiencesRound02/ErosionPainter/Core/ErosionPainterHints.swift` — Verified 2026-11-28: run-check R02-G23-05/host-2 exit=0 (191 Swift Testing tests in 17 suites, 37 XCTest; exact hints win all 100 levels in the certified count; 200 states, 500 failures over all four causes, off-prefix search vs brute force, work bound; slowest case alone 3.2 s)
   (`ErosionPainterHintPlan`, `ErosionPainterHintKind` raise/lower/spillway/rain/clearRain/run/stuck/retry,
   `ErosionPainterHint` with levels 1 … 3 and the texts of clarification Q1 — level 1 "Raise the ground", "Lower the
   ground", "Cut a spillway", "Place a rain cloud" or "Clear a rain cloud"; level 2 adds the cell's quadrant ("in the
