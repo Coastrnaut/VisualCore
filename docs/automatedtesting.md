@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G24-05: Crystal Quarry progression and player teaching).
+Last updated: 2026-11-29 (R02-G24-06: Crystal Quarry polish and accessibility).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,12 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Crystal Quarry polish and accessibility** (R02-G24-06, 2026-11-29). Host: the feedback plan (15 tests, 200
+  seeded steps), lights (8, including a flicker measure over six patterns), sound recipes (7, 400 ambient recipes) and
+  glow-shell geometry (5 more). Simulator: 10 accessibility tests (63 in all). Lessons: assumptions an agent cannot run
+  should be named in its report; both failing host assertions this time were ones the agent had flagged (a budget
+  drain that stops when no legal move remains; a vertex count that depends on welding). A source-text test of the
+  panel ties the test to the controls' exact property names, so give both agents the names first.
 - **Crystal Quarry progression and player teaching** (R02-G24-05, 2026-11-29). Host: hints (exact hints from the
   opening win all 100 levels; 200 seeded states; 500 seeded failures over all five causes; the bounded search against a
   reference and a brute force), progress (19: tutorial walks, stars, every date 2026 … 2036) and the adapter's

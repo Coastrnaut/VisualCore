@@ -1162,5 +1162,7 @@ the candidate registration in the one app. Feature 534 (R02-G24-04) adds the tou
 cleavage strokes classified in lattice coordinates with ghost fractures, lift taps and presses with ghost outlines,
 inspection, a bounded view orbit and the presenter wiring. Feature 535 (R02-G24-05) adds teaching and progression:
 the tutorial, three-level hints from the witness or a bounded search, failure explanations, stars, daily and practice
-modes, and snapshot schema 2.
+modes, and snapshot schema 2. Feature 536 (R02-G24-06) adds polish and accessibility: feedback plans with
+announcements and haptics, VoiceOver values and adjustable elements, eased lights for Reduce Flashing and code-made
+sound.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).

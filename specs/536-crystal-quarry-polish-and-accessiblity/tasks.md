@@ -134,7 +134,7 @@ built) and draft in isolated copies.
 
 ## Phase 4: Regression, documentation and close
 
-- [ ] T-R02G2406-006 Docs: `docs/architecture/crystal-quarry.md` (polish and accessibility),
+- [X] T-R02G2406-006 Docs: `docs/architecture/crystal-quarry.md` (polish and accessibility), — Verified 2026-11-29: run-checks R02-G24-06/round02-host-1, -2, -3c, -3e, -3f exit=0 (2026-11-29); docs: architecture polish and accessibility, package README, automatedtesting.md
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1` (chunk 1 filter
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`), `-2`, `-3c`, `-3e`, `-3f`
 - [ ] T-R02G2406-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,

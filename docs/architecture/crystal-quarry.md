@@ -129,3 +129,21 @@ presentation of later features.
 - **Versioning.** The snapshot is schema 2 `{level, mode, progress, records, tutorial}` with digest domain
   `r02-g24.crystal-quarry.v2` over level, play fingerprint, progress and mode; a schema-1 snapshot migrates to levels 1
   … its level open, campaign mode and the level's first tutorial step. The panel has 15 controls.
+
+## Polish and accessibility (feature 536, R02-G24-06)
+
+- **Feedback.** Each accepted change, outcome and refusal is planned by `CrystalQuarryFeedbackPlan` from the old and
+  new core: splits, take-backs, lifts, put-backs, undo and redo are announced as state with a selection haptic and the
+  progress words (targets exposed, energy left, whether committing would win, actions left); a win or a failure is an
+  outcome with a success or warning haptic; every refusal code reads a full sentence, which also replaces the panel's
+  refusal line. Selecting or rotating a plane, previews, cursor moves and inspections are never announced, and an
+  outcome is held for 0.5 s so a later state or refusal never replaces it. The presenter keeps a feedback log.
+- **VoiceOver.** The cursor column and row and the selected plane are adjustable elements with values in words; every
+  button has a label and a value; a summary element reads the quarry's state. Panel text uses system styles, button
+  rows wrap into a column at accessibility sizes, and the panel keeps a 520-point readable width on iPad.
+- **Comfort settings.** `CrystalQuarryLights` fades the glow (0.7 playing, 1 won, 0.35 failed), the won blaze and each
+  glow shell over 0.15 s, or 0.45 s under Reduce Flashing; the glow mesh is rebuilt on its own at 1/32 steps. Under
+  Reduce Motion or Reduce Flashing the lift shows at once and nothing moves between actions.
+- **Sound.** Off by default and held by the presenter (saved from R02-G24-07). An audition tone by cursor column plays
+  a fifth when the cursor's piece can be split or lifted and a 3 Hz beat when it cannot; an ambient loop is built from
+  targets exposed, energy left, actions left and the stage, with at most 6 partials. No recorded audio is used.
