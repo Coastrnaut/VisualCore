@@ -64,7 +64,7 @@ docs/` after every agent run.
 - [X] T-R02G2402-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: reference-1 exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.reference-1.json)
 - [X] T-R02G2402-011 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: reference-2 exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.reference-2.json)
 - [X] T-R02G2402-012 Script tests, run alone (`--name script-tests`) — Verified 2026-11-29: script-tests exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-02.script-tests.json)
-- [ ] T-R02G2402-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2402-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: /speckit-converge 2026-11-29: converged, nothing appended; README row and gate list updated (232 features); seal and record follow
   README row and gate list updated
 
 ## Dependencies and parallel work
