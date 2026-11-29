@@ -19,7 +19,8 @@ ErosionPainter`.
   `ErosionPainterSceneSnapshot.swift` (tool, preview, inspected cell, orbit as presentation state, never in the digest),
   `ErosionPainterSceneGeometry.swift` (dashed ghost streaks of the previewed final drainage, inspection ring, orbit
   camera) and `ErosionPainterExperienceCore.swift` (`previewReport(_:)` over one action or a clear-then-rain pair
-  through the kernel's change rule and erosion; presentation state reset at opening, next level, reset and restore);
+  through the kernel's change rule and erosion, refusing with `.budget` when fewer actions are left than it
+  previews; presentation state reset at opening, next level, reset and restore);
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterViewOrbitTests.swift` for these; `--name host`
 
 ## Phase 3: Stories 1–5 — gestures (P1) 🎯

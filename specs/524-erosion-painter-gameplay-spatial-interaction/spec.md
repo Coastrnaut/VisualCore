@@ -140,8 +140,8 @@ epoch; scrubbing never changes the game.
 
 ### User Story 4 - Inspect a cell (Priority: P1)
 
-A tap on a cell the current tool cannot change (a ridge, the basin, an outlet, a fixed cloud, a cell that is not
-editable) inspects it: its words appear (height, drain, flow) and the cell is ringed; a second tap clears the
+A tap on a cell the current tool cannot change (with a terrain tool, a cell that is not editable; a fixed cloud)
+inspects it: its words appear (height, drain, flow) and the cell is ringed; a second tap clears the
 inspection.
 
 **Independent Test**: scripted taps inspect exactly the cell under the finger and change nothing in the game.
