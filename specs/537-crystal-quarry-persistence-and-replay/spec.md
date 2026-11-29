@@ -89,19 +89,19 @@ content (read-only, 2026-11-29):
   in `Packages` (grep, 2026-11-29).
 
 - Q: What is the snapshot schema 3, how do schemas 1 and 2 migrate, and what is digested? → A: schema 3 is the JSON
-  object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys: schema 2's fields, the
-  mode gaining `{"level": n, "mode": "replay"}`, each result `{"actionsSpent", "level", "stars", "trace",
-  "verified"}` (`trace` written only when not empty and `verified` only when true, so an untraced, unverified result keeps its schema 2 form;
-  the decoder reads both) and the sound choice `"sound"` (always written). `migrations` has the steps 1 → 2 (feature
-  535's) and 2 → 3 (every result an empty trace and `verified` false, `"sound"` false); a schema 1 save therefore
-  restores with levels 1 … its level open, campaign mode, the tutorial at its first step and sound off. Digest domain
-  `"r02-g24.crystal-quarry.v3"`: the level number, the play fingerprint (not the record history, so undo restores the
-  digest), the progress with its traces and verified flags, and the mode (their sorted JSON); never the tutorial step,
-  the sound choice, the dropped count, the lift fraction or committedAt, the preview, the inspected cell, the orbit, the
-  hint level, the quality tier or a time. The sound choice is part of the payload and `==` but not the digest, set by
-  `settings.sound [0 … 1]` (1 on, 0 off; whole, `r02-g24.not-whole` otherwise; allowed in every mode, replay included),
-  applied by the presenter when the experience opens or the value changes (replacing R02-G24-06's presenter-held
-  choice); a reset turns it off. Impact: FR-R02G2407-001, 002, 007; SC-R02G2407-001, 002.
+  object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys: schema 2's fields, the mode
+  gaining `{"level": n, "mode": "replay"}`, each result `{"actionsSpent", "level", "stars", "trace", "verified"}`
+  (`trace` written only when not empty and `verified` only when true, so an untraced, unverified result keeps its schema
+  2 form; the decoder reads both) and the sound choice `"sound"` (always written). `migrations` has the steps 1 → 2
+  (feature 535's) and 2 → 3 (every result an empty trace and `verified` false, `"sound"` false); a schema 1 save
+  therefore restores with levels 1 … its level open, campaign mode, the tutorial at its first step and sound off. Digest
+  domain `"r02-g24.crystal-quarry.v3"`: the level number, the play fingerprint (not the record history, so undo restores
+  the digest), the progress with its traces and verified flags, and the mode (their sorted JSON); never the tutorial
+  step, the sound choice, the dropped count, the lift fraction or committedAt, the preview, the inspected cell, the
+  orbit, the hint level, the quality tier or a time. The sound choice is part of the payload and `==` but not the
+  digest, set by `settings.sound [0 … 1]` (1 on, 0 off; whole, `r02-g24.not-whole` otherwise; allowed in every mode,
+  replay included), applied by the presenter when the experience opens or the value changes (replacing R02-G24-06's
+  presenter-held choice); a reset turns it off. Impact: FR-R02G2407-001, 002, 007; SC-R02G2407-001, 002.
 - Q: What trace does a result store, how long may it be, and when is it written or replaced? → A: the winning plan in
   the order played, not the effective records: because select, rotate, unsplit and unlift spend nothing, a play's
   records less undo and redo (527's form) have no bound (a player can switch planes or split and unsplit without end),
