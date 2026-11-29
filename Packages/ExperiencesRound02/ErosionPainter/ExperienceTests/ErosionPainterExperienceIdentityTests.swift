@@ -10,7 +10,8 @@
 // cursor and epoch stay inside the level's ranges; and a refused action is named in words with or without the engine's
 // `action.rule.` prefix. iOS only, as the target. Feature 525 (R02-G23-05) T-R02G2305-004 (clarification Q5):
 // fifteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added)
-// and schema 2.
+// and schema 2. Feature 525 (R02-G23-05) T-R02G2305-005 (clarification Q2): the mirror's tutorial is the tutorial
+// step's instruction (`core.tutorial.text` until `done`), no longer the presenter's single sentence.
 #if os(iOS)
 import ErosionPainterCore
 @testable import ErosionPainterExperience
@@ -157,7 +158,7 @@ import VisualCoreExperienceHost
         #expect(mirror.shownEpoch == core.shownEpoch)
         #expect(mirror.status == "Ready")
         #expect(mirror.ledgerLabel.hasPrefix("ledger "), "\(mirror.ledgerLabel)")
-        #expect(mirror.tutorialText == (core.play.level.tutorial ? ErosionPainterPresenter.tutorial : nil))
+        #expect(mirror.tutorialText == (core.tutorial == .done ? nil : core.tutorial.text))
         #expect(shell.presenter.lastSnapshot?.shownEpoch == core.shownEpoch)
     }
 

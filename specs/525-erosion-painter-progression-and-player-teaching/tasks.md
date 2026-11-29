@@ -88,7 +88,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
   also refuses the new controls' wrong value counts) and regenerate `Packages/ExperiencesRound02/ErosionPainter/scenario-manifest.json`
   (`UPDATE_SCENARIO_MANIFEST=1`); lead; `--name host-4 -- swift test --package-path Packages/ExperiencesRound02
   --filter ErosionPainter`
-- [ ] T-R02G2305-005 Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift` (the tutorial step text replacing the single
+- [X] T-R02G2305-005 Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift` (the tutorial step text replacing the single — Verified 2026-11-28: run-check R02-G23-05/sim-27 exit=0 (50 ErosionPainterExperienceTests on iOS 27.2 in 9.7 s, incl. the teaching tests: tutorial, hint levels, failure text, band, goal, stars, modes and level controls, refusals in words)
   tutorial sentence, the hint at its current level — "Hint" raises the level 1 → 2 → 3, any play change resets it, the
   search off the main actor with a generation counter so a stale search never owns the hint — and the failure
   explanation as panel text, with "Band b of 5", the goal "Win in at most k actions for 3 stars" ("1 action" in the

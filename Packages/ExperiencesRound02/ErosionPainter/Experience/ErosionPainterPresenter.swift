@@ -33,6 +33,22 @@
 // log (at most 64). An opening, `level.next`, reset or restore (a new level number, or records that no longer extend
 // the followed ones) returns the tool, the preview, the inspection and the orbit to their defaults, as the adapter
 // does. The probes, the tiers and the fallback are unchanged. Modelled on `MyceliumArchitectPresenter` (feature 514).
+// Feature 525 (R02-G23-05) T-R02G2305-005 (FR-R02G2305-001 … 006, 008, 009; clarifications Q1 … Q4) adds teaching and
+// progression to the panel: the tutorial instruction (`core.tutorial.text` until the step is `done`, replacing the
+// presenter's single tutorial sentence, which is kept only as a name), the hint at its current level (`showHint()`,
+// "Show a hint": each press raises the level 1 → 2 → 3; any change of the play — an accepted action, undo, redo, an
+// opening, a level or a mode — hides it, so the next press shows level 1; one search per play through
+// `ErosionPainterHints.hint(level:play:certified:)` with the core's certified plan, run off the main actor in a
+// detached task, with a generation counter so that a stale search never owns the hint state; hints never send an
+// action), the failure explanation (`core.failureExplanation`, shown in the panel in place of the mirror's short
+// `failureText`, which stays the status line and the description's short failure words), the mode, the open levels,
+// the level's band ("Band b of 5"), its goal ("Win in at most k actions for 3 stars", "1 action" in the singular, k the
+// core's `certifiedActionCount`) and its best stars ("Best: s of 3 stars" or "Best: not won yet",
+// `core.progress.stars(of:)`). The description includes them. The daily level is asked for with today's local calendar
+// date read here (`playDaily(port:date:)`, `mode.daily [year, month, day]`); the core never reads a clock. A refused
+// `level.select` or `level.next` (`r02-g23.locked`: "that level is not open yet") and an impossible date
+// (`r02-g23.date`: "that date cannot be used") read in words and are logged by code like every refusal. Modelled on
+// `MyceliumArchitectPresenter` (feature 515).
 #if os(iOS)
 import ErosionPainterCore
 import Foundation
@@ -64,7 +80,7 @@ final class ErosionPainterMirror {
     var targetLabel: String = ""
     /// The ledger of the shown epoch in words (the kernel's ledger description).
     var ledgerLabel: String = ""
-    /// The tutorial in words on levels that have one; nil otherwise.
+    /// The tutorial instruction of the current step (`core.tutorial.text`, feature 525); nil once the step is `done`.
     var tutorialText: String?
     /// The shown epoch, the adapter's (0 ... the epochs run).
     var shownEpoch: Int = 0
@@ -87,6 +103,67 @@ final class ErosionPainterMirror {
     var inspectedCell: ErosionPainterCell?
     /// Whether the camera is turned away from the authored view (feature 524; presentation only).
     var orbited: Bool = false
+    /// The hint level shown, 1 … 3; 0 while no hint is shown (feature 525; presentation only).
+    var hintLevel: Int = 0
+    /// The hint shown at ``hintLevel``, ``ErosionPainterPresenter/searchingText`` while its search runs, or
+    /// ``ErosionPainterPresenter/noHintText`` when the play has no hint; nil while no hint is shown (feature 525).
+    var hintText: String?
+    /// The failure explanation (`core.failureExplanation`: what went wrong, then the advice), nil without a failure
+    /// (feature 525).
+    var explanation: String?
+    /// The mode (feature 525).
+    var mode: ErosionPainterMode = .campaign
+    /// The highest open level (feature 525).
+    var frontier: Int = 1
+    /// The level's difficulty band, 1 … 5 (the five bands of 20; feature 525).
+    var band: Int = 1
+    /// The best stars of the current level, 0 … 3 (0 while it has not been won; feature 525).
+    var bestStars: Int = 0
+    /// The stars of each won level, by level number (the level picker; feature 525).
+    var stars: [Int: Int] = [:]
+    /// The goal in words: "Win in at most k actions for 3 stars" (feature 525).
+    var goalLabel: String = ""
+    /// The level the picker holds, 1 … ``frontier`` (presentation only; feature 525).
+    var pickedLevel: Int = 1
+
+    /// "Band b of 5" (feature 525).
+    var bandLabel: String { "Band \(band) of 5" }
+
+    /// "Best: s of 3 stars", or "Best: not won yet" while the level has not been won (feature 525).
+    var starsLabel: String {
+        bestStars > 0 ? "Best: \(bestStars) of 3 stars" : "Best: not won yet"
+    }
+
+    /// "Mode: campaign", "Mode: practice" or "Mode: daily" (feature 525).
+    var modeLabel: String { "Mode: " + Self.modeName(mode) }
+
+    /// The mode's name: campaign, practice or daily (feature 525).
+    nonisolated static func modeName(_ mode: ErosionPainterMode) -> String {
+        switch mode {
+        case .campaign: return "campaign"
+        case .practice: return "practice"
+        case .daily: return "daily"
+        }
+    }
+
+    /// The picker's line for level `level`: "Level n, band b", with ", s of 3 stars" once it has been won
+    /// (feature 525).
+    func levelLabel(_ level: Int) -> String {
+        let band: Int = ErosionPainterProgress.band(of: level)
+        if let won = stars[level] { return "Level \(level), band \(band), \(won) of 3 stars" }
+        return "Level \(level), band \(band)"
+    }
+
+    /// Moves the picked level `step` levels, clamped to 1 … ``frontier`` (the "Level -" and "Level +" buttons;
+    /// presentation only; feature 525).
+    func movePicked(_ step: Int) { pickedLevel = min(max(pickedLevel + step, 1), max(frontier, 1)) }
+
+    /// The goal with `certified` actions in the certified plan (feature 525): "Win in at most k actions for 3 stars"
+    /// ("1 action" in the singular).
+    nonisolated static func goalText(certified: Int) -> String {
+        let unit: String = certified == 1 ? "action" : "actions"
+        return "Win in at most \(certified) \(unit) for 3 stars"
+    }
 
     /// The board's width of the followed play (1 while no play is followed).
     var boardWidth: Int { max(play?.level.width ?? 1, 1) }
@@ -208,6 +285,8 @@ final class ErosionPainterMirror {
         case "r02-g23.stale": return "the play changed before the action arrived"
         case "r02-g23.level": return "the next level could not be made"
         case "r02-g23.generation": return "the next level could not be made"
+        case ErosionPainterExperienceRule.locked: return "that level is not open yet"
+        case ErosionPainterExperienceRule.date: return "that date cannot be used"
         case ErosionPainterExperienceRule.notWhole: return "the column, row and epoch must be whole numbers"
         case ErosionPainterExperienceRule.epoch: return "only the epochs the erosion has run can be shown"
         default: return "that action is not available now"
@@ -234,7 +313,8 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     /// The pure core this presenter draws.
     typealias Core = ErosionPainterExperienceCore
 
-    /// The tutorial shown on levels that have one (presentation, not a kernel stage).
+    /// The single tutorial sentence of feature 523, no longer shown: since feature 525 the panel shows the tutorial
+    /// step's instruction (`core.tutorial.text`). Kept as a name.
     static let tutorial: String = "Raise or lower the marked cells, dig spillways and place rain clouds so that the "
         + "predicted erosion carves the target canyon: every canyon cell draining toward its chevron at its target "
         + "depth, no ridge worn below its guard and the flood basin dry; then run the erosion."
@@ -268,6 +348,22 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     private var lastTime: Double = 0
     /// The level number of the play last followed (feature 524: a new one is a new play).
     private var followedLevel: Int?
+    /// The latest core seen (feature 525): hints, the daily date and the progress lines read it.
+    private(set) var latestCore: ErosionPainterExperienceCore?
+    /// The play the shown hint belongs to; nil while no hint is shown (feature 525).
+    private var hintPlay: ErosionPainterPlay?
+    /// The hint texts of levels 1 … 3 searched for a play (nil texts: the play has no hint), one search per play
+    /// (feature 525).
+    private var hintCache: (play: ErosionPainterPlay, texts: [String]?)?
+    /// The search under way, off the main actor, for ``hintPlay`` (feature 525); tests may await its end.
+    private(set) var hintSearch: Task<Void, Never>?
+    /// The hint generation (feature 525): raised by every new search and every hidden hint; a search whose generation
+    /// is no longer current owns nothing.
+    private(set) var hintGeneration: Int = 0
+    /// What the hint line shows while the search runs (feature 525).
+    static let searchingText: String = "Finding a hint…"
+    /// What the hint line shows when the play has no hint (won, or not under way; feature 525).
+    static let noHintText: String = "No hint now: the level is not being played."
 
     /// What a presented core depends on (feature 524): the host's core (its `==` compares the level and the play),
     /// the shown epoch (not in `==`) and the presentation state.
@@ -424,6 +520,7 @@ final class ErosionPainterPresenter: ExperiencePresenter {
             tierLog.append(ErosionPainterTierChange(tier: drawn.index, reason: reason))
         }
         follow(core)
+        if latestCore != core { absorbProgress(core) }
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
         lastTime = time
         let shown: ErosionPainterExperienceCore = presented(core)
@@ -460,15 +557,17 @@ final class ErosionPainterPresenter: ExperiencePresenter {
 
     /// The state in words; also refreshes the mirror. Since feature 524 it ends with the tool, the preview in words,
     /// the inspected cell's words ("Inspected " and the kernel's cell description) and the last explanation or refusal.
+    /// Since feature 525 a failure's short words are followed by its explanation, and the mode, band, goal and best
+    /// stars sentences (then the tutorial instruction and the hint when shown) come before the tool.
     func describe(_ core: ErosionPainterExperienceCore) -> String {
         let play: ErosionPainterPlay = core.play
         let level: ErosionPainterLevel = play.level
         follow(core)
         refresh()
+        absorbProgress(core)
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
-        mirror.tutorialText = level.tutorial ? Self.tutorial : nil
         let sites: String = level.rainSites.map { " on \($0.count) rain sites" } ?? ""
         mirror.targetLabel = "Level: \(level.width) x \(level.height) terrain, \(level.canyon.count) canyon cells, "
             + "\(level.ridges.count) ridges, \(level.basin.count) basin cells, \(level.outlets.count) outlets, "
@@ -487,6 +586,8 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         } else if failed {
             let reason: String = ErosionPainterMirror.failureText(play.failure, level: level) ?? "The run failed."
             text += reason
+            // Since feature 525 the failure explanation too (what went wrong, then the advice).
+            if let explanation = mirror.explanation { text += " " + explanation }
             mirror.status = "Failed: " + reason
             mirror.failureText = reason
         } else {
@@ -497,6 +598,8 @@ final class ErosionPainterPresenter: ExperiencePresenter {
             mirror.status = played ? "Playing" : "Ready"
             mirror.failureText = nil
         }
+        if !text.hasSuffix(" ") { text += " " }
+        text += teachingText()
         var extras: [String] = ["Tool: " + mirror.toolLabel]
         if let preview = mirror.previewLabel { extras.append(preview) }
         if let inspected = mirror.inspectedLabel { extras.append("Inspected " + inspected) }
@@ -509,9 +612,10 @@ final class ErosionPainterPresenter: ExperiencePresenter {
     }
 
     /// The control panel: every kernel control sends through ``send(_:_:port:)`` (refusals shown and logged); the tool
-    /// buttons, "Apply at cursor", "Inspect: none" and "Reset view" reach the presenter (feature 524).
+    /// buttons, "Apply at cursor", "Inspect: none" and "Reset view" reach the presenter (feature 524); "Show a hint",
+    /// "Dismiss tutorial", the modes and "Play level" reach it too (feature 525).
     func makeControls(_ port: ExperienceActionPort) -> AnyView {
-        AnyView(ErosionPainterControls(port: port, mirror: mirror,
+        AnyView(ErosionPainterControls(port: port, mirror: mirror, presenter: self,
                                        sendAction: { [weak self] (control: String, values: [Double]) in
                                            self?.send(control, values, port: port)
                                        },
@@ -641,6 +745,172 @@ final class ErosionPainterPresenter: ExperiencePresenter {
         }
         refresh()
         return result
+    }
+
+    // MARK: Teaching and progression (feature 525, R02-G23-05)
+
+    /// The teaching and progress sentences of the description (feature 525): the mode, the band, the goal, the best
+    /// stars, then the tutorial instruction and the hint when shown; each ends in a full stop, joined by spaces.
+    private func teachingText() -> String {
+        var parts: [String] = [mirror.modeLabel, mirror.bandLabel, mirror.goalLabel, mirror.starsLabel]
+        if let tutorial = mirror.tutorialText { parts.append("Tutorial: " + tutorial) }
+        if let hint = mirror.hintText {
+            parts.append((mirror.hintLevel > 0 ? "Hint \(mirror.hintLevel) of 3: " : "Hint: ") + hint)
+        }
+        var sentences: [String] = []
+        for part in parts {
+            sentences.append(part.hasSuffix(".") || part.hasSuffix("…") ? part : part + ".")
+        }
+        return sentences.joined(separator: " ")
+    }
+
+    /// Takes the core's teaching and progress state into the mirror (feature 525): the tutorial instruction, the
+    /// failure explanation, the mode, the open levels with their stars, the band, the goal and the best stars. A change
+    /// of the play (or of the level or the mode: a fresh opening) hides the hint, so the next press shows level 1.
+    private func absorbProgress(_ core: ErosionPainterExperienceCore) {
+        let previous: ErosionPainterExperienceCore? = latestCore
+        if previous?.levelNumber != core.levelNumber { mirror.pickedLevel = core.levelNumber }
+        var reopened: Bool = false
+        if let previous, previous.levelNumber != core.levelNumber || previous.mode != core.mode { reopened = true }
+        latestCore = core
+        if let shown = hintPlay, shown != core.play || reopened { clearHint() }
+        let tutorial: String? = core.tutorial == .done ? nil : core.tutorial.text
+        if mirror.tutorialText != tutorial { mirror.tutorialText = tutorial }
+        let explanation: String? = core.failureExplanation?.text
+        if mirror.explanation != explanation { mirror.explanation = explanation }
+        if mirror.mode != core.mode { mirror.mode = core.mode }
+        let frontier: Int = core.progress.frontier
+        if mirror.frontier != frontier { mirror.frontier = frontier }
+        let picked: Int = min(max(mirror.pickedLevel, 1), frontier)
+        if mirror.pickedLevel != picked { mirror.pickedLevel = picked }
+        var stars: [Int: Int] = [:]
+        for (number, result) in core.progress.solved { stars[number] = result.stars }
+        if mirror.stars != stars { mirror.stars = stars }
+        if mirror.band != core.band { mirror.band = core.band }
+        let best: Int = core.progress.stars(of: core.levelNumber)
+        if mirror.bestStars != best { mirror.bestStars = best }
+        let goal: String = ErosionPainterMirror.goalText(certified: core.certifiedActionCount)
+        if mirror.goalLabel != goal { mirror.goalLabel = goal }
+    }
+
+    /// Hides the hint shown and drops a search under way; the generation is raised so that search owns nothing.
+    private func clearHint() {
+        hintSearch?.cancel()
+        hintSearch = nil
+        hintGeneration += 1
+        hintPlay = nil
+        mirror.hintLevel = 0
+        mirror.hintText = nil
+    }
+
+    /// The hint texts of levels 1 … 3 of `play` from one search (`ErosionPainterHints.hint(level:play:certified:)` at
+    /// level 1 against the certified plan `certified`): a raise, lower, spillway, rain or clearRain hint gives each
+    /// level's text (`ErosionPainterHint.actionText(level:action:on:)` on the play's level, the same text the adapter's
+    /// `hint(level:)` gives); a run, stuck or retry hint reads the same at every level; nil when the play has no hint
+    /// (won, or not under way). Runs off the main actor.
+    nonisolated static func hintTexts(_ play: ErosionPainterPlay, certified: [ErosionPainterAction]) -> [String]? {
+        guard let first = ErosionPainterHints.hint(level: 1, play: play, certified: certified) else { return nil }
+        guard let action = first.action, action != .run else {
+            return [first.text, first.text, first.text]
+        }
+        var texts: [String] = []
+        for level in 1...3 {
+            let text: String? = ErosionPainterHint.actionText(level: level, action: action, on: play.level)
+            texts.append(text ?? first.text)
+        }
+        return texts
+    }
+
+    /// Shows the next hint level (1 → 2 → 3, then 3 again) for the current play ("Show a hint"); never sends an
+    /// action. The search runs once per play in a detached task, never on the main actor or the frame: meanwhile the
+    /// hint line reads ``searchingText`` (a press during the search raises the level it will show); the result is shown
+    /// only when its generation is still current, and later levels come from the cache.
+    func showHint() {
+        guard let core = latestCore else { return }
+        let play: ErosionPainterPlay = core.play
+        let certified: [ErosionPainterAction] = core.certifiedPlan
+        let next: Int = hintPlay == play ? min(mirror.hintLevel + 1, 3) : 1
+        if let cached = hintCache, cached.play == play {
+            reveal(cached.texts, level: next, play: play)
+            return
+        }
+        if hintSearch != nil, hintPlay == play {
+            mirror.hintLevel = next   // the search for this play is running; it shows this level
+            return
+        }
+        hintSearch?.cancel()
+        hintGeneration += 1
+        let generation: Int = hintGeneration
+        hintPlay = play
+        mirror.hintLevel = next
+        mirror.hintText = Self.searchingText
+        hintSearch = Task.detached(priority: .userInitiated) { [weak self] in
+            let texts: [String]? = ErosionPainterPresenter.hintTexts(play, certified: certified)
+            await self?.finishSearch(texts, play: play, generation: generation)
+        }
+    }
+
+    /// Takes the hint texts searched for `play` by the search of `generation`: cached and shown when that generation is
+    /// still current (a stale search changes nothing, not even the handle of a newer search).
+    private func finishSearch(_ texts: [String]?, play: ErosionPainterPlay, generation: Int) {
+        guard generation == hintGeneration, hintPlay == play else { return }
+        hintSearch = nil
+        hintCache = (play: play, texts: texts)
+        reveal(texts, level: mirror.hintLevel, play: play)
+    }
+
+    /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint.
+    private func reveal(_ texts: [String]?, level: Int, play: ErosionPainterPlay) {
+        hintPlay = play
+        guard let texts, texts.indices.contains(level - 1) else {
+            mirror.hintLevel = 0
+            mirror.hintText = Self.noHintText
+            return
+        }
+        mirror.hintLevel = level
+        mirror.hintText = texts[level - 1]
+    }
+
+    /// Ends the tutorial of the current level (`tutorial.dismiss`).
+    @discardableResult
+    func dismissTutorial(port: ExperienceActionPort) -> ActionResult {
+        send("tutorial.dismiss", [], port: port)
+    }
+
+    /// Plays open level `level` in campaign mode (`level.select [level]`; a closed level is refused in words).
+    @discardableResult
+    func selectLevel(_ level: Int, port: ExperienceActionPort) -> ActionResult {
+        send("level.select", [Double(level)], port: port)
+    }
+
+    /// Plays the daily level of `date` (`mode.daily [year, month, day]`; the local calendar date by default; the core
+    /// never reads a clock).
+    @discardableResult
+    func playDaily(port: ExperienceActionPort,
+                   date: DateComponents = ErosionPainterPresenter.today()) -> ActionResult {
+        send("mode.daily", Self.dateValues(date), port: port)
+    }
+
+    /// Replays the current level with the practice budget (`mode.practice`).
+    @discardableResult
+    func playPractice(port: ExperienceActionPort) -> ActionResult {
+        send("mode.practice", [], port: port)
+    }
+
+    /// Returns to the campaign (`mode.campaign`).
+    @discardableResult
+    func playCampaign(port: ExperienceActionPort) -> ActionResult {
+        send("mode.campaign", [], port: port)
+    }
+
+    /// The local calendar date now: Gregorian year, month and day in the current time zone.
+    static func today() -> DateComponents {
+        Calendar(identifier: .gregorian).dateComponents(in: .current, from: Date())
+    }
+
+    /// The values of `mode.daily` for `date`: year, month, day (0 for a missing part, which the core refuses).
+    static func dateValues(_ date: DateComponents) -> [Double] {
+        [Double(date.year ?? 0), Double(date.month ?? 0), Double(date.day ?? 0)]
     }
 }
 #endif
