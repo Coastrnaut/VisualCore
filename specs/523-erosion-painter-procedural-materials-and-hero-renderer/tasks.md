@@ -29,7 +29,7 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 
 ## Phase 3: Stories 1 and 2 — the hero scene, pure (P1) 🎯
 
-- [ ] T-R02G2303-003 [P] [US1] [US2] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterSceneGeometry.swift` (agent A: fit
+- [X] T-R02G2303-003 [P] [US1] [US2] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterSceneGeometry.swift` (agent A: fit — Verified 2026-11-28: run-check R02-G23-03/host-2 exit=0 (18 geometry tests, 1.3 s; level-0/1/2 board vertices on the 16x16 extreme 23,235/14,609/8,420 within 48,000/24,000/12,000)
   rule, cell centres, heights to z, camera and fitted box of Q1, painter's order, the terrain mesh by tier, water
   streaks by flow, sediment, ridges, basin, outlets, clouds, canyon ghost, sky, gauges, materials in uv, CPU reference
   points) with `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterSceneGeometryTests.swift`
