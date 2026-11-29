@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "FacetedForge|NocturneGarden|BackwardsAurora|MicroscopicAurora"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'FacetedForge|NocturneGarden|BackwardsAurora|MicroscopicAurora'",
+  "elapsed_seconds": 228.309,
+  "exit_code": 0,
+  "finished": "2026-11-29T04:53:04+00:00",
+  "gate": "R02-G23-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-07.baseline-round02-3e.log",
+  "log_sha256": "6d934a6b8bf2ec9aefbcf5ab0fa9af90c91a4c0a029b7c4c195cc473bb2dc621",
+  "name": "baseline-round02-3e",
+  "started": "2026-11-29T04:49:16+00:00",
+  "timed_out": false
+}

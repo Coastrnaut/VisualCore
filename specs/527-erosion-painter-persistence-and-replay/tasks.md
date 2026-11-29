@@ -11,7 +11,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2307-001 Baselines on the committed tree after R02-G23-06 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2307-001 Baselines on the committed tree after R02-G23-06 is recorded: `--name baseline-host`, `--name — Verified 2026-11-28: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G23-07.baseline-*.json); rendering baseline: R02-G23-06's rendering runs exit 0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters)
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
