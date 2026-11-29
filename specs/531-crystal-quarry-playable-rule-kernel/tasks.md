@@ -103,7 +103,7 @@ with their reasons as they are added (feature 501's convergence lesson).
 - [X] T-R02G2401-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G24-01/rendering-27, rendering-26, experiences, host-full all exit=0
   host-full`
 - [X] T-R02G2401-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G24-01/reference-1 exit=0
-- [ ] T-R02G2401-010 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2401-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: run-check R02-G24-01/reference-2 exit=0 (4 of 4)
 - [ ] T-R02G2401-011 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2401-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
   README row and gate list updated
