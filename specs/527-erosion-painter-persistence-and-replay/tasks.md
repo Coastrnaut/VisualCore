@@ -65,7 +65,7 @@ Prerequisites: R02-G23-04, R02-G23-05 and R02-G23-06 recorded (they are).
   (only if it asserts the schema), `ErosionPainterGestureControllerTests.swift` (only if it asserts the control
   list) and `ErosionPainterFeedbackPlanTests.swift`; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter ErosionPainter`
-- [ ] T-R02G2307-004 [P] [US1] [US2] Create
+- [X] T-R02G2307-004 [P] [US1] [US2] Create — Verified 2026-11-29: run-check R02-G23-07/host-4 exit=0 (289 Swift Testing tests in 24 suites, 37 XCTest; 500 round trips, schema 1/2 migrations, 200 honest and edited saves reconciled exactly, damaged and newer payloads refused)
   `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPersistenceTests.swift` (agent C: 500 seeded
   states round-trip with equal digests, the sound choice included and never digested; schema 1 and 2 payloads of 100
   seeded states migrate and restore with progress kept; 200 seeded saves: honest results survive, edited ones are
