@@ -85,14 +85,14 @@ seam count and stable chunk adjacency").
   wins. Impact: FR-R02G2401-002, 006 … 011.
 - Q: In which order is the commit judged and what does the report hold? → A: splits in plan order: before each, a cost
   above the energy left fails `energy` naming the step, the plane and the cost against the energy left (a cost equal to
-  it is allowed); a split crossing a critical seam fails `gem` naming the step and the seam; then lifts in plan order: a
-  lift whose piece holds a critical node fails `gem` naming the node; then support: the first unsupported remaining
-  piece (by its name) fails `collapse`; then exposure: the first target node not exposed (ascending (row, column)) fails
-  `buried`; otherwise won. The report after every action holds the pieces after the planned splits, the energy spent
-  and left, the lifted pieces, the supported pieces and the support graph, the exposed nodes and seams, the first
-  failure and the predicted outcome, with words for each ("split 2: falling plane 3 across piece (2, 1), cost 4 of 9
-  energy left", "target (5, 3) exposed", "piece (0, 4) unsupported", "seams exposed 3 of 7"). Impact:
-  FR-R02G2401-005, 014; SC-R02G2401-004.
+  it is allowed); a split crossing a critical seam fails `gem` naming the step and the seam; then lifts in ascending
+  piece-name order (the plan holds them as a set): a lift whose piece holds a critical node fails `gem` naming the node;
+  then support: the first unsupported remaining piece (by its name) fails `collapse`; then exposure: the first target
+  node not exposed (ascending (row, column)) fails `buried`; otherwise won. The report after every action holds the
+  pieces after the planned splits, the energy spent and left, the lifted pieces, the supported pieces and the support
+  graph, the exposed nodes and seams, the first failure and the predicted outcome, with words for each ("split 2:
+  falling plane 3 across piece (2, 1), cost 4 of 9 energy left", "target (5, 3) exposed", "piece (0, 4) unsupported",
+  "seams exposed 3 of 7"). Impact: FR-R02G2401-005, 014; SC-R02G2401-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -158,6 +158,8 @@ refused.
 - **A gem node on the rock's open top face from the start:** already exposed; a level whose target nodes are all
   exposed at load is never accepted.
 - **Planning the same split twice or lifting the same piece twice:** refused without cost.
+- **Splitting a piece already planned to be lifted, or removing the last split while a lift names one of the pieces it
+  made:** refused without cost, so piece names never shift under a planned lift.
 - **The action budget spent:** further planning actions are refused; committing is still allowed.
 - **Ties in chunk membership (a cell equally near two seeds):** the lower seed index wins, so chunks never overlap.
 - **A level with no cleavage plane that crosses any chunk, or nothing the player can lift:** never accepted.
