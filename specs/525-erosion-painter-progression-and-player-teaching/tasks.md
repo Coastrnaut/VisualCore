@@ -112,7 +112,7 @@ campaign covers the game). Agents model their files on Mycelium Architect's (fea
 - [X] T-R02G2305-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-28: run-check R02-G23-05/reference-1 exit=0
 - [X] T-R02G2305-009 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-28: run-check R02-G23-05/reference-2 exit=0
 - [X] T-R02G2305-010 Script tests, run alone (`--name script-tests`) — Verified 2026-11-28: run-check R02-G23-05/script-tests exit=0
-- [ ] T-R02G2305-011 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2305-011 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-28: speckit-converge 2026-11-28: converged, nothing appended; README row, feature count and gate list updated
   README row and gate list updated
 
 ## Dependencies and parallel work
