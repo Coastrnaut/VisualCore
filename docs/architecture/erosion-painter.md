@@ -144,3 +144,23 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   the hint), the failure explanation, the band ("Band b of 5"), the goal ("Win in at most k actions for 3 stars", "1
   action" in the singular), the best stars, the modes (Campaign, Daily from the presenter's local date, Practice) and
   buttons over the open levels with "Play level"; refusals read in words and their codes are logged.
+
+## Polish and accessibility (feature 526, R02-G23-06)
+
+- **Feedback.** `ErosionPainterFeedbackPlan` turns the old and new adapter core into one announcement (kind and text)
+  and one haptic through the shared route: each accepted raise, lower, spillway, rain, clear, undo or redo is a `state`
+  announcement ("Raised (c, r). t of n canyon cells on target, running now would win, a actions left.") with a
+  selection haptic; a win ("The water carves the target canyon. Level won spending a actions, k of 3 stars.") and a
+  failure (feature 525's explanation) are `outcome`s with success and warning haptics; level and mode changes are
+  `level` announcements; refusals are one capitalised sentence (`rejection`, error haptic), shown in the panel too. The
+  presenter keeps a feedback log beside the tier and refusal logs.
+- **Comfort.** `ErosionPainterLights` eases the glow (0.7 playing, 1 won, 0.35 failed), the won look and each glow
+  shell (outlets, the first four wet pools, the canyon outlines once won) over 0.15 s, 0.45 s under Reduce Flashing; the
+  water dashes, pool ripples, rain and weather hold still under Reduce Motion or Reduce Flashing. Under Reduce Flashing
+  no eased element crosses half its range more than 3 times a second and every one-way fade takes at least 0.4 s.
+- **Sound.** Off by default: the cursor cell's audition (220 Hz × 2^(2·min(column, 7)/12), a clean fifth where a change
+  can be made, a 3 Hz beat where not) and an ambient loop from the canyon cells on target, the ridges held, the actions
+  left and the stage, synthesized in code and played only while wanted, on screen and active.
+- **Panel.** Every control has a label and a value in words; the cursor column and row and the shown epoch are
+  adjustable; a summary element reads the actions left, the progress, the cursor cell, the shown epoch and the level;
+  Dynamic Type up to the largest accessibility size, rows wrapping into a column, at most 520 points wide on iPad.

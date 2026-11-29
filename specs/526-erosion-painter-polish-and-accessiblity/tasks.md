@@ -91,7 +91,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
 
 ## Phase 4: Regression, documentation and close
 
-- [ ] T-R02G2306-006 Docs: `docs/architecture/erosion-painter.md` (polish and accessibility),
+- [X] T-R02G2306-006 Docs: `docs/architecture/erosion-painter.md` (polish and accessibility), — Verified 2026-11-28: run-checks R02-G23-06/round02-host-1, -2, -3c, -3e, -3f exit=0; docs: architecture polish section, package README, automatedtesting.md
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
 - [ ] T-R02G2306-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
