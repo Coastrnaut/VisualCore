@@ -64,7 +64,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
   pose; per pair star, lens, camera, u, v, residual, error as reduced fractions; outcome), counterexample, difficulty,
   skipped; schema 1 sorted keys, one final newline; damaged, edited and newer refused (`malformed("unreadable")`,
   `malformed("level")`, `newer-schema`); `verify()` replays and names the first differing part); `--name host-5`
-- [ ] T-R02G2502-007 [US3] [US4] Create `CoreTests/StarlightSurveyorsCatalogTests.swift` (20 groups of 5 levels:
+- [X] T-R02G2502-007 [US3] [US4] Create `CoreTests/StarlightSurveyorsCatalogTests.swift` (20 groups of 5 levels: — Verified 2026-11-29: run-checks R02-G25-02/witnesses-write exit=0 (100 witness files written with STARLIGHT_SURVEYORS_WRITE_WITNESSES=1) and host-6 exit=0 without the switch: 99 tests in 8 suites (catalog digest c964…6e53 pinned, 20 witness groups, progression 3…7, content boundary 2_542, novelty boundary 2_547)
   witness replay wins within budget, minimality counts, byte-identical witness files, pinned digest, progression rule
   on witness lengths 3, 4, 5, 6, 7, band means not falling, neighbour rule, `testStarlightSurveyorsContentBoundary`
   and `testStarlightSurveyorsNoveltyBoundary` (removing any one turn or zoom fails the commit) with seeded

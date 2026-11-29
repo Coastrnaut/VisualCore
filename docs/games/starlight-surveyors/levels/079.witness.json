@@ -1,0 +1,581 @@
+{
+  "actions" : [
+    {
+      "turn" : {
+        "_0" : 1,
+        "_1" : -1
+      }
+    },
+    {
+      "lock" : {
+
+      }
+    },
+    {
+      "turn" : {
+        "_0" : 2,
+        "_1" : -1
+      }
+    },
+    {
+      "lock" : {
+
+      }
+    },
+    {
+      "turn" : {
+        "_0" : 0,
+        "_1" : 1
+      }
+    },
+    {
+      "turn" : {
+        "_0" : 0,
+        "_1" : 1
+      }
+    },
+    {
+      "turn" : {
+        "_0" : 1,
+        "_1" : -1
+      }
+    },
+    {
+      "turn" : {
+        "_0" : 2,
+        "_1" : -1
+      }
+    },
+    {
+      "lock" : {
+
+      }
+    },
+    {
+      "commit" : {
+
+      }
+    }
+  ],
+  "counterexample" : {
+    "countsByDepth" : [
+      1,
+      9,
+      40,
+      119,
+      271,
+      512
+    ],
+    "depth" : 5,
+    "failure" : {
+      "aperture" : {
+        "allowed" : {
+          "denominator" : 16384,
+          "numerator" : 9
+        },
+        "checkpoint" : 2,
+        "lens" : 4,
+        "residual" : {
+          "denominator" : 14538571776,
+          "numerator" : 207748165
+        },
+        "star" : 4
+      }
+    },
+    "failureWords" : "checkpoint 3: star 5 outside lens 5, residual 207748165/14538571776 of 9/16384 allowed",
+    "moves" : [
+      {
+        "turn" : {
+          "_0" : 1,
+          "_1" : -1
+        }
+      },
+      {
+        "lock" : {
+
+        }
+      },
+      {
+        "turn" : {
+          "_0" : 2,
+          "_1" : -1
+        }
+      },
+      {
+        "lock" : {
+
+        }
+      },
+      {
+        "turn" : {
+          "_0" : 0,
+          "_1" : 1
+        }
+      },
+      {
+        "turn" : {
+          "_0" : 1,
+          "_1" : -1
+        }
+      }
+    ],
+    "nearestMiss" : {
+      "errors" : [
+        {
+          "denominator" : 14538571776,
+          "numerator" : 199761889
+        },
+        {
+          "denominator" : 85524480,
+          "numerator" : 144353
+        }
+      ],
+      "failing" : 2,
+      "unlocked" : 1
+    },
+    "states" : 512
+  },
+  "difficulty" : {
+    "brightStars" : 2,
+    "budgetSlack" : 11,
+    "checkpoints" : 3,
+    "countsByDepth" : [
+      1,
+      9,
+      40,
+      119,
+      271,
+      512
+    ],
+    "designatedStars" : 6,
+    "lenses" : 6,
+    "nearestMiss" : {
+      "errors" : [
+        {
+          "denominator" : 14538571776,
+          "numerator" : 199761889
+        },
+        {
+          "denominator" : 85524480,
+          "numerator" : 144353
+        }
+      ],
+      "failing" : 2,
+      "unlocked" : 1
+    },
+    "pairs" : 6,
+    "passing" : [
+      1,
+      1,
+      1
+    ],
+    "plainStars" : 7,
+    "posesSettled" : 968,
+    "smallestRadius" : 6,
+    "turnable" : 3,
+    "turns" : 6,
+    "witnessLength" : 6,
+    "work" : 1801,
+    "zoomSettings" : 4,
+    "zooms" : 0
+  },
+  "digests" : [
+    "fbf3af96ff97809d",
+    "523d796d70bd7179",
+    "3b16334a9e1ba6d6",
+    "9e6d902bf2bc3f0c",
+    "99b7b1c17acc9140",
+    "cef2cd2acbb8f83d",
+    "b1bbe43b02938256",
+    "101c87249168aa29",
+    "90ebbf02250d280d",
+    "90ebbf02250d280d"
+  ],
+  "fingerprints" : [
+    "7b3b9a70179cdb789e0db6398e8baa5dc4a292f0134dccf7105e68487fd8ba41",
+    "45e83f0c5be874033d468ad648711bcd8c4d10e8cc53aa88b8b604ed7e412509",
+    "54970d81df4950e0b848d1cfb8e552e5256c425619e58ab8144f565a80db32ca",
+    "0ca294070bd0f5a369a432d2c0df9786953dd2fc0cbd68336a5e479b347cb7c1",
+    "db43b7e0177ddb6b52a11a1de8b4b885aab738e8fcc22f32e7883b1b1c23eace",
+    "66c76a5023826f8e8fcf36f5301e990aa6cd0cf3014dc803e32b81ac2c40fe92",
+    "52bd3e74997d644ee83ba9aaac3c56edfd46fe27885aa9ab3bbc6ae5056b5b01",
+    "e00cac72b3c7795a7189e693f4e8b55a9b6645c30a05ea97d1cd2e6e3d21f426",
+    "434e27b1c25d70e38ff00370330be00f290dc69721c9a406c72a859c1150958c",
+    "04a2da359ec1d91e4d94833d15c6b728ba745817b66465c653b7b91fe846f215",
+    "c8bc3355792f4c12441ccf06e1f90ed7ae66b54ecf736272b15918f8f2a626cb"
+  ],
+  "level" : {
+    "budget" : 17,
+    "checkpoints" : [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ]
+      ]
+    ],
+    "difficulty" : 4,
+    "fingerprint" : "439f905e80ba7c4761ce7413bce8c82d0fd06e054b8c7869d8cd6dcfdfba9c34",
+    "id" : "starlight-surveyors-079",
+    "lenses" : [
+      [
+        -152,
+        -178,
+        10
+      ],
+      [
+        -140,
+        186,
+        10
+      ],
+      [
+        63,
+        115,
+        10
+      ],
+      [
+        200,
+        -132,
+        10
+      ],
+      [
+        150,
+        215,
+        6
+      ],
+      [
+        211,
+        -46,
+        6
+      ]
+    ],
+    "near" : 64,
+    "schema" : 1,
+    "seed" : 471702998491563227,
+    "stars" : [
+      [
+        48,
+        -47,
+        -431,
+        1
+      ],
+      [
+        -155,
+        204,
+        -464,
+        1
+      ],
+      [
+        -257,
+        56,
+        -433,
+        1
+      ],
+      [
+        -210,
+        -189,
+        -389,
+        1
+      ],
+      [
+        -343,
+        25,
+        -386,
+        1
+      ],
+      [
+        -256,
+        -193,
+        -349,
+        1
+      ],
+      [
+        -220,
+        68,
+        -378,
+        2
+      ],
+      [
+        110,
+        -62,
+        -471,
+        2
+      ],
+      [
+        -380,
+        -423,
+        553,
+        0
+      ],
+      [
+        -27,
+        -346,
+        429,
+        0
+      ],
+      [
+        -158,
+        679,
+        -360,
+        0
+      ],
+      [
+        -372,
+        701,
+        479,
+        0
+      ],
+      [
+        917,
+        511,
+        -497,
+        0
+      ],
+      [
+        -48,
+        246,
+        365,
+        0
+      ],
+      [
+        248,
+        -281,
+        -565,
+        0
+      ]
+    ],
+    "start" : [
+      34,
+      -2,
+      44
+    ],
+    "turnable" : [
+      0,
+      1,
+      2
+    ],
+    "tutorial" : false,
+    "zoom" : 8,
+    "zooms" : [
+      6,
+      8,
+      10,
+      12
+    ]
+  },
+  "number" : 79,
+  "report" : {
+    "checkpoints" : [
+      {
+        "checkpoint" : 0,
+        "pairs" : [
+          {
+            "camera" : [
+              -118,
+              -138,
+              397
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 0,
+            "residual" : {
+              "denominator" : 2582265856,
+              "numerator" : 1321
+            },
+            "star" : 0,
+            "u" : {
+              "denominator" : 397,
+              "numerator" : -236
+            },
+            "v" : {
+              "denominator" : 397,
+              "numerator" : -276
+            }
+          },
+          {
+            "camera" : [
+              -132,
+              175,
+              483
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 1,
+            "residual" : {
+              "denominator" : 3822206976,
+              "numerator" : 14485
+            },
+            "star" : 1,
+            "u" : {
+              "denominator" : 161,
+              "numerator" : -88
+            },
+            "v" : {
+              "denominator" : 69,
+              "numerator" : 50
+            }
+          }
+        ],
+        "pose" : {
+          "x" : 34,
+          "y" : -3,
+          "z" : 44,
+          "zoom" : 8
+        }
+      },
+      {
+        "checkpoint" : 1,
+        "pairs" : [
+          {
+            "camera" : [
+              60,
+              110,
+              491
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 2,
+            "residual" : {
+              "denominator" : 7899742208,
+              "numerator" : 33197
+            },
+            "star" : 2,
+            "u" : {
+              "denominator" : 491,
+              "numerator" : 120
+            },
+            "v" : {
+              "denominator" : 491,
+              "numerator" : 220
+            }
+          },
+          {
+            "camera" : [
+              170,
+              -112,
+              436
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 3,
+            "residual" : {
+              "denominator" : 48664576,
+              "numerator" : 269
+            },
+            "star" : 3,
+            "u" : {
+              "denominator" : 109,
+              "numerator" : 85
+            },
+            "v" : {
+              "denominator" : 109,
+              "numerator" : -56
+            }
+          }
+        ],
+        "pose" : {
+          "x" : 34,
+          "y" : -3,
+          "z" : 43,
+          "zoom" : 8
+        }
+      },
+      {
+        "checkpoint" : 2,
+        "pairs" : [
+          {
+            "camera" : [
+              135,
+              193,
+              460
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 4,
+            "residual" : {
+              "denominator" : 866713600,
+              "numerator" : 1341
+            },
+            "star" : 4,
+            "u" : {
+              "denominator" : 46,
+              "numerator" : 27
+            },
+            "v" : {
+              "denominator" : 230,
+              "numerator" : 193
+            }
+          },
+          {
+            "camera" : [
+              180,
+              -39,
+              437
+            ],
+            "error" : {
+              "denominator" : 1,
+              "numerator" : 0
+            },
+            "lens" : 5,
+            "residual" : {
+              "denominator" : 12515344384,
+              "numerator" : 20165
+            },
+            "star" : 5,
+            "u" : {
+              "denominator" : 437,
+              "numerator" : 360
+            },
+            "v" : {
+              "denominator" : 437,
+              "numerator" : -78
+            }
+          }
+        ],
+        "pose" : {
+          "x" : 36,
+          "y" : -4,
+          "z" : 42,
+          "zoom" : 8
+        }
+      }
+    ],
+    "outcome" : "won"
+  },
+  "schema" : 1,
+  "skipped" : 0
+}
