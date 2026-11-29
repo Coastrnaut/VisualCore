@@ -57,3 +57,32 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   drainage graph, canyon depths, ridge heights, basin water), the counterexample with its nearest miss, the difficulty
   and the candidates skipped; edited, newer or unbalanced witnesses are refused. The catalog digest is pinned and the
   witness length keeps the standard progression rule (band means 1, 2, 3, 3, 4).
+
+## Hero renderer (feature 523, R02-G23-03)
+
+- **Scene.** The terrain lies on a square board of side 1.9 centred at (0, 0.05), fitted by one rule per level (cell
+  side s = 1.9 / max(W, H)); a height h stands at z(h) above the plane, capped at 64 units. A fixed authored perspective
+  (eye (0, −2.3, 3.0), target (0, −0.2, 0.35)) keeps the box z 0 … 1.6 inside the view with a 6 % margin for aspects
+  0.4 … 2.5. Painter's order with depth testing off: the dusk sky (gradient with a sunset band at 0.62 of its height and
+  hashed weather wisps), the bedrock and skirt, then cell by cell the walls, the mesa tops (violet shadow into vermilion
+  by t, a wet gloss by F / F_max) and their overlays (sediment stipple, basin hatching, the dashed canyon outline with
+  its chevron and ghost profile, ridge crests and guard lines), the turquoise water streaks and fall strips with moving
+  dashes, pools in wet pits, rain from the clouds, the outlet notches, the clouds with their anchors, then the material
+  ledger gauge, the pips and the actions bars, and the additive glow.
+- **Purity.** The presenter draws only `ErosionPainterSceneSnapshot`, made by the adapter from the play; the shown
+  epoch is presentation state, never in the digest; tiers, time and failures never change the kernel.
+- **Tiers.** `level-0` (tops of 4 × 4 sub-quads with bevelled rims, dash factor 3, 6 rain streaks per cloud, 64 weather
+  particles, 2 glow shells), `level-1` (2 × 2, bevelled, 1, 4, 32, 1) and `level-2` (one quad per top with vertical
+  walls, one dash, 2 streaks, no particles, no glow). On the 16 × 16 extreme the board meshes measure 23,235, 14,609
+  and 8,420 vertices against budgets of 48,000, 24,000 and 12,000; every element centre is the same at every tier and
+  the presenter logs tier changes.
+- **Materials.** GLSL ES 3.00 board and glow programs (7 uniform slots each, no samplers, two constant-bounded loops, a
+  fixed hash, the 26 palette colours generated from the Swift palette); the material code (29 codes), a value and a
+  broken mark travel in `a_uv.x`; strata bands every 2 height units are cut from world z; flats are cut out by signed
+  distance. Reduce Motion stops every moving element through `u_motion`; the glow gain is capped by `u_glowLimit`. A
+  failed program falls back to the unlit renderer with the level-2 geometry in flat palette colours, keeping the
+  reason.
+- **Candidate.** `ErosionPainterExperienceCore` adapts the kernel (ten controls with declared ranges, refusals
+  `r02-g23.not-whole` and `r02-g23.epoch`, digest domain `r02-g23.erosion-painter.v1`, snapshot schema 1
+  `{level, records}`), registered in the one app as a candidate (not available) with 100 levels and the pinned catalog
+  digest; simulator tests check frames of levels 1, 21, 41, 61 and 81 at every tier against the CPU reference.

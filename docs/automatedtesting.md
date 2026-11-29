@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G23-02: Erosion Painter content pipeline).
+Last updated: 2026-11-28 (R02-G23-03: Erosion Painter hero renderer).
 
 ## 1. What is tested, and where
 
@@ -1015,6 +1015,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   the 100 witness files compared byte for byte; written only with `EROSION_PAINTER_WRITE_WITNESSES=1`). Lessons: long
   erosion runs flatten every wet path, so harder bands need fewer epochs, not more relief; a sweep shared by two tests
   belongs in one cached static.
+- **Erosion Painter hero renderer** (R02-G23-03, 2026-11-28). Host: adapter, geometry and shader tests in the
+  `ErosionPainter` filter (37 XCTest, 122 Swift Testing). Simulator: `ErosionPainterExperienceTests` (29 tests:
+  frames of levels 1, 21, 41, 61, 81 at each tier against the CPU reference, fallback, tiers, identity). Lessons: the
+  first simulator run found the outlet notch wound facing down, so the culled notch let the streak beneath show
+  through; a quad's u × v must point toward the eye. Two agents drafting geometry and shaders in parallel must share
+  one written stream convention (which material carries a value, what `a_uv.y` means); a test comparing the two
+  material tables caught the drift before any frame was drawn.
 - **Erosion Painter rule kernel** (R02-G23-01, 2026-11-28). `swift test --package-path Packages/ExperiencesRound02
   --filter ErosionPainter` (56 tests: 37 XCTest in three classes and 19 Swift Testing in two suites, about 5 s): level
   checks and the stored form, the erosion against an independent reference over 500 seeded runs with the material

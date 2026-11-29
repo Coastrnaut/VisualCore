@@ -1125,4 +1125,7 @@ names in words), the play state `ErosionPainterPlay` with raise, lower, spillway
 run, records, undo and redo, and `ErosionPainterPuzzle` (an R02-F23 `PuzzleRules` over arrangements). Feature 522
 (R02-G23-02) adds rain sites, the 100-entry manifest, the seeded generator, the breadth-first solver with its minimality
 proof, difficulty metrics, the witness files under `docs/games/erosion-painter/levels/` and the pinned catalog digest.
+Feature 523 (R02-G23-03) adds the hero renderer: the adapter, scene snapshot, terrain geometry with a CPU reference,
+GLSL programs, three quality tiers, the iOS experience `ErosionPainterExperience` (presenter, board scene, panel) and
+the candidate registration in the one app.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

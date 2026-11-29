@@ -57,7 +57,7 @@ only after every agent has reported; read `exit=` before ticking). Commit after 
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2303-007 Docs: `docs/architecture/erosion-painter.md` (hero renderer), package README,
+- [X] T-R02G2303-007 Docs: `docs/architecture/erosion-painter.md` (hero renderer), package README, — Verified 2026-11-28: run-checks R02-G23-03/round02-host-1, -2, -3c, -3e, -3f exit=0; docs: architecture hero renderer section, package README, automatedtesting.md
   `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f`
 - [ ] T-R02G2303-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
   `--name host-full`

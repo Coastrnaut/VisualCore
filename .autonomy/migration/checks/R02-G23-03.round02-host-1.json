@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "VoxelOrigami|MyceliumArchitect|ErosionPainter"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter'",
+  "elapsed_seconds": 111.798,
+  "exit_code": 0,
+  "finished": "2026-11-29T00:36:11+00:00",
+  "gate": "R02-G23-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-03.round02-host-1.log",
+  "log_sha256": "ce5f3f24012cab473764401b9e5d4db34bb520f3b042eab7be86d20179dc6522",
+  "name": "round02-host-1",
+  "started": "2026-11-29T00:34:19+00:00",
+  "timed_out": false
+}
