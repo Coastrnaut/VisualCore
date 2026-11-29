@@ -80,7 +80,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 4: Stories 2 and 3 — failures, undo, redo, replay (P1)
 
-- [ ] T-R02G2501-004 [P] [US1] [US2] [US3] Create
+- [X] T-R02G2501-004 [P] [US1] [US2] [US3] Create — Verified 2026-11-29: run-check R02-G25-01/host-3 exit=0: StarlightSurveyorsPlayTests 21 (stages, validation order, spending, records and fingerprints, undo and redo, replay, failures named, 500 fixtures win on the commit)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsPlay.swift` (agent B: stages "loading,
   tutorial, playing, paused, won, failed, result"; `turn(axis, step)`, `zoom(step)`, `lock`, `unlock` validated in the
   order stage, previous fingerprint, action ("turn of an axis not turnable ("axis") or of y beyond ±17 ("range"); zoom
