@@ -32,4 +32,4 @@
 ## Notes
 
 - The refusal codes and announcement kinds are the shared contract, kept as in feature 516's spec.
-- Exact announcement texts, fade timing, the audition and ambient recipes and the panel layout are settled in `/speckit-clarify`.
+- Exact announcement texts, fade timing, the audition and ambient recipes and the panel layout are settled in the clarifications of 2026-11-28.
