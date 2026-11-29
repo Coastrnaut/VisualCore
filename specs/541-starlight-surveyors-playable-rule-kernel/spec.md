@@ -65,18 +65,19 @@ obscure aperture), `commit alignment` (three-axis rotation bounds / gimbal lock 
 observatory` (aperture intersection / negative depth projection), `align aperture` (near-plane positive depth /
 unreachable target ray), `move sightline` (target ray uniqueness / viewpoint affects win).
 
-- Q: What exactly are the angles, the sine table, the basis and its rounding? → A: 72 steps per turn (5° each); x and
-  z are 0 … 71 and wrap, y is −17 … 17 (±85°); a step of +1 turns +5° counter-clockwise looking from the positive axis
-  toward the origin (right-handed). The source carries a literal table of the 19 sines of 0°, 5°, … 90° scaled by
-  S = 16384 and rounded to the nearest whole number; every other sine and cosine of the 72 angles follows by exact
-  symmetry (sin(90° + a) = cos a, sin(−a) = −sin a), so sin 0 = 0, cos 0 = 16384 and the pose (0, 0, 0) gives exactly
-  S·I. Rx, Ry, Rz are the standard right-handed rotation matrices on the table; R = Rz·Ry·Rx is computed exactly in
-  64-bit integers (scale S³) and rounded once to scale S by q = sign(n)·⌊(|n| + S²/2) / S²⌋ (half away from zero).
-  Camera coordinates are c = Rᵀ·w for a star direction w (components −1024 … 1024, not all zero), rounded once to
-  whole units by the same rule with divisor S; c_x is right, c_y up, c_z forward (the depth), which at pose (0, 0, 0)
-  are world +x, +y, +z, so boundary fixtures can place c = w exactly. Platform trigonometry appears only in a test
-  that checks every table entry within 0.5 of S·sin, and |sin² + cos² − S²| ≤ 23,171 (⌈S·√2 + 0.5⌉, the bound implied
-  by half-unit entries) for all 72 angles. Impact: FR-R02G2501-002, 003; SC-R02G2501-003.
+- Q: What exactly are the angles, the sine table, the basis and its rounding? → A: 72 steps per turn (5° each); x and z
+  are 0 … 71 and wrap, y is −17 … 17 (±85°); a step of +1 turns +5° counter-clockwise looking from the positive axis
+  toward the origin (right-handed). The source carries a literal table of the 19 sines of 0°, 5°, … 90° scaled by S =
+  16384 and rounded to the nearest whole number; every other sine and cosine of the 72 angles follows by exact symmetry
+  (sin(90° + a) = cos a, sin(−a) = −sin a), so sin 0 = 0, cos 0 = 16384 and the pose (0, 0, 0) gives exactly S·I. Rx,
+  Ry, Rz are the standard right-handed rotation matrices on the table; R = Rz·Ry·Rx is computed exactly in 64-bit
+  integers (scale S³) and rounded once to scale S by q = sign(n)·⌊(|n| + S²/2) / S²⌋ (half away from zero). Camera
+  coordinates are c = Rᵀ·w for a star direction w (components −1024 … 1024, not all zero), rounded once to whole units
+  by the same rule with divisor S; c_x is right, c_y up, c_z forward (the depth), which at pose (0, 0, 0) are world +x,
+  +y, +z (the viewing frame right, up, forward is left-handed; presentation draws at (u, v) as given), so boundary
+  fixtures can place c = w exactly. Platform trigonometry appears only in a test that checks every table entry within
+  0.5 of S·sin, and |sin² + cos² − S²| ≤ 23,171 (⌈S·√2 + 0.5⌉, the bound implied by half-unit entries) for all 72
+  angles. Impact: FR-R02G2501-002, 003; SC-R02G2501-003.
 - Q: How are projection, viewport, lens and near plane decided exactly, and what is "one unit"? → A: zoom settings
   are quarters q ∈ {4, 5, 6, 8, 10, 12, 16} (factor q/4, 1× … 4×); a level lists 1 … 7 of them ascending and its
   starting one. With depth d = c_z, a star is projected only when d > near (near 1 … 256); its position is
@@ -118,21 +119,21 @@ unreachable target ray), `move sightline` (target ray uniqueness / viewpoint aff
   kinds) carry schema, level seed, position, kind, action and the fingerprints before and after; the play fingerprint
   is the SHA-256 hex of `{"actions":…,"failure":"…","level":"…","locks":[[x,y,z,q],…],"pose":[x,y,z,q],"schema":1,
   "stage":"…"}` (sorted keys, no whitespace). Impact: FR-R02G2501-006, 007, 008, 011; SC-R02G2501-001, 002.
-- Q: What is the level's stored form, which levels are refused, and how is the puzzle contract shaped? → A: JSON
-  schema 1 with sorted keys: `budget`, `checkpoints` (1 … 6 lists of 1 … 4 [star, lens] pairs, 0-based), `difficulty`
-  1 … 5, `id`, `lenses` ([Lx, Ly, r], 1 … 8, distinct), `near`, `schema`, `seed`, `start` ([x, y, z]), `stars`
-  ([x, y, z, kind], kind 0 plain, 1 designated, 2 bright; 2 … 24 stars, 1 … 8 designated, 0 … 4 bright), `turnable`
-  (1 … 3 distinct axes ascending, 0 x, 1 y, 2 z), `tutorial`, `zoom` (starting setting) and `zooms`, stars and lenses
-  in level order (their numbers); fingerprint = `StableHash.sha256Hex` of that JSON without whitespace, fingerprint
-  excluded. Besides FR-R02G2501-001's rules a level is refused `r02-g25.level` when two stars lie on the same ray
-  (cross product zero, positive dot), a lens leaves the viewport, a pair names a non-designated star, a designated
-  star is required by no pair, or locking every checkpoint at the start pose and committing wins. Decode order as in
-  feature 531: broken JSON → `malformed`, schema > 1 → `newer-schema`, schema < 1 or a missing field → `malformed`,
-  a refused value → `level`, fingerprint mismatch → `malformed`. Puzzle contract (rulesID
-  `r02-g25-starlight-surveyors`): the position is the pose, the locked poses and the actions spent; the moves, in this
-  order, are turn x −, x +, y −, y +, z −, z + (turnable and legal only), zoom −, zoom + (with actions left), then
-  lock; unlock and commit are not moves; solved means every checkpoint is locked and the commit wins. At most 9 moves,
-  well within `FairnessBudget.maxBranching`. Impact: FR-R02G2501-001, 009, 010; SC-R02G2501-005.
+- Q: What is the level's stored form, which levels are refused, and how is the puzzle contract shaped? → A: JSON schema
+  1 with sorted keys: `budget`, `checkpoints` (1 … 6 lists of 1 … 4 [star, lens] pairs, 0-based), `difficulty` 1 … 5,
+  `id`, `lenses` ([Lx, Ly, r], 1 … 8, distinct), `near`, `schema`, `seed`, `start` ([x, y, z]), `stars` ([x, y, z,
+  kind], kind 0 plain, 1 designated, 2 bright; 2 … 24 stars, 1 … 8 designated, 0 … 4 bright), `turnable` (1 … 3 distinct
+  axes ascending, 0 x, 1 y, 2 z), `tutorial`, `zoom` (starting setting) and `zooms`, stars and lenses in level order
+  (their numbers); fingerprint = `StableHash.sha256Hex` of that JSON without whitespace, fingerprint excluded. Besides
+  FR-R02G2501-001's rules a level is refused `r02-g25.level` when two stars lie on the same ray (cross product zero,
+  positive dot), a lens leaves the viewport, a pair names a non-designated star, a designated star is required by no
+  pair, or locking every checkpoint at the start pose and committing wins. Decode order as in feature 531: broken JSON →
+  `malformed`, schema > 1 → `newer-schema`, schema < 1 or a missing field → `malformed`, a refused value → `level`,
+  fingerprint mismatch → `malformed`. Puzzle contract (rulesID `r02-g25-starlight-surveyors`): the position is the pose,
+  the locked poses and the actions spent; the moves, in this order, are turn x −, x +, y −, y +, z −, z + (turnable, in
+  range and with actions left), zoom −, zoom + (a listed neighbour, with actions left), then lock; unlock and commit are
+  not moves; solved means every checkpoint is locked and the commit wins. At most 9 moves, well within
+  `FairnessBudget.maxBranching`. Impact: FR-R02G2501-001, 009, 010; SC-R02G2501-005.
 
 ## User Scenarios & Testing *(mandatory)*
 
