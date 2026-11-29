@@ -38,7 +38,7 @@ ErosionPainter`.
 
 ## Phase 4: Story 6 — every move without gestures (P1)
 
-- [ ] T-R02G2304-005 [US6] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPanelWinTests.swift` (all 100 certified witnesses won
+- [X] T-R02G2304-005 [US6] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterPanelWinTests.swift` (all 100 certified witnesses won — Verified 2026-11-28: run-check R02-G23-04/host-4 exit=0 (124 Swift Testing tests in 12 suites, 37 XCTest; all 100 witnesses won through panel actions within budget, named buttons on odd levels and tool + Apply at cursor on even levels; undo/redo digests on levels 1, 50, 100)
   through panel actions within their budgets, in groups); `--name host-4`
 - [ ] T-R02G2304-006 [US1] [US6] Edit `Packages/ExperiencesRound02/ErosionPainter/Experience/ErosionPainterPresenter.swift`, `ErosionPainterBoardScene.swift`,
   `ErosionPainterControls.swift` (pointer routing through the controller, tool buttons Raise, Lower, Spillway and Rain,
