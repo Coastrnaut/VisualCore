@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "scripts.test_scripts"
+  ],
+  "command": "python3 -m unittest scripts.test_scripts",
+  "elapsed_seconds": 278.9,
+  "exit_code": 0,
+  "finished": "2026-11-29T12:22:31+00:00",
+  "gate": "R02-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-03.script-tests.log",
+  "log_sha256": "d92e1ddcbb1b27843d952b501768130b9ac4fda1e05b5ca1111f589b2b6d5052",
+  "name": "script-tests",
+  "started": "2026-11-29T12:17:52+00:00",
+  "timed_out": false
+}
