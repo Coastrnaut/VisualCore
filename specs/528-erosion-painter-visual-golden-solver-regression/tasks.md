@@ -77,7 +77,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
   `-3f` (the chunks of T-001)
 - [ ] T-R02G2308-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
   `--name host-full`, `--name app-unit`
-- [ ] T-R02G2308-009 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2308-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: run-check R02-G23-08/reference-1 exit=0 (engine xcframework, projectM iOS simulator build, clean)
 - [ ] T-R02G2308-010 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2308-011 Script tests, run alone (`--name script-tests`)
 - [ ] T-R02G2308-012 {device} After ImplementationLock-100, on D1, D2 and D3: frame time and memory of the golden levels
