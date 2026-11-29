@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-10 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2410-###,
 SC-R02G2410-###, T-R02G2410-###
@@ -35,6 +35,75 @@ Canonical overrides:
   ImplementationLock-100. **Owner-only items:** every device handling step (unlock, trust, signing,
   settings, charging) is the owner's, written as such in the plan and recorded by the campaign as
   BLOCKED_OWNER_ACTION with its steps.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+530's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the
+gestures, the panel journey and the identifiers differ). Facts checked (read-only, 2026-11-29): the ledger holds
+DEV1-R02-G24 (D1 iPhone 15), DEV2-R02-G24 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G24 (D3 iPad (A16), must stay on
+iPadOS 26.5), each pending until after ImplementationLock-100 and UA-F13; R02-G24-01 … 06 are recorded and R02-G24-07
+… 09 pending (feature 537 is under implementation, 538 and 539 not yet implemented); Crystal Quarry's manifest
+(`Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json`, schema 1, 19 controls) has 94 scenarios (11
+standard and game scenarios, 3 fixtures `fixture-level-1-solved`, `fixture-commit-fails`, `fixture-undo-redo`, 80
+acceptance rows); the adapter (`CrystalQuarryExperienceCore`, `schemaVersion = 3`) declares 19 controls, among them
+`cell.split`, `cell.lift`, `quarry.commit`, `replay.start`, `replay.step`, `replay.stop` and `settings.sound`; the open
+{device} tasks are T-R02G2403-012 (frame time per tier), T-R02G2404-012 (touch feel and latency), T-R02G2406-011
+(sound, haptics and VoiceOver), T-R02G2407-012 (a save across a real termination), T-R02G2408-012 (frame time and
+memory of the golden levels) and T-R02G2409-011 (the journeys); features 531, 532 and 535 have no {device} task;
+`scripts/check_device_rows.py` (feature 310) is generic over experience ids, reads features 531 … 539 for R02-G24 by
+its round-two numbering and has no extra device items for R02-G24; `release_check.py` runs it as `device-rows` …
+`device-rows-r02-g23`; feature 530's plan is `docs/apps/erosion-painter/device-campaign.md` (rows ERO-D1 … ERO-D8),
+its definition `docs/apps/erosion-painter/device-rows.json` (12 scenarios) and its check test
+`ErosionPainterDeviceRowsCheckTests` in `scripts/test_scripts.py`; the gestures of feature 534
+(`CrystalQuarryGestureController`) are a cleavage stroke across the slab (a drag of 16 points or more from a cell,
+previewing the plane's select and split and sending `plane.select` then `cell.split` on release when the kernel accepts
+them), a tap on a loose piece that lifts it or puts a lifted one back, a press held 0.5 s on a loose piece that
+previews that lift or unlift and sends it on release over the same piece, a tap that inspects a gem or a bedrock cell,
+a double tap on empty space (Reset view) and two-finger orbit; the panel identifiers are
+`experience.r02-g24.crystal-quarry.<name>` (`CrystalQuarryControls.identifierNames`, 47 names today; feature 537
+specifies `replay`, `replay-step`, `replay-stop` and `replay-position` with the position "Step p of n"); feature 539
+names the interface namespace `CQ` (`CQPlayUITests`, `CQReplayUITests`, serial chunk `g4`), so the rows are CQ-D1 …
+CQ-D8; level 1 (`docs/games/crystal-quarry/levels/001.witness.json`, 100 witnesses in the folder) is a 5 × 4 rock with
+budget 9 whose certified plan is `split (2, 0)` on the default plane ("plane 1 of 3, vertical plane 2"), `lift (2, 0)`,
+then the commit, spending 2 actions for 3 of 3 stars; feature 536's win announcement is "The slate parts and every
+target gem is exposed. Level won spending a actions, k of 3 stars." with the success haptic.
+
+- Q: Which device rows exist and which tasks does each cover? → A: CQ-D1 launch and first frame (UA-F13 launch,
+  first-frame); CQ-D2 frame pacing and frame time per tier (T-R02G2403-012, T-R02G2408-012, UA-F13 frame-pacing);
+  CQ-D3 memory per tier and thermal state with the round-two stress session (T-R02G2408-012, UA-F13 memory, thermal,
+  stress); CQ-D4 touch feel and touch-to-frame latency of a cleavage stroke that previews and sends a plane's split, a
+  tap on a loose piece that lifts it and a second that puts it back, a held press that previews a lift and sends it on
+  release, a tap that inspects a gem or bedrock cell, a double tap on empty space that resets the view and two-finger
+  orbit (T-R02G2404-012); CQ-D5 sound and haptics heard and felt, with feature 536's spoken win announcement "The slate
+  parts and every target gem is exposed. Level won spending 2 actions, 3 of 3 stars." and the success haptic
+  (T-R02G2406-011); CQ-D6 VoiceOver walk-through at the largest text size, non-gating (T-R02G2406-011, P-08); CQ-D7
+  progress across a real termination (T-R02G2407-012); CQ-D8 panel journeys as feature 539 specifies them: dismiss the
+  tutorial, win level 1 with Column + to column 3 of 5 (row 1 of 4, plane 1 of 3 unchanged), Split, Lift and Commit,
+  reading "Won" and "Best: 3 of 3 stars", replay with Replay, Step and Stop (feature 537's controls), relaunch with the
+  stars and level 2 kept (T-R02G2409-011). All rows run on D1, D2, D3 in that order.
+  Impact: FR-R02G2410-001, 003; SC-R02G2410-001.
+- Q: What is the device scenario set? → A: the 11 standard and game scenarios (`launch-first-frame`, `input-response`,
+  `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`,
+  `full-playthrough`, `hero`) and `fixture-level-1-solved`; the 80 acceptance rows and the other two fixtures
+  (`fixture-commit-fails`, `fixture-undo-redo`) stay simulator-only. Impact: FR-R02G2410-001.
+- Q: What does the machine-readable definition look like? → A: `docs/apps/crystal-quarry/device-rows.json`, the schema
+  of feature 310 (schema 1, sorted keys: `experience`, `devices` with the ledger row of each (DEV1-R02-G24 …
+  DEV3-R02-G24), `scenarios`, `rows` with `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true
+  except CQ-D6), `covers`, `owner_steps`, `status` "pending device campaign"); the written plan is
+  `docs/apps/crystal-quarry/device-campaign.md`. Impact: FR-R02G2410-001, 002.
+- Q: Where does the check run? → A: the existing `scripts/check_device_rows.py --experience r02-g24.crystal-quarry`
+  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g24` after `device-rows-r02-g23`;
+  `scripts/test_scripts.py` gains a test class (`CrystalQuarryDeviceRowsCheckTests`) that the real definition passes
+  (8 rows, 12 scenarios) and that removing a covered task, a row field or a scenario fails with a named reason.
+  Impact: FR-R02G2410-004, 006; SC-R02G2410-001, 002.
+- Q: What pass conditions do the rows use? → A: those of features 310 … 530: the app's proposed budgets where they exist
+  (no shader compiled after interaction; 60 fps with automatic levels, 30 fps acceptable on the last level; memory flat
+  over the stress session; 200 samples per device), otherwise "recorded" or a stated observation (sound audible, haptic
+  felt, VoiceOver reads every control, progress kept, level 1 won with 3 of 3 stars). Every row stays "pending device
+  campaign". Impact: FR-R02G2410-002; SC-R02G2410-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
