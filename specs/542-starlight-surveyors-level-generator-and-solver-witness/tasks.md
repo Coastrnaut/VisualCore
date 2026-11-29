@@ -20,7 +20,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2502-002 Edit `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsError.swift`
+- [X] T-R02G2502-002 Edit `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsError.swift` — Verified 2026-11-29: run-check R02-G25-02/host exit=0: StarlightSurveyorsManifestTests 17 (100 entries, 20 per band, budgets, period-5 emphasis, pinned seeds, provenance, error codes generation and witness)
   (`generation(Int)` → "r02-g25.generation", `witness(String)` → "r02-g25.witness"; no other kernel change, no play
   refusal added, research R1); create `Core/Content/StarlightSurveyorsManifest.swift` (the 100 entries with
   provenance; `witnessPath` "docs/games/starlight-surveyors/levels/NNN.witness.json") with
