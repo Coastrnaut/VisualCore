@@ -49,14 +49,14 @@ bound, witness files, pinned digest, split certification) and feature 531's kern
   distinct, each crossing at least one non-bedrock chunk), the plan (the band's length p: splits of non-bedrock pieces
   by planes of the set with both sides non-empty, then lifts of non-bedrock pieces after the splits, at least one lift,
   the emphasised kind first — `split chunk` and `select fracture seam` a split, `rotate cleavage` a split on a plane of
-  a different direction from the first, `expose gem` a lift, `commit path` any kind). The plan is run through the
-  kernel's commit with no gems to find its pieces, lifts, exposure and support; a candidate whose lifts leave rock
-  unsupported is skipped. The targets (the band's count) are cells the plan exposes below row 0, in ascending (row,
-  column) after a seeded shuffle; the other gem nodes (the band's count) are cells in pieces the plan keeps; the seams
-  join pairs of nodes within three cells; a seam the plan's splits cross is plain, the others critical with the band's
-  chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the band's
-  slack; the budget is the manifest's. The level must pass feature 531's initializer (else the candidate is skipped).
-  Impact: FR-R02G2402-001, 007.
+  a different direction from the first, `expose gem` a lift, `commit path` any kind). The plan's pieces, lifts, exposure
+  and support are found with the kernel's own rock rules (a probe, since a level needs gems); a candidate whose lifts
+  leave rock unsupported is skipped. The targets (the band's count) are cells the plan exposes below row 0, in ascending
+  (row, column) after a seeded shuffle; the other gem nodes (the band's count) are cells in pieces the plan keeps; the
+  seams join pairs of nodes within three cells; a seam the plan's splits cross is plain, the others critical with the
+  band's chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the
+  band's slack; the budget is the manifest's. The level must pass feature 531's initializer (else the candidate is
+  skipped). Impact: FR-R02G2402-001, 007.
 - Q: What are the band profiles? → A: band 1: lattice 5 × 4, 4 seeds, 3 planes, plan length 2, 1 target, 3 other nodes,
   energy slack 2; band 2: 6 × 5, 4 seeds, 3 planes, p 2, 2 targets, 3 others, slack 2; band 3: 6 × 5, 5 seeds, 4 planes,
   p 3, 2 targets, 4 others, slack 1; band 4: 7 × 6, 5 seeds, 4 planes, p 3, 3 targets, 4 others, slack 1; band 5: 8 × 6,
@@ -170,7 +170,8 @@ file is refused.
 - **Adjacent levels with the same rock:** the later candidate is skipped.
 - **A plan needing more actions than the budget, or a search over its work bound:** the candidate is skipped (counted
   work, never timed).
-- **Splits in a different order reaching the same pieces:** judged once; the search counts each distinct plan state.
+- **Splits in a different order:** distinct plans (the commit judges splits in order); lifts are a set, so lifts in a
+  different order are one plan, judged once.
 - **A split cost exactly at the energy left:** decided exactly by the kernel's integer rules; the generator and solver
   add no tolerance.
 - **Damaged, newer or edited witness files:** refused with a named reason.
