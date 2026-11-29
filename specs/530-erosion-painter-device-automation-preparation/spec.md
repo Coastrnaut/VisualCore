@@ -63,11 +63,12 @@ ERO-D8; level 1's certified plan is one spillway at column 3, row 2, then the ru
   stress); ERO-D4 touch feel and touch-to-frame latency of a press on a cell that previews and sends the tool's change,
   a press on a placed cloud that clears it, a cloud drag to another rain site, a tap that inspects a cell, a gauge tap
   and scrub that show an epoch, a double tap on empty space that resets the view and two-finger orbit (T-R02G2304-012);
-  ERO-D5 sound and haptics heard and felt (T-R02G2306-011); ERO-D6 VoiceOver walk-through at the largest text size,
-  non-gating (T-R02G2306-011, P-08); ERO-D7 progress across a real termination (T-R02G2307-012); ERO-D8 panel journeys:
-  win level 1 with Column + and Row + to column 3, row 2, Spillway and Run, reading "Won" and "Best: 3 of 3 stars",
-  replay, relaunch (T-R02G2309-011). All rows run on D1, D2, D3 in that order. Impact: FR-R02G2310-001, 003;
-  SC-R02G2310-001.
+  ERO-D5 sound and haptics heard and felt, with feature 526's spoken win announcement "The water carves the target
+  canyon. Level won spending 1 action, 3 of 3 stars." and the success haptic (T-R02G2306-011); ERO-D6 VoiceOver
+  walk-through at the largest text size, non-gating (T-R02G2306-011, P-08); ERO-D7 progress across a real termination
+  (T-R02G2307-012); ERO-D8 panel journeys: win level 1 with Column + and Row + to column 3, row 2, Spillway and Run,
+  reading "Won" and "Best: 3 of 3 stars", replay, relaunch (T-R02G2309-011). All rows run on D1, D2, D3 in that order.
+  Impact: FR-R02G2310-001, 003; SC-R02G2310-001.
 - Q: What is the device scenario set? → A: the 11 standard and game scenarios (`launch-first-frame`, `input-response`,
   `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`,
   `full-playthrough`, `hero`) and `fixture-level-1-solved`; the 80 acceptance rows and the other two fixtures stay
