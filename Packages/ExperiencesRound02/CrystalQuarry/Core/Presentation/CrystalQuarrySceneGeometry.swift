@@ -125,6 +125,10 @@
 // ``glowFractureLimit``) until its level reaches 0, and nil levels give today's mesh bit for bit. The glow items of a
 // level stay at most 16 gems, 24 seams and 64 fractures however many shells fade, so the glow budget of research R14
 // holds.
+//
+// Feature 538 (R02-G24-08) T-R02G2408-003 (FR-R02G2408-003; research R4): the tick positions the gauge draws are
+// computed by the internal ``gaugeTicks(_:)``, which `gauge(_:_:)` calls, so the golden description
+// (`CrystalQuarryGolden`) counts the drawn ticks from the one source; every mesh is unchanged.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -1707,6 +1711,22 @@ public enum CrystalQuarrySceneGeometry {
             try parts.plate(left: boundary, right: boundary + span * left, low: energyZ - energyHalf,
                             high: energyZ + energyHalf, y: gaugeFrontY, code: code(.energyLeft, value: left))
         }
+        for tick in gaugeTicks(snapshot) {
+            try parts.shapeQuad(centre: SIMD3(tick, tickY, energyZ), u: flatU, v: flatV,
+                                half: SIMD2(tickHalfWidth, tickHalfHeight), code: code(.tick))
+        }
+    }
+
+    /// The x positions of the gauge's ticks, in the order ``gauge(_:_:)`` draws them (feature 538, R02-G24-08,
+    /// T-R02G2408-003; extracted from the drawing function with its output unchanged, so the golden description counts
+    /// exactly the drawn ticks): one every 10 energy units from 0 up to the level's energy (at least 1) on the fill
+    /// span −0.9 … 0.9, then the boundary between the spent and the left segment unless a tick already lies within
+    /// 1e-9 of it.
+    static func gaugeTicks(_ snapshot: Snapshot) -> [Double] {
+        let energy: Double = Double(max(snapshot.level.energy, 1))
+        let spent: Double = min(max(Double(snapshot.report.energySpent) / energy, 0), 1)
+        let span: Double = fillEnd - fillStart
+        let boundary: Double = fillStart + span * spent
         var ticks: [Double] = []
         var units: Int = 0
         while Double(units) <= energy + 1e-9 {
@@ -1716,10 +1736,7 @@ public enum CrystalQuarrySceneGeometry {
         var known: Bool = false
         for tick in ticks where abs(tick - boundary) < 1e-9 { known = true }
         if !known { ticks.append(boundary) }
-        for tick in ticks {
-            try parts.shapeQuad(centre: SIMD3(tick, tickY, energyZ), u: flatU, v: flatV,
-                                half: SIMD2(tickHalfWidth, tickHalfHeight), code: code(.tick))
-        }
+        return ticks
     }
 
     /// Draws the quarry floor: the top z = 0.1 (floor) and the four sides down to z = 0 (floor edge), one solid group.

@@ -40,7 +40,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 3: Story 2 — the picture does not drift (P1)
 
-- [ ] T-R02G2408-003 [US2] Extract the internal `gaugeTicks(_:)` (the tick x positions `gauge(_:_:)` draws: every 10
+- [X] T-R02G2408-003 [US2] Extract the internal `gaugeTicks(_:)` (the tick x positions `gauge(_:_:)` draws: every 10 — Verified 2026-11-29: run-check R02-G24-08/host-geometry exit=0 (CrystalQuarry filter 307 tests incl. geometry and render: gaugeTicks extraction keeps output unchanged); golden-frames.json written with CRYSTAL_QUARRY_WRITE_GOLDEN=1 after R02-G24-05 … 07 recorded; CrystalQuarryGolden added to RELEASE_FORBIDDEN
   energy units from 0 to the energy, plus the spent boundary unless it coincides) in
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarrySceneGeometry.swift` and call it from
   `gauge(_:_:)`, output unchanged (`--name host-geometry -- swift test --package-path Packages/ExperiencesRound02
