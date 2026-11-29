@@ -90,7 +90,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 5: Story 4 — the checks run on every change (P2)
 
-- [ ] T-R02G2408-006 [P] [US4] Create `scripts/crystal_quarry_regression.py` (agent B: host filter
+- [X] T-R02G2408-006 [P] [US4] Create `scripts/crystal_quarry_regression.py` (agent B: host filter — Verified 2026-11-29: run-check R02-G24-08/regression exit=0 (scripts/crystal_quarry_regression.py: host filter CrystalQuarryRegression, then the simulator golden-frame and memory classes on sim-27.2 isolated); CrystalQuarryRegressionTests 6 tests pass; CI step 'Crystal Quarry regression (host)' added to half b
   `CrystalQuarryRegression`, then the simulator classes `CrystalQuarryRegressionGoldenFrameTests` and
   `CrystalQuarryRegressionMemoryTests` through `xcodebuild_package.py --only-testing` on `sim-27.2` with the isolation
   variable; one summary line per part with pass or fail and the first failing name, then an overall line; non-zero exit

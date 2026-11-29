@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/crystal_quarry_regression.py"
+  ],
+  "command": "python3 scripts/crystal_quarry_regression.py",
+  "elapsed_seconds": 25.322,
+  "exit_code": 0,
+  "finished": "2026-11-29T17:17:18+00:00",
+  "gate": "R02-G24-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-08.regression.log",
+  "log_sha256": "4ec5f0214e9fb516d9b84f4cd788c276f9d17e6e1f5fb47cd43366720450b075",
+  "name": "regression",
+  "started": "2026-11-29T17:16:53+00:00",
+  "timed_out": false
+}
