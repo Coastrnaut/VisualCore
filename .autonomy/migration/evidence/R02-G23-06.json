@@ -1,0 +1,205 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R02-G23-06",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:37:14+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.app-unit.log",
+      "log_sha256": "0895df901dff6df95e147b4be5f3886d64cc8398897d254c628d91d680c7f39f",
+      "name": "app-unit"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:38:18+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-host.log",
+      "log_sha256": "129d0a4b06270d75d8f93e07cbf9d6729adb64503bbdbdf2f14ecae68f742bf3",
+      "name": "baseline-host"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:40:18+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-round02-1.log",
+      "log_sha256": "22f4169f353c7fd6178472eb2d17baee7ee12bfceb173c971af0ddd6cb9f2083",
+      "name": "baseline-round02-1"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'MoonlitMechanism|AcousticConstellator|HarmonicBridges|BinaryGardens'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:41:42+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-round02-2.log",
+      "log_sha256": "4b4a491bbfa7ea545923ced262bc0e36436e928c20a15201f083af282d9e9e2e",
+      "name": "baseline-round02-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'AuroraLoom|LissajousLabyrinth|HueCompass|WaveKnotKeeper|ChronoConstellator|AmethystEscape|CelestialEclipseLab'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:43:52+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-round02-3c.log",
+      "log_sha256": "6073fd4cc04a50923a252075c71b47a564ec1b38aa3337fb46ce2e88cbdf9fd1",
+      "name": "baseline-round02-3c"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'FacetedForge|NocturneGarden|BackwardsAurora|MicroscopicAurora'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:47:10+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-round02-3e.log",
+      "log_sha256": "b27d99a5b754aae97db0211c62b11031301d4aef8a435fb72ae95e705029b4e3",
+      "name": "baseline-round02-3e"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'EchoCartographer|ColorfallCanyons|StarlitCartouche|ApsidesWorkshop|MushroomWeather'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:50:12+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-round02-3f.log",
+      "log_sha256": "f8419901690f5c3528b50eceee0d144e5866c8f96e1be2be53240ab5b91ee0ca",
+      "name": "baseline-round02-3f"
+    },
+    {
+      "command": "env VC_TIMING_ASSERTS=1 swift test --package-path Packages/VisualCore --filter 'aMeshAtTheBudgetBuildsAndValidates|analysisTimingLevelZeroMeanBelowBudget|wholeRunForTheSampleTakesLessThanTenSeconds|aPreparationOverItsLimitTimesOut|aCancelledPreparationEndsWithinOneSecond'",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:38:22+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.baseline-timing.log",
+      "log_sha256": "b7667c5b08d94945603ddd13323ab241fa855331130074d95df8972e2354a064",
+      "name": "baseline-timing"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesCreative --scheme ExperiencesCreative-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:34:10+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.experiences.log",
+      "log_sha256": "fbd51ce38f716fe0e1b9f5fff837fbf22ddd1777e4aca624fdeca601708eb1bf",
+      "name": "experiences"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:52:35+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.host-2.log",
+      "log_sha256": "18e38ae338398058f36a133a9059db1ea60d8260e680dcdffab74a70314e41e5",
+      "name": "host-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:57:17+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.host-3.log",
+      "log_sha256": "51abf31ed03badc0c7b0261d495cb133f111c9cf1683f5ee8004ff09a78099f7",
+      "name": "host-3"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:34:48+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.host-full.log",
+      "log_sha256": "020448266e3211098be137c757382f6aa2f02243b56518ac06ea56665297e4af",
+      "name": "host-full"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter ErosionPainter",
+      "exit_code": 0,
+      "finished": "2026-11-29T03:51:13+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.host.log",
+      "log_sha256": "dc065606584624ecd19897482f3a61ae92abe9183805480ef07b2582789fd02f",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:35:11+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.reference-1.log",
+      "log_sha256": "53aba0f475f6cab4468d3dba7893dc21a1c7031f80839c0d703037b64f524b95",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:35:35+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.reference-2.log",
+      "log_sha256": "cc4465b57ab5a457b652799f958d083647db4dd144dbd42f38f204b6c9ae9dfe",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:28:03+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.rendering-26.log",
+      "log_sha256": "7acfe7186137fad95c6f59011d5dc8f86ad5e38bee809b92d1a0f8b8148aafb6",
+      "name": "rendering-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:27:16+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.rendering-27.log",
+      "log_sha256": "b1715c1654f8d3ecd41dd19e419cce0ce5585bce8cd56b20dc67ed36ebf39dda",
+      "name": "rendering-27"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter'",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:16:44+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.round02-host-1.log",
+      "log_sha256": "33a22f7e76fdbdb222c4d45fd5d3d79e974b187f7c65e1cbe07f6a2b2a921392",
+      "name": "round02-host-1"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'MoonlitMechanism|AcousticConstellator|HarmonicBridges|BinaryGardens'",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:18:13+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.round02-host-2.log",
+      "log_sha256": "51f4a0d63556b06d8619463b6aa6ecb9cdd369f86b4ab1b8a401a60c0afac920",
+      "name": "round02-host-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'AuroraLoom|LissajousLabyrinth|HueCompass|WaveKnotKeeper|ChronoConstellator|AmethystEscape|CelestialEclipseLab'",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:20:25+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.round02-host-3c.log",
+      "log_sha256": "8899bb09098882c93d9b9903d8bebf0ad1856b19782a0c32ebc418790e2ba921",
+      "name": "round02-host-3c"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'FacetedForge|NocturneGarden|BackwardsAurora|MicroscopicAurora'",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:23:42+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.round02-host-3e.log",
+      "log_sha256": "5e05e91ead38073251cbf87958c95090a689b58bdcdd8595da2680ba70303c46",
+      "name": "round02-host-3e"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'EchoCartographer|ColorfallCanyons|StarlitCartouche|ApsidesWorkshop|MushroomWeather'",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:26:11+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.round02-host-3f.log",
+      "log_sha256": "63c27a1403622c623c07d457bff386ba8bbe68fba6cc005c91ea6d12f6a5f2db",
+      "name": "round02-host-3f"
+    },
+    {
+      "command": "python3 -m unittest scripts.test_scripts",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:42:05+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.script-tests.log",
+      "log_sha256": "74d8fc37d03596bda9d919ac9280d5c3b83e9e24f9587659510adf64db02e7fc",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing ErosionPainterExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-11-29T04:14:15+00:00",
+      "log": ".autonomy/logs/migration/R02-G23-06.sim-27.log",
+      "log_sha256": "7ede944520be4415b55c22ea4a0fc83f33a3efc27c36743b52d0e112cbb3c176",
+      "name": "sim-27"
+    }
+  ],
+  "revision": "33a2fe2090856e59d86e34e4d43c40042deda93a",
+  "revision_number": 1,
+  "sealed": "2026-11-29T04:42:39+00:00"
+}
