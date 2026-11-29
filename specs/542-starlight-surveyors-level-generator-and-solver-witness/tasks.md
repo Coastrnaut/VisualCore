@@ -78,7 +78,7 @@ agent sets `STARLIGHT_SURVEYORS_WRITE_WITNESSES` (an isolated copy's `docs` is t
 - [X] T-R02G2502-008 Docs: `docs/architecture/starlight-surveyors.md` (content pipeline), — Verified 2026-11-29: docs updated (architecture generator and witness, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
-- [ ] T-R02G2502-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-R02G2502-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-29: run-checks R02-G25-02/rendering-27, rendering-26, experiences, host-full all exit=0
   host-full`
 - [ ] T-R02G2502-010 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2502-011 Reference regression chunk 2 (`--name reference-2`)
