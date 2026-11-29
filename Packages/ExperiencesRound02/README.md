@@ -1129,5 +1129,7 @@ Feature 523 (R02-G23-03) adds the hero renderer: the adapter, scene snapshot, te
 GLSL programs, three quality tiers, the iOS experience `ErosionPainterExperience` (presenter, board scene, panel) and
 the candidate registration in the one app. Feature 524 (R02-G23-04) adds the gestures: an analytic picker (gauge,
 clouds, cell tops at their shown heights), a gesture controller (tool taps with ghost previews, cloud drags between
-rain sites, the epoch scrub, a bounded two-finger orbit) and the panel's tool buttons.
+rain sites, the epoch scrub, a bounded two-finger orbit) and the panel's tool buttons. Feature 525 (R02-G23-05)
+adds teaching and progression: hints from the witness prefix or a bounded search, failure explanations, a three-step
+tutorial, stars, unlocks, daily and practice modes and the snapshot schema 2 with its migration.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

@@ -114,3 +114,33 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   inspected cell's words, the preview's verdict in words and "Reset view". A host test wins all 100 certified levels
   through the panel's actions within their budgets; simulator wiring tests drive scripted pointer events through the
   presenter.
+
+## Teaching and progression (feature 525, R02-G23-05)
+
+- **Hints.** `ErosionPainterHints` gives the certified witness's remaining actions while the current arrangement equals
+  the arrangement after a prefix of the witness (edits summed per cell, clouds as a sorted set) and the actions left
+  cover the rest, so exact hints from every opening replay the witness (1 … 4 actions) and win all 100 levels with the
+  certified count; otherwise it searches at most two legal arrangement moves from the current arrangement in the
+  puzzle's fixed order, one before two, at most 2,000 arrangements judged with the lean judge (a catalog level's
+  two-action space is at most 756). The hint escalates from the kind of change ("Raise the ground", "Lower the
+  ground", "Cut a spillway", "Place a rain cloud", "Clear a rain cloud") to where (the cell's quarter of the board) to
+  the exact action ("Cut a spillway at (2, 1)"); a winning arrangement says to run the erosion; no plan says so and
+  suggests undo or retry. The prefix rule replaces feature 515's set test because raises and lowers on one cell sum
+  into one edit.
+- **Failure text.** `ErosionPainterFailureExplanation` uses the level's own failure words (a flooded basin, a ridge worn
+  below its guard, drainage off the target, a canyon off its depth, with cell, epoch, heights, flows and tolerances,
+  numbers grouped), capitalised, followed by "Undo the last action or retry the level."
+- **Tutorial.** Levels 1 … 3 show three instructions (shape the land; carve the canyon without flooding the basin or
+  wearing a ridge, then run; what fails a run), each advancing when done (an accepted arrangement action, then a second
+  one or the level's end, then the level's end); dismissible; undo, redo and showing an epoch never move it back.
+- **Progress.** Stars by actions spent (undone ones included) against the certified plan's actions (3 at most, 2
+  within two more, else 1), level 1 open and a campaign win opening the next (no wrap after 100; a fresh opening of
+  level N opens 1 … N), five bands of 20; the daily level is (days since 2026-01-01 × 7) mod 100 + 1 and is playable
+  while still locked without opening it; practice raises the budget to 24 without stars or unlocks. The snapshot is
+  schema 2 (digest domain `r02-g23.erosion-painter.v2`) with a migration from schema 1; locked means not yet won,
+  never paid for.
+- **Panel.** The panel shows the tutorial step with "Dismiss tutorial", "Show a hint" with the hint at its level (1 … 3,
+  reset by any play change; the search runs off the main actor with a generation counter so a stale search never owns
+  the hint), the failure explanation, the band ("Band b of 5"), the goal ("Win in at most k actions for 3 stars", "1
+  action" in the singular), the best stars, the modes (Campaign, Daily from the presenter's local date, Practice) and
+  buttons over the open levels with "Play level"; refusals read in words and their codes are logged.
