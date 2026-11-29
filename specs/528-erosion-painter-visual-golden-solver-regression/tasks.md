@@ -9,7 +9,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2308-001 Baselines on the committed tree after R02-G23-07 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2308-001 Baselines on the committed tree after R02-G23-07 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: baseline-host, baseline-timing, baseline-round02-1/2/3c/3e/3f exit=0 (.autonomy/migration/checks/R02-G23-08.baseline-*.json); rendering baseline: R02-G23-07's rendering runs exit 0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters, chunk 1 with
   `ErosionPainter`)
 
