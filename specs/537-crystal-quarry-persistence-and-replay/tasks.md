@@ -97,7 +97,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryFeedbackPlanTests.swift` (added cases for the three
   codes and the replay step only); `--name host-3 -- swift test --package-path Packages/ExperiencesRound02 --filter
   CrystalQuarry`
-- [ ] T-R02G2407-004 [P] [US1] [US2] Create
+- [X] T-R02G2407-004 [P] [US1] [US2] Create — Verified 2026-11-29: run-check R02-G24-07/host-4 exit=0: CrystalQuarryPersistenceTests 11 tests (500 round trips, 100+100 migrations, 200 honest and edited saves)
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPersistenceTests.swift` (agent C, against
   `specs/537-crystal-quarry-persistence-and-replay/contracts/api.md`: 500 seeded reachable states round-trip with equal
   digests, the sound choice on and off included and never digested; schema 1 and schema 2 payloads of 100 + 100 seeded
