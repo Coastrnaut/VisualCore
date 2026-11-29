@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/erosion_painter_regression.py"
+  ],
+  "command": "python3 scripts/erosion_painter_regression.py",
+  "elapsed_seconds": 24.7,
+  "exit_code": 0,
+  "finished": "2026-11-29T07:10:26+00:00",
+  "gate": "R02-G23-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G23-09.regression.log",
+  "log_sha256": "07501cd3d284a2f5935252b006ed7b9c4b4803b09cda08d10e9dd59394ef4fa7",
+  "name": "regression",
+  "started": "2026-11-29T07:10:01+00:00",
+  "timed_out": false
+}

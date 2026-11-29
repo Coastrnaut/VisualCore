@@ -58,7 +58,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 
 ## Phase 5: Story 3 — builds and solvability (P2)
 
-- [ ] T-R02G2309-006 [US3] Release build and symbols (`ErosionPainterGolden`, `acceptanceScenarios` forbidden):
+- [X] T-R02G2309-006 [US3] Release build and symbols (`ErosionPainterGolden`, `acceptanceScenarios` forbidden): — Verified 2026-11-29: run-check R02-G23-09/release exit=0 (app-release-build, app-release-symbols: ErosionPainterGolden and acceptanceScenarios absent) and regression exit=0 (host and simulator PASS, 100 of 100 levels)
   `--name release -- python3 scripts/release_check.py --only app-release-build app-release-symbols`; `--name regression
   -- python3 scripts/erosion_painter_regression.py` (100 of 100 levels, SC-R02G2309-004)
 
