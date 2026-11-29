@@ -11,7 +11,7 @@ Add Erosion Painter's regression net on Mycelium Architect's feature-518 pattern
 levels (the generated level equal to its witness's level part by part and by fingerprint; exact witness replay with
 per-action fingerprints, digests and report, a win on exactly the final `run` and on no proper prefix; exact re-solve to
 the witness's actions with the arrangements judged below the plan's depth, `nearestMissLoss` and `nearestMiss` equal to
-the counterexample's and `work` equal to the difficulty's and at most `workBound`; sixteen named alterations); a
+the counterexample's and `work` equal to the difficulty's and at most `workBound`; eighteen named alterations); a
 code-only golden set of 17 frame descriptions (`ErosionPainterGolden`, DEBUG or VISUALCORE_AUTOMATION only, pinned
 in `golden-frames.json` with SHA-256 digests, a 1/8-pixel quantum fallback and a self-check; the palette and material
 table taken whole); simulator tests that render the 17 frames against their descriptions and bound memory over 12
@@ -83,7 +83,7 @@ Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterGolde
 Packages/ExperiencesRound02/ErosionPainter/golden-frames.json
     new   17 frames, schema 1; written with EROSION_PAINTER_WRITE_GOLDEN=1 (lead)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRegressionSolverTests.swift
-    new   100 levels in 10 groups; level, replay, prefixes, re-plan; 13 alterations on 1, 41, 81 (agent B)
+    new   100 levels in 10 groups; level, replay, prefixes, re-plan; 18 alteration kinds on 1, 41, 81 (agent B)
 Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRegressionGoldenTests.swift
     new   frame set, digests vs pinned, quantum fallback, self-check, switch on a temp file (agent C)
 Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRegressionGoldenFrameTests.swift

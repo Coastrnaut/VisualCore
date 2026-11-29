@@ -28,7 +28,7 @@
 - **R8 Groups of ten.** Decision: the solver regression runs 10 parameterised tests of 10 levels. Rationale: the
   certifying catalog tests of feature 522 run well inside the budget; ten levels per test leave a margin under the
   10 s rule.
-- **R9 Alterations.** Decision: sixteen kinds on copies of levels 1, 41 and 81, each level kind rebuilt through the level
+- **R9 Alterations.** Decision: eighteen kinds (fifteen level parts and three witness or plan kinds) on copies of levels 1, 41 and 81, each level kind rebuilt through the level
   initialiser trying a fixed candidate list in order (the first copy the level rules accept and whose fingerprint
   changes; a refused construction is itself a named failure); cells and values chosen from seed 2_528 by a fixed integer
   rule. Rationale: feature 518's thirteen kinds adapted to this level's parts.

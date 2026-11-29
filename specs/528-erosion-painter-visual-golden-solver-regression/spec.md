@@ -60,7 +60,7 @@ and half b carries one named regression step per game ("Mycelium Architect regre
   its `nearestMiss` and `arrangement`, and `work` at most `workBound` and equal to the witness difficulty's `work`
   (counted, never timed). The run is split into 10 tests of 10 levels, each under 10 s. Impact: FR-R02G2308-001;
   SC-R02G2308-001.
-- Q: Which alterations must the regression detect and how is each named? → A: sixteen kinds, each applied to a copy of
+- Q: Which alterations must the regression detect and how is each named? → A: eighteen kinds (fifteen level parts and three witness or plan kinds), each applied to a copy of
   level 1 (band 1, tutorial), 41 (band 3) or 81 (band 5) and each producing a failure message naming the level and the
   part: a starting height, an editable cell, a canyon cell's target height or drain, a ridge's guard, a basin cell,
   an outlet, a rain site, a fixed cloud, the erosion rate, the capacity, the epochs, the rain amount, the reserve, the

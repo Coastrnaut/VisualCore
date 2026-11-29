@@ -15,12 +15,12 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 2: Story 1 — every level stays solvable as certified (P1) 🎯
 
-- [ ] T-R02G2308-002 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRegressionSolverTests.swift` (agent B: for every
+- [X] T-R02G2308-002 [P] [US1] Create `Packages/ExperiencesRound02/ErosionPainter/CoreTests/ErosionPainterRegressionSolverTests.swift` (agent B: for every — Verified 2026-11-29: run-check R02-G23-08/host exit=0 (306 Swift Testing tests in 25 suites, 37 XCTest; all 100 levels re-certified: level parts, replay, prefixes, re-plan with counterexample and work; 15 level-part plus 3 witness/plan alteration kinds named). Artifacts now say eighteen kinds (the sixteen was carried over from feature 518)
   level in ten groups of 10, "the generated level equals its witness's level (part by part and by fingerprint); the
   witness's actions replay on a fresh play to a win on exactly the final run and not before, within the budget, with its
   fingerprints (after begin, after the tutorial on levels 1 … 3, then one per action), digests and report; solve at the
   band's plan length returns exactly the witness's actions with the arrangements judged below the plan's depth,
-  nearestMissLoss, nearestMiss and work equal to the witness's, with work ≤ 20,000"; the sixteen named alterations of
+  nearestMissLoss, nearestMiss and work equal to the witness's, with work ≤ 20,000"; the eighteen named alterations of
   clarification Q2 applied to levels 1, 41 and 81 (a starting height, an editable cell, a canyon cell's target height or
   drain, a ridge's guard, a basin cell, an outlet, a rain site, a fixed cloud, the erosion rate, the capacity, the
   epochs, the rain amount, the reserve, the depth or drainage tolerance, the action budget or the cloud limit; a plan action; a witness
