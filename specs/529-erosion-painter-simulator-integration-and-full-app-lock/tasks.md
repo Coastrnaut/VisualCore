@@ -9,7 +9,7 @@ reference change. Prerequisites: R02-G23-04 … R02-G23-08 recorded.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2309-001 Baselines on the committed tree after R02-G23-08 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2309-001 Baselines on the committed tree after R02-G23-08 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: run-checks R02-G23-09/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 on the committed tree after R02-G23-08's record; rendering baseline = R02-G23-08's rendering-27/26 exit=0
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters, chunk 1 with
   `ErosionPainter`); the rendering baseline is R02-G23-08's rendering runs (exit 0)
 
