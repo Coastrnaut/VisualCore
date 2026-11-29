@@ -183,3 +183,34 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   claims no stars. A save taken mid-replay restores only when its records are an exact prefix of that trace.
 - **Sound setting.** `settings.sound [0 … 1]` stores the sound choice in the state; the presenter applies it on open and
   when it changes.
+
+## Regression net (feature 528, R02-G23-08)
+
+- **Solver regression.** For all 100 levels the generated level equals its witness part by part, the witness replays
+  to a win on exactly its final run (not before) with its fingerprints, digests and report, and the solver returns
+  exactly the witness's actions with its count below the plan's depth, nearest miss and work, within its work bound of
+  20,000 (counted, never timed). Eighteen kinds of alteration on levels 1, 41 and 81 are each detected and named
+  ("level N: <part> differs"): fifteen level parts (a starting height, an editable cell, a canyon cell's target height or
+  drain, a ridge's guard, a basin cell, an outlet, a rain site, a fixed cloud, the erosion rate, the capacity, the
+  epochs, the rain amount, the reserve, a tolerance, the action budget or cloud limit), plus a plan action, a witness
+  action, fingerprint or digest, and the counterexample's count. Ten tests of ten levels each.
+- **Golden frames.** `ErosionPainterGolden` exists only in debug and automation builds and is forbidden in Release. It
+  describes 17 frames:
+  - levels 1, 21, 41, 61 and 81 at three tiers, after their certified edits but not the run, with the epochs run shown;
+  - the hero frame;
+  - the failed frame (level 1 after an immediate run).
+
+  Each description holds projected positions in eighths of a pixel (the grid centre, the highest top, the outlet
+  notches, the ridges, the first basin cell, the clouds, the largest streak's midpoint, the ledger margin and the first
+  actions bar). It also holds element counts, the shown epoch, the epochs run, the ledger's ground, reserve and export,
+  the actions left, the whole palette and the material table.
+
+  The descriptions are pinned with SHA-256 digests in `golden-frames.json`. The file is rewritten only with
+  `EROSION_PAINTER_WRITE_GOLDEN=1`. The simulator renders the same frames and checks them with the feature-523
+  tolerances.
+- **Memory.** Twelve open–draw–warn–close cycles stay within 16 MB of the first. The bound is asserted only when the
+  memory class runs alone with `TEST_RUNNER_EROSION_PAINTER_MEMORY_ISOLATED=1`. The board scene holds no GPU objects
+  after each close and each memory warning.
+- **CI and local command.** CI's round-two half b runs "Erosion Painter regression (host)".
+  `python3 scripts/erosion_painter_regression.py` runs the host and simulator parts and prints one summary line for
+  each (`--dry-run`, `--skip-simulator`).

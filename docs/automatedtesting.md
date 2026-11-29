@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G23-07: Erosion Painter persistence and replay).
+Last updated: 2026-11-29 (R02-G23-08: Erosion Painter visual golden and solver regression).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,18 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Erosion Painter visual golden and solver regression** (R02-G23-08, 2026-11-29). Host:
+  `ErosionPainterRegressionSolverTests` (17 tests: all 100 levels in 10 groups match their witnesses and re-solve
+  exactly within 20,000 arrangements; eighteen alterations named on levels 1, 41 and 81) and
+  `ErosionPainterRegressionGoldenTests` (13 tests over the 17 pinned descriptions in `golden-frames.json`, rewritten
+  only with `EROSION_PAINTER_WRITE_GOLDEN=1`); the `ErosionPainter` filter now runs 319 Swift Testing tests in 26
+  suites (about 50 s). Simulator: `ErosionPainterExperienceTests` now runs 77 (the 17 golden frames rendered against
+  their descriptions, 3 memory tests; the 16 MB bound asserted alone with
+  `TEST_RUNNER_EROSION_PAINTER_MEMORY_ISOLATED=1`, 12 cycles 28.7 to 29.1 MB). Local:
+  `python3 scripts/erosion_painter_regression.py` (`--dry-run`, `--skip-simulator`); CI: "Erosion Painter regression
+  (host)" in round-two half b. Lesson: a failed frame's broken mark can sit wholly behind a later element (level 1's
+  canyon cell lies behind the board's far edge), so no point passes the feature-523 clearance search even at level-2;
+  the golden test checks the mark on a level-2 redraw and, with no clear point, requires broken pixels in the frame.
 - **Erosion Painter persistence and replay** (R02-G23-07, 2026-11-29). Host: traces, reconciliation, schema 3,
   persistence and replay-catalog tests in the `ErosionPainter` filter (289 Swift Testing, 37 XCTest; 500 round trips,
   schema 1/2 migrations, 200 honest and edited saves, all 100 witness traces replayed to their fingerprints).

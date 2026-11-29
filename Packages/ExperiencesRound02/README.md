@@ -1136,4 +1136,7 @@ tutorial, stars, unlocks, daily and practice modes and the snapshot schema 2 wit
 Reduce Motion, a code-made audition and ambient sound, and an accessible panel. Feature 527 (R02-G23-07) adds
 persistence and replay: winning traces reconciled on restore, snapshot schema 3 with migrations, a step-by-step replay of
 the best solution and the saved sound setting.
+Feature 528 (R02-G23-08) adds the regression net: a solver regression over all 100 levels with eighteen named
+alterations, 17 pinned golden frame descriptions checked on the host and the simulator, a memory bound and the CI step
+"Erosion Painter regression (host)" with the local command `scripts/erosion_painter_regression.py`.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).

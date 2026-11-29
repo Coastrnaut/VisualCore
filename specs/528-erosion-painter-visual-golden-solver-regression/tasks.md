@@ -72,7 +72,7 @@ Features 514 … 517 (R02-G23-04 … 07) are recorded, so the golden baseline is
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2308-007 Docs: `docs/architecture/erosion-painter.md` (regression net),
+- [X] T-R02G2308-007 Docs: `docs/architecture/erosion-painter.md` (regression net), — Verified 2026-11-29: docs updated (architecture regression net, package README, automatedtesting.md); run-checks R02-G23-08/round02-host-1, -2, -3c, -3e, -3f all exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-001)
 - [ ] T-R02G2308-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
