@@ -10,6 +10,13 @@
 // handled; tiers differing only in tessellation, rims, walls, dashes, rain, particles and glow; streak width, value and
 // dashes by flow; the shown epoch; each failure marked on a failed play only; the fallback and the glow. Explicit
 // types, plain loops.
+//
+// Feature 526 (R02-G23-06) T-R02G2306-004 (FR-R02G2306-004; SC-R02G2306-003; clarification Q2; research R3) adds: nil
+// shell levels, and the settled lights' levels, give today's glow mesh bit for bit (every extreme snapshot, every
+// tier); fractional levels set each shell's factor (ring factor × level) and change nothing else; a fading pool or
+// canyon outline is drawn at its element's place, a shell at level 0 or a non-finite level is not, a missing key keeps
+// today's level, levels above 1 clamp, an outlet the level lacks and a cell off the board are ignored; a fade-out draws
+// every step until the shells drop.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -839,5 +846,124 @@ import VisualCoreSimulation
         let lost: Snapshot = try Self.large(stage: .playing)
         #expect(G.glowItems(lost).count == 3)
         #expect(G.glow(large, tier: ErosionPainterTier.of(2)).positions.isEmpty)
+    }
+
+    // MARK: Eased shell levels (feature 526, R02-G23-06, T-R02G2306-004; FR-R02G2306-004; research R3)
+
+    /// The a_uv.x values of `mesh` in thousandths (rounded), as a set.
+    static func factorSet(_ mesh: Mesh) -> Set<Int> {
+        var result: Set<Int> = []
+        for uv in mesh.uvs { result.insert(Int((uv.x * 1000).rounded())) }
+        return result
+    }
+
+    @Test func nilShellLevelsAndTodaysLevelsGiveTodaysMesh() throws {
+        var snapshots: [Snapshot] = try Self.extremes()
+        snapshots.append(try Self.large(stage: .playing))
+        for (index, snapshot) in snapshots.enumerated() {
+            var lights: ErosionPainterLights = ErosionPainterLights(reducedFlash: false)
+            lights.settle(to: snapshot)
+            for tier in ErosionPainterTier.all {
+                let today: ErosionPainterColouredMesh = G.glowPart(snapshot, tier: tier)
+                #expect(G.glowPart(snapshot, tier: tier, shells: nil) == today, "snapshot \(index)")
+                #expect(G.glow(snapshot, tier: tier, shells: nil) == today.mesh, "snapshot \(index)")
+                // The settled lights' levels are today's factors: the same mesh, bit for bit.
+                #expect(G.glowPart(snapshot, tier: tier, shells: lights.shells) == today, "snapshot \(index)")
+                // Today's glow: per shell ring an annulus (24 welded vertices) per glowing element, factors 1 and ½.
+                var listed: Int = 0
+                for element in G.paintOrder(snapshot) where element.kind == .glow { listed += 1 }
+                #expect(lights.shells.count == listed, "snapshot \(index)")
+                #expect(today.mesh.positions.count == listed * tier.glowShells * G.glowSides * 2, "snapshot \(index)")
+                if tier.glowShells == 2 { #expect(Self.factorSet(today.mesh) == [1000, 500], "snapshot \(index)") }
+                // Levels above 1 clamp to 1: today's mesh.
+                var high: [ErosionPainterShellKey: Double] = [:]
+                for key in lights.shells.keys { high[key] = 7 }
+                #expect(G.glowPart(snapshot, tier: tier, shells: high) == today, "snapshot \(index)")
+            }
+        }
+    }
+
+    @Test func fractionalShellLevelsSetTheShellFactor() throws {
+        // The 4 × 4 extreme at epoch 1: outlets 0 and 1, then the pools in drawing order, (0, 0) and (2, 2).
+        let snapshot: Snapshot = try Self.small()
+        let keys: [ErosionPainterShellKey] = [.outlet(0), .outlet(1), .pool(Cell(column: 0, row: 0)),
+                                              .pool(Cell(column: 2, row: 2))]
+        #expect(G.shellKeys(snapshot) == keys)
+        let shellLevels: [Double] = [0.5, 0.25, 0.75, 1]
+        var levels: [ErosionPainterShellKey: Double] = [:]
+        for index in keys.indices { levels[keys[index]] = shellLevels[index] }
+        for tier in ErosionPainterTier.all {
+            let today: Mesh = G.glow(snapshot, tier: tier)
+            let eased: Mesh = G.glow(snapshot, tier: tier, shells: levels)
+            #expect(G.glowPart(snapshot, tier: tier, shells: levels).mesh == eased)
+            // Positions, normals, radial shares and indices are today's; only the factor changes.
+            #expect(eased.positions == today.positions && eased.normals == today.normals)
+            #expect(eased.indices == today.indices)
+            for k in eased.uvs.indices { #expect(eased.uvs[k].y == today.uvs[k].y) }
+            // Per ring (outermost first): outlet 0, outlet 1, pool (0, 0), pool (2, 2), each 12 sides of 2 vertices.
+            let band: Int = G.glowSides * 2
+            for ring in 0..<tier.glowShells {
+                let k: Int = tier.glowShells - ring
+                let factor: Double = 1 - Double(k - 1) / Double(tier.glowShells)
+                for element in 0..<4 {
+                    let first: Int = (ring * 4 + element) * band
+                    for vertex in first..<(first + band) {
+                        #expect(abs(eased.uvs[vertex].x - factor * shellLevels[element]) < 1e-6,
+                                "tier \(tier.index), ring \(ring), element \(element)")
+                    }
+                }
+            }
+            if tier.glowShells == 2 { #expect(Self.factorSet(eased) == [125, 250, 375, 500, 750, 1000]) }
+            if tier.glowShells == 1 { #expect(Self.factorSet(eased) == [250, 500, 750, 1000]) }
+        }
+    }
+
+    @Test func fadingShellsAreDrawnAndShellsAtZeroAreNot() throws {
+        let tier: ErosionPainterTier = ErosionPainterTier.of(0)
+        let band: Int = G.glowSides * 2 * tier.glowShells
+        // At epoch 0 no water has flowed: today only the two outlets glow.
+        let wet: Snapshot = try Self.small()
+        let dry: Snapshot = try Self.small(shownEpoch: 0)
+        #expect(G.glow(dry, tier: tier).positions.count == 2 * band)
+        #expect(G.glow(wet, tier: tier).positions.count == 4 * band)
+        // Fading pools (in the levels, no longer glowing) are drawn at their places with their levels, ascending.
+        let pools: [ErosionPainterShellKey: Double] = [.pool(Cell(column: 2, row: 2)): 1,
+                                                       .pool(Cell(column: 0, row: 0)): 1]
+        let drawn: Mesh = G.glow(dry, tier: tier, shells: pools)
+        #expect(drawn == G.glow(wet, tier: tier))
+        let half: Mesh = G.glow(dry, tier: tier, shells: [.pool(Cell(column: 2, row: 2)): 0.5,
+                                                          .pool(Cell(column: 0, row: 0)): 0.5])
+        #expect(half.positions == drawn.positions)
+        #expect(Self.factorSet(half) == [1000, 500, 250])
+        // Fading canyon outlines: the won 16 × 16 extreme's outlines drawn on the same board still playing.
+        let won: Snapshot = try Self.large()
+        let playing: Snapshot = try Self.large(stage: .playing)
+        var outlines: [ErosionPainterShellKey: Double] = [:]
+        for target in playing.level.canyon { outlines[.canyon(target.cell)] = 1 }
+        #expect(G.glow(playing, tier: tier, shells: outlines) == G.glow(won, tier: tier))
+        // A shell at level 0 (or a non-finite level) is not drawn; a missing key keeps today's level.
+        #expect(G.glow(wet, tier: tier, shells: [.outlet(0): 0]).positions.count == 3 * band)
+        #expect(G.glow(wet, tier: tier, shells: [.outlet(0): .nan, .outlet(1): -1]).positions.count == 2 * band)
+        #expect(G.glow(wet, tier: tier, shells: [:]) == G.glow(wet, tier: tier))
+        #expect(G.glow(dry, tier: tier, shells: [.outlet(0): 0, .outlet(1): 0]).positions.isEmpty)
+        // An outlet the level lacks and a cell off the board are ignored; level-2 stays empty.
+        let ignored: [ErosionPainterShellKey: Double] = [.outlet(40): 1, .pool(Cell(column: 9, row: 9)): 1,
+                                                         .canyon(Cell(column: -1, row: 0)): 1]
+        #expect(G.glow(dry, tier: tier, shells: ignored) == G.glow(dry, tier: tier))
+        #expect(G.glow(wet, tier: ErosionPainterTier.of(2), shells: pools).positions.isEmpty)
+        // The lights fading out of the wet snapshot into the dry one draw every step between.
+        for reduced in [false, true] {
+            var lights: ErosionPainterLights = ErosionPainterLights(reducedFlash: reduced)
+            lights.settle(to: wet)
+            var frames: Int = 0
+            while lights.shells.count > 2 && frames < 60 {
+                lights.step(toward: dry, elapsed: 1.0 / 60)
+                let mesh: Mesh = G.glow(dry, tier: tier, shells: lights.shells)
+                #expect(mesh.positions.count == (lights.shells.count == 2 ? 2 * band : 4 * band))
+                frames += 1
+            }
+            #expect(frames == (reduced ? 27 : 9))
+            #expect(G.glow(dry, tier: tier, shells: lights.shells) == G.glow(dry, tier: tier))
+        }
     }
 }

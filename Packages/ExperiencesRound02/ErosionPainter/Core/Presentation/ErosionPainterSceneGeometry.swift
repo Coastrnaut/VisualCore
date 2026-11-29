@@ -45,7 +45,7 @@
 //      a gap and the drop (filled when the basin is dry);
 //    actionsBar — `budget` bars at y = −1.34, each 1.9 / budget wide with a fifth as gap, 0.035 tall, lit for the
 //      actions left;
-//    glow — the glow mesh, drawn last and additively (``glow(_:tier:)``).
+//    glow — the glow mesh, drawn last and additively (``glow(_:tier:shells:)``).
 //
 // Failures (clarification Q3) are marked only on a failed play (stage `failed`, or `result` after a failed run),
 // never for the predicted failure while playing (as feature 513); the broken mark changes the colour, the shape
@@ -111,6 +111,12 @@
 // so over every committed streak and top and under the outlets, the clouds and the gauges. Without a preview and an
 // inspection, at the authored orbit, every mesh is R02-G23-03's. The orbit, the tool, the preview and the inspection
 // are presentation only: never saved, never read by the rules.
+//
+// Feature 526 (R02-G23-06) T-R02G2306-004 (FR-R02G2306-004; SC-R02G2306-003; clarification Q2; research R3): `glow` and
+// `glowPart` take optional shell levels keyed by `ErosionPainterShellKey` (outlet i, the pool at cell c, the canyon
+// outline at cell c), the presenter's eased `ErosionPainterLights.shells`; each shell's a_uv.x is its ring factor times
+// its level, a shell fading out keeps being drawn at its element's place until its level reaches 0, and nil levels
+// give today's mesh bit for bit.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -1082,16 +1088,104 @@ public enum ErosionPainterSceneGeometry {
         for cell in cellOrder(width: snapshot.level.width, height: snapshot.level.height) {
             guard pools < glowPoolLimit else { break }
             guard drain(cell, snapshot) == .pit, flow(cell, snapshot) > 0 else { continue }
-            items.append((.pool, cell, topCentre(cell, snapshot) + SIMD3(0, 0, poolLift + glowLift), poolRadius * s))
+            items.append(poolGlowItem(cell, snapshot))
             pools += 1
         }
         if snapshot.isWon {
-            for target in snapshot.level.canyon {
-                items.append((.canyon, target.cell,
-                              topCentre(target.cell, snapshot) + SIMD3(0, 0, canyonLift + glowLift), canyonHalf * s))
-            }
+            for target in snapshot.level.canyon { items.append(canyonGlowItem(target.cell, snapshot)) }
         }
         return items
+    }
+
+    /// The glow item of the pool on `cell`: centre 0.002 above the pool, base radius 0.3·s.
+    static func poolGlowItem(_ cell: Cell, _ snapshot: Snapshot)
+        -> (kind: ErosionPainterGlowKind, cell: Cell, centre: SIMD3<Double>, radius: Double) {
+        (.pool, cell, topCentre(cell, snapshot) + SIMD3(0, 0, poolLift + glowLift), poolRadius * snapshot.fitScale)
+    }
+
+    /// The glow item of the canyon outline on `cell`: centre 0.002 above the outline, base radius 0.42·s.
+    static func canyonGlowItem(_ cell: Cell, _ snapshot: Snapshot)
+        -> (kind: ErosionPainterGlowKind, cell: Cell, centre: SIMD3<Double>, radius: Double) {
+        (.canyon, cell, topCentre(cell, snapshot) + SIMD3(0, 0, canyonLift + glowLift), canyonHalf * snapshot.fitScale)
+    }
+
+    /// The shell key of every glowing element (``glowItems(_:)``), in its order (feature 526): `outlet(i)` for the
+    /// i-th outlet, `pool(c)` for a glowing pool on c, `canyon(c)` for a glowing canyon outline on c.
+    static func shellKeys(_ snapshot: Snapshot) -> [ErosionPainterShellKey] {
+        var keys: [ErosionPainterShellKey] = []
+        var outlet: Int = 0
+        for item in glowItems(snapshot) {
+            switch item.kind {
+            case .outlet:
+                keys.append(.outlet(outlet))
+                outlet += 1
+            case .pool:
+                keys.append(.pool(item.cell))
+            case .canyon:
+                keys.append(.canyon(item.cell))
+            }
+        }
+        return keys
+    }
+
+    /// The glow shells drawn with `levels` (feature 526), each with its level 0 … 1: today's glowing elements in
+    /// ``glowItems(_:)`` order at their level (``shellLevel(_:today:_:)``: their entry in `levels`, else 1), then the
+    /// fading pools and then the fading canyon outlines — keys `levels` holds whose element does not glow today, on a
+    /// board cell — each in ascending (row, column) at its entry's level; a shell at level 0 or below is left out.
+    /// An outlet key the level lacks is ignored (every outlet of the level glows today). Nil `levels` gives today's
+    /// items, each at level 1.
+    static func shellItems(_ snapshot: Snapshot, _ levels: [ErosionPainterShellKey: Double]?)
+        -> [(kind: ErosionPainterGlowKind, centre: SIMD3<Double>, radius: Double, level: Double)] {
+        var result: [(kind: ErosionPainterGlowKind, centre: SIMD3<Double>, radius: Double, level: Double)] = []
+        let items = glowItems(snapshot)
+        let keys: [ErosionPainterShellKey] = shellKeys(snapshot)
+        for index in items.indices {
+            let level: Double = shellLevel(keys[index], today: true, levels)
+            guard level > 0 else { continue }
+            result.append((items[index].kind, items[index].centre, items[index].radius, level))
+        }
+        guard let given = levels else { return result }
+        let today: Set<ErosionPainterShellKey> = Set(keys)
+        var pools: [Cell] = []
+        var canyons: [Cell] = []
+        for key in given.keys where !today.contains(key) {
+            switch key {
+            case .outlet:
+                continue
+            case .pool(let cell):
+                if snapshot.shownHeight(cell) != nil { pools.append(cell) }
+            case .canyon(let cell):
+                if snapshot.shownHeight(cell) != nil { canyons.append(cell) }
+            }
+        }
+        pools.sort()
+        canyons.sort()
+        for cell in pools {
+            let level: Double = shellLevel(.pool(cell), today: false, levels)
+            guard level > 0 else { continue }
+            let item = poolGlowItem(cell, snapshot)
+            result.append((item.kind, item.centre, item.radius, level))
+        }
+        for cell in canyons {
+            let level: Double = shellLevel(.canyon(cell), today: false, levels)
+            guard level > 0 else { continue }
+            let item = canyonGlowItem(cell, snapshot)
+            result.append((item.kind, item.centre, item.radius, level))
+        }
+        return result
+    }
+
+    /// The level shell `key` is drawn at (feature 526): its level in `levels` clamped to 0 … 1 (non-finite: 0) when
+    /// `levels` holds it, else today's — 1 when the element glows `today`, else 0 (not drawn).
+    static func shellLevel(_ key: ErosionPainterShellKey, today: Bool,
+                           _ levels: [ErosionPainterShellKey: Double]?) -> Double {
+        guard let given = levels?[key] else { return today ? 1 : 0 }
+        return given.isFinite ? min(max(given, 0), 1) : 0
+    }
+
+    /// A shell's a_uv.x (feature 526): the ring `factor` times the shell's `level` (1 keeps the factor exactly).
+    static func shellFactor(_ factor: Double, _ level: Double) -> Double {
+        level == 1 ? factor : min(max(factor * level, 0), 1)
     }
 
     /// The draw calls of a frame at `tier`: the board, and the glow when the tier has shells (2, 2, 1).
@@ -1109,8 +1203,13 @@ public enum ErosionPainterSceneGeometry {
     /// The glow mesh for the glow program at `tier` (see the header's streams): `tier.glowShells` shells k
     /// (outermost first, factor 1 − (k − 1) / shells), each a flat annulus of 12 sides from 0.9 · r to r + 0.06·s · k
     /// around every glowing element (``glowItems(_:)``). Empty at `level-2`.
-    public static func glow(_ snapshot: ErosionPainterSceneSnapshot, tier: ErosionPainterTier) -> Mesh {
-        glowPart(snapshot, tier: tier).mesh
+    ///
+    /// Feature 526 (R02-G23-06) T-R02G2306-004 (FR-R02G2306-004; clarification Q2; research R3): `shells`, the eased
+    /// level of each glow shell (`ErosionPainterLights.shells`), sets each shell's factor as described at
+    /// ``glowPart(_:tier:shells:)``; nil (the default) gives today's mesh bit for bit.
+    public static func glow(_ snapshot: ErosionPainterSceneSnapshot, tier: ErosionPainterTier,
+                            shells: [ErosionPainterShellKey: Double]? = nil) -> Mesh {
+        glowPart(snapshot, tier: tier, shells: shells).mesh
     }
 
     /// The board mesh with fallback colours for the shared unlit renderer: each vertex in its material's palette
@@ -1144,21 +1243,32 @@ public enum ErosionPainterSceneGeometry {
         boardPart(snapshot, tier: ErosionPainterTier.of(2))
     }
 
-    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:)``.
-    public static func glowPart(_ snapshot: ErosionPainterSceneSnapshot,
-                                tier: ErosionPainterTier) -> ErosionPainterColouredMesh {
+    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:shells:)``.
+    ///
+    /// Feature 526 (R02-G23-06) T-R02G2306-004 (FR-R02G2306-004; clarification Q2; research R3): with `shells` (the
+    /// eased level of each glow shell, keyed by ``ErosionPainterShellKey``) every shell's a_uv.x is its ring factor
+    /// 1 − (k − 1) / shells times its level, clamped to 0 … 1 (a non-finite level counts as 0); a shell at level 0 or
+    /// below is not drawn. A key `shells` lacks keeps today's level: 1 for every glowing element. A key `shells` holds
+    /// whose element does not glow today (a pool gone at the shown epoch, a canyon outline of a play no longer won: a
+    /// shell fading out) is drawn at its element's place on the board with its level. Per ring, in order: today's
+    /// glowing elements (``glowItems(_:)``), then the fading pools, then the fading canyon outlines, each in ascending
+    /// (row, column) (``shellItems(_:_:)``). Positions, sides, radii, a_normal and the fallback colours are today's.
+    /// Nil `shells`, or every shell at level 1 with no shell fading, gives today's mesh bit for bit.
+    public static func glowPart(_ snapshot: ErosionPainterSceneSnapshot, tier: ErosionPainterTier,
+                                shells levels: [ErosionPainterShellKey: Double]? = nil)
+        -> ErosionPainterColouredMesh {
         var parts: Parts = Parts()
         let shells: Int = max(tier.glowShells, 0)
         guard shells > 0 else { return parts.built() }
         let s: Double = snapshot.fitScale
-        let items = glowItems(snapshot)
+        let items = shellItems(snapshot, levels)
         do {
             for k in stride(from: shells, through: 1, by: -1) {
                 let factor: Double = 1 - Double(k - 1) / Double(shells)
                 for item in items {
                     try parts.glowBand(centre: item.centre, inner: glowInner * item.radius,
-                                       outer: item.radius + glowGrowth * s * Double(k), factor: factor,
-                                       kind: item.kind)
+                                       outer: item.radius + glowGrowth * s * Double(k),
+                                       factor: shellFactor(factor, item.level), kind: item.kind)
                 }
             }
         } catch {

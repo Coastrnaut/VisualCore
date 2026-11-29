@@ -38,7 +38,7 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
   (flood, ridge, drainage, depth), level and mode changes compare texts, kinds, haptics and triggers exactly;
   showing an epoch plans nothing; equal inputs give equal plans); agent B; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter ErosionPainter`
-- [ ] T-R02G2306-004 [P] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterLights.swift` ("glow 0.7
+- [X] T-R02G2306-004 [P] [US2] [US3] [US4] Create `Packages/ExperiencesRound02/ErosionPainter/Core/Presentation/ErosionPainterLights.swift` ("glow 0.7 — Verified 2026-11-28: run-check R02-G23-06/host-3 exit=0 (237 Swift Testing tests in 21 suites, 37 XCTest; lights within 3 half-range crossings/s and >= 0.4 s fades under Reduce Flashing; sound recipes pure and valid for all 100 levels; nil shell levels give today's glow mesh)
   playing / 1 won / 0.35 failed (only once the run failed); won 1 once won, else 0; a shell 1 when its element glows at
   the drawn shown epoch or the level is won, else 0", shells keyed by `ErosionPainterShellKey` (outlet i,
   the pool at cell c, the canyon outline at cell c), eased linearly over 0.15 s, 0.45 s under Reduce Flashing, a started fade finishing before turning
