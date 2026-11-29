@@ -19,6 +19,30 @@
 // (0.98, 0.02), class `dark` (both quarry colours have Rec. 709 luma below 40 of 255 and nothing is drawn above
 // z = 2.1, inside the camera's fitted margin). Modelled on `ErosionPainterPresenter` (feature 523, as recorded at
 // R02-G23-03).
+// Feature 534 (R02-G24-04) T-R02G2404-006 (FR-R02G2404-001 … 006, 008, 009, 011, 012, 013, 014; clarifications
+// Q1–Q5): a canvas touch goes through the presenter's `CrystalQuarryGestureController` with the drawn snapshot, the
+// view size in points and the presenter's view orbit (`pointer(_:viewSize:port:)`, reached through the shell's
+// `handlePointer`). The presenter owns the presentation state (the previewed kernel actions, the inspected cell and the
+// orbit) and applies it through the adapter: a copy of the host's core gets `setPreview` (the kernel's own preview,
+// `CrystalQuarryPlay.apply` on a copy of the play) or `clearPreview`, `inspect` and `setOrbit` (or `resetView`), and
+// every frame draws the lift copy's snapshot carrying that copy's preview, inspection and orbit, so the drawn snapshot
+// has the ghost fractures and lifts, the inspection ring and the orbit, and the scene draws with
+// `snapshot.orbit.camera(aspect:)`, the camera the picker reads. The copy never reaches the host: the host's core, its
+// digest and its save do not change. A stroke sends `plane.select [index]` (when the plane changes) and `cell.split
+// [column, row]`, a tap or press on a loose piece one `cell.lift` or `cell.unlift [column, row]` (each through
+// ``send(_:_:port:)``, dropping the preview); a tap on a gem, on bedrock or on any cell outside playing inspects it
+// (the description gives the kernel's cell words) and a second tap clears; two fingers orbit; a double tap on empty
+// space or "Reset view" returns to the authored view; "Inspect at cursor" inspects the panel's cursor cell and
+// "Inspect: none" clears. A gesture that does nothing for a stated reason (the play not running, bedrock, a stroke off
+// the slab, ambiguous or without a plane, a refused stroke) says it in the mirror's message and the description (the
+// controller's texts verbatim). A preview is named in words (the split's cost and energy, the seams it crosses, the
+// progress of the changed plan and its verdict, or the refusal with its reason code), so no ghost is carried by hue
+// alone. Every refusal — an action the kernel refused after it was sent, or a stroke the change rule refuses at release
+// — is shown and kept in the refusal log with its bare reason code and the level number (at most 64 entries, on the
+// device only). An opening, `level.next`, reset or restore (a new level number, or records that no longer extend the
+// followed ones) returns the preview, the inspection and the orbit to their defaults, as the adapter does. The gesture
+// state, the preview, the inspected cell and the orbit are exposed for diagnostics. The probes, the tiers, the lift
+// copy and the fallback are unchanged. Modelled on `ErosionPainterPresenter` (feature 524, T-R02G2304-006).
 #if os(iOS)
 import CrystalQuarryCore
 import Foundation
@@ -27,6 +51,7 @@ import VisualCoreExperience
 import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreScenes
 
 /// What the controls show: the latest state the presenter described and the panel's selection (the cell cursor).
 @MainActor
@@ -58,6 +83,15 @@ final class CrystalQuarryMirror {
     var column: Int = 0
     /// The cursor's row (the panel's selection; clamped to the lattice when read).
     var row: Int = 0
+    /// The kernel actions a stroke or press previews, if any (feature 534; presentation only).
+    var preview: [CrystalQuarryAction]?
+    /// The preview in words: the split's record, the changed plan's progress and verdict, or the refusal; nil without
+    /// a preview (feature 534).
+    var previewLabel: String?
+    /// The inspected cell, if any (feature 534; presentation only).
+    var inspectedCell: CrystalQuarryCell?
+    /// Whether the camera is turned away from the authored view (feature 534; presentation only).
+    var orbited: Bool = false
 
     /// The lattice width of the followed play (1 while no play is followed).
     var latticeWidth: Int { max(play?.level.width ?? 1, 1) }
@@ -121,6 +155,86 @@ final class CrystalQuarryMirror {
         return parts.isEmpty ? "no splits and no lifts planned" : parts.joined(separator: "; ")
     }
 
+    /// The inspected cell in words (the kernel's cell description for the current plan and report), or nil without an
+    /// inspection (feature 534).
+    var inspectedLabel: String? {
+        guard let cell = inspectedCell, let play else { return nil }
+        return play.level.cellDescription(cell, plan: play.plan, report: play.report)
+    }
+
+    /// The preview, the inspection and the orbit flag back to their defaults (a new play; feature 534).
+    func clearPresentation() {
+        preview = nil
+        previewLabel = nil
+        inspectedCell = nil
+        orbited = false
+    }
+
+    /// How many of `actions` spend an action (a split or a lift; feature 534).
+    static func spent(_ actions: [CrystalQuarryAction]) -> Int {
+        var count: Int = 0
+        for action in actions {
+            switch action {
+            case .split, .lift: count += 1
+            default: break
+            }
+        }
+        return count
+    }
+
+    /// A preview in words (feature 534, clarifications Q2, Q3): "Preview refused (" + the reason code (and the change
+    /// rule's reason) + "): " and the refusal in words; or "Preview: " and, for a split, the kernel's step description
+    /// (its cost of the energy left) and the seams it crosses (critical ones named), then the changed plan's progress
+    /// (targets exposed, seams exposed, pieces supported, energy left, `actionsLeft` actions left) and its verdict.
+    static func previewText(_ preview: CrystalQuarryPreview, level: CrystalQuarryLevel, actionsLeft: Int) -> String {
+        if let refusal = preview.refusal {
+            var code: String = refusal.reasonCode
+            if case .action(let reason) = refusal { code += ": " + reason }
+            return "Preview refused (" + code + "): " + refusalText(code: refusal.reasonCode)
+        }
+        guard let report = preview.report else { return "Preview: nothing to judge" }
+        var parts: [String] = []
+        if let step = preview.step {
+            parts.append(level.stepDescription(step))
+            var crossed: [String] = []
+            for seam in step.crossedSeams { crossed.append(level.seamDescription(seam)) }
+            parts.append(crossed.isEmpty ? "crossing no seam" : "crossing " + crossed.joined(separator: ", "))
+        }
+        parts.append(level.progressDescription(report: report, actionsLeft: max(actionsLeft, 0)))
+        if let failure = report.failure {
+            parts.append("the commit would fail: " + level.failureDescription(failure))
+        } else {
+            parts.append("the commit would expose every target gem")
+        }
+        return "Preview: " + parts.joined(separator: "; ")
+    }
+
+    /// A refused action's code without the engine's `action.rule.` prefix (the refusal log keeps bare codes).
+    static func bareCode(_ code: String) -> String {
+        code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
+    }
+
+    /// The panel's sentence for a refused action of reason code `code` (the sentence of feature 533's panel).
+    static func refusalMessage(code: String) -> String {
+        "That change was refused: \(refusalText(code: code))."
+    }
+
+    /// The opening of the gesture controller's explanation of a refused stroke
+    /// (`CrystalQuarryGestureController.refusalReason(_:)`), followed by the reason code.
+    static let strokeRefusalPrefix: String = "The stroke cannot split here ("
+
+    /// The bare reason code of a refused stroke's explanation (the text after ``strokeRefusalPrefix`` up to ":" or
+    /// ")"), or nil for any other explanation (feature 534).
+    static func strokeRefusalCode(_ reason: String) -> String? {
+        guard reason.hasPrefix(strokeRefusalPrefix) else { return nil }
+        var code: String = ""
+        for character in reason.dropFirst(strokeRefusalPrefix.count) {
+            if character == ":" || character == ")" { break }
+            code.append(character)
+        }
+        return code.isEmpty ? nil : code
+    }
+
     /// A failure in words, naming what the kernel's reason names (the level's failure description, first letter in
     /// upper case, with a full stop); nil without a failure.
     static func failureText(_ failure: CrystalQuarryFailure?, level: CrystalQuarryLevel) -> String? {
@@ -164,6 +278,18 @@ struct CrystalQuarryTierChange: Equatable {
     let reason: String
 }
 
+/// One entry of the refusal log (feature 534): the bare reason code of a refused action or stroke and the level it was
+/// refused on. Kept on the device only.
+struct CrystalQuarryRefusalEntry: Equatable {
+    /// The bare reason code (`r02-g24.action`, `r02-g24.budget`, `r02-g24.stage`, …).
+    let code: String
+    /// The level number (1 … 100) the refusal happened on.
+    let levelNumber: Int
+
+    /// The entry in words: "r02-g24.budget on level 12".
+    var words: String { code + " on level \(levelNumber)" }
+}
+
 /// The presenter of Crystal Quarry.
 @MainActor
 final class CrystalQuarryPresenter: ExperiencePresenter {
@@ -175,6 +301,9 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         + "lift, then commit: every target gem must be exposed, no split may cross a critical seam or run out of "
         + "energy, no lifted piece may carry a critical gem and every remaining piece must stay supported."
 
+    /// The most entries kept in ``refusalLog`` (feature 534).
+    static let refusalLogLimit: Int = 64
+
     /// Whether Reduce Motion is on (the dashes, the sparkle and the dust stand still; a commit's lift shows at once).
     let reduceMotion: Bool
     /// Whether the glow gain and the blaze are capped (Reduce Flashing).
@@ -185,11 +314,43 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
     let scene: CrystalQuarryBoardScene = CrystalQuarryBoardScene()
     /// Every tier change with its reason, oldest first (the tier log, FR-R02G2403-004).
     private(set) var tierLog: [CrystalQuarryTierChange] = []
-    /// The last snapshot drawn (tests and the description).
+    /// The last snapshot drawn (tests, the description and the gestures), with the presentation state applied through
+    /// the adapter (feature 534): the preview, the inspected cell and the orbit.
     private(set) var lastSnapshot: CrystalQuarrySceneSnapshot?
     /// The presenter's copy of the core, kept while the level and the play stay the same, that carries the lift
     /// state (the commit's presentation time) across frames (see the file header).
     private var liftCore: CrystalQuarryExperienceCore?
+    /// The gesture controller (feature 534): strokes, piece taps and presses, gem and bedrock taps, double taps and
+    /// orbits.
+    private(set) var gestures: CrystalQuarryGestureController = CrystalQuarryGestureController()
+    /// The camera's orbit, clamped (feature 534; presentation only; passed with every pointer event).
+    private(set) var orbit: CrystalQuarryViewOrbit = .authored
+    /// The refused actions and strokes with their bare code and level number, oldest first, at most
+    /// ``refusalLogLimit`` (feature 534; on the device only).
+    private(set) var refusalLog: [CrystalQuarryRefusalEntry] = []
+    /// The host's core last drawn or described (without presentation state; feature 534).
+    private var lastCore: CrystalQuarryExperienceCore?
+    /// The presentation time of the last frame drawn, seconds (feature 534: a refreshed snapshot keeps it).
+    private var lastTime: Double = 0
+    /// The level number of the play last followed (feature 534: a new one is a new play).
+    private var followedLevel: Int?
+
+    /// What a presented core depends on (feature 534): the host's core (its `==` compares the level and the play) and
+    /// the presentation state.
+    private struct PresentationKey: Equatable {
+        /// The host's core.
+        let core: CrystalQuarryExperienceCore
+        /// The previewed kernel actions.
+        let preview: [CrystalQuarryAction]?
+        /// The inspected cell.
+        let inspected: CrystalQuarryCell?
+        /// The orbit.
+        let orbit: CrystalQuarryViewOrbit
+    }
+
+    /// The last presented core with its key (feature 534): the preview's kernel apply runs once per change, not per
+    /// frame.
+    private var presentedCache: (key: PresentationKey, core: CrystalQuarryExperienceCore)?
 
     /// The frame probes' points (fractions of the view, origin top left): the upper left and upper right corners.
     static let probePoints: [(name: String, x: Double, y: Double)] = [
@@ -235,12 +396,99 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         scene.resize(context)
     }
 
-    /// Follows `core`'s play in the mirror when it changed.
+    /// Follows `core`'s play in the mirror when it changed. A new play (an opening, `level.next`, reset or restore:
+    /// another level number, or records that do not extend the followed ones) returns the preview, the inspection and
+    /// the orbit to their defaults (feature 534), as the adapter's own reset does.
     private func follow(_ core: CrystalQuarryExperienceCore) {
-        if mirror.play != core.play || mirror.levelNumber != core.levelNumber {
-            mirror.levelNumber = core.levelNumber
-            mirror.follow(core.play)
+        lastCore = core
+        let previous: CrystalQuarryPlay? = mirror.play
+        let changed: Bool = previous != core.play || mirror.levelNumber != core.levelNumber
+            || followedLevel != core.levelNumber
+        guard changed else { return }
+        let fresh: Bool = Self.isNewPlay(previous, core.play, followedLevel: followedLevel,
+                                         levelNumber: core.levelNumber)
+        followedLevel = core.levelNumber
+        mirror.levelNumber = core.levelNumber
+        mirror.follow(core.play)
+        if fresh { clearPresentation() }
+    }
+
+    /// Whether `next` (of level `levelNumber`) is a new play after `previous` (of level `followedLevel`): no play was
+    /// followed, the level number changed, or `next`'s records do not extend `previous`'s (a reset or a restore; the
+    /// records are append-only, undo and redo included).
+    static func isNewPlay(_ previous: CrystalQuarryPlay?, _ next: CrystalQuarryPlay, followedLevel: Int?,
+                          levelNumber: Int) -> Bool {
+        guard let previous, followedLevel == levelNumber else { return true }
+        let old: [CrystalQuarryRecord] = previous.records
+        let new: [CrystalQuarryRecord] = next.records
+        guard new.count >= old.count else { return true }
+        return !new.starts(with: old)
+    }
+
+    /// Returns the preview, the inspection and the orbit to their defaults and cancels a gesture in progress (feature
+    /// 534: a new play).
+    private func clearPresentation() {
+        mirror.clearPresentation()
+        if gestures.state != .idle { gestures.cancel() }
+        orbit = .authored
+        refresh()
+    }
+
+    /// `core` with the presentation state applied through the adapter (feature 534): `setPreview` (the kernel's own
+    /// preview of the actions) or `clearPreview`, `inspect` (none off the lattice) and `setOrbit` (clamped) or
+    /// `resetView`. A copy: the host's core, its digest and its save do not change. Cached while nothing it reads
+    /// changes.
+    private func presented(_ core: CrystalQuarryExperienceCore) -> CrystalQuarryExperienceCore {
+        let key: PresentationKey = PresentationKey(core: core, preview: mirror.preview, inspected: mirror.inspectedCell,
+                                                   orbit: orbit)
+        if let cached = presentedCache, cached.key == key { return cached.core }
+        var copy: CrystalQuarryExperienceCore = core
+        if let actions = mirror.preview {
+            copy.setPreview(actions)
+        } else {
+            copy.clearPreview()
         }
+        copy.inspect(mirror.inspectedCell)
+        if orbit.isAuthored {
+            copy.resetView()
+        } else {
+            copy.setOrbit(orbit)
+        }
+        presentedCache = (key: key, core: copy)
+        return copy
+    }
+
+    /// `snapshot` (of the lift copy, the same level and play) with the presentation state of `shown` (feature 534).
+    private static func decorated(_ snapshot: CrystalQuarrySceneSnapshot,
+                                  _ shown: CrystalQuarryExperienceCore) -> CrystalQuarrySceneSnapshot {
+        snapshot.previewing(shown.previewed).inspecting(shown.inspected).orbiting(shown.orbit)
+    }
+
+    /// Takes what the adapter made of the presentation state into the presenter and the mirror (feature 534): the
+    /// inspection (none off the lattice), the orbit (clamped) and the preview in words.
+    private func absorb(_ shown: CrystalQuarryExperienceCore) {
+        if mirror.inspectedCell != shown.inspected { mirror.inspectedCell = shown.inspected }
+        if orbit != shown.orbit { orbit = shown.orbit }
+        let orbited: Bool = !orbit.isAuthored
+        if mirror.orbited != orbited { mirror.orbited = orbited }
+        var label: String?
+        if let preview = shown.previewed {
+            let left: Int = shown.play.actionsLeft - CrystalQuarryMirror.spent(preview.actions)
+            label = CrystalQuarryMirror.previewText(preview, level: shown.play.level, actionsLeft: left)
+        }
+        if mirror.previewLabel != label { mirror.previewLabel = label }
+    }
+
+    /// Re-applies the presentation state to the last core seen, so tests, the description and the next gesture read
+    /// it (feature 534). The last snapshot is replaced only once a frame was drawn (the probes and the gestures wait
+    /// for the first frame); it keeps the last frame's time and the lift copy's lift fraction.
+    private func refresh() {
+        guard let base = lastCore else { return }
+        let shown: CrystalQuarryExperienceCore = presented(base)
+        absorb(shown)
+        guard lastSnapshot != nil else { return }
+        let lift: CrystalQuarryExperienceCore = liftCopy(of: base)
+        lastSnapshot = Self.decorated(lift.snapshot(time: lastTime, reduceMotion: reduceMotion), shown)
     }
 
     /// The presenter's lift copy of `core`: the kept copy while its level number and play equal `core`'s, else
@@ -250,7 +498,8 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         return core
     }
 
-    /// Draws `core` at host tier `tier`, logging tier changes; notes the frame on the lift copy (see the header).
+    /// Draws `core` at host tier `tier`, logging tier changes; notes the frame on the lift copy (see the header). The
+    /// drawn snapshot carries the presentation state (feature 534): the preview, the inspected cell and the orbit.
     func draw(_ core: CrystalQuarryExperienceCore, tier: Int, context: RenderContext, frame: FrameInfo) throws {
         let drawn: CrystalQuarryTier = CrystalQuarryTier.of(tier)
         if tierLog.last?.tier != drawn.index {
@@ -259,8 +508,12 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         }
         follow(core)
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
+        lastTime = time
+        let shown: CrystalQuarryExperienceCore = presented(core)
+        absorb(shown)
         var lift: CrystalQuarryExperienceCore = liftCopy(of: core)
-        let snapshot: CrystalQuarrySceneSnapshot = lift.snapshot(time: time, reduceMotion: reduceMotion)
+        let snapshot: CrystalQuarrySceneSnapshot =
+            Self.decorated(lift.snapshot(time: time, reduceMotion: reduceMotion), shown)
         lift.noteShown(time: time)
         liftCore = lift
         lastSnapshot = snapshot
@@ -293,11 +546,13 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         return probes
     }
 
-    /// The state in words; also refreshes the mirror.
+    /// The state in words; also refreshes the mirror. Since feature 534 it ends with the preview in words, the
+    /// inspected cell's words ("Inspected " and the kernel's cell description) and the last explanation or refusal.
     func describe(_ core: CrystalQuarryExperienceCore) -> String {
         let play: CrystalQuarryPlay = core.play
         let level: CrystalQuarryLevel = play.level
         follow(core)
+        refresh()
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
@@ -330,12 +585,140 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
             mirror.status = planned ? "Planning" : "Ready"
             mirror.failureText = nil
         }
+        var extras: [String] = []
+        if let preview = mirror.previewLabel { extras.append(preview) }
+        if let inspected = mirror.inspectedLabel { extras.append("Inspected " + inspected) }
+        if let message = mirror.message { extras.append(message) }
+        for extra in extras {
+            if !text.hasSuffix(" ") { text += " " }
+            text += extra.hasSuffix(".") ? extra : extra + "."
+        }
         return text
     }
 
-    /// The control panel.
+    /// The control panel: every kernel control sends through ``send(_:_:port:)`` (refusals shown and logged); "Inspect
+    /// at cursor", "Inspect: none" and "Reset view" reach the presenter (feature 534).
     func makeControls(_ port: ExperienceActionPort) -> AnyView {
-        AnyView(CrystalQuarryControls(port: port, mirror: mirror))
+        AnyView(CrystalQuarryControls(port: port, mirror: mirror,
+                                      sendAction: { [weak self] (control: String, values: [Double]) in
+                                          self?.send(control, values, port: port)
+                                      },
+                                      inspectAtCursor: { [weak self] in
+                                          self?.inspectAtCursor()
+                                      },
+                                      inspect: { [weak self] (cell: CrystalQuarryCell?) in
+                                          self?.inspect(cell)
+                                      },
+                                      resetView: { [weak self] in
+                                          self?.resetView()
+                                      }))
+    }
+
+    // MARK: Gestures and presentation (feature 534)
+
+    /// The gesture controller's state (diagnostics, FR-R02G2404-013).
+    var gestureState: CrystalQuarryGestureController.State { gestures.state }
+
+    /// The previewed kernel actions, if any (diagnostics).
+    var previewChange: [CrystalQuarryAction]? { mirror.preview }
+
+    /// The preview drawn, with the kernel's judgement, if any (diagnostics).
+    var preview: CrystalQuarryPreview? { lastSnapshot?.preview }
+
+    /// The inspected cell, if any (diagnostics).
+    var inspectedCell: CrystalQuarryCell? { mirror.inspectedCell }
+
+    /// The canvas gestures select planes, split pieces and lift or unlift them; the preview, the inspection and the
+    /// orbit are presentation state.
+    var gestureActions: Set<String> { ["plane.select", "cell.split", "cell.lift", "cell.unlift"] }
+
+    /// The native controls send every declared control.
+    var nativeActions: Set<String> { Set(Core.actionIDs) }
+
+    /// Routes a canvas touch through the gesture controller with the drawn snapshot, the view size in points and the
+    /// orbit, and applies what it returns, in order: a kernel action through ``send(_:_:port:)`` (one each; the preview
+    /// is dropped), an inspection, a preview (judged by the adapter and drawn), an orbit, a reset view and an
+    /// explanation to the mirror's message (a refused stroke's code also to the refusal log). A finished, orbiting or
+    /// cancelled gesture leaves no preview. Nothing happens before the first frame is drawn.
+    func pointer(_ event: PointerEvent, viewSize: Vec2, port: ExperienceActionPort) {
+        guard let drawn = lastSnapshot else { return }
+        let actions: [CrystalQuarryGestureAction] = gestures.handle(event, viewSize: viewSize, snapshot: drawn,
+                                                                    orbit: orbit)
+        for action in actions { apply(action, port: port) }
+        let state: CrystalQuarryGestureController.State = gestures.state
+        if state == .idle || state == .orbiting || state == .cancelled { mirror.preview = nil }
+        refresh()
+    }
+
+    /// Applies one gesture action (see ``pointer(_:viewSize:port:)``).
+    private func apply(_ action: CrystalQuarryGestureAction, port: ExperienceActionPort) {
+        switch action {
+        case let .send(control, values):
+            mirror.preview = nil
+            send(control, values, port: port)
+        case let .inspect(cell):
+            mirror.inspectedCell = cell
+        case let .preview(actions):
+            mirror.preview = actions
+        case .clearPreview:
+            mirror.preview = nil
+        case let .orbit(turned):
+            orbit = turned.clamped()
+        case .resetView:
+            orbit = .authored
+        case let .explain(reason):
+            mirror.message = reason
+            if let code = CrystalQuarryMirror.strokeRefusalCode(reason) { log(code) }
+        }
+    }
+
+    /// Cancels the touches in progress (suspension): nothing is sent and the preview disappears.
+    func cancelPointers() {
+        gestures.cancel()
+        mirror.preview = nil
+        refresh()
+    }
+
+    /// "Inspect at cursor": inspects the panel's cursor cell (presentation only, nothing is sent).
+    func inspectAtCursor() {
+        inspect(mirror.cursor)
+    }
+
+    /// Inspects `cell`, or clears the inspection with nil ("Inspect: none") or a cell off the lattice (presentation
+    /// only).
+    func inspect(_ cell: CrystalQuarryCell?) {
+        mirror.inspectedCell = cell
+        refresh()
+    }
+
+    /// Returns the camera to the authored view ("Reset view"; presentation only).
+    func resetView() {
+        orbit = .authored
+        refresh()
+    }
+
+    /// Keeps the bare `code` with the current level number in ``refusalLog`` (at most ``refusalLogLimit`` entries).
+    private func log(_ code: String) {
+        let level: Int = lastCore?.levelNumber ?? mirror.levelNumber
+        refusalLog.append(CrystalQuarryRefusalEntry(code: CrystalQuarryMirror.bareCode(code), levelNumber: level))
+        if refusalLog.count > Self.refusalLogLimit {
+            refusalLog.removeFirst(refusalLog.count - Self.refusalLogLimit)
+        }
+    }
+
+    /// Sends `control` with `values`, shows a refusal in words in the panel and logs its bare code with the level
+    /// number; an accepted action leaves no message.
+    @discardableResult
+    func send(_ control: String, _ values: [Double], port: ExperienceActionPort) -> ActionResult {
+        // Cleared first, so the description the shell takes after an accepted action carries no stale message.
+        mirror.message = nil
+        let result: ActionResult = port.send(control, values)
+        if !result.isAccepted {
+            mirror.message = CrystalQuarryMirror.refusalMessage(code: result.code)
+            log(result.code)
+        }
+        refresh()
+        return result
     }
 }
 #endif

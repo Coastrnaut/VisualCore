@@ -13,6 +13,14 @@
 // refused action in words, so no information is carried by colour alone. Touching the slab, hints and full
 // accessibility come in later features of R02-G24. Modelled on `ErosionPainterControls` (feature 523, as recorded at
 // R02-G23-03).
+// Feature 534 (R02-G24-04) T-R02G2404-006 (FR-R02G2404-005, 008, 011, 013; clarifications Q3–Q5): every kernel control
+// sends through the presenter (so refusals are shown and logged with their reason code and the level number) and every
+// row is kept. The panel gains "Inspect at cursor" (the cursor's cell ringed and described in words; presentation
+// only), "Inspect: none" (clears the inspection) with the inspected cell's words, and "Reset view" (the authored
+// camera, presentation only; its value "authored" or "orbited"), each a plain button (never a segmented picker, which
+// interface tests cannot tap), and the preview in words (the split's record, the changed plan's progress and verdict,
+// or the refusal), so no preview or inspection is carried by colour alone. Modelled on `ErosionPainterControls`
+// (feature 524, T-R02G2304-006).
 #if os(iOS)
 import CrystalQuarryCore
 import SwiftUI
@@ -24,6 +32,23 @@ struct CrystalQuarryControls: View {
     let port: ExperienceActionPort
     /// What the panel shows (and the panel's selection).
     @Bindable var mirror: CrystalQuarryMirror
+    /// Sends a kernel control with its values through the presenter (feature 534: refusals shown and logged).
+    let sendAction: (String, [Double]) -> Void
+    /// Inspects the cursor's cell through the presenter (feature 534; presentation only).
+    let inspectAtCursor: () -> Void
+    /// Inspects a cell, or clears the inspection with nil, through the presenter (feature 534; presentation only).
+    let inspect: (CrystalQuarryCell?) -> Void
+    /// Returns the camera to the authored view through the presenter (feature 534; presentation only).
+    let resetView: () -> Void
+
+    /// The accessibility identifier names of the panel's elements (each prefixed by the experience's prefix), as
+    /// built: the interface tests find the controls by these names.
+    static let identifierNames: [String] = [
+        "actions", "status", "tutorial", "failure", "progress", "plan", "message", "preview", "column-minus",
+        "column-plus", "row-minus", "row-plus", "cell", "inspect-cursor", "inspect-none", "inspect-detail",
+        "plane-minus", "plane-plus", "rotate", "plane", "split", "unsplit", "lift", "unlift", "commit", "undo", "redo",
+        "next-level", "reset-view",
+    ]
 
     /// The panel.
     var body: some View {
@@ -31,9 +56,11 @@ struct CrystalQuarryControls: View {
             VStack(alignment: .leading, spacing: 8) {
                 header
                 cursorRow
+                inspectRow
                 planeRow
                 planRow
                 playRow
+                viewRow
             }
             .padding()
         }
@@ -63,6 +90,39 @@ struct CrystalQuarryControls: View {
             Text(message).font(.footnote)
                 .accessibilityIdentifier(port.identifier("message"))
         }
+        if let preview = mirror.previewLabel {
+            Text(preview).font(.footnote)
+                .accessibilityIdentifier(port.identifier("preview"))
+        }
+    }
+
+    /// Inspect the cursor's cell or clear the inspection (feature 534; presentation only), with the inspected cell in
+    /// words.
+    @ViewBuilder private var inspectRow: some View {
+        HStack(spacing: 16) {
+            Button("Inspect at cursor") { inspectAtCursor() }
+                .accessibilityLabel("Inspect the cursor's cell")
+                .accessibilityValue(mirror.cellLabel)
+                .accessibilityIdentifier(port.identifier("inspect-cursor"))
+            Button("Inspect: none") { inspect(nil) }
+                .accessibilityLabel("Clear the inspection")
+                .accessibilityValue(mirror.inspectedLabel ?? "none")
+                .accessibilityIdentifier(port.identifier("inspect-none"))
+        }
+        if let words = mirror.inspectedLabel {
+            Text("Inspected " + words).font(.footnote)
+                .accessibilityLabel("Inspected cell")
+                .accessibilityValue(words)
+                .accessibilityIdentifier(port.identifier("inspect-detail"))
+        }
+    }
+
+    /// Return the camera to the authored view (feature 534; presentation only).
+    @ViewBuilder private var viewRow: some View {
+        Button("Reset view") { resetView() }
+            .accessibilityLabel("Return the camera to the authored view")
+            .accessibilityValue(mirror.orbited ? "orbited" : "authored")
+            .accessibilityIdentifier(port.identifier("reset-view"))
     }
 
     /// Move the cell cursor by a column or a row.
@@ -157,11 +217,10 @@ struct CrystalQuarryControls: View {
     /// The cursor's column and row as action values.
     private var cellValues: [Double] { [Double(mirror.cursorColumn), Double(mirror.cursorRow)] }
 
-    /// Sends `control` and shows a refusal in words.
+    /// Sends `control` through the presenter, which shows a refusal in words and logs its code with the level number
+    /// (feature 534).
     private func send(_ control: String, _ values: [Double] = []) {
-        let result = port.send(control, values)
-        mirror.message = result.isAccepted
-            ? nil : "That change was refused: \(CrystalQuarryMirror.refusalText(code: result.code))."
+        sendAction(control, values)
     }
 }
 #endif

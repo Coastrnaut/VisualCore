@@ -51,7 +51,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
 
 - [X] T-R02G2404-005 [US5] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPanelWinTests.swift` — Verified 2026-11-29: run-check R02-G24-04/host-4 exit=0 (all 100 certified witnesses won through panel actions within budget in 10 groups, plane chosen by Plane -/+ on odd levels and Rotate then Plane on even levels; undo/redo digests on levels 1, 50, 100)
   (all 100 certified witnesses won through panel actions within their budgets, 10 tests of 10 levels); `--name host-4`
-- [ ] T-R02G2404-006 [US1] [US5] Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift`,
+- [X] T-R02G2404-006 [US1] [US5] Edit `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarryPresenter.swift`, — Verified 2026-11-29: run-check R02-G24-04/sim-27 exit=0 (41 CrystalQuarryExperienceTests on iOS 27.2 incl. 12 gesture wiring cases: stroke split, refused stroke explained and logged, tap lift and unlift, gem inspect, press preview and release, orbit and double-tap reset, finished play, Inspect at cursor, Inspect: none, Reset view, refused budget tap logged with code and level)
   `CrystalQuarryBoardScene.swift`, `CrystalQuarryControls.swift` (pointer routing through the controller, buttons
   Inspect at cursor, Inspect: none and Reset view, ghosts and inspection drawn, refusals logged with reason code and
   level id) and create `Packages/ExperiencesRound02/CrystalQuarry/ExperienceTests/CrystalQuarryGestureWiringTests.swift`

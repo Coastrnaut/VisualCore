@@ -21,6 +21,13 @@
 // included), keeps the reason and keeps running; nothing here can reach the kernel. A zero-sized drawable is cleared
 // and nothing else is drawn. A memory warning (`release()`) drops every GPU object and the meshes; the next frame
 // rebuilds them. Modelled on `ErosionPainterBoardScene` (feature 523, as recorded at R02-G23-03).
+// Feature 534 (R02-G24-04) T-R02G2404-006 (FR-R02G2404-002, 004, 005, 006, 008, 013): the scene draws with the
+// snapshot's view orbit, `snapshot.orbit.camera(aspect:)` (at the authored orbit the fixed camera of R02-G24-03, bit
+// for bit), the camera the picker reads, so drawing and picking agree; the meshes also depend on the snapshot's
+// presentation state (the dashed ghost fractures and ghost lifts of an accepted preview, the inspection ring and the
+// orbit's drawn eye and backdrop, all built by the geometry from the snapshot), so a change of the preview, the
+// inspected cell or the orbit rebuilds them. The orbit last drawn is kept for diagnostics. Modelled on
+// `ErosionPainterBoardScene` (feature 524, T-R02G2304-006).
 #if os(iOS)
 import CrystalQuarryCore
 import Foundation
@@ -48,6 +55,8 @@ final class CrystalQuarryBoardScene {
     private(set) var lastShaderTime: Double = 0
     /// The `u_won` value of the last frame drawn by the shader path (tests).
     private(set) var lastWonLight: Double = 0
+    /// The view orbit of the last frame drawn (feature 534; diagnostics and tests).
+    private(set) var orbit: CrystalQuarryViewOrbit = .authored
 
     /// The glow limit passed normally (no cap below the glow program's highest gain).
     static let standardGlowLimit: Double = CrystalQuarryShaders.maxGlowGain
@@ -88,7 +97,8 @@ final class CrystalQuarryBoardScene {
     }
 
     /// What the meshes depend on: everything of the snapshot that the geometry reads, the tier and the fallback (the
-    /// report follows from the level and the plan).
+    /// report follows from the level and the plan); since feature 534 also the preview, the inspected cell and the
+    /// orbit.
     private struct GeometryKey: Equatable {
         /// The level number.
         let levelNumber: Int
@@ -108,6 +118,12 @@ final class CrystalQuarryBoardScene {
         let tier: Int
         /// Whether the fallback is drawn.
         let fallback: Bool
+        /// The previewed actions and the kernel's judgement (feature 534: the ghost fractures and lifts).
+        let preview: CrystalQuarryPreview?
+        /// The inspected cell (feature 534: the inspection ring).
+        let inspected: CrystalQuarryCell?
+        /// The view orbit (feature 534: the drawn eye and the backdrop facing it).
+        let orbit: CrystalQuarryViewOrbit
     }
 
     /// The registry the GPU objects are made in.
@@ -129,8 +145,8 @@ final class CrystalQuarryBoardScene {
         resize(context)
     }
 
-    /// Records the new aspect; the camera follows on the next draw. The meshes face the authored eye, so they are
-    /// rebuilt only when the aspect really changed.
+    /// Records the new aspect; the camera follows on the next draw. The meshes face the drawn eye of the snapshot's
+    /// orbit, so they are rebuilt only when the aspect really changed (or the orbit, see the geometry key).
     func resize(_ context: RenderContext) {
         let next: Double = Double(max(1, context.pixelWidth)) / Double(max(1, context.pixelHeight))
         if next != aspect { geometryKey = nil }
@@ -162,7 +178,7 @@ final class CrystalQuarryBoardScene {
     /// The motion passed as `u_motion`: 0 under Reduce Motion, else 1.
     var motion: Double { Self.motion(reduceMotion: reducedMotion) }
 
-    /// Draws `snapshot` at `tier` into `context`'s framebuffer.
+    /// Draws `snapshot` at `tier` into `context`'s framebuffer through the camera of the snapshot's orbit.
     func render(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier, context: RenderContext,
                 frame: FrameInfo) throws {
         GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
@@ -172,7 +188,9 @@ final class CrystalQuarryBoardScene {
         try clear.render(context, frame: frame)
         guard context.pixelWidth > 0, context.pixelHeight > 0 else { return }
         aspect = Double(context.pixelWidth) / Double(context.pixelHeight)
-        let camera: CrystalQuarryCamera = CrystalQuarrySceneGeometry.camera(aspect: aspect)
+        // The snapshot's orbit (feature 534): the camera the picker reads; the authored orbit is R02-G24-03's camera.
+        orbit = snapshot.orbit
+        let camera: CrystalQuarryCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
         if next != geometryKey { try rebuild(snapshot, tier: tier) }
         geometryKey = key(snapshot, tier: tier)
@@ -195,7 +213,8 @@ final class CrystalQuarryBoardScene {
     private func key(_ s: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier) -> GeometryKey {
         GeometryKey(levelNumber: s.levelNumber, plan: s.plan, selected: s.selected, stage: s.stage,
                     failure: s.failure, actionsLeft: s.actionsLeft, lift: CrystalQuarrySceneGeometry.lift(s),
-                    tier: tier.index, fallback: fallbackReason != nil)
+                    tier: tier.index, fallback: fallbackReason != nil, preview: s.preview, inspected: s.inspected,
+                    orbit: s.orbit)
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the two programs, or the unlit fallback.
