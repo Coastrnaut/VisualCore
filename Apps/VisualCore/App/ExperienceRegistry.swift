@@ -157,11 +157,14 @@ enum ExperienceRegistry {
     /// gate moves its registration from here to `all`.
     static let candidates: [ExperienceRegistration] = [crystalQuarry].compactMap { $0 }
 
-    /// R02-G24 Crystal Quarry (feature 533, R02-G24-03): a candidate until X-R02-G24. Snapshot schema 1, so no
-    /// earlier example is stored yet.
+    /// R02-G24 Crystal Quarry (feature 533, R02-G24-03): a candidate until X-R02-G24. Snapshot schema 3 since
+    /// feature 537 (R02-G24-07); its schema-1 and schema-2 examples are registered since feature 539 (R02-G24-09).
     fileprivate static var crystalQuarry: ExperienceRegistration? {
         guard let id = CrystalQuarryExperience.id else { return nil }
-        var registration = ExperienceRegistration(id: id, core: CrystalQuarryExperienceCore.self) { launch in
+        let examples = [CrystalQuarryExperienceCore.schemaOneExample(),
+                        CrystalQuarryExperienceCore.schemaTwoExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: CrystalQuarryExperienceCore.self,
+                                                  examples: examples) { launch in
             let system = SystemAccessibilityObserver.systemValues()
             return CrystalQuarryExperience.make(
                 id: id, storage: launch.storage,

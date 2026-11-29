@@ -16,7 +16,7 @@ reference change. Prerequisites: R02-G24-04 … R02-G24-08 recorded.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2409-002 Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarrySchemaExamples.swift`
+- [X] T-R02G2409-002 Create `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarrySchemaExamples.swift` — Verified 2026-11-29: run-check R02-G24-09/host exit=0: CrystalQuarry filter 315 tests incl. CrystalQuarrySchemaExampleTests 8 (schema 1 and 2 restore through 1→2→3 to level 1 with the rotate and progress kept; digests pinned; other versions nil); ExperienceRegistry examples registered (app build in T-005)
   (contracts/api.md; schema 1 "`{level: 1, records}` of a play of level 1 with one accepted rotate, the selection
   moved to rising plane 3 (planning, not committed, not won)"; schema 2 "campaign mode, the tutorial done, progress
   (frontier 2, level 1 solved with 3 actions spent and 2 stars, one above the certified count of 2), the records of a
