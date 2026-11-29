@@ -85,7 +85,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
 
 ## Phase 4: Story 4 — a registered candidate (P2)
 
-- [ ] T-R02G2403-006 [US4] Registration: `Catalog/registrations.json` (Q5: `r02-g24.crystal-quarry`, tier free, the
+- [X] T-R02G2403-006 [US4] Registration: `Catalog/registrations.json` (Q5: `r02-g24.crystal-quarry`, tier free, the — Verified 2026-11-29: run-checks R02-G24-03/packages, catalog-search, app-unit exit=0 (2026-11-29): r02-g24.crystal-quarry registered (tier free, catalog digest eae8c1a8...01ef, 100 levels), catalog available false (48 available), candidate in the one app, synthetic candidate r02-g25.starlight-surveyors
   five capabilities, quality tiers `level-0` … `level-2`, palette #05070B, #2B2F36, #2BD98B, #FF4F7B, #141821, the
   scenario manifest, no permissions, summary ≤ 300 characters, content facts 100 levels and the catalog digest pinned
   by R02-G24-02 copied in), `build_catalog.py` (catalog `available: false` and VisualCore fixtures), `project.yml` (two

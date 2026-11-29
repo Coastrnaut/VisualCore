@@ -1783,7 +1783,7 @@
       "id": "r02-g24.crystal-quarry",
       "code": "R02-G24",
       "title": "Crystal Quarry",
-      "summary": "Choose fracture paths to reveal a target gem network in rock",
+      "summary": "Choose cleavage planes, plan splits of the rock's chunks and lift loose pieces away, then commit so the slate parts and every target gem opens to the air, without cleaving a critical gem, running out of energy or leaving rock unsupported.",
       "kind": "game",
       "tier": "free",
       "category": "puzzle",
@@ -1792,11 +1792,30 @@
         "terrain-alchemy"
       ],
       "order": 49,
-      "palette": [],
+      "palette": [
+        "#05070B",
+        "#2B2F36",
+        "#2BD98B",
+        "#FF4F7B",
+        "#141821"
+      ],
       "tile_seed": 2683086535,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Split rock to expose a gem network",
+        "Exact whole-number cuts and support",
+        "100 solver-certified levels",
+        "Every action can be undone",
+        "Three quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2"
+      ],
+      "content": {
+        "catalog_sha256": "eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef",
+        "levels": 100
+      },
       "available": false
     },
     {

@@ -1250,6 +1250,34 @@
       "manifest": "Packages/ExperiencesRound02/ErosionPainter/scenario-manifest.json",
       "permissions": [],
       "summary": "Place rain clouds and spillways and raise or lower the mesas, then run the erosion epochs so the water carves the target canyon and drains to the outlets, without flooding the basin or wearing a ridge below its guard."
+    },
+    "r02-g24.crystal-quarry": {
+      "capabilities": [
+        "Split rock to expose a gem network",
+        "Exact whole-number cuts and support",
+        "100 solver-certified levels",
+        "Every action can be undone",
+        "Three quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2"
+      ],
+      "palette": [
+        "#05070B",
+        "#2B2F36",
+        "#2BD98B",
+        "#FF4F7B",
+        "#141821"
+      ],
+      "content": {
+        "catalog_sha256": "eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Choose cleavage planes, plan splits of the rock's chunks and lift loose pieces away, then commit so the slate parts and every target gem opens to the air, without cleaving a critical gem, running out of energy or leaving rock unsupported."
     }
   }
 }

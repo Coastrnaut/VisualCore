@@ -70,6 +70,8 @@ import MyceliumArchitectCore
 import MyceliumArchitectExperience
 import ErosionPainterCore
 import ErosionPainterExperience
+import CrystalQuarryCore
+import CrystalQuarryExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -153,7 +155,26 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [crystalQuarry].compactMap { $0 }
+
+    /// R02-G24 Crystal Quarry (feature 533, R02-G24-03): a candidate until X-R02-G24. Snapshot schema 1, so no
+    /// earlier example is stored yet.
+    fileprivate static var crystalQuarry: ExperienceRegistration? {
+        guard let id = CrystalQuarryExperience.id else { return nil }
+        var registration = ExperienceRegistration(id: id, core: CrystalQuarryExperienceCore.self) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return CrystalQuarryExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Seed 0 opens certified level 1, as for the other round-two puzzles.
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.scenarioManifest = CrystalQuarryExperienceCore.manifest(for: id)
+        #endif
+        return registration
+    }
 
     /// R02-G23 Erosion Painter (features 521–530, R02-G23-01…10): integrated at X-R02-G23 (2026-11-29). Snapshot
     /// schema 3 since feature 527 (R02-G23-07); its schema-1 and schema-2 examples are registered since feature 529

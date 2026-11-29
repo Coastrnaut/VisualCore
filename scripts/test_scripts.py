@@ -1742,7 +1742,10 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     "MyceliumArchitectCore", "MyceliumArchitectExperience",
                                     # Feature 523 (R02-G23-03): Erosion Painter, a registered candidate until
                                     # X-R02-G23.
-                                    "ErosionPainterCore", "ErosionPainterExperience"])
+                                    "ErosionPainterCore", "ErosionPainterExperience",
+                                    # Feature 533 (R02-G24-03): Crystal Quarry, a registered candidate until
+                                    # X-R02-G24.
+                                    "CrystalQuarryCore", "CrystalQuarryExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],

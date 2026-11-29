@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CatalogSearchTests|RealCatalogTests|RegistryReportTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CatalogSearchTests|RealCatalogTests|RegistryReportTests'",
+  "elapsed_seconds": 4.204,
+  "exit_code": 0,
+  "finished": "2026-11-29T11:54:09+00:00",
+  "gate": "R02-G24-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-03.catalog-search.log",
+  "log_sha256": "6acd53cb8e2cf9156b0da22573809d6b0bfd34ec886e2f58fc4cba819dd65ed2",
+  "name": "catalog-search",
+  "started": "2026-11-29T11:54:04+00:00",
+  "timed_out": false
+}
