@@ -61,7 +61,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
 
 - [X] T-R02G2404-007 Docs: `docs/architecture/crystal-quarry.md` (gestures), `Packages/ExperiencesRound02/README.md`, — Verified 2026-11-29: run-checks R02-G24-04/round02-host-1, -2, -3c, -3e, -3f exit=0 (2026-11-29); docs: architecture gestures section, package README, automatedtesting.md
   `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f`
-- [ ] T-R02G2404-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2404-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: rendering-27, rendering-26, experiences, host-full exit=0 (2026-11-29, .autonomy/migration/checks/R02-G24-04.{rendering-27,rendering-26,experiences,host-full}.json)
   `--name host-full`
 - [ ] T-R02G2404-009 Reference regression chunk 1 (`--name reference-1`)
 - [ ] T-R02G2404-010 Reference regression chunk 2 (`--name reference-2`)
