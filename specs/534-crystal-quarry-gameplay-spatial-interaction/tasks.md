@@ -28,7 +28,7 @@ programs; the CPU reference is the kernel's `apply` on a copy of the play.
 
 ## Phase 3: Stories 1–4 — gestures (P1) 🎯
 
-- [ ] T-R02G2404-003 [P] [US1] [US2] [US3] [US4] Create
+- [X] T-R02G2404-003 [P] [US1] [US2] [US3] [US4] Create — Verified 2026-11-29: run-check R02-G24-04/host-2 exit=0 (picker and stroke: 500 seeded picks and 500 seeded strokes equal an independent computation at several sizes, orbits and aspects; ambiguous bands, missing directions, off-slab segments, unusable input; a lifted piece's own gems are picked before its cells)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryPicker.swift` and `CrystalQuarryStroke.swift`
   (agent A: clarification Q1 priority and hit rules — lifted pieces by their projected front faces at their drawn
   height, gems by projected radius plus 12 points, cells by projected front-face squares, the gauges empty space —
