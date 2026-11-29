@@ -74,7 +74,9 @@ public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {   // the 
 ```
 
 Feature 532's names used (from its contract; implemented before this gate starts): `CrystalQuarryCatalog.levels()`,
-`CrystalQuarryCatalog.digest(_:)`, `CrystalQuarryGenerator.generate(_:previous:)` and its candidate certification,
+`CrystalQuarryCatalog.digest(_:)`, `CrystalQuarryGenerator.generate(_:previous:)` and its internal candidate
+certification `attempt(_:index:previous:profile:)` (same module), pinned catalog digest
+`eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef`,
 `CrystalQuarryGeneratedLevel` (`level`, `solution.actions`, `skipped`), `CrystalQuarryManifest.entries`. The pinned
 catalog digest is copied into the registration's content facts at implementation.
 

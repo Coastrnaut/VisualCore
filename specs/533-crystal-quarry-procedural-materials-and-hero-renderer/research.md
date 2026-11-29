@@ -67,7 +67,8 @@
   frame checks draw); 0 again after undo, `level.next`, reset and a restore of a playing trace. Rationale: the snapshot
   call stays non-mutating as feature 523's; time advances only the rise, never the kernel.
 - **R12 Reuse of R02-G23-03 patterns.** Decision: adapter structure, certified-candidate table (each R02-G24-02
-  witness's `skipped`, copied at implementation; a candidate certified directly through feature 532's generator as
+  witness's `skipped`, copied at implementation; a candidate certified directly through feature 532's internal
+  `CrystalQuarryGenerator.attempt(_:index:previous:profile:)` with `previous: nil` (the witnesses verify that way), as
   `ErosionPainterExperienceCore.certify` does, the whole `CrystalQuarryCatalog.levels()` only if it no longer
   certifies), snapshot, presenter, fallback, tier log, frame probes, scenario manifest and registration follow
   `ErosionPainter…` as recorded at R02-G23-03 one for one, without the later gates' additions (picker, gestures, hints,

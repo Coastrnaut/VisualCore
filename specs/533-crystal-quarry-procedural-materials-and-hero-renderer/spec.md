@@ -68,8 +68,10 @@ plane)` and `lift(cell)`) and words for every cell, node, seam, step, failure an
 codes (`level`, `action`, `budget`, `stage`, `stale`, `newer-schema`, `malformed`). `CrystalQuarryCore` depends only
 on VisualCoreSimulation and VisualCoreMath. A certified level's start plan is never won (the level refuses one with
 every target exposed at load; with no lifts every chunk is supported), so committing it fails `buried`. R02-G24-02 adds
-the 100-level catalog with witnesses and pins its digest; that digest does not exist yet and is copied into the
-registration at implementation. No `CrystalQuarryExperience` exists yet. `ExperienceRegistry.candidates` is empty;
+the 100-level catalog with witnesses and pins its digest
+(`eae8c1a8ae29f99abd7fb1a23096ad4a792bd0038e43ee87d8ec8bb1607501ef`, measured 2026-11-29), copied into the registration
+at implementation; a candidate is certified through its generator's internal `attempt` with no previous level, as
+the witnesses verify. No `CrystalQuarryExperience` exists yet. `ExperienceRegistry.candidates` is empty;
 `AppModelTests` uses `r02-g24.crystal-quarry` as its synthetic unregistered candidate; the next round-two game is
 `r02-g25.starlight-surveyors`; the archived matrix has 80 acceptance rows R2-G24-QA-001 … 080 in eight areas of ten
 (rows 1 … 10 name levels 080, 087, … 043, i.e. (7 · (r − 1) + 79) mod 100 + 1; commands cycle `commit path`, `select
