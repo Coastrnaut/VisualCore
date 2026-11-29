@@ -5,7 +5,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G23-09 (migration ledger, game feature of experience R02-G23) · ID namespace FR-R02G2309-###,
 SC-R02G2309-###, T-R02G2309-###
@@ -31,6 +31,63 @@ Canonical overrides:
 - **Model:** feature 519 (Mycelium Architect's simulator integration and full app lock), adapted to moving the panel's
   cell cursor (Column and Row buttons), choosing a tool (Raise, Lower, Spillway, Rain, Clear rain), applying it at the
   cursor and running the erosion.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+519's answers where the games agree. Facts checked in committed code (read-only, 2026-11-29):
+
+- **Model as built (feature 519):** `Apps/VisualCore/Tests/UI/MyceliumArchitect` holds `MYCSupport.swift`,
+  `MYCPlayUITests.swift` and `MYCReplayUITests.swift`, run as the serial chunk `e4` of `release_check.py`; the schema-1
+  and schema-2 examples are registered with `examples:`; each launch carries `-vcResetData -vcSkipWelcome -vcCandidates
+  -openExperience <id>`.
+- **Erosion Painter today:** the only entry of `ExperienceRegistry.candidates` (opening seed 0, scenario manifest under
+  `DEBUG || VISUALCORE_AUTOMATION`, no `examples:`, its comment still saying "Snapshot schema 1"); the snapshot is at
+  schema 3 since feature 527. `ErosionPainterControls.identifierNames` already pins 55 names (features 523 … 527), among
+  them `actions` ("Level n: a of b actions left"), `status` ("Won" after a win), `stars` ("Best: s of 3 stars"),
+  `column` and `row` (values "column c of w, …" and "row r of h, …"), `column-plus`, `row-plus`, `cell`, `spillway`
+  (the cursor cell's spillway), `run`, `dismiss-tutorial`, `level-picked`, `play-level`, `replay`, `replay-step`,
+  `replay-position` and `replay-stop`. The cursor starts at column 1, row 1 (0, 0).
+- **Level 1** (`docs/games/erosion-painter/levels/001.witness.json`): a 6 × 6 board, budget 9, editable cells (2, 1),
+  (4, 1) and (5, 1), tutorial flag set; the certified plan is `cell.spillway [2, 1]` then `erosion.run`, one counted
+  action.
+- **Free names:** the UI chunk keys in use run to `e4`; `f4` is free; no UI test class or folder uses the prefix `ERO`.
+
+- Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
+  (`experience.r02-g23.erosion-painter.<name>`) as pinned in `ErosionPainterControls.identifierNames`, with a test that
+  every name is unique and used once in the panel (kept from features 523 … 527, extended only if this feature adds a
+  control). The tests read `status` for "Won", `stars` for the stars, `actions` to confirm each action took effect, the
+  `column` and `row` values before and after each cursor move, and the replay position's value for the replay. Impact:
+  FR-R02G2309-001, 002.
+- Q: Which interface tests exist and how are they grouped? → A: namespace `ERO` in
+  `Apps/VisualCore/Tests/UI/ErosionPainter/EROSupport.swift`; `EROPlayUITests` (fresh launch with `-vcResetData
+  -vcSkipWelcome -vcCandidates -openExperience r02-g23.erosion-painter`: dismiss the tutorial, play level 1's certified
+  plan — press Column + until the `column` value starts "column 3 of 6" and Row + until the `row` value starts "row 2
+  of 6" (each press retried until the value moves), press Spillway (counted only when the actions-left count moves from
+  9 to 8), then Run; read "Won" and "Best: 3 of 3 stars", the level picker shows level 2 open; relaunch without reset
+  after sending the app to the background: the stars and level 2 are kept) and `EROReplayUITests` (after the win,
+  Replay, Step until the replay ends won, Stop back to the campaign). They run as a new serial chunk `f4` of
+  `release_check.py` (its key checked unique); each test stays under 90 s apart from the automation-session setup of
+  each launch. Level 1's certified plan is pinned in `ERO` and checked against the Core by an app unit test. Impact:
+  FR-R02G2309-002, 007; SC-R02G2309-001.
+- Q: Which earlier-schema examples are stored and where do they come from? → A:
+  `ErosionPainterExperienceCore.schemaOneExample()` (the schema-1 saved state of a play of level 1 with one accepted
+  action other than the certified spillway — a raise of the editable cell at column 4, row 1, accepted by the kernel as
+  the host test proves — which leaves the play unwon and still playing) and `schemaTwoExample()` (schema 2 with
+  progress, the campaign mode, the tutorial done and level 1 solved with 2 actions spent and 2 stars, one above the
+  certified count of 1, no trace), both `MigrationExample`s built in the Core (`ErosionPainterSchemaExamples.swift`,
+  modelled on `MyceliumArchitectSchemaExamples`), registered with `examples:`; the app's migration check restores both
+  into schema 3 with progress kept (a schema-2 result without a trace keeps its stars unverified, as feature 527
+  reconciles). The registration's comment is corrected. Impact: FR-R02G2309-003; SC-R02G2309-002.
+- Q: How is the release configuration proven? → A: as for feature 519, by the app's Release build (`release_check.py`
+  `app-release-build`) and the Release symbol check (`app-release-symbols`), which must find no `ErosionPainterGolden`
+  and no scenario manifest symbol; the solver regression of all 100 levels (`scripts/erosion_painter_regression.py`,
+  feature 528) is the all-level solvability proof. Impact: FR-R02G2309-004, 005; SC-R02G2309-003.
+- Q: How is it shown that the experience stays a candidate? → A: an app unit test that without `-vcCandidates` the
+  catalog does not list `r02-g23.erosion-painter` and `ExperienceRegistry.all` does not contain it, while the candidate
+  list does; the move to `all` happens only at X-R02-G23. Impact: FR-R02G2309-006.
 
 ## User Scenarios & Testing *(mandatory)*
 
