@@ -97,14 +97,16 @@ ray tubes" and the timestep 0.008333 s.
   30° on the inner edge (the zero tick longer) and pivots; a gimbal the level holds fixed is drawn at 60 % brightness
   with square pivots. A designated star's sky anchor is O + 1.4·ŵ (ŵ its direction through the adapter, normalised), a
   pearl pinpoint of radius 0.012; plain and bright stars have none. Painter's order with depth testing off and no face
-  culling: the backdrop (a quad perpendicular to the view axis, a still vertical gradient from ink low #0B1022 at the
-  bottom to ink high #03050C at the top, per fragment, the same at every tier); stardust and sky anchors behind the
-  plate are skipped where they overlap the bezel disc; then, in three draw calls (Q3), the instrument mesh: the gimbal
-  rings outer, middle, inner (always behind the plate), bezel and plate, lens rings in level order, constellation lines,
-  ray tubes (swept tubes of radius 0.006 from each anchor to its plate point: the preview's pairs while playing, every
-  locked checkpoint's pairs from the commit report after a commit), edge markers, failure marks and the gauges; the
-  sprite mesh: stardust and sky anchors, ghost markers of the locked checkpoints, plain stars, bright stars and
-  designated stars (so plain and bright stars and ghost markers lie over the ray tubes); the glow, additive, last.
+  culling, in three draw calls (Q3): the instrument mesh — the backdrop first (a quad perpendicular to the view axis, a
+  still vertical gradient from ink low #0B1022 at the bottom to ink high #03050C at the top, per fragment, the same at
+  every tier), the gimbal rings outer, middle, inner (always behind the plate), bezel and plate, lens rings in level
+  order, constellation lines, ray tubes (swept tubes of radius 0.006 from each anchor to its plate point: the preview's
+  pairs while playing, every locked checkpoint's pairs from the commit report after a commit; a pair outside the
+  viewport ends at its edge marker's rim point and a pair not beyond the near depth has no tube), gap lines and
+  failure marks, and the gauges; the sprite mesh — stardust and sky anchors (those behind the plate skipped where they
+  overlap the bezel disc), ghost markers of the locked checkpoints (only for pairs inside the viewport), plain stars,
+  bright stars with halo and glare cross, designated stars, edge markers, tray markers and sparkle (so plain and bright
+  stars and ghost markers lie over the ray tubes); the glow, additive, last.
   Sprites on the plate: a designated star a four-ray star of radius 0.035; a bright star a disc of radius 0.03 inside a
   dashed halo ring 0.05 … 0.058; a plain star a round point of radius 0.016; a ghost marker a hollow diamond of 0.02
   with its checkpoint's number as 1 … 6 dots; an edge marker a pearl chevron of 0.03 pointing outward at the rim point

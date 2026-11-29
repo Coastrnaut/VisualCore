@@ -40,7 +40,7 @@
   (scene y > 0) and whose projected disc overlaps the projected bezel disc is omitted, so the plate still hides what
   lies behind it (the ray tube still starts at the omitted anchor's place). Frame checks use the order actually drawn.
   Rationale: clarification Q3 fixes the draw calls at 3, 3 and 2 with a separate sprite mesh, which cannot interleave
-  with the instrument mesh; this is reported against Q1's single interleaved order.
+  with the instrument mesh; clarification Q1 states the same order.
 - **R5 Gimbal rings from the kernel's table.** Decision: each ring is a tube of radius 0.025 around a circle of radius
   1.06 (outer, gimbal z), 0.96 (middle, y) or 0.86 (inner, x) in the kernel's x–y plane about O, turned by Rz(z),
   Rz(z)·Ry(y) and Rz(z)·Ry(y)·Rx(x) built from `StarlightSurveyorsSky.sine(_:)` and `cosine(_:)` divided by

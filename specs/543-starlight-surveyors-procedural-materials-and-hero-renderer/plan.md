@@ -74,9 +74,9 @@ DEBUG || VISUALCORE_AUTOMATION`; the presenter declares frame probes (`probes(_:
 quality levels equal to the Core's `qualityTiers`; snapshot schema 1; the crystal fraction is never in the digest.
 **Prerequisite**: R02-G25-02 recorded (f1d51f17d).
 
-No NEEDS CLARIFICATION remains. One spec point is settled here and reported for the spec: clarification Q1 lists one
-painter's order that interleaves sprites with instrument parts, while Q3 fixes three draw calls (instrument, sprites,
-glow); research R4 keeps three draw calls and draws the sprite mesh after the instrument mesh.
+No NEEDS CLARIFICATION remains. One spec point was settled at this step and written into the spec: clarification Q1
+now states its painter's order in Q3's three draw calls (instrument, sprites, glow), the sprite mesh after the
+instrument mesh, as research R4 does.
 
 ## Constitution Check
 
