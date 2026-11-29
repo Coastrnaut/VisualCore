@@ -131,8 +131,8 @@ Answered autonomously under the owner's standing delegation, safest well-support
   SC-R02G2306-001.
 - Q: Which existing tests may change? → A: only the assertions this feature deliberately changes, updated in place and
   named in the tasks: the refusal line ("That change was refused: …" becomes the refusal sentence) in
-  `ErosionPainterTeachingTests`, `ErosionPainterGestureWiringTests` and any other test asserting it, and any
-  `ErosionPainterRenderTests` check of the won look on the first frame (it draws settling frames first, because the won
+  `ErosionPainterTeachingTests`, `ErosionPainterGestureWiringTests` and any other test asserting it, and `ErosionPainterRenderTests.aWonLevelCarvesTheCanyon`
+  if it checks the won look on the first frame (it draws settling frames first, because the won
   look now fades in); every other existing test passes unchanged; no state, digest or snapshot schema change. Impact:
   FR-R02G2306-009; SC-R02G2306-005.
 

@@ -77,8 +77,8 @@ tests stay short (< 10 s each). Agents model their files on Mycelium Architect's
   every control of clarification Q4 — the cursor column and row and shown epoch adjustable (presentation
   only); every button with a value; Sound "on" or "off"; the summary element; the Sound toggle off by default; button
   rows wrapping into a column at accessibility sizes; at most 520 points wide on iPad; never a segmented picker); edit
-  `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRenderTests.swift` (any check of the won look draws settling frames before its checked
-  frame) and update in place the refusal lines of
+  `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterRenderTests.swift` (`aWonLevelCarvesTheCanyon` draws settling frames before its checked
+  frame, because the won look now fades in) and update in place the refusal lines of
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterTeachingTests.swift` (its refusal-line assertions) and
   `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterGestureWiringTests.swift` (its refusal-line assertions), the tests asserting the refusal line
   (FR-R02G2306-009); agent D writes `Packages/ExperiencesRound02/ErosionPainter/ExperienceTests/ErosionPainterAccessibilityTests.swift` (labels and non-empty

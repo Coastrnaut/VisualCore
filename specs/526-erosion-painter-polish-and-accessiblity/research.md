@@ -29,6 +29,6 @@
   clarification Q4; a summary element; a Sound toggle; system text styles; rows that become columns at accessibility
   sizes; a 520-point readable width on iPad; the refusal sentence of `ErosionPainterFeedbackPlan.refusalText(code:)`
   in place of "That change was refused: …". Rationale: as feature 516.
-- **R9 Tests that change on purpose.** Decision: any `ErosionPainterRenderTests` check of the won look draws a
+- **R9 Tests that change on purpose.** Decision: `ErosionPainterRenderTests.aWonLevelCarvesTheCanyon` draws a
   settling frame before its checked frames if it checks the won look; `ErosionPainterTeachingTests`' refusal-line
   expectations become the refusal sentence. All are named in the tasks.
