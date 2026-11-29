@@ -81,6 +81,8 @@ let package = Package(
         .library(name: "ErosionPainterExperience", targets: ["ErosionPainterExperience"]),
         // Feature 531 (R02-G24-01): Crystal Quarry's rule kernel, a candidate until X-R02-G24.
         .library(name: "CrystalQuarryCore", targets: ["CrystalQuarryCore"]),
+        // Feature 533 (R02-G24-03): Crystal Quarry's experience (iOS only; a registered candidate until X-R02-G24).
+        .library(name: "CrystalQuarryExperience", targets: ["CrystalQuarryExperience"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1188,12 +1190,31 @@ let package = Package(
         // Feature 531 (R02-G24-01): Crystal Quarry's pure rule kernel.
         .target(name: "CrystalQuarryCore",
                 dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // Feature 533 (R02-G24-03): the adapter, snapshot, geometry and scenarios.
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "CrystalQuarry/Core"),
         .testTarget(name: "CrystalQuarryCoreTests",
                     dependencies: ["CrystalQuarryCore",
                                    .product(name: "VisualCoreSimulation", package: visualCore),
-                                   .product(name: "VisualCoreMath", package: visualCore)],
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   // Feature 533 (R02-G24-03): meshes, quality profiles and the experience contract.
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
                     path: "CrystalQuarry/CoreTests"),
+        // Feature 533 (R02-G24-03): Crystal Quarry's experience (presenter, slab scene, controls).
+        .target(name: "CrystalQuarryExperience",
+                dependencies: ["CrystalQuarryCore",
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                path: "CrystalQuarry/Experience"),
     ]
 )

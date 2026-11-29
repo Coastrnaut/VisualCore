@@ -1,0 +1,481 @@
+// CrystalQuarryExperienceCore — feature 533 (R02-G24-03) T-R02G2403-002 (FR-R02G2403-003, 004, 005, 008, 009;
+// SC-R02G2403-002, 004; clarifications Q3, Q4, Q5; research R11–R13; data-model.md; contracts/api.md). The adapter of
+// the Crystal Quarry kernel to the shared experience contract. The core holds the level number, the kernel's
+// `CrystalQuarryPlay` and the lift state; it never draws and reads no clock. The presenter asks for an immutable
+// `CrystalQuarrySceneSnapshot` at its own presentation time (`snapshot(time:reduceMotion:)`, or `snapshotForRendering`
+// at time 0), so the dashes, sparkle, dust and the rise can move while the state and its digest stay put (renderer
+// purity). The snapshot carries the kernel's exact commit report of the current plan, so no drawn value decides a
+// piece, a cost, a support or the verdict.
+//
+// The lift fraction f (research R11) is presentation state of the adapter, never in the digest, the snapshot payload
+// or `==`: 0 while playing; after a commit smoothstep of (time − committedAt) / 0.5 s clamped to 0 … 1, where
+// committedAt is set by the presenter's `noteShown(time:)` after it draws the first snapshot after the commit (so that
+// snapshot has f = 0); 1 under Reduce Motion, after a restore of a committed play and in `snapshotForRendering` of a
+// committed play (the settled frame the frame checks draw); 0 again after undo, `level.next`, reset and a restore of
+// a playing trace. Every accepted action clears committedAt and the settled flag, so a commit redone after an undo
+// rises again. Lives in `Core/Presentation/`, outside the kernel's source scans (research R2). Modelled on
+// `ErosionPainterExperienceCore` as recorded at feature 523.
+//
+// Preparation: the certified level number `seed % 100 + 1` of `CrystalQuarryManifest`, certified once per process
+// (lazily, one level at a time) directly from its certified candidate (`certifiedCandidates`, each R02-G24-02
+// witness's `skipped`) through the generator's `attempt(_:index:previous:profile:)` with no previous level, the whole
+// catalog (`CrystalQuarryCatalog.levels()`, once per process) only if that candidate no longer certifies; begun (and
+// its tutorial dismissed) so the play is in stage `playing`. Seed 0 opens level 1.
+//
+// Actions (the engine refuses an undeclared control, a wrong value count, a non-finite or out-of-range value before the
+// core sees it; called directly, the core refuses them itself with the same reasons):
+//   plane.select [0…15]          selects the level's plane of that index (planes in ascending order); an index at or
+//                                above the level's plane count is refused `r02-g24.plane` without touching the kernel;
+//                                the selected plane again is the kernel's `r02-g24.action`;
+//   plane.rotate                 the first plane of the next direction in the level's set (`r02-g24.action` with one
+//                                direction);
+//   cell.split [0…11, 0…9]       column and row, whole numbers (`r02-g24.not-whole` otherwise); splits the piece
+//                                holding the cell along the selected plane (1 action); off the lattice, on a bedrock or
+//                                lifted piece, repeated or with an empty side is `r02-g24.action`; no action left is
+//                                `r02-g24.budget`;
+//   plan.unsplit                 takes back the last split (no action spent or refunded); nothing to take back or a
+//                                lifted piece in the divided piece is `r02-g24.action`;
+//   cell.lift [0…11, 0…9]        marks the piece holding the cell for lifting (1 action); off the lattice, bedrock or
+//                                already lifted is `r02-g24.action`; no action left is `r02-g24.budget`;
+//   cell.unlift [0…11, 0…9]      takes back a lift (no action spent or refunded); a piece not lifted is
+//                                `r02-g24.action`;
+//   quarry.commit                the commit that ends the level (no action spent): `won` when the report wins, else
+//                                `failed` with its failure;
+//   play.undo, play.redo         the kernel's exact undo and redo (`r02-g24.action` when there is nothing to undo or
+//                                redo; undo works in a failed play and returns it to playing; a won play is final);
+//   level.next                   the next certified level (100 wraps to 1 until progression at R02-G24-05) with a fresh
+//                                play.
+// The declared ranges are column 0 … 11 and row 0 … 9 (`CrystalQuarryLevel.widths` and `heights` upper bounds − 1)
+// and index 0 … 15 (`planeCounts` upper bound − 1), so the engine refuses only values outside them and the kernel's and
+// the adapter's own codes stay observable. Outside stage `playing` the kernel refuses a planning action and the commit
+// with `r02-g24.stage` (undo also works in `failed`). Every action is applied with the play's fingerprint as the
+// expected one, so `r02-g24.stale` cannot arise. A kernel refusal (`CrystalQuarryError`) becomes
+// `.rule(code: error.reasonCode)`. A refused action changes nothing, the lift state included.
+//
+// Digest ("r02-g24.crystal-quarry.v1"): the level number and the play's fingerprint (not its record history, so undo
+// restores the earlier digest exactly); never the lift fraction, the quality tier or a time. Snapshot schema 1: the
+// JSON object `{"level", "records"}` with sorted keys; restoring replays the records on a fresh play of that level
+// (`CrystalQuarryPlay.replay`) and throws `CrystalQuarryRestoreRefusal` for a damaged payload, a level number outside
+// 1 … 100 or a trace the kernel refuses (a record of a newer schema or of another level's seed among them). An envelope
+// of a newer schema is refused by the engine before the core sees it.
+//
+// Quality (research R13): three host tiers, best first as the contract requires (`qualityProfile` level 0 is the best
+// and no budget may rise); `qualityTiers` is their count and the profile's level names are `CrystalQuarryTier.all`'s
+// names (`level-0`, `level-1`, `level-2`). Host tier `t` draws `CrystalQuarryTier.of(t)`. Outcome: `won` or `failed`
+// while the play is in that stage, else nil. Rules use integers only.
+import Foundation
+import Synchronization
+import VisualCoreDiagnostics
+import VisualCoreExperience
+import VisualCorePersistence
+
+/// The rule codes of Crystal Quarry's adapter refusals (feature 533).
+public enum CrystalQuarryExperienceRule {
+    /// A value that must be a whole number (a column, a row or a plane index) and is not.
+    public static let notWhole = "r02-g24.not-whole"
+    /// A plane index at or above the level's plane count within the declared range 0 … 15 (`plane.select`).
+    public static let plane = "r02-g24.plane"
+}
+
+/// Why a saved Crystal Quarry state was refused on restore (feature 533). A refused restore changes nothing.
+public enum CrystalQuarryRestoreRefusal: Error, Equatable, Sendable {
+    /// The payload is not the JSON object `{"level", "records"}` or a field has the wrong type.
+    case damaged
+    /// The level number is outside 1 … 100; the value is that number.
+    case levelNumber(Int)
+    /// The kernel refused the level's generation or the record trace; the value is that refusal.
+    case kernel(CrystalQuarryError)
+}
+
+/// The state of Crystal Quarry as an experience (see the file header). Snapshot schema 1.
+public struct CrystalQuarryExperienceCore: ExperienceCore, Equatable {
+    /// The experience's id in the catalog.
+    public static let experienceID = "r02-g24.crystal-quarry"
+    /// The snapshot schema this build writes.
+    public static let schemaVersion = 1
+    /// The digest's domain string (schema 1).
+    public static let digestDomain = "r02-g24.crystal-quarry.v1"
+    /// The action ids in declaration order.
+    public static let actionIDs = ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift",
+                                   "cell.unlift", "quarry.commit", "play.undo", "play.redo", "level.next"]
+    /// The level numbers of the catalog.
+    public static let levelNumbers: ClosedRange<Int> = 1...100
+    /// The declared range of a column: 0 … `CrystalQuarryLevel.widths` upper bound − 1 (0 … 11).
+    public static let columnRange: ClosedRange<Int> = 0...(CrystalQuarryLevel.widths.upperBound - 1)
+    /// The declared range of a row: 0 … `CrystalQuarryLevel.heights` upper bound − 1 (0 … 9).
+    public static let rowRange: ClosedRange<Int> = 0...(CrystalQuarryLevel.heights.upperBound - 1)
+    /// The declared range of a plane index: 0 … `CrystalQuarryLevel.planeCounts` upper bound − 1 (0 … 15).
+    public static let planeRange: ClosedRange<Int> = 0...(CrystalQuarryLevel.planeCounts.upperBound - 1)
+    /// The seconds the lifted pieces take to rise after a commit (research R11).
+    public static let liftSeconds: Double = 0.5
+    /// The outcome code of a won play.
+    public static let wonCode = "won"
+    /// The outcome code of a failed play.
+    public static let failedCode = "failed"
+
+    /// The number of the certified level being played (1 … 100).
+    public private(set) var levelNumber: Int
+    /// The kernel's play of that level.
+    public private(set) var play: CrystalQuarryPlay
+    /// The level number the seed chose; a reset returns to it. Derived from the seed, so not in the digest or `==`.
+    public let openingNumber: Int
+    /// The fresh play of the opening level; a reset returns to it. Derived from the seed, so not in the digest or `==`.
+    private let openingPlay: CrystalQuarryPlay
+    /// The host quality tier (0 = level-0, the best, … 2, clamped); presentation only — not in the digest, the snapshot
+    /// payload or `==`.
+    public private(set) var qualityTier = 0
+    /// The presentation time of the first snapshot drawn after the commit (``noteShown(time:)``); nil while playing and
+    /// until then. Presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var committedAt: Double?
+    /// Whether the lifted pieces stand risen without a rise (after a restore of a committed play). Presentation only —
+    /// not in the digest, the snapshot payload or `==`.
+    public private(set) var liftSettled = false
+
+    /// A state playing `play` of level `levelNumber`, whose reset returns to `openingPlay` of `openingNumber`; the
+    /// lifted pieces stand risen when `settled` (a restored committed play).
+    init(levelNumber: Int, play: CrystalQuarryPlay, openingNumber: Int, openingPlay: CrystalQuarryPlay,
+         settled: Bool = false) {
+        self.levelNumber = levelNumber
+        self.play = play
+        self.openingNumber = openingNumber
+        self.openingPlay = openingPlay
+        self.liftSettled = settled && Self.isCommitted(play.stage)
+    }
+
+    /// The level number a seed chooses: `seed % 100 + 1`.
+    public static func levelNumber(forSeed seed: UInt64) -> Int {
+        Int(seed % UInt64(levelNumbers.count)) + 1
+    }
+
+    /// The certified level of manifest number `number` (1 … 100).
+    ///
+    /// - Throws: `.level("number")` for a number outside 1 … 100; the generator's `.generation(number)`.
+    public static func level(number: Int) throws(CrystalQuarryError) -> CrystalQuarryLevel {
+        try generated(number: number).level
+    }
+
+    /// The certified levels prepared so far, by manifest number: certification runs the solver, so each level is
+    /// certified once per process, and only when first asked for.
+    private static let generatedCache = Mutex<[Int: CrystalQuarryGeneratedLevel]>([:])
+
+    /// The certified candidate of each manifest number 1 … 100: the candidates the generator skips before the one it
+    /// keeps (each stored witness's `skipped`, `docs/games/crystal-quarry/levels/NNN.witness.json`, read 2026-11-29;
+    /// recomputed with the generator by `CrystalQuarryExperienceCoreTests`).
+    public static let certifiedCandidates: [Int] = [
+        53, 14, 4, 0, 7, 139, 0, 3, 0, 3, 182, 0, 1, 3, 0, 29, 4, 2, 11, 0,
+        8, 7, 0, 5, 3, 0, 6, 0, 1, 5, 3, 1, 4, 0, 0, 0, 7, 0, 5, 4,
+        73, 23, 14, 19, 0, 12, 17, 20, 11, 3, 123, 31, 4, 22, 12, 5, 9, 4, 23, 3,
+        0, 6, 5, 10, 8, 33, 1, 2, 10, 1, 130, 0, 16, 0, 12, 55, 20, 10, 6, 12,
+        54, 1, 4, 8, 2, 63, 31, 18, 113, 21, 24, 7, 32, 19, 38, 24, 247, 46, 37, 82,
+    ]
+
+    /// Candidate `index` of `entry` certified as ``CrystalQuarryGenerator/generate(_:previous:)`` certifies a candidate
+    /// (the level rules, the solver's minimal plan of the band's length within its work bound and the plan winning
+    /// through the play); nil otherwise. The neighbour rule is not checked here: the table names the candidate the
+    /// generator kept under it.
+    static func certify(_ entry: CrystalQuarryManifestEntry, index: Int) -> CrystalQuarryGeneratedLevel? {
+        if case .success(let generated) = CrystalQuarryGenerator.attempt(entry, index: index, previous: nil) {
+            return generated
+        }
+        return nil
+    }
+
+    /// The certified level and its plan of manifest number `number` (1 … 100), certified once per process: its
+    /// certified candidate (``certifiedCandidates``) is certified directly; the whole catalog is generated only if that
+    /// candidate does not certify.
+    ///
+    /// - Throws: `.level("number")` for a number outside 1 … 100; the generator's `.generation(number)`.
+    public static func generated(number: Int) throws(CrystalQuarryError) -> CrystalQuarryGeneratedLevel {
+        guard levelNumbers.contains(number) else { throw .level("number") }
+        if let cached = generatedCache.withLock({ $0[number] }) { return cached }
+        let entry: CrystalQuarryManifestEntry = CrystalQuarryManifest.entries[number - 1]
+        let fresh: CrystalQuarryGeneratedLevel
+        if let direct = certify(entry, index: certifiedCandidates[number - 1]) {
+            fresh = direct
+        } else {
+            fresh = try CrystalQuarryCatalog.levels()[number - 1]
+        }
+        generatedCache.withLock { $0[number] = fresh }
+        return fresh
+    }
+
+    /// A fresh play of `level` in stage `playing`: begun, with its tutorial dismissed when it has one.
+    ///
+    /// - Throws: the kernel's refusal of `begin` or `dismissTutorial` (never for a new play).
+    public static func freshPlay(of level: CrystalQuarryLevel) throws(CrystalQuarryError) -> CrystalQuarryPlay {
+        var play = CrystalQuarryPlay(level: level)
+        try play.handle(.begin)
+        if play.stage == .tutorial { try play.handle(.dismissTutorial) }
+        return play
+    }
+
+    /// The opening state of manifest number `number`: a play begun and past the kernel's tutorial stage, ready to
+    /// accept actions.
+    ///
+    /// - Throws: as ``level(number:)``.
+    public static func opening(number: Int) throws(CrystalQuarryError) -> CrystalQuarryExperienceCore {
+        let play: CrystalQuarryPlay = try freshPlay(of: try level(number: number))
+        return CrystalQuarryExperienceCore(levelNumber: number, play: play, openingNumber: number, openingPlay: play)
+    }
+
+    // MARK: Lift fraction and scene snapshots
+
+    /// Whether `stage` follows a commit: `won`, `failed` or `result`.
+    static func isCommitted(_ stage: CrystalQuarryStage) -> Bool {
+        stage == .won || stage == .failed || stage == .result
+    }
+
+    /// The lift fraction at presentation time `time` (research R11): 0 while playing; 1 under `reduceMotion` or with
+    /// the lift settled; after a commit smoothstep of (time − committedAt) / ``liftSeconds`` clamped to 0 … 1, and 0
+    /// until ``noteShown(time:)`` has set committedAt. A non-finite or negative time counts as 0. Reads only.
+    public func liftFraction(time: Double, reduceMotion: Bool) -> Double {
+        guard Self.isCommitted(play.stage) else { return 0 }
+        if reduceMotion || liftSettled { return 1 }
+        guard let start = committedAt else { return 0 }
+        let now: Double = time.isFinite ? max(0, time) : 0
+        let x: Double = min(max((now - start) / Self.liftSeconds, 0), 1)
+        return x * x * (3 - 2 * x)
+    }
+
+    /// Notes that the presenter drew a snapshot at presentation time `time`: after a commit the first call sets
+    /// committedAt, so the rise starts from the frame drawn at f = 0. Changes nothing while playing, with the lift
+    /// settled or once committedAt is set; the state and its digest do not change.
+    public mutating func noteShown(time: Double) {
+        guard Self.isCommitted(play.stage), !liftSettled, committedAt == nil else { return }
+        committedAt = time.isFinite ? max(0, time) : 0
+    }
+
+    /// An immutable copy of the play (the level; the stage, plan, selected plane and actions left; the report; the
+    /// fit scale, the failure and the budget) with the level number and the lift fraction at presentation time `time`
+    /// (``liftFraction(time:reduceMotion:)``; a non-finite or negative time becomes 0). Reads only; the state and its
+    /// digest do not change.
+    public func snapshot(time: Double, reduceMotion: Bool) -> CrystalQuarrySceneSnapshot {
+        CrystalQuarrySceneSnapshot(play: play, liftFraction: liftFraction(time: time, reduceMotion: reduceMotion),
+                                   levelNumber: levelNumber, time: time)
+    }
+
+    /// The settled snapshot the frame checks draw: presentation time 0, f = 1 when the plan is committed (0 while
+    /// playing); the presenter supplies its own time through ``snapshot(time:reduceMotion:)``.
+    public var snapshotForRendering: CrystalQuarrySceneSnapshot {
+        CrystalQuarrySceneSnapshot(play: play, liftFraction: Self.isCommitted(play.stage) ? 1 : 0,
+                                   levelNumber: levelNumber, time: 0)
+    }
+
+    /// The tier the host quality tier draws: `CrystalQuarryTier.of(qualityTier)` (both ordered richest first).
+    public var renderTier: CrystalQuarryTier { CrystalQuarryTier.of(qualityTier) }
+
+    // MARK: Quality
+
+    /// Three quality tiers: level-0 (richest) … level-2 (cheapest), as many as `CrystalQuarryTier.all`.
+    public static var qualityTiers: Int { CrystalQuarryTier.all.count }
+
+    /// One level per host tier, best first, named as `CrystalQuarryTier.all` (research R13): the element share is the
+    /// sparkle and dust over the best tier's (1, 0.5, 0), the iteration share (bevel segments + 1) / 4 (1, 0.5, 0.25),
+    /// the effect passes the glow shells (2, 1, 0); every level draws at the full resolution.
+    public static var qualityProfile: QualityProfile {
+        let best: CrystalQuarryTier = CrystalQuarryTier.all[0]
+        let bestElements: Int = best.sparkle + best.dust
+        var levels: [QualityLevel] = []
+        for hostTier in 0..<CrystalQuarryTier.all.count {
+            let tier: CrystalQuarryTier = CrystalQuarryTier.of(hostTier)
+            levels.append(QualityLevel(name: tier.name, resolutionShare: 1,
+                                       elementShare: Double(tier.sparkle + tier.dust) / Double(bestElements),
+                                       iterationShare: Double(tier.bevelSegments + 1) / Double(best.bevelSegments + 1),
+                                       effectPasses: tier.glowShells))
+        }
+        return (try? QualityProfile(levels: levels)) ?? .uniform(levels: levels.count)
+    }
+
+    /// Stores `tier` clamped to 0 ..< `qualityTiers`; the state and its digest do not change.
+    public mutating func setQualityTier(_ tier: Int) {
+        qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
+    }
+
+    /// Equal states: the level number and the play (not the lift state, the quality tier or the opening level).
+    public static func == (lhs: CrystalQuarryExperienceCore, rhs: CrystalQuarryExperienceCore) -> Bool {
+        lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play
+    }
+
+    // MARK: Contract
+
+    /// Schema 1, no migration steps; a payload that does not decode is refused.
+    public static var migrations: MigrationChain { MigrationChain(currentVersion: schemaVersion) }
+
+    /// The encoder of payloads: sorted keys, unescaped slashes.
+    static func payloadEncoder() -> JSONEncoder {
+        let encoder: JSONEncoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return encoder
+    }
+
+    /// The declared controls, built once: the ranges of the file header as `Double` ranges.
+    private static let declaredControls: [ExperienceControl] = [
+        ExperienceControl(id: "plane.select", ranges: [declared(planeRange)]),
+        ExperienceControl(id: "plane.rotate"),
+        ExperienceControl(id: "cell.split", ranges: [declared(columnRange), declared(rowRange)]),
+        ExperienceControl(id: "plan.unsplit"),
+        ExperienceControl(id: "cell.lift", ranges: [declared(columnRange), declared(rowRange)]),
+        ExperienceControl(id: "cell.unlift", ranges: [declared(columnRange), declared(rowRange)]),
+        ExperienceControl(id: "quarry.commit"),
+        ExperienceControl(id: "play.undo"),
+        ExperienceControl(id: "play.redo"),
+        ExperienceControl(id: "level.next"),
+    ]
+
+    /// `range` as the `Double` range a control declares.
+    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
+        Double(range.lowerBound)...Double(range.upperBound)
+    }
+
+    /// The ten controls with their declared ranges (see the file header); `plane.rotate`, `plan.unsplit`,
+    /// `quarry.commit`, `play.undo`, `play.redo` and `level.next` take no values.
+    public static var controls: [ExperienceControl] { declaredControls }
+
+    /// The opening state of level `seed % 100 + 1`, in stage `playing`; no clock is read.
+    ///
+    /// - Throws: `ExperienceFailure` with the kernel's reason code when the level cannot be certified.
+    public static func prepare(seed: UInt64) async throws -> CrystalQuarryExperienceCore {
+        try Task.checkCancellation()
+        let number: Int = levelNumber(forSeed: seed)
+        do throws(CrystalQuarryError) {
+            return try opening(number: number)
+        } catch {
+            throw ExperienceFailure(code: error.reasonCode, message: "Crystal Quarry level \(number): \(error)")
+        }
+    }
+
+    /// A host step changes nothing: the rock changes only on an action, and the rise, dashes, sparkle and dust move
+    /// with the presenter's time, not the state.
+    public mutating func update(step: Int) {}
+
+    /// The kernel action of a planning control's or the commit's whole values (in the declared ranges; a plane index
+    /// below the level's plane count); nil for any other control.
+    static func kernelAction(_ control: String, _ values: [Int], level: CrystalQuarryLevel) -> CrystalQuarryAction? {
+        switch control {
+        case "plane.select": .select(level.planes[values[0]])
+        case "plane.rotate": .rotate
+        case "cell.split": .split(CrystalQuarryCell(column: values[0], row: values[1]))
+        case "plan.unsplit": .unsplit
+        case "cell.lift": .lift(CrystalQuarryCell(column: values[0], row: values[1]))
+        case "cell.unlift": .unlift(CrystalQuarryCell(column: values[0], row: values[1]))
+        case "quarry.commit": .commit
+        default: nil
+        }
+    }
+
+    /// Carries out a well-formed action (see the file header); a refused action changes nothing.
+    public mutating func apply(_ action: ExperienceAction) -> ActionResult {
+        if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
+                                                  controls: Self.declaredControls) {
+            return .rejected(refusal)
+        }
+        var values: [Int] = []
+        for value in action.values {
+            guard let whole = Self.whole(value) else {
+                return .rejected(.rule(code: CrystalQuarryExperienceRule.notWhole))
+            }
+            values.append(whole)
+        }
+        // A plane index the level lacks: the adapter's own code, the kernel untouched.
+        if action.control == "plane.select" && values[0] >= play.level.planes.count {
+            return .rejected(.rule(code: CrystalQuarryExperienceRule.plane))
+        }
+        do throws(CrystalQuarryError) {
+            if let kernel = Self.kernelAction(action.control, values, level: play.level) {
+                try play.apply(kernel, expecting: play.fingerprint)
+            } else {
+                switch action.control {
+                case "play.undo":
+                    try play.undo()
+                case "play.redo":
+                    try play.redo()
+                default:   // level.next: the next certified level, 100 wraps to 1.
+                    let next: Int = levelNumber < Self.levelNumbers.upperBound
+                        ? levelNumber + 1 : Self.levelNumbers.lowerBound
+                    let fresh: CrystalQuarryPlay = try Self.freshPlay(of: try Self.level(number: next))
+                    levelNumber = next
+                    play = fresh
+                }
+            }
+        } catch {
+            return .rejected(.rule(code: error.reasonCode))
+        }
+        // Every accepted action restarts the lift state: a commit rises from the next frame drawn, anything else plays.
+        committedAt = nil
+        liftSettled = false
+        return .accepted
+    }
+
+    /// `value` as an `Int` when it is a finite whole number; nil otherwise.
+    static func whole(_ value: Double) -> Int? {
+        guard value.isFinite, value == value.rounded() else { return nil }
+        return Int(value)
+    }
+
+    /// Back to the opening state the seed chose, with the lift state cleared; the quality tier, which is not state, is
+    /// kept.
+    public mutating func reset() {
+        levelNumber = openingNumber
+        play = openingPlay
+        committedAt = nil
+        liftSettled = false
+    }
+
+    /// `won` or `failed` while the play is in that stage; nil otherwise.
+    public var outcome: ExperienceOutcome? {
+        switch play.stage {
+        case .won: ExperienceOutcome(code: Self.wonCode)
+        case .failed: ExperienceOutcome(code: Self.failedCode)
+        default: nil
+        }
+    }
+
+    /// "r02-g24.crystal-quarry.v1", then the level number and the play's fingerprint (actions spent, failure, plan,
+    /// selection, stage); never the lift fraction, the quality tier or a time.
+    public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
+        builder.add(Self.digestDomain)
+        builder.add(levelNumber)
+        // The play's fingerprint and not its record history, so undo restores the earlier digest exactly.
+        builder.add(play.fingerprint)
+    }
+
+    // MARK: Snapshot
+
+    /// The payload's JSON form (schema 1).
+    private struct Payload: Codable {
+        /// The level number.
+        var level: Int
+        /// The play's records.
+        var records: [CrystalQuarryRecord]
+    }
+
+    /// The JSON object `{"level", "records"}` with sorted keys and unescaped slashes.
+    public func snapshotPayload() throws -> Data {
+        try Self.payloadEncoder().encode(Payload(level: levelNumber, records: play.records))
+    }
+
+    /// The core of `payload` (schema 1): the records replayed on a fresh play of the saved level, the lifted pieces
+    /// standing risen when the play is committed (f = 1) and down while playing; a reset returns to the opening state
+    /// `seed` chooses.
+    ///
+    /// - Throws: ``CrystalQuarryRestoreRefusal`` for a damaged payload, a level number outside 1 … 100 or a level or
+    ///   trace the kernel refuses.
+    public static func restore(payload: Data, seed: UInt64) throws -> CrystalQuarryExperienceCore {
+        guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
+            throw CrystalQuarryRestoreRefusal.damaged
+        }
+        guard levelNumbers.contains(decoded.level) else {
+            throw CrystalQuarryRestoreRefusal.levelNumber(decoded.level)
+        }
+        do throws(CrystalQuarryError) {
+            let level: CrystalQuarryLevel = try level(number: decoded.level)
+            let play: CrystalQuarryPlay = try CrystalQuarryPlay.replay(level: level, records: decoded.records)
+            let openingCore: CrystalQuarryExperienceCore = try opening(number: levelNumber(forSeed: seed))
+            return CrystalQuarryExperienceCore(levelNumber: decoded.level, play: play,
+                                               openingNumber: openingCore.openingNumber,
+                                               openingPlay: openingCore.openingPlay, settled: true)
+        } catch {
+            throw CrystalQuarryRestoreRefusal.kernel(error)
+        }
+    }
+}

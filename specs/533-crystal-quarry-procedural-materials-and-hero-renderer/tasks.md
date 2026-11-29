@@ -21,7 +21,7 @@ runs `swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuar
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2403-002 Edit `Packages/ExperiencesRound02/Package.swift` (CrystalQuarryCore gains VisualCoreScenes,
+- [X] T-R02G2403-002 Edit `Packages/ExperiencesRound02/Package.swift` (CrystalQuarryCore gains VisualCoreScenes, — Verified 2026-11-29: run-check R02-G24-03/host exit=0 (14 experience-core tests incl. 200 seeded digest-purity snapshots, the certified candidate table equal to the generator's skips in 20 groups, 80 acceptance rows, manifest committed); 9 split-chunk rows on lift-only plans use the first legal split (research R16 wording to correct)
   VisualCoreExperience, VisualCoreDiagnostics, VisualCorePersistence; its tests gain VisualCoreScenes,
   VisualCoreExperience, VisualCoreDiagnostics; new `CrystalQuarryExperience` (path `CrystalQuarry/Experience`, iOS
   rendering dependencies VisualCoreRendering, VisualCoreExperienceHost, VisualCoreUI with `.when(platforms: [.iOS])`,
