@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-02 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2402-###,
 SC-R02G2402-###, T-R02G2402-###
@@ -33,6 +33,71 @@ Canonical overrides:
   bound.
 - **Model:** feature 522 (Erosion Painter's content pipeline) and feature 512 (Mycelium Architect's) for manifest,
   generator, solver, witness files, digest and progression, adapted to the rock rules of feature 531.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+522's answers where the games agree (manifest table, seeded candidates, breadth-first minimal solver with a counted work
+bound, witness files, pinned digest, split certification) and feature 531's kernel as built.
+
+- Q: How is a level built from its manifest entry? → A: the 100 entries are a table in `CrystalQuarryManifest` with
+  their provenance. Candidate c of entry n draws from `SeededRandom(seed: SeedDerivation.derive(plannedSeed, index:
+  c))`, in this order: the lattice (the band's W × H), the seeds (the band's count, distinct cells), the bedrock (the
+  seeds whose chunks hold a bottom-row cell, at most one, the lowest index), the cleavage planes (the band's count,
+  distinct, each crossing at least one non-bedrock chunk), the plan (the band's length p: splits of non-bedrock pieces
+  by planes of the set with both sides non-empty, then lifts of non-bedrock pieces after the splits, at least one lift,
+  the emphasised kind first — `split chunk` and `select fracture seam` a split, `rotate cleavage` a split on a plane of
+  a different direction from the first, `expose gem` a lift, `commit path` any kind). The plan is run through the
+  kernel's commit with no gems to find its pieces, lifts, exposure and support; a candidate whose lifts leave rock
+  unsupported is skipped. The targets (the band's count) are cells the plan exposes below row 0, in ascending (row,
+  column) after a seeded shuffle; the other gem nodes (the band's count) are cells in pieces the plan keeps; the seams
+  join pairs of nodes within three cells; a seam the plan's splits cross is plain, the others critical with the band's
+  chance; nodes outside lifted pieces are critical with the band's chance; the energy is the plan's cost plus the band's
+  slack; the budget is the manifest's. The level must pass feature 531's initializer (else the candidate is skipped).
+  Impact: FR-R02G2402-001, 007.
+- Q: What are the band profiles? → A: band 1: lattice 5 × 4, 4 seeds, 3 planes, plan length 2, 1 target, 3 other nodes,
+  energy slack 2; band 2: 6 × 5, 4 seeds, 3 planes, p 2, 2 targets, 3 others, slack 2; band 3: 6 × 5, 5 seeds, 4 planes,
+  p 3, 2 targets, 4 others, slack 1; band 4: 7 × 6, 5 seeds, 4 planes, p 3, 3 targets, 4 others, slack 1; band 5: 8 × 6,
+  6 seeds, 4 planes, p 4, 3 targets, 5 others, slack 0. Critical chance 1 in 2 for nodes and seams. The tutorial flag is
+  set on levels 1 … 3. A candidate is emitted only when the solver's minimal plan has exactly p actions, its rock
+  differs from the previous level's and its fingerprint is new; otherwise the next candidate (at most 1 024; beyond that
+  the refusal `r02-g24.generation`). Impact: FR-R02G2402-001, 005, 007.
+- Q: How does the solver find a minimal plan, and what proves nothing shorter wins? → A: breadth-first over plans by the
+  number of actions from the start. Depth 0 is the empty plan. Depth d + 1 takes the plans of depth d in ascending order
+  of their loss (ties keep their discovery order) and, from each, the puzzle contract's moves in their fixed order
+  (feature 531, research R15), skipping plans already reached at any depth (a plan is its splits in order and its lifts
+  as a set; reachability, never pruning by outcome); each new plan is judged on discovery by the kernel's commit report.
+  Loss = 16 × the targets buried + 1 024 when the commit fails `energy`, `gem` or `collapse`. The first winning plan
+  ends the search; the actions are its moves (with `select` before a split on another plane), then `commit`, replayed
+  through the play, whose report must agree. Work = plans judged, bounded at 50 000 per candidate as a guard (over it
+  the candidate is skipped; counted, never timed). Search depth: at most the band's p. The minimality proof is the count
+  of plans at each smaller depth, every one judged and none winning. Impact: FR-R02G2402-002; SC-R02G2402-001, 002, 005.
+- Q: What difficulty metrics are stored and what progression is required? → A: `CrystalQuarryDifficulty` holds the
+  witness length (the plan's splits and lifts), the lattice cells, the chunks, the planes, the gem nodes, the targets,
+  the critical nodes and seams, the energy slack, the move space (the number of moves from the start), the plans judged
+  at smaller depths, the solver work and the nearest miss (the smallest loss among the plans judged at smaller depths,
+  the start included). The catalog keeps R02-F24's standard `ProgressionRule` on the witness length; band means do not
+  fall (by construction 2, 2, 3, 3, 4). Impact: FR-R02G2402-003, 005; SC-R02G2402-004.
+- Q: What is in a witness file, how is the catalog identified and how is certification split? → A:
+  `docs/games/crystal-quarry/levels/NNN.witness.json`, JSON schema 1 with sorted keys: number, the level's stored form,
+  the actions (the plan's selects, splits and lifts, then `commit`), the state digest after every action (16 hex
+  characters of the SHA-256 of the plan, the selected plane and the actions spent), the play fingerprints after `begin`
+  (and `dismissTutorial` when the level has one) and after each action, the terminal report (the truth metric: the
+  reachable exposed seam count, targets exposed of all, the pieces, supported pieces and support graph, the energy spent
+  and left, the outcome), the counterexample (the depth one below the plan, the number of plans at that depth, none
+  winning, and the nearest miss: its loss, its plan and its first failure in words), the difficulty and the candidates
+  skipped. A test rebuilds every witness and compares bytes; it writes the files only with
+  `CRYSTAL_QUARRY_WRITE_WITNESSES=1`. Decoding refuses newer schemas (`r02-g24.newer-schema`), damaged files, chunks
+  that no longer match the seeds and witnesses that no longer replay (`r02-g24.witness`). The digest is
+  `PuzzleCatalog<CrystalQuarryPuzzle>.digest(id: "crystal-quarry", identities:)` over the 100 fingerprints, pinned in a
+  test. Certification tests are split into 20 groups of 5 levels, each under 10 s on a debug host build (measured
+  locally, not asserted on CI); generated levels are cached per process. New refusals: `generation(Int)`
+  (`r02-g24.generation`) and `witness(String)` (`r02-g24.witness`). The independent check of SC-R02G2402-002 enumerates
+  every action sequence shorter than the plan through the puzzle contract's moves, with no visited set and no loss
+  ordering, on the two levels with the smallest move space in each band: none wins. Impact: FR-R02G2402-004, 005, 006;
+  SC-R02G2402-002, 003, 005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
 

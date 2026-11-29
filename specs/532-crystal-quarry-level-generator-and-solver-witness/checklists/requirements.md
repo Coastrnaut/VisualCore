@@ -32,5 +32,6 @@
 ## Notes
 
 - A content-pipeline feature: its requirements name outcomes (solvable, minimal, reproducible, honest witnesses,
-  progression) rather than how; generator profiles, solver order and witness layout are settled in clarify and plan,
+  progression) rather than how; generator profiles, solver order and witness layout are settled in Clarifications (Session 2026-11-29, five
+  answers; re-validated, all items pass) and the plan,
   as in features 512 and 522 (the models).
