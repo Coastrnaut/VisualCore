@@ -31,8 +31,8 @@ witness on the summed arrangement, so exact hints from the start replay the witn
   erosion; "No way to win was found in the actions left")? [Completeness, Spec §Clarifications Q1]
 - [x] CHK005 Is the hint search bounded (2,000 arrangements judged, at most two actions, above the 756 two-action
   maximum) and counted rather than timed? [Clarity, Spec §FR-R02G2305-009; Plan §Performance]
-- [x] CHK006 Are the three hint levels' texts given exactly (the kind; the quadrant of the cell, with the quadrant rule stated; the exact
-  cell in the level's words)? [Clarity, Spec
+- [x] CHK006 Are the three hint levels' texts given exactly (the kind; the quadrant of the cell, with the quadrant
+  rule stated; the exact cell in the level's words)? [Clarity, Spec
   §Clarifications Q1]
 - [x] CHK007 Is "on the way" defined on the summed arrangement (per-cell edits and placed clouds) as a prefix of the
   certified witness, so that raises, lowers and spillways on one cell are handled? [Clarity, Spec
@@ -41,8 +41,8 @@ witness on the summed arrangement, so exact hints from the start replay the witn
 ## Failure explanation
 
 - [x] CHK008 Is a text given for every failure the play records (flood, ridge, drainage, depth) with the values it
-  names (cell, epoch, flow, height and guard, drain and target, mismatches, tolerance, numbers grouped)? [Completeness, Spec
-  §FR-R02G2305-003; Clarifications Q5]
+  names (cell, epoch, flow, height and guard, drain and target, mismatches, tolerance, numbers grouped)?
+  [Completeness, Spec §FR-R02G2305-003; Clarifications Q5]
 
 ## Progress, stars, daily and practice
 
