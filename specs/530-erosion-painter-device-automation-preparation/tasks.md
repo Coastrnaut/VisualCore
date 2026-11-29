@@ -8,7 +8,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G23-05 …
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2310-001 Baselines after R02-G23-09 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+- [X] T-R02G2310-001 Baselines after R02-G23-09 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name — Verified 2026-11-29: run-checks R02-G23-10/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after R02-G23-09's record
   baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two chunks, 1 with `ErosionPainter`; no Swift changes
   follow; the rendering baseline is R02-G23-09's runs)
 
