@@ -55,7 +55,7 @@ built) and draft in isolated copies.
   seeded scripts (8 × 25) compared with a restated plan; the outcome rule at 0.49 s and 0.5 s; equal inputs give equal
   plans; explicit types and plain loops); agent B; `--name host-2 -- swift test --package-path
   Packages/ExperiencesRound02 --filter CrystalQuarry`
-- [ ] T-R02G2406-004 [P] [US2] [US3] [US4] Create
+- [X] T-R02G2406-004 [P] [US2] [US3] [US4] Create — Verified 2026-11-29: run-check R02-G24-06/host-3 exit=0 (lights: fades 0.15/0.45 s, flicker measure over six patterns; sound: 16 auditions, canAct equals legal-move membership, 400 ambient recipes; geometry: nil shell levels give today's mesh, glowKeys, fading within the 3,000-vertex budget)
   `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryLights.swift` (glow 0.7 playing / 1 won /
   0.35 failed (only once the play failed, never the report's prediction); won 1 once won, else 0; a shell 1 while
   `glowItems` lists its element (every gem, every exposed seam of the current report, after a commit the first

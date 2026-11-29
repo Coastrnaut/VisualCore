@@ -49,7 +49,7 @@
 //      (filled when supported);
 //    actionsBar — `budget` bars at z = −0.3, each 1.9 / budget wide with a fifth as gap, 0.035 tall, lit for the
 //      actions left;
-//    glow — the glow mesh, drawn last and additively (``glow(_:tier:)``).
+//    glow — the glow mesh, drawn last and additively (``glow(_:tier:shells:)``).
 // While planning the predicted report is drawn as a ghost: fracture lines in the fracture-ghost material (60 %), lifted
 // pieces raised 0.05 with dashed outlines. After a commit every piece is inset 0.02·s along its fracture edges.
 //
@@ -116,6 +116,15 @@
 // over every piece, seam, gem, plane and outline. Without a preview and an inspection, at the authored orbit, every
 // mesh is R02-G24-03's. The orbit, the preview and the inspection are presentation only: never saved, never read by
 // the rules.
+//
+// Feature 536 (R02-G24-06) T-R02G2406-004 (FR-R02G2406-004; SC-R02G2406-003; clarification Q3; research R3, R4):
+// every glow item carries its `CrystalQuarryShellKey` (gem node i, seam i, fracture i), listed in drawing order by
+// ``glowKeys(_:)``; `glow` and `glowPart` take optional shell levels, the presenter's eased
+// `CrystalQuarryLights.shells`; each shell's a_uv.x is its ring factor times its level, a shell fading out keeps being
+// drawn at its element's place in the snapshot (a seam of the level, a fracture edge within the first
+// ``glowFractureLimit``) until its level reaches 0, and nil levels give today's mesh bit for bit. The glow items of a
+// level stay at most 16 gems, 24 seams and 64 fractures however many shells fade, so the glow budget of research R14
+// holds.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -1018,7 +1027,7 @@ public enum CrystalQuarrySceneGeometry {
     }
 
     /// A glowing element: its kind, cell, centre, ends (a gem's are its centre), base radius or half width, whether it
-    /// is a band along a line and whether it is drawn with a lifted piece.
+    /// is a band along a line, whether it is drawn with a lifted piece and its shell key (feature 536).
     struct GlowItem {
         /// The glow kind.
         let kind: CrystalQuarryGlowKind
@@ -1036,39 +1045,133 @@ public enum CrystalQuarrySceneGeometry {
         let band: Bool
         /// Whether the item belongs to a lifted piece.
         let lifted: Bool
+        /// The key of the item's eased level (feature 536): `gem(i)` for node i, `seam(i)` for seam i, `fracture(i)`
+        /// for fracture edge i.
+        let key: CrystalQuarryShellKey
     }
 
     /// The glowing elements: every gem (annuli from 0.32·s), every exposed seam (bands from 0.025·s) and, after a
     /// commit, the first ``glowFractureLimit`` fracture lines (bands from 0.075·s); each 0.002 in front of its element.
     static func glowItems(_ layout: Layout) -> [GlowItem] {
-        let s: Double = layout.s
         let snapshot: Snapshot = layout.snapshot
-        let forward: SIMD3<Double> = SIMD3(0, -glowLift, 0)
         var items: [GlowItem] = []
-        for (index, node) in snapshot.level.nodes.enumerated() {
-            let kind: CrystalQuarryGlowKind = node.kind == .target ? .target : (node.kind == .critical ? .critical
-                : .plain)
-            let c: SIMD3<Double> = layout.gemCentre(index) + forward
-            items.append(GlowItem(kind: kind, cell: node.cell, centre: c, from: c, to: c, radius: targetRadius * s,
-                                  band: false, lifted: layout.isLifted(node.cell)))
-        }
-        for (index, seam) in snapshot.level.seams.enumerated() where snapshot.isExposed(seam: index) {
-            let a: SIMD3<Double> = layout.seamEnd(seam.a) + forward
-            let b: SIMD3<Double> = layout.seamEnd(seam.b) + forward
-            items.append(GlowItem(kind: .seam, cell: nil, centre: (a + b) / 2, from: a, to: b,
-                                  radius: seamShare * s / 2, band: true, lifted: layout.seamOwner(seam) != nil))
+        for index in snapshot.level.nodes.indices { items.append(gemGlowItem(index, layout)) }
+        for index in snapshot.level.seams.indices where snapshot.isExposed(seam: index) {
+            items.append(seamGlowItem(index, layout))
         }
         if layout.committed {
             for index in 0..<min(layout.fractureEdges.count, glowFractureLimit) {
-                let ends: (from: SIMD3<Double>, to: SIMD3<Double>) = layout.edgeLine(index, fracture: true)
-                let a: SIMD3<Double> = ends.from + forward
-                let b: SIMD3<Double> = ends.to + forward
-                items.append(GlowItem(kind: .fracture, cell: nil, centre: (a + b) / 2, from: a, to: b,
-                                      radius: fractureShare * s / 2, band: true,
-                                      lifted: layout.fractureOwnerLifted(index)))
+                items.append(fractureGlowItem(index, layout))
             }
         }
         return items
+    }
+
+    /// The glow item of node `index`'s gem (an on-level index): an annulus from 0.32·s, 0.002 in front of the gem, in
+    /// its kind's colour (target, critical or plain).
+    static func gemGlowItem(_ index: Int, _ layout: Layout) -> GlowItem {
+        let node: CrystalQuarryNode = layout.snapshot.level.nodes[index]
+        let kind: CrystalQuarryGlowKind = node.kind == .target ? .target : (node.kind == .critical ? .critical
+            : .plain)
+        let c: SIMD3<Double> = layout.gemCentre(index) + SIMD3(0, -glowLift, 0)
+        return GlowItem(kind: kind, cell: node.cell, centre: c, from: c, to: c, radius: targetRadius * layout.s,
+                        band: false, lifted: layout.isLifted(node.cell), key: .gem(index))
+    }
+
+    /// The glow item of seam `index` (an on-level index): a band from 0.025·s along the seam, 0.002 in front of it.
+    static func seamGlowItem(_ index: Int, _ layout: Layout) -> GlowItem {
+        let seam: CrystalQuarrySeam = layout.snapshot.level.seams[index]
+        let forward: SIMD3<Double> = SIMD3(0, -glowLift, 0)
+        let a: SIMD3<Double> = layout.seamEnd(seam.a) + forward
+        let b: SIMD3<Double> = layout.seamEnd(seam.b) + forward
+        return GlowItem(kind: .seam, cell: nil, centre: (a + b) / 2, from: a, to: b, radius: seamShare * layout.s / 2,
+                        band: true, lifted: layout.seamOwner(seam) != nil, key: .seam(index))
+    }
+
+    /// The glow item of fracture edge `index` (an index of the snapshot's fracture edges): a band from 0.075·s along
+    /// the fracture line, 0.002 in front of it.
+    static func fractureGlowItem(_ index: Int, _ layout: Layout) -> GlowItem {
+        let forward: SIMD3<Double> = SIMD3(0, -glowLift, 0)
+        let ends: (from: SIMD3<Double>, to: SIMD3<Double>) = layout.edgeLine(index, fracture: true)
+        let a: SIMD3<Double> = ends.from + forward
+        let b: SIMD3<Double> = ends.to + forward
+        return GlowItem(kind: .fracture, cell: nil, centre: (a + b) / 2, from: a, to: b,
+                        radius: fractureShare * layout.s / 2, band: true, lifted: layout.fractureOwnerLifted(index),
+                        key: .fracture(index))
+    }
+
+    /// The shell key of every glowing element of `snapshot` (``glowItems(_:)``) in drawing order (feature 536):
+    /// `gem(i)` for every node i ascending, then `seam(i)` for every exposed seam i ascending, then, after a commit,
+    /// `fracture(i)` for the first ``glowFractureLimit`` fracture edges i ascending. Exactly the shells
+    /// ``glow(_:tier:shells:)`` draws with nil levels, and the shells `CrystalQuarryLights` targets at 1.
+    public static func glowKeys(_ snapshot: CrystalQuarrySceneSnapshot) -> [CrystalQuarryShellKey] {
+        var keys: [CrystalQuarryShellKey] = []
+        for item in glowItems(Layout(snapshot)) { keys.append(item.key) }
+        return keys
+    }
+
+    /// The glow items drawn with `levels` (feature 536), each with its level 0 … 1: today's glowing elements in
+    /// ``glowItems(_:)`` order at their level (``shellLevel(_:today:_:)``: their entry in `levels`, else 1), then the
+    /// fading shells — keys `levels` holds whose element does not glow today — that the snapshot can place: gems of an
+    /// on-level node, seams of an on-level seam, fractures of a fracture edge below ``glowFractureLimit``, gems first,
+    /// then seams, then fractures, each ascending by index, at its entry's level; a shell at level 0 or below is left
+    /// out, and a key the snapshot cannot place (another level's node or seam, a fracture edge that is gone) is
+    /// ignored. Nil `levels` gives today's items, each at level 1.
+    static func shellItems(_ layout: Layout, _ levels: [CrystalQuarryShellKey: Double]?)
+        -> [(item: GlowItem, level: Double)] {
+        var result: [(item: GlowItem, level: Double)] = []
+        let items: [GlowItem] = glowItems(layout)
+        var today: Set<CrystalQuarryShellKey> = []
+        for item in items {
+            today.insert(item.key)
+            let level: Double = shellLevel(item.key, today: true, levels)
+            guard level > 0 else { continue }
+            result.append((item, level))
+        }
+        guard let given = levels else { return result }
+        let snapshot: Snapshot = layout.snapshot
+        var gems: [Int] = []
+        var seams: [Int] = []
+        var fractures: [Int] = []
+        for key in given.keys where !today.contains(key) {
+            switch key {
+            case .gem(let index):
+                if snapshot.level.nodes.indices.contains(index) { gems.append(index) }
+            case .seam(let index):
+                if snapshot.level.seams.indices.contains(index) { seams.append(index) }
+            case .fracture(let index):
+                if index >= 0 && index < min(layout.fractureEdges.count, glowFractureLimit) { fractures.append(index) }
+            }
+        }
+        gems.sort()
+        seams.sort()
+        fractures.sort()
+        for index in gems {
+            let level: Double = shellLevel(.gem(index), today: false, levels)
+            if level > 0 { result.append((gemGlowItem(index, layout), level)) }
+        }
+        for index in seams {
+            let level: Double = shellLevel(.seam(index), today: false, levels)
+            if level > 0 { result.append((seamGlowItem(index, layout), level)) }
+        }
+        for index in fractures {
+            let level: Double = shellLevel(.fracture(index), today: false, levels)
+            if level > 0 { result.append((fractureGlowItem(index, layout), level)) }
+        }
+        return result
+    }
+
+    /// The level shell `key` is drawn at (feature 536): its level in `levels` clamped to 0 … 1 (non-finite: 0) when
+    /// `levels` holds it, else today's — 1 when the element glows `today`, else 0 (not drawn).
+    static func shellLevel(_ key: CrystalQuarryShellKey, today: Bool,
+                           _ levels: [CrystalQuarryShellKey: Double]?) -> Double {
+        guard let given = levels?[key] else { return today ? 1 : 0 }
+        return given.isFinite ? min(max(given, 0), 1) : 0
+    }
+
+    /// A shell's a_uv.x (feature 536): the ring `factor` times the shell's `level` (1 keeps the factor exactly).
+    static func shellFactor(_ factor: Double, _ level: Double) -> Double {
+        level == 1 ? factor : min(max(factor * level, 0), 1)
     }
 
     /// The draw calls of a frame at `tier`: the board, and the glow when the tier has shells (2, 2, 1).
@@ -1087,8 +1190,13 @@ public enum CrystalQuarrySceneGeometry {
     /// (outermost first, factor 1 − (k − 1) / shells): an annulus of 12 sides from 0.32·s to (0.32 + 0.09 · k)·s
     /// around every gem, and a band of half width base + growth · k along every exposed seam (base 0.025·s, growth
     /// 0.04·s) and committed fracture (0.075·s, 0.03·s) of ``glowItems(_:)``. Empty at `level-2`.
-    public static func glow(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier) -> Mesh {
-        glowPart(snapshot, tier: tier).mesh
+    ///
+    /// Feature 536 (R02-G24-06) T-R02G2406-004 (FR-R02G2406-004; clarification Q3; research R4): `shells`, the eased
+    /// level of each glow shell (`CrystalQuarryLights.shells`), sets each shell's factor as described at
+    /// ``glowPart(_:tier:shells:)``; nil (the default) gives today's mesh bit for bit.
+    public static func glow(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier,
+                            shells: [CrystalQuarryShellKey: Double]? = nil) -> Mesh {
+        glowPart(snapshot, tier: tier, shells: shells).mesh
     }
 
     /// The board mesh with fallback colours for the shared unlit renderer: each vertex in its material's palette
@@ -1121,19 +1229,33 @@ public enum CrystalQuarrySceneGeometry {
         boardPart(snapshot, tier: CrystalQuarryTier.of(2))
     }
 
-    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:)``.
-    public static func glowPart(_ snapshot: CrystalQuarrySceneSnapshot,
-                                tier: CrystalQuarryTier) -> CrystalQuarryColouredMesh {
+    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:shells:)``.
+    ///
+    /// Feature 536 (R02-G24-06) T-R02G2406-004 (FR-R02G2406-004; clarification Q3; research R4): with `shells` (the
+    /// eased level of each glow shell, keyed by ``CrystalQuarryShellKey``) every shell's a_uv.x is its ring factor
+    /// 1 − (k − 1) / shells times its level, clamped to 0 … 1 (a non-finite level counts as 0); a shell at level 0 or
+    /// below is not drawn. A key `shells` lacks keeps today's level: 1 for every glowing element. A key `shells` holds
+    /// whose element does not glow today (a seam no longer exposed, a fracture of a commit taken back: a shell fading
+    /// out) is drawn at its element's place in the snapshot with its level when the snapshot can place it (an on-level
+    /// node or seam, a fracture edge below ``glowFractureLimit``) and ignored otherwise. Per ring, in order: today's
+    /// glowing elements (``glowItems(_:)``), then the fading gems, seams and fractures, each ascending by index
+    /// (``shellItems(_:_:)``). Positions, sides, widths, a_normal and the fallback colours are today's. Nil `shells`,
+    /// or every shell at level 1 with no shell fading, gives today's mesh bit for bit.
+    public static func glowPart(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier,
+                                shells levels: [CrystalQuarryShellKey: Double]? = nil)
+        -> CrystalQuarryColouredMesh {
         var parts: Parts = Parts()
         let shells: Int = max(tier.glowShells, 0)
         guard shells > 0 else { return parts.built() }
         let layout: Layout = Layout(snapshot)
         let s: Double = layout.s
-        let items: [GlowItem] = glowItems(layout)
+        let items: [(item: GlowItem, level: Double)] = shellItems(layout, levels)
         do {
             for k in stride(from: shells, through: 1, by: -1) {
-                let factor: Double = 1 - Double(k - 1) / Double(shells)
-                for item in items {
+                let ring: Double = 1 - Double(k - 1) / Double(shells)
+                for entry in items {
+                    let item: GlowItem = entry.item
+                    let factor: Double = shellFactor(ring, entry.level)
                     if item.band {
                         let growth: Double = item.kind == .seam ? seamGlowGrowth : fractureGlowGrowth
                         try parts.glowStrip(from: item.from, to: item.to, half: item.radius + growth * s * Double(k),

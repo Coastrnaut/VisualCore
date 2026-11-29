@@ -10,6 +10,15 @@
 // zero-size view handled; tiers differing only in bevels, sparkle, dust and glow; the ghost and the committed lift;
 // each failure marked on a failed play only; seam fracture proximity; the fallback and the glow. Explicit types,
 // plain loops, short runs, no wall-clock asserts.
+//
+// Feature 536 (R02-G24-06) T-R02G2406-004 (FR-R02G2406-004; SC-R02G2406-003; clarification Q3; research R4) adds: nil
+// shell levels, the settled lights' levels and levels above 1 give today's glow mesh bit for bit (every extreme
+// snapshot, every tier); `glowKeys` lists gem i, then each exposed seam i, then after a commit fracture i (the first
+// 64) in the drawing order of the glow elements; fractional levels scale each shell's factor (ring factor × level) and
+// change nothing else; a fading seam or fracture is drawn at its element's place after today's items, ascending; a
+// shell at level 0 or a non-finite level is not drawn, a missing key keeps today's level, a key the snapshot cannot
+// place is ignored; every shell of a level fading at once stays under the 3 000 glow vertices; a fade-out draws every
+// step until the shells drop.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -753,5 +762,194 @@ import VisualCoreSimulation
             items += 1
         }
         #expect(items == committed.level.nodes.count)
+    }
+
+    // MARK: Eased shell levels (feature 536, R02-G24-06, T-R02G2406-004; FR-R02G2406-004; research R4)
+
+    /// The glow kind a shell key draws in `snapshot`: the node's kind for a gem, `.seam` or `.fracture`.
+    static func kind(_ key: CrystalQuarryShellKey, _ snapshot: Snapshot) -> CrystalQuarryGlowKind {
+        switch key {
+        case .gem(let index):
+            let node: CrystalQuarryNode = snapshot.level.nodes[index]
+            return node.kind == .target ? .target : (node.kind == .critical ? .critical : .plain)
+        case .seam:
+            return .seam
+        case .fracture:
+            return .fracture
+        }
+    }
+
+    @Test func nilShellLevelsAndTodaysLevelsGiveTodaysMesh() throws {
+        let snapshots: [Snapshot] = try Self.extremes()
+        for (index, snapshot) in snapshots.enumerated() {
+            var lights: CrystalQuarryLights = CrystalQuarryLights(reducedFlash: false)
+            lights.settle(to: snapshot)
+            let keys: [CrystalQuarryShellKey] = G.glowKeys(snapshot)
+            #expect(lights.shells.count == keys.count, "snapshot \(index)")
+            for tier in CrystalQuarryTier.all {
+                let today: CrystalQuarryColouredMesh = G.glowPart(snapshot, tier: tier)
+                #expect(G.glowPart(snapshot, tier: tier, shells: nil) == today, "snapshot \(index)")
+                #expect(G.glow(snapshot, tier: tier, shells: nil) == today.mesh, "snapshot \(index)")
+                // The settled lights' levels are today's factors: the same mesh, bit for bit.
+                #expect(G.glowPart(snapshot, tier: tier, shells: lights.shells) == today, "snapshot \(index)")
+                #expect(G.glowPart(snapshot, tier: tier, shells: [:]) == today, "snapshot \(index)")
+                // Levels above 1 clamp to 1: today's mesh.
+                var high: [CrystalQuarryShellKey: Double] = [:]
+                for key in keys { high[key] = 7 }
+                #expect(G.glowPart(snapshot, tier: tier, shells: high) == today, "snapshot \(index)")
+            }
+        }
+    }
+
+    @Test func glowKeysFollowTheDrawingOrderOfTheGlowElements() throws {
+        var snapshots: [Snapshot] = try Self.extremes()
+        for number in Self.catalogNumbers {
+            let plays: (opening: CrystalQuarryPlay, won: CrystalQuarryPlay) = try Self.catalogPlays(number)
+            snapshots.append(Self.snapshot(plays.opening, f: 0))
+            snapshots.append(Self.snapshot(plays.won, f: 1))
+        }
+        var fractures: Int = 0
+        for (index, snapshot) in snapshots.enumerated() {
+            let keys: [CrystalQuarryShellKey] = G.glowKeys(snapshot)
+            var elements: [Element] = []
+            for element in G.paintOrder(snapshot) where element.kind == .glow { elements.append(element) }
+            #expect(keys.count == elements.count, "snapshot \(index)")
+            // Expected independently: every gem, every exposed seam, then after a commit the first 64 fractures.
+            var expected: [CrystalQuarryShellKey] = []
+            for node in snapshot.level.nodes.indices { expected.append(.gem(node)) }
+            for seam in snapshot.level.seams.indices where snapshot.report.exposedSeams.contains(seam) {
+                expected.append(.seam(seam))
+            }
+            if snapshot.isCommitted {
+                for edge in 0..<min(snapshot.fractureEdges.count, 64) { expected.append(.fracture(edge)) }
+            }
+            #expect(keys == expected, "snapshot \(index)")
+            for (k, key) in keys.enumerated() where k < elements.count {
+                #expect(elements[k].item == Self.kind(key, snapshot).rawValue, "snapshot \(index), key \(k)")
+                if case .fracture = key { fractures += 1 }
+            }
+        }
+        #expect(fractures > 0)
+    }
+
+    @Test func fractionalShellLevelsScaleTheShellFactor() throws {
+        let snapshots: [Snapshot] = try Self.extremes()
+        let committed: Snapshot = snapshots[2]
+        let keys: [CrystalQuarryShellKey] = G.glowKeys(committed)
+        for tier in CrystalQuarryTier.all {
+            let today: Mesh = G.glow(committed, tier: tier)
+            // A uniform level scales every factor and changes nothing else.
+            for level in [0.25, 0.5, 0.75] {
+                var levels: [CrystalQuarryShellKey: Double] = [:]
+                for key in keys { levels[key] = level }
+                let eased: Mesh = G.glow(committed, tier: tier, shells: levels)
+                #expect(G.glowPart(committed, tier: tier, shells: levels).mesh == eased)
+                #expect(eased.positions == today.positions && eased.normals == today.normals)
+                #expect(eased.indices == today.indices)
+                for k in eased.uvs.indices {
+                    #expect(eased.uvs[k].y == today.uvs[k].y)
+                    #expect(abs(eased.uvs[k].x - today.uvs[k].x * level) < 1e-6, "tier \(tier.index), \(level)")
+                }
+                #expect(Self.badGlowVertices(eased) == 0)
+            }
+            guard tier.glowShells > 0 else {
+                #expect(today.positions.isEmpty)
+                continue
+            }
+            // One gem at half its level: only its annuli change, each factor halved.
+            let gem: CrystalQuarryShellKey = .gem(0)
+            let eased: Mesh = G.glow(committed, tier: tier, shells: [gem: 0.5])
+            #expect(eased.positions == today.positions && eased.indices == today.indices)
+            let layout: G.Layout = G.Layout(committed)
+            let centre: SIMD3<Double> = layout.gemCentre(0)
+            let outer: Double = (G.targetRadius + G.gemGlowGrowth * Double(tier.glowShells)) * committed.fitScale
+            var changed: Int = 0
+            for k in eased.uvs.indices where eased.uvs[k].x != today.uvs[k].x {
+                #expect(abs(eased.uvs[k].x - today.uvs[k].x * 0.5) < 1e-6)
+                let p: Vec3 = eased.positions[k]
+                let d: SIMD3<Double> = SIMD3(p.x, p.y, p.z) - centre
+                #expect((d * d).sum().squareRoot() <= outer + 1e-4, "a changed vertex lies on gem 0's annuli")
+                changed += 1
+            }
+            #expect(changed > 0)
+        }
+    }
+
+    @Test func fadingShellsAreDrawnAndShellsAtZeroAreNot() throws {
+        let tier: CrystalQuarryTier = CrystalQuarryTier.of(0)
+        let snapshots: [Snapshot] = try Self.extremes()
+        let planning: Snapshot = snapshots[0]
+        let committed: Snapshot = snapshots[1]
+        let committedKeys: [CrystalQuarryShellKey] = G.glowKeys(committed)
+        let planningKeys: [CrystalQuarryShellKey] = G.glowKeys(planning)
+        var fractureKeys: [CrystalQuarryShellKey] = []
+        for key in committedKeys {
+            if case .fracture = key { fractureKeys.append(key) }
+        }
+        #expect(!fractureKeys.isEmpty && fractureKeys.count <= G.glowFractureLimit)
+        // The committed fractures fading out over the planning snapshot (the same plan) are drawn after today's items,
+        // ascending, at the planning snapshot's fracture lines.
+        var fading: [CrystalQuarryShellKey: Double] = [:]
+        for key in committedKeys { fading[key] = 1 }
+        let items: [(item: G.GlowItem, level: Double)] = G.shellItems(G.Layout(planning), fading)
+        var drawn: [CrystalQuarryShellKey] = []
+        for entry in items { drawn.append(entry.item.key) }
+        #expect(drawn == planningKeys + fractureKeys)
+        let withFading: Mesh = G.glow(planning, tier: tier, shells: fading)
+        #expect(withFading.positions.count > G.glow(planning, tier: tier).positions.count)
+        #expect(Self.badGlowVertices(withFading) == 0)
+        // Half-faded fractures: the same vertices, their factors halved.
+        var half: [CrystalQuarryShellKey: Double] = [:]
+        for key in fractureKeys { half[key] = 0.5 }
+        let halfMesh: Mesh = G.glow(planning, tier: tier, shells: half)
+        #expect(halfMesh.positions == withFading.positions)
+        // A shell at level 0 (or a non-finite level) is not drawn; a missing key keeps today's level.
+        let today: Mesh = G.glow(planning, tier: tier)
+        #expect(G.glow(planning, tier: tier, shells: [.gem(0): 0]).positions.count < today.positions.count)
+        #expect(G.glow(planning, tier: tier, shells: [.gem(0): .nan]) == G.glow(planning, tier: tier,
+                                                                                shells: [.gem(0): 0]))
+        #expect(G.glow(planning, tier: tier, shells: [.gem(0): -1]) == G.glow(planning, tier: tier,
+                                                                              shells: [.gem(0): 0]))
+        var dark: [CrystalQuarryShellKey: Double] = [:]
+        for key in planningKeys { dark[key] = 0 }
+        #expect(G.glow(planning, tier: tier, shells: dark).positions.isEmpty)
+        // Keys the snapshot cannot place are ignored; level-2 stays empty.
+        let ignored: [CrystalQuarryShellKey: Double] = [.gem(99): 1, .gem(-1): 1, .seam(99): 1, .fracture(-1): 1,
+                                                        .fracture(4_096): 1]
+        #expect(G.glow(planning, tier: tier, shells: ignored) == today)
+        #expect(G.glow(committed, tier: CrystalQuarryTier.of(2), shells: fading).positions.isEmpty)
+        // The lights fading out of the commit into the planning snapshot draw every step between.
+        for reduced in [false, true] {
+            var lights: CrystalQuarryLights = CrystalQuarryLights(reducedFlash: reduced)
+            lights.settle(to: committed)
+            var frames: Int = 0
+            while lights.shells.count > planningKeys.count && frames < 60 {
+                lights.step(toward: planning, elapsed: 1.0 / 60)
+                let mesh: Mesh = G.glow(planning, tier: tier, shells: lights.shells)
+                let expected: Int = lights.shells.count == planningKeys.count ? today.positions.count
+                    : withFading.positions.count
+                #expect(mesh.positions.count == expected)
+                frames += 1
+            }
+            #expect(frames == (reduced ? 27 : 9))
+            #expect(G.glow(planning, tier: tier, shells: lights.shells) == today)
+        }
+    }
+
+    @Test func everyShellOfALevelFadingAtOnceStaysWithinTheGlowBudget() throws {
+        let snapshots: [Snapshot] = try Self.extremes()
+        for (index, snapshot) in snapshots.enumerated() {
+            // Every gem, every seam and the first 64 fracture keys at once, drawn where the snapshot can place them.
+            var levels: [CrystalQuarryShellKey: Double] = [:]
+            for node in snapshot.level.nodes.indices { levels[.gem(node)] = 1 }
+            for seam in snapshot.level.seams.indices { levels[.seam(seam)] = 1 }
+            for edge in 0..<G.glowFractureLimit { levels[.fracture(edge)] = 1 }
+            for tier in CrystalQuarryTier.all {
+                let glow: Mesh = G.glow(snapshot, tier: tier, shells: levels)
+                #expect(glow.positions.count <= Self.glowLimit, "snapshot \(index), \(tier.name)")
+                #expect(Self.badGlowVertices(glow) == 0, "snapshot \(index), \(tier.name)")
+                #expect(glow.positions.count >= G.glow(snapshot, tier: tier).positions.count)
+            }
+        }
     }
 }
