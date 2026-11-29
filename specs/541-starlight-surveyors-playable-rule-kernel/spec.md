@@ -332,10 +332,10 @@ refused.
     whole-number comparison (no division), and the residual and error are exact fractions N/(256d)², stated in words.
   - Content limits: 2 … 24 stars (1 … 8 designated, 0 … 4 bright), 1 … 8 lenses, 1 … 6 checkpoints of 1 … 4 pairs
     each, action budget 1 … 24 (the manifest uses 8 … 19).
-  - Records (begin, dismissTutorial, pause, resume, showResult as own kinds), refusals `r02-g25.level`, `.action`, `.budget`,
-    `.stage`, `.stale`, `.malformed`, `.newer-schema`, and the stored form (JSON schema 1, sorted keys, fingerprint =
-    `StableHash.sha256Hex` of the canonical JSON (sorted keys, no whitespace, fingerprint excluded), stars and lenses
-    in level order) follow features 521 and 531.
+  - Records (begin, dismissTutorial, pause, resume, showResult as own kinds), refusals `r02-g25.level`, `.action`,
+    `.budget`, `.stage`, `.stale`, `.malformed`, `.newer-schema`, and the stored form (JSON schema 1, sorted keys,
+    fingerprint = `StableHash.sha256Hex` of the canonical JSON (sorted keys, no whitespace, fingerprint excluded), stars
+    and lenses in level order) follow features 521 and 531.
 - **Failure and budget:** the prompt names one failure, "a required ray passes outside a viewport on a checkpoint
   tick": that is `viewport` (a star behind or on the near plane is outside the viewport). `aperture`, `glare` and
   `unfinished` are the honest failures of the won rule's halves ("intersect their required lenses", "bright rays
