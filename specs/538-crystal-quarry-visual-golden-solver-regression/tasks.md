@@ -10,7 +10,7 @@ so the baseline is written on final code; the solver regression (T-R02G2408-002)
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2408-001 Baselines on the committed tree after R02-G24-07 is recorded: `--name baseline-host`, `--name
+- [X] T-R02G2408-001 Baselines on the committed tree after R02-G24-07 is recorded: `--name baseline-host`, `--name — Verified 2026-11-29: run-checks R02-G24-08/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after R02-G24-07's record
   baseline-timing`, `--name baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters, chunk 1
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`)
 

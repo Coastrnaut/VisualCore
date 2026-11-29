@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore"
+  ],
+  "command": "swift test --package-path Packages/VisualCore",
+  "elapsed_seconds": 37.896,
+  "exit_code": 0,
+  "finished": "2026-11-29T16:57:29+00:00",
+  "gate": "R02-G24-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-08.baseline-host.log",
+  "log_sha256": "2f285785c8d5162f517e6cc08b18feeb7fc36575168036fe4168b7effedce518",
+  "name": "baseline-host",
+  "started": "2026-11-29T16:56:51+00:00",
+  "timed_out": false
+}
