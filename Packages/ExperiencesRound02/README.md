@@ -1174,3 +1174,13 @@ Feature 539 (R02-G24-09) adds the in-app integration: 51 pinned panel identifier
 device-row definition and written campaign plan (`docs/apps/crystal-quarry/`), checked by
 `scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).
+
+## Starlight Surveyors (R02-G25, `r02-g25.starlight-surveyors`, free)
+
+`StarlightSurveyorsCore` (feature 541, R02-G25-01) is the playable rule kernel: the sky in deterministic integer
+arithmetic (`StarlightSurveyorsSky`: a 19-entry sine table extended by symmetry, the basis Rz·Ry·Rx rounded once,
+camera coordinates rounded once, the near plane, the viewport and lens tests as whole-number comparisons, exact
+residuals), the judge (`depth`, `edge`, `aperture`, `glare`, `unfinished`), `StarlightSurveyorsLevel` (immutable,
+fingerprinted, JSON schema 1, with names in words), the play state `StarlightSurveyorsPlay` with turn, zoom, lock,
+unlock and commit, records, undo, redo and replay, and `StarlightSurveyorsPuzzle` (an R02-F23 `PuzzleRules` over poses).
+See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

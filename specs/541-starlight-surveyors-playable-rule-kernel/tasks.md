@@ -117,7 +117,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2501-007 Docs: `docs/architecture/starlight-surveyors.md` (new: rules),
+- [X] T-R02G2501-007 Docs: `docs/architecture/starlight-surveyors.md` (new: rules), — Verified 2026-11-29: docs added and updated (architecture starlight-surveyors.md, package README, automatedtesting.md); run-checks round02-host-1 (chunk 1 with StarlightSurveyors), -2, -3c, -3e, -3f exit=0
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (StarlightSurveyors in local chunk
   round02-host-1 and in CI half b); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (chunk 1 gains
   StarlightSurveyors: `swift test --package-path Packages/ExperiencesRound02 --filter
