@@ -54,13 +54,13 @@ raised 0.05, after it up to 0.45 above their place; gems of radius ≤ 0.32·s a
 
 - Q: How is a touch picked, and how is a point on the slab read in lattice terms? → A: at touch-down the targets are
   projected through the drawn camera (orbit included) and the one drawn last wins, in the reverse of the painter's
-  order: (1) the gauge plate, the pips and the actions bars are empty space; (2) a lifted piece: the projected front
-  face of one of its cells at its drawn height (pieces in the reverse of their drawing order); (3) a gem: within its
-  projected radius grown by feature 524's 12-point allowance (later gems first); (4) a cell of a remaining piece: its
-  projected front-face square contains the finger; (5) anything else, and unusable input (a non-finite point, a size
-  that is not finite and positive), is empty space. A finger point is read on the slab by casting it onto the plane
-  y = −0.2 and converting to fractional cell-centre coordinates c = x / s + W/2 − 0.5 and r = H − 0.5 − (z − 0.1) / s,
-  so directions and planes never depend on the orbit. Impact: FR-R02G2404-007; SC-R02G2404-001.
+  order: (1) the gauge plate, the pips and the actions bars are empty space; (2) a lifted piece: its own gems first (as
+  below), then the projected front face of one of its cells at its drawn height (pieces in the reverse of their drawing
+  order); (3) a gem: within its projected radius grown by feature 524's 12-point allowance (later gems first); (4) a
+  cell of a remaining piece: its projected front-face square contains the finger; (5) anything else, and unusable input
+  (a non-finite point, a size that is not finite and positive), is empty space. A finger point is read on the slab by
+  casting it onto the plane y = −0.2 and converting to fractional cell-centre coordinates c = x / s + W/2 − 0.5 and r =
+  H − 0.5 − (z − 0.1) / s, so directions and planes never depend on the orbit. Impact: FR-R02G2404-007; SC-R02G2404-001.
 - Q: How exactly is a cleavage stroke recognised, classified, snapped and sent? → A: a press on any slab target (a cell,
   a gem: its node's cell, or a lifted piece: its cell under the finger) becomes a stroke once the finger has moved 16
   points (feature 524's drag distance) while playing; a release that has moved 10 points or more but never 16 sends
