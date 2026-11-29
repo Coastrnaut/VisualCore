@@ -89,7 +89,7 @@ with their reasons as they are added (feature 501's convergence lesson).
   goal "the predicted commit wins"; rulesID "r02-g24-crystal-quarry") with
   `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryPuzzleTests.swift` (agreement with the play on 200
   walks); `--name host-4`
-- [ ] T-R02G2401-006 [P] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryInvariantTests.swift`
+- [X] T-R02G2401-006 [P] Create `Packages/ExperiencesRound02/CrystalQuarry/CoreTests/CrystalQuarryInvariantTests.swift` — Verified 2026-11-29: run-check R02-G24-01/host-5 exit=0 (34 XCTest + 23 Swift Testing = 57 tests, about 6 s; the nine named invariants each with a seeded neighbouring-input check, seed 2_536)
   (agent D: `testCrystalQuarryTimeBoundary`, `…InputbudgetBoundary`, `…GoalBoundary`, `…RepeatabilityBoundary`,
   `…UndoBoundary`, `…FailurehonestyBoundary`, `…StabilityBoundary`, `…SaveBoundary`, `…RendererpurityBoundary`, each
   with a seeded neighbouring-input check, seed 2_536); `--name host-5`
