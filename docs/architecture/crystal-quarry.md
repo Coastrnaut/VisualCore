@@ -147,3 +147,24 @@ presentation of later features.
 - **Sound.** Off by default and held by the presenter (saved from R02-G24-07). An audition tone by cursor column plays
   a fifth when the cursor's piece can be split or lifted and a 3 Hz beat when it cannot; an ambient loop is built from
   targets exposed, energy left, actions left and the stage, with at most 6 partials. No recorded audio is used.
+
+## Persistence and replay (feature 537, R02-G24-07)
+
+- **Traces.** Each result keeps its least actions spent, its stars and the winning trace: the splits and lifts still in
+  the final plan, in the order they were accepted, each written with its piece's name cell, a `select(plane)` before
+  each split whose plane is not the one then selected, then the one commit, plus `verified`. A campaign or daily win
+  replaces a stored result only when it spends fewer actions; practice and replay record nothing.
+- **Reconciliation.** On restore every traced or verified result is replayed on a fresh play of its certified level
+  (`CrystalQuarryReconciliation`): it is kept only if every action is accepted, the play wins on the last action, the
+  trace equals the replayed play's winning trace, the replay spends no more than the stored actions and the stars match
+  the rule; otherwise it is dropped, counted and announced once. A trace longer than 64 actions never verifies. The
+  frontier is restored as saved, so dropping a result never closes a level.
+- **Schema 3.** The snapshot adds the trace and `verified` to each result, the mode `replay(level)` and the sound choice
+  (`"sound"`, in `==` but never in the digest; digest domain `r02-g24.crystal-quarry.v3`); 1 → 2 → 3 migrations keep
+  results unverified and the sound off; schema 4 or newer is refused by the shared store. The panel has 19 controls.
+- **Replay.** `replay.start [level]`, `replay.step` and `replay.stop` step through a verified trace action by action;
+  every other action is refused (`r02-g24.replay`), stepping past the end is refused (`r02-g24.replay-end`), a level
+  without a verified trace cannot be replayed (`r02-g24.no-replay`), and a replayed win claims no stars. A save taken
+  mid-replay restores only when its records are an exact prefix of that trace.
+- **Sound setting.** `settings.sound [0 … 1]` stores the sound choice in the state; the presenter applies it on open and
+  when it changes.

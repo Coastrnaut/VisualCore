@@ -145,7 +145,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2407-007 Docs: `docs/architecture/crystal-quarry.md` (persistence and replay: schema 3, reconciliation,
+- [X] T-R02G2407-007 Docs: `docs/architecture/crystal-quarry.md` (persistence and replay: schema 3, reconciliation, — Verified 2026-11-29: docs updated (architecture persistence and replay, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   replay, sound setting), `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new tests and the
   round-two chunks); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two filters; chunk 1
   `VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry`)

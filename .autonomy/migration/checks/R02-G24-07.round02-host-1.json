@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter 'VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry'",
+  "elapsed_seconds": 169.949,
+  "exit_code": 0,
+  "finished": "2026-11-29T16:28:46+00:00",
+  "gate": "R02-G24-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G24-07.round02-host-1.log",
+  "log_sha256": "5ac19b5990f06add1621f42b929b4a012ac7ddf865effe50ae3bdea363f80d80",
+  "name": "round02-host-1",
+  "started": "2026-11-29T16:25:56+00:00",
+  "timed_out": false
+}

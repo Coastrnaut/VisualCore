@@ -1164,5 +1164,6 @@ inspection, a bounded view orbit and the presenter wiring. Feature 535 (R02-G24-
 the tutorial, three-level hints from the witness or a bounded search, failure explanations, stars, daily and practice
 modes, and snapshot schema 2. Feature 536 (R02-G24-06) adds polish and accessibility: feedback plans with
 announcements and haptics, VoiceOver values and adjustable elements, eased lights for Reduce Flashing and code-made
-sound.
+sound. Feature 537 (R02-G24-07) adds persistence and replay: winning traces reconciled on restore, snapshot schema 3
+with migrations, a step-by-step replay of the best solution and the saved sound setting.
 See [docs/architecture/crystal-quarry.md](../../docs/architecture/crystal-quarry.md).
