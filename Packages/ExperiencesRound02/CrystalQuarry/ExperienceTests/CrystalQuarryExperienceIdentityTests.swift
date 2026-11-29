@@ -8,7 +8,8 @@
 // scene (`motion` 0) and Reduce Flashing caps the glow; the presenter declares its two frame probes (the upper
 // backdrop corners) once a frame was drawn; the feature's seed 2_533 opens level 34; the panel's cursor and plane stay
 // inside the level's ranges; and a refused action is named in words with or without the engine's `action.rule.`
-// prefix. iOS only, as the target.
+// prefix. iOS only, as the target. Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): fifteen declared
+// actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` added) and schema 2.
 #if os(iOS)
 import CrystalQuarryCore
 @testable import CrystalQuarryExperience
@@ -26,11 +27,12 @@ import VisualCoreExperienceHost
         #expect(CrystalQuarryExperienceCore.experienceID == "r02-g24.crystal-quarry")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 1, three tiers, the five-colour palette.
+    /// The registration's content facts: 100 certified levels, schema 2 (feature 535), three tiers, the five-colour
+    /// palette.
     @Test func theRegistrationFactsHold() {
         #expect(CrystalQuarryExperienceCore.levelNumbers == 1...100)
         #expect(CrystalQuarryExperienceCore.certifiedCandidates.count == 100)
-        #expect(CrystalQuarryExperienceCore.schemaVersion == 1)
+        #expect(CrystalQuarryExperienceCore.schemaVersion == 2)
         var names: [String] = []
         for level in CrystalQuarryExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -44,7 +46,8 @@ import VisualCoreExperienceHost
         for control in CrystalQuarryExperienceCore.controls { ids.append(control.id) }
         #expect(ids == CrystalQuarryExperienceCore.actionIDs)
         #expect(ids == ["plane.select", "plane.rotate", "cell.split", "plan.unsplit", "cell.lift", "cell.unlift",
-                        "quarry.commit", "play.undo", "play.redo", "level.next"])
+                        "quarry.commit", "play.undo", "play.redo", "level.next", "level.select", "mode.daily",
+                        "mode.practice", "mode.campaign", "tutorial.dismiss"])
     }
 
     /// The presenter's quality levels are as many as the Core's `qualityTiers` and equal the names of its

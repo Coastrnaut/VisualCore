@@ -12,7 +12,9 @@
 // added edge, the edges equal to the changed report's new fracture edges), the ghost lifts dashed outlines, nothing
 // ghostly for a refused preview, the inspection ring, and the ghost and ring geometry finite, inside the box and within
 // the vertex budgets on the 12 × 10 extreme. Host-run (`swift test`); explicit types, plain loops (CI type-check rule);
-// seed 2_524; no wall-clock assertion.
+// seed 2_524; no wall-clock assertion. Feature 535 (R02-G24-05) T-R02G2405-004 (clarification Q5): schema 2, and
+// `level.next` needs the next level open, so the presentation test first wins the opening level's certified plan and
+// the commit (an unwon level opens nothing).
 import Foundation
 @testable import CrystalQuarryCore
 import Testing
@@ -355,7 +357,7 @@ private func orbitDigest(of core: CrystalQuarryExperienceCore) throws -> String 
         #expect(shown == core && shownDigest == digest && shownPayload == payload)
         let snapshot: Snapshot = shown.snapshot(time: 0, reduceMotion: false)
         #expect(snapshot.inspected == cell && snapshot.orbit == shown.orbit && snapshot.preview == shown.previewed)
-        #expect(Core.schemaVersion == 1)
+        #expect(Core.schemaVersion == 2)
         shown.inspect(Cell(column: -1, row: 0))
         #expect(shown.inspected == nil)
         shown.inspect(Cell(column: core.play.level.width, row: 0))
@@ -391,7 +393,26 @@ private func orbitDigest(of core: CrystalQuarryExperienceCore) throws -> String 
     @Test func presentationStateReturnsToItsDefaults() throws {
         let opening: Core = try Core.opening(number: 3)
         #expect(Self.isPlain(opening))
-        var next: Core = Self.dressed(opening)
+        // Feature 535: `level.next` needs level 4 open, so level 3 is first won (its certified plan and the commit).
+        var won: Core = opening
+        let levelThree: CrystalQuarryLevel = opening.play.level
+        for action in try Core.generated(number: 3).solution.actions {
+            switch action {
+            case .select(let plane):
+                let index: Int = try #require(levelThree.planes.firstIndex(of: plane))
+                #expect(Self.applied(&won, "plane.select", [Double(index)]))
+            case .split(let cell):
+                #expect(Self.applied(&won, "cell.split", [Double(cell.column), Double(cell.row)]))
+            case .lift(let cell):
+                #expect(Self.applied(&won, "cell.lift", [Double(cell.column), Double(cell.row)]))
+            case .commit:
+                #expect(Self.applied(&won, "quarry.commit"))
+            case .rotate, .unsplit, .unlift:
+                Issue.record("a certified plan holds no \(action)")
+            }
+        }
+        #expect(won.play.stage == .won && won.progress.isOpen(4))
+        var next: Core = Self.dressed(won)
         #expect(Self.applied(&next, "level.next"))
         #expect(Self.isPlain(next) && next.levelNumber == 4)
         var reset: Core = Self.dressed(next)

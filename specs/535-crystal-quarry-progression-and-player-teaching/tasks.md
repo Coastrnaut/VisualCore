@@ -54,7 +54,7 @@ change: the texts are panel text; the CPU reference for hints and failures is th
 
 ## Phase 4: Adapter, scenarios, presenter
 
-- [ ] T-R02G2405-004 Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryExperienceCore.swift` (controls `level.select
+- [X] T-R02G2405-004 Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/Presentation/CrystalQuarryExperienceCore.swift` (controls `level.select — Verified 2026-11-29: run-check R02-G24-05/host-4 exit=0 (209 Swift Testing + 68 XCTest in the CrystalQuarry filter: 15 controls, schema 2 and migration from schema 1 for every level, digest v2, locked and date refusals, practice budget 24, daily plays while locked, level.next without wrap; manifest regenerated)
   [1 … 100]`, `mode.daily [year, month, day]`, `mode.practice`, `mode.campaign`, `tutorial.dismiss` (10 → 15);
   codes `r02-g24.locked`, `r02-g24.date`, non-whole values `r02-g24.not-whole`; practice budget 24 on a copy of the
   level, no stars, no unlocks; the daily level playable even while locked in the campaign, a daily win recording the
