@@ -212,6 +212,7 @@ import VisualCoreSimulation
         case .campaign: mode = "campaign"
         case .practice: mode = "practice"
         case .daily: mode = "daily"
+        case .replay: mode = "replay"
         }
         let band: Int = (core.levelNumber - 1) / 20 + 1
         var text: String = "Level \(core.levelNumber), band \(band), " + mode + "."

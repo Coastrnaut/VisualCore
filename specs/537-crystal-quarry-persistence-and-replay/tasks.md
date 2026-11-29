@@ -22,7 +22,7 @@ Prerequisites: R02-G24-04, R02-G24-05 and R02-G24-06 recorded (features 534, 535
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
 
-- [ ] T-R02G2407-002 [P] [US2] Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryProgress.swift`
+- [X] T-R02G2407-002 [P] [US2] Edit `Packages/ExperiencesRound02/CrystalQuarry/Core/CrystalQuarryProgress.swift` — Verified 2026-11-29: run-check R02-G24-07/host-2 exit=0 (reconciliation: witness traces verify on all 100 levels, detoured plays give the witness, 200 seeded walks replay, every edited result refused, reconcile drops 4 of 6 keeping the frontier; progress: traced records, ties keep the earlier trace, replay mode, 300 seeded records; replay case added to the mode switches)
   (Result gains "trace: [CrystalQuarryAction]" (the winning plan: `select(plane)` where needed, `split(name)`,
   `lift(name)`, then the one `.commit`) and "verified: Bool"; `record(level:actionsSpent:certified:mode:trace:)`
   stores a verified result for a campaign or daily win, replacing only when it spends fewer actions (ties keep the

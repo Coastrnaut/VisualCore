@@ -261,6 +261,7 @@ public struct CrystalQuarryFeedbackPlan: Sendable, Equatable {
         case .campaign: "campaign"
         case .practice: "practice"
         case .daily: "daily"
+        case .replay: "replay"
         }
     }
 
