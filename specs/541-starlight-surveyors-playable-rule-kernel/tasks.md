@@ -23,7 +23,7 @@ reasons as they are added (feature 501's convergence lesson).
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2501-002 Edit `Packages/ExperiencesRound02/Package.swift` (product `StarlightSurveyorsCore` after the
+- [X] T-R02G2501-002 Edit `Packages/ExperiencesRound02/Package.swift` (product `StarlightSurveyorsCore` after the — Verified 2026-11-29: run-check R02-G25-01/host exit=0: StarlightSurveyorsLevelTests 8 (ranges and table, turns and wrapping, fractions, hand cases, every refusal, stored form, 500 fixtures, words); Package.swift targets and CI half b filter added
   `CrystalQuarryExperience` product; target `StarlightSurveyorsCore` depending on VisualCoreSimulation and
   VisualCoreMath, path `StarlightSurveyors/Core`; `StarlightSurveyorsCoreTests`, path `StarlightSurveyors/CoreTests`,
   depending on StarlightSurveyorsCore, VisualCoreSimulation and VisualCoreMath; both appended after

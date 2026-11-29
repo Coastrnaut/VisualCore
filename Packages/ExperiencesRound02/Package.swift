@@ -83,6 +83,8 @@ let package = Package(
         .library(name: "CrystalQuarryCore", targets: ["CrystalQuarryCore"]),
         // Feature 533 (R02-G24-03): Crystal Quarry's experience (iOS only; a registered candidate until X-R02-G24).
         .library(name: "CrystalQuarryExperience", targets: ["CrystalQuarryExperience"]),
+        // Feature 541 (R02-G25-01): Starlight Surveyors' rule kernel, a candidate until X-R02-G25.
+        .library(name: "StarlightSurveyorsCore", targets: ["StarlightSurveyorsCore"]),
         // Feature 443 (R02-G15-03): Voxel Origami's experience (iOS only; a registered candidate until X-R02-G15).
         .library(name: "VoxelOrigamiExperience", targets: ["VoxelOrigamiExperience"]),
         // Feature 423 (R02-G13-03): Acoustic Constellator's experience (iOS only; a registered candidate until X-R02-G13).
@@ -1237,5 +1239,15 @@ let package = Package(
                                    .product(name: "VisualCoreAudioDSP", package: visualCore),
                                    .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "CrystalQuarry/ExperienceTests"),
+        // Feature 541 (R02-G25-01): Starlight Surveyors' pure rule kernel.
+        .target(name: "StarlightSurveyorsCore",
+                dependencies: [.product(name: "VisualCoreSimulation", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "StarlightSurveyors/Core"),
+        .testTarget(name: "StarlightSurveyorsCoreTests",
+                    dependencies: ["StarlightSurveyorsCore",
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "StarlightSurveyors/CoreTests"),
     ]
 )
