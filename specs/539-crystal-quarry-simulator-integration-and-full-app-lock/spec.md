@@ -1,0 +1,166 @@
+# Feature Specification: R02-G24-09 — Crystal Quarry: simulator integration and full app lock
+
+**Feature Branch**: `539-crystal-quarry-simulator-integration-and-full-app-lock` (spec directory only; work on
+`main`)
+
+**Created**: 2026-11-29
+
+**Status**: Draft
+
+**Ledger gate**: R02-G24-09 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2409-###,
+SC-R02G2409-###, T-R02G2409-###
+
+**Input**: User description: the archived R02-G24-09 `/speckit-specify` prompt (round2.md), verbatim in the invocation:
+"Compile actual target, XCUITest, logic test, all-level solvability and release config" for Crystal Quarry, with
+the canonical overrides of ADR-0009 and Auto-Creator.md sections 19 and 21.
+
+Canonical overrides:
+- **Feature directory and ids:** `specs/539-crystal-quarry-simulator-integration-and-full-app-lock`;
+  FR-R02G2409-###, SC-R02G2409-###, T-R02G2409-###.
+- **Packaging (ADR-0009):** "compile actual target" means the one app (`Apps/VisualCore`) with the experience
+  `r02-g24.crystal-quarry` (free, a registered candidate since R02-G24-03) linked; no per-game target, bundle
+  identifier, scheme or store listing (the source's `Apps/CrystalQuarry` and `Packages/GameModules/CrystalQuarryCore`
+  are superseded by the experience module in `Packages/ExperiencesRound02/CrystalQuarry`). The experience stays a
+  candidate until X-R02-G24; only that gate makes it available.
+- **Content count:** the source's "content count 86" is a milestone figure of the archived plan; the 100 certified
+  levels of feature 532 stand, and "all-level solvability" means all 100.
+- **Superseded parts of the source prompt:** price, "no IAP", the Round 2 lock and the per-round device campaign.
+  **Device-only items:** the same journeys on D1/D2/D3 after ImplementationLock-100. **Owner-only items:** none.
+- **Prerequisites recorded first:** R02-G24-01 … R02-G24-05 (features 531 … 535, recorded pass on 2026-11-29),
+  R02-G24-06 (feature 536, in implementation), R02-G24-07 (feature 537, specified) and R02-G24-08 (feature 538,
+  specified). This feature's interface tests (the replay above all), schema examples and regression evidence depend on
+  what those features build, so its implementation starts only after R02-G24-08 is recorded.
+- **Model:** feature 529 (Erosion Painter's simulator integration and full app lock, as built at R02-G23-09), adapted
+  to moving the panel's cell cursor (Column and Row buttons), choosing the cleavage plane (Plane buttons, Rotate),
+  planning a split and a lift at the cursor and committing the plan.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - The game works inside the real app (Priority: P1) 🎯
+
+A tester opens Crystal Quarry from the one app on the simulator, plays level 1 with the panel's cursor buttons, its
+Split and Lift buttons and Commit to a win, sees the stars, opens the next level, replays the best solution and returns
+after closing the app to find the progress kept.
+
+**Why this priority**: the game only matters as part of the shipped app; this is the first end-to-end proof there.
+
+**Independent Test**: interface tests launch the app with the candidate made available for testing, drive only the
+visible, labelled controls and read the experience's texts.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fresh app on the simulator, **When** the tester opens Crystal Quarry and plays level 1's certified
+   solution (a split at the level's certified cell along the selected plane, the lift of the same cell, then the
+   commit) with the panel's controls, **Then** the experience shows the level won ("Won"), the stars read "Best: 3 of
+   3 stars", and level 2 is open in the level picker.
+2. **Given** a won level, **When** the app is relaunched, **Then** the same progress, stars and open levels are shown.
+3. **Given** a solved level, **When** the tester starts the replay and steps through it, **Then** the replay ends won
+   and stopping it returns to the campaign.
+
+### User Story 2 - The app's logic accepts the game (Priority: P1)
+
+The app's own unit tests open the candidate through the app's registry, play it through the app's engine, restore saved
+states of every earlier schema and confirm the candidate is not listed as available.
+
+**Independent Test**: app unit tests with the registry, the engine and the stored migration examples.
+
+### User Story 3 - Both build configurations compile and every level is solvable (Priority: P2)
+
+The app compiles in its debug and release configurations for the simulator with Crystal Quarry linked, and the solver
+regression proves all 100 levels solvable as certified.
+
+**Independent Test**: a debug and a release simulator build of the app succeed; the regression of feature 538 passes.
+
+### Edge Cases
+
+- **Candidate visibility:** without the testing argument the game is not listed as available and cannot be opened from
+  the catalog; with it, tests can open it.
+- **Earlier saves:** stored saved states of every earlier schema (1 and 2) restore through the app and migrate to the
+  current schema (3, as feature 537 specifies; the snapshot is at schema 2 today, since feature 535).
+- **Release builds:** test-only code (scenarios, golden descriptions) is excluded from the release configuration, which
+  must still compile.
+- **Interface lookup:** every control the tests use has a stable identifier, so tests do not depend on wording; the
+  cursor's cell and the selected plane are read from their controls' values before Split and Lift are pressed, and
+  Commit is pressed only after both actions show in the actions count.
+- **Relaunch:** the interface test sends the app to the background before terminating it, so the save point runs (the
+  lesson of feature 309).
+- **Tutorial:** level 1 opens with its tutorial; the test dismisses it before playing.
+- **A lost tap:** a press whose effect does not show (the actions count or the chosen value does not move) is not
+  counted, so a lost tap cannot skew the play; a second split or lift of the same cell would be refused or change the
+  plan, and is never sent once the actions count has moved.
+- **Commit spends nothing:** only split and lift spend an action, so the commit is confirmed by the status ("Won"),
+  not by the actions count.
+- **New test folder:** a new folder under `Apps/VisualCore/Tests/UI/` runs no tests until the project is regenerated
+  (`xcodegen generate`); the release checks only regenerate a missing project.
+- **Prerequisites:** R02-G24-04 … 08 are recorded before implementation; nothing here builds the progress, replay,
+  schema or regression work of those features.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-R02G2409-001**: The panel's controls MUST carry stable accessibility identifiers (experience prefix plus control
+  name) in addition to their labels and values, and the list of names MUST be pinned and checked unique.
+- **FR-R02G2409-002**: Interface tests in the one app MUST open Crystal Quarry with the candidate testing argument, win
+  level 1 through the panel alone (buttons only, never a segmented picker), see the stars and the next level, relaunch
+  with progress kept, and replay a solved level to its end.
+- **FR-R02G2409-003**: The app registration MUST store a migration example of every earlier snapshot schema (1 and 2),
+  and the app's unit tests MUST restore each and open the candidate through the registry and engine.
+- **FR-R02G2409-004**: The app MUST compile in the debug and release configurations for the simulator with Crystal
+  Quarry linked; test-only code MUST be excluded from release.
+- **FR-R02G2409-005**: The all-level solvability regression (feature 538) MUST pass in this gate's evidence.
+- **FR-R02G2409-006**: Crystal Quarry MUST stay a candidate: not listed as available, not openable from the catalog
+  without the testing argument.
+- **FR-R02G2409-007**: Existing tests MUST pass; the release checks that cover the app (interface test groups, app unit
+  tests, app build) MUST include the new tests, under a group key not used before; the reference regression passes.
+
+### Key Entities
+
+- **Interface test group**: the Crystal Quarry interface tests, named in the release checks' groups.
+- **Migration example**: a stored saved state of an earlier schema with its expected restore.
+- **Build configuration**: debug and release builds of the one app for the simulator.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-R02G2409-001**: The interface tests win level 1, keep progress over a relaunch and replay a solved level; each
+  test finishes in under 90 seconds on the simulator, not counting the simulator's automation-session setup of each app
+  launch (about 30 s per launch; a relaunch test launches twice), and within the app's 180-second per-test allowance.
+- **SC-R02G2409-002**: The app unit tests restore both earlier-schema examples and open the candidate; the candidate is
+  not listed as available.
+- **SC-R02G2409-003**: Debug and release simulator builds of the app succeed.
+- **SC-R02G2409-004**: The solver regression passes for 100 of 100 levels.
+- **SC-R02G2409-005**: Existing tests pass; the reference regression passes 7 of 7.
+- **SC-R02G2409-006** {device}: after ImplementationLock-100, the same journeys on D1/D2/D3 (feature 540, R02-G24-10,
+  prepares them).
+
+## Assumptions
+
+- Interface tests follow the app's existing patterns (one namespace of helpers per experience, launch arguments,
+  identifiers, short waits), as Erosion Painter's interface tests (feature 529).
+- The interface tests' 90-second bound sits inside the app's 180-second per-test allowance.
+- Features 534 … 537 build the cursor, plane, split, lift and commit buttons, the stars text, level picker, tutorial
+  dismissal and replay controls with identifiers (`CrystalQuarryControls.identifierNames` pins 47 names today; feature
+  537 adds `replay`, `replay-step`, `replay-stop` and `replay-position`); the names this feature pins follow what is
+  built.
+- This feature adds no visuals: identifiers, tests and stored examples only, so the code-only graphics and their
+  licensing stay those of features 533 and 536; nothing here uses third-party material.
+- Layout is unchanged: the panel of features 533 … 537 on the iPhone and iPad simulators; the interface tests run on the
+  iOS 27 iPhone simulator, as the app's interface chunks do.
+- Observability: interface test failures name the control and the expected text; the release checks print one line per
+  group.
+
+## Traceability
+
+| Source item (round2.md R2-G24-09) | Requirement |
+|---|---|
+| Compile actual target | FR-R02G2409-004 |
+| XCUITest | FR-R02G2409-001, 002 |
+| Logic test | FR-R02G2409-003 |
+| All-level solvability | FR-R02G2409-005 |
+| Release config | FR-R02G2409-004 |
+| Schema migration | FR-R02G2409-003 |
+| Accessibility | FR-R02G2409-001 |
+| Deterministic tests | FR-R02G2409-002, 003, 005 |
+| Excluded scope | device journeys (SC-R02G2409-006), price, per-game app, content count 86 |
