@@ -156,9 +156,9 @@ number.
 - **A missing scenario:** a definition naming a scenario that the manifest lacks fails the check, naming it.
 - **A missing or unreadable definition, a schema other than 1, or an unknown experience:** the check fails naming the
   file or the id; it never passes by default.
-- **Prerequisites not yet recorded:** at this writing features 535 and 536 are recorded and 537 … 539 are in progress;
-  the coverage is read from their task lists as they stand when this gate is recorded, so a {device} task one of them
-  adds later fails the check until a row covers it.
+- **Prerequisites not yet recorded:** at this writing features 531 … 536 are recorded, 537 is under implementation and
+  538 and 539 are pending; the coverage is read from their task lists as they stand when this gate is recorded, so a
+  {device} task one of them adds later fails the check until a row covers it.
 - **Owner-needed device states** (locked device, trust, signing, settings, charging): each row lists them as owner
   steps; the campaign records them as BLOCKED_OWNER_ACTION with the steps and never waits for input (UA-F13).
 
@@ -182,7 +182,7 @@ number.
 ### Key Entities
 
 - **Device scenario set**: the manifest scenarios the campaign runs on each device.
-- **Device row**: id (CQ-D1 … CQ-D8, settled in /speckit-clarify), title, devices, procedure, measurements, pass
+- **Device row**: id (CQ-D1 … CQ-D8, clarification Q1; CQ-D6 non-gating), title, devices, procedure, measurements, pass
   condition, gating, covered tasks, owner steps, status.
 - **Coverage**: the mapping from each deferred {device} task and UA-F13 measurement to its rows.
 
@@ -207,22 +207,26 @@ number.
   existing `scripts/check_device_rows.py` unchanged in its rules (it reads features 531 … 539 for R02-G24 by its
   round-two numbering and has no extra device items for R02-G24), the plan layout of
   `docs/apps/erosion-painter/device-campaign.md` and a self-test class like `ErosionPainterDeviceRowsCheckTests`; the
-  definition and plan go to `docs/apps/crystal-quarry/`.
+  definition is `docs/apps/crystal-quarry/device-rows.json`, the plan `docs/apps/crystal-quarry/device-campaign.md`, and
+  the release step `device-rows-r02-g24` follows `device-rows-r02-g23`.
 - The open {device} tasks at this writing are T-R02G2403-012 (frame time per tier), T-R02G2404-012 (touch feel and
   latency), T-R02G2406-011 (sound, haptics and VoiceOver), T-R02G2407-012 (a save across a real termination),
   T-R02G2408-012 (frame time and memory of the golden levels at each tier) and T-R02G2409-011 (the journeys); features
   531, 532 and 535 have none.
 - The device scenario set is drawn from `Packages/ExperiencesRound02/CrystalQuarry/scenario-manifest.json` (94
   scenarios: 11 standard and game scenarios, 3 fixtures `fixture-level-1-solved`, `fixture-commit-fails`,
-  `fixture-undo-redo`, and acceptance rows).
-- The gestures the touch row exercises are those of feature 534 (a guided cleavage stroke across the slab that selects
-  and splits along a plane, touches on loose pieces that lift them or put them back, a tap that inspects a gem or cell,
-  rotating the core and resetting the view); the panel names the rows use are those of the experience's controls plus
-  the ones features 535 … 537 add as recorded (Dismiss tutorial, Hint, the modes, the level picker, Replay with Step and
-  Stop, the Sound toggle); where a row names a control a not-yet-recorded feature adds, it is written from its
-  specification and confirmed against the code before this gate is recorded.
-- The interface journeys row follows feature 539's `CQ` namespace (`CQPlayUITests`, level 1's certified plan and its
-  commit) on D1/D2/D3.
+  `fixture-undo-redo`, and 80 acceptance rows); the device set is the 11 standard and game scenarios plus
+  `fixture-level-1-solved` (clarification Q2).
+- The gestures the touch row exercises are those of feature 534 (a cleavage stroke across the slab that previews and
+  sends a plane's select and split, a tap on a loose piece that lifts it or puts a lifted one back, a held press that
+  previews that lift or unlift, a tap that inspects a gem or bedrock cell, two-finger orbit and a double tap on empty
+  space that resets the view); the panel names the rows use are those of the experience's controls plus the ones
+  features 535 … 537 add as recorded (Dismiss tutorial, Hint, the modes, the level picker, Replay with Step and Stop,
+  the Sound toggle); where a row names a control a not-yet-recorded feature adds, it is written from its specification
+  and confirmed against the code before this gate is recorded.
+- The interface journeys row follows feature 539's `CQ` namespace (`CQPlayUITests` and `CQReplayUITests`, serial chunk
+  `g4`: level 1's certified plan (Column + to column 3, Split, Lift, Commit), then Replay, Step and Stop and a relaunch)
+  on D1/D2/D3.
 - This feature adds no code, visuals or layout: the code-only graphics (black slate parting to show incandescent
   crystalline constellations), their licensing and the iPhone and iPad layout stay those of features 533, 536 and 539;
   simulator proof of the game is features 538 and 539.
