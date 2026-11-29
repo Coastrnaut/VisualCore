@@ -86,3 +86,31 @@ exactly on integers on a square grid; the catalog's 0.016667 s timestep belongs 
   `r02-g23.not-whole` and `r02-g23.epoch`, digest domain `r02-g23.erosion-painter.v1`, snapshot schema 1
   `{level, records}`), registered in the one app as a candidate (not available) with 100 levels and the pinned catalog
   digest; simulator tests check frames of levels 1, 21, 41, 61 and 81 at every tier against the CPU reference.
+
+## Gameplay spatial interaction (feature 524, R02-G23-04)
+
+- **Picking.** `ErosionPainterPicker` projects the drawn snapshot through the drawn camera
+  (`ErosionPainterSceneGeometry.camera(aspect:orbit:)`, the view orbit included) and tries the parts drawn last first:
+  the actions bars and the pip row (empty space), the ledger gauge's plate (the finger cast onto z = 0), a placed or
+  fixed cloud within its main dome's projected radius grown by 12 points, a cell by the projected square of its top at
+  the shown height (cells in the reverse of their drawing order, so a tall mesa in front hides the cell behind it), else
+  empty space.
+- **Gestures.** `ErosionPainterGestureController` turns touches into actions with feature 514's constants (tap under 10
+  points and 0.5 s, drag from 16 points, double tap within 0.35 s and 22 points). A press on a cell previews the current
+  tool's change (raise, lower, spillway or rain) or, on a placed cloud, the clear (`ErosionPainterPreview`: the kernel's
+  own erosion report for the changed arrangement, or its refusal, drawn as dashed ghost streaks) and sends exactly one
+  `cell.raise`, `cell.lower`, `cell.spillway`, `cell.rain` or `cell.clear` on release over the same cell; a refused
+  change is still sent once so its refusal is shown. A drag from a placed cloud previews the move (`cell.clear` of the
+  source, then `cell.rain` of the cell under the finger) and sends both only when the kernel accepts both; released off
+  the board it sends the clear alone; a fixed cloud does not move. A tap on a cell the tool cannot change inspects it (a
+  marker ring and the kernel's words), a second tap clears it. The gauge shows the epoch under the finger by tap or
+  scrub (`erosion.show`, presentation only, any stage). Two fingers orbit the view (90° per view width, 60° per view
+  height) within yaw ±60° and pitch −20° … +35°, re-fitted with the 5 % margin; a double tap on empty space returns to
+  the authored view. Kernel actions are produced only while playing; otherwise the gesture says why. The tool,
+  preview, inspection and orbit never enter the digest; an opening, `level.next`, a reset or a restore returns them to
+  their defaults.
+- **Panel parity.** The panel keeps every control (cursor, Raise, Lower, Spillway, Rain, Clear rain, epochs, Run, Undo,
+  Redo, Next level) and gains four tool buttons (never a segmented picker), "Apply at cursor", "Inspect: none" with the
+  inspected cell's words, the preview's verdict in words and "Reset view". A host test wins all 100 certified levels
+  through the panel's actions within their budgets; simulator wiring tests drive scripted pointer events through the
+  presenter.

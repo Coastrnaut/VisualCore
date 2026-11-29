@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-28 (R02-G23-03: Erosion Painter hero renderer).
+Last updated: 2026-11-28 (R02-G23-04: Erosion Painter gameplay spatial interaction).
 
 ## 1. What is tested, and where
 
@@ -1023,6 +1023,14 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   one written stream convention (which material carries a value, what `a_uv.y` means); a test comparing the two
   material tables caught the drift before any frame was drawn. CI's experience-packages check fails while an experience
   target exists without its registration, so a new iOS experience target lands with the registration task, not before.
+- **Erosion Painter gameplay spatial interaction** (R02-G23-04, 2026-11-28). Host: orbit, preview, picker, controller
+  and panel-win tests in the `ErosionPainter` filter (161 Swift Testing, 37 XCTest; all 100 witnesses won through panel
+  actions, the picker against an independent projection on 500 seeded cases, 200 previews equal the kernel's).
+  Simulator: `ErosionPainterExperienceTests` (38 tests, gesture wiring included). Lessons: on relief terrain cells are
+  picked by their projected tops at the shown height, not by a cast onto z = 0, or a tall mesa would pass a touch to
+  the cell behind it; the controller agent compiled against a stand-in picker with the contract's API and derived its
+  touch points from the real geometry, so it ran in parallel with the picker agent and passed unchanged against the
+  real picker.
 - **Erosion Painter rule kernel** (R02-G23-01, 2026-11-28). `swift test --package-path Packages/ExperiencesRound02
   --filter ErosionPainter` (56 tests: 37 XCTest in three classes and 19 Swift Testing in two suites, about 5 s): level
   checks and the stored form, the erosion against an independent reference over 500 seeded runs with the material

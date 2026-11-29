@@ -1127,5 +1127,7 @@ run, records, undo and redo, and `ErosionPainterPuzzle` (an R02-F23 `PuzzleRules
 proof, difficulty metrics, the witness files under `docs/games/erosion-painter/levels/` and the pinned catalog digest.
 Feature 523 (R02-G23-03) adds the hero renderer: the adapter, scene snapshot, terrain geometry with a CPU reference,
 GLSL programs, three quality tiers, the iOS experience `ErosionPainterExperience` (presenter, board scene, panel) and
-the candidate registration in the one app.
+the candidate registration in the one app. Feature 524 (R02-G23-04) adds the gestures: an analytic picker (gauge,
+clouds, cell tops at their shown heights), a gesture controller (tool taps with ghost previews, cloud drags between
+rain sites, the epoch scrub, a bounded two-finger orbit) and the panel's tool buttons.
 See [docs/architecture/erosion-painter.md](../../docs/architecture/erosion-painter.md).
