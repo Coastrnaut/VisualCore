@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Clarified
 
 **Ledger gate**: R02-G24-01 (migration ledger, game feature of experience R02-G24) · ID namespace FR-R02G2401-###,
 SC-R02G2401-###, T-R02G2401-###
@@ -37,6 +37,62 @@ Canonical overrides:
   levels).
 - **Model:** feature 521 (Erosion Painter's rule kernel) and feature 511 (Mycelium Architect's) for structure, stored
   form, records and refusals.
+
+## Clarifications
+
+### Session 2026-11-29
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following the
+shape of feature 521's answers (lattice, exact rule, cost, actions and limits, failure order and report) and the
+archived design of R02-G24 (round2.md 6.24.2: Voronoi chunks split along known planes; truth metric "reachable exposed
+seam count and stable chunk adjacency").
+
+- Q: What is the lattice and how are the chunks formed? → A: a lattice of W × H cells (W 4 … 12, H 4 … 10), cells named
+  (column, row) from (0, 0) at the top left, row increasing downward; the open face lies above row 0 and the bed below
+  row H − 1. Four neighbours numbered clockwise from north: 0 N (0, −1), 1 E (1, 0), 2 S (0, 1), 3 W (−1, 0). The level
+  lists 3 … 12 seeds at distinct cells; a cell belongs to the chunk of the seed with the least squared distance
+  (Δc² + Δr²), ties to the lower seed index; a level whose chunk is not edge-connected is refused. 0 … 3 seeds are
+  marked bedrock: their chunks are the quarry floor and may be neither split nor lifted. A piece is named by its first
+  cell in ascending (row, column) order, so pieces need no stored ids. Impact: FR-R02G2401-001; SC-R02G2401-003.
+- Q: What exactly is a cleavage plane, a split and its cost? → A: a plane is (direction, offset): horizontal k
+  (1 … H − 1) puts rows r < k on one side; vertical k (1 … W − 1) columns c < k; rising diagonal k (1 … W + H − 2)
+  cells with c + r < k; falling diagonal k (−(H − 2) … W − 1) cells with c − r < k. Planes run between cell centres, so
+  every cell lies on one side. The level lists 2 … 16 distinct planes (its cleavage set). A split (cell, plane) divides
+  the piece holding the cell into its cells on each side; both sides must be non-empty, else `r02-g24.action`. Its
+  energy cost is the number of edge-adjacent cell pairs of that piece lying on different sides (1 … W·H). Splits apply
+  in plan order, each to the pieces left by the earlier ones. Impact: FR-R02G2401-003; SC-R02G2401-003.
+- Q: What are gem nodes and seams, and what is critical? → A: 2 … 16 gem nodes at distinct non-bedrock cells; 1 … 8 of
+  them are targets; every target is critical, and the level may mark other nodes critical. 1 … 24 seams each join two
+  nodes whose cells are within three cells of each other in each direction (Chebyshev distance 1 … 3); a seam may be
+  marked critical. A split crosses a seam when both its nodes lie in the split piece on different sides of the plane.
+  A cell is exposed when its north neighbour is off the face (row 0) or any neighbour lies in a lifted piece; the
+  sides and the bed of the lattice are quarry walls, never open. A piece is supported when it holds a cell of row
+  H − 1 or shares an edge with a supported piece that is not lifted. The reachable exposed seam count is the number of
+  seams with both nodes exposed. Impact: FR-R02G2401-001, 004, 014.
+- Q: Which actions, limits and refusals exist? → A: energy 1 … 99, action budget 1 … 24. `select(plane)` picks a plane
+  of the cleavage set; `rotate` moves the selection to the first plane of the next direction present in the set
+  (horizontal → vertical → rising → falling → horizontal); `split(cell)` adds a split of the piece holding the cell with
+  the selected plane (one action; refused on a bedrock piece, when a side would be empty or the same split is already
+  planned); `unsplit` removes the last planned split; `lift(cell)` adds a lift of the piece holding the cell after the
+  planned splits (one action; refused on a bedrock piece or a piece already lifted); `unlift(cell)` removes the lift
+  that names that piece; `commit` ("commit path") spends nothing and ends the level. Selecting, rotating, removing,
+  committing and inspecting spend nothing; refusals `r02-g24.action` (out of range, locked, empty side, repeated),
+  `r02-g24.budget` (no action left). Undo and redo restore plans and, from failed, undo returns to playing with the plan
+  before the commit. Stages, records (begin, dismissTutorial, pause, resume as own kinds), refusals `r02-g24.stage`,
+  `.stale`, `.malformed`, `.newer-schema`, `.level` and the stored form (JSON schema 1, sorted keys, fingerprint =
+  SHA-256 of a canonical text, cells in ascending (row, column) order) follow features 511 and 521; the puzzle contract
+  (R02-F23): the position is the plan, the moves are the legal planning actions from it, the goal test is that commit
+  wins. Impact: FR-R02G2401-002, 006 … 011.
+- Q: In which order is the commit judged and what does the report hold? → A: splits in plan order: before each, a cost
+  above the energy left fails `energy` naming the step, the plane and the cost against the energy left (a cost equal to
+  it is allowed); a split crossing a critical seam fails `gem` naming the step and the seam; then lifts in plan order: a
+  lift whose piece holds a critical node fails `gem` naming the node; then support: the first unsupported remaining
+  piece (by its name) fails `collapse`; then exposure: the first target node not exposed (ascending (row, column)) fails
+  `buried`; otherwise won. The report after every action holds the pieces after the planned splits, the energy spent
+  and left, the lifted pieces, the supported pieces and the support graph, the exposed nodes and seams, the first
+  failure and the predicted outcome, with words for each ("split 2: falling plane 3 across piece (2, 1), cost 4 of 9
+  energy left", "target (5, 3) exposed", "piece (0, 4) unsupported", "seams exposed 3 of 7"). Impact:
+  FR-R02G2401-005, 014; SC-R02G2401-004.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,8 +150,7 @@ refused.
 
 - **A split that would leave one side empty:** refused without cost (the plane does not cross that piece).
 - **A plane not in the level's cleavage set, or a direction the level does not allow:** refused without cost.
-- **Splitting or lifting the bed (the pieces resting on the bottom edge that the level marks as bedrock):** refused
-  without cost.
+- **Splitting or lifting a bedrock piece (a chunk the level marks as quarry floor):** refused without cost.
 - **Lifting a piece that is not loose (one that still supports another piece no other route supports):** allowed to be
   planned; the commit fails `collapse` naming the first piece left unsupported.
 - **A split exactly at the energy left:** allowed; failure needs one more unit.
@@ -114,7 +169,8 @@ refused.
 
 - **FR-R02G2401-001**: A level MUST define a rectangular lattice cross-section of the rock (columns and rows of cells),
   the chunk seeds whose nearest-seed regions (squared distance, ties to the lower seed index) form the starting chunks,
-  the bedrock cells (the bottom edge's support), the open face (the top edge, open to the air), the gem nodes with
+  the bedrock seeds (whose chunks form the quarry floor), the open face (above the top row) and the bed (below the
+  bottom row), the gem nodes with
   their seams (edges joining gem nodes), which nodes are targets and which seams and nodes are critical, the cleavage
   planes (direction and offset; directions horizontal, vertical, rising and falling diagonal), the energy, the action
   budget and whether it shows a tutorial. A level is refused when a value is out of range, a seed lies outside the

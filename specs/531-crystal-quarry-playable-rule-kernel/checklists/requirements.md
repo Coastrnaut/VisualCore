@@ -32,5 +32,6 @@
 ## Notes
 
 - The feature is a pure rule kernel, so its requirements name rules and outcomes (chunks, cleavage planes, splits,
-  energy, gem nodes and seams, exposure, support, the stored form) rather than how; exact values are settled in clarify
-  and plan, as in features 511 and 521 (the models).
+  energy, gem nodes and seams, exposure, support, the stored form) rather than how; exact values are settled in Clarifications
+  (Session 2026-11-29, five answers) and the plan, as in features 511 and 521 (the models); re-validated after clarify,
+  all items pass.
