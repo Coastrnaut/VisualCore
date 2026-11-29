@@ -32,4 +32,5 @@
 ## Notes
 
 - A renderer feature: its requirements name what is drawn, purity, tiers and registration rather than how; the
-  geometry, shader limits and frame checks are settled in clarify and plan, as in features 513 and 523 (the models).
+  geometry, shader limits and frame checks are settled in Clarifications (Session 2026-11-29, five answers;
+  re-validated, all items pass) and the plan, as in features 513 and 523 (the models).
