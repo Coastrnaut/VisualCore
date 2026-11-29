@@ -110,20 +110,20 @@ Answered autonomously under the owner's standing delegation, safest well-support
   and felt but not spoken, so an outcome is never lost. The feedback log (`CrystalQuarryFeedbackEntry`: kind, text,
   haptic, trigger — the control, the bare code, "hint" or "level") records every plan routed, with VoiceOver on or
   off. Impact: FR-R02G2406-002, 003, 008; SC-R02G2406-001, 002.
-- Q: Which VoiceOver elements, labels, values and adjustable controls does the panel have? → A: every native control
-  has a label and a value in words, the selected or cursor state read through the level's own words: the cursor's
-  column and row are one adjustable element each ("column c of W, <cellDescription>", "row r of H, <cellDescription>",
-  increment and decrement move the cursor by one, clamped, presentation only, no announcement); the selected plane is
-  an adjustable element ("plane i of P, <plane words>"; increment and decrement send `plane.select [i ± 1]`, clamped,
-  so its new value is spoken and nothing else is posted); the Column ±, Row ± and Plane ± buttons stay for interface
-  tests and switch users; Rotate (value the selected plane), Split (value "along <plane words> at <cell>"), Unsplit
-  (value the last step's words or "nothing to take back"), Lift and Unlift (value the piece at the cursor and
-  "lifted" or "not lifted"), Commit (value "would win" or "would fail: <failureDescription>"), Undo and Redo
-  ("available" or "not available"), Next level, Inspect: none, Reset view, the hint ("none shown" or "level h of 3"), tutorial,
-  level, mode controls and Sound ("on" or "off"). A summary element reads "a actions left. <progressDescription>.
-  Committing now would win. (or: would fail: <failureDescription>.) Cursor: <cellDescription>. Plane: plane i of P,
-  <plane words>. Level n, band b." Cells and pieces are named "(c, r)", planes by direction and number, amounts in
-  words; no colour, glow or shape is needed. Impact: FR-R02G2406-001; SC-R02G2406-001.
+- Q: Which VoiceOver elements, labels, values and adjustable controls does the panel have? → A: every native control has
+  a label and a value in words, the selected or cursor state read through the level's own words: the cursor's column and
+  row are one adjustable element each ("column c of W, <cellDescription>", "row r of H, <cellDescription>", increment
+  and decrement move the cursor by one, clamped, presentation only, no announcement); the selected plane is an
+  adjustable element ("plane i of P, <plane words>"; increment and decrement send `plane.select [i ± 1]`, clamped, so
+  its new value is spoken and nothing else is posted); the Column ±, Row ± and Plane ± buttons stay for interface tests
+  and switch users; Rotate (value the selected plane), Split (value "along <plane words> at <cell>"), Unsplit (value the
+  last step's words or "nothing to take back"), Lift and Unlift (value the piece at the cursor and "lifted" or "not
+  lifted"), Commit (value "would win" or "would fail: <failureDescription>"), Undo and Redo ("available" or "not
+  available"), Next level, Inspect: none, Reset view, the hint ("none shown" or "level h of 3"), tutorial, level, mode
+  controls and Sound ("on" or "off"). A summary element reads "a actions left. <progressDescription>. Committing now
+  would win. (or: would fail: <failureDescription>.) Cursor: <cellDescription>. Plane: plane i of P, <plane words>.
+  Level n, band b." Cells and pieces are named "(c, r)", planes by direction and number, amounts in words; no colour,
+  glow or shape is needed. Impact: FR-R02G2406-001; SC-R02G2406-001.
 - Q: What exactly do Reduce Motion and Reduce Flashing change (lift rise, blaze, glow, shells, dashes, sparkle)? → A:
   `CrystalQuarryLights` as `ErosionPainterLights`: eased levels for the glow (0.7 while playing, 1 once won, 0.35 once
   failed — the play's failure, never the report's prediction), the won level (1 once won, else 0) and one level per
