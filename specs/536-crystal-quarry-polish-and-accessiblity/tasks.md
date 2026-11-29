@@ -91,7 +91,7 @@ built) and draft in isolated copies.
 
 ## Phase 3: Wiring — presenter, scene, sound and panel
 
-- [ ] T-R02G2406-005 [US1] [US2] [US3] [US4] Create
+- [X] T-R02G2406-005 [US1] [US2] [US3] [US4] Create — Verified 2026-11-29: run-check R02-G24-06/sim-27 exit=0 (63 CrystalQuarryExperienceTests on iOS 27.2 incl. 10 accessibility tests: level 1 won through accessibility operations, scripted feedback equal to the plans, outcome held 0.5 s, selections silent, still frames under Reduce Motion/Flashing, sound state table, equal logs at every tier and the fallback; won blaze settles before lastWonLight == 1; refusal lines read the plan's sentence)
   `Packages/ExperiencesRound02/CrystalQuarry/Experience/CrystalQuarrySound.swift` (the ambient loop over
   `AmbientLoopPlayer` and the audition over `SoundEffectPlayer`, playing exactly while the Sound toggle is on, the
   controls are on screen and the scene is active; off makes no player and touches no audio session; a failed start

@@ -32,6 +32,24 @@
 // tests tap buttons); all text wraps in the panel, never over the scene; refusals read in words (the presenter's
 // message) and their codes are logged. The existing rows, identifiers and the feature 534 controls are unchanged.
 // Modelled on `ErosionPainterControls` (feature 525, T-R02G2305-005).
+// Feature 536 (R02-G24-06) T-R02G2406-005 (FR-R02G2406-001, 005, 006; clarification Q2): the summary element ("Quarry",
+// identifier `summary`, the words of `CrystalQuarryFeedbackPlan.summaryText(core:cursor:)`); the cursor's column and
+// row as adjustable elements (`accessibilityAdjustableAction`, identifiers `column` and `row`) with their values in
+// words ("column c of W, <the cell in words>", "row r of H, <the cell in words>"): incrementing or decrementing them
+// moves the cursor by one, clamped, through the presenter (presentation only, never announced; the presenter plays the
+// cell's audition when the sound is on); the selected plane (identifier `plane`) adjustable with the value "plane i of
+// P, <plane words>": incrementing or decrementing it sends `plane.select [i ± 1]`, clamped to the level's planes (at an
+// end nothing is sent), so its new value is spoken and nothing else is posted. A label and a value in words on every
+// control: Rotate and Plane ± the selected plane, Split "along <plane words> at <cell>", Unsplit the last split's words
+// or "nothing to take back", Lift and Unlift the piece at the cursor and "lifted" or "not lifted", Commit "would win"
+// or "would fail: <failure>", Undo and Redo "available" or "not available", Next level the next open level, Inspect:
+// none, Reset view, the hint, tutorial, level and mode controls and Sound "on" or "off". Refusals in the feedback
+// plan's sentences (the presenter's message). The Sound toggle is a Button (never a segmented picker or a Toggle
+// switch the interface tests would have to drive differently; off by default, identifier `sound`; presentation only,
+// saving it is R02-G24-07). System text styles; button rows that become columns at accessibility text sizes; wrapping
+// text and a 520-point readable width (iPad); the sound plays only while the panel is on screen and the scene is
+// active. The existing identifiers and actions are unchanged. Modelled on `ErosionPainterControls` (feature 526,
+// T-R02G2306-005).
 #if os(iOS)
 import CrystalQuarryCore
 import SwiftUI
@@ -61,8 +79,17 @@ struct CrystalQuarryControls: View {
         "column-plus", "row-minus", "row-plus", "cell", "inspect-cursor", "inspect-none", "inspect-detail",
         "plane-minus", "plane-plus", "rotate", "plane", "split", "unsplit", "lift", "unlift", "commit", "undo", "redo",
         "next-level", "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "stars", "goal", "mode",
-        "campaign", "daily", "practice", "level-minus", "level-picked", "level-plus", "play-level",
+        "campaign", "daily", "practice", "level-minus", "level-picked", "level-plus", "play-level", "column", "row",
+        "summary", "sound",
     ]
+
+    /// The text size: rows become columns at accessibility sizes (feature 536).
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Whether the app's scene is active: the sound plays only while it is (feature 536).
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// The widest the panel's content grows, padding included (clarification Q2 of feature 536).
+    static let readableWidth: CGFloat = 520
 
     /// The panel.
     var body: some View {
@@ -77,8 +104,66 @@ struct CrystalQuarryControls: View {
                 playRow
                 viewRow
                 progressRows
+                soundButton
             }
             .padding()
+            .frame(maxWidth: Self.readableWidth, alignment: .leading)
+        }
+        .onAppear { presenter?.controlsAppeared() }
+        .onDisappear { presenter?.controlsDisappeared() }
+        .onChange(of: scenePhase) { _, phase in presenter?.sceneActive(phase == .active) }
+    }
+
+    /// A row of controls that becomes a column at accessibility text sizes (feature 536).
+    @ViewBuilder private func row(@ViewBuilder _ content: () -> some View) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) { content() }
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+    }
+
+    /// The Sound toggle (feature 536): a Button that turns the sound on or off, off by default, reading "on" or "off"
+    /// (presentation only; never a segmented picker).
+    @ViewBuilder private var soundButton: some View {
+        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { presenter?.setSound(on: !mirror.soundOn) }
+            .disabled(presenter == nil)
+            .accessibilityLabel("Sound of the quarry")
+            .accessibilityValue(mirror.soundOn ? "on" : "off")
+            .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// The step of an adjustable element's action (feature 536): +1 for increment, −1 for decrement, nil otherwise.
+    private static func step(_ direction: AccessibilityAdjustmentDirection) -> Int? {
+        switch direction {
+        case .increment: return 1
+        case .decrement: return -1
+        @unknown default: return nil
+        }
+    }
+
+    /// Moves the cursor through the presenter (which plays its audition when the sound is on), or directly without one
+    /// (feature 536; presentation only).
+    private func moveCursor(columns: Int, rows: Int) {
+        if let presenter {
+            presenter.moveCursor(columns: columns, rows: rows)
+        } else {
+            mirror.moveColumn(columns)
+            mirror.moveRow(rows)
+        }
+    }
+
+    /// An adjustable element's action (feature 536): increment and decrement move the cursor's column or row
+    /// (presentation only), or select the next or previous plane (`plane.select [i ± 1]`, clamped; nothing is sent at
+    /// an end, where the plane would not change).
+    private func adjust(_ direction: AccessibilityAdjustmentDirection, column: Bool = false, row: Bool = false,
+                        plane: Bool = false) {
+        guard let step = Self.step(direction) else { return }
+        if column { moveCursor(columns: step, rows: 0) }
+        if row { moveCursor(columns: 0, rows: step) }
+        if plane {
+            let next: Int = mirror.plane(moved: step)
+            if next != mirror.planeIndex { send("plane.select", [Double(next)]) }
         }
     }
 
@@ -86,9 +171,9 @@ struct CrystalQuarryControls: View {
     /// refusal and preview lines. The tutorial moved to ``teaching`` (feature 535).
     @ViewBuilder private var header: some View {
         Text("Level \(mirror.levelNumber): \(mirror.actionsLeft) of \(mirror.budget) actions left")
-            .font(.headline)
+            .font(.headline).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("actions"))
-        Text(mirror.status).font(.subheadline)
+        Text(mirror.status).font(.subheadline).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("status"))
         if let failure = mirror.failureText, mirror.explanation == nil {
             Text(failure).font(.footnote).fixedSize(horizontal: false, vertical: true)
@@ -98,6 +183,11 @@ struct CrystalQuarryControls: View {
             .accessibilityIdentifier(port.identifier("progress"))
         Text("Plan: " + mirror.planLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("plan"))
+        Text(mirror.summary).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Quarry")
+            .accessibilityValue(mirror.summary)
+            .accessibilityIdentifier(port.identifier("summary"))
         Text(mirror.targetLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
         if let message = mirror.message {
             Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
@@ -133,7 +223,7 @@ struct CrystalQuarryControls: View {
             Text(explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        HStack(spacing: 12) {
+        row {
             Text(mirror.bandLabel).font(.footnote)
                 .accessibilityIdentifier(port.identifier("band"))
             Text(mirror.starsLabel).font(.footnote)
@@ -148,7 +238,7 @@ struct CrystalQuarryControls: View {
     @ViewBuilder private var progressRows: some View {
         Text(mirror.modeLabel).font(.footnote)
             .accessibilityIdentifier(port.identifier("mode"))
-        HStack(spacing: 12) {
+        row {
             Button("Campaign") { campaign() }
                 .accessibilityLabel("Play the campaign")
                 .accessibilityValue(modeValue("campaign"))
@@ -162,7 +252,7 @@ struct CrystalQuarryControls: View {
                 .accessibilityValue(modeValue("practice"))
                 .accessibilityIdentifier(port.identifier("practice"))
         }
-        HStack(spacing: 12) {
+        row {
             Button("Level -") { mirror.movePicked(-1) }
                 .accessibilityLabel("Pick the previous open level")
                 .accessibilityValue(mirror.levelLabel(mirror.pickedLevel))
@@ -219,7 +309,7 @@ struct CrystalQuarryControls: View {
     /// Inspect the cursor's cell or clear the inspection (feature 534; presentation only), with the inspected cell in
     /// words.
     @ViewBuilder private var inspectRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Inspect at cursor") { inspectAtCursor() }
                 .accessibilityLabel("Inspect the cursor's cell")
                 .accessibilityValue(mirror.cellLabel)
@@ -230,7 +320,7 @@ struct CrystalQuarryControls: View {
                 .accessibilityIdentifier(port.identifier("inspect-none"))
         }
         if let words = mirror.inspectedLabel {
-            Text("Inspected " + words).font(.footnote)
+            Text("Inspected " + words).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel("Inspected cell")
                 .accessibilityValue(words)
                 .accessibilityIdentifier(port.identifier("inspect-detail"))
@@ -247,25 +337,41 @@ struct CrystalQuarryControls: View {
 
     /// Move the cell cursor by a column or a row.
     @ViewBuilder private var cursorRow: some View {
-        HStack(spacing: 12) {
-            Button("Column -") { mirror.moveColumn(-1) }
+        row {
+            Button("Column -") { moveCursor(columns: -1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column left")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-minus"))
-            Button("Column +") { mirror.moveColumn(1) }
+            Button("Column +") { moveCursor(columns: 1, rows: 0) }
                 .accessibilityLabel("Move the cursor one column right")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("column-plus"))
-            Button("Row -") { mirror.moveRow(-1) }
+            Button("Row -") { moveCursor(columns: 0, rows: -1) }
                 .accessibilityLabel("Move the cursor one row up")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-minus"))
-            Button("Row +") { mirror.moveRow(1) }
+            Button("Row +") { moveCursor(columns: 0, rows: 1) }
                 .accessibilityLabel("Move the cursor one row down")
                 .accessibilityValue(mirror.cellLabel)
                 .accessibilityIdentifier(port.identifier("row-plus"))
         }
-        Text("Cell " + mirror.cellLabel).font(.footnote)
+        row {
+            Text("column \(mirror.cursorColumn + 1) of \(mirror.latticeWidth)").font(.footnote)
+                .accessibilityLabel("Cursor column")
+                .accessibilityValue(mirror.columnValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, column: true)
+                }
+                .accessibilityIdentifier(port.identifier("column"))
+            Text("row \(mirror.cursorRow + 1) of \(mirror.latticeHeight)").font(.footnote)
+                .accessibilityLabel("Cursor row")
+                .accessibilityValue(mirror.rowValue)
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjust(direction, row: true)
+                }
+                .accessibilityIdentifier(port.identifier("row"))
+        }
+        Text("Cell " + mirror.cellLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Cursor cell")
             .accessibilityValue(mirror.cellLabel)
             .accessibilityIdentifier(port.identifier("cell"))
@@ -273,63 +379,69 @@ struct CrystalQuarryControls: View {
 
     /// Select the plane before or after the selected one, or rotate to the next direction.
     @ViewBuilder private var planeRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Plane -") { send("plane.select", [Double(mirror.plane(moved: -1))]) }
                 .accessibilityLabel("Select the previous cleavage plane")
-                .accessibilityValue(mirror.planeLabel)
+                .accessibilityValue(mirror.planeValue)
                 .accessibilityIdentifier(port.identifier("plane-minus"))
             Button("Plane +") { send("plane.select", [Double(mirror.plane(moved: 1))]) }
                 .accessibilityLabel("Select the next cleavage plane")
-                .accessibilityValue(mirror.planeLabel)
+                .accessibilityValue(mirror.planeValue)
                 .accessibilityIdentifier(port.identifier("plane-plus"))
             Button("Rotate") { send("plane.rotate") }
                 .accessibilityLabel("Select the first plane of the next cleavage direction")
-                .accessibilityValue(mirror.planeLabel)
+                .accessibilityValue(mirror.planeValue)
                 .accessibilityIdentifier(port.identifier("rotate"))
         }
-        Text(mirror.planeLabel).font(.footnote)
+        Text(mirror.planeLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel("Selected plane")
-            .accessibilityValue(mirror.planeLabel)
+            .accessibilityValue(mirror.planeValue)
+            .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                adjust(direction, plane: true)
+            }
             .accessibilityIdentifier(port.identifier("plane"))
     }
 
     /// Split or lift the cursor's piece, or take a split or a lift back.
     @ViewBuilder private var planRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Split") { send("cell.split", cellValues) }
                 .accessibilityLabel("Split the cursor's piece along the selected plane")
-                .accessibilityValue(mirror.cellLabel)
+                .accessibilityValue(mirror.splitValue)
                 .accessibilityIdentifier(port.identifier("split"))
             Button("Unsplit") { send("plan.unsplit") }
                 .accessibilityLabel("Take back the last split")
-                .accessibilityValue(mirror.planLabel)
+                .accessibilityValue(mirror.unsplitValue)
                 .accessibilityIdentifier(port.identifier("unsplit"))
             Button("Lift") { send("cell.lift", cellValues) }
                 .accessibilityLabel("Mark the cursor's piece for lifting")
-                .accessibilityValue(mirror.cellLabel)
+                .accessibilityValue(mirror.liftValue)
                 .accessibilityIdentifier(port.identifier("lift"))
             Button("Unlift") { send("cell.unlift", cellValues) }
                 .accessibilityLabel("Take back the lift of the cursor's piece")
-                .accessibilityValue(mirror.cellLabel)
+                .accessibilityValue(mirror.liftValue)
                 .accessibilityIdentifier(port.identifier("unlift"))
         }
     }
 
     /// Commit, undo, redo and next level.
     @ViewBuilder private var playRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Commit") { send("quarry.commit") }
                 .accessibilityLabel("Commit the plan and end the level")
-                .accessibilityValue(mirror.measureLabel)
+                .accessibilityValue(mirror.commitValue)
                 .accessibilityIdentifier(port.identifier("commit"))
             Button("Undo") { send("play.undo") }
                 .accessibilityLabel("Undo the last selection, split, lift, take-back or commit")
+                .accessibilityValue(mirror.undoValue)
                 .accessibilityIdentifier(port.identifier("undo"))
             Button("Redo") { send("play.redo") }
                 .accessibilityLabel("Redo the selection, split, lift, take-back or commit")
+                .accessibilityValue(mirror.redoValue)
                 .accessibilityIdentifier(port.identifier("redo"))
             Button("Next level") { send("level.next") }
                 .accessibilityLabel("Go to the next level")
+                .accessibilityValue(mirror.nextLevelValue)
                 .accessibilityIdentifier(port.identifier("next-level"))
         }
     }

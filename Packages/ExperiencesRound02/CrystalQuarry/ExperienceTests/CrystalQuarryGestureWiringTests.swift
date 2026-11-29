@@ -30,6 +30,8 @@
 //       bare reason code and the level number.
 // Explicit synthetic timestamps (no clock, no sleep, no wall-clock assertion). Explicit types and plain loops (CI
 // type-check rule); no nested closure literals. Synthetic data only. Each test well under 10 s.
+// Since feature 536 (R02-G24-06, T-R02G2406-005, FR-R02G2406-009) the refusal line of 12. is the feedback plan's
+// sentence ("No actions are left: take back a split or a lift, or commit.").
 #if os(iOS)
 import CoreGraphics
 @testable import CrystalQuarryCore
@@ -898,6 +900,9 @@ enum CrystalQuarryGestureScript {
         #expect(entry.words == Script.budgetCode + " on level \(target.number)")
         let message: String = try #require(shell.presenter.mirror.message, "the refusal is shown")
         #expect(message == Mirror.refusalMessage(code: Script.budgetCode))
+        // Since feature 536 (R02-G24-06, FR-R02G2406-009) the panel shows the feedback plan's sentence alone.
+        #expect(message == CrystalQuarryFeedbackPlan.refusalText(code: Script.budgetCode))
+        #expect(message == "No actions are left: take back a split or a lift, or commit.")
         #expect(shell.presenter.describe(try T.core(shell)).contains(message))
         #expect(CrystalQuarryPresenter.refusalLogLimit == 64)
     }

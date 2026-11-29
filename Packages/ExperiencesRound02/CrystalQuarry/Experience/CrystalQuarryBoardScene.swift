@@ -28,6 +28,17 @@
 // orbit's drawn eye and backdrop, all built by the geometry from the snapshot), so a change of the preview, the
 // inspected cell or the orbit rebuilds them. The orbit last drawn is kept for diagnostics. Modelled on
 // `ErosionPainterBoardScene` (feature 524, T-R02G2304-006).
+// Feature 536 (R02-G24-06) T-R02G2406-005 (FR-R02G2406-004, 007; clarification Q3; research R3 … R5): the presenter's
+// eased lights (`CrystalQuarryLights`) are drawn: `u_won` is the won level times
+// `CrystalQuarryShaders.wonLight(won: true, limit:)` for both programs (1, or 0.5 under Reduce Flashing, at rest), so
+// the blaze of the exposed gems and seams and the won sparkle fade in; the glow gain is multiplied by the glow level;
+// and each glow shell's factor is its eased level (vertex data of the glow mesh, built by
+// `CrystalQuarrySceneGeometry.glow(_:tier:shells:)`; only the glow mesh is rebuilt, at most once per drawn frame, when
+// a level crosses a 1/32 step, the set of shells changes or the lights come to rest). `u_motion` is 0 under Reduce
+// Motion or Reduce Flashing, so the dashes, the sparkle and the dust hold their time-zero places. Without lights the
+// snapshot's levels are drawn at once (today's look, bit for bit). The unlit fallback is unchanged: it draws no blaze
+// and no glow. A tier change or a memory warning resets none of the presenter's levels. Modelled on
+// `ErosionPainterBoardScene` (feature 526, T-R02G2306-005).
 #if os(iOS)
 import CrystalQuarryCore
 import Foundation
@@ -44,19 +55,41 @@ final class CrystalQuarryBoardScene {
     var boardFragment: String = CrystalQuarryShaders.boardFragment
     /// Whether the dashes, the sparkle and the dust stand still (Reduce Motion): `u_motion` 0.
     var reducedMotion: Bool = false
-    /// Whether the glow gain and the blaze are capped (Reduce Flashing).
+    /// Whether the glow gain and the blaze are capped (Reduce Flashing); since feature 536 the dashes, the sparkle and
+    /// the dust stand still too.
     var reducedFlash: Bool = false
     /// How many times the board mesh was built (tests: it is not rebuilt while nothing it reads changes).
     private(set) var boardBuilds: Int = 0
     /// How many times the glow mesh was built (tests).
     private(set) var glowBuilds: Int = 0
-    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion,
-    /// where `u_motion` 0 keeps everything still).
+    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion or
+    /// Reduce Flashing, where `u_motion` 0 keeps everything still).
     private(set) var lastShaderTime: Double = 0
     /// The `u_won` value of the last frame drawn by the shader path (tests).
     private(set) var lastWonLight: Double = 0
     /// The view orbit of the last frame drawn (feature 534; diagnostics and tests).
     private(set) var orbit: CrystalQuarryViewOrbit = .authored
+    /// The glow gain of the last frame drawn by the shader path, the glow level included (feature 536; tests); 0 at a
+    /// tier without glow shells.
+    private(set) var lastGlowGain: Double = 0
+    /// The eased light levels the presenter steps every frame (feature 536): `u_won` is `lights.won` times
+    /// `wonLight(won: true, limit:)`, the glow gain is multiplied by `lights.glow` and each glow shell's factor is its
+    /// level in `lights.shells` (the glow mesh rebuilt when a level crosses a 1/32 step). Nil draws the snapshot's
+    /// levels at once (the renderer tests' default).
+    var lights: CrystalQuarryLights?
+    /// The shell steps the glow mesh was last built with (feature 536); nil without lights.
+    private var glowKey: GlowKey?
+    /// The steps of a shell level (feature 536).
+    static let shellStepsPerUnit: Double = 32
+
+    /// What the glow mesh's shell factors depend on (feature 536): every shell's level in 1/32 steps and whether the
+    /// lights rest (a settled build carries the exact levels).
+    private struct GlowKey: Equatable {
+        /// Each shell's level in steps of 1/32 (a non-finite level reads 0).
+        let steps: [CrystalQuarryShellKey: Int]
+        /// Whether the lights rest at their targets.
+        let settled: Bool
+    }
 
     /// The glow limit passed normally (no cap below the glow program's highest gain).
     static let standardGlowLimit: Double = CrystalQuarryShaders.maxGlowGain
@@ -86,7 +119,8 @@ final class CrystalQuarryBoardScene {
         reduceFlashing ? glowGainCap : standardGlowLimit
     }
 
-    /// The value passed as `u_motion`: 0 under Reduce Motion, else 1.
+    /// The value passed as `u_motion`: 0 under Reduce Motion (the scene passes Reduce Motion or Reduce Flashing since
+    /// feature 536), else 1.
     static func motion(reduceMotion: Bool) -> Double { reduceMotion ? 0 : 1 }
 
     /// The time passed as `u_time`: `time` wrapped into 0 ..< `CrystalQuarryShaders.timeWrap` (non-finite or negative
@@ -162,6 +196,7 @@ final class CrystalQuarryBoardScene {
         glowRenderer = nil
         fallbackRenderers = []
         geometryKey = nil
+        glowKey = nil
     }
 
     /// The number of GPU objects the scene holds: 0 after ``release()`` and positive after a frame was drawn.
@@ -175,8 +210,8 @@ final class CrystalQuarryBoardScene {
     /// The glow limit passed as `u_glowLimit`.
     var glowLimit: Double { Self.glowLimit(reduceFlashing: reducedFlash) }
 
-    /// The motion passed as `u_motion`: 0 under Reduce Motion, else 1.
-    var motion: Double { Self.motion(reduceMotion: reducedMotion) }
+    /// The motion passed as `u_motion`: 0 under Reduce Motion or (feature 536) Reduce Flashing, else 1.
+    var motion: Double { Self.motion(reduceMotion: reducedMotion || reducedFlash) }
 
     /// Draws `snapshot` at `tier` into `context`'s framebuffer through the camera of the snapshot's orbit.
     func render(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier, context: RenderContext,
@@ -192,19 +227,26 @@ final class CrystalQuarryBoardScene {
         orbit = snapshot.orbit
         let camera: CrystalQuarryCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
-        if next != geometryKey { try rebuild(snapshot, tier: tier) }
+        if next != geometryKey {
+            try rebuild(snapshot, tier: tier)
+        } else if fallbackReason == nil, tier.glowShells > 0, currentGlowKey() != glowKey {
+            // Feature 536: a shell level crossed a 1/32 step (or the lights came to rest); only the glow mesh.
+            try rebuildGlow(snapshot, tier: tier)
+        }
         geometryKey = key(snapshot, tier: tier)
         if fallbackReason != nil {
             try drawFallback(camera)
             return
         }
-        let won: Double = CrystalQuarryShaders.wonLight(won: snapshot.isWon, limit: glowLimit)
+        let won: Double = wonLight(snapshot)
         lastWonLight = won
         let time: Double = Self.shaderTime(snapshot.time)
         lastShaderTime = time
         try drawBoard(camera, time: time, won: Float(won))
-        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty.
-        let gain: Double = Self.glowGain(for: tier)
+        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty. Feature 536 eases the
+        // glow gain by the glow level.
+        let gain: Double = Self.glowGain(for: tier) * glowLevel
+        lastGlowGain = gain
         guard gain > 0 else { return }
         try drawGlow(camera, gain: gain, won: Float(won))
     }
@@ -215,6 +257,58 @@ final class CrystalQuarryBoardScene {
                     failure: s.failure, actionsLeft: s.actionsLeft, lift: CrystalQuarrySceneGeometry.lift(s),
                     tier: tier.index, fallback: fallbackReason != nil, preview: s.preview, inspected: s.inspected,
                     orbit: s.orbit)
+    }
+
+    /// The `u_won` drawn (feature 536): the eased won level (clamped to 0 … 1, a non-finite level reads 0) times
+    /// `CrystalQuarryShaders.wonLight(won: true, limit:)`; without lights `wonLight(won: snapshot.isWon, limit:)`.
+    private func wonLight(_ snapshot: CrystalQuarrySceneSnapshot) -> Double {
+        guard let level = lights?.won else {
+            return CrystalQuarryShaders.wonLight(won: snapshot.isWon, limit: glowLimit)
+        }
+        let clamped: Double = level.isFinite ? min(max(level, 0), 1) : 0
+        return clamped * CrystalQuarryShaders.wonLight(won: true, limit: glowLimit)
+    }
+
+    /// The glow level multiplied into the glow gain (feature 536): the eased `lights.glow` clamped to 0 … 1 (a
+    /// non-finite level reads 0), or 1 without lights.
+    private var glowLevel: Double {
+        guard let level = lights?.glow else { return 1 }
+        return level.isFinite ? min(max(level, 0), 1) : 0
+    }
+
+    /// The glow key of the current lights (feature 536): each shell's level in 1/32 steps and whether they rest; nil
+    /// without lights.
+    private func currentGlowKey() -> GlowKey? {
+        guard let lights else { return nil }
+        var steps: [CrystalQuarryShellKey: Int] = [:]
+        for (shell, level) in lights.shells {
+            let clamped: Double = level.isFinite ? min(max(level, 0), 1) : 0
+            steps[shell] = Int((clamped * Self.shellStepsPerUnit).rounded(.down))
+        }
+        return GlowKey(steps: steps, settled: lights.isSettled)
+    }
+
+    /// Rebuilds only the glow mesh for the current shell levels (feature 536: a level crossed a 1/32 step, the set of
+    /// shells changed or the lights came to rest while nothing else the meshes read changed). A failing glow program
+    /// falls back like ``rebuild(_:tier:)``.
+    private func rebuildGlow(_ snapshot: CrystalQuarrySceneSnapshot, tier: CrystalQuarryTier) throws {
+        guard let registry else { return }
+        glowRenderer?.release()
+        glowRenderer = nil
+        glowKey = currentGlowKey()
+        do {
+            let glow: Mesh = CrystalQuarrySceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
+            glowBuilds += 1
+            if !glow.indices.isEmpty {
+                glowRenderer = try Self.renderer(glow, vertex: CrystalQuarryShaders.glowVertex,
+                                                 fragment: CrystalQuarryShaders.glowFragment,
+                                                 name: "crystal-quarry-glow", registry: registry)
+            }
+        } catch {
+            release()
+            fallbackReason = "crystal-quarry shader: \(error)"
+            try rebuild(snapshot, tier: tier)
+        }
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the two programs, or the unlit fallback.
@@ -230,7 +324,9 @@ final class CrystalQuarryBoardScene {
                                                   fragment: boardFragment, name: "crystal-quarry-board",
                                                   registry: registry)
                 boardBuilds += 1
-                let glow: Mesh = CrystalQuarrySceneGeometry.glow(snapshot, tier: tier)
+                // Feature 536: each shell's factor is its eased level (nil lights: today's factors).
+                glowKey = currentGlowKey()
+                let glow: Mesh = CrystalQuarrySceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
                 glowBuilds += 1
                 if !glow.indices.isEmpty {
                     glowRenderer = try Self.renderer(glow, vertex: CrystalQuarryShaders.glowVertex,

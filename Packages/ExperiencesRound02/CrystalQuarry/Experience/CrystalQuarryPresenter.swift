@@ -59,10 +59,38 @@
 // level is not open yet") and an impossible date (`r02-g24.date`: "that date cannot be used") read in words and are
 // logged by code like every refusal. The gesture wiring of feature 534 is unchanged. Modelled on
 // `ErosionPainterPresenter` (feature 525, T-R02G2305-005).
+// Feature 536 (R02-G24-06) T-R02G2406-005 (FR-R02G2406-001 … 009; clarifications Q1 … Q5): the presenter routes
+// `CrystalQuarryFeedbackPlan.after(old:new:)` (an announcement and a haptic) through its feedback route (`feedback`,
+// injectable; the shared `ExperienceFeedback` by default) once for every new core it takes in, from the frame or the
+// description, and keeps a feedback log (`feedbackLog`, `CrystalQuarryFeedbackEntry`, at most 256) beside the tier log
+// and the refusal log (whose entries, the bare code and the level number, are unchanged). An injectable feedback clock
+// (`feedbackClock`, `CACurrentMediaTime` by default) applies `CrystalQuarryFeedbackPlan.speaks(_:at:lastOutcomeAt:)`:
+// a `state` or `rejection` routed within 0.5 s of the last `outcome` is logged and felt but not spoken, so an outcome
+// is never talked over. Refusals are announced and felt (`refused(code:)`) and the panel shows exactly the plan's
+// sentence (`refusalText(code:)`, e.g. "That date cannot be used.") in place of the former "That change was refused: …"
+// line; `CrystalQuarryMirror.refusalText(code:)` forwards to it, and a preview's refusal keeps feature 534's lower-case
+// words inside "Preview refused (…): …" (a preview is never sent nor announced). A revealed hint is announced as
+// `state` (`hint(text:)`). The cursor, previews, inspections, the view, the tutorial's dismissal and the Sound toggle
+// are not announced (the controls speak their own values); a plane selection or rotation alone plans nothing. The
+// scene's lights (`CrystalQuarryLights`: the glow, the won blaze and each glow shell) step toward the drawn snapshot
+// every drawn frame by the frame clock's elapsed time (0.15 s fades, 0.45 s under Reduce Flashing); the first frame,
+// and a frame whose clock did not move forward (an off-screen still at the same or an earlier time than the last
+// frame), settle them. `reduceMotion || reduceFlashing` is passed to `snapshot(time:reduceMotion:)`, so a commit's lift
+// shows at once under either. The ambient loop (`CrystalQuarrySound`) is offered the recipe of the target gems
+// exposed, the energy left, the actions left and the stage when the first core is taken in, when a level or mode opens
+// and when that recipe changes; a move of the panel's cursor (`moveCursor(columns:rows:)`), an accepted change and a
+// plane selection or rotation play the cursor cell's audition (`CrystalQuarryAudition.of(column:canAct:)`) when the
+// sound is on, on screen and active; previews play none. A tier change or a memory warning resets no eased level,
+// feedback log or sound state. The mirror carries the summary element's text
+// (`CrystalQuarryFeedbackPlan.summaryText(core:cursor:)`), the adjustable controls' values and every control's value in
+// words (clarification Q2) and the sound choice (off by default; saving it is R02-G24-07). Presentation only. Modelled
+// on `ErosionPainterPresenter` (feature 526, T-R02G2306-005).
 #if os(iOS)
 import CrystalQuarryCore
 import Foundation
+import QuartzCore
 import SwiftUI
+import VisualCoreAudioDSP
 import VisualCoreExperience
 import VisualCoreExperienceHost
 import VisualCoreMath
@@ -267,7 +295,7 @@ final class CrystalQuarryMirror {
         if let refusal = preview.refusal {
             var code: String = refusal.reasonCode
             if case .action(let reason) = refusal { code += ": " + reason }
-            return "Preview refused (" + code + "): " + refusalText(code: refusal.reasonCode)
+            return "Preview refused (" + code + "): " + previewReasonText(code: refusal.reasonCode)
         }
         guard let report = preview.report else { return "Preview: nothing to judge" }
         var parts: [String] = []
@@ -291,9 +319,10 @@ final class CrystalQuarryMirror {
         code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
     }
 
-    /// The panel's sentence for a refused action of reason code `code` (the sentence of feature 533's panel).
+    /// The panel's sentence for a refused action of reason code `code`: since feature 536 exactly the feedback plan's
+    /// sentence (`CrystalQuarryFeedbackPlan.refusalText(code:)`, clarification Q1), the words that are announced.
     static func refusalMessage(code: String) -> String {
-        "That change was refused: \(refusalText(code: code))."
+        CrystalQuarryFeedbackPlan.refusalText(code: code)
     }
 
     /// The opening of the gesture controller's explanation of a refused stroke
@@ -329,9 +358,17 @@ final class CrystalQuarryMirror {
     /// The reason code of an impossible daily date (feature 535; the adapter's `r02-g24.date`).
     static let dateCode: String = "r02-g24.date"
 
-    /// A refused action's reason code in words: the rule's code (`r02-g24....`), with or without the engine's
-    /// `action.rule.` prefix (an action result's code carries it).
+    /// A refused action's reason code in words, read with or without the engine's ``rulePrefix``. Since feature 536 it
+    /// forwards to `CrystalQuarryFeedbackPlan.refusalText(code:)` (clarification Q1's sentences, e.g. "That date
+    /// cannot be used.").
     static func refusalText(code: String) -> String {
+        CrystalQuarryFeedbackPlan.refusalText(code: code)
+    }
+
+    /// A refused preview's reason code in lower-case words, inside "Preview refused (…): …" (feature 534's words,
+    /// unchanged by feature 536: a preview is not a sent action and is never announced), with or without the engine's
+    /// ``rulePrefix``.
+    static func previewReasonText(code: String) -> String {
         let rule: String = code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
         switch rule {
         case "r02-g24.stage": return "the level is over: undo a failed commit or go to the next level"
@@ -350,6 +387,84 @@ final class CrystalQuarryMirror {
         case CrystalQuarryExperienceRule.plane: return "this level has no plane of that number"
         default: return "that action is not available now"
         }
+    }
+
+    // MARK: Accessibility (feature 536, R02-G24-06)
+
+    /// The latest core taken in, for the summary element and the Next level value (feature 536); nil before the first.
+    var summaryCore: CrystalQuarryExperienceCore?
+    /// Whether the sound is on (feature 536; off by default; presentation only, saving it is R02-G24-07).
+    var soundOn: Bool = false
+
+    /// The summary element's text (feature 536, clarification Q2): `CrystalQuarryFeedbackPlan.summaryText(core:
+    /// cursor:)` of the latest core and the panel's cursor cell; empty before the first core.
+    var summary: String {
+        guard let core = summaryCore else { return "" }
+        return CrystalQuarryFeedbackPlan.summaryText(core: core, cursor: cursor)
+    }
+
+    /// The adjustable column's value (clarification Q2): "column c of W, " and the cursor cell in words (c counted
+    /// from 1, W the lattice width).
+    var columnValue: String { "column \(cursorColumn + 1) of \(latticeWidth), " + cellLabel }
+
+    /// The adjustable row's value (clarification Q2): "row r of H, " and the cursor cell in words (r counted from 1,
+    /// H the lattice height).
+    var rowValue: String { "row \(cursorRow + 1) of \(latticeHeight), " + cellLabel }
+
+    /// The adjustable plane's value, also the Plane and Rotate buttons' (clarification Q2): "plane i of P, <plane
+    /// words>" (``planeLabel``, the same words as `CrystalQuarryFeedbackPlan.planeValue(_:)`).
+    var planeValue: String { planeLabel }
+
+    /// The piece holding the cursor cell after the planned splits (its first cell), nil off the lattice or while no
+    /// play is followed (feature 536).
+    var cursorPiece: CrystalQuarryCell? {
+        guard let play, play.level.contains(cursor) else { return nil }
+        let pieces: [[CrystalQuarryCell]] = CrystalQuarryRock.pieces(play.level, splits: play.plan.splits)
+        guard pieces.indices.contains(cursor.row), pieces[cursor.row].indices.contains(cursor.column) else {
+            return nil
+        }
+        return pieces[cursor.row][cursor.column]
+    }
+
+    /// Split's value (clarification Q2): "along <plane words> at <cell>", e.g. "along falling plane 3 at (2, 1)";
+    /// "no plane" while no play is followed.
+    var splitValue: String {
+        guard let play else { return "no plane" }
+        return "along " + play.selected.words + " at " + cursor.words
+    }
+
+    /// Unsplit's value (clarification Q2): the last split's words (the kernel's step description), or "nothing to take
+    /// back".
+    var unsplitValue: String {
+        guard let play, let step = play.report.steps.last else { return "nothing to take back" }
+        return play.level.stepDescription(step)
+    }
+
+    /// Lift's and Unlift's value (clarification Q2): the piece at the cursor and "lifted" or "not lifted" ("piece
+    /// (2, 1), not lifted"), or "no piece".
+    var liftValue: String {
+        guard let play, let piece = cursorPiece else { return "no piece" }
+        return "piece " + piece.words + (play.plan.lifts.contains(piece) ? ", lifted" : ", not lifted")
+    }
+
+    /// Commit's value (clarification Q2): "would win", or "would fail: " and the level's failure words of the current
+    /// report.
+    var commitValue: String {
+        guard let play else { return "would fail: no play" }
+        guard let failure = play.report.failure else { return "would win" }
+        return "would fail: " + play.level.failureDescription(failure)
+    }
+
+    /// Undo's value (clarification Q2): "available" or "not available" (`CrystalQuarryPlay.canUndo`).
+    var undoValue: String { play?.canUndo == true ? "available" : "not available" }
+
+    /// Redo's value (clarification Q2): "available" or "not available" (`CrystalQuarryPlay.canRedo`).
+    var redoValue: String { play?.canRedo == true ? "available" : "not available" }
+
+    /// Next level's value (feature 536): "level n" when a next open level exists, else "no further level open".
+    var nextLevelValue: String {
+        guard let next = summaryCore?.progress.nextOpen(after: levelNumber) else { return "no further level open" }
+        return "level \(next)"
     }
 }
 
@@ -439,6 +554,26 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
     static let searchingText: String = "Finding a hint…"
     /// What the hint line shows when the play has no hint (won, or not under way; feature 535).
     static let noHintText: String = "No hint now: the level is not being played."
+    /// The feedback route of announcements and haptics (feature 536; tests inject their own).
+    var feedback: ExperienceFeedback = .shared
+    /// The feedback clock in seconds (feature 536; `CACurrentMediaTime` by default, tests inject their own): the time
+    /// of every routed plan, for `CrystalQuarryFeedbackPlan.speaks(_:at:lastOutcomeAt:)`.
+    var feedbackClock: () -> Double = { CACurrentMediaTime() }
+    /// Every routed feedback plan, oldest first, at most ``feedbackLogLimit`` (feature 536; tests and diagnostics:
+    /// each entry holds the announcement's kind and text, the haptic and the trigger), with VoiceOver on or off.
+    private(set) var feedbackLog: [CrystalQuarryFeedbackEntry] = []
+    /// The most feedback entries kept (feature 536).
+    static let feedbackLogLimit: Int = 256
+    /// The feedback-clock time the last `outcome` was routed; nil before one (feature 536).
+    private(set) var lastOutcomeAt: Double?
+    /// How many routed plans were logged and felt but not spoken because an outcome was held (feature 536; tests).
+    private(set) var heldAnnouncements: Int = 0
+    /// The eased light levels drawn by the scene (feature 536).
+    private(set) var lights: CrystalQuarryLights
+    /// The frame time of the last draw, for easing the lights; nil before the first frame (which settles them).
+    private var lastFrameTime: Double?
+    /// The ambient loop and the cursor cell's audition (feature 536).
+    let sound: CrystalQuarrySound
 
     /// What a presented core depends on (feature 534): the host's core (its `==` compares the level and the play) and
     /// the presentation state.
@@ -467,9 +602,19 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
+        lights = CrystalQuarryLights(reducedFlash: reduceFlashing)
+        // A placeholder recipe until the first core is taken in, which offers its own (feature 536).
+        sound = CrystalQuarrySound(recipe: AmbientLoopRecipe.gentle)
         scene.reducedMotion = reduceMotion
         scene.reducedFlash = reduceFlashing
     }
+
+    /// Whether the commit's lift shows at once (feature 536, clarification Q3): Reduce Motion or Reduce Flashing; the
+    /// value passed to `snapshot(time:reduceMotion:)`.
+    var liftAtOnce: Bool { reduceMotion || reduceFlashing }
+
+    /// The `u_won` value of the last frame drawn by the shader path (feature 536; tests): the scene's.
+    var lastWonLight: Double { scene.lastWonLight }
 
     /// The tests' seam: before `setup`, replaces the board program's fragment source with one that does not compile.
     func breakBoardShader() {
@@ -480,7 +625,8 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
     var fallbackReason: String? { scene.fallbackReason }
 
     /// The presentation time of the frame that first showed the current commit (the start of the rise); nil while
-    /// playing, before that frame, with the lift settled, or under Reduce Motion before a commit was drawn.
+    /// playing, before that frame, with the lift settled, or under Reduce Motion or (feature 536) Reduce Flashing
+    /// before a commit was drawn.
     var liftStart: Double? { liftCore?.committedAt }
 
     /// The quality levels drawn, richest first: the names of the Core's `qualityProfile` (`level-0` ... `level-2`, the
@@ -593,7 +739,7 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         absorb(shown)
         guard lastSnapshot != nil else { return }
         let lift: CrystalQuarryExperienceCore = liftCopy(of: base)
-        lastSnapshot = Self.decorated(lift.snapshot(time: lastTime, reduceMotion: reduceMotion), shown)
+        lastSnapshot = Self.decorated(lift.snapshot(time: lastTime, reduceMotion: liftAtOnce), shown)
     }
 
     /// The presenter's lift copy of `core`: the kept copy while its level number and play equal `core`'s, else
@@ -612,17 +758,33 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
             tierLog.append(CrystalQuarryTierChange(tier: drawn.index, reason: reason))
         }
         follow(core)
-        if latestCore != core { absorbProgress(core) }
+        if latestCore != core {
+            absorbFeedback(core)
+            absorbProgress(core)
+        }
+        if mirror.summaryCore != core { mirror.summaryCore = core }
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
         lastTime = time
         let shown: CrystalQuarryExperienceCore = presented(core)
         absorb(shown)
         var lift: CrystalQuarryExperienceCore = liftCopy(of: core)
         let snapshot: CrystalQuarrySceneSnapshot =
-            Self.decorated(lift.snapshot(time: time, reduceMotion: reduceMotion), shown)
+            Self.decorated(lift.snapshot(time: time, reduceMotion: liftAtOnce), shown)
         lift.noteShown(time: time)
         liftCore = lift
         lastSnapshot = snapshot
+        // The lights settle on the very first frame; every later change, a level change included, fades, stepped by
+        // the frame clock from the drawn snapshot (feature 536). A frame whose clock did not move forward (an
+        // off-screen still drawn at the same or an earlier time than the last frame, never a live frame) is not a
+        // frame sequence and settles them too, so a still shows the state at rest. A tier change or a memory warning
+        // resets nothing.
+        if let last = lastFrameTime, frame.time.isFinite, frame.time > last {
+            lights.step(toward: snapshot, elapsed: frame.time - last)
+        } else {
+            lights.settle(to: snapshot)
+        }
+        if frame.time.isFinite { lastFrameTime = frame.time }
+        scene.lights = lights
         try scene.render(snapshot, tier: drawn, context: context, frame: frame)
     }
 
@@ -661,7 +823,9 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         let level: CrystalQuarryLevel = play.level
         follow(core)
         refresh()
+        absorbFeedback(core)
         absorbProgress(core)
+        if mirror.summaryCore != core { mirror.summaryCore = core }
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
@@ -818,8 +982,9 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         }
     }
 
-    /// Sends `control` with `values`, shows a refusal in words in the panel and logs its bare code with the level
-    /// number; an accepted action leaves no message.
+    /// Sends `control` with `values`, shows a refusal in words in the panel (since feature 536 the feedback plan's
+    /// sentence), announces and feels it (`CrystalQuarryFeedbackPlan.refused(code:)`) and logs its bare code with the
+    /// level number; an accepted action leaves no message.
     @discardableResult
     func send(_ control: String, _ values: [Double], port: ExperienceActionPort) -> ActionResult {
         // Cleared first, so the description the shell takes after an accepted action carries no stale message.
@@ -827,6 +992,7 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         let result: ActionResult = port.send(control, values)
         if !result.isAccepted {
             mirror.message = CrystalQuarryMirror.refusalMessage(code: result.code)
+            route(CrystalQuarryFeedbackPlan.refused(code: result.code))   // feature 536: announced and felt
             log(result.code)
         }
         refresh()
@@ -955,16 +1121,22 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
         reveal(texts, level: mirror.hintLevel, play: play)
     }
 
-    /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint.
+    /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint. Since feature
+    /// 536 a newly shown hint (or the no-hint line) is announced as `state` (`hint(text:)`); the searching line is not.
     private func reveal(_ texts: [String]?, level: Int, play: CrystalQuarryPlay) {
         hintPlay = play
-        guard let texts, texts.indices.contains(level - 1) else {
+        let beforeLevel: Int = mirror.hintLevel
+        let beforeText: String? = mirror.hintText
+        if let texts, texts.indices.contains(level - 1) {
+            mirror.hintLevel = level
+            mirror.hintText = texts[level - 1]
+        } else {
             mirror.hintLevel = 0
             mirror.hintText = Self.noHintText
-            return
         }
-        mirror.hintLevel = level
-        mirror.hintText = texts[level - 1]
+        if let text = mirror.hintText, beforeLevel != mirror.hintLevel || beforeText != text {
+            route(CrystalQuarryFeedbackPlan.hint(text: text))
+        }
     }
 
     /// Ends the tutorial of the current level (`tutorial.dismiss`).
@@ -1008,5 +1180,114 @@ final class CrystalQuarryPresenter: ExperiencePresenter {
     static func dateValues(_ date: DateComponents) -> [Double] {
         [Double(date.year ?? 0), Double(date.month ?? 0), Double(date.day ?? 0)]
     }
+
+    // MARK: Feedback and sound (feature 536, R02-G24-06)
+
+    /// Plays `plan` through the feedback route and logs it (at most ``feedbackLogLimit``);
+    /// ``CrystalQuarryFeedbackPlan/none`` does nothing. The haptic is always played; the announcement is posted when
+    /// `CrystalQuarryFeedbackPlan.speaks(_:at:lastOutcomeAt:)` allows it at the feedback clock's time (a `state` or
+    /// `rejection` within 0.5 s of the last `outcome` is held: logged and felt, not spoken); an `outcome` records its
+    /// time.
+    func route(_ plan: CrystalQuarryFeedbackPlan) {
+        guard plan != CrystalQuarryFeedbackPlan.none else { return }
+        let now: Double = feedbackClock()
+        if let haptic = plan.haptic { feedback.haptic(haptic) }
+        if let text = plan.text, let kind = plan.kind {
+            if CrystalQuarryFeedbackPlan.speaks(kind, at: now, lastOutcomeAt: lastOutcomeAt) {
+                feedback.announce(text, kind: kind)
+            } else {
+                heldAnnouncements += 1
+            }
+            if kind == .outcome { lastOutcomeAt = now }
+        }
+        feedbackLog.append(CrystalQuarryFeedbackEntry(plan))
+        if feedbackLog.count > Self.feedbackLogLimit {
+            feedbackLog.removeFirst(feedbackLog.count - Self.feedbackLogLimit)
+        }
+    }
+
+    /// Takes a new core into the feedback and the sound, once per core (from the frame or the description): routes the
+    /// plan of the change from the latest core, plays the cursor cell's audition after accepted player records (a
+    /// split, take-back, lift, put-back, commit, undo or redo, and a plane selection or rotation, which can change
+    /// whether the player can act) of the same play, and offers the ambient recipe when a level or mode opened or the
+    /// recipe changed. The first core only offers its recipe, so the sound never holds the placeholder. Runs before
+    /// ``absorbProgress(_:)``, which takes the core as the latest.
+    private func absorbFeedback(_ core: CrystalQuarryExperienceCore) {
+        guard let previous = latestCore else {
+            sound.offer(Self.recipe(core))
+            return
+        }
+        guard previous != core else { return }
+        let plan: CrystalQuarryFeedbackPlan = CrystalQuarryFeedbackPlan.after(old: previous, new: core)
+        route(plan)
+        let opened: Bool = previous.levelNumber != core.levelNumber || previous.mode != core.mode
+            || plan.trigger == CrystalQuarryFeedbackPlan.levelTrigger
+        if !opened, mirror.soundOn, Self.addsPlayerRecord(from: previous.play, to: core.play) {
+            sound.audition(Self.audition(cell: mirror.cursor, play: core.play))
+        }
+        if opened || Self.recipe(previous) != Self.recipe(core) { sound.offer(Self.recipe(core)) }
+    }
+
+    /// Whether `new` is `old` (the same level) plus records of which at least one is a player record (a plane
+    /// selection or rotation included; `CrystalQuarryFeedbackPlan.control(of:)` names it).
+    static func addsPlayerRecord(from old: CrystalQuarryPlay, to new: CrystalQuarryPlay) -> Bool {
+        let oldRecords: [CrystalQuarryRecord] = old.records
+        let newRecords: [CrystalQuarryRecord] = new.records
+        guard old.level == new.level, newRecords.count > oldRecords.count,
+              newRecords.starts(with: oldRecords) else { return false }
+        for record in newRecords.dropFirst(oldRecords.count)
+        where CrystalQuarryFeedbackPlan.control(of: record.kind) != nil {
+            return true
+        }
+        return false
+    }
+
+    /// The ambient recipe of `core`: its target gems exposed, energy left, actions left and stage.
+    static func recipe(_ core: CrystalQuarryExperienceCore) -> AmbientLoopRecipe {
+        CrystalQuarrySoundRecipe.recipe(play: core.play)
+    }
+
+    /// The audition of `cell` in `play`: `CrystalQuarryAudition.of(column:canAct:)` of its column and whether the
+    /// player can act on its piece now.
+    static func audition(cell: CrystalQuarryCell, play: CrystalQuarryPlay) -> CrystalQuarryAudition {
+        CrystalQuarryAudition.of(column: cell.column, canAct: CrystalQuarryAudition.canAct(cell, play: play))
+    }
+
+    /// The audition of the panel's cursor cell; the first column's tone that cannot act while no play is followed.
+    var cursorAudition: CrystalQuarryAudition {
+        guard let play = mirror.play else { return CrystalQuarryAudition.of(column: 0, canAct: false) }
+        return Self.audition(cell: mirror.cursor, play: play)
+    }
+
+    /// Moves the panel's cursor `columns` columns and `rows` rows, clamped to the lattice (presentation only: the
+    /// column and row buttons and the adjustable column and row); when the cursor cell changed (once per move) and the
+    /// sound is on, plays its audition (feature 536). Never announced; previews never come here.
+    func moveCursor(columns: Int, rows: Int) {
+        let before: CrystalQuarryCell = mirror.cursor
+        if columns != 0 { mirror.moveColumn(columns) }
+        if rows != 0 { mirror.moveRow(rows) }
+        guard mirror.soundOn, mirror.cursor != before else { return }
+        sound.audition(cursorAudition)
+    }
+
+    /// Turns the sound on or off (presentation only; never announced); turning it on plays the recipe of the current
+    /// play.
+    func setSound(on: Bool) {
+        if on, let core = latestCore { sound.offer(Self.recipe(core)) }
+        sound.setWanted(on)
+        mirror.soundOn = on
+    }
+
+    /// The controls view appeared (the loop may play).
+    func controlsAppeared() { sound.setOnScreen(true) }
+
+    /// The controls view disappeared (the loop and any audition stop).
+    func controlsDisappeared() { sound.setOnScreen(false) }
+
+    /// The scene became active or inactive.
+    func sceneActive(_ active: Bool) { sound.setActive(active) }
+
+    /// The summary element's words (feature 536): the mirror's summary of the latest core and the cursor cell.
+    var summaryText: String { mirror.summary }
 }
 #endif

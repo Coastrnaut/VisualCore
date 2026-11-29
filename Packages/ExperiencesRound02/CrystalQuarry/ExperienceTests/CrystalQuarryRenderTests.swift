@@ -10,6 +10,9 @@
 // the buried target in the broken colour where it was not broken before, is named in words, and undo draws the frame
 // before it again; the won commit of level 1 raises the lifted pieces, blazes (`u_won` 1) and glows at level-0 without
 // moving any unlifted reference point. Each test well under 10 s.
+// Since feature 536 (R02-G24-06, T-R02G2406-005, FR-R02G2406-009) the won test draws one settling still at the settled
+// time before its checked stills, since the presenter eases the won blaze, the glow and the glow shells by the frame
+// clock (0.15 s fades), and checks that the lights rest with the won level at 1 before it checks `u_won` 1.
 #if os(iOS)
 @testable import CrystalQuarryCore
 @testable import CrystalQuarryExperience
@@ -159,6 +162,14 @@ import VisualCoreScenes
         #expect(shell.presenter.mirror.status == "Won")
         let time: Double = CrystalQuarryTest.settledTime(shell)
         let reference: CrystalQuarrySceneSnapshot = CrystalQuarryTest.settledSnapshot(core, time: time)
+        // Feature 536 (R02-G24-06, FR-R02G2406-009): the won blaze, the glow and the glow shells fade in by the frame
+        // clock, so one settling still at the settled time (at least 0.5 s after the last live frame, well over the
+        // 0.15 s fade) brings them to rest; the checked stills at the same time then settle them again (a frame clock
+        // that did not move forward settles the lights).
+        _ = try CrystalQuarryTest.still(session, time: time)
+        #expect(shell.presenter.lights.isSettled, "the settling frame settles the lights")
+        #expect(shell.presenter.lights.won == 1, "the won blaze rests at 1")
+        #expect(shell.presenter.lastWonLight == 1, "the settled won blaze draws u_won 1")
         for tier in [2, 0] {
             CrystalQuarryTest.pin(session, shell, tier: tier)
             let won: [UInt8] = try CrystalQuarryTest.still(session, time: time)

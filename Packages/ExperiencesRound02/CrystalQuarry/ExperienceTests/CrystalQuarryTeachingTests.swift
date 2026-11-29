@@ -25,7 +25,9 @@
 // (2027-02-29) are refused in words ("that level is not open yet", "that date cannot be used"), logged by code with the
 // level number and change nothing; the level picker's "Level -" and "Level +" stay within the open levels; the panel
 // lists the new identifiers once each. Fixed dates except the today check, no wall-clock assertion; each test short.
-// Explicit types and plain loops (CI type-check rule). Synthetic data only.
+// Explicit types and plain loops (CI type-check rule). Synthetic data only. Since feature 536 (R02-G24-06,
+// T-R02G2406-005, FR-R02G2406-009) the refusal lines are the feedback plan's sentences ("That level is not open yet, or
+// there is no next open level.", "That date cannot be used.").
 #if os(iOS)
 import CoreGraphics
 import CrystalQuarryCore
@@ -74,7 +76,7 @@ enum CrystalQuarryTeaching {
     /// split, then the commit).
     nonisolated static let followLimit: Int = 10
 
-    /// The panel message of a refusal with reason `code`.
+    /// The panel message of a refusal with reason `code` (since feature 536 the feedback plan's sentence).
     static func refusalMessage(_ code: String) -> String {
         CrystalQuarryMirror.refusalMessage(code: code)
     }
@@ -588,7 +590,7 @@ enum CrystalQuarryTeaching {
         #expect(code == "r02-g24.locked")
         #expect(Teaching.isRefusal(locked, code), "\(locked.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that level is not open yet.")
+        #expect(message == "That level is not open yet, or there is no next open level.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == CrystalQuarryRefusalEntry(code: code, levelNumber: 1))
         let text: String = try Teaching.describe(shell)
@@ -635,7 +637,7 @@ enum CrystalQuarryTeaching {
         #expect(code == "r02-g24.date")
         #expect(Teaching.isRefusal(refused, code), "\(refused.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that date cannot be used.")
+        #expect(message == "That date cannot be used.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == CrystalQuarryRefusalEntry(code: code, levelNumber: 1))
         #expect(try Teaching.core(shell) == before, "a refused date changes nothing")
