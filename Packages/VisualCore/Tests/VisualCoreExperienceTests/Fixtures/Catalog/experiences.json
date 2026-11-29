@@ -1777,7 +1777,7 @@
         "catalog_sha256": "4237a40d4bf37d5afd9d7508ffc636bd6cc40b8bf237fa70fee0a4cb5b0aae83",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r02-g24.crystal-quarry",

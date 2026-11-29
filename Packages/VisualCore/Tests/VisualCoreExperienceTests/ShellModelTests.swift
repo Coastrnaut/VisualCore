@@ -293,7 +293,8 @@ import Testing
                          "r02-g19.microscopic-aurora",
                          "r02-g20.mushroom-weather",
                          "r02-g21.binary-gardens",
-                         "r02-g22.mycelium-architect"])
+                         "r02-g22.mycelium-architect",
+                         "r02-g23.erosion-painter"])
         for search in ["", "aurora"] {
             #expect(LauncherModel.state(manifest: .success(manifest), categories: categories, registered: [],
                                         searchText: search) == .empty, "nothing registered shows nothing")

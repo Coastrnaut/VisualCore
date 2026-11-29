@@ -389,9 +389,17 @@
       "name": "Mycelium Architect",
       "permissions": [],
       "tier": "free"
+    },
+    {
+      "category": "puzzle",
+      "code": "R02-G23",
+      "id": "r02-g23.erosion-painter",
+      "name": "Erosion Painter",
+      "permissions": [],
+      "tier": "free"
     }
   ],
-  "ledger_sha256": "a7ceed56496975530550a276651ed785e2b007ddf99680b5a244e731687ed5a8",
+  "ledger_sha256": "73308c92c417ad1a7c829bed0e7fbc7de04451903d03adbc00f61e9899c47604",
   "privacy_answers": "unproven",
   "schema": 1
 }
