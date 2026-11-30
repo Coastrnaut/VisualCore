@@ -3588,7 +3588,7 @@ class GovernanceTests(unittest.TestCase):
     PUSHERS = {"scripts/tick_task.py", "scripts/prepush_scan.py"}
     SCRIPT_SUFFIXES = (".py", ".sh", ".bash", ".zsh", ".command", ".rb", ".yml", ".yaml")
     NOT_OURS = ("External/", "Vendor/", "docs/archive/")
-    TOOLS = ("validate_docs", "tick_task", "prepush_scan", "migration_ledger", "planning_index")
+    TOOLS = ("validate_docs", "tick_task", "prepush_scan", "migration_ledger", "planning_index", "lock_manifest")
     NETWORK_MODULES = {"socket", "ssl", "urllib", "http", "ftplib", "smtplib", "poplib", "imaplib", "xmlrpc", "telnetlib",
                        "asyncio", "socketserver", "webbrowser"}
 
