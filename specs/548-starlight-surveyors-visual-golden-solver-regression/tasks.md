@@ -103,7 +103,7 @@ R02-G25-02 (spec Q5).
 
 ## Phase 4: Stories 2 and 3 — simulator frames and memory (P1, P2)
 
-- [ ] T-R02G2508-005 [P] [US2] [US3] Create
+- [X] T-R02G2508-005 [P] [US2] [US3] Create — Verified 2026-11-30: 2026-11-30: sim-27 exit=0 (.autonomy/migration/checks/R02-G25-08.sim-27.json) and sim-27-memory exit=0 with the isolation variable (.autonomy/migration/checks/R02-G25-08.sim-27-memory.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/ExperienceTests/StarlightSurveyorsRegressionGoldenFrameTests.swift`
   and `Packages/ExperiencesRound02/StarlightSurveyors/ExperienceTests/StarlightSurveyorsRegressionMemoryTests.swift`
   (agent C: the 17 frames opened through the session at seed L − 1 (`StarlightSurveyorsScenarios.seed(forLevel:)`),
