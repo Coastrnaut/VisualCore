@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r02-g25.starlight-surveyors",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r02-g25.starlight-surveyors --runtime 27",
+  "elapsed_seconds": 561.926,
+  "exit_code": 0,
+  "finished": "2026-11-30T10:45:22+00:00",
+  "gate": "X-R02-G25",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G25.followthrough-verify27.log",
+  "log_sha256": "c1f7cbfd2b634a9a324bc4c5c575282ea50feb04edf165409d86f67750f1920a",
+  "name": "followthrough-verify27",
+  "started": "2026-11-30T10:36:00+00:00",
+  "timed_out": false
+}
