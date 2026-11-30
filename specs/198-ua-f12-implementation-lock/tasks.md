@@ -111,7 +111,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 - [X] T-U12-017 Docs: Auto-Creator.md sections 22.4 and 22.5 "As built by UA-F12" (in place, the lock commands, — Verified 2026-11-30: Verified 2026-11-30: Auto-Creator.md sections 22.4 and 22.5 as built by UA-F12 (lock commands, pieces, derived root, manifests, ledger rule, staleness, re-lock), docs/verification/README.md (the locks and the re-lock), docs/automatedtesting.md (lock run row and lessons); run-checks UA-F12/docs (validate_autocreator) and docs-dossiers (validate_docs) exit=0
   manifests, staleness paths and the re-lock), `docs/verification/README.md`, `docs/automatedtesting.md`; `--name
   docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
-- [ ] T-U12-018 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+- [X] T-U12-018 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-30: Verified 2026-11-30: run-checks UA-F12/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0 (the derived-data change of the build wrappers breaks nothing)
   host-full`, `--name app-unit` (the derived-data change touches the build wrappers).
 - [ ] T-U12-019 Reference regression chunk 1 (`--name reference-1`).
 - [ ] T-U12-020 Reference regression chunk 2 (`--name reference-2`).
