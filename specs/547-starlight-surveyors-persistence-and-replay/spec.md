@@ -149,16 +149,17 @@ content (read-only, 2026-11-29):
   play is won; `r02-g25.no-replay` outside replay); `replay.stop` returns to campaign at that level (the frontier when
   it is not open; `r02-g25.no-replay` outside replay). `replayPosition` is the play's turn, zoom, lock and commit
   records (replay never undoes) and `replayLength` the trace's count, shown as "Step p of n". The commit step judges
-  the locked poses and the constellations crystallize into the instrument as after any won commit (0.5 s after the
-  first frame, at once under Reduce Motion); orbit, inspection and preview stay available as presentation, the hint
-  shows nothing. During replay every control but `replay.start`, `replay.step`, `replay.stop`, `tutorial.dismiss` and
-  `settings.sound` is refused `r02-g25.replay` and nothing is recorded; replay never changes progress and a replayed
-  win claims no stars. Texts: "There is no saved solution to replay for this level.", "The replay is over.", "Stop the
-  replay first."; a step is announced, lit and felt like the action it applies. A save in replay restores the replay
-  only when its turn, zoom, lock and commit records are exactly the first actions of that level's verified trace, in
-  order, with no unlock, undo or redo, and its mode names its level; otherwise it is refused `damaged` and the opening
-  state is used. A restored replay whose result was dropped or is unverified returns to campaign at that level (the
-  frontier when it is not open). Impact: FR-R02G2507-004, 006, 008; SC-R02G2507-004, 006.
+  the locked poses and the constellations crystallize into the instrument as after any won commit (0.5 s after the first
+  frame, at once under Reduce Motion or Reduce Flashing, as feature 546's `crystalAtOnce`); orbit, inspection and
+  preview stay available as presentation, the hint shows nothing. During replay every control but `replay.start`,
+  `replay.step`, `replay.stop`, `tutorial.dismiss` and `settings.sound` is refused `r02-g25.replay` and nothing is
+  recorded; replay never changes progress and a replayed win claims no stars. Texts: "There is no saved solution to
+  replay for this level.", "The replay is over.", "Stop the replay first."; a step is announced, lit and felt like the
+  action it applies. A save in replay restores the replay only when its turn, zoom, lock and commit records are exactly
+  the first actions of that level's verified trace, in order, with no unlock, undo or redo, and its mode names its
+  level; otherwise it is refused `damaged` and the opening state is used. A restored replay whose result was dropped or
+  is unverified returns to campaign at that level (the frontier when it is not open). Impact: FR-R02G2507-004, 006, 008;
+  SC-R02G2507-004, 006.
 - Q: How are saves kept safe, what is refused, which existing tests change and how is it tested? → A: the shared store
   saves atomically (temporary file, then replace; unreadable files quarantined) and refuses schema 4 or newer
   (`snapshot.newer-schema`); the core refuses as `StarlightSurveyorsRestoreRefusal`: `damaged` (not the schema's JSON, a
@@ -306,8 +307,10 @@ replay.
   of the snapshot (not the digest), changed by the `settings.sound` control (allowed in every mode) and applied when the
   experience opens; migrated saves and a reset default it to off.
 - **FR-R02G2507-008**: The replay controls (Replay for a level with a verified result, Step, Stop) and the replay
-  position ("Step p of n") MUST appear in the control panel with accessibility labels, values and identifiers; replay
-  refusals and the dropped-result count MUST be shown and announced in words through the shared feedback route.
+  position ("Step p of n") MUST appear in the control panel with accessibility labels, values and identifiers, laid out
+  as the rest of the panel on iPhone and iPad (button rows that become columns at accessibility text sizes, wrapping
+  text, the 520-point readable width); replay refusals and the dropped-result count MUST be shown and announced in words
+  through the shared feedback route.
 - **FR-R02G2507-009**: The number of dropped results and the reason of a refused restore MUST be kept for diagnostics,
   and refused replay actions MUST be logged by reason code as the presenter logs other refusals.
 

@@ -62,10 +62,11 @@
   (rejected, as at 537: repeated turn-and-undo records exceed the budget while the play's own count stays within it).
 - **R8 The crystallization in replay.** Decision: replay steps by action, never by time; the commit step judges the
   locked poses and the presenter's `noteShown(time:)` starts the crystallization as after any won commit (0.5 s,
-  `crystalSeconds`, after the first frame, at once under Reduce Motion); orbit, inspection and preview stay available
-  as presentation (core methods, not controls); `hint(level:)` returns nil in replay. Rationale: the crystal fraction
-  is presentation (feature 543) and never saved, so a restored replay after its commit shows the constellations
-  crystallized (`settled: true`). Alternatives considered: timed auto-play (rejected: a clock in the state).
+  `crystalSeconds`, after the first frame, at once under Reduce Motion or Reduce Flashing, the presenter's
+  `crystalAtOnce`); orbit, inspection and preview stay available as presentation (core methods, not controls);
+  `hint(level:)` returns nil in replay. Rationale: the crystal fraction is presentation (feature 543) and never saved,
+  so a restored replay after its commit shows the constellations crystallized (`settled: true`). Alternatives
+  considered: timed auto-play (rejected: a clock in the state).
 - **R9 Sound choice in the state.** Decision: `settings.sound [0 … 1]` sets `soundOn`, stored under `"sound"`, in `==`,
   never in the digest; a reset and a migrated save turn it off; allowed in every mode. The presenter's
   `saveSound(on:port:)` sends it (the Sound button calls it), and the presenter applies `core.soundOn` to the loop and
