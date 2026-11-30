@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g25-host-7",
+    "--only-testing",
+    "MicroscopicAuroraCoreTests",
+    "MicroscopicAuroraExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g25-host-7 --only-testing MicroscopicAuroraCoreTests MicroscopicAuroraExperienceTests",
+  "elapsed_seconds": 120.631,
+  "exit_code": 0,
+  "finished": "2026-11-30T09:55:55+00:00",
+  "gate": "X-R02-G25",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G25.host-7.log",
+  "log_sha256": "fd80eec48c42336ac40ffff91da24a1f02444b3022e22f6368aeaa802c686c53",
+  "name": "host-7",
+  "started": "2026-11-30T09:53:54+00:00",
+  "timed_out": false
+}

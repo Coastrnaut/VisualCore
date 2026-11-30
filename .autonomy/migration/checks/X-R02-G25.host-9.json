@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g25-host-9",
+    "--only-testing",
+    "BinaryGardensCoreTests",
+    "BinaryGardensExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g25-host-9 --only-testing BinaryGardensCoreTests BinaryGardensExperienceTests",
+  "elapsed_seconds": 72.271,
+  "exit_code": 0,
+  "finished": "2026-11-30T09:58:25+00:00",
+  "gate": "X-R02-G25",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G25.host-9.log",
+  "log_sha256": "7dfa667e4e34ef31d6b598da6486b9346409658d13cbc1166554420f4790a0df",
+  "name": "host-9",
+  "started": "2026-11-30T09:57:13+00:00",
+  "timed_out": false
+}

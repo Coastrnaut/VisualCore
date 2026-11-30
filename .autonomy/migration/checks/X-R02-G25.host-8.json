@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "xr02g25-host-8",
+    "--only-testing",
+    "MushroomWeatherCoreTests",
+    "MushroomWeatherExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --result-name xr02g25-host-8 --only-testing MushroomWeatherCoreTests MushroomWeatherExperienceTests",
+  "elapsed_seconds": 78.226,
+  "exit_code": 0,
+  "finished": "2026-11-30T09:57:13+00:00",
+  "gate": "X-R02-G25",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R02-G25.host-8.log",
+  "log_sha256": "18d85e3c3e221cc2fc4af02e36bf7b3efb126444548d42e2cf913c395ff6cf1e",
+  "name": "host-8",
+  "started": "2026-11-30T09:55:55+00:00",
+  "timed_out": false
+}
