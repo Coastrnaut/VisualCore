@@ -65,7 +65,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
   gimbals, orbits within bounds including the four corners, aspects 0.4 … 2.5; overlapping targets, rings seen edge-on,
   gaps between dial segments, unwrapped sweeps and the dead zone, pinch decisions and steps, unusable input; ring
   sampling cost measured once); `--name host-2`
-- [ ] T-R02G2504-004 [P] [US1] [US2] [US3] [US4] [US5] Create
+- [X] T-R02G2504-004 [P] [US1] [US2] [US3] [US4] [US5] Create — Verified 2026-11-29: 2026-11-29: host-3 exit=0 (.autonomy/migration/checks/R02-G25-04.host-3.json; 18 controller tests against the installed picker)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsGestureController.swift` (agent
   B: clarification Q2 … Q4 and the data model's state transitions; "only event timestamps read; kernel sends only while
   playing; a second finger cancels a one-finger gesture; a third finger is ignored"; feature 534's constants where
