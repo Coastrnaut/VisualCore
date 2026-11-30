@@ -89,9 +89,10 @@ Answered autonomously under the owner's standing delegation, safest well-support
   Studio's `SS…UITests`; `SSE` is Solar System Explorer) and `SC` is Starlit Cartouche; no UI test class, folder or
   helper uses the prefix `STS`. A new folder under `Apps/VisualCore/Tests/UI/` runs no tests until `xcodegen
   generate`; the interface tests press Buttons only, never a segmented picker.
-- **Release symbols and regression:** feature 548 plans the golden type `StarlightSurveyorsGolden` (to be listed in
-  `RELEASE_FORBIDDEN` beside `CrystalQuarryGolden`) and the solver regression
-  `scripts/starlight_surveyors_regression.py` over all 100 levels; neither exists yet (feature 548 not recorded).
+- **Release symbols and regression:** feature 548 built the golden type `StarlightSurveyorsGolden` (listed in
+  `RELEASE_FORBIDDEN` beside `CrystalQuarryGolden` in `scripts/release_check.py`) and the solver regression
+  `scripts/starlight_surveyors_regression.py` over all 100 levels; both are in code (feature 548 ready, not yet
+  recorded).
 
 - Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
   (`experience.r02-g25.starlight-surveyors.<name>`) as pinned in `StarlightSurveyorsControls.identifierNames` (56
@@ -341,4 +342,5 @@ but both are checked by existing tools once the earlier features are built.
 - Any app target, bundle identifier, scheme or store listing for the game; any price or purchase change (free tier).
 - Making the experience available (X-R02-G25) and any device install, launch or test before ImplementationLock-100.
 - The progress, replay, schema-3 and regression work of features 545 … 548, which this feature only uses.
-- New visuals, sounds or panel controls beyond identifiers the tests need; system accessibility audits.
+- New visuals, sounds or panel controls, and any panel change beyond the identifiers (the one new identifier is
+  `target` on the existing level description); system accessibility audits.

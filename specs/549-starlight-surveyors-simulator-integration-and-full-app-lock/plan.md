@@ -8,9 +8,9 @@
 Prove Starlight Surveyors inside the one app on the simulator while it stays a candidate, on feature 539's pattern. In
 the host-tested `StarlightSurveyorsCore`: `StarlightSurveyorsExperienceCore.schemaOneExample()` and
 `schemaTwoExample()` (stored migration examples, the envelope of `CrystalQuarrySchemaExamples`, seed 3_549). In the
-experience: the 57 names `StarlightSurveyorsControls.identifierNames` pins (features 543 … 547 plus `target`) gain a
-test that each carries the prefix and is present in the panel source: 43 literal names once, `failure` on two exclusive
-branches, and
+experience: the 57 names `StarlightSurveyorsControls.identifierNames` pins (features 543 … 547 plus `target`, the
+identifier the level description `Text(mirror.targetLabel)` gains) get a test that each carries the prefix and is
+present in the panel source: 44 literal names once (with `target`), `failure` on two exclusive branches, and
 the 12 gimbal names through the four interpolated templates (`turn-\(lower)-minus`, `turn-\(lower)-plus`,
 `gimbal-\(lower)`, `inspect-gimbal-\(name)`) expanded over x, y and z. In the app: the registration stores both
 examples (its comment "Snapshot schema 1, so no earlier example is stored yet" corrected to schema 3); app unit tests
@@ -78,8 +78,8 @@ No NEEDS CLARIFICATION remains.
 | XII One Purchase and No Advertising | PASS — free; nothing sold. |
 | XIII Code-Driven Visuals | PASS — no visual change; the shaders of features 543 and 546 are untouched. |
 
-Post-design re-check: PASS (the contract adds only Core examples and a test of the name list; no renderer, target or
-sale).
+Post-design re-check: PASS (the contract adds only Core examples, the `target` identifier on an existing text and a
+test of the name list; no renderer, app target or sale).
 
 ## Project Structure
 
@@ -87,6 +87,7 @@ sale).
 Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsSchemaExamples.swift        new  (lead)
 Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsSchemaExampleTests.swift  new (lead)
 Packages/ExperiencesRound02/StarlightSurveyors/ExperienceTests/StarlightSurveyorsIdentifierTests.swift  new (lead)
+Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsControls.swift  edit  `target` (lead)
 Apps/VisualCore/App/ExperienceRegistry.swift                          edit  examples, comment (lead)
 Apps/VisualCore/Tests/Unit/AppModelTests.swift                        edit  examples, level 1 pins, candidate (agent B)
 Apps/VisualCore/Tests/UI/StarlightSurveyors/STSSupport.swift          new   (agent C)

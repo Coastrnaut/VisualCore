@@ -43,17 +43,20 @@
   `RELEASE_FORBIDDEN` (added by feature 548 beside `CrystalQuarryGolden`) and `acceptanceScenarios` is already there.
   Rationale: the existing symbol check proves absence; the scenario manifest is compiled only under
   `DEBUG || VISUALCORE_AUTOMATION`.
-- **R6 — Identifier list.** Decision: keep `StarlightSurveyorsControls.identifierNames` (57 names: the 56 of features
-  543 … 547); a new experience test checks the names are unique and lower-case tokens; that each of the 43 literal
-  names appears once in the panel source as `port.identifier("<name>")`; that `failure` appears exactly twice, on the
-  branches `if let failure = mirror.failureText, mirror.explanation == nil {` and `if let explanation =
-  mirror.explanation {`; that each of the four templates `port.identifier("turn-\(lower)-minus")`,
-  `…("turn-\(lower)-plus")`, `…("gimbal-\(lower)")` and `…("inspect-gimbal-\(name)")` appears once and its
-  expansion over x, y and z gives exactly the 12 listed gimbal names; that the source holds 49 `port.identifier(`
-  calls in all (43 + 2 + 4); and that the port prefix is `experience.r02-g25.starlight-surveyors.` for every name
-  (`StarlightSurveyorsTest.open`). Checked 2026-11-30: 45 literal calls, 4 templates. Rationale: one identifier per
+- **R6 — Identifier list.** Decision: extend `StarlightSurveyorsControls.identifierNames` (the 56 names of features
+  543 … 547) with `target`, added as `.accessibilityIdentifier(port.identifier("target"))` on the level description
+  `Text(mirror.targetLabel)`, the one panel text without an identifier (57 names); a new experience test checks the
+  names are unique and lower-case tokens; that each of the 44 literal names appears once in the panel source as
+  `port.identifier("<name>")`; that `failure` appears exactly twice, on the branches `if let failure =
+  mirror.failureText, mirror.explanation == nil {` and `if let explanation = mirror.explanation {`; that each of the
+  four templates `port.identifier("turn-\(lower)-minus")`, `…("turn-\(lower)-plus")`, `…("gimbal-\(lower)")` and
+  `…("inspect-gimbal-\(name)")` appears once and its expansion over x, y and z gives exactly the 12 listed gimbal
+  names; that the source holds 50 `port.identifier(` calls in all (44 + 2 + 4); and that the port prefix is
+  `experience.r02-g25.starlight-surveyors.` for every name (`StarlightSurveyorsTest.open`). Checked 2026-11-30 before
+  `target`: 49 calls, 45 of them literal (43 names once, `failure` twice), 4 templates. Rationale: one identifier per
   shown element keeps lookups unambiguous; the interpolated names cannot be found as literals. Alternatives: rewriting
-  the panel to literal names (rejected: the feature adds no control and changes no panel code).
+  the panel to literal names (rejected: the feature adds no control and changes the panel only by the `target`
+  identifier).
 - **R7 — Visibility.** Decision: an app unit test opens the bundled catalog without `-vcCandidates` (not available, no
   tile, not opened) and checks `ExperienceRegistry.candidates` holds the id and `all` does not, as feature 539 did;
   with `DebugLaunch.candidatesArgument` the engine (`ExperienceEngine<StarlightSurveyorsExperienceCore>`, seed 0)
