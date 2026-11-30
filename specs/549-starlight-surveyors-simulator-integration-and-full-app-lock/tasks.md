@@ -62,7 +62,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
   (`test_starlight_surveyors_ui_chunk`: the key `h4` once among the keys, its classes in no other chunk, serial, no
   `--parallel`; any new test class above the `if __name__ == "__main__":` block); lead; `grep -n '"h4"'
   scripts/release_check.py` finds both entries (the script tests run alone in T-R02G2509-012)
-- [ ] T-R02G2509-005 [P] [US1] Create `Apps/VisualCore/Tests/UI/StarlightSurveyors/STSSupport.swift`,
+- [X] T-R02G2509-005 [P] [US1] Create `Apps/VisualCore/Tests/UI/StarlightSurveyors/STSSupport.swift`, — Verified 2026-11-30: Verified 2026-11-30: xcodegen generate; run-check R02-G25-09/app-ui exit=0 (app-build-for-testing-ios27 pass; app-ui-ios27-h4 pass, 3 tests: STSPlayUITests 2, STSReplayUITests 1, 0 failures, 326.9 s)
   `Apps/VisualCore/Tests/UI/StarlightSurveyors/STSPlayUITests.swift` and
   `Apps/VisualCore/Tests/UI/StarlightSurveyors/STSReplayUITests.swift` (agent C: spec Clarifications Q2 and research
   R2, R8; namespace `STS` with level 1 pinned (budget 9, certified length 3, trace length 5, turnable x and z, one
