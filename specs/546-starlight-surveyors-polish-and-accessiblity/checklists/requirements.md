@@ -36,15 +36,18 @@
   and `locked`, `date` of feature 545).
 - Names of existing types and uniforms (`StarlightSurveyorsShaders.wonLight`, `u_motion`, the shared route) appear
   only to pin the behaviour to what is built, as in feature 536's spec.
-- Exact announcement texts, fade timing, the audition and ambient recipes and the panel layout are settled in
-  `/speckit-clarify`.
-- Choices left for `/speckit-clarify` (the draft's own, at most three; the draft's default is recorded under
-  Assumptions):
-  1. The adjustable gimbal and zoom elements (each step spends an action, unlike Crystal Quarry's plane element): a
-     turn or zoom sent from one announced in full like any other, or only its progress, since the element already
-     speaks its new value.
-  2. The crystallization (0.5 s after a won commit, already instant under Reduce Motion) under Reduce Flashing: shown
-     at once like Reduce Motion with the blaze and glow faded after it, or kept as a one-way movement.
-  3. The audition and ambient inputs: the next checkpoint's required stars inside their lenses and whether it would
-     pass now (glare included), and the ambient from the checkpoints locked, those stars, the actions left and the
-     stage (whether the residuals or the zoom also enter it).
+- Clarified 2026-11-29 (`/speckit-clarify`, five questions, see the spec's Clarifications): the announcement and
+  haptic plan with exact texts and every refusal sentence (`budget`, `not-whole`, `step`, `locked`, `date` included),
+  the panel's elements and adjustable gimbal and zoom controls, the light fades (0.15 s, 0.45 s under Reduce
+  Flashing), the audition and ambient recipes, the tier parity and the tests (seed 2_556) are settled. Re-validated:
+  every item still passes; no marker changed state.
+- The draft's three open choices are settled (recorded under Assumptions, "Settled in clarification"):
+  1. A turn or zoom sent from an adjustable element is announced in full like any other (it spends an action and
+     changes the progress the element's value does not say).
+  2. Under Reduce Flashing the crystallization shows at once, as under Reduce Motion, and the blaze, the radiance and
+     the won shells fade in over 0.45 s.
+  3. The audition is made from the share of the next checkpoint's required stars inside their lenses and whether it
+     would pass now (glare included); the ambient from the checkpoints locked, those stars, the actions left and the
+     stage; the residuals and the zoom enter neither.
+- Gesture refusals: a send the engine refuses is announced and felt; a gesture's own explanation (sends nothing) stays
+  shown in words and logged, not announced.
