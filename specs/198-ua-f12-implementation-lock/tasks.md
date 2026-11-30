@@ -87,7 +87,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   `lock` loads `lock_manifest.MANIFEST_PATHS[gate]`, calls `lock_manifest.validate(manifest, root, gate)` and requires
   `manifest["commit"] == evidence["revision"]`; `validate()` re-validates every recorded lock gate's manifest. Its
   tests and the existing ledger tests pass.
-- [ ] T-U12-012 [US3] Integration acceptance (lead): `--name ledger-validate -- python3 scripts/migration_ledger.py
+- [X] T-U12-012 [US3] Integration acceptance (lead): `--name ledger-validate -- python3 scripts/migration_ledger.py — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/ledger-validate exit=0 (PASS: migration ledger, 0 problems; no lock recorded)
   validate` (0 problems on the real ledger, no lock recorded).
 
 ## Phase 6: User Story 4 — A change after the lock invalidates it until it is redone (P2)
