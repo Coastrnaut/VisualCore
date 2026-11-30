@@ -144,7 +144,7 @@ R02-G25-02 (spec Q5).
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`)
 - [X] T-R02G2508-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: 2026-11-30: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-08.reference-1.json)
-- [ ] T-R02G2508-010 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2508-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-30: 2026-11-30: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-08.reference-2.json)
 - [ ] T-R02G2508-011 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`; no run-check
   or tick meanwhile)
 - [ ] T-R02G2508-012 {device} After ImplementationLock-100: frame time and memory of the golden levels at each tier on
