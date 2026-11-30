@@ -161,18 +161,18 @@ content (read-only, 2026-11-29):
   frontier when it is not open). Impact: FR-R02G2507-004, 006, 008; SC-R02G2507-004, 006.
 - Q: How are saves kept safe, what is refused, which existing tests change and how is it tested? → A: the shared store
   saves atomically (temporary file, then replace; unreadable files quarantined) and refuses schema 4 or newer
-  (`snapshot.newer-schema`); the core refuses as `StarlightSurveyorsRestoreRefusal`: `damaged` (not the schema's JSON,
-  a frontier or won level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1, an unknown
-  mode or tutorial step, a daily or replay mode naming another level, a replay save not on its trace),
-  `levelNumber(n)`, `kernel(error)` (a record trace the kernel refuses); a refused restore uses the opening state and
-  its reason is logged. Seeds: the opening level (seed mod 100 + 1), the certified catalog, the date given to
-  `mode.daily` and the recorded actions; no clock or random source. Existing tests change only where this feature
-  changes them, in place and named in the tasks: the schema version 3, the newer-schema literal (4) and digest domain
-  v3 (`StarlightSurveyorsExperienceCoreTests`, `StarlightSurveyorsProgressionCoreTests`,
+  (`snapshot.newer-schema`); the core refuses as `StarlightSurveyorsRestoreRefusal`: `damaged` (not the schema's JSON, a
+  frontier or won level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1, an unknown mode
+  or tutorial step, a daily or replay mode naming another level, a replay save not on its trace), `levelNumber(n)`,
+  `kernel(error)` (a record trace the kernel refuses); a refused restore uses the opening state and its reason is
+  logged. Seeds: the opening level (seed mod 100 + 1), the certified catalog, the date given to `mode.daily` and the
+  recorded actions; no clock or random source. Existing tests change only where this feature changes them, in place and
+  named in the tasks: the schema version 3, the newer-schema literal (4) and digest domain v3
+  (`StarlightSurveyorsExperienceCoreTests`, `StarlightSurveyorsProgressionCoreTests`,
   `StarlightSurveyorsExperienceIdentityTests`), the declared controls (thirteen → seventeen: `replay.start`,
   `replay.step`, `replay.stop`, `settings.sound`; the scenario manifest among them;
-  `StarlightSurveyorsFeedbackPlanTests` only gains cases) and R02-G25-06's presenter-held sound choice (`StarlightSurveyorsAccessibilityTests`' Sound button
-  action and the panel's identifier list). New host tests
+  `StarlightSurveyorsFeedbackPlanTests` only gains cases) and R02-G25-06's presenter-held sound choice
+  (`StarlightSurveyorsAccessibilityTests`' Sound button action and the panel's identifier list). New host tests
   (deterministic SplitMix64 streams from seed 5_470 + group, explicit types, plain loops, each under 10 s asserted
   locally only): `StarlightSurveyorsReconciliationTests` (`winningTrace` with undo, redo, lock, unlock and an undone
   failed commit; every edit kind dropped), `StarlightSurveyorsPersistenceTests` (500 reachable states round-trip with
@@ -180,8 +180,8 @@ content (read-only, 2026-11-29):
   results, frontier unchanged; damaged and newer payloads), `StarlightSurveyorsReplayCatalogTests` (the 100 witness
   plays' traces equal the witness actions and replay with its fingerprints) and on the iOS 27 simulator
   `StarlightSurveyorsReplayTests` (SC-R02G2507-006). Reference regression 7 of 7 in two chunks. {device}: a save
-  survives a real app termination on D1, D2 and D3 after ImplementationLock-100. Impact: FR-R02G2507-001, 005, 006,
-  009; SC-R02G2507-002, 005, 006, 007.
+  survives a real app termination on D1, D2 and D3 after ImplementationLock-100. Impact: FR-R02G2507-001, 005, 006, 009;
+  SC-R02G2507-002, 005, 006, 007.
 
 ## User Scenarios & Testing *(mandatory)*
 
