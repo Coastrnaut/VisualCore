@@ -12,7 +12,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 1: Setup
 
-- [ ] T-U12-001 Baseline before changes: `--name baseline-scripts -- python3 scripts/test_scripts.py` (run alone) and
+- [X] T-U12-001 Baseline before changes: `--name baseline-scripts -- python3 scripts/test_scripts.py` (run alone) and — Verified 2026-11-30: Verified 2026-11-30: run-checks UA-F12/baseline-scripts (test_scripts.py, run alone) and baseline-ledger (migration_ledger.py validate) exit=0; research §0 audit holds at this revision
   `--name baseline-ledger -- python3 scripts/migration_ledger.py validate`; research.md §0 audit re-verified on the
   current revision.
 

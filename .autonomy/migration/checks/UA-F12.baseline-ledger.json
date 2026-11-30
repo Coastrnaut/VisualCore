@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/migration_ledger.py",
+    "validate"
+  ],
+  "command": "python3 scripts/migration_ledger.py validate",
+  "elapsed_seconds": 0.048,
+  "exit_code": 0,
+  "finished": "2026-11-30T11:00:17+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.baseline-ledger.log",
+  "log_sha256": "5c01f64845f722885d55768ae56cc1be4ae08225643864b06bc5a12e5bc12ce2",
+  "name": "baseline-ledger",
+  "started": "2026-11-30T11:00:17+00:00",
+  "timed_out": false
+}
