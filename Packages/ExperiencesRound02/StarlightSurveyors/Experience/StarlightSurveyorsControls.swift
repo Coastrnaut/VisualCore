@@ -11,6 +11,16 @@
 // commit), the level in words, the tutorial on levels that have one, the failure in words and a refused action in
 // words, so no information is carried by colour alone. Touching the instrument, hints and full accessibility come in
 // later features of R02-G25. Modelled on `CrystalQuarryControls` (feature 533, as recorded at R02-G24-03).
+// Feature 544 (R02-G25-04) T-R02G2504-006 (agent C; FR-R02G2504-005, 008, 011, 013): every kernel control sends through
+// the presenter (so refusals are shown and logged with their bare reason code and the level number) and every row and
+// identifier is kept. The panel gains an Inspect row — "Inspect: next star" (`inspect-next-star`), "Inspect: next
+// lens" (`inspect-next-lens`), "Inspect: gimbal x", "y" and "z" (`inspect-gimbal-x`, `-y`, `-z`), "Inspect:
+// checkpoint" (`inspect-checkpoint`) and "Inspect: none" (`inspect-none`) — with the inspected target's words
+// (`inspect-detail`), and "Reset view" (`reset-view`, the authored camera; its value "authored" or "orbited"), all
+// presentation only, each a plain button with an accessibility label, value and identifier (never a segmented picker,
+// which interface tests cannot tap), and the preview in words (`preview`: the pose, checkpoints and actions left after
+// the accepted steps, the next checkpoint's pairs, or the refusal), so no preview or inspection is carried by colour
+// alone. Modelled on `CrystalQuarryControls` (feature 534, T-R02G2404-006).
 #if os(iOS)
 import StarlightSurveyorsCore
 import SwiftUI
@@ -22,6 +32,22 @@ struct StarlightSurveyorsControls: View {
     let port: ExperienceActionPort
     /// What the panel shows.
     @Bindable var mirror: StarlightSurveyorsMirror
+    /// Sends a kernel control with its values through the presenter (feature 544: refusals shown and logged).
+    let sendAction: (String, [Double]) -> Void
+    /// Inspects a target, or clears the inspection with nil, through the presenter (feature 544; presentation only).
+    let inspect: (StarlightSurveyorsInspection?) -> Void
+    /// Returns the camera to the authored view through the presenter (feature 544; presentation only).
+    let resetView: () -> Void
+
+    /// The accessibility identifier names of the panel's elements (each prefixed by the experience's prefix), as
+    /// built: the interface tests find the controls by these names (the Turn rows only for turnable gimbals).
+    static let identifierNames: [String] = [
+        "actions", "status", "tutorial", "failure", "progress", "pose", "text-line", "message", "preview",
+        "turn-x-minus", "turn-x-plus", "turn-y-minus", "turn-y-plus", "turn-z-minus", "turn-z-plus", "zoom-minus",
+        "zoom-plus", "lock", "unlock", "commit", "undo", "redo", "next-level", "inspect-next-star",
+        "inspect-next-lens", "inspect-gimbal-x", "inspect-gimbal-y", "inspect-gimbal-z", "inspect-checkpoint",
+        "inspect-none", "inspect-detail", "reset-view",
+    ]
 
     /// The panel.
     var body: some View {
@@ -32,6 +58,8 @@ struct StarlightSurveyorsControls: View {
                 zoomRow
                 lockRow
                 playRow
+                inspectRows
+                viewRow
             }
             .padding()
         }
@@ -64,6 +92,12 @@ struct StarlightSurveyorsControls: View {
         if let message = mirror.message {
             Text(message).font(.footnote)
                 .accessibilityIdentifier(port.identifier("message"))
+        }
+        if let preview = mirror.previewLabel {
+            Text(preview).font(.footnote)
+                .accessibilityLabel("Preview")
+                .accessibilityValue(preview)
+                .accessibilityIdentifier(port.identifier("preview"))
         }
     }
 
@@ -138,11 +172,80 @@ struct StarlightSurveyorsControls: View {
         }
     }
 
-    /// Sends `control` and shows a refusal in words.
+    /// The inspected target's words, or "none" (the value of the Inspect buttons).
+    private var inspectedValue: String { mirror.inspectedLabel ?? "none" }
+
+    /// Inspect the next star, the next lens, a gimbal or a checkpoint, or clear the inspection (feature 544;
+    /// presentation only), with the inspected target in words.
+    @ViewBuilder private var inspectRows: some View {
+        HStack(spacing: 16) {
+            Button("Inspect: next star") { inspect(nextStar) }
+                .accessibilityLabel("Inspect the next star")
+                .accessibilityValue(inspectedValue)
+                .accessibilityIdentifier(port.identifier("inspect-next-star"))
+            Button("Inspect: next lens") { inspect(nextLens) }
+                .accessibilityLabel("Inspect the next lens")
+                .accessibilityValue(inspectedValue)
+                .accessibilityIdentifier(port.identifier("inspect-next-lens"))
+            Button("Inspect: checkpoint") { inspect(nextCheckpoint) }
+                .accessibilityLabel("Inspect the next checkpoint")
+                .accessibilityValue(inspectedValue)
+                .accessibilityIdentifier(port.identifier("inspect-checkpoint"))
+        }
+        HStack(spacing: 16) {
+            gimbalButton(.x)
+            gimbalButton(.y)
+            gimbalButton(.z)
+            Button("Inspect: none") { inspect(nil) }
+                .accessibilityLabel("Clear the inspection")
+                .accessibilityValue(inspectedValue)
+                .accessibilityIdentifier(port.identifier("inspect-none"))
+        }
+        if let words = mirror.inspectedLabel {
+            Text("Inspected " + words).font(.footnote)
+                .accessibilityLabel("Inspected")
+                .accessibilityValue(words)
+                .accessibilityIdentifier(port.identifier("inspect-detail"))
+        }
+    }
+
+    /// "Inspect: gimbal x", "y" or "z": inspects the gimbal of `axis` (presentation only).
+    private func gimbalButton(_ axis: StarlightSurveyorsAxis) -> some View {
+        let name: String = StarlightSurveyorsMirror.axisName(axis.rawValue).lowercased()
+        return Button("Inspect: gimbal \(name)") { inspect(StarlightSurveyorsInspection.gimbal(axis)) }
+            .accessibilityLabel("Inspect gimbal \(name)")
+            .accessibilityValue(inspectedValue)
+            .accessibilityIdentifier(port.identifier("inspect-gimbal-\(name)"))
+    }
+
+    /// The target of "Inspect: next star" for the followed play's level.
+    private var nextStar: StarlightSurveyorsInspection? {
+        StarlightSurveyorsPresenter.nextStar(after: mirror.inspected, count: mirror.play?.level.stars.count ?? 0)
+    }
+
+    /// The target of "Inspect: next lens" for the followed play's level.
+    private var nextLens: StarlightSurveyorsInspection? {
+        StarlightSurveyorsPresenter.nextLens(after: mirror.inspected, count: mirror.play?.level.lenses.count ?? 0)
+    }
+
+    /// The target of "Inspect: checkpoint" for the followed play.
+    private var nextCheckpoint: StarlightSurveyorsInspection? {
+        StarlightSurveyorsPresenter.nextCheckpoint(after: mirror.inspected,
+                                                   count: mirror.play?.level.checkpoints.count ?? 0,
+                                                   locked: mirror.play?.locks.count ?? 0)
+    }
+
+    /// Return the camera to the authored view (feature 544; presentation only).
+    @ViewBuilder private var viewRow: some View {
+        Button("Reset view") { resetView() }
+            .accessibilityLabel("Return the camera to the authored view")
+            .accessibilityValue(mirror.orbited ? "orbited" : "authored")
+            .accessibilityIdentifier(port.identifier("reset-view"))
+    }
+
+    /// Sends `control` through the presenter, which shows and logs a refusal in words (feature 544).
     private func send(_ control: String, _ values: [Double] = []) {
-        let result = port.send(control, values)
-        mirror.message = result.isAccepted
-            ? nil : "That change was refused: \(StarlightSurveyorsMirror.refusalText(code: result.code))."
+        sendAction(control, values)
     }
 }
 #endif

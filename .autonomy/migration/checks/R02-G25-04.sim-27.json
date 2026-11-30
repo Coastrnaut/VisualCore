@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "StarlightSurveyorsExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing StarlightSurveyorsExperienceTests",
+  "elapsed_seconds": 17.953,
+  "exit_code": 0,
+  "finished": "2026-11-30T01:58:27+00:00",
+  "gate": "R02-G25-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R02-G25-04.sim-27.log",
+  "log_sha256": "93cbcb4493ba3c653c64a3f41094c622612177a033844b6b5796e232de5b4007",
+  "name": "sim-27",
+  "started": "2026-11-30T01:58:09+00:00",
+  "timed_out": false
+}

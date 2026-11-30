@@ -20,6 +20,28 @@
 // (0.98, 0.02), class `dark` (both ink colours have Rec. 709 luma below 40 of 255 and nothing is drawn above
 // z = 2.45 or inside the camera's 5 % margin). Modelled on `CrystalQuarryPresenter` (feature 533, as recorded at
 // R02-G24-03).
+//
+// Feature 544 (R02-G25-04) T-R02G2504-006 (agent C; FR-R02G2504-001 … 006, 008, 009, 011, 013, 014, 015; clarifications
+// Q2–Q4; research R9, R10, R14, R15, R18, R20): touches on the canvas reach the presenter through the shell's
+// `handlePointer` (`pointer(_:viewSize:port:)`) and are routed through `StarlightSurveyorsGestureController` with the
+// drawn snapshot, the view size in points and the presenter's view orbit. The presenter owns the presentation state
+// (the previewed single steps, the grabbed ring, the inspected target and the orbit) and applies it through the
+// adapter: a copy of the host's core gets `setPreview` (the kernel's own preview, `StarlightSurveyorsPlay.apply` on a
+// copy of the play, stopping at the first refusal) or `clearPreview`, `grab`, `inspect` and `setOrbit` (or
+// `resetView`), and every frame draws the crystal copy's snapshot carrying that copy's preview, grabbed ring,
+// inspection and orbit, so the scene draws the ghost ring, the hollow previewed stars, the outlines and the orbit
+// camera the picker reads. The copy never reaches the host: the host's core, its digest and its save do not change.
+// Kernel actions are sent one at a time through ``StarlightSurveyorsPresenter/send(_:_:port:)`` (one record per step);
+// a send the engine refuses drops the remaining sends of the same gesture (and the controller's own refusal words,
+// replaced by the engine's), is shown in words and logged. Every refusal — a send the engine refused, or a gesture the
+// controller released on a refusal (its explanation ends with the reason code in parentheses) — is kept in the refusal
+// log with its bare reason code and the level number (at most 64 entries, oldest dropped; never leaves the device). A
+// new play (an opening, `level.next`, reset or restore) returns the preview, the grabbed ring, the inspection and the
+// orbit to their defaults (``StarlightSurveyorsPresenter/resetPresentation()``), as the adapter does. The panel's
+// Inspect buttons (``StarlightSurveyorsPresenter/inspect(_:)``), "Inspect: none" and "Reset view" are presentation
+// only. The gesture state, grabbed ring, swept angle and steps, preview, inspection and orbit are exposed for
+// diagnostics; the mirror names the preview (`previewLabel`) and the inspection (`inspectedLabel`) in words, so no cue
+// is carried by colour alone. Modelled on `CrystalQuarryPresenter` (feature 534, T-R02G2404-006).
 #if os(iOS)
 import Foundation
 import StarlightSurveyorsCore
@@ -28,6 +50,7 @@ import VisualCoreExperience
 import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreScenes
 
 /// What the controls show: the latest state the presenter described.
 @MainActor
@@ -53,8 +76,87 @@ final class StarlightSurveyorsMirror {
     var tutorialText: String?
     /// The play followed (a copy; never sent anywhere).
     var play: StarlightSurveyorsPlay?
-    /// The text of the last refused change, if any.
+    /// The text of the last refused change, if any; since feature 544 also why a gesture did nothing.
     var message: String?
+    /// The single kernel steps a gesture previews, if any (feature 544; presentation only).
+    var preview: [StarlightSurveyorsAction]?
+    /// The preview in words (the pose, checkpoints and actions left after the accepted steps, the next checkpoint's
+    /// pairs, and the refusal that stopped it); nil without a preview (feature 544).
+    var previewLabel: String?
+    /// The grabbed ring's axis while a turn is held (feature 544; presentation only).
+    var grabbed: StarlightSurveyorsAxis?
+    /// The inspected target, if any (feature 544; presentation only).
+    var inspected: StarlightSurveyorsInspection?
+    /// Whether the camera is turned away from the authored view (feature 544; presentation only).
+    var orbited: Bool = false
+
+    /// The inspected target in words at the followed play's pose and locks
+    /// (`StarlightSurveyorsInspection.words(in:)`), or nil without an inspection or a play (feature 544). It names a
+    /// target, so its words follow later actions.
+    var inspectedLabel: String? {
+        guard let target = inspected, let play else { return nil }
+        let snapshot: StarlightSurveyorsSceneSnapshot = StarlightSurveyorsSceneSnapshot(play: play, crystalFraction: 0,
+                                                                                        levelNumber: levelNumber,
+                                                                                        time: 0)
+        return target.words(in: snapshot)
+    }
+
+    /// The preview, the grabbed ring, the inspection and the orbit flag back to their defaults (a new play; feature
+    /// 544).
+    func clearPresentation() {
+        preview = nil
+        previewLabel = nil
+        grabbed = nil
+        inspected = nil
+        orbited = false
+    }
+
+    /// A preview in words (feature 544, research R15): "Preview: " and the kernel's progress description after the
+    /// accepted steps (the gimbals' angles, the zoom, the checkpoints locked, the actions left), then, for a lock, the
+    /// locked checkpoint's pairs, otherwise the next checkpoint's pairs at the previewed pose (the kernel's pair
+    /// descriptions), and, when a step was refused, "refused: " with the refusal in words and its reason code.
+    static func previewText(_ preview: StarlightSurveyorsPreview, level: StarlightSurveyorsLevel) -> String {
+        var parts: [String] = [level.progressDescription(pose: preview.pose, report: preview.report,
+                                                         actionsLeft: preview.actionsLeft)]
+        var pairs: [StarlightSurveyorsPairReport] = []
+        let locking: Bool = preview.acceptedActions.last == .lock
+        if locking {
+            let locked: Int = preview.locks.count - 1
+            for checkpoint in preview.report.checkpoints where checkpoint.checkpoint == locked {
+                pairs = checkpoint.pairs
+            }
+        } else if let next = preview.report.preview {
+            pairs = next.pairs
+        }
+        for pair in pairs { parts.append(level.pairDescription(pair)) }
+        if let refusal = preview.refusal, !preview.actions.isEmpty {
+            let index: Int = min(max(preview.accepted, 0), preview.actions.count - 1)
+            let words: String = StarlightSurveyorsGestureController.refusalReason(refusal,
+                                                                                   action: preview.actions[index])
+            parts.append("refused: " + words)
+        }
+        return "Preview: " + parts.joined(separator: "; ")
+    }
+
+    /// A refused action's code without the engine's `action.rule.` prefix (the refusal log keeps bare codes).
+    static func bareCode(_ code: String) -> String {
+        code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
+    }
+
+    /// The bare reason code at the end of a gesture's explanation of a refusal (the controller's
+    /// `refusalReason(_:action:)` ends with " (" + code + ")"), or nil for any other explanation (a stage, a drag off
+    /// the rings, the zoom already set; feature 544).
+    static func explainedRefusalCode(_ reason: String) -> String? {
+        guard reason.hasSuffix(")"), let open = reason.range(of: " (", options: .backwards) else { return nil }
+        let code: String = String(reason[open.upperBound..<reason.index(before: reason.endIndex)])
+        guard code.hasPrefix("r02-g25.") else { return nil }
+        return code
+    }
+
+    /// The panel's words for a refused action (`refusalText(code:)` inside "That change was refused: ….").
+    static func refusalMessage(code: String) -> String {
+        "That change was refused: \(refusalText(code: code))."
+    }
 
     /// The turnable gimbals of the followed play's level as axis numbers (0 x, 1 y, 2 z), in order; none while no
     /// play is followed. The panel shows Turn buttons for these gimbals only.
@@ -165,11 +267,26 @@ struct StarlightSurveyorsTierChange: Equatable {
     let reason: String
 }
 
+/// One entry of the refusal log (feature 544): the bare reason code of a refused send or of a gesture released on a
+/// refusal and the level it happened on. At most 64, oldest dropped; never leaves the device.
+struct StarlightSurveyorsRefusalEntry: Equatable {
+    /// The bare reason code (`r02-g25.action`, `r02-g25.budget`, `r02-g25.stage`, …).
+    let code: String
+    /// The level number (1 … 100) the refusal happened on.
+    let levelNumber: Int
+
+    /// The entry in words: "r02-g25.budget on level 12".
+    var words: String { code + " on level \(levelNumber)" }
+}
+
 /// The presenter of Starlight Surveyors.
 @MainActor
 final class StarlightSurveyorsPresenter: ExperiencePresenter {
     /// The pure core this presenter draws.
     typealias Core = StarlightSurveyorsExperienceCore
+
+    /// The most entries kept in ``refusalLog`` (feature 544).
+    static let refusalLogLimit: Int = 64
 
     /// The tutorial shown on levels that have one (presentation, not a kernel stage).
     static let tutorial: String = "Turn the observatory's gimbals in 5° steps and change its zoom until every "
@@ -188,11 +305,45 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     let scene: StarlightSurveyorsInstrumentScene = StarlightSurveyorsInstrumentScene()
     /// Every tier change with its reason, oldest first (the tier log, FR-R02G2503-004).
     private(set) var tierLog: [StarlightSurveyorsTierChange] = []
-    /// The last snapshot drawn (tests and the description).
+    /// The last snapshot drawn (tests, the description and the gestures), with the presentation state applied through
+    /// the adapter (feature 544): the preview, the grabbed ring, the inspection and the orbit.
     private(set) var lastSnapshot: StarlightSurveyorsSceneSnapshot?
     /// The presenter's copy of the core, kept while the level and the play stay the same, that carries the crystal
     /// state (the won commit's presentation time) across frames (see the file header).
     private var crystalCore: StarlightSurveyorsExperienceCore?
+    /// The gesture controller (feature 544): ring drags, pinches, dial and pip taps and presses, inspecting taps,
+    /// double taps and orbits.
+    private(set) var gestures: StarlightSurveyorsGestureController = StarlightSurveyorsGestureController()
+    /// The camera's orbit, clamped (feature 544; presentation only; passed with every pointer event).
+    private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
+    /// The refused sends and gestures released on a refusal with their bare code and level number, oldest first, at
+    /// most ``refusalLogLimit`` (feature 544; on the device only).
+    private(set) var refusalLog: [StarlightSurveyorsRefusalEntry] = []
+    /// The host's core last drawn or described (without presentation state; feature 544).
+    private var lastCore: StarlightSurveyorsExperienceCore?
+    /// The presentation time of the last frame drawn, seconds (feature 544: a refreshed snapshot keeps it).
+    private var lastTime: Double = 0
+    /// The level number of the play last followed (feature 544: a new one is a new play).
+    private var followedLevel: Int?
+
+    /// What a presented core depends on (feature 544): the host's core (its `==` compares the level and the play) and
+    /// the presentation state.
+    private struct PresentationKey: Equatable {
+        /// The host's core.
+        let core: StarlightSurveyorsExperienceCore
+        /// The previewed single steps.
+        let preview: [StarlightSurveyorsAction]?
+        /// The grabbed ring.
+        let grabbed: StarlightSurveyorsAxis?
+        /// The inspected target.
+        let inspected: StarlightSurveyorsInspection?
+        /// The orbit.
+        let orbit: StarlightSurveyorsViewOrbit
+    }
+
+    /// The last presented core with its key (feature 544): the preview's kernel apply runs once per change, not per
+    /// frame.
+    private var presentedCache: (key: PresentationKey, core: StarlightSurveyorsExperienceCore)?
 
     /// The frame probes' points (fractions of the view, origin top left): the upper left and upper right corners.
     static let probePoints: [(name: String, x: Double, y: Double)] = [
@@ -239,12 +390,100 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         scene.resize(context)
     }
 
-    /// Follows `core`'s play in the mirror when it changed.
+    /// Follows `core`'s play in the mirror when it changed. A new play (an opening, `level.next`, reset or restore:
+    /// another level number, or records that do not extend the followed ones) returns the preview, the grabbed ring,
+    /// the inspection and the orbit to their defaults (feature 544), as the adapter's own reset does.
     private func follow(_ core: StarlightSurveyorsExperienceCore) {
-        if mirror.play != core.play || mirror.levelNumber != core.levelNumber {
-            mirror.levelNumber = core.levelNumber
-            mirror.follow(core.play)
+        lastCore = core
+        let previous: StarlightSurveyorsPlay? = mirror.play
+        let changed: Bool = previous != core.play || mirror.levelNumber != core.levelNumber
+            || followedLevel != core.levelNumber
+        guard changed else { return }
+        let fresh: Bool = Self.isNewPlay(previous, core.play, followedLevel: followedLevel,
+                                         levelNumber: core.levelNumber)
+        followedLevel = core.levelNumber
+        mirror.levelNumber = core.levelNumber
+        mirror.follow(core.play)
+        if fresh { resetPresentation() }
+    }
+
+    /// Whether `next` (of level `levelNumber`) is a new play after `previous` (of level `followedLevel`): no play was
+    /// followed, the level number changed, or `next`'s records do not extend `previous`'s (a reset or a restore; the
+    /// records are append-only, undo and redo included).
+    static func isNewPlay(_ previous: StarlightSurveyorsPlay?, _ next: StarlightSurveyorsPlay, followedLevel: Int?,
+                          levelNumber: Int) -> Bool {
+        guard let previous, followedLevel == levelNumber else { return true }
+        let old: [StarlightSurveyorsRecord] = previous.records
+        let new: [StarlightSurveyorsRecord] = next.records
+        guard new.count >= old.count else { return true }
+        return !new.starts(with: old)
+    }
+
+    /// Returns the preview, the grabbed ring, the inspection and the orbit to their defaults and cancels a gesture in
+    /// progress (feature 544: a new play). Nothing is sent.
+    func resetPresentation() {
+        mirror.clearPresentation()
+        if gestures.state != .idle { gestures.cancel() }
+        orbit = .authored
+        refresh()
+    }
+
+    /// `core` with the presentation state applied through the adapter (feature 544): `setPreview` (the kernel's own
+    /// preview of the steps) or `clearPreview`, `grab`, `inspect` (none for a target the level lacks) and `setOrbit`
+    /// (clamped) or `resetView`. A copy: the host's core, its digest and its save do not change. Cached while nothing
+    /// it reads changes.
+    private func presented(_ core: StarlightSurveyorsExperienceCore) -> StarlightSurveyorsExperienceCore {
+        let key: PresentationKey = PresentationKey(core: core, preview: mirror.preview, grabbed: mirror.grabbed,
+                                                   inspected: mirror.inspected, orbit: orbit)
+        if let cached = presentedCache, cached.key == key { return cached.core }
+        var copy: StarlightSurveyorsExperienceCore = core
+        if let actions = mirror.preview {
+            copy.setPreview(actions)
+        } else {
+            copy.clearPreview()
         }
+        copy.grab(mirror.grabbed)
+        copy.inspect(mirror.inspected)
+        if orbit.isAuthored {
+            copy.resetView()
+        } else {
+            copy.setOrbit(orbit)
+        }
+        presentedCache = (key: key, core: copy)
+        return copy
+    }
+
+    /// `snapshot` (of the crystal copy, the same level and play) with the presentation state of `shown` (feature 544).
+    private static func decorated(_ snapshot: StarlightSurveyorsSceneSnapshot,
+                                  _ shown: StarlightSurveyorsExperienceCore) -> StarlightSurveyorsSceneSnapshot {
+        snapshot.previewing(shown.previewed).grabbing(shown.grabbed).inspecting(shown.inspected)
+            .orbiting(shown.orbit)
+    }
+
+    /// Takes what the adapter made of the presentation state into the presenter and the mirror (feature 544): the
+    /// inspection (none for a target the level lacks), the orbit (clamped) and the preview in words.
+    private func absorb(_ shown: StarlightSurveyorsExperienceCore) {
+        if mirror.inspected != shown.inspected { mirror.inspected = shown.inspected }
+        if orbit != shown.orbit { orbit = shown.orbit }
+        let orbited: Bool = !orbit.isAuthored
+        if mirror.orbited != orbited { mirror.orbited = orbited }
+        var label: String?
+        if let preview = shown.previewed {
+            label = StarlightSurveyorsMirror.previewText(preview, level: shown.play.level)
+        }
+        if mirror.previewLabel != label { mirror.previewLabel = label }
+    }
+
+    /// Re-applies the presentation state to the last core seen, so tests, the description and the next gesture read
+    /// it (feature 544). The last snapshot is replaced only once a frame was drawn (the probes and the gestures wait
+    /// for the first frame); it keeps the last frame's time and the crystal copy's crystal fraction.
+    private func refresh() {
+        guard let base = lastCore else { return }
+        let shown: StarlightSurveyorsExperienceCore = presented(base)
+        absorb(shown)
+        guard lastSnapshot != nil else { return }
+        let crystal: StarlightSurveyorsExperienceCore = crystalCopy(of: base)
+        lastSnapshot = Self.decorated(crystal.snapshot(time: lastTime, reduceMotion: reduceMotion), shown)
     }
 
     /// The presenter's crystal copy of `core`: the kept copy while it equals `core` (the same level number and
@@ -255,6 +494,8 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     }
 
     /// Draws `core` at host tier `tier`, logging tier changes; notes the frame on the crystal copy (see the header).
+    /// The drawn snapshot carries the presentation state (feature 544): the preview, the grabbed ring, the inspection
+    /// and the orbit.
     func draw(_ core: StarlightSurveyorsExperienceCore, tier: Int, context: RenderContext, frame: FrameInfo) throws {
         let drawn: StarlightSurveyorsTier = StarlightSurveyorsTier.of(tier)
         if tierLog.last?.tier != drawn.index {
@@ -263,8 +504,12 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         }
         follow(core)
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
+        lastTime = time
+        let shown: StarlightSurveyorsExperienceCore = presented(core)
+        absorb(shown)
         var crystal: StarlightSurveyorsExperienceCore = crystalCopy(of: core)
-        let snapshot: StarlightSurveyorsSceneSnapshot = crystal.snapshot(time: time, reduceMotion: reduceMotion)
+        let snapshot: StarlightSurveyorsSceneSnapshot =
+            Self.decorated(crystal.snapshot(time: time, reduceMotion: reduceMotion), shown)
         crystal.noteShown(time: time)
         crystalCore = crystal
         lastSnapshot = snapshot
@@ -307,11 +552,13 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         play.stage == .failed || (play.stage == .result && play.failure != nil)
     }
 
-    /// The state in words; also refreshes the mirror.
+    /// The state in words; also refreshes the mirror. Since feature 544 it ends with the preview in words, the
+    /// inspected target's words ("Inspected " and the kernel's description) and the last explanation or refusal.
     func describe(_ core: StarlightSurveyorsExperienceCore) -> String {
         let play: StarlightSurveyorsPlay = core.play
         let level: StarlightSurveyorsLevel = play.level
         follow(core)
+        refresh()
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
@@ -350,12 +597,192 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
             mirror.status = aligned ? "Aligning" : "Ready"
             mirror.failureText = nil
         }
+        var extras: [String] = []
+        if let preview = mirror.previewLabel { extras.append(preview) }
+        if let inspected = mirror.inspectedLabel { extras.append("Inspected " + inspected) }
+        if let message = mirror.message { extras.append(message) }
+        for extra in extras {
+            if !text.hasSuffix(" ") { text += " " }
+            text += extra.hasSuffix(".") ? extra : extra + "."
+        }
         return text
     }
 
-    /// The control panel.
+    /// The control panel: every kernel control sends through ``send(_:_:port:)`` (refusals shown and logged; feature
+    /// 544); the Inspect buttons, "Inspect: none" and "Reset view" reach the presenter (presentation only).
     func makeControls(_ port: ExperienceActionPort) -> AnyView {
-        AnyView(StarlightSurveyorsControls(port: port, mirror: mirror))
+        AnyView(StarlightSurveyorsControls(port: port, mirror: mirror,
+                                           sendAction: { [weak self] (control: String, values: [Double]) in
+                                               self?.send(control, values, port: port)
+                                           },
+                                           inspect: { [weak self] (target: StarlightSurveyorsInspection?) in
+                                               self?.inspect(target)
+                                           },
+                                           resetView: { [weak self] in
+                                               self?.resetView()
+                                           }))
+    }
+
+    // MARK: Gestures and presentation (feature 544)
+
+    /// The gesture controller's state (diagnostics, FR-R02G2504-013).
+    var gestureState: StarlightSurveyorsGestureController.State { gestures.state }
+
+    /// The grabbed ring's axis while a turn is held (diagnostics).
+    var grabbedRing: StarlightSurveyorsAxis? { gestures.grabbed }
+
+    /// The unwrapped swept angle in radians of the turn held, counter-clockwise positive (diagnostics).
+    var sweptAngle: Double { gestures.sweptAngle }
+
+    /// The net steps of the turn or pinch held (diagnostics).
+    var gestureSteps: Int { gestures.steps }
+
+    /// The previewed single steps, if any (diagnostics).
+    var previewChange: [StarlightSurveyorsAction]? { mirror.preview }
+
+    /// The preview drawn, with the kernel's judgement, if any (diagnostics).
+    var preview: StarlightSurveyorsPreview? { lastSnapshot?.preview }
+
+    /// The inspected target, if any (diagnostics).
+    var inspected: StarlightSurveyorsInspection? { mirror.inspected }
+
+    /// The canvas gestures turn gimbals, step the zoom and lock or unlock checkpoints; the preview, the grabbed ring,
+    /// the inspection and the orbit are presentation state.
+    var gestureActions: Set<String> { ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock"] }
+
+    /// The native controls send every declared control.
+    var nativeActions: Set<String> { Set(Core.actionIDs) }
+
+    /// Routes a canvas touch through the gesture controller with the drawn snapshot, the view size in points and the
+    /// orbit, and applies what it returns, in order: a kernel action through ``send(_:_:port:)`` (one each; the
+    /// preview is dropped; once the engine refuses one, the remaining sends of the event and the controller's refusal
+    /// words are dropped), a preview (judged by the adapter and drawn), a grabbed ring, an inspection, an orbit, a
+    /// reset view and an explanation to the mirror's message (a refusal's code also to the refusal log). A finished,
+    /// orbiting or cancelled gesture leaves no preview and no grabbed ring. Nothing happens before the first frame is
+    /// drawn.
+    func pointer(_ event: PointerEvent, viewSize: Vec2, port: ExperienceActionPort) {
+        guard let drawn = lastSnapshot else { return }
+        let actions: [StarlightSurveyorsGestureAction] = gestures.handle(event, viewSize: viewSize, snapshot: drawn,
+                                                                         orbit: orbit)
+        var refused: Bool = false
+        for action in actions {
+            if refused {
+                if case .send = action { continue }
+                if case .explain(let reason) = action, StarlightSurveyorsMirror.explainedRefusalCode(reason) != nil {
+                    continue
+                }
+            }
+            if case let .send(control, values) = action {
+                mirror.preview = nil
+                let result: ActionResult = send(control, values, port: port)
+                if !result.isAccepted { refused = true }
+                continue
+            }
+            apply(action)
+        }
+        let state: StarlightSurveyorsGestureController.State = gestures.state
+        if state == .idle || state == .orbiting || state == .cancelled { mirror.preview = nil }
+        if state == .idle || state == .cancelled || state == .twoFingers || state == .pinching
+            || state == .orbiting {
+            mirror.grabbed = nil
+        }
+        refresh()
+    }
+
+    /// Applies one presentation gesture action or explanation (see ``pointer(_:viewSize:port:)``).
+    private func apply(_ action: StarlightSurveyorsGestureAction) {
+        switch action {
+        case .send:
+            break
+        case let .preview(actions):
+            mirror.preview = actions
+        case .clearPreview:
+            mirror.preview = nil
+        case let .grab(axis):
+            mirror.grabbed = axis
+        case let .inspect(target):
+            mirror.inspected = target
+        case let .orbit(turned):
+            orbit = turned.clamped()
+        case .resetView:
+            orbit = .authored
+        case let .explain(reason):
+            mirror.message = reason
+            if let code = StarlightSurveyorsMirror.explainedRefusalCode(reason) { log(code) }
+        }
+    }
+
+    /// Cancels the touches in progress (suspension): nothing is sent; the preview and the grabbed ring disappear.
+    func cancelPointers() {
+        gestures.cancel()
+        mirror.preview = nil
+        mirror.grabbed = nil
+        refresh()
+    }
+
+    /// Inspects `target`, or clears the inspection with nil ("Inspect: none") or a target the level lacks
+    /// (presentation only; nothing is sent).
+    func inspect(_ target: StarlightSurveyorsInspection?) {
+        mirror.inspected = target
+        refresh()
+    }
+
+    /// Returns the camera to the authored view ("Reset view"; presentation only).
+    func resetView() {
+        orbit = .authored
+        refresh()
+    }
+
+    /// The panel's "Inspect: next star" target: the star after the inspected one (wrapping), or star 0 without a star
+    /// inspected; nil for a level without stars.
+    static func nextStar(after inspected: StarlightSurveyorsInspection?, count: Int) -> StarlightSurveyorsInspection? {
+        guard count > 0 else { return nil }
+        if case .star(let index)? = inspected { return .star((index + 1) % count) }
+        return .star(0)
+    }
+
+    /// The panel's "Inspect: next lens" target: the lens after the inspected one (wrapping), or lens 0 without a lens
+    /// inspected; nil for a level without lenses.
+    static func nextLens(after inspected: StarlightSurveyorsInspection?, count: Int) -> StarlightSurveyorsInspection? {
+        guard count > 0 else { return nil }
+        if case .lens(let index)? = inspected { return .lens((index + 1) % count) }
+        return .lens(0)
+    }
+
+    /// The panel's "Inspect: checkpoint" target: the checkpoint after the inspected one (wrapping), or without a
+    /// checkpoint inspected the next one to lock (`locked`, the last one when every checkpoint is locked); nil for a
+    /// level without checkpoints.
+    static func nextCheckpoint(after inspected: StarlightSurveyorsInspection?, count: Int,
+                               locked: Int) -> StarlightSurveyorsInspection? {
+        guard count > 0 else { return nil }
+        if case .checkpoint(let index)? = inspected { return .checkpoint((index + 1) % count) }
+        return .checkpoint(min(max(locked, 0), count - 1))
+    }
+
+    /// Keeps the bare `code` with the current level number in ``refusalLog`` (at most ``refusalLogLimit`` entries,
+    /// oldest dropped).
+    private func log(_ code: String) {
+        let level: Int = lastCore?.levelNumber ?? mirror.levelNumber
+        refusalLog.append(StarlightSurveyorsRefusalEntry(code: StarlightSurveyorsMirror.bareCode(code),
+                                                         levelNumber: level))
+        if refusalLog.count > Self.refusalLogLimit {
+            refusalLog.removeFirst(refusalLog.count - Self.refusalLogLimit)
+        }
+    }
+
+    /// Sends `control` with `values`, shows a refusal in words in the panel and logs its bare code with the level
+    /// number; an accepted action leaves no message (feature 544).
+    @discardableResult
+    func send(_ control: String, _ values: [Double], port: ExperienceActionPort) -> ActionResult {
+        // Cleared first, so the description the shell takes after an accepted action carries no stale message.
+        mirror.message = nil
+        let result: ActionResult = port.send(control, values)
+        if !result.isAccepted {
+            mirror.message = StarlightSurveyorsMirror.refusalMessage(code: result.code)
+            log(result.code)
+        }
+        refresh()
+        return result
     }
 }
 #endif

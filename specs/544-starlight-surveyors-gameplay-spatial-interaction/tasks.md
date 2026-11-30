@@ -89,7 +89,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
   witnesses of `docs/games/starlight-surveyors/levels/NNN.witness.json` won through panel actions within their budgets,
   10 tests of 10 levels, each under 10 s; the kernel's `lock` and `unlock` refusals reached through the panel's Lock and
   Unlock); lead; `--name host-4`
-- [ ] T-R02G2504-006 [US1] [US2] [US3] [US4] [US5] [US6] Edit
+- [X] T-R02G2504-006 [US1] [US2] [US3] [US4] [US5] [US6] Edit — Verified 2026-11-29: 2026-11-29: sim-27 exit=0 (.autonomy/migration/checks/R02-G25-04.sim-27.json; 42 tests incl. 12 gesture wiring cases); no fix to A's or B's files, so no host rerun
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsPresenter.swift`
   (`pointer(_:viewSize:port:)` routing through the controller with the drawn snapshot, view size and orbit; kernel
   actions sent one at a time, a refused send dropping the rest; `gestures`, `orbit`, `refusalLog` with

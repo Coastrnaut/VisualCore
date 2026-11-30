@@ -24,6 +24,14 @@
 // reason and keeps running; nothing here can reach the kernel. A zero-sized drawable is cleared and nothing else is
 // drawn. A memory warning (`release()`) drops every GPU object and the meshes; the next frame rebuilds them.
 // Modelled on `CrystalQuarryBoardScene` (feature 533, as recorded at R02-G24-03).
+//
+// Feature 544 (R02-G25-04) T-R02G2504-006 (agent C; FR-R02G2504-002, 005, 006, 008, 013; research R16, R17): the scene
+// draws with the snapshot's view orbit, `snapshot.orbit.camera(aspect:)` (at the authored orbit the fixed camera of
+// R02-G25-03, bit for bit), the camera the picker reads, so drawing and picking agree; the sprites face that camera.
+// The meshes also depend on the snapshot's presentation state (the preview's ghost ring and hollow previewed stars,
+// the grabbed ring's outline, the inspected target's outline and the orbit's drawn eye and backdrop, all built by the
+// geometry from the snapshot), so a change of the preview, the grabbed ring, the inspection or the orbit rebuilds
+// them. The orbit last drawn is kept for diagnostics. Modelled on `CrystalQuarryBoardScene` (feature 534).
 #if os(iOS)
 import Foundation
 import StarlightSurveyorsCore
@@ -79,6 +87,8 @@ final class StarlightSurveyorsInstrumentScene {
     private(set) var lastCrystal: Double = 0
     /// The draw calls of the last frame drawn by the shader path (tests: 3, 3 and 2 by tier).
     private(set) var lastDrawCalls: Int = 0
+    /// The view orbit of the last frame drawn (feature 544; diagnostics and tests).
+    private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
 
     /// The highest glow gain any tier passes (level-0).
     static let maxGlowGain: Double = 1.5
@@ -132,7 +142,8 @@ final class StarlightSurveyorsInstrumentScene {
     }
 
     /// What the meshes depend on: everything of the snapshot that the geometry reads, the tier and the fallback (the
-    /// report and the sky follow from the level, the pose and the locks).
+    /// report and the sky follow from the level, the pose and the locks); since feature 544 also the preview, the
+    /// grabbed ring, the inspected target and the orbit.
     private struct GeometryKey: Equatable {
         /// The level number.
         let levelNumber: Int
@@ -152,6 +163,14 @@ final class StarlightSurveyorsInstrumentScene {
         let tier: Int
         /// Whether the fallback is drawn.
         let fallback: Bool
+        /// The previewed steps and the kernel's judgement (feature 544: the ghost ring and the hollow stars).
+        let preview: StarlightSurveyorsPreview?
+        /// The grabbed ring (feature 544: its outline).
+        let grabbed: StarlightSurveyorsAxis?
+        /// The inspected target (feature 544: its outline).
+        let inspected: StarlightSurveyorsInspection?
+        /// The view orbit (feature 544: the drawn eye, the sprite basis and the backdrop facing it).
+        let orbit: StarlightSurveyorsViewOrbit
     }
 
     /// The registry the GPU objects are made in.
@@ -175,8 +194,9 @@ final class StarlightSurveyorsInstrumentScene {
         resize(context)
     }
 
-    /// Records the new aspect; the camera follows on the next draw. The sprites face the authored eye, so the meshes
-    /// are rebuilt only when the aspect really changed.
+    /// Records the new aspect; the camera follows on the next draw. The sprites face the drawn camera of the
+    /// snapshot's orbit, so the meshes are rebuilt only when the aspect really changed (or the orbit, see the geometry
+    /// key).
     func resize(_ context: RenderContext) {
         let next: Double = Double(max(1, context.pixelWidth)) / Double(max(1, context.pixelHeight))
         if next != aspect { geometryKey = nil }
@@ -211,7 +231,7 @@ final class StarlightSurveyorsInstrumentScene {
     /// The motion passed as `u_motion`: 0 under Reduce Motion, else 1.
     var motion: Double { Self.motion(reduceMotion: reducedMotion) }
 
-    /// Draws `snapshot` at `tier` into `context`'s framebuffer.
+    /// Draws `snapshot` at `tier` into `context`'s framebuffer through the camera of the snapshot's orbit.
     func render(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier, context: RenderContext,
                 frame: FrameInfo) throws {
         GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
@@ -221,7 +241,9 @@ final class StarlightSurveyorsInstrumentScene {
         try clear.render(context, frame: frame)
         guard context.pixelWidth > 0, context.pixelHeight > 0 else { return }
         aspect = Double(context.pixelWidth) / Double(context.pixelHeight)
-        let camera: StarlightSurveyorsViewCamera = StarlightSurveyorsSceneGeometry.camera(aspect: aspect)
+        // The snapshot's orbit (feature 544): the camera the picker reads; the authored orbit is R02-G25-03's camera.
+        orbit = snapshot.orbit
+        let camera: StarlightSurveyorsViewCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
         if next != geometryKey { try rebuild(snapshot, tier: tier, camera: camera) }
         geometryKey = key(snapshot, tier: tier)
@@ -248,7 +270,8 @@ final class StarlightSurveyorsInstrumentScene {
     private func key(_ s: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier) -> GeometryKey {
         GeometryKey(levelNumber: s.levelNumber, pose: s.pose, locks: s.locks, stage: s.stage, failure: s.failure,
                     actionsLeft: s.actionsLeft, crystal: s.crystalFraction, tier: tier.index,
-                    fallback: fallbackReason != nil)
+                    fallback: fallbackReason != nil, preview: s.preview, grabbed: s.grabbed, inspected: s.inspected,
+                    orbit: s.orbit)
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the three programs, or the unlit fallback.
