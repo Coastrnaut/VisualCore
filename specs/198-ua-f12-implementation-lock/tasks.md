@@ -1,0 +1,132 @@
+# Tasks: UA-F12 — ImplementationLock-100: independent verification of all 100 experiences
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/lock-cli.md](contracts/lock-cli.md), [quickstart.md](quickstart.md)
+
+Evidence: `python3 scripts/migration_ledger.py run-check --gate UA-F12 --name <check> -- <command>`. Commit after each
+task with its check record (no trailers). Tests are written before the code they prove. Agents draft only their own
+files in isolated copies; the lead owns `scripts/verify_experiences.py`, `scripts/migration_ledger.py`,
+`scripts/test_scripts.py`, `Auto-Creator.md`, every run and every retest, and installs agent drafts. VisualCore packages
+do not change (research R9): no API-baseline or documented-API task unless a task below changes a package, in which
+case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only items: none, so no {owner} task.
+
+## Phase 1: Setup
+
+- [ ] T-U12-001 Baseline before changes: `--name baseline-scripts -- python3 scripts/test_scripts.py` (run alone) and
+  `--name baseline-ledger -- python3 scripts/migration_ledger.py validate`; research.md §0 audit re-verified on the
+  current revision.
+
+## Phase 2: Foundational (the shared manifest module)
+
+- [ ] T-U12-002 [P] Tests first in `scripts/tests/test_lock_manifest.py` (agent A), on fixtures in a temporary folder
+  (a tiny catalog with launch-scope ids and tiers, evidence files, a git repository for `source_trees`): `plan(set,
+  catalog, registrations)` lists `prepare`, `host-visualcore`, `rendering-27`, `rendering-26`, per experience
+  `<id>/host`, `<id>/package-27`, `<id>/package-26`, `<id>/scenarios-27`, `<id>/scenarios-26`, then `app-unit`, the
+  `ui-<chunk>` pieces, `audits`, `release`, in that order, only for the set's experiences; `validate(manifest, root,
+  gate=None)` returns `[]` for a valid free, premium and all fixture and each problem prefix of contracts/lock-cli.md
+  for its defect ("schema <n> is not supported", "expected <n> experiences, found <m>", "duplicate experience <id>",
+  "<id> is not in the launch scope", "<id>: tier <t>, expected <u>", "<id>: <runtime> <result>", "<id>: evidence
+  <path> missing", "<id>: evidence <path> changed", "audits <result>", "release <result>", "<id>: purchase scenarios
+  missing", "<id>: pending hardware <capability> is not allowed", "<id>: pending hardware <capability> has no device
+  task", "manifest is for <gate>"); `stale(manifest, root)` returns the first changed path of `Apps`, `Packages`,
+  `Catalog`, `Configs`, `project.yml` or a submodule and `None` otherwise (a change to `docs/` or `scripts/` is not
+  stale); `write(manifest, path)` leaves no file when interrupted before rename; a manifest with a hardware or
+  simulator identifier, a user name or an absolute home path is refused (FR-U12-022); each test under 10 s.
+- [ ] T-U12-003 Write `scripts/lock_manifest.py` (agent A): `SETS` (`free` → `LOCK-FREE-50`, 50 free; `premium` →
+  `LOCK-PREMIUM-50`, 50 premium; `all` → `ImplementationLock-100`, 100 = 50 + 50), `MANIFEST_PATHS`, `plan`,
+  `build(...)`, `validate`, `stale`, `write` (temp file + `os.replace`, sorted keys, two-space indent, LF), allowed
+  pending-hardware capabilities `microphone-input-quality`, `haptics`, `frame-pacing-thermal`, `ipad-multi-window`,
+  `display-layout`; CLI `--validate <manifest> [--gate <gate>]` (exit 0 "PASS: lock manifest <gate>: <n>
+  experiences", exit 1 one "FAIL: <problem>" per problem); `///`-style module and function docstrings; imports
+  neither the driver nor the ledger tool. Its tests pass.
+
+## Phase 3: User Story 1 — One commit is rebuilt from nothing and everything passes again (P1) 🎯
+
+- [ ] T-U12-004 [P] [US1] Tests first in `scripts/tests/test_verify_lock.py` (agent B) with the injected runner of
+  `VerifyDriverTests`: `--lock free --plan` prints every piece; `--piece prepare` refuses a dirty tree naming the
+  files, a submodule off its pin and a missing runtime (exit 2, "FAIL: lock: …") before building, and otherwise
+  deletes `Build/DerivedData/lock-free` and `.autonomy/verify/lock-free`, recording commit and tree; a piece before
+  `prepare` and a piece after the commit or tree changed exit 2 with the contract's messages; `--next` runs the first
+  unpassed piece and reports "lock free: all <n> pieces passed" at the end; a scenario piece passes `--fresh` and
+  never reads `.autonomy/verify/state.json`; a test piece with skipped tests or zero executed tests fails; every
+  piece's commands carry `VISUALCORE_DERIVED_ROOT=Build/DerivedData/lock-free`; a second run while the run lock is
+  held is refused naming the holder; each test under 10 s.
+- [ ] T-U12-005 [US1] Implement the lock mode in `scripts/verify_experiences.py` (agent B draft, lead installs):
+  `--lock free|premium|all` with `--plan`, `--piece <name>`, `--next`, `--manifest`, `--dry-run`; state in
+  `.autonomy/verify/lock-<set>/state.json` (temp file + rename); `APP_DERIVED` from `VISUALCORE_DERIVED_ROOT`; and in
+  `scripts/xcodebuild_package.py` and `scripts/xcodebuild_app.py` the derived-data root from
+  `VISUALCORE_DERIVED_ROOT` (default `Build/DerivedData`, existing behavior unchanged). Its tests and the existing
+  `VerifyDriverTests` pass.
+- [ ] T-U12-006 [US1] Integration acceptance (lead): `--name lock-plan -- python3 scripts/verify_experiences.py --lock
+  free --plan` (every piece of the 50 free experiences listed), `--name lock-dry-run -- python3
+  scripts/verify_experiences.py --lock free --dry-run`, `--name lock-prepare -- python3 scripts/verify_experiences.py
+  --lock free --piece prepare` on a clean tree (SC-U12-001, SC-U12-002, SC-U12-004).
+- [ ] T-U12-007 [US1] Real pieces of one experience (lead, one at a time, each under 540 s): `--name lock-sts-host`,
+  `lock-sts-package-27`, `lock-sts-package-26`, `lock-sts-scenarios-27`, `lock-sts-scenarios-26` running `--lock free
+  --piece r02-g25.starlight-surveyors/<piece>` (SC-U12-003, SC-U12-004).
+
+## Phase 4: User Story 2 — The manifest says exactly what was proven (P1)
+
+- [ ] T-U12-008 [US2] Manifest writing in `scripts/verify_experiences.py` (`--manifest`: only when every piece of the
+  set passed at the locked commit and tree; builds through `lock_manifest.build`, validates before writing, writes
+  `.autonomy/logs/lock-<set>-report.md` with each piece's command, exit code and seconds, the Xcode and SDK builds,
+  the commit, the audits and the known limits); tests first in `scripts/tests/test_verify_lock.py`: a fixture run
+  with every piece passed writes a manifest that validates, one with a failed or missing piece writes none and names
+  it (FR-U12-008, FR-U12-020; SC-U12-004).
+- [ ] T-U12-009 [US2] Integration acceptance (lead): `--name lock-audits` and `--name lock-release` running `--lock
+  free --piece audits` and `--piece release`; the fixture manifest tests of T-U12-002 and T-U12-008 pass in
+  `--name script-tests-us2 -- python3 -m unittest discover -s scripts/tests -p "test_*lock*.py"` (SC-U12-005).
+
+## Phase 5: User Story 3 — Only a valid, current manifest can record a lock (P1)
+
+- [ ] T-U12-010 [P] [US3] Tests first in `scripts/tests/test_ledger_lock.py` (agent C) on a fixture ledger and
+  repository: `record` of `LOCK-FREE-50`, `LOCK-PREMIUM-50` and `ImplementationLock-100` is refused with no manifest,
+  an invalid manifest, a manifest for another gate and a manifest whose commit is not the sealed revision ("lock
+  manifest <path>: <problem>"), and accepted with a valid one; `record` of non-lock gates is unchanged (SC-U12-006).
+- [ ] T-U12-011 [US3] Implement in `scripts/migration_ledger.py` (agent C draft, lead installs): `cmd_record` for kind
+  `lock` loads `lock_manifest.MANIFEST_PATHS[gate]`, calls `lock_manifest.validate(manifest, root, gate)` and requires
+  `manifest["commit"] == evidence["revision"]`; `validate()` re-validates every recorded lock gate's manifest. Its
+  tests and the existing ledger tests pass.
+- [ ] T-U12-012 [US3] Integration acceptance (lead): `--name ledger-validate -- python3 scripts/migration_ledger.py
+  validate` (0 problems on the real ledger, no lock recorded).
+
+## Phase 6: User Story 4 — A change after the lock invalidates it until it is redone (P2)
+
+- [ ] T-U12-013 [P] [US4] Tests first in `scripts/tests/test_ledger_lock.py` (agent C): with a recorded fixture lock,
+  a committed change under `Packages/` makes `guard-device` exit 1 naming the stale lock and the path, and `validate`
+  report "PROBLEM: <gate>: stale: <path> changed"; a change under `docs/` or `scripts/` does not; the re-lock (new
+  manifest, seal, `record --reverify`) makes the guard pass and keeps the earlier evidence revision; with no recorded
+  `ImplementationLock-100` every device-row and device-campaign gate is still refused (SC-U12-007).
+- [ ] T-U12-014 [US4] Implement staleness in `scripts/migration_ledger.py`: `cmd_guard_device` refuses a stale lock;
+  `validate()` reports it (agent C draft, lead installs). Its tests pass.
+- [ ] T-U12-015 [US4] Integration acceptance (lead): `--name guard-device-refuses -- sh -c '! python3
+  scripts/migration_ledger.py guard-device'` (exits 1 today: no lock recorded); the re-lock procedure written in
+  `docs/verification/README.md` (FR-U12-017).
+
+## Phase 7: Regression, documentation and close
+
+- [ ] T-U12-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py` (the three new test
+  files collected; no run-check or tick meanwhile) (SC-U12-005, SC-U12-006, SC-U12-007, SC-U12-008).
+- [ ] T-U12-017 Docs: Auto-Creator.md sections 22.4 and 22.5 "As built by UA-F12" (in place, the lock commands,
+  manifests, staleness paths and the re-lock), `docs/verification/README.md`, `docs/automatedtesting.md`; `--name
+  docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
+- [ ] T-U12-018 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name
+  host-full`, `--name app-unit` (the derived-data change touches the build wrappers).
+- [ ] T-U12-019 Reference regression chunk 1 (`--name reference-1`).
+- [ ] T-U12-020 Reference regression chunk 2 (`--name reference-2`).
+- [ ] T-U12-021 Only if a VisualCore package changed: `python3 scripts/check_public_api.py --update`, `python3
+  scripts/check_documented_api.py`; otherwise record that `git diff` shows no package source change.
+- [ ] T-U12-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+  README updated (the lock tooling); after the record push, check its CI run with `gh run list`.
+
+## Dependencies and parallel work
+
+001 → 002 → 003 → {004 → 005 → 006 → 007 (US1), 008 → 009 (US2), 010 → 011 → 012 (US3), 013 → 014 → 015 (US4)} →
+016 … 022. US2 needs US1's driver; US3 and US4 need only the module (003). Parallel drafts: agent A (002, 003),
+agent B (004, 005, 008), agent C (010, 011, 013, 014), each in its own isolated copy and files; the lead installs in
+order, runs every test and piece, one xcodebuild at a time. MVP: US1 + US2 + US3.
+
+Coverage: FR-U12-001 → 004, 005; 002 → 004, 006; 003 → 004, 006; 004 → 002, 007, 009; 005 → 004; 006 → 004, 007;
+007 → 004; 008 → 002, 008; 009 → 002, 010; 010 → 002; 011 → 002; 012 → 010, 011; 013 → 011; 014 → 002; 015 → 013,
+014; 016 → 013, 015; 017 → 013, 015; 018 → 002, 004, 010, 013; 019 → 006, 007, 009; 020 → 008; 021 → 018 … 021;
+022 → 002.
