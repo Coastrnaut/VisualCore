@@ -18,7 +18,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 2: Foundational (the shared manifest module)
 
-- [ ] T-U12-002 [P] Tests first in `scripts/tests/test_lock_manifest.py` (agent A), on fixtures in a temporary folder
+- [X] T-U12-002 [P] Tests first in `scripts/tests/test_lock_manifest.py` (agent A), on fixtures in a temporary folder — Verified 2026-11-30: Verified 2026-11-30: scripts/tests/test_lock_manifest.py written first, 43 tests (plan 6, validate 25, stale 8, write/read 3, main 3); run-check UA-F12/lock-manifest-tests exit=0
   (a tiny catalog with launch-scope ids and tiers, evidence files, a git repository for `source_trees`): `plan(set,
   catalog, registrations)` lists `prepare`, `host-visualcore`, `rendering-27`, `rendering-26`, per experience
   `<id>/host`, `<id>/package-27`, `<id>/package-26`, `<id>/scenarios-27`, `<id>/scenarios-26`, then `app-unit`, the
