@@ -7,7 +7,8 @@
 Destinations: `generic-sim`, `generic-ios`, or `sim-<runtime>` (first available iPhone on that iOS
 runtime, chosen by runtime, never by a hard-coded name). Physical devices are refused (Constitution V).
 Output goes straight to stdout/stderr (run-check writes it to a file); DerivedData lives in the
-gitignored Build/DerivedData/<package>-<dest>; tests get a result bundle in .autonomy/xcresults/ and
+gitignored Build/DerivedData/<package>-<dest> (the root is `VISUALCORE_DERIVED_ROOT` when it is set: feature UA-F12
+T-U12-005, the lock builds into Build/DerivedData/lock-<set>); tests get a result bundle in .autonomy/xcresults/ and
 explicit timeouts.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import subprocess
 import sys
@@ -43,6 +45,13 @@ def destination(name: str) -> str:
     if name.startswith("sim-"):
         return f"platform=iOS Simulator,id={simulator(name[4:])}"
     raise SystemExit("refused destination (simulator/generic only): " + name)
+
+
+def derived_data(tag: str, env=None) -> Path:
+    """The DerivedData folder of one package and destination (feature UA-F12 T-U12-005, research R3): under
+    `VISUALCORE_DERIVED_ROOT` when it is set (relative to the repository root), otherwise under Build/DerivedData."""
+    base = Path((os.environ if env is None else env).get("VISUALCORE_DERIVED_ROOT") or "Build/DerivedData")
+    return (base if base.is_absolute() else ROOT / base) / tag
 
 
 ONLY_TESTING = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*){0,2}$")
@@ -86,7 +95,7 @@ def main() -> int:
         raise SystemExit("not a package inside this repository: " + args.package)
     tag = f"{pkg.name}-{args.destination}"
     cmd = ["xcodebuild", args.action, "-scheme", args.scheme, "-destination", destination(args.destination),
-           "-derivedDataPath", str(ROOT / "Build" / "DerivedData" / tag), "CODE_SIGNING_ALLOWED=NO"]
+           "-derivedDataPath", str(derived_data(tag)), "CODE_SIGNING_ALLOWED=NO"]
     if args.action == "test":
         name = args.result_name or f"{tag}-{dt.datetime.now().strftime('%Y%m%dT%H%M%S')}"
         bundle = ROOT / ".autonomy" / "xcresults" / f"{name}.xcresult"

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -85,6 +86,12 @@ def pick_simulator(devices_json: dict, runtime: str, kind: str,
 ACTIONS = ("test", "build-for-testing", "test-without-building")
 
 
+def default_derived(tag: str, env=None) -> str:
+    """The default of `--derived-data` (feature UA-F12 T-U12-005, research R3): `<root>/app-<tag>`, where the root is
+    `VISUALCORE_DERIVED_ROOT` when it is set (the lock: Build/DerivedData/lock-<set>), otherwise Build/DerivedData."""
+    return ((os.environ if env is None else env).get("VISUALCORE_DERIVED_ROOT") or "Build/DerivedData") + f"/app-{tag}"
+
+
 def test_command(project: str, scheme: str, udid: str, derived: str, only: list[str] | None,
                  result_bundle: str | None = None, action: str = "test", parallel: int = 1) -> list[str]:
     """The exact `xcodebuild <action>` command: simulator destination, explicit timeouts, unsigned; with
@@ -140,7 +147,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT, run=subprocess.run, g
                     help="test identifier (target, target/class or target/class/method); may be repeated")
     ap.add_argument("--sources", default="Apps/VisualCore/Tests", help="test sources read by the enumeration guard")
     ap.add_argument("--log-name", help="log file name without extension (default <scheme>-<runtime>-<kind>)")
-    ap.add_argument("--derived-data", help="default Build/DerivedData/app-<scheme>-<runtime>-<kind>")
+    ap.add_argument("--derived-data", help="default Build/DerivedData/app-<scheme>-<runtime>-<kind> "
+                    "(the root is VISUALCORE_DERIVED_ROOT when it is set)")
     ap.add_argument("--max-seconds", type=int, default=540,
                     help="stop the run after this many seconds and name the test it was on (default 540, below the "
                          "ten-minute limit of one foreground command); 0 disables the limit")
@@ -206,7 +214,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, run=subprocess.run, g
         print(f"FAIL: {what} — another xcodebuild is using {name}; stop it (and the loop that started it) first")
         return 2
 
-    derived = a.derived_data or f"Build/DerivedData/app-{tag}"
+    derived = a.derived_data or default_derived(tag)
     bundle = None
     if a.result_name is not None:
         bundle = root / ".autonomy" / "xcresults" / f"{a.result_name}.xcresult"

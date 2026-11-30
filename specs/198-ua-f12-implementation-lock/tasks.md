@@ -51,7 +51,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   never reads `.autonomy/verify/state.json`; a test piece with skipped tests or zero executed tests fails; every
   piece's commands carry `VISUALCORE_DERIVED_ROOT=Build/DerivedData/lock-free`; a second run while the run lock is
   held is refused naming the holder; each test under 10 s.
-- [ ] T-U12-005 [US1] Implement the lock mode in `scripts/verify_experiences.py` (agent B draft, lead installs):
+- [X] T-U12-005 [US1] Implement the lock mode in `scripts/verify_experiences.py` (agent B draft, lead installs): — Verified 2026-11-30: Verified 2026-11-30: verify_experiences.py --lock free|premium|all with --plan, --piece, --next, --manifest, --dry-run (Lock class, state per set, release argv on the lock root); xcodebuild_package.py and xcodebuild_app.py derive from VISUALCORE_DERIVED_ROOT (default unchanged); lock tests 80 OK; VerifyDriverTests, AppTestRunnerTests, ExperienceModuleTests 65 OK
   `--lock free|premium|all` with `--plan`, `--piece <name>`, `--next`, `--manifest`, `--dry-run`; state in
   `.autonomy/verify/lock-<set>/state.json` (temp file + rename); `APP_DERIVED` from `VISUALCORE_DERIVED_ROOT`; and in
   `scripts/xcodebuild_package.py` and `scripts/xcodebuild_app.py` the derived-data root from

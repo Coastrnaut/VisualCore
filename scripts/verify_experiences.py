@@ -93,6 +93,27 @@ Every external command goes through one runner (`run(argv, timeout, cwd=None, en
 stdout, stderr)`; `kill_group` starts the command in its own session and kills its whole process group at the
 limit), and every wait uses an injected clock and sleep, so the script tests touch no simulator.
 Exit codes: 0 everything passed; 1 a failure (also a held lock); 2 bad input (unknown id or scenario, no runtime).
+
+The implementation lock (feature UA-F12 T-U12-005, T-U12-008; specs/198-ua-f12-implementation-lock/contracts/
+lock-cli.md):
+
+  python3 scripts/verify_experiences.py --lock free|premium|all --plan | --dry-run | --piece NAME | --next | --manifest
+
+The pieces come from `lock_manifest.plan`: `prepare` (refuses a dirty tree outside `.autonomy/`, a submodule off its
+pin or a missing iOS 27.x / 26.5 runtime with exit 2, then deletes `Build/DerivedData/lock-<set>` and
+`.autonomy/verify/lock-<set>` and records commit, tree and runtimes in `.autonomy/verify/lock-<set>/state.json`);
+`host-visualcore` (`swift test --package-path Packages/VisualCore`); `rendering-27/26` (the VisualCoreRendering package
+tests on the simulator); per experience `<id>/host` (`swift test --package-path <package> --filter
+^(<Name>CoreTests|<Name>ExperienceTests)\\.`), `<id>/package-27/26` (`xcodebuild_package.py --only-testing
+<Name>CoreTests <Name>ExperienceTests`), `<id>/scenarios-27/26` (the driver above with `--fresh` and the lock's own
+scenario state, endurance excepted); `app-unit` and `ui-<chunk>` (`release_check.py --only
+app-build-for-testing-ios27 app-unit-ios27 | app-ui-ios27-<chunk>`); `audits`; `release` (release_check's
+`app-release-build` and `app-release-symbols` commands with their DerivedData under the lock root). Every command
+carries `VISUALCORE_DERIVED_ROOT=Build/DerivedData/lock-<set>`. A piece counts only while HEAD's commit and tree equal
+the state's (otherwise exit 2); a test piece fails on a non-zero exit, zero executed tests or a skipped test that is
+not a known simulator limit (`PLATFORM_SKIPS`, stated among the manifest's limits). `--manifest` writes
+`docs/verification/<manifest>.json` through `lock_manifest.build` only when every piece passed and the manifest
+validates, and always writes `.autonomy/logs/lock-<set>-report.md`.
 """
 from __future__ import annotations
 
@@ -144,8 +165,19 @@ EXPERIENCES = {
     },
     DEBUG_ID: {"path": "app", "code": "debug", "host_tests": None},
 }
-APP_DERIVED = "Build/DerivedData/verify"
-APP_PATH = APP_DERIVED + "/Build/Products/Debug-iphonesimulator/VisualCore.app"
+DERIVED_ENV = "VISUALCORE_DERIVED_ROOT"
+DEFAULT_DERIVED = "Build/DerivedData"
+
+
+def derived_root(env=None) -> str:
+    """The root of every build product folder (feature UA-F12 T-U12-005, research R3): `VISUALCORE_DERIVED_ROOT`
+    when it is set (the lock sets `Build/DerivedData/lock-<set>`), otherwise `Build/DerivedData`."""
+    return (os.environ if env is None else env).get(DERIVED_ENV) or DEFAULT_DERIVED
+
+
+APP_PRODUCT = "/Build/Products/Debug-iphonesimulator/VisualCore.app"
+APP_DERIVED = derived_root() + "/verify"
+APP_PATH = APP_DERIVED + APP_PRODUCT
 EVIDENCE_DIR = "Documents/visualcore-evidence"
 KINDS = {"phone": "iPhone", "tablet": "iPad"}
 UDID = re.compile(r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}")
@@ -460,8 +492,16 @@ def judge(record: dict, code: str | None, bundle_ok: bool | None) -> tuple[str, 
 class Driver:
     def __init__(self, root: Path = ROOT, run=system_run, clock=time.monotonic, sleep=time.sleep, now=None,
                  out=None, pid_alive=None, pid: int | None = None, max_seconds: int = 120, fresh: bool = False,
-                 kind: str = "phone"):
+                 kind: str = "phone", derived: str | None = None, state_path: Path | None = None):
         self.root = Path(root)
+        # UA-F12 T-U12-005: the lock passes its own build root and state file; every command it starts then carries
+        # VISUALCORE_DERIVED_ROOT, and the X-gate state (.autonomy/verify/state.json) is neither read nor written.
+        self.derived = derived or derived_root()
+        self.app_derived = self.derived + "/verify"
+        self.app_path = self.app_derived + APP_PRODUCT
+        self.extra_env = {DERIVED_ENV: derived} if derived else {}
+        self.state_file = Path(state_path) if state_path else self.root / ".autonomy" / "verify" / "state.json"
+        self.summaries: list[Path] = []
         self.run = run
         self.clock = clock
         self.sleep = sleep
@@ -536,7 +576,7 @@ class Driver:
 
     def load_state(self) -> dict:
         try:
-            data = json.loads((self.verify_dir / "state.json").read_text(encoding="utf-8"))
+            data = json.loads(self.state_file.read_text(encoding="utf-8"))
             if isinstance(data, dict) and isinstance(data.get("runs"), dict):
                 return data
         except (OSError, ValueError):
@@ -544,10 +584,10 @@ class Driver:
         return {"runs": {}}
 
     def save_state(self, state: dict) -> None:
-        self.verify_dir.mkdir(parents=True, exist_ok=True)
-        tmp = self.verify_dir / "state.json.tmp"
+        self.state_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.state_file.with_name(self.state_file.name + ".tmp")
         tmp.write_text(dump(state))
-        tmp.replace(self.verify_dir / "state.json")
+        tmp.replace(self.state_file)
 
     @staticmethod
     def key(ident: str, scenario: str, runtime: str) -> str:
@@ -594,6 +634,8 @@ class Driver:
 
     # commands
     def cmd(self, argv: list[str], timeout: float = COMMAND_LIMIT, **kw) -> tuple[int, str, str]:
+        if self.extra_env:
+            kw["env"] = {**(kw.get("env") or os.environ), **self.extra_env}
         return self.run(argv, timeout, **kw)
 
     def terminate(self, udid: str, label: str) -> None:
@@ -746,7 +788,7 @@ class Driver:
 
     def test_binary_path(self, item: dict, runtime: dict) -> Path | None:
         name = item["entry"]["test_binary"]
-        base = self.root / "Build" / "DerivedData" / f"{Path(item['entry']['package']).name}-sim-{runtime['version']}"
+        base = self.root / self.derived / f"{Path(item['entry']['package']).name}-sim-{runtime['version']}"
         found = sorted((base / "Build" / "Products").glob(f"*/{name}.xctest/{name}")) if base.is_dir() else []
         return found[0] if found else None
 
@@ -755,7 +797,7 @@ class Driver:
         if found:
             return sha256_file(found)
         name = item["entry"]["test_binary"]
-        base = self.root / "Build" / "DerivedData" / f"{Path(item['entry']['package']).name}-sim-{runtime['version']}"
+        base = self.root / self.derived / f"{Path(item['entry']['package']).name}-sim-{runtime['version']}"
         info = bundle / "Info.plist"
         self.out(f"note: {name}.xctest not found under {self.rel(base)}; app_sha256 is the result bundle's Info.plist")
         return sha256_file(info) if info.is_file() else "0" * 64
@@ -856,7 +898,7 @@ class Driver:
         steps = [[PY, "scripts/release_check.py", "--only", "xcodegen"],
                  ["xcodebuild", "build", "-project", "VisualCore.xcodeproj", "-scheme", "VisualCore",
                   "-configuration", "Debug", "-destination", "generic/platform=iOS Simulator",
-                  "-derivedDataPath", APP_DERIVED, "CODE_SIGNING_ALLOWED=NO"]]
+                  "-derivedDataPath", self.app_derived, "CODE_SIGNING_ALLOWED=NO"]]
         ok = True
         for argv in steps:
             self.out("$ " + " ".join(argv))
@@ -871,7 +913,7 @@ class Driver:
         return ok
 
     def app_binary_sha(self) -> str:
-        app = self.root / APP_PATH
+        app = self.root / self.app_path
         try:
             with open(app / "Info.plist", "rb") as f:
                 exe = app / plistlib.load(f)["CFBundleExecutable"]
@@ -891,7 +933,7 @@ class Driver:
             self.fail(f"simulator of iOS {runtime['version']} did not boot within {BOOT_LIMIT} s")
             self._cache[key] = None
             return None
-        code, out, err = self.cmd(["xcrun", "simctl", "install", udid, str(self.root / APP_PATH)], COMMAND_LIMIT)
+        code, out, err = self.cmd(["xcrun", "simctl", "install", udid, str(self.root / self.app_path)], COMMAND_LIMIT)
         if code != 0:
             self.fail(f"install on iOS {runtime['version']} failed: {err.strip()[:200]}")
             self._cache[key] = None
@@ -1113,12 +1155,20 @@ class Driver:
         path = self.root / "docs" / "verification" / item["id"] / f"summary-{runtime['version']}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+        self.summaries.append(path)
         self.out(f"summary {self.rel(path)}")
         return path
 
     def verify(self, items: list[dict], runtime_args: list[str]) -> int:
         if not self.acquire_lock():
             return 1
+        try:
+            return self.verify_locked(items, runtime_args)
+        finally:
+            self.release_lock()
+
+    def verify_locked(self, items: list[dict], runtime_args: list[str]) -> int:
+        """The run of `verify` once the run lock is held (the lock's scenario pieces hold it themselves)."""
         try:
             runtimes = [resolve_runtime(self.runtimes(), r) for r in runtime_args]
             state = self.load_state()
@@ -1146,8 +1196,6 @@ class Driver:
         except BadInput as e:
             self.out(f"FAIL: {e}")
             return 2
-        finally:
-            self.release_lock()
         passed = not self.failures
         self.out(("PASS" if passed else "FAIL") + f": {len(self.failures)} failures in run {self.run_id}")
         return 0 if passed else 1
@@ -1698,6 +1746,605 @@ def self_test_offline(out) -> int:
     return 0 if ok else 1
 
 
+# --- the implementation lock (feature UA-F12 T-U12-005, T-U12-008) -------------------------------------------------
+
+LOCK_SETS = ("free", "premium", "all")
+# Tests whose skip is a known simulator limit (a capability the runtime lacks), by test class: such a skip is stated
+# among the manifest's limits; any other skipped test fails its piece (FR-U12-006).
+PLATFORM_SKIPS = {
+    "SessionPerformanceTests": "no frame could be presented off screen or in a window",
+    "FloatTransferTests": "half-float render targets unsupported on this runtime",
+    "FieldBilinearTests": "half-float render targets unsupported on this runtime",
+    "ByteUploadTests": "half-float render targets unsupported on this runtime",
+    "EmissivePassTests": "half-float render targets unsupported on this runtime",
+    "DissipationFixtureTests": "half-float render targets unsupported on this runtime",
+    "GPUFrameTimerTests": "GPU timer extension unsupported on this runtime",
+    "AmbientLoopPlayerTests": "the simulator's audio engine did not start",
+    "SoundEffectPlayerTests": "the simulator's audio engine did not start",
+}
+SKIP_LINE = re.compile(r"Test Case '-\[([\w.]+) (\w+)\]' skipped")
+
+
+def load_lock_manifest():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import lock_manifest
+    return lock_manifest
+
+
+def load_release_check():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import release_check
+    return release_check
+
+
+def parse_test_cases(text: str, result: str) -> list[tuple[str, str]]:
+    """(test class, test name) of every "Test Case" node with that result in `xcresulttool get test-results tests`."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    found: list[tuple[str, str]] = []
+
+    def walk(node, suite: str):
+        if isinstance(node, list):
+            for n in node:
+                walk(n, suite)
+        elif isinstance(node, dict):
+            if node.get("nodeType") == "Test Suite":
+                suite = str(node.get("name") or suite)
+            if node.get("nodeType") == "Test Case" and node.get("result") == result:
+                found.append((suite, str(node.get("name") or "unnamed test")))
+            walk(node.get("children") or [], suite)
+    walk(data.get("testNodes") if isinstance(data, dict) else data, "")
+    return found
+
+
+def parse_test_log(text: str) -> tuple[int | None, list[tuple[str, str]]]:
+    """(executed test count or None when the text names none, skipped (class, test)) of swift test / xcodebuild
+    output: XCTest's "Executed N tests" (the largest, the all-tests line) plus swift-testing's "Test run with N
+    tests"."""
+    xctest = [int(n) for n in re.findall(r"Executed (\d+) tests?\b", text)]
+    testing = [int(n) for n in re.findall(r"Test run with (\d+) tests?\b", text)]
+    total = None if not xctest and not testing else max(xctest or [0]) + max(testing or [0])
+    skipped = [(m.group(1).split(".")[-1], m.group(2)) for m in SKIP_LINE.finditer(text)]
+    return total, skipped
+
+
+def judge_skips(skipped: list[tuple[str, str]], runtime: str | None) -> tuple[list[str], list[str]]:
+    """(problems, limits) of the skipped tests: a skip of a PLATFORM_SKIPS class is a limit, any other a problem."""
+    problems, limits, bad = [], [], []
+    for cls, name in skipped:
+        if cls in PLATFORM_SKIPS:
+            where = f"iOS {runtime} simulator" if runtime else "host"
+            limits.append(f"{cls}/{name}: skipped on the {where} ({PLATFORM_SKIPS[cls]})")
+        else:
+            bad.append(f"{cls}/{name}")
+    if bad:
+        problems.append("skipped mandatory tests: " + ", ".join(bad))
+    return problems, limits
+
+
+class Lock:
+    """One lock set's run (UA-F12 FR-U12-001 to FR-U12-008, FR-U12-020; specs/198-ua-f12-implementation-lock/
+    contracts/lock-cli.md): a plan of pieces, each run alone and recorded in `.autonomy/verify/lock-<set>/state.json`
+    (keyed by the commit and tree `prepare` saw), build products in `Build/DerivedData/lock-<set>`, and the manifest
+    once every piece passed."""
+
+    def __init__(self, set_name: str, root: Path, run, clock, sleep, now, out, pid_alive, pid):
+        self.lm = load_lock_manifest()
+        self.set = set_name
+        self.gate = self.lm.SETS[set_name]["gate"]
+        self.root = Path(root)
+        self.run, self.clock, self.sleep, self.now, self.out = run, clock, sleep, now, out
+        self.pid_alive, self.pid = pid_alive, pid
+        self.derived = f"{DEFAULT_DERIVED}/lock-{set_name}"
+        self.env = {DERIVED_ENV: self.derived}
+        self.dir = self.root / ".autonomy" / "verify" / f"lock-{set_name}"
+        self.state_path = self.dir / "state.json"
+        try:
+            catalog = json.loads((self.root / "docs" / "catalog" / "experience-catalog.json").read_text("utf-8"))
+        except (OSError, ValueError) as e:
+            raise BadInput(f"docs/catalog/experience-catalog.json cannot be read ({e})")
+        self.scope = self.lm.launch_scope(catalog)
+        self.regs = registrations(self.root)
+        self.pieces = self.lm.plan(set_name, self.scope, list(load_release_check().UI_CHUNKS))
+        self.by_name = {p["name"]: p for p in self.pieces}
+
+    # helpers
+    def run_cmd(self, argv: list[str], timeout: float = COMMAND_LIMIT, **kw) -> tuple[int, str, str]:
+        return self.run(argv, timeout, cwd=str(self.root), env={**os.environ, **self.env}, **kw)
+
+    def git(self, root, *args) -> str:
+        code, out, err = self.run_cmd(["git", *args])
+        if code != 0:
+            raise subprocess.CalledProcessError(code, ["git", *args], out, err)
+        return out.strip()
+
+    def head(self) -> tuple[str, str]:
+        return self.git(self.root, "rev-parse", "HEAD"), self.git(self.root, "rev-parse", "HEAD^{tree}")
+
+    def shown(self, argv: list[str]) -> str:
+        return f"env {DERIVED_ENV}={self.derived} " + " ".join("python3" if a == PY else a for a in argv)
+
+    def driver(self, **kw) -> Driver:
+        return Driver(root=self.root, run=self.run, clock=self.clock, sleep=self.sleep, now=self.now, out=self.out,
+                      pid_alive=self.pid_alive, pid=self.pid, derived=self.derived, **kw)
+
+    def load_state(self) -> dict | None:
+        try:
+            data = json.loads(self.state_path.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) and isinstance(data.get("pieces"), dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def save_state(self, state: dict) -> None:
+        self.dir.mkdir(parents=True, exist_ok=True)
+        tmp = self.state_path.with_name("state.json.tmp")
+        tmp.write_text(dump(state))
+        os.replace(tmp, self.state_path)
+
+    def stamp(self) -> str:
+        return self.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+    def experience(self, ident: str) -> dict:
+        """{package, scheme, name} of a registered experience, from its scenario manifest path
+        (`Packages/<package>/<Name>/scenario-manifest.json`)."""
+        rel = (self.regs.get(ident) or {}).get("manifest")
+        parts = Path(str(rel)).parts if rel else ()
+        if len(parts) < 4 or parts[0] != "Packages":
+            raise BadInput(f"{ident} is not registered in Catalog/registrations.json with a package manifest")
+        return {"package": f"Packages/{parts[1]}", "scheme": f"{parts[1]}-Package", "name": parts[2]}
+
+    @staticmethod
+    def shown_version(rt: str, runtimes: dict | None) -> str:
+        if runtimes and rt in runtimes:
+            return runtimes[rt]["version"]
+        return shown_runtime(rt)
+
+    def result_name(self, piece: dict) -> str:
+        return f"lock-{self.set}-" + re.sub(r"[^A-Za-z0-9-]", "-", piece["name"])
+
+    def commands(self, piece: dict, runtimes: dict | None = None) -> list[list[str]]:
+        """The commands of a command piece; `runtimes` maps 27/26 to the resolved runtime (the plan shows 27.x)."""
+        kind, rt = piece["kind"], piece["runtime"]
+        pkg_tool = [PY, "scripts/xcodebuild_package.py"]
+        if piece["name"] == "host-visualcore":
+            return [["swift", "test", "--package-path", "Packages/VisualCore"]]
+        if kind == "rendering":
+            return [pkg_tool + ["--package", "Packages/VisualCoreRendering", "--scheme", "VisualCoreRendering-Package",
+                                "--destination", f"sim-{self.shown_version(rt, runtimes)}", "--action", "test",
+                                "--result-name", self.result_name(piece)]]
+        if kind == "host":
+            e = self.experience(piece["experience"])
+            return [["swift", "test", "--package-path", e["package"], "--filter",
+                     f"^({e['name']}CoreTests|{e['name']}ExperienceTests)\\."]]
+        if kind == "package":
+            e = self.experience(piece["experience"])
+            return [pkg_tool + ["--package", e["package"], "--scheme", e["scheme"], "--destination",
+                                f"sim-{self.shown_version(rt, runtimes)}", "--action", "test", "--result-name",
+                                self.result_name(piece), "--only-testing", f"{e['name']}CoreTests",
+                                f"{e['name']}ExperienceTests"]]
+        if kind == "app-unit":
+            return [[PY, "scripts/release_check.py", "--only", "app-build-for-testing-ios27", "app-unit-ios27"]]
+        if kind == "ui":
+            chunk = piece["name"][len("ui-"):]
+            return [[PY, "scripts/release_check.py", "--only", "app-build-for-testing-ios27", f"app-ui-ios27-{chunk}"]]
+        if kind == "release":
+            # release_check names its Release DerivedData itself; the lock runs the same two steps with that folder
+            # moved under the lock's build root, so nothing built before the lock is reused.
+            steps = {s.name: s for s in load_release_check().unified_app_steps("lock", self.root)}
+            prefix = DEFAULT_DERIVED + "/"
+            return [[a.replace(prefix, self.derived + "/", 1) if a.startswith(prefix) else a
+                     for a in steps[name].argv] for name in ("app-release-build", "app-release-symbols")]
+        raise BadInput(f"piece {piece['name']} has no command")
+
+    def describe(self, piece: dict) -> str:
+        kind = piece["kind"]
+        if kind == "prepare":
+            return (f"checks: git status --porcelain, git submodule status, xcrun simctl list -j runtimes (27, 26); "
+                    f"deletes {self.derived} and {self.rel(self.dir)}; records commit and tree")
+        if kind == "scenarios":
+            return self.shown([PY, "scripts/verify_experiences.py", "--only", piece["experience"], "--runtime",
+                               piece["runtime"], "--fresh"]) + f" (state {self.rel(self.dir)}/scenario-state.json)"
+        if kind == "audits":
+            return self.shown([PY, "scripts/verify_experiences.py", "--audits"])
+        try:
+            return " && ".join(self.shown(argv) for argv in self.commands(piece))
+        except BadInput as e:
+            return f"(no command: {e})"
+
+    def rel(self, path: Path) -> str:
+        try:
+            return Path(path).relative_to(self.root).as_posix()
+        except ValueError:
+            return str(path)
+
+    # plan
+    def print_plan(self, dry: bool) -> int:
+        if dry:
+            self.out(f"lock {self.set} ({self.gate}): dry run, nothing is executed; {len(self.pieces)} pieces; "
+                     f"state {self.rel(self.state_path)}; build products {self.derived}")
+        for n, piece in enumerate(self.pieces, 1):
+            self.out(f"{n} {piece['name']} {self.describe(piece)}")
+            if dry:
+                self.out("    " + self.reads_writes(piece))
+        if dry:
+            self.out(f"manifest: {self.lm.SETS[self.set]['manifest']} and .autonomy/logs/lock-{self.set}-report.md "
+                     "once every piece passed")
+        return 0
+
+    def reads_writes(self, piece: dict) -> str:
+        kind = piece["kind"]
+        state = self.rel(self.state_path)
+        logs = f".autonomy/logs/lock-{self.set}/"
+        if kind == "prepare":
+            return f"reads: git, simctl runtimes; writes: {state} (after deleting {self.derived}, {self.rel(self.dir)})"
+        if kind in ("rendering", "package"):
+            return (f"reads: {state}; writes: {self.derived}/, .autonomy/xcresults/{self.result_name(piece)}.xcresult, "
+                    f"{logs}, {state}")
+        if kind == "scenarios":
+            return (f"reads: {state}, Catalog/registrations.json; writes: {self.derived}/verify, "
+                    ".autonomy/verify/<run>/, "
+                    f"docs/verification/{piece['experience']}/summary-<runtime>.json, {state}")
+        if kind == "audits":
+            return f"reads: {state}, git ls-files, scenario manifests, records; writes: {logs}, {state}"
+        return f"reads: {state}; writes: {self.derived}/, {logs}, {state}"
+
+    # pieces
+    def refuse(self, reason: str) -> int:
+        self.out(f"FAIL: lock: {reason}")
+        return 2
+
+    def prepare(self) -> int:
+        problems = []
+        code, status, err = self.run_cmd(["git", "status", "--porcelain"])
+        if code != 0:
+            return self.refuse("git status failed: " + err.strip())
+        # .autonomy/ holds the ledger's own attestations and logs, which every run-check writes: not source.
+        dirty = [line[3:] for line in status.splitlines() if line.strip() and not line[3:].startswith(".autonomy/")]
+        if dirty:
+            problems.append("the working tree is not clean: " + ", ".join(dirty))
+        code, subs, err = self.run_cmd(["git", "submodule", "status"])
+        for line in subs.splitlines() if code == 0 else []:
+            fields = line[1:].split()
+            if line[:1] == "+" and len(fields) >= 2:
+                problems.append(f"submodule {fields[1]} is off its pin (checked out {fields[0]})")
+            elif line[:1] in ("-", "U") and len(fields) >= 2:
+                problems.append(f"submodule {fields[1]} is " + ("not initialized" if line[0] == "-" else "in conflict"))
+        if code != 0:
+            problems.append("git submodule status failed: " + err.strip())
+        runtimes = {}
+        try:
+            listed = self.driver().runtimes()
+            for rt in ("27", "26"):
+                try:
+                    r = resolve_runtime(listed, rt)
+                    runtimes[rt] = {"version": r["version"], "build": r["build"]}
+                except BadInput as e:
+                    problems.append(str(e))
+        except BadInput as e:
+            problems.append(str(e))
+        if problems:
+            for p in problems:
+                self.out(f"FAIL: lock: {p}")
+            return 2
+        commit, tree = self.head()
+        shutil.rmtree(self.root / self.derived, ignore_errors=True)
+        shutil.rmtree(self.dir, ignore_errors=True)
+        state = {"commit": commit, "tree": tree, "set": self.set, "started": self.stamp(),
+                 "runtimes": [runtimes["27"], runtimes["26"]],
+                 "pieces": {"prepare": {"result": "pass", "at": self.stamp(), "command": self.describe(
+                     self.by_name["prepare"]), "exit_code": 0, "seconds": 0, "evidence": [], "limits": []}}}
+        self.save_state(state)
+        self.out(f"PASS: lock {self.set}: prepared at {commit} (tree {tree}); deleted {self.derived} and "
+                 f"{self.rel(self.dir)}; runtimes {runtimes['27']['version']}, {runtimes['26']['version']}")
+        return 0
+
+    def checked_state(self) -> tuple[dict | None, int]:
+        state = self.load_state()
+        if state is None:
+            return None, self.refuse("run prepare first")
+        commit, tree = self.head()
+        if (state.get("commit"), state.get("tree")) != (commit, tree):
+            old = f"{str(state.get('commit'))[:12]}/{str(state.get('tree'))[:12]}"
+            return None, self.refuse(f"commit or tree changed since prepare ({old} → {commit[:12]}/{tree[:12]}); "
+                                     "run prepare again")
+        return state, 0
+
+    def run_piece(self, name: str) -> int:
+        piece = self.by_name.get(name)
+        if piece is None:
+            return self.refuse(f"unknown piece {name} (see --plan)")
+        locker = self.driver()
+        if name == "prepare":
+            if not locker.acquire_lock():
+                return 1
+            try:
+                return self.prepare()
+            finally:
+                locker.release_lock()
+        state, code = self.checked_state()
+        if state is None:
+            return code
+        if not locker.acquire_lock():
+            return 1
+        try:
+            runtimes = {r["version"].split(".")[0]: r for r in state.get("runtimes", [])}
+            start = self.clock()
+            try:
+                entry = self.execute(piece, runtimes)
+            except BadInput as e:
+                entry = {"command": self.describe(piece), "exit_code": 2, "problems": [str(e)]}
+            entry["seconds"] = round(self.clock() - start, 1)
+        finally:
+            locker.release_lock()
+        problems = entry.pop("problems")
+        entry.update({"result": "fail" if problems else "pass", "at": self.stamp()})
+        entry.setdefault("evidence", [])
+        entry.setdefault("limits", [])
+        state = self.load_state() or state
+        state["pieces"][name] = entry
+        self.save_state(state)
+        for p in problems:
+            self.out(f"FAIL: lock: {name}: {p}")
+        self.out(f"{'PASS' if not problems else 'FAIL'}: lock {self.set} piece {name} (exit {entry['exit_code']}, "
+                 f"{entry['seconds']} s)")
+        return 0 if not problems else 1
+
+    def write_piece_log(self, name: str, parts: list[str]) -> None:
+        path = self.root / ".autonomy" / "logs" / f"lock-{self.set}" / (name.replace("/", "--") + ".log")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(parts))
+
+    def execute(self, piece: dict, runtimes: dict) -> dict:
+        """Runs one piece; returns {command, exit_code, problems, evidence, limits}."""
+        kind, rt = piece["kind"], piece["runtime"]
+        version = runtimes[rt]["version"] if rt else None
+        if kind == "scenarios":
+            return self.scenarios(piece, version)
+        if kind == "audits":
+            lines: list[str] = []
+
+            def out(line: str) -> None:
+                lines.append(line + "\n")
+                self.out(line)
+            code = run_audits(self.root, lambda argv, timeout, **kw: self.run_cmd(argv, timeout,
+                              **{k: v for k, v in kw.items() if k not in ("cwd", "env")}), out)
+            self.write_piece_log(piece["name"], lines)
+            return {"command": self.describe(piece), "exit_code": code,
+                    "problems": [] if code == 0 else [f"audits failed (exit {code})"],
+                    "limits": ["entitlement audit: not yet provided (UA-F08)"]}
+        commands = self.commands(piece, runtimes)
+        problems, limits, parts, code = [], [], [], 0
+        for argv in commands:
+            self.out("$ " + self.shown(argv))
+            code, sout, serr = self.run_cmd(argv, TEST_RUN_LIMIT, kill_group=True)
+            parts += ["$ " + self.shown(argv) + "\n", sout, serr]
+            if code != 0:
+                problems.append(f"exit {code}: " + self.shown(argv))
+                break
+            if kind == "host" or kind in ("app-unit", "ui"):
+                total, skipped = parse_test_log(sout + serr)
+                # swift test always names its count; the app runner's output may not (its enumeration guard checks).
+                if total == 0 or (kind == "host" and total is None):
+                    problems.append("zero tests executed")
+                more, lim = judge_skips(skipped, None if kind == "host" else version)
+                problems += more
+                limits += lim
+            elif kind in ("rendering", "package"):
+                more, lim = self.check_bundle(piece, version)
+                problems += more
+                limits += lim
+        self.write_piece_log(piece["name"], parts)
+        return {"command": " && ".join(self.shown(a) for a in commands), "exit_code": code, "problems": problems,
+                "limits": limits}
+
+    def check_bundle(self, piece: dict, version: str) -> tuple[list[str], list[str]]:
+        bundle = f".autonomy/xcresults/{self.result_name(piece)}.xcresult"
+        if not (self.root / bundle).exists():
+            return [f"no result bundle {bundle}"], []
+        code, sout, _ = self.run_cmd(["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", bundle,
+                                      "--format", "json"])
+        summary = parse_bundle_summary(sout if code == 0 else "")
+        problems = []
+        if summary["total"] == 0:
+            problems.append(f"zero tests executed ({bundle})")
+        elif summary["failed"] or summary["result"] != "Passed":
+            problems.append(f"result bundle {summary['result']}, {summary['failed']} failed ({bundle})")
+        code, tout, _ = self.run_cmd(["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", bundle,
+                                      "--format", "json"])
+        skipped = parse_test_cases(tout, "Skipped") if code == 0 else []
+        if summary["skipped"] and not skipped:
+            problems.append(f"{summary['skipped']} skipped tests could not be named ({bundle})")
+        more, limits = judge_skips(skipped, version)
+        return problems + more, limits
+
+    def evidence_of(self, path: Path) -> dict:
+        return {"path": self.rel(path), "sha256": sha256_file(path)}
+
+    def scenarios(self, piece: dict, version: str) -> dict:
+        """The experience's scenario set on one runtime (endurance excepted) by the driver with `--fresh`; its state
+        is the lock's own file, so .autonomy/verify/state.json is neither read nor written."""
+        ident, rt = piece["experience"], piece["runtime"]
+        items = plan([ident], [], None, registered_ids(self.root))
+        drv = self.driver(fresh=True, state_path=self.dir / "scenario-state.json")
+        code = drv.verify_locked(items, [version])
+        evidence = [self.evidence_of(p) for p in drv.summaries if p.is_file()]
+        for key in sorted(drv.written):
+            path = drv.verify_dir / drv.run_id / key
+            if path.is_file():
+                evidence.append(self.evidence_of(path))
+        entry = {"command": self.describe(piece), "exit_code": code, "evidence": evidence,
+                 "problems": [] if code == 0 else list(drv.failures) or [f"scenarios exit {code}"]}
+        purchase = {}
+        for key, record in drv.written.items():
+            scenario = record.get("scenario") if isinstance(record, dict) else None
+            if scenario in self.lm.PURCHASE_SCENARIOS:
+                purchase[scenario] = record.get("result")
+        if purchase:
+            entry["purchase"] = purchase
+        return entry
+
+    def next(self) -> int:
+        state = self.load_state() or {"pieces": {}}
+        for piece in self.pieces:
+            if (state["pieces"].get(piece["name"]) or {}).get("result") != "pass":
+                self.out(f"lock {self.set}: next piece {piece['name']}")
+                return self.run_piece(piece["name"])
+        self.out(f"lock {self.set}: all {len(self.pieces)} pieces passed")
+        return 0
+
+    # manifest
+    def attestation(self, name: str) -> tuple[str | None, str | None]:
+        """The newest passing run-check attestation of the lock gate whose command ran this piece."""
+        best = None
+        for path in sorted((self.root / ".autonomy" / "migration" / "checks").glob(f"{self.gate}.*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            argv = data.get("argv") if isinstance(data, dict) else None
+            if not isinstance(argv, list) or data.get("exit_code") != 0:
+                continue
+            if "--lock" in argv and self.set in argv and "--piece" in argv and \
+                    argv[argv.index("--piece") + 1:argv.index("--piece") + 2] == [name]:
+                if best is None or str(data.get("finished", "")) >= best[0]:
+                    best = (str(data.get("finished", "")), path)
+        if best is None:
+            return None, None
+        return self.rel(best[1]), sha256_file(best[1])
+
+    def manifest(self) -> int:
+        state = self.load_state()
+        problems = []
+        if state is None:
+            problems.append("run prepare first")
+        else:
+            commit, tree = self.head()
+            if (state.get("commit"), state.get("tree")) != (commit, tree):
+                problems.append(f"commit or tree changed since prepare ({str(state.get('commit'))[:12]} → "
+                                f"{commit[:12]}); run prepare again")
+            for piece in self.pieces:
+                entry = state["pieces"].get(piece["name"])
+                if entry is None:
+                    problems.append(f"piece {piece['name']} missing")
+                elif entry.get("result") != "pass":
+                    problems.append(f"piece {piece['name']} {entry.get('result')}")
+        manifest = None
+        tools = {}
+        if not problems:
+            manifest, tools = self.build_manifest(state)
+            problems += self.lm.validate(manifest, self.root, gate=self.gate, scope=self.scope)
+        self.write_report(state, tools, problems)
+        if problems:
+            for p in problems:
+                self.out(f"FAIL: lock: {p}")
+            return 1
+        path = self.root / self.lm.SETS[self.set]["manifest"]
+        self.lm.write(manifest, path)
+        self.out(f"PASS: lock {self.set}: manifest {self.rel(path)}, {len(manifest['experiences'])} experiences")
+        return 0
+
+    def tools(self) -> dict:
+        d = self.driver()
+        swift = d.cached("swift", ["swift", "--version"]).strip().splitlines()
+        return {"xcode": parse_xcode(d.cached("xcode", ["xcodebuild", "-version"])),
+                "swift": swift[0] if swift else "unknown",
+                "sdk": d.cached("sdk", ["xcrun", "--sdk", "iphonesimulator", "--show-sdk-build-version"]).strip()
+                or "unknown", "host_os": d.cached("host", ["sw_vers", "-productVersion"]).strip() or "unknown"}
+
+    def build_manifest(self, state: dict) -> tuple[dict, dict]:
+        pieces_state = state["pieces"]
+        tiers = set(self.lm.SETS[self.set]["counts"])
+        entries = []
+        for ident in sorted(i for i, v in self.scope.items() if v["tier"] in tiers):
+            results, evidence, purchase = {}, [], {}
+            host = pieces_state.get(f"{ident}/host", {})
+            evidence += host.get("evidence", [])
+            for r in state["runtimes"]:
+                rt = r["version"].split(".")[0]
+                own = [pieces_state.get(f"{ident}/{p}-{rt}", {}) for p in ("package", "scenarios")]
+                results[r["version"]] = "pass" if all(e.get("result") == "pass" for e in [host] + own) else "fail"
+                for e in own:
+                    evidence += [x for x in e.get("evidence", []) if x not in evidence]
+                if "purchase" in own[1]:
+                    purchase[r["version"]] = own[1]["purchase"]
+            entry = {"id": ident, "code": self.scope[ident]["code"], "tier": self.scope[ident]["tier"],
+                     "results": results, "evidence": evidence,
+                     "pending_hardware": list((self.regs.get(ident) or {}).get("pending_hardware") or [])}
+            if self.scope[ident]["tier"] == "premium" and len(purchase) == len(state["runtimes"]):
+                entry["purchase"] = purchase
+            entries.append(entry)
+        pieces, limits = [], []
+        for piece in self.pieces:
+            e = pieces_state[piece["name"]]
+            att, att_sha = self.attestation(piece["name"])
+            pieces.append({"name": piece["name"], "command": e.get("command"), "exit_code": e.get("exit_code"),
+                           "seconds": e.get("seconds"), "attestation": att, "attestation_sha256": att_sha})
+            limits += [x for x in e.get("limits", []) if x not in limits]
+        catalog = self.root / "Catalog" / "experiences.json"
+        tools = self.tools()
+        manifest = self.lm.build(
+            self.set, self.lm.source_state(self.root, self.git), self.scope, entries, pieces, tools,
+            [{"version": r["version"], "build": r["build"]} for r in state["runtimes"]],
+            sha256_file(catalog) if catalog.is_file() else "0" * 64,
+            pieces_state["audits"].get("result", "fail"), pieces_state["release"].get("result", "fail"), limits)
+        return manifest, tools
+
+    def write_report(self, state: dict | None, tools: dict, problems: list[str]) -> None:
+        """`.autonomy/logs/lock-<set>-report.md`: the commit, tools, runtimes, every piece's command, exit code and
+        seconds, the audits, the known limits and the problems (FR-U12-020)."""
+        state = state or {"pieces": {}}
+        pieces = state.get("pieces", {})
+        lines = [f"# Lock {self.set} ({self.gate})", "",
+                 f"- Commit: {state.get('commit', 'none')}", f"- Tree: {state.get('tree', 'none')}",
+                 f"- Prepared: {state.get('started', 'never')}"]
+        for key in ("xcode", "swift", "sdk", "host_os"):
+            if key in tools:
+                lines.append(f"- {key}: {tools[key]}")
+        for r in state.get("runtimes", []):
+            lines.append(f"- Runtime: iOS {r['version']} ({r['build']})")
+        for key in ("audits", "release"):
+            lines.append(f"- {key.capitalize()}: {(pieces.get(key) or {}).get('result', 'not run')}")
+        lines += ["", "| # | Piece | Command | Exit code | Seconds | Result |", "|---|---|---|---|---|---|"]
+        for n, piece in enumerate(self.pieces, 1):
+            e = pieces.get(piece["name"]) or {}
+            command = str(e.get("command") or self.describe(piece)).replace("|", "\\|")
+            lines.append(f"| {n} | {piece['name']} | `{command}` | {e.get('exit_code', '')} | "
+                         f"{e.get('seconds', '')} | {e.get('result', 'not run')} |")
+        limits = []
+        for e in pieces.values():
+            limits += [x for x in e.get("limits", []) if x not in limits]
+        lines += ["", "## Known limits", ""] + [f"- {x}" for x in limits or ["none"]]
+        lines += ["", "## Problems", ""] + [f"- {x}" for x in problems or ["none"]]
+        path = self.root / ".autonomy" / "logs" / f"lock-{self.set}-report.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(lines) + "\n")
+
+
+def lock_main(a, *, root: Path, run, clock, sleep, now, out, pid_alive, pid) -> int:
+    """`--lock <set>` with exactly one of --plan, --dry-run, --piece, --next, --manifest."""
+    modes = [m for m in (a.plan, a.dry_run, a.piece is not None, a.next, a.manifest) if m]
+    if len(modes) != 1:
+        out("FAIL: lock: --lock takes exactly one of --plan, --dry-run, --piece NAME, --next, --manifest")
+        return 2
+    try:
+        lock = Lock(a.lock, root, run, clock, sleep, now or (lambda: dt.datetime.now()), out,
+                    pid_alive or _pid_alive, os.getpid() if pid is None else pid)
+        if a.plan or a.dry_run:
+            return lock.print_plan(a.dry_run)
+        if a.piece is not None:
+            return lock.run_piece(a.piece)
+        if a.next:
+            return lock.next()
+        return lock.manifest()
+    except BadInput as e:
+        out(f"FAIL: lock: {e}")
+        return 2
+
+
 # --- command line --------------------------------------------------------------------------------------------------
 
 def shown_runtime(arg: str) -> str:
@@ -1737,9 +2384,10 @@ def print_plan(items: list[dict], runtimes: list[str], driver: Driver, out) -> N
                 if not app_build_shown:
                     out("  app build, once: python3 scripts/release_check.py --only xcodegen; xcodebuild build -project "
                         "VisualCore.xcodeproj -scheme VisualCore -configuration Debug -destination 'generic/platform=iOS "
-                        f"Simulator' -derivedDataPath {APP_DERIVED} CODE_SIGNING_ALLOWED=NO (limit {BUILD_LIMIT} s)")
+                        f"Simulator' -derivedDataPath {driver.app_derived} CODE_SIGNING_ALLOWED=NO "
+                        f"(limit {BUILD_LIMIT} s)")
                     app_build_shown = True
-                out(f"  {r}: boot (limit {BOOT_LIMIT} s), install {APP_PATH}; per scenario: simctl launch "
+                out(f"  {r}: boot (limit {BOOT_LIMIT} s), install {driver.app_path}; per scenario: simctl launch "
                     f"--terminate-running-process {BUNDLE_ID} with VISUALCORE_AUTORUN=scenario, _EXPERIENCE={item['id']}, "
                     f"_SCENARIO=<name>, _RUN={driver.run_id}; wait ≤{driver.max_seconds} s for "
                     f"{EVIDENCE_DIR}/{driver.run_id}/{item['id']}.<scenario>.json, ≤{EXIT_LIMIT} s for the exit; copy, "
@@ -1763,10 +2411,21 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT, run=system_run, cl
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--fresh", action="store_true")
     ap.add_argument("--max-seconds", type=int, default=120)
+    ap.add_argument("--lock", choices=LOCK_SETS, help="UA-F12: the implementation lock of a set")
+    ap.add_argument("--plan", action="store_true", help="with --lock: print the pieces in order")
+    ap.add_argument("--piece", metavar="NAME", help="with --lock: run one piece")
+    ap.add_argument("--next", action="store_true", help="with --lock: run the first piece not passed")
+    ap.add_argument("--manifest", action="store_true", help="with --lock: write the manifest and report")
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:
         return 0 if e.code == 0 else 2
+    if a.lock:
+        return lock_main(a, root=Path(root), run=run, clock=clock, sleep=sleep, now=now, out=out,
+                         pid_alive=pid_alive, pid=pid)
+    if a.plan or a.piece is not None or a.next or a.manifest:
+        out("FAIL: --plan, --piece, --next and --manifest need --lock free|premium|all")
+        return 2
     if not a.only and not a.audits and not a.self_test:
         out("FAIL: name at least one experience with --only, or --audits, or --self-test")
         return 2
