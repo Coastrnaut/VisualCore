@@ -190,7 +190,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, because `Package.swift` gains audio products for a product the app links)
 - [X] T-R02G2506-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: 2026-11-30: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-06.reference-1.json)
-- [ ] T-R02G2506-009 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2506-009 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-30: 2026-11-30: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-06.reference-2.json)
 - [ ] T-R02G2506-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`)
 - [ ] T-R02G2506-011 {device} After ImplementationLock-100: sound, haptics and VoiceOver on D1, then D2 and D3 (D3
   stays on iPadOS 26.5) (SC-R02G2506-006)
