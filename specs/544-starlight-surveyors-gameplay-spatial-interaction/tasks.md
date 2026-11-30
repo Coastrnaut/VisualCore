@@ -15,7 +15,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2504-001 Baselines after R02-G25-03 is recorded (`4bd199548`), once on the recorded commit:
+- [X] T-R02G2504-001 Baselines after R02-G25-03 is recorded (`4bd199548`), once on the recorded commit: — Verified 2026-11-29: 2026-11-29: baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-04.baseline-*.json)
   `--name baseline-host`, `--name baseline-timing` (R02-G25-03's filter), `--name baseline-round02-1`
   (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`, `-3c`, `-3e`, `-3f`
   (filters of `.autonomy/migration/checks/R02-G25-03.*.json`)
