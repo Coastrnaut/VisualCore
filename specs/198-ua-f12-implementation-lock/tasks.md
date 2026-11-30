@@ -131,3 +131,12 @@ Coverage: FR-U12-001 → 004, 005; 002 → 004, 006; 003 → 004, 006; 004 → 0
 007 → 004; 008 → 002, 008; 009 → 002, 010; 010 → 002; 011 → 002; 012 → 010, 011; 013 → 011; 014 → 002; 015 → 013,
 014; 016 → 013, 015; 017 → 013, 015; 018 → 002, 004, 010, 013; 019 → 006, 007, 009; 020 → 008; 021 → 018 … 021;
 022 → 002 (FR-U12-022, the identifier rule; FR-U12-018 … 021 above).
+
+## Phase 8: Convergence
+
+Appended by `/speckit-converge` (T-U12-022, round 1, 2026-11-30).
+
+- [X] T-U12-023 Bring `quickstart.md` and the plan's Commands paragraph to the as-built pieces (`app-build`, — Verified 2026-11-30: Verified 2026-11-30: quickstart.md and plan.md Commands name the as-built pieces (app-build, scenarios halves) and the tracked guard evidence (RealRepositoryDeviceGuardTests); run-check UA-F12/docs-r2 exit=0
+  `<id>/scenarios-27a`, `-27b`, `-26a`, `-26b`) and to the tracked guard evidence (`RealRepositoryDeviceGuardTests`
+  in `scripts/tests/test_ledger_lock.py`, since run-check refuses shell and inline-script wrappers) per plan:
+  Commands, FR-U12-016 (partial); `--name docs-r2 -- python3 scripts/validate_docs.py`

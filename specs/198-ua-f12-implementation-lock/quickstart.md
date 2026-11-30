@@ -26,11 +26,16 @@ python3 scripts/migration_ledger.py run-check --gate UA-F12 --name lock-prepare 
 ```
 
 ```bash
-python3 scripts/migration_ledger.py run-check --gate UA-F12 --name lock-sts-scenarios-27 -- python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27
+python3 scripts/migration_ledger.py run-check --gate UA-F12 --name lock-app-build -- python3 scripts/verify_experiences.py --lock free --piece app-build
+```
+
+```bash
+python3 scripts/migration_ledger.py run-check --gate UA-F12 --name lock-sts-scenarios-27a -- python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27a
 ```
 
 Expected: the plan lists every piece of the 50 free experiences; the dry run exits 0; `prepare` and the Starlight
-Surveyors pieces (host, package-27, package-26, scenarios-27, scenarios-26), `audits` and `release` exit 0. The
+Surveyors pieces (host, package-27, package-26, then `app-build` and scenarios-27a, -27b, -26a, -26b), `audits`
+and `release` exit 0; run-check names are single-use, so a rerun takes a new name (`-r2`, …). The
 complete free run, `--manifest` and the recording of `LOCK-FREE-50` belong to that gate.
 
 ## Evidence commands of the brief
@@ -48,8 +53,13 @@ python3 scripts/migration_ledger.py guard-device
 ```
 
 Expected: the plan prints; validation passes with 0 problems; the device guard exits 1 ("implementation-first
-policy") because `ImplementationLock-100` is not recorded, which is the required behavior (recorded as a run-check
-of `sh -c '! python3 scripts/migration_ledger.py guard-device'`).
+policy") because `ImplementationLock-100` is not recorded, which is the required behavior. Run-check refuses shell
+and inline-script wrappers, so the refusal is recorded through the tracked test that runs the guard on the real
+repository:
+
+```bash
+python3 scripts/migration_ledger.py run-check --gate UA-F12 --name guard-device-refuses -- python3 -m unittest discover -s scripts/tests -p test_ledger_lock.py -k test_guard_device_refuses_until_the_lock
+```
 
 ## When VisualCore changes
 

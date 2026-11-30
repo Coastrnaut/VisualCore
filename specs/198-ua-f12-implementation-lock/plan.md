@@ -98,8 +98,8 @@ migration: an unknown schema is refused.
 ## Commands
 
 See quickstart.md. Gate evidence: `script-tests`, `lock-plan`, `lock-dry-run`, `lock-prepare`, `lock-sts-host`,
-`lock-sts-package-27`, `lock-sts-package-26`, `lock-sts-scenarios-27`, `lock-sts-scenarios-26`, `lock-audits`,
-`lock-release`, `ledger-validate`, `guard-device-refuses`, the Stage One runs and `reference-1`, `reference-2`.
+`lock-sts-package-27`, `lock-sts-package-26`, `lock-app-build`, `lock-sts-scenarios-27a`, `-27b`, `-26a`, `-26b`,
+`lock-audits`, `lock-release`, `ledger-validate`, `guard-device-refuses`, the Stage One runs and `reference-1`, `reference-2`.
 
 ## Rollback
 
