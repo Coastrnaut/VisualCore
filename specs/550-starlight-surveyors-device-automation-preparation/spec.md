@@ -150,9 +150,9 @@ number.
 - **A missing scenario:** a definition naming a scenario that the manifest lacks fails the check, naming it.
 - **A missing or unreadable definition, a schema other than 1, or an unknown experience:** the check fails naming the
   file or the id; it never passes by default.
-- **Prerequisites not yet recorded:** at this writing features 541 … 547 are recorded, 548 is under implementation and
-  549 has its tasks but no implementation; the coverage is read from their task lists as they stand when this gate is
-  recorded, so a {device} task one of them adds later fails the check until a row covers it.
+- **Prerequisites not yet recorded:** at this writing features 541 … 548 are recorded and 549 is under implementation;
+  the coverage is read from their task lists as they stand when this gate is recorded, so a {device} task 549 adds later
+  fails the check until a row covers it.
 - **A control named before it exists:** the level description's identifier `target` is planned by feature 549 and not
   in the code today; a row that names it (or any other control a not-yet-recorded feature adds) is written from that
   feature's specification and confirmed against the code before this gate is recorded.
