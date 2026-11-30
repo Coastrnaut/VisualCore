@@ -117,7 +117,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 - [X] T-U12-020 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/reference-2 exit=0
 - [X] T-U12-021 Only if a VisualCore package changed: `python3 scripts/check_public_api.py --update`, `python3 — Verified 2026-11-30: Verified 2026-11-30: git diff 6fcc4e55c..HEAD -- Packages shows no package source change, so no API-baseline or documented-API update applies
   scripts/check_documented_api.py`; otherwise record that `git diff` shows no package source change.
-- [ ] T-U12-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-U12-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-30: Verified 2026-11-30: /speckit-converge round 1 appended T-U12-023 (quickstart and plan as built), implemented; round 2 converged, nothing appended; README updated (lock tooling, 12 unified-app features, device testing waits for a valid lock manifest); seal and record follow; the record push waits on the owner's decision about the pre-push finding in commit 97ac573f0
   README updated (the lock tooling); after the record push, check its CI run with `gh run list`.
 
 ## Dependencies and parallel work
