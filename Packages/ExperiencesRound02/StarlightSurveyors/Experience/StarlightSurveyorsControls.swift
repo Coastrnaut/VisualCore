@@ -53,6 +53,17 @@
 // text and a 520-point readable width (iPad); the sound plays only while the panel is on screen and the scene is
 // active. The existing identifiers and actions are unchanged. Modelled on `CrystalQuarryControls` (feature 536,
 // T-R02G2406-005).
+// Feature 547 (R02-G25-07) T-R02G2507-006 (FR-R02G2507-004, 007, 008, 009; clarifications Q1, Q4): "Replay best
+// solution" (identifier `replay`, value "level n") for a level with a verified stored result, outside replay; during
+// replay its position ("Step p of n", identifier `replay-position`) with "Step" (identifier `replay-step`, value "step
+// p of n") and "Stop replay" (identifier `replay-stop`, value the trace's actions, "n steps"), each a Button with a
+// label, laid out as the rest of the panel (a button row that becomes a column at accessibility text sizes, wrapping
+// text, the 520-point readable width); the replay controls send through the presenter (`startReplay(port:)`,
+// `stepReplay(port:)`, `stopReplay(port:)`: `replay.start [level]`, `replay.step`, `replay.stop`), so a refusal reads
+// in words and its bare code is logged; the Sound button saves the choice through `settings.sound [1/0]`
+// (`saveSound(on:port:)`) and reads the mirror's choice, which comes from the state. Buttons only, never a segmented
+// picker or a Toggle; every identifier is used once. The existing identifiers and actions are unchanged. Modelled on
+// `CrystalQuarryControls` (feature 537, T-R02G2407-006).
 #if os(iOS)
 import StarlightSurveyorsCore
 import SwiftUI
@@ -74,7 +85,8 @@ struct StarlightSurveyorsControls: View {
     let resetView: () -> Void
 
     /// The accessibility identifier names of the panel's elements (each prefixed by the experience's prefix), as
-    /// built: the interface tests find the controls by these names (the Turn rows only for turnable gimbals).
+    /// built: the interface tests find the controls by these names (the Turn rows only for turnable gimbals; the four
+    /// replay names since feature 547).
     static let identifierNames: [String] = [
         "actions", "status", "tutorial", "failure", "progress", "pose", "text-line", "message", "preview",
         "turn-x-minus", "turn-x-plus", "turn-y-minus", "turn-y-plus", "turn-z-minus", "turn-z-plus", "zoom-minus",
@@ -82,7 +94,8 @@ struct StarlightSurveyorsControls: View {
         "inspect-next-lens", "inspect-gimbal-x", "inspect-gimbal-y", "inspect-gimbal-z", "inspect-checkpoint",
         "inspect-none", "inspect-detail", "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "goal",
         "stars", "mode", "campaign", "daily", "practice", "level-minus", "level-picked", "level-plus", "play-level",
-        "gimbal-x", "gimbal-y", "gimbal-z", "zoom", "summary", "sound",
+        "gimbal-x", "gimbal-y", "gimbal-z", "zoom", "summary", "sound", "replay", "replay-step", "replay-stop",
+        "replay-position",
     ]
 
     /// The text size: rows become columns at accessibility sizes (feature 546).
@@ -106,6 +119,7 @@ struct StarlightSurveyorsControls: View {
                 inspectRows
                 viewRow
                 progressRows
+                replaySection
                 soundButton
             }
             .padding()
@@ -126,13 +140,59 @@ struct StarlightSurveyorsControls: View {
     }
 
     /// The Sound choice (feature 546): a Button that turns the sound on or off, off by default, reading "on" or "off"
-    /// (presentation only; never a segmented picker).
+    /// (never a segmented picker); since feature 547 it saves the choice through `settings.sound`.
     @ViewBuilder private var soundButton: some View {
-        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { presenter?.setSound(on: !mirror.soundOn) }
+        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { saveSound(on: !mirror.soundOn) }
             .disabled(presenter == nil)
             .accessibilityLabel("Sound of the observatory")
             .accessibilityValue(mirror.soundOn ? "on" : "off")
             .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// Saves the sound choice through the presenter (`settings.sound [1/0]`, feature 547), or sends it directly
+    /// without one.
+    private func saveSound(on: Bool) {
+        if let presenter { presenter.saveSound(on: on, port: port) } else { send("settings.sound", [on ? 1 : 0]) }
+    }
+
+    /// Replay of the verified stored result (feature 547): Replay outside replay for a level with a verified result,
+    /// or during replay its position with Step and Stop replay (Buttons only).
+    @ViewBuilder private var replaySection: some View {
+        if mirror.replaying {
+            Text(mirror.replayPositionLabel).font(.callout).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Replay position")
+                .accessibilityValue(mirror.replayPositionLabel)
+                .accessibilityIdentifier(port.identifier("replay-position"))
+            row {
+                Button("Step") { replay("replay.step") }
+                    .accessibilityLabel("Apply the next action of the replay")
+                    .accessibilityValue(mirror.replayStepValue)
+                    .accessibilityIdentifier(port.identifier("replay-step"))
+                Button("Stop replay") { replay("replay.stop") }
+                    .accessibilityLabel("Stop the replay")
+                    .accessibilityValue(mirror.replayStopValue)
+                    .accessibilityIdentifier(port.identifier("replay-stop"))
+            }
+        } else if mirror.replayAvailable {
+            Button("Replay best solution") { replay("replay.start") }
+                .accessibilityLabel("Replay your best solution of this level")
+                .accessibilityValue(mirror.replayValue)
+                .accessibilityIdentifier(port.identifier("replay"))
+        }
+    }
+
+    /// Sends a replay control through the presenter (refusals in words and logged), or directly without one
+    /// (feature 547).
+    private func replay(_ control: String) {
+        guard let presenter else {
+            send(control, control == "replay.start" ? [Double(mirror.levelNumber)] : [])
+            return
+        }
+        switch control {
+        case "replay.start": presenter.startReplay(port: port)
+        case "replay.step": presenter.stepReplay(port: port)
+        default: presenter.stopReplay(port: port)
+        }
     }
 
     /// The step of an adjustable element's action (feature 546): +1 for increment, −1 for decrement, nil otherwise.

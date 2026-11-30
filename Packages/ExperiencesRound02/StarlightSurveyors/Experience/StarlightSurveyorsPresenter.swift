@@ -92,8 +92,32 @@
 // `adjustZoom(step:port:)`), planned like any other send. A tier change or a memory warning resets no eased level,
 // feedback log or sound state. The mirror carries the summary element's text
 // (`StarlightSurveyorsFeedbackPlan.summaryText(core:)`), the adjustable controls' values, every control's value in
-// words (clarification Q2) and the sound choice (off by default; saving it is R02-G25-07). Presentation only. Modelled
+// words (clarification Q2) and the sound choice (off by default; saved since R02-G25-07). Presentation only. Modelled
 // on `CrystalQuarryPresenter` (feature 536, T-R02G2406-005).
+//
+// Feature 547 (R02-G25-07) T-R02G2507-006 (FR-R02G2507-004, 007, 008, 009; clarifications Q1, Q3, Q4; research R13,
+// R14): the mirror carries whether the current level has a verified result to replay (`replayAvailable`: the core's
+// `canReplay(level:)` for its level, outside replay), whether a replay runs (`replaying`: the core's mode is
+// `replay(level:)`) and its position (`replayPosition`, the trace actions applied, and `replayLength`, the trace's
+// actions: the core's own counts), read as "Step p of n"; the mode's name is
+// `StarlightSurveyorsFeedbackPlan.modeName(_:)` (campaign, practice, daily or replay), so the panel and the
+// announcements use the same word.
+// `startReplay(port:)`, `stepReplay(port:)` and `stopReplay(port:)` send `replay.start [level]`, `replay.step` and
+// `replay.stop` through ``send(_:_:port:)``, so a refusal (`r02-g25.no-replay`, `r02-g25.replay-end` or
+// `r02-g25.replay`) is shown and announced in the plan's words ("There is no saved solution to replay for this
+// level.", "The replay is over.", "Stop the replay first.") and its bare code kept in `refusalLog` like every other
+// refusal. A replay step adds one record to the same play, so the crystal copy, the feedback and the audition treat it
+// like the action it applies: the commit step's crystallization starts at `noteShown(time:)` as after any won commit
+// (0.5 s after the first frame drawn, at once under Reduce Motion or Reduce Flashing, `crystalAtOnce`). During replay
+// "Hint" shows the no-hint line (the core's `hint(level:)` is nil in replay). The Sound button saves the choice through
+// `settings.sound [1/0]` (`saveSound(on:port:)`, through ``send(_:_:port:)``), and the saved choice (`core.soundOn`)
+// is applied when the experience opens or is restored (the first core taken in) and whenever it changes, replacing
+// R02-G25-06's presenter-held choice (`setSound(on:)` stays as a presentation-only path that saves nothing). The
+// results a restore dropped (`core.reconciliationDropped`) are announced once per presenter (a restore opens the
+// experience with a fresh presenter) as `state` through the feedback route, in the words of
+// ``StarlightSurveyorsPresenter/droppedText(_:)`` ("n saved results could not be checked and were removed.", "1 saved
+// result could not be checked and was removed."). Modelled on `CrystalQuarryPresenter` (feature 537,
+// T-R02G2407-006).
 #if os(iOS)
 import Foundation
 import QuartzCore
@@ -174,17 +198,14 @@ final class StarlightSurveyorsMirror {
         bestStars > 0 ? "Best: \(bestStars) of 3 stars" : "Best: not won yet"
     }
 
-    /// "Mode: campaign", "Mode: practice" or "Mode: daily" (feature 545).
+    /// "Mode: campaign", "Mode: practice", "Mode: daily" or "Mode: replay" (feature 545; replay since feature 547).
     var modeLabel: String { "Mode: " + Self.modeName(mode) }
 
-    /// The mode's name: campaign, practice or daily (feature 545).
+    /// The mode's name: campaign, practice or daily (feature 545), or replay (feature 547); since feature 547
+    /// T-R02G2507-006 the feedback plan's `StarlightSurveyorsFeedbackPlan.modeName(_:)`, so the panel and the
+    /// announcements use the same word.
     nonisolated static func modeName(_ mode: StarlightSurveyorsMode) -> String {
-        switch mode {
-        case .campaign: return "campaign"
-        case .practice: return "practice"
-        case .daily: return "daily"
-        case .replay: return "replay"
-        }
+        StarlightSurveyorsFeedbackPlan.modeName(mode)
     }
 
     /// The picker's line for level `level`: "Level n, band b", with ", s of 3 stars" once it has been won
@@ -371,8 +392,30 @@ final class StarlightSurveyorsMirror {
 
     /// The latest core taken in, for the summary element and the Next level value (feature 546); nil before the first.
     var summaryCore: StarlightSurveyorsExperienceCore?
-    /// Whether the sound is on (feature 546; off by default; presentation only, saving it is R02-G25-07).
+    /// Whether the sound is on (feature 546; off by default; since feature 547 the core's saved choice, `soundOn`).
     var soundOn: Bool = false
+    /// Whether the current level has a verified result with a trace to replay, outside replay (feature 547).
+    var replayAvailable: Bool = false
+    /// Whether a replay is running: the core's mode is `replay(level:)` (feature 547).
+    var replaying: Bool = false
+    /// The trace actions of the running replay applied so far (the core's `replayPosition`; 0 when no replay runs;
+    /// feature 547).
+    var replayPosition: Int = 0
+    /// The actions of the running replay's trace, the commit included (the core's `replayLength`; 0 when no replay
+    /// runs; feature 547).
+    var replayLength: Int = 0
+
+    /// The replay position line and its value (feature 547): "Step p of n".
+    var replayPositionLabel: String { "Step \(replayPosition) of \(replayLength)" }
+
+    /// Step's value (feature 547): "step p of n", the trace actions applied of the trace's.
+    var replayStepValue: String { "step \(replayPosition) of \(replayLength)" }
+
+    /// Stop's value (feature 547): the trace's actions, "n steps" ("1 step" for one).
+    var replayStopValue: String { replayLength == 1 ? "1 step" : "\(replayLength) steps" }
+
+    /// Replay's value (feature 547): "level n", the level whose verified result it replays.
+    var replayValue: String { "level \(levelNumber)" }
 
     /// The summary element's text (feature 546, clarification Q2): `StarlightSurveyorsFeedbackPlan.summaryText(core:)`
     /// of the latest core; empty before the first.
@@ -898,7 +941,8 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     /// the inspection and the orbit are presentation state.
     var gestureActions: Set<String> { ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock"] }
 
-    /// The native controls send every declared control.
+    /// The native controls send every declared control (since feature 547 the panel's Replay, Step, Stop replay and
+    /// Sound send `replay.start`, `replay.step`, `replay.stop` and `settings.sound`).
     var nativeActions: Set<String> { Set(Core.actionIDs) }
 
     /// Routes a canvas touch through the gesture controller with the drawn snapshot, the view size in points and the
@@ -1057,6 +1101,8 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     /// of the play (or of the level or the mode: a fresh opening) hides the hint, so the next press shows level 1.
     private func absorbProgress(_ core: StarlightSurveyorsExperienceCore) {
         let previous: StarlightSurveyorsExperienceCore? = latestCore
+        absorbSaved(core, previous: previous)    // feature 547: the first core and a change of the choice are seen
+        absorbReplay(core)
         if previous?.levelNumber != core.levelNumber { mirror.pickedLevel = core.levelNumber }
         var reopened: Bool = false
         if let previous, previous.levelNumber != core.levelNumber || previous.mode != core.mode { reopened = true }
@@ -1125,9 +1171,15 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     /// search runs once per play in a detached task, never on the main actor or the frame: meanwhile the hint line
     /// reads ``searchingText`` (a press during the search raises the level it will show); the result is shown only
     /// when its generation is still current and its play is the presenter's, and later levels come from the cache.
+    /// During replay (feature 547) no search runs and the line reads ``noHintText``, as the core's `hint(level:)` is
+    /// nil in replay.
     func showHint() {
         guard let core = latestCore else { return }
         let play: StarlightSurveyorsPlay = core.play
+        if case .replay = core.mode {
+            reveal(nil, level: 1, play: play)
+            return
+        }
         let certified: [StarlightSurveyorsMove] = core.certifiedMoves
         let next: Int = hintPlay == play ? min(mirror.hintLevel + 1, 3) : 1
         if let cached = hintCache, cached.play == play {
@@ -1288,8 +1340,9 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         StarlightSurveyorsSoundRecipe.recipe(play: core.play)
     }
 
-    /// Turns the sound on or off (presentation only; never announced); turning it on plays the recipe of the current
-    /// play.
+    /// Turns the sound on or off (presentation only, saves nothing; never announced); turning it on plays the recipe
+    /// of the current play. Since feature 547 the Sound button saves the choice through ``saveSound(on:port:)`` and the
+    /// saved choice is applied by ``absorbSaved(_:previous:)``.
     func setSound(on: Bool) {
         if on, let core = latestCore { sound.offer(Self.recipe(core)) }
         sound.setWanted(on)
@@ -1322,6 +1375,90 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     @discardableResult
     func adjustZoom(step: Int, port: ExperienceActionPort) -> ActionResult {
         send("zoom.step", [Double(step)], port: port)
+    }
+
+    // MARK: Persistence and replay (feature 547, R02-G25-07)
+
+    /// The trigger of the dropped-results announcement in the feedback log (feature 547).
+    static let droppedTrigger: String = "dropped"
+
+    /// Whether the dropped-results announcement was made (once per presenter; feature 547).
+    private(set) var droppedAnnounced: Bool = false
+
+    /// Saves the sound choice through `settings.sound [1]` or `[0]` (feature 547) with ``send(_:_:port:)``, so a
+    /// refusal is worded and logged; the change taken in turns the loop on or off (``absorbSaved(_:previous:)``
+    /// applies `core.soundOn`). Never announced.
+    @discardableResult
+    func saveSound(on: Bool, port: ExperienceActionPort) -> ActionResult {
+        send("settings.sound", [on ? 1 : 0], port: port)
+    }
+
+    /// Starts the replay of the current level's verified result (`replay.start [level]`; refused in words without
+    /// one; during a replay it restarts it; feature 547).
+    @discardableResult
+    func startReplay(port: ExperienceActionPort) -> ActionResult {
+        let level: Int = latestCore?.levelNumber ?? mirror.levelNumber
+        return send("replay.start", [Double(level)], port: port)
+    }
+
+    /// Applies the next action of the running replay (`replay.step`; refused in words after the last, once the play
+    /// has left `playing` or outside replay; feature 547).
+    @discardableResult
+    func stepReplay(port: ExperienceActionPort) -> ActionResult {
+        send("replay.step", [], port: port)
+    }
+
+    /// Stops the running replay and returns to the campaign at that level, or the frontier when it is not open
+    /// (`replay.stop`; refused in words outside replay; feature 547).
+    @discardableResult
+    func stopReplay(port: ExperienceActionPort) -> ActionResult {
+        send("replay.stop", [], port: port)
+    }
+
+    /// The words for `count` saved results a restore could not check and removed (feature 547): "n saved results
+    /// could not be checked and were removed.", "1 saved result could not be checked and was removed."; empty for 0 or
+    /// fewer.
+    static func droppedText(_ count: Int) -> String {
+        if count <= 0 { return "" }
+        if count == 1 { return "1 saved result could not be checked and was removed." }
+        return "\(count) saved results could not be checked and were removed."
+    }
+
+    /// The plan of `count` dropped results (feature 547): kind `state` with ``droppedText(_:)``, no haptic, trigger
+    /// ``droppedTrigger``; `StarlightSurveyorsFeedbackPlan.none` for 0 or fewer.
+    static func droppedPlan(_ count: Int) -> StarlightSurveyorsFeedbackPlan {
+        guard count > 0 else { return StarlightSurveyorsFeedbackPlan.none }
+        return StarlightSurveyorsFeedbackPlan(text: droppedText(count), kind: .state, haptic: nil,
+                                              trigger: droppedTrigger)
+    }
+
+    /// Takes the saved parts of `core` in (feature 547): the saved sound choice when the first core arrives (the
+    /// experience opens or is restored: `previous` is nil) or the choice changes, and the dropped results announced
+    /// once through the feedback route (``droppedPlan(_:)``). `previous` is the core taken in before `core`.
+    private func absorbSaved(_ core: StarlightSurveyorsExperienceCore, previous: StarlightSurveyorsExperienceCore?) {
+        if previous == nil || previous?.soundOn != core.soundOn {
+            // As `setSound(on:)`, with the recipe of this core (`latestCore` is still the previous one).
+            if core.soundOn { sound.offer(Self.recipe(core)) }
+            sound.setWanted(core.soundOn)
+            if mirror.soundOn != core.soundOn { mirror.soundOn = core.soundOn }
+        }
+        if !droppedAnnounced, core.reconciliationDropped > 0 {
+            droppedAnnounced = true
+            route(Self.droppedPlan(core.reconciliationDropped))
+        }
+    }
+
+    /// Takes the replay state of `core` into the mirror (feature 547): Replay is offered for a level with a verified
+    /// result that has a trace, outside replay; during replay the position is the core's trace actions applied of the
+    /// trace's actions.
+    private func absorbReplay(_ core: StarlightSurveyorsExperienceCore) {
+        var replaying: Bool = false
+        if case .replay = core.mode { replaying = true }
+        if mirror.replaying != replaying { mirror.replaying = replaying }
+        let available: Bool = !replaying && core.canReplay(level: core.levelNumber)
+        if mirror.replayAvailable != available { mirror.replayAvailable = available }
+        if mirror.replayPosition != core.replayPosition { mirror.replayPosition = core.replayPosition }
+        if mirror.replayLength != core.replayLength { mirror.replayLength = core.replayLength }
     }
 }
 #endif

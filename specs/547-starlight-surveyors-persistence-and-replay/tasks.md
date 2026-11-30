@@ -144,7 +144,7 @@ R02-G25-06 recorded (features 544, 545, 546).
 
 ## Phase 4: Panel and simulator proof
 
-- [ ] T-R02G2507-006 [US3] Edit
+- [X] T-R02G2507-006 [US3] Edit — Verified 2026-11-30: 2026-11-30: presenter and controls compiled and exercised by the sim-27 run of T-007 (71 tests); identity and accessibility tests edited in place pass
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsPresenter.swift` and
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsControls.swift` (`startReplay(port:)`,
   `stepReplay(port:)`, `stopReplay(port:)`; Replay for a verified solved level, Step and Stop with labels and values,

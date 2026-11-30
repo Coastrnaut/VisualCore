@@ -12,7 +12,9 @@
 // (clarification Q5): thirteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`,
 // `tutorial.dismiss` added), schema 2 and digest v2, and the tutorial line is the Core's step text. Feature 547
 // (R02-G25-07) T-R02G2507-003 (clarification Q5): seventeen declared actions (`replay.start`, `replay.step`,
-// `replay.stop`, `settings.sound` added), schema 3 and digest v3.
+// `replay.stop`, `settings.sound` added), schema 3 and digest v3. Feature 547 (R02-G25-07) T-R02G2507-006: the
+// replay refusal codes (`r02-g25.no-replay`, `r02-g25.replay-end`, `r02-g25.replay`) are named in words too, and the
+// mirror's mode name of a replay is "replay".
 #if os(iOS)
 @testable import StarlightSurveyorsCore
 @testable import StarlightSurveyorsExperience
@@ -194,10 +196,13 @@ import VisualCoreExperienceHost
         }
     }
 
-    /// A refused action's code is named in words with or without the engine's `action.rule.` prefix.
+    /// A refused action's code is named in words with or without the engine's `action.rule.` prefix (the replay codes
+    /// since feature 547).
     @Test func refusalsAreNamedInWords() {
         let codes: [String] = ["r02-g25.stage", "r02-g25.action", "r02-g25.budget",
-                               StarlightSurveyorsExperienceRule.step, StarlightSurveyorsExperienceRule.notWhole]
+                               StarlightSurveyorsExperienceRule.step, StarlightSurveyorsExperienceRule.notWhole,
+                               StarlightSurveyorsExperienceRule.noReplay, StarlightSurveyorsExperienceRule.replayEnd,
+                               StarlightSurveyorsExperienceRule.replay]
         let fallback: String = StarlightSurveyorsMirror.refusalText(code: "unknown")
         for code in codes {
             let bare: String = StarlightSurveyorsMirror.refusalText(code: code)
@@ -207,6 +212,10 @@ import VisualCoreExperienceHost
         }
         #expect(StarlightSurveyorsExperienceRule.notWhole == "r02-g25.not-whole")
         #expect(StarlightSurveyorsExperienceRule.step == "r02-g25.step")
+        #expect(StarlightSurveyorsExperienceRule.noReplay == "r02-g25.no-replay")
+        #expect(StarlightSurveyorsExperienceRule.replayEnd == "r02-g25.replay-end")
+        #expect(StarlightSurveyorsExperienceRule.replay == "r02-g25.replay")
+        #expect(StarlightSurveyorsMirror.modeName(.replay(level: 7)) == "replay")
     }
 }
 #endif

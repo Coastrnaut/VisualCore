@@ -33,6 +33,11 @@
 // and auditions) and eased levels at every step; a memory warning and a tier change mid-fade and mid-crystallization
 // reset no eased level, crystal start, feedback log or sound state. Explicit timestamps, synthetic data, explicit
 // types, plain loops, no sleep, no wall-clock assertion; each test well under 10 s.
+// Feature 547 (R02-G25-07) T-R02G2507-006: the control list gains Replay, Step, Stop replay and the replay position
+// (identifiers `replay`, `replay-step`, `replay-stop`, `replay-position`); the Sound button's source now saves the
+// choice (`saveSound(on: !mirror.soundOn)`, sending `settings.sound`) and the mirror's choice is the state's
+// `soundOn`, applied at the first core taken in; `setSound(on:)`, which these tests drive, stays the presenter's
+// presentation-only path.
 #if os(iOS)
 import CoreGraphics
 @testable import StarlightSurveyorsCore
@@ -193,6 +198,7 @@ enum StarlightSurveyorsA11y {
         "zoom-plus", "zoom", "lock", "unlock", "commit", "undo", "redo", "next-level", "inspect-next-star",
         "inspect-next-lens", "inspect-checkpoint", "inspect-gimbal-\\(name)", "inspect-none", "reset-view", "hint",
         "dismiss-tutorial", "campaign", "daily", "practice", "level-minus", "level-plus", "play-level", "level-picked",
+        "replay", "replay-step", "replay-stop", "replay-position",
     ]
     /// The adjustable elements (increment and decrement) and the value each reads, as written in the source.
     nonisolated static let adjustables: [(name: String, value: String)] = [
@@ -508,13 +514,16 @@ enum StarlightSurveyorsA11y {
         #expect(!source.contains("Toggle("), "the Sound choice is a Button")
         let sound: Substring? = Access.modifierRun("sound", in: source)
         #expect(sound?.contains("mirror.soundOn ? \"on\" : \"off\"") == true, "Sound reads on or off")
+        // Since feature 547 (R02-G25-07) T-R02G2507-006 the button saves the choice through `settings.sound`.
+        #expect(sound?.contains("saveSound(on: !mirror.soundOn)") == true, "the button saves the sound choice")
         let summary: Substring? = Access.modifierRun("summary", in: source)
         #expect(summary?.contains(".accessibilityValue(mirror.summary)") == true, "the summary reads the plan's words")
         #expect(summary?.contains(".accessibilityLabel(\"Observatory\")") == true, "the summary is the Observatory")
         #expect(StarlightSurveyorsControls.readableWidth == 520)
         let names: [String] = StarlightSurveyorsControls.identifierNames
         #expect(Set(names).count == names.count, "every identifier name is listed once")
-        for name in ["gimbal-x", "gimbal-y", "gimbal-z", "zoom", "summary", "sound"] {
+        for name in ["gimbal-x", "gimbal-y", "gimbal-z", "zoom", "summary", "sound", "replay", "replay-step",
+                     "replay-stop", "replay-position"] {
             #expect(names.contains(name), "\(name) is listed")
         }
     }
@@ -551,7 +560,8 @@ enum StarlightSurveyorsA11y {
         #expect(presenter.summaryText == summary)
         #expect(mirror.summary.hasSuffix(" Level 1, band 1."), "\(mirror.summary)")
         #expect(presenter.feedbackLog.isEmpty, "describing the opening plans nothing")
-        #expect(!mirror.soundOn, "the Sound choice is off by default")
+        #expect(!core.soundOn, "the saved sound choice is off by default (feature 547)")
+        #expect(!mirror.soundOn, "the Sound choice reads the state's choice: off by default")
         #expect(!presenter.sound.wanted)
         for entry in Access.refusalSentences {
             let plan: Plan = Plan.refused(code: entry.code)
@@ -1044,7 +1054,8 @@ enum StarlightSurveyorsA11y {
         presenter.sound = factory.sound(AmbientLoopRecipe.gentle)
         let opening: Core = try Core.opening(number: 1)
         _ = presenter.describe(opening)
-        #expect(!presenter.mirror.soundOn, "the sound is off by default")
+        #expect(!opening.soundOn, "the saved choice is off by default (feature 547)")
+        #expect(!presenter.mirror.soundOn, "the sound is off by default: the state's choice is applied")
         #expect(!presenter.sound.wanted)
         #expect(presenter.sound.recipe == StarlightSurveyorsSoundRecipe.recipe(play: opening.play))
         presenter.controlsAppeared()
