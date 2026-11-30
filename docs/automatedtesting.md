@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G25-04: Starlight Surveyors gameplay spatial interaction).
+Last updated: 2026-11-29 (R02-G25-05: Starlight Surveyors progression and player teaching).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,15 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Starlight Surveyors progression and player teaching** (R02-G25-05, 2026-11-29). Host: in the `StarlightSurveyors`
+  filter, the hints (12: every band's openings follow the witness, 200 seeded reachable states get a hint the kernel
+  accepts or a stuck text an independent brute force confirms, 500 seeded failures of all five causes explained), the
+  progress (19: tutorial steps, stars, modes, every daily level 2026 … 2036 against an independent day count, JSON)
+  and the progression core (14: the five new controls and refusals, practice budget 24, the schema-1 migration of all
+  100 levels in 10 groups). Simulator: `StarlightSurveyorsExperienceTests` gains 12 teaching tests (54 in all).
+  Lessons: glare is reachable on only two catalog levels (36 and 41) and depth within the campaign budget on 48, so the
+  failure tests aim at those levels or use the practice budget; `level.next` from an unwon level is now refused, so a
+  presentation-reset test wins its level first.
 - **Starlight Surveyors gameplay spatial interaction** (R02-G25-04, 2026-11-29). Host: in the `StarlightSurveyors`
   filter, the orbit and preview tests (11: orbit × aspect cameras within the margin, 200 previews equal the kernel's
   copy-apply, digest unchanged by presentation state), the picker with the sweep and pinch readers (9: 500 seeded picks

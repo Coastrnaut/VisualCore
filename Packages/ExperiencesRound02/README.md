@@ -1190,5 +1190,7 @@ Feature 543 (R02-G25-03) adds the hero renderer: the adapter, scene snapshot, in
 reference, GLSL programs, three quality tiers, the iOS experience `StarlightSurveyorsExperience` (presenter,
 instrument scene, panel) and the candidate registration in the one app. Feature 544 (R02-G25-04) adds the touch
 controls: an analytic picker, gimbal-ring sweeps with ghost rings, pinch and dial zoom, pip locks, inspection, a
-bounded view orbit and the presenter wiring.
+bounded view orbit and the presenter wiring. Feature 545 (R02-G25-05) adds teaching and progression: a four-step
+tutorial, hints from the certified plan or a bounded search, failure explanations, stars, campaign, daily and
+practice modes, a level picker and snapshot schema 2.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

@@ -111,3 +111,23 @@ player locks.
   level, the Inspect buttons, Inspect: none, Reset view), and all 100 certified levels are won through it. Preview,
   grab, inspection and orbit are presentation state, never in the digest; the snapshot schema stays 1. Refusals are
   logged with their reason code and the level number (at most 64).
+
+## Progression and player teaching (feature 545, R02-G25-05)
+
+- **Tutorial.** Levels 1 … 3 teach in four steps, `aim`, `lock`, `commit` and `done`, advanced only by accepted turns,
+  zooms and locks (unlock, undo and redo never move it; it never moves back); "Dismiss tutorial" ends it at once.
+- **Hints.** On the certified plan's way the hint is the next witness move; when a locked checkpoint already fails it
+  is the stuck text; otherwise a breadth-first search over (pose, locks) within min(actions left, 8) turns and zooms,
+  bounded at 15,000 settled states (the catalog's worst case is 13,685), finds a winning plan. "Hint" raises the level
+  of detail 1 → 2 → 3 (kind, which, exact step); any play change resets it. The presenter runs the search off the main
+  actor with a generation counter, so a stale search never owns the hint.
+- **Failures.** A failed commit is explained with the kernel's own failure description, then "Undo the last action or
+  retry the level."
+- **Goals and modes.** Stars count every turn and zoom record (undone ones included): 3 at most the certified length,
+  2 at most that + 2, else 1. Campaign opens the next level on a win (no wrap after 100); Daily plays level
+  (days from 2026-01-01 × 9) mod 100 + 1 of the local date without opening anything; Practice raises the budget to 24
+  and records nothing. The panel adds the band, the goal, the best stars, the mode buttons and a level picker over the
+  open levels.
+- **Versioning.** Snapshot schema 2 (`{level, mode, progress, records, tutorial}`) with a migration from schema 1; the
+  digest domain becomes `r02-g25.starlight-surveyors.v2`; new refusals `r02-g25.locked` and `r02-g25.date`; 13 declared
+  controls.

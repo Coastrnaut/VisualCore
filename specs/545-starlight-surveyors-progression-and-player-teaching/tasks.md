@@ -151,7 +151,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2505-006 Docs: `docs/architecture/starlight-surveyors.md` (teaching and progression),
+- [X] T-R02G2505-006 Docs: `docs/architecture/starlight-surveyors.md` (teaching and progression), — Verified 2026-11-29: 2026-11-29: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-05.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the filters of the baselines; Starlight Surveyors in chunk 1)
 - [ ] T-R02G2505-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
