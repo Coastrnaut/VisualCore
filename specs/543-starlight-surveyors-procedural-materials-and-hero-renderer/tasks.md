@@ -151,3 +151,11 @@ manifest, registration, docs) stay with the lead; one writer per file. MVP: Stor
 003, 004; FR-003 → 002, 003, 005; FR-004 → 002, 005; FR-005 → 002; FR-006 → 003, 005; FR-007 → 005; FR-008 → 006;
 FR-009 → 006 … 011; FR-010 → 003, 004, 005; FR-011 → 002; SC-001 → 005; SC-002 → 002, 005; SC-003 → 003, 004;
 SC-004 → 006; SC-005 → 007 … 011; SC-006 → 002; SC-007 → 012.
+
+## Phase 6: Convergence
+
+- [X] T-R02G2503-014 List in `specs/543-starlight-surveyors-procedural-materials-and-hero-renderer/contracts/api.md`, — Verified 2026-11-29: Verified 2026-11-29: contracts/api.md lists every public name beyond the contract with its reason (a scripted comparison of the public declarations of Core/Presentation/*.swift and Experience/*.swift against the contract text found no other); validate_docs PASS
+  grouped by type and each group with its reason, the public names the implementation added beyond the contract (the
+  acceptance-table members of `StarlightSurveyorsExperienceCore`, the layout, size and colour constants of
+  `StarlightSurveyorsSceneGeometry` and its palette, the shader constant names and the panel's identifiers) per plan:
+  contract rule (partial)

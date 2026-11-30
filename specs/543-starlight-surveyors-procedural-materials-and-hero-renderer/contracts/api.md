@@ -115,3 +115,38 @@ into the registration's content facts at implementation.
   `project(_:camera:)` and the backdrop helpers: the scene, the fallback renderer and the frame checks use them.
 - `StarlightSurveyorsShaders`' instrument, sprite and glow uniform lists, palette constants, tuning constants,
   `StarlightSurveyorsShaderMaterial` and `glowGain(gain:limit:)`: the scene and the shader-source tests use them.
+
+## Names added beyond the contract (convergence, T-R02G2503-014)
+
+- `StarlightSurveyorsExperienceCore`'s conformance members to the shared experience-core protocol
+  (`StarlightSurveyorsExperienceCore.swift`): `controls`, `migrations`, `outcome`, `prepare`, `restore`,
+  `snapshotPayload`, `writeDigest`; the host calls them.
+- `StarlightSurveyorsExperienceCore`'s scenario and acceptance-table statics and `AcceptanceFamily`
+  (`StarlightSurveyorsScenarios.swift`): `AcceptanceFamily`, `acceptanceAreas`, `acceptanceCommand`,
+  `acceptanceCommands`, `acceptanceConditions`, `acceptanceEntries`, `acceptanceFamily`, `acceptanceFamilySize`,
+  `acceptanceIllegal`, `acceptanceLevel`, `acceptanceLevels`, `acceptanceName`, `acceptanceRowID`, `acceptanceRows`,
+  `acceptanceScenarios`, `acceptanceTitle`, `certifiedActions`, `commitFailsEntries`, `completionEntries`,
+  `expectedDigest`, `fixtures`, `heroEntries`, `inputActions`, `inputEntries`, `manifest`, `manifestRound`,
+  `manifestSeed`, `nextLevel`, `played`, `playthroughEntries`, `playthroughLevels`, `probeAction`, `rejectionEntries`,
+  `secondAction`, `seed`, `undoRedoEntries`, `winningEntries`; the scenario manifest, the acceptance rows and their
+  tests use them.
+- `StarlightSurveyorsSceneGeometry`'s backdrop, bezel, particle and fit constants and `StarlightSurveyorsElement`'s
+  initializer and predicates (`StarlightSurveyorsSceneGeometry.swift`): `backdropAspects`, `backdropCentre`,
+  `backdropColour`, `backdropDistance`, `backdropHalf`, `backdropHeight`, `bezelMiddle`, `dustHalf`, `fitMargin`,
+  `isHiddenByPlate`, `isInstrument`, `isSprite`, `item`, `mesh`, `sparkleHalf`; the scene, the fallback and the frame
+  checks use them.
+- the palette colours of `StarlightSurveyorsPalette` (`StarlightSurveyorsSceneSnapshot.swift`): `actionsLit`,
+  `actionsUnlit`, `brightHalo`, `broken`, `gaugePlate`, `gold`, `goldDeep`, `goldHighlight`, `inkHigh`, `inkLow`,
+  `lensHeld`, `lensRing`, `pearl`, `pearlRay`, `plateRim`, `skyProjection`, `stardust`, `tick`, `zoomLit`, `zoomUnlit`;
+  the geometry, the generated shader palette and the colour tests use them.
+- `StarlightSurveyorsShaders`' uniform names, attribute list, palette and tuning constants and `wonLight`
+  (`StarlightSurveyorsShaders.swift`): `attributes`, `backdropColour`, `blazeMax`, `blazed`, `brokenOffset`,
+  `chevronHalf`, `constantName`, `constellationDim`, `crossArm`, `crystalUniform`, `dashDuty`, `detailUniform`,
+  `diamondBand`, `dotRadius`, `dotSpacing`, `dustAlpha`, `dustDrift`, `dustRate`, `facetShade`, `ghostDots`, `glowCore`,
+  `glowGainUniform`, `glowLimitUniform`, `glowUniforms`, `glowWeight`, `goldColour`, `haloInner`, `highlightPower`,
+  `highlightStrength`, `instrumentUniforms`, `lensDashLit`, `lensDashes`, `lightDirection`, `markFeather`,
+  `maxGlowGain`, `maxMaterial`, `maxUniformVec`, `motionUniform`, `mvpUniform`, `paletteConstants`, `pulsePeriod`,
+  `pulseRate`, `pulseStrength`, `pulseWidth`, `rayLevel`, `rayPlaying`, `rayWidth`, `ringHalf`, `ringRadiance`,
+  `sparkleArm`, `sparkleRate`, `spriteUniforms`, `starCore`, `starVolume`, `timeUniform`, `timeWrap`, `twinkleRate`,
+  `uniformNames`, `valueScale`, `versionLine`, `wonLight`, `wonUniform`; the instrument scene binds them and the
+  shader-source tests check them.
