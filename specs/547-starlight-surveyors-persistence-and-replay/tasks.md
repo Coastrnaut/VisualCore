@@ -120,7 +120,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsFeedbackPlanTests.swift` (added cases
   only: the three codes, the replay step, replay start and stop, a replayed win);
   `StarlightSurveyorsGestureControllerTests.swift` is not edited (both sides derived); lead; `--name host-3`
-- [ ] T-R02G2507-004 [P] [US1] [US2] Create
+- [X] T-R02G2507-004 [P] [US1] [US2] Create — Verified 2026-11-30: 2026-11-30: host-4 exit=0 (.autonomy/migration/checks/R02-G25-07.host-4.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsPersistenceTests.swift` (agent C, against
   `specs/547-starlight-surveyors-persistence-and-replay/contracts/api.md`: 500 seeded reachable states round-trip with
   equal digests, the sound choice on and off included and never digested; schema 1 and schema 2 payloads of 100 + 100
