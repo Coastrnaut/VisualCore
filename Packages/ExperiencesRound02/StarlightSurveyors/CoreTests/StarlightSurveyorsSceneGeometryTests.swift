@@ -12,6 +12,13 @@
 // agreeing with the kernel's verdict; the camera holding the box with a margin of at least 5 % for aspects 0.4 … 2.5
 // and a zero-size view handled; tiers differing only in rings, tubes, sparkle, stardust and glow; each failure marked
 // on a failed play only; the fallback and the glow. Explicit types, plain loops, short runs, no wall-clock asserts.
+//
+// Feature 546 (R02-G25-06) T-R02G2506-004 (FR-R02G2506-004; clarification Q3; research R6) adds: nil shell levels give
+// today's glow mesh bit for bit (as do levels of 1, or above 1, for today's shells and keys the layout cannot place);
+// fractional levels scale every shell factor 1 − (k − 1) / shells; a level of 0 leaves a shell out and a fading shell
+// whose element the layout can place is drawn; `glowKeys(_:)` lists the glow items in drawing order, each key on its
+// own element (a designated star at its own pair's plate point), and stays on its element under a turn that moves the
+// drawn stars' places in the list (seed 2_556, level 57, and the extreme level).
 import Foundation
 import Testing
 import VisualCoreMath
@@ -885,5 +892,168 @@ import VisualCoreSimulation
             if element.kind == .glow { seenGlow = true } else { #expect(!seenGlow) }
             #expect(Self.inBox(element.centre) || element.kind == .backdrop)
         }
+    }
+
+    // MARK: Glow shells (feature 546)
+
+    /// The certified plays of the feature seed's level (2_556 → 57): the opening, every step of its certified plan and
+    /// the won commit.
+    static func seedPlays() throws -> [StarlightSurveyorsPlay] {
+        let core: Int = StarlightSurveyorsExperienceCore.levelNumber(forSeed: 2_556)
+        let generated: StarlightSurveyorsGeneratedLevel = try StarlightSurveyorsExperienceCore.generated(number: core)
+        var play: StarlightSurveyorsPlay = try StarlightSurveyorsExperienceCore.freshPlay(of: generated.level)
+        var result: [StarlightSurveyorsPlay] = [play]
+        for action in generated.solution.actions {
+            try play.apply(action, expecting: play.fingerprint)
+            result.append(play)
+        }
+        return result
+    }
+
+    /// The snapshots the shell tests draw: the seed level's plays and the extreme snapshots.
+    static func shellSnapshots() throws -> [Snapshot] {
+        var result: [Snapshot] = []
+        for play in try seedPlays() { result.append(snapshot(play, f: play.stage == .won ? 1 : 0)) }
+        result += try extremes()
+        return result
+    }
+
+    @Test func nilShellLevelsGiveTodaysMeshAndFractionalLevelsScaleTheFactor() throws {
+        let snapshots: [Snapshot] = try Self.shellSnapshots()
+        var sawFading: Bool = false
+        for (index, snapshot) in snapshots.enumerated() {
+            let keys: [StarlightSurveyorsShellKey] = G.glowKeys(snapshot)
+            var ones: [StarlightSurveyorsShellKey: Double] = [:]
+            var halves: [StarlightSurveyorsShellKey: Double] = [:]
+            var above: [StarlightSurveyorsShellKey: Double] = [:]
+            for key in keys {
+                ones[key] = 1
+                halves[key] = 0.5
+                above[key] = 7
+            }
+            var foreign: [StarlightSurveyorsShellKey: Double] = ones
+            foreign[.heldLens(99)] = 0.5
+            foreign[.designatedStar(checkpoint: 9, star: 99)] = 0.5
+            for tier in Tier.all {
+                let label: String = "snapshot \(index), \(tier.name)"
+                let today: Mesh = G.glow(snapshot, tier: tier)
+                #expect(G.glow(snapshot, tier: tier, shells: nil) == today, "\(label)")
+                #expect(G.glowPart(snapshot, tier: tier, shells: nil) == G.glowPart(snapshot, tier: tier), "\(label)")
+                #expect(G.glow(snapshot, tier: tier, shells: ones) == today, "\(label)")
+                #expect(G.glow(snapshot, tier: tier, shells: above) == today, "\(label): levels clamp to 1")
+                #expect(G.glow(snapshot, tier: tier, shells: foreign) == today, "\(label): unplaceable keys ignored")
+                // Fractional levels scale every shell factor and change nothing else.
+                let half: Mesh = G.glow(snapshot, tier: tier, shells: halves)
+                #expect(half.positions == today.positions && half.normals == today.normals, "\(label)")
+                #expect(half.indices == today.indices && half.uvs.count == today.uvs.count, "\(label)")
+                for k in today.uvs.indices where k < half.uvs.count {
+                    #expect(abs(Double(half.uvs[k].x) - Double(today.uvs[k].x) * 0.5) < 1e-6, "\(label) vertex \(k)")
+                    #expect(half.uvs[k].y == today.uvs[k].y, "\(label) vertex \(k)")
+                }
+                #expect(Self.badGlowVertices(half) == 0, "\(label)")
+                guard tier.glowShells > 0, let first = keys.first else { continue }
+                // The shell factors of one ring: 1 − (k − 1) / shells, each halved.
+                var factors: Set<Double> = []
+                for uv in half.uvs { factors.insert((Double(uv.x) * 1e5).rounded() / 1e5) }
+                var expected: Set<Double> = []
+                for k in 1...tier.glowShells {
+                    let ring: Double = 1 - Double(k - 1) / Double(tier.glowShells)
+                    expected.insert((ring * 0.5 * 1e5).rounded() / 1e5)
+                }
+                #expect(factors.isSubset(of: expected), "\(label)")
+                // A level of 0 leaves the shell out.
+                var dropped: [StarlightSurveyorsShellKey: Double] = ones
+                dropped[first] = 0
+                #expect(G.glow(snapshot, tier: tier, shells: dropped).positions.count < today.positions.count,
+                        "\(label)")
+                // A shell fading out is drawn where the layout can place it: a lens of the level not held now.
+                for lens in snapshot.level.lenses.indices where !snapshot.isHeld(lens: lens) {
+                    var fading: [StarlightSurveyorsShellKey: Double] = ones
+                    fading[.heldLens(lens)] = 0.5
+                    let mesh: Mesh = G.glow(snapshot, tier: tier, shells: fading)
+                    #expect(mesh.positions.count > today.positions.count, "\(label) lens \(lens)")
+                    #expect(Self.badGlowVertices(mesh) == 0, "\(label) lens \(lens)")
+                    sawFading = true
+                    break
+                }
+            }
+        }
+        #expect(sawFading)
+    }
+
+    /// The plate point of the drawn pair of `checkpoint` and `star` in `snapshot`, from the kernel's (u, v); nil when
+    /// the snapshot draws no such pair inside the viewport.
+    static func platePoint(_ snapshot: Snapshot, checkpoint: Int, star: Int) -> SIMD3<Double>? {
+        for pair in snapshot.drawnPairs where pair.checkpoint == checkpoint && pair.star == star {
+            guard pair.projected, pair.insideViewport, let u = pair.u, let v = pair.v else { return nil }
+            return G.platePoint(u: u, v: v)
+        }
+        return nil
+    }
+
+    /// Checks that every designated-star key of `snapshot`'s glow items lies at its own pair's plate point and that
+    /// the keys are the glow items' in drawing order, as many as the painter's glow elements.
+    static func expectKeysOnTheirElements(_ snapshot: Snapshot, _ label: String) {
+        let keys: [StarlightSurveyorsShellKey] = G.glowKeys(snapshot)
+        let items: [G.GlowItem] = G.glowItems(G.Layout(snapshot))
+        #expect(keys.count == items.count, "\(label)")
+        var glows: Int = 0
+        for element in G.paintOrder(snapshot) where element.kind == .glow { glows += 1 }
+        #expect(keys.count == glows, "\(label)")
+        for (index, item) in items.enumerated() where index < keys.count {
+            #expect(item.key == keys[index], "\(label) item \(index)")
+            switch item.key {
+            case let .designatedStar(checkpoint, star):
+                #expect(item.kind == .designatedStar, "\(label) item \(index)")
+                guard let p = platePoint(snapshot, checkpoint: checkpoint, star: star) else {
+                    Issue.record("\(label): item \(index) has no drawn pair")
+                    continue
+                }
+                #expect(item.centre.x == p.x && item.centre.z == p.z, "\(label) item \(index)")
+            case .heldLens(let lens):
+                #expect(item.kind == .lensHeld && snapshot.isHeld(lens: lens), "\(label) item \(index)")
+            case .rayTube:
+                #expect(item.kind == .rayTube, "\(label) item \(index)")
+            case .constellationLine:
+                #expect(item.kind == .constellation && snapshot.isWon, "\(label) item \(index)")
+            }
+        }
+    }
+
+    @Test func glowKeysFollowTheDrawingOrderAndStayOnTheirElementsUnderATurn() throws {
+        let snapshots: [Snapshot] = try Self.shellSnapshots()
+        for (index, snapshot) in snapshots.enumerated() {
+            Self.expectKeysOnTheirElements(snapshot, "snapshot \(index)")
+        }
+        // A turn that moves a kept star's place in the list (another star enters or leaves the viewport before it):
+        // every key both snapshots list stays on its own element, in the same relative order.
+        var shifted: Int = 0
+        let plays: [StarlightSurveyorsPlay] = try Self.seedPlays()
+        for play in plays where play.stage == .playing {
+            var steps: [StarlightSurveyorsAction] = [.zoom(.down), .zoom(.up)]
+            for axis in StarlightSurveyorsAxis.allCases {
+                steps.append(.turn(axis, .down))
+                steps.append(.turn(axis, .up))
+            }
+            for step in steps {
+                var moved: StarlightSurveyorsPlay = play
+                guard (try? moved.apply(step, expecting: moved.fingerprint)) != nil else { continue }
+                let a: Snapshot = Self.snapshot(play, f: 0)
+                let b: Snapshot = Self.snapshot(moved, f: 0)
+                let before: [StarlightSurveyorsShellKey] = G.glowKeys(a)
+                let after: [StarlightSurveyorsShellKey] = G.glowKeys(b)
+                Self.expectKeysOnTheirElements(b, "\(step)")
+                var sharedBefore: [StarlightSurveyorsShellKey] = []
+                for key in before where after.contains(key) { sharedBefore.append(key) }
+                var sharedAfter: [StarlightSurveyorsShellKey] = []
+                for key in after where before.contains(key) { sharedAfter.append(key) }
+                #expect(sharedBefore == sharedAfter, "\(step): the kept keys keep their order")
+                for key in sharedBefore {
+                    guard let i = before.firstIndex(of: key), let j = after.firstIndex(of: key) else { continue }
+                    if i != j { shifted += 1 }
+                }
+            }
+        }
+        #expect(shifted > 0, "some turn moves a kept shell's place in the list")
     }
 }

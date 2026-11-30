@@ -82,7 +82,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
   practice; level and mode changes with and without the tutorial; glare clauses and the tail with every checkpoint
   locked; 200 seeded scripts (8 × 25, seed 2_556) compared with a restated plan; the outcome rule at 0.49 s and 0.5 s;
   the adjustables' values; the summary; equal inputs give equal plans); agent B; `--name host-2`
-- [ ] T-R02G2506-004 [P] [US2] [US3] [US4] Create
+- [X] T-R02G2506-004 [P] [US2] [US3] [US4] Create — Verified 2026-11-29: 2026-11-29: host-3 exit=0 (.autonomy/migration/checks/R02-G25-06.host-3.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsLights.swift` (per
   contracts/api.md and the data model: "glow 0.7 playing, 1 won, 0.35 failed (stage `failed`, or `result` with a
   failure); won 1 once won, else 0; a shell 1 while `glowItems` lists its element (every drawn designated star inside

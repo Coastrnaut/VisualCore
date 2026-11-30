@@ -91,6 +91,15 @@
 //     named in words by the presenter).
 // Without a preview, a grabbed ring and an inspection, at the authored orbit, every mesh is R02-G25-03's; the element
 // list of ``paintOrder(_:)`` never changes with the presentation state.
+//
+// Feature 546 (R02-G25-06) T-R02G2506-004 (FR-R02G2506-004; clarification Q3; research R5, R6): every glow item
+// carries its `StarlightSurveyorsShellKey` — `designatedStar(checkpoint:star:)` and `rayTube(checkpoint:star:)` from
+// the drawn pair's checkpoint and star, `heldLens(_:)` from the lens index and `constellationLine(checkpoint:line:)`
+// from the line's index in `constellationLines(checkpoint:)` — listed in drawing order by ``glowKeys(_:)``; `glow` and
+// `glowPart` take optional shell levels, the presenter's eased `StarlightSurveyorsLights.shells`: each shell's a_uv.x
+// is its ring factor 1 − (k − 1) / shells times its level, a shell fading out keeps being drawn where the snapshot can
+// still place its element (a lens of the level, a constellation line or ray tube the layout draws) until its level
+// reaches 0, and nil levels give today's mesh bit for bit. Positions, sides, widths and colours are unchanged.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -1171,7 +1180,8 @@ public enum StarlightSurveyorsSceneGeometry {
         return list
     }
 
-    /// A glowing element: its kind, centre, ends, base radius or half width, and its shape.
+    /// A glowing element: its kind, centre, ends, base radius or half width, its shape and its shell key (feature
+    /// 546).
     struct GlowItem {
         /// The glow kind.
         let kind: StarlightSurveyorsGlowKind
@@ -1185,35 +1195,116 @@ public enum StarlightSurveyorsSceneGeometry {
         let radius: Double
         /// 0 an annulus around a star, 1 a band along a lens ring, 2 a band along a line.
         let shape: Int
+        /// The key of the item's eased level (feature 546).
+        let key: StarlightSurveyorsShellKey
     }
 
     /// The glowing elements: every drawn designated star inside the viewport (annuli from 0.035), every held lens
     /// (bands along the ring), every ray tube (bands along the tube's centre line, facing the eye) and, after a won
-    /// commit, every constellation line (bands in the plane y = −0.006).
+    /// commit, every constellation line (bands in the plane y = −0.006). Exactly the candidates of
+    /// ``glowCandidates(_:)`` that glow, in their order.
     static func glowItems(_ layout: Layout) -> [GlowItem] {
         var items: [GlowItem] = []
+        for candidate in glowCandidates(layout) where candidate.glows { items.append(candidate.item) }
+        return items
+    }
+
+    /// Every glow item the layout can place, with whether it glows today (feature 546), in drawing order: every drawn
+    /// designated star inside the viewport (glowing), every lens of the level (glowing while held), every
+    /// constellation line the instrument mesh draws (checkpoint by ``Layout/lineCheckpoints``, then by its index in
+    /// `constellationLines(checkpoint:)`; glowing after a won commit), then every drawn pair's ray tube (glowing).
+    /// The glowing ones, in this order, are today's ``glowItems(_:)`` with today's centres, ends and radii; the
+    /// others are where a shell fading out is drawn.
+    static func glowCandidates(_ layout: Layout) -> [(item: GlowItem, glows: Bool)] {
+        let snapshot: Snapshot = layout.snapshot
+        let level: StarlightSurveyorsLevel = snapshot.level
+        var result: [(item: GlowItem, glows: Bool)] = []
         for pair in layout.drawn {
             guard let p = layout.platePointInside(pair) else { continue }
             let c: SIMD3<Double> = SIMD3(p.x, glowY, p.z)
-            items.append(GlowItem(kind: .designatedStar, centre: c, from: c, to: c, radius: designatedHalf, shape: 0))
+            let key: StarlightSurveyorsShellKey = .designatedStar(checkpoint: pair.checkpoint, star: pair.star)
+            result.append((GlowItem(kind: .designatedStar, centre: c, from: c, to: c, radius: designatedHalf,
+                                    shape: 0, key: key), true))
         }
-        for (index, lens) in layout.snapshot.level.lenses.enumerated() where layout.held[index] {
+        for (index, lens) in level.lenses.enumerated() {
             let c: SIMD3<Double> = lensCentre(lens)
             let g: SIMD3<Double> = SIMD3(c.x, glowY, c.z)
-            items.append(GlowItem(kind: .lensHeld, centre: g, from: g, to: g, radius: lensRadius(lens), shape: 1))
+            result.append((GlowItem(kind: .lensHeld, centre: g, from: g, to: g, radius: lensRadius(lens), shape: 1,
+                                    key: .heldLens(index)), layout.held[index]))
         }
-        for piece in instrumentPieces(layout) {
-            if piece.element.kind == .rayTube {
-                items.append(GlowItem(kind: .rayTube, centre: piece.element.centre, from: piece.from, to: piece.to,
-                                      radius: rayTube, shape: 2))
-            } else if piece.element.kind == .constellation && layout.won {
-                let a: SIMD3<Double> = SIMD3(piece.from.x, glowY, piece.from.z)
-                let b: SIMD3<Double> = SIMD3(piece.to.x, glowY, piece.to.z)
-                items.append(GlowItem(kind: .constellation, centre: (a + b) / 2, from: a, to: b,
-                                      radius: wonWidth / 2, shape: 2))
+        for checkpoint in layout.lineCheckpoints {
+            let pairs: [Pair] = layout.pairs(checkpoint: checkpoint)
+            for (index, line) in snapshot.constellationLines(checkpoint: checkpoint).enumerated() {
+                guard pairs.indices.contains(line.0), pairs.indices.contains(line.1) else { continue }
+                guard let p = layout.platePointInside(pairs[line.0]),
+                      let q = layout.platePointInside(pairs[line.1]) else { continue }
+                let a: SIMD3<Double> = SIMD3(p.x, glowY, p.z)
+                let b: SIMD3<Double> = SIMD3(q.x, glowY, q.z)
+                let key: StarlightSurveyorsShellKey = .constellationLine(checkpoint: checkpoint, line: index)
+                result.append((GlowItem(kind: .constellation, centre: (a + b) / 2, from: a, to: b,
+                                        radius: wonWidth / 2, shape: 2, key: key), layout.won))
             }
         }
-        return items
+        for pair in layout.drawn {
+            guard let end = layout.tubeEnd(pair), level.stars.indices.contains(pair.star) else { continue }
+            let start: SIMD3<Double> = anchor(level.stars[pair.star])
+            let key: StarlightSurveyorsShellKey = .rayTube(checkpoint: pair.checkpoint, star: pair.star)
+            result.append((GlowItem(kind: .rayTube, centre: (start + end) / 2, from: start, to: end, radius: rayTube,
+                                    shape: 2, key: key), true))
+        }
+        return result
+    }
+
+    /// The shell key of every glowing element of `snapshot` (``glowItems(_:)``) in drawing order (feature 546): the
+    /// drawn designated stars inside the viewport, the held lenses, after a won commit the constellation lines, then
+    /// the drawn pairs' ray tubes. Exactly the shells ``glow(_:tier:shells:)`` draws with nil levels, and the shells
+    /// `StarlightSurveyorsLights` targets at 1. Keyed by element, so a turn that reorders the drawn stars keeps each
+    /// key on its element.
+    public static func glowKeys(_ snapshot: StarlightSurveyorsSceneSnapshot) -> [StarlightSurveyorsShellKey] {
+        var keys: [StarlightSurveyorsShellKey] = []
+        for item in glowItems(Layout(snapshot)) { keys.append(item.key) }
+        return keys
+    }
+
+    /// The glow items drawn with `levels` (feature 546), each with its level 0 … 1: today's glowing elements in
+    /// ``glowItems(_:)`` order at their level (``shellLevel(_:today:_:)``: their entry in `levels`, else 1), then the
+    /// fading shells — keys `levels` holds whose element does not glow today — that the layout can place
+    /// (``glowCandidates(_:)``), in candidate order, at their entry's level; a shell at level 0 or below is left out
+    /// and a key the layout cannot place is ignored. Nil `levels` gives today's items, each at level 1.
+    static func shellItems(_ layout: Layout, _ levels: [StarlightSurveyorsShellKey: Double]?)
+        -> [(item: GlowItem, level: Double)] {
+        let candidates: [(item: GlowItem, glows: Bool)] = glowCandidates(layout)
+        var result: [(item: GlowItem, level: Double)] = []
+        var today: Set<StarlightSurveyorsShellKey> = []
+        for candidate in candidates where candidate.glows {
+            today.insert(candidate.item.key)
+            let level: Double = shellLevel(candidate.item.key, today: true, levels)
+            guard level > 0 else { continue }
+            result.append((candidate.item, level))
+        }
+        guard let given = levels else { return result }
+        var placed: Set<StarlightSurveyorsShellKey> = today
+        for candidate in candidates where !candidate.glows {
+            let key: StarlightSurveyorsShellKey = candidate.item.key
+            guard given[key] != nil, !placed.contains(key) else { continue }
+            placed.insert(key)
+            let level: Double = shellLevel(key, today: false, levels)
+            if level > 0 { result.append((candidate.item, level)) }
+        }
+        return result
+    }
+
+    /// The level shell `key` is drawn at (feature 546): its level in `levels` clamped to 0 … 1 (non-finite: 0) when
+    /// `levels` holds it, else today's — 1 when the element glows `today`, else 0 (not drawn).
+    static func shellLevel(_ key: StarlightSurveyorsShellKey, today: Bool,
+                           _ levels: [StarlightSurveyorsShellKey: Double]?) -> Double {
+        guard let given = levels?[key] else { return today ? 1 : 0 }
+        return given.isFinite ? min(max(given, 0), 1) : 0
+    }
+
+    /// A shell's a_uv.x (feature 546): the ring `factor` times the shell's `level` (1 keeps the factor exactly).
+    static func shellFactor(_ factor: Double, _ level: Double) -> Double {
+        level == 1 ? factor : min(max(factor * level, 0), 1)
     }
 
     /// The draw calls of a frame at `tier`: instrument and sprites, and the glow when the tier has shells (3, 3, 2).
@@ -1240,8 +1331,13 @@ public enum StarlightSurveyorsSceneGeometry {
     /// around a designated star, a band of half width 0.004 + 0.012 · k along a held lens ring (16 sides), and a band
     /// of half width base + 0.01 · k along a ray tube (base 0.006) or a won constellation line (base 0.004). Empty at
     /// `level-2`; at most 3 000 vertices.
-    public static func glow(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier) -> Mesh {
-        glowPart(snapshot, tier: tier).mesh
+    ///
+    /// Feature 546 (R02-G25-06) T-R02G2506-004 (FR-R02G2506-004; clarification Q3; research R6): `shells`, the eased
+    /// level of each glow shell (`StarlightSurveyorsLights.shells`), scales each shell's factor as described at
+    /// ``glowPart(_:tier:shells:)``; nil (the default) gives today's mesh bit for bit.
+    public static func glow(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier,
+                            shells: [StarlightSurveyorsShellKey: Double]? = nil) -> Mesh {
+        glowPart(snapshot, tier: tier, shells: shells).mesh
     }
 
     /// The instrument mesh with fallback colours for the shared unlit renderer: each vertex in its material's palette
@@ -1288,19 +1384,32 @@ public enum StarlightSurveyorsSceneGeometry {
         return parts.built()
     }
 
-    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:)``.
-    public static func glowPart(_ snapshot: StarlightSurveyorsSceneSnapshot,
-                                tier: StarlightSurveyorsTier) -> StarlightSurveyorsColouredMesh {
+    /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:shells:)``.
+    ///
+    /// Feature 546 (R02-G25-06) T-R02G2506-004 (FR-R02G2506-004; clarification Q3; research R6): with `shells` (the
+    /// eased level of each glow shell, keyed by ``StarlightSurveyorsShellKey``) every shell's a_uv.x is its ring factor
+    /// 1 − (k − 1) / shells times its level, clamped to 0 … 1 (a non-finite level counts as 0); a shell at level 0 or
+    /// below is not drawn. A key `shells` lacks keeps today's level: 1 for every glowing element. A key `shells` holds
+    /// whose element does not glow today (a lens no longer held, a constellation line after the won commit is gone: a
+    /// shell fading out) is drawn at its element's place when the layout can place it (``glowCandidates(_:)``) and
+    /// ignored otherwise. Per ring, in order: today's glowing elements (``glowItems(_:)``), then the fading shells in
+    /// candidate order (``shellItems(_:_:)``). Positions, sides, widths, a_normal and the fallback colours are
+    /// today's. Nil `shells`, or every shell at level 1 with no shell fading, gives today's mesh bit for bit.
+    public static func glowPart(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier,
+                                shells levels: [StarlightSurveyorsShellKey: Double]? = nil)
+        -> StarlightSurveyorsColouredMesh {
         var parts: Parts = Parts(snapshot)
         let shells: Int = max(tier.glowShells, 0)
         guard shells > 0 else { return parts.built() }
         let layout: Layout = Layout(snapshot, tier: tier)
-        let items: [GlowItem] = glowItems(layout)
+        let entries: [(item: GlowItem, level: Double)] = shellItems(layout, levels)
         do {
             for k in stride(from: shells, through: 1, by: -1) {
-                let factor: Double = 1 - Double(k - 1) / Double(shells)
+                let ring: Double = 1 - Double(k - 1) / Double(shells)
                 let grow: Double = Double(k)
-                for item in items {
+                for entry in entries {
+                    let item: GlowItem = entry.item
+                    let factor: Double = shellFactor(ring, entry.level)
                     switch item.shape {
                     case 0:
                         try parts.glowAnnulus(centre: item.centre, inner: item.radius,
