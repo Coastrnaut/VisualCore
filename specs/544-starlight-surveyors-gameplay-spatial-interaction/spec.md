@@ -47,8 +47,9 @@ re-basing the orbit's midpoint; `CrystalQuarryViewOrbit`: yaw ±60°, pitch −2
 authored field of view and moving the eye back along the turned view axis with `refitMargin` 6 % per side;
 `CrystalQuarryPicker.allowance` 12 points; the presenter's refusal log of bare codes and level numbers, at most 64
 entries). Feature 541's kernel (`StarlightSurveyorsPlay`): `turn` and `zoom` spend one action, `lock`, `unlock` and
-`commit` none; x and z wrap modulo 72, y stays in −17 … 17; the change rule refuses with `r02-g25.action` and a payload
-(`axis`, `range`, `zoom`, `lock`, `unlock`), a turn or zoom with no action left with `r02-g25.budget` and anything
+`commit` none; x and z wrap modulo 72, y stays in −17 … 17; the change rule refuses with `r02-g25.action` and a
+payload (`axis`, `range`, `zoom`, `lock`, `unlock`; `commit`, `undo` and `redo` when nothing can be committed, undone
+or redone), a turn or zoom with no action left with `r02-g25.budget` and anything
 outside playing with `r02-g25.stage`; undo works in `playing` and `failed`, redo in `playing` only, a won level is
 final; the report's `preview` is the next checkpoint's pairs at the current pose; the level's `starDescription`,
 `lensDescription`, `pairDescription` and `progressDescription` give the words; the kernel's errors carry codes and
