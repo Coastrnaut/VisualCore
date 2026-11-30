@@ -183,6 +183,7 @@ final class StarlightSurveyorsMirror {
         case .campaign: return "campaign"
         case .practice: return "practice"
         case .daily: return "daily"
+        case .replay: return "replay"
         }
     }
 

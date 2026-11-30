@@ -14,6 +14,12 @@
 // counts wrapped; impossible days nil, leap years included; Codable round trips with the stable JSON shape and the
 // refused encodings. Modelled on feature 535's CrystalQuarryProgressTests. Test data uses explicit types and plain
 // loops (CI type-check rule); each test well under 10 s, no wall-clock assertion. Dates are inputs.
+// Feature 547 (R02-G25-07) T-R02G2507-002 (agent B) (FR-R02G2507-003, 004; clarifications Q1 … Q3; research R13):
+// traced records (verified, the trace stored as given; a better win replaces, a tie keeps the earlier trace, a worse
+// one keeps the stored result; practice and replay record nothing; daily records and opens nothing), `drop(level:)`
+// keeping the frontier, the replay mode's Codable form `{"level": n, "mode": "replay"}` and validity (1 … 100, no
+// stars, no unlocks, the campaign budget), Codable with traces (the trace only when not empty, verified only when
+// true, an unknown action refused) and schema-2 entries decoding unchanged (empty trace, unverified, the same bytes).
 import Foundation
 import Testing
 import VisualCoreSimulation
@@ -572,7 +578,9 @@ import VisualCoreSimulation
             #expect(throws: (any Error).self) { try decoder.decode(Progress.self, from: Data(text.utf8)) }
         }
         let badModes: [String] = [
-            "{\"mode\":\"replay\",\"level\":1}",
+            "{\"mode\":\"replay\"}",
+            "{\"mode\":\"replay\",\"level\":0}",
+            "{\"mode\":\"replay\",\"level\":101}",
             "{\"mode\":\"tutorial\",\"level\":1}",
             "{\"mode\":\"daily\"}",
             "{\"mode\":\"daily\",\"level\":0}",
@@ -585,6 +593,132 @@ import VisualCoreSimulation
         let badSteps: [String] = ["\"cleave\"", "\"Aim\"", "\"\"", "1"]
         for text in badSteps {
             #expect(throws: (any Error).self) { try decoder.decode(Step.self, from: Data(text.utf8)) }
+        }
+    }
+
+    // MARK: Traces and the replay mode (feature 547)
+
+    /// The witness actions of level 1 then the commit (docs/games/starlight-surveyors/levels/001).
+    static let traceOne: [Action] = [.turn(.x, .up), .turn(.z, .down), .zoom(.down), .lock, .commit]
+
+    /// Records a traced win in `progress` (outside `#expect`) and returns whether the result changed.
+    static func recordTraced(_ progress: inout Progress, level: Int, actionsSpent: Int, certified: Int,
+                             mode: Mode = .campaign, trace: [Action]) -> Bool {
+        progress.record(level: level, actionsSpent: actionsSpent, certified: certified, mode: mode, trace: trace)
+    }
+
+    @Test func tracedRecordsAreVerifiedAndTiesKeepTheEarlierTrace() {
+        var progress: Progress = Progress()
+        let other: [Action] = [.lock, .turn(.x, .up), .turn(.z, .down), .zoom(.down), .commit]
+        #expect(Self.recordTraced(&progress, level: 1, actionsSpent: 5, certified: 3, trace: Self.traceOne))
+        #expect(progress.solved[1] == Progress.Result(actionsSpent: 5, stars: 2, trace: Self.traceOne,
+                                                      verified: true))
+        #expect(progress.frontier == 2)
+        // A tie keeps the earlier trace; a worse win keeps the stored result.
+        #expect(!Self.recordTraced(&progress, level: 1, actionsSpent: 5, certified: 3, trace: other))
+        #expect(!Self.recordTraced(&progress, level: 1, actionsSpent: 6, certified: 3, trace: other))
+        #expect(progress.solved[1]?.trace == Self.traceOne && progress.best(1) == 5)
+        // A better win replaces the result and its trace.
+        #expect(Self.recordTraced(&progress, level: 1, actionsSpent: 3, certified: 3, trace: other))
+        #expect(progress.solved[1]?.trace == other && progress.stars(of: 1) == 3)
+        #expect(progress.solved[1]?.verified == true)
+        // The untraced record stays unverified, under the same rules.
+        #expect(Self.record(&progress, level: 2, actionsSpent: 4, certified: 4))
+        #expect(progress.solved[2]?.verified == false && progress.solved[2]?.trace.isEmpty == true)
+        #expect(Self.recordTraced(&progress, level: 2, actionsSpent: 4, certified: 4, trace: Self.traceOne) == false)
+        #expect(Self.recordTraced(&progress, level: 2, actionsSpent: 3, certified: 4, trace: Self.traceOne))
+        #expect(progress.solved[2]?.verified == true && progress.frontier == 3)
+        // Practice and replay record nothing, traced or not; daily records but opens nothing.
+        let quiet: [Mode] = [.practice, .replay(level: 9), .replay(level: 1)]
+        for mode in quiet {
+            #expect(!Self.recordTraced(&progress, level: 9, actionsSpent: 3, certified: 3, mode: mode,
+                                       trace: Self.traceOne))
+            #expect(!Self.record(&progress, level: 9, actionsSpent: 3, certified: 3, mode: mode))
+        }
+        #expect(progress.solved[9] == nil && progress.frontier == 3)
+        #expect(Self.recordTraced(&progress, level: 9, actionsSpent: 3, certified: 3, mode: .daily(level: 9),
+                                  trace: Self.traceOne))
+        #expect(progress.solved[9]?.verified == true && progress.frontier == 3)
+        // Out-of-range levels and counts are ignored.
+        #expect(!Self.recordTraced(&progress, level: 0, actionsSpent: 3, certified: 3, trace: Self.traceOne))
+        #expect(!Self.recordTraced(&progress, level: 101, actionsSpent: 3, certified: 3, trace: Self.traceOne))
+        #expect(!Self.recordTraced(&progress, level: 4, actionsSpent: 0, certified: 3, trace: Self.traceOne))
+        // drop(level:) removes a result and keeps the frontier; dropping a level without one changes nothing.
+        progress.drop(level: 2)
+        #expect(progress.solved[2] == nil && progress.frontier == 3)
+        let before: Progress = progress
+        progress.drop(level: 50)
+        #expect(progress == before)
+        // The plain initializer is the untraced, unverified result.
+        #expect(Progress.Result(actionsSpent: 4, stars: 2) == Progress.Result(actionsSpent: 4, stars: 2, trace: [],
+                                                                              verified: false))
+    }
+
+    @Test func replayModeCodableAndRules() throws {
+        let encoder: JSONEncoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let decoder: JSONDecoder = JSONDecoder()
+        for level in [1, 7, 50, 100] {
+            let mode: Mode = .replay(level: level)
+            let data: Data = try encoder.encode(mode)
+            #expect(String(decoding: data, as: UTF8.self) == "{\"level\":\(level),\"mode\":\"replay\"}")
+            #expect(try decoder.decode(Mode.self, from: data) == mode)
+            #expect(mode.isValid && !mode.awardsStars && !mode.opensLevels)
+            #expect(mode.budget(base: 9) == 9 && mode != .replay(level: level % 100 + 1))
+        }
+        #expect(!Mode.replay(level: 0).isValid && !Mode.replay(level: 101).isValid)
+        #expect(Mode.replay(level: 3) != Mode.daily(level: 3))
+    }
+
+    @Test func codableWithTracesAndSchemaTwoEntriesUnchanged() throws {
+        let decoder: JSONDecoder = JSONDecoder()
+        var progress: Progress = Progress()
+        progress.record(level: 1, actionsSpent: 3, certified: 3, mode: .campaign, trace: Self.traceOne)
+        progress.record(level: 3, actionsSpent: 6, certified: 3, mode: .daily(level: 3))
+        let data: Data = try progress.encoded()
+        let text: String = String(decoding: data, as: UTF8.self)
+        #expect(text == "{\"frontier\":2,\"solved\":[{\"actionsSpent\":3,\"level\":1,\"stars\":3,\"trace\":["
+            + "{\"turn\":{\"_0\":0,\"_1\":1}},{\"turn\":{\"_0\":2,\"_1\":-1}},{\"zoom\":{\"_0\":-1}},{\"lock\":{}},"
+            + "{\"commit\":{}}],\"verified\":true},{\"actionsSpent\":6,\"level\":3,\"stars\":1}]}")
+        let decoded: Progress = try decoder.decode(Progress.self, from: data)
+        #expect(try decoded == progress && decoded.encoded() == data)
+        // A schema-2 encoding decodes unverified with empty traces and encodes to the same bytes.
+        let schemaTwo: String = "{\"frontier\":4,\"solved\":[{\"actionsSpent\":3,\"level\":1,\"stars\":3},"
+            + "{\"actionsSpent\":6,\"level\":3,\"stars\":1}]}"
+        let old: Progress = try decoder.decode(Progress.self, from: Data(schemaTwo.utf8))
+        #expect(old.solved[1] == Progress.Result(actionsSpent: 3, stars: 3))
+        #expect(old.solved[3]?.verified == false && old.solved[3]?.trace.isEmpty == true)
+        #expect(String(decoding: try old.encoded(), as: UTF8.self) == schemaTwo)
+        // A trace without the flag and the flag without a trace each keep only their own key.
+        let partial: String = "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":3,"
+            + "\"trace\":[{\"commit\":{}}]},{\"actionsSpent\":2,\"level\":2,\"stars\":3,\"verified\":true}]}"
+        let mixed: Progress = try decoder.decode(Progress.self, from: Data(partial.utf8))
+        #expect(mixed.solved[1]?.trace == [.commit] && mixed.solved[1]?.verified == false)
+        #expect(mixed.solved[2]?.trace.isEmpty == true && mixed.solved[2]?.verified == true)
+        #expect(String(decoding: try mixed.encoded(), as: UTF8.self) == partial)
+        // A result encodes on its own in the same form.
+        let encoder: JSONEncoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let plain: Progress.Result = Progress.Result(actionsSpent: 4, stars: 2)
+        #expect(String(decoding: try encoder.encode(plain), as: UTF8.self) == "{\"actionsSpent\":4,\"stars\":2}")
+        let traced: Progress.Result = Progress.Result(actionsSpent: 4, stars: 2, trace: [.lock, .commit],
+                                                      verified: true)
+        #expect(try decoder.decode(Progress.Result.self, from: try encoder.encode(traced)) == traced)
+        #expect(try decoder.decode(Progress.Result.self, from: try encoder.encode(plain)) == plain)
+        // An unknown action, a malformed trace or flag, and the decoder's existing checks with traces refuse.
+        let bad: [String] = [
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":3,\"trace\":[{\"spin\":{}}]}]}",
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":3,\"trace\":[{\"turn\":{\"_0\":3,"
+                + "\"_1\":1}}]}]}",
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":3,\"trace\":{}}]}",
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":3,\"verified\":1}]}",
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":2,\"level\":1,\"stars\":4,\"trace\":[{\"commit\":{}}],"
+                + "\"verified\":true}]}",
+            "{\"frontier\":1,\"solved\":[{\"actionsSpent\":0,\"level\":1,\"stars\":3,\"trace\":[{\"commit\":{}}],"
+                + "\"verified\":true}]}"
+        ]
+        for text in bad {
+            #expect(throws: (any Error).self) { try decoder.decode(Progress.self, from: Data(text.utf8)) }
         }
     }
 

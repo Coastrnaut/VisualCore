@@ -36,7 +36,7 @@ R02-G25-06 recorded (features 544, 545, 546).
 
 ## Phase 2: Story 2 — reconcilable scores (P1) 🎯
 
-- [ ] T-R02G2507-002 [P] [US2] Edit
+- [X] T-R02G2507-002 [P] [US2] Edit — Verified 2026-11-30: 2026-11-30: host-2 exit=0 (.autonomy/migration/checks/R02-G25-07.host-2.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsProgress.swift` (Result gains "`trace` is
   [StarlightSurveyorsAction], the winning effective actions in the order played: the turns, zooms and locks not undone
   and not taken back by an unlock (that unlock left out too), no failed commit, then `.commit`" and "`verified` is true
