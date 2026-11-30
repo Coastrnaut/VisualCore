@@ -190,7 +190,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   or tick meanwhile)
 - [ ] T-R02G2507-013 {device} After ImplementationLock-100: a save survives a real app termination on D1, then D2 and
   D3 (D3 stays on iPadOS 26.5) (SC-R02G2507-007)
-- [ ] T-R02G2507-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2507-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-30: 2026-11-30: converged in one round (nothing appended); README updated; seal and record follow
   README row (persistence and replay) and gate list updated, round-two game-feature count 246 → 247
 
 ## Dependencies and parallel work
