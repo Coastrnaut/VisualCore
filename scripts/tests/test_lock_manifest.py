@@ -18,9 +18,14 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("lock_manifest", REPO / "scripts" / "lock_manifest.py")
-lm = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = lm
-SPEC.loader.exec_module(lm)
+# One module object for every test file and tool in the process (a second copy would defeat the other files' patches).
+_loaded = sys.modules.get(SPEC.name)
+if _loaded is not None and Path(getattr(_loaded, "__file__", "")).resolve() == Path(SPEC.origin).resolve():
+    lm = _loaded
+else:
+    lm = importlib.util.module_from_spec(SPEC)
+    sys.modules[SPEC.name] = lm
+    SPEC.loader.exec_module(lm)
 
 RUNTIMES = [{"version": "27.2", "build": "25A100"}, {"version": "26.5", "build": "24F100"}]
 SYNTHETIC_UUID = "00000000-0000-4000-8000-000000000001"

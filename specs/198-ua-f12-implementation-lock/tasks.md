@@ -42,7 +42,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 3: User Story 1 — One commit is rebuilt from nothing and everything passes again (P1) 🎯
 
-- [ ] T-U12-004 [P] [US1] Tests first in `scripts/tests/test_verify_lock.py` (agent B) with the injected runner of
+- [X] T-U12-004 [P] [US1] Tests first in `scripts/tests/test_verify_lock.py` (agent B) with the injected runner of — Verified 2026-11-30: Verified 2026-11-30: scripts/tests/test_verify_lock.py written first, 24 tests (plan, prepare refusals before any build, freshness, piece order and commit/tree change, --next, skipped and zero tests, VISUALCORE_DERIVED_ROOT on every command, held run lock, manifest and report); test_lock_manifest shares one module object; run-check UA-F12/verify-lock-tests exit=0 (80 lock tests)
   `VerifyDriverTests`: `--lock free --plan` prints every piece; `--piece prepare` refuses a dirty tree naming the
   files, a submodule off its pin and a missing runtime (exit 2, "FAIL: lock: …") before building, and otherwise
   deletes `Build/DerivedData/lock-free` and `.autonomy/verify/lock-free`, recording commit and tree; a piece before
