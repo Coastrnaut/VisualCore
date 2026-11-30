@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_*lock*.py"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p 'test_*lock*.py'",
+  "elapsed_seconds": 14.924,
+  "exit_code": 0,
+  "finished": "2026-11-30T12:33:06+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.script-tests-us2.log",
+  "log_sha256": "8ed9a80d057b99d93e99094a8edf7bb678fb5e62be5fe6b9782fd4c85b11ff11",
+  "name": "script-tests-us2",
+  "started": "2026-11-30T12:32:51+00:00",
+  "timed_out": false
+}

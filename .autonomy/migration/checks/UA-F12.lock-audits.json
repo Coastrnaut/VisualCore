@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "audits"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece audits",
+  "elapsed_seconds": 6.806,
+  "exit_code": 0,
+  "finished": "2026-11-30T12:30:58+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.lock-audits.log",
+  "log_sha256": "bcfc9df4b6e65365616af4d4f9066c1d267420da8b39d5b82c921b84a997e285",
+  "name": "lock-audits",
+  "started": "2026-11-30T12:30:51+00:00",
+  "timed_out": false
+}

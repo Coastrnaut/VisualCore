@@ -74,7 +74,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   the commit, the audits and the known limits); tests first in `scripts/tests/test_verify_lock.py`: a fixture run
   with every piece passed writes a manifest that validates, one with a failed or missing piece writes none and names
   it (FR-U12-008, FR-U12-020; SC-U12-004).
-- [ ] T-U12-009 [US2] Integration acceptance (lead): `--name lock-audits` and `--name lock-release` running `--lock
+- [X] T-U12-009 [US2] Integration acceptance (lead): `--name lock-audits` and `--name lock-release` running `--lock — Verified 2026-11-30: Verified 2026-11-30: run-checks UA-F12/lock-audits and lock-release (Release build and symbol scan on the lock's own derived data) exit=0 at the prepared commit; script-tests-us2 (81 lock tests: manifest validation per defect, fixture manifest written and validated) exit=0
   free --piece audits` and `--piece release`; the fixture manifest tests of T-U12-002 and T-U12-008 pass in
   `--name script-tests-us2 -- python3 -m unittest discover -s scripts/tests -p "test_*lock*.py"` (SC-U12-005).
 
