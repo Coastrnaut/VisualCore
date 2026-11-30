@@ -28,7 +28,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 
 ## Phase 2: Stories 2 and 3 — hints and failure explanation (P1) 🎯
 
-- [ ] T-R02G2505-002 [P] [US2] [US3] Create
+- [X] T-R02G2505-002 [P] [US2] [US3] Create — Verified 2026-11-29: 2026-11-29: host-2 exit=0 (.autonomy/migration/checks/R02-G25-05.host-2.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsHints.swift` (contract
   `StarlightSurveyorsHintPlan`, `StarlightSurveyorsHintKind` turn, zoom, lock, commit, stuck, retry,
   `StarlightSurveyorsHint` with `commitText`, `failedText`, `stuckText`, `kind(of:)` (unlock: nil) and
