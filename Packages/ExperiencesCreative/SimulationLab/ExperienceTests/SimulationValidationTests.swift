@@ -203,9 +203,11 @@ final class SimulationValidationTests: XCTestCase {
                        "Regenerate the report with UPDATE_VALIDATION_REPORT=1.")
     }
 
-    /// The lines before the steps-per-second section.
+    /// The lines before the steps-per-second section, without the runtime line: the report is generated on one
+    /// runtime (iOS 27.2) and its figures must equal those of every runtime the test runs on; the runtime it names is
+    /// metadata (LOCK-FREE-50, 2026-11-30: on iOS 26.5 only that line differed).
     static func deterministic(_ text: String) -> [Substring] {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
-        return Array(lines.prefix { !$0.hasPrefix(timingHeading) })
+        return Array(lines.prefix { !$0.hasPrefix(timingHeading) }).filter { !$0.hasPrefix("Runtime: ") }
     }
 }
