@@ -1,0 +1,558 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece app-build",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-app-build-r2.log",
+      "log_sha256": "20c9ce38d326b022a561606305a4d806296c2331dddbb7a9b3f997c003c1ab63",
+      "name": "lock-app-build-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece app-build",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-app-build.log",
+      "log_sha256": "1fbfa3b2820bef61f7314512930351c620d017e7b3eba2e8ffb589207e87d296",
+      "name": "lock-app-build",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece prepare",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-prepare-r2.log",
+      "log_sha256": "343656b348c5bb197860b79978e661d146379fd3046ce6c27a1c284b1c658d4f",
+      "name": "lock-prepare-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/host",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-host-r2.log",
+      "log_sha256": "cc856ae5f00d0422a67ac23ea6983d840794bff35526e79ad441287242c5e03b",
+      "name": "lock-sts-host-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-26",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-26-r2.log",
+      "log_sha256": "55d92a95e77cf2ca378c2058d883030b2c1d0fbd46fe7d8c0f93beb23ec2581b",
+      "name": "lock-sts-package-26-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-26",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-26-r3.log",
+      "log_sha256": "453db8e072807ec836f321b107e9acdeb5b8d3a19ed783d2952e82cd36114679",
+      "name": "lock-sts-package-26-r3",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-27",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-27-r2.log",
+      "log_sha256": "e389e85217ca25b6b6610d1a6fe105e8663a8b502480b1291c5f26149ce16cf7",
+      "name": "lock-sts-package-27-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-27",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-27-r3.log",
+      "log_sha256": "8517886e97d9439b970f711a7ce3e1869037f24bcc176cedda66e07c411cb5a4",
+      "name": "lock-sts-package-27-r3",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26a",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26a-r2.log",
+      "log_sha256": "d94515f34657d0d9db5ed2fccad126d1c8e073610b22455adba4eaa2bf854f3b",
+      "name": "lock-sts-scenarios-26a-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26a",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26a.log",
+      "log_sha256": "280f692de9f2d4c00e02191ec6f27f3d0ef421d5fffbae4ccc50481e6ac81bb3",
+      "name": "lock-sts-scenarios-26a",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26b",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26b-r2.log",
+      "log_sha256": "5020e5f37d4d8fc8c8e69290b28e309879eb968638db0af47b6ffe48940e28a8",
+      "name": "lock-sts-scenarios-26b-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26b",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26b.log",
+      "log_sha256": "8d772e1ab48b919df31f3d8c5ddc32bc035fef717fb4781c5099598129780fa1",
+      "name": "lock-sts-scenarios-26b",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27",
+      "exit_code": 124,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27.log",
+      "log_sha256": "03a5759241f7c391413f91ed848508a17a6366a5a49040e60ab464181704e9b9",
+      "name": "lock-sts-scenarios-27",
+      "timed_out": true
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27a",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27a-r2.log",
+      "log_sha256": "c53a7911ceb10e56c434530102b6216db6dcc3e2cb95d770d7f1c7cea00a4199",
+      "name": "lock-sts-scenarios-27a-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27a",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27a.log",
+      "log_sha256": "b34e87a5e9d171fd2633b2e86f8d6f482fa4a65c03bb683874d4cb256dd84374",
+      "name": "lock-sts-scenarios-27a",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27b",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27b-r2.log",
+      "log_sha256": "15faec651f36e2d57d3c4fac9bda77cfbfbaeded5f8e20ae00d1b58e2a6d0e2f",
+      "name": "lock-sts-scenarios-27b-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27b",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27b.log",
+      "log_sha256": "36fb925d4ce6a018177704911b4998e392e34235f986c938a0e4ca45d365cf34",
+      "name": "lock-sts-scenarios-27b",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F12.script-tests.log",
+      "log_sha256": "6df4b776adbbd9dd68181a7955eb1369a14d4621ae7f58bfebff4295f4a8cc66",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:54:33+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.app-unit.log",
+      "log_sha256": "a343cefc9861e6718d830bbe881dff2c0e35a52a07d05de186c90c9194c1749c",
+      "name": "app-unit"
+    },
+    {
+      "command": "python3 scripts/migration_ledger.py validate",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:00:17+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.baseline-ledger.log",
+      "log_sha256": "5c01f64845f722885d55768ae56cc1be4ae08225643864b06bc5a12e5bc12ce2",
+      "name": "baseline-ledger"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:05:09+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.baseline-scripts.log",
+      "log_sha256": "f5c1a746b9310331eba976bc792a7c6b50f5799d27889403755e602821b2f66c",
+      "name": "baseline-scripts"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:44:34+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.docs-dossiers.log",
+      "log_sha256": "a5cded1df7c1827e19662d8cea952851fb1ec915c39ea83d0bf9a1598a33ed0b",
+      "name": "docs-dossiers"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:56:17+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.docs-r2.log",
+      "log_sha256": "f7e6216654502240e73d5d74c96d09277fe0916248907a9d1f61daaba240a99a",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:44:33+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.docs.log",
+      "log_sha256": "9a6d104596e2d8961045bf29231df5dc2ab27cafb31095b4b6d97fc39c32b0d0",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesCreative --scheme ExperiencesCreative-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:52:27+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.experiences.log",
+      "log_sha256": "ed5a22751c42662cdb0dbcc2dd36ce495574f68b299ad98d42088577915d4f79",
+      "name": "experiences"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_ledger_lock.py -k test_guard_device_refuses_until_the_lock",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:13:21+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.guard-device-refuses.log",
+      "log_sha256": "29cc2eb9e20d81720806d2265a71c8fb809c4fc9194ee4b9a235a199410da5a1",
+      "name": "guard-device-refuses"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:53:05+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.host-full.log",
+      "log_sha256": "ab9e416e83c2e2abf28882f3d3781b0282de329fe74100fef3606ac0e3101046",
+      "name": "host-full"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_ledger_lock.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:11:59+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.ledger-lock-tests.log",
+      "log_sha256": "58ba7457c5e06c62528a1fe46dd3e08229f9a5c2271f4bb6ebc9a28e0a1fc87c",
+      "name": "ledger-lock-tests"
+    },
+    {
+      "command": "python3 scripts/migration_ledger.py validate",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:12:09+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.ledger-validate.log",
+      "log_sha256": "56982f8582002e1f6d926ac309eb12434a9db883898a66664776be2ab7ac67bd",
+      "name": "ledger-validate"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece app-build",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:46:09+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-app-build-r3.log",
+      "log_sha256": "1ba8efa66e2b5e709f1e66d2dbbd1cbbd081b07497c2946eec8e9475822b88f7",
+      "name": "lock-app-build-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece app-build",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:11:58+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-app-build-r4.log",
+      "log_sha256": "51ee13dcbae95cf93cec4f0fe48b91edfe086a5dfef96a09fa970ef4a2646292",
+      "name": "lock-app-build-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece audits",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:30:58+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-audits.log",
+      "log_sha256": "bcfc9df4b6e65365616af4d4f9066c1d267420da8b39d5b82c921b84a997e285",
+      "name": "lock-audits"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --dry-run",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:43:54+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-dry-run-r2.log",
+      "log_sha256": "d8eccdc9e60457a5bd1a7435035efe265d968b125865376fa5cca1d129b05c8b",
+      "name": "lock-dry-run-r2"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --dry-run",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:44:10+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-dry-run-r3.log",
+      "log_sha256": "2db410463ab5539300670a5b6727c78c1a88af1e1e37552cd704aea11717ed5f",
+      "name": "lock-dry-run-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --dry-run",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:05:08+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-dry-run-r4.log",
+      "log_sha256": "d30ddce2b9346ace558a6525504ef29ea8dcd3d583878cdc15caeaf7610ec981",
+      "name": "lock-dry-run-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --dry-run",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:15:16+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-dry-run.log",
+      "log_sha256": "d547e0653a816339ea090c3bcccf36fde366e8a3a0930fd983f1e7f3b7caa2b5",
+      "name": "lock-dry-run"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_lock_manifest.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:05:40+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-manifest-tests.log",
+      "log_sha256": "6064c31ba5181c1d70c522c11e51a2a1917d81cdeecd28ace3a5a09333d84e42",
+      "name": "lock-manifest-tests"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --plan",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:43:53+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-plan-r2.log",
+      "log_sha256": "e610c7b97e7f9d5897f17c6270ecb1f8c5e8bb3eaf47d21e8f26d964bbf24c94",
+      "name": "lock-plan-r2"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --plan",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:44:10+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-plan-r3.log",
+      "log_sha256": "c31f7b0a648cbff5297d64bfa5e488052c33759fad2d1f1b7edaac702bc285b5",
+      "name": "lock-plan-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --plan",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:05:08+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-plan-r4.log",
+      "log_sha256": "802dfae9ee49ac1c10a44e9eb0d54f6f852c8d453c9ad195d22caa0377625c5d",
+      "name": "lock-plan-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --plan",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:15:16+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-plan.log",
+      "log_sha256": "a806cfe9c5b9f6f7603aa45f94c90f530ffee54b9deca4f51103ded1c6aa8448",
+      "name": "lock-plan"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece prepare",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:44:16+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-prepare-r3.log",
+      "log_sha256": "ecc36f6b3303634b8ea5d2e85158ed37ba6c1e2ebf164f870dc2be02e104f0c6",
+      "name": "lock-prepare-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece prepare",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:05:11+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-prepare-r4.log",
+      "log_sha256": "d813895b83c562262367b2e0ee33f44a59a77c7399ad246ecf463614c51899db",
+      "name": "lock-prepare-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece prepare",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:15:22+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-prepare.log",
+      "log_sha256": "10ba3498b9b69d9cb3c165bee2d62497eb3505d668358c0344df099464b808a2",
+      "name": "lock-prepare"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece release",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:32:33+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-release.log",
+      "log_sha256": "34c265b09ec2b7e944fe7d96e1c7f2046b575753e47971ba231e1699d3a8881f",
+      "name": "lock-release"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/host",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:44:51+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-host-r3.log",
+      "log_sha256": "f47eea1cce5202e18a72c80231b1ab9b17af49a99e99f4e3238ab43347a8c92c",
+      "name": "lock-sts-host-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/host",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:05:43+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-host-r4.log",
+      "log_sha256": "8ddec271e9537380db5d896e70626a7a015c84901ca73e732e15331c6b4a79a8",
+      "name": "lock-sts-host-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/host",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:16:11+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-host.log",
+      "log_sha256": "2e5122772d46a7533a1adda876dee9648267dc83ff08d73a22cd1593a1577c27",
+      "name": "lock-sts-host"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-26",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:10:42+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-26-r4.log",
+      "log_sha256": "afd2a7539e3fbf98d419474db8d9cfcba62494cba45f69545c5e42a47649dc8e",
+      "name": "lock-sts-package-26-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-26",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:21:11+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-26.log",
+      "log_sha256": "5f0237fc81027dae9fa7a712d6b235c402e5706212aa4da14be503c0c4ee7113",
+      "name": "lock-sts-package-26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-27",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:08:14+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-27-r4.log",
+      "log_sha256": "6c785a115386152a46374e50fb214538aa2f16d782a8441b6bd59187767d9558",
+      "name": "lock-sts-package-27-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-27",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:18:41+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-27.log",
+      "log_sha256": "94e3eec96b5c2e640df4dd4f61d0b6e99baff9bc602f48877a777143bfeb20a4",
+      "name": "lock-sts-package-27"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:40:04+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26.log",
+      "log_sha256": "6c90ac7d85f2832adfa0c23d9bfed521191f1294a43d2006ec6ada320f26c091",
+      "name": "lock-sts-scenarios-26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26a",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:01:05+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26a-r3.log",
+      "log_sha256": "bd79b2c7366abbdc06b875629a1de54f0f68e917ec1e6235a788216d201f047c",
+      "name": "lock-sts-scenarios-26a-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26a",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:26:54+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26a-r4.log",
+      "log_sha256": "9513a47616f5d795fc2d60f966bf39e70993c820429647c5c55894bd5ebbd4a8",
+      "name": "lock-sts-scenarios-26a-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26b",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:04:44+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26b-r3.log",
+      "log_sha256": "f5a354fd41bc830f3c99bf8bd20d9bfbb9d5abec4f7c76dd0dd01d50e3c69492",
+      "name": "lock-sts-scenarios-26b-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-26b",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:30:33+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-26b-r4.log",
+      "log_sha256": "68a40256f024712881dbb1a4f5537ccaf24bc96b9a745ae0e30536128b597bc9",
+      "name": "lock-sts-scenarios-26b-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27a",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:51:52+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27a-r3.log",
+      "log_sha256": "1260a087c378d7b7f2c55c514faff0c981b4c1e7cbdac6839748af14f1550f03",
+      "name": "lock-sts-scenarios-27a-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27a",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:17:39+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27a-r4.log",
+      "log_sha256": "7e57dd3b8cc3a7199150f2cbd37d2babba1ee4e35a498c19e86b288524e51040",
+      "name": "lock-sts-scenarios-27a-r4"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27b",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:55:43+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27b-r3.log",
+      "log_sha256": "8f9f070f774c167254994582f1f5d7962060cc3d563184f558b9332f1af7b6a1",
+      "name": "lock-sts-scenarios-27b-r3"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/scenarios-27b",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:21:31+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.lock-sts-scenarios-27b-r4.log",
+      "log_sha256": "41985520e04c05dd4e5f0f2f8fa31efb08983e14870d51207d1009878b5f0508",
+      "name": "lock-sts-scenarios-27b-r4"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:54:56+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.reference-1.log",
+      "log_sha256": "1711ec3b2b7036636af4fca8098bea8154dbf985d96519035e1195456a05de9b",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:55:21+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.reference-2.log",
+      "log_sha256": "d25cd8d8a2bafec79e3ab6823728b65eac6fe7db42380f05d45c6a7e3efd2a4d",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:46:16+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.rendering-26.log",
+      "log_sha256": "0d520776713f92a671ff60f4b734cc3cd440407906d4d1024c229bba4c59199d",
+      "name": "rendering-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:45:30+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.rendering-27.log",
+      "log_sha256": "a6bd899698491e96a7cc813355c619726786b410710e7161152427c235966287",
+      "name": "rendering-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:44:14+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.script-tests-r2.log",
+      "log_sha256": "222be5407b52c92d48e7c700438c70b7e0a6a101456f1b780abd7546f094aeac",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p 'test_*lock*.py'",
+      "exit_code": 0,
+      "finished": "2026-11-30T12:33:06+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.script-tests-us2.log",
+      "log_sha256": "8ed9a80d057b99d93e99094a8edf7bb678fb5e62be5fe6b9782fd4c85b11ff11",
+      "name": "script-tests-us2"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p 'test_*lock*.py'",
+      "exit_code": 0,
+      "finished": "2026-11-30T11:15:09+00:00",
+      "log": ".autonomy/logs/migration/UA-F12.verify-lock-tests.log",
+      "log_sha256": "46d1af15145e667134fe2fc8bc02d8903d81fd11d4d7b46f24f3d95731a37961",
+      "name": "verify-lock-tests"
+    }
+  ],
+  "revision": "552c211c17f7c855d12d8d8784a3d727e21f4bed",
+  "revision_number": 1,
+  "sealed": "2026-11-30T12:57:00+00:00"
+}
