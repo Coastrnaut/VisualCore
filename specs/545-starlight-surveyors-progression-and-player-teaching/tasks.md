@@ -158,7 +158,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, as at R02-G24-05, because the snapshot schema changes)
 - [X] T-R02G2505-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: 2026-11-29: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-05.reference-1.json)
-- [ ] T-R02G2505-009 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2505-009 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: 2026-11-29: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-05.reference-2.json)
 - [ ] T-R02G2505-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`)
 - [ ] T-R02G2505-011 {device} After ImplementationLock-100: panel layout on iPad, the texts' legibility, VoiceOver and
   the hint search's frame cost on D1, then D2 and D3 (D3 stays on iPadOS 26.5) (FR-R02G2505-008)
