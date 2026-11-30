@@ -107,6 +107,40 @@
 // unknown mode or tutorial step, a daily mode naming another level) throws `.damaged`, a level outside 1 … 100
 // `.levelNumber`, a trace the kernel refuses `.kernel`; an envelope of a newer schema is refused by the engine.
 // Modelled on feature 535's `CrystalQuarryExperienceCore`.
+//
+// Feature 547 (R02-G25-07) T-R02G2507-003 (FR-R02G2507-001 … 004, 006 … 009; SC-R02G2507-001 … 004, 006;
+// clarifications Q1 … Q5; research R2 … R5, R8 … R10, R12, R13; data-model.md; contracts/api.md): a campaign or daily
+// win records its winning effective actions (`StarlightSurveyorsReconciliation.winningTrace(_:)`: the turns, zooms and
+// locks not undone and not taken back by an unlock, then the one `commit`) as a verified result; practice and replay
+// record nothing. Restore reconciles every result (`StarlightSurveyorsReconciliation.reconcile(_:)`, the frontier as
+// saved) and exposes `reconciliationDropped` (not digested, not in `==`). The replay mode `replay(level)` plays a
+// verified trace action by action on a fresh play of the certified level (the campaign budget, the tutorial done, the
+// presentation state at its defaults; `hint(level:)` nil). New actions, appended in this order (13 → 17 controls):
+//   replay.start [1…100]  a fresh play of that level in mode `replay(level)` (`r02-g25.no-replay` without a verified
+//                         result with a trace); during a replay it restarts it;
+//   replay.step           the next action of the trace — a turn, a zoom, a lock or finally the commit
+//                         (`r02-g25.replay-end` after the last or once the play has left `playing`; `r02-g25.no-replay`
+//                         outside replay); the commit step judges the locked poses and the constellations crystallize
+//                         as after any won commit;
+//   replay.stop           campaign at that level, the frontier when it is not open (`r02-g25.no-replay` outside
+//                         replay);
+//   settings.sound [0…1]  the sound choice: 1 on, 0 off; whole (`r02-g25.not-whole`); allowed in every mode; the play,
+//                         the crystal state and the presentation state are kept.
+// In replay every other action except `tutorial.dismiss` and `settings.sound` is refused with `r02-g25.replay`, and
+// nothing is recorded. `replayPosition` is the play's turn, zoom, lock and commit records (replay never undoes or
+// unlocks) and `replayLength` the trace's count. A restored replay whose turn, zoom, lock and commit records are not
+// exactly the first actions of its level's verified trace, in order, with no unlock, undo or redo record, or whose mode
+// names another level, is refused as `damaged`; a restored replay whose result did not survive reconciliation, or was
+// never verified, returns to campaign at that level (the frontier when it is not open), the crystal state cleared.
+// Digest "r02-g25.starlight-surveyors.v3": level, play fingerprint, progress (with its traces and verified flags) and
+// mode; never the tutorial step, the sound choice, the dropped count, the crystal fraction or committedAt, the preview,
+// the grabbed ring, the inspected target, the orbit, the hint level, the light levels, the quality tier or a time.
+// Snapshot schema 3: `{"level", "mode", "progress", "records", "sound", "tutorial"}` (results carry `trace` and
+// `verified`), migrating 1 → 2 → 3 (2 → 3, ``migratedToSchemaThree(_:)``: every result an empty trace and `verified`
+// false, sound off). The snapshot always writes the `"sound"` key (read as off when absent); a result's `trace` and
+// `verified` keys follow `StarlightSurveyorsProgress`'s encoding (written when not empty and when true). The caller
+// keeps a restore refusal's reason for diagnostics (FR-R02G2507-009). Modelled on feature 537's
+// `CrystalQuarryExperienceCore`.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
@@ -123,12 +157,19 @@ public enum StarlightSurveyorsExperienceRule {
     public static let locked: String = "r02-g25.locked"
     /// An impossible calendar date (`mode.daily`, feature 545).
     public static let date: String = "r02-g25.date"
+    /// No verified result with a trace to replay, or a replay control outside replay (feature 547).
+    public static let noReplay: String = "r02-g25.no-replay"
+    /// The replay has no further action: the trace is over or the play has left `playing` (feature 547).
+    public static let replayEnd: String = "r02-g25.replay-end"
+    /// An action that is not allowed during replay (feature 547).
+    public static let replay: String = "r02-g25.replay"
 }
 
 /// Why a saved Starlight Surveyors state was refused on restore (feature 543). A refused restore changes nothing.
 public enum StarlightSurveyorsRestoreRefusal: Error, Equatable, Sendable {
     /// The payload is not the JSON object of its schema, a field has the wrong type, or the progress, the mode or the
-    /// tutorial step is invalid (feature 545).
+    /// tutorial step is invalid (feature 545); or a saved replay is not on its level's verified trace or names another
+    /// level (feature 547).
     case damaged
     /// The level number is outside 1 … 100; the value is that number.
     case levelNumber(Int)
@@ -136,19 +177,23 @@ public enum StarlightSurveyorsRestoreRefusal: Error, Equatable, Sendable {
     case kernel(StarlightSurveyorsError)
 }
 
-/// The state of Starlight Surveyors as an experience (see the file header). Snapshot schema 2 (feature 545).
+/// The state of Starlight Surveyors as an experience (see the file header). Snapshot schema 3 (feature 547).
 public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     /// The experience's id in the catalog.
     public static let experienceID: String = "r02-g25.starlight-surveyors"
-    /// The snapshot schema this build writes.
-    public static let schemaVersion: Int = 2
-    /// The digest's domain string (schema 2).
-    public static let digestDomain: String = "r02-g25.starlight-surveyors.v2"
-    /// The action ids in declaration order (feature 545 appended the last five).
+    /// The snapshot schema this build writes (3 since feature 547).
+    public static let schemaVersion: Int = 3
+    /// The digest's domain string (schema 3, feature 547).
+    public static let digestDomain: String = "r02-g25.starlight-surveyors.v3"
+    /// The action ids in declaration order (feature 545 appended `level.select` … `tutorial.dismiss`, feature 547 the
+    /// last four).
     public static let actionIDs: [String] = ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock",
                                              "alignment.commit", "play.undo", "play.redo", "level.next",
                                              "level.select", "mode.daily", "mode.practice", "mode.campaign",
-                                             "tutorial.dismiss"]
+                                             "tutorial.dismiss", "replay.start", "replay.step", "replay.stop",
+                                             "settings.sound"]
+    /// The declared range of `settings.sound`: 0 off, 1 on (feature 547).
+    public static let soundRange: ClosedRange<Int> = 0...1
     /// The budget of a practice play: the kernel's maximum (`StarlightSurveyorsMode.practiceBudget`,
     /// `StarlightSurveyorsLevel.budgets.upperBound`, 24).
     public static let practiceBudget: Int = StarlightSurveyorsMode.practiceBudget
@@ -202,6 +247,13 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     public private(set) var inspected: StarlightSurveyorsInspection? = nil
     /// The view orbit, clamped (feature 544); presentation only — not in the digest, the snapshot payload or `==`.
     public private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
+    /// The number of saved results the last restore dropped because their traces did not replay (feature 547): kept
+    /// for diagnostics and the presenter's one announcement; not in the digest, the snapshot payload or `==`; 0 for a
+    /// state that was not restored.
+    public private(set) var reconciliationDropped: Int = 0
+    /// The player's sound choice (feature 547), set by `settings.sound`: in the snapshot (key `"sound"`) and `==`, not
+    /// in the digest; off at an opening, a reset and in a migrated save.
+    public private(set) var soundOn: Bool = false
 
     /// What a reset restores (feature 545).
     struct Opening: Sendable {
@@ -243,10 +295,11 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
 
     /// The hint at `level` (1 … 3) for the current play against the certified plan
     /// (`StarlightSurveyorsHints.hint(level:play:certified:)`); nil when the play is won or not playing (a failed play
-    /// gives the retry advice). Reads only; it may settle up to `StarlightSurveyorsHints.workBound` states, so the
-    /// presenter runs it off the main actor.
+    /// gives the retry advice), and nil in replay (feature 547: the hint shows nothing). Reads only; it may settle up
+    /// to `StarlightSurveyorsHints.workBound` states, so the presenter runs it off the main actor.
     public func hint(level: Int) -> StarlightSurveyorsHint? {
-        StarlightSurveyorsHints.hint(level: level, play: play, certified: certifiedMoves)
+        if isReplaying { return nil }
+        return StarlightSurveyorsHints.hint(level: level, play: play, certified: certifiedMoves)
     }
 
     /// The explanation of the play's failure (`StarlightSurveyorsFailureExplanation(play:)`); nil unless it failed.
@@ -501,22 +554,52 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number, the play, the progress, the mode and the tutorial step (feature 545; not the
-    /// crystal state, the quality tier, the opening level or the presentation state of feature 544).
+    /// Equal states: the level number, the play, the progress, the mode, the tutorial step (feature 545) and the sound
+    /// choice (feature 547); not the crystal state, the quality tier, the opening level, the presentation state of
+    /// feature 544 or the dropped count.
     public static func == (lhs: StarlightSurveyorsExperienceCore, rhs: StarlightSurveyorsExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play && lhs.progress == rhs.progress
-            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial
+            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial && lhs.soundOn == rhs.soundOn
     }
 
     // MARK: Contract
 
-    /// Schema 2 with the step 1 → 2 (``migratedToSchemaTwo(_:)``, feature 545); a payload that does not decode is
-    /// refused.
+    /// Schema 3 with the steps 1 → 2 (``migratedToSchemaTwo(_:)``, feature 545) and 2 → 3
+    /// (``migratedToSchemaThree(_:)``, feature 547); a payload that does not decode is refused.
     public static var migrations: MigrationChain {
         MigrationChain(currentVersion: schemaVersion,
                        steps: [1: { (payload: [String: Any]) throws -> [String: Any] in
-                           try migratedToSchemaTwo(payload)
-                       }])
+                                   try migratedToSchemaTwo(payload)
+                               },
+                               2: { (payload: [String: Any]) throws -> [String: Any] in
+                                   try migratedToSchemaThree(payload)
+                               }])
+    }
+
+    /// The schema-3 object of a schema-2 object (feature 547, clarification Q1): every won result gains an empty
+    /// `trace` and `verified` false, and the sound choice is off; everything else is copied, so the records replay
+    /// exactly.
+    ///
+    /// - Throws: ``StarlightSurveyorsRestoreRefusal/damaged`` when `object` has no progress with a solved list.
+    public static func migratedToSchemaThree(_ object: [String: Any]) throws -> [String: Any] {
+        guard var progress = object["progress"] as? [String: Any], let solved = progress["solved"] as? [Any] else {
+            throw StarlightSurveyorsRestoreRefusal.damaged
+        }
+        var entries: [Any] = []
+        for entry in solved {
+            guard var result = entry as? [String: Any] else {
+                entries.append(entry)
+                continue
+            }
+            result["trace"] = [Any]()
+            result["verified"] = false
+            entries.append(result)
+        }
+        progress["solved"] = entries
+        var migrated: [String: Any] = object
+        migrated["progress"] = progress
+        migrated["sound"] = false
+        return migrated
     }
 
     /// The schema-2 object of a schema-1 object `{"level", "records"}` (feature 545, clarification Q5): no won levels
@@ -562,6 +645,10 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         ExperienceControl(id: "mode.practice"),
         ExperienceControl(id: "mode.campaign"),
         ExperienceControl(id: "tutorial.dismiss"),
+        ExperienceControl(id: "replay.start", ranges: [declared(levelNumbers)]),
+        ExperienceControl(id: "replay.step"),
+        ExperienceControl(id: "replay.stop"),
+        ExperienceControl(id: "settings.sound", ranges: [declared(soundRange)]),
     ]
 
     /// `range` as the `Double` range a control declares.
@@ -569,9 +656,9 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The thirteen controls with their declared ranges (see the file header); `checkpoint.lock`,
+    /// The seventeen controls with their declared ranges (see the file header); `checkpoint.lock`,
     /// `checkpoint.unlock`, `alignment.commit`, `play.undo`, `play.redo`, `level.next`, `mode.practice`,
-    /// `mode.campaign` and `tutorial.dismiss` take no values.
+    /// `mode.campaign`, `tutorial.dismiss`, `replay.step` and `replay.stop` take no values.
     public static var controls: [ExperienceControl] { declaredControls }
 
     /// The opening state of level `seed % 100 + 1`, in stage `playing`; no clock is read.
@@ -631,6 +718,10 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
             }
             values.append(whole)
         }
+        // Feature 547: during a replay only the replay controls, `tutorial.dismiss` and `settings.sound`.
+        if isReplaying && !Self.replayControls.contains(action.control) {
+            return .rejected(.rule(code: StarlightSurveyorsExperienceRule.replay))
+        }
         // A step of 0: the adapter's own code, the kernel untouched.
         if Self.isZeroStep(action.control, values) {
             return .rejected(.rule(code: StarlightSurveyorsExperienceRule.step))
@@ -672,6 +763,35 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
                     try open(number: levelNumber, mode: .practice)
                 case "mode.campaign":
                     try open(number: progress.isOpen(levelNumber) ? levelNumber : progress.frontier, mode: .campaign)
+                case "replay.start":
+                    // Feature 547: a verified result with a trace; during a replay this restarts it.
+                    guard canReplay(level: values[0]) else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.noReplay))
+                    }
+                    try open(number: values[0], mode: .replay(level: values[0]))
+                    tutorial = .done
+                case "replay.step":
+                    guard case .replay(let level) = mode, let result = progress.solved[level], result.verified else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.noReplay))
+                    }
+                    // Replay never undoes or unlocks, so each trace action made exactly one turn, zoom, lock or commit
+                    // record (the fresh play's begin and tutorial records are not counted).
+                    let index: Int = replayPosition
+                    guard play.stage == .playing, index < result.trace.count else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.replayEnd))
+                    }
+                    // Applied like the action itself; the tutorial is done and replay records nothing.
+                    try play.apply(result.trace[index], expecting: play.fingerprint)
+                case "replay.stop":
+                    guard case .replay(let level) = mode else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.noReplay))
+                    }
+                    try open(number: progress.isOpen(level) ? level : progress.frontier, mode: .campaign)
+                case "settings.sound":
+                    // Feature 547: the sound choice; the play, the crystal state and the presentation state do not
+                    // change.
+                    soundOn = values[0] == 1
+                    return .accepted
                 default:   // tutorial.dismiss: the play, the crystal state and the presentation state do not change.
                     tutorial = tutorial.dismissed()
                     return .accepted
@@ -722,18 +842,68 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     }
 
     /// After an accepted action that won the play: records the turns and zooms spent
-    /// (`StarlightSurveyorsProgress.actionsSpent(_:)`) against the certified length in the current mode (campaign opens
-    /// the next level; daily records the best result and stars and opens nothing; practice records nothing). A won play
-    /// is final, so a win is recorded once.
+    /// (`StarlightSurveyorsProgress.actionsSpent(_:)`) against the certified length in the current mode with the
+    /// play's winning trace (``StarlightSurveyorsReconciliation/winningTrace(_:)``, feature 547) as a verified result
+    /// (campaign opens the next level; daily records the best result and stars and opens nothing; practice and replay
+    /// record nothing). A won play is final, so a win is recorded once.
     private mutating func recordIfWon() {
-        guard play.stage == .won else { return }
+        guard play.stage == .won, mode.awardsStars else { return }
         progress.record(level: levelNumber, actionsSpent: StarlightSurveyorsProgress.actionsSpent(play),
-                        certified: certifiedActionCount, mode: mode)
+                        certified: certifiedActionCount, mode: mode,
+                        trace: StarlightSurveyorsReconciliation.winningTrace(play))
+    }
+
+    // MARK: Replay (feature 547)
+
+    /// The controls accepted during replay (feature 547): the replay controls, `tutorial.dismiss` and
+    /// `settings.sound`.
+    public static let replayControls: Set<String> = ["replay.start", "replay.step", "replay.stop", "tutorial.dismiss",
+                                                     "settings.sound"]
+
+    /// The number of turn, zoom, lock and commit records among `records` (feature 547): in a replay, the trace actions
+    /// applied so far.
+    static func actionRecordCount(_ records: [StarlightSurveyorsRecord]) -> Int {
+        var count: Int = 0
+        for record in records {
+            switch record.kind {
+            case .turn, .zoom, .lock, .commit: count += 1
+            case .unlock, .undo, .redo, .begin, .dismissTutorial, .pause, .resume, .showResult: break
+            }
+        }
+        return count
+    }
+
+    /// Whether `replay.start` can start a replay of `level`: a verified result with a trace is stored for it (feature
+    /// 547). Reads only.
+    public func canReplay(level: Int) -> Bool {
+        guard let result = progress.solved[level] else { return false }
+        return result.verified && !result.trace.isEmpty
+    }
+
+    /// Whether the mode is a replay (feature 547).
+    var isReplaying: Bool {
+        if case .replay = mode { return true }
+        return false
+    }
+
+    /// In a replay, the trace actions applied so far: the play's turn, zoom, lock and commit records
+    /// (0 … ``replayLength``); 0 outside a replay (feature 547).
+    public var replayPosition: Int {
+        guard isReplaying else { return 0 }
+        return Self.actionRecordCount(play.records)
+    }
+
+    /// In a replay, the length of the replayed trace (its turns, zooms and locks and the commit); 0 outside a replay
+    /// (feature 547).
+    public var replayLength: Int {
+        guard case .replay(let level) = mode else { return 0 }
+        return progress.solved[level]?.trace.count ?? 0
     }
 
     /// Back to the opening state the seed chose (levels 1 … the opening level open, none won, campaign mode, the
-    /// tutorial at its first step; feature 545), with the crystal state cleared and the presentation state at its
-    /// defaults (feature 544); the quality tier, which is not state, is kept.
+    /// tutorial at its first step; feature 545; sound off, feature 547), with the crystal state cleared and the
+    /// presentation state at its defaults (feature 544); the quality tier and the dropped count, which are not state,
+    /// are kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = opening.play
@@ -743,6 +913,7 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         certifiedMoves = opening.certifiedMoves
         committedAt = nil
         crystalSettled = false
+        soundOn = false
         resetPresentation()
     }
 
@@ -755,9 +926,10 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         }
     }
 
-    /// "r02-g25.starlight-surveyors.v2", then the level number, the play's fingerprint (actions spent, failure, level,
-    /// locks, pose, stage), the progress and the mode (their sorted JSON; feature 545); never the tutorial step, the
-    /// crystal fraction, the presentation state, the quality tier or a time.
+    /// "r02-g25.starlight-surveyors.v3", then the level number, the play's fingerprint (actions spent, failure, level,
+    /// locks, pose, stage), the progress (with its traces and verified flags, feature 547) and the mode (their sorted
+    /// JSON; feature 545); never the tutorial step, the sound choice, the dropped count, the crystal fraction or
+    /// committedAt, the presentation state, the hint level, the light levels, the quality tier or a time.
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
         builder.add(Self.digestDomain)
         builder.add(levelNumber)
@@ -771,7 +943,8 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
 
     // MARK: Snapshot
 
-    /// The payload's JSON form (schema 2, feature 545); `tutorial` is absent in a migrated schema-1 payload.
+    /// The payload's JSON form (schema 3, feature 547); `tutorial` is absent in a migrated schema-1 payload and
+    /// `sound` in a payload written before schema 3.
     private struct Payload: Codable {
         /// The level number.
         var level: Int
@@ -783,23 +956,53 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         var records: [StarlightSurveyorsRecord]
         /// The tutorial step; nil in a migrated schema-1 payload.
         var tutorial: StarlightSurveyorsTutorialStep?
+        /// The sound choice (feature 547); nil (off) in a payload written before schema 3.
+        var sound: Bool?
     }
 
-    /// The JSON object `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys and unescaped slashes.
+    /// The JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}` with sorted keys and unescaped
+    /// slashes (the `"sound"` key always written, feature 547).
     public func snapshotPayload() throws -> Data {
         try Self.payloadEncoder().encode(Payload(level: levelNumber, mode: mode, progress: progress,
-                                                 records: play.records, tutorial: tutorial))
+                                                 records: play.records, tutorial: tutorial, sound: soundOn))
     }
 
-    /// The core of `payload` (schema 2): the records replayed on a fresh play of the saved level (the practice copy in
-    /// practice mode) with the saved progress, mode and tutorial step (the level's first step when absent), the
-    /// constellations standing crystallized when the play is won (f = 1) and dark otherwise, the presentation state at
-    /// its defaults (feature 544); a reset returns to the opening state `seed` chooses.
+    /// Checks a saved replay (feature 547): its turn, zoom, lock and commit records are exactly the first actions of
+    /// `trace`, in order, and it holds no unlock, undo or redo record; event records are skipped.
+    ///
+    /// - Throws: ``StarlightSurveyorsRestoreRefusal/damaged`` otherwise.
+    static func checkReplayPrefix(_ records: [StarlightSurveyorsRecord], trace: [StarlightSurveyorsAction]) throws {
+        var applied: [StarlightSurveyorsAction] = []
+        for record in records {
+            switch record.kind {
+            case .turn, .zoom, .lock, .commit:
+                guard let action = record.action else { throw StarlightSurveyorsRestoreRefusal.damaged }
+                applied.append(action)
+            case .unlock, .undo, .redo:
+                throw StarlightSurveyorsRestoreRefusal.damaged
+            case .begin, .dismissTutorial, .pause, .resume, .showResult:
+                continue
+            }
+        }
+        guard applied.count <= trace.count, Array(trace.prefix(applied.count)) == applied else {
+            throw StarlightSurveyorsRestoreRefusal.damaged
+        }
+    }
+
+    /// The core of `payload` (schema 3): the records replayed on a fresh play of the saved level (the practice copy in
+    /// practice mode) with the saved progress (reconciled, feature 547: results that do not replay are dropped and
+    /// counted in ``reconciliationDropped``; the frontier as saved), mode, tutorial step (the level's first step when
+    /// absent) and sound choice (off when absent), the constellations standing crystallized when the play is won
+    /// (f = 1) and dark otherwise, the presentation state at its defaults (feature 544); a saved replay whose result
+    /// was dropped or is not verified returns to campaign at that level (the frontier when it is not open) with the
+    /// crystal state cleared; a reset returns to the opening state `seed` chooses.
     ///
     /// - Throws: ``StarlightSurveyorsRestoreRefusal`` for a damaged payload (invalid progress — a frontier or a won
-    ///   level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1 —, an unknown mode or
-    ///   tutorial step, or a daily mode naming another level among them), a level number outside 1 … 100 or a level or
-    ///   trace the kernel refuses.
+    ///   level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1, an unknown trace
+    ///   action —, an unknown mode or tutorial step, a daily or replay mode naming another level, or a saved replay
+    ///   whose action records are not exactly the first actions of its level's verified trace among them), a level
+    ///   number outside 1 … 100 or a level or trace the kernel refuses. The caller keeps the refusal's reason for
+    ///   diagnostics (FR-R02G2507-009).
     public static func restore(payload: Data, seed: UInt64) throws -> StarlightSurveyorsExperienceCore {
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw StarlightSurveyorsRestoreRefusal.damaged
@@ -811,6 +1014,14 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         if case .daily(let daily) = decoded.mode, daily != decoded.level {
             throw StarlightSurveyorsRestoreRefusal.damaged
         }
+        if case .replay(let replayed) = decoded.mode, replayed != decoded.level {
+            throw StarlightSurveyorsRestoreRefusal.damaged
+        }
+        // Feature 547: a saved replay's turn, zoom, lock and commit records are exactly the first actions of its
+        // level's saved trace — in order, no unlock, undo or redo — or the payload is damaged.
+        if case .replay(let replayed) = decoded.mode, let saved = decoded.progress.solved[replayed], saved.verified {
+            try checkReplayPrefix(decoded.records, trace: saved.trace)
+        }
         do throws(StarlightSurveyorsError) {
             let certified: StarlightSurveyorsGeneratedLevel = try generated(number: decoded.level)
             let play: StarlightSurveyorsPlay = try StarlightSurveyorsPlay.replay(
@@ -818,11 +1029,22 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
             let tutorial: StarlightSurveyorsTutorialStep = decoded.tutorial
                 ?? StarlightSurveyorsTutorialStep.initial(level: decoded.level)
             let openingCore: StarlightSurveyorsExperienceCore = try opening(number: levelNumber(forSeed: seed))
-            return StarlightSurveyorsExperienceCore(levelNumber: decoded.level, play: play, progress: decoded.progress,
-                                                    mode: decoded.mode, tutorial: tutorial,
-                                                    certifiedMoves: certified.solution.moves,
-                                                    openingNumber: openingCore.openingNumber,
-                                                    opening: openingCore.opening, settled: true)
+            // Feature 547: every saved result is checked by replaying its trace; the frontier stays as saved.
+            let reconciled: (progress: StarlightSurveyorsProgress, dropped: Int) =
+                StarlightSurveyorsReconciliation.reconcile(decoded.progress)
+            var core: StarlightSurveyorsExperienceCore = StarlightSurveyorsExperienceCore(
+                levelNumber: decoded.level, play: play, progress: reconciled.progress, mode: decoded.mode,
+                tutorial: tutorial, certifiedMoves: certified.solution.moves, openingNumber: openingCore.openingNumber,
+                opening: openingCore.opening, settled: true)
+            core.reconciliationDropped = reconciled.dropped
+            core.soundOn = decoded.sound ?? false
+            // A replay whose result did not survive the check returns to campaign at that level (or the frontier).
+            if case .replay(let level) = decoded.mode, !core.canReplay(level: level) {
+                try core.open(number: core.progress.isOpen(level) ? level : core.progress.frontier, mode: .campaign)
+                core.crystalSettled = false
+                core.committedAt = nil
+            }
+            return core
         } catch {
             throw StarlightSurveyorsRestoreRefusal.kernel(error)
         }

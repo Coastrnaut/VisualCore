@@ -20,6 +20,10 @@
 // `unfinished` (nothing locked). Levels 1 … 3 carry the tutorial; the daily level of 2026-11-29 is 89 (band 5) and of
 // 2026-01-01 level 1. Levels 36 and 41 carry bright stars (the glare candidates of feature 545's hint tests).
 // Explicit types, plain loops, no nested closure literals; no clock, no wall-clock asserts.
+// Feature 547 (R02-G25-07) T-R02G2507-003 (clarification Q5; cases added only): the replay refusals' sentences
+// (`no-replay`, `replay-end`, `replay`) bare and prefixed and as the core returns them; a replay of level 1 — its start
+// and stop announced like a mode change ("Level 1, band 1, replay." / "… campaign."), each step planned like the action
+// it applies, the replayed win claiming no stars — and the sound setting planning nothing.
 import Foundation
 @testable import StarlightSurveyorsCore
 import Testing
@@ -916,6 +920,76 @@ import VisualCoreSimulation
             }
         }
         return plans
+    }
+
+    // MARK: Replay (feature 547)
+
+    @Test func replayRefusalsHaveTheirSentences() throws {
+        let codes: [String] = ["no-replay", "replay-end", "replay"]
+        let texts: [String] = ["There is no saved solution to replay for this level.", "The replay is over.",
+                               "Stop the replay first."]
+        #expect(StarlightSurveyorsExperienceRule.noReplay == "r02-g25." + codes[0])
+        #expect(StarlightSurveyorsExperienceRule.replayEnd == "r02-g25." + codes[1])
+        #expect(StarlightSurveyorsExperienceRule.replay == "r02-g25." + codes[2])
+        for index in codes.indices {
+            let bare: String = codes[index]
+            let expected: Plan = Plan(text: texts[index], kind: .rejection, haptic: .error, trigger: bare)
+            let spellings: [String] = [bare, "r02-g25." + bare, "action.rule.r02-g25." + bare]
+            for code in spellings {
+                #expect(Plan.refused(code: code) == expected, "code \(code)")
+                #expect(Plan.refusalText(code: code) == texts[index], "text \(code)")
+                #expect(Plan.bareCode(code) == bare, "bare \(code)")
+            }
+        }
+        #expect(Plan.modeName(.replay(level: 1)) == "replay")
+    }
+
+    @Test func aReplayIsAnnouncedLikeTheActionsItAppliesAndClaimsNoStars() throws {
+        var core: Core = try Core.opening(number: 1)
+        // Outside replay: no saved solution.
+        var plain: Core = core
+        #expect(try Self.refusal(&plain, "replay.start", [1])
+                == Plan(text: "There is no saved solution to replay for this level.", kind: .rejection,
+                        haptic: .error, trigger: "no-replay"))
+        // Level 1 won by its certified plan, then replayed: the start is a mode change without the tutorial.
+        let plan: [String] = ["gimbal.turn", "gimbal.turn", "zoom.step", "checkpoint.lock", "alignment.commit"]
+        let planValues: [[Double]] = [[0, 1], [2, -1], [-1], [], []]
+        for move in plan.indices { try #require(Self.apply(&core, plan[move], planValues[move]) == .accepted) }
+        try #require(core.play.stage == .won && core.canReplay(level: 1))
+        #expect(try Self.step(&core, "replay.start", [1]) == Self.level("Level 1, band 1, replay."))
+        // Any other control is refused with its sentence; the sound setting plans nothing.
+        #expect(try Self.refusal(&core, "gimbal.turn", [0, 1])
+                == Plan(text: "Stop the replay first.", kind: .rejection, haptic: .error, trigger: "replay"))
+        let silent: Core = core
+        try #require(Self.apply(&core, "settings.sound", [1]) == .accepted)
+        #expect(Plan.after(old: silent, new: core) == Plan.none)
+        // Each step is planned like the action it applies, with its tail.
+        let x: Plan = try Self.step(&core, "replay.step")
+        let xInside: Int = try #require(Plan.starsInside(core.play)).inside
+        #expect(x == Self.state("Gimbal x turned to 240\u{00B0}." + Self.openTail(inside: xInside, left: 8),
+                                "gimbal.turn"))
+        let z: Plan = try Self.step(&core, "replay.step")
+        let zInside: Int = try #require(Plan.starsInside(core.play)).inside
+        #expect(z == Self.state("Gimbal z turned to 275\u{00B0}." + Self.openTail(inside: zInside, left: 7),
+                                "gimbal.turn"))
+        #expect(try Self.step(&core, "replay.step")
+                == Self.state("Zoomed out to 2\u{00D7}, setting 1 of 2." + Self.openTail(inside: 1, left: 6),
+                              "zoom.step"))
+        #expect(try Self.step(&core, "replay.step")
+                == Self.state("Checkpoint 1 locked at x 240\u{00B0}, y \u{2212}20\u{00B0}, z 275\u{00B0}, "
+                              + "zoom 2\u{00D7}." + Self.lockedTail(wins: true, left: 6), "checkpoint.lock"))
+        // The commit step plans the win without stars (replay never awards them).
+        let beforeCommit: Core = core
+        try #require(Self.apply(&core, "replay.step") == .accepted && core.play.stage == .won)
+        #expect(Plan.after(old: beforeCommit, new: core)
+                == Self.won(Self.wonText + " Level won spending 3 turns and zooms."))
+        // The replay is over; the stop is a mode change back to campaign with the tutorial.
+        #expect(try Self.refusal(&core, "replay.step")
+                == Plan(text: "The replay is over.", kind: .rejection, haptic: .error, trigger: "replay-end"))
+        #expect(try Self.step(&core, "replay.stop") == Self.level("Level 1, band 1, campaign. " + Self.aimText))
+        #expect(try Self.refusal(&core, "replay.stop")
+                == Plan(text: "There is no saved solution to replay for this level.", kind: .rejection,
+                        haptic: .error, trigger: "no-replay"))
     }
 
     @Test(arguments: [0, 1, 2, 3, 4, 5, 6, 7])

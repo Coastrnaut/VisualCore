@@ -10,7 +10,9 @@
 // level's turnable gimbals only and the text line in the kernel's words; and a refused action is named in words with
 // or without the engine's `action.rule.` prefix. iOS only, as the target. Feature 545 (R02-G25-05) T-R02G2505-004
 // (clarification Q5): thirteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`,
-// `tutorial.dismiss` added), schema 2 and digest v2, and the tutorial line is the Core's step text.
+// `tutorial.dismiss` added), schema 2 and digest v2, and the tutorial line is the Core's step text. Feature 547
+// (R02-G25-07) T-R02G2507-003 (clarification Q5): seventeen declared actions (`replay.start`, `replay.step`,
+// `replay.stop`, `settings.sound` added), schema 3 and digest v3.
 #if os(iOS)
 @testable import StarlightSurveyorsCore
 @testable import StarlightSurveyorsExperience
@@ -28,13 +30,13 @@ import VisualCoreExperienceHost
         #expect(StarlightSurveyorsExperienceCore.experienceID == "r02-g25.starlight-surveyors")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 2 (feature 545), three tiers, the five-colour
+    /// The registration's content facts: 100 certified levels, schema 3 (feature 547), three tiers, the five-colour
     /// palette.
     @Test func theRegistrationFactsHold() {
         #expect(StarlightSurveyorsExperienceCore.levelNumbers == 1...100)
         #expect(StarlightSurveyorsExperienceCore.certifiedCandidates.count == 100)
-        #expect(StarlightSurveyorsExperienceCore.schemaVersion == 2)
-        #expect(StarlightSurveyorsExperienceCore.digestDomain == "r02-g25.starlight-surveyors.v2")
+        #expect(StarlightSurveyorsExperienceCore.schemaVersion == 3)
+        #expect(StarlightSurveyorsExperienceCore.digestDomain == "r02-g25.starlight-surveyors.v3")
         var names: [String] = []
         for level in StarlightSurveyorsExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -49,7 +51,8 @@ import VisualCoreExperienceHost
         #expect(ids == StarlightSurveyorsExperienceCore.actionIDs)
         #expect(ids == ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock", "alignment.commit",
                         "play.undo", "play.redo", "level.next", "level.select", "mode.daily", "mode.practice",
-                        "mode.campaign", "tutorial.dismiss"])
+                        "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step", "replay.stop",
+                        "settings.sound"])
         #expect(StarlightSurveyorsExperienceCore.axisRange == 0...2)
         #expect(StarlightSurveyorsExperienceCore.stepRange == -1...1)
     }

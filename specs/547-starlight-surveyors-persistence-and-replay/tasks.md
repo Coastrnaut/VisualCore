@@ -73,7 +73,7 @@ R02-G25-06 recorded (features 544, 545, 546).
 
 ## Phase 3: Stories 1 and 3 — save, migrate, replay (P1, P2)
 
-- [ ] T-R02G2507-003 [US1] [US2] [US3] Edit
+- [X] T-R02G2507-003 [US1] [US2] [US3] Edit — Verified 2026-11-30: 2026-11-30: host-3 exit=0 (.autonomy/migration/checks/R02-G25-07.host-3.json; 288 tests)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsExperienceCore.swift` (schema 3,
   the sorted-key JSON object `{"level", "mode", "progress", "records", "sound", "tutorial"}`; migration 2 → 3
   (`migratedToSchemaThree(_:)`: "2 → 3 gives every result an empty trace and `verified: false` and sets `sound`

@@ -22,6 +22,13 @@
 // mod 100 + 1), of 2026-01-01 level 1 and of 2028-02-29 level 2; band 5 plans have 7 turns and zooms. No random source:
 // every input is fixed (the feature's seed 2_545 is not needed). Explicit types, plain loops, no nested closure
 // literals, no wall-clock asserts. Modelled on feature 535's CrystalQuarryProgressionCoreTests.
+// Feature 547 (R02-G25-07) T-R02G2507-003 (clarification Q5): schema 3 and digest v3, seventeen controls, wins store
+// their winning trace (the turns, zooms and locks of the play, an undone detour and a lock taken back by an unlock left
+// out, then `.commit`) as a verified result, the schema-3 payload carries the traces and the sound choice and
+// round-trips in replay and with the sound on beside the modes, the migration 1 → 2 → 3 of every level (sound off,
+// nothing to reconcile), and the refusal of schema 4; the schema-2 `,"tutorial":"lock"}` suffix check is kept (the
+// tutorial key still sorts last). The replay, reconciliation-on-restore and sound rules are in
+// `StarlightSurveyorsExperienceCoreTests` and `StarlightSurveyorsReconciliationTests`.
 import Foundation
 @testable import StarlightSurveyorsCore
 import Testing
@@ -110,20 +117,22 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         return try StarlightSurveyorsWitness.decode(data)
     }
 
-    @Test func theThirteenControlsAreDeclaredInOrder() {
-        #expect(Core.schemaVersion == 2 && Core.digestDomain == "r02-g25.starlight-surveyors.v2")
+    @Test func theSeventeenControlsAreDeclaredInOrder() {
+        #expect(Core.schemaVersion == 3 && Core.digestDomain == "r02-g25.starlight-surveyors.v3")
         let ids: [String] = ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock", "alignment.commit",
                              "play.undo", "play.redo", "level.next", "level.select", "mode.daily", "mode.practice",
-                             "mode.campaign", "tutorial.dismiss"]
+                             "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step", "replay.stop",
+                             "settings.sound"]
         var declared: [String] = []
         for control in Core.controls { declared.append(control.id) }
-        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 13)
+        #expect(Core.actionIDs == ids && declared == ids && Core.controls.count == 17)
         #expect(Core.controls[0].ranges == [0...2, -1...1] && Core.controls[1].ranges == [-1...1])
         #expect(Core.controls[8].ranges == [1...100])
         #expect(Core.controls[9].ranges == [1...9999, 1...12, 1...31])
-        let plainIndices: [Int] = [2, 3, 4, 5, 6, 7, 10, 11, 12]
+        #expect(Core.controls[13].ranges == [1...100] && Core.controls[16].ranges == [0...1])
+        let plainIndices: [Int] = [2, 3, 4, 5, 6, 7, 10, 11, 12, 14, 15]
         for index in plainIndices { #expect(Core.controls[index].ranges.isEmpty, "\(Core.controls[index].id)") }
-        #expect(Core.migrations.currentVersion == 2)
+        #expect(Core.migrations.currentVersion == 3)
         #expect(StarlightSurveyorsExperienceRule.locked == "r02-g25.locked")
         #expect(StarlightSurveyorsExperienceRule.date == "r02-g25.date")
         #expect(StarlightSurveyorsExperienceRule.notWhole == "r02-g25.not-whole")
@@ -200,8 +209,9 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(core.progress.solved.isEmpty && core.progress.frontier == 1)
         #expect(core.apply(Self.act("alignment.commit")) == .accepted)
         #expect(core.play.stage == .won && core.outcome?.code == Core.wonCode)
-        let best: StarlightSurveyorsProgress.Result = StarlightSurveyorsProgress.Result(actionsSpent: certified,
-                                                                                        stars: 3)
+        // Feature 547: the result carries the winning trace (the certified actions, then the commit), verified.
+        let best: StarlightSurveyorsProgress.Result = StarlightSurveyorsProgress.Result(
+            actionsSpent: certified, stars: 3, trace: actions + [.commit], verified: true)
         #expect(core.progress.solved[1] == best && core.progress.frontier == 2 && core.progress.stars(of: 1) == 3)
         // level.next: level 2, fresh, campaign, the tutorial at its first step.
         var next: Core = core
@@ -228,6 +238,9 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
 
     @Test func detoursGiveTwoOrOneStarsAndTheBestResultIsKept() async throws {
         let certified: Int = StarlightSurveyorsProgress.certifiedLength(try Core.generated(number: 1).solution.moves)
+        // Feature 547: every win of level 1 below stores the same trace, the undone detours (and a lock taken back by
+        // an unlock) left out.
+        let trace: [Action] = try Self.plan(1) + [.commit]
         let detour: ExperienceAction = Self.detour()
         // One undone turn more than the plan: 2 stars.
         var undone: Core = try await Core.prepare(seed: 0)
@@ -236,7 +249,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(try Self.win(&undone))
         #expect(StarlightSurveyorsProgress.actionsSpent(undone.play) == certified + 1)
         let twoStars: StarlightSurveyorsProgress.Result =
-            StarlightSurveyorsProgress.Result(actionsSpent: certified + 1, stars: 2)
+            StarlightSurveyorsProgress.Result(actionsSpent: certified + 1, stars: 2, trace: trace, verified: true)
         #expect(undone.progress.solved[1] == twoStars && undone.progress.frontier == 2)
         // Two undone turns more than the plan: still 2 stars.
         var twice: Core = try await Core.prepare(seed: 0)
@@ -246,7 +259,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         }
         #expect(try Self.win(&twice))
         let twiceResult: StarlightSurveyorsProgress.Result =
-            StarlightSurveyorsProgress.Result(actionsSpent: certified + 2, stars: 2)
+            StarlightSurveyorsProgress.Result(actionsSpent: certified + 2, stars: 2, trace: trace, verified: true)
         #expect(twice.progress.solved[1] == twiceResult)
         // Three undone turns more than the plan: 1 star.
         var many: Core = try await Core.prepare(seed: 0)
@@ -257,13 +270,13 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(try Self.win(&many))
         #expect(StarlightSurveyorsProgress.actionsSpent(many.play) == certified + 3)
         let oneStar: StarlightSurveyorsProgress.Result =
-            StarlightSurveyorsProgress.Result(actionsSpent: certified + 3, stars: 1)
+            StarlightSurveyorsProgress.Result(actionsSpent: certified + 3, stars: 1, trace: trace, verified: true)
         #expect(many.progress.solved[1] == oneStar)
         // A better result replaces the stored one; a worse one keeps it.
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(try Self.win(&many))
-        let best: StarlightSurveyorsProgress.Result = StarlightSurveyorsProgress.Result(actionsSpent: certified,
-                                                                                        stars: 3)
+        let best: StarlightSurveyorsProgress.Result = StarlightSurveyorsProgress.Result(
+            actionsSpent: certified, stars: 3, trace: trace, verified: true)
         #expect(many.progress.solved[1] == best)
         #expect(many.apply(Self.act("level.select", [1])) == .accepted)
         #expect(many.apply(detour) == .accepted)
@@ -335,7 +348,8 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(try Self.win(&core))
         #expect(core.progress.frontier == 1 && !core.progress.isOpen(daily))
         let result: StarlightSurveyorsProgress.Result = try #require(core.progress.solved[daily])
-        #expect(result == StarlightSurveyorsProgress.Result(actionsSpent: 7, stars: 3))
+        #expect(result == StarlightSurveyorsProgress.Result(actionsSpent: 7, stars: 3,
+                                                            trace: try Self.plan(daily) + [.commit], verified: true))
         // Campaign from a level that is not open goes to the frontier.
         #expect(core.apply(Self.act("mode.campaign")) == .accepted)
         #expect(core.mode == .campaign && core.levelNumber == 1 && core.play.level == certified)
@@ -549,7 +563,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(practice.certifiedMoves == core.certifiedMoves && practice.hint(level: 3)?.action == hint.action)
     }
 
-    @Test func theSchemaTwoPayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
+    @Test func theSchemaThreePayloadRoundTripsInEveryModeAndRefusesDamage() async throws {
         // Campaign with progress: level 1 won, level 2 reached with level.next.
         var campaign: Core = try await Core.prepare(seed: 0)
         #expect(try Self.win(&campaign))
@@ -565,7 +579,14 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(daily.apply(Self.act("mode.daily", dailyDate)) == .accepted)
         let dailyFirst: Action = try #require(try Self.plan(dailyLevel).first)
         #expect(daily.apply(Self.act(dailyFirst)) == .accepted)
-        let cores: [Core] = [campaign, practice, daily]
+        // Feature 547: a replay of the won level 1 after one step, and the sound on, beside the modes.
+        var replay: Core = try await Core.prepare(seed: 0)
+        #expect(try Self.win(&replay))
+        #expect(replay.apply(Self.act("replay.start", [1])) == .accepted)
+        #expect(replay.apply(Self.act("replay.step")) == .accepted && replay.mode == .replay(level: 1))
+        var sounding: Core = try await Core.prepare(seed: 0)
+        #expect(sounding.apply(Self.act("settings.sound", [1])) == .accepted && sounding.soundOn)
+        let cores: [Core] = [campaign, practice, daily, replay, sounding]
         let openingOne: Core = try Core.opening(number: 1)
         for core in cores {
             let payload: Data = try core.snapshotPayload()
@@ -574,6 +595,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
             let restoredDigest: StateDigest = try Self.digest(restored)
             let savedDigest: StateDigest = try Self.digest(core)
             #expect(restored == core && restoredDigest == savedDigest, "\(core.mode)")
+            #expect(restored.soundOn == core.soundOn && restored.replayPosition == core.replayPosition)
             #expect(restored.certifiedMoves == core.certifiedMoves && restored.openingNumber == 1)
             #expect(try restored.snapshotPayload() == payload, "\(core.mode)")
             // Reset returns to the opening state: level 1, campaign, nothing won, the tutorial's first step.
@@ -588,9 +610,18 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(restoredPractice.play.level.budget == 24 && restoredPractice.mode == .practice)
         let campaignText: String = String(decoding: try campaign.snapshotPayload(), as: UTF8.self)
         let certified: Int = StarlightSurveyorsProgress.certifiedLength(try Core.generated(number: 1).solution.moves)
-        let wonEntry: String = "{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3}"
+        // Feature 547: each result carries its trace (the certified actions, then the commit) and its verification.
+        let traceText: String = String(decoding: try Core.payloadEncoder().encode(try Self.plan(1) + [.commit]),
+                                       as: UTF8.self)
+        let wonEntry: String = "{\"actionsSpent\":\(certified),\"level\":1,\"stars\":3,\"trace\":" + traceText
+            + ",\"verified\":true}"
         let progressText: String = "\"progress\":{\"frontier\":2,\"solved\":[" + wonEntry + "]}"
         #expect(campaignText.contains(progressText))
+        #expect(campaignText.contains(",\"sound\":false,\"tutorial\":\"aim\"}"))
+        let replayText: String = String(decoding: try replay.snapshotPayload(), as: UTF8.self)
+        #expect(replayText.hasPrefix("{\"level\":1,\"mode\":{\"level\":1,\"mode\":\"replay\"},"))
+        let soundText: String = String(decoding: try sounding.snapshotPayload(), as: UTF8.self)
+        #expect(soundText.contains(",\"sound\":true,\"tutorial\":\"aim\"}"))
         #expect(campaignText.hasPrefix("{\"level\":2,\"mode\":{\"mode\":\"campaign\"},"))
         #expect(campaignText.hasSuffix(",\"tutorial\":\"aim\"}"))
         let dailyText: String = String(decoding: try daily.snapshotPayload(), as: UTF8.self)
@@ -654,7 +685,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(throws: StarlightSurveyorsRestoreRefusal.kernel(.malformed("chain 0"))) {
             try Core.restore(payload: practiceAsCampaign, seed: 0)
         }
-        // A schema-1 object is no schema-2 payload (the engine migrates it first).
+        // A schema-1 object is no schema-3 payload (the engine migrates it first).
         #expect(throws: StarlightSurveyorsRestoreRefusal.damaged) {
             try Core.restore(payload: Data("{\"level\":2,\"records\":[]}".utf8), seed: 0)
         }
@@ -675,7 +706,7 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         for action in actions.prefix(3) { #expect(core.apply(Self.act(action)) == .accepted) }
         #expect(core.tutorial == .commit)
         let schemaOne: [String: Any] = try Self.schemaOne(core)
-        let migrated: [String: Any] = try Core.migratedToSchemaTwo(schemaOne)
+        let migrated: [String: Any] = try Core.migratedToSchemaThree(try Core.migratedToSchemaTwo(schemaOne))
         let chained: [String: Any] = try Core.migrations.migrate(schemaOne, from: 1)
         let data: Data = try JSONSerialization.data(withJSONObject: migrated, options: [.sortedKeys])
         let chainedData: Data = try JSONSerialization.data(withJSONObject: chained, options: [.sortedKeys])
@@ -685,6 +716,8 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         #expect(restored.progress.frontier == 2 && restored.progress.solved.isEmpty)
         #expect(restored.progress.isOpen(1) && restored.progress.isOpen(2) && !restored.progress.isOpen(3))
         #expect(restored.tutorial == .aim && restored.tutorial == StarlightSurveyorsTutorialStep.initial(level: 2))
+        // Feature 547: the migration 2 → 3 sets the sound off; nothing to reconcile.
+        #expect(migrated["sound"] as? Bool == false && !restored.soundOn && restored.reconciliationDropped == 0)
         // The tutorial step is not digested, so the migrated state digests as the saved one.
         #expect(try Self.digest(restored) == Self.digest(core))
         // A schema-1 object that is not one is refused.
@@ -700,12 +733,14 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
             try Core.restore(payload: farData, seed: 0)
         }
         // A newer schema is refused by the chain.
-        #expect(throws: MigrationError.newerVersion(3)) { try Core.migrations.migrate(schemaOne, from: 3) }
+        #expect(Core.schemaVersion == 3)
+        #expect(throws: MigrationError.newerVersion(4)) { try Core.migrations.migrate(schemaOne, from: 4) }
     }
 
     /// SC-R02G2505-005: a schema-1 payload of every level 1 … 100, built from its stored witness (the witness actions
     /// without the commit, played on the opening), migrates to levels 1 … n open, nothing won, campaign, the tutorial's
-    /// first step, the same play and the same digest. Ten groups of ten levels.
+    /// first step, the same play and the same digest. Ten groups of ten levels. Since feature 547 the chain runs 1 → 2
+    /// → 3 (SC-R02G2507-002): the sound off and nothing dropped.
     @Test(arguments: 0..<10) func aSchemaOnePayloadOfEveryLevelMigrates(group: Int) async throws {
         for offset in 1...10 {
             let number: Int = group * 10 + offset
@@ -727,6 +762,8 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
             #expect(restored.tutorial == step, "level \(number)")
             #expect(restored.certifiedMoves == core.certifiedMoves && restored.openingNumber == number)
             #expect(try Self.digest(restored) == Self.digest(core), "level \(number)")
+            #expect(object["sound"] as? Bool == false && !restored.soundOn, "level \(number)")
+            #expect(restored.reconciliationDropped == 0 && restored.progress == core.progress, "level \(number)")
         }
     }
 
@@ -751,17 +788,17 @@ private let progressionWitnessDirectory: URL = URL(fileURLWithPath: #filePath)
         let migrated: Core = try #require(engine.core)
         #expect(migrated.levelNumber == 3 && migrated.play == played.play && migrated.mode == .campaign)
         #expect(migrated.progress.frontier == 3 && migrated.progress.solved.isEmpty)
-        #expect(migrated.tutorial == .aim)
+        #expect(migrated.tutorial == .aim && !migrated.soundOn)
         #expect(try engine.digest() == saved.digest)
-        // An envelope of schema 3 is refused and changes nothing.
-        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 3, seed: saved.seed,
+        // An envelope of schema 4 is refused and changes nothing.
+        let newer: ExperienceSnapshot = try ExperienceSnapshot(experience: id, schemaVersion: 4, seed: saved.seed,
                                                                stepIndex: saved.stepIndex, digest: saved.digest,
                                                                payload: Data(saved.payload.utf8))
         var refused: Bool = false
         do {
             try engine.restore(newer)
         } catch {
-            refused = error == .snapshot(.newerSchema(found: 3, current: 2))
+            refused = error == .snapshot(.newerSchema(found: 4, current: 3))
         }
         #expect(refused)
         #expect(engine.core == migrated)

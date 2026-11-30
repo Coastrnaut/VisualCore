@@ -51,6 +51,14 @@
 // talked over: ``speaks(_:at:lastOutcomeAt:)`` says a `state` or `rejection` routed within ``outcomeHold`` (0.5 s) of
 // the last routed `outcome` is logged and felt but not spoken. Integers only; no clock (times are passed in as
 // `Double`), no randomness.
+//
+// Feature 547 (R02-G25-07) T-R02G2507-003 (FR-R02G2507-004, 006; clarifications Q2, Q4; research R14): the replay
+// refusals have their words ("There is no saved solution to replay for this level." for `r02-g25.no-replay`, "The
+// replay is over." for `r02-g25.replay-end`, "Stop the replay first." for `r02-g25.replay`); a `replay.step` adds one
+// record to the same play, so it is planned like the action it applies (case 2, the trigger that action's control),
+// and `replay.start` and `replay.stop` open a fresh play (case 1, "Level n, band b, replay." or "… campaign."); a
+// replayed win claims no stars (replay never awards them, `StarlightSurveyorsMode.awardsStars`); `modeName(.replay)`
+// is "replay". The `settings.sound` choice is presentation for the plan and plans nothing.
 import Foundation
 import VisualCoreSimulation
 
@@ -160,8 +168,10 @@ public struct StarlightSurveyorsFeedbackPlan: Sendable, Equatable {
     /// nothing." (`budget`), "The play changed before the action arrived." (`stale`), "The next level could not be
     /// made." (`level`, `generation`), "That level is not open yet, or there is no next open level." (`locked`), "That
     /// date does not exist." (`date`), "The values must be whole numbers." (`not-whole`), "A turn or a zoom needs a
-    /// step of one up or one down." (`step`); any other code (the kernel's `newer-schema`, `malformed`, `witness`, the
-    /// engine's own codes such as `action.out-of-range`) ``defaultRefusalText``.
+    /// step of one up or one down." (`step`); since feature 547 "There is no saved solution to replay for this level."
+    /// (`no-replay`), "The replay is over." (`replay-end`) and "Stop the replay first." (`replay`); any other code (the
+    /// kernel's `newer-schema`, `malformed`, `witness`, the engine's own codes such as `action.out-of-range`)
+    /// ``defaultRefusalText``.
     public static func refusalText(code: String) -> String {
         switch bareCode(code) {
         case "stage": return "The level is over: undo a failed commit or go to the next level."
@@ -176,6 +186,10 @@ public struct StarlightSurveyorsFeedbackPlan: Sendable, Equatable {
         case "date": return "That date does not exist."
         case "not-whole": return "The values must be whole numbers."
         case "step": return "A turn or a zoom needs a step of one up or one down."
+        // Feature 547: the replay refusals.
+        case "no-replay": return "There is no saved solution to replay for this level."
+        case "replay-end": return "The replay is over."
+        case "replay": return "Stop the replay first."
         default: return defaultRefusalText
         }
     }
@@ -292,7 +306,8 @@ public struct StarlightSurveyorsFeedbackPlan: Sendable, Equatable {
         available ? "available" : "not available"
     }
 
-    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 545).
+    /// The name of a mode in a level announcement: "campaign", "practice" or "daily" (feature 545); "replay" (feature
+    /// 547).
     public static func modeName(_ mode: StarlightSurveyorsMode) -> String {
         switch mode {
         case .campaign: "campaign"
@@ -375,8 +390,8 @@ public struct StarlightSurveyorsFeedbackPlan: Sendable, Equatable {
     }
 
     /// The `outcome` plan of `core`'s ended play: the win with its turns and zooms spent (and stars against its
-    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice), haptic `success`; or
-    /// its `failureExplanation`, haptic `warning`.
+    /// `certifiedActionCount` when its `mode` awards them: campaign and daily, never practice or replay — feature
+    /// 547), haptic `success`; or its `failureExplanation`, haptic `warning`.
     static func outcomePlan(_ core: StarlightSurveyorsExperienceCore,
                             trigger: String) -> StarlightSurveyorsFeedbackPlan {
         let play: StarlightSurveyorsPlay = core.play
