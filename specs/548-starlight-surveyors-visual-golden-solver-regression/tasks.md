@@ -140,7 +140,7 @@ R02-G25-02 (spec Q5).
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new tests, the command, the write switch,
   the isolated memory bound, Starlight Surveyors in round-two chunk 1); `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-R02G2508-001)
-- [ ] T-R02G2508-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2508-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-30: 2026-11-30: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-08.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`)
 - [ ] T-R02G2508-009 Reference regression chunk 1 (`--name reference-1`)
