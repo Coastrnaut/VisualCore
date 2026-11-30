@@ -62,7 +62,7 @@ final class AppModelTests: XCTestCase {
         let report = manifest.registryReport(registered: registered)
         XCTAssertTrue(report.isMatch, "missing \(report.missingRegistrations), unexpected "
             + "\(report.unexpectedRegistrations), duplicates \(report.duplicates)")
-        // A01–A25 and R02-G01 … G24 are integrated (X-A01 to X-A25 and X-R02-G01 … G24 pass): registered and
+        // A01–A25 and R02-G01 … G25 are integrated (X-A01 to X-A25 and X-R02-G01 … G25 pass): registered and
         // available, nothing else.
         XCTAssertEqual(registered.count, manifest.available.count)
         XCTAssertEqual(registered.map(\.rawValue), ["a01.generative-art-studio", "a02.fluid-art-playground",
@@ -99,7 +99,8 @@ final class AppModelTests: XCTestCase {
                                                      "r02-g21.binary-gardens",
                                                      "r02-g22.mycelium-architect",
                                                      "r02-g23.erosion-painter",
-                                                     "r02-g24.crystal-quarry"])
+                                                     "r02-g24.crystal-quarry",
+                                                     "r02-g25.starlight-surveyors"])
         XCTAssertEqual(manifest.available.map(\.id), registered)
     }
 
@@ -525,7 +526,7 @@ final class AppModelTests: XCTestCase {
             XCTAssertEqual(QualityDeclaration.problems(profile: profile, tierCount: profile.count,
                                                        catalogNames: names), [], "\(registration.id)")
         }
-        XCTAssertEqual(ExperienceRegistry.all.count, 49, "A01–A25 and R02-G01 … G24 are integrated")
+        XCTAssertEqual(ExperienceRegistry.all.count, 50, "A01–A25 and R02-G01 … G25 are integrated")
     }
 
     /// FR-U06-013: a pinned level is in force when the first frame is drawn, and the record says so.
@@ -1290,7 +1291,8 @@ final class AppModelTests: XCTestCase {
                                     BinaryGardensExperienceCore.experienceID,
                                     MyceliumArchitectExperienceCore.experienceID,
                                     ErosionPainterExperienceCore.experienceID,
-                                    CrystalQuarryExperienceCore.experienceID]
+                                    CrystalQuarryExperienceCore.experienceID,
+                                    StarlightSurveyorsExperienceCore.experienceID]
         for other in ExperienceRegistry.all where !puzzles.contains(other.id.rawValue) {
             XCTAssertNil(other.openingSeed, "\(other.id.rawValue) keeps its stable seed")
         }
@@ -4766,11 +4768,11 @@ final class AppModelTests: XCTestCase {
     // MARK: Starlight Surveyors in the app (feature 549, R02-G25-09; T-R02G2509-006, FR-R02G2509-003, 006;
     // SC-R02G2509-002)
 
-    /// Starlight Surveyors' registration: a candidate until X-R02-G25 (feature 549, T-R02G2509-006).
+    /// Starlight Surveyors' registration (a candidate until X-R02-G25, integrated since 2026-11-30).
     private func starlightSurveyorsRegistration() throws -> ExperienceRegistration {
         let id = try ExperienceID(StarlightSurveyorsExperienceCore.experienceID)
-        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id },
-                             "Starlight Surveyors is a candidate")
+        return try XCTUnwrap(ExperienceRegistry.all.first { $0.id == id },
+                             "Starlight Surveyors is integrated")
     }
 
     /// The Starlight Surveyors state `example` restores to through an engine prepared with the snapshot's seed, as the
@@ -4838,27 +4840,25 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(second.soundOn, "schema 2: the sound off")
     }
 
-    /// Feature 549, T-R02G2509-006, FR-R02G2509-006 (research R7): without `-vcCandidates` Starlight Surveyors is a
-    /// candidate only: in `candidates`, outside `all`, listed in the bundled catalog as not available, without a tile
-    /// and not opened.
-    func testStarlightSurveyorsIsACandidateAndNotAvailableWithoutTheCandidatesArgument() async throws {
+    /// X-R02-G25 (2026-11-30): Starlight Surveyors is integrated: in `all`, not a candidate, available in the bundled
+    /// catalog, shown and opened without `-vcCandidates` (FR-R02G2509-006 held until then).
+    func testStarlightSurveyorsIsIntegratedAndAvailableWithoutTheCandidatesArgument() async throws {
         let id = try ExperienceID(StarlightSurveyorsExperienceCore.experienceID)
         XCTAssertEqual(id.rawValue, "r02-g25.starlight-surveyors")
-        XCTAssertTrue(ExperienceRegistry.candidates.map(\.id).contains(id))
-        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id))
+        XCTAssertFalse(ExperienceRegistry.candidates.map(\.id).contains(id))
+        XCTAssertTrue(ExperienceRegistry.all.map(\.id).contains(id))
         XCTAssertEqual(try starlightSurveyorsRegistration().openingSeed, 0)
         let categories = try CategoryList(data: bundled("categories"))
         let manifest = try CatalogManifest(data: bundled("experiences"), categories: categories)
-        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
-        XCTAssertFalse(manifest.available.contains { $0.id == id }, "not available")
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available")
         let storage = try TestStorage(self)
         let model = AppModel(environment: storage.environment(catalog: try bundled("experiences"),
                                                               categories: try bundled("categories"),
                                                               registry: ExperienceRegistry.all))
-        XCTAssertFalse(model.shown.map(\.id).contains(id), "no tile")
+        XCTAssertTrue(model.shown.map(\.id).contains(id), "a tile")
         let opened = await model.open(id)
-        XCTAssertFalse(opened)
-        XCTAssertNil(model.session.experience)
+        XCTAssertTrue(opened)
+        XCTAssertNotNil(model.session.experience)
     }
 
     /// Feature 549, T-R02G2509-006, FR-R02G2509-003, SC-R02G2509-002 (research R7): with `-vcCandidates` Starlight

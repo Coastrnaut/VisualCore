@@ -405,9 +405,17 @@
       "name": "Crystal Quarry",
       "permissions": [],
       "tier": "free"
+    },
+    {
+      "category": "puzzle",
+      "code": "R02-G25",
+      "id": "r02-g25.starlight-surveyors",
+      "name": "Starlight Surveyors",
+      "permissions": [],
+      "tier": "free"
     }
   ],
-  "ledger_sha256": "9c0f809b6cf49be6a312090bdf34a0b72d38e83b81e43afb038069c685e73ff7",
+  "ledger_sha256": "5c4def66c753441c55f124c1a678d3d7870951ee70b18376c5feed402dd62368",
   "privacy_answers": "unproven",
   "schema": 1
 }

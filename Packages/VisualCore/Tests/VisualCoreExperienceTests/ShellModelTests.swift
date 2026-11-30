@@ -295,7 +295,8 @@ import Testing
                          "r02-g21.binary-gardens",
                          "r02-g22.mycelium-architect",
                          "r02-g23.erosion-painter",
-                         "r02-g24.crystal-quarry"])
+                         "r02-g24.crystal-quarry",
+                         "r02-g25.starlight-surveyors"])
         for search in ["", "aurora"] {
             #expect(LauncherModel.state(manifest: .success(manifest), categories: categories, registered: [],
                                         searchText: search) == .empty, "nothing registered shows nothing")

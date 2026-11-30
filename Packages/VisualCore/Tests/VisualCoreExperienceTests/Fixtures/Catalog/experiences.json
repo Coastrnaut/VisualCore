@@ -1855,7 +1855,7 @@
         "catalog_sha256": "c96489928486697434c08de96a6e22bfac4267aa47fdb4d39cd6c81ae3696e53",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g01.harmonic-helix",
