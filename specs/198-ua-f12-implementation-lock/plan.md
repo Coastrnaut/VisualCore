@@ -66,7 +66,7 @@ scripts/xcodebuild_app.py                modify  default --derived-data under VI
 scripts/migration_ledger.py              modify  record of lock gates validated; validate re-checks locks and staleness;
                                                  guard-device refuses a stale lock
 scripts/tests/test_lock_manifest.py      new     schema, counts, tiers, hashes, purchase, hardware list, staleness
-scripts/tests/test_verify_lock.py        new     cleanliness, freshness, resume, commit change, skipped tests, manifest
+scripts/tests/test_verify_lock.py        new     cleanliness, freshness, resume, commit change, skips, manifest
 scripts/tests/test_ledger_lock.py        new     record refusals and acceptance, validate, guard-device, re-lock
 docs/verification/README.md              modify  the lock manifests and the re-lock procedure
 Auto-Creator.md                          modify  section 22.4/22.5: "As built by UA-F12" (in place)
@@ -77,7 +77,8 @@ README.md                                modify  at the record
 **Dependency direction**: `verify_experiences.py` and `migration_ledger.py` import `lock_manifest.py`;
 `lock_manifest.py` imports neither (pure functions over paths, JSON and an injected `git` runner).
 
-**Public API**: none of the Swift packages change. The command-line interface is [contracts/lock-cli.md](contracts/lock-cli.md).
+**Public API**: none of the Swift packages change. The command-line interface is
+[contracts/lock-cli.md](contracts/lock-cli.md).
 
 **Lifecycle and thread ownership**: each command is one process; the lock run state and manifests are written to a
 temporary file and renamed; the UA-F09 driver's `.autonomy/verify/lock` file keeps two verification runs from
