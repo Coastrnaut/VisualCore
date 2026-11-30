@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g25.starlight-surveyors/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g25.starlight-surveyors/package-27",
+  "elapsed_seconds": 0.069,
+  "exit_code": 2,
+  "finished": "2026-11-30T11:43:54+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.lock-sts-package-27-r2.log",
+  "log_sha256": "e389e85217ca25b6b6610d1a6fe105e8663a8b502480b1291c5f26149ce16cf7",
+  "name": "lock-sts-package-27-r2",
+  "started": "2026-11-30T11:43:54+00:00",
+  "timed_out": false
+}

@@ -61,7 +61,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   free --plan` (every piece of the 50 free experiences listed), `--name lock-dry-run -- python3
   scripts/verify_experiences.py --lock free --dry-run`, `--name lock-prepare -- python3 scripts/verify_experiences.py
   --lock free --piece prepare` on a clean tree (SC-U12-001, SC-U12-002, SC-U12-004).
-- [ ] T-U12-007 [US1] Real pieces of one experience (lead, one at a time, each under 540 s): `--name lock-sts-host`,
+- [X] T-U12-007 [US1] Real pieces of one experience (lead, one at a time, each under 540 s): `--name lock-sts-host`, — Verified 2026-11-30: Verified 2026-11-30: at one prepared commit, run-checks lock-sts-host-r4, lock-sts-package-27-r4, lock-sts-package-26-r4, lock-app-build-r4, lock-sts-scenarios-27a/27b/26a/26b-r4 exit=0, each under 540 s (app build 77 s, halves 342 s at most); the first attempts recorded a 590 s timeout of a whole-set piece (hence the split) and xcodebuild exit 64 on a reused bundle path (fixed)
   `lock-sts-package-27`, `lock-sts-package-26`, then `lock-app-build` (`--piece app-build`) and
   `lock-sts-scenarios-27a`, `-27b`, `-26a`, `-26b` running `--lock free --piece r02-g25.starlight-surveyors/<piece>`
   (research R2: the scenario set runs in halves after one app build) (SC-U12-003, SC-U12-004).

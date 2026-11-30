@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "app-build"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece app-build",
+  "elapsed_seconds": 75.207,
+  "exit_code": 0,
+  "finished": "2026-11-30T12:11:58+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.lock-app-build-r4.log",
+  "log_sha256": "51ee13dcbae95cf93cec4f0fe48b91edfe086a5dfef96a09fa970ef4a2646292",
+  "name": "lock-app-build-r4",
+  "started": "2026-11-30T12:10:42+00:00",
+  "timed_out": false
+}
