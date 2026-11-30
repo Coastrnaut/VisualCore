@@ -185,7 +185,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, because of the schema changes)
 - [X] T-R02G2507-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: 2026-11-30: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-07.reference-1.json)
-- [ ] T-R02G2507-011 Reference regression chunk 2 (`--name reference-2`)
+- [X] T-R02G2507-011 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-30: 2026-11-30: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-07.reference-2.json)
 - [ ] T-R02G2507-012 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`; no run-check
   or tick meanwhile)
 - [ ] T-R02G2507-013 {device} After ImplementationLock-100: a save survives a real app termination on D1, then D2 and
