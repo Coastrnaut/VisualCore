@@ -125,3 +125,14 @@ Experience (internal, iOS): `StarlightSurveyorsPresenter.pointer(_:viewSize:port
 levelNumber); mirror additions `inspectedLabel`, `previewLabel`; panel buttons with identifiers `inspect-next-star`,
 `inspect-next-lens`, `inspect-gimbal-x`, `inspect-gimbal-y`, `inspect-gimbal-z`, `inspect-checkpoint`, `inspect-none`,
 `reset-view`. API baseline: none (experience package; no `Packages/VisualCore` change).
+
+## Names added beyond the contract (convergence, T-R02G2504-014)
+
+- `StarlightSurveyorsInspection.exists(in:)` (`Core/Presentation/StarlightSurveyorsSceneSnapshot.swift`): whether the
+  inspected target exists in a level; `inspecting` and the adapter's `inspect` use it to clear a target the level lacks.
+- `StarlightSurveyorsPreview.init(actions:accepted:pose:…)` (same file): the memberwise initialiser, as feature 534's
+  preview has; the tests build expected previews with it.
+- Experience (internal, iOS): `StarlightSurveyorsControls.identifierNames` (the panel's identifier names, as Crystal
+  Quarry's), `StarlightSurveyorsRefusalEntry.words`, the mirror's `preview`, `grabbed`, `inspected` and `orbited`, and
+  the presenter's diagnostics `gestureState`, `grabbedRing`, `sweptAngle`, `gestureSteps`, `previewChange`,
+  `cancelPointers()` and `resetView()`: the gesture wiring tests and the panel read them.

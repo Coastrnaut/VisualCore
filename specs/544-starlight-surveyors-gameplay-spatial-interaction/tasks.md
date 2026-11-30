@@ -132,3 +132,11 @@ Coverage: FR-001 → 003, 004; FR-002 → 002, 004, 006; FR-003 → 003, 004; FR
 002; FR-007 → 003; FR-008 → 002, 004; FR-009 → 004; FR-010 → 003, 004; FR-011 → 005, 006; FR-012 → 003 … 006; FR-013
 → 002, 006; FR-014 → 002; FR-015 → 003, 004, 006; SC-001 → 003, 004, 006; SC-002 → 004; SC-003 → 002, 004; SC-004 →
 002; SC-005 → 005; SC-006 → 002, 004; SC-007 → 004, 005, 006; SC-008 → 007 … 011; SC-009 → 012.
+
+## Phase 6: Convergence
+
+- [X] T-R02G2504-014 List in `specs/544-starlight-surveyors-gameplay-spatial-interaction/contracts/api.md`, each — Verified 2026-11-29: Verified 2026-11-29: contracts/api.md (with feature 543's) lists every public name of Core/Presentation (scripted comparison found no other) and the internal Experience additions; validate_docs PASS
+  with its reason, the public names the implementation added beyond the contract (`StarlightSurveyorsInspection`'s
+  `exists(in:)`, the memberwise initialiser of `StarlightSurveyorsPreview`, and any further public names of
+  `Core/Presentation` and `Experience` that neither this contract nor feature 543's lists) per plan: contract rule
+  (partial)
