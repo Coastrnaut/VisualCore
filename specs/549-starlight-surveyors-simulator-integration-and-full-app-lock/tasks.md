@@ -57,7 +57,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
   Clarifications Q1); lead; `--name sim-27 -- python3 scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test
   --only-testing StarlightSurveyorsExperienceTests`
-- [ ] T-R02G2509-004 [US1] Edit `scripts/release_check.py` (`UI_CHUNKS["h4"] = ["STSPlayUITests",
+- [X] T-R02G2509-004 [US1] Edit `scripts/release_check.py` (`UI_CHUNKS["h4"] = ["STSPlayUITests", — Verified 2026-11-30: Verified 2026-11-30: grep -n '"h4"' scripts/release_check.py finds UI_CHUNKS line 353 and SERIAL_CHUNKS line 358; test_starlight_surveyors_ui_chunk added (script tests run alone in T-012)
   "STSReplayUITests"]` after `g4`, `"h4"` in `SERIAL_CHUNKS`; the key grepped free first) and `scripts/test_scripts.py`
   (`test_starlight_surveyors_ui_chunk`: the key `h4` once among the keys, its classes in no other chunk, serial, no
   `--parallel`; any new test class above the `if __name__ == "__main__":` block); lead; `grep -n '"h4"'
