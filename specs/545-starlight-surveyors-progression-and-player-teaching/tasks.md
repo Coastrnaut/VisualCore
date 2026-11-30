@@ -64,7 +64,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 
 ## Phase 3: Stories 1 and 4 — tutorial and progress (P1, P2)
 
-- [ ] T-R02G2505-003 [P] [US1] [US4] Create
+- [X] T-R02G2505-003 [P] [US1] [US4] Create — Verified 2026-11-29: 2026-11-29: host-3 exit=0 (.autonomy/migration/checks/R02-G25-05.host-3.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsProgress.swift` (contract
   `StarlightSurveyorsTutorialStep` aim, lock, commit, done with `tutorialLevels` 1 … 3, `initial(tutorial:)`,
   `initial(level:)`, `advances(_:)`, `locksThisOpening(_:)`, `text`, `advanced(afterAction:locksThisOpening:ended:)`,
