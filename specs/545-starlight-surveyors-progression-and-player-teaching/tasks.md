@@ -126,7 +126,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
   the rejection scenario gains the wrong-count, out-of-range, not-whole, locked and date rows) and regenerate
   `Packages/ExperiencesRound02/StarlightSurveyors/scenario-manifest.json` (`UPDATE_SCENARIO_MANIFEST=1`); lead;
   `--name host-4`
-- [ ] T-R02G2505-005 [US1] [US2] [US3] [US4] Edit
+- [X] T-R02G2505-005 [US1] [US2] [US3] [US4] Edit — Verified 2026-11-29: 2026-11-29: sim-27 exit=0 (.autonomy/migration/checks/R02-G25-05.sim-27.json; 54 tests incl. 12 teaching tests); no fix to B's or C's files, so no host-5
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsPresenter.swift` (the tutorial step
   text replacing the single `tutorial` sentence; the hint at its current level — "Hint" raises the level 1 → 2 → 3,
   any play change resets it — searched by the nonisolated `hintTexts(_:certified:) -> [String]?` in `Task.detached`
