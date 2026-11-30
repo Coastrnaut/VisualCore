@@ -38,16 +38,25 @@
 - Every Starlight Surveyors fact in the spec's "Facts this draft rests on" was read in committed sources and content on
   2026-11-30 (solver, generator band profiles, witness files, scene geometry, snapshot, tiers, instrument scene,
   presenter, scenarios, CI workflow, seeds).
-- Choices of this draft for `/speckit-clarify` to confirm or change:
-  1. **Level-frame state.** The 15 level frames show the witness's actions less the final lock and commit (playing,
-     earlier checkpoints as ghost markers, the last checkpoint passing in the preview), so the designated stars and held
-     lenses are pinned; the alternative, every lock made but no commit, draws ghost markers only and pins no designated
-     star. The won state is the hero frame (crystal fraction 1); the broken mark is the failed frame (level 1's
-     immediate commit, failing `unfinished`).
-  2. **Alteration kinds.** The list and count of kinds over the level parts (stars, lenses, near depth, zoom list,
-     start, turnable gimbals, checkpoints, budget, tutorial) and the witness parts (action, fingerprint, state digest,
-     counterexample states), on levels 1, 41 and 81 with seed 2_549, are settled in clarify.
-  3. **Pinning order.** The golden baseline is pinned only after R02-G25-05 … 07 are recorded (07 is in progress); the
-     solver regression, the memory check, the command and the CI step do not wait.
-- The description's exact fields, the tolerances, the memory cycle and the command's options are settled in
-  `/speckit-clarify`, following feature 538's answers where the games agree.
+- Re-validated after `/speckit-clarify` (session 2026-11-30, five answers in the spec's Clarifications); every item
+  still passes, no marker changed. The draft's open choices are settled:
+  1. **Level-frame state** (Q3): confirmed — the witness's actions less the final lock and `commit` (playing, earlier
+     checkpoints as ghost markers, the last checkpoint passing in the preview), since with every lock made no preview
+     and no designated star is drawn; the hero frame (won, crystal fraction 1) and the failed frame (level 1's
+     immediate commit, failing `unfinished`, crystal fraction 0) complete the 17.
+  2. **Alteration kinds** (Q2): sixteen, as in feature 538 — eleven level parts (star position, star kind, lens, near
+     depth, zoom list, starting zoom, start angle, turnable gimbals, checkpoint, action budget, tutorial flag) and five
+     plan or witness kinds (plan action, witness action by the final lock removed, per-action fingerprint, per-action
+     state digest, counterexample states count), on levels 1, 41 and 81 with seed 2_549; every kind has an accepted
+     candidate on every catalog level (checked against the 100 witness files), the checkpoint kind through its
+     fallback (the last checkpoint repeated) on the 16 band-1 levels where a checkpoint uses every lens, level 1 among
+     them, like feature 538's seam-removal fallback.
+  3. **Pinning order** (Q5): confirmed — the golden file waits for R02-G25-05 … 07 to be recorded (07 is in progress);
+     the solver regression, the memory check, the command and the CI step do not wait.
+- Names confirmed (Q3–Q5): `STARLIGHT_SURVEYORS_WRITE_GOLDEN=1`, `golden-frames.json` (schema 1), the CI step
+  "Starlight Surveyors regression (host)" after "Crystal Quarry regression (host)" running the
+  `StarlightSurveyorsRegression` filter, `scripts/starlight_surveyors_regression.py` with `--dry-run` and
+  `--skip-simulator`, `TEST_RUNNER_STARLIGHT_SURVEYORS_MEMORY_ISOLATED=1`; the fallback rule (a frame or cycle with a
+  `fallbackReason` fails with it); the test seed 2_549 (used nowhere in `Packages`).
+- The description's fields (Q3), the tolerances (1/8-pixel quantum on the host, the feature-543 tolerances on the
+  simulator), the memory cycle (Q4) and the command's options (Q5) are settled, following feature 538's answers.
