@@ -157,7 +157,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 - [X] T-R02G2505-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: 2026-11-29: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-05.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, as at R02-G24-05, because the snapshot schema changes)
-- [ ] T-R02G2505-008 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2505-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: 2026-11-29: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-05.reference-1.json)
 - [ ] T-R02G2505-009 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2505-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`)
 - [ ] T-R02G2505-011 {device} After ImplementationLock-100: panel layout on iPad, the texts' legibility, VoiceOver and
