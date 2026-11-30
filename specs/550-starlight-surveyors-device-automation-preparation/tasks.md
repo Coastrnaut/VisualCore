@@ -49,7 +49,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
   `-3f`
 - [X] T-R02G2510-006 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-30: Verified 2026-11-30: run-checks R02-G25-10/rendering-27, rendering-26, experiences, host-full all exit=0 (nothing in the app changes)
   host-full` (nothing in the app changes)
-- [ ] T-R02G2510-007 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2510-007 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-10/reference-1 exit=0
 - [ ] T-R02G2510-008 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2510-009 {device} After ImplementationLock-100: the device campaign (UA-F13) runs rows STS-D1 … STS-D9 on
   D1, D2, D3 (SC-R02G2510-004)
