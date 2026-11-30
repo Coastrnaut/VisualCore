@@ -84,7 +84,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 
 ## Phase 4: Story 6 — every move without gestures (P1)
 
-- [ ] T-R02G2504-005 [US6] Create
+- [X] T-R02G2504-005 [US6] Create — Verified 2026-11-29: 2026-11-29: host-4 exit=0 (.autonomy/migration/checks/R02-G25-04.host-4.json; 100 witnesses won through the panel in 10 groups)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsPanelWinTests.swift` (all 100 certified
   witnesses of `docs/games/starlight-surveyors/levels/NNN.witness.json` won through panel actions within their budgets,
   10 tests of 10 levels, each under 10 s; the kernel's `lock` and `unlock` refusals reached through the panel's Lock and
