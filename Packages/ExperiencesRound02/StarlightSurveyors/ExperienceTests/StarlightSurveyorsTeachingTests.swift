@@ -26,7 +26,9 @@
 // level", "that date does not exist"), logged by code with the level number and change nothing; the level picker's
 // "Level -" and "Level +" stay within the open levels; the panel lists the new identifiers once each. Fixed dates
 // except the today check, no wall-clock assertion; each test short. Explicit types and plain loops (CI type-check
-// rule). Synthetic data only.
+// rule). Synthetic data only. Since feature 546 (R02-G25-06, T-R02G2506-005, FR-R02G2506-009) the refusal lines are
+// the feedback plan's sentences ("That level is not open yet, or there is no next open level." for both a locked
+// level and no next open level, "That date does not exist.").
 #if os(iOS)
 import CoreGraphics
 @testable import StarlightSurveyorsCore
@@ -72,7 +74,8 @@ enum StarlightSurveyorsTeaching {
     /// then the commit, with room to spare).
     nonisolated static let followLimit: Int = 16
 
-    /// The panel message of a refusal with reason `code` sent by `control`.
+    /// The panel message of a refusal with reason `code` sent by `control` (since feature 546 the feedback plan's
+    /// sentence; `control` no longer changes it).
     static func refusalMessage(_ code: String, control: String? = nil) -> String {
         StarlightSurveyorsMirror.refusalMessage(code: code, control: control)
     }
@@ -592,9 +595,9 @@ enum StarlightSurveyorsTeaching {
         #expect(code == "r02-g25.locked")
         #expect(Teaching.isRefusal(locked, code), "\(locked.code)")
         #expect(StarlightSurveyorsMirror.refusalText(code: code, control: "level.select")
-            == "that level is not open yet: win the level before it")
+            == "That level is not open yet, or there is no next open level.")
         let message: String = Teaching.refusalMessage(code, control: "level.select")
-        #expect(message == "That change was refused: that level is not open yet: win the level before it.")
+        #expect(message == "That level is not open yet, or there is no next open level.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == StarlightSurveyorsRefusalEntry(code: code, levelNumber: 1))
         let text: String = try Teaching.describe(shell)
@@ -620,7 +623,7 @@ enum StarlightSurveyorsTeaching {
         #expect(Teaching.isRefusal(refused, code), "\(refused.code)")
         let message: String = try #require(presenter.mirror.message)
         #expect(message == Teaching.refusalMessage(code, control: "level.next"))
-        #expect(message == "That change was refused: there is no next open level.", "\(message)")
+        #expect(message == "That level is not open yet, or there is no next open level.", "\(message)")
         #expect(presenter.refusalLog.last == StarlightSurveyorsRefusalEntry(code: code, levelNumber: 1))
         #expect(try Teaching.core(shell) == before, "a refused next level changes nothing")
         #expect(try StarlightSurveyorsTest.digest(shell) == digest)
@@ -641,7 +644,7 @@ enum StarlightSurveyorsTeaching {
         #expect(code == "r02-g25.date")
         #expect(Teaching.isRefusal(refused, code), "\(refused.code)")
         let message: String = Teaching.refusalMessage(code)
-        #expect(message == "That change was refused: that date does not exist.")
+        #expect(message == "That date does not exist.")
         #expect(presenter.mirror.message == message, "\(presenter.mirror.message ?? "nil")")
         #expect(presenter.refusalLog.last == StarlightSurveyorsRefusalEntry(code: code, levelNumber: 1))
         #expect(try Teaching.core(shell) == before, "a refused date changes nothing")

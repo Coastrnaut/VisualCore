@@ -32,6 +32,18 @@
 // the grabbed ring's outline, the inspected target's outline and the orbit's drawn eye and backdrop, all built by the
 // geometry from the snapshot), so a change of the preview, the grabbed ring, the inspection or the orbit rebuilds
 // them. The orbit last drawn is kept for diagnostics. Modelled on `CrystalQuarryBoardScene` (feature 534).
+//
+// Feature 546 (R02-G25-06) T-R02G2506-005 (FR-R02G2506-004, 007; clarification Q3; research R5 … R8): the presenter's
+// eased lights (`StarlightSurveyorsLights`) are drawn: `u_won` is the won level times `wonLight(won: true, limit:)` for
+// the instrument and glow programs (1, or 0.5 under Reduce Flashing, at rest), so the blaze of the constellation lines
+// and held lenses, the rings' radiance and the won glow fade in together; the glow gain is multiplied by the glow
+// level; and each glow shell's factor is its eased level (vertex data of the glow mesh, built by
+// `StarlightSurveyorsSceneGeometry.glow(_:tier:shells:)`; only the glow mesh is rebuilt, at most once per drawn frame,
+// when a level crosses a 1/32 step, the set of shells changes or the lights come to rest). `u_motion` is 0 under Reduce
+// Motion or Reduce Flashing, so the twinkle, the sparkle, the stardust and the ray pulse hold their time-zero places.
+// Without lights the snapshot's levels are drawn at once (today's look, bit for bit). The unlit fallback is unchanged:
+// it draws no blaze and no glow. A tier change or a memory warning resets none of the presenter's levels. Modelled on
+// `CrystalQuarryBoardScene` (feature 536, T-R02G2406-005).
 #if os(iOS)
 import Foundation
 import StarlightSurveyorsCore
@@ -70,7 +82,8 @@ final class StarlightSurveyorsInstrumentScene {
     var instrumentFragment: String = StarlightSurveyorsShaders.instrumentFragment
     /// Whether the twinkle, the sparkle, the stardust and the ray pulse stand still (Reduce Motion): `u_motion` 0.
     var reducedMotion: Bool = false
-    /// Whether the glow gain and the blaze are capped (Reduce Flashing).
+    /// Whether the glow gain and the blaze are capped (Reduce Flashing); since feature 546 the twinkle, the sparkle,
+    /// the stardust and the ray pulse stand still too.
     var reducedFlash: Bool = false
     /// How many times the instrument mesh was built (tests: it is not rebuilt while nothing it reads changes).
     private(set) var instrumentBuilds: Int = 0
@@ -78,8 +91,8 @@ final class StarlightSurveyorsInstrumentScene {
     private(set) var spriteBuilds: Int = 0
     /// How many times the glow mesh was built (tests).
     private(set) var glowBuilds: Int = 0
-    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion,
-    /// where `u_motion` 0 keeps everything still).
+    /// The `u_time` value of the last frame drawn by the shader path (tests; it still advances under Reduce Motion or
+    /// Reduce Flashing, where `u_motion` 0 keeps everything still).
     private(set) var lastShaderTime: Double = 0
     /// The `u_won` value of the last frame drawn by the shader path (tests).
     private(set) var lastWonLight: Double = 0
@@ -89,6 +102,27 @@ final class StarlightSurveyorsInstrumentScene {
     private(set) var lastDrawCalls: Int = 0
     /// The view orbit of the last frame drawn (feature 544; diagnostics and tests).
     private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
+    /// The glow gain of the last frame drawn by the shader path, the glow level included (feature 546; tests); 0 at a
+    /// tier without glow shells.
+    private(set) var lastGlowGain: Double = 0
+    /// The eased light levels the presenter steps every frame (feature 546): `u_won` is `lights.won` times
+    /// `wonLight(won: true, limit:)`, the glow gain is multiplied by `lights.glow` and each glow shell's factor is its
+    /// level in `lights.shells` (the glow mesh rebuilt when a level crosses a 1/32 step). Nil draws the snapshot's
+    /// levels at once (the renderer tests' default).
+    var lights: StarlightSurveyorsLights?
+    /// The shell steps the glow mesh was last built with (feature 546); nil without lights.
+    private var glowKey: GlowKey?
+    /// The steps of a shell level (feature 546).
+    static let shellStepsPerUnit: Double = 32
+
+    /// What the glow mesh's shell factors depend on (feature 546): every shell's level in 1/32 steps and whether the
+    /// lights rest (a settled build carries the exact levels).
+    private struct GlowKey: Equatable {
+        /// Each shell's level in steps of 1/32 (a non-finite level reads 0).
+        let steps: [StarlightSurveyorsShellKey: Int]
+        /// Whether the lights rest at their targets.
+        let settled: Bool
+    }
 
     /// The highest glow gain any tier passes (level-0).
     static let maxGlowGain: Double = 1.5
@@ -129,7 +163,8 @@ final class StarlightSurveyorsInstrumentScene {
         return min(1, max(0, limit))
     }
 
-    /// The value passed as `u_motion`: 0 under Reduce Motion, else 1.
+    /// The value passed as `u_motion`: 0 under Reduce Motion (the scene passes Reduce Motion or Reduce Flashing since
+    /// feature 546), else 1.
     static func motion(reduceMotion: Bool) -> Double { reduceMotion ? 0 : 1 }
 
     /// The value passed as `u_detail`: 1 where `tier` draws star detail (falloff, rays and twinkle), else 0.
@@ -214,6 +249,7 @@ final class StarlightSurveyorsInstrumentScene {
         glowRenderer = nil
         fallbackRenderers = []
         geometryKey = nil
+        glowKey = nil
     }
 
     /// The number of GPU objects the scene holds: 0 after ``release()`` and positive after a frame was drawn.
@@ -228,8 +264,8 @@ final class StarlightSurveyorsInstrumentScene {
     /// The glow limit passed as `u_glowLimit`.
     var glowLimit: Double { Self.glowLimit(reduceFlashing: reducedFlash) }
 
-    /// The motion passed as `u_motion`: 0 under Reduce Motion, else 1.
-    var motion: Double { Self.motion(reduceMotion: reducedMotion) }
+    /// The motion passed as `u_motion`: 0 under Reduce Motion or (feature 546) Reduce Flashing, else 1.
+    var motion: Double { Self.motion(reduceMotion: reducedMotion || reducedFlash) }
 
     /// Draws `snapshot` at `tier` into `context`'s framebuffer through the camera of the snapshot's orbit.
     func render(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier, context: RenderContext,
@@ -245,13 +281,18 @@ final class StarlightSurveyorsInstrumentScene {
         orbit = snapshot.orbit
         let camera: StarlightSurveyorsViewCamera = snapshot.orbit.camera(aspect: aspect)
         let next: GeometryKey = key(snapshot, tier: tier)
-        if next != geometryKey { try rebuild(snapshot, tier: tier, camera: camera) }
+        if next != geometryKey {
+            try rebuild(snapshot, tier: tier, camera: camera)
+        } else if fallbackReason == nil, tier.glowShells > 0, currentGlowKey() != glowKey {
+            // Feature 546: a shell level crossed a 1/32 step (or the lights came to rest); only the glow mesh.
+            try rebuildGlow(snapshot, tier: tier, camera: camera)
+        }
         geometryKey = key(snapshot, tier: tier)
         if fallbackReason != nil {
             try drawFallback(camera)
             return
         }
-        let won: Double = Self.wonLight(won: snapshot.isWon, limit: glowLimit)
+        let won: Double = wonLight(snapshot)
         lastWonLight = won
         let crystal: Double = snapshot.crystalFraction.isFinite ? min(max(snapshot.crystalFraction, 0), 1) : 0
         lastCrystal = crystal
@@ -260,8 +301,10 @@ final class StarlightSurveyorsInstrumentScene {
         var calls: Int = 0
         if try drawInstrument(camera, time: time, won: Float(won), crystal: Float(crystal)) { calls += 1 }
         if try drawSprites(camera, time: time, detail: Float(Self.detail(tier))) { calls += 1 }
-        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty.
-        let gain: Double = Self.glowGain(for: tier)
+        // The glow gain is 0 without glow shells (level-2), where the glow mesh is also empty. Feature 546 eases the
+        // glow gain by the glow level.
+        let gain: Double = Self.glowGain(for: tier) * glowLevel
+        lastGlowGain = gain
         if gain > 0, try drawGlow(camera, gain: gain, won: Float(won), crystal: Float(crystal)) { calls += 1 }
         lastDrawCalls = calls
     }
@@ -272,6 +315,59 @@ final class StarlightSurveyorsInstrumentScene {
                     actionsLeft: s.actionsLeft, crystal: s.crystalFraction, tier: tier.index,
                     fallback: fallbackReason != nil, preview: s.preview, grabbed: s.grabbed, inspected: s.inspected,
                     orbit: s.orbit)
+    }
+
+    /// The `u_won` drawn (feature 546): the eased won level (clamped to 0 … 1, a non-finite level reads 0) times
+    /// ``wonLight(won:limit:)`` of a won level; without lights `wonLight(won: snapshot.isWon, limit:)`.
+    private func wonLight(_ snapshot: StarlightSurveyorsSceneSnapshot) -> Double {
+        guard let level = lights?.won else {
+            return Self.wonLight(won: snapshot.isWon, limit: glowLimit)
+        }
+        let clamped: Double = level.isFinite ? min(max(level, 0), 1) : 0
+        return clamped * Self.wonLight(won: true, limit: glowLimit)
+    }
+
+    /// The glow level multiplied into the glow gain (feature 546): the eased `lights.glow` clamped to 0 … 1 (a
+    /// non-finite level reads 0), or 1 without lights.
+    private var glowLevel: Double {
+        guard let level = lights?.glow else { return 1 }
+        return level.isFinite ? min(max(level, 0), 1) : 0
+    }
+
+    /// The glow key of the current lights (feature 546): each shell's level in 1/32 steps and whether they rest; nil
+    /// without lights.
+    private func currentGlowKey() -> GlowKey? {
+        guard let lights else { return nil }
+        var steps: [StarlightSurveyorsShellKey: Int] = [:]
+        for (shell, level) in lights.shells {
+            let clamped: Double = level.isFinite ? min(max(level, 0), 1) : 0
+            steps[shell] = Int((clamped * Self.shellStepsPerUnit).rounded(.down))
+        }
+        return GlowKey(steps: steps, settled: lights.isSettled)
+    }
+
+    /// Rebuilds only the glow mesh for the current shell levels (feature 546: a level crossed a 1/32 step, the set of
+    /// shells changed or the lights came to rest while nothing else the meshes read changed). A failing glow program
+    /// falls back like ``rebuild(_:tier:camera:)``.
+    private func rebuildGlow(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier,
+                             camera: StarlightSurveyorsViewCamera) throws {
+        guard let registry else { return }
+        glowRenderer?.release()
+        glowRenderer = nil
+        glowKey = currentGlowKey()
+        do {
+            let glow: Mesh = StarlightSurveyorsSceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
+            glowBuilds += 1
+            if !glow.indices.isEmpty {
+                glowRenderer = try Self.renderer(glow, vertex: StarlightSurveyorsShaders.glowVertex,
+                                                 fragment: StarlightSurveyorsShaders.glowFragment,
+                                                 name: "starlight-surveyors-glow", registry: registry)
+            }
+        } catch {
+            release()
+            fallbackReason = "starlight-surveyors shader: \(error)"
+            try rebuild(snapshot, tier: tier, camera: camera)
+        }
     }
 
     /// Rebuilds the GPU objects for `snapshot` at `tier`: the three programs, or the unlit fallback.
@@ -295,7 +391,9 @@ final class StarlightSurveyorsInstrumentScene {
                                                        fragment: StarlightSurveyorsShaders.spriteFragment,
                                                        name: "starlight-surveyors-sprites", registry: registry)
                 }
-                let glow: Mesh = StarlightSurveyorsSceneGeometry.glow(snapshot, tier: tier)
+                // Feature 546: each shell's factor is its eased level (nil lights: today's factors).
+                glowKey = currentGlowKey()
+                let glow: Mesh = StarlightSurveyorsSceneGeometry.glow(snapshot, tier: tier, shells: lights?.shells)
                 glowBuilds += 1
                 if !glow.indices.isEmpty {
                     glowRenderer = try Self.renderer(glow, vertex: StarlightSurveyorsShaders.glowVertex,

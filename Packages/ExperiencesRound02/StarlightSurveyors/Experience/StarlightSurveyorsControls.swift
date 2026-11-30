@@ -34,6 +34,25 @@
 // identifiers, never a segmented picker or a stepper (UI tests tap buttons); all text wraps in the panel, never over
 // the instrument; refusals read in words (the presenter's message) and their codes are logged. The existing rows and
 // identifiers are unchanged. Modelled on `CrystalQuarryControls` (feature 535, T-R02G2405-005).
+// Feature 546 (R02-G25-06) T-R02G2506-005 (FR-R02G2506-001, 005, 006; clarification Q2): the summary element
+// ("Observatory", identifier `summary`, the words of `StarlightSurveyorsFeedbackPlan.summaryText(core:)`); one
+// adjustable element per turnable gimbal (`accessibilityAdjustableAction`; labels "Gimbal x", "Gimbal y", "Gimbal z",
+// identifiers `gimbal-x`, `gimbal-y`, `gimbal-z`, value the angle in degrees with a true minus sign, "−15°"):
+// incrementing or decrementing it sends `gimbal.turn [axis, ±1]` through the presenter (`adjustGimbal(_:step:port:)`),
+// planned and announced like any other send (a refusal at gimbal y's ±85° or with no action left is announced); and one
+// for the zoom ("Zoom", identifier `zoom`, value "2.5×, setting 3 of 4"): increment sends `zoom.step [1]` (zoom in),
+// decrement `zoom.step [−1]` (`adjustZoom(step:port:)`; an end of the zoom list is refused and announced). A label and
+// a value in words on every control: the Turn buttons the gimbal's angle, the Zoom buttons the zoom value, Lock "c of K
+// checkpoints locked, checkpoint k would pass" (or "would not pass", or "every checkpoint locked"), Unlock "c of K
+// checkpoints locked", Commit "would win" or "would fail: <failure>", Undo and Redo "available" or "not available",
+// Next level the next open level, the Inspect buttons and Inspect: none the inspected target, Reset view, the hint,
+// Dismiss tutorial, the level and mode controls, and Sound "on" or "off". Refusals in the feedback plan's sentences
+// (the presenter's message). The Sound choice is a Button (never a segmented picker or a Toggle switch the interface
+// tests would have to drive differently; off by default, identifier `sound`; presentation only, saving it is
+// R02-G25-07). System text styles and colours; button rows that become columns at accessibility text sizes; wrapping
+// text and a 520-point readable width (iPad); the sound plays only while the panel is on screen and the scene is
+// active. The existing identifiers and actions are unchanged. Modelled on `CrystalQuarryControls` (feature 536,
+// T-R02G2406-005).
 #if os(iOS)
 import StarlightSurveyorsCore
 import SwiftUI
@@ -63,7 +82,16 @@ struct StarlightSurveyorsControls: View {
         "inspect-next-lens", "inspect-gimbal-x", "inspect-gimbal-y", "inspect-gimbal-z", "inspect-checkpoint",
         "inspect-none", "inspect-detail", "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "goal",
         "stars", "mode", "campaign", "daily", "practice", "level-minus", "level-picked", "level-plus", "play-level",
+        "gimbal-x", "gimbal-y", "gimbal-z", "zoom", "summary", "sound",
     ]
+
+    /// The text size: rows become columns at accessibility sizes (feature 546).
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Whether the app's scene is active: the sound plays only while it is (feature 546).
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// The widest the panel's content grows, padding included (clarification Q2 of feature 546).
+    static let readableWidth: CGFloat = 520
 
     /// The panel.
     var body: some View {
@@ -78,8 +106,64 @@ struct StarlightSurveyorsControls: View {
                 inspectRows
                 viewRow
                 progressRows
+                soundButton
             }
             .padding()
+            .frame(maxWidth: Self.readableWidth, alignment: .leading)
+        }
+        .onAppear { presenter?.controlsAppeared() }
+        .onDisappear { presenter?.controlsDisappeared() }
+        .onChange(of: scenePhase) { _, phase in presenter?.sceneActive(phase == .active) }
+    }
+
+    /// A row of controls that becomes a column at accessibility text sizes (feature 546).
+    @ViewBuilder private func row(@ViewBuilder _ content: () -> some View) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) { content() }
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+    }
+
+    /// The Sound choice (feature 546): a Button that turns the sound on or off, off by default, reading "on" or "off"
+    /// (presentation only; never a segmented picker).
+    @ViewBuilder private var soundButton: some View {
+        Button(mirror.soundOn ? "Sound: on" : "Sound: off") { presenter?.setSound(on: !mirror.soundOn) }
+            .disabled(presenter == nil)
+            .accessibilityLabel("Sound of the observatory")
+            .accessibilityValue(mirror.soundOn ? "on" : "off")
+            .accessibilityIdentifier(port.identifier("sound"))
+    }
+
+    /// The step of an adjustable element's action (feature 546): +1 for increment, −1 for decrement, nil otherwise.
+    private static func step(_ direction: AccessibilityAdjustmentDirection) -> Int? {
+        switch direction {
+        case .increment: return 1
+        case .decrement: return -1
+        @unknown default: return nil
+        }
+    }
+
+    /// The adjustable element of gimbal `axis` (0 x, 1 y, 2 z) was incremented or decremented (feature 546): one
+    /// `gimbal.turn [axis, ±1]` through the presenter (planned, refusals shown, logged and announced), or through
+    /// `sendAction` without one.
+    private func adjustGimbal(_ direction: AccessibilityAdjustmentDirection, axis: Int) {
+        guard let step = Self.step(direction), let gimbal = StarlightSurveyorsAxis(rawValue: axis) else { return }
+        if let presenter {
+            presenter.adjustGimbal(gimbal, step: step, port: port)
+        } else {
+            send("gimbal.turn", [Double(axis), Double(step)])
+        }
+    }
+
+    /// The zoom's adjustable element was incremented (`zoom.step [1]`, zoom in) or decremented (`zoom.step [−1]`)
+    /// (feature 546): one send through the presenter, or through `sendAction` without one.
+    private func adjustZoom(_ direction: AccessibilityAdjustmentDirection) {
+        guard let step = Self.step(direction) else { return }
+        if let presenter {
+            presenter.adjustZoom(step: step, port: port)
+        } else {
+            send("zoom.step", [Double(step)])
         }
     }
 
@@ -87,7 +171,7 @@ struct StarlightSurveyorsControls: View {
     /// line, level, refusal and preview lines. The tutorial moved to ``teaching`` (feature 545).
     @ViewBuilder private var header: some View {
         Text("Level \(mirror.levelNumber): \(mirror.actionsLeft) of \(mirror.budget) actions left")
-            .font(.headline)
+            .font(.headline).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("actions"))
         Text(mirror.status).font(.subheadline).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("status"))
@@ -103,6 +187,11 @@ struct StarlightSurveyorsControls: View {
             .accessibilityLabel("Alignment")
             .accessibilityValue(mirror.textLine)
             .accessibilityIdentifier(port.identifier("text-line"))
+        Text(mirror.summary).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Observatory")
+            .accessibilityValue(mirror.summary)
+            .accessibilityIdentifier(port.identifier("summary"))
         Text(mirror.targetLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
         if let message = mirror.message {
             Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
@@ -140,7 +229,7 @@ struct StarlightSurveyorsControls: View {
             Text(explanation).font(.callout).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("failure"))
         }
-        HStack(spacing: 12) {
+        row {
             Text(mirror.bandLabel).font(.footnote)
                 .accessibilityIdentifier(port.identifier("band"))
             Text(mirror.starsLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
@@ -153,9 +242,9 @@ struct StarlightSurveyorsControls: View {
     /// The mode buttons, and "Level -" and "Level +" over the open levels with their bands and stars, with Play level
     /// (feature 545; Buttons, never a segmented picker or a stepper).
     @ViewBuilder private var progressRows: some View {
-        Text(mirror.modeLabel).font(.footnote)
+        Text(mirror.modeLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier(port.identifier("mode"))
-        HStack(spacing: 12) {
+        row {
             Button("Campaign") { campaign() }
                 .accessibilityLabel("Play the campaign")
                 .accessibilityValue(modeValue("campaign"))
@@ -169,7 +258,7 @@ struct StarlightSurveyorsControls: View {
                 .accessibilityValue(modeValue("practice"))
                 .accessibilityIdentifier(port.identifier("practice"))
         }
-        HStack(spacing: 12) {
+        row {
             Button("Level -") { mirror.movePicked(-1) }
                 .accessibilityLabel("Pick the previous open level")
                 .accessibilityValue(mirror.levelLabel(mirror.pickedLevel))
@@ -230,66 +319,91 @@ struct StarlightSurveyorsControls: View {
         }
     }
 
-    /// Turn gimbal `axis` one 5° step down or up.
+    /// Turn gimbal `axis` one 5° step down or up (the buttons stay for interface tests and switch users), and the
+    /// gimbal's adjustable element (feature 546: label "Gimbal x", value the angle, "−15°"; increment and decrement
+    /// send `gimbal.turn [axis, ±1]`).
     private func turnRow(_ axis: Int) -> some View {
         let name: String = StarlightSurveyorsMirror.axisName(axis)
         let lower: String = name.lowercased()
-        let value: String = "\(5 * mirror.angle(axis)) degrees"
-        return HStack(spacing: 16) {
-            Button("Turn \(name) -") { send("gimbal.turn", [Double(axis), -1]) }
-                .accessibilityLabel("Turn gimbal \(lower) one step down")
+        let value: String = mirror.gimbalValue(axis)
+        return VStack(alignment: .leading, spacing: 8) {
+            row {
+                Button("Turn \(name) -") { send("gimbal.turn", [Double(axis), -1]) }
+                    .accessibilityLabel("Turn gimbal \(lower) one step down")
+                    .accessibilityValue(value)
+                    .accessibilityIdentifier(port.identifier("turn-\(lower)-minus"))
+                Button("Turn \(name) +") { send("gimbal.turn", [Double(axis), 1]) }
+                    .accessibilityLabel("Turn gimbal \(lower) one step up")
+                    .accessibilityValue(value)
+                    .accessibilityIdentifier(port.identifier("turn-\(lower)-plus"))
+            }
+            Text("Gimbal \(lower): " + value).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Gimbal \(lower)")
                 .accessibilityValue(value)
-                .accessibilityIdentifier(port.identifier("turn-\(lower)-minus"))
-            Button("Turn \(name) +") { send("gimbal.turn", [Double(axis), 1]) }
-                .accessibilityLabel("Turn gimbal \(lower) one step up")
-                .accessibilityValue(value)
-                .accessibilityIdentifier(port.identifier("turn-\(lower)-plus"))
+                .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                    adjustGimbal(direction, axis: axis)
+                }
+                .accessibilityIdentifier(port.identifier("gimbal-\(lower)"))
         }
     }
 
     /// Zoom to the narrower or the wider neighbouring setting.
+    /// Since feature 546 the Zoom buttons read the zoom value and the zoom's adjustable element ("Zoom", value "2.5×,
+    /// setting 3 of 4"; increment `zoom.step [1]`, decrement `zoom.step [−1]`) follows them.
     @ViewBuilder private var zoomRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Zoom -") { send("zoom.step", [-1]) }
                 .accessibilityLabel("Zoom out to the previous listed setting")
-                .accessibilityValue(mirror.poseLabel)
+                .accessibilityValue(mirror.zoomValue)
                 .accessibilityIdentifier(port.identifier("zoom-minus"))
             Button("Zoom +") { send("zoom.step", [1]) }
                 .accessibilityLabel("Zoom in to the next listed setting")
-                .accessibilityValue(mirror.poseLabel)
+                .accessibilityValue(mirror.zoomValue)
                 .accessibilityIdentifier(port.identifier("zoom-plus"))
         }
+        Text("Zoom: " + mirror.zoomValue).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Zoom")
+            .accessibilityValue(mirror.zoomValue)
+            .accessibilityAdjustableAction { (direction: AccessibilityAdjustmentDirection) in
+                adjustZoom(direction)
+            }
+            .accessibilityIdentifier(port.identifier("zoom"))
     }
 
     /// Lock the pose for the next checkpoint, or unlock the last lock.
     @ViewBuilder private var lockRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Lock") { send("checkpoint.lock") }
                 .accessibilityLabel("Lock the current pose for the next checkpoint")
-                .accessibilityValue(mirror.lockLabel)
+                .accessibilityValue(mirror.lockValue)
                 .accessibilityIdentifier(port.identifier("lock"))
             Button("Unlock") { send("checkpoint.unlock") }
                 .accessibilityLabel("Remove the last checkpoint lock")
-                .accessibilityValue(mirror.lockLabel)
+                .accessibilityValue(mirror.unlockValue)
                 .accessibilityIdentifier(port.identifier("unlock"))
         }
     }
 
     /// Commit, undo, redo and next level.
     @ViewBuilder private var playRow: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Commit") { send("alignment.commit") }
                 .accessibilityLabel("Commit the locked checkpoints and end the level")
-                .accessibilityValue(mirror.measureLabel)
+                .accessibilityValue(mirror.commitValue)
                 .accessibilityIdentifier(port.identifier("commit"))
             Button("Undo") { send("play.undo") }
                 .accessibilityLabel("Undo the last turn, zoom, lock, unlock or commit")
+                .accessibilityValue(mirror.undoValue)
                 .accessibilityIdentifier(port.identifier("undo"))
             Button("Redo") { send("play.redo") }
                 .accessibilityLabel("Redo the turn, zoom, lock, unlock or commit")
+                .accessibilityValue(mirror.redoValue)
                 .accessibilityIdentifier(port.identifier("redo"))
             Button("Next level") { send("level.next") }
                 .accessibilityLabel("Go to the next level")
+                .accessibilityValue(mirror.nextLevelValue)
                 .accessibilityIdentifier(port.identifier("next-level"))
         }
     }
@@ -300,7 +414,7 @@ struct StarlightSurveyorsControls: View {
     /// Inspect the next star, the next lens, a gimbal or a checkpoint, or clear the inspection (feature 544;
     /// presentation only), with the inspected target in words.
     @ViewBuilder private var inspectRows: some View {
-        HStack(spacing: 16) {
+        row {
             Button("Inspect: next star") { inspect(nextStar) }
                 .accessibilityLabel("Inspect the next star")
                 .accessibilityValue(inspectedValue)
@@ -314,7 +428,7 @@ struct StarlightSurveyorsControls: View {
                 .accessibilityValue(inspectedValue)
                 .accessibilityIdentifier(port.identifier("inspect-checkpoint"))
         }
-        HStack(spacing: 16) {
+        row {
             gimbalButton(.x)
             gimbalButton(.y)
             gimbalButton(.z)

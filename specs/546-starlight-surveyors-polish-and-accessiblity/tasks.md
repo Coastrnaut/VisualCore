@@ -125,7 +125,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
 
 ## Phase 3: Wiring — presenter, scene, sound and panel
 
-- [ ] T-R02G2506-005 [US1] [US2] [US3] [US4] Create
+- [X] T-R02G2506-005 [US1] [US2] [US3] [US4] Create — Verified 2026-11-29: 2026-11-29: sim-27 exit=0 (.autonomy/migration/checks/R02-G25-06.sim-27.json; 66 tests incl. 12 accessibility tests); no fix to B's or C's files, so no host-4
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsSound.swift` (`StarlightSurveyorsSound`
   with `setWanted`, `setOnScreen`, `setActive`, `offer(_:)`, `audition(_:)` and `shouldPlay` over the
   `StarlightSurveyorsLoopPlaying` and `StarlightSurveyorsAuditionPlaying` seams (`AmbientLoopPlayer`,

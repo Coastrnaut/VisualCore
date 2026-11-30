@@ -61,10 +61,45 @@
 // and an impossible date (`r02-g25.date`: "that date does not exist") read in words and are logged by code like every
 // refusal. The gesture wiring of feature 544 is unchanged. Modelled on `CrystalQuarryPresenter` (feature 535,
 // T-R02G2405-005).
+//
+// Feature 546 (R02-G25-06) T-R02G2506-005 (FR-R02G2506-001 … 009; clarifications Q1 … Q5; research R1 … R12): the
+// presenter routes `StarlightSurveyorsFeedbackPlan.after(old:new:)` (an announcement and a haptic) through its feedback
+// route (`feedback`, injectable; the shared `ExperienceFeedback` by default) once for every new core it takes in, from
+// the frame or the description, and keeps a feedback log (`feedbackLog`, `StarlightSurveyorsFeedbackEntry`, at most
+// 256) beside the tier log and the refusal log (whose entries, the bare code and the level number, are unchanged). An
+// injectable feedback clock (`feedbackClock`, `CACurrentMediaTime` by default) applies
+// `StarlightSurveyorsFeedbackPlan.speaks(_:at:lastOutcomeAt:)`: a `state` or `rejection` routed within 0.5 s of the
+// last `outcome` is logged and felt but not spoken, so an outcome is never talked over. A send the engine refuses (a
+// button, an adjustable element or one step of a gesture) is announced and felt (`refused(code:)`) and the panel shows
+// exactly the plan's sentence (`refusalText(code:)`, e.g. "That date does not exist.") in place of the former "That
+// change was refused: …" line: `StarlightSurveyorsMirror.refusalText(code:control:)` and
+// `refusalMessage(code:control:)` forward to it (the control no longer changes the words) and the mirror's former
+// `lockedText`, `noNextText` and `dateText` are removed. A gesture's own explanation (a drag from empty space or
+// outside playing, a tap on the current zoom segment, zero net steps, a step the controller refuses itself) stays shown
+// in words and logged as feature 544 built it, never announced or felt; a preview's refusal words are unchanged. A
+// revealed hint is announced as `state` (`hint(text:)`). Previews, the grabbed ring, inspections, the view orbit and
+// its reset, the tutorial's dismissal and the Sound choice are not announced. The scene's lights
+// (`StarlightSurveyorsLights`: the glow, the won blaze and each glow shell) step toward the drawn snapshot every drawn
+// frame by the frame clock's elapsed time (0.15 s fades, 0.45 s under Reduce Flashing); the first frame, and a frame
+// whose clock did not move forward (an off-screen still at the same or an earlier time than the last frame), settle
+// them. `reduceMotion || reduceFlashing` is passed to `snapshot(time:reduceMotion:)`, so a won commit's
+// crystallization shows at once under either. The ambient loop (`StarlightSurveyorsSound`) is offered the recipe of the
+// play (`StarlightSurveyorsSoundRecipe.recipe(play:)`) when the first core is taken in, when a level or mode opens and
+// when that recipe changes; an accepted turn, zoom, lock, unlock, undo or redo that leaves the play playing plays the
+// play's audition (`StarlightSurveyorsAudition.of(play:)`) when the sound is on, on screen and active, never a preview,
+// a refusal or the commit. The adjustable gimbals and zoom of the panel send one `gimbal.turn [axis, ±1]` or
+// `zoom.step [±1]` each through ``StarlightSurveyorsPresenter/send(_:_:port:)`` (`adjustGimbal(_:step:port:)`,
+// `adjustZoom(step:port:)`), planned like any other send. A tier change or a memory warning resets no eased level,
+// feedback log or sound state. The mirror carries the summary element's text
+// (`StarlightSurveyorsFeedbackPlan.summaryText(core:)`), the adjustable controls' values, every control's value in
+// words (clarification Q2) and the sound choice (off by default; saving it is R02-G25-07). Presentation only. Modelled
+// on `CrystalQuarryPresenter` (feature 536, T-R02G2406-005).
 #if os(iOS)
 import Foundation
+import QuartzCore
 import StarlightSurveyorsCore
 import SwiftUI
+import VisualCoreAudioDSP
 import VisualCoreExperience
 import VisualCoreExperienceHost
 import VisualCoreMath
@@ -232,10 +267,12 @@ final class StarlightSurveyorsMirror {
         return code
     }
 
-    /// The panel's words for a refused action (`refusalText(code:control:)` inside "That change was refused: ….");
-    /// `control`, when given, tells a refused `level.next` from a refused `level.select` (feature 545).
+    /// The panel's sentence for a refused action of reason code `code`: since feature 546 exactly the feedback plan's
+    /// sentence (`StarlightSurveyorsFeedbackPlan.refusalText(code:)`, clarification Q1), the words that are announced.
+    /// `control` (feature 545) no longer changes the words: a refused `level.next` and a refused `level.select` both
+    /// read "That level is not open yet, or there is no next open level.".
     static func refusalMessage(code: String, control: String? = nil) -> String {
-        "That change was refused: \(refusalText(code: code, control: control))."
+        StarlightSurveyorsFeedbackPlan.refusalText(code: code)
     }
 
     /// The turnable gimbals of the followed play's level as axis numbers (0 x, 1 y, 2 z), in order; none while no
@@ -322,36 +359,71 @@ final class StarlightSurveyorsMirror {
     /// The reason code of an impossible daily date (feature 545; the adapter's `r02-g25.date`).
     static let dateCode: String = StarlightSurveyorsExperienceRule.date
 
-    /// The words of a refused `level.select` (feature 545).
-    static let lockedText: String = "that level is not open yet: win the level before it"
-
-    /// The words of a refused `level.next` (feature 545).
-    static let noNextText: String = "there is no next open level"
-
-    /// The words of an impossible daily date (feature 545).
-    static let dateText: String = "that date does not exist"
-
-    /// A refused action's reason code in words: the rule's code (`r02-g25....`), with or without the engine's
-    /// `action.rule.` prefix (an action result's code carries it). Since feature 545 `r02-g25.locked` reads
-    /// ``noNextText`` when `control` is `level.next`, else ``lockedText``; `r02-g25.date` reads ``dateText``.
+    /// A refused action's reason code in words, read with or without the engine's ``rulePrefix``. Since feature 546 it
+    /// forwards to `StarlightSurveyorsFeedbackPlan.refusalText(code:)` (clarification Q1's sentences, e.g. "That date
+    /// does not exist."); `control` (feature 545) no longer changes the words.
     static func refusalText(code: String, control: String? = nil) -> String {
-        let rule: String = code.hasPrefix(rulePrefix) ? String(code.dropFirst(rulePrefix.count)) : code
-        switch rule {
-        case "r02-g25.stage": return "the level is over: undo a failed commit or go to the next level"
-        case "r02-g25.action": return "that cannot be done here (a fixed gimbal, gimbal y at its limit, no wider or "
-            + "narrower zoom, every checkpoint already locked, none locked), or there is nothing to undo or redo"
-        case "r02-g25.budget": return "no actions are left: unlock, undo a turn or zoom, or commit"
-        case "r02-g25.stale": return "the play changed before the action arrived"
-        case "r02-g25.level": return "the next level could not be made"
-        case "r02-g25.generation": return "the next level could not be made"
-        // Feature 545: a level not yet open (or no next open level) and an impossible daily date.
-        case lockedCode: return control == "level.next" ? noNextText : lockedText
-        case dateCode: return dateText
-        case StarlightSurveyorsExperienceRule.notWhole:
-            return "the gimbal, the step, the level number and the date must be whole numbers"
-        case StarlightSurveyorsExperienceRule.step: return "a turn or a zoom needs a step of one up or one down"
-        default: return "that action is not available now"
-        }
+        StarlightSurveyorsFeedbackPlan.refusalText(code: code)
+    }
+
+    // MARK: Accessibility (feature 546, R02-G25-06)
+
+    /// The latest core taken in, for the summary element and the Next level value (feature 546); nil before the first.
+    var summaryCore: StarlightSurveyorsExperienceCore?
+    /// Whether the sound is on (feature 546; off by default; presentation only, saving it is R02-G25-07).
+    var soundOn: Bool = false
+
+    /// The summary element's text (feature 546, clarification Q2): `StarlightSurveyorsFeedbackPlan.summaryText(core:)`
+    /// of the latest core; empty before the first.
+    var summary: String {
+        guard let core = summaryCore else { return "" }
+        return StarlightSurveyorsFeedbackPlan.summaryText(core: core)
+    }
+
+    /// The value of gimbal `axis` (0 x, 1 y, 2 z): its adjustable element's and its Turn buttons' (clarification Q2),
+    /// the angle in degrees with a true minus sign ("−15°", `StarlightSurveyorsFeedbackPlan.gimbalValue(_:play:)`);
+    /// "no pose" while no play is followed.
+    func gimbalValue(_ axis: Int) -> String {
+        guard let play, let gimbal = StarlightSurveyorsAxis(rawValue: axis) else { return "no pose" }
+        return StarlightSurveyorsFeedbackPlan.gimbalValue(gimbal, play: play)
+    }
+
+    /// The zoom's value, also the Zoom buttons' (clarification Q2): "2.5×, setting 3 of 4"
+    /// (`StarlightSurveyorsFeedbackPlan.zoomValue(_:)`); "no pose" while no play is followed.
+    var zoomValue: String {
+        guard let play else { return "no pose" }
+        return StarlightSurveyorsFeedbackPlan.zoomValue(play)
+    }
+
+    /// Lock's value (clarification Q2): "c of K checkpoints locked, checkpoint k would pass" (or "would not pass"), or
+    /// "every checkpoint locked"; "no checkpoint" while no play is followed.
+    var lockValue: String {
+        guard let play else { return "no checkpoint" }
+        return StarlightSurveyorsFeedbackPlan.lockValue(play)
+    }
+
+    /// Unlock's value (clarification Q2): "c of K checkpoints locked"; "no checkpoint" while no play is followed.
+    var unlockValue: String {
+        guard let play else { return "no checkpoint" }
+        return StarlightSurveyorsFeedbackPlan.unlockValue(play)
+    }
+
+    /// Commit's value (clarification Q2): "would win", or "would fail: " and the level's failure words of the report.
+    var commitValue: String {
+        guard let play else { return "would fail: no play" }
+        return StarlightSurveyorsFeedbackPlan.commitValue(play)
+    }
+
+    /// Undo's value (clarification Q2): "available" or "not available" (`StarlightSurveyorsPlay.canUndo`).
+    var undoValue: String { StarlightSurveyorsFeedbackPlan.availability(play?.canUndo == true) }
+
+    /// Redo's value (clarification Q2): "available" or "not available" (`StarlightSurveyorsPlay.canRedo`).
+    var redoValue: String { StarlightSurveyorsFeedbackPlan.availability(play?.canRedo == true) }
+
+    /// Next level's value (feature 546): "level n" when a next open level exists, else "no further level open".
+    var nextLevelValue: String {
+        guard let next = summaryCore?.progress.nextOpen(after: levelNumber) else { return "no further level open" }
+        return "level \(next)"
     }
 }
 
@@ -443,6 +515,27 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     static let searchingText: String = "Finding a hint…"
     /// What the hint line shows when the play has no hint (won, or not under way; feature 545).
     static let noHintText: String = "No hint now: the level is not being played."
+    /// The feedback route of announcements and haptics (feature 546; tests inject their own).
+    var feedback: ExperienceFeedback = .shared
+    /// The feedback clock in seconds (feature 546; `CACurrentMediaTime` by default, tests inject their own): the time
+    /// of every routed plan, for `StarlightSurveyorsFeedbackPlan.speaks(_:at:lastOutcomeAt:)`.
+    var feedbackClock: () -> Double = { CACurrentMediaTime() }
+    /// Every routed feedback plan, oldest first, at most ``feedbackLogLimit`` (feature 546; tests and diagnostics:
+    /// each entry holds the announcement's kind and text, the haptic and the trigger), with VoiceOver on or off.
+    private(set) var feedbackLog: [StarlightSurveyorsFeedbackEntry] = []
+    /// The most feedback entries kept (feature 546).
+    static let feedbackLogLimit: Int = 256
+    /// The feedback-clock time the last `outcome` was routed; nil before one (feature 546).
+    private(set) var lastOutcomeAt: Double?
+    /// How many routed plans were logged and felt but not spoken because an outcome was held (feature 546; tests).
+    private(set) var heldAnnouncements: Int = 0
+    /// The eased light levels drawn by the scene (feature 546).
+    private(set) var lights: StarlightSurveyorsLights
+    /// The frame time of the last draw, for easing the lights; nil before the first frame (which settles them).
+    private var lastFrameTime: Double?
+    /// The ambient loop and the play's audition (feature 546). Tests may replace it, before the sound is turned on,
+    /// with a policy over recording players (`StarlightSurveyorsSound(recipe:makePlayer:makeVoice:)`).
+    var sound: StarlightSurveyorsSound
 
     /// What a presented core depends on (feature 544): the host's core (its `==` compares the level and the play) and
     /// the presentation state.
@@ -473,9 +566,19 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     init(reduceMotion: Bool, reduceFlashing: Bool) {
         self.reduceMotion = reduceMotion
         self.reduceFlashing = reduceFlashing
+        lights = StarlightSurveyorsLights(reducedFlash: reduceFlashing)
+        // A placeholder recipe until the first core is taken in, which offers its own (feature 546).
+        sound = StarlightSurveyorsSound(recipe: AmbientLoopRecipe.gentle)
         scene.reducedMotion = reduceMotion
         scene.reducedFlash = reduceFlashing
     }
+
+    /// Whether a won commit's crystallization shows at once (feature 546, clarification Q3): Reduce Motion or Reduce
+    /// Flashing; the value passed to `snapshot(time:reduceMotion:)`.
+    var crystalAtOnce: Bool { reduceMotion || reduceFlashing }
+
+    /// The `u_won` value of the last frame drawn by the shader path (feature 546; tests): the scene's.
+    var lastWonLight: Double { scene.lastWonLight }
 
     /// The tests' seam: before `setup`, replaces the instrument program's fragment source with one that does not
     /// compile.
@@ -487,7 +590,8 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     var fallbackReason: String? { scene.fallbackReason }
 
     /// The presentation time of the frame that first showed the current won commit (the start of the crystal); nil
-    /// while playing, after a failed commit, before that frame, or under Reduce Motion.
+    /// while playing, after a failed commit, before that frame, or under Reduce Motion or (feature 546) Reduce
+    /// Flashing before a won commit was drawn.
     var crystalStart: Double? { crystalCore?.committedAt }
 
     /// The quality levels drawn, richest first: the names of the Core's `qualityProfile` (`level-0` ... `level-2`,
@@ -601,7 +705,7 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         absorb(shown)
         guard lastSnapshot != nil else { return }
         let crystal: StarlightSurveyorsExperienceCore = crystalCopy(of: base)
-        lastSnapshot = Self.decorated(crystal.snapshot(time: lastTime, reduceMotion: reduceMotion), shown)
+        lastSnapshot = Self.decorated(crystal.snapshot(time: lastTime, reduceMotion: crystalAtOnce), shown)
     }
 
     /// The presenter's crystal copy of `core`: the kept copy while it equals `core` (the same level number and
@@ -621,17 +725,33 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
             tierLog.append(StarlightSurveyorsTierChange(tier: drawn.index, reason: reason))
         }
         follow(core)
-        if latestCore != core { absorbProgress(core) }
+        if latestCore != core {
+            absorbFeedback(core)
+            absorbProgress(core)
+        }
+        if mirror.summaryCore != core { mirror.summaryCore = core }
         let time: Double = frame.time.isFinite ? max(0, frame.time) : 0
         lastTime = time
         let shown: StarlightSurveyorsExperienceCore = presented(core)
         absorb(shown)
         var crystal: StarlightSurveyorsExperienceCore = crystalCopy(of: core)
         let snapshot: StarlightSurveyorsSceneSnapshot =
-            Self.decorated(crystal.snapshot(time: time, reduceMotion: reduceMotion), shown)
+            Self.decorated(crystal.snapshot(time: time, reduceMotion: crystalAtOnce), shown)
         crystal.noteShown(time: time)
         crystalCore = crystal
         lastSnapshot = snapshot
+        // The lights settle on the very first frame; every later change, a level change included, fades, stepped by
+        // the frame clock from the drawn snapshot (feature 546). A frame whose clock did not move forward (an
+        // off-screen still drawn at the same or an earlier time than the last frame, never a live frame) is not a
+        // frame sequence and settles them too, so a still shows the state at rest. A tier change or a memory warning
+        // resets nothing.
+        if let last = lastFrameTime, frame.time.isFinite, frame.time > last {
+            lights.step(toward: snapshot, elapsed: frame.time - last)
+        } else {
+            lights.settle(to: snapshot)
+        }
+        if frame.time.isFinite { lastFrameTime = frame.time }
+        scene.lights = lights
         try scene.render(snapshot, tier: drawn, context: context, frame: frame)
     }
 
@@ -680,7 +800,9 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         let level: StarlightSurveyorsLevel = play.level
         follow(core)
         refresh()
+        absorbFeedback(core)
         absorbProgress(core)
+        if mirror.summaryCore != core { mirror.summaryCore = core }
         mirror.levelNumber = core.levelNumber
         mirror.actionsLeft = play.actionsLeft
         mirror.budget = level.budget
@@ -895,8 +1017,9 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         }
     }
 
-    /// Sends `control` with `values`, shows a refusal in words in the panel and logs its bare code with the level
-    /// number; an accepted action leaves no message (feature 544).
+    /// Sends `control` with `values`, shows a refusal in words in the panel (since feature 546 the feedback plan's
+    /// sentence), announces and feels it (`StarlightSurveyorsFeedbackPlan.refused(code:)`) and logs its bare code with
+    /// the level number; an accepted action leaves no message (feature 544).
     @discardableResult
     func send(_ control: String, _ values: [Double], port: ExperienceActionPort) -> ActionResult {
         // Cleared first, so the description the shell takes after an accepted action carries no stale message.
@@ -904,6 +1027,7 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         let result: ActionResult = port.send(control, values)
         if !result.isAccepted {
             mirror.message = StarlightSurveyorsMirror.refusalMessage(code: result.code, control: control)
+            route(StarlightSurveyorsFeedbackPlan.refused(code: result.code))   // feature 546: announced and felt
             log(result.code)
         }
         refresh()
@@ -1035,16 +1159,22 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
         reveal(texts, level: mirror.hintLevel, play: play)
     }
 
-    /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint.
+    /// Shows level `level` of `texts` for `play`, or ``noHintText`` (level 0) when the play has no hint. Since feature
+    /// 546 a newly shown hint (or the no-hint line) is announced as `state` (`hint(text:)`); the searching line is not.
     private func reveal(_ texts: [String]?, level: Int, play: StarlightSurveyorsPlay) {
         hintPlay = play
-        guard let texts, texts.indices.contains(level - 1) else {
+        let beforeLevel: Int = mirror.hintLevel
+        let beforeText: String? = mirror.hintText
+        if let texts, texts.indices.contains(level - 1) {
+            mirror.hintLevel = level
+            mirror.hintText = texts[level - 1]
+        } else {
             mirror.hintLevel = 0
             mirror.hintText = Self.noHintText
-            return
         }
-        mirror.hintLevel = level
-        mirror.hintText = texts[level - 1]
+        if let text = mirror.hintText, beforeLevel != mirror.hintLevel || beforeText != text {
+            route(StarlightSurveyorsFeedbackPlan.hint(text: text))
+        }
     }
 
     /// Ends the tutorial of the current level (`tutorial.dismiss`).
@@ -1087,6 +1217,110 @@ final class StarlightSurveyorsPresenter: ExperiencePresenter {
     /// The values of `mode.daily` for `date`: year, month, day (0 for a missing part, which the core refuses).
     static func dateValues(_ date: DateComponents) -> [Double] {
         [Double(date.year ?? 0), Double(date.month ?? 0), Double(date.day ?? 0)]
+    }
+
+    // MARK: Feedback, sound and adjustable controls (feature 546, R02-G25-06)
+
+    /// Plays `plan` through the feedback route and logs it (at most ``feedbackLogLimit``);
+    /// ``StarlightSurveyorsFeedbackPlan/none`` does nothing. The haptic is always played; the announcement is posted
+    /// when `StarlightSurveyorsFeedbackPlan.speaks(_:at:lastOutcomeAt:)` allows it at the feedback clock's time (a
+    /// `state` or `rejection` within 0.5 s of the last `outcome` is held: logged and felt, not spoken); an `outcome`
+    /// records its time.
+    func route(_ plan: StarlightSurveyorsFeedbackPlan) {
+        guard plan != StarlightSurveyorsFeedbackPlan.none else { return }
+        let now: Double = feedbackClock()
+        if let haptic = plan.haptic { feedback.haptic(haptic) }
+        if let text = plan.text, let kind = plan.kind {
+            if StarlightSurveyorsFeedbackPlan.speaks(kind, at: now, lastOutcomeAt: lastOutcomeAt) {
+                feedback.announce(text, kind: kind)
+            } else {
+                heldAnnouncements += 1
+            }
+            if kind == .outcome { lastOutcomeAt = now }
+        }
+        feedbackLog.append(StarlightSurveyorsFeedbackEntry(plan))
+        if feedbackLog.count > Self.feedbackLogLimit {
+            feedbackLog.removeFirst(feedbackLog.count - Self.feedbackLogLimit)
+        }
+    }
+
+    /// Takes a new core into the feedback and the sound, once per core (from the frame or the description): routes the
+    /// plan of the change from the latest core, plays the play's audition after accepted player records of the same
+    /// play that leave it playing (a turn, zoom, lock, unlock, undo or redo; never the commit, which ends the play),
+    /// and offers the ambient recipe when a level or mode opened or the recipe changed. The first core only offers its
+    /// recipe, so the sound never holds the placeholder. Runs before ``absorbProgress(_:)``, which takes the core as
+    /// the latest.
+    private func absorbFeedback(_ core: StarlightSurveyorsExperienceCore) {
+        guard let previous = latestCore else {
+            sound.offer(Self.recipe(core))
+            return
+        }
+        guard previous != core else { return }
+        let plan: StarlightSurveyorsFeedbackPlan = StarlightSurveyorsFeedbackPlan.after(old: previous, new: core)
+        route(plan)
+        let opened: Bool = previous.levelNumber != core.levelNumber || previous.mode != core.mode
+            || plan.trigger == StarlightSurveyorsFeedbackPlan.levelTrigger
+        if !opened, mirror.soundOn, core.play.stage == .playing,
+           Self.addsPlayerRecord(from: previous.play, to: core.play) {
+            sound.audition(StarlightSurveyorsAudition.of(play: core.play))
+        }
+        if opened || Self.recipe(previous) != Self.recipe(core) { sound.offer(Self.recipe(core)) }
+    }
+
+    /// Whether `new` is `old` (the same level) plus records of which at least one is a player record (a turn, zoom,
+    /// lock, unlock, commit, undo or redo; `StarlightSurveyorsFeedbackPlan.control(of:)` names it).
+    static func addsPlayerRecord(from old: StarlightSurveyorsPlay, to new: StarlightSurveyorsPlay) -> Bool {
+        let oldRecords: [StarlightSurveyorsRecord] = old.records
+        let newRecords: [StarlightSurveyorsRecord] = new.records
+        guard old.level == new.level, newRecords.count > oldRecords.count,
+              newRecords.starts(with: oldRecords) else { return false }
+        for record in newRecords.dropFirst(oldRecords.count)
+        where StarlightSurveyorsFeedbackPlan.control(of: record.kind) != nil {
+            return true
+        }
+        return false
+    }
+
+    /// The ambient recipe of `core`: its checkpoints locked, the next checkpoint's stars inside their lenses, its
+    /// actions left and its stage (`StarlightSurveyorsSoundRecipe.recipe(play:)`).
+    static func recipe(_ core: StarlightSurveyorsExperienceCore) -> AmbientLoopRecipe {
+        StarlightSurveyorsSoundRecipe.recipe(play: core.play)
+    }
+
+    /// Turns the sound on or off (presentation only; never announced); turning it on plays the recipe of the current
+    /// play.
+    func setSound(on: Bool) {
+        if on, let core = latestCore { sound.offer(Self.recipe(core)) }
+        sound.setWanted(on)
+        mirror.soundOn = on
+    }
+
+    /// The controls view appeared (the loop may play).
+    func controlsAppeared() { sound.setOnScreen(true) }
+
+    /// The controls view disappeared (the loop and any audition stop).
+    func controlsDisappeared() { sound.setOnScreen(false) }
+
+    /// The scene became active or inactive.
+    func sceneActive(_ active: Bool) { sound.setActive(active) }
+
+    /// The summary element's words (feature 546): the mirror's summary of the latest core.
+    var summaryText: String { mirror.summary }
+
+    /// The adjustable element of gimbal `axis` was incremented (`step` +1) or decremented (−1): sends one
+    /// `gimbal.turn [axis, step]` through ``send(_:_:port:)`` (clarification Q2), so a refusal (gimbal y at ±85°, no
+    /// action left, a fixed gimbal) is shown, logged, announced and felt, and an accepted turn is planned like any
+    /// other.
+    @discardableResult
+    func adjustGimbal(_ axis: StarlightSurveyorsAxis, step: Int, port: ExperienceActionPort) -> ActionResult {
+        send("gimbal.turn", [Double(axis.rawValue), Double(step)], port: port)
+    }
+
+    /// The zoom's adjustable element was incremented (`step` +1: `zoom.step [1]`, zoom in) or decremented (−1: zoom
+    /// out): one send through ``send(_:_:port:)`` (clarification Q2); an end of the zoom list is refused and announced.
+    @discardableResult
+    func adjustZoom(step: Int, port: ExperienceActionPort) -> ActionResult {
+        send("zoom.step", [Double(step)], port: port)
     }
 }
 #endif
