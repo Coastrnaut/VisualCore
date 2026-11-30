@@ -58,7 +58,7 @@ Post-design re-check: unchanged, all PASS.
 
 ```text
 specs/198-ua-f12-implementation-lock/   spec, plan, research, data-model, quickstart, contracts/lock-cli.md, tasks
-scripts/lock_manifest.py                 new     piece plan, manifest schema 1, write, validate, staleness, CLI --validate
+scripts/lock_manifest.py                 new     piece plan, manifest schema 1, write, validate, staleness, --validate
 scripts/verify_experiences.py            modify  --lock <set> with --plan, --piece, --next, --manifest, --dry-run;
                                                  APP_DERIVED from VISUALCORE_DERIVED_ROOT
 scripts/xcodebuild_package.py            modify  derived data under VISUALCORE_DERIVED_ROOT (default Build/DerivedData)
