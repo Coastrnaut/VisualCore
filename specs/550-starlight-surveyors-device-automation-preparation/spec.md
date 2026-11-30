@@ -36,6 +36,62 @@ Canonical overrides:
   charging) is the owner's, written as such in the plan and recorded by the campaign as BLOCKED_OWNER_ACTION with its
   steps.
 
+## Clarifications
+
+### Session 2026-11-30
+
+Answered autonomously under the owner's standing delegation, safest well-supported option each time, following feature
+540's answers (the games agree on the scenario set, the definition, the check and the pass conditions; only the
+gestures, the panel journey, the identifiers and the teaching panel's row differ). Facts checked (read-only,
+2026-11-30): the ledger holds DEV1-R02-G25 (D1 iPhone 15), DEV2-R02-G25 (D2 iPad Pro 13-inch (M5)) and DEV3-R02-G25 (D3
+iPad (A16), must stay on iPadOS 26.5), each pending; Starlight Surveyors' manifest
+(`Packages/ExperiencesRound02/StarlightSurveyors/scenario-manifest.json`) is at schema 1 with 17 controls and 94
+scenarios; the open {device} tasks of features 541 … 549 are exactly the 7 named in the Assumptions (T-R02G2503-012,
+T-R02G2504-012, T-R02G2505-011, T-R02G2506-011, T-R02G2507-013, T-R02G2508-012, T-R02G2509-013);
+`scripts/check_device_rows.py` is generic over experience ids, has no `EXTRA_ITEMS` entry for R02-G25 and needs none;
+`release_check.py` ends its device-row steps with `device-rows-r02-g24` (feature 540) and its serial interface chunk of
+feature 549 is `h4`.
+
+- Q: Which device rows exist and which tasks does each cover? → A: STS-D1 launch and first frame (UA-F13 `launch`,
+  `first-frame`); STS-D2 frame pacing and frame time per tier (T-R02G2503-012, T-R02G2508-012, UA-F13 `frame-pacing`);
+  STS-D3 memory per tier, thermal state and the round-two stress session (T-R02G2508-012, UA-F13 `memory`, `thermal`,
+  `stress`); STS-D4 touch feel and touch-to-frame latency of a gimbal-ring drag previewed by the ghost ring and sent on
+  release, a pinch that steps the zoom, a tap on a zoom-dial segment, a tap on the next checkpoint's pip that locks it
+  and on the locked pip that unlocks it, a held press that previews a lock, a tap that inspects a star, a two-finger
+  orbit and a double tap on empty space that resets the view (T-R02G2504-012); STS-D5 sound heard and haptics felt, with
+  feature 546's spoken win announcement "Every required star sits inside its lens and the constellations crystallize.
+  Level won spending 3 turns and zooms, 3 of 3 stars.", the success haptic, one refused Unlock with the error haptic and
+  the Sound choice turned off and on (T-R02G2506-011); STS-D6 VoiceOver walk-through at the largest text size, non-
+  gating (T-R02G2506-011 and the VoiceOver part of T-R02G2505-011, P-08); STS-D7 progress across a real termination
+  (T-R02G2507-013); STS-D8 panel journeys as feature 549 pins them: dismiss the tutorial, win level 1 with Turn X + (x
+  "240°"), Turn Z - (z "275°"), Zoom - ("2×, setting 1 of 2"), Lock and Commit, actions left 9 → 8 → 7 → 6, reading
+  "Won" and "Best: 3 of 3 stars", replay with Replay best solution, Step to "Step 5 of 5" and Stop replay, relaunch with
+  the stars and level 2 kept (T-R02G2509-013); STS-D9 teaching panel on iPhone and iPad: the tutorial, hint and failure
+  texts laid out without clipping at the default and the largest text size, legible on the instrument's background, and
+  the hint search's frame cost (Hint pressed at levels 1, 2 and 3 of a level, frame time recorded around each press)
+  (T-R02G2505-011 except its VoiceOver part), gating. All rows run on D1, D2, D3 in that order. Impact: FR-R02G2510-001,
+  003, 007; SC-R02G2510-001, 005.
+- Q: What is the device scenario set? → A: the 11 standard and game scenarios (`launch-first-frame`, `input-response`,
+  `completion`, `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`, `full-
+  playthrough`, `hero`) and `fixture-level-1-solved` (12); the 80 acceptance rows and the fixtures `fixture-commit-
+  fails` and `fixture-undo-redo` stay simulator-only. Impact: FR-R02G2510-001.
+- Q: What does the machine-readable definition look like? → A: `docs/apps/starlight-surveyors/device-rows.json`, the
+  schema of feature 310 (schema 1, sorted keys: `devices` with the ledger row of each (DEV1-R02-G25 … DEV3-R02-G25),
+  `experience`, `rows` with `id`, `title`, `devices`, `procedure`, `measurements`, `pass`, `gating` (true except
+  STS-D6), `covers`, `owner_steps`, `status` "pending device campaign", `scenarios`, `schema`); the written plan is
+  `docs/apps/starlight-surveyors/device-campaign.md`. Impact: FR-R02G2510-001, 002.
+- Q: Where does the check run? → A: the existing `scripts/check_device_rows.py --experience r02-g25.starlight-surveyors`
+  unchanged in its rules; `release_check.py` gains the step `device-rows-r02-g25` after `device-rows-r02-g24`;
+  `scripts/test_scripts.py` gains `StarlightSurveyorsDeviceRowsCheckTests`, which the real definition passes (9 rows, 12
+  scenarios) and in which removing a covered task, a row field or a scenario, or adding a result field, fails with a
+  named reason. Impact: FR-R02G2510-004, 006; SC-R02G2510-001, 002.
+- Q: What pass conditions do the rows use? → A: those of features 310 … 540: the app's proposed budgets where they exist
+  (no shader compiled after interaction; 60 fps with automatic levels, 30 fps acceptable on the last level; memory flat
+  over the stress session; 200 samples per device), otherwise "recorded" or a stated observation (sound audible, haptic
+  felt or not applicable without a haptic engine, VoiceOver reads every control, the teaching texts unclipped and
+  legible, progress kept, level 1 won with 3 of 3 stars). Every row stays "pending device campaign". Impact:
+  FR-R02G2510-002; SC-R02G2510-004.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The device campaign knows exactly what to run for Starlight Surveyors (Priority: P1) 🎯
@@ -178,7 +234,7 @@ number.
   scenarios (`launch-first-frame`, `input-response`, `completion`, `rejection`, `save-restore`, `reset`,
   `suspend-resume`, `teardown-reentry`, `cancel-prepare`, `full-playthrough`, `hero`) plus `fixture-level-1-solved`
   (12); the acceptance rows and the other two fixtures stay simulator-only (pure rule outcomes a device cannot change).
-- The rows, in feature 540's coverage split plus one row for feature 545's item (draft choice for /speckit-clarify):
+- The rows, in feature 540's coverage split plus one row for feature 545's item (clarification Q1):
   STS-D1 launch and first frame (UA-F13 `launch`, `first-frame`); STS-D2 frame pacing and frame time per tier
   (T-R02G2503-012, T-R02G2508-012, UA-F13 `frame-pacing`); STS-D3 memory, thermal state and the stress session
   (T-R02G2508-012, UA-F13 `memory`, `thermal`, `stress`); STS-D4 touch feel and touch-to-frame latency
