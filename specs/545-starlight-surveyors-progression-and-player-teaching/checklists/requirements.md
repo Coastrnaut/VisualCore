@@ -32,16 +32,14 @@
 ## Notes
 
 - Reason codes in the requirements are the experience's public contract, kept as in feature 535's spec.
-- The kernel, content and adapter facts under Assumptions were read from the installed sources and the 100 stored
+- The kernel, content and adapter facts under Clarifications were read from the installed sources and the 100 stored
   witnesses on 2026-11-29; the code names there are grounding, not design.
-- The tutorial texts, hint depth and bound, star thresholds, daily multiplier and practice budget are settled in
-  `/speckit-clarify`.
-- Choices made in this draft, to confirm or change in `/speckit-clarify`:
-  1. A hint's suggested step is the next play action of the certified witness (a turn, a zoom or a lock), so exact
-     hints replay the witness's action list; off the way, the search runs on the solver's rules within min(actions
-     left, 8) turns and zooms, bounded at 15,000 states settled, and never suggests an unlock.
-  2. The tutorial steps are `aim`, `lock`, `commit`, `done`, advancing only on accepted turns, zooms and locks (never
-     on unlock, undo or redo), so a first lock moves `aim` straight to `commit`.
-  3. Stars count accepted turn and zoom records of the play, undone ones included (as feature 535 counts effort);
-     lock, unlock and the commit never count.
-  4. The daily multiplier is 9, as every prime below 100 coprime with 100 is already in use.
+- Re-validated after `/speckit-clarify` (session 2026-11-29, five answers): no item changes state; every item stays
+  checked. The tutorial texts, hint depth (8) and bound (15,000 states settled), star thresholds, daily multiplier (9)
+  and practice budget (24) are settled in the Clarifications and integrated into FR-R02G2505-001 … 007 and
+  SC-R02G2505-002 … 006; the draft's choices list is gone.
+- The open point of the draft is settled from a read-only model of the sky law that reproduces every witness report:
+  a depth failure needs 9 … 21 turns from an opening (within the campaign budget on 48 levels, within practice's 24 on
+  all 100); a glare failure is reachable only on levels 36 and 41; the failure tests aim accordingly.
+- Corrected from the code: the daily multipliers 41 and 43 belong to round-two games (Lissajous Labyrinth, Wave Knot
+  Keeper), and 37 is used twice (Aurora Loom's inline formula); 9 remains unused and coprime with 100.
