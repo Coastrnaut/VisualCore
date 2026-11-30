@@ -96,10 +96,10 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
   (`experience.r02-g25.starlight-surveyors.<name>`) as pinned in `StarlightSurveyorsControls.identifierNames` (56
   names), with a test (`StarlightSurveyorsIdentifierTests`) that every name is unique and present in the panel source:
-  the 43 literal names once each as `port.identifier("<name>")`, `failure` on its two branches never shown together, and
-  the 12 gimbal names through the four interpolated templates, each template found once and expanded over x, y and z;
-  kept from features 543 … 547, extended only if this feature adds a control (it adds none). The tests read `status` for
-  "Won", `stars` for the stars, `actions` to confirm each turn and zoom took effect, the `gimbal-x`, `gimbal-z` and
+  the 44 literal names (with `target`) once each as `port.identifier("<name>")`, `failure` on its two branches never
+  shown together, and the 12 gimbal names through the four interpolated templates, each template found once and expanded
+  over x, y and z; kept from features 543 … 547, extended by this feature only with `target`. The tests read `status`
+  for "Won", `stars` for the stars, `actions` to confirm each turn and zoom took effect, the `gimbal-x`, `gimbal-z` and
   `zoom` values before and after each press, Lock's value before Lock, Unlock's value after it, and `replay-position`
   for the replay. Every panel text and control carries an identifier; none is exempt (the level description
   `Text(mirror.targetLabel)`, the one text without one today, gains `target`, making 57 names). Impact: FR-R02G2509-001,
