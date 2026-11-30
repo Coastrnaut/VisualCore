@@ -226,6 +226,8 @@ refuses and validation names the lock as stale; rerun the lock and record with `
 - **Set mismatch:** a free-half manifest offered for `ImplementationLock-100`, or a manifest naming an experience
   that is not in the catalog's launch scope, is refused.
 - **Skipped or zero tests:** a test bundle with skipped mandatory tests or zero executed tests fails its piece.
+- **Two runs at once:** a second lock or verification run while one holds the driver's run lock is refused naming
+  the holder; a stale run lock of a dead process is removed, as in UA-F09.
 - **Hardware list abuse:** a pending-hardware entry without a device task, or naming a forbidden capability, fails.
 - **Release build contents:** automation symbols, ProjectM symbols, private API use or signing material in Git fail
   the lock's release step.
@@ -287,6 +289,8 @@ refuses and validation names the lock as stale; rerun the lock and record with `
 - **FR-U12-020**: Every lock run MUST write a report listing each piece's real command, exit code and duration, the
   Xcode and SDK builds, the commit, the audit results and the known platform limits.
 - **FR-U12-021**: The lock MUST contact no device, add no app code and leave the experiences unchanged.
+- **FR-U12-022**: The manifest and the lock report MUST carry no hardware or simulator identifier (UDID, ECID, serial),
+  no user name, no absolute home path and no secret; paths are repository-relative, so the pre-push scan passes on them.
 
 ### Key Entities
 
