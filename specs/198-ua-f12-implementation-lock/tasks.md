@@ -92,7 +92,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 6: User Story 4 — A change after the lock invalidates it until it is redone (P2)
 
-- [ ] T-U12-013 [P] [US4] Tests first in `scripts/tests/test_ledger_lock.py` (agent C): with a recorded fixture lock,
+- [X] T-U12-013 [P] [US4] Tests first in `scripts/tests/test_ledger_lock.py` (agent C): with a recorded fixture lock, — Verified 2026-11-30: Verified 2026-11-30: staleness tests in scripts/tests/test_ledger_lock.py (Packages change stale, docs and scripts not; guard-device refuses a stale lock naming the path; re-lock with seal and record --reverify passes and keeps the first revision; device gates refused without a lock); run-check UA-F12/ledger-lock-tests exit=0
   a committed change under `Packages/` makes `guard-device` exit 1 naming the stale lock and the path, and `validate`
   report "PROBLEM: <gate>: stale: <path> changed"; a change under `docs/` or `scripts/` does not; the re-lock (new
   manifest, seal, `record --reverify`) makes the guard pass and keeps the earlier evidence revision; with no recorded
