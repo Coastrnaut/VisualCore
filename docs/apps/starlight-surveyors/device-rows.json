@@ -1,0 +1,253 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R02-G25",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R02-G25",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R02-G25",
+      "name": "D3"
+    }
+  ],
+  "experience": "r02-g25.starlight-surveyors",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D1",
+      "measurements": [
+        "launch",
+        "first-frame"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive; stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal).",
+      "procedure": "Open Starlight Surveyors from the catalog with the testing argument, 200 times per device across the three host tiers; the campaign records preparation, shader set-up and first present as stage times.",
+      "status": "pending device campaign",
+      "title": "Launch and first frame"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R02G2503-012",
+        "T-R02G2508-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "60 frames per second with automatic levels (a documented 30 frames per second mode is acceptable on the last level), 200 samples per device; frame time per pinned tier and per golden level recorded.",
+      "procedure": "Run the hero and full-playthrough scenarios and the golden levels (1, 21, 41, 61, 81) pinned to tiers level-0, level-1 and level-2 in turn, then with automatic levels; the campaign records each frame's interval while the gimbals turn, the starlight rays sweep and the constellations crystallize.",
+      "status": "pending device campaign",
+      "title": "Frame pacing and frame time per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R02G2508-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner keeps the device unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192), 200 samples per device; memory per tier, thermal state and any tier change recorded.",
+      "procedure": "Run the 30-minute round-two stress session of UA-F13 (levels opened, gimbal rings swept and turned, the zoom pinched and stepped on the dial, checkpoints locked and unlocked with pip taps and the press preview, stars, lenses and rings inspected, plans committed to wins and failures, actions undone and redone, hints shown, the camera orbited, levels retried and replayed) on each device in turn; the campaign samples memory, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the round-two stress session"
+    },
+    {
+      "covers": [
+        "T-R02G2504-012"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D4",
+      "measurements": [
+        "touch-to-frame"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner sweeps the rings, pinches, taps and presses the dial and the pips, taps stars and lenses, orbits with two fingers and double-taps empty space; the campaign does not synthesise touches on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device; a drag (from 16 points) on a gimbal ring turns it one step per 15 degrees swept, previewed by a dashed ghost ring and hollow designated stars, and sends gimbal.turn on release only for accepted steps, while a drag from anything else says \"Start on a gimbal ring to turn it\" and sends nothing; a two-finger pinch steps the zoom and sends zoom.step when the first finger lifts; a tap (travel under 10 points, lifted within 0.5 s) on a zoom-dial segment steps to it (on the current segment it says \"The zoom is already at <factor>×\"); a tap on the next checkpoint's pip locks it and a tap on the last locked pip unlocks it, and a press held 0.5 s on a pip previews that lock or unlock and sends it only when released over the same pip; a tap on a star, lens, ring or other pip inspects it; two fingers otherwise orbit the camera; a double tap within 0.35 s and 22 points on empty space resets the view; every gesture feels immediate to the owner (recorded observation).",
+      "procedure": "Sweep a gimbal ring to preview and send a turn, start a drag off the rings to see it refused, pinch to zoom, tap a zoom-dial segment, tap the next checkpoint's pip to lock it and the locked pip to unlock it, hold a press on a pip to preview a lock and release over it to send it, tap a star and a lens to inspect them, orbit the camera with two fingers and double-tap empty space to reset the view.",
+      "status": "pending device campaign",
+      "title": "Touch feel and touch-to-frame latency"
+    },
+    {
+      "covers": [
+        "T-R02G2506-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D5",
+      "measurements": [
+        "sound-audible",
+        "haptics-felt"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner listens and feels, and sets the silent switch and the system haptics setting."
+      ],
+      "pass": "The sound is audible only while it is on, the panel is shown and the scene is active, and follows the silent switch; the Sound choice is kept after turning it off and on; each planned haptic is felt, the success haptic on the win (where the device has no haptic engine, the haptic part is recorded as not applicable); recorded observation.",
+      "procedure": "Turn Sound on (\"Sound: on\") and play level 1 to a win and another play to a failure (a commit with the designated star outside its lens) with the haptics switch on, including one refused action (Unlock with no checkpoint locked, spoken as \"That cannot be done here (…)\" with the error haptic); observe the ambient sound and the selection, success, warning and error haptics with the announcements of feature 546 (\"Gimbal x turned to 240°.\", \"Zoomed out to 2×, setting 1 of 2.\", \"Checkpoint 1 locked at <pose words>.\", and on a win \"Every required star sits inside its lens and the constellations crystallize. Level won spending 3 turns and zooms, 3 of 3 stars.\"); then turn Sound off (\"Sound: off\") and on again.",
+      "status": "pending device campaign",
+      "title": "Sound heard and haptics felt"
+    },
+    {
+      "covers": [
+        "T-R02G2506-011",
+        "T-R02G2505-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "STS-D6",
+      "measurements": [
+        "voiceover-observation"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "Every control, the summary element (\"Observatory\") and the teaching texts (tutorial, hint and failure explanation) are read with their label and value; each change (\"Gimbal x turned to 240°.\", \"Zoomed out to 2×, setting 1 of 2.\", \"Checkpoint 1 locked at <pose words>.\") and the win (\"Every required star sits inside its lens and the constellations crystallize. Level won spending a turns and zooms, k of 3 stars.\") is spoken; recorded observation, non-gating (P-08).",
+      "procedure": "With VoiceOver on and the largest accessibility text size, turn gimbals x and z with the adjustable Gimbal x and Gimbal z elements, step the zoom with the adjustable Zoom element, read the tutorial and press Hint three times, commit early to hear a failure explanation and undo it, then Lock and Commit to hear each change and the win; replay it.",
+      "status": "pending device campaign",
+      "title": "VoiceOver walk-through (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R02G2507-013"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D7",
+      "measurements": [
+        "progress-kept"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner ends the app from the app switcher."
+      ],
+      "pass": "Level 1 is solved with its stars, level 2 is open, the Sound choice is kept and the replay of level 1 is offered (Replay best solution) after the reopen; an unfinished level restores to the same gimbal angles, zoom, locked checkpoints and actions left; recorded observation.",
+      "procedure": "Win level 1, turn Sound off, leave the app to the background, end it from the app switcher, reopen Starlight Surveyors; then turn a gimbal and lock on level 2, end the app again and reopen.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination"
+    },
+    {
+      "covers": [
+        "T-R02G2509-013"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D8",
+      "measurements": [
+        "scenarios",
+        "journeys"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's)."
+      ],
+      "pass": "Every scenario of the device set passes; level 1 is won with its certified plan (Turn X +, Turn Z -, Zoom -, Lock, Commit; actions left 9 → 8 → 7 → 6) and the panel reads \"Won\" and \"Best: 3 of 3 stars\"; the replay ends at \"Step 5 of 5\" won and the progress survives the relaunch.",
+      "procedure": "Run the device scenario set by id and the interface journeys of chunk h4 (STSPlayUITests and STSReplayUITests with -vcResetData -vcSkipWelcome -vcCandidates -openExperience r02-g25.starlight-surveyors: dismiss the tutorial, win level 1 with Turn X + (gimbal x \"240°\"), Turn Z - (gimbal z \"275°\"), Zoom - (\"2×, setting 1 of 2\"), Lock (\"1 of 1 checkpoints locked\") and Commit, reading the panel's \"Won\" and \"Best: 3 of 3 stars\", replay with Replay best solution, Step to \"Step 5 of 5\" and Stop replay, relaunch with the stars and level 2 kept).",
+      "status": "pending device campaign",
+      "title": "Panel journeys in the app"
+    },
+    {
+      "covers": [
+        "T-R02G2505-011"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "STS-D9",
+      "measurements": [
+        "teaching-layout",
+        "teaching-legibility",
+        "hint-frame-cost"
+      ],
+      "owner_steps": [
+        "The owner has the device in hand, unlocked, trusted and charged; the automation build is installed by the campaign (signing is the owner's).",
+        "The owner sets the text size in Settings and turns the device between orientations."
+      ],
+      "pass": "The tutorial, hint and failure texts are unclipped and legible over the instrument at the default and the largest text size on D1 in portrait and on D2 and D3 in both orientations; frame time around each Hint press recorded and within the frame-pacing pass of STS-D2; recorded observation.",
+      "procedure": "On level 1 read the tutorial's four steps, then press Hint three times (\"level 1 of 3\" to \"level 3 of 3\") while the campaign records frame time around each press, commit early to show a failure explanation, and look at each text at the default and the largest accessibility text size, in portrait and (D2, D3) landscape.",
+      "status": "pending device campaign",
+      "title": "Teaching panel on iPhone and iPad"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero",
+    "fixture-level-1-solved"
+  ],
+  "schema": 1
+}

@@ -14,7 +14,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
 
 ## Phase 2: Story 1 — the campaign knows what to run (P1) 🎯
 
-- [ ] T-R02G2510-002 [US1] Create `docs/apps/starlight-surveyors/device-rows.json` (data-model.md: "schema 1, sorted
+- [X] T-R02G2510-002 [US1] Create `docs/apps/starlight-surveyors/device-rows.json` (data-model.md: "schema 1, sorted — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-10/device-rows exit=0: device-rows r02-g25.starlight-surveyors: PASS (9 rows, 12 scenarios); release step device-rows-r02-g25 added; texts confirmed against StarlightSurveyorsFeedbackPlan.swift, StarlightSurveyorsControls.swift, StarlightSurveyorsGestureController.swift
   keys"; devices D1 → DEV1-R02-G25, D2 → DEV2-R02-G25, D3 → DEV3-R02-G25; the 12 scenarios of clarification Q2; rows
   STS-D1 … STS-D9 of clarification Q1 with title, devices, procedure, measurements, pass (clarification Q5), gating
   (false only for STS-D6), covers, owner_steps, status "pending device campaign"; no result field (`result`,

@@ -196,6 +196,9 @@ def steps(stamp: str) -> list[Step]:
         # Feature 540 (R02-G24-10): Crystal Quarry's device-row definition (no device is contacted).
         Step("device-rows-r02-g24", [PY, "scripts/check_device_rows.py", "--experience",
                                      "r02-g24.crystal-quarry"]),
+        # Feature 550 (R02-G25-10): Starlight Surveyors' device-row definition (no device is contacted).
+        Step("device-rows-r02-g25", [PY, "scripts/check_device_rows.py", "--experience",
+                                     "r02-g25.starlight-surveyors"]),
         Step("public-api", [PY, "scripts/check_public_api.py"]),
         Step("documented-api-showcase", [PY, "scripts/check_documented_api.py", "--sources", "Showcase/App"]),
         Step("documented-api-interactive-demo", [PY, "scripts/check_documented_api.py", "--sources", "Harnesses/InteractiveDemo"]),
