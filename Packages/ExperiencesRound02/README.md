@@ -1195,5 +1195,7 @@ tutorial, hints from the certified plan or a bounded search, failure explanation
 practice modes, a level picker and snapshot schema 2. Feature 546 (R02-G25-06) adds polish and accessibility: a
 feedback plan with announcements and haptics, adjustable VoiceOver elements, eased lights under Reduce Motion and
 Reduce Flashing, and code-synthesised sound. Feature 547 (R02-G25-07) adds persistence and replay: snapshot schema 3
-with migrations, verified winning traces reconciled on restore, a saved sound choice and step-by-step replay.
+with migrations, verified winning traces reconciled on restore, a saved sound choice and step-by-step replay. Feature 548 (R02-G25-08)
+adds the visual golden and solver regression: 17 pinned golden frame descriptions, a solver regression over all 100
+levels with sixteen named alterations, a memory test and the regression command.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

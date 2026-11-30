@@ -161,3 +161,18 @@ player locks.
 - **Replay.** "Replay best solution" steps through a level's trace one action at a time ("Step p of n"); every other
   control is refused with `r02-g25.replay`, a step past the end with `r02-g25.replay-end`, and a level without a
   verified result with `r02-g25.no-replay`. All 100 witness traces replay step for step to the witness fingerprints.
+
+## Visual golden and solver regression (feature 548, R02-G25-08)
+
+- **Solver regression.** For all 100 levels (10 groups of 10) the generated level equals its witness part by part and
+  by fingerprint, the witness replays to a win on exactly its final commit, and the solver at the band's plan length
+  returns the stored actions, counts by depth, nearest miss and work (at most 486,031; the largest is 3,234). Sixteen
+  alteration kinds on copies of levels 1, 41 and 81 (seed 2_549) are each caught and named.
+- **Golden frames.** `StarlightSurveyorsGolden` (debug and automation builds only, forbidden in Release) describes 17
+  frames: the five sample levels at each tier one lock before their win, the won hero frame and the failed frame. Each
+  description holds reference positions to 1/8 pixel, element counts, play values, the 26 palette colours and the 32
+  material codes, as sorted-key JSON with a SHA-256 digest; `golden-frames.json` pins them
+  (`STARLIGHT_SURVEYORS_WRITE_GOLDEN=1` rewrites it). The simulator draws the frames and checks the pixels at the
+  reference points; a memory test runs 12 open-draw-warn-close cycles within 16 MB when run alone.
+- **Command and CI.** `scripts/starlight_surveyors_regression.py` (`--dry-run`, `--skip-simulator`) runs the host and
+  simulator parts; CI runs the host part as "Starlight Surveyors regression (host)".

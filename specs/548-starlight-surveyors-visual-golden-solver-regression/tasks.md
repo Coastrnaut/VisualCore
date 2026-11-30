@@ -136,7 +136,7 @@ R02-G25-02 (spec Q5).
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2508-007 Docs: `docs/architecture/starlight-surveyors.md` (regression net, golden set, local command),
+- [X] T-R02G2508-007 Docs: `docs/architecture/starlight-surveyors.md` (regression net, golden set, local command), — Verified 2026-11-30: 2026-11-30: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-08.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new tests, the command, the write switch,
   the isolated memory bound, Starlight Surveyors in round-two chunk 1); `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the chunks of T-R02G2508-001)
