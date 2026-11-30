@@ -131,3 +131,20 @@ player locks.
 - **Versioning.** Snapshot schema 2 (`{level, mode, progress, records, tutorial}`) with a migration from schema 1; the
   digest domain becomes `r02-g25.starlight-surveyors.v2`; new refusals `r02-g25.locked` and `r02-g25.date`; 13 declared
   controls.
+
+## Polish and accessibility (feature 546, R02-G25-06)
+
+- **Feedback.** Every change is planned by `StarlightSurveyorsFeedbackPlan` (first match wins): a level or mode change
+  is announced with its band and mode (plus the tutorial step while shown); a new end with the win or the failure
+  explanation (haptic success or warning); accepted turns, zooms, locks, unlocks, undo and redo as state announcements
+  with the progress tail (stars inside their lenses, checkpoints locked, whether committing would win, actions left);
+  refusals in one sentence each (haptic error); a revealed hint. An outcome is held 0.5 s against later state or
+  rejection announcements; every plan is kept in a feedback log.
+- **VoiceOver.** One adjustable element per turnable gimbal and one for the zoom (each step one action), a value on
+  every control, an "Observatory" summary element and a Sound button; rows wrap into a column at accessibility sizes.
+- **Motion and flashing.** `StarlightSurveyorsLights` fades the glow (0.7 playing, 1 won, 0.35 failed) and each glow
+  shell over 0.15 s, or 0.45 s under Reduce Flashing; the instrument stands still (`u_motion` 0) under Reduce Motion
+  or Reduce Flashing, and a won commit's crystallization appears at once there.
+- **Sound.** Off by default. An audition (220 Hz raised by the next checkpoint's share of stars inside, a fifth when it
+  would pass, else a 3 Hz beat) follows each accepted change that leaves the play playing; an ambient loop is built
+  from the checkpoints locked, the stars inside, the actions left and the stage. All audio is synthesised in code.

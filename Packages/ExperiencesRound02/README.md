@@ -1192,5 +1192,7 @@ instrument scene, panel) and the candidate registration in the one app. Feature 
 controls: an analytic picker, gimbal-ring sweeps with ghost rings, pinch and dial zoom, pip locks, inspection, a
 bounded view orbit and the presenter wiring. Feature 545 (R02-G25-05) adds teaching and progression: a four-step
 tutorial, hints from the certified plan or a bounded search, failure explanations, stars, campaign, daily and
-practice modes, a level picker and snapshot schema 2.
+practice modes, a level picker and snapshot schema 2. Feature 546 (R02-G25-06) adds polish and accessibility: a
+feedback plan with announcements and haptics, adjustable VoiceOver elements, eased lights under Reduce Motion and
+Reduce Flashing, and code-synthesised sound.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

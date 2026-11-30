@@ -183,7 +183,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
 
 ## Phase 4: Regression, documentation and close
 
-- [ ] T-R02G2506-006 Docs: `docs/architecture/starlight-surveyors.md` (polish and accessibility),
+- [X] T-R02G2506-006 Docs: `docs/architecture/starlight-surveyors.md` (polish and accessibility), — Verified 2026-11-30: 2026-11-30: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-06.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the filters of the baselines; Starlight Surveyors in chunk 1)
 - [ ] T-R02G2506-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
