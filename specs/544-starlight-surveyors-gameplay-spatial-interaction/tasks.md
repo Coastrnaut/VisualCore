@@ -47,7 +47,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 
 ## Phase 3: Stories 1–5 — gestures (P1) 🎯
 
-- [ ] T-R02G2504-003 [P] [US1] [US2] [US3] [US4] Create
+- [X] T-R02G2504-003 [P] [US1] [US2] [US3] [US4] Create — Verified 2026-11-29: 2026-11-29: host-2 exit=0 (.autonomy/migration/checks/R02-G25-04.host-2.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsPicker.swift` and
   `StarlightSurveyorsSweep.swift` (agent A: clarification Q1 and research R1 … R8, R11, R12 —
   `StarlightSurveyorsStarMark`, `StarlightSurveyorsPickTarget` ("reverse painter's order (research R2); allowance 12
