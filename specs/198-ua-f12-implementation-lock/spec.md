@@ -69,6 +69,46 @@ Archived prompt read with `python3 scripts/planning_index.py prompt --feature R0
 | IMPLEMENTATION-LOCK | a 25-row manifest verified before the lock is sealed | superseded | the 100-entry manifest of this feature (FR-U12-009); the legacy gate is never recorded |
 | IMPLEMENTATION-LOCK | result bundles checked independently (`xcresulttool` reports Passed) | adopted | FR-U12-005 |
 
+## Clarifications
+
+### Session 2026-11-30
+
+Answered autonomously under the owner's standing delegation from the code (scripts/verify_experiences.py,
+scripts/migration_ledger.py, the ledger's lock gates) and Auto-Creator.md section 22, safest well-supported option each
+time.
+
+- Q: How is the lock run divided and recorded so that no command exceeds 540 s? → A: the lock mode has a plan, pieces
+  and a manifest step: `--lock <set> --plan` lists the pieces in order; `--lock <set> --piece <name>` runs one piece;
+  `--lock <set> --next` runs the first piece not yet passed; `--lock <set> --manifest` writes the manifest once every
+  piece has passed. Each piece is run as a `migration_ledger.py run-check` on the lock gate it serves (`LOCK-FREE-50`,
+  `LOCK-PREMIUM-50` or `ImplementationLock-100`), so its log and attestation are the gate's evidence. Pieces: `prepare`
+  (cleanliness, runtimes, fresh build products), host-test chunks, package-test chunks per runtime, the shader check,
+  the UI chunks of the set, one piece per experience and runtime (its scenario set, endurance excepted), `audits` and
+  `release` (Release build and symbol scan). Impact: FR-U12-001, 004, 006, 020.
+- Q: What does this feature itself run on the real repository, given that `LOCK-FREE-50` will run the full free half as
+  its own evidence? → A: to avoid running the same hours twice (owner ruling, no duplicate runs), UA-F12 runs `--lock
+  free --plan` and `--lock free --dry-run` over all pieces of the 50 free experiences, and runs for real the `prepare`
+  piece, one experience's pieces on both runtimes (`r02-g25.starlight-surveyors`, the newest) and the `audits` and
+  `release` pieces, under the UA-F12 gate; the complete free-half run and its manifest are `LOCK-FREE-50`'s evidence.
+  The manifest writer and validator are proven on fixtures. FR-U12-019 and SC-U12-004 are worded accordingly. Impact:
+  FR-U12-018, 019; SC-U12-004.
+- Q: Where do the run's state and build products live, and what does "fresh" mean? → A: the lock keeps its own state in
+  `.autonomy/verify/lock-<set>/state.json` (ignored), keyed by the locked commit and tree, and its own build products in
+  `Build/DerivedData/lock-<set>`, both deleted by `prepare`; scenario pieces run with UA-F09's `--fresh`, so the X-gate
+  state in `.autonomy/verify/state.json` is neither read nor changed. A piece result counts only when its commit and
+  tree equal the run's. Impact: FR-U12-003, 006, 007.
+- Q: Which paths make a recorded lock stale? → A: the manifest records the tree ids (`git rev-parse HEAD:<path>`) of
+  `Apps`, `Packages`, `Catalog`, `Configs`, `project.yml` and the submodule commits of `External/projectm-ios` and
+  `Vendor/angle`; a lock is stale when any of them differs at HEAD, and validation names the first differing path.
+  Documents, specifications, ledgers, evidence, verification summaries and `scripts/` (tooling, not app source) do not
+  make it stale. Impact: FR-U12-015, 016; SC-U12-007.
+- Q: Is `ImplementationLock-100` built from the two half manifests or from one run, and where does the validation rule
+  live? → A: from one `all` run at one commit (section 22.4: "100 of 100 on one locked commit"); the half manifests are
+  not combined. Manifests are `docs/verification/lock-free-50.json`, `docs/verification/lock-premium-50.json` and
+  `docs/verification/implementation-lock-100.json`, schema 1. The validation rule lives in one shared module that both
+  the driver (before writing) and the ledger tool (at `record` and in `validate`) call, so the two can never disagree.
+  Impact: FR-U12-008, 009, 012, 013.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One commit is rebuilt from nothing and everything passes again (Priority: P1) 🎯
@@ -211,7 +251,7 @@ refuses and validation names the lock as stale; rerun the lock and record with `
   stopped; a later invocation MUST resume at the first piece not passed at the same commit and tree.
 - **FR-U12-007**: A change of commit or tree between pieces MUST invalidate every passed piece of the run.
 - **FR-U12-008**: When every piece of the set has passed, the lock MUST write its manifest
-  (`docs/verification/implementation-lock-100.json` for `all`; one manifest per set, named for its lock gate)
+  (`docs/verification/lock-free-50.json`, `lock-premium-50.json` or `implementation-lock-100.json`)
   holding: schema version, set, lock gate, commit, tree hash, catalog hash, tool versions (Xcode, Swift, SDK, host
   OS), simulator runtimes with builds, the release audit's result, and per experience: id, code, tier, results per
   runtime, the hashes of its evidence files, its purchase-scenario results (premium) and its pending-hardware list.
@@ -240,8 +280,10 @@ refuses and validation names the lock as stale; rerun the lock and record with `
   with `--reverify`) MUST be documented and covered by a test; earlier revisions MUST be kept.
 - **FR-U12-018**: The lock tooling MUST be proven by tests on fixtures (a small repository, ledger and manifests)
   that run on the host in seconds and never start a simulator or a device.
-- **FR-U12-019**: The free-half lock MUST be runnable end to end on the real repository today (50 free experiences),
-  producing a manifest that validates; this feature does not record `LOCK-FREE-50`.
+- **FR-U12-019**: The free-half lock MUST be exercised on the real repository today: its plan and a dry run over all
+  pieces of the 50 free experiences, and real runs of `prepare`, one experience's pieces on both runtimes, `audits` and
+  `release`; the complete free-half run, its manifest and the recording of `LOCK-FREE-50` are that gate's own evidence
+  (clarification Q2).
 - **FR-U12-020**: Every lock run MUST write a report listing each piece's real command, exit code and duration, the
   Xcode and SDK builds, the commit, the audit results and the known platform limits.
 - **FR-U12-021**: The lock MUST contact no device, add no app code and leave the experiences unchanged.
@@ -265,8 +307,9 @@ refuses and validation names the lock as stale; rerun the lock and record with `
   result at the locked commit.
 - **SC-U12-003**: Every lock piece finishes or stops within 540 s; an interrupted run resumes with 0 passed pieces
   rerun and 0 unfinished pieces counted.
-- **SC-U12-004**: A completed free-half run on the real repository produces a manifest with 50 entries, all pass on
-  both runtimes, which validates.
+- **SC-U12-004**: On the real repository the free-half plan lists every piece of the 50 free experiences, its dry run
+  passes, and the real `prepare`, one-experience (both runtimes), `audits` and `release` pieces pass; on fixtures a
+  completed run writes a manifest that validates.
 - **SC-U12-005**: For each of the defects named in FR-U12-009 to FR-U12-011 and FR-U12-014 (wrong count, duplicate,
   wrong tier, failed entry, missing or changed evidence, failed audit, missing purchase scenarios, forbidden or
   untasked hardware entry, corrupted or newer manifest), a fixture test shows validation failing with that reason
