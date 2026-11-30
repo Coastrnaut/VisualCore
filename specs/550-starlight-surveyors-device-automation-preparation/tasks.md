@@ -8,7 +8,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2510-001 Baselines after R02-G25-09 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name
+- [X] T-R02G2510-001 Baselines after R02-G25-09 is recorded: `--name baseline-host`, `--name baseline-timing`, `--name — Verified 2026-11-30: Verified 2026-11-30: run-checks R02-G25-10/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after R02-G25-09's record
   baseline-round02-1`, `-2`, `-3c`, `-3e`, `-3f` (the five round-two chunks, 1 with `StarlightSurveyors`; no Swift
   changes follow; the rendering baseline is R02-G25-09's runs; implementation starts only after R02-G25-09 is recorded)
 
