@@ -33,7 +33,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
 
 ## Phase 3: Story 2 — a person can follow the plan (P2)
 
-- [ ] T-R02G2510-004 [P] [US2] Create `docs/apps/starlight-surveyors/device-campaign.md` (agent B, modelled on
+- [X] T-R02G2510-004 [P] [US2] Create `docs/apps/starlight-surveyors/device-campaign.md` (agent B, modelled on — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-10/docs exit=0; lead review 2026-11-30: the plan's STS-D1 … STS-D9 ids, titles, devices (D1, D2, D3) and gating (all yes, STS-D6 no) equal the definition's, compared by script; level 1's certified plan in STS-D8 matches feature 549's pins; quoted texts found in StarlightSurveyorsFeedbackPlan.swift, StarlightSurveyorsControls.swift, StarlightSurveyorsGestureController.swift
   `docs/apps/crystal-quarry/device-campaign.md`, read against the gestures of feature 544 and the panel of 545 … 549:
   devices and order, D3 on iPadOS 26.5 never updated, owner actions as BLOCKED_OWNER_ACTION, every row STS-D1 …
   STS-D9 with devices, owner steps, procedure, measurements, expected outcome, pass condition and "pending device
