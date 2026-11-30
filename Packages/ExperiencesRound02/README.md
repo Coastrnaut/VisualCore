@@ -1186,4 +1186,7 @@ unlock and commit, records, undo, redo and replay, and `StarlightSurveyorsPuzzle
 Feature 542 (R02-G25-02) adds the content pipeline in `Core/Content/`: the 100-entry manifest, a seeded generator by
 band, a breadth-first minimal solver with a counted work bound, witness files in
 `docs/games/starlight-surveyors/levels/` and a pinned catalog digest.
+Feature 543 (R02-G25-03) adds the hero renderer: the adapter, scene snapshot, instrument geometry with a CPU
+reference, GLSL programs, three quality tiers, the iOS experience `StarlightSurveyorsExperience` (presenter,
+instrument scene, panel) and the candidate registration in the one app.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

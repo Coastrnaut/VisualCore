@@ -55,3 +55,35 @@ player locks.
   actions, per-action digests and fingerprints, the terminal report, the counterexample with its nearest miss, the
   difficulty and the candidates skipped; files are rewritten only with `STARLIGHT_SURVEYORS_WRITE_WITNESSES=1`; decoding
   refuses newer schemas, damaged files and witnesses that no longer replay. The catalog digest is pinned in a test.
+
+## Hero renderer (feature 543, R02-G25-03)
+
+- **Scene.** Scene axes x right, y away from the camera, z up; an explicit adapter maps a kernel vector (right, up,
+  forward) to the scene's (x, z, y) and is used only for the sky anchors and the ring orientations, never to place a
+  star. The instrument centre is O = (0, 0, 1.0); the viewport plate is the kernel's square viewport (x −0.5 … 0.5,
+  z 0.5 … 1.5), a projected star (u, v) drawn at (0.5·u, −0.004, 1.0 + 0.5·v) and a lens (Lx, Ly, r) as a ring centred
+  at (0.5·Lx/256, 1.0 + 0.5·Ly/256) with radius 0.5·r/256, solid or dashed by the kernel's verdict, never by the drawn
+  geometry. Three gold gimbal rings (radius 1.06, 0.96, 0.86, tubes of 0.025, 72 gear teeth, a tick every 30°) stand
+  at the kernel's angles through its sine table converted for drawing only (no easing); a held gimbal is drawn at 60 %
+  brightness with square pivots. A round bezel, swept ray tubes, constellation lines between the kernel's projected
+  points, the gauge plate with the zoom dial, checkpoint pips, the behind tray and the actions bars complete the
+  instrument mesh; stars, sky anchors, ghosts, markers, sparkle and stardust are camera-facing sprites.
+- **Tiers.** `level-0` (rings 96 × 12, tubes 24 × 8, 48 sparkle, 64 dust, 2 glow shells), `level-1` (48 × 6, 12 × 6,
+  24, 32, 1) and `level-2` (24 × 4, 6 × 3, flat sprites, no particles, no glow), within 24,000, 12,000 and 6,000
+  instrument vertices, 1,200 sprite vertices and 3,000 glow vertices on the extreme level, in 3, 3 and 2 draw calls;
+  every element centre, size and colour is the same at every tier.
+- **Materials.** GLSL ES 3.00 instrument, sprite and glow programs with materials, values and broken marks in the uv
+  stream and a palette generated from the Swift palette (#03050C, #10162B, #E9E4F7, #D4A443, #0B1022 and their twins).
+  Reduce Motion stops twinkle, sparkle, stardust and the ray pulse (`u_motion`) and shows a won commit's crystal at
+  once; Reduce Flashing caps the glow and the constellations' blaze (`u_glowLimit`); no flash is drawn at any tier. A
+  failed program falls back to the unlit renderer with the `level-2` geometry in flat palette colours, keeping the
+  reason.
+- **Crystal.** After a won commit the constellations crystallise over 0.5 s (f a smoothstep, 1 at once under Reduce
+  Motion and after restoring a won play, 0 after undo, `level.next` or reset); f is presentation state, never in the
+  digest. A failure marks the failing element in the broken colour (depth: tray marker; edge: edge marker; aperture:
+  star, gap line and ring; glare: the bright star's cross and the lens; unfinished: the first unlocked pip).
+- **Candidate.** `StarlightSurveyorsExperienceCore` adapts the kernel (controls with declared ranges, refusals
+  `r02-g25.not-whole` and `r02-g25.step`, digest domain `r02-g25.starlight-surveyors.v1`, snapshot schema 1). It is
+  registered in the one app as a candidate (not available) with 100 levels and the pinned catalog digest; simulator
+  tests check frames of the five committed levels at every tier, at opening and after the certified commit, against
+  the CPU reference.

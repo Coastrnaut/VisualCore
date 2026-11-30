@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G25-02: Starlight Surveyors level generator and solver witness).
+Last updated: 2026-11-29 (R02-G25-03: Starlight Surveyors hero renderer).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Starlight Surveyors hero renderer** (R02-G25-03, 2026-11-29). Host: in the `StarlightSurveyors` filter, the
+  adapter (14 tests: controls and refusals, digest purity, acceptance rows, the committed manifest), the geometry (15)
+  and the shader sources (19). Simulator: `StarlightSurveyorsExperienceTests` (30 tests: frames of the five committed
+  levels at each tier at opening and after the certified commit, fallback, tiers, identity). Lessons: the shader's
+  table of valued materials must match the geometry's exactly (the edge marker turns its quad outward and carries no
+  value); a Reduce Motion frame is not comparable with a full-motion frame at 0 s, because the twinkle stands at 1
+  rather than at its phase-0 value.
 - **Starlight Surveyors level generator and solver witness** (R02-G25-02, 2026-11-29). The `StarlightSurveyors` filter
   now runs 99 tests in 8 suites (about 8 s, the one-time catalog build of about 5 s included): manifest, generator
   (band profiles, emphases, skip reasons), solver (minimal plans, counted work, exact loss order, the shared validator in
