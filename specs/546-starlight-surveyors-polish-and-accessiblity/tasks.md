@@ -194,7 +194,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
 - [X] T-R02G2506-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`) — Verified 2026-11-30: 2026-11-30: script-tests exit=0 (.autonomy/migration/checks/R02-G25-06.script-tests.json)
 - [ ] T-R02G2506-011 {device} After ImplementationLock-100: sound, haptics and VoiceOver on D1, then D2 and D3 (D3
   stays on iPadOS 26.5) (SC-R02G2506-006)
-- [ ] T-R02G2506-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2506-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-30: 2026-11-30: converged in two rounds (round one appended T-013, round two appended nothing); README updated; seal and record follow
   README row (polish and accessibility) and gate list updated, round-two game-feature count 245 → 246
 
 ## Dependencies and parallel work
