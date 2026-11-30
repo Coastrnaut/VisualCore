@@ -115,7 +115,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   host-full`, `--name app-unit` (the derived-data change touches the build wrappers).
 - [X] T-U12-019 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/reference-1 exit=0
 - [X] T-U12-020 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/reference-2 exit=0
-- [ ] T-U12-021 Only if a VisualCore package changed: `python3 scripts/check_public_api.py --update`, `python3
+- [X] T-U12-021 Only if a VisualCore package changed: `python3 scripts/check_public_api.py --update`, `python3 — Verified 2026-11-30: Verified 2026-11-30: git diff 6fcc4e55c..HEAD -- Packages shows no package source change, so no API-baseline or documented-API update applies
   scripts/check_documented_api.py`; otherwise record that `git diff` shows no package source change.
 - [ ] T-U12-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
   README updated (the lock tooling); after the record push, check its CI run with `gh run list`.
