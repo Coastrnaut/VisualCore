@@ -83,7 +83,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   repository: `record` of `LOCK-FREE-50`, `LOCK-PREMIUM-50` and `ImplementationLock-100` is refused with no manifest,
   an invalid manifest, a manifest for another gate and a manifest whose commit is not the sealed revision ("lock
   manifest <path>: <problem>"), and accepted with a valid one; `record` of non-lock gates is unchanged (SC-U12-006).
-- [ ] T-U12-011 [US3] Implement in `scripts/migration_ledger.py` (agent C draft, lead installs): `cmd_record` for kind
+- [X] T-U12-011 [US3] Implement in `scripts/migration_ledger.py` (agent C draft, lead installs): `cmd_record` for kind — Verified 2026-11-30: Verified 2026-11-30: scripts/migration_ledger.py record of lock gates validates the manifest (lock_manifest.validate plus the sealed-revision rule), validate() re-validates recorded locks; ledger-lock-tests 12 OK and MigrationLedgerTests 21 OK
   `lock` loads `lock_manifest.MANIFEST_PATHS[gate]`, calls `lock_manifest.validate(manifest, root, gate)` and requires
   `manifest["commit"] == evidence["revision"]`; `validate()` re-validates every recorded lock gate's manifest. Its
   tests and the existing ledger tests pass.

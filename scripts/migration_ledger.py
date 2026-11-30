@@ -15,7 +15,7 @@ operated with `Tools/python/desktop_runbook.py` as before.
     python3 scripts/migration_ledger.py record --gate G [--result pass|fail] [--note TEXT] [--reverify]
     python3 scripts/migration_ledger.py block --gate G --reason TEXT
     python3 scripts/migration_ledger.py unblock --gate G --note TEXT
-    python3 scripts/migration_ledger.py guard-device         # exit 0 only when ImplementationLock-100 is pass
+    python3 scripts/migration_ledger.py guard-device         # exit 0 only when ImplementationLock-100 is pass and fresh
     python3 scripts/migration_ledger.py add-round --round N  # after RELEASE-PREP: append the gates of backlog round 5..12
     python3 scripts/migration_ledger.py validate             # structure, dependencies, evidence hashes, legacy link
 
@@ -31,6 +31,12 @@ the full log and an attestation with the log's SHA-256; `seal` gathers the new a
 their logs and writes an evidence file; `record` marks the gate from that evidence file. A gate that already passed
 can be verified again after a later source change with `--reverify`: every revision keeps its own evidence file
 (`<gate>.json`, `<gate>.r2.json`, ...) and its own entry in the gate's attempts.
+
+Lock gates (feature UA-F12, T-U12-011 and T-U12-014): `record` of LOCK-FREE-50, LOCK-PREMIUM-50 or
+ImplementationLock-100 also requires the gate's lock manifest (`lock_manifest.MANIFEST_PATHS`) to validate for that
+gate and to name the sealed revision as its commit. `validate` re-validates every recorded lock manifest and reports a
+lock made stale by a later change of tracked source; a stale ImplementationLock-100 refuses every device gate and
+`guard-device` until the re-lock (new manifest, run-check, seal and record with `--reverify`).
 """
 from __future__ import annotations
 
@@ -394,6 +400,56 @@ def cmd_show(root: Path, args) -> int:
     return 0
 
 
+def lock_module():
+    """The sibling module scripts/lock_manifest.py, imported only when a lock gate needs it (UA-F12)."""
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import lock_manifest
+    return lock_manifest
+
+
+def lock_manifest_of(root: Path, gid: str) -> tuple[str, dict]:
+    """(repository-relative path, parsed manifest) of a lock gate; ValueError when it cannot be read."""
+    rel = lock_module().MANIFEST_PATHS[gid]
+    return rel, lock_module().read(root / rel)
+
+
+def lock_problems(root: Path, gid: str, revision: str) -> tuple[str, list[str]]:
+    """Why the lock manifest of `gid` does not hold at the sealed `revision` (T-U12-011): the validator's problems
+    plus a commit that is not the sealed revision. An unreadable manifest is one problem."""
+    try:
+        rel, manifest = lock_manifest_of(root, gid)
+    except ValueError as error:
+        return lock_module().MANIFEST_PATHS[gid], [str(error)]
+    problems = list(lock_module().validate(manifest, root, gid))
+    commit = manifest.get("commit") if isinstance(manifest, dict) else None
+    if commit != revision:
+        problems.append(f"manifest commit {commit} is not the sealed revision {revision}")
+    return rel, problems
+
+
+def lock_stale(root: Path, gid: str) -> str | None:
+    """The first tracked source path changed since the recorded lock `gid` (T-U12-014); None while the lock holds.
+    ValueError when the manifest cannot be read or compared."""
+    _, manifest = lock_manifest_of(root, gid)
+    if not isinstance(manifest, dict):
+        raise ValueError("lock manifest is not an object")
+    try:
+        return lock_module().stale(manifest, root)
+    except (OSError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
+        raise ValueError(f"cannot compare the source state: {type(error).__name__}: {error}") from None
+
+
+def device_lock_refusal(root: Path) -> str | None:
+    """Why a recorded ImplementationLock-100 does not hold for device work (FR-U12-016), or None."""
+    try:
+        changed = lock_stale(root, LOCK)
+    except ValueError as error:
+        return f"ImplementationLock-100 cannot be checked: {error}"
+    return f"ImplementationLock-100 is stale: {changed} changed since the lock" if changed else None
+
+
 def require_open(root: Path, ledger: dict, gid: str, reverify: bool = False) -> dict:
     gates = index_of(ledger)
     if gid not in gates:
@@ -408,8 +464,12 @@ def require_open(root: Path, ledger: dict, gid: str, reverify: bool = False) -> 
     missing = unmet(g, gates, legacy_state(root)["stages"])
     if missing:
         fail(f"{gid} is not ready; unmet: {', '.join(missing[:8])}" + (" ..." if len(missing) > 8 else ""))
-    if g["kind"] in ("device-row", "device-campaign") and gates[LOCK]["status"] != "pass":
-        fail("physical-device gates are forbidden until ImplementationLock-100 is pass")
+    if g["kind"] in ("device-row", "device-campaign"):
+        if gates[LOCK]["status"] != "pass":
+            fail("physical-device gates are forbidden until ImplementationLock-100 is pass")
+        refusal = device_lock_refusal(root)
+        if refusal:
+            fail(f"physical-device gates are forbidden: {refusal}; re-lock")
     return g
 
 
@@ -528,6 +588,12 @@ def cmd_record(root: Path, args) -> int:
         fail("cannot record pass: the evidence has no passing check")
     if args.result == "fail" and g["kind"] != "device-row":
         fail("only device rows may be recorded as fail; other gates stay pending until they pass")
+    if g["kind"] == "lock" and g["id"] in lock_module().MANIFEST_PATHS:
+        manifest_rel, problems = lock_problems(root, g["id"], evidence["revision"])
+        for problem in problems:
+            print(f"PROBLEM: lock manifest {manifest_rel}: {problem}")
+        if problems:
+            fail(f"lock manifest {manifest_rel}: {problems[0]}")
     g["status"] = args.result
     g["attempts"].append({"at": clock(), "result": args.result, "evidence": rel, "evidence_sha256": digest(path.read_bytes()),
                           "revision": evidence["revision"], **({"note": args.note} if args.note else {})})
@@ -569,6 +635,10 @@ def cmd_guard_device(root: Path, args) -> int:
     ledger = load(root)
     if index_of(ledger)[LOCK]["status"] != "pass":
         fail("implementation-first policy: no physical-device install, launch or test before ImplementationLock-100 is pass")
+    refusal = device_lock_refusal(root)
+    if refusal:
+        fail(f"implementation-first policy: {refusal}; re-lock (new manifest, run-check, seal and record with "
+             "--reverify) before any device work")
     print("PASS: ImplementationLock-100 is recorded; the device campaign may run D1, then D2, then D3")
     return 0
 
@@ -671,6 +741,20 @@ def validate(root: Path) -> list[str]:
             problems += [f"{g['id']}: pass with unmet requirement {d}" for d in unmet(g, gates, legacy)]
         if g["kind"] in ("device-row", "device-campaign") and g["status"] in ("pass", "fail") and not lock_passed:
             problems.append(f"{g['id']}: device gate recorded before {LOCK}")
+    for g in ledger["gates"]:  # recorded locks still hold (UA-F12, T-U12-011 and T-U12-014)
+        if g["kind"] != "lock" or g["status"] != "pass" or g["id"] not in lock_module().MANIFEST_PATHS:
+            continue
+        revisions = [a["revision"] for a in g["attempts"] if a.get("result") == "pass" and "revision" in a]
+        if not revisions:
+            continue  # reported above as pass without recorded evidence
+        _, invalid = lock_problems(root, g["id"], revisions[-1])
+        problems += [f"{g['id']}: lock manifest no longer validates: {p}" for p in invalid]
+        try:
+            changed = lock_stale(root, g["id"])
+        except ValueError:
+            continue  # an unreadable manifest is reported above
+        if changed:
+            problems.append(f"{g['id']}: stale: {changed} changed")
     return problems
 
 
