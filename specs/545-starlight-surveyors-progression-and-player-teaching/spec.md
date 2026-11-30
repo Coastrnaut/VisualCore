@@ -174,8 +174,8 @@ Facts checked in code and content (read-only, 2026-11-29):
   or `{"level": n, "mode": "daily"}`) with a migration from schema 1: no won levels, levels 1 … the restored level
   open, campaign mode, the tutorial at its first step (`aim` on levels 1 … 3, else `done`), the records replayed
   exactly; a damaged payload, a level or frontier outside 1 … 100, a result with stars outside 1 … 3 or a count below
-  1, an unknown mode or tutorial step or a daily mode naming another level throws `.damaged`, a level outside
-  1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is refused by the engine. New reason
+  1, an unknown mode or tutorial step or a daily mode naming another level throws `.damaged`, the payload's own level
+  outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is refused by the engine. New reason
   codes `r02-g25.locked` (level not yet open, or no next open level) and `r02-g25.date` (impossible date), logged as
   the presenter logs refusals and said in words in the panel; `r02-g25.not-whole` covers the new controls' values. New
   controls: `level.select [n]`, `mode.campaign`, `mode.practice`, `mode.daily [year, month, day]`,
@@ -195,7 +195,8 @@ Facts checked in code and content (read-only, 2026-11-29):
   2036-12-31 against an independent day count; migration — a schema-1 snapshot of every level 1 … 100 (from the
   stored witnesses), schema-2 round trips reproducing the digest and every malformed payload refused. The existing
   tests that may change are only those naming the digest domain, the snapshot schema, the declared controls (8 → 13,
-  and the scenario manifest's control list), `level.next`'s wrap and the single tutorial sentence. Impact:
+  and the scenario manifest's control list), `level.next`'s wrap or its use on an unwon level, and the single
+  tutorial sentence. Impact:
   FR-R02G2505-004, 006, 007, 010; SC-R02G2505-003, 004, 005, 006.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -399,8 +400,8 @@ from the date; practice relaxes the budget without affecting progress.
 - **SC-R02G2505-005**: A schema-1 snapshot of every level 1 … 100 restores under schema 2 by the migration rules; a
   schema-2 round trip reproduces the digest; every malformed payload is refused.
 - **SC-R02G2505-006**: Existing tests pass, apart from the named assertions this feature changes (digest domain,
-  snapshot schema, declared controls 8 → 13 and the scenario manifest's control list, `level.next`'s wrap, the single
-  tutorial sentence); the reference regression passes 7 of 7; each new test finishes under 10 s on the host (asserted
+  snapshot schema, declared controls 8 → 13 and the scenario manifest's control list, `level.next`'s wrap or its use
+  on an unwon level, the single tutorial sentence); the reference regression passes 7 of 7; each new test finishes under 10 s on the host (asserted
   locally only, never on CI).
 
 ## Assumptions
