@@ -57,7 +57,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   `scripts/xcodebuild_package.py` and `scripts/xcodebuild_app.py` the derived-data root from
   `VISUALCORE_DERIVED_ROOT` (default `Build/DerivedData`, existing behavior unchanged). Its tests and the existing
   `VerifyDriverTests` pass.
-- [ ] T-U12-006 [US1] Integration acceptance (lead): `--name lock-plan -- python3 scripts/verify_experiences.py --lock
+- [X] T-U12-006 [US1] Integration acceptance (lead): `--name lock-plan -- python3 scripts/verify_experiences.py --lock — Verified 2026-11-30: Verified 2026-11-30: run-checks UA-F12/lock-plan-r4 (365 pieces of the 50 free experiences), lock-dry-run-r4, lock-prepare-r4 (clean tree, runtimes 27.2 and 26.5) exit=0; earlier attempts lock-prepare-r2 refused a dirty tree, as required (SC-U12-001)
   free --plan` (every piece of the 50 free experiences listed), `--name lock-dry-run -- python3
   scripts/verify_experiences.py --lock free --dry-run`, `--name lock-prepare -- python3 scripts/verify_experiences.py
   --lock free --piece prepare` on a clean tree (SC-U12-001, SC-U12-002, SC-U12-004).

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "prepare"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece prepare",
+  "elapsed_seconds": 0.383,
+  "exit_code": 0,
+  "finished": "2026-11-30T11:15:22+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.lock-prepare.log",
+  "log_sha256": "10ba3498b9b69d9cb3c165bee2d62497eb3505d668358c0344df099464b808a2",
+  "name": "lock-prepare",
+  "started": "2026-11-30T11:15:22+00:00",
+  "timed_out": false
+}

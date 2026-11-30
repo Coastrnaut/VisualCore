@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--plan"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --plan",
+  "elapsed_seconds": 0.084,
+  "exit_code": 0,
+  "finished": "2026-11-30T12:05:08+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.lock-plan-r4.log",
+  "log_sha256": "802dfae9ee49ac1c10a44e9eb0d54f6f852c8d453c9ad195d22caa0377625c5d",
+  "name": "lock-plan-r4",
+  "started": "2026-11-30T12:05:08+00:00",
+  "timed_out": false
+}
