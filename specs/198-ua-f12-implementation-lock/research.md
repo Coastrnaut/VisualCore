@@ -47,12 +47,15 @@ Every name below was opened and read; the plan uses only these.
   driver script (rejected: the brief names `verify_experiences.py --lock`); validation inside the ledger only
   (rejected: the driver could write manifests the ledger refuses).
 - **R2 — Pieces.** Decision, in order: `prepare`; `host-visualcore`; `rendering-27`, `rendering-26` (the
-  `VisualCoreRendering` package tests, which compile and check every shared shader); per experience
-  `<id>/host` (its package's host tests filtered to its targets), `<id>/package-27`, `<id>/package-26` (its Core and
-  Experience test targets on the simulator), `<id>/scenarios-27`, `<id>/scenarios-26` (its scenario set, `--fresh`,
-  endurance excepted); `app-unit`; one `ui-<chunk>` per UI chunk whose classes belong to the set (plus the shell
-  chunks); `audits`; `release`. Each piece is one command under 540 s; a piece too long for that is split by test
-  class in the plan, never by raising the limit. Rationale: FR-U12-004, FR-U12-006; mirrors the `X-` gates.
+  `VisualCoreRendering` package tests, which compile and check every shared shader); `app-build` (the one Debug app
+  build into the lock's derived data); per experience `<id>/host` (its package's host tests filtered to its targets),
+  `<id>/package-27`, `<id>/package-26` (its Core and Experience test targets on the simulator), `<id>/scenarios-27a`,
+  `<id>/scenarios-27b`, `<id>/scenarios-26a`, `<id>/scenarios-26b` (its scenario set without endurance, `--fresh`, in
+  two halves per runtime: `a` the first ceil(n/2) in manifest order, `b` the rest); `app-unit`; one `ui-<chunk>` per UI
+  chunk; `audits`; `release`. Each piece is one command under 540 s; a piece too long for that is split, never given a
+  higher limit (measured during implement on 2026-11-30: one runtime's whole Starlight Surveyors set with a cold app
+  build took 590 s and timed out, with a warm build 538.8 s; hence `app-build` and the halves). Rationale: FR-U12-004,
+  FR-U12-006; mirrors the `X-` gates.
 - **R3 — Freshness.** Decision: an environment variable `VISUALCORE_DERIVED_ROOT` (default `Build/DerivedData`)
   read by `xcodebuild_package.py`, `xcodebuild_app.py` (default of `--derived-data`) and `verify_experiences.py`
   (`APP_DERIVED`); the lock sets it to `Build/DerivedData/lock-<set>`. `prepare` deletes that folder and

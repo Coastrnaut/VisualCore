@@ -83,8 +83,8 @@ time.
   piece has passed. Each piece is run as a `migration_ledger.py run-check` on the lock gate it serves (`LOCK-FREE-50`,
   `LOCK-PREMIUM-50` or `ImplementationLock-100`), so its log and attestation are the gate's evidence. Pieces: `prepare`
   (cleanliness, runtimes, fresh build products), host-test chunks, package-test chunks per runtime, the shader check,
-  the UI chunks of the set, one piece per experience and runtime (its scenario set, endurance excepted), `audits` and
-  `release` (Release build and symbol scan). Impact: FR-U12-001, 004, 006, 020.
+  the UI chunks of the set, `app-build`, two pieces per experience and runtime (its scenario set, endurance excepted, in
+  halves; research R2), `audits` and `release` (Release build and symbol scan). Impact: FR-U12-001, 004, 006, 020.
 - Q: What does this feature itself run on the real repository, given that `LOCK-FREE-50` will run the full free half as
   its own evidence? → A: to avoid running the same hours twice (owner ruling, no duplicate runs), UA-F12 runs `--lock
   free --plan` and `--lock free --dry-run` over all pieces of the 50 free experiences, and runs for real the `prepare`

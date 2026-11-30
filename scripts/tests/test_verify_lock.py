@@ -165,17 +165,33 @@ class PlanTests(LockTestCase):
     def test_plan_prints_every_piece_in_order_and_runs_nothing(self):
         self.assertEqual(self.main("--lock", "free", "--plan"), 0)
         expected = self.pieces()
-        self.assertEqual(len(self.lines), 4 + 5 * 50 + 1 + len(release_check.UI_CHUNKS) + 2)
+        self.assertEqual(len(self.lines), 5 + 7 * 50 + 1 + len(release_check.UI_CHUNKS) + 2)
         self.assertEqual([line.split(" ")[1] for line in self.lines], [p["name"] for p in expected])
         self.assertEqual([line.split(" ")[0] for line in self.lines], [str(n) for n in range(1, len(expected) + 1)])
         package = next(line for line in self.lines if " f01.exp-01/package-27 " in line)
         self.assertIn(f"env VISUALCORE_DERIVED_ROOT={DERIVED} python3 scripts/xcodebuild_package.py --package "
                       "Packages/Fixture --scheme Fixture-Package --destination sim-27.x --action test", package)
         self.assertIn("--only-testing Exp01CoreTests Exp01ExperienceTests", package)
-        self.assertIn("--fresh", next(line for line in self.lines if " f50.exp-50/scenarios-26 " in line))
+        self.assertIn("--fresh", next(line for line in self.lines if " f50.exp-50/scenarios-26b " in line))
         self.assertIn("app-ui-ios27-a", next(line for line in self.lines if " ui-a " in line))
         self.assertNotIn("r05-g01", self.text())
         self.assertEqual(self.runner.calls, [])
+
+    def test_scenario_halves_split_the_set_without_endurance(self):
+        """Each runtime's scenarios run in two halves (a: the first ceil(n/2) in manifest order, b: the rest), disjoint
+        and together the whole set without endurance; the app is built once by the `app-build` piece."""
+        self.assertEqual(self.main("--lock", "free", "--plan"), 0)
+
+        def listed(name):
+            line = next(line for line in self.lines if f" {name} " in line)
+            return line.split("--scenario ", 1)[1].split(" (state ")[0].split()
+        for rt in ("27", "26"):
+            a, b = listed(f"f01.exp-01/scenarios-{rt}a"), listed(f"f01.exp-01/scenarios-{rt}b")
+            self.assertTrue(a and b)
+            self.assertFalse(set(a) & set(b))
+            self.assertNotIn("endurance", a + b)
+            self.assertEqual(len(a), (len(a) + len(b) + 1) // 2)
+        self.assertIn("-derivedDataPath " + DERIVED + "/verify", next(line for line in self.lines if " app-build " in line))
 
     def test_dry_run_states_reads_and_writes_and_runs_nothing(self):
         self.assertEqual(self.main("--lock", "free", "--dry-run"), 0)
@@ -347,14 +363,14 @@ class PieceTests(LockTestCase):
             return 0
 
         with mock.patch.object(verify.Driver, "verify_locked", fake_verify):
-            self.assertEqual(self.main("--lock", "free", "--piece", "f04.exp-04/scenarios-27"), 0, self.text())
+            self.assertEqual(self.main("--lock", "free", "--piece", "f04.exp-04/scenarios-27a"), 0, self.text())
         self.assertTrue(seen["fresh"])
         self.assertEqual(seen["state"], self.root / ".autonomy/verify/lock-free/scenario-state.json")
         self.assertEqual(seen["loaded"], {"runs": {}})
         self.assertEqual((seen["derived"], seen["runtimes"], seen["ids"]), (DERIVED, ["27.2"], ["f04.exp-04"]))
         self.assertNotIn("endurance", seen["scenarios"])
         self.assertEqual(x_state.read_bytes(), before)
-        entry = self.state()["pieces"]["f04.exp-04/scenarios-27"]
+        entry = self.state()["pieces"]["f04.exp-04/scenarios-27a"]
         self.assertEqual(entry["evidence"], [{"path": "docs/verification/f04.exp-04/summary-27.2.json",
                                               "sha256": hashlib.sha256(b'{"schema": 1}\n').hexdigest()}])
 
@@ -428,8 +444,8 @@ class NextAndManifestTests(LockTestCase):
 
     def test_a_failed_or_missing_piece_writes_no_manifest_and_names_it(self):
         for kwargs, problem in (({"fail": "ui-a"}, "FAIL: lock: piece ui-a fail"),
-                                ({"skip": "f09.exp-09/scenarios-26"},
-                                 "FAIL: lock: piece f09.exp-09/scenarios-26 missing")):
+                                ({"skip": "f09.exp-09/scenarios-26b"},
+                                 "FAIL: lock: piece f09.exp-09/scenarios-26b missing")):
             self.passed_state(**kwargs)
             self.assertEqual(self.main("--lock", "free", "--manifest"), 1)
             self.assertIn(problem, self.lines)

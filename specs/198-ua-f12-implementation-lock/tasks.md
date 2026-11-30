@@ -62,8 +62,9 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   scripts/verify_experiences.py --lock free --dry-run`, `--name lock-prepare -- python3 scripts/verify_experiences.py
   --lock free --piece prepare` on a clean tree (SC-U12-001, SC-U12-002, SC-U12-004).
 - [ ] T-U12-007 [US1] Real pieces of one experience (lead, one at a time, each under 540 s): `--name lock-sts-host`,
-  `lock-sts-package-27`, `lock-sts-package-26`, `lock-sts-scenarios-27`, `lock-sts-scenarios-26` running `--lock free
-  --piece r02-g25.starlight-surveyors/<piece>` (SC-U12-003, SC-U12-004).
+  `lock-sts-package-27`, `lock-sts-package-26`, then `lock-app-build` (`--piece app-build`) and
+  `lock-sts-scenarios-27a`, `-27b`, `-26a`, `-26b` running `--lock free --piece r02-g25.starlight-surveyors/<piece>`
+  (research R2: the scenario set runs in halves after one app build) (SC-U12-003, SC-U12-004).
 
 ## Phase 4: User Story 2 — The manifest says exactly what was proven (P1)
 

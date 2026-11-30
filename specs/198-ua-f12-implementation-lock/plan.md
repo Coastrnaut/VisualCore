@@ -31,7 +31,7 @@ Surveyors, `audits` and `release` pieces are run (clarification Q2). Audit: [res
 **Project Type**: verification and ledger tooling for the one iOS app.
 **Performance Goals**: every piece under 540 s; every script test under 10 s.
 **Constraints**: no device, no network, no model calls; no Swift change; one writer per file; tests short.
-**Scale/Scope**: 100 launch experiences; about 5 pieces per experience plus about 30 shared pieces.
+**Scale/Scope**: 100 launch experiences; 7 pieces per experience plus about 65 shared pieces (365 for the free set).
 
 ## Constitution Check
 

@@ -93,8 +93,8 @@ class PlanTests(unittest.TestCase):
 
     def test_free_plan_order(self):
         names = [p["name"] for p in lm.plan("free", self.SCOPE, ["chunk-b", "chunk-a"])]
-        per = ["host", "package-27", "package-26", "scenarios-27", "scenarios-26"]
-        expected = (["prepare", "host-visualcore", "rendering-27", "rendering-26"]
+        per = ["host", "package-27", "package-26", "scenarios-27a", "scenarios-27b", "scenarios-26a", "scenarios-26b"]
+        expected = (["prepare", "host-visualcore", "rendering-27", "rendering-26", "app-build"]
                     + [f"x01.one/{s}" for s in per] + [f"x02.two/{s}" for s in per]
                     + ["app-unit", "ui-chunk-b", "ui-chunk-a", "audits", "release"])
         self.assertEqual(names, expected)
@@ -109,10 +109,10 @@ class PlanTests(unittest.TestCase):
                                                   "runtime": None})
         self.assertEqual(pieces["x01.one/package-27"]["kind"], "package")
         self.assertEqual(pieces["x01.one/package-27"]["runtime"], "27")
-        self.assertEqual(pieces["x01.one/scenarios-26"]["kind"], "scenarios")
-        self.assertEqual(pieces["x01.one/scenarios-26"]["runtime"], "26")
+        self.assertEqual(pieces["x01.one/scenarios-26b"]["kind"], "scenarios")
+        self.assertEqual(pieces["x01.one/scenarios-26b"]["runtime"], "26")
         self.assertEqual(pieces["ui-c"]["kind"], "ui")
-        for name in ["app-unit", "audits", "release"]:
+        for name in ["app-build", "app-unit", "audits", "release"]:
             self.assertEqual(pieces[name]["kind"], name)
 
     def test_set_filtering(self):

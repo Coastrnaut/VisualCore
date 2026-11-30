@@ -1947,7 +1947,13 @@ class Lock:
                     f"deletes {self.derived} and {self.rel(self.dir)}; records commit and tree")
         if kind == "scenarios":
             return self.shown([PY, "scripts/verify_experiences.py", "--only", piece["experience"], "--runtime",
-                               piece["runtime"], "--fresh"]) + f" (state {self.rel(self.dir)}/scenario-state.json)"
+                               piece["runtime"], "--fresh", "--scenario", *self.half(piece)]) + \
+                f" (state {self.rel(self.dir)}/scenario-state.json)"
+        if kind == "app-build":
+            return (self.shown([PY, "scripts/release_check.py", "--only", "xcodegen"]) + " && " + self.shown(
+                ["xcodebuild", "build", "-project", "VisualCore.xcodeproj", "-scheme", "VisualCore", "-configuration",
+                 "Debug", "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", f"{self.derived}/verify",
+                 "CODE_SIGNING_ALLOWED=NO"]))
         if kind == "audits":
             return self.shown([PY, "scripts/verify_experiences.py", "--audits"])
         try:
@@ -2104,6 +2110,8 @@ class Lock:
         version = runtimes[rt]["version"] if rt else None
         if kind == "scenarios":
             return self.scenarios(piece, version)
+        if kind == "app-build":
+            return self.app_build(piece)
         if kind == "audits":
             lines: list[str] = []
 
@@ -2164,11 +2172,29 @@ class Lock:
     def evidence_of(self, path: Path) -> dict:
         return {"path": self.rel(path), "sha256": sha256_file(path)}
 
+    def half(self, piece: dict) -> list[str]:
+        """The scenarios of a scenario piece: its experience's set without endurance, in manifest order, split in two;
+        `a` is the first ceil(n/2), `b` the rest."""
+        try:
+            items = plan([piece["experience"]], [], None, registered_ids(self.root))
+        except BadInput:
+            return []
+        names = [n for n in items[0]["scenarios"] if n != ENDURANCE] if items else []
+        cut = (len(names) + 1) // 2
+        return names[:cut] if piece["name"].endswith("a") else names[cut:]
+
+    def app_build(self, piece: dict) -> dict:
+        """The lock's one Debug app build into its own derived data (the scenario pieces reuse it)."""
+        drv = self.driver()
+        ok = drv.build_app()
+        return {"command": self.describe(piece), "exit_code": 0 if ok else 1,
+                "problems": [] if ok else list(drv.failures) or ["app build failed"]}
+
     def scenarios(self, piece: dict, version: str) -> dict:
         """The experience's scenario set on one runtime (endurance excepted) by the driver with `--fresh`; its state
         is the lock's own file, so .autonomy/verify/state.json is neither read nor written."""
         ident, rt = piece["experience"], piece["runtime"]
-        items = plan([ident], [], None, registered_ids(self.root))
+        items = plan([ident], [], self.half(piece) or None, registered_ids(self.root))
         drv = self.driver(fresh=True, state_path=self.dir / "scenario-state.json")
         code = drv.verify_locked(items, [version])
         evidence = [self.evidence_of(p) for p in drv.summaries if p.is_file()]
@@ -2265,12 +2291,14 @@ class Lock:
             evidence += host.get("evidence", [])
             for r in state["runtimes"]:
                 rt = r["version"].split(".")[0]
-                own = [pieces_state.get(f"{ident}/{p}-{rt}", {}) for p in ("package", "scenarios")]
+                own = [pieces_state.get(f"{ident}/{p}", {}) for p in (f"package-{rt}", f"scenarios-{rt}a",
+                                                                         f"scenarios-{rt}b")]
                 results[r["version"]] = "pass" if all(e.get("result") == "pass" for e in [host] + own) else "fail"
                 for e in own:
                     evidence += [x for x in e.get("evidence", []) if x not in evidence]
-                if "purchase" in own[1]:
-                    purchase[r["version"]] = own[1]["purchase"]
+                merged = {**own[1].get("purchase", {}), **own[2].get("purchase", {})}
+                if merged:
+                    purchase[r["version"]] = merged
             entry = {"id": ident, "code": self.scope[ident]["code"], "tier": self.scope[ident]["tier"],
                      "results": results, "evidence": evidence,
                      "pending_hardware": list((self.regs.get(ident) or {}).get("pending_hardware") or [])}

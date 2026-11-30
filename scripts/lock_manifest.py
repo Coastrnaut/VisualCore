@@ -51,8 +51,12 @@ FIELDS = ["schema", "set", "gate", "commit", "tree", "source_trees", "submodules
           "runtimes", "pieces", "audits", "release", "experiences", "limits"]
 ENTRY_FIELDS = ["id", "code", "tier", "results", "evidence", "pending_hardware"]
 LAUNCH_TIERS = ("free", "premium")
+# Each runtime's scenario set runs in two halves (a: the first half of the set in manifest order, b: the rest), so a
+# piece stays under 540 s; the app is built once, in its own piece `app-build` (UA-F12 implement, 2026-11-30: one
+# runtime's whole set with a cold build took 590 s).
 EXPERIENCE_PIECES = [("host", "host", None), ("package-27", "package", "27"), ("package-26", "package", "26"),
-                     ("scenarios-27", "scenarios", "27"), ("scenarios-26", "scenarios", "26")]
+                     ("scenarios-27a", "scenarios", "27"), ("scenarios-27b", "scenarios", "27"),
+                     ("scenarios-26a", "scenarios", "26"), ("scenarios-26b", "scenarios", "26")]
 IDENTIFIER = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 ABSOLUTE_MARKERS = ("/Users/", "/home/", "/private/")
 
@@ -80,12 +84,13 @@ def _piece(name: str, kind: str, experience: str | None = None, runtime: str | N
 
 
 def plan(set_name: str, scope: dict[str, dict], ui_chunks: list[str]) -> list[dict]:
-    """The ordered pieces of a lock run of set_name over scope: prepare, host-visualcore, rendering-27/26, five pieces
-    per experience of the set (sorted by id), app-unit, one ui-<chunk> per chunk in the given order, audits, release.
+    """The ordered pieces of a lock run of set_name over scope: prepare, host-visualcore, rendering-27/26, app-build,
+    seven pieces per experience of the set (sorted by id: host, package-27, package-26, scenarios-27a/b,
+    scenarios-26a/b), app-unit, one ui-<chunk> per chunk in the given order, audits, release.
     Raises ValueError for an unknown set."""
     tiers = set(_set(set_name)["counts"])
     pieces = [_piece("prepare", "prepare"), _piece("host-visualcore", "host"),
-              _piece("rendering-27", "rendering", runtime="27"), _piece("rendering-26", "rendering", runtime="26")]
+              _piece("rendering-27", "rendering", runtime="27"), _piece("rendering-26", "rendering", runtime="26"), _piece("app-build", "app-build")]
     for ident in sorted(i for i, v in scope.items() if v.get("tier") in tiers):
         pieces += [_piece(f"{ident}/{suffix}", kind, ident, runtime) for suffix, kind, runtime in EXPERIENCE_PIECES]
     pieces.append(_piece("app-unit", "app-unit"))
