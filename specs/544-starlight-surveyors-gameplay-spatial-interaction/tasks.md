@@ -112,7 +112,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
   `-3f`
 - [X] T-R02G2504-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: 2026-11-29: rendering-27, rendering-26, experiences, host-full exit=0 (.autonomy/migration/checks/R02-G25-04.{rendering-27,rendering-26,experiences,host-full}.json)
   `--name host-full`
-- [ ] T-R02G2504-009 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2504-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: 2026-11-29: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-04.reference-1.json)
 - [ ] T-R02G2504-010 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2504-011 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`)
 - [ ] T-R02G2504-012 {device} After ImplementationLock-100: touch feel and latency on D1/D2/D3 (SC-R02G2504-009)
