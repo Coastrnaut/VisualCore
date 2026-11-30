@@ -200,3 +200,23 @@ player locks.
   the `STS` pins with the Core and confirm it is not available without the testing argument.
 - **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
   confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.
+
+## Device preparation (feature 550, R02-G25-10)
+
+Nothing here touches a device. `docs/apps/starlight-surveyors/device-rows.json` defines:
+- the device scenario set: the 11 standard and game scenarios and `fixture-level-1-solved`;
+- rows STS-D1 … STS-D9 for D1, D2 and D3 (the ledger's DEV1/2/3-R02-G25 rows):
+  - launch and first frame;
+  - frame pacing and frame time per tier;
+  - memory and thermal state with the round-two stress session;
+  - touch feel and touch-to-frame latency (the gestures of feature 544);
+  - sound heard and haptics felt (STS-D5 quotes the spoken win announcement);
+  - a non-gating VoiceOver walk-through;
+  - progress across a real termination;
+  - the panel journeys in the app (STS-D8);
+  - the teaching panel on iPhone and iPad (STS-D9: layout, legibility and the hint search's frame cost).
+
+Every row is "pending device campaign". The rows cover the open {device} tasks of features 543 … 549 and UA-F13's
+measurements. `scripts/check_device_rows.py --experience r02-g25.starlight-surveyors` (release step
+`device-rows-r02-g25`) keeps the definition true. The written plan is `docs/apps/starlight-surveyors/device-campaign.md`.
+D3 stays on iPadOS 26.5.

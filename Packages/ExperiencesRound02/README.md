@@ -1199,5 +1199,7 @@ with migrations, verified winning traces reconciled on restore, a saved sound ch
 adds the visual golden and solver regression: 17 pinned golden frame descriptions, a solver regression over all 100
 levels with sixteen named alterations, a memory test and the regression command.
 Feature 549 (R02-G25-09) adds the in-app integration: 57 pinned panel identifiers, the `STS` interface tests (chunk
-`h4`), the registered schema-1 and schema-2 examples and the app unit tests.
+`h4`), the registered schema-1 and schema-2 examples and the app unit tests. Feature 550 (R02-G25-10) adds its
+device-row definition and written campaign plan (`docs/apps/starlight-surveyors/`), checked by
+`scripts/check_device_rows.py`; no device is contacted.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).
