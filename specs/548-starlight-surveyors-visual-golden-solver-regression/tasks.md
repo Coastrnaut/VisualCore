@@ -64,7 +64,7 @@ R02-G25-02 (spec Q5).
 
 ## Phase 3: Story 2 — the picture does not drift (P1)
 
-- [ ] T-R02G2508-003 [US2] Create
+- [X] T-R02G2508-003 [US2] Create — Verified 2026-11-30: 2026-11-30: host-3 exit=0 (.autonomy/migration/checks/R02-G25-08.host-3.json; existing StarlightSurveyors tests unchanged); RELEASE_FORBIDDEN gains StarlightSurveyorsGolden
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsGolden.swift` (lead; `#if DEBUG
   || VISUALCORE_AUTOMATION`; the contract's `StarlightSurveyorsGolden`: `Frame` (name, level, tier, time, actions,
   commits, crystal fraction), width 1,152, height 768, schema 1, quantum 8, levels [1, 21, 41, 61, 81], time 0,
