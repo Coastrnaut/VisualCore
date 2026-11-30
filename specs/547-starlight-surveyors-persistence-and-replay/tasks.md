@@ -167,7 +167,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   Sound button's action, now `saveSound(on: !mirror.soundOn)`, and the identifier names gaining the four replay
   identifiers; the tests that drive `setSound(on:)` keep it); `StarlightSurveyorsGestureWiringTests.swift` is not
   edited
-- [ ] T-R02G2507-007 [P] [US3] Create
+- [X] T-R02G2507-007 [P] [US3] Create — Verified 2026-11-30: 2026-11-30: sim-27 exit=0 (.autonomy/migration/checks/R02-G25-07.sim-27.json; 71 tests incl. 5 replay tests); no agent-file fix, so no host-6
   `Packages/ExperiencesRound02/StarlightSurveyors/ExperienceTests/StarlightSurveyorsReplayTests.swift` (agent C, with
   the presenter's exact texts in its brief: replay through the port reproduces the fingerprints action by action and
   ends won; orbit, inspection and preview allowed and other actions refused `r02-g25.replay` and announced "Stop the
