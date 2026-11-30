@@ -186,7 +186,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
 - [X] T-R02G2506-006 Docs: `docs/architecture/starlight-surveyors.md` (polish and accessibility), — Verified 2026-11-30: 2026-11-30: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-06.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the filters of the baselines; Starlight Surveyors in chunk 1)
-- [ ] T-R02G2506-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2506-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-30: 2026-11-30: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-06.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, because `Package.swift` gains audio products for a product the app links)
 - [ ] T-R02G2506-008 Reference regression chunk 1 (`--name reference-1`)
