@@ -32,7 +32,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   `Catalog`, `Configs`, `project.yml` or a submodule and `None` otherwise (a change to `docs/` or `scripts/` is not
   stale); `write(manifest, path)` leaves no file when interrupted before rename; a manifest with a hardware or
   simulator identifier, a user name or an absolute home path is refused (FR-U12-022); each test under 10 s.
-- [ ] T-U12-003 Write `scripts/lock_manifest.py` (agent A): `SETS` (`free` → `LOCK-FREE-50`, 50 free; `premium` →
+- [X] T-U12-003 Write `scripts/lock_manifest.py` (agent A): `SETS` (`free` → `LOCK-FREE-50`, 50 free; `premium` → — Verified 2026-11-30: Verified 2026-11-30: scripts/lock_manifest.py (SETS, MANIFEST_PATHS, plan, source_state, build, validate, stale, write atomic, read, --validate CLI; standard library only); its 43 tests pass (run-check UA-F12/lock-manifest-tests exit=0)
   `LOCK-PREMIUM-50`, 50 premium; `all` → `ImplementationLock-100`, 100 = 50 + 50), `MANIFEST_PATHS`, `plan`,
   `build(...)`, `validate`, `stale`, `write` (temp file + `os.replace`, sorted keys, two-space indent, LF), allowed
   pending-hardware capabilities `microphone-input-quality`, `haptics`, `frame-pacing-thermal`, `ipad-multi-window`,
