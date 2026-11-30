@@ -68,7 +68,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 4: User Story 2 — The manifest says exactly what was proven (P1)
 
-- [ ] T-U12-008 [US2] Manifest writing in `scripts/verify_experiences.py` (`--manifest`: only when every piece of the
+- [X] T-U12-008 [US2] Manifest writing in `scripts/verify_experiences.py` (`--manifest`: only when every piece of the — Verified 2026-11-30: Verified 2026-11-30: --manifest writes only when every piece passed at the locked commit and tree, builds through lock_manifest.build, validates before writing, and writes .autonomy/logs/lock-<set>-report.md (commands, exit codes, seconds, tools, audits, limits); NextAndManifestTests in scripts/tests/test_verify_lock.py (written first) pass; run-check UA-F12/verify-lock-tests exit=0
   set passed at the locked commit and tree; builds through `lock_manifest.build`, validates before writing, writes
   `.autonomy/logs/lock-<set>-report.md` with each piece's command, exit code and seconds, the Xcode and SDK builds,
   the commit, the audits and the known limits); tests first in `scripts/tests/test_verify_lock.py`: a fixture run
