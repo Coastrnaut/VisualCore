@@ -177,7 +177,7 @@ R02-G25-06 recorded (features 544, 545, 546).
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2507-008 Docs: `docs/architecture/starlight-surveyors.md` (persistence and replay: schema 3,
+- [X] T-R02G2507-008 Docs: `docs/architecture/starlight-surveyors.md` (persistence and replay: schema 3, — Verified 2026-11-30: 2026-11-30: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-07.round02-host-*.json)
   reconciliation, replay, sound setting), `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new
   tests and the round-two chunks); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the filters of the baselines;
   Starlight Surveyors in chunk 1)

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G25-06: Starlight Surveyors polish and accessibility).
+Last updated: 2026-11-30 (R02-G25-07: Starlight Surveyors persistence and replay).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Starlight Surveyors persistence and replay** (R02-G25-07, 2026-11-30). Host: in the `StarlightSurveyors` filter,
+  the reconciliation (6: all 100 witnesses are their play's winning trace, 200 seeded walks stay within 31 actions,
+  edited results never verify), the persistence tests (10: 500 round trips, migrations 1 → 2 → 3, 200 reconciled
+  saves, damaged and newer payloads, the shared store's quarantine) and the replay catalog (every witness replays step
+  for step to its fingerprints, 10 groups). Simulator: `StarlightSurveyorsExperienceTests` gains 5 replay tests (71 in
+  all). Lesson: wins now carry traces, so existing result comparisons that pinned `Result` values were updated in
+  place to expect the trace and `verified: true`.
 - **Starlight Surveyors polish and accessibility** (R02-G25-06, 2026-11-29). Host: in the `StarlightSurveyors` filter,
   the feedback plan (17: every refusal code, a scripted level-1 session, one failure of each cause with its undo and
   redo, 8 × 25 seeded scripts against an independent restated plan), the lights (10: flicker limits under Reduce

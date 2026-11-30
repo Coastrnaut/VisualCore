@@ -148,3 +148,16 @@ player locks.
 - **Sound.** Off by default. An audition (220 Hz raised by the next checkpoint's share of stars inside, a fifth when it
   would pass, else a 3 Hz beat) follows each accepted change that leaves the play playing; an ambient loop is built
   from the checkpoints locked, the stars inside, the actions left and the stage. All audio is synthesised in code.
+
+## Persistence and replay (feature 547, R02-G25-07)
+
+- **Saves.** Snapshot schema 3 (`{level, mode, progress, records, sound, tutorial}`) with migrations 1 → 2 → 3 and
+  digest domain `r02-g25.starlight-surveyors.v3`; saves go through the shared atomic store (an unreadable file is
+  quarantined, a newer schema refused). The Sound choice is saved (`settings.sound`) but not digested.
+- **Traces and reconciliation.** A win stores its winning trace: the turns, zooms and locks not undone, less each lock
+  later taken back by an unlock and any undone failed commit, then the commit (at most 64 actions verify; an honest
+  trace holds at most 31). On restore every traced result is replayed on a fresh certified play; a result whose trace
+  does not win, spends more than it claims or earns other stars is dropped, counted once and announced.
+- **Replay.** "Replay best solution" steps through a level's trace one action at a time ("Step p of n"); every other
+  control is refused with `r02-g25.replay`, a step past the end with `r02-g25.replay-end`, and a level without a
+  verified result with `r02-g25.no-replay`. All 100 witness traces replay step for step to the witness fingerprints.

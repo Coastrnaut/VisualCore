@@ -1194,5 +1194,6 @@ bounded view orbit and the presenter wiring. Feature 545 (R02-G25-05) adds teach
 tutorial, hints from the certified plan or a bounded search, failure explanations, stars, campaign, daily and
 practice modes, a level picker and snapshot schema 2. Feature 546 (R02-G25-06) adds polish and accessibility: a
 feedback plan with announcements and haptics, adjustable VoiceOver elements, eased lights under Reduce Motion and
-Reduce Flashing, and code-synthesised sound.
+Reduce Flashing, and code-synthesised sound. Feature 547 (R02-G25-07) adds persistence and replay: snapshot schema 3
+with migrations, verified winning traces reconciled on restore, a saved sound choice and step-by-step replay.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).
