@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-29 (R02-G25-03: Starlight Surveyors hero renderer).
+Last updated: 2026-11-29 (R02-G25-04: Starlight Surveyors gameplay spatial interaction).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,15 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Starlight Surveyors gameplay spatial interaction** (R02-G25-04, 2026-11-29). Host: in the `StarlightSurveyors`
+  filter, the orbit and preview tests (11: orbit × aspect cameras within the margin, 200 previews equal the kernel's
+  copy-apply, digest unchanged by presentation state), the picker with the sweep and pinch readers (9: 500 seeded picks
+  and 500 seeded sweeps against an independent computation), the gesture controller (18: 500 scripted gestures, every
+  refusal path) and the panel-win tests (all 100 witnesses through panel actions in 10 groups, Lock and Unlock
+  refusals). Simulator: `StarlightSurveyorsExperienceTests` gains 12 gesture wiring cases (42 in all). Lessons: the
+  controller was drafted against a stand-in of the picker's contract while the picker was written in parallel, and
+  its tests built touches from projected target centres confirmed by `pick`, so the real picker dropped in unchanged;
+  no certified level has a single turnable gimbal, so that case comes from the seeded fixtures.
 - **Starlight Surveyors hero renderer** (R02-G25-03, 2026-11-29). Host: in the `StarlightSurveyors` filter, the
   adapter (14 tests: controls and refusals, digest purity, acceptance rows, the committed manifest), the geometry (15)
   and the shader sources (19). Simulator: `StarlightSurveyorsExperienceTests` (30 tests: frames of the five committed

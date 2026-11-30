@@ -1188,5 +1188,7 @@ band, a breadth-first minimal solver with a counted work bound, witness files in
 `docs/games/starlight-surveyors/levels/` and a pinned catalog digest.
 Feature 543 (R02-G25-03) adds the hero renderer: the adapter, scene snapshot, instrument geometry with a CPU
 reference, GLSL programs, three quality tiers, the iOS experience `StarlightSurveyorsExperience` (presenter,
-instrument scene, panel) and the candidate registration in the one app.
+instrument scene, panel) and the candidate registration in the one app. Feature 544 (R02-G25-04) adds the touch
+controls: an analytic picker, gimbal-ring sweeps with ghost rings, pinch and dial zoom, pip locks, inspection, a
+bounded view orbit and the presenter wiring.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

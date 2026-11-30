@@ -107,7 +107,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 
 ## Phase 5: Regression, documentation and close
 
-- [ ] T-R02G2504-007 Docs: `docs/architecture/starlight-surveyors.md` (gestures),
+- [X] T-R02G2504-007 Docs: `docs/architecture/starlight-surveyors.md` (gestures), — Verified 2026-11-29: 2026-11-29: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-04.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f`
 - [ ] T-R02G2504-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,

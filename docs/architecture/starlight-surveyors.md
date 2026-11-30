@@ -87,3 +87,27 @@ player locks.
   registered in the one app as a candidate (not available) with 100 levels and the pinned catalog digest; simulator
   tests check frames of the five committed levels at every tier, at opening and after the certified commit, against
   the CPU reference.
+
+## Gameplay spatial interaction (feature 544, R02-G25-04)
+
+- **Picking.** A touch is picked analytically through the drawn camera, orbit included, in the reverse of the painter's
+  order: the sprites (tray and edge markers, designated, bright and plain stars, drawn sky anchors) within their
+  projected half size plus 12 points, then the checkpoint pips (nearest centre, ties to the lower index), then the zoom
+  dial's segments (by angle on the gauge plane), then the lens rings; the plate with its rim, the bezel and the rest of
+  the gauge plate are empty space and hide the rings behind them; last the gimbal rings (360 centre-circle samples,
+  tube and teeth plus 12 points, nearest centre line, ties to the inner ring). Unusable input is empty space.
+- **Ring drag.** A press on a ring becomes a drag after 16 points; the sweep is measured around the projected
+  instrument centre, outside a 24-point dead zone, each 15° one 5° step (counter-clockwise +1, truncated toward zero).
+  While held, the steps are previewed one at a time on a copy of the play with the kernel's own `apply`, stopping at
+  the first refusal (a held gimbal, the ±17 step range of y, no action left), with a dashed ghost ring and hollow
+  previewed stars; release sends one `gimbal.turn` per accepted step, and undo takes them back one record at a time.
+- **Zoom, pips and inspection.** A pinch (decided once, when the finger distance leaves 0.8 … 1.25 of its start before
+  16 points of mean travel) steps the zoom once per factor 1.25; a tap on a dial segment steps to it. With L
+  checkpoints locked, a tap on pip L + 1 locks and on pip L unlocks; presses preview. Other taps inspect a star, lens,
+  gimbal or checkpoint in the kernel's words; outside playing each stage gives its own reason.
+- **Orbit and panel.** Two fingers orbit within yaw ±60° and pitch −20° … +35°, the authored field of view kept and the
+  eye moved back so the instrument keeps its margin at aspects 0.4 … 2.5; a double tap on empty space or "Reset view"
+  returns to the authored view. The panel keeps every action (turns, zoom, Lock, Unlock, Commit, Undo, Redo, Next
+  level, the Inspect buttons, Inspect: none, Reset view), and all 100 certified levels are won through it. Preview,
+  grab, inspection and orbit are presentation state, never in the digest; the snapshot schema stays 1. Refusals are
+  logged with their reason code and the level number (at most 64).
