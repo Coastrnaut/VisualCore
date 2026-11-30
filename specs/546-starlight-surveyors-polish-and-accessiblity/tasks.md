@@ -34,7 +34,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
 
 ## Phase 2: Stories 1, 2 and 3 — feedback plan, lights, shell levels and sound recipes (P1, P2) 🎯
 
-- [ ] T-R02G2506-003 [P] [US1] [US3] Create
+- [X] T-R02G2506-003 [P] [US1] [US3] Create — Verified 2026-11-29: 2026-11-29: host-2 exit=0 (.autonomy/migration/checks/R02-G25-06.host-2.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsFeedbackPlan.swift`
   (`StarlightSurveyorsFeedbackPlan` text, kind, haptic and trigger and `StarlightSurveyorsFeedbackEntry`, per
   contracts/api.md; first match wins, the texts and kinds of clarification Q1 word for word: (1) a level or mode change
