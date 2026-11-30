@@ -28,7 +28,7 @@
 | Field | Rule |
 |---|---|
 | `id`, `code`, `tier` | in the catalog's launch scope with that tier; unique |
-| `results` | `{"27.x": "pass", "26.5": "pass"}`: host, package and scenario pieces of both runtimes |
+| `results` | keyed by the runtime versions of `runtimes` (for example `{"27.2": "pass", "26.5": "pass"}`): host, package and scenario pieces |
 | `evidence` | list of `{path, sha256}`: the scenario summaries and records the pieces wrote; every file exists with that hash |
 | `purchase` | premium only: `{"locked-without-entitlement": "pass", "opens-with-entitlement": "pass"}` per runtime |
 | `pending_hardware` | list of `{capability, device_task}`; capability in the allowed list (research R8) |
