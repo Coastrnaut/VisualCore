@@ -15,7 +15,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2509-001 Baselines on the committed tree after R02-G25-08 is recorded, once on that commit:
+- [X] T-R02G2509-001 Baselines on the committed tree after R02-G25-08 is recorded, once on that commit: — Verified 2026-11-30: Verified 2026-11-30: run-checks R02-G25-09/baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f all exit=0 after R02-G25-08's record
   `--name baseline-host` (`swift test --package-path Packages/VisualCore`), `--name baseline-timing` (the five timing
   tests with `VC_TIMING_ASSERTS=1`, names verbatim from `R02-G25-08.baseline-timing.json`), `--name
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`,
