@@ -38,19 +38,19 @@
 //                             `failed` with its failure;
 //   play.undo, play.redo      the kernel's exact undo and redo (`r02-g25.action` when there is nothing to undo or
 //                             redo; undo works in a failed play and returns it to playing; a won play is final);
-//   level.next                the next certified level (100 wraps to 1 until progression at R02-G25-05) with a fresh
-//                             play.
+//   level.next                the next certified level with a fresh play (since feature 545 the next open level in
+//                             campaign mode, `r02-g25.locked` when none; no wrap from 100 to 1).
 // Outside stage `playing` the kernel refuses every action and the commit with `r02-g25.stage` (undo also works in
 // `failed`). The kernel checks an action's legality before the budget. Every action is applied with the play's
 // fingerprint as the expected one, so `r02-g25.stale` cannot arise. A kernel refusal (`StarlightSurveyorsError`)
 // becomes `.rule(code: error.reasonCode)`. A refused action changes nothing, the crystal state included.
 //
-// Digest ("r02-g25.starlight-surveyors.v1"): the level number and the play's fingerprint (not its record history, so
-// undo restores the earlier digest exactly); never the crystal fraction, the quality tier or a time. Snapshot schema 1:
-// the JSON object `{"level", "records"}` with sorted keys; restoring replays the records on a fresh play of that level
-// (`StarlightSurveyorsPlay.replay`) and throws `StarlightSurveyorsRestoreRefusal` for a damaged payload, a level number
-// outside 1 … 100 or a trace the kernel refuses. An envelope of a newer schema is refused by the engine before the core
-// sees it.
+// Digest ("r02-g25.starlight-surveyors.v1" until feature 545, see below): the level number and the play's fingerprint
+// (not its record history, so undo restores the earlier digest exactly); never the crystal fraction, the quality tier
+// or a time. Snapshot schema 1 (until feature 545): the JSON object `{"level", "records"}` with sorted keys; restoring
+// replays the records on a fresh play of that level (`StarlightSurveyorsPlay.replay`) and throws
+// `StarlightSurveyorsRestoreRefusal` for a damaged payload, a level number outside 1 … 100 or a trace the kernel
+// refuses. An envelope of a newer schema is refused by the engine before the core sees it.
 //
 // Quality (research R13): three host tiers, best first as the contract requires; `qualityTiers` is their count and the
 // profile's level names are `StarlightSurveyorsTier.all`'s names (`level-0`, `level-1`, `level-2`). Host tier `t` draws
@@ -66,23 +66,69 @@
 // preview, the grabbed ring, the inspection and the orbit return to their defaults (none, none, none, authored) at an
 // opening, `level.next`, reset and restore; any other accepted action clears the preview (its plan is gone), keeping
 // the grabbed ring, the inspection and the orbit; a refused action changes nothing. The snapshot schema stays 1.
+//
+// Feature 545 (R02-G25-05) T-R02G2505-004 (FR-R02G2505-001, 004 … 007, 009, 010; SC-R02G2505-004 … 006;
+// clarifications Q2, Q4, Q5; research R9 … R12): the core also holds the player's progress
+// (`StarlightSurveyorsProgress`: won levels with the least turns and zooms spent and stars, the open frontier), the
+// mode (campaign, practice with the budget raised to the kernel's maximum 24 on a copy of the level, daily) and the
+// tutorial step (`StarlightSurveyorsTutorialStep`). No level is ever gated by payment: a locked level is one not yet
+// unlocked (FR-R02G2505-006). New actions, appended in this order (8 → 13 controls):
+//   level.select [1…100]           an open level, fresh, in campaign mode (`r02-g25.locked` otherwise);
+//   mode.daily [year, month, day]  the date's daily level ((days from 2026-01-01 × 9) mod 100 + 1), fresh
+//                                  (`r02-g25.date` for an impossible date); a daily level still locked in the campaign
+//                                  is playable and is not opened;
+//   mode.practice                  the current level fresh with the budget raised to 24 (a copy of the level,
+//                                  ``practiceLevel(of:)``); no stars, no unlocks;
+//   mode.campaign                  the current level fresh in campaign mode (the frontier when it is not open);
+//   tutorial.dismiss               the tutorial ends for this opening (always accepted; the play, the crystal state and
+//                                  the presentation state kept).
+// Non-whole values of the new controls are refused `r02-g25.not-whole`. Choosing a level or a mode starts a fresh play:
+// the left level's records are dropped, the crystal fraction 0, the tutorial at its first step, and the preview, the
+// grabbed ring, the inspection and the orbit at their defaults (as at an opening, `level.next`, reset and restore; the
+// quality tier, set by the host, is kept). `level.next` (above) moves to the next open level in campaign mode and is
+// refused `r02-g25.locked` when there is none (100 no longer wraps to 1). A win (the play reaching `won` on an accepted
+// `alignment.commit` or redo) records `progress.record(level:actionsSpent:certified:mode:)` with the turns and zooms
+// spent (`StarlightSurveyorsProgress.actionsSpent`: every accepted turn and zoom record, undone ones included) against
+// the certified length (`certifiedActionCount`: the certified plan's turns and zooms, 3, 4, 5, 6 or 7 by band):
+// campaign opens the next level, daily records the level's best result and stars and opens nothing, practice records
+// nothing. The certified plan (`certifiedMoves`: the certified witness's puzzle moves, `solution.moves`, turns, zooms
+// and locks, no commit; from `generated(number:)`, certified once per process) feeds the hints (`hint(level:)`) and the
+// stars. A fresh opening of level N (prepare, reset) has levels 1 … N open and no won levels. The tutorial starts at
+// `StarlightSurveyorsTutorialStep.initial(level:)` at every opening (levels 1 … 3 in every mode) and is advanced after
+// every accepted turn, zoom, lock, commit and redo by `advanced(afterAction:locksThisOpening:ended:)` (afterAction for
+// a turn, zoom or lock; the lock records of this opening, undone ones included; ended when the play is won or failed —
+// a redo only when it commits again); unlock and undo never move it, never back. Digest
+// "r02-g25.starlight-surveyors.v2": level, play fingerprint, progress and mode (never the tutorial step or the
+// presentation state). Snapshot schema 2:
+// `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys; schema-1 payloads migrate
+// (``migratedToSchemaTwo(_:)``: no won levels, levels 1 … the restored level open, campaign mode, the tutorial at its
+// first step — `aim` on levels 1 … 3, else `done` —, the records replayed exactly); a damaged payload (invalid progress
+// — a frontier or a won level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1 —, an
+// unknown mode or tutorial step, a daily mode naming another level) throws `.damaged`, a level outside 1 … 100
+// `.levelNumber`, a trace the kernel refuses `.kernel`; an envelope of a newer schema is refused by the engine.
+// Modelled on feature 535's `CrystalQuarryExperienceCore`.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCorePersistence
 
-/// The rule codes of Starlight Surveyors' adapter refusals (feature 543).
+/// The rule codes of Starlight Surveyors' adapter refusals (feature 543; `locked` and `date` since feature 545).
 public enum StarlightSurveyorsExperienceRule {
-    /// A value that must be a whole number (an axis or a step) and is not.
+    /// A value that must be a whole number (an axis, a step, a level or a date part) and is not.
     public static let notWhole: String = "r02-g25.not-whole"
     /// A step of 0 (`gimbal.turn` or `zoom.step`), refused without touching the kernel.
     public static let step: String = "r02-g25.step"
+    /// A level that is not open yet, or no next open level (feature 545). Never a payment gate.
+    public static let locked: String = "r02-g25.locked"
+    /// An impossible calendar date (`mode.daily`, feature 545).
+    public static let date: String = "r02-g25.date"
 }
 
 /// Why a saved Starlight Surveyors state was refused on restore (feature 543). A refused restore changes nothing.
 public enum StarlightSurveyorsRestoreRefusal: Error, Equatable, Sendable {
-    /// The payload is not the JSON object `{"level", "records"}` or a field has the wrong type.
+    /// The payload is not the JSON object of its schema, a field has the wrong type, or the progress, the mode or the
+    /// tutorial step is invalid (feature 545).
     case damaged
     /// The level number is outside 1 … 100; the value is that number.
     case levelNumber(Int)
@@ -90,17 +136,22 @@ public enum StarlightSurveyorsRestoreRefusal: Error, Equatable, Sendable {
     case kernel(StarlightSurveyorsError)
 }
 
-/// The state of Starlight Surveyors as an experience (see the file header). Snapshot schema 1.
+/// The state of Starlight Surveyors as an experience (see the file header). Snapshot schema 2 (feature 545).
 public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     /// The experience's id in the catalog.
     public static let experienceID: String = "r02-g25.starlight-surveyors"
     /// The snapshot schema this build writes.
-    public static let schemaVersion: Int = 1
-    /// The digest's domain string (schema 1).
-    public static let digestDomain: String = "r02-g25.starlight-surveyors.v1"
-    /// The action ids in declaration order.
+    public static let schemaVersion: Int = 2
+    /// The digest's domain string (schema 2).
+    public static let digestDomain: String = "r02-g25.starlight-surveyors.v2"
+    /// The action ids in declaration order (feature 545 appended the last five).
     public static let actionIDs: [String] = ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock",
-                                             "alignment.commit", "play.undo", "play.redo", "level.next"]
+                                             "alignment.commit", "play.undo", "play.redo", "level.next",
+                                             "level.select", "mode.daily", "mode.practice", "mode.campaign",
+                                             "tutorial.dismiss"]
+    /// The budget of a practice play: the kernel's maximum (`StarlightSurveyorsMode.practiceBudget`,
+    /// `StarlightSurveyorsLevel.budgets.upperBound`, 24).
+    public static let practiceBudget: Int = StarlightSurveyorsMode.practiceBudget
     /// The level numbers of the catalog.
     public static let levelNumbers: ClosedRange<Int> = 1...100
     /// The declared range of an axis: 0 x, 1 y, 2 z.
@@ -116,12 +167,22 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
 
     /// The number of the certified level being played (1 … 100).
     public private(set) var levelNumber: Int
-    /// The kernel's play of that level.
+    /// The kernel's play of that level (of its practice copy in practice mode).
     public private(set) var play: StarlightSurveyorsPlay
+    /// The player's progress (feature 545): in the digest, the snapshot and `==`.
+    public private(set) var progress: StarlightSurveyorsProgress
+    /// The mode (feature 545): in the digest, the snapshot and `==`.
+    public private(set) var mode: StarlightSurveyorsMode
+    /// The tutorial step (feature 545): in the snapshot and `==`, not in the digest.
+    public private(set) var tutorial: StarlightSurveyorsTutorialStep
+    /// The certified plan of the current level as puzzle moves (the certified witness's `solution.moves`: turns, zooms
+    /// and locks, no commit), which the hints follow and the stars count against (feature 545). Derived from the level
+    /// number.
+    public private(set) var certifiedMoves: [StarlightSurveyorsMove]
     /// The level number the seed chose; a reset returns to it. Derived from the seed, so not in the digest or `==`.
     public let openingNumber: Int
-    /// The fresh play of the opening level; a reset returns to it. Derived from the seed, so not in the digest or `==`.
-    private let openingPlay: StarlightSurveyorsPlay
+    /// The opening state; a reset returns to it. Derived from the seed, so not in the digest or `==`.
+    private let opening: Opening
     /// The host quality tier (0 = level-0, the best, … 2, clamped); presentation only — not in the digest, the snapshot
     /// payload or `==`.
     public private(set) var qualityTier: Int = 0
@@ -142,15 +203,55 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     /// The view orbit, clamped (feature 544); presentation only — not in the digest, the snapshot payload or `==`.
     public private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
 
-    /// A state playing `play` of level `levelNumber`, whose reset returns to `openingPlay` of `openingNumber`; the
-    /// constellations stand crystallized when `settled` and the play is won (a restored won play).
-    init(levelNumber: Int, play: StarlightSurveyorsPlay, openingNumber: Int, openingPlay: StarlightSurveyorsPlay,
-         settled: Bool = false) {
+    /// What a reset restores (feature 545).
+    struct Opening: Sendable {
+        /// The fresh play of the opening level.
+        let play: StarlightSurveyorsPlay
+        /// The opening progress: levels 1 … the opening level open, none won.
+        let progress: StarlightSurveyorsProgress
+        /// The opening level's initial tutorial step.
+        let tutorial: StarlightSurveyorsTutorialStep
+        /// The opening level's certified plan as puzzle moves.
+        let certifiedMoves: [StarlightSurveyorsMove]
+    }
+
+    /// A state playing `play` of level `levelNumber` with `progress`, `mode`, `tutorial` and the certified plan
+    /// `certifiedMoves`, whose reset returns to `opening` of `openingNumber`; the constellations stand crystallized
+    /// when `settled` and the play is won (a restored won play).
+    init(levelNumber: Int, play: StarlightSurveyorsPlay, progress: StarlightSurveyorsProgress,
+         mode: StarlightSurveyorsMode, tutorial: StarlightSurveyorsTutorialStep,
+         certifiedMoves: [StarlightSurveyorsMove], openingNumber: Int, opening: Opening, settled: Bool = false) {
         self.levelNumber = levelNumber
         self.play = play
+        self.progress = progress
+        self.mode = mode
+        self.tutorial = tutorial
+        self.certifiedMoves = certifiedMoves
         self.openingNumber = openingNumber
-        self.openingPlay = openingPlay
+        self.opening = opening
         self.crystalSettled = settled && Self.isWon(play)
+    }
+
+    // MARK: Teaching and progression (feature 545)
+
+    /// The certified length of the current level: its certified plan's turns and zooms, locks excluded (3, 4, 5, 6 or
+    /// 7 by band; `StarlightSurveyorsProgress.certifiedLength(_:)`), against which a win's stars are counted.
+    public var certifiedActionCount: Int { StarlightSurveyorsProgress.certifiedLength(certifiedMoves) }
+
+    /// The difficulty band (1 … 5) of the current level: 20 levels per band (`StarlightSurveyorsProgress.band(of:)`).
+    public var band: Int { StarlightSurveyorsProgress.band(of: levelNumber) }
+
+    /// The hint at `level` (1 … 3) for the current play against the certified plan
+    /// (`StarlightSurveyorsHints.hint(level:play:certified:)`); nil when the play is won or not playing (a failed play
+    /// gives the retry advice). Reads only; it may settle up to `StarlightSurveyorsHints.workBound` states, so the
+    /// presenter runs it off the main actor.
+    public func hint(level: Int) -> StarlightSurveyorsHint? {
+        StarlightSurveyorsHints.hint(level: level, play: play, certified: certifiedMoves)
+    }
+
+    /// The explanation of the play's failure (`StarlightSurveyorsFailureExplanation(play:)`); nil unless it failed.
+    public var failureExplanation: StarlightSurveyorsFailureExplanation? {
+        StarlightSurveyorsFailureExplanation(play: play)
     }
 
     /// The level number a seed chooses: `seed % 100 + 1`.
@@ -228,14 +329,46 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         return play
     }
 
+    /// The practice copy of `level` (feature 545): every field kept (id, seed, difficulty, stars, lenses, near, zooms,
+    /// zoom, start, turnable gimbals, checkpoints, tutorial flag), the budget raised to ``practiceBudget`` (24, the
+    /// kernel's maximum). The seed is kept, so a practice trace replays on the copy only.
+    ///
+    /// - Throws: the kernel's refusal of the copy (never for a certified level).
+    public static func practiceLevel(of level: StarlightSurveyorsLevel) throws(StarlightSurveyorsError)
+        -> StarlightSurveyorsLevel {
+        try StarlightSurveyorsLevel(id: level.id, seed: level.seed, difficulty: level.difficulty, stars: level.stars,
+                                    lenses: level.lenses, near: level.near, zooms: level.zooms, zoom: level.zoom,
+                                    start: (x: level.start.x, y: level.start.y, z: level.start.z),
+                                    turnable: level.turnable, checkpoints: level.checkpoints,
+                                    budget: StarlightSurveyorsMode.practice.budget(base: level.budget),
+                                    tutorial: level.tutorial)
+    }
+
+    /// The level a play of `certified` in `mode` uses: the practice copy in practice mode, otherwise the certified
+    /// level.
+    ///
+    /// - Throws: as ``practiceLevel(of:)``.
+    static func playedLevel(of certified: StarlightSurveyorsGeneratedLevel, mode: StarlightSurveyorsMode)
+        throws(StarlightSurveyorsError) -> StarlightSurveyorsLevel {
+        mode == .practice ? try practiceLevel(of: certified.level) : certified.level
+    }
+
     /// The opening state of manifest number `number`: a play begun and past the kernel's tutorial stage, ready to
-    /// accept actions.
+    /// accept actions; campaign mode, levels 1 … `number` open, none won, the tutorial at its first step (feature
+    /// 545).
     ///
     /// - Throws: as ``level(number:)``.
     public static func opening(number: Int) throws(StarlightSurveyorsError) -> StarlightSurveyorsExperienceCore {
-        let play: StarlightSurveyorsPlay = try freshPlay(of: try level(number: number))
-        return StarlightSurveyorsExperienceCore(levelNumber: number, play: play, openingNumber: number,
-                                                openingPlay: play)
+        let certified: StarlightSurveyorsGeneratedLevel = try generated(number: number)
+        let play: StarlightSurveyorsPlay = try freshPlay(of: certified.level)
+        var progress: StarlightSurveyorsProgress = StarlightSurveyorsProgress()
+        progress.open(through: number)
+        let tutorial: StarlightSurveyorsTutorialStep = StarlightSurveyorsTutorialStep.initial(level: number)
+        let moves: [StarlightSurveyorsMove] = certified.solution.moves
+        let opening: Opening = Opening(play: play, progress: progress, tutorial: tutorial, certifiedMoves: moves)
+        return StarlightSurveyorsExperienceCore(levelNumber: number, play: play, progress: progress, mode: .campaign,
+                                                tutorial: tutorial, certifiedMoves: moves, openingNumber: number,
+                                                opening: opening)
     }
 
     // MARK: Crystal fraction and scene snapshots
@@ -330,7 +463,7 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     }
 
     /// The preview, the grabbed ring, the inspection and the orbit back to their defaults (an opening, `level.next`,
-    /// a reset or a restore).
+    /// a level or mode chosen (feature 545), a reset or a restore).
     mutating func resetPresentation() {
         previewed = nil
         grabbed = nil
@@ -368,18 +501,46 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number and the play (not the crystal state, the quality tier, the opening level or the
-    /// presentation state of feature 544).
+    /// Equal states: the level number, the play, the progress, the mode and the tutorial step (feature 545; not the
+    /// crystal state, the quality tier, the opening level or the presentation state of feature 544).
     public static func == (lhs: StarlightSurveyorsExperienceCore, rhs: StarlightSurveyorsExperienceCore) -> Bool {
-        lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play
+        lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play && lhs.progress == rhs.progress
+            && lhs.mode == rhs.mode && lhs.tutorial == rhs.tutorial
     }
 
     // MARK: Contract
 
-    /// Schema 1, no migration steps; a payload that does not decode is refused.
-    public static var migrations: MigrationChain { MigrationChain(currentVersion: schemaVersion) }
+    /// Schema 2 with the step 1 → 2 (``migratedToSchemaTwo(_:)``, feature 545); a payload that does not decode is
+    /// refused.
+    public static var migrations: MigrationChain {
+        MigrationChain(currentVersion: schemaVersion,
+                       steps: [1: { (payload: [String: Any]) throws -> [String: Any] in
+                           try migratedToSchemaTwo(payload)
+                       }])
+    }
 
-    /// The encoder of payloads: sorted keys, unescaped slashes.
+    /// The schema-2 object of a schema-1 object `{"level", "records"}` (feature 545, clarification Q5): no won levels
+    /// with levels 1 … the restored level open, campaign mode, no tutorial key (restore starts the tutorial at its
+    /// first step: `aim` on the tutorial levels 1 … 3, else `done`); the records are kept, so they replay exactly. A
+    /// level outside 1 … 100 is kept as it is, so restore refuses it with
+    /// ``StarlightSurveyorsRestoreRefusal/levelNumber(_:)``.
+    ///
+    /// - Throws: ``StarlightSurveyorsRestoreRefusal/damaged`` when `object` is not a schema-1 object (no whole level
+    ///   number or no record array).
+    public static func migratedToSchemaTwo(_ object: [String: Any]) throws -> [String: Any] {
+        guard let level = object["level"] as? Int, object["records"] is [Any] else {
+            throw StarlightSurveyorsRestoreRefusal.damaged
+        }
+        var progress: StarlightSurveyorsProgress = StarlightSurveyorsProgress()
+        progress.open(through: level)
+        var migrated: [String: Any] = object
+        migrated["progress"] = try JSONSerialization.jsonObject(with: try payloadEncoder().encode(progress))
+        migrated["mode"] = try JSONSerialization.jsonObject(
+            with: try payloadEncoder().encode(StarlightSurveyorsMode.campaign))
+        return migrated
+    }
+
+    /// The encoder of payloads and digested values: sorted keys, unescaped slashes.
     static func payloadEncoder() -> JSONEncoder {
         let encoder: JSONEncoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -396,6 +557,11 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         ExperienceControl(id: "play.undo"),
         ExperienceControl(id: "play.redo"),
         ExperienceControl(id: "level.next"),
+        ExperienceControl(id: "level.select", ranges: [declared(levelNumbers)]),
+        ExperienceControl(id: "mode.daily", ranges: [declared(StarlightSurveyorsProgress.dailyYears), 1...12, 1...31]),
+        ExperienceControl(id: "mode.practice"),
+        ExperienceControl(id: "mode.campaign"),
+        ExperienceControl(id: "tutorial.dismiss"),
     ]
 
     /// `range` as the `Double` range a control declares.
@@ -403,8 +569,9 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The eight controls with their declared ranges (see the file header); `checkpoint.lock`, `checkpoint.unlock`,
-    /// `alignment.commit`, `play.undo`, `play.redo` and `level.next` take no values.
+    /// The thirteen controls with their declared ranges (see the file header); `checkpoint.lock`,
+    /// `checkpoint.unlock`, `alignment.commit`, `play.undo`, `play.redo`, `level.next`, `mode.practice`,
+    /// `mode.campaign` and `tutorial.dismiss` take no values.
     public static var controls: [ExperienceControl] { declaredControls }
 
     /// The opening state of level `seed % 100 + 1`, in stage `playing`; no clock is read.
@@ -471,20 +638,43 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         do throws(StarlightSurveyorsError) {
             if let kernel = Self.kernelAction(action.control, values) {
                 try play.apply(kernel, expecting: play.fingerprint)
+                // Feature 545: a turn, zoom or lock advances the tutorial, the commit ends it and may record a win;
+                // unlock never moves it.
+                advanceTutorial(afterAction: StarlightSurveyorsTutorialStep.advances(kernel))
+                if case .commit = kernel { recordIfWon() }
             } else {
                 switch action.control {
                 case "play.undo":
+                    // An undo always lands before the end of the level, so the tutorial never moves.
                     try play.undo()
                 case "play.redo":
                     try play.redo()
-                default:   // level.next: the next certified level, 100 wraps to 1.
-                    let next: Int = levelNumber < Self.levelNumbers.upperBound
-                        ? levelNumber + 1 : Self.levelNumbers.lowerBound
-                    let fresh: StarlightSurveyorsPlay = try Self.freshPlay(of: try Self.level(number: next))
-                    levelNumber = next
-                    play = fresh
-                    // Feature 544: a new level opens with the presentation state at its defaults.
-                    resetPresentation()
+                    advanceTutorial(afterAction: false)
+                    recordIfWon()
+                case "level.next":
+                    // The next open level in campaign mode; no wrap from 100 to 1 (feature 545).
+                    guard let next = progress.nextOpen(after: levelNumber) else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.locked))
+                    }
+                    try open(number: next, mode: .campaign)
+                case "level.select":
+                    guard progress.isOpen(values[0]) else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.locked))
+                    }
+                    try open(number: values[0], mode: .campaign)
+                case "mode.daily":
+                    guard let daily = StarlightSurveyorsProgress.dailyLevel(year: values[0], month: values[1],
+                                                                            day: values[2]) else {
+                        return .rejected(.rule(code: StarlightSurveyorsExperienceRule.date))
+                    }
+                    try open(number: daily, mode: .daily(level: daily))
+                case "mode.practice":
+                    try open(number: levelNumber, mode: .practice)
+                case "mode.campaign":
+                    try open(number: progress.isOpen(levelNumber) ? levelNumber : progress.frontier, mode: .campaign)
+                default:   // tutorial.dismiss: the play, the crystal state and the presentation state do not change.
+                    tutorial = tutorial.dismissed()
+                    return .accepted
                 }
             }
         } catch {
@@ -504,11 +694,53 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         return Int(value)
     }
 
-    /// Back to the opening state the seed chose, with the crystal state cleared and the presentation state at its
+    /// Advances the tutorial step after an accepted turn, zoom, lock, unlock, commit or redo
+    /// (`StarlightSurveyorsTutorialStep.advanced(afterAction:locksThisOpening:ended:)`): `afterAction` for a turn, zoom
+    /// or lock, the lock records of this opening (`StarlightSurveyorsTutorialStep.locksThisOpening`, undone ones
+    /// included), ended when the play is won or failed (after a commit, or a redo that commits again). Never back.
+    private mutating func advanceTutorial(afterAction: Bool) {
+        guard tutorial != .done else { return }
+        let ended: Bool = play.stage == .won || play.stage == .failed
+        tutorial = tutorial.advanced(afterAction: afterAction,
+                                     locksThisOpening: StarlightSurveyorsTutorialStep.locksThisOpening(play),
+                                     ended: ended)
+    }
+
+    /// A fresh play of manifest number `number` in `mode` (the practice copy in practice mode) with the level's first
+    /// tutorial step, its certified plan and the presentation state at its defaults (feature 544); the records of the
+    /// level left are dropped. The crystal state is cleared by the caller (`apply(_:)`, as for every accepted action).
+    /// Changes nothing when the kernel refuses.
+    private mutating func open(number: Int, mode: StarlightSurveyorsMode) throws(StarlightSurveyorsError) {
+        let certified: StarlightSurveyorsGeneratedLevel = try Self.generated(number: number)
+        let fresh: StarlightSurveyorsPlay = try Self.freshPlay(of: try Self.playedLevel(of: certified, mode: mode))
+        levelNumber = number
+        play = fresh
+        self.mode = mode
+        certifiedMoves = certified.solution.moves
+        tutorial = StarlightSurveyorsTutorialStep.initial(level: number)
+        resetPresentation()
+    }
+
+    /// After an accepted action that won the play: records the turns and zooms spent
+    /// (`StarlightSurveyorsProgress.actionsSpent(_:)`) against the certified length in the current mode (campaign opens
+    /// the next level; daily records the best result and stars and opens nothing; practice records nothing). A won play
+    /// is final, so a win is recorded once.
+    private mutating func recordIfWon() {
+        guard play.stage == .won else { return }
+        progress.record(level: levelNumber, actionsSpent: StarlightSurveyorsProgress.actionsSpent(play),
+                        certified: certifiedActionCount, mode: mode)
+    }
+
+    /// Back to the opening state the seed chose (levels 1 … the opening level open, none won, campaign mode, the
+    /// tutorial at its first step; feature 545), with the crystal state cleared and the presentation state at its
     /// defaults (feature 544); the quality tier, which is not state, is kept.
     public mutating func reset() {
         levelNumber = openingNumber
-        play = openingPlay
+        play = opening.play
+        progress = opening.progress
+        mode = .campaign
+        tutorial = opening.tutorial
+        certifiedMoves = opening.certifiedMoves
         committedAt = nil
         crystalSettled = false
         resetPresentation()
@@ -523,36 +755,51 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         }
     }
 
-    /// "r02-g25.starlight-surveyors.v1", then the level number and the play's fingerprint (actions spent, failure,
-    /// level, locks, pose, stage); never the crystal fraction, the quality tier or a time.
+    /// "r02-g25.starlight-surveyors.v2", then the level number, the play's fingerprint (actions spent, failure, level,
+    /// locks, pose, stage), the progress and the mode (their sorted JSON; feature 545); never the tutorial step, the
+    /// crystal fraction, the presentation state, the quality tier or a time.
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
         builder.add(Self.digestDomain)
         builder.add(levelNumber)
-        // The play's fingerprint and not its record history, so undo restores the earlier digest exactly.
+        // The play's fingerprint and not its record history, so undo restores the earlier digest exactly; never the
+        // tutorial step.
         builder.add(play.fingerprint)
+        let encoder: JSONEncoder = Self.payloadEncoder()
+        builder.add(String(decoding: (try? encoder.encode(progress)) ?? Data(), as: UTF8.self))
+        builder.add(String(decoding: (try? encoder.encode(mode)) ?? Data(), as: UTF8.self))
     }
 
     // MARK: Snapshot
 
-    /// The payload's JSON form (schema 1).
+    /// The payload's JSON form (schema 2, feature 545); `tutorial` is absent in a migrated schema-1 payload.
     private struct Payload: Codable {
         /// The level number.
         var level: Int
+        /// The mode.
+        var mode: StarlightSurveyorsMode
+        /// The progress.
+        var progress: StarlightSurveyorsProgress
         /// The play's records.
         var records: [StarlightSurveyorsRecord]
+        /// The tutorial step; nil in a migrated schema-1 payload.
+        var tutorial: StarlightSurveyorsTutorialStep?
     }
 
-    /// The JSON object `{"level", "records"}` with sorted keys and unescaped slashes.
+    /// The JSON object `{"level", "mode", "progress", "records", "tutorial"}` with sorted keys and unescaped slashes.
     public func snapshotPayload() throws -> Data {
-        try Self.payloadEncoder().encode(Payload(level: levelNumber, records: play.records))
+        try Self.payloadEncoder().encode(Payload(level: levelNumber, mode: mode, progress: progress,
+                                                 records: play.records, tutorial: tutorial))
     }
 
-    /// The core of `payload` (schema 1): the records replayed on a fresh play of the saved level, the constellations
-    /// standing crystallized when the play is won (f = 1) and dark otherwise, the presentation state at its defaults
-    /// (feature 544); a reset returns to the opening state `seed` chooses.
+    /// The core of `payload` (schema 2): the records replayed on a fresh play of the saved level (the practice copy in
+    /// practice mode) with the saved progress, mode and tutorial step (the level's first step when absent), the
+    /// constellations standing crystallized when the play is won (f = 1) and dark otherwise, the presentation state at
+    /// its defaults (feature 544); a reset returns to the opening state `seed` chooses.
     ///
-    /// - Throws: ``StarlightSurveyorsRestoreRefusal`` for a damaged payload, a level number outside 1 … 100 or a level
-    ///   or trace the kernel refuses.
+    /// - Throws: ``StarlightSurveyorsRestoreRefusal`` for a damaged payload (invalid progress — a frontier or a won
+    ///   level outside 1 … 100, a won level listed twice, stars outside 1 … 3, a count below 1 —, an unknown mode or
+    ///   tutorial step, or a daily mode naming another level among them), a level number outside 1 … 100 or a level or
+    ///   trace the kernel refuses.
     public static func restore(payload: Data, seed: UInt64) throws -> StarlightSurveyorsExperienceCore {
         guard let decoded = try? JSONDecoder().decode(Payload.self, from: payload) else {
             throw StarlightSurveyorsRestoreRefusal.damaged
@@ -560,14 +807,22 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         guard levelNumbers.contains(decoded.level) else {
             throw StarlightSurveyorsRestoreRefusal.levelNumber(decoded.level)
         }
+        guard decoded.mode.isValid else { throw StarlightSurveyorsRestoreRefusal.damaged }
+        if case .daily(let daily) = decoded.mode, daily != decoded.level {
+            throw StarlightSurveyorsRestoreRefusal.damaged
+        }
         do throws(StarlightSurveyorsError) {
-            let level: StarlightSurveyorsLevel = try level(number: decoded.level)
-            let play: StarlightSurveyorsPlay = try StarlightSurveyorsPlay.replay(level: level,
-                                                                                records: decoded.records)
+            let certified: StarlightSurveyorsGeneratedLevel = try generated(number: decoded.level)
+            let play: StarlightSurveyorsPlay = try StarlightSurveyorsPlay.replay(
+                level: try playedLevel(of: certified, mode: decoded.mode), records: decoded.records)
+            let tutorial: StarlightSurveyorsTutorialStep = decoded.tutorial
+                ?? StarlightSurveyorsTutorialStep.initial(level: decoded.level)
             let openingCore: StarlightSurveyorsExperienceCore = try opening(number: levelNumber(forSeed: seed))
-            return StarlightSurveyorsExperienceCore(levelNumber: decoded.level, play: play,
+            return StarlightSurveyorsExperienceCore(levelNumber: decoded.level, play: play, progress: decoded.progress,
+                                                    mode: decoded.mode, tutorial: tutorial,
+                                                    certifiedMoves: certified.solution.moves,
                                                     openingNumber: openingCore.openingNumber,
-                                                    openingPlay: openingCore.openingPlay, settled: true)
+                                                    opening: openingCore.opening, settled: true)
         } catch {
             throw StarlightSurveyorsRestoreRefusal.kernel(error)
         }

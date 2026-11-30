@@ -8,7 +8,9 @@
 // scene (`motion` 0) and Reduce Flashing caps the glow; the presenter declares its two frame probes (the upper backdrop
 // corners) once a frame was drawn; the feature's seed 2_543 opens level 44; the panel shows Turn buttons for the
 // level's turnable gimbals only and the text line in the kernel's words; and a refused action is named in words with
-// or without the engine's `action.rule.` prefix. iOS only, as the target.
+// or without the engine's `action.rule.` prefix. iOS only, as the target. Feature 545 (R02-G25-05) T-R02G2505-004
+// (clarification Q5): thirteen declared actions (`level.select`, `mode.daily`, `mode.practice`, `mode.campaign`,
+// `tutorial.dismiss` added), schema 2 and digest v2, and the tutorial line is the Core's step text.
 #if os(iOS)
 @testable import StarlightSurveyorsCore
 @testable import StarlightSurveyorsExperience
@@ -26,12 +28,13 @@ import VisualCoreExperienceHost
         #expect(StarlightSurveyorsExperienceCore.experienceID == "r02-g25.starlight-surveyors")
     }
 
-    /// The registration's content facts: 100 certified levels, schema 1, three tiers, the five-colour palette.
+    /// The registration's content facts: 100 certified levels, schema 2 (feature 545), three tiers, the five-colour
+    /// palette.
     @Test func theRegistrationFactsHold() {
         #expect(StarlightSurveyorsExperienceCore.levelNumbers == 1...100)
         #expect(StarlightSurveyorsExperienceCore.certifiedCandidates.count == 100)
-        #expect(StarlightSurveyorsExperienceCore.schemaVersion == 1)
-        #expect(StarlightSurveyorsExperienceCore.digestDomain == "r02-g25.starlight-surveyors.v1")
+        #expect(StarlightSurveyorsExperienceCore.schemaVersion == 2)
+        #expect(StarlightSurveyorsExperienceCore.digestDomain == "r02-g25.starlight-surveyors.v2")
         var names: [String] = []
         for level in StarlightSurveyorsExperienceCore.qualityProfile.levels { names.append(level.name) }
         #expect(names == ["level-0", "level-1", "level-2"])
@@ -45,7 +48,8 @@ import VisualCoreExperienceHost
         for control in StarlightSurveyorsExperienceCore.controls { ids.append(control.id) }
         #expect(ids == StarlightSurveyorsExperienceCore.actionIDs)
         #expect(ids == ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock", "alignment.commit",
-                        "play.undo", "play.redo", "level.next"])
+                        "play.undo", "play.redo", "level.next", "level.select", "mode.daily", "mode.practice",
+                        "mode.campaign", "tutorial.dismiss"])
         #expect(StarlightSurveyorsExperienceCore.axisRange == 0...2)
         #expect(StarlightSurveyorsExperienceCore.stepRange == -1...1)
     }
@@ -155,7 +159,8 @@ import VisualCoreExperienceHost
         #expect(mirror.status == "Ready")
         #expect(!mirror.textLine.isEmpty)
         #expect(mirror.textLine == StarlightSurveyorsMirror.lineText(core.play))
-        #expect(mirror.tutorialText == (core.play.level.tutorial ? StarlightSurveyorsPresenter.tutorial : nil))
+        // Feature 545: the tutorial line is the Core's step text (none once the step is done; level 44 has none).
+        #expect(mirror.tutorialText == (core.tutorial == .done ? nil : core.tutorial.text))
         #expect(shell.presenter.lastSnapshot?.levelNumber == 44)
     }
 

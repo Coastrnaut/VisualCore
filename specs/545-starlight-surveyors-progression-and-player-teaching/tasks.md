@@ -92,7 +92,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 
 ## Phase 4: Adapter, scenarios, presenter
 
-- [ ] T-R02G2505-004 [US4] Edit
+- [X] T-R02G2505-004 [US4] Edit — Verified 2026-11-29: 2026-11-29: host-4 exit=0 (.autonomy/migration/checks/R02-G25-05.host-4.json; 235 tests in the StarlightSurveyors filter)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/StarlightSurveyorsExperienceCore.swift` (controls
   appended in this order `level.select [1 … 100]`, `mode.daily [1 … 9999, 1 … 12, 1 … 31]`, `mode.practice`,
   `mode.campaign`, `tutorial.dismiss` (8 → 13); `StarlightSurveyorsExperienceRule.locked` `"r02-g25.locked"`, `.date`

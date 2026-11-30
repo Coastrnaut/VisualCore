@@ -14,7 +14,8 @@
 // finite and within feature 543's mesh budgets on the extreme level at every tier and orbit corner; feature 543's
 // meshes unchanged at the authored view without preview, grab and inspection. Host-run (`swift test`); explicit
 // types, plain loops (CI type-check rule); no wall-clock assertion. Modelled on `CrystalQuarryViewOrbitTests`
-// (feature 534).
+// (feature 534). Feature 545 (R02-G25-05) T-R02G2505-004 (research R11): `level.next` needs the next level open, so the
+// presentation test first wins the opening level's certified plan and the commit (an unwon level opens nothing).
 import Foundation
 @testable import StarlightSurveyorsCore
 import Testing
@@ -389,7 +390,14 @@ private func orbitDigest(of core: StarlightSurveyorsExperienceCore) throws -> St
         var reset: Core = busy
         reset.reset()
         #expect(reset.previewed == nil && reset.grabbed == nil && reset.inspected == nil && reset.orbit == .authored)
+        // Feature 545: `level.next` needs level 2 open, so level 1 is first won (its certified plan and the commit);
+        // the accepted actions keep the grabbed ring, the inspection and the orbit, and the preview is shown again.
         var next: Core = busy
+        for action in Core.certifiedActions(1) + [.commit] { #expect(Self.applied(&next, action)) }
+        #expect(next.play.stage == .won && next.progress.isOpen(2))
+        next.setPreview([first])
+        #expect(next.previewed != nil && next.grabbed == .z && next.inspected == .star(0))
+        #expect(next.orbit == Orbit.corners[3])
         #expect(next.apply(ExperienceAction(control: "level.next", values: [], step: 0)).isAccepted)
         #expect(next.levelNumber == 2)
         #expect(next.previewed == nil && next.grabbed == nil && next.inspected == nil && next.orbit == .authored)

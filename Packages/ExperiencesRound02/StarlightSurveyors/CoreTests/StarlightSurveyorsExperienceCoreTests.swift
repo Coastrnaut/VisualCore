@@ -16,6 +16,9 @@
 // (`UPDATE_SCENARIO_MANIFEST=1` rewrites it) and its digests, results and outcomes equal to what `ExperienceEngine`
 // gives, every acceptance row ending in the state of its command. Host-run (`swift test`); explicit types, plain loops
 // (CI type-check rule); no wall-clock assertion. Modelled on `CrystalQuarryExperienceCoreTests` (feature 533).
+// Feature 545 (R02-G25-05) T-R02G2505-004 (clarification Q5): schema 2 `{level, mode, progress, records, tutorial}` and
+// digest v2, thirteen controls, `level.next` to the next open level (no wrap; `r02-g25.locked` when none); the
+// progression itself is tested in `StarlightSurveyorsProgressionCoreTests`.
 import Foundation
 @testable import StarlightSurveyorsCore
 import Testing
@@ -88,14 +91,15 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
         return core
     }
 
-    @Test func theEightControlsAreDeclaredWithTheirRanges() {
+    @Test func theThirteenControlsAreDeclaredWithTheirRanges() {
         var ids: [String] = []
         for control in Core.controls { ids.append(control.id) }
-        #expect(ids == Core.actionIDs && ids.count == 8)
+        #expect(ids == Core.actionIDs && ids.count == 13)
         #expect(ids == ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock", "alignment.commit",
-                        "play.undo", "play.redo", "level.next"])
-        #expect(Core.experienceID == "r02-g25.starlight-surveyors" && Core.schemaVersion == 1)
-        #expect(Core.digestDomain == "r02-g25.starlight-surveyors.v1")
+                        "play.undo", "play.redo", "level.next", "level.select", "mode.daily", "mode.practice",
+                        "mode.campaign", "tutorial.dismiss"])
+        #expect(Core.experienceID == "r02-g25.starlight-surveyors" && Core.schemaVersion == 2)
+        #expect(Core.digestDomain == "r02-g25.starlight-surveyors.v2")
         #expect(StarlightSurveyorsExperienceRule.notWhole == "r02-g25.not-whole")
         #expect(StarlightSurveyorsExperienceRule.step == "r02-g25.step")
         #expect(Core.axisRange == 0...2 && Core.stepRange == -1...1 && Core.crystalSeconds == 0.5)
@@ -105,6 +109,10 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
                 #expect(control.ranges == [0...2, -1...1], "\(control.id)")
             case "zoom.step":
                 #expect(control.ranges == [-1...1], "\(control.id)")
+            case "level.select":
+                #expect(control.ranges == [1...100], "\(control.id)")
+            case "mode.daily":
+                #expect(control.ranges == [1...9999, 1...12, 1...31], "\(control.id)")
             default:
                 #expect(control.ranges.isEmpty, "\(control.id)")
             }
@@ -201,12 +209,11 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
         #expect(planned.play.report.wins && planned.outcome == nil)
         let won: Core = Self.accepted(planned, "alignment.commit")
         #expect(won.play.stage == .won && won.outcome?.code == Core.wonCode && won.play.actionsSpent == 3)
-        // The next level, a fresh play; 100 wraps to 1.
+        // The next level (opened by the campaign win), a fresh play; since feature 545 no wrap from 100 to 1.
         let next: Core = Self.accepted(won, "level.next")
         #expect(next.levelNumber == 2 && next.play.actionsSpent == 0 && next.play.stage == .playing)
         #expect(next.outcome == nil && next.play.locks.isEmpty && next.play.pose == next.play.level.start)
-        let last: Core = Self.accepted(try Self.core(100), "level.next")
-        #expect(last.levelNumber == 1 && last.play == opening.play)
+        #expect(try Self.code(try Self.core(100), "level.next") == "action.rule.r02-g25.locked")
         // A reset returns to the opening.
         var reset: Core = next
         reset.reset()
@@ -508,6 +515,10 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
         }
     }
 
+    /// The fields of a schema-2 payload after its level number: campaign mode, level 1 open, no records (feature 545).
+    static let restOfPayload: String = ",\"mode\":{\"mode\":\"campaign\"},"
+        + "\"progress\":{\"frontier\":1,\"solved\":[]},\"records\":[]}"
+
     @Test func theSnapshotRoundTripsAndDamagedPayloadsAreRefused() throws {
         let opening: Core = try Self.core(1)
         var core: Core = Self.accepted(opening, "gimbal.turn", [0, 1])
@@ -516,7 +527,7 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
         core = Self.accepted(core, "zoom.step", [-1])
         let payload: Data = try core.snapshotPayload()
         let object: [String: Any] = try #require(try JSONSerialization.jsonObject(with: payload) as? [String: Any])
-        #expect(Set(object.keys) == ["level", "records"])
+        #expect(Set(object.keys) == ["level", "mode", "progress", "records", "tutorial"])
         let restored: Core = try Core.restore(payload: payload, seed: Self.seed)
         let restoredDigest: String = try digest(of: restored)
         let savedDigest: String = try digest(of: core)
@@ -534,10 +545,10 @@ private let builtManifest: ScenarioManifest = StarlightSurveyorsExperienceCore.m
             _ = try Core.restore(payload: Data("not json".utf8), seed: 0)
         }
         #expect(throws: StarlightSurveyorsRestoreRefusal.levelNumber(0)) {
-            _ = try Core.restore(payload: Data("{\"level\":0,\"records\":[]}".utf8), seed: 0)
+            _ = try Core.restore(payload: Data(("{\"level\":0" + Self.restOfPayload).utf8), seed: 0)
         }
         #expect(throws: StarlightSurveyorsRestoreRefusal.levelNumber(101)) {
-            _ = try Core.restore(payload: Data("{\"level\":101,\"records\":[]}".utf8), seed: 0)
+            _ = try Core.restore(payload: Data(("{\"level\":101" + Self.restOfPayload).utf8), seed: 0)
         }
         var moved: [String: Any] = object
         moved["level"] = 2
