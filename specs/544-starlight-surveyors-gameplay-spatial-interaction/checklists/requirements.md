@@ -33,6 +33,7 @@
 
 - The adapter's control names in Assumptions and the kernel's description functions named in FR-R02G2504-005 are the
   experience's public contract, kept as in feature 534's spec.
-- The dial-like sweep of a grabbed ring (15° per 5° step), the pinch factor and two-finger arbitration band, the
-  picking order, the pip lock and unlock targets and the multi-step accepted-prefix rule are informed choices recorded
-  under Assumptions; `/speckit-clarify` may refine them.
+- The dial-like sweep of a grabbed ring (15° per 5° step, counter-clockwise +1 as the drawn outer ring turns, the
+  24-point dead zone, steps up to the first refusal), the pinch factor, two-finger arbitration and third finger, the
+  picking order over sprites, pips, dial, lenses, plate, bezel and rings, the pip lock and unlock targets, the stage
+  reasons, the orbit refit and the test seed are settled in `/speckit-clarify` (session 2026-11-29).
