@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-30 (R02-G25-08: Starlight Surveyors visual golden and solver regression).
+Last updated: 2026-11-30 (R02-G25-09: Starlight Surveyors in-app integration).
 
 ## 1. What is tested, and where
 
@@ -1044,6 +1044,12 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   (64 tests, 13 accessibility tests: level 1 won through accessibility operations with every step announced, feedback
   logs equal the plan, equal logs at every tier and in the fallback). Lesson: the unlit fallback had no won look of its
   own, so the fade had nothing to drive there; it now mirrors the shader's won lift, blended by the eased won level.
+- **Starlight Surveyors in-app integration** (R02-G25-09, 2026-11-30). Host: schema examples (8; the
+  `StarlightSurveyors` filter now runs 341 tests in 27 suites). Simulator: identifier tests (6; 85 tests in the suite).
+  App: `STSPlayUITests` (2) and `STSReplayUITests` (1) in the serial chunk `h4` (`python3 scripts/release_check.py
+  --only app-build-for-testing-ios27 app-ui-ios27-h4`; 3 tests 327 s), four app unit tests (179 in all). Lesson: the
+  three drafting agents worked in separate copies against the written contract (the examples, the `STS` pins), so the
+  app unit tests compiled against files another agent was still writing and passed on the first app run.
 - **Starlight Surveyors visual golden and solver regression** (R02-G25-08, 2026-11-30). Host:
   `StarlightSurveyorsRegressionSolverTests` (18: 100 levels in 10 groups, 48 of 48 alterations named) and
   `StarlightSurveyorsRegressionGoldenTests` (13: the 17 descriptions against the pinned `golden-frames.json`); CI step

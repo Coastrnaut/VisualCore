@@ -1198,4 +1198,6 @@ Reduce Flashing, and code-synthesised sound. Feature 547 (R02-G25-07) adds persi
 with migrations, verified winning traces reconciled on restore, a saved sound choice and step-by-step replay. Feature 548 (R02-G25-08)
 adds the visual golden and solver regression: 17 pinned golden frame descriptions, a solver regression over all 100
 levels with sixteen named alterations, a memory test and the regression command.
+Feature 549 (R02-G25-09) adds the in-app integration: 57 pinned panel identifiers, the `STS` interface tests (chunk
+`h4`), the registered schema-1 and schema-2 examples and the app unit tests.
 See [docs/architecture/starlight-surveyors.md](../../docs/architecture/starlight-surveyors.md).

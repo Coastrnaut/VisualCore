@@ -176,3 +176,27 @@ player locks.
   reference points; a memory test runs 12 open-draw-warn-close cycles within 16 MB when run alone.
 - **Command and CI.** `scripts/starlight_surveyors_regression.py` (`--dry-run`, `--skip-simulator`) runs the host and
   simulator parts; CI runs the host part as "Starlight Surveyors regression (host)".
+
+## In-app integration (feature 549, R02-G25-09)
+
+- **Identifiers.** Every panel element has an identifier `experience.r02-g25.starlight-surveyors.<name>`. The 57 names
+  are pinned in `StarlightSurveyorsControls.identifierNames`: 44 written once as literals (the level description's
+  `target` among them), `failure` twice on the failure line and the explanation, never shown together, and 12 gimbal
+  names from four templates over x, y and z.
+- **Interface tests.** `STSPlayUITests` opens the candidate in the one app and wins level 1 through the panel alone:
+  the tutorial dismissed, Turn X + to 240°, Turn Z - to 275°, Zoom - to 2×, then Lock and Commit, with actions left
+  9 → 8 → 7 → 6. It then checks:
+  - "Won" and "Best: 3 of 3 stars";
+  - level 2 open;
+  - the progress kept over a relaunch.
+
+  `STSReplayUITests` replays the solved level step by step to "Step 5 of 5" and stops back to the campaign. Both run in
+  the serial release-check chunk `h4`.
+- **Stored examples.** Both are registered with the app, which restores them into schema 3:
+  - `schemaOneExample()`: level 1 after one turn of gimbal x down (47 → 46 steps, 1 of 9 actions spent);
+  - `schemaTwoExample()`: level 1 solved with 4 actions and 2 stars, no trace (kept unverified), frontier 2.
+
+  App unit tests also open the candidate through the registry and engine, win level 1 by its certified plan, compare
+  the `STS` pins with the Core and confirm it is not available without the testing argument.
+- **Builds.** The app compiles in debug and release for the simulator with the game linked. The release symbol check
+  confirms the test-only golden source and scenarios are absent. The solver regression passes for 100 of 100 levels.

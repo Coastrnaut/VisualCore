@@ -101,7 +101,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R02G2509-008 Docs: `docs/architecture/starlight-surveyors.md` (in-app integration, the stored examples, the
+- [X] T-R02G2509-008 Docs: `docs/architecture/starlight-surveyors.md` (in-app integration, the stored examples, the — Verified 2026-11-30: Verified 2026-11-30: docs updated (architecture in-app integration, package README, automatedtesting.md); run-checks round02-host-1, -2, -3c, -3e, -3f exit=0
   identifiers, chunk `h4`), `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the `STS` tests, chunk
   `h4`, the identifier test); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the chunks of T-R02G2509-001)
 - [ ] T-R02G2509-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
