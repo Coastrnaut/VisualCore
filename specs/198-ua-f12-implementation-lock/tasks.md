@@ -108,7 +108,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 - [X] T-U12-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py` (the three new test — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/script-tests-r2 exit=0 (965 tests, run alone; the three lock test files collected); the first run failed GovernanceTests (lock_manifest not in the standard-library tool list), fixed by adding lock_manifest to TOOLS
   files collected; no run-check or tick meanwhile) (SC-U12-005, SC-U12-006, SC-U12-007, SC-U12-008).
-- [ ] T-U12-017 Docs: Auto-Creator.md sections 22.4 and 22.5 "As built by UA-F12" (in place, the lock commands,
+- [X] T-U12-017 Docs: Auto-Creator.md sections 22.4 and 22.5 "As built by UA-F12" (in place, the lock commands, — Verified 2026-11-30: Verified 2026-11-30: Auto-Creator.md sections 22.4 and 22.5 as built by UA-F12 (lock commands, pieces, derived root, manifests, ledger rule, staleness, re-lock), docs/verification/README.md (the locks and the re-lock), docs/automatedtesting.md (lock run row and lessons); run-checks UA-F12/docs (validate_autocreator) and docs-dossiers (validate_docs) exit=0
   manifests, staleness paths and the re-lock), `docs/verification/README.md`, `docs/automatedtesting.md`; `--name
   docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
 - [ ] T-U12-018 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name

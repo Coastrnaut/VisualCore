@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-30 (R02-G25-10: Starlight Surveyors device rows).
+Last updated: 2026-11-30 (UA-F12: the lock run, manifests and ledger rule).
 
 ## 1. What is tested, and where
 
@@ -17,6 +17,7 @@ Last updated: 2026-11-30 (R02-G25-10: Starlight Surveyors device rows).
 | Experience tests | The adapter core, scenario manifest, presenter (real frames read back on the simulator), controls and session | `Packages/Experiences*/<Experience>/ExperienceTests` (XCTest and Swift Testing) | the same command with `<Experience>ExperienceTests` |
 | App unit and UI tests | The one app: registry, catalog, store, launch, per-experience UI flows | `Apps/VisualCore/Tests/Unit`, `Apps/VisualCore/Tests/UI` | `scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27 [app-ui-ios27-<chunk>]` (wraps `scripts/xcodebuild_app.py`) |
 | Verification runner | Every experience's scenario manifest played in the real app: launch, input, completion, rejection, save/restore, reset, suspend/resume, teardown/re-entry, cancelled preparation, fixtures | `docs/verification/<id>/summary-<runtime>.json` (results) | `scripts/verify_experiences.py --only <id> --runtime 27 [26]` |
+| Lock run (UA-F12) | One commit rebuilt from nothing: every piece of a lock set (host, package, rendering, app build, scenario halves, app unit, UI chunks, audits, release) rerun fresh, each under 540 s | `docs/verification/lock-*.json`, `implementation-lock-100.json` (manifests, schema 1) | `scripts/verify_experiences.py --lock <set> --plan / --piece <name> / --next / --manifest` |
 | Repository checks | Steering documents, docs, contracts, packages, public API, licences, privacy, release copy | `scripts/` | `validate_autocreator.py`, `validate_docs.py`, `check_app_contract.py`, `check_experience_packages.py`, `check_public_api.py`, `check_documented_api.py --sources <dir>`, `test_scripts.py` |
 | ProjectM reference regression | The seven-step reference regression of the pinned submodule | `External/projectm-ios` (read-only) | in two chunks, only at X gates |
 
@@ -108,6 +109,18 @@ At an X gate add: the full package test, the VisualCore host suites, the runner 
 other: the runner holds a lock), the experience's UI chunk and the reference regression in two chunks.
 
 ## 5. Lessons learned
+
+### The lock run (UA-F12, 2026-11-30)
+
+- **Measure a piece before trusting its limit.** One runtime's whole Starlight Surveyors scenario set took 590 s with
+  a cold app build (timed out) and 538.8 s warm. The lock now builds the app once (`app-build`, 77 s) and runs each
+  runtime's set in two halves (342 s and 231 s at most), so every piece keeps a margin under 540 s.
+- **A rerun needs fresh result-bundle paths.** `xcodebuild` refuses an existing `-resultBundlePath` (exit 64 in under
+  a second); `prepare` deletes the lock's old bundles and each test piece removes its own before running.
+- **Scenario pieces write tracked summaries.** `prepare` then refuses the dirty tree; commit the summaries (real
+  results) before the next run. Run-check names are single-use: reruns take a new name (`-r2`, `-r3`, …).
+- **No e-mail-shaped strings in fixtures.** The pre-push scan reads every outgoing commit; use `"t@t"` for a fixture
+  repository's identity, and scan before committing agent files.
 
 ### Rendering and GPU objects
 

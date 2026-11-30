@@ -5451,6 +5451,25 @@ performance build; the shipping Release build has no automation code or symbols 
 Allowed before the lock: host tests, package tests, shader compilation, headless CPU fixtures, simulator
 screenshots and UI tests, and compile checks against the device SDK. A lock is never granted on file counts.
 
+As built by UA-F12:
+- `python3 scripts/verify_experiences.py --lock free|premium|all` with `--plan`, `--dry-run`, `--piece <name>`,
+  `--next` and `--manifest`. A run is a list of pieces, each one command under 540 s, each run by the lead as a
+  run-check of its lock gate: `prepare` (refuses a dirty tree, a submodule off its pin or a missing 27.x or 26.5
+  runtime; deletes `Build/DerivedData/lock-<set>`, `.autonomy/verify/lock-<set>` and the lock's old result bundles;
+  records commit and tree), `host-visualcore`, `rendering-27`, `rendering-26`, `app-build`, per experience `host`,
+  `package-27`, `package-26` and its scenario set without endurance in two halves per runtime (`scenarios-27a`,
+  `-27b`, `-26a`, `-26b`), `app-unit`, one `ui-<chunk>` per release-check UI chunk, `audits` and `release`. The free
+  set has 365 pieces. A piece counts only at the prepared commit and tree; a new commit means `prepare` again.
+- Every build of a lock piece uses `VISUALCORE_DERIVED_ROOT=Build/DerivedData/lock-<set>`, read by
+  `xcodebuild_package.py`, `xcodebuild_app.py` and the driver, so the X-gate build products are never reused.
+  Scenario pieces run `--fresh` with the lock's own state file. A test piece fails on a failed or skipped mandatory
+  test or zero tests; simulator-capability skips are listed as platform limits.
+- `scripts/lock_manifest.py` plans the pieces and writes and validates the manifests `docs/verification/lock-free-50.json`,
+  `lock-premium-50.json` and `implementation-lock-100.json` (schema 1; `--validate <manifest> --gate <gate>`).
+- `scripts/migration_ledger.py record` accepts a lock gate only from a manifest that validates for that gate at the
+  sealed revision; `validate` re-checks recorded locks and reports a stale one; `guard-device` and every device gate
+  refuse a missing or stale `ImplementationLock-100`. The procedure is in `docs/verification/README.md`.
+
 ### 22.5 After the lock
 
 Any change of tracked app or framework source after the lock invalidates it. The repair path is: fix, rerun the
@@ -5460,6 +5479,11 @@ its own evidence file.
 
 The same holds before the lock: after a change of a shared framework module, the experiences that depend on it are
 verified again before their next gate, and the new revision is recorded with `--reverify`.
+
+As built by UA-F12: a lock is stale when the tree of `Apps`, `Packages`, `Catalog`, `Configs` or `project.yml`, or
+the commit of `External/projectm-ios` or `Vendor/angle`, differs at HEAD from the manifest; documents,
+specifications, ledgers, evidence and `scripts/` do not make it stale. The re-lock runs from `prepare` again, writes
+a new manifest, and seals and records with `--reverify`; earlier evidence revisions stay.
 
 ### 22.6 Pending hardware verification
 
