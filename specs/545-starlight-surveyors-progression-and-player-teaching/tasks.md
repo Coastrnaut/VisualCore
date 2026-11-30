@@ -159,7 +159,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
   app-unit-ios27`, as at R02-G24-05, because the snapshot schema changes)
 - [X] T-R02G2505-008 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-29: 2026-11-29: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-05.reference-1.json)
 - [X] T-R02G2505-009 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: 2026-11-29: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-05.reference-2.json)
-- [ ] T-R02G2505-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`)
+- [X] T-R02G2505-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`) — Verified 2026-11-29: 2026-11-29: script-tests exit=0 (.autonomy/migration/checks/R02-G25-05.script-tests.json)
 - [ ] T-R02G2505-011 {device} After ImplementationLock-100: panel layout on iPad, the texts' legibility, VoiceOver and
   the hint search's frame cost on D1, then D2 and D3 (D3 stays on iPadOS 26.5) (FR-R02G2505-008)
 - [ ] T-R02G2505-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
