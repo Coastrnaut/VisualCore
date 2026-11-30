@@ -12,7 +12,8 @@
   edge, aperture, glare, unfinished), first letter capitalised, then ". Undo the last action or retry the level.".
 - **`StarlightSurveyorsTutorialStep`** — fields: aim, lock, commit, done. Rules: levels 1 … 3; aim → lock after an
   accepted turn, zoom or lock; lock → commit once a lock is in this opening's records; any → done at the level's end;
-  dismiss → done; unlock, undo, redo never move it back.
+  dismiss → done (always accepted, a no-op at done); unlock, undo and redo never move it (a redo only by ending the
+  level); it never moves back.
 - **`StarlightSurveyorsProgress`** — fields: best turns and zooms spent and stars per level, frontier 1 … 100. Rules:
   level 1 open (a fresh opening of level N opens 1 … N); a campaign win opens the next; a better result replaces a
   worse, never the reverse; stars 1 … 3, count ≥ 1; bands of 20 ("Band b of 5").

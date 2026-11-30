@@ -125,9 +125,11 @@ Facts checked in code and content (read-only, 2026-11-29):
   viewport, a star outside its lens, a bright star glaring through a lens or an unlocked checkpoint fails it: undo and
   try another pose" — until the level ends. After an accepted action the step advances as far as these rules allow (a
   first lock goes from `aim` straight to `commit`); any step goes to `done` when the level ends (a won or failed
-  commit, or a redo that commits again). `tutorial.dismiss` ends it for that opening; unlock, undo and redo never move
-  it (a redo only by ending the level), never back. The step text replaces `StarlightSurveyorsPresenter.tutorial`.
-  Scripted witness plays of levels 1 … 3 go aim → lock → commit → done. Impact: FR-R02G2505-001; SC-R02G2505-001.
+  commit, or a redo that commits again). `tutorial.dismiss` ends it for that opening (always accepted: at `done` or on a
+  level without a tutorial it changes nothing; the play and the presentation state are kept); unlock, undo and redo
+  never move it (a redo only by ending the level), never back. The step text replaces
+  `StarlightSurveyorsPresenter.tutorial`. Scripted witness plays of levels 1 … 3 go aim → lock → commit → done. Impact:
+  FR-R02G2505-001; SC-R02G2505-001.
 - Q: How is a failure explained, and what do the stuck and retry texts say? → A: from the play's failure in the level's
   own words (`failureDescription`), its first letter capitalised, then ". " and "Undo the last action or retry the
   level.": depth — "Checkpoint 1: star 5 depth 12, not beyond near depth 16. …" (the depth written with a true minus
@@ -173,9 +175,10 @@ Facts checked in code and content (read-only, 2026-11-29):
   (`{"level", "mode", "progress", "records", "tutorial"}`, sorted keys, the mode `{"mode": "campaign" | "practice"}`
   or `{"level": n, "mode": "daily"}`) with a migration from schema 1: no won levels, levels 1 … the restored level
   open, campaign mode, the tutorial at its first step (`aim` on levels 1 … 3, else `done`), the records replayed
-  exactly; a damaged payload, a level or frontier outside 1 … 100, a result with stars outside 1 … 3 or a count below
-  1, an unknown mode or tutorial step or a daily mode naming another level throws `.damaged`, the payload's own level
-  outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is refused by the engine. New
+  exactly; a damaged payload, a won level or the frontier outside 1 … 100, a won level listed twice, a result with stars
+  outside 1 … 3 or a count below 1, an unknown mode or tutorial step or a daily mode naming another level throws
+  `.damaged`, the payload's own level outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer
+  envelope is refused by the engine. New
   reason codes `r02-g25.locked` (level not yet open, or no next open level) and `r02-g25.date` (impossible date), logged
   as the presenter logs refusals and said in words in the panel; `r02-g25.not-whole` covers the new controls' values.
   New controls: `level.select [n]`, `mode.campaign`, `mode.practice`, `mode.daily [year, month, day]`,
@@ -435,6 +438,8 @@ from the date; practice relaxes the budget without affecting progress.
 ## Negative Requirements / Excluded scope
 
 - All text and rules are original; no new art, model or shader (the existing code-drawn constellations, lenses, rays,
-  gimbal rings and planetary instrument are unchanged); no advertising, account, network or payment path; no device
-  run before ImplementationLock-100; no availability before X-R02-G25; persistence to disk, sound and announcements
-  are later features of R02-G25.
+  gimbal rings and planetary instrument are unchanged); no advertising, account, network or payment path; no device run
+  before ImplementationLock-100 (the interface evidence now is one simulator pass on the iOS 27.x phone; the panel
+  layout on iPad, the texts' legibility, VoiceOver and the hint search's frame cost are `{device}` checks after it on
+  D1, then D2 and D3, D3 staying on iPadOS 26.5); no availability before X-R02-G25; persistence to disk, sound and
+  announcements are later features of R02-G25.
