@@ -154,7 +154,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 - [X] T-R02G2505-006 Docs: `docs/architecture/starlight-surveyors.md` (teaching and progression), — Verified 2026-11-29: 2026-11-29: round02-host-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-05.round02-host-*.json)
   `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md`; `--name round02-host-1`, `-2`, `-3c`, `-3e`,
   `-3f` (the filters of the baselines; Starlight Surveyors in chunk 1)
-- [ ] T-R02G2505-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2505-007 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-29: 2026-11-29: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-05.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, as at R02-G24-05, because the snapshot schema changes)
 - [ ] T-R02G2505-008 Reference regression chunk 1 (`--name reference-1`)
