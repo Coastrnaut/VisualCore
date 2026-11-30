@@ -34,3 +34,37 @@ bundles go to `.autonomy/xcresults/`.
 
 `devices-observed.json`, `environment-F00.json`, `projectm-baseline.md` and `source-hashes.json` are records of
 earlier features; they are kept as they are.
+
+## The locks (UA-F12)
+
+`LOCK-FREE-50`, `LOCK-PREMIUM-50` and `ImplementationLock-100` (Auto-Creator.md section 22.4) are recorded only from a
+lock manifest that validates (`scripts/lock_manifest.py`):
+
+| Lock gate | Set | Manifest |
+|---|---|---|
+| `LOCK-FREE-50` | `free` (50 free experiences) | `docs/verification/lock-free-50.json` |
+| `LOCK-PREMIUM-50` | `premium` (50 premium experiences, purchase scenarios) | `docs/verification/lock-premium-50.json` |
+| `ImplementationLock-100` | `all` (100 = 50 + 50, one commit) | `docs/verification/implementation-lock-100.json` |
+
+A lock run starts from a clean tree with fresh build products (`Build/DerivedData/lock-<set>`) and its own state
+(`.autonomy/verify/lock-<set>/state.json`), and is run in pieces, each under 540 s, each as a run-check of its lock
+gate:
+
+```bash
+python3 scripts/verify_experiences.py --lock free --plan
+python3 scripts/migration_ledger.py run-check --gate LOCK-FREE-50 --name lock-prepare -- python3 scripts/verify_experiences.py --lock free --piece prepare
+python3 scripts/migration_ledger.py run-check --gate LOCK-FREE-50 --name lock-<piece> -- python3 scripts/verify_experiences.py --lock free --next
+python3 scripts/verify_experiences.py --lock free --manifest
+python3 scripts/lock_manifest.py --validate docs/verification/lock-free-50.json --gate LOCK-FREE-50
+python3 scripts/migration_ledger.py seal --gate LOCK-FREE-50 && python3 scripts/migration_ledger.py record --gate LOCK-FREE-50
+```
+
+The manifest's commit must equal the revision the evidence is sealed at, so the manifest is committed only after the
+record. `record` refuses a manifest that does not validate, names another gate or another commit.
+
+**Staleness and the re-lock.** The manifest stores the tree ids of `Apps`, `Packages`, `Catalog`, `Configs`,
+`project.yml` and the submodule commits. After a committed change to any of them the lock is stale:
+`migration_ledger.py validate` reports `<gate>: stale: <path> changed`, and `guard-device` and every device gate are
+refused. Documents, specifications, ledgers, evidence and `scripts/` do not make a lock stale. To re-lock: fix, rerun
+the affected experiences, run the lock again from `prepare`, write the new manifest, seal with `--reverify` and
+record with `--reverify`. Every earlier evidence revision is kept.

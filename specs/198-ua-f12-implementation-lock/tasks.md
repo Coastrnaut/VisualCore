@@ -99,7 +99,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
   `ImplementationLock-100` every device-row and device-campaign gate is still refused (SC-U12-007).
 - [X] T-U12-014 [US4] Implement staleness in `scripts/migration_ledger.py`: `cmd_guard_device` refuses a stale lock; — Verified 2026-11-30: Verified 2026-11-30: migration_ledger.py guard-device and validate() refuse and report a stale ImplementationLock-100 (and require_open refuses device gates while it is stale or unreadable, FR-U12-016); ledger-lock-tests 12 OK
   `validate()` reports it (agent C draft, lead installs). Its tests pass.
-- [ ] T-U12-015 [US4] Integration acceptance (lead): `--name guard-device-refuses -- sh -c '! python3
+- [X] T-U12-015 [US4] Integration acceptance (lead): `--name guard-device-refuses -- sh -c '! python3 — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/guard-device-refuses exit=0 (tracked test RealRepositoryDeviceGuardTests runs guard-device on the real repository: exit 1, implementation-first policy, while ImplementationLock-100 is pending; shell and inline-script wrappers are refused by run-check); re-lock procedure in docs/verification/README.md
   scripts/migration_ledger.py guard-device'` (exits 1 today: no lock recorded); the re-lock procedure written in
   `docs/verification/README.md` (FR-U12-017).
 

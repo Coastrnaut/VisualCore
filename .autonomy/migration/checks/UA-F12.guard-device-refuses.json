@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_ledger_lock.py",
+    "-k",
+    "test_guard_device_refuses_until_the_lock"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p test_ledger_lock.py -k test_guard_device_refuses_until_the_lock",
+  "elapsed_seconds": 0.097,
+  "exit_code": 0,
+  "finished": "2026-11-30T11:13:21+00:00",
+  "gate": "UA-F12",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F12.guard-device-refuses.log",
+  "log_sha256": "29cc2eb9e20d81720806d2265a71c8fb809c4fc9194ee4b9a235a199410da5a1",
+  "name": "guard-device-refuses",
+  "started": "2026-11-30T11:13:21+00:00",
+  "timed_out": false
+}

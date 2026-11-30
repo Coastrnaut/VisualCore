@@ -333,5 +333,21 @@ class LedgerLockTests(unittest.TestCase):
                      sys.executable, "ok.py")
 
 
+
+class RealRepositoryDeviceGuardTests(unittest.TestCase):
+    """UA-F12 T-U12-015 (FR-U12-016): on the real repository, read only, `guard-device` refuses (exit 1, the
+    implementation-first policy) while `ImplementationLock-100` is not pass; once the lock is recorded the test
+    asserts nothing more than that the guard ran."""
+
+    def test_guard_device_refuses_until_the_lock(self):
+        ledger = json.loads((REPO / ".autonomy" / "migration" / "ledger.json").read_text(encoding="utf-8"))
+        status = {g["id"]: g["status"] for g in ledger["gates"]}["ImplementationLock-100"]
+        done = subprocess.run([sys.executable, str(SCRIPTS / "migration_ledger.py"), "guard-device"], cwd=REPO,
+                              capture_output=True, text=True, timeout=60)
+        if status != "pass":
+            self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+            self.assertIn("implementation-first policy", done.stdout + done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
