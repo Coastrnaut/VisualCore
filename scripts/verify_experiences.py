@@ -2039,6 +2039,9 @@ class Lock:
         commit, tree = self.head()
         shutil.rmtree(self.root / self.derived, ignore_errors=True)
         shutil.rmtree(self.dir, ignore_errors=True)
+        # The lock's result bundles of earlier runs: xcodebuild refuses an existing bundle path (exit 64).
+        for old in (self.root / ".autonomy" / "xcresults").glob(f"lock-{self.set}-*.xcresult"):
+            shutil.rmtree(old, ignore_errors=True)
         state = {"commit": commit, "tree": tree, "set": self.set, "started": self.stamp(),
                  "runtimes": [runtimes["27"], runtimes["26"]],
                  "pieces": {"prepare": {"result": "pass", "at": self.stamp(), "command": self.describe(
@@ -2125,6 +2128,10 @@ class Lock:
                     "problems": [] if code == 0 else [f"audits failed (exit {code})"],
                     "limits": ["entitlement audit: not yet provided (UA-F08)"]}
         commands = self.commands(piece, runtimes)
+        if kind in ("rendering", "package"):
+            # A rerun of the piece at the same commit: xcodebuild refuses an existing result bundle (exit 64).
+            shutil.rmtree(self.root / ".autonomy" / "xcresults" / f"{self.result_name(piece)}.xcresult",
+                          ignore_errors=True)
         problems, limits, parts, code = [], [], [], 0
         for argv in commands:
             self.out("$ " + self.shown(argv))

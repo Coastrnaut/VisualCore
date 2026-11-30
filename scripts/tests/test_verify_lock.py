@@ -240,7 +240,11 @@ class PrepareTests(LockTestCase):
 
     def test_prepare_deletes_lock_products_and_state_and_records_commit_and_tree(self):
         self.write(".autonomy/migration/checks/LOCK-FREE-50.lock-x.json", "{}\n")   # ledger output is not source
+        self.write(".autonomy/xcresults/lock-free-f01-exp-01-package-27.xcresult/Info.plist", "x")
+        self.write(".autonomy/xcresults/verify-other.xcresult/Info.plist", "x")
         self.assertEqual(self.main("--lock", "free", "--piece", "prepare"), 0, self.text())
+        self.assertFalse((self.root / ".autonomy/xcresults/lock-free-f01-exp-01-package-27.xcresult").exists())
+        self.assertTrue((self.root / ".autonomy/xcresults/verify-other.xcresult").exists(), "other bundles stay")
         self.assertFalse((self.root / DERIVED).exists())
         self.assertFalse(self.old_state.exists())
         state = self.state()
