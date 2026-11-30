@@ -27,7 +27,7 @@ R02-G25-06 recorded (features 544, 545, 546).
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2507-001 Baselines on the committed tree after R02-G25-06 is recorded, once on that commit:
+- [X] T-R02G2507-001 Baselines on the committed tree after R02-G25-06 is recorded, once on that commit: — Verified 2026-11-30: 2026-11-30: baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-07.baseline-*.json)
   `--name baseline-host` (`swift test --package-path Packages/VisualCore`), `--name baseline-timing` (the five timing
   tests with `VC_TIMING_ASSERTS=1`, names verbatim from `R02-G25-06.baseline-timing.json`), `--name
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`,
