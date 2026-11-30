@@ -112,11 +112,15 @@ Answered autonomously under the owner's standing delegation, safest well-support
   is a refusal), each followed by the progress tail " i of n required stars inside their lenses at checkpoint k, c of K
   checkpoints locked, committing now would win, a actions left." ("… would fail" when the report fails; i counts the
   preview's pairs that pass — beyond the near depth, on the viewport and `insideLens` —; ", bright star s glaring
-  through lens l" follows the count for each glare entry of the preview; "every checkpoint locked" replaces the count
-  when no checkpoint is next; "1 action left" for one); several records in one change plan the last one; (4) a refusal →
+  through lens l" follows the count for each glare entry of the preview; with no checkpoint next (`report.preview`
+  nil) "every checkpoint locked" replaces both the stars clause and "c of K checkpoints locked", the tail reading
+  " every checkpoint locked, committing now would win, a actions left."; "1 action left" for one); several records in
+  one change plan the last one; (4) a refusal →
   `rejection`, haptic `error`, one sentence the panel shows in place of its "That change was refused: …" line: "The
-  level is over: undo a failed commit or go to the next level." (`stage`), the mirror's `action` words capitalised with
-  a full stop, "No actions are left: undo a turn or a zoom, or lock, unlock or commit, which spend nothing." (`budget`),
+  level is over: undo a failed commit or go to the next level." (`stage`), "That cannot be done here (a fixed gimbal,
+  gimbal y at its limit, no wider or narrower zoom, every checkpoint already locked, none locked), or there is nothing
+  to undo or redo." (`action`, the mirror's words of R02-G25-04 capitalised with a full stop), "No actions are left:
+  undo a turn or a zoom, or lock, unlock or commit, which spend nothing." (`budget`),
   "The play changed before the action arrived." (`stale`), "The next level could not be made." (`level`, `generation`),
   "That level is not open yet, or there is no next open level." (`locked`), "That date does not exist." (`date`), "The
   values must be whole numbers." (`not-whole`, which covers the gimbal, the step, the level and the date), "A turn or a
