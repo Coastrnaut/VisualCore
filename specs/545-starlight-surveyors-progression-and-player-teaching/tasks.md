@@ -162,7 +162,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 - [X] T-R02G2505-010 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`) — Verified 2026-11-29: 2026-11-29: script-tests exit=0 (.autonomy/migration/checks/R02-G25-05.script-tests.json)
 - [ ] T-R02G2505-011 {device} After ImplementationLock-100: panel layout on iPad, the texts' legibility, VoiceOver and
   the hint search's frame cost on D1, then D2 and D3 (D3 stays on iPadOS 26.5) (FR-R02G2505-008)
-- [ ] T-R02G2505-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2505-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: 2026-11-29: converged in one round (nothing appended; the contract already lists every added public name); README updated; seal and record follow
   README row (teaching and progression) and gate list updated, round-two game-feature count 244 → 245
 
 ## Dependencies and parallel work
