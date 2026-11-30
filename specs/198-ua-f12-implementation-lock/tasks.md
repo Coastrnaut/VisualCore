@@ -79,7 +79,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 
 ## Phase 5: User Story 3 — Only a valid, current manifest can record a lock (P1)
 
-- [ ] T-U12-010 [P] [US3] Tests first in `scripts/tests/test_ledger_lock.py` (agent C) on a fixture ledger and
+- [X] T-U12-010 [P] [US3] Tests first in `scripts/tests/test_ledger_lock.py` (agent C) on a fixture ledger and — Verified 2026-11-30: Verified 2026-11-30: scripts/tests/test_ledger_lock.py written first (12 tests; 17 failures in 11 tests against the unchanged ledger tool); refusals per lock gate (no, invalid, other-gate manifest, other commit) and acceptance; non-lock record unchanged; run-check UA-F12/ledger-lock-tests exit=0
   repository: `record` of `LOCK-FREE-50`, `LOCK-PREMIUM-50` and `ImplementationLock-100` is refused with no manifest,
   an invalid manifest, a manifest for another gate and a manifest whose commit is not the sealed revision ("lock
   manifest <path>: <problem>"), and accepted with a valid one; `record` of non-lock gates is unchanged (SC-U12-006).
