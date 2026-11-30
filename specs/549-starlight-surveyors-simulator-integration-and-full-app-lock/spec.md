@@ -76,8 +76,9 @@ Answered autonomously under the owner's standing delegation, safest well-support
   (no Turn Y row), one checkpoint and one lens; the certified actions are `turn (x, +1)`, `turn (z, −1)`,
   `zoom (−1)`, `lock`, `commit` (the won report's pose: x 48, z 55, zoom 8). Only turns and zooms spend an action, so
   the plan spends 3 of 9 (9 → 8 → 7 → 6 actions left; lock and commit spend nothing); the certified length (turns and
-  zooms, `solution.moves`) is 3, so `StarlightSurveyorsProgress.stars(actionsSpent: 3, certified: 3)` is 3, and 4
-  spent gives 2 stars. The verified trace of the win is those five actions, so a replay reads "Step 5 of 5" at its end.
+  zooms of `solution.moves`, `certifiedLength`) is 3, so `StarlightSurveyorsProgress.stars(actionsSpent: 3, certified:
+  3)` is 3, and 4 spent gives 2 stars. The verified trace of the win is those five actions, so a replay reads "Step 5 of
+  5" at its end.
 - **Kernel check of the schema-1 example action:** `StarlightSurveyorsPlay.apply` validates stage (playing),
   fingerprint, action, budget. `freshPlay(of:)` begins level 1 and dismisses its tutorial (stage playing); a
   `turn (x, −1)` (`gimbal.turn [0, −1]`) passes the axis rule (x is turnable), x wraps modulo 72 (47 → 46 steps,
@@ -95,13 +96,14 @@ Answered autonomously under the owner's standing delegation, safest well-support
 - Q: How do the interface tests find controls and what do they read? → A: through the identifiers the panel carries
   (`experience.r02-g25.starlight-surveyors.<name>`) as pinned in `StarlightSurveyorsControls.identifierNames` (56
   names), with a test (`StarlightSurveyorsIdentifierTests`) that every name is unique and present in the panel source:
-  the 43 literal names once each as `port.identifier("<name>")`, `failure` on its two branches never shown together,
-  and the 12 gimbal names through the four interpolated templates, each template found once and expanded over x, y
-  and z; kept from features 543 … 547, extended only if this feature adds a control (it adds none). The tests read
-  `status` for "Won", `stars` for the stars, `actions` to confirm each turn and zoom took effect, the `gimbal-x`,
-  `gimbal-z` and `zoom` values before and after each press, Lock's value before Lock, Unlock's value after it, and
-  `replay-position` for the replay. Every panel text and control carries an identifier; none is exempt.
-  Impact: FR-R02G2509-001, 002; SC-R02G2509-006.
+  the 43 literal names once each as `port.identifier("<name>")`, `failure` on its two branches never shown together, and
+  the 12 gimbal names through the four interpolated templates, each template found once and expanded over x, y and z;
+  kept from features 543 … 547, extended only if this feature adds a control (it adds none). The tests read `status` for
+  "Won", `stars` for the stars, `actions` to confirm each turn and zoom took effect, the `gimbal-x`, `gimbal-z` and
+  `zoom` values before and after each press, Lock's value before Lock, Unlock's value after it, and `replay-position`
+  for the replay. Every panel text and control carries an identifier; none is exempt (the level description
+  `Text(mirror.targetLabel)`, the one text without one today, gains `target`, making 57 names). Impact: FR-R02G2509-001,
+  002; SC-R02G2509-006.
 - Q: Which interface tests exist and how are they grouped? → A: namespace `STS` in
   `Apps/VisualCore/Tests/UI/StarlightSurveyors/STSSupport.swift`; `STSPlayUITests`
   (`testPlayingLevelOneCertifiedPlanWinsWithThreeStars`: fresh launch with `-vcResetData -vcSkipWelcome -vcCandidates
@@ -246,7 +248,7 @@ but both are checked by existing tools once the earlier features are built.
 ### Functional Requirements
 
 - **FR-R02G2509-001**: The panel's controls MUST carry stable accessibility identifiers (experience prefix plus control
-  name) in addition to their labels and values, and the list of 56 names MUST be pinned and checked unique and present
+  name) in addition to their labels and values, and the list of 57 names MUST be pinned and checked unique and present
   in the panel (literal names once, `failure` on its two exclusive branches, gimbal names through their four templates
   expanded over x, y and z); no panel text or control is exempt.
 - **FR-R02G2509-002**: Interface tests in the one app MUST open Starlight Surveyors with the candidate testing
@@ -294,7 +296,7 @@ but both are checked by existing tools once the earlier features are built.
   forbidden symbol (no Starlight Surveyors golden or scenario-manifest symbol).
 - **SC-R02G2509-004**: The solver regression passes for 100 of 100 levels.
 - **SC-R02G2509-005**: Existing tests pass; the reference regression passes 7 of 7.
-- **SC-R02G2509-006**: 56 of 56 pinned identifier names are unique and found in the panel.
+- **SC-R02G2509-006**: 57 of 57 pinned identifier names are unique and found in the panel.
 - **SC-R02G2509-007** {device}: after ImplementationLock-100, the same journeys on D1/D2/D3 (feature 550, R02-G25-10,
   prepares them).
 
@@ -303,9 +305,9 @@ but both are checked by existing tools once the earlier features are built.
 - Interface tests follow the app's existing patterns (one namespace of helpers per experience, launch arguments,
   identifiers, short waits, at most three taps per press), as Crystal Quarry's interface tests (feature 539).
 - The interface tests' 90-second bound sits inside the app's 180-second per-test allowance.
-- Features 544 … 547 build the Turn, Zoom, Lock and Commit buttons, the stars text, level picker, tutorial dismissal
-  and replay controls with identifiers (`StarlightSurveyorsControls.identifierNames` pins 56 names today); the names
-  this feature pins follow what is built.
+- Features 544 … 547 build the Turn, Zoom, Lock and Commit buttons, the stars text, level picker, tutorial dismissal and
+  replay controls with identifiers (`StarlightSurveyorsControls.identifierNames` pins 56 names today, 57 with `target`);
+  the names this feature pins follow what is built.
 - This feature adds no visuals: identifiers, tests and stored examples only, so the code-only graphics and their
   licensing stay those of features 543 and 546; nothing here uses third-party material (copyright and originality).
 - Layout is unchanged: the panel of features 543 … 547 on the iPhone and iPad simulators; the interface tests run on the
