@@ -41,12 +41,13 @@ snapshot payload (schema 1).
   inspectPress / emptyPress; nothing sent.
 - ringPress, on travel ≥ 16 while playing: turning; `grab(axis)`; sweep starts; preview at each change of steps.
 - ringPress, on travel ≥ 16 outside playing: `explain(stageReason)` and nothing more for the gesture.
-- emptyPress, on travel ≥ 16 while playing: `explain(emptyDragReason)` once; nothing else.
+- emptyPress, dialPress, pipPress or inspectPress, on travel ≥ 16: `clearPreview` as needed and, once,
+  `explain(emptyDragReason)` while playing or `explain(stageReason)` outside; nothing else.
 - any press, on first move at or after 0.5 s, travel < 16: dial / pip: `preview`; inspect target and ring: nothing.
 - turning, on ended: accepted steps' `send`s on the releasing snapshot, `clearPreview`, `grab(nil)`; a refusal
   `explain`s.
-- tap (travel < 10, < 0.5 s), on ended: lock / unlock / dial steps while playing; `inspect` of any other target; second
-  empty tap within 0.35 s and 22 points: `resetView`.
+- tap (travel < 10, < 0.5 s), on ended: lock / unlock / dial steps while playing; `inspect` of any other target; a first
+  empty tap: nothing (the inspection stays); a second empty tap within 0.35 s and 22 points: `resetView`.
 - any, on second finger: `clearPreview`, `grab(nil)` as needed; twoFingers.
 - twoFingers, on ratio leaves band before mean travel 16 (d₀ ≥ 10) / mean travel ≥ 16 or d₀ < 10: pinching (preview zoom
   steps) / orbiting (`orbit`).

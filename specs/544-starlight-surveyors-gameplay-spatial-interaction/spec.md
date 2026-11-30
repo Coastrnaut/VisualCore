@@ -80,47 +80,49 @@ swinging its top away from the eye: those two rings tilt rather than turn on scr
   first and within a kind later items first — tray markers, edge markers, designated stars of drawn pairs, bright stars
   (halo half size 0.058), plain stars, then drawn sky anchors — within their projected half size grown by the 12-point
   allowance of their projected centre, each giving its star; (2) on the gauge plate, a checkpoint pip within its
-  projected radius plus 12 points (of several, the nearest centre), then a zoom dial segment: the finger cast onto the
-  gauge plane y = −0.002 at a distance 0.14 … 0.19 from the dial centre widened by 12 points at the dial's depth and at
-  0° … 180° about it, segment ⌊(180° − angle) / (180° / n)⌋ clamped to 0 … n − 1, so each gap is split between its
-  neighbours; the actions bars and the rest of the gauge plate are empty space; (3) a lens ring: the finger cast onto y
-  = −0.002 within 0.004 plus 12 points (at the lens centre's depth) of its circle, later lenses first; (4) the plate
-  with its rim (|x| ≤ 0.52 and |z − 1.0| ≤ 0.52 on y = 0) and the bezel annulus 0.74 … 0.80 around O are empty space and
-  hide every ring part behind them; (5) a gimbal ring: within its projected tube radius (0.025; 0.045 on the outer side
-  of the outer ring for its teeth) plus 12 points of its projected centre circle, sampled every 1° (360 chords), the
-  nearest centre line first and ties to the inner ring; teeth, ticks and pivots count as their ring; (6) everything else
-  — the backdrop, constellation lines, ray tubes, gap lines, ghost markers, glare crosses, stardust, sparkle and glow,
-  which are never targets and hide nothing — and unusable input (a non-finite point, a size that is not finite and
-  positive) is empty space. A ring drag is read around the projection P of O = (0, 0, 1.0) through the touch-down
-  camera: the finger's angle atan2(−(y − P.y), x − P.x) in view points, counter-clockwise as the player sees it
-  positive, so turning never depends on how the ring is seen. Impact: FR-R02G2504-007; SC-R02G2504-001.
+  projected radius plus 12 points (of several, the nearest centre, ties to the lower index), then a zoom dial segment:
+  the finger cast onto the gauge plane y = −0.002 at a distance 0.14 … 0.19 from the dial centre widened by 12 points at
+  the dial's depth and at 0° … 180° about it, segment ⌊(180° − angle) / (180° / n)⌋ clamped to 0 … n − 1, so each gap is
+  split between its neighbours; the actions bars and the rest of the gauge plate are empty space; (3) a lens ring: the
+  finger cast onto y = −0.002 within 0.004 plus 12 points (at the lens centre's depth) of its circle, later lenses
+  first; (4) the plate with its rim (|x| ≤ 0.52 and |z − 1.0| ≤ 0.52 on y = 0) and the bezel annulus 0.74 … 0.80 around
+  O are empty space and hide every ring part behind them; (5) a gimbal ring: within its projected tube radius (0.025;
+  0.045 on the outer side of the outer ring for its teeth) plus 12 points of its projected centre circle, sampled every
+  1° (360 chords), the nearest centre line first and ties to the inner ring; teeth, ticks and pivots count as their
+  ring; (6) everything else — the backdrop, constellation lines, ray tubes, gap lines, ghost markers, glare crosses,
+  stardust, sparkle and glow, which are never targets and hide nothing — and unusable input (a non-finite point, a size
+  that is not finite and positive) is empty space. A ring drag is read around the projection P of O = (0, 0, 1.0)
+  through the touch-down camera: the finger's angle atan2(−(y − P.y), x − P.x) in view points, counter-clockwise as the
+  player sees it positive, so turning never depends on how the ring is seen. Impact: FR-R02G2504-007; SC-R02G2504-001.
 - Q: How exactly is a gimbal-ring drag turned into steps, previewed and sent, and how do the pinch and the zoom dial
   step the zoom? → A: a press on a ring becomes a turn once the finger has travelled 16 points while playing (the ring
-  is outlined from then on); a release that has moved 10 points or more but never 16 sends nothing. The swept angle is
-  unwrapped from the touch-down point (or from the first point outside the dead zone) by adding each move's change of
-  angle folded into (−180°, 180°]; a move within 24 points of P changes nothing. The step count is the swept angle
-  divided by 15°, truncated toward zero (24 steps per circle, the largest budget), counter-clockwise positive. The sign
-  is checked against the drawing: a +1 step turns the drawn outer ring (gimbal z) counter-clockwise on screen at every
-  orbit within bounds, so finger and gear move together; the middle (y) and inner (x) rings tilt rather than turn on
-  screen (y +1 swings the ring's zero-tick side toward the eye, x +1 swings its top away), so for them counter-clockwise
-  = +1 is a fixed convention, made visible by the dashed ghost ring at the previewed angle before anything is sent. At
-  each move whose step count changes, the preview applies the steps as single turns of ±1 to a copy of the play with the
-  kernel's own `apply`, one at a time, stopping at the first refusal: the accepted steps give the ghost ring at the
-  previewed angle, the designated stars of the next checkpoint at the previewed pose as hollow outlines, its pair
-  verdicts in the kernel's words (`pairDescription` of the report's `preview`), the angle after the turn and the actions
-  left; the refusal that stopped it is named with its code and words — payload `axis` "Gimbal x is fixed in this level",
-  `range` "Gimbal y stops at ±85°" (both `r02-g25.action`), `r02-g25.budget` "No actions are left". Release recomputes
-  the accepted steps on the releasing snapshot and sends them as `gimbal.turn [axis, ±1]` (axis 0 x, 1 y, 2 z), one
-  action per step, each its own record; a send the engine refuses drops the remaining steps and shows that refusal; zero
-  net steps send nothing. Two fingers are decided once: a pinch when the ratio of their distance to its start leaves 0.8
-  … 1.25 before their mean travel reaches 16 points, else an orbit (a start distance under 10 points makes it an orbit);
-  a pinch's step count is ln(ratio) / ln 1.25 truncated toward zero (spreading up the level's zoom list, pinching down),
-  previewed the same way with `zoom.step [±1]` (stopped at the end of the list, payload `zoom` "No higher zoom in this
-  level" or "No lower zoom in this level", or at the budget) and sent, the accepted steps one action each, when the
-  first of the two fingers lifts. A tap on dial segment i sends i − c steps (c the current zoom's position in the list)
-  the same way; a tap on the current segment sends nothing and says "The zoom is already at <factor>×"; a press of 0.5 s
-  on a segment previews its steps and sends them on release over the same segment. Impact: FR-R02G2504-001, 002, 003,
-  006, 009, 010, 015; SC-R02G2504-001, 006.
+  is outlined from then on); a release that has moved 10 points or more but never 16 sends nothing. A press on any other
+  target (a star mark, a lens ring, a pip or a dial segment) or on empty space that travels 16 points turns nothing,
+  sends nothing, clears any preview and inspects nothing; it says "Start on a gimbal ring to turn it" while playing and
+  the stage reason (Q3) outside playing. The swept angle is unwrapped from the touch-down point (or from the first point
+  outside the dead zone) by adding each move's change of angle folded into (−180°, 180°]; a move within 24 points of P
+  changes nothing. The step count is the swept angle divided by 15°, truncated toward zero (24 steps per circle, the
+  largest budget), counter-clockwise positive. The sign is checked against the drawing: a +1 step turns the drawn outer
+  ring (gimbal z) counter-clockwise on screen at every orbit within bounds, so finger and gear move together; the middle
+  (y) and inner (x) rings tilt rather than turn on screen (y +1 swings the ring's zero-tick side toward the eye, x +1
+  swings its top away), so for them counter-clockwise = +1 is a fixed convention, made visible by the dashed ghost ring
+  at the previewed angle before anything is sent. At each move whose step count changes, the preview applies the steps
+  as single turns of ±1 to a copy of the play with the kernel's own `apply`, one at a time, stopping at the first
+  refusal: the accepted steps give the ghost ring at the previewed angle, the designated stars of the next checkpoint at
+  the previewed pose as hollow outlines, its pair verdicts in the kernel's words (`pairDescription` of the report's
+  `preview`), the angle after the turn and the actions left; the refusal that stopped it is named with its code and
+  words — payload `axis` "Gimbal x is fixed in this level", `range` "Gimbal y stops at ±85°" (both `r02-g25.action`),
+  `r02-g25.budget` "No actions are left". Release recomputes the accepted steps on the releasing snapshot and sends them
+  as `gimbal.turn [axis, ±1]` (axis 0 x, 1 y, 2 z), one action per step, each its own record; a send the engine refuses
+  drops the remaining steps and shows that refusal; zero net steps send nothing. Two fingers are decided once: a pinch
+  when the ratio of their distance to its start leaves 0.8 … 1.25 before their mean travel reaches 16 points, else an
+  orbit (a start distance under 10 points makes it an orbit); a pinch's step count is ln(ratio) / ln 1.25 truncated
+  toward zero (spreading up the level's zoom list, pinching down), previewed the same way with `zoom.step [±1]` (stopped
+  at the end of the list, payload `zoom` "No higher zoom in this level" or "No lower zoom in this level", or at the
+  budget) and sent, the accepted steps one action each, when the first of the two fingers lifts. A tap on dial segment i
+  sends i − c steps (c the current zoom's position in the list) the same way; a tap on the current segment sends nothing
+  and says "The zoom is already at <factor>×"; a press of 0.5 s on a segment previews its steps and sends them on
+  release over the same segment. Impact: FR-R02G2504-001, 002, 003, 006, 009, 010, 015; SC-R02G2504-001, 006.
 - Q: What do taps and presses on pips, stars, lenses, rings and the dial do, and what happens in stages won and failed?
   → A: with L checkpoints locked, the pip of checkpoint L + 1 (when L < count) is the lock target and the pip of
   checkpoint L (when L ≥ 1) the unlock target. While playing a tap (travel under 10 points, lifted before 0.5 s) on the
@@ -133,13 +135,15 @@ swinging its top away from the eye: those two rings tilt rather than turn on scr
   or any other pip inspects it in any stage: outlined in the scene, with the level's `starDescription` or
   `lensDescription` at the current pose and locks, the gimbal's angle and "turns" or "fixed in this level", or the
   checkpoint's pairs (`pairDescription` of its locked report, of the report's `preview` for the next one, otherwise its
-  stars and lenses "not locked yet"); a second tap on it or "Inspect: none" clears it, and it follows later actions. As
-  in feature 534, a press on a target that only inspects shows and does nothing; the commit, undo and redo have no
-  gesture. Outside playing turns, zooms, locks and unlocks send nothing, and a drag, pinch, dial tap or tap on a lock or
-  unlock pip says why: "The commit failed: undo it or go to the next level" in `failed` (the panel's Undo takes the
-  commit back), "The play is over: go to the next level" in `won` (final) and `result`, "The level is not being played"
-  in loading, tutorial and paused; a tap on a lock or unlock pip there also inspects that checkpoint; inspection and
-  orbit work in every stage. Impact: FR-R02G2504-004, 005, 009, 011; SC-R02G2504-002, 007.
+  stars and lenses "not locked yet"); a second tap on it or "Inspect: none" clears it, and it follows later actions. A
+  single tap on empty space (the plate included) changes nothing, the inspection included; a second within 0.35 s and 22
+  points resets the view (Q4). As in feature 534, a press on a target that only inspects shows and does nothing; the
+  commit, undo and redo have no gesture. Outside playing turns, zooms, locks and unlocks send nothing, and a drag,
+  pinch, dial tap or tap on a lock or unlock pip says why: "The commit failed: undo it or go to the next level" in
+  `failed` (the panel's Undo takes the commit back), "The play is over: go to the next level" in `won` (final) and
+  `result`, "The level is not being played" in loading, tutorial and paused; a tap on a lock or unlock pip there also
+  inspects that checkpoint; inspection and orbit work in every stage. Impact: FR-R02G2504-004, 005, 009, 011;
+  SC-R02G2504-002, 007.
 - Q: How do the orbit and the view reset work, and how is the instrument kept in view? → A: as in feature 534: two
   fingers decided as an orbit turn the camera about the authored target (0, 0, 0.7), yaw about +z by 90° per view width
   and pitch about the authored view's right axis by 60° per view height of the two fingers' mean travel since they went
@@ -355,13 +359,13 @@ and Switch Control users.
 - **FR-R02G2504-007**: Picking MUST be analytic and deterministic through the drawn camera (orbit included), in the
   reverse of the painter's order of feature 543: (1) tray markers, edge markers, designated stars, bright stars, plain
   stars and drawn sky anchors within their projected half size grown by 12 points (later kinds and items first); (2) the
-  checkpoint pips (within the projected radius plus 12 points, the nearest centre first) and the zoom dial segments (the
-  finger cast onto the gauge plane within the dial's band widened by 12 points, by angle sector); the rest of the gauge
-  plate and the actions bars are empty space; (3) lens rings within the projected line grown by 12 points, in reverse
-  level order; (4) the plate with its rim and the bezel, empty space that hides any ring part behind them; (5) the
-  gimbal rings within the projected tube radius (teeth included) grown by 12 points of their centre circle sampled every
-  1°, the nearest centre line first, ties to the inner ring; anything else is empty space and the never-target elements
-  hide nothing.
+  checkpoint pips (within the projected radius plus 12 points, the nearest centre first, ties to the lower index) and
+  the zoom dial segments (the finger cast onto the gauge plane within the dial's band widened by 12 points, by angle
+  sector); the rest of the gauge plate and the actions bars are empty space; (3) lens rings within the projected line
+  grown by 12 points, in reverse level order; (4) the plate with its rim and the bezel, empty space that hides any ring
+  part behind them; (5) the gimbal rings within the projected tube radius (teeth included) grown by 12 points of their
+  centre circle sampled every 1°, the nearest centre line first, ties to the inner ring; anything else is empty space
+  and the never-target elements hide nothing.
 - **FR-R02G2504-008**: A two-finger orbit MUST turn the camera around the authored target (0, 0, 0.7) by 90° of yaw per
   view width and 60° of pitch per view height of the fingers' mean travel, within yaw ±60° and pitch −20° … +35°,
   keeping the authored field of view and moving the eye back along the turned view axis to at least the authored
@@ -372,7 +376,7 @@ and Switch Control users.
 - **FR-R02G2504-009**: Gestures outside playing, cancelled gestures, sweeps or pinches that net zero steps, second
   fingers during a one-finger gesture and third fingers MUST send no kernel action, and a gesture that does nothing for
   a stated reason MUST give that reason in words (the stage reasons of `failed`, of `won` and `result`, and of a play
-  not running; a refusal's payload in words; the zoom already set; a drag from empty space).
+  not running; a refusal's payload in words; the zoom already set; a drag that did not start on a gimbal ring).
 - **FR-R02G2504-010**: The gesture constants (tap 10 points and 0.5 s, drag 16 points, double tap 0.35 s and 22 points;
   the 15° turn detent, the 24-point centre dead zone, the 1.25 pinch factor, the 0.8 … 1.25 arbitration band and the
   10-point smallest pinch start distance; the 12-point pick allowance; the orbit rates 90° and 60° and bounds yaw ±60°,

@@ -33,12 +33,12 @@ files (`CrystalQuarryGestureController`, `CrystalQuarryPicker`, `CrystalQuarryVi
   Alternatives considered: nearest centre across all kinds (a star over a lens ring would lose to the ring); ghost
   markers as targets (they repeat locked stars already inspectable from their pip).
 - **R3 Gauge plate: pips and dial sectors.** Decision: a pip within its projected radius (min(0.06, 1.4 / (2·count)) /
-  2) plus 12 points, the nearest centre of several; then the finger is cast onto the gauge plane y = −0.002 and, at a
-  distance 0.14 … 0.19 from the dial centre (−0.75, −0.9) widened by 12 points converted at the dial centre's depth and
-  at a bearing 0° … 180° about it, picks segment ⌊(180° − angle) / (180° / n)⌋ clamped to 0 … n − 1. Rationale: the
-  sector rule splits each 0.08-segment gap between its neighbours, so no dead slivers; the widest radii (the current
-  segment's 0.14 … 0.19) bound every segment. Alternatives considered: exact per-segment quads (leaves gaps that do
-  nothing); a pip by its square (pips are drawn round).
+  2) plus 12 points, the nearest centre of several (ties to the lower index); then the finger is cast onto the gauge
+  plane y = −0.002 and, at a distance 0.14 … 0.19 from the dial centre (−0.75, −0.9) widened by 12 points converted at
+  the dial centre's depth and at a bearing 0° … 180° about it, picks segment ⌊(180° − angle) / (180° / n)⌋ clamped to 0
+  … n − 1. Rationale: the sector rule splits each 0.08-segment gap between its neighbours, so no dead slivers; the
+  widest radii (the current segment's 0.14 … 0.19) bound every segment. Alternatives considered: exact per-segment quads
+  (leaves gaps that do nothing); a pip by its square (pips are drawn round).
 - **R4 Lens rings on the plate plane.** Decision: the finger is cast onto y = −0.002 (the lens plane); a lens is hit
   when the cast point lies within 0.004 (half the line width) plus 12 points (converted at the lens centre's depth) of
   its circle, later lenses first. Rationale: lens rings are thin lines in a plane; the cast is exact at every orbit.
