@@ -106,7 +106,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
   `h4`, the identifier test); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the chunks of T-R02G2509-001)
 - [X] T-R02G2509-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-30: Verified 2026-11-30: run-checks R02-G25-09/rendering-27, rendering-26, experiences, host-full all exit=0
   `--name host-full` (app-unit and app-ui are this gate's own runs)
-- [ ] T-R02G2509-010 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2509-010 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-09/reference-1 exit=0
 - [ ] T-R02G2509-011 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2509-012 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`; no run-check
   or tick meanwhile)
