@@ -34,7 +34,7 @@ R02-G25-02 (spec Q5).
 
 ## Phase 2: Story 1 — every level stays solvable as certified (P1) 🎯
 
-- [ ] T-R02G2508-002 [P] [US1] Create
+- [X] T-R02G2508-002 [P] [US1] Create — Verified 2026-11-30: 2026-11-30: host exit=0 (.autonomy/migration/checks/R02-G25-08.host.json; 18 tests, 48 of 48 alterations named)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsRegressionSolverTests.swift` (agent B:
   10 tests of 10 levels; for every level "the generated level (`StarlightSurveyorsExperienceCore.generated(number:)`)
   equals its witness's level part by part (id, seed, difficulty, star positions and kinds, lenses, near depth, zoom
