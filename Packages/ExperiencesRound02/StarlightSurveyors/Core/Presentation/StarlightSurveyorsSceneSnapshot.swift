@@ -18,6 +18,17 @@
 // the viewport (clarification Q2). Nothing is re-judged; the renderer never holds the kernel, so no drawing result can
 // change the game (renderer purity). Lives in `Core/Presentation/`, outside the kernel's source scans of features 541
 // and 542 (research R2). Modelled on `CrystalQuarrySceneSnapshot` (feature 533).
+//
+// Feature 544 (R02-G25-04) T-R02G2504-002 (FR-R02G2504-002, 005, 006, 013, 014; SC-R02G2504-003; clarifications
+// Q2–Q4; research R9, R14, R16–R18) adds, presentation only: the preview of single steps
+// (``StarlightSurveyorsPreview``: the requested turns, zooms, locks or unlocks applied in turn to a copy of the play
+// with the kernel's own `StarlightSurveyorsPlay.apply`, never a second implementation, stopping at the first refusal:
+// how many were accepted, the pose, locks, report and actions left after them, and the refusal); the grabbed ring (a gimbal axis); the
+// inspected target (``StarlightSurveyorsInspection``: a star, a lens, a gimbal or a checkpoint, whose words come from
+// the level's descriptions at the snapshot's pose and locks, so it follows later actions); and the view orbit
+// (``StarlightSurveyorsViewOrbit``). Every initialiser leaves no preview, no grabbed ring, no inspection and the
+// authored orbit, so the drawing of R02-G25-03 is unchanged; none of it enters the digest (the snapshot never does) and
+// nothing is saved (snapshot schema 1).
 import Foundation
 import VisualCoreMath
 
@@ -157,6 +168,126 @@ public struct StarlightSurveyorsTier: Sendable, Equatable, Hashable {
     }
 }
 
+/// The preview of single steps (feature 544, research R9): the requested turns, zooms, locks or unlocks applied in
+/// turn to a copy of the play with the kernel's own `apply(_:expecting:)`, stopping at the first refusal; the pose,
+/// locks, report and actions left after the accepted steps, and the refusal that stopped it. Presentation only; never
+/// in the digest, the snapshot's game state or the kernel.
+public struct StarlightSurveyorsPreview: Sendable, Equatable {
+    /// The single steps requested, in order.
+    public let actions: [StarlightSurveyorsAction]
+    /// How many of ``actions`` the kernel accepted before refusing (all of them without a refusal).
+    public let accepted: Int
+    /// The pose after the accepted steps.
+    public let pose: StarlightSurveyorsPose
+    /// The locked poses after the accepted steps.
+    public let locks: [StarlightSurveyorsPose]
+    /// The kernel's report after the accepted steps (its `preview` is the next checkpoint at ``pose``).
+    public let report: StarlightSurveyorsReport
+    /// The actions left after the accepted steps.
+    public let actionsLeft: Int
+    /// The first refusal (`.stage`, `.action(reason)`, `.budget`), or nil when every step was accepted.
+    public let refusal: StarlightSurveyorsError?
+
+    /// A preview of the given values (unchecked; ``of(_:play:)`` computes one).
+    public init(actions: [StarlightSurveyorsAction], accepted: Int, pose: StarlightSurveyorsPose,
+                locks: [StarlightSurveyorsPose], report: StarlightSurveyorsReport, actionsLeft: Int,
+                refusal: StarlightSurveyorsError?) {
+        self.actions = actions
+        self.accepted = accepted
+        self.pose = pose
+        self.locks = locks
+        self.report = report
+        self.actionsLeft = actionsLeft
+        self.refusal = refusal
+    }
+
+    /// The accepted steps: the first ``accepted`` of ``actions``.
+    public var acceptedActions: [StarlightSurveyorsAction] {
+        Array(actions.prefix(max(0, min(accepted, actions.count))))
+    }
+
+    /// The preview of `actions` on `play`: each applied in turn to a copy of the play with the kernel's own
+    /// `apply(_:expecting:)` (the copy's fingerprint expected, so `.stale` cannot arise), stopping at the first
+    /// refusal; the copy's pose, locks, report and actions left after the accepted steps. No actions previews the
+    /// current state. Pure: `play` is not changed.
+    public static func of(_ actions: [StarlightSurveyorsAction],
+                          play: StarlightSurveyorsPlay) -> StarlightSurveyorsPreview {
+        var copy: StarlightSurveyorsPlay = play
+        var accepted: Int = 0
+        var refusal: StarlightSurveyorsError? = nil
+        for action in actions {
+            do throws(StarlightSurveyorsError) {
+                try copy.apply(action, expecting: copy.fingerprint)
+            } catch {
+                refusal = error
+                break
+            }
+            accepted += 1
+        }
+        return StarlightSurveyorsPreview(actions: actions, accepted: accepted, pose: copy.pose, locks: copy.locks,
+                                         report: copy.report, actionsLeft: copy.actionsLeft, refusal: refusal)
+    }
+}
+
+/// An inspected target (feature 544, research R14): a star, a lens, a gimbal or a checkpoint (0-based indices). It
+/// names a target, not a value, so its words follow later actions. Presentation only.
+public enum StarlightSurveyorsInspection: Sendable, Hashable {
+    /// Star `index` of the level (any kind).
+    case star(Int)
+    /// Lens `index` of the level.
+    case lens(Int)
+    /// The gimbal of an axis.
+    case gimbal(StarlightSurveyorsAxis)
+    /// Checkpoint `index` of the level.
+    case checkpoint(Int)
+
+    /// Whether the target exists in `level` (a gimbal always does).
+    public func exists(in level: StarlightSurveyorsLevel) -> Bool {
+        switch self {
+        case .star(let index): return level.stars.indices.contains(index)
+        case .lens(let index): return level.lenses.indices.contains(index)
+        case .gimbal: return true
+        case .checkpoint(let index): return level.checkpoints.indices.contains(index)
+        }
+    }
+
+    /// The target in words at `snapshot`'s pose and locks (research R14): a star's `starDescription`, a lens's
+    /// `lensDescription`, "gimbal x at 30°, turns" or "gimbal y at 0°, fixed in this level", and for a checkpoint the
+    /// `pairDescription` of each pair of its locked report, of the report's `preview` when it is the next one, else
+    /// "checkpoint 3: star 2 with lens 1, star 4 with lens 2; not locked yet". A target the level lacks is named "not
+    /// in this level".
+    public func words(in snapshot: StarlightSurveyorsSceneSnapshot) -> String {
+        let level: StarlightSurveyorsLevel = snapshot.level
+        switch self {
+        case .star(let index):
+            return level.starDescription(index, pose: snapshot.pose, locks: snapshot.locks)
+        case .lens(let index):
+            return level.lensDescription(index, pose: snapshot.pose, locks: snapshot.locks)
+        case .gimbal(let axis):
+            let angle: String = StarlightSurveyorsPose.degrees(snapshot.pose.angle(axis))
+            let turns: String = level.turnable.contains(axis) ? "turns" : "fixed in this level"
+            return "\(axis.words) at \(angle), \(turns)"
+        case .checkpoint(let index):
+            guard level.checkpoints.indices.contains(index) else {
+                return "checkpoint \(index + 1): not in this level"
+            }
+            var reports: [StarlightSurveyorsPairReport]? = nil
+            for report in snapshot.report.checkpoints where report.checkpoint == index { reports = report.pairs }
+            if reports == nil, let preview = snapshot.report.preview, preview.checkpoint == index {
+                reports = preview.pairs
+            }
+            if let pairs = reports {
+                var parts: [String] = []
+                for pair in pairs { parts.append(level.pairDescription(pair)) }
+                return parts.joined(separator: "; ")
+            }
+            var named: [String] = []
+            for pair in level.checkpoints[index] { named.append("star \(pair.star + 1) with lens \(pair.lens + 1)") }
+            return "checkpoint \(index + 1): " + named.joined(separator: ", ") + "; not locked yet"
+        }
+    }
+}
+
 /// An immutable copy of what the renderer may read (see the file header).
 public struct StarlightSurveyorsSceneSnapshot: Sendable, Equatable {
     /// The level: stars, lenses, near depth, zoom list, turnable gimbals, checkpoints and budget.
@@ -185,6 +316,15 @@ public struct StarlightSurveyorsSceneSnapshot: Sendable, Equatable {
     public let crystalFraction: Double
     /// The presentation time in seconds (never negative or non-finite).
     public let time: Double
+    /// The previewed single steps with the kernel's judgement; nil from every initialiser (feature 544; presentation
+    /// only; never in the digest).
+    public private(set) var preview: StarlightSurveyorsPreview? = nil
+    /// The grabbed gimbal ring's axis; nil from every initialiser (feature 544; presentation only).
+    public private(set) var grabbed: StarlightSurveyorsAxis? = nil
+    /// The inspected target; nil from every initialiser (feature 544; presentation only).
+    public private(set) var inspected: StarlightSurveyorsInspection? = nil
+    /// The view orbit; the authored view from every initialiser (feature 544; presentation only; never in the digest).
+    public private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
 
     /// A snapshot of `play` with crystal fraction `crystalFraction` (clamped to 0 … 1; non-finite becomes 0), at
     /// presentation time `time` (a non-finite or negative time becomes 0). Copies the play's report and computes the
@@ -305,5 +445,55 @@ public struct StarlightSurveyorsSceneSnapshot: Sendable, Equatable {
             lines.append(line)
         }
         return lines
+    }
+
+    // MARK: Presentation state (feature 544)
+
+    /// This snapshot with `preview` shown (nil: none), as computed from the same play
+    /// (``StarlightSurveyorsPreview/of(_:play:)`` or `StarlightSurveyorsExperienceCore.preview(_:)`). Presentation
+    /// only: nothing else changes.
+    public func previewing(_ preview: StarlightSurveyorsPreview?) -> StarlightSurveyorsSceneSnapshot {
+        var copy: StarlightSurveyorsSceneSnapshot = self
+        copy.preview = preview
+        return copy
+    }
+
+    /// This snapshot without a preview (presentation only).
+    public func clearingPreview() -> StarlightSurveyorsSceneSnapshot {
+        previewing(nil)
+    }
+
+    /// This snapshot with the ring of `axis` grabbed (nil: none); presentation only.
+    public func grabbing(_ axis: StarlightSurveyorsAxis?) -> StarlightSurveyorsSceneSnapshot {
+        var copy: StarlightSurveyorsSceneSnapshot = self
+        copy.grabbed = axis
+        return copy
+    }
+
+    /// This snapshot with `target` inspected (nil, or a target the level lacks, clears the inspection); presentation
+    /// only.
+    public func inspecting(_ target: StarlightSurveyorsInspection?) -> StarlightSurveyorsSceneSnapshot {
+        var copy: StarlightSurveyorsSceneSnapshot = self
+        if let value = target, value.exists(in: level) {
+            copy.inspected = value
+        } else {
+            copy.inspected = nil
+        }
+        return copy
+    }
+
+    /// This snapshot seen from `orbit` (clamped); presentation only.
+    public func orbiting(_ orbit: StarlightSurveyorsViewOrbit) -> StarlightSurveyorsSceneSnapshot {
+        var copy: StarlightSurveyorsSceneSnapshot = self
+        copy.orbit = orbit.clamped()
+        return copy
+    }
+
+    /// This snapshot with the adapter's presentation state: `preview` as given (the adapter computed it from the same
+    /// play), the `grabbed` ring, the `inspected` target (one the level lacks: none) and `orbit` (clamped).
+    func presenting(preview: StarlightSurveyorsPreview?, grabbed: StarlightSurveyorsAxis?,
+                    inspected: StarlightSurveyorsInspection?,
+                    orbit: StarlightSurveyorsViewOrbit) -> StarlightSurveyorsSceneSnapshot {
+        previewing(preview).grabbing(grabbed).inspecting(inspected).orbiting(orbit)
     }
 }

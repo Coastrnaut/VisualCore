@@ -22,7 +22,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2504-002 [US5] Create `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/`
+- [X] T-R02G2504-002 [US5] Create `Packages/ExperiencesRound02/StarlightSurveyors/Core/Presentation/` — Verified 2026-11-29: 2026-11-29: host exit=0 (.autonomy/migration/checks/R02-G25-04.host.json; 158 tests in the StarlightSurveyors filter)
   `StarlightSurveyorsViewOrbit.swift` (data model: "yaw ±60°, pitch −20° … +35°; camera keeps the authored fov and
   moves the eye back (≥ 5.60) so 543's box keeps ≥ 5 % margin at aspects 0.4 … 2.5; authored = 543's camera bit for
   bit"; `authored`, `corners`, `clamped()`, `isWithinBounds`, `isAuthored`, `camera(aspect:)`); edit

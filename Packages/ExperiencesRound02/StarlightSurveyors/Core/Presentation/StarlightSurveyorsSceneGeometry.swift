@@ -66,6 +66,31 @@
 // Sparkle and stardust come from a fixed integer hash, never a random source. Tiers change only the ring and tube
 // segments, the sparkle, the stardust and the glow: every element centre is the same at every tier. Doubles are used
 // for drawing only. Modelled on `CrystalQuarrySceneGeometry` (feature 533, R02-G24-03).
+//
+// Feature 544 (R02-G25-04) T-R02G2504-002 (FR-R02G2504-002, 005, 006, 008, 013; SC-R02G2504-003, 004; research R16,
+// R17) adds, presentation only and with feature 543's materials (no GLSL change):
+//   * the player's view orbit (``StarlightSurveyorsViewOrbit``, carried by the snapshot) and `camera(aspect:orbit:)`:
+//     the authored frame turned by −pitch about +x and the yaw about +z through the look-at point (0, 0, 0.7), the
+//     authored field of view for the aspect and the eye on the turned view axis at the larger of the authored distance
+//     (≈ 5.60) and the distance at which every corner of the authored box lies inside the view with ``fitMargin`` per
+//     side, so everything in the box keeps a margin of at least 5 % at every orbit within bounds and every aspect
+//     0.4 … 2.5; at the authored orbit it is `camera(aspect:)`, bit for bit;
+//   * the drawn eye (``drawnEye(_:)``): the solids emit their far triangles first as seen from it, lines and glow
+//     bands face it, and ``isHiddenByPlate(_:half:eye:)`` judges the sky anchors and the stardust from it; the
+//     backdrop stands perpendicular to the orbit's view axis ``backdropDistance`` − the authored eye distance beyond
+//     the look-at point, enlarged so it fills the view of every orbit camera for the aspects 0.25 … 4
+//     (``backdropFrame(_:)``); the sprites face the camera they are built with. At the authored orbit all of it is
+//     R02-G25-03's;
+//   * right after the three rings (so the bezel and the plate still cover them): the grabbed ring outlined by two
+//     tick circles at its radius ± (tube + ``outlineGap``), the inspected gimbal likewise, and, for a preview with an
+//     accepted step, the dashed ghost ring — a camera-facing line in the lens-ring material (16 dashes by its angle)
+//     along the grabbed ring's centre circle at the previewed pose;
+//   * after the actions bars: the previewed designated stars (``previewStarPoints(_:)``) as hollow tick circles of
+//     radius ``previewRing``, the previewed zoom segment outlined by a hollow-pip ring, and the inspected star, lens or
+//     checkpoint outlined by a hollow-pip ring. A preview with no accepted step draws nothing ghostly (its refusal is
+//     named in words by the presenter).
+// Without a preview, a grabbed ring and an inspection, at the authored orbit, every mesh is R02-G25-03's; the element
+// list of ``paintOrder(_:)`` never changes with the presentation state.
 import Foundation
 import VisualCoreMath
 import VisualCoreScenes
@@ -609,6 +634,16 @@ public enum StarlightSurveyorsSceneGeometry {
     static let tubeGlowGrowth: Double = 0.01
     /// The growth of a won constellation line's glow per shell.
     static let lineGlowGrowth: Double = 0.01
+    /// The radius of a previewed designated star's hollow circle (feature 544, research R17).
+    public static let previewRing: Double = 0.045
+    /// How far a grabbed or inspected outline stands off the outlined part (feature 544, research R17).
+    public static let outlineGap: Double = 0.01
+    /// The aspects whose orbit cameras the orbit backdrop is sized for (feature 544; spans ``backdropAspects``).
+    static let orbitBackdropAspects: [Double] = [0.25, 0.4, 0.6, 0.8, 1, 1.25, 1.6, 2, 2.5, 3.2, 4]
+    /// The safety factor on the orbit backdrop's size (feature 544).
+    static let orbitBackdropSlack: Double = 1.1
+    /// The sides of a previewed star's hollow circle (feature 544).
+    static let previewSides: Int = 24
 
     // MARK: The frame adapter, the plate rule and the lens rule
 
@@ -877,9 +912,17 @@ public enum StarlightSurveyorsSceneGeometry {
     }
 
     /// Whether a sprite of half size `half` at `p` lies behind the plate (scene y > 0) and its disc, seen from the
-    /// eye, falls on the bezel disc (radius 0.80 around O in the plane y = 0): such a sprite is omitted.
+    /// authored eye, falls on the bezel disc (radius 0.80 around O in the plane y = 0): such a sprite is omitted.
     public static func isHiddenByPlate(_ p: SIMD3<Double>, half: Double) -> Bool {
+        isHiddenByPlate(p, half: half, eye: eye)
+    }
+
+    /// Whether a sprite of half size `half` at `p` lies behind the plate (scene y > 0) and its disc, seen from `eye`
+    /// (the drawn eye, ``drawnEye(_:)``; feature 544), falls on the bezel disc (radius 0.80 around O in the plane
+    /// y = 0): such a sprite is omitted. With the authored eye it is ``isHiddenByPlate(_:half:)``.
+    public static func isHiddenByPlate(_ p: SIMD3<Double>, half: Double, eye: SIMD3<Double>) -> Bool {
         guard p.y > plateY, p.x.isFinite, p.y.isFinite, p.z.isFinite else { return false }
+        guard eye.x.isFinite, eye.y.isFinite, eye.z.isFinite else { return false }
         let d: SIMD3<Double> = p - eye
         guard d.y > 0 else { return false }
         let t: Double = (plateY - eye.y) / d.y
@@ -945,7 +988,7 @@ public enum StarlightSurveyorsSceneGeometry {
         let snapshot: Snapshot = layout.snapshot
         let level: StarlightSurveyorsLevel = snapshot.level
         var list: [Piece] = []
-        list.append(Piece(.backdrop, item: 0, centre: backdropCentre()))
+        list.append(Piece(.backdrop, item: 0, centre: backdropFrame(snapshot).centre))
         let ringKinds: [Kind] = [.ringOuter, .ringMiddle, .ringInner]
         for ring in 0..<3 {
             var piece: Piece = Piece(ringKinds[ring], item: ring, centre: centre)
@@ -1043,9 +1086,10 @@ public enum StarlightSurveyorsSceneGeometry {
         let level: StarlightSurveyorsLevel = snapshot.level
         let rich: StarlightSurveyorsTier = StarlightSurveyorsTier.of(0)
         var list: [Piece] = []
+        let seen: SIMD3<Double> = drawnEye(snapshot)
         let points: (sparkle: [(centre: SIMD3<Double>, phase: Double)],
                      dust: [(centre: SIMD3<Double>, phase: Double)]) = decoration(layout, tier: layout.tier ?? rich)
-        for (k, mote) in points.dust.enumerated() where !isHiddenByPlate(mote.centre, half: dustHalf) {
+        for (k, mote) in points.dust.enumerated() where !isHiddenByPlate(mote.centre, half: dustHalf, eye: seen) {
             var piece: Piece = Piece(.stardust, item: k, centre: mote.centre)
             piece.size = dustHalf
             piece.value = mote.phase
@@ -1053,7 +1097,7 @@ public enum StarlightSurveyorsSceneGeometry {
         }
         for (index, star) in level.stars.enumerated() where star.kind == .designated {
             let p: SIMD3<Double> = anchor(star)
-            if isHiddenByPlate(p, half: anchorHalf) { continue }
+            if isHiddenByPlate(p, half: anchorHalf, eye: seen) { continue }
             var piece: Piece = Piece(.anchor, item: index, centre: p)
             piece.size = anchorHalf
             list.append(piece)
@@ -1206,7 +1250,7 @@ public enum StarlightSurveyorsSceneGeometry {
     public static func instrumentPart(_ snapshot: StarlightSurveyorsSceneSnapshot,
                                       tier: StarlightSurveyorsTier) -> StarlightSurveyorsColouredMesh {
         let layout: Layout = Layout(snapshot, tier: tier)
-        var parts: Parts = Parts()
+        var parts: Parts = Parts(snapshot)
         do {
             try drawInstrument(layout, into: &parts)
         } catch {
@@ -1220,7 +1264,7 @@ public enum StarlightSurveyorsSceneGeometry {
     public static func spritePart(_ snapshot: StarlightSurveyorsSceneSnapshot, tier: StarlightSurveyorsTier,
                                   camera: StarlightSurveyorsViewCamera) -> StarlightSurveyorsColouredMesh {
         let layout: Layout = Layout(snapshot, tier: tier)
-        var parts: Parts = Parts()
+        var parts: Parts = Parts(snapshot)
         do {
             try drawSprites(layout, basis: spriteBasis(camera), into: &parts)
         } catch {
@@ -1229,15 +1273,15 @@ public enum StarlightSurveyorsSceneGeometry {
         return parts.built()
     }
 
-    /// The unlit fallback: the `level-2` instrument followed by the `level-2` sprites (built for the authored camera,
-    /// whose right and up vectors do not depend on the aspect) in one mesh with palette colours, drawn by the shared
-    /// unlit mesh renderer when a program fails to compile or link.
+    /// The unlit fallback: the `level-2` instrument followed by the `level-2` sprites (built for the snapshot's orbit
+    /// camera, whose right and up vectors do not depend on the aspect; the authored camera at the authored orbit) in
+    /// one mesh with palette colours, drawn by the shared unlit mesh renderer when a program fails to compile or link.
     public static func fallback(_ snapshot: StarlightSurveyorsSceneSnapshot) -> StarlightSurveyorsColouredMesh {
         let layout: Layout = Layout(snapshot, tier: StarlightSurveyorsTier.of(2))
-        var parts: Parts = Parts()
+        var parts: Parts = Parts(snapshot)
         do {
             try drawInstrument(layout, into: &parts)
-            try drawSprites(layout, basis: spriteBasis(camera(aspect: 1)), into: &parts)
+            try drawSprites(layout, basis: spriteBasis(camera(aspect: 1, orbit: snapshot.orbit)), into: &parts)
         } catch {
             return parts.built()
         }
@@ -1247,7 +1291,7 @@ public enum StarlightSurveyorsSceneGeometry {
     /// The glow mesh with fallback colours (each shell in its kind's colour); see ``glow(_:tier:)``.
     public static func glowPart(_ snapshot: StarlightSurveyorsSceneSnapshot,
                                 tier: StarlightSurveyorsTier) -> StarlightSurveyorsColouredMesh {
-        var parts: Parts = Parts()
+        var parts: Parts = Parts(snapshot)
         let shells: Int = max(tier.glowShells, 0)
         guard shells > 0 else { return parts.built() }
         let layout: Layout = Layout(snapshot, tier: tier)
@@ -1289,9 +1333,15 @@ public enum StarlightSurveyorsSceneGeometry {
     /// See ``flatU``.
     static let flatV: SIMD3<Double> = SIMD3(0, 0, 1)
 
-    /// Draws every instrument piece into `parts`.
+    /// Draws every instrument piece into `parts`, with feature 544's ring outlines and ghost ring right after the
+    /// inner ring and its other outlines and hollow stars after the last piece (nothing more without a preview, a
+    /// grabbed ring and an inspection).
     static func drawInstrument(_ layout: Layout, into parts: inout Parts) throws(MeshError) {
-        for piece in instrumentPieces(layout) { try drawInstrument(piece, layout, into: &parts) }
+        for piece in instrumentPieces(layout) {
+            try drawInstrument(piece, layout, into: &parts)
+            if piece.element.kind == .ringInner { try drawRingCues(layout, into: &parts) }
+        }
+        try drawGaugeCues(layout, into: &parts)
     }
 
     /// Draws one instrument piece (see the header).
@@ -1300,7 +1350,7 @@ public enum StarlightSurveyorsSceneGeometry {
         let pose: StarlightSurveyorsPose = layout.snapshot.pose
         switch piece.element.kind {
         case .backdrop:
-            try backdrop(&parts)
+            try backdrop(&parts, orbit: layout.snapshot.orbit)
         case .ringOuter, .ringMiddle, .ringInner:
             try ring(piece.element.item, pose: pose, value: piece.value, tier: tier, &parts)
         case .tooth:
@@ -1587,11 +1637,15 @@ public enum StarlightSurveyorsSceneGeometry {
     }
 
     /// Draws the backdrop: a quad on the view axis at ``backdropDistance``, perpendicular to it (a_normal its plane
-    /// offsets, a_uv.y the height; colours the gradient at its bottom and top).
-    static func backdrop(_ parts: inout Parts) throws(MeshError) {
-        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
-        let half: SIMD2<Double> = backdropHalf()
-        let c: SIMD3<Double> = backdropCentre()
+    /// offsets, a_uv.y the height; colours the gradient at its bottom and top); for a non-authored `orbit` the quad of
+    /// ``backdropFrame(_:)`` (feature 544).
+    static func backdrop(_ parts: inout Parts, orbit: StarlightSurveyorsViewOrbit = .authored) throws(MeshError) {
+        let frame: (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+                    half: SIMD2<Double>) = orbitBackdrop(orbit)
+        let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) =
+            (forward: frame.forward, right: frame.right, up: frame.up)
+        let half: SIMD2<Double> = frame.half
+        let c: SIMD3<Double> = frame.centre
         let w: SIMD3<Double> = basis.right * half.x
         let h: SIMD3<Double> = basis.up * half.y
         let low: Vec4 = backdropColour(height: 0)
@@ -1689,6 +1743,310 @@ public enum StarlightSurveyorsSceneGeometry {
                                                viewport: Vec2(1, 1))?.point,
               p.x.isFinite, p.y.isFinite else { return nil }
         return SIMD2(p.x, p.y)
+    }
+
+    // MARK: Orbit, ghosts and outlines (feature 544)
+
+    /// The camera for `orbit` (clamped, see ``StarlightSurveyorsViewOrbit/clamped()``) and `aspect` (feature 544,
+    /// T-R02G2504-002; FR-R02G2504-008; research R16): the authored frame turned by the orbit (``orbitFrame(_:)``),
+    /// the authored field of view for the aspect, and the eye on the turned view axis at the larger of the authored
+    /// distance (≈ 5.60) and the distance at which every corner of the authored box lies inside the view with
+    /// ``fitMargin`` per side, so everything inside the box keeps a margin of at least 5 % at every orbit and aspect
+    /// 0.4 … 2.5; every corner stays in front of the eye. The target is always the look-at point (the yaw pivot). Near
+    /// half the nearest corner's depth (at least 0.001), far 2 past the larger of the farthest corner's depth + 1 and
+    /// the orbit backdrop. At the authored orbit it is ``camera(aspect:)``, bit for bit. Presentation only;
+    /// independent of the snapshot, the tier and the time.
+    public static func camera(aspect: Double, orbit: StarlightSurveyorsViewOrbit) -> StarlightSurveyorsViewCamera {
+        let o: StarlightSurveyorsViewOrbit = orbit.clamped()
+        guard o.yaw != 0 || o.pitch != 0 else { return camera(aspect: aspect) }
+        let a: Double = usableAspect(aspect)
+        let fovY: Double = camera(aspect: a).fovY
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(o)
+        let forward: SIMD3<Double> = frame.back * -1
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        let tanHalf: Double = tan(fovY / 2)
+        let limit: Double = 1 - 2 * fitMargin
+        var distance: Double = authoredDistance
+        for index in 0..<8 {
+            let r: SIMD3<Double> = corner(index) - frame.target
+            let along: Double = dot(r, forward)
+            let vertical: Double = abs(dot(r, up)) / (limit * tanHalf) - along
+            let horizontal: Double = abs(dot(r, right)) / (limit * tanHalf * a) - along
+            distance = max(distance, vertical, horizontal)
+        }
+        let eyePoint: SIMD3<Double> = frame.target + frame.back * distance
+        var nearest: Double = Double.infinity
+        var farthest: Double = 0
+        for index in 0..<8 {
+            let depth: Double = dot(corner(index) - eyePoint, forward)
+            nearest = min(nearest, depth)
+            farthest = max(farthest, depth)
+        }
+        let near: Double = max(nearest * 0.5, 1e-3)
+        let far: Double = max(farthest + 1, distance + orbitBackdropOffset) + 2
+        let view: Mat4 = Mat4.lookAt(eye: vec(eyePoint), target: vec(frame.target), up: vec(up))
+        let projection: Mat4 = Mat4.perspective(fovY: fovY, aspect: a, near: near, far: far)
+        return StarlightSurveyorsViewCamera(eye: eyePoint, target: frame.target, fovY: fovY, aspect: a, near: near,
+                                            far: far, view: view, projection: projection,
+                                            viewProjection: projection * view)
+    }
+
+    /// The authored distance from the eye to the look-at point, |(0, −5.6, 0.2)| ≈ 5.60 (feature 544).
+    static var authoredDistance: Double { length(eye - lookAt) }
+
+    /// How far beyond the look-at point an orbit's backdrop stands along the view axis: ``backdropDistance`` − the
+    /// authored distance (≈ 8.40; the authored backdrop's offset) (feature 544).
+    static var orbitBackdropOffset: Double { backdropDistance - authoredDistance }
+
+    /// `v` turned by `angle` radians about +x (the authored right axis), counter-clockwise seen from +x.
+    static func pitched(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x, v.y * c - v.z * s, v.y * s + v.z * c)
+    }
+
+    /// `v` turned by `angle` radians about +z, counter-clockwise seen from above.
+    static func yawed(_ v: SIMD3<Double>, _ angle: Double) -> SIMD3<Double> {
+        let c: Double = cos(angle)
+        let s: Double = sin(angle)
+        return SIMD3(v.x * c - v.y * s, v.x * s + v.y * c, v.z)
+    }
+
+    /// The frame of `orbit` (clamped; feature 544): the look-at point, the unit direction from it back towards the eye
+    /// and the unit up direction. The authored frame (back along (0, −5.6, 0.2), up ``viewBasis()``'s) is turned
+    /// rigidly by −pitch about +x (so a positive pitch raises the eye; the frame never rolls), then by the yaw about
+    /// +z; the look-at point is the pivot and stays put.
+    static func orbitFrame(_ orbit: StarlightSurveyorsViewOrbit)
+        -> (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) {
+        let o: StarlightSurveyorsViewOrbit = orbit.clamped()
+        let back0: SIMD3<Double> = unit(eye - lookAt)
+        let up0: SIMD3<Double> = viewBasis().up
+        let back1: SIMD3<Double> = pitched(back0, -o.pitch)
+        let up1: SIMD3<Double> = pitched(up0, -o.pitch)
+        return (target: lookAt, back: unit(yawed(back1, o.yaw)), up: unit(yawed(up1, o.yaw)))
+    }
+
+    /// The eye the meshes of `snapshot` are built for (feature 544): ``eye`` at the authored orbit, else the eye of
+    /// the snapshot's orbit camera at aspect 1 (an orbit camera's eye moves only along its view axis with the aspect,
+    /// so the far-first emission, the facing of lines and bands and the plate's hiding are the same for every aspect
+    /// but in extreme cases).
+    public static func drawnEye(_ snapshot: StarlightSurveyorsSceneSnapshot) -> SIMD3<Double> {
+        guard !snapshot.orbit.isAuthored else { return eye }
+        return camera(aspect: 1, orbit: snapshot.orbit).eye
+    }
+
+    /// The view axis the meshes are built for (feature 544): ``viewBasis()``'s forward at the authored orbit, else the
+    /// orbit frame's forward (the unit direction from the eye to the look-at point).
+    static func drawnForward(_ orbit: StarlightSurveyorsViewOrbit) -> SIMD3<Double> {
+        guard !orbit.isAuthored else { return viewBasis().forward }
+        return orbitFrame(orbit).back * -1
+    }
+
+    /// The backdrop of `snapshot`'s orbit (feature 544): its centre and half size (see ``orbitBackdrop(_:)``); at the
+    /// authored orbit R02-G25-03's ``backdropCentre()`` and ``backdropHalf()``.
+    public static func backdropFrame(_ snapshot: StarlightSurveyorsSceneSnapshot)
+        -> (centre: SIMD3<Double>, half: SIMD2<Double>) {
+        let frame: (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+                    half: SIMD2<Double>) = orbitBackdrop(snapshot.orbit)
+        return (centre: frame.centre, half: frame.half)
+    }
+
+    /// The backdrop quad of `orbit` (feature 544): its centre, the view axis it is perpendicular to, its right and up
+    /// directions and its half size. At the authored orbit R02-G25-03's (``backdropCentre()``, ``viewBasis()``,
+    /// ``backdropHalf()``); otherwise centred ``orbitBackdropOffset`` beyond the look-at point on the orbit's view
+    /// axis, with ``backdropHalf()`` scaled by the largest (eye distance + offset) / ``backdropDistance`` of the
+    /// orbit's cameras at ``orbitBackdropAspects`` and by ``orbitBackdropSlack``, so it fills the view of every orbit
+    /// camera.
+    static func orbitBackdrop(_ orbit: StarlightSurveyorsViewOrbit)
+        -> (centre: SIMD3<Double>, forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>,
+            half: SIMD2<Double>) {
+        guard !orbit.isAuthored else {
+            let basis: (forward: SIMD3<Double>, right: SIMD3<Double>, up: SIMD3<Double>) = viewBasis()
+            return (centre: backdropCentre(), forward: basis.forward, right: basis.right, up: basis.up,
+                    half: backdropHalf())
+        }
+        let frame: (target: SIMD3<Double>, back: SIMD3<Double>, up: SIMD3<Double>) = orbitFrame(orbit)
+        let forward: SIMD3<Double> = frame.back * -1
+        let right: SIMD3<Double> = unit(cross(forward, frame.up))
+        let up: SIMD3<Double> = cross(right, forward)
+        var scale: Double = 1
+        for aspect in orbitBackdropAspects {
+            let view: StarlightSurveyorsViewCamera = camera(aspect: aspect, orbit: orbit)
+            scale = max(scale, (length(view.eye - view.target) + orbitBackdropOffset) / backdropDistance)
+        }
+        let half: SIMD2<Double> = backdropHalf() * (scale * orbitBackdropSlack)
+        return (centre: frame.target + forward * orbitBackdropOffset, forward: forward, right: right, up: up,
+                half: half)
+    }
+
+    /// The ring index of `axis`: 0 the outer ring (z), 1 the middle ring (y), 2 the inner ring (x).
+    static func ringIndex(_ axis: StarlightSurveyorsAxis) -> Int {
+        switch axis {
+        case .z: return 0
+        case .y: return 1
+        case .x: return 2
+        }
+    }
+
+    /// The preview the scene draws ghosts for (feature 544): the snapshot's preview when the kernel accepted at least
+    /// one of its steps; nil otherwise (a refused preview draws nothing ghostly).
+    static func drawnPreview(_ snapshot: Snapshot) -> StarlightSurveyorsPreview? {
+        guard let preview = snapshot.preview, preview.accepted > 0 else { return nil }
+        return preview
+    }
+
+    /// The plate points of the previewed designated stars (feature 544, research R17): for a preview with an accepted
+    /// step, the pairs inside the viewport of the checkpoint it locks (when its accepted steps add a lock) or else of
+    /// the next checkpoint at the previewed pose (the preview report's `preview`), each at the kernel's (u, v) on the
+    /// plate rule, in pair order; empty without a preview, for a refused one or with every checkpoint locked.
+    public static func previewStarPoints(_ snapshot: StarlightSurveyorsSceneSnapshot) -> [SIMD3<Double>] {
+        guard let preview = drawnPreview(snapshot) else { return [] }
+        var pairs: [Pair] = []
+        if preview.locks.count > snapshot.locks.count, let locked = preview.report.checkpoints.last {
+            pairs = locked.pairs
+        } else if let next = preview.report.preview {
+            pairs = next.pairs
+        }
+        var points: [SIMD3<Double>] = []
+        for pair in pairs where pair.projected && pair.insideViewport {
+            guard let u = pair.u, let v = pair.v else { continue }
+            points.append(platePoint(u: u, v: v))
+        }
+        return points
+    }
+
+    /// Draws a camera-facing line `width` wide along the circle of `radius` in ring `ring`'s plane at `pose`
+    /// (feature 544): `segments` quads, a_normal (−1, 0, 0) and (1, 0, 0) across, a_uv.y the angle 0 … 1 along the
+    /// circle (so the lens-ring material dashes it 16 times).
+    static func ringCircle(_ ring: Int, pose: StarlightSurveyorsPose, radius: Double, width: Double, code: Double,
+                           segments: Int, _ parts: inout Parts) throws(MeshError) {
+        let m: [[Double]] = ringRotation(ring, pose: pose)
+        let n: Int = max(segments, 3)
+        let left: SIMD3<Double> = SIMD3(-1, 0, 0)
+        let right: SIMD3<Double> = SIMD3(1, 0, 0)
+        for k in 0..<n {
+            let t0: Double = Double(k) / Double(n)
+            let t1: Double = Double(k + 1) / Double(n)
+            let a: SIMD3<Double> = ringPoint(m, SIMD3(cos(2 * Double.pi * t0), sin(2 * Double.pi * t0), 0) * radius)
+            let b: SIMD3<Double> = ringPoint(m, SIMD3(cos(2 * Double.pi * t1), sin(2 * Double.pi * t1), 0) * radius)
+            let middle: SIMD3<Double> = (a + b) / 2
+            let side: SIMD3<Double> = cross(b - a, parts.eye - middle)
+            guard length(side) > 1e-12 else { continue }
+            let across: SIMD3<Double> = unit(side) * (width / 2)
+            try parts.quad([a - across, b - across, b + across, a + across], code: code, local: [t0, t1, t1, t0],
+                           normals: [left, left, right, right], facing: parts.eye - middle)
+        }
+    }
+
+    /// Draws ring `ring`'s outline (feature 544): two tick circles at its radius ± (tube + ``outlineGap``) at the
+    /// snapshot's pose.
+    static func ringOutline(_ ring: Int, _ layout: Layout, segments: Int, _ parts: inout Parts) throws(MeshError) {
+        let r: Double = ringRadii[min(max(ring, 0), 2)]
+        let off: Double = ringTube + outlineGap
+        let c: Double = code(.tick, value: 1)
+        try ringCircle(ring, pose: layout.snapshot.pose, radius: r - off, width: tickWidth, code: c,
+                       segments: segments, &parts)
+        try ringCircle(ring, pose: layout.snapshot.pose, radius: r + off, width: tickWidth, code: c,
+                       segments: segments, &parts)
+    }
+
+    /// Draws the cues that belong right after the rings (feature 544): the grabbed ring's outline, the inspected
+    /// gimbal's outline (once when it is the grabbed one) and, for a preview with an accepted step, the dashed ghost
+    /// ring along the grabbed ring's centre circle at the previewed pose. Nothing without a grab or an inspected
+    /// gimbal.
+    static func drawRingCues(_ layout: Layout, into parts: inout Parts) throws(MeshError) {
+        let snapshot: Snapshot = layout.snapshot
+        let tier: StarlightSurveyorsTier = layout.tier ?? StarlightSurveyorsTier.of(0)
+        let segments: Int = max(tier.ringSegments, 3)
+        if let axis = snapshot.grabbed {
+            let ring: Int = ringIndex(axis)
+            try ringOutline(ring, layout, segments: segments, &parts)
+            if let preview = drawnPreview(snapshot) {
+                try ringCircle(ring, pose: preview.pose, radius: ringRadii[ring], width: lensLineWidth,
+                               code: code(.lensRing), segments: segments, &parts)
+            }
+        }
+        if case .gimbal(let axis) = snapshot.inspected, axis != snapshot.grabbed {
+            try ringOutline(ringIndex(axis), layout, segments: segments, &parts)
+        }
+    }
+
+    /// The drawn place and half size of star `star` for its inspection outline (feature 544): a designated star at a
+    /// drawn pair's plate point inside the viewport, else its edge marker, else its tray marker, else its sky anchor
+    /// (unless the plate hides it); a plain or bright star at its plate point; nil when the star is not drawn.
+    static func starPlace(_ star: Int, _ layout: Layout) -> (centre: SIMD3<Double>, half: Double)? {
+        let snapshot: Snapshot = layout.snapshot
+        let level: StarlightSurveyorsLevel = snapshot.level
+        guard level.stars.indices.contains(star) else { return nil }
+        switch level.stars[star].kind {
+        case .designated:
+            for pair in layout.drawn where pair.star == star {
+                if let p = layout.platePointInside(pair) { return (p, designatedHalf) }
+            }
+            for pair in layout.drawn where pair.star == star && pair.projected {
+                if let rim = layout.rimPoint(pair) { return (rim.point, edgeHalf) }
+            }
+            if let slot = layout.trayStars.firstIndex(of: star) {
+                return (SIMD3(rowStart + Double(slot) * trayStep, trayY, trayZ), trayHalf)
+            }
+            let p: SIMD3<Double> = anchor(level.stars[star])
+            if isHiddenByPlate(p, half: anchorHalf, eye: drawnEye(snapshot)) { return nil }
+            return (p, anchorHalf)
+        case .bright:
+            guard let position = snapshot.skyPosition(star: star) else { return nil }
+            return (platePoint(u: position.u, v: position.v), haloHalf)
+        case .plain:
+            guard let position = snapshot.skyPosition(star: star) else { return nil }
+            return (platePoint(u: position.u, v: position.v), plainHalf)
+        }
+    }
+
+    /// Draws a hollow-pip ring of half `half` around `centre`, in the plate's orientation (feature 544).
+    static func hollowRing(_ centre: SIMD3<Double>, half: Double, _ parts: inout Parts) throws(MeshError) {
+        try parts.shapeQuad(centre: centre, u: flatU, v: flatV, half: SIMD2(half, half), code: code(.pipHollow),
+                            local: 0)
+    }
+
+    /// Draws the cues that belong after the gauges (feature 544): the previewed designated stars as hollow tick
+    /// circles of radius ``previewRing``, the previewed zoom segment outlined (a preview whose accepted steps change
+    /// the zoom), and the inspected star, lens or checkpoint outlined by a hollow-pip ring ``outlineGap`` outside it.
+    /// Nothing without a preview or an inspection.
+    static func drawGaugeCues(_ layout: Layout, into parts: inout Parts) throws(MeshError) {
+        let snapshot: Snapshot = layout.snapshot
+        let level: StarlightSurveyorsLevel = snapshot.level
+        let tickCode: Double = code(.tick, value: 1)
+        let plane: SIMD3<Double> = SIMD3(0, -1, 0)
+        for p in previewStarPoints(snapshot) {
+            let c: SIMD3<Double> = SIMD3(p.x, starY, p.z)
+            for k in 0..<previewSides {
+                let a0: Double = 2 * Double.pi * Double(k) / Double(previewSides)
+                let a1: Double = 2 * Double.pi * Double(k + 1) / Double(previewSides)
+                try parts.line(from: c + SIMD3(cos(a0), 0, sin(a0)) * previewRing,
+                               to: c + SIMD3(cos(a1), 0, sin(a1)) * previewRing, width: tickWidth, plane: plane,
+                               code: tickCode)
+            }
+        }
+        if let preview = drawnPreview(snapshot), preview.pose.zoom != snapshot.pose.zoom,
+           let index = level.zooms.firstIndex(of: preview.pose.zoom) {
+            let half: Double = (currentOuter - currentInner) / 2 + outlineGap
+            try hollowRing(zoomCentre(index, snapshot), half: half, &parts)
+        }
+        guard let target = snapshot.inspected else { return }
+        switch target {
+        case .star(let star):
+            guard let place = starPlace(star, layout) else { return }
+            try hollowRing(place.centre, half: place.half + outlineGap, &parts)
+        case .lens(let lens):
+            guard level.lenses.indices.contains(lens) else { return }
+            let half: Double = lensRadius(level.lenses[lens]) + lensLineWidth / 2 + outlineGap
+            try hollowRing(lensCentre(level.lenses[lens]), half: half, &parts)
+        case .checkpoint(let checkpoint):
+            guard level.checkpoints.indices.contains(checkpoint) else { return }
+            try hollowRing(pip(checkpoint, snapshot), half: pipSize(snapshot) / 2 + outlineGap, &parts)
+        case .gimbal:
+            return
+        }
     }
 
     // MARK: Building
@@ -1921,17 +2279,19 @@ public enum StarlightSurveyorsSceneGeometry {
             quad(ids[0], ids[1], ids[2], ids[3])
         }
 
-        /// Emits the group into `parts` (see the type's documentation), each triangle wound counter-clockwise seen
-        /// from the side its mean normal points to.
+        /// Emits the group into `parts` (see the type's documentation; far and back as seen from `parts.eye` along
+        /// `parts.forward`, the authored eye and view axis at the authored orbit), each triangle wound
+        /// counter-clockwise seen from the side its mean normal points to.
         func emit(into parts: inout Parts) throws(MeshError) {
             typealias G = StarlightSurveyorsSceneGeometry
-            let forward: SIMD3<Double> = G.viewBasis().forward
+            let forward: SIMD3<Double> = parts.forward
+            let seen: SIMD3<Double> = parts.eye
             var keyed: [(index: Int, back: Bool, depth: Double)] = []
             for (index, t) in triangles.enumerated() {
                 let outward: SIMD3<Double> = vertices[t.x].n + vertices[t.y].n + vertices[t.z].n
                 let middle: SIMD3<Double> = (vertices[t.x].p + vertices[t.y].p + vertices[t.z].p) / 3
-                let back: Bool = G.dot(outward, G.eye - middle) <= 0
-                keyed.append((index, back, G.dot(middle - G.eye, forward)))
+                let back: Bool = G.dot(outward, seen - middle) <= 0
+                keyed.append((index, back, G.dot(middle - seen, forward)))
             }
             keyed.sort { a, b in
                 if a.back != b.back { return a.back }
@@ -1957,6 +2317,20 @@ public enum StarlightSurveyorsSceneGeometry {
         var builder: MeshBuilder = MeshBuilder()
         /// One colour per welded vertex.
         var colours: [Vec4] = []
+        /// The eye the mesh is built for (feature 544): the authored eye, or the drawn eye of an orbit.
+        var eye: SIMD3<Double> = StarlightSurveyorsSceneGeometry.eye
+        /// The view axis the mesh is built for (feature 544): the authored one, or the orbit's.
+        var forward: SIMD3<Double> = StarlightSurveyorsSceneGeometry.viewBasis().forward
+
+        /// Empty parts built for the authored eye.
+        init() {}
+
+        /// Empty parts built for `snapshot`'s drawn eye and view axis (feature 544; the authored ones at the authored
+        /// orbit).
+        init(_ snapshot: StarlightSurveyorsSceneSnapshot) {
+            eye = StarlightSurveyorsSceneGeometry.drawnEye(snapshot)
+            forward = StarlightSurveyorsSceneGeometry.drawnForward(snapshot.orbit)
+        }
         /// The side instrument flats and lines face: toward the camera (−y).
         static let toward: SIMD3<Double> = SIMD3(0, -1, 0)
         /// The zero vector.
@@ -2040,7 +2414,7 @@ public enum StarlightSurveyorsSceneGeometry {
             let left: SIMD3<Double> = SIMD3(-1, 0, 0)
             let right: SIMD3<Double> = SIMD3(1, 0, 0)
             let middle: SIMD3<Double> = (a + b) / 2
-            let facing: SIMD3<Double> = G.dot(plane, G.eye - middle) >= 0 ? plane : plane * -1
+            let facing: SIMD3<Double> = G.dot(plane, eye - middle) >= 0 ? plane : plane * -1
             try quad([a - across, b - across, b + across, a + across], code: code, local: [0, 1, 1, 0],
                      normals: [left, right, right, left], facing: facing)
         }
@@ -2094,14 +2468,14 @@ public enum StarlightSurveyorsSceneGeometry {
             typealias G = StarlightSurveyorsSceneGeometry
             let d: SIMD3<Double> = b - a
             guard G.length(d) > 1e-12 else { return }
-            let side: SIMD3<Double> = G.cross(d, G.eye - (a + b) / 2)
+            let side: SIMD3<Double> = G.cross(d, eye - (a + b) / 2)
             guard G.length(side) > 1e-12 else { return }
             let across: SIMD3<Double> = G.unit(side) * half
             let colour: Vec4 = kind.colour
             let slot: SIMD3<Double> = kind.slot
             let tints: [Vec4] = [colour, colour, colour, colour]
             let slots: [SIMD3<Double>] = [slot, slot, slot, slot]
-            let facing: SIMD3<Double> = G.eye - (a + b) / 2
+            let facing: SIMD3<Double> = eye - (a + b) / 2
             try quad([a - across, b - across, b, a], code: factor, local: [1, 1, 0, 0], colours: tints,
                      normals: slots, facing: facing)
             try quad([a, b, b + across, a + across], code: factor, local: [0, 0, 1, 1], colours: tints,

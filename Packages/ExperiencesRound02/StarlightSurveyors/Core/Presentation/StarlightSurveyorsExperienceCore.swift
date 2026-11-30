@@ -56,6 +56,16 @@
 // profile's level names are `StarlightSurveyorsTier.all`'s names (`level-0`, `level-1`, `level-2`). Host tier `t` draws
 // `StarlightSurveyorsTier.of(t)`. Outcome: `won` or `failed` while the play is in that stage, else nil. Rules use
 // integers only.
+//
+// Feature 544 (R02-G25-04) T-R02G2504-002 (FR-R02G2504-002, 005, 006, 008, 014; SC-R02G2504-003; research R9, R14,
+// R16, R18): presentation state of the adapter — the previewed single steps (``StarlightSurveyorsPreview``), the
+// grabbed ring, the inspected target (``StarlightSurveyorsInspection``) and the view orbit
+// (``StarlightSurveyorsViewOrbit``) — never in the digest, the snapshot payload or `==`, and carried into every
+// snapshot (`snapshot(time:reduceMotion:)`, `snapshotForRendering`). `preview(_:)` applies single steps in turn to a
+// copy of the play with the kernel's own `apply`, stopping at the first refusal, without changing anything. The
+// preview, the grabbed ring, the inspection and the orbit return to their defaults (none, none, none, authored) at an
+// opening, `level.next`, reset and restore; any other accepted action clears the preview (its plan is gone), keeping
+// the grabbed ring, the inspection and the orbit; a refused action changes nothing. The snapshot schema stays 1.
 import Foundation
 import Synchronization
 import VisualCoreDiagnostics
@@ -121,6 +131,16 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     /// Whether the constellations stand crystallized without a blaze-in (after a restore of a won play). Presentation
     /// only — not in the digest, the snapshot payload or `==`.
     public private(set) var crystalSettled: Bool = false
+    /// The previewed single steps with the kernel's judgement (feature 544); presentation only — not in the digest,
+    /// the snapshot payload or `==`.
+    public private(set) var previewed: StarlightSurveyorsPreview? = nil
+    /// The grabbed gimbal ring's axis (feature 544); presentation only — not in the digest, the snapshot payload or
+    /// `==`.
+    public private(set) var grabbed: StarlightSurveyorsAxis? = nil
+    /// The inspected target (feature 544); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var inspected: StarlightSurveyorsInspection? = nil
+    /// The view orbit, clamped (feature 544); presentation only — not in the digest, the snapshot payload or `==`.
+    public private(set) var orbit: StarlightSurveyorsViewOrbit = .authored
 
     /// A state playing `play` of level `levelNumber`, whose reset returns to `openingPlay` of `openingNumber`; the
     /// constellations stand crystallized when `settled` and the play is won (a restored won play).
@@ -248,19 +268,74 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
 
     /// An immutable copy of the play (the level; the stage, pose, locks and actions left; the report; the kernel's sky;
     /// the failure and the budget) with the level number and the crystal fraction at presentation time `time`
-    /// (``crystalFraction(time:reduceMotion:)``; a non-finite or negative time becomes 0). Reads only; the state and
-    /// its digest do not change.
+    /// (``crystalFraction(time:reduceMotion:)``; a non-finite or negative time becomes 0), carrying the preview, the
+    /// grabbed ring, the inspection and the orbit (feature 544). Reads only; the state and its digest do not change.
     public func snapshot(time: Double, reduceMotion: Bool) -> StarlightSurveyorsSceneSnapshot {
         StarlightSurveyorsSceneSnapshot(play: play,
                                         crystalFraction: crystalFraction(time: time, reduceMotion: reduceMotion),
                                         levelNumber: levelNumber, time: time)
+            .presenting(preview: previewed, grabbed: grabbed, inspected: inspected, orbit: orbit)
     }
 
-    /// The settled snapshot the frame checks draw: presentation time 0, f = 1 when the play is won (0 otherwise); the
-    /// presenter supplies its own time through ``snapshot(time:reduceMotion:)``.
+    /// The settled snapshot the frame checks draw: presentation time 0, f = 1 when the play is won (0 otherwise),
+    /// carrying the presentation state (feature 544; at its defaults feature 543's snapshot); the presenter supplies
+    /// its own time through ``snapshot(time:reduceMotion:)``.
     public var snapshotForRendering: StarlightSurveyorsSceneSnapshot {
         StarlightSurveyorsSceneSnapshot(play: play, crystalFraction: Self.isWon(play) ? 1 : 0,
                                         levelNumber: levelNumber, time: 0)
+            .presenting(preview: previewed, grabbed: grabbed, inspected: inspected, orbit: orbit)
+    }
+
+    // MARK: Presentation state (feature 544)
+
+    /// The preview of the single steps `actions` on the play (``StarlightSurveyorsPreview/of(_:play:)``): each applied
+    /// in turn to a copy with the kernel's own `apply`, stopping at the first refusal. Reads only.
+    public func preview(_ actions: [StarlightSurveyorsAction]) -> StarlightSurveyorsPreview {
+        StarlightSurveyorsPreview.of(actions, play: play)
+    }
+
+    /// Shows the preview of `actions` (``preview(_:)``); the state and its digest do not change.
+    public mutating func setPreview(_ actions: [StarlightSurveyorsAction]) {
+        previewed = preview(actions)
+    }
+
+    /// Clears the preview; the state and its digest do not change.
+    public mutating func clearPreview() {
+        previewed = nil
+    }
+
+    /// Grabs the ring of `axis` (nil: none); the state and its digest do not change.
+    public mutating func grab(_ axis: StarlightSurveyorsAxis?) {
+        grabbed = axis
+    }
+
+    /// Inspects `target` (nil, or a target the level lacks, clears the inspection); the state and its digest do not
+    /// change.
+    public mutating func inspect(_ target: StarlightSurveyorsInspection?) {
+        if let value = target, value.exists(in: play.level) {
+            inspected = value
+        } else {
+            inspected = nil
+        }
+    }
+
+    /// Sets the view orbit (clamped); the state and its digest do not change.
+    public mutating func setOrbit(_ orbit: StarlightSurveyorsViewOrbit) {
+        self.orbit = orbit.clamped()
+    }
+
+    /// Returns to the authored view at once; the state and its digest do not change.
+    public mutating func resetView() {
+        orbit = .authored
+    }
+
+    /// The preview, the grabbed ring, the inspection and the orbit back to their defaults (an opening, `level.next`,
+    /// a reset or a restore).
+    mutating func resetPresentation() {
+        previewed = nil
+        grabbed = nil
+        inspected = nil
+        orbit = .authored
     }
 
     /// The tier the host quality tier draws: `StarlightSurveyorsTier.of(qualityTier)` (both ordered richest first).
@@ -293,7 +368,8 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Equal states: the level number and the play (not the crystal state, the quality tier or the opening level).
+    /// Equal states: the level number and the play (not the crystal state, the quality tier, the opening level or the
+    /// presentation state of feature 544).
     public static func == (lhs: StarlightSurveyorsExperienceCore, rhs: StarlightSurveyorsExperienceCore) -> Bool {
         lhs.levelNumber == rhs.levelNumber && lhs.play == rhs.play
     }
@@ -407,6 +483,8 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
                     let fresh: StarlightSurveyorsPlay = try Self.freshPlay(of: try Self.level(number: next))
                     levelNumber = next
                     play = fresh
+                    // Feature 544: a new level opens with the presentation state at its defaults.
+                    resetPresentation()
                 }
             }
         } catch {
@@ -415,6 +493,8 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         // Every accepted action restarts the crystal state: a won commit blazes from the next frame drawn.
         committedAt = nil
         crystalSettled = false
+        // Feature 544: the previewed plan is gone.
+        previewed = nil
         return .accepted
     }
 
@@ -424,13 +504,14 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
         return Int(value)
     }
 
-    /// Back to the opening state the seed chose, with the crystal state cleared; the quality tier, which is not state,
-    /// is kept.
+    /// Back to the opening state the seed chose, with the crystal state cleared and the presentation state at its
+    /// defaults (feature 544); the quality tier, which is not state, is kept.
     public mutating func reset() {
         levelNumber = openingNumber
         play = openingPlay
         committedAt = nil
         crystalSettled = false
+        resetPresentation()
     }
 
     /// `won` or `failed` while the play is in that stage; nil otherwise.
@@ -467,8 +548,8 @@ public struct StarlightSurveyorsExperienceCore: ExperienceCore, Equatable {
     }
 
     /// The core of `payload` (schema 1): the records replayed on a fresh play of the saved level, the constellations
-    /// standing crystallized when the play is won (f = 1) and dark otherwise; a reset returns to the opening state
-    /// `seed` chooses.
+    /// standing crystallized when the play is won (f = 1) and dark otherwise, the presentation state at its defaults
+    /// (feature 544); a reset returns to the opening state `seed` chooses.
     ///
     /// - Throws: ``StarlightSurveyorsRestoreRefusal`` for a damaged payload, a level number outside 1 … 100 or a level
     ///   or trace the kernel refuses.
