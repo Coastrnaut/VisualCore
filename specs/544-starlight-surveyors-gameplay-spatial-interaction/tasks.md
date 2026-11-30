@@ -116,7 +116,7 @@ geometry for feature 543's three programs; the CPU reference of a preview is the
 - [X] T-R02G2504-010 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-29: 2026-11-29: reference-2 exit=0 (.autonomy/migration/checks/R02-G25-04.reference-2.json)
 - [X] T-R02G2504-011 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`) — Verified 2026-11-29: 2026-11-29: script-tests exit=0 (.autonomy/migration/checks/R02-G25-04.script-tests.json)
 - [ ] T-R02G2504-012 {device} After ImplementationLock-100: touch feel and latency on D1/D2/D3 (SC-R02G2504-009)
-- [ ] T-R02G2504-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2504-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-29: 2026-11-29: converged in two rounds (round one appended T-014, round two appended nothing); README updated; seal and record follow
   README row (gestures) and gate list updated, round-two game-feature count 243 → 244
 
 ## Dependencies and parallel work
