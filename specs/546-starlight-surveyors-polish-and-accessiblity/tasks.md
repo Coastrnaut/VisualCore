@@ -26,7 +26,7 @@ plain `Double`s (the kernel invariant test scans `Core/` for clock tokens). No {
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`,
   `-3c`, `-3e`, `-3f` (filters of `.autonomy/migration/checks/R02-G25-05.*.json`); the rendering baseline is
   R02-G25-05's rendering runs (exit 0)
-- [ ] T-R02G2506-002 Edit `Packages/ExperiencesRound02/Package.swift` (`StarlightSurveyorsCore` and
+- [X] T-R02G2506-002 Edit `Packages/ExperiencesRound02/Package.swift` (`StarlightSurveyorsCore` and — Verified 2026-11-29: 2026-11-29: host exit=0 (.autonomy/migration/checks/R02-G25-06.host.json)
   `StarlightSurveyorsCoreTests` gain VisualCoreAudioDSP; `StarlightSurveyorsExperience` and
   `StarlightSurveyorsExperienceTests` gain VisualCoreAudioDSP and VisualCoreAudio, VisualCoreAudio iOS-conditioned, as
   Crystal Quarry's targets have since feature 536 (cee43699c); no new target or product, `project.yml` unchanged); lead;

@@ -1249,7 +1249,8 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               .product(name: "VisualCoreAudioDSP", package: visualCore)],
                 path: "StarlightSurveyors/Core"),
         .testTarget(name: "StarlightSurveyorsCoreTests",
                     dependencies: ["StarlightSurveyorsCore",
@@ -1258,7 +1259,8 @@ let package = Package(
                                    // Feature 543 (R02-G25-03): meshes, quality profiles and the experience contract.
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore)],
                     path: "StarlightSurveyors/CoreTests"),
         // Feature 543 (R02-G25-03): Starlight Surveyors' experience (presenter, instrument scene, controls).
         .target(name: "StarlightSurveyorsExperience",
@@ -1268,7 +1270,9 @@ let package = Package(
                                .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                               .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreAudioDSP", package: visualCore),
+                               .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                 path: "StarlightSurveyors/Experience"),
         .testTarget(name: "StarlightSurveyorsExperienceTests",
                     dependencies: ["StarlightSurveyorsExperience", "StarlightSurveyorsCore",
@@ -1278,7 +1282,9 @@ let package = Package(
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    .product(name: "VisualCoreRendering", package: rendering, condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreExperienceHost", package: rendering, condition: .when(platforms: [.iOS])),
-                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS]))],
+                                   .product(name: "VisualCoreUI", package: rendering, condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreAudioDSP", package: visualCore),
+                                   .product(name: "VisualCoreAudio", package: rendering, condition: .when(platforms: [.iOS]))],
                     path: "StarlightSurveyors/ExperienceTests"),
     ]
 )
