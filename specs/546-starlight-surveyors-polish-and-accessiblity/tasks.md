@@ -218,3 +218,9 @@ Coverage: FR-R02G2506-001 → 003, 005; FR-R02G2506-002 → 003, 005; FR-R02G250
 004, 005; FR-R02G2506-005 → 005; FR-R02G2506-006 → 004, 005; FR-R02G2506-007 → 004, 005; FR-R02G2506-008 → 003,
 005; FR-R02G2506-009 → 002, 005 … 010; SC-R02G2506-001 → 003, 005; SC-R02G2506-002 → 003, 005; SC-R02G2506-003 →
 004, 005; SC-R02G2506-004 → 004, 005; SC-R02G2506-005 → 005 … 010; SC-R02G2506-006 → 011.
+
+## Phase 5: Convergence
+
+- [X] T-R02G2506-013 List in `specs/546-starlight-surveyors-polish-and-accessiblity/contracts/api.md`, with their — Verified 2026-11-30: Verified 2026-11-30: contracts/api.md (with features 541–545's) lists every public name of Core and Core/Presentation (scripted comparison found no other); validate_docs PASS
+  reason, the public names the implementation added beyond the contract (`StarlightSurveyorsSoundRecipe.stepRatios`,
+  `quarterRatios` and `shareRatio`, modelled on feature 536's recipe) per plan: contract rule (partial)

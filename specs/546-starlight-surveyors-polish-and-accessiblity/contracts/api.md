@@ -97,3 +97,10 @@ Experience (`StarlightSurveyorsExperience`, internal): `StarlightSurveyorsPresen
 the identifiers `summary`, `gimbal-x`, `gimbal-y`, `gimbal-z`, `zoom`, `sound`; `StarlightSurveyorsMirror.
 refusalText(code:control:)` and `refusalMessage(code:control:)` forward to `StarlightSurveyorsFeedbackPlan.
 refusalText(code:)`.
+
+## Names added beyond the contract (convergence, T-R02G2506-013)
+
+- `StarlightSurveyorsSoundRecipe.stepRatios`, `quarterRatios` and `shareRatio`
+  (`Core/Presentation/StarlightSurveyorsSoundRecipe.swift`): the frequency ratios of the ambient's root steps, of the
+  locked-checkpoint quarters and of the stars-inside share, public as in feature 536's recipe so the recipe tests
+  restate the partials independently.
