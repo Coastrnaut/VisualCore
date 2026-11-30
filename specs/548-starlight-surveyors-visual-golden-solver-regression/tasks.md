@@ -143,7 +143,7 @@ R02-G25-02 (spec Q5).
 - [X] T-R02G2508-008 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-30: 2026-11-30: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-08.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`)
-- [ ] T-R02G2508-009 Reference regression chunk 1 (`--name reference-1`)
+- [X] T-R02G2508-009 Reference regression chunk 1 (`--name reference-1`) — Verified 2026-11-30: 2026-11-30: reference-1 exit=0 (.autonomy/migration/checks/R02-G25-08.reference-1.json)
 - [ ] T-R02G2508-010 Reference regression chunk 2 (`--name reference-2`)
 - [ ] T-R02G2508-011 Script tests, run alone as `python3 scripts/test_scripts.py` (`--name script-tests`; no run-check
   or tick meanwhile)
