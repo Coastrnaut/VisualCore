@@ -94,7 +94,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 5: Story 3 — builds and solvability (P2)
 
-- [ ] T-R02G2509-007 [US3] Release build and symbols (`StarlightSurveyorsGolden`, `acceptanceScenarios` forbidden,
+- [X] T-R02G2509-007 [US3] Release build and symbols (`StarlightSurveyorsGolden`, `acceptanceScenarios` forbidden, — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-09/release exit=0 (app-release-build pass, app-release-symbols pass); run-check R02-G25-09/regression exit=0 (host PASS, simulator PASS: 100 of 100 levels)
   both already in `RELEASE_FORBIDDEN`): `--name release -- python3 scripts/release_check.py --only app-release-build
   app-release-symbols`; `--name regression -- python3 scripts/starlight_surveyors_regression.py` (100 of 100 levels,
   SC-R02G2509-004)
