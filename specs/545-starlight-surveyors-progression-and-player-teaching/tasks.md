@@ -19,7 +19,7 @@ is the kernel itself (`StarlightSurveyorsPuzzle`, `StarlightSurveyorsSky`, `Star
 
 ## Phase 1: Setup
 
-- [ ] T-R02G2505-001 Baselines on the committed tree after R02-G25-04 is recorded (`5f25b0523`), once on that commit:
+- [X] T-R02G2505-001 Baselines on the committed tree after R02-G25-04 is recorded (`5f25b0523`), once on that commit: — Verified 2026-11-29: 2026-11-29: baseline-host, baseline-timing, baseline-round02-1, -2, -3c, -3e, -3f exit=0 (.autonomy/migration/checks/R02-G25-05.baseline-*.json)
   `--name baseline-host` (`swift test --package-path Packages/VisualCore`), `--name baseline-timing` (the five timing
   tests with `VC_TIMING_ASSERTS=1`, names verbatim from `R02-G25-04.baseline-timing.json`), `--name
   baseline-round02-1` (`VoxelOrigami|MyceliumArchitect|ErosionPainter|CrystalQuarry|StarlightSurveyors`), `-2`,
