@@ -170,8 +170,8 @@ content (read-only, 2026-11-29):
   changes them, in place and named in the tasks: the schema version 3, the newer-schema literal (4) and digest domain
   v3 (`StarlightSurveyorsExperienceCoreTests`, `StarlightSurveyorsProgressionCoreTests`,
   `StarlightSurveyorsExperienceIdentityTests`), the declared controls (thirteen → seventeen: `replay.start`,
-  `replay.step`, `replay.stop`, `settings.sound`; the scenario manifest among them; `StarlightSurveyorsFeedbackPlanTests`
-  only gains cases) and R02-G25-06's presenter-held sound choice (`StarlightSurveyorsAccessibilityTests`' Sound button
+  `replay.step`, `replay.stop`, `settings.sound`; the scenario manifest among them;
+  `StarlightSurveyorsFeedbackPlanTests` only gains cases) and R02-G25-06's presenter-held sound choice (`StarlightSurveyorsAccessibilityTests`' Sound button
   action and the panel's identifier list). New host tests
   (deterministic SplitMix64 streams from seed 5_470 + group, explicit types, plain loops, each under 10 s asserted
   locally only): `StarlightSurveyorsReconciliationTests` (`winningTrace` with undo, redo, lock, unlock and an undone
