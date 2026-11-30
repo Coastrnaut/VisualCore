@@ -181,7 +181,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   reconciliation, replay, sound setting), `Packages/ExperiencesRound02/README.md`, `docs/automatedtesting.md` (the new
   tests and the round-two chunks); `--name round02-host-1`, `-2`, `-3c`, `-3e`, `-3f` (the filters of the baselines;
   Starlight Surveyors in chunk 1)
-- [ ] T-R02G2507-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`,
+- [X] T-R02G2507-009 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, — Verified 2026-11-30: 2026-11-30: rendering-27, rendering-26, experiences, host-full, app-unit exit=0 (.autonomy/migration/checks/R02-G25-07.{rendering-27,rendering-26,experiences,host-full,app-unit}.json)
   `--name host-full`, `--name app-unit` (`python3 scripts/release_check.py --only app-build-for-testing-ios27
   app-unit-ios27`, because of the schema changes)
 - [ ] T-R02G2507-010 Reference regression chunk 1 (`--name reference-1`)
