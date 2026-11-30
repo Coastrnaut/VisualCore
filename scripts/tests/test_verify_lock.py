@@ -284,6 +284,19 @@ class PieceTests(LockTestCase):
         self.assertIn("seconds", entry)
         self.assertTrue((self.root / ".autonomy/logs/lock-free/f01.exp-01--host.log").is_file())
 
+    def test_host_piece_of_an_ios_only_package_runs_nothing_and_states_the_limit(self):
+        """An iOS-only package (no macOS platform) cannot build on the Mac: its Core and Experience tests run in the
+        package pieces on both simulators, so the host piece passes with a stated limit and runs no command."""
+        self.write("Packages/Fixture/Package.swift", 'let package = Package(name: "Fixture", platforms: [.iOS("26.0")])\n')
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "ios only"], cwd=self.root, check=True, capture_output=True)
+        self.prepare()
+        self.assertEqual(self.main("--lock", "free", "--piece", "f01.exp-01/host"), 0, self.text())
+        self.assertEqual(self.runner.builds(), [])
+        entry = self.state()["pieces"]["f01.exp-01/host"]
+        self.assertEqual((entry["result"], entry["exit_code"]), ("pass", 0))
+        self.assertIn("iOS only", entry["limits"][0])
+
     def test_zero_tests_or_a_skipped_mandatory_test_fails_a_host_piece(self):
         self.prepare()
         self.runner.swift_out = "Executed 0 tests, with 0 failures (0 unexpected)\n"

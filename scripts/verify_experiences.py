@@ -1903,6 +1903,15 @@ class Lock:
             return runtimes[rt]["version"]
         return shown_runtime(rt)
 
+    def host_capable(self, package: str) -> bool:
+        """Whether a package builds on the Mac (its Package.swift declares a macOS platform); an iOS-only package's
+        Core tests run on the simulators in its package pieces instead (as its X gate ran them)."""
+        try:
+            text = (self.root / package / "Package.swift").read_text(encoding="utf-8")
+        except OSError:
+            return True
+        return ".macOS(" in text
+
     def result_name(self, piece: dict) -> str:
         return f"lock-{self.set}-" + re.sub(r"[^A-Za-z0-9-]", "-", piece["name"])
 
@@ -1956,6 +1965,14 @@ class Lock:
                  "CODE_SIGNING_ALLOWED=NO"]))
         if kind == "audits":
             return self.shown([PY, "scripts/verify_experiences.py", "--audits"])
+        if kind == "host" and piece["experience"]:
+            try:
+                e = self.experience(piece["experience"])
+            except BadInput as err:
+                return f"(no command: {err})"
+            if not self.host_capable(e["package"]):
+                return (f"(no host build: {e['package']} is iOS only; its Core and Experience tests run in "
+                        f"{piece['experience']}/package-27 and package-26)")
         try:
             return " && ".join(self.shown(argv) for argv in self.commands(piece))
         except BadInput as e:
@@ -2115,6 +2132,12 @@ class Lock:
             return self.scenarios(piece, version)
         if kind == "app-build":
             return self.app_build(piece)
+        if kind == "host" and piece["experience"]:
+            e = self.experience(piece["experience"])
+            if not self.host_capable(e["package"]):
+                return {"command": self.describe(piece), "exit_code": 0, "problems": [],
+                        "limits": [f"{piece['experience']}: no host build ({e['package']} is iOS only); its tests run "
+                                   "in its package pieces on both simulators"]}
         if kind == "audits":
             lines: list[str] = []
 
