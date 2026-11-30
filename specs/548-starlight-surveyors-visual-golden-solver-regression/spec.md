@@ -128,20 +128,27 @@ sources and content (read-only, 2026-11-30).
   `commit`, failing `unfinished`, crystal fraction 0, so the broken mark is pinned). For each frame the Core computes,
   at 1,152 × 768: the projected pixel positions, rounded to 1/8 pixel (a point that does not project is null), of the
   CPU reference points of `referencePoints` (nine kinds, in their order); the counts of the elements of `paintOrder` by
-  each of its 28 kinds, of drawn pairs, ghost pairs, held lenses, locked and total checkpoints, and broken elements
-  (0 on an open or won frame); the stage, the crystal fraction, the pose (three angles and the zoom), the failure kind
-  (null unless failed), the actions left and the budget; every palette colour of `StarlightSurveyorsPalette.all` as
-  8-bit sRGB (26 today); and every material code with its name (32 today, codes 0 … 31). The palette and the material
-  table are taken whole; the tier-only parts (ring and tube segments and sides, sparkle, stardust, glow shells, star
-  detail) are not described. The whole is serialized as JSON with sorted keys and hashed with SHA-256. The 17
+  each of its 28 kinds (zero kept; `paintOrder` lays out at tier 0 for every tier, so its stardust, sparkle and glow
+  entries are the tier-0 lists and the three tiers of a level share every count), of drawn pairs, ghost pairs, held
+  lenses, locked and total checkpoints, and broken elements (0 on an open or won frame); the stage, the crystal
+  fraction, the pose (three angles and the zoom), the failure (its case name, `depth`, `edge`, `aperture`, `glare` or
+  `unfinished`, only in stage `failed` or `result`; null in any other stage, so the predicted failure a playing
+  snapshot carries, `unfinished` on every level frame, is not described), the actions left and the budget; every
+  palette colour of `StarlightSurveyorsPalette.all` as 8-bit sRGB (26 today); and every material code with its name
+  (32 today, codes 0 … 31). The palette and the material table are taken whole; the tier-only parts (the ring and tube
+  segments and sides, and the sparkle, stardust, glow shells and star detail each tier actually draws) are not
+  described. The whole is serialized as JSON with sorted keys and hashed with SHA-256. The 17
   descriptions and their digests live in `Packages/ExperiencesRound02/StarlightSurveyors/golden-frames.json` (schema
   1); the host test recomputes each: an equal digest passes; otherwise every position must lie within one 1/8-pixel
   quantum and every other value must be equal, or the test fails naming the frame and the first differing value; each
   pinned digest must also equal the digest of its pinned description; a missing, unreadable or incomplete file fails
   naming the file and the frame. The file is rewritten only when `STARLIGHT_SURVEYORS_WRITE_GOLDEN=1` is set. The
   simulator test renders the 17 frames and checks each against the same description with the feature-543 tolerances,
-  and requires the presenter's `fallbackReason` to be nil (a fallback frame fails with its reason). Impact:
-  FR-R02G2508-003, 004, 008; SC-R02G2508-003.
+  and requires the presenter's `fallbackReason` to be nil (a fallback frame fails with its reason). Every description
+  is computed at frame time 0 (the scene geometry never reads the presentation time); the simulator draws the 15 level
+  frames and the failed frame at time 0 (crystal fraction 0) and the hero frame at the settled time of the feature-543
+  helpers (the presenter's crystal start plus `crystalSeconds`, 0.5 s, plus their 0.25 s settle margin), where the
+  crystal fraction is 1 and the glow has faded in. Impact: FR-R02G2508-003, 004, 008; SC-R02G2508-003.
 - Q: How is memory measured and what releases are checked? → A: on the simulator, 12 cycles of open (prepare seed 0,
   level 1), draw 3 frames at tier 0, send a memory warning, draw 1 frame, close (teardown); the footprint is read with
   `ProcessMemory.footprint()` after each cycle; every reading of cycles 2 … 12 stays within 16 MB of cycle 1's reading,
@@ -254,6 +261,8 @@ simulator parts and reports one summary.
 
 - **A baseline that must change on purpose:** regenerating it is an explicit step with an environment switch
   (`STARLIGHT_SURVEYORS_WRITE_GOLDEN=1`), never automatic, and the new file is committed with the change.
+- **A missing or unreadable witness file:** the level's check fails naming the level and the file with the decoder's
+  reason (`StarlightSurveyorsWitness.decode`: `malformed` or `newerSchema`); a level is never skipped.
 - **A search that would exceed its bound:** the check fails with the level number instead of hanging; the bound is
   the solver's 486,031 states settled, about 150 times the largest catalog search (3,234, level 92).
 - **The deepest levels:** the band-5 searches (plan length 7) are the most expensive, so the solver part runs in groups
