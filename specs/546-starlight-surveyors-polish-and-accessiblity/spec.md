@@ -82,7 +82,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
   switching at once; a won commit also turns the constellation lines solid and faceted and the ray tubes from 70 % to
   100 % (geometry, at once); the unlit fallback draws no blaze or glow. The panel is a vertical `ScrollView` of Buttons
   ("Turn X -" … "Zoom +", "Lock", "Unlock", "Commit", …, each with a label and value) with a "That change was refused:
-  …" line (`StarlightSurveyorsMirror.refusalMessage(code:)`) and the refusal log (64 entries); a gesture's own
+  …" line (`StarlightSurveyorsMirror.refusalMessage(code:control:)`) and the refusal log (64 entries); a gesture's own
   explanation (`explainedRefusalCode`) is shown in words and sends nothing. There is no announcement, haptic, sound,
   feedback log, summary element, adjustable element or sound choice today.
 - **Feature 545 (adapter, hints, progress and tutorial committed as T-R02G2505-001 … 004; presenter and panel,
@@ -215,7 +215,7 @@ Answered autonomously under the owner's standing delegation, safest well-support
   change or memory warning mid-fade or mid-crystallization resets nothing). Changed in place and named in the tasks:
   `StarlightSurveyorsRenderTests.aWonCommitCrystallizesTheConstellations` (draws settling frames before checking `u_won`
   1 if its settled still does not already settle the blaze) and any test of feature 545 asserting the panel's "That
-  change was refused: …" line (no committed test asserts it;
+  change was refused: …" line (`StarlightSurveyorsTeachingTests`' three refusal tests and their `refusalMessage` helper;
   `StarlightSurveyorsExperienceIdentityTests.refusalsAreNamedInWords` checks only that the mirror's words differ and is
   expected unchanged); `StarlightSurveyorsFallbackTests.reduceFlashingCapsTheGlow` and `reduceMotionKeepsTheFrameStill`
   are expected unchanged (their plays are committed before the first frame or checked after settling); the gesture
