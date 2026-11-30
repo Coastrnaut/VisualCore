@@ -24,7 +24,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 2: Foundational
 
-- [ ] T-R02G2509-002 Create
+- [X] T-R02G2509-002 Create — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-09/host exit=0 (341 tests in 27 suites, StarlightSurveyorsSchemaExampleTests 8; digests schema 1 372bb2d7…, schema 2 daa9ffcf…)
   `Packages/ExperiencesRound02/StarlightSurveyors/Core/StarlightSurveyorsSchemaExamples.swift` (contracts/api.md:
   `schemaExamplePayload(version:)`, `schemaExample(version:seed:)`, `schemaOneExample()`, `schemaTwoExample()`; the
   envelope of `CrystalQuarrySchemaExamples`, seed 3_549, step 0; schema 1 `{level: 1, records}` of a fresh play of
