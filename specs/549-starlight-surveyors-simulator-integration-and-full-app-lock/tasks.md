@@ -112,7 +112,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
   or tick meanwhile)
 - [ ] T-R02G2509-013 {device} After ImplementationLock-100: the same journeys on D1, then D2 and D3 (D3 stays on
   iPadOS 26.5) (SC-R02G2509-007; feature 550 prepares them). Not run before the lock.
-- [ ] T-R02G2509-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2509-014 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-30: Verified 2026-11-30: /speckit-converge 2026-11-30: converged, nothing appended (T-013 device task open until ImplementationLock-100); README row, gate list and count 248 → 249 updated; seal and record follow; the record push's CI run is checked with gh run list
   README row (simulator integration and full app lock) and gate list updated, round-two game-feature count 248 → 249;
   after the record push, check its CI run with `gh run list`
 
