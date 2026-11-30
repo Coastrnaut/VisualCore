@@ -175,10 +175,10 @@ Facts checked in code and content (read-only, 2026-11-29):
   open, campaign mode, the tutorial at its first step (`aim` on levels 1 … 3, else `done`), the records replayed
   exactly; a damaged payload, a level or frontier outside 1 … 100, a result with stars outside 1 … 3 or a count below
   1, an unknown mode or tutorial step or a daily mode naming another level throws `.damaged`, the payload's own level
-  outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is refused by the engine. New reason
-  codes `r02-g25.locked` (level not yet open, or no next open level) and `r02-g25.date` (impossible date), logged as
-  the presenter logs refusals and said in words in the panel; `r02-g25.not-whole` covers the new controls' values. New
-  controls: `level.select [n]`, `mode.campaign`, `mode.practice`, `mode.daily [year, month, day]`,
+  outside 1 … 100 `.levelNumber`, a trace the kernel refuses `.kernel`; a newer envelope is refused by the engine. New
+  reason codes `r02-g25.locked` (level not yet open, or no next open level) and `r02-g25.date` (impossible date), logged
+  as the presenter logs refusals and said in words in the panel; `r02-g25.not-whole` covers the new controls' values.
+  New controls: `level.select [n]`, `mode.campaign`, `mode.practice`, `mode.daily [year, month, day]`,
   `tutorial.dismiss` (8 → 13 declared controls). Tests (host, deterministic, `SeededRandom`, explicit types and plain
   loops, each under 10 s asserted locally only): hints — per band of 20 every opening's hint plan is the witness,
   exact hints re-asked after every action then the commit win with the certified length; 200 seeded reachable states
@@ -400,9 +400,9 @@ from the date; practice relaxes the budget without affecting progress.
 - **SC-R02G2505-005**: A schema-1 snapshot of every level 1 … 100 restores under schema 2 by the migration rules; a
   schema-2 round trip reproduces the digest; every malformed payload is refused.
 - **SC-R02G2505-006**: Existing tests pass, apart from the named assertions this feature changes (digest domain,
-  snapshot schema, declared controls 8 → 13 and the scenario manifest's control list, `level.next`'s wrap or its use
-  on an unwon level, the single tutorial sentence); the reference regression passes 7 of 7; each new test finishes under 10 s on the host (asserted
-  locally only, never on CI).
+  snapshot schema, declared controls 8 → 13 and the scenario manifest's control list, `level.next`'s wrap or its use on
+  an unwon level, the single tutorial sentence); the reference regression passes 7 of 7; each new test finishes under
+  10 s on the host (asserted locally only, never on CI).
 
 ## Assumptions
 
