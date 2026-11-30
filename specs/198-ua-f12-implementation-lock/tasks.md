@@ -114,7 +114,7 @@ case T-U12-021 applies. Device-only items: none, so no {device} task. Owner-only
 - [X] T-U12-018 No Stage One breakage: `--name rendering-27`, `--name rendering-26`, `--name experiences`, `--name — Verified 2026-11-30: Verified 2026-11-30: run-checks UA-F12/rendering-27, rendering-26, experiences, host-full, app-unit all exit=0 (the derived-data change of the build wrappers breaks nothing)
   host-full`, `--name app-unit` (the derived-data change touches the build wrappers).
 - [X] T-U12-019 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/reference-1 exit=0
-- [ ] T-U12-020 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-U12-020 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-11-30: Verified 2026-11-30: run-check UA-F12/reference-2 exit=0
 - [ ] T-U12-021 Only if a VisualCore package changed: `python3 scripts/check_public_api.py --update`, `python3
   scripts/check_documented_api.py`; otherwise record that `git diff` shows no package source change.
 - [ ] T-U12-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
