@@ -131,7 +131,7 @@ R02-G25-06 recorded (features 544, 545, 546).
   refused and schema 4 refused as `snapshot.newer-schema`; FR-R02G2507-005: the same save restores to an equal digest
   twice and the daily level depends only on the date given; SplitMix64 streams from seed 5_470 + group, explicit
   types, plain loops); `--name host-4` (SC-R02G2507-001, 002, 003)
-- [ ] T-R02G2507-005 [P] [US3] Create
+- [X] T-R02G2507-005 [P] [US3] Create — Verified 2026-11-30: 2026-11-30: host-5 exit=0 (.autonomy/migration/checks/R02-G25-07.host-5.json)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsReplayCatalogTests.swift` (agent C): for
   each of the 100 certified levels (10 groups of 10, each under 10 s; the levels certified once per process) win the
   level in campaign through the adapter with its certified actions (`StarlightSurveyorsSolver.actions(_:)`, the commit
