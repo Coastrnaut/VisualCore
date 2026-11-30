@@ -24,7 +24,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
   `scripts/release_check.py` (step `device-rows-r02-g25` after `device-rows-r02-g24`); `--name device-rows -- python3
   scripts/check_device_rows.py --experience r02-g25.starlight-surveyors` (expected `device-rows
   r02-g25.starlight-surveyors: PASS (9 rows, 12 scenarios)`)
-- [ ] T-R02G2510-003 [P] [US1] Write `StarlightSurveyorsDeviceRowsCheckTests` (agent A, as a separate file the lead
+- [X] T-R02G2510-003 [P] [US1] Write `StarlightSurveyorsDeviceRowsCheckTests` (agent A, as a separate file the lead — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-10/script-tests exit=0 (884 tests, run alone; StarlightSurveyorsDeviceRowsCheckTests 9: real definition passes, five named failures, a result field fails, release step runs the check)
   inserts into `scripts/test_scripts.py` above the `if __name__ == "__main__":` block: the real Starlight Surveyors
   definition passes; a copy with a scenario removed, a copy with STS-D1's `pass` field removed, a copy naming an
   unknown scenario, a copy with T-R02G2509-013 and a copy with T-R02G2505-011 dropped from every row's covers each

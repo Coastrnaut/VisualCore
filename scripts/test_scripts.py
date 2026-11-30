@@ -9384,6 +9384,75 @@ class CrystalQuarryDeviceRowsCheckTests(unittest.TestCase):
                          ["scripts/check_device_rows.py", "--experience", "r02-g24.crystal-quarry"])
 
 
+class StarlightSurveyorsDeviceRowsCheckTests(unittest.TestCase):
+    """Feature 550 R02-G25-10 (T-R02G2510-003, FR-R02G2510-004, FR-R02G2510-006, SC-R02G2510-001, SC-R02G2510-002):
+    the device-row check accepts Starlight Surveyors' real definition (STS-D1 ... STS-D9) and names each defect of a
+    temporary copy with the five reasons of contracts/api.md, and a row carrying a result field fails; the release
+    check runs it as `device-rows-r02-g25`. Reuses the fixture helpers of DeviceRowsCheckTests (feature 310)."""
+
+    GAME = "r02-g25.starlight-surveyors"
+    DEFINITION = "docs/apps/starlight-surveyors/device-rows.json"
+    MANIFEST = "Packages/ExperiencesRound02/StarlightSurveyors/scenario-manifest.json"
+    SPECS = "specs/54[1-9]-starlight-surveyors-*/tasks.md"
+    CODE = "R02-G25"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("check_device_rows")
+
+    setUp = DeviceRowsCheckTests.setUp
+    tearDown = DeviceRowsCheckTests.tearDown
+    run_main = DeviceRowsCheckTests.run_main
+    edit = DeviceRowsCheckTests.edit
+    assert_fails = DeviceRowsCheckTests.assert_fails
+
+    def drop_covered(self, task):
+        def drop(d):
+            for row in d["rows"]:
+                if task in row["covers"]:
+                    row["covers"].remove(task)
+        self.edit(self.DEFINITION, drop)
+
+    def test_real_repository_passes(self):
+        code, out = self.run_main(ROOT_DIR)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), "device-rows r02-g25.starlight-surveyors: PASS (9 rows, 12 scenarios)")
+
+    def test_minimal_copy_passes(self):
+        code, out = self.run_main(self.root)
+        self.assertEqual(code, 0, out)
+
+    def test_scenario_removed_from_manifest_fails(self):
+        self.edit(self.MANIFEST, lambda d: d.update(
+            scenarios=[s for s in d["scenarios"] if s["name"] != "fixture-level-1-solved"]))
+        self.assert_fails("scenario fixture-level-1-solved not in the manifest")
+
+    def test_unknown_scenario_in_definition_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["scenarios"].append("no-such-scenario"))
+        self.assert_fails("scenario no-such-scenario not in the manifest")
+
+    def test_missing_row_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][0].pop("pass"))
+        self.assert_fails("STS-D1: missing field pass")
+
+    def test_uncovered_task_fails(self):
+        self.drop_covered("T-R02G2509-013")
+        self.assert_fails("T-R02G2509-013 not covered by any row")
+
+    def test_uncovered_interaction_task_fails(self):
+        self.drop_covered("T-R02G2505-011")
+        self.assert_fails("T-R02G2505-011 not covered by any row")
+
+    def test_result_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][0].update(result="60 fps"))
+        self.assert_fails("STS-D1: result field result before the device campaign")
+
+    def test_release_check_runs_the_check(self):
+        steps = {s.name: s.argv for s in relcheck.steps("X")}
+        self.assertEqual(steps["device-rows-r02-g25"][1:],
+                         ["scripts/check_device_rows.py", "--experience", "r02-g25.starlight-surveyors"])
+
+
 if __name__ == "__main__":
     tree_before = ledger_tree_hash()
     program = unittest.main(verbosity=2, exit=False)
