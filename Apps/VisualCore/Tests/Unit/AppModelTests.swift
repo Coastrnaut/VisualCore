@@ -24,6 +24,7 @@ import MushroomWeatherCore
 import MyceliumArchitectCore
 import MoonlitMechanismCore
 import NocturneGardenCore
+import StarlightSurveyorsCore
 import StarlitCartoucheCore
 import SwiftUI
 import VisualCoreDiagnostics
@@ -4760,6 +4761,283 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(opening.certifiedActionCount, certifiedCount, "stars are counted against the witness")
         XCTAssertEqual(CrystalQuarryProgress.stars(actionsSpent: certifiedCount, certified: certifiedCount), 3)
         XCTAssertEqual(CrystalQuarryExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+    }
+
+    // MARK: Starlight Surveyors in the app (feature 549, R02-G25-09; T-R02G2509-006, FR-R02G2509-003, 006;
+    // SC-R02G2509-002)
+
+    /// Starlight Surveyors' registration: a candidate until X-R02-G25 (feature 549, T-R02G2509-006).
+    private func starlightSurveyorsRegistration() throws -> ExperienceRegistration {
+        let id = try ExperienceID(StarlightSurveyorsExperienceCore.experienceID)
+        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id },
+                             "Starlight Surveyors is a candidate")
+    }
+
+    /// The Starlight Surveyors state `example` restores to through an engine prepared with the snapshot's seed, as the
+    /// app's migration check restores it (migrations 1 → 2 → 3, then the restore); the digest after the restore is
+    /// the example's expected digest.
+    private func restoredStarlightSurveyors(_ example: MigrationExample,
+                                            id: ExperienceID) async throws -> StarlightSurveyorsExperienceCore {
+        let snapshot = try ExperienceSnapshot(data: example.snapshot)
+        var engine = ExperienceEngine<StarlightSurveyorsExperienceCore>(id: id)
+        try await engine.prepare(seed: snapshot.seed)
+        try engine.activate()
+        try engine.restore(snapshot)
+        let found: String = try engine.digest().hex
+        XCTAssertEqual(found, example.expectedDigest, "version \(example.version): the expected digest")
+        return try XCTUnwrap(engine.core, "version \(example.version): a restored core")
+    }
+
+    /// Feature 549, T-R02G2509-006, FR-R02G2509-003 (research R3, R4): the snapshot is schema 3 and the stored
+    /// schema-1 and schema-2 examples restore to their digests through the migrations 1 → 2 → 3 (the app's migration
+    /// check, which also reports a version without a stored example). Restored through the engine, schema 1 gives
+    /// level 1 still playing with the turn of gimbal x down kept (x 46 steps, 1 of 9 actions spent, 8 left, not won),
+    /// campaign mode, frontier 1 and nothing won, the tutorial at `aim`, the sound off; schema 2 gives level 1,
+    /// campaign mode, frontier 2 and level 1 won with 4 actions spent (the certified length 3 plus one) and 2 stars,
+    /// unverified, without a trace and not replayable, nothing dropped, a fresh play, the tutorial done, the sound off.
+    func testTheStarlightSurveyorsRegistrationRestoresItsStoredExamples() async throws {
+        let registration = try starlightSurveyorsRegistration()
+        XCTAssertEqual(StarlightSurveyorsExperienceCore.schemaVersion, 3)
+        let one = try XCTUnwrap(StarlightSurveyorsExperienceCore.schemaOneExample(), "schema-1 example")
+        let two = try XCTUnwrap(StarlightSurveyorsExperienceCore.schemaTwoExample(), "schema-2 example")
+        let versions: [Int] = [one.version, two.version]
+        XCTAssertEqual(versions, [1, 2])
+        XCTAssertNotEqual(one.expectedDigest, two.expectedDigest)
+        let problems: [String] = await registration.migrationProblems()
+        XCTAssertEqual(problems, [], "\(registration.id)")
+
+        let first: StarlightSurveyorsExperienceCore = try await restoredStarlightSurveyors(one, id: registration.id)
+        XCTAssertEqual(first.levelNumber, 1, "schema 1: level 1")
+        XCTAssertEqual(first.play.stage, StarlightSurveyorsStage.playing, "schema 1: still playing")
+        XCTAssertEqual(first.play.pose.x, 46, "schema 1: the turn of gimbal x down is kept")
+        XCTAssertEqual(first.play.actionsSpent, 1, "schema 1: one action spent")
+        XCTAssertEqual(first.play.actionsLeft, 8, "schema 1: 8 of 9 actions left")
+        XCTAssertNil(first.outcome, "schema 1: not won")
+        XCTAssertTrue(first.progress.solved.isEmpty, "schema 1: nothing won")
+        XCTAssertEqual(first.progress.frontier, 1, "schema 1: frontier 1")
+        XCTAssertEqual(first.mode, StarlightSurveyorsMode.campaign, "schema 1: campaign mode")
+        XCTAssertEqual(first.tutorial, StarlightSurveyorsTutorialStep.aim, "schema 1: the tutorial at aim")
+        XCTAssertFalse(first.soundOn, "schema 1: the sound off")
+
+        let second: StarlightSurveyorsExperienceCore = try await restoredStarlightSurveyors(two, id: registration.id)
+        XCTAssertEqual(second.levelNumber, 1, "schema 2: level 1")
+        XCTAssertEqual(second.mode, StarlightSurveyorsMode.campaign, "schema 2: campaign mode")
+        XCTAssertEqual(second.progress.frontier, 2, "schema 2: frontier 2")
+        XCTAssertEqual(second.progress.isOpen(2), true, "schema 2: level 2 open")
+        let result: StarlightSurveyorsProgress.Result = try XCTUnwrap(second.progress.solved[1], "schema 2: won")
+        XCTAssertEqual(result.actionsSpent, 4, "schema 2: the certified length 3 plus one")
+        XCTAssertEqual(result.stars, 2, "schema 2: two stars")
+        XCTAssertFalse(result.verified, "schema 2: unverified")
+        XCTAssertTrue(result.trace.isEmpty, "schema 2: no trace")
+        XCTAssertFalse(second.canReplay(level: 1), "schema 2: no replay")
+        XCTAssertEqual(second.reconciliationDropped, 0, "schema 2: nothing dropped")
+        XCTAssertEqual(second.play.stage, StarlightSurveyorsStage.playing, "schema 2: a fresh play")
+        XCTAssertEqual(second.play.actionsSpent, 0, "schema 2: a fresh play")
+        XCTAssertNil(second.outcome, "schema 2: the fresh play is not won")
+        XCTAssertEqual(second.tutorial, StarlightSurveyorsTutorialStep.done, "schema 2: the tutorial done")
+        XCTAssertFalse(second.soundOn, "schema 2: the sound off")
+    }
+
+    /// Feature 549, T-R02G2509-006, FR-R02G2509-006 (research R7): without `-vcCandidates` Starlight Surveyors is a
+    /// candidate only: in `candidates`, outside `all`, listed in the bundled catalog as not available, without a tile
+    /// and not opened.
+    func testStarlightSurveyorsIsACandidateAndNotAvailableWithoutTheCandidatesArgument() async throws {
+        let id = try ExperienceID(StarlightSurveyorsExperienceCore.experienceID)
+        XCTAssertEqual(id.rawValue, "r02-g25.starlight-surveyors")
+        XCTAssertTrue(ExperienceRegistry.candidates.map(\.id).contains(id))
+        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id))
+        XCTAssertEqual(try starlightSurveyorsRegistration().openingSeed, 0)
+        let categories = try CategoryList(data: bundled("categories"))
+        let manifest = try CatalogManifest(data: bundled("experiences"), categories: categories)
+        XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
+        XCTAssertFalse(manifest.available.contains { $0.id == id }, "not available")
+        let storage = try TestStorage(self)
+        let model = AppModel(environment: storage.environment(catalog: try bundled("experiences"),
+                                                              categories: try bundled("categories"),
+                                                              registry: ExperienceRegistry.all))
+        XCTAssertFalse(model.shown.map(\.id).contains(id), "no tile")
+        let opened = await model.open(id)
+        XCTAssertFalse(opened)
+        XCTAssertNil(model.session.experience)
+    }
+
+    /// Feature 549, T-R02G2509-006, FR-R02G2509-003, SC-R02G2509-002 (research R7): with `-vcCandidates` Starlight
+    /// Surveyors is shown, opens through the registry and engine with seed 0 (level 1), and level 1 is won by its
+    /// certified plan (the certified witness's actions: `turn (x, +1)`, `turn (z, −1)`, `zoom (−1)`, `lock`, `commit`)
+    /// sent as `gimbal.turn [0, 1]`, `gimbal.turn [2, −1]`, `zoom.step [−1]`, `checkpoint.lock` and
+    /// `alignment.commit`, with three stars (the opening play is already in stage `playing`, its kernel tutorial
+    /// dismissed; the teaching tutorial step is presentation and blocks no action, so no `tutorial.dismiss` is needed);
+    /// the win is recorded verified with its five-action trace, can be replayed, opens level 2, and `level.next`
+    /// plays it.
+    func testStarlightSurveyorsOpensAsACandidateAndLevelOneIsWonByItsCertifiedPlan() async throws {
+        let registration = try starlightSurveyorsRegistration()
+        let id = registration.id
+        let storage = try TestStorage(self)
+        let base = try storage.environment(catalog: bundled("experiences"), categories: bundled("categories"),
+                                           registry: ExperienceRegistry.all,
+                                           arguments: [DebugLaunch.candidatesArgument])
+        let environment = DebugLaunch.environment(base: base, candidates: [registration])
+        XCTAssertTrue(environment.registry.map(\.id).contains(id))
+        XCTAssertEqual(environment.registry.filter { $0.id == id }.count, 1, "registered once")
+        let categories = try CategoryList(data: try XCTUnwrap(environment.categoriesData))
+        let manifest = try CatalogManifest(data: try XCTUnwrap(environment.catalogData), categories: categories)
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with the candidates argument")
+        let model = AppModel(environment: environment)
+        XCTAssertTrue(model.shown.map(\.id).contains(id), "the launcher shows the candidate")
+        let controls: [String] = registration.controls.map(\.id)
+        for control in StarlightSurveyorsExperienceCore.actionIDs {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        for control in ["gimbal.turn", "zoom.step", "checkpoint.lock", "checkpoint.unlock", "alignment.commit",
+                        "play.undo", "play.redo", "level.next", "level.select", "mode.daily", "mode.practice",
+                        "mode.campaign", "tutorial.dismiss", "replay.start", "replay.step", "replay.stop",
+                        "settings.sound"] {
+            XCTAssertTrue(controls.contains(control), control)
+        }
+        XCTAssertEqual(registration.openingSeed, 0)
+        XCTAssertEqual(StarlightSurveyorsExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
+
+        var engine = ExperienceEngine<StarlightSurveyorsExperienceCore>(id: id)
+        try await engine.prepare(seed: 0)
+        try engine.activate()
+        XCTAssertNil(engine.outcome)
+        XCTAssertEqual(engine.core?.levelNumber, 1)
+        XCTAssertEqual(engine.core?.play.stage, StarlightSurveyorsStage.playing, "the opening play accepts actions")
+        XCTAssertEqual(engine.core?.play.actionsLeft, 9, "level 1's budget")
+        XCTAssertEqual(engine.core?.tutorial, StarlightSurveyorsTutorialStep.aim, "the tutorial at its first step")
+        let certified = try StarlightSurveyorsExperienceCore.generated(number: 1)
+        let plan: [StarlightSurveyorsAction] = certified.solution.actions
+        let expectedPlan: [StarlightSurveyorsAction] = [.turn(.x, .up), .turn(.z, .down), .zoom(.down), .lock,
+                                                        .commit]
+        XCTAssertEqual(plan, expectedPlan, "level 1's certified actions")
+        var spent = 0
+        for action in plan {
+            switch action {
+            case .turn(let axis, let step):
+                let values: [Double] = [Double(axis.rawValue), Double(step.rawValue)]
+                XCTAssertEqual(engine.handle(control: "gimbal.turn", values: values), .accepted, "turn \(values)")
+                spent += 1
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "a turn spends one action")
+                XCTAssertNil(engine.outcome, "a turn does not end the level")
+            case .zoom(let step):
+                let values: [Double] = [Double(step.rawValue)]
+                XCTAssertEqual(engine.handle(control: "zoom.step", values: values), .accepted, "zoom \(values)")
+                spent += 1
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "a zoom spends one action")
+                XCTAssertNil(engine.outcome, "a zoom does not end the level")
+            case .lock:
+                XCTAssertEqual(engine.handle(control: "checkpoint.lock"), .accepted)
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "a lock spends no action")
+                XCTAssertEqual(engine.core?.play.locks.count, 1, "the one checkpoint locked")
+                XCTAssertNil(engine.outcome, "a lock does not end the level")
+            case .commit:
+                XCTAssertEqual(engine.handle(control: "alignment.commit"), .accepted)
+                XCTAssertEqual(engine.core?.play.actionsLeft, 9 - spent, "the commit spends no action")
+            case .unlock:
+                XCTFail("level 1's certified actions hold two turns, one zoom, one lock and the commit only")
+            }
+        }
+        XCTAssertEqual(spent, 3, "the certified length")
+        XCTAssertEqual(engine.outcome?.code, StarlightSurveyorsExperienceCore.wonCode)
+        XCTAssertEqual(StarlightSurveyorsExperienceCore.wonCode, "won")
+        XCTAssertEqual(engine.core?.play.stage, StarlightSurveyorsStage.won)
+        XCTAssertEqual(engine.core?.progress.solved[1]?.actionsSpent, 3, "three actions spent")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.stars, 3, "the certified plan earns three stars")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.verified, true, "the win is recorded with its trace")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace.count, 5, "the trace: two turns, the zoom, the lock, "
+                       + "the commit")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace, plan, "the trace is the certified plan")
+        XCTAssertEqual(engine.core?.progress.solved[1]?.trace.last, StarlightSurveyorsAction.commit,
+                       "it ends committed")
+        XCTAssertEqual(engine.core?.canReplay(level: 1), true, "the win can be replayed")
+        XCTAssertEqual(engine.core?.progress.isOpen(2), true, "the win opens level 2")
+        XCTAssertEqual(engine.handle(control: "level.next"), .accepted)
+        XCTAssertEqual(engine.core?.levelNumber, 2)
+        XCTAssertNil(engine.outcome, "level 2 is being played")
+    }
+
+    /// Feature 549, T-R02G2509-006 (the convergence lesson of feature 319; research R2): the interface tests pin level
+    /// 1 in `STS` (their own literals in Tests/UI/StarlightSurveyors/STSSupport.swift, which this target cannot
+    /// import); the same literals equal the Core's certified level 1 (data-model.md "Level 1 constants" and "Level 1
+    /// values", docs/games/starlight-surveyors/levels/001.witness.json): the certified plan is Turn X + (`turn (x,
+    /// +1)`, x "235°" → "240°"), Turn Z − (`turn (z, −1)`, z "280°" → "275°"), Zoom − (`zoom (−1)`, "2.5×, setting 2
+    /// of 2" → "2×, setting 1 of 2"), each spending one action (9 → 8 → 7 → 6), the Lock value ending "would pass"
+    /// before the lock and the Unlock value "1 of 1 checkpoints locked" after it (a lock spends nothing), then the
+    /// commit, which wins; the budget is 9; the certified length is 3 (locks excluded; four puzzle moves with the
+    /// lock); the trace holds five steps; x and z are turnable; one checkpoint; the level carries the tutorial. Three
+    /// actions against the certified length 3 give three stars. Seed 0 opens level 1.
+    func testStarlightSurveyorsLevelOnePinsInSTSEqualTheCore() throws {
+        // The same literals as STSSupport.swift's level 1 constants (budget, certified length, trace length, the
+        // gimbal and zoom values before and after each press, the lock and unlock values); keep both in step.
+        let levelOneBudget = 9
+        let certifiedLength = 3
+        let levelOneTraceLength = 5
+        let checkpointCount = 1
+        let startX = 47
+        let startY = -4
+        let startZ = 56
+        let startZoom = 10
+        let zoomSettings: [Int] = [8, 10]
+        let xBefore = "235°"
+        let xAfter = "240°"
+        let zBefore = "280°"
+        let zAfter = "275°"
+        let zoomBefore = "2.5×, setting 2 of 2"
+        let zoomAfter = "2×, setting 1 of 2"
+        let lockedAfter = "1 of 1 checkpoints locked"
+        let wouldPass = "would pass"
+
+        let certified = try StarlightSurveyorsExperienceCore.generated(number: 1)
+        let pinnedActions: [StarlightSurveyorsAction] = [.turn(.x, .up), .turn(.z, .down), .zoom(.down), .lock,
+                                                         .commit]
+        XCTAssertEqual(certified.solution.actions, pinnedActions, "level 1's certified actions")
+        let pinnedMoves: [StarlightSurveyorsMove] = [.turn(.x, .up), .turn(.z, .down), .zoom(.down), .lock]
+        XCTAssertEqual(certified.solution.moves, pinnedMoves, "level 1's certified moves (the commit not a move)")
+        XCTAssertEqual(StarlightSurveyorsProgress.certifiedLength(certified.solution.moves), certifiedLength,
+                       "the certified length (locks excluded)")
+        XCTAssertEqual(pinnedActions.count, levelOneTraceLength, "the stored trace's length")
+
+        let level: StarlightSurveyorsLevel = certified.level
+        XCTAssertEqual(level.budget, levelOneBudget, "level 1's budget")
+        XCTAssertGreaterThanOrEqual(level.budget, certifiedLength, "the witness fits the budget")
+        let turnable: [StarlightSurveyorsAxis] = [.x, .z]
+        XCTAssertEqual(level.turnable, turnable, "x and z turnable")
+        XCTAssertEqual(level.checkpoints.count, checkpointCount, "one checkpoint")
+        XCTAssertEqual(level.zooms, zoomSettings, "the zoom settings")
+        XCTAssertEqual(level.zoom, startZoom, "the starting zoom")
+        let start = StarlightSurveyorsPose(x: startX, y: startY, z: startZ, zoom: startZoom)
+        XCTAssertEqual(level.start, start, "the starting pose")
+        XCTAssertTrue(level.tutorial, "level 1 carries the tutorial")
+
+        var play: StarlightSurveyorsPlay = try StarlightSurveyorsExperienceCore.freshPlay(of: level)
+        XCTAssertEqual(play.stage, StarlightSurveyorsStage.playing, "the fresh play accepts actions")
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.gimbalValue(.x, play: play), xBefore, "x before")
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.gimbalValue(.z, play: play), zBefore, "z before")
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.zoomValue(play), zoomBefore, "the zoom before")
+        try play.apply(.turn(.x, .up), expecting: play.fingerprint)
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.gimbalValue(.x, play: play), xAfter, "Turn X +")
+        XCTAssertEqual(play.actionsLeft, levelOneBudget - 1, "9 → 8 actions left")
+        try play.apply(.turn(.z, .down), expecting: play.fingerprint)
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.gimbalValue(.z, play: play), zAfter, "Turn Z −")
+        XCTAssertEqual(play.actionsLeft, levelOneBudget - 2, "8 → 7 actions left")
+        try play.apply(.zoom(.down), expecting: play.fingerprint)
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.zoomValue(play), zoomAfter, "Zoom −")
+        XCTAssertEqual(play.actionsLeft, levelOneBudget - 3, "7 → 6 actions left")
+        XCTAssertTrue(StarlightSurveyorsFeedbackPlan.lockValue(play).hasSuffix(wouldPass), "the lock would pass")
+        try play.apply(.lock, expecting: play.fingerprint)
+        XCTAssertEqual(StarlightSurveyorsFeedbackPlan.unlockValue(play), lockedAfter, "Lock")
+        XCTAssertEqual(play.actionsLeft, levelOneBudget - certifiedLength, "a lock spends nothing")
+        try play.apply(.commit, expecting: play.fingerprint)
+        XCTAssertEqual(play.stage, StarlightSurveyorsStage.won, "Commit wins")
+
+        let opening = try StarlightSurveyorsExperienceCore.opening(number: 1)
+        XCTAssertEqual(opening.play.actionsLeft, levelOneBudget, "the opening's actions left")
+        XCTAssertEqual(opening.play.level.id, level.id, "the opening plays certified level 1")
+        XCTAssertEqual(opening.play.stage, StarlightSurveyorsStage.playing, "the opening accepts actions")
+        XCTAssertEqual(opening.tutorial, StarlightSurveyorsTutorialStep.aim, "the tutorial at its first step")
+        XCTAssertEqual(opening.certifiedActionCount, certifiedLength, "stars are counted against the witness")
+        XCTAssertEqual(StarlightSurveyorsProgress.stars(actionsSpent: certifiedLength, certified: certifiedLength), 3)
+        XCTAssertEqual(StarlightSurveyorsExperienceCore.levelNumber(forSeed: 0), 1, "seed 0 opens level 1")
     }
     #endif
 }

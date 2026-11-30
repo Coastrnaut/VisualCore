@@ -81,7 +81,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 4: Story 2 — the app's logic accepts the game (P1)
 
-- [ ] T-R02G2509-006 [P] [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B, research R4, R7:
+- [X] T-R02G2509-006 [P] [US2] Edit `Apps/VisualCore/Tests/Unit/AppModelTests.swift` (agent B, research R4, R7: — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-09/app-unit exit=0 (179 tests, 0 failures; 175 before plus the four Starlight Surveyors cases: examples restored, candidate not available without -vcCandidates, level 1 won by the certified plan, STS pins equal the Core)
   `testTheStarlightSurveyorsRegistrationRestoresItsStoredExamples` (both examples restore through the app's migration
   check to their pinned digests); `testStarlightSurveyorsIsACandidateAndNotAvailableWithoutTheCandidatesArgument`
   (no tile, not openable; `ExperienceRegistry.candidates` holds the id, `all` does not);
