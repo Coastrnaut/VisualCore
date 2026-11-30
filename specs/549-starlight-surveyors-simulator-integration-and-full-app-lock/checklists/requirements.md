@@ -36,25 +36,12 @@
   type names in the input's facts block are grounding from committed code, kept as in feature 539; the requirements
   and success criteria name outcomes. The identifier names, the interface test group, the stored examples and the win
   text are settled in /speckit-clarify.
-- Choices left for /speckit-clarify (three, each with the proposed answer):
-  1. **Interface test namespace and group key:** namespace `STS`
-     (`Apps/VisualCore/Tests/UI/StarlightSurveyors/STSSupport.swift`, `STSPlayUITests`, `STSReplayUITests`) as a new
-     serial chunk `h4` of `release_check.py`, pinned by `test_starlight_surveyors_ui_chunk`. Both checked free on
-     2026-11-30 (keys in use run to `g4`; `SS` and `SC` are taken; no `STS` class, folder or helper); recheck the key's
-     uniqueness before naming it, and run `xcodegen generate` after adding the folder.
-  2. **Stored earlier-schema examples:** `StarlightSurveyorsExperienceCore.schemaOneExample()` (schema 1 `{level,
-     records}`: a play of level 1 with one accepted action outside the certified plan — a turn of gimbal x down,
-     `gimbal.turn [0, −1]`, x 47 → 46 steps, one action spent, still playing, unwon) and `schemaTwoExample()` (schema
-     2: progress with frontier 2, campaign mode, tutorial done, level 1 solved with 4 actions spent, one above the
-     certified length of 3, so 2 stars, no trace), built in the Core (`StarlightSurveyorsSchemaExamples.swift`, after
-     `CrystalQuarrySchemaExamples`, envelope seed 3 549, step 0), registered with `examples:`; both restore into
-     schema 3 with progress kept and the result unverified (feature 547's reconciliation). The registration's comment
-     ("Snapshot schema 1") is corrected.
-  3. **How level 1's certified plan is driven:** from level 1's witness
-     (`docs/games/starlight-surveyors/levels/001.witness.json`: budget 9, tutorial, turnable x and z, zoom settings 8
-     and 10), the test dismisses the tutorial, presses Turn X + until `gimbal-x` reads 240° (actions left 9 → 8),
-     Turn Z − until `gimbal-z` reads 275° (8 → 7),
-     Zoom − until `zoom` starts "2×" (7 → 6), checks Lock's value ends "would pass", presses Lock (Unlock's value "1 of
-     1 checkpoints locked"), then Commit, and reads "Won" and "Best: 3 of 3 stars"; the replay steps until "Step 5 of
-     5". The plan is pinned in `STS` and checked against the Core by an app unit test (FR-R02G2509-008). The
-     identifier test (`StarlightSurveyorsIdentifierTests`) expands the four gimbal templates over x, y and z.
+- Re-validated 2026-11-30 after /speckit-clarify (session 2026-11-30, five answers: identifiers and the gimbal
+  templates, the `STS` interface tests in serial chunk `h4`, the schema-1 and schema-2 examples, the release
+  configuration, the candidate check); no marker changed state. The three draft choices are settled as proposed: the
+  namespace `STS` and key `h4` were rechecked free; the schema-1 example's `turn (x, −1)` was checked against the
+  kernel rules (x turnable, x wraps, one action of 9 spent, play still playing and unwon); the schema-2 example's 4
+  actions spent give 2 stars against the certified length 3; envelope seed 3 549, step 0, digests pinned as built.
+  The prerequisite line was brought current (R02-G25-07 recorded pass on 2026-11-30; R02-G25-08 ready, not yet
+  recorded). Now 9 functional requirements, 7 success criteria (one {device}), 3 user stories with 9 acceptance
+  scenarios, 13 edge cases, no clarification marker.
