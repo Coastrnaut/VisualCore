@@ -122,7 +122,7 @@ R02-G25-02 (spec Q5).
 
 ## Phase 5: Story 4 — the checks run on every change (P2)
 
-- [ ] T-R02G2508-006 [P] [US4] Create `scripts/starlight_surveyors_regression.py` (agent B: host filter
+- [X] T-R02G2508-006 [P] [US4] Create `scripts/starlight_surveyors_regression.py` (agent B: host filter — Verified 2026-11-30: 2026-11-30: regression exit=0 (.autonomy/migration/checks/R02-G25-08.regression.json); CI step 'Starlight Surveyors regression (host)' added to half b; StarlightSurveyorsRegressionTests in scripts/test_scripts.py (run with the script tests)
   `StarlightSurveyorsRegression`, then the simulator classes `StarlightSurveyorsRegressionGoldenFrameTests` and
   `StarlightSurveyorsRegressionMemoryTests` through `xcodebuild_package.py --only-testing` on `sim-27.2` with the
   isolation variable; one summary line per part (`starlight-surveyors-regression <part>: PASS|FAIL …`) with the first

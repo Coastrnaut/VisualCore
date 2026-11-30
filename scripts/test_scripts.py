@@ -9198,6 +9198,107 @@ class CrystalQuarryRegressionTests(unittest.TestCase):
         self.assertIn("crystal-quarry-regression host: FAIL (exit 1; first failing: unknown)", out)
 
 
+class StarlightSurveyorsRegressionTests(unittest.TestCase):
+    """The local Starlight Surveyors regression command (feature 548, R02-G25-08, T-R02G2508-006,
+    FR-R02G2508-006 and FR-R02G2508-007, SC-R02G2508-005): the commands in order (the simulator part with its memory
+    isolation variable), the usage lines naming this script, the first-failing-name parser and the summary with an
+    injected runner (no process is spawned). Modelled on CrystalQuarryRegressionTests (feature 538)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("starlight_surveyors_regression")
+
+    def run_main(self, *argv, codes=(), outputs=()):
+        calls = []
+
+        def run(cmd, cwd):
+            calls.append((list(cmd), cwd))
+            i = len(calls) - 1
+            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(list(argv), root=Path("/repo"), run=run)
+        return code, out.getvalue(), calls
+
+    def test_dry_run_prints_both_commands_in_order(self):
+        code, out, calls = self.run_main("--dry-run")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+        lines = out.splitlines()
+        self.assertEqual(lines, [
+            "$ swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyorsRegression",
+            "$ env TEST_RUNNER_STARLIGHT_SURVEYORS_MEMORY_ISOLATED=1 python3 scripts/xcodebuild_package.py --package "
+            "Packages/ExperiencesRound02 --scheme "
+            "ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing "
+            "StarlightSurveyorsExperienceTests/StarlightSurveyorsRegressionGoldenFrameTests "
+            "StarlightSurveyorsExperienceTests/StarlightSurveyorsRegressionMemoryTests",
+        ])
+
+    def test_usage_lines_name_this_script(self):
+        doc = self.tool.__doc__ or ""
+        usage = [line.strip() for line in doc.splitlines() if line.strip().startswith("python3 scripts/")]
+        self.assertEqual(len(usage), 3)
+        for line in usage:
+            self.assertTrue(line.startswith("python3 scripts/starlight_surveyors_regression.py"), line)
+        self.assertNotIn("python3 scripts/crystal_quarry_regression.py", doc)
+        self.assertNotIn("erosion_painter_regression.py", doc)
+
+    def test_skip_simulator_omits_the_second_command(self):
+        code, out, calls = self.run_main("--dry-run", "--skip-simulator")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(out.splitlines()), 1)
+        self.assertNotIn("xcodebuild_package.py", out)
+        code, out, calls = self.run_main("--skip-simulator")
+        self.assertEqual(code, 0)
+        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
+        self.assertNotIn("simulator", out)
+
+    def test_simulator_part_passes_the_isolation_variable(self):
+        code, out, calls = self.run_main()
+        self.assertEqual(code, 0)
+        host, simulator = calls[0][0], calls[1][0]
+        self.assertNotIn("env", host)
+        self.assertEqual(host[-2:], ["--filter", "StarlightSurveyorsRegression"])
+        self.assertEqual(simulator[:2], ["env", "TEST_RUNNER_STARLIGHT_SURVEYORS_MEMORY_ISOLATED=1"])
+        self.assertEqual(simulator[2:4], ["python3", "scripts/xcodebuild_package.py"])
+        self.assertIn("sim-27.2", simulator)
+        self.assertNotIn("sim-26.5", simulator)
+
+    def test_first_failing_parser(self):
+        parse = self.tool.first_failing
+        self.assertEqual(parse("✔ Test group01(index:) passed\n"
+                               "✘ Test goldenFramesMatch() recorded an issue at "
+                               "StarlightSurveyorsRegressionGoldenTests.swift:40\n"
+                               "✘ Test group09(index:) failed after 0.2 seconds with 1 issue."), "goldenFramesMatch")
+        memory = "StarlightSurveyorsExperienceTests.StarlightSurveyorsRegressionMemoryTests"
+        self.assertEqual(parse(f"Test Case '-[{memory} testMemoryStaysBounded]' started.\n"
+                               f"Test Case '-[{memory} testMemoryStaysBounded]' failed (1.234 seconds)."),
+                         "testMemoryStaysBounded")
+        self.assertIsNone(parse("Test Case '-[A.B testPasses]' passed (0.1 seconds).\n✔ Test fine() passed"))
+        self.assertIsNone(parse(""))
+
+    def test_exit_code_and_summary_with_a_fake_runner(self):
+        code, out, calls = self.run_main()
+        self.assertEqual(code, 0)
+        self.assertEqual([c[1] for c in calls], [Path("/repo")] * 2)
+        self.assertIn("starlight-surveyors-regression host: PASS", out)
+        self.assertIn("starlight-surveyors-regression simulator: PASS", out)
+        self.assertTrue(out.rstrip().endswith("starlight-surveyors-regression: PASS"))
+        code, out, calls = self.run_main(codes=(1, 0), outputs=("✘ Test group09(index:) failed\n", ""))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 2, "the simulator part still runs after a host failure")
+        self.assertIn("starlight-surveyors-regression host: FAIL (exit 1; first failing: group09)", out)
+        self.assertIn("starlight-surveyors-regression simulator: PASS", out)
+        self.assertTrue(out.rstrip().endswith("starlight-surveyors-regression: FAIL"))
+        code, out, _ = self.run_main(codes=(0, 65), outputs=("", "Test Case '-[M.C testFrames]' failed (2 s)."))
+        self.assertEqual(code, 1)
+        self.assertIn("starlight-surveyors-regression simulator: FAIL (exit 65; first failing: testFrames)", out)
+        code, out, _ = self.run_main("--skip-simulator", codes=(1,), outputs=("error: build failed",))
+        self.assertEqual(code, 1)
+        self.assertIn("starlight-surveyors-regression host: FAIL (exit 1; first failing: unknown)", out)
+
+
 class CrystalQuarryDeviceRowsCheckTests(unittest.TestCase):
     """Feature 540 R02-G24-10 (T-R02G2410-003, FR-R02G2410-004, FR-R02G2410-006, SC-R02G2410-001, SC-R02G2410-002):
     the device-row check accepts Crystal Quarry's real definition (CQ-D1 ... CQ-D8) and names each defect of a

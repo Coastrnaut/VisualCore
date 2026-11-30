@@ -267,6 +267,11 @@ jobs:
         # Feature 538 (R02-G24-08): the solver regression and the golden frame descriptions, named so a failure shows by
         # name; the simulator part runs locally through scripts/crystal_quarry_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter CrystalQuarryRegression
+      - name: Starlight Surveyors regression (host)
+        if: matrix.group == 'b'
+        # Feature 548 (R02-G25-08): the solver regression and the golden frame descriptions, named so a failure shows by
+        # name; the simulator part runs locally through scripts/starlight_surveyors_regression.py.
+        run: swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyorsRegression
 
   simulator-build:
     # US5/AC1: an iOS Simulator build of the pure VisualCore package (no ANGLE frameworks needed). Rendering, Showcase
