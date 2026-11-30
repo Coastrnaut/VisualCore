@@ -43,7 +43,7 @@ R02-G25-07 recorded; R02-G25-08 (feature 548) recorded before T-R02G2509-001.
 
 ## Phase 3: Story 1 — the game works inside the real app (P1) 🎯
 
-- [ ] T-R02G2509-003 [US1] Edit
+- [X] T-R02G2509-003 [US1] Edit — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-09/sim-27 exit=0 (85 tests in 11 suites on iOS 27.2, StarlightSurveyorsIdentifierTests 6: 57 names, 50 identifier calls)
   `Packages/ExperiencesRound02/StarlightSurveyors/Experience/StarlightSurveyorsControls.swift`
   (`.accessibilityIdentifier(port.identifier("target"))` on the level description `Text(mirror.targetLabel)`;
   `target` added to `identifierNames`, 57 names) and create

@@ -86,11 +86,11 @@ struct StarlightSurveyorsControls: View {
 
     /// The accessibility identifier names of the panel's elements (each prefixed by the experience's prefix), as
     /// built: the interface tests find the controls by these names (the Turn rows only for turnable gimbals; the four
-    /// replay names since feature 547).
+    /// replay names since feature 547; `target`, the level description, since feature 549, T-R02G2509-003: 57 names).
     static let identifierNames: [String] = [
-        "actions", "status", "tutorial", "failure", "progress", "pose", "text-line", "message", "preview",
-        "turn-x-minus", "turn-x-plus", "turn-y-minus", "turn-y-plus", "turn-z-minus", "turn-z-plus", "zoom-minus",
-        "zoom-plus", "lock", "unlock", "commit", "undo", "redo", "next-level", "inspect-next-star",
+        "actions", "status", "tutorial", "failure", "progress", "pose", "text-line", "target", "message",
+        "preview", "turn-x-minus", "turn-x-plus", "turn-y-minus", "turn-y-plus", "turn-z-minus", "turn-z-plus",
+        "zoom-minus", "zoom-plus", "lock", "unlock", "commit", "undo", "redo", "next-level", "inspect-next-star",
         "inspect-next-lens", "inspect-gimbal-x", "inspect-gimbal-y", "inspect-gimbal-z", "inspect-checkpoint",
         "inspect-none", "inspect-detail", "reset-view", "dismiss-tutorial", "hint", "hint-text", "band", "goal",
         "stars", "mode", "campaign", "daily", "practice", "level-minus", "level-picked", "level-plus", "play-level",
@@ -252,7 +252,9 @@ struct StarlightSurveyorsControls: View {
             .accessibilityLabel("Observatory")
             .accessibilityValue(mirror.summary)
             .accessibilityIdentifier(port.identifier("summary"))
+        // Feature 549 (R02-G25-09) T-R02G2509-003: the level description carries an identifier too (clarification Q1).
         Text(mirror.targetLabel).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier(port.identifier("target"))
         if let message = mirror.message {
             Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(port.identifier("message"))
