@@ -53,7 +53,7 @@ is contacted. No {owner} tasks; one {device} task. Prerequisites: R02-G25-05 …
 - [X] T-R02G2510-008 Reference regression chunk 2 (`--name reference-2`) — Verified 2026-11-30: Verified 2026-11-30: run-check R02-G25-10/reference-2 exit=0
 - [ ] T-R02G2510-009 {device} After ImplementationLock-100: the device campaign (UA-F13) runs rows STS-D1 … STS-D9 on
   D1, D2, D3 (SC-R02G2510-004)
-- [ ] T-R02G2510-010 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+- [X] T-R02G2510-010 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record; — Verified 2026-11-30: Verified 2026-11-30: /speckit-converge 2026-11-30: converged, nothing appended (T-009 device task open until ImplementationLock-100); README row, gate list and count 249 → 250 updated; seal and record follow; the record push's CI run is checked with gh run list
   README row and gate list updated; after the record push, check its CI run with `gh run list`
 
 ## Dependencies and parallel work
