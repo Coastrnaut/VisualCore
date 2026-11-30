@@ -89,7 +89,7 @@ R02-G25-02 (spec Q5).
   or a pinned digest that is not the digest of its pinned description), and add `StarlightSurveyorsGolden` to
   `RELEASE_FORBIDDEN` in `scripts/release_check.py`; no other source edited (the file sits in `Core/Presentation/`,
   outside the kernel invariant scan); `--name host-3`
-- [ ] T-R02G2508-004 [P] [US2] Create
+- [X] T-R02G2508-004 [P] [US2] Create — Verified 2026-11-30: 2026-11-30: golden-frames.json pinned with STARLIGHT_SURVEYORS_WRITE_GOLDEN=1 after R02-G25-07 was recorded (sha256 8d71fa97…); host-2 exit=0 without the switch (.autonomy/migration/checks/R02-G25-08.host-2.json; 13 tests)
   `Packages/ExperiencesRound02/StarlightSurveyors/CoreTests/StarlightSurveyorsRegressionGoldenTests.swift` (agent C,
   against the contract: the fixed set of 17 frames in order; every frame's recomputed description matches its pinned
   one; each pinned digest equals the digest of its pinned description; a moved position beyond a quantum, a changed
