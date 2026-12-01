@@ -9,14 +9,14 @@ swift test --package-path Packages/VisualCore --filter VisualCoreExperienceTests
 ```
 
 ```bash
-python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/StoreTests
+python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PurchaseStoreTests
 ```
 
 ```bash
 python3 scripts/release_check.py --only app-release-build app-release-symbols
 ```
 
-Expected: the policy tests (all nine states, ownership, revocation, unverified) pass on the host; `StoreTests`
+Expected: the policy tests (all nine states, ownership, revocation, unverified) pass on the host; `PurchaseStoreTests`
 (SKTestSession with `Store.storekit`, cleared transactions: buy, cancel, pending then approve, fail, refund, restore;
 and the configuration test with exactly one non-consumable) pass on the iOS 27.x simulator; the Release scan finds no
 fixture symbol or string.

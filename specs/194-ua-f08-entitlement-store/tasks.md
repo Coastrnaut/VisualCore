@@ -11,18 +11,18 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 1: Setup
 
-- [ ] T-U08-001 Baselines before changes: `--name baseline-host -- swift test --package-path Packages/VisualCore`,
+- [X] T-U08-001 Baselines before changes: `--name baseline-host -- swift test --package-path Packages/VisualCore`, — Verified 2026-12-01: UA-F08.baseline-host, UA-F08.baseline-app-unit, UA-F08.baseline-scripts exit=0
   `--name baseline-app-unit -- python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27`,
   `--name baseline-scripts -- python3 scripts/test_scripts.py` (alone); research.md §0 re-verified.
 
 ## Phase 2: Foundational (policy and store module)
 
-- [ ] T-U08-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreExperienceTests/EntitlementTests.swift`
+- [X] T-U08-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreExperienceTests/EntitlementTests.swift` — Verified 2026-12-01: EntitlementTests 13 tests pass (swift-testing); UA-F08.host-entitlement exit=0
   (agent A): every state of data-model.md and its `unlocksPremium`; a verified, unrevoked purchased or family-shared
   transaction of `dev.visualcore.VisualCore.premium` gives premium; an unverified one, another product id or a
   revoked one does not; a product that disappears after premium gives revoked; recomputation from the full set wins
   over the last event; each test under 10 s.
-- [ ] T-U08-003 Write `Packages/VisualCore/Sources/VisualCoreExperience/Entitlement.swift` (agent A): `Ownership`,
+- [X] T-U08-003 Write `Packages/VisualCore/Sources/VisualCoreExperience/Entitlement.swift` (agent A): `Ownership`, — Verified 2026-12-01: Entitlement.swift installed; UA-F08.host-entitlement exit=0
   `VerifiedTransaction`, `PurchaseFailure`, `EntitlementState`, `EntitlementPolicy` per contracts/store-api.md, `///`
   on every public symbol; `--name host-entitlement -- swift test --package-path Packages/VisualCore --filter
   VisualCoreExperienceTests` (the brief's first evidence command).
@@ -61,22 +61,23 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
   `dev.visualcore.VisualCore.premium`, 1.99, no subscription group, no `_applicationInternalID`) and
   `scripts/tests/test_store_config.py` (agent D; one product, no subscription, no consumable, no synced id, each
   failing case shown) (SC-U08-001).
-- [ ] T-U08-010 [US2] Tests first in `Apps/VisualCore/Tests/Unit/StoreTests.swift`: `SKTestSession` with the
+- [ ] T-U08-010 [US2] Tests first in `Apps/VisualCore/Tests/Unit/PurchaseStoreTests.swift`: `SKTestSession` with the
   configuration, cleared transactions, Ask to Buy enabled where needed: buy succeeds and unlocks; cancel; pending then
   approval (`buyProduct` by the session) unlocks without a tap; a failure; an unverified transaction never unlocks;
   `project.yml` wires the configuration into the scheme's test action (lead); `xcodegen generate`.
 - [ ] T-U08-011 [US2] Integration acceptance: `--name store-tests -- python3 scripts/xcodebuild_app.py --scheme
-  VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/StoreTests`
-  (the brief's second evidence command) and `--name store-config -- python3 -m unittest discover -s scripts/tests -p
-  test_store_config.py`.
+  VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing
+  VisualCoreTests/PurchaseStoreTests` (the brief's second evidence command) and `--name store-config -- python3 -m
+  unittest discover -s scripts/tests -p test_store_config.py`.
 
 ## Phase 5: User Story 3 — Ownership is restored, shared, revoked and honoured offline (P1)
 
-- [ ] T-U08-012 [US3] Tests first (in `StoreTests` and `PurchaseControllerTests`): restore on the button finds the
-  purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session) revokes
-  and closes an open premium experience to the catalog; with entitlements cached and the store unreachable the state is
-  premium; without a purchase and unreachable the paywall shows the honest offline message; after a session purchase the
-  app's defaults domain and container hold no entitlement key beyond `SKTransactionUpdatesLastChecked` (SC-U08-005).
+- [ ] T-U08-012 [US3] Tests first (in `PurchaseStoreTests` and `PurchaseControllerTests`): restore on the button finds
+  the purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session)
+  revokes and closes an open premium experience to the catalog; with entitlements cached and the store unreachable the
+  state is premium; without a purchase and unreachable the paywall shows the honest offline message; after a session
+  purchase the app's defaults domain and container hold no entitlement key beyond `SKTransactionUpdatesLastChecked`
+  (SC-U08-005).
 - [ ] T-U08-013 [US3] Implement the revocation handling in `AppModel.swift` (close an open premium experience) and the
   offline messages; `--name store-tests-r2` (the same command as T-U08-011) (SC-U08-003).
 

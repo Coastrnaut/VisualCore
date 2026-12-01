@@ -59,3 +59,10 @@
 - **R9 — Purchase scenarios.** Premium experiences' manifests gain `locked-without-entitlement` and
   `opens-with-entitlement`; this feature adds them to the debug premium fixture and the scenario runner's entitlement
   key; real premium experiences inherit them when they are registered (Rounds 3–4).
+
+## Implementation notes
+
+- **N1 — Test class name (2026-12-01).** `Apps/VisualCore/Tests/Unit/StoreTests.swift` already exists (feature 190,
+  the preferences store), so the purchase tests are `PurchaseStoreTests` and the brief's second evidence command
+  runs `--only-testing VisualCoreTests/PurchaseStoreTests`; running `VisualCoreTests/StoreTests` would prove the
+  preferences store, not the purchase.

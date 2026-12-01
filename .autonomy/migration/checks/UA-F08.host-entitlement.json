@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreExperienceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreExperienceTests",
+  "elapsed_seconds": 6.225,
+  "exit_code": 0,
+  "finished": "2026-12-01T22:51:48+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.host-entitlement.log",
+  "log_sha256": "8cb559f954f54a397d322bdda6876e08b711fb347230d6cdc5a5e55dfa60bd49",
+  "name": "host-entitlement",
+  "started": "2026-12-01T22:51:42+00:00",
+  "timed_out": false
+}

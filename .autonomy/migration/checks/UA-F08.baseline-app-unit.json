@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-unit-ios27"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+  "elapsed_seconds": 125.588,
+  "exit_code": 0,
+  "finished": "2026-12-01T22:45:40+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.baseline-app-unit.log",
+  "log_sha256": "11d21107294c890761362afe2183316b5fb96c48a7820bfcff0fcbe497528d24",
+  "name": "baseline-app-unit",
+  "started": "2026-12-01T22:43:34+00:00",
+  "timed_out": false
+}

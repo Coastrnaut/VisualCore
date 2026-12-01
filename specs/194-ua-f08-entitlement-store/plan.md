@@ -23,8 +23,8 @@ Quickstart: [quickstart.md](quickstart.md).
 `AppStore.sync`), StoreKitTest (`SKTestSession`) in app tests only; the existing VisualCore packages.
 **Storage**: none for entitlement (recomputed); `Apps/VisualCore/Resources/Store.storekit` (tests and local runs only).
 **Testing**: host `swift test` for the policy; package tests of `VisualCoreStore` with the fake on the iOS 27.x and
-26.5 simulators; app unit tests `StoreTests` (SKTestSession) and gate tests; app UI tests for the paywall states and
-gates with `-uitestEntitlement`.
+26.5 simulators; app unit tests `PurchaseStoreTests` (SKTestSession) and gate tests; app UI tests for the paywall
+states and gates with `-uitestEntitlement`.
 **Target Platform**: iOS 26+ app; host macOS for the pure policy.
 **Performance Goals**: no store call before the first interactive frame (SC-U08-007).
 **Constraints**: no stored unlock flag; no networking API; no real purchase in tests; tests short.
@@ -71,7 +71,7 @@ Apps/VisualCore/App/PaywallView.swift                                      new  
 Apps/VisualCore/App/SettingsView.swift, RootView.swift, AppStrings.swift   modify  Restore row, sheet, copy
 Apps/VisualCore/App/DebugSupport/DebugLaunch.swift                         modify  -uitestEntitlement, fake selection
 Apps/VisualCore/App/Automation/ScenarioLaunch.swift                        modify  entitlement for scenario runs
-Apps/VisualCore/Tests/Unit/StoreTests.swift                                new     SKTestSession flows, config test
+Apps/VisualCore/Tests/Unit/PurchaseStoreTests.swift                        new     SKTestSession flows, config test
 Apps/VisualCore/Tests/Unit/EntitlementGateTests.swift                      new     both gates, free never queries
 Apps/VisualCore/Tests/UI/PaywallUITests.swift                              new     states, gates, Restore
 project.yml                                                                modify  VisualCoreStore product, StoreKit config
@@ -95,7 +95,8 @@ restore are main-actor async calls; the session gate is checked synchronously at
 - **Host:** `EntitlementTests` (policy).
 - **Package (iOS 27.x and 26.5 simulators):** `VisualCoreStoreTests` with the fake client; the session gate test in
   `VisualCoreExperienceHostTests`.
-- **App unit:** `StoreTests` (SKTestSession, cleared transactions, configuration test) and `EntitlementGateTests`.
+- **App unit:** `PurchaseStoreTests` (SKTestSession, cleared transactions, configuration test) and
+  `EntitlementGateTests`.
 - **App UI:** `PaywallUITests` with `-uitestEntitlement free|premium|revoked`.
 - **Scripts:** `scripts/tests/test_store_config.py`, release forbidden texts.
 
