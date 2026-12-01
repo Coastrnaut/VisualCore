@@ -27,9 +27,10 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
   on every public symbol; `--name host-entitlement -- swift test --package-path Packages/VisualCore --filter
   VisualCoreExperienceTests` (the brief's first evidence command).
 - [ ] T-U08-004 [P] Tests first in
-  `Packages/VisualCoreRendering/Tests/VisualCoreStoreTests/PurchaseControllerTests.swift` (agent B) with `FakeStoreClient`: start reads entitlements then follows updates; buy success, pending then
-  approval, cancel, each failure reason, restore, refund and family-share loss land in their states; Buy and Restore
-  refuse while busy; the controller never calls the client before `start()`.
+  `Packages/VisualCoreRendering/Tests/VisualCoreStoreTests/PurchaseControllerTests.swift` (agent B) with
+  `FakeStoreClient`: start reads entitlements then follows updates; buy success, pending then approval, cancel, each
+  failure reason, restore, refund and family-share loss land in their states; Buy and Restore refuse while busy; the
+  controller never calls the client before `start()`.
 - [ ] T-U08-005 Write `Packages/VisualCoreRendering/Sources/VisualCoreStore/{StoreClient,LiveStoreClient,
   FakeStoreClient,PurchaseController}.swift` (agent B; `FakeStoreClient` only under `DEBUG || VISUALCORE_AUTOMATION`)
   and the lead adds the `VisualCoreStore` library, target and test target to
