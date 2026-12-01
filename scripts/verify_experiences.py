@@ -2285,10 +2285,11 @@ class Lock:
         if state is None:
             problems.append("run prepare first")
         else:
-            commit, tree = self.head()
-            if (state.get("commit"), state.get("tree")) != (commit, tree):
-                problems.append(f"commit or tree changed since prepare ({str(state.get('commit'))[:12]} → "
-                                f"{commit[:12]}); run prepare again")
+            # The same rule as every piece: the app source must equal the prepared one (documents may change).
+            recorded = {"source_trees": state.get("source_trees"), "submodules": state.get("submodules")}
+            changed = self.lm.stale(recorded, self.root) if recorded["source_trees"] is not None else "(no record)"
+            if changed is not None:
+                problems.append(f"app source changed since prepare ({changed}); run prepare again")
             for piece in self.pieces:
                 entry = state["pieces"].get(piece["name"])
                 if entry is None:
@@ -2323,19 +2324,26 @@ class Lock:
         tiers = set(self.lm.SETS[self.set]["counts"])
         entries = []
         for ident in sorted(i for i, v in self.scope.items() if v["tier"] in tiers):
-            results, evidence, purchase = {}, [], {}
+            results, purchase = {}, {}
+            # Evidence by path, in piece order, the last hash winning: half b of a runtime's scenarios rewrites the
+            # summary half a wrote (it merges both halves' rows), so only the final hash describes the file.
+            by_path: dict[str, dict] = {}
             host = pieces_state.get(f"{ident}/host", {})
-            evidence += host.get("evidence", [])
+            for x in host.get("evidence", []):
+                by_path[x["path"]] = x
             for r in state["runtimes"]:
                 rt = r["version"].split(".")[0]
                 own = [pieces_state.get(f"{ident}/{p}", {}) for p in (f"package-{rt}", f"scenarios-{rt}a",
                                                                          f"scenarios-{rt}b")]
                 results[r["version"]] = "pass" if all(e.get("result") == "pass" for e in [host] + own) else "fail"
                 for e in own:
-                    evidence += [x for x in e.get("evidence", []) if x not in evidence]
+                    for x in e.get("evidence", []):
+                        by_path.pop(x["path"], None)
+                        by_path[x["path"]] = x
                 merged = {**own[1].get("purchase", {}), **own[2].get("purchase", {})}
                 if merged:
                     purchase[r["version"]] = merged
+            evidence = list(by_path.values())
             entry = {"id": ident, "code": self.scope[ident]["code"], "tier": self.scope[ident]["tier"],
                      "results": results, "evidence": evidence,
                      "pending_hardware": list((self.regs.get(ident) or {}).get("pending_hardware") or [])}

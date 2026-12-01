@@ -481,6 +481,23 @@ class NextAndManifestTests(LockTestCase):
             report = (self.root / ".autonomy/logs/lock-free-report.md").read_text()
             self.assertIn(problem[len("FAIL: lock: "):], report)
 
+    def test_the_last_hash_of_a_rewritten_summary_wins(self):
+        """Half b of a runtime's scenarios rewrites the summary half a wrote: the manifest keeps the final hash of
+        each evidence path, so a run whose half a recorded an earlier hash still writes a manifest that validates; a
+        document commit after the run keeps it too (the app source is unchanged)."""
+        state = self.passed_state()
+        entry = state["pieces"]["f01.exp-01/scenarios-27a"]
+        entry["evidence"] = [dict(entry["evidence"][0], sha256="0" * 64)]
+        self.write(".autonomy/verify/lock-free/state.json", json.dumps(state))
+        self.write("docs/notes.md", "after the run\n")
+        subprocess.run(["git", "add", "docs/notes.md"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "docs"], cwd=self.root, check=True, capture_output=True)
+        self.assertEqual(self.main("--lock", "free", "--manifest"), 0, self.text())
+        manifest = lock_manifest.read(self.root / "docs/verification/lock-free-50.json")
+        self.assertEqual(lock_manifest.validate(manifest, self.root, gate="LOCK-FREE-50"), [])
+        paths = [x["path"] for x in manifest["experiences"][0]["evidence"]]
+        self.assertEqual(len(paths), len(set(paths)), "one entry per path")
+
     def test_manifest_without_prepare_is_refused(self):
         self.assertEqual(self.main("--lock", "free", "--manifest"), 1)
         self.assertIn("FAIL: lock: run prepare first", self.lines)
