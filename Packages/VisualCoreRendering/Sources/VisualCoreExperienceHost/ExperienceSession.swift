@@ -216,9 +216,13 @@ public final class ExperienceSession {
     /// ready with the host paused).
     ///
     /// Returns `.running` or `.suspended`, `.failed` with the failure the session now shows, `.superseded` when
-    /// a newer open replaced this one during its preparation, or `.cancelled` when `close()` did.
+    /// a newer open replaced this one during its preparation, or `.cancelled` when `close()` did. A premium
+    /// request without the entitlement returns `.refused(.notEntitled)` and changes nothing (feature 194).
     @discardableResult
     public func open(_ request: ExperienceOpenRequest) async -> SessionOpenResult {
+        // Gate 2 of feature 194 (FR-U08-007): a premium request without the entitlement is refused before the
+        // open touches anything, whatever path asked for it.
+        if request.tier == .premium, !request.entitled { return .refused(.notEntitled) }
         switch state {
         case .preparing, .running, .suspended:
             endCurrent(overtake: .superseded)

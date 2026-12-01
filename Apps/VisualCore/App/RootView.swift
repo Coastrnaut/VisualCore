@@ -1,9 +1,10 @@
 // RootView — feature 190 T-U04-011 (FR-U04-030 to FR-U04-033, FR-U04-035, FR-U04-040, FR-U04-012; research R5).
 // The root of the shell: the welcome on a first start, otherwise a split view with the launcher as the sidebar and
 // the current route as the detail. In a compact width the split view is a stack: the launcher first, the route
-// on top of it. A premium tile is answered with a plain notice.
+// on top of it. A premium tile without the entitlement is answered with the paywall (feature 194).
 import SwiftUI
 import VisualCoreExperience
+import VisualCoreStore
 
 /// The accessibility identifiers of the shell (data-model section 6).
 enum ShellID {
@@ -22,8 +23,6 @@ enum ShellID {
     static let sectionPrefix = "vc.section."
     static let welcome = "vc.welcome"
     static let welcomeStart = "vc.welcome.start"
-    static let premiumNotice = "vc.premium.notice"
-    static let premiumDismiss = "vc.premium.dismiss"
     static let experienceBack = "vc.experience.back"
     static let settingsQuality = "vc.settings.quality"
     static let settingsPrefix = "vc.settings"
@@ -97,6 +96,8 @@ struct RootView: View {
         }
         .onAppear { model.noteLauncherUsable() }
         .task {
+            // The store is asked only now, after the first frame (feature 194, FR-U08-014).
+            model.startStore()
             #if DEBUG
             await DebugLaunch.start(model)
             #endif
@@ -114,8 +115,8 @@ struct RootView: View {
             .id(model.route)
         }
         .navigationSplitViewStyle(.balanced)
-        .sheet(isPresented: premiumNoticeShown) {
-            PremiumNoticeView { model.dismissPremiumNotice() }
+        .sheet(isPresented: paywallShown) {
+            PaywallView(purchases: model.purchases) { model.dismissPaywall() }
         }
     }
 
@@ -143,37 +144,10 @@ struct RootView: View {
         })
     }
 
-    private var premiumNoticeShown: Binding<Bool> {
-        Binding(get: { model.premiumNotice }, set: { shown in
-            if !shown { model.dismissPremiumNotice() }
+    private var paywallShown: Binding<Bool> {
+        Binding(get: { model.paywallShown }, set: { shown in
+            if !shown { model.dismissPaywall() }
         })
     }
 }
 
-/// The plain statement a premium tile opens: premium experiences are not yet available in this build.
-struct PremiumNoticeView: View {
-    let onDismiss: @MainActor () -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(AppStrings.text(.premiumTitle))
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                Text(AppStrings.text(.premiumBody))
-                    .font(.body)
-                    .accessibilityIdentifier(ShellID.premiumNotice)
-                Button(action: onDismiss) {
-                    Text(AppStrings.text(.premiumDismiss))
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier(ShellID.premiumDismiss)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
-        }
-        .presentationDetents([.medium, .large])
-    }
-}

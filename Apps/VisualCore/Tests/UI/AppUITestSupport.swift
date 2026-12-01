@@ -41,6 +41,9 @@ private final class FindingLog: @unchecked Sendable {
 func launchApp(arguments: [String], largeText: Bool = false) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments += arguments
+    // UI tests never ask the platform store (feature 194, FR-U08-015): without an explicit fixture the fake store
+    // owns nothing.
+    if !arguments.contains("-uitestEntitlement") { app.launchArguments += ["-uitestEntitlement", "free"] }
     if largeText { app.launchArguments += ["-UIPreferredContentSizeCategoryName", VC.largestText] }
     app.launch()
     return app

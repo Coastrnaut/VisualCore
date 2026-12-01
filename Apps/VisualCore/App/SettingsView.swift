@@ -5,6 +5,7 @@ import SwiftUI
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCoreSimulation
+import VisualCoreStore
 import VisualCoreUI
 
 /// The settings form.
@@ -56,6 +57,7 @@ struct SettingsView: View {
             hapticsSection
             qualitySection
             dataSection
+            RestorePurchasesRow(purchases: model.purchases)
             Section(AppStrings.text(.settingsPrivacyHeader)) {
                 Text(AppStrings.text(.settingsPrivacy))
                     .font(.body)

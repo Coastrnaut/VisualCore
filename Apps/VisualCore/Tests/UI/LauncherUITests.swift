@@ -1,6 +1,6 @@
 // LauncherUITests — feature 190 T-U04-007 (US2; FR-U04-020 to FR-U04-023, FR-U04-012; SC-U04-002): the launcher
 // shows the six fixture experiences under three headings with the tier as text, narrows them by search, says so
-// when nothing matches or nothing is available, and answers a premium tile with a plain notice.
+// when nothing matches or nothing is available, and answers a premium tile without the entitlement with the paywall (feature 194).
 import XCTest
 
 final class LauncherUITests: XCTestCase {
@@ -140,20 +140,20 @@ final class LauncherUITests: XCTestCase {
     }
 
     @MainActor
-    func testThePremiumTileOpensTheNoticeAndNoExperience() {
+    func testThePremiumTileOpensThePaywallAndNoExperience() {
         let app = launchApp(arguments: Self.fixtureLaunch)
         waitFor(element(app, "vc.route.catalog"))
         waitFor(tile(app).firstMatch, timeout: VC.wait)
         let premium = firstTile(app, tier: "Premium")
         for _ in 0..<5 where !premium.exists { scrollCatalog(app) }
         revealAndTap(app, premium)
-        waitFor(element(app, "vc.premium.notice"), timeout: VC.wait)
-        XCTAssertFalse(element(app, VC.canvas).exists, "a premium experience is not opened by this feature")
+        waitFor(element(app, "vc.paywall"), timeout: VC.wait)
+        XCTAssertFalse(element(app, VC.canvas).exists, "a premium experience is not opened without the entitlement")
         XCTAssertFalse(element(app, "vc.route.experience").exists)
-        let dismiss = element(app, "vc.premium.dismiss")
+        let dismiss = element(app, "vc.paywall.close")
         waitFor(dismiss, timeout: VC.wait)
         dismiss.tap()
-        XCTAssertTrue(waitUntilGone(element(app, "vc.premium.notice")))
+        XCTAssertTrue(waitUntilGone(element(app, "vc.paywall")))
         XCTAssertTrue(element(app, "vc.route.catalog").exists)
     }
 

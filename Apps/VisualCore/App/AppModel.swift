@@ -11,6 +11,7 @@ import Observation
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCoreExperienceHost
+import VisualCoreStore
 import enum VisualCoreSimulation.ColorVisionChoice
 
 /// What the app knows about its own start and its last reset (data-model section 5).
@@ -64,6 +65,9 @@ struct AppEnvironment {
     var launchStart: ContinuousClock.Instant? = nil
     /// Waits for the delay between an accepted action and its checkpoint; tests script it.
     var checkpointSleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    /// The store the purchase controller asks (feature 194): the platform store, or the fake of a fixture; nil
+    /// chooses by the arguments and the process environment (`StoreSelection`).
+    var storeClient: (any StoreClient)? = nil
 
     /// The environment of the shipped app: the bundled catalog, the explicit registry, the standard defaults,
     /// `Application Support/Experiences` and the arguments of the process.
@@ -124,8 +128,11 @@ final class AppModel {
     private(set) var showWelcome: Bool
     /// The stored preferences.
     private(set) var preferences: ShellPreferences
-    /// True after a premium tile was chosen, until the notice is dismissed.
-    private(set) var premiumNotice = false
+    /// True after the player chose a premium experience without the entitlement, until the paywall is closed
+    /// (feature 194, FR-U08-006, FR-U08-017).
+    private(set) var paywallShown = false
+    /// The one purchase controller of the app (feature 194). It asks the store only after `startStore()`.
+    let purchases: PurchaseController
     /// The quality level the open experience runs at when a level is pinned; nil for automatic and without an
     /// open experience. The session applies the pin before the first frame and after a retry (UA-F06).
     var lastAppliedTier: Int? {
@@ -160,6 +167,8 @@ final class AppModel {
     /// The ids the launcher may show when they are available: see `showableIDs(_:_:)`.
     private let showable: Set<ExperienceID>
     private var restored = false
+    private var storeStarted = false
+    private var entitlementWatch: Task<Void, Never>?
 
     /// Creates the model: loads the catalog, compares it with the registry, loads the preferences and decides
     /// the start. Nothing is opened here; `restoreRoute()` opens a restored experience.
@@ -167,6 +176,9 @@ final class AppModel {
         let states = SavedStateStore(root: environment.dataRoot)
         let saver = StateSaver(store: states)
         session = ExperienceSession(snapshotSink: { snapshot in try saver.save(snapshot) })
+        purchases = PurchaseController(client: environment.storeClient
+            ?? StoreSelection.client(arguments: environment.arguments,
+                                     environment: ProcessInfo.processInfo.environment))
         stateStore = states
         defaults = environment.defaults
         dataRoot = environment.dataRoot
@@ -307,19 +319,22 @@ final class AppModel {
     /// Opens the experience `id` in the session.
     ///
     /// An id that is not shown (unknown, not available or not registered) changes nothing and returns false. A
-    /// premium experience is not opened: `premiumNotice` becomes true and the result is false. Otherwise the
+    /// premium experience without the entitlement is not opened (gate 1 of feature 194): when the player chose it
+    /// (`chosen`) the paywall is shown, otherwise (a restored route, a launch argument) nothing is shown; the result
+    /// is false. Otherwise the
     /// route becomes the experience and the session opens it; the session applies the pinned quality level
     /// before the first frame (an undeclared level is replaced by the last declared one) and the result is true. After a failed
     /// open the route stays on the experience, where the session shows its failure view, and the result is false.
     @discardableResult
-    func open(_ id: ExperienceID) async -> Bool {
+    func open(_ id: ExperienceID, chosen: Bool = true) async -> Bool {
         guard let descriptor = shown.first(where: { $0.id == id }) else { return false }
-        guard descriptor.tier != .premium else {
-            premiumNotice = true
+        let entitled = purchases.state.unlocksPremium
+        guard descriptor.tier != .premium || entitled else {
+            if chosen { paywallShown = true }
             return false
         }
         guard let registration = registrations[id] else { return false }
-        premiumNotice = false
+        paywallShown = false
         endWatching()
         unreadable = nil
         // What is open is closed first, so that its state is stored before the stored state is read.
@@ -341,8 +356,8 @@ final class AppModel {
                                       reduceFlashing: preferences.reduceFlashing,
                                       colorVision: preferences.colorVision ?? .standard)
         let seed = registration.openingSeed ?? Self.seed(for: id)
-        let request = ExperienceOpenRequest(id: id, seed: seed, snapshot: stored,
-                                            refusedSnapshotFails: true) { registration.make(launch) }
+        let request = ExperienceOpenRequest(id: id, seed: seed, snapshot: stored, refusedSnapshotFails: true,
+                                            tier: descriptor.tier, entitled: entitled) { registration.make(launch) }
         switch await session.open(request) {
         case .running, .suspended:
             setRoute(.experience(id))
@@ -356,6 +371,10 @@ final class AppModel {
             }
             return false
         case .superseded:
+            return false
+        case .refused:
+            // Gate 2 refused it; gate 1 normally prevents this (the entitlement ended during the open).
+            if route == .experience(id) { setRoute(.catalog) }
             return false
         case .cancelled:
             if route == .experience(id) { setRoute(.catalog) }
@@ -452,13 +471,44 @@ final class AppModel {
         guard !restored else { return }
         restored = true
         guard case .experience(let id) = route, session.state == .idle else { return }
-        let opened = await open(id)
+        if shown.first(where: { $0.id == id })?.tier == .premium {
+            // A restored premium route waits for the store's first answer, bounded: 100 checks of 20 ms.
+            for _ in 0..<100 where purchases.state == .unknown {
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        let opened = await open(id, chosen: false)
         if !opened, session.state == .idle, unreadable == nil { setRoute(.catalog) }
     }
 
-    /// Hides the premium notice.
-    func dismissPremiumNotice() {
-        premiumNotice = false
+    /// Closes the paywall.
+    func dismissPaywall() {
+        paywallShown = false
+    }
+
+    /// Starts the purchase controller and the watch of the entitlement (feature 194). The root view calls it
+    /// after the first frame, so that no store call is on the launch path (FR-U08-014, SC-U08-007); it acts once.
+    func startStore() {
+        guard !storeStarted else { return }
+        storeStarted = true
+        purchases.start()
+        let states = Observations { [purchases] in purchases.state }
+        entitlementWatch = Task { [weak self] in
+            for await state in states {
+                guard let self else { return }
+                self.entitlementChanged(state)
+            }
+        }
+    }
+
+    /// A refund, a revocation or the end of family sharing while a premium experience is open closes it to the
+    /// catalog (FR-U08-011). Only the states that mean no ownership (revoked, free) close it; the passing states
+    /// of a purchase or a restore do not.
+    private func entitlementChanged(_ state: EntitlementState) {
+        guard state == .revoked || state == .free else { return }
+        guard case .experience(let id) = route,
+              shown.first(where: { $0.id == id })?.tier == .premium else { return }
+        closeExperience()
     }
 
     private func setRoute(_ route: ShellRoute) {
@@ -566,7 +616,7 @@ final class AppModel {
             removed += keys.filter { $0 != ShellPreferences.storageKey }
             preferences = ShellPreferences()
             route = .catalog
-            premiumNotice = false
+            paywallShown = false
             session.qualityPin = nil
             refreshLauncher()
             showWelcome = ShellStartup.decide(preferences: preferences, shown: shown).showWelcome

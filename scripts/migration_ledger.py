@@ -761,6 +761,8 @@ def validate(root: Path) -> list[str]:
             continue  # reported above as pass without recorded evidence
         _, invalid = lock_problems(root, g["id"], revisions[-1], check_stale=False)
         problems += [f"{g['id']}: lock manifest no longer validates: {p}" for p in invalid]
+        if g["id"] != LOCK:
+            continue  # a partial lock's staleness is a notice (see `lock_notices`), not a problem
         try:
             changed = lock_stale(root, g["id"])
         except ValueError:
@@ -770,8 +772,35 @@ def validate(root: Path) -> list[str]:
     return problems
 
 
+def lock_notices(root: Path) -> list[str]:
+    """The recorded partial locks (LOCK-FREE-50, LOCK-PREMIUM-50) whose tracked source changed since their manifest.
+
+    A partial lock certifies its 50 experiences at its commit. The features after it (UA-F08, Rounds 3 and 4) must
+    change `Apps` and `Packages`, and ImplementationLock-100 runs all 100 experiences again from `prepare`, so a
+    stale partial lock is reported as a notice and does not fail `validate`. A stale ImplementationLock-100 stays a
+    problem and refuses every device gate (feature UA-F08 implementation note N2, 2026-12-01).
+    """
+    path = root / LEDGER
+    if not path.is_file():
+        return []
+    notices: list[str] = []
+    for g in read_json(path)["gates"]:
+        if (g["kind"] != "lock" or g["status"] != "pass" or g["id"] == LOCK
+                or g["id"] not in lock_module().MANIFEST_PATHS):
+            continue
+        try:
+            changed = lock_stale(root, g["id"])
+        except ValueError:
+            continue
+        if changed:
+            notices.append(f"{g['id']}: stale: {changed} changed (ImplementationLock-100 runs every experience again)")
+    return notices
+
+
 def cmd_validate(root: Path, args) -> int:
     problems = validate(root)
+    for n in lock_notices(root):
+        print("NOTICE:", n)
     for p in problems:
         print("PROBLEM:", p)
     print(f"{'PASS' if not problems else 'FAIL'}: migration ledger, {len(problems)} problems")

@@ -41,44 +41,44 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 3: User Story 1 — A premium experience opens only for an owner (P1) 🎯
 
-- [ ] T-U08-006 [US1] Tests first: in `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/` a session open
+- [X] T-U08-006 [US1] Tests first: in `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/` a session open — Verified 2026-12-01: SessionEntitlementGateTests 4 and EntitlementGateTests 7 pass (all 50 free open with the store unavailable, 0 calls; 0 calls before startStore)
   of a premium request without entitlement returns `.refused(.notEntitled)` and prepares nothing, with it opens; in
   `Apps/VisualCore/Tests/Unit/EntitlementGateTests.swift` the app model shows the paywall for a premium tile without
   entitlement, refuses a restored premium route and the open argument, opens with entitlement; with the store
   unavailable (fake reports unavailable) every one of the 50 registered free experiences opens and the fake records 0
   calls (SC-U08-004); building the app model and showing the launcher records 0 store calls until the root view's first
   appearance starts the controller (FR-U08-014, SC-U08-007).
-- [ ] T-U08-007 [US1] Implement gate 2 in `ExperienceOpenRequest.swift` (`tier`, `entitled`) and
+- [X] T-U08-007 [US1] Implement gate 2 in `ExperienceOpenRequest.swift` (`tier`, `entitled`) and — Verified 2026-12-01: gate 2 (ExperienceOpenRequest tier/entitled, .refused(.notEntitled)) and gate 1 (AppModel.open chosen, paywallShown) implemented; UA-F08.app-unit exit=0
   `ExperienceSession.swift` (refusal before preparation), and gate 1 in `Apps/VisualCore/App/AppModel.swift` (the
   controller, `paywall` state replacing `premiumNotice`, every open path passes tier and entitlement); lead.
-- [ ] T-U08-008 [US1] Integration acceptance: `--name app-unit -- python3 scripts/release_check.py --only
+- [X] T-U08-008 [US1] Integration acceptance: `--name app-unit -- python3 scripts/release_check.py --only — Verified 2026-12-01: UA-F08.app-unit and UA-F08.host-session-gate exit=0
   app-build-for-testing-ios27 app-unit-ios27` and `--name host-session-gate` (the host-session package tests on
   sim-27.2) (SC-U08-002, SC-U08-004).
 
 ## Phase 4: User Story 2 — Buying once unlocks everything premium (P1)
 
-- [ ] T-U08-009 [P] [US2] `Apps/VisualCore/Resources/Store.storekit` (one non-consumable
+- [X] T-U08-009 [P] [US2] `Apps/VisualCore/Resources/Store.storekit` (one non-consumable — Verified 2026-12-01: Store.storekit (one NonConsumable, 1.99, no synced id) and test_store_config.py (5 failing cases) pass; UA-F08.store-config exit=0
   `dev.visualcore.VisualCore.premium`, 1.99, no subscription group, no `_applicationInternalID`) and
   `scripts/tests/test_store_config.py` (agent D; one product, no subscription, no consumable, no synced id, each
   failing case shown) (SC-U08-001).
-- [ ] T-U08-010 [US2] Tests first in `Apps/VisualCore/Tests/Unit/PurchaseStoreTests.swift`: `SKTestSession` with the
+- [X] T-U08-010 [US2] Tests first in `Apps/VisualCore/Tests/Unit/PurchaseStoreTests.swift`: `SKTestSession` with the — Verified 2026-12-01: PurchaseStoreTests 11 pass in SKTestSession; project.yml carries Store.storekit in the unit-test bundle and the run action only
   configuration, cleared transactions, Ask to Buy enabled where needed: buy succeeds and unlocks; cancel; pending then
   approval (`buyProduct` by the session) unlocks without a tap; a failure; an unverified transaction never unlocks;
   `project.yml` wires the configuration into the scheme's test action (lead); `xcodegen generate`.
-- [ ] T-U08-011 [US2] Integration acceptance: `--name store-tests -- python3 scripts/xcodebuild_app.py --scheme
+- [X] T-U08-011 [US2] Integration acceptance: `--name store-tests -- python3 scripts/xcodebuild_app.py --scheme — Verified 2026-12-01: UA-F08.store-tests and UA-F08.store-config exit=0
   VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing
   VisualCoreTests/PurchaseStoreTests` (the brief's second evidence command) and `--name store-config -- python3 -m
   unittest discover -s scripts/tests -p test_store_config.py`.
 
 ## Phase 5: User Story 3 — Ownership is restored, shared, revoked and honoured offline (P1)
 
-- [ ] T-U08-012 [US3] Tests first (in `PurchaseStoreTests` and `PurchaseControllerTests`): restore on the button finds
+- [X] T-U08-012 [US3] Tests first (in `PurchaseStoreTests` and `PurchaseControllerTests`): restore on the button finds — Verified 2026-12-01: restore, refund, offline with and without a purchase, defaults after purchase (PurchaseStoreTests); family-share loss (PurchaseControllerTests); UA-F08.store-tests-r2 exit=0
   the purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session)
   revokes and closes an open premium experience to the catalog; with entitlements cached and the store unreachable the
   state is premium; without a purchase and unreachable the paywall shows the honest offline message; after a session
   purchase the app's defaults domain and container hold no entitlement key beyond `SKTransactionUpdatesLastChecked`
   (SC-U08-005).
-- [ ] T-U08-013 [US3] Implement the revocation handling in `AppModel.swift` (close an open premium experience) and the
+- [X] T-U08-013 [US3] Implement the revocation handling in `AppModel.swift` (close an open premium experience) and the — Verified 2026-12-01: AppModel closes an open premium experience on revoked/free (EntitlementGateTests); UA-F08.store-tests-r2 exit=0
   offline messages; `--name store-tests-r2` (the same command as T-U08-011) (SC-U08-003).
 
 ## Phase 6: User Story 4 — Nothing can unlock premium except the store (P2)

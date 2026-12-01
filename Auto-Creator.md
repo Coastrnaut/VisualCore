@@ -3113,6 +3113,24 @@ The Release binary contains no fixture symbol or string and links no advertising
 (`scripts/check_release_symbols.py`, extended by UA-F08 and UA-F11). Owner-only: creating the product in App Store
 Connect, the Paid Apps agreement, the price, the Family Sharing choice and a sandbox tester.
 
+### 14.6 As built by UA-F08
+
+- `EntitlementPolicy.state(from:previous:)` in `VisualCoreExperience` counts only verified, unrevoked transactions of
+  the product; with none left after an unlocked state the result is revoked, otherwise free. The state is always
+  recomputed from the full current set.
+- `VisualCoreStore` (in `Packages/VisualCoreRendering`): `StoreClient`, `LiveStoreClient` (StoreKit 2 only),
+  `FakeStoreClient` (only under `DEBUG` or `VISUALCORE_AUTOMATION`) and the main-actor `PurchaseController`, which
+  makes no store call before `start()`. The root view starts it after the first frame.
+- Gate 1 is `AppModel.open(_:chosen:)`: a premium experience without the entitlement shows the paywall when the player
+  chose it, and is refused silently on a restored route or a launch argument. Gate 2 is `ExperienceSession.open`: a
+  request with `tier == .premium` and `entitled == false` returns `.refused(.notEntitled)` before anything is built.
+  A revocation while a premium experience is open closes it to the catalog.
+- The fixtures are `-uitestEntitlement free|premium|revoked`, `-uitestPurchaseOutcome
+  success|pending|cancel|fail|restore|hold` and `VISUALCORE_AUTORUN_ENTITLEMENT`. UI tests get `free` unless they pass
+  another value; the unit-test host gets the fake. `Store.storekit` is a resource of the unit-test bundle and the
+  scheme's run action only; the app target excludes it. The purchase tests are `PurchaseStoreTests`, because
+  `StoreTests` already names the preferences-store tests.
+
 ## 15. Persistence, privacy, accessibility and legal
 
 ### 15.1 Persistence
@@ -5487,6 +5505,10 @@ As built by UA-F12: a lock is stale when the tree of `Apps`, `Packages`, `Catalo
 the commit of `External/projectm-ios` or `Vendor/angle`, differs at HEAD from the manifest; documents,
 specifications, ledgers, evidence and `scripts/` do not make it stale. The re-lock runs from `prepare` again, writes
 a new manifest, and seals and records with `--reverify`; earlier evidence revisions stay.
+
+As amended by UA-F08: `validate` fails only on a stale ImplementationLock-100. A stale partial lock (LOCK-FREE-50,
+LOCK-PREMIUM-50) is printed as a notice, because the features between the partial locks must change `Apps` and
+`Packages`, and ImplementationLock-100 runs all 100 experiences again from `prepare`.
 
 ### 22.6 Pending hardware verification
 

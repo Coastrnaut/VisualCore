@@ -312,8 +312,12 @@ class LedgerLockTests(unittest.TestCase):
         self.change("docs/notes.md")
         self.change("scripts/tool.py")
         self.assertEqual(self.lock_problems(gid), [])
+        self.assertEqual(ledgertool.lock_notices(self.root), [])
         self.change("Packages/VisualCore/Core.swift")
-        self.assertEqual(self.lock_problems(gid), [f"{gid}: stale: Packages changed"])
+        # A partial lock's staleness is a notice; only ImplementationLock-100's is a problem (UA-F08 note N2).
+        self.assertEqual(self.lock_problems(gid), [])
+        self.assertEqual(ledgertool.lock_notices(self.root),
+                         [f"{gid}: stale: Packages changed (ImplementationLock-100 runs every experience again)"])
 
     def test_stale_lock_refuses_the_device_guard_until_the_relock(self):
         self.lock(ledgertool.LOCK)

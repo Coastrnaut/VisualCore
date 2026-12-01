@@ -29,12 +29,19 @@ public struct ExperienceOpenRequest {
     public var memoryPressureLimit: Int?
     /// The time limit of the preparation.
     public var timeLimit: Duration
+    /// The catalog tier of the experience (feature 194, FR-U08-007). Default `.free`.
+    public var tier: ExperienceTier
+    /// Whether the premium entitlement is held. A `.premium` request without it is refused before anything is
+    /// prepared (feature 194, FR-U08-007). Default false.
+    public var entitled: Bool
 
     /// Creates a request. Defaults: no snapshot, a refused snapshot does not fail the open, the default budget,
-    /// half of the budget's total as the memory-pressure limit and 10 seconds for the preparation.
+    /// half of the budget's total as the memory-pressure limit, 10 seconds for the preparation, the free tier and
+    /// no entitlement.
     public init(id: ExperienceID, seed: UInt64, snapshot: ExperienceSnapshot? = nil,
                 refusedSnapshotFails: Bool = false, budget: ResourceBudget = ResourceBudget(), memoryPressureLimit: Int? = nil,
-                timeLimit: Duration = .seconds(10), make: @escaping @MainActor () -> any Experience) {
+                timeLimit: Duration = .seconds(10), tier: ExperienceTier = .free, entitled: Bool = false,
+                make: @escaping @MainActor () -> any Experience) {
         self.id = id
         self.make = make
         self.seed = seed
@@ -43,5 +50,7 @@ public struct ExperienceOpenRequest {
         self.budget = budget
         self.memoryPressureLimit = memoryPressureLimit
         self.timeLimit = timeLimit
+        self.tier = tier
+        self.entitled = entitled
     }
 }

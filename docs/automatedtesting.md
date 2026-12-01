@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-11-30 (UA-F12: the lock run, manifests and ledger rule).
+Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice).
 
 ## 1. What is tested, and where
 
@@ -128,6 +128,29 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   results) before the next run. Run-check names are single-use: reruns take a new name (`-r2`, `-r3`, …).
 - **No e-mail-shaped strings in fixtures.** The pre-push scan reads every outgoing commit; use `"t@t"` for a fixture
   repository's identity, and scan before committing agent files.
+
+### Purchases and entitlement (UA-F08, 2026-12-01)
+
+- **Three layers of purchase tests.** The policy runs on the host (`EntitlementTests`). The controller runs with the
+  scripted `FakeStoreClient` in `VisualCoreStoreTests` on both runtimes. The purchase flows run against StoreKit in a
+  local `SKTestSession` in the app unit test `PurchaseStoreTests`: cleared transactions, no dialogs, and simulated
+  errors through `setSimulatedError(_:forAPI:)` (cancel, not allowed, unverified signature, offline product load).
+  The deprecated `failTransactionsEnabled` is not used.
+- **`StoreTests` was taken.** The class of that name tests the preferences store (feature 190), so the purchase tests
+  are `PurchaseStoreTests`. Check that a class name is free before writing a test, or `--only-testing` proves the
+  wrong code.
+- **`Store.storekit` belongs to the test bundle.** The app target excludes it; the unit-test target carries it as a
+  resource, and the scheme's run action names it for local runs. `SKTestSession(contentsOf:)` loads it from
+  `Bundle(for: Self.self)`.
+- **UI tests never reach the platform store.** `launchApp` adds `-uitestEntitlement free` unless a test passes its own
+  value. `-uitestPurchaseOutcome success|pending|cancel|fail|restore|hold` scripts Buy and Restore, so every paywall
+  state is reachable. All of these exist only under `DEBUG || VISUALCORE_AUTOMATION`, and `RELEASE_FORBIDDEN` lists
+  them.
+- **The first StoreKit test purchase on a simulator can hang once.** The first `PurchaseStoreTests` buy on the iOS 27.2
+  phone hit the 3-minute allowance; xcodebuild restarted, and every later purchase (and a rerun of the class: 11 of
+  11 in 0.9 s) passed. If a purchase test hangs, rerun the class once before looking for a code fault.
+- **A stale partial lock is a notice.** The first `Packages` change after LOCK-FREE-50 made `validate` fail. Only a
+  stale ImplementationLock-100 fails it now; LOCK-FREE-50 and LOCK-PREMIUM-50 print `NOTICE: … stale`.
 
 ### Rendering and GPU objects
 

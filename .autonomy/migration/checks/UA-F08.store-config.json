@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "scripts/tests",
+    "-p",
+    "test_store_config.py"
+  ],
+  "command": "python3 -m unittest discover -s scripts/tests -p test_store_config.py",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:03:52+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.store-config.log",
+  "log_sha256": "a93cb059a63e32646a9d40af9a5cc8c77a8732352ba5daac373c1e9f85ffa6dd",
+  "name": "store-config",
+  "started": "2026-12-01T23:03:52+00:00",
+  "timed_out": false
+}

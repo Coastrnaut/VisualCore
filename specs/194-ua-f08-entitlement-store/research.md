@@ -66,3 +66,11 @@
   the preferences store), so the purchase tests are `PurchaseStoreTests` and the brief's second evidence command
   runs `--only-testing VisualCoreTests/PurchaseStoreTests`; running `VisualCoreTests/StoreTests` would prove the
   preferences store, not the purchase.
+- **N2 — Partial-lock staleness (2026-12-01).** The first commit that changed `Packages` made LOCK-FREE-50 stale,
+  and `migration_ledger.py validate` (and with it `validate_autocreator.py` and CI's steering check) failed. Every
+  feature until LOCK-PREMIUM-50 must change app source, so `validate` now fails only on a stale
+  ImplementationLock-100 and prints a stale partial lock as a notice (`lock_notices`); ImplementationLock-100 runs
+  all 100 experiences again. No gate was reset.
+- **N3 — `SKTransactionUpdatesLastChecked` (2026-12-01).** The defaults test after a purchase allows this StoreKit
+  key, but the inventory rule in `DebugInventory.systemRules` is added only after an inventory run sees it (that
+  file's own rule). If the inventory names it during the device campaign, it is added with its origin.

@@ -119,6 +119,8 @@ targets:
     sources:
       - path: Apps/VisualCore/App
       - path: Apps/VisualCore/Resources
+        # The StoreKit configuration is for tests and local runs only and never ships (feature 194, research R6).
+        excludes: [Store.storekit]
       # The validated runtime catalog is bundled from the tracked Catalog folder; there is no copy in the app folder.
       - path: Catalog/experiences.json
         buildPhase: resources
@@ -168,6 +170,9 @@ targets:
         product: VisualCoreUI
       - package: VisualCoreRendering
         product: VisualCoreExperienceHost
+      # VisualCoreStore: the one premium purchase on StoreKit 2 (feature 194, UA-F08).
+      - package: VisualCoreRendering
+        product: VisualCoreStore
       # The adopted experiences before their X gate (feature 193): candidates of the registry.
       - package: ExperiencesCreative
         product: GenerativeArtStudioExperience
@@ -336,7 +341,11 @@ targets:
   VisualCoreTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Apps/VisualCore/Tests/Unit]
+    sources:
+      - path: Apps/VisualCore/Tests/Unit
+      # The local StoreKit configuration of the purchase tests (feature 194): a resource of the test bundle only.
+      - path: Apps/VisualCore/Resources/Store.storekit
+        buildPhase: resources
     info:
       path: Apps/VisualCore/Generated/Tests-Info.plist
     settings:
@@ -365,6 +374,9 @@ schemes:
         VisualCore: all
         VisualCoreTests: [test]
         VisualCoreUITests: [test]
+    run:
+      # Local runs from Xcode use the StoreKit test environment (feature 194); no real purchase is made.
+      storeKitConfiguration: Apps/VisualCore/Resources/Store.storekit
     test:
       targets: [VisualCoreTests, VisualCoreUITests]
   Showcase:

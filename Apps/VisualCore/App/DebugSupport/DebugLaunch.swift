@@ -235,10 +235,10 @@ enum DebugLaunch {
     /// The premium fixture id.
     static var fixturePremiumID: ExperienceID? { fixture.premiumID }
 
-    /// The fixture registry: the debug experience for each of the five free fixture ids. The premium fixture
-    /// experience has no factory, because a premium experience is never opened by this feature.
+    /// The fixture registry: the debug experience for each of the five free fixture ids and for the premium
+    /// fixture id, which opens only with the premium entitlement (feature 194, gates 1 and 2).
     static var fixtureRegistry: [ExperienceRegistration] {
-        fixture.freeIDs.map(DebugExperience.registration(for:))
+        (fixture.freeIDs + [fixture.premiumID].compactMap { $0 }).map(DebugExperience.registration(for:))
     }
 
     /// The catalog `data` with `available` set to true for the entries whose id is in `ids`; nil when `data` is

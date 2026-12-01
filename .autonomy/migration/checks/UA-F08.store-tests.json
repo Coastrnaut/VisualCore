@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreTests/PurchaseStoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PurchaseStoreTests",
+  "elapsed_seconds": 19.154,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:03:39+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.store-tests.log",
+  "log_sha256": "2ce0be51d87a976ed8e1e50d3f0d48ea77f114db111386d252931efaad9c7d39",
+  "name": "store-tests",
+  "started": "2026-12-01T23:03:19+00:00",
+  "timed_out": false
+}

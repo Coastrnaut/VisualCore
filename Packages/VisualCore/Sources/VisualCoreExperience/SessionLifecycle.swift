@@ -140,6 +140,14 @@ public enum SessionOpenResult: Sendable, Equatable {
     case cancelled
     /// A newer open took the place of this one.
     case superseded
+    /// The session refused the open before preparing anything (feature 194, FR-U08-007); the state is unchanged.
+    case refused(SessionRefusal)
+}
+
+/// Why a session refused an open before preparing anything.
+public enum SessionRefusal: Sendable, Equatable {
+    /// A premium experience was requested without the premium entitlement (feature 194, FR-U08-007).
+    case notEntitled
 }
 
 /// The rule that decides, after caches were shed, whether a memory warning closes the experience.

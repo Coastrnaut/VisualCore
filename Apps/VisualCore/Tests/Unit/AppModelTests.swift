@@ -231,7 +231,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(all.filter { !$0.isPremium }.count, 5)
         XCTAssertTrue(all.allSatisfy { $0.tierText == ($0.isPremium ? "Premium" : "Free") })
         XCTAssertEqual(freeIDs(model).count, 5)
-        XCTAssertEqual(Set(freeIDs(model)), Set(DebugLaunch.fixtureRegistry.map(\.id)))
+        XCTAssertEqual(Set(freeIDs(model)), Set(DebugLaunch.fixtureFreeIDs))
     }
 
     func testASearchWithoutResultGivesNoMatchAndIsStored() throws {
@@ -244,18 +244,18 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(tiles(model).count, 6)
     }
 
-    func testAPremiumTileGivesTheNoticeAndNoSession() async throws {
+    func testAPremiumTileGivesThePaywallAndNoSession() async throws {
         let model = fixtureModel(try TestStorage(self))
         let premium = try experienceID(of: try XCTUnwrap(tiles(model).first(where: \.isPremium)))
-        XCTAssertFalse(model.premiumNotice)
+        XCTAssertFalse(model.paywallShown)
         let opened = await model.open(premium)
         XCTAssertFalse(opened)
-        XCTAssertTrue(model.premiumNotice)
+        XCTAssertTrue(model.paywallShown)
         XCTAssertNil(model.session.experience, "no session for a premium experience")
         XCTAssertEqual(model.route, .catalog)
         XCTAssertNil(model.lastAppliedTier)
-        model.dismissPremiumNotice()
-        XCTAssertFalse(model.premiumNotice)
+        model.dismissPaywall()
+        XCTAssertFalse(model.paywallShown)
     }
 
     func testAFreeExperienceOpensAndCloses() async throws {
@@ -266,7 +266,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(opened)
         XCTAssertEqual(model.route, .experience(id))
         XCTAssertNotNil(model.session.experience)
-        XCTAssertFalse(model.premiumNotice)
+        XCTAssertFalse(model.paywallShown)
         XCTAssertEqual(PreferencesStore(defaults: storage.defaults).load().preferences.lastRoute, .experience(id))
         model.closeExperience()
         XCTAssertEqual(model.route, .catalog)
@@ -320,7 +320,7 @@ final class AppModelTests: XCTestCase {
         let opened = await model.open(unknown)
         XCTAssertFalse(opened)
         XCTAssertNil(model.session.experience)
-        XCTAssertFalse(model.premiumNotice)
+        XCTAssertFalse(model.paywallShown)
     }
 
     // MARK: Convergence (T-U04-033, T-U04-034, T-U04-036 to T-U04-038, T-U04-041)
@@ -392,8 +392,9 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(model.diagnostics.text.contains("registryMismatches: "
             + model.diagnostics.registryMismatches.joined(separator: ",")))
 
-        // The complete fixture registry leaves only the premium entry, which has no factory in this feature.
-        XCTAssertEqual(fixtureModel(try TestStorage(self)).diagnostics.registryMismatches, [premium.rawValue])
+        // The complete fixture registry has a factory for every fixture entry, the premium one included (feature 194:
+        // it opens with the entitlement), so nothing is reported.
+        XCTAssertEqual(fixtureModel(try TestStorage(self)).diagnostics.registryMismatches, [])
     }
 
     /// Edge case: `-openExperience` with an unknown id, a malformed id or no value leaves a note and no session.

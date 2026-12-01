@@ -27,7 +27,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertLessThanOrEqual(taps, 2)
         XCTAssertTrue(element(app, "vc.route.experience").exists)
         XCTAssertFalse(element(app, "vc.welcome").exists)
-        XCTAssertFalse(element(app, "vc.premium.notice").exists, "the first experience is a free one")
+        XCTAssertFalse(element(app, "vc.paywall").exists, "the first experience is a free one")
         XCTAssertEqual(prompts(app), 0, "no prompt on the way to the experience")
     }
 

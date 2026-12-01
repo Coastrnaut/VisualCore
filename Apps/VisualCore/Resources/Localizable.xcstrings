@@ -177,35 +177,211 @@
         }
       }
     },
-    "vc.premium.body": {
+    "vc.paywall.body": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium experiences are not yet available in this build."
+            "value": "One purchase, paid once, unlocks every premium experience in VisualCore: all of today's and every one added later. No subscription and no ads."
           }
         }
       }
     },
-    "vc.premium.dismiss": {
+    "vc.paywall.buy": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OK"
+            "value": "Buy Premium"
           }
         }
       }
     },
-    "vc.premium.title": {
+    "vc.paywall.close": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium experience"
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "vc.paywall.price": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price: %@"
+          }
+        }
+      }
+    },
+    "vc.paywall.price.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price unavailable. Premium stays locked until the App Store can be reached; free experiences work as usual."
+          }
+        }
+      }
+    },
+    "vc.paywall.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        }
+      }
+    },
+    "vc.paywall.status.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase cancelled. Nothing was bought."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.failed.network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You appear to be offline. Premium stays locked until the App Store can be reached; free experiences work as usual."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.failed.notallowed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases are not allowed on this device. Premium stays locked; free experiences work as usual."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.failed.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store does not offer this purchase right now. Please try again later."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.failed.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase did not complete. You can try again."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium is not purchased on this account. Free experiences work as usual."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval. Premium unlocks as soon as the purchase is approved."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.premium": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium is unlocked. Thank you!"
+          }
+        }
+      }
+    },
+    "vc.paywall.status.purchasing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase in progress…"
+          }
+        }
+      }
+    },
+    "vc.paywall.status.restored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase restored. Premium is unlocked. Thank you!"
+          }
+        }
+      }
+    },
+    "vc.paywall.status.revoked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium access ended because the purchase was refunded or family sharing ended. Free experiences work as usual."
+          }
+        }
+      }
+    },
+    "vc.paywall.status.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the App Store…"
+          }
+        }
+      }
+    },
+    "vc.paywall.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VisualCore Premium"
           }
         }
       }
@@ -283,6 +459,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privacy"
+          }
+        }
+      }
+    },
+    "vc.settings.purchases.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases"
           }
         }
       }
@@ -404,6 +591,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "This cannot be undone."
+          }
+        }
+      }
+    },
+    "vc.settings.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        }
+      }
+    },
+    "vc.settings.restore.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restores VisualCore Premium bought with this Apple Account, for example after a reinstall or on another device."
           }
         }
       }

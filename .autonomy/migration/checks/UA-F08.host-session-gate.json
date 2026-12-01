@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "ua-f08-session-gate",
+    "--only-testing",
+    "VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+    "VisualCoreStoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name ua-f08-session-gate --only-testing VisualCoreExperienceHostTests/SessionEntitlementGateTests VisualCoreStoreTests",
+  "elapsed_seconds": 6.127,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:03:58+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.host-session-gate.log",
+  "log_sha256": "66085fc72189bae843572d65d9933c64fe69ec51f15a0b794ab671ea86f7c68e",
+  "name": "host-session-gate",
+  "started": "2026-12-01T23:03:52+00:00",
+  "timed_out": false
+}

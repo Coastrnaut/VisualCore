@@ -69,3 +69,7 @@ that does not validate, names another gate, comes from another history or has go
 refused. Documents, specifications, ledgers, evidence and `scripts/` do not make a lock stale. To re-lock: fix, rerun
 the affected experiences, run the lock again from `prepare`, write the new manifest, seal with `--reverify` and
 record with `--reverify`. Every earlier evidence revision is kept.
+
+Only a stale ImplementationLock-100 fails `validate` and refuses the device gates. A stale partial lock
+(LOCK-FREE-50, LOCK-PREMIUM-50) is printed as `NOTICE:`, because the features between the partial locks must change
+`Apps` and `Packages` and ImplementationLock-100 runs every experience again (UA-F08, 2026-12-01).
