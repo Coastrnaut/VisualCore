@@ -59,6 +59,41 @@ Archived prompt read with `python3 scripts/planning_index.py prompt --feature R0
 | R02-F27 | no device before the Round 2 lock | adapted | device-only items wait for ImplementationLock-100 |
 | R02-F27 | journeys, acceptance tests, error handling, accessibility | adopted | User Stories 1–5, FR-U08-008 to FR-U08-011, FR-U08-017 |
 
+## Clarifications
+
+### Session 2026-12-01
+
+Answered autonomously under the owner's standing delegation from the code (`AppModel.open`, `ExperienceSession.open`,
+`ShellModel`), ADR-0009 D-03 and D-04 and Auto-Creator.md section 14, safest well-supported option each time.
+
+- Q: Where are the two gates, and what decides that an experience is premium? → A: the catalog tier decides (`tier:
+  premium` of the catalog entry, already read by `ShellModel`); no experience declares it in code. Gate 1 is the app
+  model's open (today it raises the premium notice): without entitlement it shows the paywall and opens nothing. Gate 2
+  is the session's open request, which carries the tier and the current entitlement and refuses to activate a premium
+  experience without it, so a restored route, the open-experience argument or a scenario run cannot bypass gate 1.
+  Impact: FR-U08-006, 007, 018.
+- Q: Where does the purchase controller run and when does it start, so that the launcher never waits for the store? → A:
+  one main-actor controller owned by the app model; after the first interactive frame it starts a task that reads
+  verified current entitlements and then listens to transaction updates for the app's life (cancelled when the
+  controller goes away). Until the first answer the state is unknown: premium tiles open the paywall in its loading
+  state, free tiles are unaffected. Every update recomputes the state from the full current set (FR-U08-003). Impact:
+  FR-U08-002, 014; SC-U08-007.
+- Q: How are family sharing, refunds and revocation decided from a transaction? → A: a verified transaction for the
+  product with no revocation date unlocks, whether its ownership is purchased or family-shared; a transaction with a
+  revocation date, or the disappearance of the product from the current set after it was premium, gives the revoked
+  state; an unverified result is ignored. Offline, the store's own cached current entitlements decide (no reachability
+  API). Impact: FR-U08-002, 009, 011, 012, 013.
+- Q: How do tests and the verification runner get an entitlement without a real store? → A: through the store protocol's
+  fake: the unit-test host selects it when `XCTestConfigurationFilePath` is set; UI tests pass `-uitestEntitlement
+  free|premium|revoked`; scenario runs pass an entitlement key in the scenario environment, and each premium
+  experience's manifest gains the two purchase scenarios `locked-without-entitlement` and `opens-with-entitlement` that
+  the premium lock (UA-F12) requires. All of this is compiled only under `DEBUG` or `VISUALCORE_AUTOMATION`. Purchase
+  flows are tested in a local store test session with cleared transactions. Impact: FR-U08-015, 016; SC-U08-003, 006.
+- Q: Where do the paywall and Restore appear? → A: the paywall is a sheet over the launcher, shown only when a premium
+  tile is chosen (it replaces today's premium notice); it shows the store's display price, the one-time statement, Buy,
+  Restore and Close, and the purchasing, pending, cancelled, failed and restored states. Settings also has a Restore
+  Purchases row. There is no other entry point and no reminder. Impact: FR-U08-010, 017.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A premium experience opens only for an owner (Priority: P1) 🎯
