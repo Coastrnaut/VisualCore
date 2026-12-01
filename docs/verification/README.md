@@ -59,8 +59,9 @@ python3 scripts/lock_manifest.py --validate docs/verification/lock-free-50.json 
 python3 scripts/migration_ledger.py seal --gate LOCK-FREE-50 && python3 scripts/migration_ledger.py record --gate LOCK-FREE-50
 ```
 
-The manifest's commit must equal the revision the evidence is sealed at, so the manifest is committed only after the
-record. `record` refuses a manifest that does not validate, names another gate or another commit.
+The manifest's commit must be the sealed revision or one of its ancestors, with the app source unchanged since;
+documents, ledgers and evidence may be committed during the run and before the record. `record` refuses a manifest
+that does not validate, names another gate, comes from another history or has gone stale.
 
 **Staleness and the re-lock.** The manifest stores the tree ids of `Apps`, `Packages`, `Catalog`, `Configs`,
 `project.yml` and the submodule commits. After a committed change to any of them the lock is stale:

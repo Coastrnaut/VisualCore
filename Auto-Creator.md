@@ -5459,7 +5459,10 @@ As built by UA-F12:
   records commit and tree), `host-visualcore`, `rendering-27`, `rendering-26`, `app-build`, per experience `host`,
   `package-27`, `package-26` and its scenario set without endurance in two halves per runtime (`scenarios-27a`,
   `-27b`, `-26a`, `-26b`), `app-unit`, one `ui-<chunk>` per release-check UI chunk, `audits` and `release`. The free
-  set has 416 pieces. A piece counts only at the prepared commit and tree; a new commit means `prepare` again.
+  set has 416 pieces. A piece counts only while the app source (the trees of `Apps`, `Packages`, `Catalog`, `Configs`,
+  `project.yml` and the submodule commits) equals the prepared one; a source change means `prepare` again, while
+  commits of documents, ledgers and evidence keep the run (owner question of 2026-12-01: a commit-keyed run froze
+  every commit for a day).
 - Every build of a lock piece uses `VISUALCORE_DERIVED_ROOT=Build/DerivedData/lock-<set>`, read by
   `xcodebuild_package.py`, `xcodebuild_app.py` and the driver, so the X-gate build products are never reused.
   Scenario pieces run `--fresh` with the lock's own state file. A test piece fails on a failed or skipped mandatory

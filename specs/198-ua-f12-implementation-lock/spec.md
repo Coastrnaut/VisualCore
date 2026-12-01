@@ -251,7 +251,9 @@ refuses and validation names the lock as stale; rerun the lock and record with `
   failed test, no skipped mandatory test and more than zero tests executed.
 - **FR-U12-006**: The lock MUST be resumable in pieces, each finishing within 540 s or stopping and naming where it
   stopped; a later invocation MUST resume at the first piece not passed at the same commit and tree.
-- **FR-U12-007**: A change of commit or tree between pieces MUST invalidate every passed piece of the run.
+- **FR-U12-007**: A change of the app source (FR-U12-015's paths) between pieces MUST invalidate every passed piece of
+  the run; commits that change only documents, specifications, ledgers or evidence keep it (amended 2026-12-01 during
+  LOCK-FREE-50: the first rule, any commit, froze every commit for a day).
 - **FR-U12-008**: When every piece of the set has passed, the lock MUST write its manifest
   (`docs/verification/lock-free-50.json`, `lock-premium-50.json` or `implementation-lock-100.json`)
   holding: schema version, set, lock gate, commit, tree hash, catalog hash, tool versions (Xcode, Swift, SDK, host
@@ -268,8 +270,9 @@ refuses and validation names the lock as stale; rerun the lock and record with `
   device task that will verify it; any other capability, including core gameplay, rendering correctness,
   persistence or purchase behavior, MUST fail validation.
 - **FR-U12-012**: The migration ledger tool MUST record a lock gate (`LOCK-FREE-50`, `LOCK-PREMIUM-50`,
-  `ImplementationLock-100`) only from a manifest that validates for that gate and whose commit equals the commit the
-  gate's evidence was sealed at; otherwise it MUST refuse naming the problem. No other tool may record a lock gate.
+  `ImplementationLock-100`) only from a manifest that validates for that gate, whose commit is the sealed revision or
+  one of its ancestors and whose app source is unchanged at the record (amended 2026-12-01); otherwise it MUST refuse
+  naming the problem. No other tool may record a lock gate.
 - **FR-U12-013**: The ledger's validation MUST report a recorded lock gate whose manifest no longer validates.
 - **FR-U12-014**: A manifest that is unreadable, has a missing field or an unknown or newer schema version MUST be
   refused with a named reason, never migrated or partly read.
