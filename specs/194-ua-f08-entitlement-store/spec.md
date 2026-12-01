@@ -215,7 +215,8 @@ patterns, at the default and the largest text size.
 - **Several updates at once (restore plus family share):** the state is computed from the full current set, never
   from the last event alone.
 - **Newer app version adds premium experiences:** they unlock for existing owners without another purchase.
-- **Repeated taps on Buy:** while a purchase or restore is in progress, Buy and Restore are disabled, so one tap starts at most one purchase.
+- **Repeated taps on Buy:** while a purchase or restore is in progress, Buy and Restore are disabled, so one tap starts
+  at most one purchase.
 - **Unit-test host and UI tests:** the unit-test host never touches the live store; UI tests not about buying use the
   fixture; no test makes a real purchase or asks for an account.
 
