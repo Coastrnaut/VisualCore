@@ -247,8 +247,11 @@ patterns, at the default and the largest text size.
 - **FR-U08-012**: A previously verified entitlement MUST work offline.
 - **FR-U08-013**: Without a purchase, offline MUST show an honest locked state, never an error that looks like a bug.
 - **FR-U08-014**: Store lookups MUST never block the launcher or the first interactive frame.
-- **FR-U08-015**: Tests MUST use a local store test session with cleared transactions for purchase flows, the fake
-  store in the unit-test host, and the fixture `-uitestEntitlement free|premium|revoked` in UI tests not about buying.
+- **FR-U08-015**: Tests MUST use a local store test session with cleared transactions for purchase flows, the fake store
+  in the unit-test host, and the fixture `-uitestEntitlement free|premium|revoked` in UI tests not about buying; UI
+  tests that present the purchase states script the fake with `-uitestPurchaseOutcome
+  success|pending|cancel|fail|restore|hold` (`hold` never answers, so the state stays unknown at start and purchasing
+  after Buy).
 - **FR-U08-016**: The fixture MUST exist only in builds for testing or automation; the Release binary MUST contain no
   fixture symbol or string.
 - **FR-U08-017**: The paywall MUST state a one-time purchase that unlocks current and future premium experiences,

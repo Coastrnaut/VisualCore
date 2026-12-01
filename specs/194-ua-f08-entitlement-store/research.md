@@ -51,7 +51,7 @@
 - **R6 — Configuration file.** `Apps/VisualCore/Resources/Store.storekit`: one non-consumable
   `dev.visualcore.VisualCore.premium`, display price 1.99 USD, no subscription groups, no
   `_applicationInternalID`; referenced by the scheme's run and test actions only (not shipped).
-- **R7 — Release checks.** `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `FakeStoreClient`,
+- **R7 — Release checks.** `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `uitestPurchaseOutcome`, `FakeStoreClient`,
   `VISUALCORE_AUTORUN_ENTITLEMENT`; UA-F11's no-tracking scan already covers advertising/analytics; a new source scan
   test refuses `UserDefaults`/file/keychain writes of entitlement keys in `VisualCoreStore` and the app.
 - **R8 — Paywall.** `PaywallView` (new, app shell) as a sheet; Settings gains a Restore Purchases row; copy from

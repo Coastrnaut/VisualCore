@@ -32,4 +32,6 @@ subscription groups, no `_applicationInternalID`.
 
 ## Entitlement fixture (DEBUG / automation only)
 
-`-uitestEntitlement free | premium | revoked`; scenario key `VISUALCORE_AUTORUN_ENTITLEMENT = free | premium`.
+`-uitestEntitlement free | premium | revoked`; `-uitestPurchaseOutcome success | pending | cancel | fail | restore |
+hold` scripts the fake's answers so UI tests reach every paywall state; scenario key `VISUALCORE_AUTORUN_ENTITLEMENT =
+free | premium`.

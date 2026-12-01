@@ -41,11 +41,13 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 3: User Story 1 — A premium experience opens only for an owner (P1) 🎯
 
-- [ ] T-U08-006 [US1] Tests first: in `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/` a session
-  open of a premium request without entitlement returns `.refused(.notEntitled)` and prepares nothing, with it opens;
-  in `Apps/VisualCore/Tests/Unit/EntitlementGateTests.swift` the app model shows the paywall for a premium tile without
-  entitlement, refuses a restored premium route and the open argument, opens with entitlement, and a free experience
-  makes no store call with the store unavailable (fake reports unavailable).
+- [ ] T-U08-006 [US1] Tests first: in `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/` a session open
+  of a premium request without entitlement returns `.refused(.notEntitled)` and prepares nothing, with it opens; in
+  `Apps/VisualCore/Tests/Unit/EntitlementGateTests.swift` the app model shows the paywall for a premium tile without
+  entitlement, refuses a restored premium route and the open argument, opens with entitlement; with the store
+  unavailable (fake reports unavailable) every one of the 50 registered free experiences opens and the fake records 0
+  calls (SC-U08-004); building the app model and showing the launcher records 0 store calls until the root view's first
+  appearance starts the controller (FR-U08-014, SC-U08-007).
 - [ ] T-U08-007 [US1] Implement gate 2 in `ExperienceOpenRequest.swift` (`tier`, `entitled`) and
   `ExperienceSession.swift` (refusal before preparation), and gate 1 in `Apps/VisualCore/App/AppModel.swift` (the
   controller, `paywall` state replacing `premiumNotice`, every open path passes tier and entitlement); lead.
@@ -71,9 +73,10 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 ## Phase 5: User Story 3 — Ownership is restored, shared, revoked and honoured offline (P1)
 
 - [ ] T-U08-012 [US3] Tests first (in `StoreTests` and `PurchaseControllerTests`): restore on the button finds the
-  purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session)
-  revokes and closes an open premium experience to the catalog; with entitlements cached and the store unreachable
-  the state is premium; without a purchase and unreachable the paywall shows the honest offline message.
+  purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session) revokes
+  and closes an open premium experience to the catalog; with entitlements cached and the store unreachable the state is
+  premium; without a purchase and unreachable the paywall shows the honest offline message; after a session purchase the
+  app's defaults domain and container hold no entitlement key beyond `SKTransactionUpdatesLastChecked` (SC-U08-005).
 - [ ] T-U08-013 [US3] Implement the revocation handling in `AppModel.swift` (close an open premium experience) and the
   offline messages; `--name store-tests-r2` (the same command as T-U08-011) (SC-U08-003).
 
@@ -82,22 +85,23 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 - [ ] T-U08-014 [P] [US4] `scripts/tests/test_store_config.py` gains the source scan (agent D): no `UserDefaults`,
   file or keychain write of an entitlement key in `Packages/VisualCoreRendering/Sources/VisualCoreStore` and
   `Apps/VisualCore/App`; the app container inventory allowance names `SKTransactionUpdatesLastChecked`.
-- [ ] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `FakeStoreClient`,
-  `VISUALCORE_AUTORUN_ENTITLEMENT`; `--name release -- python3 scripts/release_check.py --only app-release-build
-  app-release-symbols` (the brief's third evidence command) (SC-U08-005, SC-U08-006).
+- [ ] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `uitestPurchaseOutcome`,
+  `FakeStoreClient`, `VISUALCORE_AUTORUN_ENTITLEMENT`; `--name release -- python3 scripts/release_check.py --only
+  app-release-build app-release-symbols` (the brief's third evidence command) (SC-U08-005, SC-U08-006).
 
 ## Phase 7: User Story 5 — The paywall tells the truth (P2)
 
 - [ ] T-U08-016 [P] [US5] `Apps/VisualCore/App/PaywallView.swift`, the Settings Restore row, `AppStrings.swift` copy
   (agent C): one-time purchase, current and future premium experiences, the store's price, Buy, Restore, Close; every
   state's presentation with labels and identifiers; no timer, no pre-selected option, no external link.
-- [ ] T-U08-017 [US5] Fixtures: `DebugLaunch.swift` parses `-uitestEntitlement free|premium|revoked` and selects the
-  fake; `ScenarioRequest.swift` and `ScenarioLaunch.swift` read `VISUALCORE_AUTORUN_ENTITLEMENT`; the debug premium
-  fixture's manifest gains `locked-without-entitlement` and `opens-with-entitlement` (lead, DEBUG/automation only).
-- [ ] T-U08-018 [US5] Tests first in `Apps/VisualCore/Tests/UI/PaywallUITests.swift` (agent C): the paywall on a
-  premium tile, its copy, each state reachable with the fixture, Restore in Settings, premium opens with `premium`,
-  `revoked` locks again, at the default and the largest text size; a new serial UI chunk in `release_check.py` (lead;
-  grep the key first); `xcodegen generate`; `--name app-ui-paywall`.
+- [ ] T-U08-017 [US5] Fixtures: `DebugLaunch.swift` parses `-uitestEntitlement free|premium|revoked` and
+  `-uitestPurchaseOutcome success|pending|cancel|fail|restore|hold` and selects the fake; `ScenarioRequest.swift` and
+  `ScenarioLaunch.swift` read `VISUALCORE_AUTORUN_ENTITLEMENT`; the debug premium fixture's manifest gains
+  `locked-without-entitlement` and `opens-with-entitlement` (lead, DEBUG/automation only).
+- [ ] T-U08-018 [US5] Tests first in `Apps/VisualCore/Tests/UI/PaywallUITests.swift` (agent C): the paywall on a premium
+  tile, its copy, each of the 9 states reached with the two fixtures (SC-U08-003), Restore in Settings, premium opens
+  with `premium`, `revoked` locks again, at the default and the largest text size; a new serial UI chunk in
+  `release_check.py` (lead; grep the key first); `xcodegen generate`; `--name app-ui-paywall`.
 
 ## Phase 8: Regression, documentation and close
 
@@ -125,5 +129,5 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 Coverage: FR-U08-001 → 009, 011; 002 → 002, 003, 010; 003 → 002, 003; 004 → 004, 005; 005 → 014; 006 → 006, 007;
 007 → 006, 007; 008 → 006, 008; 009 → 004, 010, 012, 018; 010 → 016; 011 → 012, 013; 012 → 012; 013 → 012, 013;
-014 → 004, 007; 015 → 010, 017, 018; 016 → 015, 017; 017 → 016, 018; 018 → 007; 019 → 025, 026; 020 → 015;
+014 → 006, 007; 015 → 010, 017, 018; 016 → 015, 017; 017 → 016, 018; 018 → 007; 019 → 025, 026; 020 → 015;
 021 → 019.
