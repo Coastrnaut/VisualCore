@@ -135,11 +135,11 @@ Coverage: FR-U08-001 → 009, 011; 002 → 002, 003, 010; 003 → 002, 003; 004 
 
 ## Phase 9: Convergence
 
-- [ ] T-U08-028 Run the UA-F11 compliance scans on the Release build that now links StoreKit and VisualCoreStore:
+- [X] T-U08-028 Run the UA-F11 compliance scans on the Release build that now links StoreKit and VisualCoreStore: — Verified 2026-12-01: UA-F08.release-compliance exit=0 (no tracking, advertising or networking framework; privacy manifest valid with StoreKit linked)
   `--name release-compliance -- python3 scripts/release_check.py --only app-release-build app-no-tracking
   app-privacy-manifest` per SC-U08-006, FR-U08-020 (partial)
-- [ ] T-U08-029 Extend `PurchaseStoreTests` so that after a purchase the app container's files (the debug inventory
+- [X] T-U08-029 Extend `PurchaseStoreTests` so that after a purchase the app container's files (the debug inventory — Verified 2026-12-01: testAPurchaseStoresNoUnlockFileInTheContainer passes (12 tests); UA-F08.store-tests-r3 exit=0
   reader) hold no entitlement, premium, unlock or purchase record per SC-U08-005 (partial)
-- [ ] T-U08-030 Record in research.md that `VISUALCORE_AUTORUN_ENTITLEMENT` is read by `EntitlementFixture` (with the
+- [X] T-U08-030 Record in research.md that `VISUALCORE_AUTORUN_ENTITLEMENT` is read by `EntitlementFixture` (with the — Verified 2026-12-01: research.md N6; validate_docs PASS
   other fixtures) rather than `ScenarioRequest`, and that the purchase scenarios set the entitlement by their name per
   plan: ScenarioRequest touch-point (partial)

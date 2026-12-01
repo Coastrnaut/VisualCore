@@ -9,6 +9,7 @@ import StoreKitTest
 import VisualCoreExperience
 import VisualCoreStore
 import XCTest
+@testable import VisualCoreApp
 
 @MainActor
 final class PurchaseStoreTests: XCTestCase {
@@ -146,4 +147,19 @@ final class PurchaseStoreTests: XCTestCase {
         }
         XCTAssertEqual(found.sorted(), [], "no unlock flag is stored")
     }
+
+    #if DEBUG
+    /// SC-U08-005: after a purchase no file in the app's container names an entitlement, premium, unlock or purchase
+    /// record (the debug inventory reader lists Documents, Library and tmp).
+    func testAPurchaseStoresNoUnlockFileInTheContainer() async throws {
+        let controller = await startedController()
+        await controller.buy()
+        XCTAssertTrue(controller.state.unlocksPremium)
+        let files = DebugInventory.files(home: URL(fileURLWithPath: NSHomeDirectory()))
+        XCTAssertFalse(files.isEmpty, "the inventory reader sees the container")
+        let pattern = try NSRegularExpression(pattern: "entitle|premium|unlock|purchase", options: .caseInsensitive)
+        let found = files.filter { pattern.firstMatch(in: $0, range: NSRange($0.startIndex..., in: $0)) != nil }
+        XCTAssertEqual(found, [], "no unlock record is stored as a file")
+    }
+    #endif
 }

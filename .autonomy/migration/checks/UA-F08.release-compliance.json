@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-release-build",
+    "app-no-tracking",
+    "app-privacy-manifest"
+  ],
+  "command": "python3 scripts/release_check.py --only app-release-build app-no-tracking app-privacy-manifest",
+  "elapsed_seconds": 15.095,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:50:29+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.release-compliance.log",
+  "log_sha256": "0c1532ec850bc0e37dec3115c226a3bdac6dfefac7c52634e0320d36c2486a52",
+  "name": "release-compliance",
+  "started": "2026-12-01T23:50:14+00:00",
+  "timed_out": false
+}

@@ -81,3 +81,9 @@
   1,000 raw records under the gitignored `.autonomy/verify/`, which exist only on the machine that ran the lock. The
   re-check of a recorded lock now skips that evidence when it is absent (`local_may_be_absent`); the 100 tracked
   summaries and every present file are still hashed, and `record` checks all of it.
+- **N6 — Where the scenario entitlement key is read (2026-12-01).** `VISUALCORE_AUTORUN_ENTITLEMENT` is read by
+  `EntitlementFixture` together with the two launch arguments, so the scenario key, the UI fixtures and the unit-test
+  host choose the store in one place (`StoreSelection`), and `ScenarioRequest` stays unchanged. The two purchase
+  scenarios (`locked-without-entitlement`, `opens-with-entitlement`) do not depend on that key: `ScenarioLaunch`
+  opens the experience as a premium one without and with the entitlement by the scenario's name, so a scenario run
+  proves gate 2 whatever the launch environment says.
