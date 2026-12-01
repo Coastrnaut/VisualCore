@@ -74,3 +74,6 @@
 - **N3 — `SKTransactionUpdatesLastChecked` (2026-12-01).** The defaults test after a purchase allows this StoreKit
   key, but the inventory rule in `DebugInventory.systemRules` is added only after an inventory run sees it (that
   file's own rule). If the inventory names it during the device campaign, it is added with its origin.
+- **N4 — Source file names in the Release binary (2026-12-01).** The first Release scan found `FakeStoreClient` in the
+  app: the Release binary's debug map keeps the name of every compiled source file, including
+  `FakeStoreClient.swift`, whose code is compiled out. The file is now `ScriptedStore.swift`; the type keeps its name.

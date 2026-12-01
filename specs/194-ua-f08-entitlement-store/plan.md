@@ -59,7 +59,7 @@ Packages/VisualCore/Tests/VisualCoreExperienceTests/EntitlementTests.swift new  
 Packages/VisualCoreRendering/Package.swift                                 modify  library and target VisualCoreStore (+tests)
 Packages/VisualCoreRendering/Sources/VisualCoreStore/StoreClient.swift     new     protocol, PurchaseOutcome
 Packages/VisualCoreRendering/Sources/VisualCoreStore/LiveStoreClient.swift new     StoreKit 2
-Packages/VisualCoreRendering/Sources/VisualCoreStore/FakeStoreClient.swift new     DEBUG || VISUALCORE_AUTOMATION
+Packages/VisualCoreRendering/Sources/VisualCoreStore/ScriptedStore.swift   new     FakeStoreClient, DEBUG || VISUALCORE_AUTOMATION
 Packages/VisualCoreRendering/Sources/VisualCoreStore/PurchaseController.swift new  @MainActor @Observable
 Packages/VisualCoreRendering/Tests/VisualCoreStoreTests/*.swift            new     controller with the fake
 Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost/ExperienceOpenRequest.swift modify  tier, entitled

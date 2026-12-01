@@ -86,7 +86,7 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 - [X] T-U08-014 [P] [US4] `scripts/tests/test_store_config.py` gains the source scan (agent D): no `UserDefaults`, — Verified 2026-12-01: UnlockFlagScanTests (no unlock write in VisualCoreStore or Apps/VisualCore/App, 0 findings) and PurchaseStoreTests defaults check; UA-F08.store-config exit=0; inventory rule waits for an observed key (research N3)
   file or keychain write of an entitlement key in `Packages/VisualCoreRendering/Sources/VisualCoreStore` and
   `Apps/VisualCore/App`; the app container inventory allowance names `SKTransactionUpdatesLastChecked`.
-- [ ] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `uitestPurchaseOutcome`,
+- [X] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `uitestPurchaseOutcome`, — Verified 2026-12-01: UA-F08.release-r2 exit=0 (0 of 39 forbidden texts; the first run found the fake source file name in the debug map, research N4)
   `FakeStoreClient`, `VISUALCORE_AUTORUN_ENTITLEMENT`; `--name release -- python3 scripts/release_check.py --only
   app-release-build app-release-symbols` (the brief's third evidence command) (SC-U08-005, SC-U08-006).
 

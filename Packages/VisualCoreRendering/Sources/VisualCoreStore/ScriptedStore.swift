@@ -1,6 +1,8 @@
-// FakeStoreClient — feature 194 UA-F08 (T-U08-005, FR-U08-004/015/016): a scripted store for unit tests, UI-test
-// fixtures and scenario runs. The whole file compiles only under DEBUG || VISUALCORE_AUTOMATION; a shipping Release
-// build contains no fake symbol (RELEASE_FORBIDDEN in scripts/release_check.py).
+// ScriptedStore — feature 194 UA-F08 (T-U08-005, FR-U08-004/015/016): `FakeStoreClient`, a scripted store for unit
+// tests, UI-test fixtures and scenario runs. The whole file compiles only under DEBUG || VISUALCORE_AUTOMATION; a
+// shipping Release build contains no fake symbol (RELEASE_FORBIDDEN in scripts/release_check.py). The file name does
+// not repeat the type's name, because the Release binary's debug map keeps every source file name and the scan of
+// the Release binary would find it there.
 #if DEBUG || VISUALCORE_AUTOMATION
 import Foundation
 import VisualCoreExperience

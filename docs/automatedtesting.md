@@ -149,6 +149,9 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
 - **The first StoreKit test purchase on a simulator can hang once.** The first `PurchaseStoreTests` buy on the iOS 27.2
   phone hit the 3-minute allowance; xcodebuild restarted, and every later purchase (and a rerun of the class: 11 of
   11 in 0.9 s) passed. If a purchase test hangs, rerun the class once before looking for a code fault.
+- **A forbidden name must not be a file name either.** The Release scan found `FakeStoreClient` in the binary
+  although the type compiles only in debug builds. The debug map keeps every source file's name, so the file is
+  `ScriptedStore.swift`.
 - **A stale partial lock is a notice.** The first `Packages` change after LOCK-FREE-50 made `validate` fail. Only a
   stale ImplementationLock-100 fails it now; LOCK-FREE-50 and LOCK-PREMIUM-50 print `NOTICE: … stale`.
 
