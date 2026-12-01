@@ -270,9 +270,18 @@ class PieceTests(LockTestCase):
         subprocess.run(["git", "commit", "-qam", "change"], cwd=self.root, check=True, capture_output=True)
         new = self.head()
         self.assertEqual(self.main("--lock", "free", "--piece", "f01.exp-01/host"), 2)
-        self.assertEqual(self.lines, [f"FAIL: lock: commit or tree changed since prepare ({old[0][:12]}/{old[1][:12]} "
-                                      f"→ {new[0][:12]}/{new[1][:12]}); run prepare again"])
+        self.assertEqual(self.lines, ["FAIL: lock: app source changed since prepare (Apps); run prepare again"])
         self.assertEqual(self.runner.builds(), [])
+        self.assertNotEqual(old, new)
+
+    def test_a_commit_of_documents_only_keeps_the_run(self):
+        """LOCK-FREE-50 (2026-12-01): only app source invalidates a run; documents, ledgers and evidence may be
+        committed while it runs."""
+        self.prepare()
+        self.write("docs/notes.md", "a note\n")
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-qm", "docs"], cwd=self.root, check=True, capture_output=True)
+        self.assertEqual(self.main("--lock", "free", "--piece", "f01.exp-01/host"), 0, self.text())
 
     def test_host_piece_runs_the_experience_tests_and_records_the_result(self):
         self.prepare()
@@ -419,7 +428,9 @@ class NextAndManifestTests(LockTestCase):
                                                 + piece["name"],
                                      "exit_code": 1 if piece["name"] == fail else 0, "seconds": 1.5,
                                      "evidence": evidence, "limits": []}
+        source = lock_manifest.source_state(self.root)
         state = {"commit": commit, "tree": tree, "set": "free", "started": "2026-11-30T09:00:00",
+                 "source_trees": source["source_trees"], "submodules": source["submodules"],
                  "runtimes": [{"version": "27.2", "build": "24B8117"}, {"version": "26.5", "build": "23F77"}],
                  "pieces": pieces}
         self.write(".autonomy/verify/lock-free/state.json", json.dumps(state))

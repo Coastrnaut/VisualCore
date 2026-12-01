@@ -231,17 +231,36 @@ class LedgerLockTests(unittest.TestCase):
                 self.assertTrue(any(p.startswith(f"manifest is for {other}") for p in problems), problems)
                 self.assertEqual(self.gate(gid)["status"], "pending")
 
-    def test_record_refused_when_the_commit_is_not_the_sealed_revision(self):
+    def test_a_docs_commit_after_the_manifest_keeps_the_lock_recordable(self):
+        """LOCK-FREE-50 (2026-12-01): the lock covers its commit's app source, so a later commit that changes only
+        documents keeps it; the manifest's commit is an ancestor of the sealed revision."""
         for gid in LOCKS:
             with self.subTest(gate=gid):
                 self.open_lock(gid)
-                rel = self.write(gid, self.manifest(gid))
-                old = self.git("rev-parse", "HEAD")
-                head = self.change("docs/notes.md", f"docs after the manifest of {gid}")
+                self.write(gid, self.manifest(gid))
+                self.change("docs/notes.md", f"docs after the manifest of {gid}")
                 self.seal(gid)
-                self.refuses(f"lock manifest {rel}: manifest commit {old} is not the sealed revision {head}",
-                             "record", "--gate", gid)
+                self.assertEqual(self.run_tool("record", "--gate", gid), 0)
+                self.assertEqual(self.gate(gid)["status"], "pass")
+
+    def test_record_refused_when_the_commit_is_not_an_ancestor_or_the_source_changed(self):
+        for gid in LOCKS:
+            with self.subTest(gate=gid):
+                self.open_lock(gid)
+                manifest = self.manifest(gid)
+                manifest["commit"] = "0" * 40
+                rel = self.write(gid, manifest)
+                head = self.git("rev-parse", "HEAD")
+                self.seal(gid)
+                self.refuses(f"lock manifest {rel}: manifest commit {'0' * 40} is not the sealed revision {head} or "
+                             "one of its ancestors", "record", "--gate", gid)
                 self.assertEqual(self.gate(gid)["status"], "pending")
+        gid = LOCKS[-1]   # still pending (opening a later lock forces the earlier ones to pass)
+        rel = self.write(gid, self.manifest(gid))
+        self.change("Packages/VisualCore/Core.swift", "a source change after the manifest")
+        self.seal(gid, name="lock2")
+        self.refuses(f"lock manifest {rel}: stale: Packages changed since the manifest's commit", "record", "--gate",
+                     gid)
 
     def test_record_accepted_with_a_valid_manifest(self):
         for gid in LOCKS:
@@ -259,7 +278,8 @@ class LedgerLockTests(unittest.TestCase):
         self.seal(gid)
         with mock.patch.object(lockmod, "validate", return_value=["release fail"]):
             self.refuses(f"lock manifest {rel}: release fail", "record", "--gate", gid)
-        with mock.patch.object(lockmod, "validate", return_value=[]) as validate:
+        with mock.patch.object(lockmod, "validate", return_value=[]) as validate, \
+                mock.patch.object(lockmod, "stale", return_value=None):
             self.assertEqual(self.run_tool("record", "--gate", gid), 0)
         self.assertEqual(validate.call_args.args[2], gid)
 

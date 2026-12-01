@@ -415,7 +415,7 @@ def lock_manifest_of(root: Path, gid: str) -> tuple[str, dict]:
     return rel, lock_module().read(root / rel)
 
 
-def lock_problems(root: Path, gid: str, revision: str) -> tuple[str, list[str]]:
+def lock_problems(root: Path, gid: str, revision: str, check_stale: bool = True) -> tuple[str, list[str]]:
     """Why the lock manifest of `gid` does not hold at the sealed `revision` (T-U12-011): the validator's problems
     plus a commit that is not the sealed revision. An unreadable manifest is one problem."""
     try:
@@ -424,8 +424,20 @@ def lock_problems(root: Path, gid: str, revision: str) -> tuple[str, list[str]]:
         return lock_module().MANIFEST_PATHS[gid], [str(error)]
     problems = list(lock_module().validate(manifest, root, gid))
     commit = manifest.get("commit") if isinstance(manifest, dict) else None
-    if commit != revision:
-        problems.append(f"manifest commit {commit} is not the sealed revision {revision}")
+    # The lock covers its commit's app source; later commits that change only documents, ledgers or evidence keep it
+    # (LOCK-FREE-50, 2026-12-01). So the commit must be the sealed revision or one of its ancestors, and the app source
+    # must be unchanged since (no staleness).
+    ancestor = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", str(commit), revision],
+                              capture_output=True, text=True).returncode == 0 if isinstance(commit, str) else False
+    if not ancestor:
+        problems.append(f"manifest commit {commit} is not the sealed revision {revision} or one of its ancestors")
+    elif check_stale and isinstance(manifest, dict):
+        try:
+            changed = lock_module().stale(manifest, root)
+        except Exception as error:   # an unreadable source state is a problem, not a crash
+            changed = f"(source state unreadable: {error})"
+        if changed is not None:
+            problems.append(f"stale: {changed} changed since the manifest's commit")
     return rel, problems
 
 
@@ -747,7 +759,7 @@ def validate(root: Path) -> list[str]:
         revisions = [a["revision"] for a in g["attempts"] if a.get("result") == "pass" and "revision" in a]
         if not revisions:
             continue  # reported above as pass without recorded evidence
-        _, invalid = lock_problems(root, g["id"], revisions[-1])
+        _, invalid = lock_problems(root, g["id"], revisions[-1], check_stale=False)
         problems += [f"{g['id']}: lock manifest no longer validates: {p}" for p in invalid]
         try:
             changed = lock_stale(root, g["id"])

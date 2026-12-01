@@ -2059,7 +2059,9 @@ class Lock:
         # The lock's result bundles of earlier runs: xcodebuild refuses an existing bundle path (exit 64).
         for old in (self.root / ".autonomy" / "xcresults").glob(f"lock-{self.set}-*.xcresult"):
             shutil.rmtree(old, ignore_errors=True)
+        source = self.lm.source_state(self.root)
         state = {"commit": commit, "tree": tree, "set": self.set, "started": self.stamp(),
+                 "source_trees": source["source_trees"], "submodules": source["submodules"],
                  "runtimes": [runtimes["27"], runtimes["26"]],
                  "pieces": {"prepare": {"result": "pass", "at": self.stamp(), "command": self.describe(
                      self.by_name["prepare"]), "exit_code": 0, "seconds": 0, "evidence": [], "limits": []}}}
@@ -2069,14 +2071,19 @@ class Lock:
         return 0
 
     def checked_state(self) -> tuple[dict | None, int]:
+        """The run state when the app source still equals the prepared one. A piece counts only while the trees of
+        `Apps`, `Packages`, `Catalog`, `Configs`, `project.yml` and the submodule commits are those recorded by
+        `prepare` (the manifest's staleness rule); commits that change only documents, specifications, ledgers,
+        evidence or `scripts/` keep the run (LOCK-FREE-50, 2026-12-01: a commit-keyed run froze all commits for a day)."""
         state = self.load_state()
         if state is None:
             return None, self.refuse("run prepare first")
-        commit, tree = self.head()
-        if (state.get("commit"), state.get("tree")) != (commit, tree):
-            old = f"{str(state.get('commit'))[:12]}/{str(state.get('tree'))[:12]}"
-            return None, self.refuse(f"commit or tree changed since prepare ({old} → {commit[:12]}/{tree[:12]}); "
-                                     "run prepare again")
+        recorded = {"source_trees": state.get("source_trees"), "submodules": state.get("submodules")}
+        if recorded["source_trees"] is None:
+            return None, self.refuse("the run state predates the source rule; run prepare again")
+        changed = self.lm.stale(recorded, self.root)
+        if changed is not None:
+            return None, self.refuse(f"app source changed since prepare ({changed}); run prepare again")
         return state, 0
 
     def run_piece(self, name: str) -> int:
