@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Showcase/App"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Showcase/App",
+  "elapsed_seconds": 0.465,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:36:52+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.documented-api-showcase.log",
+  "log_sha256": "7e4ca2d5fb3c3cfa23bc337cfc02a2cbc1567f66bb0bcb05bf97bd39700c44d4",
+  "name": "documented-api-showcase",
+  "started": "2026-12-01T23:36:51+00:00",
+  "timed_out": false
+}

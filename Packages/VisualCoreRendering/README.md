@@ -14,6 +14,7 @@ renderer and no `dlsym`; GL entry points come from the generated `CVisualCoreGL`
 | VisualCoreAudio | feature 047 (A06-P01): `AudioSource` with `DemoAudioSource`, `FileAudioSource` (any AVAudioFile format, chunked, looped) and `MicrophoneAudioSource` (AVAudioEngine input tap, mono, no allocation in the tap, session mixes with other audio), `MicrophonePermission` (`SystemMicrophonePermission`, four states); samples go into a `SampleRingBuffer`; feature 049 (A06-P03): every audio-side block handler is enclosed in `// vc:hot-path begin/end` and checked for allocating constructs by `scripts/check_audio_hot_path.py`; feature 050 (A06-P04): `AudioSessionEvent` and `AudioSessionEventMonitor` (interruption, route loss, media-services reset), `AudioSourceState.interrupted`, `ResumableAudioSource` (`resume()`, `awaitsResume`) adopted by `MicrophoneAudioSource`, which pauses, resumes and rebuilds its capture with at most one engine; feature 061 (A08-P01): `StereoAudioSource` with `TestSignalAudioSource` (a `TestSignal` at real-time pace in 1,024-frame blocks) and `StereoFileAudioSource` (keeps a file's first two channels; a mono file stays one channel), both writing into a `StereoSampleBuffer`; feature 065 (A08-P05): `StereoMicrophoneAudioSource` (two-channel microphone: the route's channel count 1 or 2, channels 0 and 1 kept apart or channel 0 duplicated, rebuilt on route changes including a new device, the mono source's permission, session, interruption and resume behaviour; its tap block lives in `StereoMicrophoneCapture.swift` under the hot-path check); feature 077 (A10-P03): `SoundEffectPlayer` (plays `SoundEffect`s synthesized in code on an AVAudioEngine with at most 4 voices, buffers rendered once per id, ambient session category — mixes with other audio, follows the silent switch, never touches the input, so no permission — `isEnabled`, `stopAll()` on interruption, media-services reset and backgrounding); feature 155 (A21-P04): `AmbientLoopPlayer` (plays one `AmbientLoopRecipe`, rendered once, looped with `.loops` on an AVAudioPlayerNode of its own engine, ambient session category — no input, no permission — `volume` on the node clamped to 0…1 with non-finite values ignored, `isEnabled`, `isPlaying`, `play()`, `stop()` on interruption, media-services reset and backgrounding) |
 | VisualCoreAutomation | AutomationRunner (`DEBUG \|\| VISUALCORE_AUTOMATION` only) |
 | VisualCoreExperienceHost | the main-actor part of the experience contract: `ExperiencePresenter`, `ExperienceActionPort`, `ExperienceShell` and the type-erased `Experience` (UA-F02); `ExperienceSession` and `ExperienceHostView`: one experience at a time on one render host (UA-F03) |
+| VisualCoreStore | the one premium purchase on StoreKit 2 (UA-F08): `StoreClient`, `LiveStoreClient`, the scripted `FakeStoreClient` (debug and automation builds only) and the main-actor `PurchaseController` |
 
 Contracts: [render lifecycle](../../specs/002-architecture-contracts/contracts/render-lifecycle.md),
 [resources, shaders, errors](../../specs/002-architecture-contracts/contracts/resources-shaders-errors.md).
@@ -465,3 +466,16 @@ face culling and colour mask, with the presets `opaque`, `alphaBlended`, `additi
 program with a `RenderState`, and `GLState.apply(_:resources:)` sets all of it at once and refuses (and counts) a
 released or stale program. `makeRenderTarget(...depth: true...)` and `acquireTarget(...depth: true)` give offscreen
 targets a 24-bit depth renderbuffer (`RenderTarget.depthRenderbuffer`), counted, pooled and released with the target.
+
+## Premium purchase (feature 194, UA-F08)
+
+`PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the
+current entitlements and then follows the store's updates; the state is `EntitlementState` from
+`EntitlementPolicy.state(from:previous:)` (in `VisualCoreExperience`), always recomputed from the full set of
+`VerifiedTransaction` values. `buy()` and `restore()` are refused while one is running. `LiveStoreClient` uses only
+StoreKit 2; `PurchaseOutcome` is `success`, `pending` or `cancelled`, and a failure throws
+`StoreClientError.failed(PurchaseFailure)`. `FakeStoreClient` (only under `DEBUG || VISUALCORE_AUTOMATION`) answers
+a scripted `PurchaseScript` (`success`, `pending`, `cancel`, `fail`, `hold`), can be made unavailable or hold its
+entitlement reads, `emit(_:)`s updates and `approvePending()`s a pending purchase. `ExperienceOpenRequest` carries
+`tier` and `entitled`; `ExperienceSession.open` refuses a premium request without the entitlement with
+`.refused(.notEntitled)` (`SessionRefusal`) before anything is built.

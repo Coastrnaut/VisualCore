@@ -106,14 +106,14 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 8: Regression, documentation and close
 
-- [ ] T-U08-019 `python3 scripts/check_public_api.py --update` and `python3 scripts/check_documented_api.py`
+- [X] T-U08-019 `python3 scripts/check_public_api.py --update` and `python3 scripts/check_documented_api.py` — Verified 2026-12-01: baseline +49 declarations (4165, 0 undocumented); UA-F08.public-api exit=0; UA-F08.documented-api-app-r2, -showcase, -interactivedemo, -secondconsumer exit=0
   (`--name public-api`, `--name documented-api`).
 - [ ] T-U08-020 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-U08-021 Docs: Auto-Creator.md section 14 "As built by UA-F08", `docs/automatedtesting.md`, README; `--name
   docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
-- [ ] T-U08-022 No Stage One breakage: `--name rendering-27`, `rendering-26`, `experiences`, `host-full`.
-- [ ] T-U08-023 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-U08-024 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-U08-022 No Stage One breakage: `--name rendering-27`, `rendering-26`, `experiences`, `host-full`. — Verified 2026-12-01: UA-F08.rendering-27, UA-F08.rendering-26, UA-F08.experiences, UA-F08.host-full exit=0
+- [X] T-U08-023 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: UA-F08.reference-1 exit=0
+- [X] T-U08-024 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-01: UA-F08.reference-2 exit=0
 - [ ] T-U08-025 {device} After ImplementationLock-100: the purchase sheet, Ask to Buy and restore on D1 with a sandbox
   account (SC-U08-003's device part).
 - [ ] T-U08-026 {owner} Create the non-consumable `dev.visualcore.VisualCore.premium` in App Store Connect, accept the

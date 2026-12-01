@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py"
+  ],
+  "command": "python3 scripts/check_documented_api.py",
+  "elapsed_seconds": 0.026,
+  "exit_code": 2,
+  "finished": "2026-12-01T23:36:19+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.documented-api.log",
+  "log_sha256": "df420668c339d8f6475dd031f8ee5b6e243653aeca84d3906c8d1e6f94c37ab5",
+  "name": "documented-api",
+  "started": "2026-12-01T23:36:19+00:00",
+  "timed_out": false
+}
