@@ -143,3 +143,9 @@ Coverage: FR-U08-001 → 009, 011; 002 → 002, 003, 010; 003 → 002, 003; 004 
 - [X] T-U08-030 Record in research.md that `VISUALCORE_AUTORUN_ENTITLEMENT` is read by `EntitlementFixture` (with the — Verified 2026-12-01: research.md N6; validate_docs PASS
   other fixtures) rather than `ScenarioRequest`, and that the purchase scenarios set the entitlement by their name per
   plan: ScenarioRequest touch-point (partial)
+
+## Phase 10: Convergence
+
+- [ ] T-U08-031 Rerun the whole app unit suite at the final source (after the purchase scenarios, the fixture tests,
+  the separate price read and the scripted-store rename): `--name app-unit-r2 -- python3 scripts/release_check.py
+  --only app-build-for-testing-ios27 app-unit-ios27` per T-U08-008, SC-U08-008 (partial)
