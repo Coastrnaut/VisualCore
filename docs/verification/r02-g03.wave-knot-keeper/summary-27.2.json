@@ -1,60 +1,60 @@
 {
   "bundle": null,
-  "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
+  "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
   "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
   "experience": "r02-g03.wave-knot-keeper",
   "results": [
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "1073ffa7e8252392656f77e7601fa104bee58f7abcea0dca9f1fc48ca26fd55e",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "52d60aa422db547a8e41d0af2f287c825aaf2eab5bfebb10eaf4464f57a6b8d4",
       "result": "pass",
       "scenario": "launch-first-frame"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "f24e47e4bb2207b88860ca1a787deabd299e56e1147c04c19e293f3650e9f644",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "817dd7c1e1ee0431aa8f116755fef305303eb925a8f687e6605e473fba1605c6",
       "result": "pass",
       "scenario": "input-response"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "80bc501153004dd09cdcf78632288b7a825ee877519ed8d0ca39d8662de0a9fd",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "cc150ff345348af911b85511b668d31718e95ad9888d15fd09aa96467342d5cc",
       "result": "pass",
       "scenario": "completion"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "0c15219661242a0ce04ccbcf3a6cad1aa89d74dc5cca45288d1e38bceebe0631",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "ef80f336abd5f7c4c341411fe3f5e6e3fa6344e3ded87e147d59fc616c4b3386",
       "result": "pass",
       "scenario": "rejection"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "809bfd6e96dcac2c7efc6132f2f7b7dba1c80686f4c3961829fc18d5cc768ac4",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "0c51d23a798df89e3e3c10da5cf3836d7f8be40d27a78edccca90312216ab36d",
       "result": "pass",
       "scenario": "save-restore"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "df114109b962c3eb6bd52445500f83d878c082240ba5282a7c0c96e9835e05b3",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "3b7f979d4e943f8bc61f2db96409618cfe75819d196661db6db176d081a98e1b",
       "result": "pass",
       "scenario": "reset"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "9d7bcc8bffb0a3407e420f3a418d6936e9653d74e6280966c6a85efa6c8dee91",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "40fd90331d260924f2c81420bd63108597fd5168eb54236c717017989dff0725",
       "result": "pass",
       "scenario": "suspend-resume"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "0b1f2197cc144c1bbb3f74329434cbbbf66ecb1c01530efb35011c2b619e7548",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "5d015b2861bc4f662d9178c020aed26f4efb3112222a0492e57b901b86eb05c7",
       "result": "pass",
       "scenario": "teardown-reentry"
     },
     {
-      "commit": "ae744b458b44a8aca01f7c3c10af1e62dbd84b3c",
-      "record_sha256": "eaf92f389ac1b4b95574f0e620d07b9b6b544bfab7f7405b68f2e081bd5ee828",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "8fd894e15afb6cd3743adbbad7b281a93f539fe154f41e1728066803797cd7f1",
       "result": "pass",
       "scenario": "cancel-prepare"
     }

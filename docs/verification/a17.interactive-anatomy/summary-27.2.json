@@ -1,6 +1,6 @@
 {
   "bundle": null,
-  "commit": "690acb9e662f3fb36916c5af7b24a8b555c3b91a",
+  "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
   "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
   "experience": "a17.interactive-anatomy",
   "results": [
@@ -35,27 +35,27 @@
       "scenario": "save-restore"
     },
     {
-      "commit": null,
-      "record_sha256": null,
-      "result": "not-run",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "4ac5b805c67516ec088f75e29fee1dfa9c65ae1eba03fa73018aed9c894036dc",
+      "result": "pass",
       "scenario": "reset"
     },
     {
-      "commit": null,
-      "record_sha256": null,
-      "result": "not-run",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "d6509013e1f773cfee71aabcb90fca6b0674bf95a1e3a7efce595d89c7755f30",
+      "result": "pass",
       "scenario": "suspend-resume"
     },
     {
-      "commit": null,
-      "record_sha256": null,
-      "result": "not-run",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "ae0de09ac0910f9badf12e19611dcbf37104fe289a8322174f49eaa5cb6f6c6a",
+      "result": "pass",
       "scenario": "teardown-reentry"
     },
     {
-      "commit": null,
-      "record_sha256": null,
-      "result": "not-run",
+      "commit": "c53d883356fbbd85f4f9f7d155e318f9c11b0175",
+      "record_sha256": "e8815b8cb9713e0bc0070a05d7cfaf67a3c68685051f572b4deb272ed5cfef5e",
+      "result": "pass",
       "scenario": "cancel-prepare"
     }
   ],
