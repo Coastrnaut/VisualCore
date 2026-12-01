@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g09.nocturne-garden/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g09.nocturne-garden/scenarios-27a",
+  "elapsed_seconds": 34.853,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:34:51+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g09-nocturne-garden--scenarios-27a-r4.log",
+  "log_sha256": "9fbd11a8b75d37fa72db911032389c060f8d681a1c8e7ce65c952a340829f327",
+  "name": "lock-r02-g09-nocturne-garden--scenarios-27a-r4",
+  "started": "2026-12-01T18:34:16+00:00",
+  "timed_out": false
+}

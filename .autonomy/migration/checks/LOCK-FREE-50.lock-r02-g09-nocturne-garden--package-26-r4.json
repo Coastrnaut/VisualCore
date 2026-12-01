@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g09.nocturne-garden/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g09.nocturne-garden/package-26",
+  "elapsed_seconds": 75.454,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:34:16+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g09-nocturne-garden--package-26-r4.log",
+  "log_sha256": "f7fa560d32284c44859600ab71db4ab33fcd0deb3ad01f8beaee27055fab1a1a",
+  "name": "lock-r02-g09-nocturne-garden--package-26-r4",
+  "started": "2026-12-01T18:33:01+00:00",
+  "timed_out": false
+}

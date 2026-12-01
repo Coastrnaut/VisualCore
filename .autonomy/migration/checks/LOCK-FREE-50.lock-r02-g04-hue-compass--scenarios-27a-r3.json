@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g04.hue-compass/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g04.hue-compass/scenarios-27a",
+  "elapsed_seconds": 339.572,
+  "exit_code": 0,
+  "finished": "2026-12-01T04:36:58+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g04-hue-compass--scenarios-27a-r3.log",
+  "log_sha256": "b58869a84fef84690b834027b340fb0a99c8b38603288af912859d2c550c9d1a",
+  "name": "lock-r02-g04-hue-compass--scenarios-27a-r3",
+  "started": "2026-12-01T04:31:19+00:00",
+  "timed_out": false
+}

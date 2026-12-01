@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "release"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece release",
+  "elapsed_seconds": 94.383,
+  "exit_code": 0,
+  "finished": "2026-12-01T22:29:54+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-release-r4.log",
+  "log_sha256": "e9392ba22208c72855d9ed37e05992e1c43c382a1c7e7f649844439b1db1d394",
+  "name": "lock-release-r4",
+  "started": "2026-12-01T22:28:19+00:00",
+  "timed_out": false
+}

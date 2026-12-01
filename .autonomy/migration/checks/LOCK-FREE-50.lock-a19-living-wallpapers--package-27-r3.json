@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a19.living-wallpapers/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a19.living-wallpapers/package-27",
+  "elapsed_seconds": 12.853,
+  "exit_code": 0,
+  "finished": "2026-12-01T01:07:23+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a19-living-wallpapers--package-27-r3.log",
+  "log_sha256": "9341b134b6994a506f3b3d97990f31c11df5853a28fa053b5e49bb78c9054574",
+  "name": "lock-a19-living-wallpapers--package-27-r3",
+  "started": "2026-12-01T01:07:10+00:00",
+  "timed_out": false
+}

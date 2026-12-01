@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a06.visualcore-music-lab/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a06.visualcore-music-lab/scenarios-26a",
+  "elapsed_seconds": 327.891,
+  "exit_code": 0,
+  "finished": "2026-11-30T15:42:56+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a06-visualcore-music-lab--scenarios-26a-r2.log",
+  "log_sha256": "19de7cf711797f9167a8d723c54071b2e2a1a3c6f764e86af5ac33c67bcee192",
+  "name": "lock-a06-visualcore-music-lab--scenarios-26a-r2",
+  "started": "2026-11-30T15:37:28+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a23.visual-programming-lab/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a23.visual-programming-lab/scenarios-27b",
+  "elapsed_seconds": 231.799,
+  "exit_code": 0,
+  "finished": "2026-12-01T02:33:27+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a23-visual-programming-lab--scenarios-27b-r3.log",
+  "log_sha256": "de1dbb18d7e0d92151f412da852e3242def1d48c9a62a9d706b629ba002c107e",
+  "name": "lock-a23-visual-programming-lab--scenarios-27b-r3",
+  "started": "2026-12-01T02:29:35+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g03.wave-knot-keeper/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g03.wave-knot-keeper/package-26",
+  "elapsed_seconds": 46.719,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:59:24+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g03-wave-knot-keeper--package-26-r4.log",
+  "log_sha256": "8193af0c4aecddc08515ad7c874dd9e72afc58a48064f6ed2ba2211dd2a6f340",
+  "name": "lock-r02-g03-wave-knot-keeper--package-26-r4",
+  "started": "2026-12-01T17:58:38+00:00",
+  "timed_out": false
+}

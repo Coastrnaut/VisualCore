@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a15.molecular-explorer/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a15.molecular-explorer/package-27",
+  "elapsed_seconds": 20.05,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:15:50+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a15-molecular-explorer--package-27-r4.log",
+  "log_sha256": "4f410e9bf4f56aaa0e1b4fa2dea435b0cbe382779af51de8ff3164ec6a49b5c7",
+  "name": "lock-a15-molecular-explorer--package-27-r4",
+  "started": "2026-12-01T17:15:30+00:00",
+  "timed_out": false
+}

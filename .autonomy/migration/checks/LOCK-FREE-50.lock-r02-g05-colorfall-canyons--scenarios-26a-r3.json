@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g05.colorfall-canyons/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g05.colorfall-canyons/scenarios-26a",
+  "elapsed_seconds": 328.541,
+  "exit_code": 0,
+  "finished": "2026-12-01T05:10:07+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g05-colorfall-canyons--scenarios-26a-r3.log",
+  "log_sha256": "da245387e4e18236ba61edd1f0feaf53913d7a960ca8aa7f679c5cb81932f811",
+  "name": "lock-r02-g05-colorfall-canyons--scenarios-26a-r3",
+  "started": "2026-12-01T05:04:39+00:00",
+  "timed_out": false
+}

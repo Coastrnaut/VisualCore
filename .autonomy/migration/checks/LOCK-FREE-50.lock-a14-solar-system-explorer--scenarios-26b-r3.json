@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a14.solar-system-explorer/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a14.solar-system-explorer/scenarios-26b",
+  "elapsed_seconds": 220.678,
+  "exit_code": 0,
+  "finished": "2026-11-30T23:50:01+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a14-solar-system-explorer--scenarios-26b-r3.log",
+  "log_sha256": "adf57ce49f3d8f75258369cf0ba7d80a176cee1e38ad99a6b6d5e6a4e26abbff",
+  "name": "lock-a14-solar-system-explorer--scenarios-26b-r3",
+  "started": "2026-11-30T23:46:20+00:00",
+  "timed_out": false
+}

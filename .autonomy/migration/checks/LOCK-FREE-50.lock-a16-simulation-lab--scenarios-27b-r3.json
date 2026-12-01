@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a16.simulation-lab/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a16.simulation-lab/scenarios-27b",
+  "elapsed_seconds": 231.384,
+  "exit_code": 0,
+  "finished": "2026-12-01T00:19:43+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a16-simulation-lab--scenarios-27b-r3.log",
+  "log_sha256": "b9e9ee39d8e7f746f7c92ee8610bed34e2d3abf74756ce988753356a2db0fb1c",
+  "name": "lock-a16-simulation-lab--scenarios-27b-r3",
+  "started": "2026-12-01T00:15:52+00:00",
+  "timed_out": false
+}

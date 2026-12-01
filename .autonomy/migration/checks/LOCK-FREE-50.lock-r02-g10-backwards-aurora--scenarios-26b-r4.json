@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g10.backwards-aurora/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g10.backwards-aurora/scenarios-26b",
+  "elapsed_seconds": 21.692,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:39:04+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g10-backwards-aurora--scenarios-26b-r4.log",
+  "log_sha256": "f169ee1700d1b7b69040e3a7094e249236fb769399e36d331f43bafc0da66762",
+  "name": "lock-r02-g10-backwards-aurora--scenarios-26b-r4",
+  "started": "2026-12-01T18:38:43+00:00",
+  "timed_out": false
+}

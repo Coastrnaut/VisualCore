@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g02.lissajous-labyrinth/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g02.lissajous-labyrinth/scenarios-27a",
+  "elapsed_seconds": 342.392,
+  "exit_code": 0,
+  "finished": "2026-12-01T03:55:06+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g02-lissajous-labyrinth--scenarios-27a-r3.log",
+  "log_sha256": "07ec39bbeea0cd36774a17b27f08bcea92021d2a273fa8a4592b63b23b0be012",
+  "name": "lock-r02-g02-lissajous-labyrinth--scenarios-27a-r3",
+  "started": "2026-12-01T03:49:23+00:00",
+  "timed_out": false
+}

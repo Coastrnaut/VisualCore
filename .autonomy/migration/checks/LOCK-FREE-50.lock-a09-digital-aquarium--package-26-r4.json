@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a09.digital-aquarium/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a09.digital-aquarium/package-26",
+  "elapsed_seconds": 23.717,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:00:54+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a09-digital-aquarium--package-26-r4.log",
+  "log_sha256": "08b706f1cc4a5484a4f4e0c5375bd396f84c2c2f7b2d27020ed770120acd40e1",
+  "name": "lock-a09-digital-aquarium--package-26-r4",
+  "started": "2026-12-01T17:00:30+00:00",
+  "timed_out": false
+}

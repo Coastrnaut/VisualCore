@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a11.physics-playground/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a11.physics-playground/scenarios-27a",
+  "elapsed_seconds": 344.078,
+  "exit_code": 0,
+  "finished": "2026-11-30T22:39:20+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a11-physics-playground--scenarios-27a-r3.log",
+  "log_sha256": "87cc0793643315cd824759a757ad8bf18f43301dd8fb3fff1a4beffe4201a04f",
+  "name": "lock-a11-physics-playground--scenarios-27a-r3",
+  "started": "2026-11-30T22:33:36+00:00",
+  "timed_out": false
+}

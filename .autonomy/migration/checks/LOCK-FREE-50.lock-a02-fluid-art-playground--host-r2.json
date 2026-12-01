@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a02.fluid-art-playground/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a02.fluid-art-playground/host",
+  "elapsed_seconds": 0.072,
+  "exit_code": 0,
+  "finished": "2026-11-30T14:08:56+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a02-fluid-art-playground--host-r2.log",
+  "log_sha256": "f49457d042e10c02aa79a2ab851e156e9253669e16faeb8d0412cccd9296de4a",
+  "name": "lock-a02-fluid-art-playground--host-r2",
+  "started": "2026-11-30T14:08:56+00:00",
+  "timed_out": false
+}

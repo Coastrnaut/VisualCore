@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a18.ambient-clock/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a18.ambient-clock/package-27",
+  "elapsed_seconds": 26.519,
+  "exit_code": 0,
+  "finished": "2026-12-01T00:48:12+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a18-ambient-clock--package-27-r3.log",
+  "log_sha256": "0e58a44d2053452c496c67d2be2aefcd481450af6f50a62f29f6cc09f4e89e0e",
+  "name": "lock-a18-ambient-clock--package-27-r3",
+  "started": "2026-12-01T00:47:45+00:00",
+  "timed_out": false
+}

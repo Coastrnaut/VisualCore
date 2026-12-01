@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g08.faceted-forge/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g08.faceted-forge/host",
+  "elapsed_seconds": 88.12,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:23:09+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g08-faceted-forge--host-r4.log",
+  "log_sha256": "11ba370342305fcc37c5f7aa3246e642a493ee400feace137b76c13801fbe637",
+  "name": "lock-r02-g08-faceted-forge--host-r4",
+  "started": "2026-12-01T18:21:41+00:00",
+  "timed_out": false
+}

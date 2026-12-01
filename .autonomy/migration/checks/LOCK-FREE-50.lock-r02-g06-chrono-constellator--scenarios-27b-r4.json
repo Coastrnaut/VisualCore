@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g06.chrono-constellator/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g06.chrono-constellator/scenarios-27b",
+  "elapsed_seconds": 25.169,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:17:36+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g06-chrono-constellator--scenarios-27b-r4.log",
+  "log_sha256": "e3269a62e218173bfa96936b0948ab55f64402ca214b56c8f968fcae4fc55018",
+  "name": "lock-r02-g06-chrono-constellator--scenarios-27b-r4",
+  "started": "2026-12-01T18:17:11+00:00",
+  "timed_out": false
+}

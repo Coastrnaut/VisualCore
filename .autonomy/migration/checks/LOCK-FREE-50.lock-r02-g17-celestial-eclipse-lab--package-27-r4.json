@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g17.celestial-eclipse-lab/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g17.celestial-eclipse-lab/package-27",
+  "elapsed_seconds": 54.627,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:02:53+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g17-celestial-eclipse-lab--package-27-r4.log",
+  "log_sha256": "15799dbbf0cb0c621fbc110bcdf94e51ef6e8fe1e9df1702374c8f4b07ab1aa5",
+  "name": "lock-r02-g17-celestial-eclipse-lab--package-27-r4",
+  "started": "2026-12-01T19:01:59+00:00",
+  "timed_out": false
+}

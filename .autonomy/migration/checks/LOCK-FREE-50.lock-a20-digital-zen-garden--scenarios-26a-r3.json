@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a20.digital-zen-garden/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a20.digital-zen-garden/scenarios-26a",
+  "elapsed_seconds": 323.725,
+  "exit_code": 0,
+  "finished": "2026-12-01T01:41:34+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a20-digital-zen-garden--scenarios-26a-r3.log",
+  "log_sha256": "8f53aad0b26f56941fbe6281ba5da49fb991d249be20395c7b2cf0a1b59ff1cb",
+  "name": "lock-a20-digital-zen-garden--scenarios-26a-r3",
+  "started": "2026-12-01T01:36:10+00:00",
+  "timed_out": false
+}

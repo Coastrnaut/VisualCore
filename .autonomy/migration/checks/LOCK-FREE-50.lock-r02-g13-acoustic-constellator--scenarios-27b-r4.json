@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g13.acoustic-constellator/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g13.acoustic-constellator/scenarios-27b",
+  "elapsed_seconds": 25.172,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:48:08+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g13-acoustic-constellator--scenarios-27b-r4.log",
+  "log_sha256": "4d0f538bb1cb2a3cfb7b2ddff70ae57ef0927deb22b6eddd9ce71088f17ca90b",
+  "name": "lock-r02-g13-acoustic-constellator--scenarios-27b-r4",
+  "started": "2026-12-01T18:47:42+00:00",
+  "timed_out": false
+}

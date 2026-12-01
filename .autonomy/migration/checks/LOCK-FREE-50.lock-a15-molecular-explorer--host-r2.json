@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a15.molecular-explorer/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a15.molecular-explorer/host",
+  "elapsed_seconds": 0.08,
+  "exit_code": 0,
+  "finished": "2026-11-30T18:20:25+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a15-molecular-explorer--host-r2.log",
+  "log_sha256": "c4e7bb7fd0a02335262df5c4cc493c83e33ee34ff65516cd6207369e9ad74e52",
+  "name": "lock-a15-molecular-explorer--host-r2",
+  "started": "2026-11-30T18:20:25+00:00",
+  "timed_out": false
+}

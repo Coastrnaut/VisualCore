@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a17.interactive-anatomy/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a17.interactive-anatomy/host",
+  "elapsed_seconds": 0.082,
+  "exit_code": 0,
+  "finished": "2026-12-01T00:28:44+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a17-interactive-anatomy--host-r3.log",
+  "log_sha256": "b2e5cf84c8665126a1438e303a9a7733bc44f1c8d8843a0fcdbec8ee7318cd5c",
+  "name": "lock-a17-interactive-anatomy--host-r3",
+  "started": "2026-12-01T00:28:44+00:00",
+  "timed_out": false
+}

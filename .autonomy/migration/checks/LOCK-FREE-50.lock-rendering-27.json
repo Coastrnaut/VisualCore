@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "rendering-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece rendering-27",
+  "elapsed_seconds": 56.617,
+  "exit_code": 0,
+  "finished": "2026-11-30T13:38:57+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-rendering-27.log",
+  "log_sha256": "b3bb9a41fc70f8aeb357be7b2b2594c20e5a13825ea0246a976ab4c09ccf955a",
+  "name": "lock-rendering-27",
+  "started": "2026-11-30T13:38:00+00:00",
+  "timed_out": false
+}

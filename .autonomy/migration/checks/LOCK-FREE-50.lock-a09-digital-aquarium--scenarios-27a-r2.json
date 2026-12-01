@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a09.digital-aquarium/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a09.digital-aquarium/scenarios-27a",
+  "elapsed_seconds": 340.961,
+  "exit_code": 0,
+  "finished": "2026-11-30T16:31:10+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a09-digital-aquarium--scenarios-27a-r2.log",
+  "log_sha256": "1ed5830378e4627420fe30ab4b6b0f023396b8524aa8ea40f947f5df67b78f3b",
+  "name": "lock-a09-digital-aquarium--scenarios-27a-r2",
+  "started": "2026-11-30T16:25:29+00:00",
+  "timed_out": false
+}

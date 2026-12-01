@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a20.digital-zen-garden/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a20.digital-zen-garden/package-26",
+  "elapsed_seconds": 14.223,
+  "exit_code": 0,
+  "finished": "2026-12-01T01:26:38+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a20-digital-zen-garden--package-26-r3.log",
+  "log_sha256": "ce47ad0cc698d7741b4cf1fb555390d7f1c63134ce86ee058af2001a5a6a626e",
+  "name": "lock-a20-digital-zen-garden--package-26-r3",
+  "started": "2026-12-01T01:26:23+00:00",
+  "timed_out": false
+}

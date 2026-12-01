@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a13.light-maze/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a13.light-maze/package-27",
+  "elapsed_seconds": 11.406,
+  "exit_code": 0,
+  "finished": "2026-11-30T23:11:45+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a13-light-maze--package-27-r3.log",
+  "log_sha256": "c2206989510cf1fb8b84640521aeb8b250d2f28f79f69cbdc1cd661ac2a92d94",
+  "name": "lock-a13-light-maze--package-27-r3",
+  "started": "2026-11-30T23:11:33+00:00",
+  "timed_out": false
+}

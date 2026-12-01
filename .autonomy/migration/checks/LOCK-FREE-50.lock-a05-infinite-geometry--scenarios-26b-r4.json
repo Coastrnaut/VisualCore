@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a05.infinite-geometry/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a05.infinite-geometry/scenarios-26b",
+  "elapsed_seconds": 22.777,
+  "exit_code": 0,
+  "finished": "2026-12-01T16:52:51+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a05-infinite-geometry--scenarios-26b-r4.log",
+  "log_sha256": "6b06fb65f6b080cb8a4105ee4c3785910ea53774866c124b888272152137e4b2",
+  "name": "lock-a05-infinite-geometry--scenarios-26b-r4",
+  "started": "2026-12-01T16:52:28+00:00",
+  "timed_out": false
+}

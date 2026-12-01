@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g24.crystal-quarry/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g24.crystal-quarry/scenarios-26a",
+  "elapsed_seconds": 322.444,
+  "exit_code": 0,
+  "finished": "2026-12-01T11:51:12+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g24-crystal-quarry--scenarios-26a-r3.log",
+  "log_sha256": "27f5c69597ae1cd072cf30a837071df7c3a86f1cf5bec62ac994080c8ac849d1",
+  "name": "lock-r02-g24-crystal-quarry--scenarios-26a-r3",
+  "started": "2026-12-01T11:45:50+00:00",
+  "timed_out": false
+}

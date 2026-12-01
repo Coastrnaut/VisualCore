@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a22.shader-studio/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a22.shader-studio/package-26",
+  "elapsed_seconds": 8.964,
+  "exit_code": 0,
+  "finished": "2026-12-01T02:04:58+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a22-shader-studio--package-26-r3.log",
+  "log_sha256": "ff6e21f63e85aab75ad83edad2f5d4b39ea92b4fb7313db57560acb546d20617",
+  "name": "lock-a22-shader-studio--package-26-r3",
+  "started": "2026-12-01T02:04:49+00:00",
+  "timed_out": false
+}

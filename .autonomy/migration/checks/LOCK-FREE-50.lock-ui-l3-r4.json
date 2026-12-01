@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "ui-l3"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece ui-l3",
+  "elapsed_seconds": 97.035,
+  "exit_code": 0,
+  "finished": "2026-12-01T21:35:42+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-ui-l3-r4.log",
+  "log_sha256": "2356126668dd00fbed356c14c20c5e3a5b840a10dec545cbb82f7930dcd57eff",
+  "name": "lock-ui-l3-r4",
+  "started": "2026-12-01T21:34:05+00:00",
+  "timed_out": false
+}

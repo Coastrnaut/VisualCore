@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a07.audio-odyssey/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a07.audio-odyssey/scenarios-26b",
+  "elapsed_seconds": 218.951,
+  "exit_code": 0,
+  "finished": "2026-11-30T16:05:45+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a07-audio-odyssey--scenarios-26b-r2.log",
+  "log_sha256": "ec9200a56e3615c4f9bc199dcc49e609cb25486fdfce2f9edb12679086833990",
+  "name": "lock-a07-audio-odyssey--scenarios-26b-r2",
+  "started": "2026-11-30T16:02:06+00:00",
+  "timed_out": false
+}

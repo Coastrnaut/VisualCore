@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g22.mycelium-architect/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g22.mycelium-architect/scenarios-26b",
+  "elapsed_seconds": 25.717,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:34:00+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g22-mycelium-architect--scenarios-26b-r4.log",
+  "log_sha256": "b097c52ea7977554cbbc5475001f841cc39bb44de42c4749420dd5b8031cd164",
+  "name": "lock-r02-g22-mycelium-architect--scenarios-26b-r4",
+  "started": "2026-12-01T19:33:35+00:00",
+  "timed_out": false
+}

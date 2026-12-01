@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g16.starlit-cartouche/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g16.starlit-cartouche/scenarios-26a",
+  "elapsed_seconds": 26.433,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:01:16+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g16-starlit-cartouche--scenarios-26a-r4.log",
+  "log_sha256": "621b472fdac2b38dac9b08512902220ca7a3ed7557985f748260e95f92d2466d",
+  "name": "lock-r02-g16-starlit-cartouche--scenarios-26a-r4",
+  "started": "2026-12-01T19:00:50+00:00",
+  "timed_out": false
+}

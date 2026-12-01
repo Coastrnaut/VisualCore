@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g18.apsides-workshop/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g18.apsides-workshop/package-26",
+  "elapsed_seconds": 28.662,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:07:04+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g18-apsides-workshop--package-26-r4.log",
+  "log_sha256": "5c8fb0d9a93fb0f63cfff8f85488ba6b1a49905a3d540945d69d347f4c261879",
+  "name": "lock-r02-g18-apsides-workshop--package-26-r4",
+  "started": "2026-12-01T19:06:36+00:00",
+  "timed_out": false
+}

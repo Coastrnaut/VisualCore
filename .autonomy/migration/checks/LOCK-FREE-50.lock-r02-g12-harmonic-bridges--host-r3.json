@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g12.harmonic-bridges/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g12.harmonic-bridges/host",
+  "elapsed_seconds": 13.862,
+  "exit_code": 0,
+  "finished": "2026-12-01T07:19:55+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g12-harmonic-bridges--host-r3.log",
+  "log_sha256": "0f2bce1f9597f9f6b6abbbb9fdd293b652f65b4fec6cb06e687cf5a170fa766b",
+  "name": "lock-r02-g12-harmonic-bridges--host-r3",
+  "started": "2026-12-01T07:19:41+00:00",
+  "timed_out": false
+}

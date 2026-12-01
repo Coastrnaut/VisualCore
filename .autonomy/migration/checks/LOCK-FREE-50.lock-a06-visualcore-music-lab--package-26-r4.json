@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a06.visualcore-music-lab/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a06.visualcore-music-lab/package-26",
+  "elapsed_seconds": 30.502,
+  "exit_code": 0,
+  "finished": "2026-12-01T16:53:52+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a06-visualcore-music-lab--package-26-r4.log",
+  "log_sha256": "0fe5c43ce87cf48f8e622ad78fe71acc480348e841e2e509a5d314576d1247c1",
+  "name": "lock-a06-visualcore-music-lab--package-26-r4",
+  "started": "2026-12-01T16:53:22+00:00",
+  "timed_out": false
+}

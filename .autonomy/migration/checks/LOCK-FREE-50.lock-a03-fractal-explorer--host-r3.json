@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a03.fractal-explorer/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a03.fractal-explorer/host",
+  "elapsed_seconds": 0.075,
+  "exit_code": 0,
+  "finished": "2026-11-30T19:58:23+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a03-fractal-explorer--host-r3.log",
+  "log_sha256": "758754edcb6a2b4f0648150e7c622975c9d13c447b66b88db9a68581ab5e0d7d",
+  "name": "lock-a03-fractal-explorer--host-r3",
+  "started": "2026-11-30T19:58:23+00:00",
+  "timed_out": false
+}

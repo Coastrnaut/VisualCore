@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a25.effects-composer/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a25.effects-composer/package-27",
+  "elapsed_seconds": 19.792,
+  "exit_code": 0,
+  "finished": "2026-12-01T03:01:49+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a25-effects-composer--package-27-r3.log",
+  "log_sha256": "d9e874d7b8da3e8a4c925954c437764c0e94f8da0ecadae94413399dcd698f2d",
+  "name": "lock-a25-effects-composer--package-27-r3",
+  "started": "2026-12-01T03:01:29+00:00",
+  "timed_out": false
+}

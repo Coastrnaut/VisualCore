@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g06.chrono-constellator/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g06.chrono-constellator/package-26",
+  "elapsed_seconds": 27.85,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:16:39+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g06-chrono-constellator--package-26-r4.log",
+  "log_sha256": "707081e99375fdc5d25fac2b2afa2b6ecb817a2c4f4a47451b8a3dc0f18ade8d",
+  "name": "lock-r02-g06-chrono-constellator--package-26-r4",
+  "started": "2026-12-01T18:16:12+00:00",
+  "timed_out": false
+}

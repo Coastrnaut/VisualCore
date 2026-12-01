@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a01.generative-art-studio/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a01.generative-art-studio/package-27",
+  "elapsed_seconds": 85.293,
+  "exit_code": 0,
+  "finished": "2026-12-01T16:38:39+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a01-generative-art-studio--package-27-r4.log",
+  "log_sha256": "70c611a8194f44067e0f1d672507e86a9d2c983de97931d1beae3afa0e18cc73",
+  "name": "lock-a01-generative-art-studio--package-27-r4",
+  "started": "2026-12-01T16:37:13+00:00",
+  "timed_out": false
+}

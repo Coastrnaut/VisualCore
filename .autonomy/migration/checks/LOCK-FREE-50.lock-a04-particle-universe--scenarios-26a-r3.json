@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a04.particle-universe/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a04.particle-universe/scenarios-26a",
+  "elapsed_seconds": 323.57,
+  "exit_code": 0,
+  "finished": "2026-11-30T20:33:33+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a04-particle-universe--scenarios-26a-r3.log",
+  "log_sha256": "fd8d3f873e6da4759ddd95bb70bbadae2c95fd5cef77193aeefec4dc01b7d708",
+  "name": "lock-a04-particle-universe--scenarios-26a-r3",
+  "started": "2026-11-30T20:28:10+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g01.aurora-loom/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g01.aurora-loom/scenarios-27a",
+  "elapsed_seconds": 343.284,
+  "exit_code": 0,
+  "finished": "2026-12-01T03:31:28+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g01-aurora-loom--scenarios-27a-r3.log",
+  "log_sha256": "8b0e1bba4a813cc8c009225aa2e0b7f203ac20fb8c6bffc3cebbf805e46f2404",
+  "name": "lock-r02-g01-aurora-loom--scenarios-27a-r3",
+  "started": "2026-12-01T03:25:45+00:00",
+  "timed_out": false
+}

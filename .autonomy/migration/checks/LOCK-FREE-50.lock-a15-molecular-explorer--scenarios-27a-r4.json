@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a15.molecular-explorer/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a15.molecular-explorer/scenarios-27a",
+  "elapsed_seconds": 31.551,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:16:43+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a15-molecular-explorer--scenarios-27a-r4.log",
+  "log_sha256": "a9c3c81875a631e75231f0b191dcae7d1ded4b2795ea8b2916a3d9a243495a8f",
+  "name": "lock-a15-molecular-explorer--scenarios-27a-r4",
+  "started": "2026-12-01T17:16:11+00:00",
+  "timed_out": false
+}

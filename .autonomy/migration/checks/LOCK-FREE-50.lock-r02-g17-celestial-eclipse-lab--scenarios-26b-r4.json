@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g17.celestial-eclipse-lab/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g17.celestial-eclipse-lab/scenarios-26b",
+  "elapsed_seconds": 25.695,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:05:49+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g17-celestial-eclipse-lab--scenarios-26b-r4.log",
+  "log_sha256": "d1676d6d94591e5613819a7ba9f2364e3599d0cef39eb45f7185b56d3456f725",
+  "name": "lock-r02-g17-celestial-eclipse-lab--scenarios-26b-r4",
+  "started": "2026-12-01T19:05:24+00:00",
+  "timed_out": false
+}

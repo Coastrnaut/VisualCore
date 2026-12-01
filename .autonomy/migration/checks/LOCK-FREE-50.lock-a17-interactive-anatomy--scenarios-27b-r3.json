@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a17.interactive-anatomy/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a17.interactive-anatomy/scenarios-27b",
+  "elapsed_seconds": 230.508,
+  "exit_code": 0,
+  "finished": "2026-12-01T00:38:42+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a17-interactive-anatomy--scenarios-27b-r3.log",
+  "log_sha256": "7b148490c1b3a1c0531fb5fcc24a24543683c140b23349c2e5a39e76ecf2a528",
+  "name": "lock-a17-interactive-anatomy--scenarios-27b-r3",
+  "started": "2026-12-01T00:34:51+00:00",
+  "timed_out": false
+}

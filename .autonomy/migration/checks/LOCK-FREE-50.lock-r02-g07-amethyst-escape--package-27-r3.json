@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g07.amethyst-escape/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g07.amethyst-escape/package-27",
+  "elapsed_seconds": 28.128,
+  "exit_code": 0,
+  "finished": "2026-12-01T05:34:33+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g07-amethyst-escape--package-27-r3.log",
+  "log_sha256": "e2803dcd3185d298322c2b0d1e903e83f5a34aa0a5cc044afc9779ae35bd3d53",
+  "name": "lock-r02-g07-amethyst-escape--package-27-r3",
+  "started": "2026-12-01T05:34:04+00:00",
+  "timed_out": false
+}

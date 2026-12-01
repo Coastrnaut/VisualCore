@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a10.neon-arcade/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a10.neon-arcade/scenarios-26b",
+  "elapsed_seconds": 21.778,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:04:56+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a10-neon-arcade--scenarios-26b-r4.log",
+  "log_sha256": "c4de0f7c81e9ef995ea2fdc16963df120e7d8436e174a28b3f24025b6622eb08",
+  "name": "lock-a10-neon-arcade--scenarios-26b-r4",
+  "started": "2026-12-01T17:04:34+00:00",
+  "timed_out": false
+}

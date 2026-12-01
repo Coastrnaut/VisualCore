@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a24.graphics-benchmark-lab/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a24.graphics-benchmark-lab/host",
+  "elapsed_seconds": 0.071,
+  "exit_code": 0,
+  "finished": "2026-12-01T02:42:28+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a24-graphics-benchmark-lab--host-r3.log",
+  "log_sha256": "e674df3dc7d588e36926284791dbc482e00d5ead1d4219c6073c2056f8335dba",
+  "name": "lock-a24-graphics-benchmark-lab--host-r3",
+  "started": "2026-12-01T02:42:28+00:00",
+  "timed_out": false
+}

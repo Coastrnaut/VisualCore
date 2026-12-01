@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g19.microscopic-aurora/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g19.microscopic-aurora/scenarios-26b",
+  "elapsed_seconds": 219.896,
+  "exit_code": 0,
+  "finished": "2026-12-01T10:06:13+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g19-microscopic-aurora--scenarios-26b-r3.log",
+  "log_sha256": "39baaf5671d67405abb3d2c83ff8cd98aa09192bae5afad9d85fdae9052e5965",
+  "name": "lock-r02-g19-microscopic-aurora--scenarios-26b-r3",
+  "started": "2026-12-01T10:02:34+00:00",
+  "timed_out": false
+}

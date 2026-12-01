@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a14.solar-system-explorer/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a14.solar-system-explorer/package-26",
+  "elapsed_seconds": 28.028,
+  "exit_code": 0,
+  "finished": "2026-11-30T18:01:44+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a14-solar-system-explorer--package-26-r2.log",
+  "log_sha256": "2cd4f80635901b71f1d23d9ec88c90d1ab0871a9dc286227d08aed633db3e711",
+  "name": "lock-a14-solar-system-explorer--package-26-r2",
+  "started": "2026-11-30T18:01:16+00:00",
+  "timed_out": false
+}

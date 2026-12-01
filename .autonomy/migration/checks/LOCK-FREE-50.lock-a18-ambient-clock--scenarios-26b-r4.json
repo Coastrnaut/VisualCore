@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a18.ambient-clock/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a18.ambient-clock/scenarios-26b",
+  "elapsed_seconds": 21.857,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:25:29+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a18-ambient-clock--scenarios-26b-r4.log",
+  "log_sha256": "f2a2354f9124236e54480c2cd3d5cb3a7dfaeadf0ec2053704c7c3565e1f9081",
+  "name": "lock-a18-ambient-clock--scenarios-26b-r4",
+  "started": "2026-12-01T17:25:08+00:00",
+  "timed_out": false
+}

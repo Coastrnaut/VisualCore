@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g11.echo-cartographer/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g11.echo-cartographer/host",
+  "elapsed_seconds": 21.181,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:39:26+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g11-echo-cartographer--host-r4.log",
+  "log_sha256": "d235822a6a0dea9d62bd6afa8f1ff763779d40c4e71ba044e33dba76c8df6705",
+  "name": "lock-r02-g11-echo-cartographer--host-r4",
+  "started": "2026-12-01T18:39:04+00:00",
+  "timed_out": false
+}

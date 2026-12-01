@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g13.acoustic-constellator/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g13.acoustic-constellator/host",
+  "elapsed_seconds": 25.77,
+  "exit_code": 0,
+  "finished": "2026-12-01T07:39:42+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g13-acoustic-constellator--host-r3.log",
+  "log_sha256": "cc8158ed69e37e1d3bb777547abdc330614ce1d113d5740c10c035c8931dc878",
+  "name": "lock-r02-g13-acoustic-constellator--host-r3",
+  "started": "2026-12-01T07:39:16+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a03.fractal-explorer/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a03.fractal-explorer/scenarios-27b",
+  "elapsed_seconds": 230.31,
+  "exit_code": 0,
+  "finished": "2026-11-30T14:39:24+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a03-fractal-explorer--scenarios-27b-r2.log",
+  "log_sha256": "3312411beb150e6eb3a6b9add1c29908294488212b9bf41fb7f2c0bccbcbb85b",
+  "name": "lock-a03-fractal-explorer--scenarios-27b-r2",
+  "started": "2026-11-30T14:35:33+00:00",
+  "timed_out": false
+}

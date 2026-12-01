@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g08.faceted-forge/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g08.faceted-forge/scenarios-27b",
+  "elapsed_seconds": 52.197,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:29:21+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g08-faceted-forge--scenarios-27b-r4.log",
+  "log_sha256": "b6df14fc11c87f1ebac0ad6bbb845859f51fc1fa348f4a2ab2e274e8b3ccfe1b",
+  "name": "lock-r02-g08-faceted-forge--scenarios-27b-r4",
+  "started": "2026-12-01T18:28:29+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g21.binary-gardens/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g21.binary-gardens/package-26",
+  "elapsed_seconds": 74.656,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:27:05+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g21-binary-gardens--package-26-r4.log",
+  "log_sha256": "f1e930229ef581102ec5a51ec802795b3b1c4459436829b08944c8b510cef2ae",
+  "name": "lock-r02-g21-binary-gardens--package-26-r4",
+  "started": "2026-12-01T19:25:51+00:00",
+  "timed_out": false
+}

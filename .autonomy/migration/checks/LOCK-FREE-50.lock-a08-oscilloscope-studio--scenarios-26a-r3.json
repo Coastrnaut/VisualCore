@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a08.oscilloscope-studio/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a08.oscilloscope-studio/scenarios-26a",
+  "elapsed_seconds": 322.642,
+  "exit_code": 0,
+  "finished": "2026-11-30T21:50:31+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a08-oscilloscope-studio--scenarios-26a-r3.log",
+  "log_sha256": "198326fb73ff8b021cd06eb0374974f02db11b9c90f262c242f197dd1b10ff26",
+  "name": "lock-a08-oscilloscope-studio--scenarios-26a-r3",
+  "started": "2026-11-30T21:45:09+00:00",
+  "timed_out": false
+}

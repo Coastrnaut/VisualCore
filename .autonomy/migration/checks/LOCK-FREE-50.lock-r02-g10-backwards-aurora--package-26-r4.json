@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g10.backwards-aurora/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g10.backwards-aurora/package-26",
+  "elapsed_seconds": 23.439,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:37:18+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g10-backwards-aurora--package-26-r4.log",
+  "log_sha256": "925d95e49d3bc12c41817d93b5bd5f293e13a2667bc02d96e3a7a3d69a3c6aa1",
+  "name": "lock-r02-g10-backwards-aurora--package-26-r4",
+  "started": "2026-12-01T18:36:55+00:00",
+  "timed_out": false
+}

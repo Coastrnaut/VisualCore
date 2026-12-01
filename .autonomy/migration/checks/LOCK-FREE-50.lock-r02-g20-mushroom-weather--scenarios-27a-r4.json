@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g20.mushroom-weather/scenarios-27a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g20.mushroom-weather/scenarios-27a",
+  "elapsed_seconds": 52.471,
+  "exit_code": 0,
+  "finished": "2026-12-01T19:21:44+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g20-mushroom-weather--scenarios-27a-r4.log",
+  "log_sha256": "01a6fa2745f51ac32c67b922c9421f0fa5c5590f042dfa4630aabdbe9dc4b00d",
+  "name": "lock-r02-g20-mushroom-weather--scenarios-27a-r4",
+  "started": "2026-12-01T19:20:52+00:00",
+  "timed_out": false
+}

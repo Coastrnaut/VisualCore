@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a02.fluid-art-playground/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a02.fluid-art-playground/scenarios-26a",
+  "elapsed_seconds": 322.066,
+  "exit_code": 0,
+  "finished": "2026-11-30T19:54:42+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a02-fluid-art-playground--scenarios-26a-r3.log",
+  "log_sha256": "160e31ca59269d955fd3e6f362f08e4552b0790bf53695b3f87f14f9ccd50d94",
+  "name": "lock-a02-fluid-art-playground--scenarios-26a-r3",
+  "started": "2026-11-30T19:49:20+00:00",
+  "timed_out": false
+}

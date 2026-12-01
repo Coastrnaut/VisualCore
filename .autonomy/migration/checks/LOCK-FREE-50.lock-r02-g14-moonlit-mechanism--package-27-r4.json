@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g14.moonlit-mechanism/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g14.moonlit-mechanism/package-27",
+  "elapsed_seconds": 36.885,
+  "exit_code": 0,
+  "finished": "2026-12-01T18:50:08+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g14-moonlit-mechanism--package-27-r4.log",
+  "log_sha256": "d94dfd9aaa74bd6ea2d56323531de13f52399b818581c248340b1cccd474b8c7",
+  "name": "lock-r02-g14-moonlit-mechanism--package-27-r4",
+  "started": "2026-12-01T18:49:31+00:00",
+  "timed_out": false
+}

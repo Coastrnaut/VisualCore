@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a04.particle-universe/host"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a04.particle-universe/host",
+  "elapsed_seconds": 0.083,
+  "exit_code": 0,
+  "finished": "2026-11-30T14:48:25+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a04-particle-universe--host-r2.log",
+  "log_sha256": "caf7c63d5efd1a07443c20aafe26bea1069bd9247f7a611efcc5bd88b07e94d7",
+  "name": "lock-a04-particle-universe--host-r2",
+  "started": "2026-11-30T14:48:25+00:00",
+  "timed_out": false
+}

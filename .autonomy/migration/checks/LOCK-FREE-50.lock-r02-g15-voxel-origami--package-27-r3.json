@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g15.voxel-origami/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g15.voxel-origami/package-27",
+  "elapsed_seconds": 77.354,
+  "exit_code": 0,
+  "finished": "2026-12-01T08:22:08+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g15-voxel-origami--package-27-r3.log",
+  "log_sha256": "58e20b27bd2312402f49e75421e7f2016224f8207799807b524732d24af7211e",
+  "name": "lock-r02-g15-voxel-origami--package-27-r3",
+  "started": "2026-12-01T08:20:51+00:00",
+  "timed_out": false
+}

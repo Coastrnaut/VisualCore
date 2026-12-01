@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a01.generative-art-studio/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a01.generative-art-studio/scenarios-26b",
+  "elapsed_seconds": 22.873,
+  "exit_code": 0,
+  "finished": "2026-12-01T16:42:17+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a01-generative-art-studio--scenarios-26b-r4.log",
+  "log_sha256": "179e5c72f31845e7888e06f94a2805fb3624bac085dd875040b11cf74867d55e",
+  "name": "lock-a01-generative-art-studio--scenarios-26b-r4",
+  "started": "2026-12-01T16:41:54+00:00",
+  "timed_out": false
+}

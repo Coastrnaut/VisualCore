@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a08.oscilloscope-studio/package-27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a08.oscilloscope-studio/package-27",
+  "elapsed_seconds": 11.755,
+  "exit_code": 0,
+  "finished": "2026-11-30T21:35:26+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a08-oscilloscope-studio--package-27-r3.log",
+  "log_sha256": "d676c25b6164437151870c1cabae5f5513e41abb8123b5e28979754b0c7982c7",
+  "name": "lock-a08-oscilloscope-studio--package-27-r3",
+  "started": "2026-11-30T21:35:14+00:00",
+  "timed_out": false
+}

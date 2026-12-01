@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "r02-g11.echo-cartographer/scenarios-27b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece r02-g11.echo-cartographer/scenarios-27b",
+  "elapsed_seconds": 230.614,
+  "exit_code": 0,
+  "finished": "2026-12-01T07:10:32+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-r02-g11-echo-cartographer--scenarios-27b-r3.log",
+  "log_sha256": "47cc81af8fef70c6f610ac8ad22137783cce56610aa9a3358566e9d5278b36a9",
+  "name": "lock-r02-g11-echo-cartographer--scenarios-27b-r3",
+  "started": "2026-12-01T07:06:41+00:00",
+  "timed_out": false
+}

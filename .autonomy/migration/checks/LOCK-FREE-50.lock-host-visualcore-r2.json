@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "host-visualcore"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece host-visualcore",
+  "elapsed_seconds": 37.099,
+  "exit_code": 0,
+  "finished": "2026-11-30T13:44:07+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-host-visualcore-r2.log",
+  "log_sha256": "a70d4e37255330b24698ce285bef387bd6785681d2c8fe329709e532088bd10f",
+  "name": "lock-host-visualcore-r2",
+  "started": "2026-11-30T13:43:30+00:00",
+  "timed_out": false
+}

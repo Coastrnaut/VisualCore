@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a12.tiny-worlds/scenarios-26a"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a12.tiny-worlds/scenarios-26a",
+  "elapsed_seconds": 323.164,
+  "exit_code": 0,
+  "finished": "2026-11-30T17:38:13+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a12-tiny-worlds--scenarios-26a-r2.log",
+  "log_sha256": "c84ed17566ca4fd398f3330e9b9cd16f68f4405a7b200ae3936643011609207e",
+  "name": "lock-a12-tiny-worlds--scenarios-26a-r2",
+  "started": "2026-11-30T17:32:50+00:00",
+  "timed_out": false
+}

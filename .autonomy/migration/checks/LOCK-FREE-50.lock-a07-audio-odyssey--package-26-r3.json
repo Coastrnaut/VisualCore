@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a07.audio-odyssey/package-26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a07.audio-odyssey/package-26",
+  "elapsed_seconds": 15.954,
+  "exit_code": 0,
+  "finished": "2026-11-30T21:16:35+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a07-audio-odyssey--package-26-r3.log",
+  "log_sha256": "2aff3e0330e586a65a27bcc925195abcaa8816db5a72cde330007ae308e33f6a",
+  "name": "lock-a07-audio-odyssey--package-26-r3",
+  "started": "2026-11-30T21:16:19+00:00",
+  "timed_out": false
+}

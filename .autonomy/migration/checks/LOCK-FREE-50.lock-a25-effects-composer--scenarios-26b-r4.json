@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a25.effects-composer/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a25.effects-composer/scenarios-26b",
+  "elapsed_seconds": 21.697,
+  "exit_code": 0,
+  "finished": "2026-12-01T17:41:17+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a25-effects-composer--scenarios-26b-r4.log",
+  "log_sha256": "44b7f43ccce1d5833587e00760aaf3aac12ab50d2bec8ca21316afe6abd7f896",
+  "name": "lock-a25-effects-composer--scenarios-26b-r4",
+  "started": "2026-12-01T17:40:55+00:00",
+  "timed_out": false
+}

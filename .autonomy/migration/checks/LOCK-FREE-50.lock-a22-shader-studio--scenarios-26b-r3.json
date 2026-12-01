@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--lock",
+    "free",
+    "--piece",
+    "a22.shader-studio/scenarios-26b"
+  ],
+  "command": "python3 scripts/verify_experiences.py --lock free --piece a22.shader-studio/scenarios-26b",
+  "elapsed_seconds": 219.159,
+  "exit_code": 0,
+  "finished": "2026-12-01T02:23:37+00:00",
+  "gate": "LOCK-FREE-50",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/LOCK-FREE-50.lock-a22-shader-studio--scenarios-26b-r3.log",
+  "log_sha256": "31dc8c3ebcedfd0d8f62000aa59b9808fe5c0a7bb5b96115020a3c02b0d10602",
+  "name": "lock-a22-shader-studio--scenarios-26b-r3",
+  "started": "2026-12-01T02:19:58+00:00",
+  "timed_out": false
+}
