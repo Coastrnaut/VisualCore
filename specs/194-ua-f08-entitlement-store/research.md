@@ -1,0 +1,60 @@
+# Research: UA-F08 — Premium entitlement and the single StoreKit 2 purchase
+
+## 0. Read-only audit (2026-12-01)
+
+- **Catalog tier**: `CatalogManifest` / `ExperienceDescriptor` carry `tier` (`.free`, `.premium`); `ShellModel` derives
+  `isPremium` and the tier text. 50 premium entries exist in `docs/catalog/experience-catalog.json`, none registered.
+- **Gate 1 today**: `Apps/VisualCore/App/AppModel.swift` `open(_:)` returns false for a premium descriptor and sets
+  `premiumNotice`; `RootView` shows the notice. `AppModel` builds `available` from registrations plus premium catalog
+  entries (line 254).
+- **Gate 2 site**: `Packages/VisualCoreRendering/Sources/VisualCoreExperienceHost/ExperienceSession.swift`
+  `open(_ request: ExperienceOpenRequest) async -> SessionOpenResult`; `ExperienceOpenRequest` (same folder) holds
+  `id`, `make`, `seed`, `snapshot`, `refusedSnapshotFails`, `budget`, `memoryPressureLimit`, `timeLimit`.
+  `SessionOpenResult` is declared in `ExperienceSession.swift`.
+- **Scenario runs**: `Packages/VisualCore/Sources/VisualCoreExperience/ScenarioRequest.swift` parses the
+  `VISUALCORE_AUTORUN*` environment; `Apps/VisualCore/App/Automation/ScenarioLaunch.swift` runs one scenario and now
+  builds only its own manifest (`targets(only:)`).
+- **Debug fixtures**: `Apps/VisualCore/App/DebugSupport/DebugLaunch.swift` parses debug launch arguments (`-vcFixture`,
+  `-vcCandidates`, `-openExperience`, …) and has a premium fixture id without a factory.
+- **Rendering package**: `Packages/VisualCoreRendering/Package.swift` declares the libraries `VisualCoreRendering`,
+  `VisualCoreEffects`, `VisualCoreUI`, `VisualCoreAudio`, `VisualCoreAutomation`, `VisualCoreExperienceHost` and their
+  test targets; `VisualCoreAutomation` is empty unless `DEBUG || VISUALCORE_AUTOMATION`.
+- **App project**: `project.yml` target `VisualCore` lists its package products; scheme `VisualCore` at line 362.
+- **Release scan**: `scripts/release_check.py` `app-release-symbols` runs `check_release_symbols.py --app <built>
+  --forbid *RELEASE_FORBIDDEN`; UA-F11 adds the compliance scans of the Release app.
+- **Playbook StoreKit lessons**: no synced application id in the `.storekit` file; the unit-test host never touches the
+  live store (`XCTestConfigurationFilePath`); UI tests not about buying use a fixed fake entitlement; never automate a
+  real purchase, Ask to Buy or sign-in; keep the product request off the launch path; StoreKit itself writes
+  `SKTransactionUpdatesLastChecked` into the app's defaults (allowed in the container inventory).
+
+## Decisions
+
+- **R1 — Module.** `VisualCoreStore` (new library and target in `Packages/VisualCoreRendering`, iOS, imports StoreKit):
+  `StoreClient` protocol (`products(ids:)`, `purchase(_:)`, `currentEntitlements()`, `updates()`, `sync()`),
+  `LiveStoreClient` (StoreKit 2), `FakeStoreClient` (scripted, for tests and fixtures), `PurchaseController`
+  (`@MainActor`, `@Observable`). Rationale: brief names; StoreKit is platform code, so it stays out of the pure package.
+- **R2 — Policy.** `EntitlementState` and `EntitlementPolicy` (pure) in `Packages/VisualCore/Sources/VisualCoreExperience`:
+  states unknown, free, premium(purchased|familyShared), purchasing, pending, cancelled, failed(reason), restored,
+  revoked; `reduce(transactions:)` over value types (`VerifiedTransaction`: productID, ownership, revocationDate,
+  verified) so it is host-testable without StoreKit.
+- **R3 — Gates.** Gate 1 in `AppModel.open`: premium + not entitled → paywall (replaces `premiumNotice`). Gate 2:
+  `ExperienceOpenRequest` gains `tier` and `entitled`; `ExperienceSession.open` refuses a premium request that is not
+  entitled with a new result case (`.refused(.notEntitled)`) before preparing anything.
+- **R4 — Lifecycle.** The app model owns one controller; `RootView`'s first appearance starts it after the first frame
+  (`Task`), reading current entitlements then iterating updates; cancelled in `deinit`. Every update recomputes from
+  the full current set.
+- **R5 — Fakes and fixtures.** `FakeStoreClient` is selected when `XCTestConfigurationFilePath` is set, when
+  `-uitestEntitlement free|premium|revoked` is passed, and in scenario runs (`VISUALCORE_AUTORUN_ENTITLEMENT`); all
+  three paths exist only under `DEBUG || VISUALCORE_AUTOMATION`. Purchase flows run in `SKTestSession` against
+  `Apps/VisualCore/Resources/Store.storekit` with cleared transactions.
+- **R6 — Configuration file.** `Apps/VisualCore/Resources/Store.storekit`: one non-consumable
+  `dev.visualcore.VisualCore.premium`, display price 1.99 USD, no subscription groups, no
+  `_applicationInternalID`; referenced by the scheme's run and test actions only (not shipped).
+- **R7 — Release checks.** `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `FakeStoreClient`,
+  `VISUALCORE_AUTORUN_ENTITLEMENT`; UA-F11's no-tracking scan already covers advertising/analytics; a new source scan
+  test refuses `UserDefaults`/file/keychain writes of entitlement keys in `VisualCoreStore` and the app.
+- **R8 — Paywall.** `PaywallView` (new, app shell) as a sheet; Settings gains a Restore Purchases row; copy from
+  `AppStrings`.
+- **R9 — Purchase scenarios.** Premium experiences' manifests gain `locked-without-entitlement` and
+  `opens-with-entitlement`; this feature adds them to the debug premium fixture and the scenario runner's entitlement
+  key; real premium experiences inherit them when they are registered (Rounds 3–4).
