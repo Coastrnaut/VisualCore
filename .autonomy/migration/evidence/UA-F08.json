@@ -1,0 +1,310 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Apps/VisualCore",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F08.documented-api-app.log",
+      "log_sha256": "644e8fd0727a64e78978774c659e64cb256e9742a5787abe88ad28be091f31bc",
+      "name": "documented-api-app",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/UA-F08.documented-api.log",
+      "log_sha256": "df420668c339d8f6475dd031f8ee5b6e243653aeca84d3906c8d1e6f94c37ab5",
+      "name": "documented-api",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-release-build app-release-symbols",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F08.release.log",
+      "log_sha256": "5364a00c7d9a703fc0d56bffc289fac4ecd0ad6510e62de23e332138462ff3d5",
+      "name": "release",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/UA-F08.script-tests.log",
+      "log_sha256": "f6e3f349c7a1046d105af0abf23e863a0b3e4e9ac82b7198c5709b1b7f9dd294",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/release_check.py --only app-ui-ios27-d",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:21:51+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.app-ui-launcher.log",
+      "log_sha256": "98e007fb6d02d6f2fb4a29019e32be6792c7b58e9a8ffc5eb2a68bda567815b3",
+      "name": "app-ui-launcher"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-i4",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:19:10+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.app-ui-paywall.log",
+      "log_sha256": "6b6c2faa2003aa84bb219a1d4674dbc27cfdf58f4e81ce3107d99f25da6c0eb2",
+      "name": "app-ui-paywall"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:53:10+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.app-unit-r2.log",
+      "log_sha256": "c8b40da66a2d1b019d91603af64e3d0480792281168c342dbfb8a96aabf280ed",
+      "name": "app-unit-r2"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:03:19+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.app-unit.log",
+      "log_sha256": "4df502990a0d07661bf2063735279a18c3e9d52ed10836b9a0d84277995082d8",
+      "name": "app-unit"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:45:40+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.baseline-app-unit.log",
+      "log_sha256": "11d21107294c890761362afe2183316b5fb96c48a7820bfcff0fcbe497528d24",
+      "name": "baseline-app-unit"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:44:17+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.baseline-host.log",
+      "log_sha256": "ef688853c850bd28671d0666c78bf8ba0e9b0f318aa2cc1a75ded9aa94acd8b9",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:51:16+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.baseline-scripts.log",
+      "log_sha256": "f238404ea1b7677137ac8466e7c4c60dcf53d64ef681794a8d1e49e801eeb05b",
+      "name": "baseline-scripts"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:49:08+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.docs-dossiers.log",
+      "log_sha256": "ec9b4c07db8941102d527e8464fb50b9bd2f651d40b7b85e819f5ad891d10e99",
+      "name": "docs-dossiers"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:49:08+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.docs.log",
+      "log_sha256": "aa41a4b6fbe2f405c13bd6e8d7115653bcda8c45835403ae6a7a432257a63ac4",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Apps/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:37:15+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.documented-api-app-r2.log",
+      "log_sha256": "f8b90816b5995d18eaefe3eb382ef3d27a3eb1345338ea921c4a70df4dec3de0",
+      "name": "documented-api-app-r2"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Harnesses/InteractiveDemo/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:36:52+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.documented-api-interactivedemo.log",
+      "log_sha256": "90cb6059e37541e3b3baf46a977c85cecfe50b99797e7559ede0214e770c435c",
+      "name": "documented-api-interactivedemo"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Harnesses/SecondConsumer/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:36:52+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.documented-api-secondconsumer.log",
+      "log_sha256": "5fec11ed73472ba391ccaec948c26b12063b5b627d66269e592c3e2d1dc1a911",
+      "name": "documented-api-secondconsumer"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Showcase/App",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:36:52+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.documented-api-showcase.log",
+      "log_sha256": "7e4ca2d5fb3c3cfa23bc337cfc02a2cbc1567f66bb0bcb05bf97bd39700c44d4",
+      "name": "documented-api-showcase"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesCreative --scheme ExperiencesCreative-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:34:39+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.experiences.log",
+      "log_sha256": "f6d4f040fb106fa6796a5965e2df8101e64916ee700e6dbf50cba56013956463",
+      "name": "experiences"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:51:48+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.host-entitlement.log",
+      "log_sha256": "8cb559f954f54a397d322bdda6876e08b711fb347230d6cdc5a5e55dfa60bd49",
+      "name": "host-entitlement"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:28:14+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.host-full.log",
+      "log_sha256": "7a26d58caa3e5516d517d3ffb98b22d278864a718f0938bdf080190a12b12b8a",
+      "name": "host-full"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name ua-f08-session-gate --only-testing VisualCoreExperienceHostTests/SessionEntitlementGateTests VisualCoreStoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:03:58+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.host-session-gate.log",
+      "log_sha256": "66085fc72189bae843572d65d9933c64fe69ec51f15a0b794ab671ea86f7c68e",
+      "name": "host-session-gate"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:36:19+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.public-api.log",
+      "log_sha256": "4d15f2d3985db7c3bfa1e95f0f68e21ec0dccb517fe9ec4be7952f5f127bab9c",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:35:19+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.reference-1.log",
+      "log_sha256": "84ffba88c95348c8f9f5c9b01ff6897cca816fd5ec897661330b1466582ea63b",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:36:03+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.reference-2.log",
+      "log_sha256": "50c21ef085015ad35ed2eb8bd76532bf4000bd41fda4c9c26e6a7aae4e3be38e",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-release-build app-no-tracking app-privacy-manifest",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:50:29+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.release-compliance.log",
+      "log_sha256": "0c1532ec850bc0e37dec3115c226a3bdac6dfefac7c52634e0320d36c2486a52",
+      "name": "release-compliance"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-release-build app-release-symbols",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:24:35+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.release-r2.log",
+      "log_sha256": "f9cba64864a8190018d6cf84ffc8c9176073431525245368b4c2c7f27e5d36c1",
+      "name": "release-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:27:32+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.rendering-26.log",
+      "log_sha256": "f536a55674b2ef34eb57ffee2dd116d1d9722c1d84b0c582904a74168b6dfcda",
+      "name": "rendering-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:27:30+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.rendering-27.log",
+      "log_sha256": "fba4b262f1523d1a2b426c6bf485b4853fbce94c5a30e153e88a8d8176ae5067",
+      "name": "rendering-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:48:45+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.script-tests-r2.log",
+      "log_sha256": "27c623b2fe8d0c608acd439c7c2a25664f2e36410ff0f246f7f759d5950fc99b",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 -m unittest discover -s scripts/tests -p test_store_config.py",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:03:52+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-config.log",
+      "log_sha256": "a93cb059a63e32646a9d40af9a5cc8c77a8732352ba5daac373c1e9f85ffa6dd",
+      "name": "store-config"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name ua-f08-store-26-r2 --only-testing VisualCoreStoreTests VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:15:05+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-package-26-r2.log",
+      "log_sha256": "6ae3f5f4db57de592c49a659eae0ee7922f0a3e3ae7d8254142996f7eabec95e",
+      "name": "store-package-26-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name ua-f08-store-26 --only-testing VisualCoreStoreTests VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:53:04+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-package-26.log",
+      "log_sha256": "0b0460a5b3cc8b19ec9653a434d6f3351622dab69f8cdb0cf7ea22d39e60520e",
+      "name": "store-package-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name ua-f08-store-27-r2 --only-testing VisualCoreStoreTests VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:22:00+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-package-27-r2.log",
+      "log_sha256": "78a21cc1ce6ef2406116d29685a33659b3452573cb6581815765af45234ebd39",
+      "name": "store-package-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name ua-f08-store-27 --only-testing VisualCoreStoreTests VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T22:53:06+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-package-27.log",
+      "log_sha256": "f290797e451b6f754568c23d91c56eb6fea07fcb5ba516a2a719de0a6f573ce2",
+      "name": "store-package-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PurchaseStoreTests VisualCoreTests/EntitlementGateTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:04:19+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-tests-r2.log",
+      "log_sha256": "09d0421dd1b158f1e315301c04ca93aa24aec8166c26268d8281c90b43a84c23",
+      "name": "store-tests-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PurchaseStoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:51:17+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-tests-r3.log",
+      "log_sha256": "9fdf947c605a9da19a774defaf66c10a73e2693696b22b960ee2690af1c9dd37",
+      "name": "store-tests-r3"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/PurchaseStoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-01T23:03:39+00:00",
+      "log": ".autonomy/logs/migration/UA-F08.store-tests.log",
+      "log_sha256": "2ce0be51d87a976ed8e1e50d3f0d48ea77f114db111386d252931efaad9c7d39",
+      "name": "store-tests"
+    }
+  ],
+  "revision": "1076f2453570beb859e1eff7c80cf37ee7d8ca2d",
+  "revision_number": 1,
+  "sealed": "2026-12-01T23:53:38+00:00"
+}
