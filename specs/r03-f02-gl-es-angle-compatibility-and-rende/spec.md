@@ -42,6 +42,32 @@ Canonical overrides:
     (27B52); simulator runtimes iOS 27.2 (24B8117) and iOS 26.5 (23F77).
   - The shader library (VisualCoreShaderSource) and its tests compile GLSL ES 3.00 sources on the simulators.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Does the requirement check become public framework API, or stay test code reading a tracked table? → A: Test code
+  in `VisualCoreRenderingTests` that reads the tracked JSON table; no public API (reuse disposition, FR-R03F02-012
+  expects no baseline change). Rejected: a public `RendererRequirementCheck` type, which no game needs at run time and
+  which would duplicate `floorFindings()`.
+- Q: Which existing API draws the probes? → A: `ResourceRegistry.makeRenderTarget(width:height:format:depth:label:)`
+  with `TextureFormat.rgba8` or `.rgba16f` and `depth: true`, `RenderState` presets (`opaque3D`, `additive`) through
+  `GLState.apply`, and a read-back of the target's pixels; the two-attachment probe uses GL calls through
+  `CVisualCoreGL` inside the test, because the framework has no multiple-render-target API yet (the emissive pass is
+  R03-F05's). Rejected: adding an MRT API here (out of the reuse scope).
+- Q: Where do the probe frames go, given that a simulator test cannot write tracked files? → A: Each frame is attached
+  to the test result (`XCTAttachment`, kept in the run's result bundle) and its SHA-256, size and runtime are printed as
+  one `PROBE <family> <runtime> <width>x<height> sha256=<hex>` line in the run-check log; the audit document copies
+  those lines. Rejected: writing PNG files into the repository from the simulator.
+- Q: Where does the pin check run, given that Xcode and the simulator runtimes exist only on this Mac? → A: Locally, as
+  gate evidence (`scripts/check_renderer_pins.py`, reading `docs/architecture/renderer-pins-round3.json`); its unit
+  test uses fixture values, so CI checks the logic and not the machine. Rejected: a CI step, which would fail on a
+  runner without the same Xcode.
+- Q: Which families need several draw buffers? → A: The families whose catalog `design` text names emission, glow or
+  bloom (decided per game from the catalog, recorded in the table's `games` field) need at least 2 draw buffers and a
+  half-float target; every family needs a depth target, additive blending, fragment high precision with at least 23
+  bits and a texture size of at least 2048. Rejected: requiring 4 draw buffers, which no Round 3 design names.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each Round 3 family knows its GPU features are offered (Priority: P1)
