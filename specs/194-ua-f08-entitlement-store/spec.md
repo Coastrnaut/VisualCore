@@ -215,6 +215,7 @@ patterns, at the default and the largest text size.
 - **Several updates at once (restore plus family share):** the state is computed from the full current set, never
   from the last event alone.
 - **Newer app version adds premium experiences:** they unlock for existing owners without another purchase.
+- **Repeated taps on Buy:** while a purchase or restore is in progress, Buy and Restore are disabled, so one tap starts at most one purchase.
 - **Unit-test host and UI tests:** the unit-test host never touches the live store; UI tests not about buying use the
   fixture; no test makes a real purchase or asks for an account.
 
@@ -232,7 +233,8 @@ patterns, at the default and the largest text size.
 - **FR-U08-004**: The purchase controller MUST sit behind a store protocol with a live and a fake implementation; the
   app hosting unit tests MUST use the fake store.
 - **FR-U08-005**: No unlock flag MUST be stored anywhere (defaults, file, keychain); a source scan and a container
-  inventory MUST prove it.
+  inventory MUST prove it (the store framework's own `SKTransactionUpdatesLastChecked` defaults key is allowed and
+  named in the inventory's allowance).
 - **FR-U08-006**: The launcher MUST refuse to open a premium experience without entitlement and show the paywall.
 - **FR-U08-007**: The session MUST refuse to activate a premium experience without entitlement, whatever path asked
   for it (tile, restored route, argument).
