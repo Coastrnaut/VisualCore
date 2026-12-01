@@ -73,3 +73,8 @@ record with `--reverify`. Every earlier evidence revision is kept.
 Only a stale ImplementationLock-100 fails `validate` and refuses the device gates. A stale partial lock
 (LOCK-FREE-50, LOCK-PREMIUM-50) is printed as `NOTICE:`, because the features between the partial locks must change
 `Apps` and `Packages` and ImplementationLock-100 runs every experience again (UA-F08, 2026-12-01).
+
+The raw runs under `.autonomy/verify/` are gitignored, so they exist only on the machine that ran the lock. When
+`validate` re-checks a recorded lock in another checkout (CI), it skips such evidence when it is absent; tracked
+evidence (the summaries under `docs/verification/`) and every file that is present are still hashed. `record` checks
+all evidence.

@@ -415,14 +415,17 @@ def lock_manifest_of(root: Path, gid: str) -> tuple[str, dict]:
     return rel, lock_module().read(root / rel)
 
 
-def lock_problems(root: Path, gid: str, revision: str, check_stale: bool = True) -> tuple[str, list[str]]:
+def lock_problems(root: Path, gid: str, revision: str, check_stale: bool = True,
+                  local_may_be_absent: bool = False) -> tuple[str, list[str]]:
     """Why the lock manifest of `gid` does not hold at the sealed `revision` (T-U12-011): the validator's problems
-    plus a commit that is not the sealed revision. An unreadable manifest is one problem."""
+    plus a commit that is not the sealed revision. An unreadable manifest is one problem. `local_may_be_absent` is for
+    the re-check of a recorded lock in a checkout without the lock's raw runs (CI): gitignored evidence that is absent
+    there is skipped, everything present is still checked."""
     try:
         rel, manifest = lock_manifest_of(root, gid)
     except ValueError as error:
         return lock_module().MANIFEST_PATHS[gid], [str(error)]
-    problems = list(lock_module().validate(manifest, root, gid))
+    problems = list(lock_module().validate(manifest, root, gid, local_may_be_absent=local_may_be_absent))
     commit = manifest.get("commit") if isinstance(manifest, dict) else None
     # The lock covers its commit's app source; later commits that change only documents, ledgers or evidence keep it
     # (LOCK-FREE-50, 2026-12-01). So the commit must be the sealed revision or one of its ancestors, and the app source
@@ -759,7 +762,7 @@ def validate(root: Path) -> list[str]:
         revisions = [a["revision"] for a in g["attempts"] if a.get("result") == "pass" and "revision" in a]
         if not revisions:
             continue  # reported above as pass without recorded evidence
-        _, invalid = lock_problems(root, g["id"], revisions[-1], check_stale=False)
+        _, invalid = lock_problems(root, g["id"], revisions[-1], check_stale=False, local_may_be_absent=True)
         problems += [f"{g['id']}: lock manifest no longer validates: {p}" for p in invalid]
         if g["id"] != LOCK:
             continue  # a partial lock's staleness is a notice (see `lock_notices`), not a problem

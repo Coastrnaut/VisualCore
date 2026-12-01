@@ -77,3 +77,7 @@
 - **N4 — Source file names in the Release binary (2026-12-01).** The first Release scan found `FakeStoreClient` in the
   app: the Release binary's debug map keeps the name of every compiled source file, including
   `FakeStoreClient.swift`, whose code is compiled out. The file is now `ScriptedStore.swift`; the type keeps its name.
+- **N5 — Lock evidence on CI (2026-12-01).** CI's steering check failed on the LOCK-FREE-50 record: the manifest names
+  1,000 raw records under the gitignored `.autonomy/verify/`, which exist only on the machine that ran the lock. The
+  re-check of a recorded lock now skips that evidence when it is absent (`local_may_be_absent`); the 100 tracked
+  summaries and every present file are still hashed, and `record` checks all of it.

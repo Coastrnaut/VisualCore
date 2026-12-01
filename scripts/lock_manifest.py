@@ -166,11 +166,19 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _evidence(ident: str, evidence: list, root: Path) -> list[str]:
+#: The raw verification runs (records, frames, run state): gitignored, so present only on the machine that ran the
+#: lock; their tracked summaries under docs/verification carry the results to every checkout (UA-F09, UA-F12).
+LOCAL_EVIDENCE = ".autonomy/verify/"
+
+
+def _evidence(ident: str, evidence: list, root: Path, local_may_be_absent: bool = False) -> list[str]:
     problems = []
     for item in evidence if isinstance(evidence, list) else [evidence]:
         rel = item.get("path") if isinstance(item, dict) else item
         path = root / str(rel)
+        if (local_may_be_absent and isinstance(rel, str) and rel.startswith(LOCAL_EVIDENCE)
+                and ".." not in Path(rel).parts and not path.exists()):
+            continue  # a checkout without the lock's raw runs (CI) checks only the tracked evidence
         if not isinstance(rel, str) or Path(rel).is_absolute() or ".." in Path(rel).parts or not path.is_file():
             problems.append(f"{ident}: evidence {rel} missing")
         elif _sha256(path) != item.get("sha256"):
@@ -189,7 +197,8 @@ def _purchase(ident: str, purchase, versions: list[str]) -> list[str]:
     return problems
 
 
-def _entry(index: int, entry, scope: dict, versions: list[str], root: Path, seen: set) -> list[str]:
+def _entry(index: int, entry, scope: dict, versions: list[str], root: Path, seen: set,
+           local_may_be_absent: bool = False) -> list[str]:
     if not isinstance(entry, dict):
         return [f"manifest field experiences[{index}] missing"]
     missing = [f"manifest field experiences[{index}].{f} missing" for f in ENTRY_FIELDS if f not in entry]
@@ -209,7 +218,7 @@ def _entry(index: int, entry, scope: dict, versions: list[str], root: Path, seen
         if result != "pass":
             problems.append(f"{ident}: {version} {result}")
     problems += [f"{ident}: {version} unexpected" for version in results if version not in versions]
-    problems += _evidence(ident, entry["evidence"], root)
+    problems += _evidence(ident, entry["evidence"], root, local_may_be_absent)
     if entry["tier"] == "premium" or scope.get(ident, {}).get("tier") == "premium":
         problems += _purchase(ident, entry.get("purchase"), versions)
     for item in entry["pending_hardware"] if isinstance(entry["pending_hardware"], list) else []:
@@ -221,11 +230,13 @@ def _entry(index: int, entry, scope: dict, versions: list[str], root: Path, seen
     return problems
 
 
-def validate(manifest: dict, root: Path, gate: str | None = None, scope: dict | None = None) -> list[str]:
+def validate(manifest: dict, root: Path, gate: str | None = None, scope: dict | None = None,
+             local_may_be_absent: bool = False) -> list[str]:
     """The problems of a lock manifest, [] when it is valid (FR-U12-009, FR-U12-010, FR-U12-011, FR-U12-014,
     FR-U12-022). A missing field or unknown schema is refused alone, never partly read. scope defaults to the launch
     scope of root/docs/catalog/experience-catalog.json; gate, when given, must be the manifest's gate. The ledger tool
-    adds the sealed-revision check."""
+    adds the sealed-revision check. local_may_be_absent (the re-check of a recorded lock in another checkout, such as
+    CI) skips evidence under LOCAL_EVIDENCE that does not exist there; evidence that exists is still hashed."""
     if not isinstance(manifest, dict):
         return [f"manifest field {f} missing" for f in FIELDS]
     if "schema" in manifest and manifest["schema"] != SCHEMA:
@@ -264,7 +275,7 @@ def validate(manifest: dict, root: Path, gate: str | None = None, scope: dict | 
                 problems.append(f"expected {want} experiences, found {have} with tier {tier}")
     seen: set = set()
     for index, entry in enumerate(entries):
-        problems += _entry(index, entry, scope, versions, root, seen)
+        problems += _entry(index, entry, scope, versions, root, seen, local_may_be_absent)
     for piece in manifest["pieces"] if isinstance(manifest["pieces"], list) else []:
         if isinstance(piece, dict) and piece.get("exit_code") != 0:
             problems.append(f"piece {piece.get('name')} exit code {piece.get('exit_code')}")

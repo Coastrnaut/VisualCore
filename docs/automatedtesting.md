@@ -152,6 +152,8 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
 - **A forbidden name must not be a file name either.** The Release scan found `FakeStoreClient` in the binary
   although the type compiles only in debug builds. The debug map keeps every source file's name, so the file is
   `ScriptedStore.swift`.
+- **CI has no raw lock runs.** `.autonomy/verify/` is gitignored, so CI's re-check of LOCK-FREE-50 found 1,000
+  evidence files missing. The re-check now skips absent files there and still hashes the tracked summaries.
 - **A stale partial lock is a notice.** The first `Packages` change after LOCK-FREE-50 made `validate` fail. Only a
   stale ImplementationLock-100 fails it now; LOCK-FREE-50 and LOCK-PREMIUM-50 print `NOTICE: … stale`.
 

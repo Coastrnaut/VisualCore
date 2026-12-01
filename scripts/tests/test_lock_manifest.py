@@ -210,6 +210,27 @@ class ValidateTests(unittest.TestCase):
         (self.root / "evidence" / "F01.json").unlink()
         self.assertProblem(self.problems(manifest), "f01.free-1: evidence evidence/F01.json missing")
 
+    def test_absent_local_evidence_is_skipped_only_on_a_recheck(self):
+        # The raw runs under .autonomy/verify are gitignored: a checkout without them (CI) skips what is absent, but
+        # `record` (the default) and any evidence that exists are still checked (UA-F08, 2026-12-01).
+        manifest = make_manifest(self.root, "free")
+        local = self.root / ".autonomy" / "verify" / "run" / "F01.record.json"
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_text("record\n", encoding="utf-8")
+        entry = manifest["experiences"][0]
+        entry["evidence"].append({"path": ".autonomy/verify/run/F01.record.json",
+                                  "sha256": hashlib.sha256(b"record\n").hexdigest()})
+        self.assertEqual(lm.validate(manifest, self.root, local_may_be_absent=True), [])
+        local.write_text("edited\n", encoding="utf-8")
+        self.assertProblem(lm.validate(manifest, self.root, local_may_be_absent=True),
+                           "f01.free-1: evidence .autonomy/verify/run/F01.record.json changed")
+        local.unlink()
+        self.assertEqual(lm.validate(manifest, self.root, local_may_be_absent=True), [])
+        self.assertProblem(self.problems(manifest), "f01.free-1: evidence .autonomy/verify/run/F01.record.json missing")
+        (self.root / "evidence" / "F01.json").unlink()
+        self.assertProblem(lm.validate(manifest, self.root, local_may_be_absent=True),
+                           "f01.free-1: evidence evidence/F01.json missing")
+
     def test_evidence_changed(self):
         manifest = make_manifest(self.root, "free")
         (self.root / "evidence" / "F02.json").write_text("edited\n", encoding="utf-8")

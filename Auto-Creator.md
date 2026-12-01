@@ -5508,7 +5508,9 @@ a new manifest, and seals and records with `--reverify`; earlier evidence revisi
 
 As amended by UA-F08: `validate` fails only on a stale ImplementationLock-100. A stale partial lock (LOCK-FREE-50,
 LOCK-PREMIUM-50) is printed as a notice, because the features between the partial locks must change `Apps` and
-`Packages`, and ImplementationLock-100 runs all 100 experiences again from `prepare`.
+`Packages`, and ImplementationLock-100 runs all 100 experiences again from `prepare`. The re-check of a recorded lock in a
+checkout without the lock's raw runs (CI) skips the absent gitignored records under `.autonomy/verify/`; the tracked
+summaries and every present file are still hashed, and `record` checks all evidence.
 
 ### 22.6 Pending hardware verification
 
