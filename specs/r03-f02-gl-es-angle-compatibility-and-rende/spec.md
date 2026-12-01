@@ -27,7 +27,7 @@ Canonical overrides:
   after ImplementationLock-100. **Owner-only:** none.
 - **Consumers named by the source:** Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color
   Alchemy Spires; the audit covers all 25 Round 3 games, grouped by their four families (Wave mathematics 12, Chromatic
-  logic 8, Temporal puzzles 3, Crystal solids 3; source: `docs/catalog/experience-catalog.json`, field `family`).
+  logic 7, Temporal puzzles 3, Crystal solids 3; source: `docs/catalog/experience-catalog.json`, field `family`).
 - **What exists today (read-only audit of 2026-12-01, names verified):**
   - `RenderCapabilities` (VisualCoreRendering) reports the GL, GLSL, renderer, vendor and EGL strings, extensions, the
     maximum texture, viewport and renderbuffer sizes, fragment high and medium float precision and, since R02-F02, the
