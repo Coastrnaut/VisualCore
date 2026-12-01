@@ -112,6 +112,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
 
 ### The lock run (UA-F12, 2026-11-30)
 
+- **A slow launch is the app's until proven otherwise** (LOCK-FREE-50, 2026-12-01). Every interface test spent about
+  55 s in "Setting up automation session" on both runtimes, and a restart of the Mac did not change it. A `sample` of
+  the app during launch showed the main thread inside `ExperienceRegistry.all`, building all 50 scenario manifests
+  (with generated levels) before the first frame. The manifest is now built lazily on first read (only a scenario
+  run reads it): setup fell to 2.7 s and a persistence test from 132 s to 28 s. Release builds never contained the
+  manifests. The shell chunks a and b again take about 290 s, so their temporary method split was undone.
+
 - **Measure a piece before trusting its limit.** One runtime's whole Starlight Surveyors scenario set took 590 s with
   a cold app build (timed out) and 538.8 s warm. The lock now builds the app once (`app-build`, 77 s) and runs each
   runtime's set in two halves (342 s and 231 s at most), so every piece keeps a margin under 540 s.

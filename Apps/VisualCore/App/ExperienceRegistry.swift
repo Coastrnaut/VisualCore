@@ -2,6 +2,7 @@
 // experiences the app can open: for each an id and a factory. It is empty in this feature, because no experience
 // is integrated yet; an integration adds its line here and nowhere else.
 import AudioOdysseyExperience
+import Foundation
 import FluidArtPlaygroundExperience
 import FractalExplorerExperience
 import GenerativeArtStudioExperience
@@ -116,8 +117,20 @@ struct ExperienceRegistration: Sendable {
     var openingSeed: UInt64?
     #if DEBUG || VISUALCORE_AUTOMATION
     /// The scenarios the verification runner plays for this experience (feature 195); nil when it has none yet,
-    /// so that it cannot be verified.
-    var scenarioManifest: ScenarioManifest?
+    /// so that it cannot be verified. Built on first read and kept (LOCK-FREE-50, 2026-12-01): building all 50
+    /// manifests, with their generated levels, inside `ExperienceRegistry.all` held every app launch for about 55 s
+    /// before the first frame; only a scenario run reads a manifest.
+    var scenarioManifest: ScenarioManifest? {
+        get { manifestSource?.value }
+        set { manifestSource = LazyScenarioManifest(value: newValue) }
+    }
+
+    /// Registers the experience's scenario manifest, built by `make` only when it is first read.
+    mutating func setScenarioManifest(_ make: @escaping @Sendable () -> ScenarioManifest?) {
+        manifestSource = LazyScenarioManifest(make: make)
+    }
+
+    private var manifestSource: LazyScenarioManifest?
     #endif
 
     /// Registers the experience `id` whose state is the core `core`. `examples` holds one stored snapshot of
@@ -130,6 +143,32 @@ struct ExperienceRegistration: Sendable {
         migrationProblems = { await SnapshotMigrationCheck.problems(for: core, id: id, examples: examples) }
     }
 }
+
+#if DEBUG || VISUALCORE_AUTOMATION
+/// A scenario manifest built once, on first read, by its maker (thread-safe; the maker runs at most once).
+final class LazyScenarioManifest: @unchecked Sendable {
+    private let lock = NSLock()
+    private var make: (@Sendable () -> ScenarioManifest?)?
+    private var built: ScenarioManifest?
+
+    /// A manifest that `make` builds when it is first read.
+    init(make: @escaping @Sendable () -> ScenarioManifest?) { self.make = make }
+
+    /// A manifest that is already built (or none).
+    init(value: ScenarioManifest?) { built = value }
+
+    /// The manifest, built on the first call.
+    var value: ScenarioManifest? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let make {
+            built = make()
+            self.make = nil
+        }
+        return built
+    }
+}
+#endif
 
 /// The explicit list of registered experiences.
 enum ExperienceRegistry {
@@ -178,7 +217,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = StarlightSurveyorsExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { StarlightSurveyorsExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -201,7 +240,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = CrystalQuarryExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { CrystalQuarryExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -224,7 +263,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ErosionPainterExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { ErosionPainterExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -247,7 +286,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MyceliumArchitectExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { MyceliumArchitectExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -269,7 +308,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = BinaryGardensExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { BinaryGardensExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -292,7 +331,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MushroomWeatherExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { MushroomWeatherExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -315,7 +354,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MicroscopicAuroraExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { MicroscopicAuroraExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -338,7 +377,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ApsidesWorkshopExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { ApsidesWorkshopExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -361,7 +400,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = CelestialEclipseLabExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { CelestialEclipseLabExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -384,7 +423,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = StarlitCartoucheExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { StarlitCartoucheExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -406,7 +445,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = VoxelOrigamiExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { VoxelOrigamiExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -428,7 +467,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MoonlitMechanismExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { MoonlitMechanismExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -450,7 +489,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AcousticConstellatorExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { AcousticConstellatorExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -472,7 +511,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = HarmonicBridgesExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { HarmonicBridgesExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -494,7 +533,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = EchoCartographerExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { EchoCartographerExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -516,7 +555,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = BackwardsAuroraExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { BackwardsAuroraExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -538,7 +577,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = NocturneGardenExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { NocturneGardenExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -560,7 +599,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = FacetedForgeExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { FacetedForgeExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -582,7 +621,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AmethystEscapeExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { AmethystEscapeExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -604,7 +643,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ChronoConstellatorExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { ChronoConstellatorExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -626,7 +665,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ColorfallCanyonsExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { ColorfallCanyonsExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -648,7 +687,7 @@ enum ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = HueCompassExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { HueCompassExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -664,7 +703,7 @@ enum ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = GenerativeArtCore.manifest(for: id)
+        registration.setScenarioManifest { GenerativeArtCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -680,7 +719,7 @@ extension ExperienceRegistry {
                                            reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = FluidArtCore.manifest(for: id)
+        registration.setScenarioManifest { FluidArtCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -696,7 +735,7 @@ extension ExperienceRegistry {
                                           reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = FractalCore.manifest(for: id)
+        registration.setScenarioManifest { FractalCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -713,7 +752,7 @@ extension ExperienceRegistry {
                                            reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ParticleCore.manifest(for: id)
+        registration.setScenarioManifest { ParticleCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -730,7 +769,7 @@ extension ExperienceRegistry {
                                                    reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = GeometryCore.manifest(for: id)
+        registration.setScenarioManifest { GeometryCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -747,7 +786,7 @@ extension ExperienceRegistry {
                                                      reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MusicLabCore.manifest(for: id)
+        registration.setScenarioManifest { MusicLabCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -764,7 +803,7 @@ extension ExperienceRegistry {
                                                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = OdysseyCore.manifest(for: id)
+        registration.setScenarioManifest { OdysseyCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -781,7 +820,7 @@ extension ExperienceRegistry {
                                                      reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ScopeCore.manifest(for: id)
+        registration.setScenarioManifest { ScopeCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -800,7 +839,7 @@ extension ExperienceRegistry {
                                                   reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AquariumCore.manifest(for: id)
+        registration.setScenarioManifest { AquariumCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -820,7 +859,7 @@ extension ExperienceRegistry {
                                              reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ArcadeCore.manifest(for: id)
+        registration.setScenarioManifest { ArcadeCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -841,7 +880,7 @@ extension ExperienceRegistry {
                                                     reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = PlaygroundCore.manifest(for: id)
+        registration.setScenarioManifest { PlaygroundCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -859,7 +898,7 @@ extension ExperienceRegistry {
                                              reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = WorldsCore.manifest(for: id)
+        registration.setScenarioManifest { WorldsCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -875,7 +914,7 @@ extension ExperienceRegistry {
                                             reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MazeCore.manifest(for: id)
+        registration.setScenarioManifest { MazeCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -895,7 +934,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = SolarCore.manifest(for: id)
+        registration.setScenarioManifest { SolarCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -915,7 +954,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = MoleculeCore.manifest(for: id)
+        registration.setScenarioManifest { MoleculeCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -931,7 +970,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = SimulationCore.manifest(for: id)
+        registration.setScenarioManifest { SimulationCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -949,7 +988,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AnatomyCore.manifest(for: id)
+        registration.setScenarioManifest { AnatomyCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -967,7 +1006,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AmbientCore.manifest(for: id)
+        registration.setScenarioManifest { AmbientCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -985,7 +1024,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = WallpaperCore.manifest(for: id)
+        registration.setScenarioManifest { WallpaperCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1002,7 +1041,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = GardenCore.manifest(for: id)
+        registration.setScenarioManifest { GardenCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1019,7 +1058,7 @@ extension ExperienceRegistry {
                 reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = SkyCore.manifest(for: id)
+        registration.setScenarioManifest { SkyCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1032,7 +1071,7 @@ extension ExperienceRegistry {
             ShaderStudioExperience.make(id: id, storage: launch.storage)
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = StudioCore.manifest(for: id)
+        registration.setScenarioManifest { StudioCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1045,7 +1084,7 @@ extension ExperienceRegistry {
             VisualProgrammingLabExperience.make(id: id, storage: launch.storage)
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = LabCore.manifest(for: id)
+        registration.setScenarioManifest { LabCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1058,7 +1097,7 @@ extension ExperienceRegistry {
             GraphicsBenchmarkLabExperience.make(id: id, storage: launch.storage)
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = BenchCore.manifest(for: id)
+        registration.setScenarioManifest { BenchCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1071,7 +1110,7 @@ extension ExperienceRegistry {
             EffectsComposerExperience.make(id: id, storage: launch.storage)
         }
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = ComposerCore.manifest(for: id)
+        registration.setScenarioManifest { ComposerCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1093,7 +1132,7 @@ extension ExperienceRegistry {
         // Seed 0 opens certified level 1 with only level 1 open (feature 309; the stable seed opened level 79).
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = AuroraLoomExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { AuroraLoomExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1115,7 +1154,7 @@ extension ExperienceRegistry {
         // Seed 0 opens certified level 1 (feature 309; the stable seed opened level 35).
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = LissajousLabyrinthExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { LissajousLabyrinthExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
@@ -1137,7 +1176,7 @@ extension ExperienceRegistry {
         // Seed 0 opens certified level 1, as for the other round-two puzzles.
         registration.openingSeed = 0
         #if DEBUG || VISUALCORE_AUTOMATION
-        registration.scenarioManifest = WaveKnotKeeperExperienceCore.manifest(for: id)
+        registration.setScenarioManifest { WaveKnotKeeperExperienceCore.manifest(for: id) }
         #endif
         return registration
     }
