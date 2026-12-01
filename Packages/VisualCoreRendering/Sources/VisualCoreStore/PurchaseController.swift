@@ -35,8 +35,8 @@ public final class PurchaseController {
         listener.cancel()
     }
 
-    /// Starts the single listener task (idempotent): it subscribes to updates, reads the current entitlements and the
-    /// price, then recomputes the state from the current entitlements after every update. Call it after the first
+    /// Starts the single listener task (idempotent): it subscribes to updates, reads the price on its own and the
+    /// current entitlements, then recomputes the state from the current entitlements after every update. Call it after the first
     /// frame so store lookups never block the launcher (FR-U08-014).
     public func start() {
         guard !started else { return }
@@ -45,11 +45,14 @@ public final class PurchaseController {
         listener.set(Task { [weak self] in
             // Subscribe first so an update that arrives during the reads is not lost.
             let updates = client.updates()
+            // The price is read on its own, so that a slow entitlement read never hides it and a slow price lookup
+            // never holds back the state.
+            let priceTask = Task { [weak self] in
+                if let price = try? await client.displayPrice() { self?.price = price }
+            }
+            defer { priceTask.cancel() }
             let current = await client.currentEntitlements()
             self?.apply(current)
-            if let price = try? await client.displayPrice() {
-                self?.price = price
-            }
             for await _ in updates {
                 guard let self else { return }
                 await self.refreshFromUpdate()

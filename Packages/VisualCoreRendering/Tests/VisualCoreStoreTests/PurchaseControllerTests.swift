@@ -172,8 +172,8 @@ final class PurchaseControllerTests: XCTestCase {
         fake.holdsReads = true
         let controller = PurchaseController(client: fake)
         controller.start()
-        try? await Task.sleep(for: .milliseconds(100))
+        let priced = await eventually { controller.price != nil }
+        XCTAssertTrue(priced, "held entitlement reads do not hide the price")
         XCTAssertEqual(controller.state, .unknown)
-        XCTAssertNil(controller.price)
     }
 }

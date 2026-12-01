@@ -40,7 +40,8 @@ final class PaywallUITests: XCTestCase {
         waitFor(element(app, "vc.route.catalog"), file: file, line: line)
         waitFor(tile(app).firstMatch, timeout: VC.wait, file: file, line: line)
         let premium = firstTile(app, tier: "Premium")
-        for _ in 0..<5 where !premium.exists { scrollCatalog(app) }
+        // At the largest text size the tiles are tall: up to 12 scrolls reach the premium tile.
+        for _ in 0..<12 where !premium.exists { scrollCatalog(app) }
         revealAndTap(app, premium, file: file, line: line)
     }
 

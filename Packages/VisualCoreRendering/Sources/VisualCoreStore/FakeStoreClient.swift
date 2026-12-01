@@ -79,8 +79,8 @@ public final class FakeStoreClient: StoreClient, @unchecked Sendable {
         set { lock.withLock { storedAvailable = newValue } }
     }
 
-    /// `true` makes ``displayPrice()`` and ``currentEntitlements()`` never answer until the calling task is cancelled
-    /// (the `hold` fixture: the state stays unknown at start).
+    /// `true` makes ``currentEntitlements()`` never answer until the calling task is cancelled (the `hold` fixture:
+    /// the state stays unknown at start). The price is still answered, so a purchase can be started.
     public var holdsReads: Bool {
         get { lock.withLock { storedHoldsReads } }
         set { lock.withLock { storedHoldsReads = newValue } }
@@ -123,7 +123,7 @@ public final class FakeStoreClient: StoreClient, @unchecked Sendable {
     public func displayPrice() async throws -> String {
         let (holds, isAvailable, price) = lock.withLock { () -> (Bool, Bool, String) in
             storedCallCount += 1
-            return (storedHoldsReads, storedAvailable, storedPrice)
+            return (false, storedAvailable, storedPrice)
         }
         if holds {
             try await Self.suspendUntilCancelled()

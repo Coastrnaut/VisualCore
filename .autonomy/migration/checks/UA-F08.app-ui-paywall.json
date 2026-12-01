@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-ui-ios27-i4"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-i4",
+  "elapsed_seconds": 258.22,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:19:10+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.app-ui-paywall.log",
+  "log_sha256": "6b6c2faa2003aa84bb219a1d4674dbc27cfdf58f4e81ce3107d99f25da6c0eb2",
+  "name": "app-ui-paywall",
+  "started": "2026-12-01T23:14:52+00:00",
+  "timed_out": false
+}

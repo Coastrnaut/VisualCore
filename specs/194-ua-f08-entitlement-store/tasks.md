@@ -83,7 +83,7 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 6: User Story 4 — Nothing can unlock premium except the store (P2)
 
-- [ ] T-U08-014 [P] [US4] `scripts/tests/test_store_config.py` gains the source scan (agent D): no `UserDefaults`,
+- [X] T-U08-014 [P] [US4] `scripts/tests/test_store_config.py` gains the source scan (agent D): no `UserDefaults`, — Verified 2026-12-01: UnlockFlagScanTests (no unlock write in VisualCoreStore or Apps/VisualCore/App, 0 findings) and PurchaseStoreTests defaults check; UA-F08.store-config exit=0; inventory rule waits for an observed key (research N3)
   file or keychain write of an entitlement key in `Packages/VisualCoreRendering/Sources/VisualCoreStore` and
   `Apps/VisualCore/App`; the app container inventory allowance names `SKTransactionUpdatesLastChecked`.
 - [ ] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `uitestPurchaseOutcome`,
@@ -92,14 +92,14 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 ## Phase 7: User Story 5 — The paywall tells the truth (P2)
 
-- [ ] T-U08-016 [P] [US5] `Apps/VisualCore/App/PaywallView.swift`, the Settings Restore row, `AppStrings.swift` copy
+- [X] T-U08-016 [P] [US5] `Apps/VisualCore/App/PaywallView.swift`, the Settings Restore row, `AppStrings.swift` copy — Verified 2026-12-01: PaywallView, RestorePurchasesRow, 22 AppStrings keys and catalog entries (premium notice removed); UA-F08.app-ui-paywall exit=0
   (agent C): one-time purchase, current and future premium experiences, the store's price, Buy, Restore, Close; every
   state's presentation with labels and identifiers; no timer, no pre-selected option, no external link.
-- [ ] T-U08-017 [US5] Fixtures: `DebugLaunch.swift` parses `-uitestEntitlement free|premium|revoked` and
+- [X] T-U08-017 [US5] Fixtures: `DebugLaunch.swift` parses `-uitestEntitlement free|premium|revoked` and — Verified 2026-12-01: EntitlementFixture (-uitestEntitlement, -uitestPurchaseOutcome, VISUALCORE_AUTORUN_ENTITLEMENT), premium fixture factory, purchase scenarios in ScenarioLaunch; EntitlementFixtureTests 5 and ScenarioLaunchTests pass (166/166)
   `-uitestPurchaseOutcome success|pending|cancel|fail|restore|hold` and selects the fake; `ScenarioRequest.swift` and
   `ScenarioLaunch.swift` read `VISUALCORE_AUTORUN_ENTITLEMENT`; the debug premium fixture's manifest gains
   `locked-without-entitlement` and `opens-with-entitlement` (lead, DEBUG/automation only).
-- [ ] T-U08-018 [US5] Tests first in `Apps/VisualCore/Tests/UI/PaywallUITests.swift` (agent C): the paywall on a premium
+- [X] T-U08-018 [US5] Tests first in `Apps/VisualCore/Tests/UI/PaywallUITests.swift` (agent C): the paywall on a premium — Verified 2026-12-01: PaywallUITests 15 pass (all 9 states, largest text) in chunk i4; UA-F08.app-ui-paywall and UA-F08.app-ui-launcher exit=0
   tile, its copy, each of the 9 states reached with the two fixtures (SC-U08-003), Restore in Settings, premium opens
   with `premium`, `revoked` locks again, at the default and the largest text size; a new serial UI chunk in
   `release_check.py` (lead; grep the key first); `xcodegen generate`; `--name app-ui-paywall`.

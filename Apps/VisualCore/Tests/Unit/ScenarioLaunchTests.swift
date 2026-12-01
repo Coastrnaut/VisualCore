@@ -46,6 +46,19 @@ final class ScenarioLaunchTests: XCTestCase {
         XCTAssertNil(DebugLaunch.fixture.freeIDs.first { $0 == id }, "not a catalog id")
     }
 
+    /// Feature 194 (UA-F08, research R9): both purchase scenarios pass on the debug experience, played as a premium
+    /// stand-in: without the entitlement the session refuses it, with it the experience opens.
+    func testThePurchaseScenariosPass() async throws {
+        let storage = try TestStorage(self)
+        for name in [ScenarioLaunch.lockedWithoutEntitlement, ScenarioLaunch.opensWithEntitlement] {
+            let outcome = await perform(environment(name), storage)
+            XCTAssertEqual(outcome?.exitCode, 0, name)
+            let found = try record(outcome)
+            XCTAssertEqual(found.result, .pass, "\(name): \(found.failures)")
+            XCTAssertEqual(found.scenario, name)
+        }
+    }
+
     func testInputResponseWritesAValidPassingRecord() async throws {
         let storage = try TestStorage(self)
         let outcome = await perform(environment("input-response"), storage)

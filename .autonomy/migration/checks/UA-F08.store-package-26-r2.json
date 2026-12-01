@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "ua-f08-store-26-r2",
+    "--only-testing",
+    "VisualCoreStoreTests",
+    "VisualCoreExperienceHostTests/SessionEntitlementGateTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name ua-f08-store-26-r2 --only-testing VisualCoreStoreTests VisualCoreExperienceHostTests/SessionEntitlementGateTests",
+  "elapsed_seconds": 12.652,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:15:05+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.store-package-26-r2.log",
+  "log_sha256": "6ae3f5f4db57de592c49a659eae0ee7922f0a3e3ae7d8254142996f7eabec95e",
+  "name": "store-package-26-r2",
+  "started": "2026-12-01T23:14:52+00:00",
+  "timed_out": false
+}

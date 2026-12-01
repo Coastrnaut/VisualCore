@@ -28,6 +28,11 @@ enum ScenarioLaunch {
 
     /// Where the records go, below the app's Documents folder.
     static let evidenceFolder = "visualcore-evidence"
+    /// The purchase scenario that opens the experience as a premium one without the entitlement: the session must
+    /// refuse it before anything is prepared (feature 194, FR-U08-007).
+    static let lockedWithoutEntitlement = "locked-without-entitlement"
+    /// The purchase scenario that opens the experience as a premium one with the entitlement: it must open.
+    static let opensWithEntitlement = "opens-with-entitlement"
 
     /// The experiences a run can open: every experience of `registry` that carries a scenario manifest (its code
     /// is its catalog code, for example `A01`) and, in debug builds, the debug experience. By default the
@@ -100,6 +105,10 @@ enum ScenarioLaunch {
                                      message: "request.unknown-scenario"),
                          run: request.run, name: name, documents: documents, code: 2)
         }
+        if spec.name == lockedWithoutEntitlement || spec.name == opensWithEntitlement {
+            return await purchase(spec, target: target, request: request, name: name, documents: documents,
+                                  dataRoot: dataRoot, defaults: defaults)
+        }
         if request.phase == .restore {
             // The second launch restores and compares; the actions were played by the first launch.
             spec = ScenarioSpec(name: spec.name, seed: spec.seed, entries: [], expect: ScenarioExpectations())
@@ -149,6 +158,41 @@ enum ScenarioLaunch {
             }
         }
         return outcome
+    }
+
+    /// Plays a purchase scenario (feature 194, research R9): the experience is opened as a premium one, without the
+    /// entitlement for `locked-without-entitlement` (the session must refuse it and prepare nothing) and with it for
+    /// `opens-with-entitlement` (it must run). The record passes when the session answered as expected.
+    @MainActor
+    private static func purchase(_ spec: ScenarioSpec, target: ScenarioTarget, request: ScenarioRequest, name: String,
+                                 documents: URL, dataRoot: URL, defaults: UserDefaults) async -> Outcome {
+        let entitled = spec.name == opensWithEntitlement
+        let launch = ExperienceLaunch(storage: ExperienceStorage(id: target.id, root: dataRoot, defaults: defaults))
+        let registration = target.registration
+        var built = 0
+        let open = ExperienceOpenRequest(id: target.id, seed: request.seed ?? spec.seed, tier: .premium,
+                                         entitled: entitled) {
+            built += 1
+            return registration.make(launch)
+        }
+        let session = ExperienceSession()
+        let result = await session.open(open)
+        session.close()
+        var failures: [String] = []
+        if entitled {
+            if result != .running && result != .suspended {
+                failures.append("with the entitlement the open gave \(result), not running")
+            }
+        } else {
+            if result != .refused(.notEntitled) { failures.append("without the entitlement the open gave \(result)") }
+            if built != 0 { failures.append("without the entitlement the experience was built \(built) times") }
+        }
+        let observation = ScenarioObservation(scenario: spec.name, seed: request.seed ?? spec.seed)
+        let record = EvidenceRecord.observed(observation, experience: target.id, code: target.code, run: request.run,
+                                             build: buildConfiguration, process: "single", qualityTier: nil,
+                                             failures: failures, thermalState: thermalState,
+                                             lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+        return write(record, run: request.run, name: name, documents: documents, code: failures.isEmpty ? 0 : 1)
     }
 
     /// Whether `text` can name a run folder: 1 to 64 characters of `A-Z a-z 0-9 -`.

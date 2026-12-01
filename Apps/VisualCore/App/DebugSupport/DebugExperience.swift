@@ -237,6 +237,10 @@ enum DebugExperience {
             ScenarioSpec(name: "suspend-resume", seed: seed, entries: []),
             ScenarioSpec(name: "teardown-reentry", seed: seed, entries: [], cycles: 5),
             ScenarioSpec(name: "cancel-prepare", seed: seed, entries: []),
+            // Feature 194 (UA-F08, research R9): the two purchase scenarios a premium experience carries; the debug
+            // experience plays them as a premium stand-in (gate 2 of the session).
+            ScenarioSpec(name: ScenarioLaunch.lockedWithoutEntitlement, seed: seed, entries: []),
+            ScenarioSpec(name: ScenarioLaunch.opensWithEntitlement, seed: seed, entries: []),
         ]
         return ScenarioManifest(experience: id, kind: .creative, scenarios: specs)
     }
