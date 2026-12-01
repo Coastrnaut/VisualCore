@@ -26,12 +26,12 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
   `VerifiedTransaction`, `PurchaseFailure`, `EntitlementState`, `EntitlementPolicy` per contracts/store-api.md, `///`
   on every public symbol; `--name host-entitlement -- swift test --package-path Packages/VisualCore --filter
   VisualCoreExperienceTests` (the brief's first evidence command).
-- [ ] T-U08-004 [P] Tests first in
+- [X] T-U08-004 [P] Tests first in — Verified 2026-12-01: PurchaseControllerTests 15 tests pass on sim-27.2 and sim-26.5 (UA-F08.store-package-27, UA-F08.store-package-26 exit=0)
   `Packages/VisualCoreRendering/Tests/VisualCoreStoreTests/PurchaseControllerTests.swift` (agent B) with
   `FakeStoreClient`: start reads entitlements then follows updates; buy success, pending then approval, cancel, each
   failure reason, restore, refund and family-share loss land in their states; Buy and Restore refuse while busy; the
   controller never calls the client before `start()`.
-- [ ] T-U08-005 Write `Packages/VisualCoreRendering/Sources/VisualCoreStore/{StoreClient,LiveStoreClient,
+- [X] T-U08-005 Write `Packages/VisualCoreRendering/Sources/VisualCoreStore/{StoreClient,LiveStoreClient, — Verified 2026-12-01: VisualCoreStore library and test target added; UA-F08.store-package-27 and UA-F08.store-package-26 exit=0
   FakeStoreClient,PurchaseController}.swift` (agent B; `FakeStoreClient` only under `DEBUG || VISUALCORE_AUTOMATION`)
   and the lead adds the `VisualCoreStore` library, target and test target to
   `Packages/VisualCoreRendering/Package.swift`;

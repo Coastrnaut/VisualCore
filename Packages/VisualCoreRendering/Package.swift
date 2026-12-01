@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "VisualCoreAudio", targets: ["VisualCoreAudio"]),
         .library(name: "VisualCoreAutomation", targets: ["VisualCoreAutomation"]),
         .library(name: "VisualCoreExperienceHost", targets: ["VisualCoreExperienceHost"]),
+        .library(name: "VisualCoreStore", targets: ["VisualCoreStore"]),
     ],
     dependencies: [.package(path: "../VisualCore")],
     targets: [
@@ -55,6 +56,13 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: "VisualCore"),
                                .product(name: "VisualCoreSimulation", package: "VisualCore")],
                 resources: [.process("Resources")]),
+        // Feature 194 (UA-F08): the StoreKit 2 store client, the scripted fake (DEBUG || VISUALCORE_AUTOMATION only)
+        // and the purchase controller over VisualCoreExperience's entitlement policy.
+        .target(name: "VisualCoreStore",
+                dependencies: [.product(name: "VisualCoreExperience", package: "VisualCore")],
+                linkerSettings: [.linkedFramework("StoreKit")]),
+        .testTarget(name: "VisualCoreStoreTests",
+                    dependencies: ["VisualCoreStore", .product(name: "VisualCoreExperience", package: "VisualCore")]),
         .testTarget(name: "VisualCoreExperienceHostTests",
                     dependencies: ["VisualCoreExperienceHost", "VisualCoreRendering", "CVisualCoreGL", "VisualCoreUI",
                                    .product(name: "VisualCoreSimulation", package: "VisualCore"),
