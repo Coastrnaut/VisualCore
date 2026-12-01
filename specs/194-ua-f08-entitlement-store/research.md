@@ -33,7 +33,8 @@
   `StoreClient` protocol (`products(ids:)`, `purchase(_:)`, `currentEntitlements()`, `updates()`, `sync()`),
   `LiveStoreClient` (StoreKit 2), `FakeStoreClient` (scripted, for tests and fixtures), `PurchaseController`
   (`@MainActor`, `@Observable`). Rationale: brief names; StoreKit is platform code, so it stays out of the pure package.
-- **R2 — Policy.** `EntitlementState` and `EntitlementPolicy` (pure) in `Packages/VisualCore/Sources/VisualCoreExperience`:
+- **R2 — Policy.** `EntitlementState` and `EntitlementPolicy` (pure) in
+  `Packages/VisualCore/Sources/VisualCoreExperience`:
   states unknown, free, premium(purchased|familyShared), purchasing, pending, cancelled, failed(reason), restored,
   revoked; `reduce(transactions:)` over value types (`VerifiedTransaction`: productID, ownership, revocationDate,
   verified) so it is host-testable without StoreKit.

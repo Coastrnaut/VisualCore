@@ -12,7 +12,8 @@ of nine states; a new `VisualCoreStore` module wraps StoreKit 2 behind a `StoreC
 main-actor `PurchaseController`; the app model gates premium experiences at open (paywall) and the session gates them
 at activation; a paywall sheet and a Settings Restore row present every state; a local `Store.storekit` holds exactly
 one non-consumable; fixtures for tests and scenario runs exist only in debug and automation builds. Audit:
-[research.md](research.md) §0. Data: [data-model.md](data-model.md). Contract: [contracts/store-api.md](contracts/store-api.md).
+[research.md](research.md) §0. Data: [data-model.md](data-model.md). Contract:
+[contracts/store-api.md](contracts/store-api.md).
 Quickstart: [quickstart.md](quickstart.md).
 
 ## Technical Context
