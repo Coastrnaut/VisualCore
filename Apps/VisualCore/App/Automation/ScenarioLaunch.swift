@@ -32,9 +32,12 @@ enum ScenarioLaunch {
     /// The experiences a run can open: every experience of `registry` that carries a scenario manifest (its code
     /// is its catalog code, for example `A01`) and, in debug builds, the debug experience. By default the
     /// registered experiences and the candidates (feature 193).
-    static func targets(registry: [ExperienceRegistration] = ExperienceRegistry.all + ExperienceRegistry.candidates) -> [ExperienceID: ScenarioTarget] {
+    /// `only` limits the result to one experience, so that a scenario run builds only the manifest it plays
+    /// (manifests are built on first read; LOCK-FREE-50, 2026-12-01).
+    static func targets(registry: [ExperienceRegistration] = ExperienceRegistry.all + ExperienceRegistry.candidates,
+                        only: ExperienceID? = nil) -> [ExperienceID: ScenarioTarget] {
         var found: [ExperienceID: ScenarioTarget] = [:]
-        for registration in registry {
+        for registration in registry where only == nil || registration.id == only {
             guard let manifest = registration.scenarioManifest else { continue }
             found[registration.id] = ScenarioTarget(id: registration.id, code: registration.id.code.text,
                                                     registration: registration, manifest: manifest)
@@ -63,7 +66,7 @@ enum ScenarioLaunch {
     /// `defaults` gives the experience its storage values.
     @MainActor
     static func perform(environment: [String: String], documents: URL, dataRoot: URL, defaults: UserDefaults,
-                        targets: [ExperienceID: ScenarioTarget] = targets()) async -> Outcome? {
+                        targets given: [ExperienceID: ScenarioTarget]? = nil) async -> Outcome? {
         guard let parsed = ScenarioRequest.parse(environment) else { return nil }
         let request: ScenarioRequest
         switch parsed {
@@ -77,6 +80,7 @@ enum ScenarioLaunch {
                          run: run, name: "request-error", documents: documents, code: 2)
         }
         let name = "\(request.experience.rawValue).\(request.scenario)"
+        let targets = given ?? Self.targets(only: request.experience)
         guard let target = targets[request.experience] else {
             return write(errorRecord(experience: request.experience, scenario: request.scenario, run: request.run,
                                      message: "request.unknown-experience"),
