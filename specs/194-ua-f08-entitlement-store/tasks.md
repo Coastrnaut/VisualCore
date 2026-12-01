@@ -146,6 +146,6 @@ Coverage: FR-U08-001 → 009, 011; 002 → 002, 003, 010; 003 → 002, 003; 004 
 
 ## Phase 10: Convergence
 
-- [ ] T-U08-031 Rerun the whole app unit suite at the final source (after the purchase scenarios, the fixture tests,
+- [X] T-U08-031 Rerun the whole app unit suite at the final source (after the purchase scenarios, the fixture tests, — Verified 2026-12-01: UA-F08.app-unit-r2 exit=0 at the final app source (run as converge appended the task; source unchanged since, so not repeated)
   the separate price read and the scripted-store rename): `--name app-unit-r2 -- python3 scripts/release_check.py
   --only app-build-for-testing-ios27 app-unit-ios27` per T-U08-008, SC-U08-008 (partial)
