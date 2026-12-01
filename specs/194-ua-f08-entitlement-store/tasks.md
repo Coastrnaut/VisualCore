@@ -108,8 +108,8 @@ and every retest. Run `python3 scripts/prepush_scan.py` before committing agent 
 
 - [X] T-U08-019 `python3 scripts/check_public_api.py --update` and `python3 scripts/check_documented_api.py` — Verified 2026-12-01: baseline +49 declarations (4165, 0 undocumented); UA-F08.public-api exit=0; UA-F08.documented-api-app-r2, -showcase, -interactivedemo, -secondconsumer exit=0
   (`--name public-api`, `--name documented-api`).
-- [ ] T-U08-020 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-U08-021 Docs: Auto-Creator.md section 14 "As built by UA-F08", `docs/automatedtesting.md`, README; `--name
+- [X] T-U08-020 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-01: UA-F08.script-tests-r2 exit=0 (the first run named the new VisualCoreStore product in the app target list; added)
+- [X] T-U08-021 Docs: Auto-Creator.md section 14 "As built by UA-F08", `docs/automatedtesting.md`, README; `--name — Verified 2026-12-01: Auto-Creator.md 14.6 and 22.5, docs/automatedtesting.md, docs/verification/README.md, README; UA-F08.docs and UA-F08.docs-dossiers exit=0
   docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
 - [X] T-U08-022 No Stage One breakage: `--name rendering-27`, `rendering-26`, `experiences`, `host-full`. — Verified 2026-12-01: UA-F08.rendering-27, UA-F08.rendering-26, UA-F08.experiences, UA-F08.host-full exit=0
 - [X] T-U08-023 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: UA-F08.reference-1 exit=0

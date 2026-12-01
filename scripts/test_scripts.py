@@ -1681,6 +1681,8 @@ class UnifiedAppTargetTests(unittest.TestCase):
         self.assertEqual(products, ["VisualCoreExperience", "VisualCoreSimulation", "VisualCoreDiagnostics",
                                     "VisualCorePersistence",
                                     "VisualCoreRendering", "VisualCoreUI", "VisualCoreExperienceHost",
+                                    # Feature 194 (UA-F08): the premium purchase on StoreKit 2.
+                                    "VisualCoreStore",
                                     "GenerativeArtStudioExperience", "FluidArtPlaygroundExperience",
                                     "FractalExplorerExperience", "ParticleUniverseExperience",
                                     # Feature 040 (A05-P01): Infinite Geometry, integrated at X-A05.

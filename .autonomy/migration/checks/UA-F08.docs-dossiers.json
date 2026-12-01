@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_docs.py"
+  ],
+  "command": "python3 scripts/validate_docs.py",
+  "elapsed_seconds": 0.259,
+  "exit_code": 0,
+  "finished": "2026-12-01T23:49:08+00:00",
+  "gate": "UA-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/UA-F08.docs-dossiers.log",
+  "log_sha256": "ec9b4c07db8941102d527e8464fb50b9bd2f651d40b7b85e819f5ad891d10e99",
+  "name": "docs-dossiers",
+  "started": "2026-12-01T23:49:08+00:00",
+  "timed_out": false
+}
