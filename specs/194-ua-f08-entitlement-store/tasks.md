@@ -1,0 +1,128 @@
+# Tasks: UA-F08 — Premium entitlement and the single StoreKit 2 purchase
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/store-api.md](contracts/store-api.md), [quickstart.md](quickstart.md)
+
+Evidence: `python3 scripts/migration_ledger.py run-check --gate UA-F08 --name <check> -- <command>`. Commit after each
+task with its check record (no trailers). Tests are written before the code they prove. Agents draft only their own
+files in isolated copies; the lead owns `AppModel.swift`, `ExperienceSession.swift`, `ExperienceOpenRequest.swift`,
+`Package.swift`, `project.yml`, `scripts/release_check.py`, `scripts/test_scripts.py`, the API baseline, every build
+and every retest. Run `python3 scripts/prepush_scan.py` before committing agent files.
+
+## Phase 1: Setup
+
+- [ ] T-U08-001 Baselines before changes: `--name baseline-host -- swift test --package-path Packages/VisualCore`,
+  `--name baseline-app-unit -- python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27`,
+  `--name baseline-scripts -- python3 scripts/test_scripts.py` (alone); research.md §0 re-verified.
+
+## Phase 2: Foundational (policy and store module)
+
+- [ ] T-U08-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreExperienceTests/EntitlementTests.swift`
+  (agent A): every state of data-model.md and its `unlocksPremium`; a verified, unrevoked purchased or family-shared
+  transaction of `dev.visualcore.VisualCore.premium` gives premium; an unverified one, another product id or a
+  revoked one does not; a product that disappears after premium gives revoked; recomputation from the full set wins
+  over the last event; each test under 10 s.
+- [ ] T-U08-003 Write `Packages/VisualCore/Sources/VisualCoreExperience/Entitlement.swift` (agent A): `Ownership`,
+  `VerifiedTransaction`, `PurchaseFailure`, `EntitlementState`, `EntitlementPolicy` per contracts/store-api.md, `///`
+  on every public symbol; `--name host-entitlement -- swift test --package-path Packages/VisualCore --filter
+  VisualCoreExperienceTests` (the brief's first evidence command).
+- [ ] T-U08-004 [P] Tests first in
+  `Packages/VisualCoreRendering/Tests/VisualCoreStoreTests/PurchaseControllerTests.swift` (agent B) with `FakeStoreClient`: start reads entitlements then follows updates; buy success, pending then
+  approval, cancel, each failure reason, restore, refund and family-share loss land in their states; Buy and Restore
+  refuse while busy; the controller never calls the client before `start()`.
+- [ ] T-U08-005 Write `Packages/VisualCoreRendering/Sources/VisualCoreStore/{StoreClient,LiveStoreClient,
+  FakeStoreClient,PurchaseController}.swift` (agent B; `FakeStoreClient` only under `DEBUG || VISUALCORE_AUTOMATION`)
+  and the lead adds the `VisualCoreStore` library, target and test target to
+  `Packages/VisualCoreRendering/Package.swift`;
+  `--name store-package-27` and `--name store-package-26` running `scripts/xcodebuild_package.py --package
+  Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action test
+  --only-testing VisualCoreStoreTests`.
+
+## Phase 3: User Story 1 — A premium experience opens only for an owner (P1) 🎯
+
+- [ ] T-U08-006 [US1] Tests first: in `Packages/VisualCoreRendering/Tests/VisualCoreExperienceHostTests/` a session
+  open of a premium request without entitlement returns `.refused(.notEntitled)` and prepares nothing, with it opens;
+  in `Apps/VisualCore/Tests/Unit/EntitlementGateTests.swift` the app model shows the paywall for a premium tile without
+  entitlement, refuses a restored premium route and the open argument, opens with entitlement, and a free experience
+  makes no store call with the store unavailable (fake reports unavailable).
+- [ ] T-U08-007 [US1] Implement gate 2 in `ExperienceOpenRequest.swift` (`tier`, `entitled`) and
+  `ExperienceSession.swift` (refusal before preparation), and gate 1 in `Apps/VisualCore/App/AppModel.swift` (the
+  controller, `paywall` state replacing `premiumNotice`, every open path passes tier and entitlement); lead.
+- [ ] T-U08-008 [US1] Integration acceptance: `--name app-unit -- python3 scripts/release_check.py --only
+  app-build-for-testing-ios27 app-unit-ios27` and `--name host-session-gate` (the host-session package tests on
+  sim-27.2) (SC-U08-002, SC-U08-004).
+
+## Phase 4: User Story 2 — Buying once unlocks everything premium (P1)
+
+- [ ] T-U08-009 [P] [US2] `Apps/VisualCore/Resources/Store.storekit` (one non-consumable
+  `dev.visualcore.VisualCore.premium`, 1.99, no subscription group, no `_applicationInternalID`) and
+  `scripts/tests/test_store_config.py` (agent D; one product, no subscription, no consumable, no synced id, each
+  failing case shown) (SC-U08-001).
+- [ ] T-U08-010 [US2] Tests first in `Apps/VisualCore/Tests/Unit/StoreTests.swift`: `SKTestSession` with the
+  configuration, cleared transactions, Ask to Buy enabled where needed: buy succeeds and unlocks; cancel; pending then
+  approval (`buyProduct` by the session) unlocks without a tap; a failure; an unverified transaction never unlocks;
+  `project.yml` wires the configuration into the scheme's test action (lead); `xcodegen generate`.
+- [ ] T-U08-011 [US2] Integration acceptance: `--name store-tests -- python3 scripts/xcodebuild_app.py --scheme
+  VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/StoreTests`
+  (the brief's second evidence command) and `--name store-config -- python3 -m unittest discover -s scripts/tests -p
+  test_store_config.py`.
+
+## Phase 5: User Story 3 — Ownership is restored, shared, revoked and honoured offline (P1)
+
+- [ ] T-U08-012 [US3] Tests first (in `StoreTests` and `PurchaseControllerTests`): restore on the button finds the
+  purchase; family-shared ownership unlocks and its loss revokes; a refund (`refundTransaction` in the session)
+  revokes and closes an open premium experience to the catalog; with entitlements cached and the store unreachable
+  the state is premium; without a purchase and unreachable the paywall shows the honest offline message.
+- [ ] T-U08-013 [US3] Implement the revocation handling in `AppModel.swift` (close an open premium experience) and the
+  offline messages; `--name store-tests-r2` (the same command as T-U08-011) (SC-U08-003).
+
+## Phase 6: User Story 4 — Nothing can unlock premium except the store (P2)
+
+- [ ] T-U08-014 [P] [US4] `scripts/tests/test_store_config.py` gains the source scan (agent D): no `UserDefaults`,
+  file or keychain write of an entitlement key in `Packages/VisualCoreRendering/Sources/VisualCoreStore` and
+  `Apps/VisualCore/App`; the app container inventory allowance names `SKTransactionUpdatesLastChecked`.
+- [ ] T-U08-015 [US4] `scripts/release_check.py` `RELEASE_FORBIDDEN` gains `uitestEntitlement`, `FakeStoreClient`,
+  `VISUALCORE_AUTORUN_ENTITLEMENT`; `--name release -- python3 scripts/release_check.py --only app-release-build
+  app-release-symbols` (the brief's third evidence command) (SC-U08-005, SC-U08-006).
+
+## Phase 7: User Story 5 — The paywall tells the truth (P2)
+
+- [ ] T-U08-016 [P] [US5] `Apps/VisualCore/App/PaywallView.swift`, the Settings Restore row, `AppStrings.swift` copy
+  (agent C): one-time purchase, current and future premium experiences, the store's price, Buy, Restore, Close; every
+  state's presentation with labels and identifiers; no timer, no pre-selected option, no external link.
+- [ ] T-U08-017 [US5] Fixtures: `DebugLaunch.swift` parses `-uitestEntitlement free|premium|revoked` and selects the
+  fake; `ScenarioRequest.swift` and `ScenarioLaunch.swift` read `VISUALCORE_AUTORUN_ENTITLEMENT`; the debug premium
+  fixture's manifest gains `locked-without-entitlement` and `opens-with-entitlement` (lead, DEBUG/automation only).
+- [ ] T-U08-018 [US5] Tests first in `Apps/VisualCore/Tests/UI/PaywallUITests.swift` (agent C): the paywall on a
+  premium tile, its copy, each state reachable with the fixture, Restore in Settings, premium opens with `premium`,
+  `revoked` locks again, at the default and the largest text size; a new serial UI chunk in `release_check.py` (lead;
+  grep the key first); `xcodegen generate`; `--name app-ui-paywall`.
+
+## Phase 8: Regression, documentation and close
+
+- [ ] T-U08-019 `python3 scripts/check_public_api.py --update` and `python3 scripts/check_documented_api.py`
+  (`--name public-api`, `--name documented-api`).
+- [ ] T-U08-020 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [ ] T-U08-021 Docs: Auto-Creator.md section 14 "As built by UA-F08", `docs/automatedtesting.md`, README; `--name
+  docs -- python3 scripts/validate_autocreator.py` and `python3 scripts/validate_docs.py`.
+- [ ] T-U08-022 No Stage One breakage: `--name rendering-27`, `rendering-26`, `experiences`, `host-full`.
+- [ ] T-U08-023 Reference regression chunk 1 (`--name reference-1`).
+- [ ] T-U08-024 Reference regression chunk 2 (`--name reference-2`).
+- [ ] T-U08-025 {device} After ImplementationLock-100: the purchase sheet, Ask to Buy and restore on D1 with a sandbox
+  account (SC-U08-003's device part).
+- [ ] T-U08-026 {owner} Create the non-consumable `dev.visualcore.VisualCore.premium` in App Store Connect, accept the
+  Paid Apps agreement, set the USD 1.99 price, decide Family Sharing and provide a sandbox tester; recorded as
+  BLOCKED_OWNER_ACTION with these steps in `docs/release/owner-actions.md`.
+- [ ] T-U08-027 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record;
+  after the record push, check its CI run with `gh run list`.
+
+## Dependencies and parallel work
+
+001 → {002 → 003, 004 → 005} → 006 → 007 → 008 (US1) → {009, 010 → 011 (US2)} → 012 → 013 (US3) → {014, 015 (US4)}
+→ {016, 017, 018 (US5)} → 019 … 024, 027. 025 and 026 stay open. Agents: A (002, 003), B (004, 005 sources), C (016,
+018), D (009, 014). MVP: US1 + US2.
+
+Coverage: FR-U08-001 → 009, 011; 002 → 002, 003, 010; 003 → 002, 003; 004 → 004, 005; 005 → 014; 006 → 006, 007;
+007 → 006, 007; 008 → 006, 008; 009 → 004, 010, 012, 018; 010 → 016; 011 → 012, 013; 012 → 012; 013 → 012, 013;
+014 → 004, 007; 015 → 010, 017, 018; 016 → 015, 017; 017 → 016, 018; 018 → 007; 019 → 025, 026; 020 → 015;
+021 → 019.
