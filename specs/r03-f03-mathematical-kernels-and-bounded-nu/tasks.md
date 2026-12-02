@@ -12,7 +12,7 @@ documented integer formula enumerates them).
 
 ## Phase 1: Setup
 
-- [ ] T-R03F03-001 Baseline before changes: `--name baseline-host -- swift test --package-path Packages/VisualCore`;
+- [X] T-R03F03-001 Baseline before changes: `--name baseline-host -- swift test --package-path Packages/VisualCore`; — Verified 2026-12-01: R03-F03.baseline-host exit=0
   research.md §0 re-verified.
 
 ## Phase 2: User Story 1 — A harmonic curve gives the same samples on every device (P1) 🎯
