@@ -123,8 +123,8 @@ All seeds are fixed in code; no fixture files are generated.
 - [X] T-R03F07-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F07.host-full exit=0
 - [X] T-R03F07-014 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-02: R03-F07.reference-1 exit=0
 - [X] T-R03F07-015 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-02: R03-F07.reference-2 exit=0
-- [ ] T-R03F07-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F07-017 Docs:
+- [X] T-R03F07-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-02: R03-F07.script-tests exit=1 (Auto-Creator not yet rendered after the feature-map edit); R03-F07.script-tests-r2 exit=0 (run alone)
+- [X] T-R03F07-017 Docs: — Verified 2026-12-02: shared-feature-map F07 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F07.docs exit=0
   - render the `docs/catalog/shared-feature-map.json` F07 note with `scripts/render_autocreator.py`;
   - update `docs/automatedtesting.md` and README;
   - evidence: `--name docs -- python3 scripts/validate_autocreator.py`.

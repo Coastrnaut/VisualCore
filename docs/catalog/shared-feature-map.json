@@ -402,7 +402,7 @@
     "ParameterHash"
    ],
    "home": "(new) VisualCorePuzzle",
-   "note": "Seeded generation, uniqueness and progression proofs on top of R02-F23 and R02-F24."
+   "note": "Seeded generation, uniqueness and progression proofs on top of R02-F23 and R02-F24. As built by R03-F07 (in VisualCoreSimulation, no new module): LevelPipeline (manifest of bands, chained seeded generation, every level certified, rejections per reason), LevelWitness (canonical witness embedding the level, re-certified on decode), AlterationProof and ProgressionProof (counterexamples, band-mean difficulty with the neighbour rule), LevelVarietyPlanner (seeded palettes and values hashed with ParameterHash) and WitnessFiles in VisualCoreTestSupport; the reference digest is equal on host and both simulators (docs/architecture/generation-audit-round3.md)."
   },
   "F08": {
    "disposition": "extend",

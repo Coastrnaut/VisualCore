@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking).
+Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs).
 
 ## 1. What is tested, and where
 
@@ -209,6 +209,20 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   the existing type.
 - **Look at the frames.** `FamilyBatchFrameTests` attaches its 128 × 128 frames; `xcrun xcresulttool export
   attachments --path <bundle> --output-path <dir>` writes the raw RGBA bytes (rows bottom-up) for a quick look.
+
+### Level generation, witnesses and proofs (R03-F07, 2026-12-02)
+
+- **Pin a digest only after two runs agree.** `LevelPipelineTests` generates the reference catalog twice, compares
+  the two, and only then compares with the pinned digest; the same digest then has to pass on both simulators.
+- **Duplicates by content, not identity.** A level's identity includes its seed, so `LevelPipeline` compares content
+  keys; a duplicate check on identities can never fire.
+- **Witness files via `WitnessFiles.check(directory:witnesses:rewrite:)`.** Games pass their own rewrite switch; the
+  helper never writes unless asked and reports differences as they were before any rewrite.
+- **Render before the script tests.** Editing `docs/catalog/shared-feature-map.json` stales Auto-Creator's generated
+  blocks; the script tests' steering check fails until `scripts/render_autocreator.py` has run (R03-F07 `script-tests`
+  exit 1, `script-tests-r2` exit 0 after rendering).
+- **Private test types leak into internal members.** A `private struct` used as a property type of an internal test
+  struct fails to compile ("must be declared fileprivate"); keep shared test fixtures internal.
 
 ### CI checkouts are shallow (2026-12-02)
 
