@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading).
+Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking).
 
 ## 1. What is tested, and where
 
@@ -199,6 +199,16 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   fragment source; `ShaderLibrary` keeps them and adds only `#version`.
 - **Typed throws and closures.** A helper taking `() throws(VariantError) -> Void` did not compile with a trailing
   closure that calls a typed-throwing initialiser (inferred `any Error`); the helper takes `() throws` and casts.
+
+### Picking and batching (R03-F06, 2026-12-02)
+
+- **Every pick against a brute force.** `ScenePickerTests` compares each shape kind with an independent reference in
+  the test (every triangle of the mesh, or a march along the ray with `SegmentDistance` plus bisection for capsules)
+  and a 64-ray grid per family scene with a brute force over all pickables; tolerance 1e-6 · max(1, d).
+- **`RayHit3` is built only inside VisualCoreMath.** Code in another module keeps its own hit value instead of changing
+  the existing type.
+- **Look at the frames.** `FamilyBatchFrameTests` attaches its 128 × 128 frames; `xcrun xcresulttool export
+  attachments --path <bundle> --output-path <dir>` writes the raw RGBA bytes (rows bottom-up) for a quick look.
 
 ### CI checkouts are shallow (2026-12-02)
 

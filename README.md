@@ -39,7 +39,7 @@ with every gate that changes what it says (see [Keeping this README current](#ke
 
 ## Status
 
-State on **2026-12-01**. VisualCore 1.0 (22 free experiences, build 1.0.0 (1)) was submitted to the App Store on 2026-11-18 and is waiting for review ([record](docs/release/name-reservation.md)). Progress lives in two ledgers, never in prose; the commands below print the live state. A
+State on **2026-12-02**. VisualCore 1.0 (22 free experiences, build 1.0.0 (1)) was submitted to the App Store on 2026-11-18 and is waiting for review ([record](docs/release/name-reservation.md)). Progress lives in two ledgers, never in prose; the commands below print the live state. A
 gate is "pass" when its host and simulator checks passed and its evidence is recorded. **Pass is never device
 evidence**: no physical-device test of the unified app has been run.
 
@@ -105,6 +105,7 @@ evidence**: no physical-device test of the unified app has been run.
 | Round 3 math kernels (R03-F03) | pass (2026-12-01): integer harmonic sums with platform-independent replay hashes, 3D swept-segment distances with an error bound, and exact convex clipping, in VisualCoreMath; the same hashes pass on the host and the iOS 27.2 and 26.5 simulators | [audit](docs/architecture/math-audit-round3.md) |
 | Round 3 geometry (R03-F04) | pass (2026-12-01): faceted meshes and exact chamfers of convex solids, unique edge tubes and harmonic-curve ribbons in VisualCoreScenes; every output validates and its digest passes on the host and the iOS 27.2 and 26.5 simulators | [audit](docs/architecture/geometry-audit-round3.md) |
 | Round 3 surface shading (R03-F05) | pass (2026-12-01): rim emission, three-wavelength thin-film iridescence and ghost fade as one GLSL library file with a CPU twin; the GPU output equals the twin (0/255) and all 8 shader variants compile on the iOS 27.2 and 26.5 simulators; the emissive pass and glow layer are reused, the MRT emission path is deferred | [audit](docs/architecture/shading-audit-round3.md) |
+| Round 3 batching and picking (R03-F06) | pass (2026-12-02): one shared ray picker for every Round 3 object shape (tubes, ribbons, glass solids, crystals, instance lists) with a touch fallback for thin curves, and draw budgets per family and quality tier with a planner that splits and orders batches; checked against brute-force references on the host, and each family scene drawn on the iOS 27.2 and 26.5 simulators | [audit](docs/architecture/batching-picking-audit-round3.md) |
 | Other games of Rounds 2–4 | planned | [catalog](docs/catalog/experience-catalog.json) |
 | Games of Rounds 5–12 | backlog | [catalog](docs/catalog/experience-catalog.json) |
 | Physical-device testing | none run; waits for `ImplementationLock-100`, which `scripts/migration_ledger.py` records only from a valid lock manifest of an independent rerun (`verify_experiences.py --lock`, UA-F12) | [support matrix](docs/release/support-matrix.md) |

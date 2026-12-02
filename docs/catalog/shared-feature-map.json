@@ -393,7 +393,7 @@
     "PointerTracker"
    ],
    "home": "VisualCoreRendering, VisualCoreScenes",
-   "note": "Family-specific batching and object picking on top of R02-F09 and R02-F22."
+   "note": "Family-specific batching and object picking on top of R02-F09 and R02-F22. As built by R03-F06: VisualCoreScenes gained ScenePicker (one ray picker over spheres, boxes, capsules, tubes, ribbons, convex polytopes, meshes and instance lists, with a 22-point screen fallback for thin curves) and BatchPlanner with FamilyBudget (instances, draw calls and vertices per family and quality tier, splitting above the renderer cap, bounds-centre translucent order); the renderers, Ray3 and HandlePicker are reused unchanged and the MRT path stays deferred (docs/architecture/batching-picking-audit-round3.md)."
   },
   "F07": {
    "disposition": "extend",

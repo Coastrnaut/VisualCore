@@ -89,7 +89,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 
 ## Phase 5: User Story 5 — the audit (P2)
 
-- [ ] T-R03F06-009 [US5] Write `docs/architecture/batching-picking-audit-round3.md` (lead). It covers:
+- [X] T-R03F06-009 [US5] Write `docs/architecture/batching-picking-audit-round3.md` (lead). It covers: — Verified 2026-12-02: docs/architecture/batching-picking-audit-round3.md (4 families, budget table, MRT decision, references, refusals, 8 PROBE lines, suite timings)
   - the four families, with the reused renderers and primitives and the new types;
   - the budget table;
   - the MRT decision;
@@ -105,8 +105,8 @@ Fixtures are fixed scenes written in code; there is no random generation.
 - [X] T-R03F06-012 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F06.host-full exit=0
 - [X] T-R03F06-013 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-02: R03-F06.reference-1 exit=0
 - [X] T-R03F06-014 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-02: R03-F06.reference-2 exit=0
-- [ ] T-R03F06-015 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F06-016 Docs: render the `docs/catalog/shared-feature-map.json` F06 note with `scripts/render_autocreator.py`;
+- [X] T-R03F06-015 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-02: R03-F06.script-tests exit=0 (run alone)
+- [X] T-R03F06-016 Docs: render the `docs/catalog/shared-feature-map.json` F06 note with `scripts/render_autocreator.py`; — Verified 2026-12-02: shared-feature-map F06 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F06.docs exit=0
   update `docs/automatedtesting.md` and README; evidence `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F06-017 {device} After ImplementationLock-100: frame time of each family's tier budgets on D1–D3, recorded
   in the device campaign (spec override).
