@@ -2511,6 +2511,7 @@ VisualCoreScenes | enum | public enum GestureKind: String, Sendable, Equatable, 
 VisualCoreScenes | enum | public enum GestureState: String, Sendable, Equatable
 VisualCoreScenes | enum | public enum HandleKind: Sendable, Equatable, Codable
 VisualCoreScenes | enum | public enum HandlePicker
+VisualCoreScenes | enum | public enum HarmonicCurves
 VisualCoreScenes | enum | public enum InstanceOrder
 VisualCoreScenes | enum | public enum Kind: String, Sendable, Codable, CaseIterable
 VisualCoreScenes | enum | public enum LSystem
@@ -2526,6 +2527,8 @@ VisualCoreScenes | enum | public enum PlantScatter
 VisualCoreScenes | enum | public enum PlantTurtle
 VisualCoreScenes | enum | public enum PointerPhase: String, Sendable, Codable
 VisualCoreScenes | enum | public enum PolygonCleanup
+VisualCoreScenes | enum | public enum PolytopeMeshError: Error, Sendable, Equatable
+VisualCoreScenes | enum | public enum PolytopeMeshes
 VisualCoreScenes | enum | public enum Primitive: Sendable, Equatable
 VisualCoreScenes | enum | public enum RibbonWidth: Sendable, Equatable
 VisualCoreScenes | enum | public enum SDFError: Error, Equatable, Sendable
@@ -2635,6 +2638,7 @@ VisualCoreScenes | func | public static func box(halfExtents: Vec3) throws(SDFEr
 VisualCoreScenes | func | public static func box(min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func build(_ skeleton: PlantSkeleton, petal: PetalShape, cap: CapShape,
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
 VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, parameters: SkyParameters) throws(SkyError) -> Vec3
 VisualCoreScenes | func | public static func coverage(point: Vec3, a: Vec3, b: Vec3, width: Double) -> Double
@@ -2649,6 +2653,7 @@ VisualCoreScenes | func | public static func decode(_ data: Data) throws(Terrain
 VisualCoreScenes | func | public static func derive(_ grammar: PlantGrammar) throws(PlantError) -> String
 VisualCoreScenes | func | public static func directional(towards d: Vec3) throws(ShadowError) -> ShadowLight
 VisualCoreScenes | func | public static func distanceToSegment(point: Vec3, a: Vec3, b: Vec3) -> Double
+VisualCoreScenes | func | public static func edgeTubes(_ polytope: ExactPolytope, radius: Double, sides: Int,
 VisualCoreScenes | func | public static func extrusion(outline: [Vec2], depth: Double, caps: Bool,
 VisualCoreScenes | func | public static func falloff(_ r: Double) -> Double
 VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
@@ -2659,6 +2664,7 @@ VisualCoreScenes | func | public static func march(_ shape: SDFShape, ray: Ray3,
 VisualCoreScenes | func | public static func masks(of field: HeightField) -> FieldGrid
 VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Mat4
 VisualCoreScenes | func | public static func merged(_ meshes: [Mesh], budget: MeshBudget = .default) throws(MeshError) -> Mesh
+VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> Mesh
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
 VisualCoreScenes | func | public static func outline(of solid: ConvexSolid, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [Vec2]
 VisualCoreScenes | func | public static func parallelTransport(_ samples: CurveSamples,
@@ -2674,6 +2680,7 @@ VisualCoreScenes | func | public static func ribbon(_ samples: CurveSamples, wid
 VisualCoreScenes | func | public static func roundedBox(halfExtents: Vec3, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func sample(_ curve: some ParametricCurve, tolerance: Double,
 VisualCoreScenes | func | public static func sample(_ shape: SDFShape, boundsMin: Vec3, boundsMax: Vec3,
+VisualCoreScenes | func | public static func samples(_ samples: [HarmonicSample], scale: Double,
 VisualCoreScenes | func | public static func scatter(minX: Double, maxX: Double, minZ: Double, maxZ: Double, spacing: Double, maxCount: Int,
 VisualCoreScenes | func | public static func select(_ settings: TerrainSettings, viewpoint: Vec3) throws(TerrainError) -> [TerrainPiece]
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double

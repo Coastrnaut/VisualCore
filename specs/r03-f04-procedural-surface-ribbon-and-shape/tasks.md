@@ -57,19 +57,19 @@ after an independent cross-check where one exists.
 
 ## Phase 6: Integration acceptance on three platforms
 
-- [ ] T-R03F04-010 `--name scenes-27` and `--name scenes-26`: `scripts/xcodebuild_package.py --package
+- [X] T-R03F04-010 `--name scenes-27` and `--name scenes-26`: `scripts/xcodebuild_package.py --package — Verified 2026-12-01: R03-F04.scenes-27 and R03-F04.scenes-26 exit=0: 418 tests each, the 5 committed digests pass on 3 platforms
   Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   VisualCoreScenesTests`; the four committed digests pass on all three platforms (SC-R03F04-004, 006).
 
 ## Phase 7: User Story 5 — The audit names reuse for every family (P2)
 
-- [ ] T-R03F04-011 [US5] Write `docs/architecture/geometry-audit-round3.md` (lead): the four families, the existing
+- [X] T-R03F04-011 [US5] Write `docs/architecture/geometry-audit-round3.md` (lead): the four families, the existing — Verified 2026-12-01: docs/architecture/geometry-audit-round3.md (4 families, 4 new functions, digests, refusals, durations)
   compilers reused (with names), the four new functions, digests, refusal counts and per-platform results
   (SC-R03F04-008), and the host durations from the logs (SC-R03F04 limits; no wall-clock asserts).
 
 ## Phase 8: Regression, documentation and close
 
-- [ ] T-R03F04-012 `--name public-api -- python3 scripts/check_public_api.py` after `--update`, and `--name
+- [X] T-R03F04-012 `--name public-api -- python3 scripts/check_public_api.py` after `--update`, and `--name — Verified 2026-12-01: baseline +7 declarations, 0 undocumented; R03-F04.public-api and R03-F04.documented-api exit=0
   documented-api -- python3 scripts/check_documented_api.py --sources Apps/VisualCore` (SC-R03F04-007).
 - [ ] T-R03F04-013 `--name host-full -- swift test --package-path Packages/VisualCore`.
 - [ ] T-R03F04-014 Reference regression chunk 1 (`--name reference-1`).
