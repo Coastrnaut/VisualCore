@@ -11,7 +11,7 @@ Inputs are derived by fixed formulas (no random generation).
 
 ## Phase 1: Setup
 
-- [ ] T-R03F05-001 Baselines: `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name
+- [X] T-R03F05-001 Baselines: `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name — Verified 2026-12-01: R03-F05.baseline-host and R03-F05.baseline-rendering-27 exit=0; research §0 signatures re-read
   baseline-rendering-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme
   VisualCoreRendering-Package --destination sim-27.2 --action test`; research.md §0 re-verified.
 
