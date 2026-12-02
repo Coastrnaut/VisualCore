@@ -37,6 +37,29 @@ Canonical overrides:
   membranes (`MeshShapes.surface`, `HeightField.mesh`), motion trails (`CurveMeshes.ribbon` over a position history),
   ghost snapshots (the existing meshes drawn at earlier states), translucent solids (existing meshes with blend state).
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Which texture coordinates does a faceted polytope mesh carry, given that `MeshValidation` requires one per vertex?
+  → A: Per face, the vertex positions projected onto the plane of the axis least parallel to the face normal, in world
+  units (planar mapping); deterministic and seam-free within a face. Rejected: zero coordinates (useless for shading)
+  and a global box projection (stretched on slanted faces).
+- Q: How is an exact rational vertex turned into a `Double` coordinate? → A: Once, as `Double(x) / Double(w)` from the
+  reduced `Int128` values (|x| < 2⁶³, w < 2⁴⁸ after R03-F03's bounds), so the error is at most one rounding of each
+  conversion plus one of the division; meshes are built only from these converted points.
+- Q: What does the chamfer plane look like when the two face normals have different lengths? → A: Exactly
+  `(n₁ + n₂)·x ≤ d₁ + d₂ − depth` with the faces' gcd-reduced integer normals; it lies between the two faces but is the
+  true bisector only when |n₁| = |n₂| (axis-aligned and symmetric solids). Edges are processed in the polytope's
+  canonical edge order, and a polytope whose existing cuts plus edges exceed the 64-cut limit is refused with
+  `PolytopeError.tooManyCuts`. Rejected: real-valued bisectors (they need irrational normals and lose exactness).
+- Q: Do edge tubes have caps or joints at the vertices? → A: No caps and no joint spheres; tubes are open cylinders of
+  the given `sides`, meeting at the vertices, which reads correctly under emissive additive drawing. Rejected: caps
+  (internal faces that double the brightness where tubes meet).
+- Q: What does the harmonic scale mean? → A: World units per amplitude unit: a Q30 sample value v becomes
+  `Double(v) / 2³⁰ × scale`; consecutive equal positions are merged by `CurveSamples`, which refuses fewer than 2
+  distinct positions. Rejected: world units per raw Q30 unit (the numbers would be unreadable).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A crystal solid becomes a valid faceted mesh (Priority: P1)
@@ -120,7 +143,7 @@ The engineer sees which existing compiler serves each family and which new funct
 ### Input schema
 
 - Polytope mesh: an `ExactPolytope` (any, including empty).
-- Chamfer: an `ExactPolytope` and an integer `depth` 1…2¹⁵.
+- Chamfer: an `ExactPolytope` and an integer `depth` 1…2¹⁵; existing cuts plus edges ≤ 64.
 - Edge tubes: an `ExactPolytope`, `radius` finite > 0, `sides` 3…32, a `MeshBudget`.
 - Harmonic curve: `[HarmonicSample]` (≥ 2), `scale` finite > 0, `closed` flag.
 - Impossible states (refused): depth 0 or negative, a chamfer that empties the solid or removes a face, radius ≤ 0,
