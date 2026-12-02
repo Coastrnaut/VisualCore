@@ -19,7 +19,7 @@ All seeds are fixed in code; no fixture files are generated.
 
 ## Phase 1: Setup
 
-- [ ] T-R03F07-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`; re-verify
+- [X] T-R03F07-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`; re-verify — Verified 2026-12-02: R03-F07.baseline-host exit=0; research §0 signatures re-read
   research.md §0.
 - [ ] T-R03F07-002 In `Packages/VisualCore/Package.swift` (lead), make the `VisualCoreSimulation` target depend on
   `["VisualCoreMath", "VisualCoreParameters"]`, per clarification 1. The next host run proves it builds with no cycle.
