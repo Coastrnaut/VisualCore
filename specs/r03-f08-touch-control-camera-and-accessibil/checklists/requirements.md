@@ -33,4 +33,5 @@
 
 - The users are engineers and players who use assistive features; camera, gestures, VoiceOver elements and clues are
   the domain vocabulary, and existing names appear only in the "What exists today" audit (as in features 222 and 226).
-- Clarification fixes the HUD scale module and maximum, the gesture sensitivities and the clue surface coordinates.
+- Clarifications 1–5 of 2026-12-02 fixed the gesture mapping and sensitivities, element frames and visibility, the
+  triplanar clue coordinates, the HUD scale module and curve, and the actions model.

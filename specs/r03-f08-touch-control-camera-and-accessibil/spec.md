@@ -71,6 +71,43 @@ Canonical overrides:
     - clues on 3D surfaces;
     - HUD scaling with Dynamic Type beyond `ClueBadge`.
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: How do gesture outcomes move the camera, given that the arbiter reports cumulative values? → A: The gesture map
+  keeps the last drag translation and the pinch start distance per gesture. Drag `[x, y, dx, dy]` (cumulative)
+  applies the change since the previous outcome: yaw += Δdx · k and pitch −= Δdy · k (drag right turns right, drag up
+  tilts up), with k = π/600 rad per point by default (a 600-point drag is 180°). Pinch `[scale]` sets distance =
+  startDistance / scale, clamped. Double tap resets. Rotate `[angle]` maps to yaw only when the scene opts in. Began
+  stores the start, ended and cancelled forget it. Rejected: treating cumulative values as deltas (the camera would
+  accelerate during a drag); inertia (motion the player did not make, and against Reduce Motion).
+- Q: What are an object's element frame and visibility, given that objects are `ScenePicker` shapes? → A: Each
+  shape's bounding box is computed (sphere, box, capsule, tube and ribbon, polytope, mesh, and the union of an
+  instance list's transformed boxes). The frame is the screen rectangle of the 8 projected corners, ignoring corners
+  behind the camera, clipped to the viewport. An object is hidden when its box centre is behind the camera or its
+  rectangle lies entirely outside the viewport. One element per described id, so an instance list is one element.
+  Rejected: one element per instance (a 64-crystal lattice would flood VoiceOver; games describe instances as separate
+  ids when each needs its own element).
+- Q: How are 2D clues placed on 3D surfaces? → A: Triplanar by the dominant normal axis: the object-space position is
+  projected onto the two other axes, divided by the cell size and wrapped into a cell −1…1 (`p = 2 · fract(q /
+  cell) − 1`, y up). The existing `vc_clueCoverage` / `ClueReference.coverage` is evaluated there. The GLSL lives in
+  `vc/clue3d.glsl` (including `vc/clue.glsl`). The CPU twin `SurfaceClue` lives in VisualCoreParameters, next to
+  `ClueReference`, using `SIMD3<Double>` because that module has no dependencies. Rejected: UV-mapped clues (Round 3
+  meshes have no shared UV convention for clues); a new clue alphabet (the existing 8 shapes × 4 patterns are already
+  separation-checked).
+- Q: Where does the HUD scale live and how does it grow? → A: A pure `HUDScale` in VisualCoreExperience, a module the
+  host and the games already use. Text size is a step relative to the default (the default is 0; smaller sizes are
+  negative; the largest accessibility size is +8). The factor is 1.0 for steps ≤ 0 and 1 + 0.1 · step above, capped at
+  the maximum (≤ 2.0, default 1.8). Touch target = max(44, 44 · factor). The mapping from the platform's text sizes to
+  steps lives in VisualCoreUI. Rejected: shrinking the HUD below the default for small text (the touch targets would
+  drop under 44 points).
+- Q: Where do VoiceOver elements get their actions, and is "Reset view" per object? → A: A scene container element
+  model lists the object elements plus one container action "Reset view", present only when the camera has been
+  moved. Each object's kind sets its traits: button → button; adjustable → adjustable (increment and decrement);
+  toggle → button + selected state. Named actions are custom actions. All of them call one handler with
+  `(id, action name)`. Rejected: per-object reset (the camera is scene-wide).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One bounded camera that every Round 3 scene can use (Priority: P1)
@@ -304,8 +341,7 @@ feature never adds a second camera type, a second gesture arbiter or a second cl
 - `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneAccessibility.swift`: the platform element adapter.
 - `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/clue3d.glsl` and its CPU twin in
   `Packages/VisualCore/Sources/VisualCoreParameters/SurfaceClue.swift`.
-- `Packages/VisualCore/Sources/VisualCoreExperience/HUDScale.swift`: the HUD scale (module to be confirmed at
-  clarification).
+- `Packages/VisualCore/Sources/VisualCoreExperience/HUDScale.swift`: the HUD scale (clarification 4).
 - Tests for each, and `docs/architecture/controls-audit-round3.md`.
 
 ## Assumptions
