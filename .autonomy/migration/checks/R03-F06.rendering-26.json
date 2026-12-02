@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+  "elapsed_seconds": 53.309,
+  "exit_code": 0,
+  "finished": "2026-12-02T01:58:26+00:00",
+  "gate": "R03-F06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F06.rendering-26.log",
+  "log_sha256": "4ab9c8a99ae58e3f081013e3609041135e8cced36c889f806a7f1783e71d9639",
+  "name": "rendering-26",
+  "started": "2026-12-02T01:57:32+00:00",
+  "timed_out": false
+}
