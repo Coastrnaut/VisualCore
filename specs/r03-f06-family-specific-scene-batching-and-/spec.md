@@ -75,6 +75,43 @@ Canonical overrides:
   draws selective emission). It is re-examined only if the device campaign shows the glow layer's extra pass costs
   frames.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: What are the per-family budgets, and how do they scale by quality tier? → A: Tier 0 values from each family's
+  signature objects — Wave mathematics 4,096 instances / 48 draw calls / 262,144 vertices; Chromatic logic 2,048 / 64 /
+  196,608; Temporal puzzles 4,096 / 48 / 196,608; Crystal solids 8,192 / 32 / 262,144. Instances and vertices of tiers
+  1–3 are ⌊tier-0 × share⌋ with `ParticleBudget.standard`'s shares 1, 0.6, 0.35, 0.2; draw calls stay the same on every
+  tier (a lower tier draws fewer instances, not fewer kinds of object). All 16 entries are written out in
+  `docs/architecture/family-budgets-round3.json`, and a test checks the share rule. Rejected: one budget for all
+  families (Crystal lattices need four times Chromatic's instances, Chromatic needs twice Crystal's draw calls for
+  sorted glass); scaling draw calls (it would drop object kinds on low tiers).
+- Q: How are tubes, ribbons and polytopes represented for picking, and what is the reference and tolerance? → A: A tube
+  is the union of capsules over consecutive curve samples (exact for round joints); a ribbon is picked against the
+  triangles of the existing `Mesh.ribbon` with the same width; a polytope uses its faces' planes converted exactly from
+  `ExactPolytope`'s integer half-spaces and slab clipping in `Double`; a mesh is tested triangle by triangle after a
+  bounds early-out. References: meshes, ribbons and polytopes against every triangle of the mesh via
+  `Ray3.intersect(triangle:)` (for polytopes, the triangles of `PolytopeMeshes.mesh`); capsules against a march along
+  the ray with `SegmentDistance` and bisection. Tolerance: the same id, and a distance within 1e-6 × max(1, distance).
+  Rejected: a GPU id buffer (read-back, non-deterministic across runtimes); approximating tubes by boxes.
+- Q: When does the screen-space fallback for thin objects apply? → A: Only when the ray hits nothing geometrically.
+  Then every capsule, tube or ribbon whose projected centre line passes within the touch radius (≥ 22 points) of the
+  touch is a candidate, and the nearest in screen distance wins (ties: lower id); the result's kind is
+  `screenFallback`. Rejected: comparing a fallback's depth against a geometric hit (two different metrics; a thin
+  object behind a solid must not steal the tap).
+- Q: What are the query limits? → A: At most 4,096 pickables per query, where each instance of an instance list counts
+  as one, and an instance list at most `InstancedMeshRenderer.maxInstances` (16,384); a mesh pickable at most 65,536
+  triangles. No spatial index (BVH) at these sizes; the host time is measured and recorded, not asserted on CI.
+  Rejected: a BVH (complexity without a measured need at 4,096).
+- Q: What are the representative scenes and their frame checks? → A: One fixed scene per family, drawn through the
+  existing `InstancedMeshRenderer` at 128 × 128: Wave mathematics — 4 harmonic tubes and 256 instanced marker spheres;
+  Chromatic logic — 16 translucent cubes sorted far to near and 12 edge tubes; Temporal puzzles — one solid and 8
+  translucent ghost copies; Crystal solids — a 64-instance lattice of a chamfered polytope mesh. Checks: at least 5% of
+  pixels covered, and a fixed pixel where a near object overlaps a far one shows the near object's colour; each frame
+  gives one `PROBE` line per runtime. Every scene plans within its family's tier-3 budget, so it passes on all four
+  tiers. Pick state is never persisted (no snapshot field), so no schema changes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A tap picks the object the player meant (Priority: P1)
@@ -91,8 +128,8 @@ for at least 64 points per family.
 **Acceptance Scenarios**:
 1. **Given** two objects on the same ray, **When** the player taps, **Then** the nearer one is picked.
 2. **Given** two objects at equal distance, **Then** the one with the lower id is picked, on every run.
-3. **Given** a ribbon or tube whose screen width is below the 22-point touch target, **When** the tap lands within 22
-   points of it, **Then** it is picked.
+3. **Given** a ribbon or tube whose screen width is below the 22-point touch target and no geometric hit, **When** the
+   tap lands within 22 points of its centre line, **Then** it is picked as a screen fallback.
 4. **Given** a tap on empty space, **Then** the result is "nothing", never the nearest object anywhere in the scene.
 
 ### User Story 2 - One picker covers every Round 3 object shape (Priority: P1)
@@ -165,8 +202,9 @@ tracked budget table.
   point, normal) or nothing. Ties in distance within the tolerance go to the lower id.
 - **FR-R03F06-002**: Pickables MUST include sphere, box, capsule, tube and ribbon from sampled curves, convex polytope,
   triangle mesh (with a bounds early-out) and instance list (returning the instance index).
-- **FR-R03F06-003**: A screen-space fallback MUST pick a thin pickable (capsule, tube, ribbon or edge) when the touch is
-  within the 22-point minimum target of its projection and no geometric hit is nearer.
+- **FR-R03F06-003**: When the ray hits nothing geometrically, a screen-space fallback MUST pick the thin pickable
+  (capsule, tube or ribbon) whose projected centre line is nearest the touch within the touch radius (≥ 22 points);
+  ties go to the lower id.
 - **FR-R03F06-004**: Every picking result MUST equal an independent brute-force reference within the stated tolerance
   on the fixed test scenes.
 - **FR-R03F06-005**: A budget table MUST state, for each of the four families and each of the four quality tiers, the
@@ -257,7 +295,8 @@ Impossible states, each refused with a typed error:
 - **UI behaviour:** the feature adds no screen. Games show the picked object with their own highlight, and the
   accessible alternatives stay available.
 - **Limits:**
-  - at most 4,096 pickables per query (proposed);
+  - at most 4,096 pickables per query (each instance counts as one; 16,384 per instance list; 65,536 triangles per
+    mesh);
   - each pick under 1 ms for 256 pickables on the host, measured and not asserted on CI;
   - picking allocates no more than the input size;
   - the frames are at most 256 × 256 pixels.
@@ -301,7 +340,7 @@ or a GPU pick buffer.
 ## Assumptions
 
 - The four families and their games are the catalog's.
-- Budget numbers are proposals, fixed at clarification from the families' signature objects. Simulator frames are not
+- Budget numbers are those of clarification 1, from the families' signature objects. Simulator frames are not
   device performance; device frame time is measured in the device campaign.
 - Round 2 games keep their own pickers; migrating them is not in scope.
 - Source provenance:

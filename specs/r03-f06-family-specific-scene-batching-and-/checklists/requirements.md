@@ -33,5 +33,5 @@
 
 - The users of this shared feature are engineers and the player; picking, instances and draw calls are the domain
   vocabulary, and existing names appear only in the "What exists today" audit (as in features 209 and 222).
-- Budget numbers (SC-R03F06-005) and the picking tolerance are fixed at clarification; every criterion carries its
-  count now.
+- Budget numbers (SC-R03F06-005) and the picking tolerance were fixed by clarifications 1–2 of 2026-12-01; every
+  criterion carries its count.
