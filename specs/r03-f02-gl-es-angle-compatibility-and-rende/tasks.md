@@ -38,13 +38,14 @@ table check reads the fixed tracked JSON).
 - [ ] T-R03F02-005 [US1] Integration acceptance: `--name audit-27` and `--name audit-26` running
   `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/Round3RendererAuditTests`
-  (SC-R03F02-001, 006).
+  (SC-R03F02-001, 006); the elapsed time of each run-check (its record) is under 60 s for the test class.
 
 ## Phase 4: User Story 2 — The pinned toolchain is the one the audit verified (P1)
 
 - [ ] T-R03F02-006 [P] [US2] Tests first in `scripts/tests/test_check_renderer_pins.py` (agent B): with injected
   readers, the recorded pins pass; each of 4 altered cases (ANGLE commit, ProjectM commit, Xcode version, a runtime
-  build) fails with one `DIFF` line naming the item and both values; an unreadable or malformed record exits 2.
+  build) fails with one `DIFF` line naming the item and both values; an unreadable or malformed record exits 2;
+  `--audit` passes for a matching document and fails for a wrong pin and for a missing `PROBE` line.
 - [ ] T-R03F02-007 [US2] Write `scripts/check_renderer_pins.py` and `docs/architecture/renderer-pins-round3.json` (agent
   B; schema 1, the values of research §0); the lead adds the tool to `scripts/test_scripts.py` TOOLS.
 - [ ] T-R03F02-008 [US2] Integration acceptance: `--name pins -- python3 scripts/check_renderer_pins.py --pins
@@ -60,9 +61,8 @@ table check reads the fixed tracked JSON).
   targets released in `defer`; one retry on context loss.
 - [ ] T-R03F02-010 [US3] A forced-unavailable case (the half-float probe given a report without the half-float
   extension) reports unavailable and writes no frame (FR-R03F02-007, SC-R03F02-004).
-- [ ] T-R03F02-011 [US3] Integration acceptance: the `audit-27` and `audit-26` runs of T-R03F02-005 show 4 families ×
-  the probes each needs with `PROBE` lines on each runtime (SC-R03F02-003); rerun as `audit-27-r2`/`audit-26-r2` if the
-  probes land after T-R03F02-005.
+- [ ] T-R03F02-011 [US3] Integration acceptance: the `audit-27` and `audit-26` runs of T-R03F02-005 show 14 `PROBE`
+  lines on each runtime (SC-R03F02-003); rerun as `audit-27-r2`/`audit-26-r2` if the probes land after T-R03F02-005.
 
 ## Phase 6: User Story 4 — Every shader the round starts from compiles on both runtimes (P2)
 
@@ -73,7 +73,8 @@ table check reads the fixed tracked JSON).
 
 - [ ] T-R03F02-013 [US5] Write `docs/architecture/renderer-audit-round3.md` (lead): pins, the table, per-runtime
   results, the `PROBE` lines copied from the logs, the shader test counts, the gap verdict and the link to feature 202
-  (R02-F02) (FR-R03F02-010, SC-R03F02-008).
+  (R02-F02) (FR-R03F02-010); `--name audit-doc -- python3 scripts/check_renderer_pins.py --pins
+  docs/architecture/renderer-pins-round3.json --audit docs/architecture/renderer-audit-round3.md` (SC-R03F02-008).
 - [ ] T-R03F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` (no baseline change expected) and
   `--name documented-api -- python3 scripts/check_documented_api.py --sources Apps/VisualCore` (SC-R03F02-007).
 

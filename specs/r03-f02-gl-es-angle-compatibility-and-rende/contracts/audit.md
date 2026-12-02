@@ -22,4 +22,6 @@
 ## Pin check CLI
 
 `python3 scripts/check_renderer_pins.py --pins <record>` → exit 0 and `PASS: renderer pins, 0 differences`; exit 1 and
-one `DIFF <item>: recorded <a>, found <b>` line per difference; exit 2 for an unreadable or malformed record.
+  one `DIFF <item>: recorded <a>, found <b>` line per difference; exit 2 for an unreadable or malformed record. With
+  `--audit <md>` it also checks that the audit document names the same pins as the record and holds the expected `PROBE`
+  lines (14 per runtime, one per family and probe part), and fails naming the first difference.

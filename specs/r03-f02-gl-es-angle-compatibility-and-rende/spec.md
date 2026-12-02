@@ -192,14 +192,16 @@ pair, or a fallback on an entry that passes; each is refused (FR-R03F02-009).
 - **SC-R03F02-001**: On both runtimes, 100% of the requirement table's entries pass or are closed with a named fallback.
 - **SC-R03F02-002**: The pin check passes at the audit's commit and fails in each of 4 altered cases (ANGLE commit,
   ProjectM commit, Xcode version, runtime), naming the item.
-- **SC-R03F02-003**: 4 of 4 family probes draw on each runtime and pass every pixel property; 8 frames are written with
-  their hashes.
+- **SC-R03F02-003**: every family's probe parts draw on each runtime and pass every pixel property: Wave mathematics,
+  Chromatic logic and Temporal puzzles 4 parts each (depth, additive, half-float, two draw buffers), Crystal solids 2
+  (depth, additive), so 14 frames per runtime and 28 in all are written with their hashes.
 - **SC-R03F02-004**: A forced-unavailable feature gives 1 reported unavailability and 0 frames in its test.
 - **SC-R03F02-005**: The shader library's compile tests pass on 2 of 2 runtimes.
 - **SC-R03F02-006**: Each of 4 invalid-table cases is refused before a report is read.
 - **SC-R03F02-007**: The API check shows 0 removed or changed lines and 0 undocumented declarations; the reference
   regression passes 7 of 7.
-- **SC-R03F02-008**: The audit document validates: every pin, count and evidence file it names exists and matches.
+- **SC-R03F02-008**: The audit document validates: its pins equal the pin record and it holds exactly 28 `PROBE` lines
+  (14 per runtime), checked by `check_renderer_pins.py --audit`.
 
 ## Replay, invalid actions, UI and limits
 
