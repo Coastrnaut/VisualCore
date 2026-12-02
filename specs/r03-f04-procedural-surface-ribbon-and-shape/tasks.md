@@ -17,32 +17,32 @@ after an independent cross-check where one exists.
 
 ## Phase 2: User Story 1 — A crystal solid becomes a valid faceted mesh (P1) 🎯
 
-- [ ] T-R03F04-002 [P] [US1] Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift`
+- [X] T-R03F04-002 [P] [US1] Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift` — Verified 2026-12-01: PolytopeMeshesTests: cube 12/24, tetrahedron 4/12, 64-cut 54/90, validate() 0 problems, welded closedness, unit face normals, uvs in 0…1, empty mesh; digests committed
   (agent A): meshes of the unit cube (12 triangles, 24 vertices), the tetrahedron x+y+z ≤ 1 (4 triangles, 12 vertices)
   and R03-F03's 64-cut solid (Σ(k − 2) triangles) pass `validate()` with its default (faces duplicate their vertices, so
   the welded-topology check is separate: every edge, taken by its two end positions, is used by exactly two triangles in
   opposite directions, which proves the solid closed and outward-wound; no degenerate triangle, normals unit and equal
   to the face normal, uvs one per vertex, outward winding); the empty polytope gives an empty mesh; committed digest of
   the cube and of the 64-cut mesh.
-- [ ] T-R03F04-003 [US1] Write `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes.swift` `mesh(_:)` (agent A)
+- [X] T-R03F04-003 [US1] Write `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes.swift` `mesh(_:)` (agent A) — Verified 2026-12-01: PolytopeMeshes.mesh (uvs normalised to 0…1, research N2); R03-F04.host-scenes exit=0 (418 tests)
   per contracts/geometry-api.md and clarifications 1–2; `///` with range, exactness, cost; `--name host-scenes -- swift
   test --package-path Packages/VisualCore --filter VisualCoreScenesTests`.
 
 ## Phase 3: User Story 2 — A bevelled prism is built exactly (P1)
 
-- [ ] T-R03F04-004 [P] [US2] Tests first (agent A, same test file): chamfering the box [0, 4]³ by depth 1 gives 18 faces
+- [X] T-R03F04-004 [P] [US2] Tests first (agent A, same test file): chamfering the box [0, 4]³ by depth 1 gives 18 faces — Verified 2026-12-01: chamfered box [0,4]³ depth 1: 18 faces, 32 vertices equal to an in-test Int128 brute force; refusals depth 0/−1/32,769 (.depth), depth 2 and 4 (.faceRemoved), depth 5 (.emptied), 53+12 cuts (.cutLimit)
   and 32 vertices (checked against a brute-force count over all plane triples inside the test) and its mesh validates;
   refusals: depth 0, depth −1, depth 32,769, a depth that removes a face (box [0, 4]³, depth 4), a polytope whose cuts
   plus edges exceed 64 (`cutLimit`); committed digest of the chamfered mesh.
-- [ ] T-R03F04-005 [US2] Implement `chamfered(_:depth:)` and `PolytopeMeshError` (agent A) per research D3 ("depth Int
+- [X] T-R03F04-005 [US2] Implement `chamfered(_:depth:)` and `PolytopeMeshError` (agent A) per research D3 ("depth Int — Verified 2026-12-01: chamfered and PolytopeMeshError; R03-F04.host-scenes exit=0 (host-scenes-r2 not needed: one run)
   1…32,768; existing cuts + edges ≤ 64"); `--name host-scenes-r2`.
 
 ## Phase 4: User Story 3 — A solid's edges become glowing tubes (P2)
 
-- [ ] T-R03F04-006 [P] [US3] Tests first (agent A): the cube gives 12 tubes in one mesh with 12 × sides × 2 triangles
+- [X] T-R03F04-006 [P] [US3] Tests first (agent A): the cube gives 12 tubes in one mesh with 12 × sides × 2 triangles — Verified 2026-12-01: cube edge tubes: 12 distinct edges, 168 vertices, 144 triangles; refusals radius 0/−1/NaN/∞, sides 2/33; budget refusal; digest committed
   for `sides` 6 (no caps, no duplicate edge); radius 0, radius NaN, sides 2 and sides 33 are refused; a tiny
   `MeshBudget` makes the request throw `MeshError.budget`; committed digest.
-- [ ] T-R03F04-007 [US3] Implement `edgeTubes(_:radius:sides:budget:)` (agent A) per research D4 ("radius finite > 0,
+- [X] T-R03F04-007 [US3] Implement `edgeTubes(_:radius:sides:budget:)` (agent A) per research D4 ("radius finite > 0, — Verified 2026-12-01: edgeTubes; R03-F04.host-scenes exit=0 (host-scenes-r3 not needed)
   sides 3…32"); `--name host-scenes-r3`.
 
 ## Phase 5: User Story 4 — A harmonic curve becomes a ribbon (P2)

@@ -42,9 +42,11 @@ Canonical overrides:
 ### Session 2026-12-01
 
 - Q: Which texture coordinates does a faceted polytope mesh carry, given that `MeshValidation` requires one per vertex?
-  → A: Per face, the vertex positions projected onto the plane of the axis least parallel to the face normal, in world
-  units (planar mapping); deterministic and seam-free within a face. Rejected: zero coordinates (useless for shading)
-  and a global box projection (stretched on slanted faces).
+  → A: Per face, the vertex positions projected onto the plane that drops the axis with the largest normal component
+  (planar mapping), then shifted by the polytope's bounding-box minimum and divided by its largest extent, so every
+  coordinate lies in 0…1 as `MeshValidation` requires (world units failed validation on boxes larger than 1;
+  implementation note N2); deterministic, aspect-preserving and seam-free within a face. Rejected: zero coordinates
+  (useless for shading) and a global box projection (stretched on slanted faces).
 - Q: How is an exact rational vertex turned into a `Double` coordinate? → A: Once, as `Double(x) / Double(w)` from the
   reduced `Int128` values (|x| < 2⁶³, w < 2⁴⁸ after R03-F03's bounds), so the error is at most one rounding of each
   conversion plus one of the division; meshes are built only from these converted points.

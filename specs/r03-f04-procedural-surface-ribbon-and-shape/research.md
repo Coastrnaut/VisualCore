@@ -42,3 +42,8 @@ refusal). Not covered here: GPU cost of translucency and bloom (R03-F05) and dra
   initialNormal:budget:)` (and the tube `Mesh.tube`/`MeshShapes.tube`); "CurveMeshes" in the spec and tasks names the
   file `CurveMeshes.swift`, not a type. The harmonic ribbon test uses `repeatLength` equal to the curve's length so the
   texture coordinate stays within 0…1, which `validate()` requires.
+- **N2 — Texture coordinates and chamfer edge cases (2026-12-01).** Planar coordinates in world units fail
+  `validate()` (`uvOutOfRange`) on any face larger than 1, so they are normalised by the polytope's largest extent
+  (clarification 1 updated). The cut limit is internal to VisualCoreMath, so `chamfered` maps `tooManyCuts` (and a
+  chamfer plane outside `HalfSpace`'s range) to `.cutLimit`; a zero summed normal maps to `.emptied`. On box [0, 4]³,
+  depth 2 and 4 give `.faceRemoved` (depth 4 leaves the point (2, 2, 2)) and depth 5 gives `.emptied`.
