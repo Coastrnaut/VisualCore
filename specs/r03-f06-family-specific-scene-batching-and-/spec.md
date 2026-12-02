@@ -238,7 +238,7 @@ tracked budget table.
   - `capsule(a, b, radius)`
   - `tube(samples, radius)` and `ribbon(samples, width)`, where samples are R02-F08 or R03-F04 curve samples, at
     least 2
-  - `polytope(faces as planes)`
+  - `polytope(ExactPolytope)` (R03-F03; the faces' integer half-spaces, in the coordinates of `PolytopeMeshes.mesh`)
   - `mesh(Mesh)`
   - `instances(Mesh, models)`
 - **Pick query:** the ray, or the screen point, viewport and inverse view-projection; the pickables (at most the
@@ -246,8 +246,9 @@ tracked budget table.
 - **Pick result:** `id`, optional `instance`, `distance` (≥ 0), `point`, `normal`, and `kind` (`geometric` or
   `screenFallback`).
 - **Budget entry:** `family`, `tier` (0–3), `maxInstances`, `maxDrawCalls`, `maxVertices`, `reason`.
-- **Scene description:** `family`, `tier`, and draw items. Each draw item is a mesh with its instance list, a
-  translucent flag and its blending.
+- **Scene description:** the family budget for one tier (`FamilyBudget`), the view, and draw items. Each draw item is
+  a mesh, its instance model matrices and a translucent flag (translucent items blend premultiplied, as the existing
+  renderer does).
 
 Impossible states, each refused with a typed error:
 
@@ -262,7 +263,7 @@ Impossible states, each refused with a typed error:
 - **Pickable**: id and shape.
 - **Pick result**: id, optional instance, distance, point, normal, kind.
 - **Family budget**: per family and tier, the maximum instances, draw calls and vertices.
-- **Batch plan**: the ordered draws, each with its mesh, instance range and blending, plus totals.
+- **Batch plan**: the ordered draws, each naming its draw item and instance indices, plus totals.
 
 ## Success Criteria *(mandatory)*
 
