@@ -103,8 +103,8 @@ Fixtures are fixed scenes written in code; there is no random generation.
   python3 scripts/check_documented_api.py --sources Apps/VisualCore`.
 - [X] T-R03F06-011 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests. — Verified 2026-12-02: R03-F06.rendering-27 and rendering-26 exit=0 (full VisualCoreRendering package, both runtimes)
 - [X] T-R03F06-012 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F06.host-full exit=0
-- [ ] T-R03F06-013 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-R03F06-014 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-R03F06-013 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-02: R03-F06.reference-1 exit=0
+- [X] T-R03F06-014 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-02: R03-F06.reference-2 exit=0
 - [ ] T-R03F06-015 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R03F06-016 Docs: render the `docs/catalog/shared-feature-map.json` F06 note with `scripts/render_autocreator.py`;
   update `docs/automatedtesting.md` and README; evidence `--name docs -- python3 scripts/validate_autocreator.py`.
