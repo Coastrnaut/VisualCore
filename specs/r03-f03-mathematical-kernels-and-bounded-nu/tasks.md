@@ -71,11 +71,11 @@ documented integer formula enumerates them).
 
 ## Phase 8: Regression, documentation and close
 
-- [ ] T-R03F03-011 `--name host-full -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03F03-012 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-R03F03-013 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-R03F03-011 `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-01: R03-F03.host-full exit=0
+- [X] T-R03F03-012 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: R03-F03.reference-1 exit=0
+- [X] T-R03F03-013 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-01: R03-F03.reference-2 exit=0
 - [ ] T-R03F03-014 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F03-015 Docs: `docs/catalog/shared-feature-map.json` F03 note "As built by R03-F03" rendered with
+- [X] T-R03F03-015 Docs: `docs/catalog/shared-feature-map.json` F03 note "As built by R03-F03" rendered with — Verified 2026-12-01: shared-feature-map F03 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F03.docs exit=0
   `scripts/render_autocreator.py`, `docs/automatedtesting.md`, README; `--name docs -- python3
   scripts/validate_autocreator.py`.
 - [ ] T-R03F03-016 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.

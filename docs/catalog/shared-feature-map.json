@@ -365,7 +365,7 @@
     "SeededRandom"
    ],
    "home": "VisualCoreMath",
-   "note": "Only the family-specific math that is genuinely missing, with error bounds and replay hashes."
+   "note": "Only the family-specific math that is genuinely missing, with error bounds and replay hashes. As built by R03-F03: VisualCoreMath gained HarmonicKernel/HarmonicPath (integer CORDIC, Q30, platform-independent replay hashes), SegmentDistance (3D swept-segment distances with an error bound and an uncertain verdict) and ExactPolytope (exact half-space clipping with Int128 predicates); the spectral grid and the timeline reuse integer modulo, FixedStepRunner and StableHash (docs/architecture/math-audit-round3.md)."
   },
   "F04": {
    "disposition": "extend",
