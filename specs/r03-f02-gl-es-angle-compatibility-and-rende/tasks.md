@@ -82,7 +82,7 @@ table check reads the fixed tracked JSON).
 
 - [X] T-R03F02-015 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: R03-F02.reference-1 exit=0
 - [X] T-R03F02-016 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-01: R03-F02.reference-2 exit=0
-- [ ] T-R03F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [X] T-R03F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`. — Verified 2026-12-01: R03-F02.script-tests exit=0 (pin check tests collected)
 - [X] T-R03F02-018 Docs: Auto-Creator.md section 13 Rnn-F02 row "As built by R03-F02", `docs/automatedtesting.md`, — Verified 2026-12-01: shared-feature-map.json note rendered into Auto-Creator.md section 13.5 (Rnn-F02 row), docs/automatedtesting.md, README; R03-F02.docs exit=0
   README; `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F02-019 {device} After ImplementationLock-100: the requirement check and the probes on D1, D2 and D3, with
