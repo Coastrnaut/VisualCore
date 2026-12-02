@@ -17,23 +17,23 @@ documented integer formula enumerates them).
 
 ## Phase 2: User Story 1 — A harmonic curve gives the same samples on every device (P1) 🎯
 
-- [ ] T-R03F03-002 [P] [US1] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HarmonicKernelTests.swift`
+- [X] T-R03F03-002 [P] [US1] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HarmonicKernelTests.swift` — Verified 2026-12-01: HarmonicKernelTests pass: 65,536 phases within 16 Q30 units, quarter turns exact, wrap, 10,000-point bound, refusals; golden 4,096-sample hash c32827a5… (equal to an independent exact emulation)
   (agent A, swift-testing): `sinCos` at all 65,536 phases within 2⁻²⁶ × 2³⁰ of `Double` sin/cos; exact values at 0,
   16,384, 32,768, 49,152; phase wrap (65,536 ≡ 0, negative phases); a 3-harmonic path's first 4 samples equal golden
   values and the 4,096-sample hash equals a committed constant; the error bound holds for 10,000 points of fixed inputs;
   refusals: count 0 and 9, amplitude 32,769, frequency 1,025, phase 65,536, negative tick.
-- [ ] T-R03F03-003 [US1] Write `Packages/VisualCore/Sources/VisualCoreMath/HarmonicKernel.swift` (agent A) per
+- [X] T-R03F03-003 [US1] Write `Packages/VisualCore/Sources/VisualCoreMath/HarmonicKernel.swift` (agent A) per — Verified 2026-12-01: HarmonicKernel.swift (CORDIC in 2^62 angle units, Q60 datapath rounded to Q30; deviation from research D1 recorded in N1); R03-F03.host-math exit=0
   contracts/math-api.md and research D1/D2 ("`count` 1…8; `amplitude` −2¹⁵…2¹⁵; `frequency` 0…1,024; `phase` 0…N−1,
   N = 65,536; ticks 0…2³¹ − 1"); every public symbol with `///` naming its range, bound and cost; `--name host-math --
   swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`.
 
 ## Phase 3: User Story 2 — A swept path can be tested against waypoints and forbidden volumes (P1)
 
-- [ ] T-R03F03-004 [P] [US2] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/SegmentDistanceTests.swift`
+- [X] T-R03F03-004 [P] [US2] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/SegmentDistanceTests.swift` — Verified 2026-12-01: SegmentDistanceTests pass: 8 closed-form cases both orders, nearly-parallel case, 2 uncertain cases, refusals
   (agent B): 8 closed-form cases (point on segment, point beyond each end, crossing segments, skew segments, parallel
   overlapping, parallel disjoint, both zero-length) within the bound; 2 cases constructed inside the error band give
   `uncertain`; refusals: non-finite coordinate, coordinate beyond 10⁶, negative radius.
-- [ ] T-R03F03-005 [US2] Write `Packages/VisualCore/Sources/VisualCoreMath/SegmentDistance.swift` (agent B) per the
+- [X] T-R03F03-005 [US2] Write `Packages/VisualCore/Sources/VisualCoreMath/SegmentDistance.swift` (agent B) per the — Verified 2026-12-01: SegmentDistance.swift; R03-F03.host-math exit=0 (host-math-r2 not needed: both kernels landed in one run)
   contract and clarification 3 ("finite coordinates of magnitude ≤ 10⁶; radius finite ≥ 0"; bound
   `64 × 2⁻⁵³ × (S + L)²`); `--name host-math-r2`.
 

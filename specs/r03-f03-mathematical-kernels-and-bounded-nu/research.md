@@ -41,3 +41,13 @@ If Round 3 fails on math: Wave mathematics games disagree on replay hashes betwe
 distance was decided inside rounding (D3's "uncertain" forces a tolerance policy in the game); Aurora Geode leaves
 slivers that break meshes and hashes (D4 decides exactly). What this feature cannot prevent: a game choosing a bad
 tolerance policy for "uncertain" (owned by each game's spec) and visual aliasing (render side, R03-F05/F06).
+
+## Implementation notes
+
+- **N1 — CORDIC precision (2026-12-01).** With a 2³²-unit internal angle and a Q30 datapath (D1's sketch) an exact
+  emulation gave a worst error of 15.17 Q30 units, almost the bound of 16. The kernel uses 2⁶² angle units per turn and
+  carries x and y in Q60, rounding to Q30 at the end: worst error 2.47 units over all 65,536 phases. The constants were
+  computed with 60-digit decimal arithmetic (π by Machin's formula, arctangents by series), documented in the source.
+- **N2 — Segment parallel threshold (2026-12-01).** The parallel branch is taken when
+  `|d1 × d2|² ≤ ε · max(|d1|², |d2|²) / 4`, which has the units of a squared distance times a squared length and keeps
+  the branch's error within ε/4; the general branch's result is also capped by the four endpoint-to-segment distances.
