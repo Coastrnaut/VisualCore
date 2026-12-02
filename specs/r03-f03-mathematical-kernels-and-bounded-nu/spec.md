@@ -39,6 +39,34 @@ Canonical overrides:
   real values); the fixed-step timeline and its periodic state hashes (`FixedStepRunner`, `StableHash`, the experience
   engine's integer steps and digests).
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: How does the harmonic kernel get sine values without the platform's `sin`? → A: Integer CORDIC in `Int64` on a
+  circle of 65,536 phase units, with its 30 arctangent constants and its gain committed as integer literals; a test
+  compares every result with `Double` `sin` within the stated bound. Rejected: a 16,385-entry committed table (large
+  source, slow type checks) and `sin` rounded to fixed point (borderline roundings may still differ between libraries).
+- Q: Which fixed-point format do the harmonic values use? → A: Sine and cosine in Q30 (`Int64`); a harmonic sum is
+  `Σ amplitude × sin` in Q30 units of the amplitude, at most 8 × 2¹⁵ × 2³⁰ = 2⁴⁸, so it never overflows `Int64`;
+  phases add in `Int64` and wrap modulo 65,536 before use. The error bound is stated per sum as
+  `count × |amplitude|max × 2⁻²⁶` in amplitude units.
+- Q: Is the segment kernel exact or floating-point? → A: Floating-point (`Double`), with the bound
+  `ε = 64 × 2⁻⁵³ × (S + L)²` on the squared distance, where S is the largest coordinate magnitude and L the longer
+  segment's length; the verdict is "uncertain" when `|d² − r²| ≤ ε`. A segment shorter than `√ε` is a point; segments
+  whose direction cross product is below `ε` take the parallel branch. Rejected: exact rationals for segments (the
+  inputs are sampled real paths, not lattice points).
+- Q: How are polytope vertices represented exactly? → A: Each vertex is the triple of planes that meet there; its
+  coordinates are three numerators and one denominator from 3 × 3 determinants in `Int128` (available on iOS 26 and
+  macOS 15), never rounded. Predicates (which side of a plane a vertex lies) are signs of 4 × 4 determinants in
+  `Int128`; with |a|, |b|, |c| ≤ 2¹⁵ and |d| ≤ 2³⁰ every product stays below 2⁸² and cannot overflow. Rejected:
+  epsilon-scaled float predicates (the design's own risk list names zero-area faces they cannot decide).
+- Q: What is the canonical byte layout that the hashes cover? → A: Little-endian fixed-width integers in a stated order:
+  harmonic samples as (x, y, z) `Int64` triples in tick order; a polytope as its vertices sorted by their exact
+  coordinates (compared as rationals), each written as four `Int64` after dividing out the greatest common divisor of
+  numerators and denominator (and refused if that does not fit `Int64`), followed by faces as sorted plane coefficients.
+  `StableHash.sha256Hex` hashes the bytes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A harmonic curve gives the same samples on every device (Priority: P1)
