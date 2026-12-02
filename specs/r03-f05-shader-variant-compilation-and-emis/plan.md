@@ -51,12 +51,11 @@ glow: existing glow layer + emissive pass (R02-F07)
 
 ```text
 Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/surface.glsl              new
-Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift                   new  CPU twin,
-SurfaceShadingError Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift           new
+Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift                   new  CPU twin, errors
+Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift           new
 Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/SurfaceShaderParityTests.swift new  parity + variants
 docs/architecture/shading-audit-round3.md                                                 new
-docs/api/visualcore-public-api.txt, shared-feature-map.json, Auto-Creator.md, docs/automatedtesting.md, README.md
-modify
+docs/api/visualcore-public-api.txt, shared-feature-map.json, Auto-Creator.md, testing doc, README.md   modify
 ```
 
 Interfaces: [contracts/shading-api.md](contracts/shading-api.md). Data: [data-model.md](data-model.md).
