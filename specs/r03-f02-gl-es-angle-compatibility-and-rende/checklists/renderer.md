@@ -23,8 +23,8 @@ quickstart.md and its run-check record.
 
 ## Clarity
 - [x] CHK006 Is "unanswered" distinguished from "failed" and from "passed"? [Spec §FR-R03F02-002]
-- [x] CHK007 Are the probe pixel properties stated with measurable thresholds? [Plan §Numeric stability: overlap ≥ 20/255
-  brighter, half-float > 1.5 for 2.0, precision ≥ 23 bits]
+- [x] CHK007 Are the probe pixel properties stated with measurable thresholds? [Plan §Numeric stability: overlap
+  ≥ 20/255 brighter, half-float > 1.5 for 2.0, precision ≥ 23 bits]
 - [x] CHK008 Is it clear which families need several draw buffers and why? [Clarifications Q5, Plan research D2]
 
 ## GLSL ES 3.00 portability
