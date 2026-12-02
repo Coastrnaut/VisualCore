@@ -38,7 +38,8 @@ let package = Package(
                                "VisualCoreDiagnostics"]),
         .testTarget(name: "VisualCoreMathTests", dependencies: ["VisualCoreMath"]),
         .testTarget(name: "VisualCoreSimulationTests", dependencies: ["VisualCoreSimulation", "VisualCoreMath"]),
-        .testTarget(name: "VisualCoreScenesTests", dependencies: ["VisualCoreScenes", "VisualCoreMath"]),
+        .testTarget(name: "VisualCoreScenesTests", dependencies: ["VisualCoreScenes", "VisualCoreMath",
+                                                            "VisualCoreDiagnostics"]),  // R03-F06 T-R03F06-002
         .testTarget(name: "VisualCoreDiagnosticsTests", dependencies: ["VisualCoreDiagnostics"]),
         // Feature 047 (A06-P01) T-A06-102: ring buffer, demo signal and spectrum analyser.
         .testTarget(name: "VisualCoreAudioDSPTests", dependencies: ["VisualCoreAudioDSP"]),

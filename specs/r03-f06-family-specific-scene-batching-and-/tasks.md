@@ -17,7 +17,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 
 ## Phase 1: Setup
 
-- [ ] T-R03F06-001 Baselines: run `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name
+- [X] T-R03F06-001 Baselines: run `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name — Verified 2026-12-01: R03-F06.baseline-host and baseline-rendering-27 exit=0; research §0 signatures re-read
   baseline-rendering-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme
   VisualCoreRendering-Package --destination sim-27.2 --action test`; re-verify research.md §0.
 - [ ] T-R03F06-002 Add `"VisualCoreDiagnostics"` to the `VisualCoreScenesTests` dependencies in
