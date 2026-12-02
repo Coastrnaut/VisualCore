@@ -1,0 +1,134 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-F07.script-tests.log",
+      "log_sha256": "5e5b66a13adefac670a6e62e2b34471520b95726765538e5b59dd319ce82e7be",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-F07",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:09:23+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.baseline-host.log",
+      "log_sha256": "e37c5f0d01bc105bf5f6a7d6d6abd99e21a1de1aa668a65f5404d646a6f25b38",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:31:54+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.docs-r2.log",
+      "log_sha256": "223003c132e7a4913bf16bab8edf64218e53b715d1332f30214ed4fe31b58f9e",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:26:07+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.docs.log",
+      "log_sha256": "a789070685e820a7cfcbd90dfbe9946204df1883143264187b106867f1374b23",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Apps/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:18:40+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.documented-api.log",
+      "log_sha256": "d652cf7f2fc554afde737da68334fd8ee2e279af39ec65ccb5f280b3fc904792",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:19:26+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.host-full.log",
+      "log_sha256": "344ec6aee32b855947cc30fd4d99ad1291714b4864734a1cfc1b106b83597117",
+      "name": "host-full"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreSimulationTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:16:15+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.host-sim.log",
+      "log_sha256": "47eee244261a087dad6fb8415ca1e8b549a62af4179612793abb6bfcf40b1146",
+      "name": "host-sim"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreTestSupportTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:10:19+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.host-support.log",
+      "log_sha256": "19e574e56721db3443548e9dd9bc7a4c21c0be697d74dcc0a684e8a1a298aab7",
+      "name": "host-support"
+    },
+    {
+      "command": "swift build --package-path Packages/VisualCore --target VisualCoreSimulation",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:09:38+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.package-edge.log",
+      "log_sha256": "cfc8e7c8c794af0e7b5d796ddff25994f1ce153f807ab469e312965038c82f75",
+      "name": "package-edge"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:18:33+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.public-api.log",
+      "log_sha256": "ad60f907ca585ba9ea56c7123dee44e2bdf0dffd801eb51c2a6c7a1b23ef1019",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:19:59+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.reference-1.log",
+      "log_sha256": "b4a577517664dfba7d960339799108cf86c895bde38d3fa4290fef5157a14898",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:20:24+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.reference-2.log",
+      "log_sha256": "6415ecc0a5af3b696b8b02e266562d4c4347d0ad4173ffc7e3238863d060c3a1",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:31:38+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.script-tests-r2.log",
+      "log_sha256": "2c27a9ae69cfd3386a995d59eca657d7c18fe64fc390caea64a986a54c11efe7",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreSimulationTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:18:01+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.sim-26.log",
+      "log_sha256": "7c58a9a61c8d221f056c46a925eb5ed6451792ebcc7c0dff6ca0dacaead22d54",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreSimulationTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T23:17:18+00:00",
+      "log": ".autonomy/logs/migration/R03-F07.sim-27.log",
+      "log_sha256": "68b333ab86c18046df4c1da1982997cf9f9f221c8198c1d5b089f2351f9c3949",
+      "name": "sim-27"
+    }
+  ],
+  "revision": "a612762205b51c52529c91c76230deacacce73b0",
+  "revision_number": 1,
+  "sealed": "2026-12-02T23:32:21+00:00"
+}
