@@ -194,8 +194,8 @@ looks the same.
   count of rejections per reason.
 - **FR-R03F07-002**: Generation MUST be deterministic. The same manifest and maker give byte-identical levels and the
   same catalog digest on every platform.
-- **FR-R03F07-003**: Each level MUST have a witness in a canonical, versioned format with identity, seed, band, index,
-  solution, shortest length, states explored, counterexamples and variety hash.
+- **FR-R03F07-003**: Each level MUST have a witness in a canonical, versioned format with identity, the level itself
+  (canonical JSON), seed, band, index, solution, shortest length, states explored, counterexamples and variety hash.
 - **FR-R03F07-004**: Decoding a witness MUST re-certify its level and refuse any mismatch with a typed error.
 - **FR-R03F07-005**: A test helper MUST compare stored witness files with generated ones byte for byte, report every
   difference, and write files only in an explicit rewrite mode.
@@ -227,8 +227,8 @@ looks the same.
 - **Manifest:** `id`, `seed` (64-bit), and `bands`. Each band has a `name`, a `count` (≥ 1), the `attempts` allowed per
   level (1…10,000), a fairness budget and a uniqueness promise. Level seeds are derived from the catalog seed and the
   level index.
-- **Witness:** `schema` (1), `rulesID`, `identity`, `seed`, `band`, `index`, `solution`, `shortest`, `explored`,
-  `counterexamples` (names with their outcomes) and `varietyHash`.
+- **Witness:** `schema` (1), `rulesID`, `identity`, `level` (the level's canonical JSON, research D3), `seed`, `band`,
+  `index`, `solution`, `shortest`, `explored`, `counterexamples` (names with their outcomes) and `varietyHash`.
 - **Variety specification:** `scope`, `palettes` (at least 1 id) and `values` (a name with a closed range, finite, lower
   ≤ upper).
 
