@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "BatchPlannerTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter BatchPlannerTests",
+  "elapsed_seconds": 6.541,
+  "exit_code": 0,
+  "finished": "2026-12-02T01:47:42+00:00",
+  "gate": "R03-F06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F06.host-scenes-r2.log",
+  "log_sha256": "797ef0f58aa1a79f1b92fe87c9d227db5a1d24f5f87c49f6f0b3b584202f3207",
+  "name": "host-scenes-r2",
+  "started": "2026-12-02T01:47:35+00:00",
+  "timed_out": false
+}

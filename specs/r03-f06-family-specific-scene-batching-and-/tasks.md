@@ -20,7 +20,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 - [X] T-R03F06-001 Baselines: run `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name — Verified 2026-12-01: R03-F06.baseline-host and baseline-rendering-27 exit=0; research §0 signatures re-read
   baseline-rendering-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme
   VisualCoreRendering-Package --destination sim-27.2 --action test`; re-verify research.md §0.
-- [ ] T-R03F06-002 Add `"VisualCoreDiagnostics"` to the `VisualCoreScenesTests` dependencies in
+- [X] T-R03F06-002 Add `"VisualCoreDiagnostics"` to the `VisualCoreScenesTests` dependencies in — Verified 2026-12-01: VisualCoreScenesTests imports VisualCoreDiagnostics; R03-F06.host-scenes-r2 exit=0 compiles it
   `Packages/VisualCore/Package.swift` (test only; research D5). The lead owns this; the next host run proves it.
 
 ## Phase 2: User Story 1 and 2 — one picker, the object the player meant (P1, P1) 🎯
@@ -55,7 +55,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 
 ## Phase 3: User Story 3 and 4 — family budgets and correct batches (P1, P2)
 
-- [ ] T-R03F06-005 [P] [US3] [US4] Write the tests first in
+- [X] T-R03F06-005 [P] [US3] [US4] Write the tests first in — Verified 2026-12-01: BatchPlannerTests 11 tests (table = JSON and share rule, 32,773 → 3 draws, translucent order, slab/cube, 4 scenes × 4 tiers, 4 refused, refusals); R03-F06.host-scenes-r2 exit=0
   `Packages/VisualCore/Tests/VisualCoreScenesTests/BatchPlannerTests.swift` (agent B):
   - **Budget table:** 16 entries, equal to `docs/architecture/family-budgets-round3.json`, read through `#filePath`.
     Tiers 1–3 equal ⌊tier-0 × `ParticleBudget.standard.share(tier:)`⌋ for instances and vertices, and draw calls are
@@ -67,7 +67,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
   - **Budgets:** each family's representative scene plans within budget on tiers 0–3; one enlarged scene per family
     is refused with `overBudget`, naming the quantity.
   - **Refusals:** tier 4, maximum 0, empty mesh, no models, NaN model, cap 0, unknown budget.
-- [ ] T-R03F06-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/BatchPlanner.swift` and
+- [X] T-R03F06-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/BatchPlanner.swift` and — Verified 2026-12-01: BatchPlanner.swift and family-budgets-round3.json (16 entries); R03-F06.host-scenes-r2 exit=0
   `docs/architecture/family-budgets-round3.json` (agent B) per the contract and data-model.md. Tier-0 values are "Wave
   mathematics 4,096 / 48 / 262,144; Chromatic logic 2,048 / 64 / 196,608; Temporal puzzles 4,096 / 48 / 196,608;
   Crystal solids 8,192 / 32 / 262,144". Evidence: `--name host-scenes-r2`.
