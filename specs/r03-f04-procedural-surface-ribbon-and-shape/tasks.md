@@ -71,11 +71,11 @@ after an independent cross-check where one exists.
 
 - [X] T-R03F04-012 `--name public-api -- python3 scripts/check_public_api.py` after `--update`, and `--name — Verified 2026-12-01: baseline +7 declarations, 0 undocumented; R03-F04.public-api and R03-F04.documented-api exit=0
   documented-api -- python3 scripts/check_documented_api.py --sources Apps/VisualCore` (SC-R03F04-007).
-- [ ] T-R03F04-013 `--name host-full -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03F04-014 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-R03F04-015 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-R03F04-013 `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-01: R03-F04.host-full exit=0
+- [X] T-R03F04-014 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: R03-F04.reference-1 exit=0
+- [X] T-R03F04-015 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-01: R03-F04.reference-2 exit=0
 - [ ] T-R03F04-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F04-017 Docs: `docs/catalog/shared-feature-map.json` F04 note rendered with `scripts/render_autocreator.py`,
+- [X] T-R03F04-017 Docs: `docs/catalog/shared-feature-map.json` F04 note rendered with `scripts/render_autocreator.py`, — Verified 2026-12-01: shared-feature-map F04 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F04.docs exit=0
   `docs/automatedtesting.md`, README; `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F04-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.
 

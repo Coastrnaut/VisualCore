@@ -103,6 +103,7 @@ evidence**: no physical-device test of the unified app has been run.
 | Premium purchase (UA-F08) | implemented and simulator-verified: one non-consumable `dev.visualcore.VisualCore.premium` (USD 1.99) on StoreKit 2, entitlement recomputed from verified transactions with no stored flag, gating at the launcher and at session activation, a paywall with every state and Restore in Settings; tested with a local StoreKit test session, a scripted fake and UI fixtures. No premium experience exists yet (Rounds 3–4). The product in App Store Connect, the agreement, the price, Family Sharing and a sandbox tester are owner actions | [owner steps](docs/release/owner-actions.md), [spec](specs/194-ua-f08-entitlement-store/spec.md) |
 | Round 3 renderer audit (R03-F02) | pass (2026-12-01): every GPU feature the four Round 3 families need is offered and draws on the iOS 27.2 and 26.5 simulators (22 table entries, 14 probe frames per runtime); toolchain pins checked; no framework change | [audit](docs/architecture/renderer-audit-round3.md) |
 | Round 3 math kernels (R03-F03) | pass (2026-12-01): integer harmonic sums with platform-independent replay hashes, 3D swept-segment distances with an error bound, and exact convex clipping, in VisualCoreMath; the same hashes pass on the host and the iOS 27.2 and 26.5 simulators | [audit](docs/architecture/math-audit-round3.md) |
+| Round 3 geometry (R03-F04) | pass (2026-12-01): faceted meshes and exact chamfers of convex solids, unique edge tubes and harmonic-curve ribbons in VisualCoreScenes; every output validates and its digest passes on the host and the iOS 27.2 and 26.5 simulators | [audit](docs/architecture/geometry-audit-round3.md) |
 | Other games of Rounds 2–4 | planned | [catalog](docs/catalog/experience-catalog.json) |
 | Games of Rounds 5–12 | backlog | [catalog](docs/catalog/experience-catalog.json) |
 | Physical-device testing | none run; waits for `ImplementationLock-100`, which `scripts/migration_ledger.py` records only from a valid lock manifest of an independent rerun (`verify_experiences.py --lock`, UA-F12) | [support matrix](docs/release/support-matrix.md) |
@@ -110,7 +111,7 @@ evidence**: no physical-device test of the unified app has been run.
 
 Ledger totals today: the legacy ledger records **185 of 263** gates as passed (F00–F09 and the app phases
 A01-P00 … A19-P06, A20-P00 … A20-P06, A21-P00 … A21-P06, A22-P00 … A22-P06, A23-P00 … A23-P06, A24-P00 … A24-P06, A25-P00 … A25-P06); the unified-app ledger has 1,233 gates, with 50 experience gates (X-A01 … X-A25, X-R02-G01 … X-R02-G25), 13 unified-app features,
-26 shared round features, both governance milestones and 250 round-two game features (R02-G01-01 … 10: Aurora Loom's rule
+27 shared round features, both governance milestones and 250 round-two game features (R02-G01-01 … 10: Aurora Loom's rule
 kernel, its 100 solver-certified levels with witness files, its shader-drawn hero renderer, its touch controls and its
 teaching and progression (hints, failure explanations, tutorial, stars, daily and practice modes) and its polish and
 accessibility (announcements, haptics, Dynamic Type, slow fades, ambient sound) and its persistence and replay

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels).
+Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry).
 
 ## 1. What is tested, and where
 
@@ -177,6 +177,16 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   `sin` changes in its last bit; the tests compare against `Double` sin only within the stated bound.
 - **Measure, then emulate, before trusting a bound.** The first CORDIC sketch (2³²-unit angle, Q30 datapath) reached
   15.17 of a 16-unit bound in an exact emulation; widening to 2⁶² units and a Q60 datapath brought it to 2.47.
+
+### Faceted and procedural geometry (R03-F04, 2026-12-01)
+
+- **Validate a faceted mesh twice.** A faceted mesh duplicates each vertex per face, so `validate(requireClosed:)`
+  cannot see that the solid is closed; `PolytopeMeshesTests` also welds positions by bit pattern and checks that every
+  edge is used by exactly two triangles in opposite directions.
+- **Texture coordinates must stay in 0…1.** `Mesh.validate()` reports `uvOutOfRange` beyond 1, so planar coordinates
+  are normalised by the solid's largest extent and the harmonic ribbon repeats once over its length.
+- **Expected counts from an exact brute force.** The chamfered box's 18 faces and 32 vertices are checked against an
+  `Int128` brute force over all plane triples inside the test, not only against the algorithm under test.
 
 ### Rendering and GPU objects
 

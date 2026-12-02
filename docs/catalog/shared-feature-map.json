@@ -374,7 +374,7 @@
     "MeshRenderer"
    ],
    "home": "(new) VisualCoreGeometry",
-   "note": "Extends the Round 2 mesh, ribbon and surface compilers (R02-F05, R02-F08)."
+   "note": "Extends the Round 2 mesh, ribbon and surface compilers (R02-F05, R02-F08). As built by R03-F04: no new module; VisualCoreScenes gained PolytopeMeshes (faceted mesh of an ExactPolytope, exact chamfer, unique edge tubes) and HarmonicCurves (CurveSamples from harmonic paths); ribbons, tubes, surfaces and height fields are reused (docs/architecture/geometry-audit-round3.md)."
   },
   "F05": {
    "disposition": "extend",
