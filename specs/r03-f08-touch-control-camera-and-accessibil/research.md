@@ -45,3 +45,24 @@
 ## Pre-mortem
 
 See plan.md.
+
+## Implementation notes (2026-12-02)
+
+- **N1 — A drag counts from a translation of 0.** The arbiter emits `began` only after its minimum distance, so the
+  `began` outcome's translation is real movement: the gesture map applies it and keeps it as the last translation
+  (two outcomes `[10, 0]` then `[30, 0]` turn by 30·k). Rotate follows the same rule; a pinch captures its start
+  distance at `began` and applies that outcome's scale. Double tap resets on `.recognized` (the arbiter's phase for
+  discrete gestures), also on `.ended`.
+- **N2 — "min > max" cannot reach the checks.** A `ClosedRange` with lower > upper traps when it is created, so
+  `OrbitLimits` refuses non-finite bounds, pitch outside ±89°, distances outside the camera's range and authored views
+  outside the ranges; the inverted-range case is documented, not tested.
+- **N3 — Additive public API beyond the contract.** Memberwise initialisers for `SceneFrame`, `SceneElement` and
+  `ControlCoverage` (games and the UI tests build models), `SceneAccessibility.resetViewName` ("Reset view") and
+  `resetViewID` (−1), an `accessibilityIdentifier` "scene-object-<id>" on each element, and the refusal of an empty
+  action name.
+- **N4 — Hidden elements get a zero frame**; an empty mesh or polytope has no finite bounds and is hidden.
+- **N5 — Dials step to an index** by repeated `increment`/`decrement` (`AssistiveStep` has no index setter), rolling
+  back if a step is refused.
+- **N6 — Test lessons.** Mutating calls cannot sit inside `#expect` (hoisted into locals); `xcodebuild_package.py`
+  takes several ids after one `--only-testing`, and a repeated flag keeps only the last (`clue-27` ran only
+  ShaderBundleTests; `clue-27-r2` ran the parity class).

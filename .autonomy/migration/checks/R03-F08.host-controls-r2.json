@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreScenesTests|VisualCoreParametersTests|VisualCoreExperienceTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'VisualCoreScenesTests|VisualCoreParametersTests|VisualCoreExperienceTests'",
+  "elapsed_seconds": 10.91,
+  "exit_code": 0,
+  "finished": "2026-12-02T23:49:46+00:00",
+  "gate": "R03-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F08.host-controls-r2.log",
+  "log_sha256": "2280d4b46ae77e0eab9f054b54d93e12dd99990cd795f320d2208c135d7c8ccb",
+  "name": "host-controls-r2",
+  "started": "2026-12-02T23:49:35+00:00",
+  "timed_out": false
+}

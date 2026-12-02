@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreUITests/SceneAccessibilityTests",
+    "VisualCoreRenderingTests/SurfaceClueParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreUITests/SceneAccessibilityTests VisualCoreRenderingTests/SurfaceClueParityTests",
+  "elapsed_seconds": 7.9,
+  "exit_code": 0,
+  "finished": "2026-12-02T23:50:10+00:00",
+  "gate": "R03-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F08.ui-26.log",
+  "log_sha256": "35b02863ea04304f6b57f082abda5f16275907a6236bd51c4d641c54d48bec54",
+  "name": "ui-26",
+  "started": "2026-12-02T23:50:03+00:00",
+  "timed_out": false
+}

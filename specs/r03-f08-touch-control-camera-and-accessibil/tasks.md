@@ -22,14 +22,14 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 
 - [X] T-R03F08-001 Run the baselines: `--name baseline-host -- swift test --package-path Packages/VisualCore` and — Verified 2026-12-02: R03-F08.baseline-host and baseline-rendering-27 exit=0; research §0 re-read
   `--name baseline-rendering-27` (the full VisualCoreRendering package on sim-27.2). Re-verify research.md §0.
-- [ ] T-R03F08-002 (lead) In `Packages/VisualCoreRendering/Package.swift`, add
+- [X] T-R03F08-002 (lead) In `Packages/VisualCoreRendering/Package.swift`, add — Verified 2026-12-02: VisualCoreUI and VisualCoreUITests gain VisualCoreScenes (tests also VisualCoreMath); clue3d.glsl in the includes list; R03-F08.ui-27 and ui-26 exit=0
   `.product(name: "VisualCoreScenes", package: "VisualCore")` to the `VisualCoreUI` and `VisualCoreUITests`
   dependencies. In `ShaderBundleTests.swift`, add `"vc/clue3d.glsl"` to the includes list once agent C's file is
   installed. Proven by `ui-27`.
 
 ## Phase 2: User Story 1 — one bounded camera (P1) 🎯
 
-- [ ] T-R03F08-003 [P] [US1] Write tests first in
+- [X] T-R03F08-003 [P] [US1] Write tests first in — Verified 2026-12-02: BoundedOrbitTests 11 tests (1,000 outcomes inside limits, clamping, reset, Reduce Motion, cumulative drag, pinch, ignored input, rays, refusals; research N1, N2); R03-F08.host-controls-r2 exit=0
   `Packages/VisualCore/Tests/VisualCoreScenesTests/BoundedOrbitTests.swift` (agent A, Swift Testing):
   - **Limits:** 1,000 fixed gesture outcomes, cycling through drag, pinch and double tap with large values, keep yaw,
     pitch and distance inside their limits.
@@ -42,13 +42,13 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
   - **Rays:** `camera` equals the `OrbitCamera` built by hand, including `ray(ndc:aspect:)`.
   - **Refusals:** min > max, a non-finite bound, pitch outside ±89°, an authored view outside its ranges, and a
     sensitivity ≤ 0. Each must throw its `r3-f08.*` code.
-- [ ] T-R03F08-004 [US1] Write `Packages/VisualCore/Sources/VisualCoreScenes/BoundedOrbit.swift` (agent A) to match
+- [X] T-R03F08-004 [US1] Write `Packages/VisualCore/Sources/VisualCoreScenes/BoundedOrbit.swift` (agent A) to match — Verified 2026-12-02: BoundedOrbit.swift; R03-F08.host-controls-r2 exit=0 (470 scenes tests)
   the contract and clarification 1. Evidence: `--name host-controls -- swift test --package-path Packages/VisualCore
   --filter "VisualCoreScenesTests|VisualCoreParametersTests|VisualCoreExperienceTests"`.
 
 ## Phase 3: User Stories 2, 3 and 4 — object controls, element model and dials (P1, P1, P2)
 
-- [ ] T-R03F08-005 [P] [US2] [US3] [US4] Write tests first in
+- [X] T-R03F08-005 [P] [US2] [US3] [US4] Write tests first in — Verified 2026-12-02: SceneControlsTests 10 tests (actions, coverage, 6 elements with frames against an independent projection, hidden objects, 12-step dial with undo and redo, refusals); host-controls exit=1 (mutating calls inside #expect), host-controls-r2 exit=0
   `Packages/VisualCore/Tests/VisualCoreScenesTests/SceneControlsTests.swift` (agent A). Fixture: a scene of 6
   pickables (sphere, box, capsule, polytope, mesh, and an instance list), each with a description.
   - **Actions:** each pick yields its action (`activate` for button and toggle). An empty pick yields `nil`.
@@ -65,9 +65,9 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
     - Every change can be undone and redone.
     - `set(index: 11)` lands exactly. `set(index: 12)` throws `.dial`.
   - **Refusals:** a duplicate id, an empty label, more than 1,024 controls, and a negative id.
-- [ ] T-R03F08-006 [US2] [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/SceneControls.swift`
+- [X] T-R03F08-006 [US2] [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/SceneControls.swift` — Verified 2026-12-02: SceneControls.swift (research N3–N5); R03-F08.host-controls-r2 exit=0
   (agent A) to match the contract and clarifications 2 and 5. Evidence: `--name host-controls-r2`.
-- [ ] T-R03F08-007 [US3] Write `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneAccessibility.swift` and
+- [X] T-R03F08-007 [US3] Write `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneAccessibility.swift` and — Verified 2026-12-02: SceneAccessibility and 7 tests (5 of 6 elements, labels, traits, actions recorded, frames, Reset view); R03-F08.ui-27 and ui-26 exit=0
   `Packages/VisualCoreRendering/Tests/VisualCoreUITests/SceneAccessibilityTests.swift` (agent B, after A's contract
   types).
   - From a fixed model of 6 elements, 1 of them hidden, the adapter returns 5 elements.
@@ -104,7 +104,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
   - With maximum 1.2, step 5 gives 1.2.
   - The touch target is at least 44 pt for every step.
   - Refusals: maximum 0.9, maximum 2.1, maximum NaN, step 9, and step −4.
-- [ ] T-R03F08-011 Integration acceptance: run `--name ui-27` and `--name ui-26` with `scripts/xcodebuild_package.py
+- [X] T-R03F08-011 Integration acceptance: run `--name ui-27` and `--name ui-26` with `scripts/xcodebuild_package.py — Verified 2026-12-02: R03-F08.ui-27 and ui-26 exit=0: SceneAccessibilityTests 7 and SurfaceClueParityTests 2 on each runtime
   --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action
   test --only-testing VisualCoreUITests/SceneAccessibilityTests
   VisualCoreRenderingTests/SurfaceClueParityTests` (one flag, several ids: the script takes `nargs="+"`; a repeated flag

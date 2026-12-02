@@ -44,6 +44,7 @@ let package = Package(
                 dependencies: ["VisualCoreRendering", .product(name: "VisualCoreEffectsGraph", package: "VisualCore")]),
         .target(name: "VisualCoreUI",
                 dependencies: ["VisualCoreRendering", .product(name: "VisualCoreDiagnostics", package: "VisualCore"),
+                               .product(name: "VisualCoreScenes", package: "VisualCore"),  // R03-F08 T-R03F08-002
                                .product(name: "VisualCoreParameters", package: "VisualCore"),
                                .product(name: "VisualCoreSimulation", package: "VisualCore")]),
         .target(name: "VisualCoreAudio", dependencies: [.product(name: "VisualCoreAudioDSP", package: "VisualCore")],
@@ -72,6 +73,8 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: "VisualCore"),
                                    .product(name: "VisualCoreScenes", package: "VisualCore")]),
         .testTarget(name: "VisualCoreUITests", dependencies: ["VisualCoreUI", "VisualCoreRendering",
+                                                             .product(name: "VisualCoreScenes", package: "VisualCore"),
+                                                             .product(name: "VisualCoreMath", package: "VisualCore"),
                                                              .product(name: "VisualCoreParameters", package: "VisualCore"),
                                                              .product(name: "VisualCoreSimulation", package: "VisualCore")]),
         .testTarget(name: "VisualCoreAudioTests",
