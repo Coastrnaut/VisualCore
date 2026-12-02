@@ -48,12 +48,13 @@ Canonical overrides:
   code-only).
 - Q: What are the exact rim and ghost formulas? → A: Rim `intensity · pow(1 − clamp(dot(n̂, v̂), 0, 1), power)` with
   normalised inputs and 0 when either input is the zero vector; ghost `pow(1 − clamp(age / life, 0, 1), curve)`.
-- Q: What tolerance does GPU–CPU parity use? → A: `|gpu − cpu| ≤ 2⁻⁹ · max(1, |cpu|)` per channel (a half-float target
-  stores a 10-bit mantissa, so storage alone can cost 2⁻¹¹ relative; the margin covers `pow`/`cos` differences between
-  drivers).
-- Q: How does the parity test feed many inputs to the GPU without textures? → A: Each of 64 pixels of a 64 × 1
-  `rgba16f` target derives its inputs from its index i by a formula shared by the shader and the CPU twin (for example
-  cosθ = (i + 0.5) / 64, thickness = 100 + 900 · i / 63); no input texture or uniform array.
+- Q: What tolerance does GPU–CPU parity use? → A: The existing parity pattern of `SpectralShaderTests`
+  (`FullScreenShaderScene`, 8-bit read-back): each value is mapped to 0…1 (rim divided by its intensity) and compared
+  with `round(cpu × 255)` within 2 per channel. Rejected: a half-float target (a second read-back path for no stronger
+  claim; the 8-bit pattern is already proven on both runtimes).
+- Q: How does the parity test feed many inputs to the GPU without textures? → A: A 64 × 64 grid of cells; each cell
+  derives its inputs from its (x, y) by a formula shared by the shader and the CPU twin (for example cosθ = (x + 0.5) /
+  64, thickness = 100 + 900 · y / 63); no input texture or uniform array.
 - Q: Where do the CPU twin and the variant shader live? → A: The CPU twin `SurfaceShading` is pure Swift in
   VisualCoreShaderSource (host-testable, with typed range errors); the variant test source is a test fragment shader
   that includes `vc/surface.glsl` and branches on `VC_RIM`, `VC_IRIDESCENCE` and `VC_GHOST` with `#if`, compiled
@@ -121,7 +122,7 @@ exists.
 - **FR-R03F05-003**: The library MUST provide a ghost fade `vc_ghostFade(age, life, curve)` returning 1 at age 0 and 0
   at age ≥ life, monotonic in between.
 - **FR-R03F05-004**: Each function MUST have a pure CPU twin that computes the same formula in `Double`.
-- **FR-R03F05-005**: GPU results read back from a half-float target MUST equal the CPU twin within a stated tolerance
+- **FR-R03F05-005**: GPU results read back from the rendered frame MUST equal the CPU twin within a stated tolerance
   on a fixed set of inputs on both simulator runtimes.
 - **FR-R03F05-006**: A Round 3 surface variant set with the switches `VC_RIM`, `VC_IRIDESCENCE` and `VC_GHOST` (values
   0, 1) MUST compile and link every combination on both runtimes.
@@ -165,7 +166,7 @@ exists.
   is the reference; parity is checked per runtime with a tolerance (GPU arithmetic is not bit-identical).
 - **Invalid action:** out-of-range variant values are refused before compilation; CPU twin inputs out of range throw.
 - **UI behaviour:** none.
-- **Limits:** the new GLSL file stays under 8 KiB; the parity tests use 64 × 1 targets; each test class runs in under 30
+- **Limits:** the new GLSL file stays under 8 KiB; the parity tests use 64 × 64 frames; each test class runs in under 30
   s per runtime.
 
 ## Counterexamples
