@@ -90,7 +90,7 @@ All seeds are fixed in code; no fixture files are generated.
 
 ## Phase 5: User Story 2 — witness files (P1)
 
-- [ ] T-R03F07-009 [P] [US2] Write `Packages/VisualCore/Sources/VisualCoreTestSupport/WitnessFiles.swift` and
+- [X] T-R03F07-009 [P] [US2] Write `Packages/VisualCore/Sources/VisualCoreTestSupport/WitnessFiles.swift` and — Verified 2026-12-02: WitnessFiles (plus public init(name:kind:) for game tests) and 9 tests; R03-F07.host-support exit=0 (14 tests)
   `Packages/VisualCore/Tests/VisualCoreTestSupportTests/WitnessFilesTests.swift` (agent C), working in a temporary
   directory:
   - `fileName(0) == "001.witness.json"`;
