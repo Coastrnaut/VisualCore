@@ -96,3 +96,9 @@ Agents A and B touch disjoint files. MVP: US1 + US2 + US3.
 
 Coverage: FR-R03F02-001 → 002, 003; 002 → 003, 004; 003 → 004, 005; 004 → 006, 007, 008; 005 → 009, 011; 006 → 009;
 007 → 010; 008 → 012; 009 → 003; 010 → 013; 011 → 002, 013; 012 → 014, 015, 016.
+
+## Phase 9: Convergence
+
+- [ ] T-R03F02-021 Record in research.md how the probes handle a lost context as built (one retry in the same context
+  when a read-back is empty; a context that stays lost fails the probe and the test, which is the fail-closed outcome)
+  and why no wait for a new context generation is needed in a test, per spec Edge Cases (partial)
