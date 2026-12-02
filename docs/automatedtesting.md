@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice).
+Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit).
 
 ## 1. What is tested, and where
 
@@ -156,6 +156,17 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   evidence files missing. The re-check now skips absent files there and still hashes the tracked summaries.
 - **A stale partial lock is a notice.** The first `Packages` change after LOCK-FREE-50 made `validate` fail. Only a
   stale ImplementationLock-100 fails it now; LOCK-FREE-50 and LOCK-PREMIUM-50 print `NOTICE: … stale`.
+
+### Round renderer audits (R03-F02, 2026-12-01)
+
+- **A reported feature is not a drawn feature.** `Round3RendererAuditTests` reads a tracked requirement table per family
+  and draws 64 × 64 probe frames with the real renderer (depth order, additive brightening, a half-float value above
+  1.5, two draw buffers in one draw). Each frame is attached to the result bundle and logged as a `PROBE … sha256=`
+  line, so the audit document can quote the evidence; hashes are per runtime, not compared across runtimes.
+- **Toolchain pins are checked, not remembered.** `scripts/check_renderer_pins.py` compares the ANGLE build commit,
+  the ProjectM submodule, Xcode and the simulator runtimes with `docs/architecture/renderer-pins-round3.json`; with
+  `--audit` it also checks the audit document's pins and probe lines. It runs locally (CI has another Xcode); its tests
+  use injected readers.
 
 ### Rendering and GPU objects
 

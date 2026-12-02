@@ -354,7 +354,7 @@
     "ShaderPrecision"
    ],
    "home": "VisualCoreRendering",
-   "note": "Re-audit of the renderer API and GLSL ES assumptions for the round's families; no new code unless the audit finds a gap."
+   "note": "Re-audit of the renderer API and GLSL ES assumptions for the round's families; no new code unless the audit finds a gap. As built by R03-F02: a requirement table per family (docs/architecture/renderer-requirements-round3.json), the test Round3RendererAuditTests (table check and 14 GL probe frames per runtime: depth, additive, half-float, two draw buffers) and the pin check scripts/check_renderer_pins.py; verdict no gap (docs/architecture/renderer-audit-round3.md). R04-F02 reuses them with its own table."
   },
   "F03": {
    "disposition": "extend",

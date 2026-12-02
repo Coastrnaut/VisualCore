@@ -80,10 +80,10 @@ table check reads the fixed tracked JSON).
 
 ## Phase 8: Regression, documentation and close
 
-- [ ] T-R03F02-015 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-R03F02-016 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-R03F02-015 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-01: R03-F02.reference-1 exit=0
+- [X] T-R03F02-016 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-01: R03-F02.reference-2 exit=0
 - [ ] T-R03F02-017 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F02-018 Docs: Auto-Creator.md section 13 Rnn-F02 row "As built by R03-F02", `docs/automatedtesting.md`,
+- [X] T-R03F02-018 Docs: Auto-Creator.md section 13 Rnn-F02 row "As built by R03-F02", `docs/automatedtesting.md`, — Verified 2026-12-01: shared-feature-map.json note rendered into Auto-Creator.md section 13.5 (Rnn-F02 row), docs/automatedtesting.md, README; R03-F02.docs exit=0
   README; `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F02-019 {device} After ImplementationLock-100: the requirement check and the probes on D1, D2 and D3, with
   their device values recorded in the device campaign (evidence ids DEV1/DEV2/DEV3 rows of the round).
