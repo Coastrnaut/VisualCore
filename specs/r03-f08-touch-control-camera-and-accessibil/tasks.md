@@ -38,7 +38,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
   - **Reduce Motion:** `resetDuration` returns 0 with `reduceMotion: true` and the declared duration otherwise.
   - **Cumulative drag:** two outcomes `[x, y, 10, 0]` then `[x, y, 30, 0]` turn by 30 · k, not 40 · k.
   - **Pinch:** scale 2 halves the distance from the start, clamped.
-  - **Ignored input:** non-finite values and rotate without opt-in are ignored.
+  - **Ignored input:** non-finite values, a pinch scale of 0 or below, and rotate without opt-in are ignored.
   - **Rays:** `camera` equals the `OrbitCamera` built by hand, including `ray(ndc:aspect:)`.
   - **Refusals:** min > max, a non-finite bound, pitch outside ±89°, an authored view outside its ranges, and a
     sensitivity ≤ 0. Each must throw its `r3-f08.*` code.
