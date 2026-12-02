@@ -384,7 +384,7 @@
     "EffectRenderer"
    ],
    "home": "VisualCoreShaderSource, VisualCoreEffects",
-   "note": "Shader variants and the emissive pass on top of R02-F06 and R02-F07."
+   "note": "Shader variants and the emissive pass on top of R02-F06 and R02-F07. As built by R03-F05: the GLSL library gained vc/surface.glsl (rim emission, three-wavelength thin-film iridescence, ghost fade) with the CPU twin SurfaceShading in VisualCoreShaderSource; GPU equals twin at 0/255 on both simulators and all 8 VC_RIM/VC_IRIDESCENCE/VC_GHOST combinations compile; the emissive pass and glow layer are reused and the MRT emission path is deferred to R03-F06 (docs/architecture/shading-audit-round3.md)."
   },
   "F06": {
    "disposition": "extend",

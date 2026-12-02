@@ -71,7 +71,7 @@ Inputs are derived by fixed formulas (no random generation).
 - [ ] T-R03F05-014 Reference regression chunk 1 (`--name reference-1`).
 - [ ] T-R03F05-015 Reference regression chunk 2 (`--name reference-2`).
 - [ ] T-R03F05-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
-- [ ] T-R03F05-017 Docs: `docs/catalog/shared-feature-map.json` F05 note rendered with `scripts/render_autocreator.py`,
+- [X] T-R03F05-017 Docs: `docs/catalog/shared-feature-map.json` F05 note rendered with `scripts/render_autocreator.py`, — Verified 2026-12-01: shared-feature-map F05 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F05.docs exit=0
   `docs/automatedtesting.md`, README; `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F05-018 {device} After ImplementationLock-100: the per-fragment GPU cost of the surface functions on D1–D3,
   recorded in the device campaign (spec override).

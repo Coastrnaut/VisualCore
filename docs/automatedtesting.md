@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry).
+Last updated: 2026-12-01 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading).
 
 ## 1. What is tested, and where
 
@@ -187,6 +187,18 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   are normalised by the solid's largest extent and the harmonic ribbon repeats once over its length.
 - **Expected counts from an exact brute force.** The chamfered box's 18 faces and 32 vertices are checked against an
   `Int128` brute force over all plane triples inside the test, not only against the algorithm under test.
+
+### Surface shading and shader variants (R03-F05, 2026-12-01)
+
+- **A CPU twin is the GPU reference.** `SurfaceShaderParityTests` draws each `vc/surface.glsl` function over a 64 × 64
+  grid of fixed inputs and compares every 8-bit channel with `SurfaceShading` (tolerance 2; measured 0/255 on iOS 27.2
+  and 26.5). The twin throws on out-of-range inputs; the GLSL clamps them.
+- **Prove a variant switches, not only that it compiles.** Each `#if VC_*` branch writes its own colour channel, so all
+  8 combinations are checked against the twin with the disabled terms at 0.
+- **`FullScreenShaderScene` takes no defines.** A combination's `DefineSet.lines` go after the precision line of the
+  fragment source; `ShaderLibrary` keeps them and adds only `#version`.
+- **Typed throws and closures.** A helper taking `() throws(VariantError) -> Void` did not compile with a trailing
+  closure that calls a typed-throwing initialiser (inferred `any Error`); the helper takes `() throws` and casts.
 
 ### Rendering and GPU objects
 
