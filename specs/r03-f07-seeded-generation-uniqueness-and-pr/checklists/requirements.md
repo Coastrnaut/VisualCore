@@ -33,5 +33,5 @@
 
 - The users are engineers and the player; levels, witnesses, bands and certificates are the domain vocabulary, and
   existing names appear only in the "What exists today" audit (as in features 223 and 224).
-- The reference catalog size (5 bands × 4 levels) and the alteration set are fixed now; clarification fixes the module
-  placement of the variety helper and the witness file location.
+- The reference catalog size (5 bands × 4 levels) is fixed; clarifications 1–5 of 2026-12-02 fixed the variety
+  helper's module, the witness location and rewrite switch, the broken rule, the band comparison and the palette rule.

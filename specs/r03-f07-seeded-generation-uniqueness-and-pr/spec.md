@@ -63,6 +63,36 @@ Canonical overrides:
   - Temporal puzzles use integer ticks with hashed snapshots.
   - Crystal solids use exact integer half-spaces (R03-F03).
 
+## Clarifications
+
+### Session 2026-12-02
+
+- Q: Where does the visual-variety helper live, given that VisualCoreParameters has no dependencies and seeds live in
+  VisualCoreSimulation? → A: In VisualCoreSimulation (`LevelVariety.swift`), with a new dependency VisualCoreSimulation
+  → VisualCoreParameters (a leaf module, so no cycle) to call `ParameterHash.of`. Rejected: putting it in
+  VisualCoreParameters (it would need VisualCoreSimulation for `SeededRandom` and `SeedDerivation`, a heavier edge);
+  hashing with `StableHash` instead (it would not be the parameter hash the games already record).
+- Q: Where are witness files kept, and how is rewrite mode chosen? → A: Games keep them at
+  `docs/games/<slug>/levels/NNN.witness.json` (the Round 2 pattern), canonical JSON with sorted keys, LF and one
+  trailing newline. `WitnessFiles.check(directory:witnesses:rewrite:)` takes rewrite as an explicit argument (a game's
+  test passes its environment switch); its own tests use a temporary directory, and the reference catalog's witnesses
+  are compared in memory with a pinned digest. Rejected: a global environment variable read inside the library.
+- Q: What exactly counts as "broken" for an alteration? → A: An alteration turns a level (and optionally its rules)
+  into an altered level; it is broken when the altered level's certificate differs from the original's in verdict or in
+  shortest length. The standard alterations are `dropLast` (the solution without its last move) and `replaceFirst` (the
+  first move replaced by the first other legal move); games add start or rule alterations by name, and every level
+  needs at least 3 applicable alterations. Rejected: "swap two moves" as a standard alteration (many puzzles have
+  commuting moves, which would flag fair levels).
+- Q: How is band difficulty compared? → A: By the mean shortest solution length per band, compared exactly as
+  integers (sumᵢ · countⱼ against sumⱼ · countᵢ); band means never decrease and the last band's is strictly above the
+  first's; the existing `ProgressionRule.standard` applies to the whole sequence. Rejected: comparing states explored
+  (it varies with solver order more than with player difficulty).
+- Q: How are palettes chosen so that neighbours differ and a band shows variety? → A: Deterministically: the candidates
+  are all palettes except the previous level's, and, while the band has used fewer than min(3, palettes, band count)
+  palettes, also except those the band already used; the choice is candidates[derive(seed, "variety") mod count].
+  Values are lower + (upper − lower) · u with u from `SeededRandom(seed: derive(seed, "variety-values")).double()`,
+  in declared name order. Rejected: a free random draw (it can repeat neighbours and give a band only 2 palettes).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A game's 100 levels come from one seeded pipeline (Priority: P1)
@@ -170,7 +200,9 @@ looks the same.
 - **FR-R03F07-005**: A test helper MUST compare stored witness files with generated ones byte for byte, report every
   difference, and write files only in an explicit rewrite mode.
 - **FR-R03F07-006**: An alteration proof MUST apply each named alteration to a level and report any alteration that
-  does not break it. An alteration that does not apply is reported as not applicable.
+  does not break it. Broken means the altered level's certificate differs from the original's in verdict or shortest
+  length (clarification 3). The standard alterations are `dropLast` and `replaceFirst`, plus game alterations by name,
+  with at least 3 applicable alterations per level. An alteration that does not apply is reported as not applicable.
 - **FR-R03F07-007**: A progression proof MUST check four things:
   - every band has its planned count;
   - band mean shortest lengths do not decrease, and the last band's mean is above the first band's;
@@ -284,10 +316,10 @@ are added. The feature never adds a second puzzle contract, a second validator o
 - `Packages/VisualCore/Sources/VisualCoreSimulation/LevelWitness.swift`: witness format, encode and decode with
   re-certification.
 - `Packages/VisualCore/Sources/VisualCoreSimulation/LevelProofs.swift`: alteration proof and progression proof.
-- `Packages/VisualCore/Sources/VisualCoreParameters/LevelVariety.swift`: seeded visual variety with `ParameterHash`.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/LevelVariety.swift`: seeded visual variety with `ParameterHash`
+  (clarification 1).
 - `Packages/VisualCore/Sources/VisualCoreTestSupport/WitnessFiles.swift`: the byte-compare and rewrite helper.
-- Tests in `VisualCoreSimulationTests`, `VisualCoreParametersTests` and `VisualCoreTestSupport` tests, with a reference
-  puzzle defined in the tests.
+- Tests in `VisualCoreSimulationTests` and `VisualCoreTestSupportTests`, with a reference puzzle defined in the tests.
 - `docs/architecture/generation-audit-round3.md`.
 
 ## Assumptions
