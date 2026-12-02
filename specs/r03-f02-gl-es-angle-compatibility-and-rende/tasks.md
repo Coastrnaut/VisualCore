@@ -12,13 +12,13 @@ table check reads the fixed tracked JSON).
 
 ## Phase 1: Setup
 
-- [ ] T-R03F02-001 Baselines before changes: `--name baseline-rendering-27 -- python3 scripts/xcodebuild_package.py
+- [X] T-R03F02-001 Baselines before changes: `--name baseline-rendering-27 -- python3 scripts/xcodebuild_package.py — Verified 2026-12-01: R03-F02.baseline-rendering-27 and R03-F02.baseline-public-api exit=0; research §0 pins re-read (ANGLE 29d1823, projectm d93edd1, Xcode 27.2 27B52)
   --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test`
   and `--name baseline-public-api -- python3 scripts/check_public_api.py`; research.md §0 re-verified.
 
 ## Phase 2: Foundational (the requirement table)
 
-- [ ] T-R03F02-002 Write `docs/architecture/renderer-requirements-round3.json` (schema 1) from the catalog (lead): for
+- [X] T-R03F02-002 Write `docs/architecture/renderer-requirements-round3.json` (schema 1) from the catalog (lead): for — Verified 2026-12-01: docs/architecture/renderer-requirements-round3.json: 22 entries (4 families; drawBuffers and halfFloatTarget for the 20 emissive games); cross-check in T-R03F02-003
   each of the four families, `depthTarget` 1, `additiveBlend` 1, `fragmentHighp` 23, `textureSize` 2048, and for the
   20 games whose design names emission, glow or bloom `halfFloatTarget` 1 and `drawBuffers` 2; `games` lists exactly the
   catalog ids of that family; "`minimum` whole ≥ 0"; no `fallback` (none needed yet). A one-off check that every Round 3

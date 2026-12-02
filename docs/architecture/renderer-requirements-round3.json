@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "round": 3,
+  "source": "docs/catalog/experience-catalog.json (family, design); feature R03-F02",
+  "families": [
+    "Wave mathematics",
+    "Chromatic logic",
+    "Temporal puzzles",
+    "Crystal solids"
+  ],
+  "entries": [
+    {
+      "family": "Wave mathematics",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Wave mathematics",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r03-g01.harmonic-helix",
+        "r03-g02.ripple-clockwork",
+        "r03-g04.harmonic-archipelago",
+        "r03-g07.bessel-fountain",
+        "r03-g08.phase-prism",
+        "r03-g09.polar-waveglass",
+        "r03-g10.standing-wave-garden",
+        "r03-g11.sinewave-sculptor",
+        "r03-g14.surface-sonata",
+        "r03-g15.interference-orchard",
+        "r03-g18.wavefront-weaver",
+        "r03-g22.moire-observatory"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Chromatic logic",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r03-g03.prism-symphony",
+        "r03-g05.color-alchemy-spires",
+        "r03-g06.gradient-locksmith",
+        "r03-g12.neon-mosaic-route",
+        "r03-g13.spectrum-garden",
+        "r03-g16.color-vaults",
+        "r03-g17.photon-orchard"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g19.pendulum-timeglass",
+        "r03-g20.time-lock-labyrinth",
+        "r03-g21.phase-garden"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r03-g19.pendulum-timeglass",
+        "r03-g20.time-lock-labyrinth",
+        "r03-g21.phase-garden"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r03-g19.pendulum-timeglass",
+        "r03-g20.time-lock-labyrinth",
+        "r03-g21.phase-garden"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r03-g19.pendulum-timeglass",
+        "r03-g20.time-lock-labyrinth",
+        "r03-g21.phase-garden"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "halfFloatTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g21.phase-garden"
+      ],
+      "reason": "emission and interference accumulate above 1.0 before tone mapping",
+      "fallback": null
+    },
+    {
+      "family": "Temporal puzzles",
+      "feature": "drawBuffers",
+      "minimum": 2,
+      "games": [
+        "r03-g21.phase-garden"
+      ],
+      "reason": "the emissive pass writes colour and emission in one draw",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "depthTarget",
+      "minimum": 1,
+      "games": [
+        "r03-g23.aurora-geode",
+        "r03-g24.snowflake-foundry",
+        "r03-g25.geode-locksmith"
+      ],
+      "reason": "3D geometry (ribbons, surfaces, solids) is depth-tested",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "additiveBlend",
+      "minimum": 1,
+      "games": [
+        "r03-g23.aurora-geode",
+        "r03-g24.snowflake-foundry",
+        "r03-g25.geode-locksmith"
+      ],
+      "reason": "light, interference and highlights are added to the scene",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "fragmentHighp",
+      "minimum": 23,
+      "games": [
+        "r03-g23.aurora-geode",
+        "r03-g24.snowflake-foundry",
+        "r03-g25.geode-locksmith"
+      ],
+      "reason": "phase, wave and colour arithmetic needs 32-bit float precision in fragment shaders",
+      "fallback": null
+    },
+    {
+      "family": "Crystal solids",
+      "feature": "textureSize",
+      "minimum": 2048,
+      "games": [
+        "r03-g23.aurora-geode",
+        "r03-g24.snowflake-foundry",
+        "r03-g25.geode-locksmith"
+      ],
+      "reason": "full-screen targets and lookup textures up to 2048 pixels",
+      "fallback": null
+    }
+  ]
+}
