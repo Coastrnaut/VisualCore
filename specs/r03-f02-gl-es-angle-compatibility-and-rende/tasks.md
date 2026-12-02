@@ -26,16 +26,16 @@ table check reads the fixed tracked JSON).
 
 ## Phase 3: User Story 1 — Each Round 3 family knows its GPU features are offered (P1) 🎯
 
-- [ ] T-R03F02-003 [P] [US1] Tests first in
+- [X] T-R03F02-003 [P] [US1] Tests first in — Verified 2026-12-01: decoder and 7 invalid-table cases (refused before any host), tracked table covers all 25 Round 3 ids; pure check tests pass
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/Round3RendererAuditTests.swift` (agent A): the table
   decoder refuses an unknown schema, family, feature, a negative minimum, a duplicate (family, feature) and a foreign
   game id (6 cases; SC-R03F02-006 needs at least 4) before any host exists; the tracked table decodes and lists all 25
   Round 3 ids under their catalog families; the check maps `textureSize`, `drawBuffers`, `fragmentHighp` from a
   `RenderCapabilities` value and gives `unanswered` for an absent value (pure cases, no GL).
-- [ ] T-R03F02-004 [US1] In the same file: a fresh `RenderHost` on the simulator, every table entry checked
+- [X] T-R03F02-004 [US1] In the same file: a fresh `RenderHost` on the simulator, every table entry checked — Verified 2026-12-01: testEveryTableEntryIsAnsweredOnAFreshHost passes: 22 entries passed on each runtime, 0 failed or unanswered
   (probe-backed features from US3), each failure printed with family, feature, minimum and reported value; the test
   fails on any failed or unanswered entry (FR-R03F02-002, 003).
-- [ ] T-R03F02-005 [US1] Integration acceptance: `--name audit-27` and `--name audit-26` running
+- [X] T-R03F02-005 [US1] Integration acceptance: `--name audit-27` and `--name audit-26` running — Verified 2026-12-01: R03-F02.audit-27 (3.4 s) and R03-F02.audit-26 (5.7 s) exit=0
   `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/Round3RendererAuditTests`
   (SC-R03F02-001, 006); the elapsed time of each run-check (its record) is under 60 s for the test class.
@@ -54,14 +54,14 @@ table check reads the fixed tracked JSON).
 
 ## Phase 5: User Story 3 — Real GL frames prove the features draw (P1)
 
-- [ ] T-R03F02-009 [US3] In `Round3RendererAuditTests.swift` (agent A): the probes `depth`, `additive`, `halfFloat`,
+- [X] T-R03F02-009 [US3] In `Round3RendererAuditTests.swift` (agent A): the probes `depth`, `additive`, `halfFloat`, — Verified 2026-12-01: four probes on 64x64 targets (depth, additive, halfFloat, twoDrawBuffers), attachments and PROBE lines
   `twoDrawBuffers` on 64 × 64 targets per contracts/audit.md and plan "Numeric stability" (near colour at the centre;
   overlap ≥ 20/255 brighter than each input; half-float read > 1.5 for a written 2.0; both attachments hold their
   colours); each passed probe attaches its frame and prints `PROBE <family> <runtime> 64x64 <probe> sha256=<hex>`;
   targets released in `defer`; one retry on context loss.
-- [ ] T-R03F02-010 [US3] A forced-unavailable case (the half-float probe given a report without the half-float
+- [X] T-R03F02-010 [US3] A forced-unavailable case (the half-float probe given a report without the half-float — Verified 2026-12-01: testHalfFloatWithoutTheExtensionIsUnavailableAndWritesNoFrame passes
   extension) reports unavailable and writes no frame (FR-R03F02-007, SC-R03F02-004).
-- [ ] T-R03F02-011 [US3] Integration acceptance: the `audit-27` and `audit-26` runs of T-R03F02-005 show 14 `PROBE`
+- [X] T-R03F02-011 [US3] Integration acceptance: the `audit-27` and `audit-26` runs of T-R03F02-005 show 14 `PROBE` — Verified 2026-12-01: 14 PROBE lines in each of R03-F02.audit-27 and R03-F02.audit-26 logs
   lines on each runtime (SC-R03F02-003); rerun as `audit-27-r2`/`audit-26-r2` if the probes land after T-R03F02-005.
 
 ## Phase 6: User Story 4 — Every shader the round starts from compiles on both runtimes (P2)
