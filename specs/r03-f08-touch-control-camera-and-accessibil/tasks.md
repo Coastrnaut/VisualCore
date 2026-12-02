@@ -80,13 +80,13 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 
 ## Phase 4: User Story 5 — surface clues and HUD scale (P2)
 
-- [ ] T-R03F08-008 [P] [US5] Write `Packages/VisualCore/Sources/VisualCoreParameters/SurfaceClue.swift` and
+- [X] T-R03F08-008 [P] [US5] Write `Packages/VisualCore/Sources/VisualCoreParameters/SurfaceClue.swift` and — Verified 2026-12-02: SurfaceClue and SurfaceClueTests (tie order, 4 axis cases, cell range, equality with ClueReference, invalid cells); R03-F08.host-clue exit=0
   `Packages/VisualCore/Tests/VisualCoreParametersTests/SurfaceClueTests.swift` (agent C):
   - The dominant-axis tie order is x, then y, then z.
   - The cell formula p = 2 · fract(q / cell) − 1 holds, and p stays within −1…1.
   - Coverage equals `ClueReference.coverage` at the computed cell for a grid of points.
   - Each of the 4 axis cases is covered.
-- [ ] T-R03F08-009 [US5] Write `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/clue3d.glsl` and
+- [X] T-R03F08-009 [US5] Write `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/clue3d.glsl` and — Verified 2026-12-02: vc/clue3d.glsl and SurfaceClueParityTests (4 parity frames within 2/255, 4 faces differing pairwise ≥ 10%, 5 PROBE lines, equal hashes on both runtimes); R03-F08.clue-27-r2 and clue-26 exit=0 (clue-27 selected only ShaderBundleTests: a repeated --only-testing keeps the last)
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/SurfaceClueParityTests.swift` (agent C, following
   `SurfaceShaderParityTests`):
   - **Parity:** a full-screen fragment evaluates `vc_clueSurface` over a grid of at least 64 sample points (position
@@ -106,8 +106,9 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
   - Refusals: maximum 0.9, maximum 2.1, maximum NaN, step 9, and step −4.
 - [ ] T-R03F08-011 Integration acceptance: run `--name ui-27` and `--name ui-26` with `scripts/xcodebuild_package.py
   --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action
-  test --only-testing VisualCoreUITests/SceneAccessibilityTests --only-testing
-  VisualCoreRenderingTests/SurfaceClueParityTests` (SC-R03F08-004, 006).
+  test --only-testing VisualCoreUITests/SceneAccessibilityTests
+  VisualCoreRenderingTests/SurfaceClueParityTests` (one flag, several ids: the script takes `nargs="+"`; a repeated flag
+  keeps only the last) (SC-R03F08-004, 006).
 
 ## Phase 5: Audit, regression, documentation and close
 

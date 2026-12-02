@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/SurfaceClueParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/SurfaceClueParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 10.409,
+  "exit_code": 0,
+  "finished": "2026-12-02T23:47:21+00:00",
+  "gate": "R03-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F08.clue-26.log",
+  "log_sha256": "a88ab3b93b9cbe79f9c1a97fdff01909a2509b98910b72f6c50e770e39bae430",
+  "name": "clue-26",
+  "started": "2026-12-02T23:47:10+00:00",
+  "timed_out": false
+}

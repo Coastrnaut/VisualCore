@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SurfaceClueTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SurfaceClueTests",
+  "elapsed_seconds": 6.136,
+  "exit_code": 0,
+  "finished": "2026-12-02T23:46:26+00:00",
+  "gate": "R03-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F08.host-clue.log",
+  "log_sha256": "f3bc2f7faf0460ef1702fbe85d99e6a7b9a811ed0ac2a590c6c18cf3bf8d051f",
+  "name": "host-clue",
+  "started": "2026-12-02T23:46:19+00:00",
+  "timed_out": false
+}
