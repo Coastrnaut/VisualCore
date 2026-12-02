@@ -21,15 +21,16 @@ run-check record.
 
 ## Clarity
 - [x] CHK005 Is the fixed-point format of harmonic values defined, with its overflow proof? [Clarifications Q2]
-- [x] CHK006 Is the segment error bound a formula with named terms, and is "uncertain" defined by it? [Clarifications Q3]
+- [x] CHK006 Is the segment error bound a formula with named terms, and is "uncertain" defined by it? [Clarifications
+  Q3]
 - [x] CHK007 Is the exact vertex representation defined, with the integer width and the largest intermediate value?
   [Clarifications Q4]
 
 ## Determinism and replay
 - [x] CHK008 Is independence from the platform's trigonometric library required and justified by a counterexample?
   [Spec §FR-R03F03-001, Counterexample 1]
-- [x] CHK009 Is the replay proof defined as the same committed hash on host, iOS 27.2 and iOS 26.5? [Spec §SC-R03F03-001,
-  004; Plan §Tests]
+- [x] CHK009 Is the replay proof defined as the same committed hash on host, iOS 27.2 and iOS 26.5? [Spec
+  §SC-R03F03-001, 004; Plan §Tests]
 - [x] CHK010 Are pseudorandom inputs avoided or fixed (golden inputs, no random generation in tests)? [Spec §Replay;
   Plan §Tests]
 
