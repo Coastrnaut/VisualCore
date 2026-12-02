@@ -115,3 +115,22 @@ declared order. The hash is `ParameterHash.of(scope:seed:paletteID:values:)`.
 ## Pre-mortem
 
 See plan.md.
+
+## Implementation notes (2026-12-02)
+
+- **N1 — Duplicates are judged by content.** Every level carries its own seed, which is part of the identity, so
+  identities never repeat; the pipeline uses the module's internal `PuzzleLevel.contentKey` (identity without the
+  seed), as `PuzzleCatalogBuilder` does.
+- **N2 — Witness decode order.** Schema probe (`.schema(n)`), full decode through `PuzzleLevel`'s checked `Codable`
+  path (`.malformed`; its "edited" refusal maps to `.identity`), identity/rules/seed/solution against the level
+  (`.identity`), certification (`.certificate(verdict)`), then `shortest` and `explored`. Encoding uses `.sortedKeys`
+  only, so the nested level is byte-identical to `PuzzleLevel.encoded()`.
+- **N3 — Pinned reference digest** `9ca1e94a…f08154`, recorded from the first host run after the test's two runs
+  agreed, and equal on iOS 27.2 and 26.5 (`sim-27`, `sim-26`).
+- **N4 — Proof edges.** `.flat` is checked only with at least 2 non-empty end bands; a band index outside the manifest
+  is a `.bandOrder` issue; band means use full-width `Int64` products.
+- **N5 — Variety.** With a single palette the fallback must repeat it, and `issues` then reports every adjacent pair;
+  empty names and palette ids are refused.
+- **N6 — `WitnessFileDifference.init(name:kind:)`** was added (public) so a game's tests can state expected
+  differences.
+- **N7 — Test target.** `VisualCoreSimulationTests` gained a dependency on VisualCoreParameters for the variety tests.

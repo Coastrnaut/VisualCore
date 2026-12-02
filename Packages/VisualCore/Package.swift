@@ -37,7 +37,8 @@ let package = Package(
                 dependencies: ["VisualCoreMath", "VisualCoreSimulation", "VisualCoreExperience", "VisualCorePersistence",
                                "VisualCoreDiagnostics"]),
         .testTarget(name: "VisualCoreMathTests", dependencies: ["VisualCoreMath"]),
-        .testTarget(name: "VisualCoreSimulationTests", dependencies: ["VisualCoreSimulation", "VisualCoreMath"]),
+        .testTarget(name: "VisualCoreSimulationTests", dependencies: ["VisualCoreSimulation", "VisualCoreMath",
+                                                                "VisualCoreParameters"]),  // R03-F07 variety tests
         .testTarget(name: "VisualCoreScenesTests", dependencies: ["VisualCoreScenes", "VisualCoreMath",
                                                             "VisualCoreDiagnostics"]),  // R03-F06 T-R03F06-002
         .testTarget(name: "VisualCoreDiagnosticsTests", dependencies: ["VisualCoreDiagnostics"]),

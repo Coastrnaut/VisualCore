@@ -26,7 +26,7 @@ All seeds are fixed in code; no fixture files are generated.
 
 ## Phase 2: User Stories 1 and 2 — one seeded pipeline, checkable witnesses (P1, P1) 🎯
 
-- [ ] T-R03F07-003 [P] [US1] [US2] Write the tests first in
+- [X] T-R03F07-003 [P] [US1] [US2] Write the tests first in — Verified 2026-12-02: LevelPipelineTests (20 certified levels, digest pinned, previous-level maker, exhausted, duplicate, witness round trip, 7 corruptions, refusals with reason codes); R03-F07.host-sim exit=0
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/LevelPipelineTests.swift` (agent A, Swift Testing). Fixture: a
   reference puzzle with discrete states, a dial puzzle in Z₁₂ with at most about 2,000 states, defined in the test file.
   - **Generation:**
@@ -50,14 +50,14 @@ All seeds are fixed in code; no fixture files are generated.
     - duplicate band name;
     - empty id;
     - malformed witness JSON.
-- [ ] T-R03F07-004 [US1] [US2] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelPipeline.swift` and
+- [X] T-R03F07-004 [US1] [US2] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelPipeline.swift` and — Verified 2026-12-02: LevelPipeline.swift and LevelWitness.swift (research N1–N3); R03-F07.host-sim exit=0 (432 simulation tests)
   `LevelWitness.swift` (agent A) per the contract and research D2–D3. The constraints are "count ≥ 1; attempts
   1…10,000; Σ count ≤ 1,000; schema 1". Evidence: `--name host-sim -- swift test --package-path Packages/VisualCore
   --filter VisualCoreSimulationTests`.
 
 ## Phase 3: User Story 3 and 4 — counterexamples and rising difficulty (P1, P2)
 
-- [ ] T-R03F07-005 [P] [US3] [US4] Write the tests first in
+- [X] T-R03F07-005 [P] [US3] [US4] Write the tests first in — Verified 2026-12-02: LevelProofsTests alterations (dropLast, replaceFirst, start; dead constraint reported; notApplicable; applicable<3) and progression (valid + bandBelow, neighbour, bandCount, flat, bandOrder); R03-F07.host-sim exit=0
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/LevelProofsTests.swift` (agent B, Swift Testing, with its own
   test puzzle in that file). Build its catalog with `LevelPipeline` once A's file exists, or with `PuzzleLevel`
   directly before that.
@@ -72,12 +72,12 @@ All seeds are fixed in code; no fixture files are generated.
     - a missing level (`.bandCount`);
     - flat band means (`.flat`);
     - band indices out of manifest order (`.bandOrder`).
-- [ ] T-R03F07-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelProofs.swift` (agent B)
+- [X] T-R03F07-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelProofs.swift` (agent B) — Verified 2026-12-02: LevelProofs.swift (research N4; test puzzle made internal to compile); R03-F07.host-sim exit=0
   per the contract and research D4–D5. Evidence: `--name host-sim-r2`.
 
 ## Phase 4: User Story 5 — seeded visual variety (P2)
 
-- [ ] T-R03F07-007 [US5] In the same `LevelProofsTests.swift` (agent B), test variety over 5 bands × 4 levels with 6
+- [X] T-R03F07-007 [US5] In the same `LevelProofsTests.swift` (agent B), test variety over 5 bands × 4 levels with 6 — Verified 2026-12-02: variety tests (in range, 0 adjacent equal, ≥3 palettes per band, hashes equal ParameterHash.of, 2-palette minimum, refusals); R03-F07.host-sim exit=0
   palettes and 2 ranges:
   - all values are in range;
   - 0 adjacent levels share a palette;
@@ -85,7 +85,7 @@ All seeds are fixed in code; no fixture files are generated.
   - the same seeds give the same hashes, and the hash equals `ParameterHash.of` of the same inputs;
   - with 2 palettes, the band minimum is min(3, 2, 4) = 2;
   - refusals: no palettes, a duplicate palette id, lower > upper, a NaN bound, a duplicate range name.
-- [ ] T-R03F07-008 [US5] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelVariety.swift` (agent B) per
+- [X] T-R03F07-008 [US5] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelVariety.swift` (agent B) per — Verified 2026-12-02: LevelVariety.swift (research N5, N7); R03-F07.host-sim exit=0
   clarification 5 and research D6. Evidence: `--name host-sim-r3`.
 
 ## Phase 5: User Story 2 — witness files (P1)
@@ -105,7 +105,7 @@ All seeds are fixed in code; no fixture files are generated.
 
 ## Phase 6: Cross-platform replay
 
-- [ ] T-R03F07-010 Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package Packages/VisualCore
+- [X] T-R03F07-010 Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package Packages/VisualCore — Verified 2026-12-02: R03-F07.sim-27 and sim-26 exit=0, 432 tests each; the pinned digest passes on host, iOS 27.2 and iOS 26.5
   --scheme VisualCore-Package --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreSimulationTests`.
   The pinned digest must pass on both runtimes (SC-R03F07-001).
 
