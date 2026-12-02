@@ -39,12 +39,12 @@ documented integer formula enumerates them).
 
 ## Phase 4: User Story 3 — A convex crystal is clipped exactly (P1)
 
-- [ ] T-R03F03-006 [P] [US3] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/ExactPolytopeTests.swift`
+- [X] T-R03F03-006 [P] [US3] Tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/ExactPolytopeTests.swift` — Verified 2026-12-01: ExactPolytopeTests 17 pass: tetrahedron 4/4, vertex-through cut 8/6, face-equal and no-op cuts equal, empty, edge-meeting cuts 10/7 then 11/8, brute-force oracle, refusals; golden 64-cut hash 4f221f44… (equal to an independent exact prototype)
   (agent C): a unit cube cut by x + y + z ≤ 1 gives 4 vertices and 4 faces; a cut through one vertex leaves 8 vertices
   and 6 faces (no zero-area face); a cut equal to a face changes nothing; an all-removing cut gives `isEmpty`; a no-op
   cut gives an equal polytope; two cuts meeting at an edge; a 64-cut sequence (planes from a documented integer formula)
   gives a committed hash; refusals: zero normal, |a| = 32,769, |d| = 2³⁰ + 1, the 65th cut, an empty box.
-- [ ] T-R03F03-007 [US3] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` (agent C) per the
+- [X] T-R03F03-007 [US3] Write `Packages/VisualCore/Sources/VisualCoreMath/ExactPolytope.swift` (agent C) per the — Verified 2026-12-01: ExactPolytope.swift (Int128 Cramer and side tests, gcd-reduced faces, CCW order); R03-F03.host-math-r3 exit=0 (231 math tests)
   contract and clarification 4 ("|a|, |b|, |c| ≤ 2¹⁵, |d| ≤ 2³⁰, at most 64 cuts, an axis-aligned integer box"; `Int128`
   determinants; canonical bytes per clarification 5); `--name host-math-r3`.
 

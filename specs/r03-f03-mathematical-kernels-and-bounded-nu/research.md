@@ -51,3 +51,8 @@ tolerance policy for "uncertain" (owned by each game's spec) and visual aliasing
 - **N2 — Segment parallel threshold (2026-12-01).** The parallel branch is taken when
   `|d1 × d2|² ≤ ε · max(|d1|², |d2|²) / 4`, which has the units of a squared distance times a squared length and keeps
   the branch's error within ε/4; the general branch's result is also capped by the four endpoint-to-segment distances.
+- **N3 — Polytope hash header and closed sets (2026-12-01).** The canonical bytes start with two `Int64` counts
+  (vertices, then faces) before the vertex list, so the split between the two lists is never ambiguous; an empty solid
+  hashes 16 zero bytes. Face planes are stored divided by the gcd of their coefficients, so one geometric plane is one
+  face. Zero-volume results stay exact closed sets (a flat square has 4 vertices and 2 opposite faces); `isEmpty` is true
+  only when no point remains.
