@@ -37,6 +37,29 @@ Canonical overrides:
   path already gives selective emission; an MRT path is an optimisation whose cost and benefit can only be measured on
   devices, and R03-F06 (batching) is the right place to revisit it.
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Which thin-film model is used? → A: Two-beam interference sampled at three wavelengths (red 650 nm, green 532 nm,
+  blue 450 nm): the refracted cosine `cosθt = sqrt(1 − (1 − cos²θ) / n²)`, the phase `δ(λ) = 4π · n · d · cosθt / λ`
+  and the reflectance `R(λ) = 0.5 · (1 − cos δ(λ))` per channel, so each channel lies in 0…1 by construction. Rejected:
+  spectral integration over many wavelengths (too costly per fragment) and lookup textures (an asset, and not
+  code-only).
+- Q: What are the exact rim and ghost formulas? → A: Rim `intensity · pow(1 − clamp(dot(n̂, v̂), 0, 1), power)` with
+  normalised inputs and 0 when either input is the zero vector; ghost `pow(1 − clamp(age / life, 0, 1), curve)`.
+- Q: What tolerance does GPU–CPU parity use? → A: `|gpu − cpu| ≤ 2⁻⁹ · max(1, |cpu|)` per channel (a half-float target
+  stores a 10-bit mantissa, so storage alone can cost 2⁻¹¹ relative; the margin covers `pow`/`cos` differences between
+  drivers).
+- Q: How does the parity test feed many inputs to the GPU without textures? → A: Each of 64 pixels of a 64 × 1
+  `rgba16f` target derives its inputs from its index i by a formula shared by the shader and the CPU twin (for example
+  cosθ = (i + 0.5) / 64, thickness = 100 + 900 · i / 63); no input texture or uniform array.
+- Q: Where do the CPU twin and the variant shader live? → A: The CPU twin `SurfaceShading` is pure Swift in
+  VisualCoreShaderSource (host-testable, with typed range errors); the variant test source is a test fragment shader
+  that includes `vc/surface.glsl` and branches on `VC_RIM`, `VC_IRIDESCENCE` and `VC_GHOST` with `#if`, compiled
+  through the existing `ShaderVariantSet` and `DefineSet`. Rejected: shipping a production surface shader here (each
+  game composes its own; R03-F06 and the games own that).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A membrane glows at its silhouette (Priority: P1)
