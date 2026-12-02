@@ -12,7 +12,7 @@ after an independent cross-check where one exists.
 
 ## Phase 1: Setup
 
-- [ ] T-R03F04-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`; research.md §0
+- [X] T-R03F04-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`; research.md §0 — Verified 2026-12-01: R03-F04.baseline-host exit=0
   re-verified.
 
 ## Phase 2: User Story 1 — A crystal solid becomes a valid faceted mesh (P1) 🎯
