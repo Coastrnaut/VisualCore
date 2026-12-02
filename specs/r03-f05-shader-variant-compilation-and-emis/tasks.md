@@ -57,7 +57,7 @@ Inputs are derived by fixed formulas (no random generation).
 
 ## Phase 5: User Story 5 — the audit (P2)
 
-- [ ] T-R03F05-010 [US5] Write `docs/architecture/shading-audit-round3.md` (lead): families → reused effects and GLSL
+- [X] T-R03F05-010 [US5] Write `docs/architecture/shading-audit-round3.md` (lead): families → reused effects and GLSL — Verified 2026-12-01: docs/architecture/shading-audit-round3.md (4 families, 3 functions, 0/255 on 2 runtimes, 8 combinations, 12 + 5 refusals, MRT deferral)
   files and the new functions, the MRT deferral, parity results per runtime, the 8 compiled combinations, refusal
   counts (SC-R03F05-008).
 
