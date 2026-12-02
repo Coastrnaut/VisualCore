@@ -35,7 +35,7 @@ Canonical overrides:
     continuous dials, colour-independent clues on 3D surfaces, and HUD scaling with text size. Today the engineer writes
     all of this privately in each game.
   - The player who uses VoiceOver, Switch Control, Reduce Motion, larger text, or colour filters, and who must be able
-    to complete every level.
+    to complete every level. Switch Control reaches the same accessibility elements and actions as VoiceOver.
 - **Consumers named by the source:** Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color
   Alchemy Spires.
 - **Coverage:** all 25 Round 3 games. Their catalog `design.controls` fall into four kinds:
