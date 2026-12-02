@@ -118,7 +118,7 @@ All seeds are fixed in code; no fixture files are generated.
   - the reference results (digest, rejections, alteration counts, band means, variety);
   - the refusal counts;
   - the new package edge.
-- [ ] T-R03F07-012 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api --
+- [X] T-R03F07-012 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api -- — Verified 2026-12-02: baseline +73 declarations, 0 removed, 0 undocumented; R03-F07.public-api and documented-api exit=0
   python3 scripts/check_documented_api.py --sources Apps/VisualCore`.
 - [ ] T-R03F07-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`.
 - [ ] T-R03F07-014 Reference regression chunk 1 (`--name reference-1`).
