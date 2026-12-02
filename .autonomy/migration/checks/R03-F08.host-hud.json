@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HUDScaleTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter HUDScaleTests",
+  "elapsed_seconds": 6.089,
+  "exit_code": 0,
+  "finished": "2026-12-02T23:43:55+00:00",
+  "gate": "R03-F08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F08.host-hud.log",
+  "log_sha256": "83c93b3a0561ed01e1e7fd485e2fb7fe6c43891f546dc18b04ca39f913cab10b",
+  "name": "host-hud",
+  "started": "2026-12-02T23:43:49+00:00",
+  "timed_out": false
+}

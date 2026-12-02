@@ -95,7 +95,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
     pixels.
   - **PROBE:** one line per frame.
   - **No leaks:** 0 leaked GPU objects.
-- [ ] T-R03F08-010 [P] [US5] Write `Packages/VisualCore/Sources/VisualCoreExperience/HUDScale.swift` and
+- [X] T-R03F08-010 [P] [US5] Write `Packages/VisualCore/Sources/VisualCoreExperience/HUDScale.swift` and — Verified 2026-12-02: HUDScale and 9 tests; R03-F08.host-hud exit=0
   `Packages/VisualCore/Tests/VisualCoreExperienceTests/HUDScaleTests.swift` (agent D):
   - The factor is 1.0 for steps −3…0.
   - It never decreases from −3 to 8.
