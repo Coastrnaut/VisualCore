@@ -229,8 +229,8 @@ looks the same.
   level index.
 - **Witness:** `schema` (1), `rulesID`, `identity`, `level` (the level's canonical JSON, research D3), `seed`, `band`,
   `index`, `solution`, `shortest`, `explored`, `counterexamples` (names with their outcomes) and `varietyHash`.
-- **Variety specification:** `scope`, `palettes` (at least 1 id) and `values` (a name with a closed range, finite, lower
-  ≤ upper).
+- **Variety specification:** `scope`, `palettes` (at least 1 id) and `ranges` (each a name with a closed range, finite,
+  lower ≤ upper).
 
 Impossible states, each refused:
 

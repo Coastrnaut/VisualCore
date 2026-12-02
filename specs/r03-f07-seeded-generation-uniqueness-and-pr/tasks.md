@@ -70,7 +70,8 @@ All seeds are fixed in code; no fixture files are generated.
     - a band out of order (`.bandBelow`);
     - a jump above the rule (`.neighbour`);
     - a missing level (`.bandCount`);
-    - flat band means (`.flat`).
+    - flat band means (`.flat`);
+    - band indices out of manifest order (`.bandOrder`).
 - [ ] T-R03F07-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreSimulation/LevelProofs.swift` (agent B)
   per the contract and research D4–D5. Evidence: `--name host-sim-r2`.
 
