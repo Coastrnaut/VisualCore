@@ -1471,11 +1471,14 @@ VisualCoreExperienceHost | var | public var tier: ExperienceTier
 VisualCoreExperienceHost | var | public var timeLimit: Duration
 VisualCoreMath | enum | public enum AnchoredLabelLayout
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
+VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
 VisualCoreMath | enum | public enum DiskOverlap
 VisualCoreMath | enum | public enum EasingCurve: String, CaseIterable, Sendable, Codable
 VisualCoreMath | enum | public enum EasingMode: String, CaseIterable, Sendable, Codable
 VisualCoreMath | enum | public enum EclipseClass: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum EclipseGeometry
+VisualCoreMath | enum | public enum HarmonicError: Error, Sendable, Equatable
+VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
@@ -1485,8 +1488,11 @@ VisualCoreMath | enum | public enum NumericHygiene
 VisualCoreMath | enum | public enum OrbitError: Error, Equatable, Sendable
 VisualCoreMath | enum | public enum Phase: String, Sendable, Equatable
 VisualCoreMath | enum | public enum PointGroup: Sendable, Equatable, Hashable, Codable
+VisualCoreMath | enum | public enum PolytopeError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PrecisionAdvisor
 VisualCoreMath | enum | public enum ScreenProjection
+VisualCoreMath | enum | public enum SegmentDistance
+VisualCoreMath | enum | public enum SegmentError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum ShaderHash
 VisualCoreMath | enum | public enum StableHash
 VisualCoreMath | enum | public enum WallpaperLattice: Sendable, Equatable, Hashable, Codable
@@ -1498,6 +1504,7 @@ VisualCoreMath | func | public func cast(against segments: [Segment2], excluding
 VisualCoreMath | func | public func cellCenters(rings: Int) -> [Vec2]
 VisualCoreMath | func | public func clamp(_ camera: Camera2D) -> Camera2D
 VisualCoreMath | func | public func clamp(_ camera: OrbitCamera) -> OrbitCamera
+VisualCoreMath | func | public func clipped(by h: HalfSpace) throws(PolytopeError) -> ExactPolytope
 VisualCoreMath | func | public func cross(_ b: Vec2) -> Double
 VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
 VisualCoreMath | func | public func distance(to b: Vec2) -> Double
@@ -1509,6 +1516,8 @@ VisualCoreMath | func | public func encode(to encoder: any Encoder) throws
 VisualCoreMath | func | public func encoded() -> Data
 VisualCoreMath | func | public func fold(_ p: Vec2) -> Vec2
 VisualCoreMath | func | public func framing(at t: Double, curve: EasingCurve = .sine) -> PlaneFraming
+VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
+VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
 VisualCoreMath | func | public func images(of p: Vec2) -> [Vec2]
 VisualCoreMath | func | public func images(of p: Vec2, rings: Int) -> [Vec2]
 VisualCoreMath | func | public func intersect(boxMin: Vec3, boxMax: Vec3) -> RayHit3?
@@ -1539,6 +1548,7 @@ VisualCoreMath | func | public func resized(to newSize: Vec2) -> PlaneViewport
 VisualCoreMath | func | public func rotate(_ v: Vec3) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec4
+VisualCoreMath | func | public func samples(ticks: Range<Int64>) throws(HarmonicError) -> [HarmonicSample]
 VisualCoreMath | func | public func scaled(by s: Vec2) -> Vec2
 VisualCoreMath | func | public func screen(fromPlane p: Vec2) -> Vec2
 VisualCoreMath | func | public func signedDistance(_ p: Vec3) -> Double
@@ -1583,13 +1593,16 @@ VisualCoreMath | func | public static func - (a: Vec4, b: Vec4) -> Vec4
 VisualCoreMath | func | public static func -= (a: inout Vec2, b: Vec2)
 VisualCoreMath | func | public static func / (a: Vec2, s: Double) -> Vec2
 VisualCoreMath | func | public static func / (a: Vec3, s: Double) -> Vec3
+VisualCoreMath | func | public static func == (lhs: ExactPolytope, rhs: ExactPolytope) -> Bool
 VisualCoreMath | func | public static func area(radiusA: Double, radiusB: Double, distance: Double) throws(OrbitError) -> Double
 VisualCoreMath | func | public static func assess(mantissaBits: Int, magnitude: Double, pixelStep: Double) -> Status
+VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Double
 VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera: OrbitCamera, aspect: Double, canvas: Vec2) -> Vec2?
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
 VisualCoreMath | func | public static func eccentricAnomaly(meanAnomaly: Double, eccentricity e: Double) -> Double
+VisualCoreMath | func | public static func errorBound(_ harmonics: [Harmonic]) -> Int64
 VisualCoreMath | func | public static func finite(_ x: Double, or fallback: Double) -> Double
 VisualCoreMath | func | public static func framing(width: Double, center: Vec2, size: Vec2) -> PlaneViewport
 VisualCoreMath | func | public static func hash11(_ p: Float) -> Float
@@ -1617,13 +1630,19 @@ VisualCoreMath | func | public static func scale(_ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func scale(_ s: Vec3) -> Mat4
 VisualCoreMath | func | public static func sha256(_ message: [UInt8]) -> [UInt8]
 VisualCoreMath | func | public static func sha256Hex(_ message: [UInt8]) -> String
+VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, cos: Int64)
+VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
+VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
+VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
 VisualCoreMath | func | public static func trs(_ t: Vec2, _ r: Double, _ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func trueAnomaly(eccentricAnomaly bigE: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func trueAnomaly(hyperbolicAnomaly h: Double, eccentricity e: Double) -> Double
+VisualCoreMath | func | public static func verdict(distanceSquared: Double, radius: Double,
 VisualCoreMath | func | public static func wrapped(_ x: Double, modulus: Double) throws(NumericError) -> Double
 VisualCoreMath | init | public init(_ a: Vec2, _ b: Vec2)
+VisualCoreMath | init | public init(_ a: Vec3, _ b: Vec3) throws(SegmentError)
 VisualCoreMath | init | public init(_ c0: Vec3, _ c1: Vec3, _ c2: Vec3)
 VisualCoreMath | init | public init(_ c0: Vec4, _ c1: Vec4, _ c2: Vec4, _ c3: Vec4)
 VisualCoreMath | init | public init(_ orbit: KeplerOrbit, gravitationalParameter mu: Double) throws(OrbitError)
@@ -1632,7 +1651,10 @@ VisualCoreMath | init | public init(_ viewport: PlaneViewport)
 VisualCoreMath | init | public init(_ x: Double, _ y: Double)
 VisualCoreMath | init | public init(_ x: Double, _ y: Double, _ z: Double)
 VisualCoreMath | init | public init(_ x: Double, _ y: Double, _ z: Double, _ w: Double)
+VisualCoreMath | init | public init(a: Int32, b: Int32, c: Int32, d: Int64) throws(PolytopeError)
+VisualCoreMath | init | public init(amplitude: Int32, frequency: Int32, phase: Int32)
 VisualCoreMath | init | public init(axis: Vec3, angle: Double)
+VisualCoreMath | init | public init(boxMin: (Int32, Int32, Int32), boxMax: (Int32, Int32, Int32)) throws(PolytopeError)
 VisualCoreMath | init | public init(center: Vec2 = .zero, zoom: Double = 1, rotation: Double = 0)
 VisualCoreMath | init | public init(center: Vec2, span: Double)
 VisualCoreMath | init | public init(center: Vec2, unitsPerPoint: Double, size: Vec2)
@@ -1653,20 +1675,29 @@ VisualCoreMath | init | public init(sourceAngularRadius: Double, occluderAngular
 VisualCoreMath | init | public init(start: PlaneFraming, stops: [Stop], flightDuration: Double, reduceMotion: Bool)
 VisualCoreMath | init | public init(startTime: Double = 0, step: Double, tick: Int = 0) throws(OrbitError)
 VisualCoreMath | init | public init(target: Vec3 = .zero, distance: Double = 5, yaw: Double = 0, pitch: Double = 0,
+VisualCoreMath | init | public init(tick: Int64, x: Int64, y: Int64, z: Int64)
 VisualCoreMath | init | public init(x: Double, y: Double, z: Double, w: Double)
+VisualCoreMath | init | public init(x: [Harmonic], y: [Harmonic], z: [Harmonic]) throws(HarmonicError)
 VisualCoreMath | init | public init(zoomRange: ClosedRange<Double>, extent: Double)
 VisualCoreMath | init | public init?(controlPoints: [Vec3], samplesPerSpan: Int = 64)
 VisualCoreMath | init | public init?(origin: Vec2, direction: Vec2)
 VisualCoreMath | init | public init?(origin: Vec3, direction: Vec3)
 VisualCoreMath | init | public init?(point: Vec3, normal: Vec3)
 VisualCoreMath | init | public init?(semiMajorAxis: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
+VisualCoreMath | let | public let a: Int32
+VisualCoreMath | let | public let a: Vec3
+VisualCoreMath | let | public let amplitude: Int32
 VisualCoreMath | let | public let anchor: Vec3
 VisualCoreMath | let | public let argumentOfPeriapsis: Double
 VisualCoreMath | let | public let ascendingNode: Double
+VisualCoreMath | let | public let b: Int32
+VisualCoreMath | let | public let b: Vec3
+VisualCoreMath | let | public let c: Int32
 VisualCoreMath | let | public let center: Vec2
 VisualCoreMath | let | public let center: Vec3
 VisualCoreMath | let | public let controlPoints: [Vec3]
 VisualCoreMath | let | public let coveredFraction: Double
+VisualCoreMath | let | public let d: Int64
 VisualCoreMath | let | public let direction: Vec2
 VisualCoreMath | let | public let direction: Vec3
 VisualCoreMath | let | public let distance: Double
@@ -1674,6 +1705,7 @@ VisualCoreMath | let | public let eccentricity: Double
 VisualCoreMath | let | public let eclipseClass: EclipseClass
 VisualCoreMath | let | public let flightDuration: Double
 VisualCoreMath | let | public let framing: PlaneFraming
+VisualCoreMath | let | public let frequency: Int32
 VisualCoreMath | let | public let from: PlaneFraming
 VisualCoreMath | let | public let gravitationalParameter: Double
 VisualCoreMath | let | public let hold: Double
@@ -1696,7 +1728,9 @@ VisualCoreMath | let | public let occluderAngularRadius: Double
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
 VisualCoreMath | let | public let periapsisDistance: Double
+VisualCoreMath | let | public let phase: Int32
 VisualCoreMath | let | public let phase: Phase
+VisualCoreMath | let | public let plane: HalfSpace
 VisualCoreMath | let | public let point: Vec2
 VisualCoreMath | let | public let point: Vec3
 VisualCoreMath | let | public let position: Vec3
@@ -1716,14 +1750,31 @@ VisualCoreMath | let | public let startTime: Double
 VisualCoreMath | let | public let step: Double
 VisualCoreMath | let | public let stopIndex: Int
 VisualCoreMath | let | public let stops: [Stop]
+VisualCoreMath | let | public let tick: Int64
 VisualCoreMath | let | public let time: Double
 VisualCoreMath | let | public let timeOfPeriapsis: Double
 VisualCoreMath | let | public let to: PlaneFraming
 VisualCoreMath | let | public let trueAnomaly: Double
 VisualCoreMath | let | public let up: Vec3
 VisualCoreMath | let | public let velocity: Vec3
+VisualCoreMath | let | public let vertices: [Int]
+VisualCoreMath | let | public let w: Int128
+VisualCoreMath | let | public let x: Int128
+VisualCoreMath | let | public let x: Int64
+VisualCoreMath | let | public let x: [Harmonic]
+VisualCoreMath | let | public let y: Int128
+VisualCoreMath | let | public let y: Int64
+VisualCoreMath | let | public let y: [Harmonic]
+VisualCoreMath | let | public let z: Int128
+VisualCoreMath | let | public let z: Int64
+VisualCoreMath | let | public let z: [Harmonic]
+VisualCoreMath | let | public static let amplitudeRange: ClosedRange<Int32>
+VisualCoreMath | let | public static let coefficientLimit: Int64
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
+VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let identity
+VisualCoreMath | let | public static let maxCoordinate: Double
+VisualCoreMath | let | public static let maxCount: Int
 VisualCoreMath | let | public static let maxIterations
 VisualCoreMath | let | public static let maxPassages
 VisualCoreMath | let | public static let maxStep
@@ -1733,14 +1784,20 @@ VisualCoreMath | let | public static let minUnitsPerPoint
 VisualCoreMath | let | public static let minimumAngleFromVertical
 VisualCoreMath | let | public static let nearLimitMargin
 VisualCoreMath | let | public static let offset
+VisualCoreMath | let | public static let offsetLimit: Int64
+VisualCoreMath | let | public static let one: Int64
 VisualCoreMath | let | public static let orderRange: ClosedRange<Int>
 VisualCoreMath | let | public static let parabolicBand
+VisualCoreMath | let | public static let phaseRange: ClosedRange<Int32>
+VisualCoreMath | let | public static let phaseUnits: Int64
 VisualCoreMath | let | public static let pitchLimit
 VisualCoreMath | let | public static let reducedMotion
 VisualCoreMath | let | public static let schema
+VisualCoreMath | let | public static let sinCosBound: Int64
 VisualCoreMath | let | public static let standard
 VisualCoreMath | let | public static let swayPeriod
 VisualCoreMath | let | public static let threshold
+VisualCoreMath | let | public static let tickRange: ClosedRange<Int64>
 VisualCoreMath | let | public static let tolerance
 VisualCoreMath | let | public static let version
 VisualCoreMath | let | public static let zero
@@ -1752,7 +1809,13 @@ VisualCoreMath | struct | public struct ComfortLimits: Sendable, Equatable, Coda
 VisualCoreMath | struct | public struct ConicOrbit: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct EclipseBody: Sendable, Equatable
 VisualCoreMath | struct | public struct EclipseVerdict: Sendable, Equatable
+VisualCoreMath | struct | public struct ExactPolytope: Sendable, Equatable
+VisualCoreMath | struct | public struct Face: Sendable, Equatable
 VisualCoreMath | struct | public struct FramingFlight: Sendable, Equatable
+VisualCoreMath | struct | public struct HalfSpace: Sendable, Equatable, Hashable
+VisualCoreMath | struct | public struct Harmonic: Sendable, Equatable
+VisualCoreMath | struct | public struct HarmonicPath: Sendable, Equatable
+VisualCoreMath | struct | public struct HarmonicSample: Sendable, Equatable
 VisualCoreMath | struct | public struct KeplerOrbit: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat3: Sendable, Equatable
 VisualCoreMath | struct | public struct Mat4: Sendable, Equatable
@@ -1770,11 +1833,13 @@ VisualCoreMath | struct | public struct PlaneViewport: Sendable, Equatable
 VisualCoreMath | struct | public struct Quat: Sendable, Equatable
 VisualCoreMath | struct | public struct RailFlight: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct RailPose: Sendable, Equatable
+VisualCoreMath | struct | public struct RationalPoint: Sendable, Equatable, Hashable
 VisualCoreMath | struct | public struct Ray2: Sendable, Equatable
 VisualCoreMath | struct | public struct Ray3: Sendable, Equatable
 VisualCoreMath | struct | public struct RayHit2: Sendable, Equatable
 VisualCoreMath | struct | public struct RayHit3: Sendable, Equatable
 VisualCoreMath | struct | public struct Segment2: Sendable, Equatable, Hashable, Codable
+VisualCoreMath | struct | public struct Segment3: Sendable, Equatable
 VisualCoreMath | struct | public struct State: Sendable, Equatable
 VisualCoreMath | struct | public struct Status: Sendable, Equatable
 VisualCoreMath | struct | public struct Stop: Sendable, Equatable
@@ -1802,6 +1867,7 @@ VisualCoreMath | var | public var distanceRange: ClosedRange<Double>
 VisualCoreMath | var | public var duration: Double
 VisualCoreMath | var | public var extent: Double
 VisualCoreMath | var | public var eye: Vec3
+VisualCoreMath | var | public var faces: [Face]
 VisualCoreMath | var | public var far: Double
 VisualCoreMath | var | public var floats: [Float]
 VisualCoreMath | var | public var forward: Vec3
@@ -1811,6 +1877,7 @@ VisualCoreMath | var | public var imageCount: Int
 VisualCoreMath | var | public var inverse: Mat3
 VisualCoreMath | var | public var inverse: Mat3?
 VisualCoreMath | var | public var inverse: Mat4?
+VisualCoreMath | var | public var isEmpty: Bool
 VisualCoreMath | var | public var isFinite: Bool
 VisualCoreMath | var | public var isOrderInRange: Bool
 VisualCoreMath | var | public var keplerOrbit: KeplerOrbit?
@@ -1851,6 +1918,7 @@ VisualCoreMath | var | public var targetRadius: Double
 VisualCoreMath | var | public var targetSpeed: Double
 VisualCoreMath | var | public var time: Double
 VisualCoreMath | var | public var up: Vec3
+VisualCoreMath | var | public var vertices: [RationalPoint]
 VisualCoreMath | var | public var x: Double, y: Double
 VisualCoreMath | var | public var x: Double, y: Double, z: Double
 VisualCoreMath | var | public var x: Double, y: Double, z: Double, w: Double

@@ -50,20 +50,20 @@ documented integer formula enumerates them).
 
 ## Phase 5: Integration acceptance on three platforms (US1–US3)
 
-- [ ] T-R03F03-008 `--name math-27` and `--name math-26`: `scripts/xcodebuild_package.py --package Packages/VisualCore
+- [X] T-R03F03-008 `--name math-27` and `--name math-26`: `scripts/xcodebuild_package.py --package Packages/VisualCore — Verified 2026-12-01: R03-F03.math-27 and R03-F03.math-26 exit=0: 231 math tests each with the same committed hashes as the host
   --scheme VisualCore-Package --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreMathTests`; the
   same committed hashes pass on the host and both simulators (SC-R03F03-001, 004).
 
 ## Phase 6: User Story 4 — Every kernel states its bounds and refuses bad input (P2)
 
-- [ ] T-R03F03-009 [US4] Review the three files' documentation against FR-R03F03-010 (range, bound or exactness, cost
+- [X] T-R03F03-009 [US4] Review the three files' documentation against FR-R03F03-010 (range, bound or exactness, cost — Verified 2026-12-01: 0 undocumented of 4233 public declarations (+68); refusal tests 15 + 6 + 13 = 34; R03-F03.public-api and R03-F03.documented-api exit=0
   on every public symbol) and count the refusal cases (at least 12, SC-R03F03-005); `--name public-api --
   python3 scripts/check_public_api.py --update` then `check_public_api.py`, and `--name documented-api --
   python3 scripts/check_documented_api.py --sources Apps/VisualCore`.
 
 ## Phase 7: User Story 5 — The audit names what Round 3 reuses (P2)
 
-- [ ] T-R03F03-010 [US5] Write `docs/architecture/math-audit-round3.md` (lead): the four abstractions with their games,
+- [X] T-R03F03-010 [US5] Write `docs/architecture/math-audit-round3.md` (lead): the four abstractions with their games, — Verified 2026-12-01: docs/architecture/math-audit-round3.md (4 abstractions, 3 kernels, hashes, per-platform results, host durations)
   the existing types reused, the three new kernels with their bounds, the committed hashes and the per-platform results
   (SC-R03F03-007), and the host durations of each suite and of the 4,096-sample path and 64-cut runs read from the
   `host-math` logs against the limits (SC-R03F03-008; no wall-clock assertion in the tests, which also run on slower CI
