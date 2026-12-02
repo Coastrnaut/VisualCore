@@ -31,3 +31,14 @@ If Round 3's looks fail: membranes glow everywhere instead of at the rim (D1's c
 `mediump` (D1 requires `highp`; parity catches it), ghosts flash NaN at life end (clamp first), and a combination of
 switches fails to compile only on one runtime (D4 compiles all 8 on both). Not covered: GPU cost per fragment on
 devices (device campaign) and overdraw of translucent layers (R03-F06).
+
+## Implementation notes (2026-12-01)
+
+- **N1 — What refuses an invalid variant value.** `VariantSwitch(name:values:)` validates each value with
+  `DefineSet` rules (one line, at most 256 characters, legal name), so `["0", "2"]` is accepted as a switch; the value
+  "2" never reaches a compile because a set built from {"0", "1"} has no combination carrying it. T-R03F05-009 asserts
+  that, plus five real refusals: a line-break value (`.define(.invalidValue)`), a duplicate value, a reserved `GL_`
+  name, an empty value list and a duplicate switch. FR-R03F05-007 ("refused before compilation by the existing variant
+  machinery") holds; no new value rule is added.
+- **N2 — `FullScreenShaderScene` takes no defines.** The variant test places a combination's `DefineSet.lines` after
+  the precision line of its fragment source; `ShaderLibrary` keeps plain `#define` lines and adds only `#version`.

@@ -17,13 +17,13 @@ Inputs are derived by fixed formulas (no random generation).
 
 ## Phase 2: Foundational (CPU twin)
 
-- [ ] T-R03F05-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift`
+- [X] T-R03F05-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift` — Verified 2026-12-01: SurfaceShadingTests (rim, thin film grid and 3 dominant channels, ghost, 12 refusals); R03-F05.host-shading-r2 exit=0
   (agent A, swift-testing): rim 0 facing-on and equal to the intensity at grazing; rim of a zero vector is 0; thin film
   finite and within 0…1 on a 10 × 10 grid of (cosθ 0…1, thickness 100…1,000) at index 1.33 and 1.8; at normal incidence
   and index 1.33 the 100…1,000 nm sweep has at least 3 different dominant channels; ghost 1 at age 0, 0 at life,
   monotonic over 64 samples; refusals (each its `SurfaceShadingError`): power 0.4 and 17, intensity −1, cosθ 1.1,
   thickness 99 and 1,001, film index 1.1 and 2.1, age −1, life 0, curve 0.4 and 4.1 (≥ 6).
-- [ ] T-R03F05-003 Write `Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift` (agent A) per
+- [X] T-R03F05-003 Write `Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift` (agent A) per — Verified 2026-12-01: SurfaceShading.swift (import Foundation added after host-shading exit=1 on pow/cos); R03-F05.host-shading-r2 exit=0
   contracts/shading-api.md ("power 0.5…16, intensity 0…16; cosTheta 0…1, thicknessNm 100…1,000, filmIndex 1.2…2.0;
   age ≥ 0, life > 0, curve 0.5…4"); `///` with range, tolerance, cost; `--name host-shading -- swift test
   --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests`.
@@ -50,8 +50,10 @@ Inputs are derived by fixed formulas (no random generation).
 - [ ] T-R03F05-009 [US4] In `SurfaceShaderParityTests.swift` (agent B): a test fragment source including
   `vc/surface.glsl` with `#if VC_RIM`, `#if VC_IRIDESCENCE`, `#if VC_GHOST` branches; `ShaderVariantSet` with the three
   switches ∈ {"0", "1"} gives 8 combinations; each combination's `DefineSet` expands and compiles and links through
-  `FullScreenShaderScene` with no error message; a switch value "2" for `VC_RIM` is refused by `VariantSwitch` or the
-  set before compilation (SC-R03F05-005); covered by `parity-27`/`parity-26` (rerun as `-r2` if this lands later).
+  `FullScreenShaderScene` with no error message; no combination carries `VC_RIM=2` (the closed value list), and an
+  invalid value (a line break injecting a second `#define`) is refused by `VariantSwitch` before compilation, with
+  duplicate value, reserved name, empty list and duplicate switch also refused (research N1; SC-R03F05-005); covered by
+  `parity-27`/`parity-26` (rerun as `-r2` if this lands later).
 
 ## Phase 5: User Story 5 — the audit (P2)
 
