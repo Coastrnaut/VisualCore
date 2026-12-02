@@ -65,7 +65,9 @@ documented integer formula enumerates them).
 
 - [ ] T-R03F03-010 [US5] Write `docs/architecture/math-audit-round3.md` (lead): the four abstractions with their games,
   the existing types reused, the three new kernels with their bounds, the committed hashes and the per-platform results
-  (SC-R03F03-007).
+  (SC-R03F03-007), and the host durations of each suite and of the 4,096-sample path and 64-cut runs read from the
+  `host-math` logs against the limits (SC-R03F03-008; no wall-clock assertion in the tests, which also run on slower CI
+  runners).
 
 ## Phase 8: Regression, documentation and close
 
@@ -86,4 +88,4 @@ No `[device]` or `[owner]` task: the kernels are pure CPU math, fully proven on 
 disjoint files. MVP: US1.
 
 Coverage: FR-R03F03-001…004 → 002, 003; 005, 006 → 004, 005; 007…009 → 006, 007; 010 → 003, 005, 007, 009;
-011 → 010; 012 → 011, 012, 013.
+011 → 010; SC-R03F03-008 → 010; 012 → 011, 012, 013.
