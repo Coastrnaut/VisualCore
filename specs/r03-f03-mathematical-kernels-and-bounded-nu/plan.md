@@ -71,7 +71,9 @@ docs/api/visualcore-public-api.txt                                       modify 
 docs/catalog/shared-feature-map.json, Auto-Creator.md, docs/automatedtesting.md, README.md  modify
 ```
 
-Interfaces: [contracts/math-api.md](contracts/math-api.md). Data: [data-model.md](data-model.md).
+Interfaces: [contracts/math-api.md](contracts/math-api.md) (with its as-built section). Data:
+[data-model.md](data-model.md). Implementation notes N1–N3 in [research.md](research.md) record where the built
+kernels refine the clarifications (CORDIC precision, segment parallel threshold, polytope hash header).
 
 ## Fail-closed paths
 

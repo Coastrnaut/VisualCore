@@ -92,6 +92,6 @@ Coverage: FR-R03F03-001…004 → 002, 003; 005, 006 → 004, 005; 007…009 →
 
 ## Phase 9: Convergence
 
-- [ ] T-R03F03-017 Bring contracts/math-api.md in line with the built public API (the extra range constants and
+- [X] T-R03F03-017 Bring contracts/math-api.md in line with the built public API (the extra range constants and — Verified 2026-12-01: contract as-built section lists every extra baseline member; plan points to N1–N3 (validate_docs PASS)
   members now in the API baseline) and point plan.md and the contract to research N1–N3 for the CORDIC precision, the
   segment parallel threshold and the polytope hash header, per contracts/math-api.md and Clarifications Q3, Q5 (partial)

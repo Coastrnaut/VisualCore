@@ -42,3 +42,14 @@ public struct ExactPolytope: Sendable, Equatable {
 ```
 
 Every symbol carries `///` naming its range, its bound or exactness and its cost.
+
+## As built (2026-12-01)
+
+The API baseline (`docs/api/visualcore-public-api.txt`) is authoritative. Beyond the sketch above it holds the range
+constants and members the implementation exposes so that callers can validate before calling: `HarmonicKernel`'s
+`maxCount`, `amplitudeRange`, `frequencyRange`, `phaseRange`, `tickRange` and `sinCosBound` (16 Q30 units), a public
+memberwise `HarmonicSample` initialiser and `HarmonicPath.x`, `.y`, `.z`; `Segment3.a`, `.b` and `maxCoordinate`
+(10⁶); `HalfSpace.coefficientLimit` (32,768) and `offsetLimit` (2³⁰). Three behaviours differ from the clarification
+wording and are recorded in [research.md](../research.md): the CORDIC datapath uses 2⁶² angle units and Q60 (N1, worst
+error 2.47 of 16 units), the segment parallel branch uses `|d1 × d2|² ≤ ε · max(|d1|², |d2|²) / 4` (N2), and the
+polytope hash starts with the vertex and face counts (N3).
