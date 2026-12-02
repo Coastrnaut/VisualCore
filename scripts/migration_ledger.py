@@ -415,6 +415,17 @@ def lock_manifest_of(root: Path, gid: str) -> tuple[str, dict]:
     return rel, lock_module().read(root / rel)
 
 
+def shallow_without(root: Path, commit: str) -> bool:
+    """True when `root` is a shallow clone that does not contain `commit` (ancestry is then undecidable)."""
+    shallow = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-shallow-repository"],
+                             capture_output=True, text=True).stdout.strip() == "true"
+    if not shallow:
+        return False
+    present = subprocess.run(["git", "-C", str(root), "cat-file", "-e", f"{commit}^{{commit}}"],
+                             capture_output=True, text=True).returncode == 0
+    return not present
+
+
 def lock_problems(root: Path, gid: str, revision: str, check_stale: bool = True,
                   local_may_be_absent: bool = False) -> tuple[str, list[str]]:
     """Why the lock manifest of `gid` does not hold at the sealed `revision` (T-U12-011): the validator's problems
@@ -432,6 +443,10 @@ def lock_problems(root: Path, gid: str, revision: str, check_stale: bool = True,
     # must be unchanged since (no staleness).
     ancestor = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", str(commit), revision],
                               capture_output=True, text=True).returncode == 0 if isinstance(commit, str) else False
+    # A shallow clone (CI's checkout, depth 1) may not hold the manifest's commit at all, so ancestry cannot be decided
+    # there; a full checkout (every local run) still enforces it (CI failure of 2026-12-02).
+    if not ancestor and isinstance(commit, str) and shallow_without(root, commit):
+        ancestor = True
     if not ancestor:
         problems.append(f"manifest commit {commit} is not the sealed revision {revision} or one of its ancestors")
     elif check_stale and isinstance(manifest, dict):

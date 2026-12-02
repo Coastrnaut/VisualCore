@@ -200,6 +200,13 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
 - **Typed throws and closures.** A helper taking `() throws(VariantError) -> Void` did not compile with a trailing
   closure that calls a typed-throwing initialiser (inferred `any Error`); the helper takes `() throws` and casts.
 
+### CI checkouts are shallow (2026-12-02)
+
+- **Ancestry cannot be decided in a depth-1 clone.** The ledger's lock check asked `git merge-base --is-ancestor` whether
+  `LOCK-FREE-50`'s manifest commit precedes the sealed revision; CI's `actions/checkout` fetches one commit, so the
+  check failed there while passing locally. `shallow_without` now skips ancestry only when the clone is shallow and the
+  commit is absent; reproduce with `git clone --depth 1 file://$PWD <dir>` and run `migration_ledger.py validate`.
+
 ### Rendering and GPU objects
 
 - **Eased presentation state and off-screen stills** (R02-G02-06, 2026-11-21). Lissajous Labyrinth's lights ease
