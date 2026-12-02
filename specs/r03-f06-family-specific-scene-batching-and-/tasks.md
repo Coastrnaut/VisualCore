@@ -25,7 +25,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 
 ## Phase 2: User Story 1 and 2 — one picker, the object the player meant (P1, P1) 🎯
 
-- [ ] T-R03F06-003 [P] [US1] [US2] Write the tests first in
+- [X] T-R03F06-003 [P] [US1] [US2] Write the tests first in — Verified 2026-12-01: ScenePickerTests 20 tests (8 kinds vs references, 64-ray grids per family, ties, inside start, fallback, nil, 12 refusals); R03-F06.host-scenes-r3 exit=0 (449 scenes tests)
   `Packages/VisualCore/Tests/VisualCoreScenesTests/ScenePickerTests.swift` (agent A, XCTest, fixed scenes):
   - **8 kinds against brute-force references:**
     - sphere and box against `Ray3`;
@@ -49,7 +49,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
   - **Missed taps:** empty list and miss give `nil`.
   - **Refusals (≥ 8):** too many pickables (4,097), duplicate id, radius 0, width NaN, 1 sample, a mesh index out of
     range, 16,385 instances, a singular model, touch radius 21, viewport 0.
-- [ ] T-R03F06-004 [US1] [US2] Write `Packages/VisualCore/Sources/VisualCoreScenes/ScenePicker.swift` (agent A) per
+- [X] T-R03F06-004 [US1] [US2] Write `Packages/VisualCore/Sources/VisualCoreScenes/ScenePicker.swift` (agent A) per — Verified 2026-12-01: ScenePicker.swift (private Hit, research N1–N4; host-scenes exit=1 on RayHit3 init access); R03-F06.host-scenes-r3 exit=0
   the contract. It reuses `Ray3`, `ScreenProjection` and `Mesh.ribbon`, and documents range, tolerance and cost with
   `///`. Evidence: `--name host-scenes -- swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`.
 

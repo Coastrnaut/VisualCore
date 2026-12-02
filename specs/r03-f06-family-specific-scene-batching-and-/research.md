@@ -70,3 +70,20 @@
 ## Pre-mortem
 
 See plan.md.
+
+## Implementation notes (2026-12-01)
+
+- **N1 — `RayHit3` cannot be built outside VisualCoreMath** (its initialiser is internal). `ScenePicker` uses a
+  private `Hit` with the same fields and converts `Ray3`'s results, so no existing module changes (FR-R03F06-011).
+- **N2 — "One sample" never reaches the picker.** `CurveSamples(positions:closed:)` is the only initialiser and throws
+  `MeshError.invalidInput` below 2 kept positions; the test asserts that refusal, and the picker keeps a defensive
+  check. 12 refusals assert exact `ScenePickError` values.
+- **N3 — Perspective-correct fallback point.** The fallback's 3D point uses the clip-space w of the segment ends
+  (`s = u·w_a / ((1 − u)·w_b + u·w_a)`), so it projects to the nearest screen point, as the contract states.
+- **N4 — Choices the contract left open:** a negative id, an empty instance list and a box with min above max are
+  refused as `invalidShape`; the instance limit is checked per shape before the total; a mesh has no inside rule (a
+  ray starting inside hits the far triangles), while sphere, box, capsule, tube and polytope report distance 0; an
+  `ExactPolytope` with fewer than 4 faces (zero volume) is tested against its mesh triangles.
+- **N5 — Tests use Swift Testing**, like every file in VisualCoreScenesTests.
+- **N6 — Budget decoding.** `FamilyBudget` has a hand-written `init(from:)` that applies the same validation, required
+  for its `Codable` conformance to refuse a tier-4 or zero budget.
