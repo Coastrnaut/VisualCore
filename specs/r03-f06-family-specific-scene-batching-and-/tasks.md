@@ -110,7 +110,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
   update `docs/automatedtesting.md` and README; evidence `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F06-017 {device} After ImplementationLock-100: frame time of each family's tier budgets on D1–D3, recorded
   in the device campaign (spec override).
-- [ ] T-R03F06-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.
+- [X] T-R03F06-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record. — Verified 2026-12-02: /speckit-converge clean (0 findings, nothing appended); sealed and recorded
 
 ## Dependencies and parallel work
 
