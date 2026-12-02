@@ -5,9 +5,9 @@
 
 ## Summary
 
-Add one GLSL ES 3.00 library file (`vc/surface.glsl`: rim emission, thin-film iridescence, ghost fade), its pure CPU twin
-(`SurfaceShading`), GPU–CPU parity tests on both runtimes and an 8-combination Round 3 surface variant set compiled on
-both runtimes; reuse the emissive pass, glow layer, hue and variant machinery; defer MRT. Audit: research.md §0.
+Add one GLSL ES 3.00 library file (`vc/surface.glsl`: rim emission, thin-film iridescence, ghost fade), its pure CPU
+twin (`SurfaceShading`), GPU–CPU parity tests on both runtimes and an 8-combination Round 3 surface variant set compiled
+on both runtimes; reuse the emissive pass, glow layer, hue and variant machinery; defer MRT. Audit: research.md §0.
 
 ## Technical Context
 
@@ -51,11 +51,12 @@ glow: existing glow layer + emissive pass (R02-F07)
 
 ```text
 Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/surface.glsl              new
-Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift                   new  CPU twin, SurfaceShadingError
-Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift           new
+Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift                   new  CPU twin,
+SurfaceShadingError Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift           new
 Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/SurfaceShaderParityTests.swift new  parity + variants
 docs/architecture/shading-audit-round3.md                                                 new
-docs/api/visualcore-public-api.txt, shared-feature-map.json, Auto-Creator.md, docs/automatedtesting.md, README.md  modify
+docs/api/visualcore-public-api.txt, shared-feature-map.json, Auto-Creator.md, docs/automatedtesting.md, README.md
+modify
 ```
 
 Interfaces: [contracts/shading-api.md](contracts/shading-api.md). Data: [data-model.md](data-model.md).

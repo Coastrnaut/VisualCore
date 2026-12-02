@@ -68,8 +68,8 @@ Canonical overrides:
 The engineer writing Standing Wave Garden adds rim emission so the membrane's edges glow where the surface turns away
 from the viewer.
 
-**Independent Test**: the GLSL function and its CPU twin agree within a stated tolerance on a fixed set of
-normal/view pairs, read back from a half-float target on both runtimes; facing-on gives 0 emission, grazing gives the
+**Independent Test**: the GLSL function and its CPU twin agree within a stated tolerance on a fixed 64 × 64 grid of
+normal/view pairs, read back from the rendered frame on both runtimes; facing-on gives 0 emission, grazing gives the
 full intensity.
 
 ### User Story 2 - A shell shimmers iridescently (Priority: P1)
