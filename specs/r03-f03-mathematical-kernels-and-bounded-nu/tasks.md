@@ -89,3 +89,9 @@ disjoint files. MVP: US1.
 
 Coverage: FR-R03F03-001…004 → 002, 003; 005, 006 → 004, 005; 007…009 → 006, 007; 010 → 003, 005, 007, 009;
 011 → 010; SC-R03F03-008 → 010; 012 → 011, 012, 013.
+
+## Phase 9: Convergence
+
+- [ ] T-R03F03-017 Bring contracts/math-api.md in line with the built public API (the extra range constants and
+  members now in the API baseline) and point plan.md and the contract to research N1–N3 for the CORDIC precision, the
+  segment parallel threshold and the polytope hash header, per contracts/math-api.md and Clarifications Q3, Q5 (partial)
