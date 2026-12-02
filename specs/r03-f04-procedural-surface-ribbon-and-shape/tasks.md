@@ -47,12 +47,12 @@ after an independent cross-check where one exists.
 
 ## Phase 5: User Story 4 — A harmonic curve becomes a ribbon (P2)
 
-- [ ] T-R03F04-008 [P] [US4] Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift`
+- [X] T-R03F04-008 [P] [US4] Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/HarmonicCurvesTests.swift` — Verified 2026-12-01: HarmonicCurvesTests 5 pass: 256 positions exactly v/2^30*2.0, ribbon (Mesh.ribbon, width 4, repeat = curve length) validates, digest 210582b6…, refusals
   (agent B): R03-F03's fixed `HarmonicPath` (the same harmonics as `HarmonicKernelTests`) sampled at ticks 0..<256
   converts with scale 2.0 so that a sample of Q30 value v has world coordinate v / 2³⁰ × 2.0 exactly; the
   `CurveMeshes.ribbon` built from it validates and its digest equals a committed constant; refusals: scale 0, scale −1,
   scale NaN, one sample only.
-- [ ] T-R03F04-009 [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/HarmonicCurves.swift` (agent B) per
+- [X] T-R03F04-009 [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/HarmonicCurves.swift` (agent B) per — Verified 2026-12-01: HarmonicCurves.swift; R03-F04.host-scenes-r4 exit=0 (406 scenes tests)
   research D5 ("[HarmonicSample] (≥ 2), scale finite > 0"); `--name host-scenes-r4`.
 
 ## Phase 6: Integration acceptance on three platforms

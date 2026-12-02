@@ -35,3 +35,10 @@ If Round 3's geometry fails: crystal facets render smooth because normals were s
 show slivers or z-fighting (D3 is exact); edge glow doubles at shared edges (D4 deduplicates); helices kink because
 frames flip (reused parallel transport); membranes exceed the vertex budget on dense grids (existing `MeshBudget`
 refusal). Not covered here: GPU cost of translucency and bloom (R03-F05) and draw batching (R03-F06).
+
+## Implementation notes
+
+- **N1 — Ribbon API name (2026-12-01).** The ribbon compiler is the extension `Mesh.ribbon(_:width:repeatLength:
+  initialNormal:budget:)` (and the tube `Mesh.tube`/`MeshShapes.tube`); "CurveMeshes" in the spec and tasks names the
+  file `CurveMeshes.swift`, not a type. The harmonic ribbon test uses `repeatLength` equal to the curve's length so the
+  texture coordinate stays within 0…1, which `validate()` requires.
