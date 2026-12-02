@@ -1,0 +1,160 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-f05-shader-variant-compilation-and-emis/tasks.md"
+  ],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-F05.host-shading.log",
+      "log_sha256": "bfec71838c8feae6335fcf41bd3341730c9a19cc5965c6ba8af628887e193b5f",
+      "name": "host-shading",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/SurfaceShaderParityTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-F05.parity-27.log",
+      "log_sha256": "f86bed581ba0b7a7fab8bc96a98b991fb8eed34cbe0c365727b0a84b3c3bd28d",
+      "name": "parity-27",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-F05.rendering-26.log",
+      "log_sha256": "3745d7ce17b54d87e35f66b62eaec8b10d942ace35ab74be2efe0c1e302bad64",
+      "name": "rendering-26",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-F05.rendering-27.log",
+      "log_sha256": "0be1c10ade8049bcf9ae8bd5bf732b33c2c3ac8716f3f9f302377a3596c30eeb",
+      "name": "rendering-27",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-F05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:14:31+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.baseline-host.log",
+      "log_sha256": "c37c91c975b633ea5d4f39fc2900b2b5d87ce61d09cebc1e6e5baea937e7ff38",
+      "name": "baseline-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:15:28+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.baseline-rendering-27.log",
+      "log_sha256": "2352fc2adb8c3998271185e191204b96e8ec2d39549837447983676282c0f9c4",
+      "name": "baseline-rendering-27"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:19:38+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.docs.log",
+      "log_sha256": "3ee743d712ce19e89c51f01dfe883e99236e115f9a81e3df1ff4edbdd7a0cc1f",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Apps/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:17:53+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.documented-api.log",
+      "log_sha256": "3da28b2493c9b3347a72b26ff1b0ded8e0833797834f39e8c2ee73766a4d6298",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:20:52+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.host-full.log",
+      "log_sha256": "5f8b27039eb896ea3544dd771c466a5487a2ff77b26c90c143425fe98cdf5bfd",
+      "name": "host-full"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreShaderSourceTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:16:05+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.host-shading-r2.log",
+      "log_sha256": "000252c8f08320a023be0b3bab5049e5b00b43612e94c3da3667b2ac9ddf2608",
+      "name": "host-shading-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/SurfaceShaderParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:17:21+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.parity-26.log",
+      "log_sha256": "996433d4a1f923d734d1ee3db2f85c23b78e050f5f42ac3e4d47dc41cfb2c251",
+      "name": "parity-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/SurfaceShaderParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:17:04+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.parity-27-r2.log",
+      "log_sha256": "2943cb9c97fc660a8a0399e90218194c95c6460298ed106f1004172fd0d6361f",
+      "name": "parity-27-r2"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:17:46+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.public-api.log",
+      "log_sha256": "90838818b72eba3e3422cf5bc7eb2f9dc0c57068b252a4f81ff31a6e2cf5144a",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:23:33+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.reference-1.log",
+      "log_sha256": "1b803a8dbbf278543757a11c80e2c0221323b05fbc33e99e17eacd70a77291df",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:23:57+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.reference-2.log",
+      "log_sha256": "e9d36d166528b995a10ec542f8b4807498e9a679f2c7661450ad643383b1cf5f",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:23:00+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.rendering-26-r2.log",
+      "log_sha256": "03a95ace45f04af7abc2ed0e2b097e296894e467169cbd96c3564cd1a6c3ce7d",
+      "name": "rendering-26-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:22:02+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.rendering-27-r2.log",
+      "log_sha256": "04caa7a795a8f8296338338f6eacc872760434168e64535ae08fbdccac9af311",
+      "name": "rendering-27-r2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-02T01:29:29+00:00",
+      "log": ".autonomy/logs/migration/R03-F05.script-tests.log",
+      "log_sha256": "ab0b2839c3de076a01919940d87e4285a205a4425b7d06d0f60ac11cd261a7dd",
+      "name": "script-tests"
+    }
+  ],
+  "revision": "7c46be3dcc140c6e5e609a11a21948947f576cfe",
+  "revision_number": 1,
+  "sealed": "2026-12-02T01:30:25+00:00"
+}
