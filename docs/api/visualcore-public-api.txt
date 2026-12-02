@@ -3172,6 +3172,8 @@ VisualCoreShaderSource | enum | public enum ShaderSourceError: Error, Equatable,
 VisualCoreShaderSource | enum | public enum ShaderSourceInfo
 VisualCoreShaderSource | enum | public enum ShaderStage: String, Sendable, Codable
 VisualCoreShaderSource | enum | public enum ShaderStageKind: String, Sendable, CaseIterable
+VisualCoreShaderSource | enum | public enum SurfaceShading
+VisualCoreShaderSource | enum | public enum SurfaceShadingError: Error, Sendable, Equatable
 VisualCoreShaderSource | enum | public enum UniformLayoutError: Error, Equatable, Sendable
 VisualCoreShaderSource | enum | public enum UniformType: Equatable, Hashable, Sendable
 VisualCoreShaderSource | enum | public enum VariantError: Error, Equatable, Sendable
@@ -3184,9 +3186,12 @@ VisualCoreShaderSource | func | public func expand(source text: String, named na
 VisualCoreShaderSource | func | public func origin(ofExpandedLine line: Int) -> SourceOrigin
 VisualCoreShaderSource | func | public func type(of name: String) -> UniformType?
 VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text: String)
+VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: Double, curve: Double) throws(SurfaceShadingError) -> Double
 VisualCoreShaderSource | func | public static func make(vertex: ExpandedShader, fragment: ExpandedShader) -> String
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
+VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func sha256Hex(_ text: String) -> String
+VisualCoreShaderSource | func | public static func thinFilm(cosTheta: Double, thicknessNm: Double,
 VisualCoreShaderSource | func | public static func validate(name: String, value: String) throws(DefineError)
 VisualCoreShaderSource | init | public init()
 VisualCoreShaderSource | init | public init(_ declarations: [UniformDeclaration]) throws(UniformLayoutError)
@@ -3250,6 +3255,7 @@ VisualCoreShaderSource | let | public static let opaque3D
 VisualCoreShaderSource | let | public static let premultipliedBlended
 VisualCoreShaderSource | let | public static let version
 VisualCoreShaderSource | let | public static let versionLine
+VisualCoreShaderSource | let | public static let wavelengthsNm: SIMD3<Double>
 VisualCoreShaderSource | struct | public struct ColorMask: Hashable, Sendable
 VisualCoreShaderSource | struct | public struct DefineSet: Equatable, Sendable
 VisualCoreShaderSource | struct | public struct ExpandedShader: Sendable, Equatable

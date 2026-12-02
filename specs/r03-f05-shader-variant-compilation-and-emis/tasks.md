@@ -63,7 +63,7 @@ Inputs are derived by fixed formulas (no random generation).
 
 ## Phase 6: Regression, documentation and close
 
-- [ ] T-R03F05-011 `--name public-api` (after `check_public_api.py --update`) and `--name documented-api -- python3
+- [X] T-R03F05-011 `--name public-api` (after `check_public_api.py --update`) and `--name documented-api -- python3 — Verified 2026-12-01: baseline +6 declarations, 0 undocumented; R03-F05.public-api and documented-api exit=0
   scripts/check_documented_api.py --sources Apps/VisualCore` (SC-R03F05-007).
 - [ ] T-R03F05-012 `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests (the
   new GLSL file must not break any existing shader test).
