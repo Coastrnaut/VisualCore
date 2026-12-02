@@ -99,6 +99,6 @@ Coverage: FR-R03F02-001 → 002, 003; 002 → 003, 004; 003 → 004, 005; 004 �
 
 ## Phase 9: Convergence
 
-- [ ] T-R03F02-021 Record in research.md how the probes handle a lost context as built (one retry in the same context
+- [X] T-R03F02-021 Record in research.md how the probes handle a lost context as built (one retry in the same context — Verified 2026-12-01: research.md N1 (validate_docs PASS)
   when a read-back is empty; a context that stays lost fails the probe and the test, which is the fail-closed outcome)
   and why no wait for a new context generation is needed in a test, per spec Edge Cases (partial)

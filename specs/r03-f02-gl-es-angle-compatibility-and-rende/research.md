@@ -54,3 +54,15 @@ were not requested; prism refraction colours wrong in 16-bit precision. Each fai
 (half-float value above 1.0, both attachments written, depth order, high precision ≥ 23 bits), so the audit fails
 before a game is written. What it cannot catch: device-only limits (memory, thermal, tile memory for MRT); those stay
 with the device campaign after ImplementationLock-100.
+
+## Implementation notes
+
+- **N1 — Context loss in the probes (2026-12-01).** As built, `Round3RendererAuditTests.withRetry` reruns a probe once
+  in the same context when its read-back comes back empty. It does not wait for a new context generation: the probes run
+  inside one scene's setup on a fresh host, and nothing in the test can lose and recreate the context in between. A
+  context that stays lost fails the second attempt too, so the probe and the test fail with a message; that is the
+  fail-closed outcome the spec asks for. The spec's "next context generation" wording describes a long-running host,
+  which the device campaign covers.
+- **N2 — Results (2026-12-01).** 22 of 22 table entries passed and 14 probe frames drew on each of iOS 27.2 and 26.5;
+  the full VisualCoreRendering run passed 603 tests per runtime; the pins match; verdict no gap, no framework change
+  ([audit](../../docs/architecture/renderer-audit-round3.md)).
