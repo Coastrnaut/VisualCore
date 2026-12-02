@@ -19,9 +19,10 @@ Inputs are derived by fixed formulas (no random generation).
 
 - [ ] T-R03F05-002 [P] Tests first in `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/SurfaceShadingTests.swift`
   (agent A, swift-testing): rim 0 facing-on and equal to the intensity at grazing; rim of a zero vector is 0; thin film
-  finite and within 0…1 on a 10 × 10 grid of (cosθ 0…1, thickness 100…1,000) at index 1.33 and 1.8; ghost 1 at age 0,
-  0 at life, monotonic over 64 samples; refusals (each its `SurfaceShadingError`): power 0.4 and 17, intensity −1,
-  cosθ 1.1, thickness 99 and 1,001, film index 1.1 and 2.1, age −1, life 0, curve 0.4 and 4.1 (≥ 6).
+  finite and within 0…1 on a 10 × 10 grid of (cosθ 0…1, thickness 100…1,000) at index 1.33 and 1.8; at normal incidence
+  and index 1.33 the 100…1,000 nm sweep has at least 3 different dominant channels; ghost 1 at age 0, 0 at life,
+  monotonic over 64 samples; refusals (each its `SurfaceShadingError`): power 0.4 and 17, intensity −1, cosθ 1.1,
+  thickness 99 and 1,001, film index 1.1 and 2.1, age −1, life 0, curve 0.4 and 4.1 (≥ 6).
 - [ ] T-R03F05-003 Write `Packages/VisualCore/Sources/VisualCoreShaderSource/SurfaceShading.swift` (agent A) per
   contracts/shading-api.md ("power 0.5…16, intensity 0…16; cosTheta 0…1, thicknessNm 100…1,000, filmIndex 1.2…2.0;
   age ≥ 0, life > 0, curve 0.5…4"); `///` with range, tolerance, cost; `--name host-shading -- swift test

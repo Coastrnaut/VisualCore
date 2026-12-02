@@ -78,7 +78,8 @@ The engineer writing Aurora Geode colours a shell with thin-film iridescence tha
 thickness.
 
 **Independent Test**: GPU and CPU agree within tolerance for fixed angle/thickness pairs on both runtimes; the colour is
-finite, non-negative and changes monotonically in hue across a thickness sweep at normal incidence, as stated.
+finite and within 0…1, and it varies with thickness: at normal incidence the sweep 100…1,000 nm passes through at least
+3 colours whose dominant channel differs (thin-film colour cycles with thickness; it is not monotonic).
 
 ### User Story 3 - A ghost fades out over its lifetime (Priority: P2)
 
