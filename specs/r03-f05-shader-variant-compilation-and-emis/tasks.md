@@ -30,24 +30,24 @@ Inputs are derived by fixed formulas (no random generation).
 
 ## Phase 3: User Stories 1–3 — rim emission, thin film, ghost fade on the GPU (P1, P1, P2)
 
-- [ ] T-R03F05-004 [US1] Write `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/surface.glsl` (agent
+- [X] T-R03F05-004 [US1] Write `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/surface.glsl` (agent — Verified 2026-12-01: vc/surface.glsl (2.2 KB, highp, guard VC_SURFACE_GLSL); compiled in R03-F05.parity-27-r2 and parity-26 exit=0
   A): `vc_rimEmission`, `vc_thinFilm`, `vc_ghostFade` exactly per the contract, `highp`, inputs clamped, include guard
   like the other `vc/` files, no `#version`, < 8 KiB.
-- [ ] T-R03F05-005 [P] [US1] Tests in
+- [X] T-R03F05-005 [P] [US1] Tests in — Verified 2026-12-01: testRimEmissionMatchesTwin max error 0/255 on iOS 27.2 and 26.5, 0 leaked
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/SurfaceShaderParityTests.swift` (agent B), following
   `SpectralShaderTests`: a 64 × 64 grid; rim with normal from the cell (angle = π/2 · x/63, around the y axis) against
   the view (0, 0, 1), power 2 and 4, intensity 1 → GPU byte equals round(twin × 255) ± 2; 0 leaked GPU objects.
-- [ ] T-R03F05-006 [US2] In the same file: thin film with cosθ = (x + 0.5)/64 and thickness = 100 + 900 · y/63 at index
+- [X] T-R03F05-006 [US2] In the same file: thin film with cosθ = (x + 0.5)/64 and thickness = 100 + 900 · y/63 at index — Verified 2026-12-01: testThinFilmMatchesTwin max error 0/255 on both runtimes
   1.33 → all three channels ± 2 per byte.
-- [ ] T-R03F05-007 [US3] In the same file: ghost with age = x/63, life 1, curve = 0.5 + 3.5 · y/63 → ± 2 per byte.
-- [ ] T-R03F05-008 Integration acceptance: `--name parity-27` and `--name parity-26` running
+- [X] T-R03F05-007 [US3] In the same file: ghost with age = x/63, life 1, curve = 0.5 + 3.5 · y/63 → ± 2 per byte. — Verified 2026-12-01: testGhostFadeMatchesTwin max error 0/255 on both runtimes
+- [X] T-R03F05-008 Integration acceptance: `--name parity-27` and `--name parity-26` running — Verified 2026-12-01: R03-F05.parity-27-r2 and R03-F05.parity-26 exit=0, 5 tests each (parity-27 exit=65: typed-throws closure inference, helper fixed)
   `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/SurfaceShaderParityTests`
   (SC-R03F05-001…004).
 
 ## Phase 4: User Story 4 — one variant set covers the Round 3 surfaces (P1)
 
-- [ ] T-R03F05-009 [US4] In `SurfaceShaderParityTests.swift` (agent B): a test fragment source including
+- [X] T-R03F05-009 [US4] In `SurfaceShaderParityTests.swift` (agent B): a test fragment source including — Verified 2026-12-01: 8 of 8 combinations compile and match the twin (0/255) on both runtimes; 5 refusals (research N1)
   `vc/surface.glsl` with `#if VC_RIM`, `#if VC_IRIDESCENCE`, `#if VC_GHOST` branches; `ShaderVariantSet` with the three
   switches ∈ {"0", "1"} gives 8 combinations; each combination's `DefineSet` expands and compiles and links through
   `FullScreenShaderScene` with no error message; no combination carries `VC_RIM=2` (the closed value list), and an

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/SurfaceShaderParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/SurfaceShaderParityTests",
+  "elapsed_seconds": 3.591,
+  "exit_code": 65,
+  "finished": "2026-12-02T01:16:42+00:00",
+  "gate": "R03-F05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F05.parity-27.log",
+  "log_sha256": "f86bed581ba0b7a7fab8bc96a98b991fb8eed34cbe0c365727b0a84b3c3bd28d",
+  "name": "parity-27",
+  "started": "2026-12-02T01:16:38+00:00",
+  "timed_out": false
+}
