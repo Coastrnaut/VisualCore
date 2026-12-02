@@ -126,8 +126,8 @@ The engineer sees which existing compiler serves each family and which new funct
   normal is the sum of the edge's two face normals, at a stated integer depth, using `ExactPolytope.clipped(by:)`.
 - **FR-R03F04-004**: A chamfer depth outside its stated range, or one that removes a face or empties the solid, MUST be
   refused with a typed error.
-- **FR-R03F04-005**: A function MUST build one tube per unique edge of a polytope (or of a mesh's boundary-free edge
-  set) and merge them with `CurveMeshes.merged` within a `MeshBudget`.
+- **FR-R03F04-005**: A function MUST build one tube per unique edge of a polytope and merge them with
+  `CurveMeshes.merged` within a `MeshBudget`.
 - **FR-R03F04-006**: An edge-tube request whose merged mesh would exceed the budget MUST be refused with the budget
   error.
 - **FR-R03F04-007**: A function MUST convert `HarmonicSample` values to `CurveSamples` with a stated world scale (world

@@ -19,9 +19,11 @@ after an independent cross-check where one exists.
 
 - [ ] T-R03F04-002 [P] [US1] Tests first in `Packages/VisualCore/Tests/VisualCoreScenesTests/PolytopeMeshesTests.swift`
   (agent A): meshes of the unit cube (12 triangles, 24 vertices), the tetrahedron x+y+z ≤ 1 (4 triangles, 12 vertices)
-  and R03-F03's 64-cut solid (Σ(k − 2) triangles) validate with `requireClosed` semantics as far as duplicated face
-  vertices allow (no degenerate triangle, normals unit and equal to the face normal, uvs one per vertex, outward
-  winding); the empty polytope gives an empty mesh; committed digest of the cube and of the 64-cut mesh.
+  and R03-F03's 64-cut solid (Σ(k − 2) triangles) pass `validate()` with its default (faces duplicate their vertices, so
+  the welded-topology check is separate: every edge, taken by its two end positions, is used by exactly two triangles in
+  opposite directions, which proves the solid closed and outward-wound; no degenerate triangle, normals unit and equal
+  to the face normal, uvs one per vertex, outward winding); the empty polytope gives an empty mesh; committed digest of
+  the cube and of the 64-cut mesh.
 - [ ] T-R03F04-003 [US1] Write `Packages/VisualCore/Sources/VisualCoreScenes/PolytopeMeshes.swift` `mesh(_:)` (agent A)
   per contracts/geometry-api.md and clarifications 1–2; `///` with range, exactness, cost; `--name host-scenes -- swift
   test --package-path Packages/VisualCore --filter VisualCoreScenesTests`.
