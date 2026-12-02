@@ -1,0 +1,130 @@
+# Tasks: R03-F06 — Family-specific scene batching and object picking (Round 3)
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/picking-batching-api.md](contracts/picking-batching-api.md), [quickstart.md](quickstart.md)
+
+Evidence: `python3 scripts/migration_ledger.py run-check --gate R03-F06 --name <check> -- <command>`. Commit and push
+after each task (no trailers). Tests come before the code they prove.
+
+Ownership (disjoint files):
+
+- **Agent A** drafts `ScenePicker.swift` and `ScenePickerTests.swift`.
+- **Agent B** drafts `BatchPlanner.swift`, `BatchPlannerTests.swift` and `family-budgets-round3.json`.
+- **Agent C** drafts `FamilyBatchFrameTests.swift` from the contract.
+- **The lead** owns `Package.swift`, the audit, the API baseline, the documents, and every run and commit.
+
+Fixtures are fixed scenes written in code; there is no random generation.
+
+## Phase 1: Setup
+
+- [ ] T-R03F06-001 Baselines: run `--name baseline-host -- swift test --package-path Packages/VisualCore` and `--name
+  baseline-rendering-27 -- python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme
+  VisualCoreRendering-Package --destination sim-27.2 --action test`; re-verify research.md §0.
+- [ ] T-R03F06-002 Add `"VisualCoreDiagnostics"` to the `VisualCoreScenesTests` dependencies in
+  `Packages/VisualCore/Package.swift` (test only; research D5). The lead owns this; the next host run proves it.
+
+## Phase 2: User Story 1 and 2 — one picker, the object the player meant (P1, P1) 🎯
+
+- [ ] T-R03F06-003 [P] [US1] [US2] Write the tests first in
+  `Packages/VisualCore/Tests/VisualCoreScenesTests/ScenePickerTests.swift` (agent A, XCTest, fixed scenes):
+  - **8 kinds against brute-force references:**
+    - sphere and box against `Ray3`;
+    - capsule and tube against a march along the ray with `SegmentDistance.squared(point:segment:)` and bisection to
+      1e-9;
+    - ribbon against every triangle of `Mesh.ribbon`;
+    - polytope (R03-F03's 64-cut solid and the unit cube) against every triangle of `PolytopeMeshes.mesh`;
+    - mesh against every triangle;
+    - a 64-instance lattice against per-instance inverse transforms (correct instance index).
+
+    Each passes with the same id and a distance within 1e-6 · max(1, d).
+  - **Family scenes:** ≥ 64 fixed pick points per family (an 8 × 8 grid of screen points) over the four family scenes
+    of clarification 5.
+  - **Ties:** 8 equal-distance cases resolve to the lower id, then the lower instance.
+  - **Inside start:** distance 0 and the reversed normal.
+  - **Screen fallback:**
+    - picked within 22 points when nothing is hit;
+    - not used when a geometric hit exists;
+    - nearest centre line wins;
+    - a centre-line point behind the camera is skipped.
+  - **Missed taps:** empty list and miss give `nil`.
+  - **Refusals (≥ 8):** too many pickables (4,097), duplicate id, radius 0, width NaN, 1 sample, a mesh index out of
+    range, 16,385 instances, a singular model, touch radius 21, viewport 0.
+- [ ] T-R03F06-004 [US1] [US2] Write `Packages/VisualCore/Sources/VisualCoreScenes/ScenePicker.swift` (agent A) per
+  the contract. It reuses `Ray3`, `ScreenProjection` and `Mesh.ribbon`, and documents range, tolerance and cost with
+  `///`. Evidence: `--name host-scenes -- swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests`.
+
+## Phase 3: User Story 3 and 4 — family budgets and correct batches (P1, P2)
+
+- [ ] T-R03F06-005 [P] [US3] [US4] Write the tests first in
+  `Packages/VisualCore/Tests/VisualCoreScenesTests/BatchPlannerTests.swift` (agent B):
+  - **Budget table:** 16 entries, equal to `docs/architecture/family-budgets-round3.json`, read through `#filePath`.
+    Tiers 1–3 equal ⌊tier-0 × `ParticleBudget.standard.share(tier:)`⌋ for instances and vertices, and draw calls are
+    the same on every tier.
+  - **Splitting:** 32,773 instances with cap 16,384 give 3 draws covering every instance once.
+  - **Translucent order:** equals an independent sort by bounds-centre view z. A slab-and-cube fixture shows the
+    translation order differs from the bounds order (counterexample 2).
+  - **Opaque before translucent.**
+  - **Budgets:** each family's representative scene plans within budget on tiers 0–3; one enlarged scene per family
+    is refused with `overBudget`, naming the quantity.
+  - **Refusals:** tier 4, maximum 0, empty mesh, no models, NaN model, cap 0, unknown budget.
+- [ ] T-R03F06-006 [US3] [US4] Write `Packages/VisualCore/Sources/VisualCoreScenes/BatchPlanner.swift` and
+  `docs/architecture/family-budgets-round3.json` (agent B) per the contract and data-model.md. Tier-0 values are "Wave
+  mathematics 4,096 / 48 / 262,144; Chromatic logic 2,048 / 64 / 196,608; Temporal puzzles 4,096 / 48 / 196,608;
+  Crystal solids 8,192 / 32 / 262,144". Evidence: `--name host-scenes-r2`.
+
+## Phase 4: User Story 4 — real GL frames of the family scenes (P2)
+
+- [ ] T-R03F06-007 [US4] Write
+  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/FamilyBatchFrameTests.swift` (agent C):
+  - Draw the four family scenes of clarification 5 with `InstancedMeshRenderer`, following the plan from
+    `BatchPlanner.plan` at tier 3, into a 128 × 128 RGBA8 target.
+  - Assert per frame: at least 5% of pixels covered; the fixed near-over-far pixel shows the near colour; 0 leaked GPU
+    objects.
+  - Print `PROBE <family> <runtime> 128x128 sha256=<hex>` and attach the frame.
+  - Assert `BatchPlanner.defaultCap == InstancedMeshRenderer.maxInstances`.
+- [ ] T-R03F06-008 Integration acceptance: run `--name frames-27` and `--name frames-26` with
+  `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
+  --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/FamilyBatchFrameTests`
+  (SC-R03F06-007).
+
+## Phase 5: User Story 5 — the audit (P2)
+
+- [ ] T-R03F06-009 [US5] Write `docs/architecture/batching-picking-audit-round3.md` (lead). It covers:
+  - the four families, with the reused renderers and primitives and the new types;
+  - the budget table;
+  - the MRT decision;
+  - the reference and refusal counts;
+  - the 8 `PROBE` lines;
+  - the host pick timing from the logs (not asserted).
+
+## Phase 6: Regression, documentation and close
+
+- [ ] T-R03F06-010 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api --
+  python3 scripts/check_documented_api.py --sources Apps/VisualCore`.
+- [ ] T-R03F06-011 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests.
+- [ ] T-R03F06-012 Run `--name host-full -- swift test --package-path Packages/VisualCore`.
+- [ ] T-R03F06-013 Reference regression chunk 1 (`--name reference-1`).
+- [ ] T-R03F06-014 Reference regression chunk 2 (`--name reference-2`).
+- [ ] T-R03F06-015 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
+- [ ] T-R03F06-016 Docs: render the `docs/catalog/shared-feature-map.json` F06 note with `scripts/render_autocreator.py`;
+  update `docs/automatedtesting.md` and README; evidence `--name docs -- python3 scripts/validate_autocreator.py`.
+- [ ] T-R03F06-017 {device} After ImplementationLock-100: frame time of each family's tier budgets on D1–D3, recorded
+  in the device campaign (spec override).
+- [ ] T-R03F06-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.
+
+## Dependencies and parallel work
+
+001 → 002 → {003 → 004 (A), 005 → 006 (B)} → 007 (C) → 008 → 009 → 010 … 016, 018. 017 stays open. MVP: US1 + US2.
+
+Coverage of the functional requirements:
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03F06-001 … 004 | 003, 004 |
+| FR-R03F06-005, 006 | 005, 006 |
+| FR-R03F06-007 | 003, 005 |
+| FR-R03F06-008 | 003, 004, 006 |
+| FR-R03F06-009 | 007, 008 |
+| FR-R03F06-010 | 009 |
+| FR-R03F06-011 | 007, 011 |
+| FR-R03F06-012 | 010, 013, 014 |
