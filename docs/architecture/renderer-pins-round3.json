@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "angleCommit": "29d18232e8031430f1257b7509ceca20d195114d",
+  "angleBuildRecord": "External/projectm-ios/Build/ANGLEFrameworks/ANGLE.json",
+  "projectmCommit": "d93edd178525444f86ed8b9f1e70aee7412871b2",
+  "xcode": {"version": "27.2", "build": "27B52"},
+  "runtimes": {"27.2": "24B8117", "26.5": "23F77"}
+}

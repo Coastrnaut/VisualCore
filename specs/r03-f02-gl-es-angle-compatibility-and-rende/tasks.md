@@ -42,13 +42,13 @@ table check reads the fixed tracked JSON).
 
 ## Phase 4: User Story 2 — The pinned toolchain is the one the audit verified (P1)
 
-- [ ] T-R03F02-006 [P] [US2] Tests first in `scripts/tests/test_check_renderer_pins.py` (agent B): with injected
+- [X] T-R03F02-006 [P] [US2] Tests first in `scripts/tests/test_check_renderer_pins.py` (agent B): with injected — Verified 2026-12-01: test_check_renderer_pins.py 16 tests pass (4 altered cases, malformed records, audit match and mismatch)
   readers, the recorded pins pass; each of 4 altered cases (ANGLE commit, ProjectM commit, Xcode version, a runtime
   build) fails with one `DIFF` line naming the item and both values; an unreadable or malformed record exits 2;
   `--audit` passes for a matching document and fails for a wrong pin and for a missing `PROBE` line.
-- [ ] T-R03F02-007 [US2] Write `scripts/check_renderer_pins.py` and `docs/architecture/renderer-pins-round3.json` (agent
+- [X] T-R03F02-007 [US2] Write `scripts/check_renderer_pins.py` and `docs/architecture/renderer-pins-round3.json` (agent — Verified 2026-12-01: check_renderer_pins.py and renderer-pins-round3.json installed; TOOLS unchanged (it lists only tools other scripts import; GovernanceTests pass)
   B; schema 1, the values of research §0); the lead adds the tool to `scripts/test_scripts.py` TOOLS.
-- [ ] T-R03F02-008 [US2] Integration acceptance: `--name pins -- python3 scripts/check_renderer_pins.py --pins
+- [X] T-R03F02-008 [US2] Integration acceptance: `--name pins -- python3 scripts/check_renderer_pins.py --pins — Verified 2026-12-01: R03-F02.pins (0 differences) and R03-F02.pins-tests exit=0
   docs/architecture/renderer-pins-round3.json` and `--name pins-tests -- python3 -m unittest discover -s scripts/tests
   -p test_check_renderer_pins.py` (SC-R03F02-002).
 
