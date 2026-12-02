@@ -74,7 +74,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
 
 ## Phase 4: User Story 4 — real GL frames of the family scenes (P2)
 
-- [ ] T-R03F06-007 [US4] Write
+- [X] T-R03F06-007 [US4] Write — Verified 2026-12-01: FamilyBatchFrameTests: 4 family frames at tier 3 (coverage, near-over-far pixel, 0 leaked) and defaultCap == maxInstances; frames inspected from the result bundle
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/FamilyBatchFrameTests.swift` (agent C):
   - Draw the four family scenes of clarification 5 with `InstancedMeshRenderer`, following the plan from
     `BatchPlanner.plan` at tier 3, into a 128 × 128 RGBA8 target.
@@ -82,7 +82,7 @@ Fixtures are fixed scenes written in code; there is no random generation.
     objects.
   - Print `PROBE <family> <runtime> 128x128 sha256=<hex>` and attach the frame.
   - Assert `BatchPlanner.defaultCap == InstancedMeshRenderer.maxInstances`.
-- [ ] T-R03F06-008 Integration acceptance: run `--name frames-27` and `--name frames-26` with
+- [X] T-R03F06-008 Integration acceptance: run `--name frames-27` and `--name frames-26` with — Verified 2026-12-01: R03-F06.frames-27 and frames-26 exit=0, 5 tests each, 4 PROBE lines per runtime (hashes equal on both runtimes)
   `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
   --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/FamilyBatchFrameTests`
   (SC-R03F06-007).

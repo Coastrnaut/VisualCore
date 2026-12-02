@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/FamilyBatchFrameTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/FamilyBatchFrameTests",
+  "elapsed_seconds": 6.766,
+  "exit_code": 0,
+  "finished": "2026-12-02T01:49:14+00:00",
+  "gate": "R03-F06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-F06.frames-26.log",
+  "log_sha256": "48df1c1cecb8fa5cf8f844ec8f5e8e83958da9293369c623ffe2f3536601394c",
+  "name": "frames-26",
+  "started": "2026-12-02T01:49:07+00:00",
+  "timed_out": false
+}
