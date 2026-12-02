@@ -2,7 +2,7 @@
  "schema": 1,
  "name": "VisualCore unified-app migration ledger (ADR-0009)",
  "created": "2026-11-12T02:54:10+00:00",
- "updated": "2026-12-02T00:18:52+00:00",
+ "updated": "2026-12-02T00:45:19+00:00",
  "rules": [
   "Only scripts/migration_ledger.py writes this file.",
   "The legacy ledger .autonomy/state.json is never reset or rewritten by the migration; its passed gates stay passed.",
@@ -429,7 +429,7 @@
   {"id":"UA-F08","kind":"unified-feature","title":"Premium entitlement and the single StoreKit 2 purchase","depends":["CONSTITUTION-2","UA-F01","UA-F03","UA-F04","LOCK-FREE-50"],"status":"pass","attempts":[{"at":"2026-12-01T23:53:41+00:00","result":"pass","evidence":".autonomy/migration/evidence/UA-F08.json","evidence_sha256":"5cb7580642dd072b186bf76fec9cdf833860eef36b123f944e12b6ce68d806c5","revision":"1076f2453570beb859e1eff7c80cf37ee7d8ca2d"}],"spec_dir":"specs/194-ua-f08-entitlement-store"},
   {"id":"R03-F01","kind":"shared-round-feature","title":"Round boundary preflight, source provenance and prior-device exit","depends":["UA-F02","UA-F08"],"status":"superseded","attempts":[],"spec_dir":"specs/r03-f01-round-boundary-preflight-source-pro","superseded_by":["UA-F00"]},
   {"id":"R03-F02","kind":"shared-round-feature","title":"GL ES / ANGLE compatibility and renderer API audit","depends":["UA-F02","UA-F08","R03-F01"],"status":"pass","attempts":[{"at":"2026-12-02T00:18:52+00:00","result":"pass","evidence":".autonomy/migration/evidence/R03-F02.json","evidence_sha256":"0eb1b4ed845233dfde1fd8d9eff7eb6b362c9b57862a86eae8d89f93d6ffa7b7","revision":"3084d7f06af9d8ab668fe488e1f70792d0abe7ab"}],"spec_dir":"specs/r03-f02-gl-es-angle-compatibility-and-rende"},
-  {"id":"R03-F03","kind":"shared-round-feature","title":"Mathematical kernels and bounded numeric solvers","depends":["UA-F02","UA-F08","R03-F02"],"status":"pending","attempts":[],"spec_dir":"specs/r03-f03-mathematical-kernels-and-bounded-nu"},
+  {"id":"R03-F03","kind":"shared-round-feature","title":"Mathematical kernels and bounded numeric solvers","depends":["UA-F02","UA-F08","R03-F02"],"status":"pass","attempts":[{"at":"2026-12-02T00:45:19+00:00","result":"pass","evidence":".autonomy/migration/evidence/R03-F03.json","evidence_sha256":"9a86809f89ff2d192dafac458dec25a835d6abb99a6361aa6617b7bdefec11d0","revision":"5ffb3e3409b7edeb243c0f2cc067ec995fcec825"}],"spec_dir":"specs/r03-f03-mathematical-kernels-and-bounded-nu"},
   {"id":"R03-F04","kind":"shared-round-feature","title":"Procedural surface, ribbon and shape compiler improvements","depends":["UA-F02","UA-F08","R03-F03"],"status":"pending","attempts":[],"spec_dir":"specs/r03-f04-procedural-surface-ribbon-and-shape"},
   {"id":"R03-F05","kind":"shared-round-feature","title":"Shader variant compilation and emissive pass","depends":["UA-F02","UA-F08","R03-F04"],"status":"pending","attempts":[],"spec_dir":"specs/r03-f05-shader-variant-compilation-and-emis"},
   {"id":"R03-F06","kind":"shared-round-feature","title":"Family-specific scene batching and object picking","depends":["UA-F02","UA-F08","R03-F05"],"status":"pending","attempts":[],"spec_dir":"specs/r03-f06-family-specific-scene-batching-and-"},
