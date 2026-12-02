@@ -111,7 +111,7 @@ All seeds are fixed in code; no fixture files are generated.
 
 ## Phase 7: Audit, regression, documentation and close
 
-- [ ] T-R03F07-011 Write `docs/architecture/generation-audit-round3.md` (lead). It covers:
+- [X] T-R03F07-011 Write `docs/architecture/generation-audit-round3.md` (lead). It covers: — Verified 2026-12-02: docs/architecture/generation-audit-round3.md (4 families made discrete, reused and new types, reference digest on 3 platforms, alteration, progression and variety results, refusals, package edge)
   - the four families' state models and how they are made discrete;
   - the reused R02-F23/F24 types;
   - the new types;
@@ -120,9 +120,9 @@ All seeds are fixed in code; no fixture files are generated.
   - the new package edge.
 - [X] T-R03F07-012 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api -- — Verified 2026-12-02: baseline +73 declarations, 0 removed, 0 undocumented; R03-F07.public-api and documented-api exit=0
   python3 scripts/check_documented_api.py --sources Apps/VisualCore`.
-- [ ] T-R03F07-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03F07-014 Reference regression chunk 1 (`--name reference-1`).
-- [ ] T-R03F07-015 Reference regression chunk 2 (`--name reference-2`).
+- [X] T-R03F07-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F07.host-full exit=0
+- [X] T-R03F07-014 Reference regression chunk 1 (`--name reference-1`). — Verified 2026-12-02: R03-F07.reference-1 exit=0
+- [X] T-R03F07-015 Reference regression chunk 2 (`--name reference-2`). — Verified 2026-12-02: R03-F07.reference-2 exit=0
 - [ ] T-R03F07-016 Script tests, run alone: `--name script-tests -- python3 scripts/test_scripts.py`.
 - [ ] T-R03F07-017 Docs:
   - render the `docs/catalog/shared-feature-map.json` F07 note with `scripts/render_autocreator.py`;
