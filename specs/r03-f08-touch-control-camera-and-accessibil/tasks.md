@@ -20,7 +20,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 
 ## Phase 1: Setup
 
-- [ ] T-R03F08-001 Run the baselines: `--name baseline-host -- swift test --package-path Packages/VisualCore` and
+- [X] T-R03F08-001 Run the baselines: `--name baseline-host -- swift test --package-path Packages/VisualCore` and — Verified 2026-12-02: R03-F08.baseline-host and baseline-rendering-27 exit=0; research §0 re-read
   `--name baseline-rendering-27` (the full VisualCoreRendering package on sim-27.2). Re-verify research.md §0.
 - [ ] T-R03F08-002 (lead) In `Packages/VisualCoreRendering/Package.swift`, add
   `.product(name: "VisualCoreScenes", package: "VisualCore")` to the `VisualCoreUI` and `VisualCoreUITests`
