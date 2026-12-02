@@ -66,16 +66,16 @@ table check reads the fixed tracked JSON).
 
 ## Phase 6: User Story 4 — Every shader the round starts from compiles on both runtimes (P2)
 
-- [ ] T-R03F02-012 [US4] `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests on
+- [X] T-R03F02-012 [US4] `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests on — Verified 2026-12-01: R03-F02.rendering-27 and R03-F02.rendering-26 exit=0: 603 tests in 7 bundles each, 33 shader tests
   sim-27.2 and sim-26.5 (the shader compile tests included); the audit lists their counts (SC-R03F02-005).
 
 ## Phase 7: User Story 5 — API compatible, the audit is the single record (P2)
 
-- [ ] T-R03F02-013 [US5] Write `docs/architecture/renderer-audit-round3.md` (lead): pins, the table, per-runtime
+- [X] T-R03F02-013 [US5] Write `docs/architecture/renderer-audit-round3.md` (lead): pins, the table, per-runtime — Verified 2026-12-01: docs/architecture/renderer-audit-round3.md (verdict: no gap, 28 PROBE lines); R03-F02.audit-doc exit=0
   results, the `PROBE` lines copied from the logs, the shader test counts, the gap verdict and the link to feature 202
   (R02-F02) (FR-R03F02-010); `--name audit-doc -- python3 scripts/check_renderer_pins.py --pins
   docs/architecture/renderer-pins-round3.json --audit docs/architecture/renderer-audit-round3.md` (SC-R03F02-008).
-- [ ] T-R03F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` (no baseline change expected) and
+- [X] T-R03F02-014 [US5] `--name public-api -- python3 scripts/check_public_api.py` (no baseline change expected) and — Verified 2026-12-01: R03-F02.public-api (baseline unchanged) and R03-F02.documented-api exit=0
   `--name documented-api -- python3 scripts/check_documented_api.py --sources Apps/VisualCore` (SC-R03F02-007).
 
 ## Phase 8: Regression, documentation and close
