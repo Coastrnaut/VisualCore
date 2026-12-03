@@ -102,6 +102,36 @@ amplitude · sin(2π(frequency · tick + phase) / 65,536), with amplitudes in �
   - A level may carry `certifiedImpossible: true` only in negative fixtures; committing on it fails with `.impossible`.
   - Rejected: charging moves for undo (against the storyboard's "a wrong action gets a preview and undo").
 
+Second pass (`/speckit-clarify`, 2026-12-03), after reading the public signatures: `Segment3(_:_:)` throws beyond
+±1,000,000; `SegmentDistance.squared(_:_:)` (segment to segment), `bound(_:)` and `verdict(distanceSquared:radius:
+bound:)`; `PuzzleRules` has `rulesID`, `moves(in:)`, `apply(_:to:) -> State?` and `isSolved(_:)`.
+
+- Q: What is the sagitta bound S, exactly? → A: An integer upper bound on how far the curve can leave the chord of
+  one (sub-)tick interval of 1/2^k tick:
+  S_k = ⌈10 · Σ_i (A_i + |V_i|) · r_i² / (8 · 65,536 · 4^k)⌉ + 1.
+  - It follows from sagitta ≤ max|p″| · h² / 8 with |p″| ≤ Σ (A_i + |V_i|) · (π r_i / 256)² per tick², using π² < 10;
+    the + 1 covers rounding each endpoint to whole grid units.
+  - k is the smallest of 0 … 3 with S_k ≤ ⌊r_min / 4⌋ (r_min the smallest capsule radius); if even S_3 is larger, k
+    = 3 and the bound is still added, so the test stays conservative (it can only block, never let a graze through).
+  - Rejected: a floating-point bound (platform-dependent); unbounded subdivision (no fixed work limit).
+- Q: When a commit does not solve, which reason is reported? → A: The first missed node in node order
+  (`missedNode(order, tick)`, the first hold tick outside the node), otherwise the first volume contact
+  (`touchedVolume(volume, tick, subTick)`). One reason only, chosen deterministically.
+  - Rejected: a list of every reason (unbounded text for later UI; the judgement still carries all per-node facts).
+- Q: What are the puzzle contract's state and moves? → A: The `PuzzleRules` state is the control settings only (dial
+  steps and ratio indices); moves are every control's −1 and +1 in level order, always listed; `apply` returns nil for
+  a ratio shift past an end (dials wrap). The move budget is not part of the puzzle state; the validator's fairness
+  budget bounds the search length instead.
+  - Rejected: dropping illegal moves from the list per state (the order would depend on the state).
+- Q: Which parts of the archived clarify list (camera and gesture timing, geometry, normals, shading, persistence,
+  level catalog, fallback paths, D3 resource caps) does this feature decide? → A: Only the stored level schema (schema
+  1, canonical JSON). The others belong to later R03-G02 features (levels 02–03, renderer 04–05, controls 06,
+  persistence 08, packaging 10) and are not decided here; the kernel exposes the 512 positions and per-node facts they
+  will read.
+  - Rejected: fixing a camera or mesh format in the rule kernel (renderer-owned choices in the truth layer).
+- Q: Is a level without forbidden volumes or without a ratio selector valid? → A: Yes; volumes may be 0 and ratio
+  selectors 0, but a level needs at least one control (a dial or a ratio selector), so every level has moves.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned state that loads the same everywhere (Priority: P1)
@@ -238,10 +268,12 @@ with shortest length 3.
   MUST repeat exactly after 512 ticks.
 - **FR-R03G0201-005**: A node test MUST decide by exact integer squared distance whether the particle is inside the
   node at each of its 5 hold ticks (modulo 512).
-- **FR-R03G0201-006**: A volume test MUST decide, by the adaptive sub-tick chord test of clarification 4, whether the
-  path over the whole cycle comes within a capsule's radius plus the sagitta bound; `uncertain` counts as touching.
+- **FR-R03G0201-006**: A volume test MUST decide, by the adaptive sub-tick chord test of clarification 4 with the
+  integer sagitta bound S_k of the second pass, whether the path over the whole cycle comes within a capsule's radius
+  plus S_k; `uncertain` counts as touching.
 - **FR-R03G0201-007**: The win predicate MUST hold when every node is hit at its scheduled ticks and no volume is
-  touched; it depends only on the control settings, never on the commit tick.
+  touched; it depends only on the control settings, never on the commit tick. A non-solving judgement names one
+  reason: the first missed node in order, otherwise the first volume contact (second pass).
 - **FR-R03G0201-008**: Actions MUST be normalized into `RippleClockworkAction` (turn, set, shift, undo, redo, restart,
   commit, with a control id and a tick) and validated in the order: level ended, stale tick, control id, amount, range,
   budget. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged.
