@@ -23,9 +23,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0204-001 Baseline: VisualCore is unchanged since R03-G02-03 and ExperiencesRound03 differs from
+- [X] T-R03G0204-001 Baseline: VisualCore is unchanged since R03-G02-03 and ExperiencesRound03 differs from
   R03-G02-03's recorded commit only by the Harmonic Helix audit move (test target only). No baseline rerun on an
-  unchanged commit. Re-read research §0.
+  unchanged commit. Re-read research §0. — Verified 2026-12-03: Verified 2026-12-03: only change since the R03-G02-03 record (80d76fdf8) is the Helix privacy audit moved into its test target; VisualCore unchanged; no baseline rerun
 - [ ] T-R03G0204-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `RippleClockworkScene` (path `RippleClockwork/Scene`; deps RippleClockworkCore, VisualCoreScenes, VisualCoreMath)
   and `RippleClockworkExperience` (path `RippleClockwork/Experience`; deps RippleClockworkScene, RippleClockworkCore,
