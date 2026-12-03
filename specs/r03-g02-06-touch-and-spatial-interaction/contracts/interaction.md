@@ -31,6 +31,16 @@ public enum SphereFraming {
     public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits
     public static func camera(orbit: BoundedOrbit, radius: Double) -> OrbitCamera
 }
+// Added at implement (research implement amendment 4):
+extension SceneElement { public func grown(minimum: Double, viewport: Vec2) -> SceneElement }
+extension GestureDeclaration { public static let sceneDefaults: [GestureDeclaration] }  // pinch, double, tap, drag
+extension CameraGestureMap {
+    public static let standard: CameraGestureMap
+    public static func kind(ofDeclaration id: String) -> CameraGesture?
+}
+extension PickShape { public static func curve(_ points: [Vec3], closed: Bool, radius: Double) -> PickShape? }
+// Also public: RingTwist.edgeOnCosine, RingTwist.minimumExtent, SphereFraming.maximumRadius (250,000),
+// SphereFraming.effectiveRadius(_:), SphereFraming.minimumRadius, yaw, pitch, distanceFactor, fovY.
 ```
 
 ## VisualCoreUI (iOS)
@@ -46,6 +56,10 @@ public enum SphereFraming {
     public static func index(of key: UIKeyCommand) -> Int?
 }
 extension SceneAccessibility { public static func grownFrame(_ frame: CGRect, minimum: CGFloat) -> CGRect }
+// Added at implement: ScenePointerIDs.isEmpty, count, existingID(for:), removeAll();
+// SceneKeyCommands.command(of:in:), modifierFlags(_:); SceneAccessibility.grownFrame(_:minimum:within:);
+// public enum SceneTextSize { static func step(_: UIContentSizeCategory) -> Int;
+//                              static func minimumTarget(for: UIContentSizeCategory) -> Double }
 ```
 
 ## RippleClockworkScene (pure)
@@ -75,8 +89,8 @@ public struct ClockInteractionOutput: Sendable, Equatable { actions, selection, 
 public struct RippleClockworkInteraction: Sendable {
     public init(level: RippleClockworkLevel, snapshot: ClockSceneSnapshot,
                 settings: RippleClockworkInputSettings = .standard)
-    public private(set) var selection: Int?; public private(set) var pending: ClockPendingTurn?
-    public private(set) var orbit: BoundedOrbit; public var camera: OrbitCamera { get }
+    public internal(set) var selection: Int?; public internal(set) var pending: ClockPendingTurn?
+    public internal(set) var orbit: BoundedOrbit; public var camera: OrbitCamera { get }   // set by the input map
     public func previewSettings(_ state: RippleClockworkState) -> ClockSettings
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: ClockSceneSnapshot,
                                 state: RippleClockworkState, tick: Int) -> ClockInteractionOutput
@@ -88,6 +102,8 @@ public struct RippleClockworkInteraction: Sendable {
     public func controls(state: RippleClockworkState) -> SceneControls
     public func rejected(_ rejection: ActionRejected, action: RippleClockworkAction,
                          state: RippleClockworkState? = nil) -> ClockInteractionOutput
+    // Added at implement: the gear-dependent accessibility mapping the iOS bridge sends.
+    public func accessibilityCommand(_ action: ControlAction, gear: Int) -> ClockKeyCommand?
 }
 extension ClockLook { public static let highlightLuminanceCap: Double }       // 0.40
 extension ClockShading {   // highlight defaults to 0: bit-equal to R03-G02-05
