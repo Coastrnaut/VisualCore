@@ -221,14 +221,15 @@ and store the curriculum without new proof code.
 
 - **Solve request:** `level`, `start` (settings; default the level's start settings), `budget` (1 … 100,000,000;
   default 1,000,000).
-- **Witness:** `target` (settings); `actions` (a list of turn or shift, ±1); `moves`; `solvingSettings` (count,
-  saturating at 2⁶²); `work`; `contrast` (optional action with its block reason) or `noContrast`.
+- **Witness:** `target` (settings); `moves` (a list of ±1 control moves, replayed as `turn` or `shift` actions);
+  `moveCount`; `solvingSettings` (count, saturating at 2⁶²); `work`; `contrast` (an optional move with its block
+  reason) or `noContrast`.
 - **Replay digest:** the hex SHA-256 over the concatenated fingerprint lines, each a 64-character hex string and LF.
 
 Impossible states, each refused or never produced:
 
 - a witness whose actions do not solve;
-- a `moves` value different from the number of actions;
+- a `moveCount` different from the cost from the start to the target;
 - a contrasting action that still solves;
 - a verdict produced past the budget;
 - a pruned setting that the full judge solves.
@@ -237,7 +238,7 @@ Impossible states, each refused or never produced:
 
 - **Solve request:** level, start, budget.
 - **Solver result:** `solved`, `trivial`, `unsolvable` or `undecided`.
-- **Witness:** target, actions, moves, solving settings, work, contrast.
+- **Witness:** target, moves, move count, solving settings, work, contrast.
 - **Replay digest:** a hex string.
 
 ## Success Criteria *(mandatory)*
