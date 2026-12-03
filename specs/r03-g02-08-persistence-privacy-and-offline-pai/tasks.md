@@ -172,8 +172,8 @@
 - [X] T-R03G0208-029 Docs: README R03-G02 row, VisualCore README (shared persistence pieces),
   `docs/automatedtesting.md` (shared audit, checked restore, reconciliation); render, then `--name docs`. — Verified 2026-12-03: Verified 2026-12-03: README R03-G02 row, VisualCore README (Simulation, Persistence, Experience, TestSupport rows), docs/automatedtesting.md (shared persistence lesson); render_autocreator ran (no change); docs exit=0
 - [X] T-R03G0208-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: Verified 2026-12-03: script-tests exit=0 (run alone)
-- [ ] T-R03G0208-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0208-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: Verified 2026-12-03: converged after two rounds (T-032 appended and done); sealed 20 passing checks, 2 failed attempts superseded; build_catalog --check PASS; recorded pass 2026-12-03
 
 ## Dependencies
 
