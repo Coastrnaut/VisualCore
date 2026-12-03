@@ -180,9 +180,9 @@ content shortfall.
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0210-024 [US5] Lead confirms DEV1/2/3-R03-G02 pending and no file under `docs/apps/ripple-clockwork/` or
+- [X] T-R03G0210-024 [US5] Lead confirms DEV1/2/3-R03-G02 pending and no file under `docs/apps/ripple-clockwork/` or
   the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
-  `no-device-claims` (SC-R03G0210-008).
+  `no-device-claims` (SC-R03G0210-008). — Verified 2026-12-03: DEV1/2/3-R03-G02 pending in the ledger; check_device_rows claim scan of docs/apps/ripple-clockwork passes (no-device-claims exit=0); README R03-G02 row has no hit of the pattern
 - [ ] T-R03G0210-025 [device] After ImplementationLock-100: run RC-D1 … RC-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G02, DEV2-R03-G02, DEV3-R03-G02.
