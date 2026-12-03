@@ -1,0 +1,141 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:07:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.ci-local-r2.log",
+      "log_sha256": "a1f6293d33e40fb47a0c72c76c17493092c414579f63c51234a1a513f5aab975",
+      "name": "ci-local-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:53:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.ci-local.log",
+      "log_sha256": "832117e65f1553bae5a587c686a257fe1b5ae0e0cb5d1c4789a252a6f7bff215",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:51:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.docs.log",
+      "log_sha256": "4ee050df847d3265839ed00ca4586979a48c298a3f8e83ecea63b9ac352426af",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixProgressTests HarmonicHelixCoreTests/HarmonicHelixTutorialTests HarmonicHelixCoreTests/HarmonicHelixFeedbackTests HarmonicHelixSceneTests/HarmonicHelixCluesTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests HarmonicHelixExperienceTests/HarmonicHelixInputTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:04:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-26-r2.log",
+      "log_sha256": "42d6a6c1ceabb2177cee3073bfb5c9b39472e882e3472527b281ea663f9c2fb6",
+      "name": "guide-26-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixProgressTests HarmonicHelixCoreTests/HarmonicHelixTutorialTests HarmonicHelixCoreTests/HarmonicHelixFeedbackTests HarmonicHelixSceneTests/HarmonicHelixCluesTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:50:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-26.log",
+      "log_sha256": "673c945041a05a4b1b540e23840140d5f61e0095693c2ce0e95504b552e4c20e",
+      "name": "guide-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixProgressTests HarmonicHelixCoreTests/HarmonicHelixTutorialTests HarmonicHelixCoreTests/HarmonicHelixFeedbackTests HarmonicHelixSceneTests/HarmonicHelixCluesTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests HarmonicHelixExperienceTests/HarmonicHelixInputTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:03:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-27-r2.log",
+      "log_sha256": "ccd1fb1090b5287c9b7f74e371ff184b4c46f53a3e11bb4fb958441a1f0c47a1",
+      "name": "guide-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixProgressTests HarmonicHelixCoreTests/HarmonicHelixTutorialTests HarmonicHelixCoreTests/HarmonicHelixFeedbackTests HarmonicHelixSceneTests/HarmonicHelixCluesTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:50:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-27.log",
+      "log_sha256": "162cd94cdfcc72c0cf0c72acd328e5d1a27269facab76c4d17188932ef9dd5de",
+      "name": "guide-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:47:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-view-2.log",
+      "log_sha256": "cf0e55c6c746c0f1730b86f11f098a4effce6d01c036a64ceb5f1c8604b0b8cb",
+      "name": "guide-view-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:46:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.guide-view.log",
+      "log_sha256": "1e08446fd16da302d23cf62665ca36cc894639901148c9db1d50cc5755025587",
+      "name": "guide-view"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:36:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.host-build.log",
+      "log_sha256": "d8e5eeb75fac4600675e6982000d1574eba7319be2c7e6b9baa22ca9be9afc5d",
+      "name": "host-build"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix(Progress|Tutorial|Feedback|Clues)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:49:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.host-guide.log",
+      "log_sha256": "16a280d057f3d0c0185d72dc5781a572c741c5e4cddfd000301407c4bfacaf90",
+      "name": "host-guide"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix(Look|Interaction)Tests'",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:46:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.host-shading.log",
+      "log_sha256": "fad1bf6e152278b1cb0ae5fb8a747806f931a1fb84b404731ec0325be8bf6add",
+      "name": "host-shading"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixInputTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:02:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.rings-27.log",
+      "log_sha256": "1b6f0cc42cf9aa02567a30d3c50807cc1421321ddea264c02977ec3e93179191",
+      "name": "rings-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:59:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.script-tests.log",
+      "log_sha256": "e775ed6a55c70bb0770237bd218d901ffcfca813cb25c287f0880ccbb6aa3a34",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-guide",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:04:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.stills-compare-r2.log",
+      "log_sha256": "780ce53cfb96d6e49251a6bf1702ed330ce7949086af142583f8ff3d0b211fc5",
+      "name": "stills-compare-r2"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-guide",
+      "exit_code": 0,
+      "finished": "2026-12-03T08:51:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-07.stills-compare.log",
+      "log_sha256": "dabf359314fa5bf25f95a87a98c15979fc2951c4cbd83caad9004a1b09b79298",
+      "name": "stills-compare"
+    }
+  ],
+  "revision": "a6b7554f02b6df90edec01a8d7fabb806ae3ce1c",
+  "revision_number": 1,
+  "sealed": "2026-12-03T09:07:14+00:00"
+}
