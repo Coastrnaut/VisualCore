@@ -171,6 +171,9 @@ without new proof code.
 - **Turn direction:** a dial's minimal turn uses the shorter way round. A tie (exactly half the steps) turns `+`.
 - **Repeated dials on one harmonic:** the dials' phases add. The search treats them as separate dials, as the rules
   do.
+- **Witness longer than the move budget:** the solver ignores the level's move budget. It reports the true minimal
+  `moves`, and `verify` returns false when `moves` exceeds the budget (the play rejects the extra turns). R03-G01-03's
+  curriculum requires `moves ≤ budget` for every shipped level.
 - **Budget limits:** a budget of 0 or below is refused. The default budget is 1,000,000 judged spiral settings.
 - **Budget overflow:** the product of a spiral's dial ranges can exceed the budget. Its enumeration stops, and the
   result is `undecided` for that level.
