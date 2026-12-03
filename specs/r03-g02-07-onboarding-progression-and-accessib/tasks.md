@@ -78,10 +78,10 @@
   `HelixLevelRules` and typealiases in `HarmonicHelixProgress.swift`; comfort typealiases and the forwarding
   `HelixCelebration` in `HarmonicHelixClues.swift`; nothing else in Helix changes (no Helix `switch` over the cue
   presentation exists, so the new `wobble` case needs no Helix edit; checked at analyze). — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests); ios-build exit 0
-- [ ] T-R03G0207-009 (lead) Install I; run `--name helix-host -- swift test --package-path
+- [X] T-R03G0207-009 (lead) Install I; run `--name helix-host -- swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelix` (the pinned progress digests and every Helix test unchanged);
   refresh `docs/apps/harmonic-helix/package-manifest.json` with `check_package_manifest.py --write`; then
-  `harmonic_helix_regression.py --only sim27` (`--name helix-27`) and `--only sim26` (`--name helix-26`).
+  `harmonic_helix_regression.py --only sim27` (`--name helix-27`) and `--only sim26` (`--name helix-26`). — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json, helix-27.json, helix-26.json (exit 0); package manifest rewritten
 
 ## Phase 3: US1 — Learn by playing (P1)
 
