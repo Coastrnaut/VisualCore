@@ -52,11 +52,11 @@ sources, class order matte, sheet, path, node, ring, particle) (Experience); Hel
 `scripts/harmonic_helix_regression.py`.
 
 - Q: Which frames form the golden set, at what size? → A: as in Helix: one level per band (rc-001, rc-021, rc-041,
-  rc-061, rc-081) at their witness settings, each at tiers 0 … 3, plus the hero frame rc-100 at its witness, tier 0:
-  21 frames of the lit GL drawing with the ripple sheet at 256 × 256, tick 0, the R03-G02-05 framing; keys
-  `<level> tier <t>` and `hero tier 0`. The manifest (schema 1) stores each key and the SHA-256 of its RGBA bytes.
-  Rejected: every level (2,100 frames, slow); a later tick (the particle's place at tick 0 is already pinned by the
-  scene digests); a smaller size (hides the ring film and the sheet). Impact: FR-004, 005, 006; SC-003.
+  rc-061, rc-081) at their witness settings, each at tiers 0 … 3, plus the hero frame rc-100 at its witness, tier 0: 21
+  frames of the lit GL drawing with the ripple sheet at 256 × 256, tick 0, the R03-G02-05 framing; keys
+  `<level>-t<tier>` and `hero` (Helix's format). The manifest (schema 1) stores each key and the SHA-256 of its RGBA
+  bytes. Rejected: every level (2,100 frames, slow); a later tick (the particle's place at tick 0 is already pinned by
+  the scene digests); a smaller size (hides the ring film and the sheet). Impact: FR-004, 005, 006; SC-003.
 - Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
   `RippleRegression.check(catalog:digest:)`, returns shared regression failures (`level <id> <part>`, parts witness,
   budget, fewest, target, digest); the host test applies each catalog alteration kind to an in-memory copy and
@@ -180,7 +180,7 @@ runs the host part and fails on any failure; Helix's regression, script tests an
 **Acceptance Scenarios**:
 
 1. **Given** a clean tree, **When** Ripple's local command runs, **Then** it reports host, iOS 27.2, iOS 26.5,
-   memory, stills and package parts as passing and exits 0.
+   memory and stills parts as passing and exits 0 (a package part joins at R03-G02-10 with Ripple's manifest).
 2. **Given** one failing part or a runtime that is not installed, **When** the local command runs, **Then** it names
    the part and exits non-zero.
 3. **Given** the shared pieces, **When** Helix's regression runs, **Then** its 21 golden digests, 12 session
@@ -229,8 +229,8 @@ runs the host part and fails on any failure; Helix's regression, script tests an
   `gpuParts` are 0) after each close and each memory warning.
 - **FR-R03G0209-010**: Every game target and test target MUST build and its tests pass on iOS 27.2 and 26.5 and on the
   macOS host (host-testable targets).
-- **FR-R03G0209-011**: One documented local command MUST run the host, both simulator, memory, stills and package
-  parts with one summary, and CI MUST run the host part on every push.
+- **FR-R03G0209-011**: One documented local command MUST run the host, both simulator, memory and stills parts
+  with one summary, and CI MUST run the host part on every push.
 - **FR-R03G0209-012**: The game-independent regression pieces (named failure, golden frame set and manifest checker,
   shader source pins, session transcript, memory cycle bound, regression command runner) MUST live in the shared
   packages or shared scripts, used by both Ripple Clockwork and Harmonic Helix, with Helix's pinned results unchanged;
@@ -243,7 +243,7 @@ runs the host part and fails on any failure; Helix's regression, script tests an
 |-------|------|---------|---------|
 | `VC_WRITE_GOLDENS` | environment switch | unset | Regenerate the golden manifest and transcript (explicit). |
 | `VC_WRITE_STILLS` | directory | unset | Write the golden and session stills as PNG files for comparison. |
-| `--only` | part name | all | Run one part of the local command (host, sim27, sim26, memory, stills, package). |
+| `--only` | part name | all | Run one part of the local command (host, sim27, sim26, memory, stills). |
 | `RIPPLE_CLOCKWORK_MEMORY_ISOLATED` | environment switch | unset | Apply the 16 MB bound (own process). |
 
 On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
@@ -298,7 +298,7 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 ## Counterexamples (real cases the feature must catch)
 
 1. A shader edit that changes the iridescent ring film: the ring shader pin fails by name and the hero frame's digest
-   changes (`hero tier 0`).
+   changes (`hero`).
 2. A curriculum edit that lowers rc-037's budget below its fewest moves: the witness replay fails naming rc-037.
 3. A shared-piece change that alters Helix's manifest reading: Helix's golden test fails by frame key, so the lift
    cannot silently change the earlier game.
