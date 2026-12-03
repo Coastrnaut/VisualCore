@@ -1,0 +1,224 @@
+# Tasks: R03-G01-06 — Harmonic Helix: Touch and spatial interaction
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/interaction.md](contracts/interaction.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G01-06 --name <check> -- <command>`.
+- **Commits:** commit after each task, with no trailers. Push once per gate or every 30 minutes, whichever comes
+  first.
+- **Order:** write the tests before the code they prove; agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns:
+    - `Package.swift`, `Scene/HelixSceneFraming.swift`, `Scene/HelixShading.swift` and `scripts/compare_stills.py`;
+    - the stills under `docs/apps/harmonic-helix/stills-input/` and the pinned interaction digest (set after two
+      agreeing host runs);
+    - the documents, every run and every commit.
+  - Agent A drafts `Scene/HarmonicHelixPicking.swift`, `Scene/HarmonicHelixInteraction.swift` and
+    `Scene/HarmonicHelixInputMap.swift`.
+  - Agent B drafts `SceneTests/HarmonicHelixInteractionTests.swift` and
+    `SceneTests/Fixtures/interaction-transcripts.json`.
+  - Agent C drafts `Experience/HarmonicHelixInputView.swift` and the highlight edits in
+    `Experience/HarmonicHelixLitDrawing.swift` and `Experience/HarmonicHelixShaders.swift`.
+  - Agent D drafts `ExperienceTests/HarmonicHelixInputTests.swift`.
+- **Fixtures:** the R03-G01-03 curriculum levels hh-001, hh-021, hh-061 and hh-081 at their witness settings
+  (hh-061 and hh-081 hold the crossings). Transcripts are fixed JSON with synthetic timestamps. Pointer locations
+  come from projected spiral samples, so nothing is random and there is no seed.
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks. No placeholder levels and no
+  open-ended generation runs.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/HarmonicHelix/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0106-001 Baseline:
+  - VisualCore and VisualCoreRendering must be unchanged since the R03-G01-05 record (git diff empty).
+  - ExperiencesRound03 must be at R03-G01-05's recorded tests (look-27-r6, look-26-r2, ci-local exit 0).
+  - Do not rerun on an unchanged commit. Re-read research §0.
+- [ ] T-R03G0106-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - add `resources: [.copy("Fixtures")]` to `HarmonicHelixSceneTests`;
+  - add VisualCoreUI (iOS only, `condition: .when(platforms: [.iOS])`) to `HarmonicHelixExperience` if it is
+    missing.
+
+  Expected: `swift build --build-tests` succeeds on the host.
+
+## Phase 2: Foundational
+
+- [ ] T-R03G0106-003 (lead) `Scene/HelixSceneFraming.swift`: add `orbitLimits(_:)` and `camera(_:orbit:)` per
+  research D6:
+  - yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r;
+  - near 0.25 r, far distance + 2 r.
+
+  `camera(_:)` stays byte-equal. Expected: the R03-G01-04 scene tests and the look digest are unchanged (host run
+  `--name host-framing`).
+- [ ] T-R03G0106-004 (lead) `Scene/HelixShading.swift`: add the `highlight:` overload (multiplies the spiral rim term
+  only). The existing overload calls it with 1. Expected: HarmonicHelixLookTests pass unchanged, with the same
+  digest.
+- [ ] T-R03G0106-005 [P] (agent A) `Scene/HarmonicHelixPicking.swift` per contract and research D4:
+  - spiral tubes from `HarmonicHelixSceneCompiler.worldSamples` with radius 0.12 (ids 0…; a degenerate spiral gives a
+    sphere);
+  - ring meshes (100…) and volume meshes (200…); markers are excluded;
+  - `target(at:…)` through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22;
+  - `dragDirection` per D3: foreshortening threshold 0.25; (1, 0) behind the camera.
+
+## Phase 3: US1 — Turn a spiral by dragging it (P1)
+
+**Independent test:** host touch transcripts give the expected action lists and fingerprints.
+
+- [ ] T-R03G0106-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixInteractionTests.swift` and the fixtures. For hh-001,
+  hh-021, hh-061 and hh-081, write turn forward (+2), turn back (−1) and cancelled-drag transcripts (12 in all). The
+  harness applies each action to `HarmonicHelixPlay` and reports refusals back.
+  - Assert: exactly the expected actions, one per gesture.
+  - Assert: the final fingerprint, the moves spent, and no action before release.
+  - Assert: a 0-step drag sends nothing.
+  - Print `PROBE interaction-transcript <name> <fingerprint>`.
+- [ ] T-R03G0106-007 [US1] (agent A) `Scene/HarmonicHelixInteraction.swift`: the controller per the contract and
+  data-model.md.
+  - The `GestureArbiter` declarations are pinch 4/2, double 3/1, tap 2/1 and drag 1/1.
+  - The pick is made on the first `began` with the touch-down snapshot.
+  - `spiralPress` → `dialDrag` gives a pending turn of round(travel · u / `stepTravel`), clamped to ±(steps − 1).
+  - Release sends one `.turn`; cancel or a second pointer clears it.
+  - `HelixInputSettings` ranges: stepTravel 8 … 64, touchRadius 22 … 44, highlightRim 1.0 … 1.5, else
+    `.setting(name:value:)` with `r3-g01.input`.
+
+  Expected: T-006 passes (`--name host-interaction`).
+
+## Phase 4: US2 — Pick the right spiral in depth (P1)
+
+**Independent test:** picking fixtures name the part the CPU ray test names.
+
+- [ ] T-R03G0106-008 [P] [US2] (agent B) Picking tests for hh-021, hh-061 and hh-081 at the authored camera: 64
+  screen points each, on a fixed 8 × 8 lattice over the scene bounds' projection.
+  - Expected target: an independent brute-force ray test over the tube segments (capsules) and the ring and volume
+    triangles, nearest in depth.
+  - Assert 100 % agreement.
+  - Assert that a touch on a ring, a volume or empty space never gives a turn (drag transcripts from those points).
+  - Assert the 22-pt fallback: a point 15 pt off a tube's centre line selects it.
+  - Print `PROBE picking <level> <agree>/64`.
+- [ ] T-R03G0106-009 [US2] (agent A) Complete the picking edge cases: a degenerate spiral as a sphere; a pick that
+  throws gives `.empty` and no action. Expected: T-008 passes.
+
+## Phase 5: US3 — Look around the braid (P1)
+
+**Independent test:** camera transcripts stay within limits; a reset returns the authored view.
+
+- [ ] T-R03G0106-010 [P] [US3] (agent B) Camera tests:
+  - drags on empty space of ±2,000 pt in x and y, and pinches of 0.2 and 5.0, keep yaw, pitch and distance within
+    `orbitLimits` at every event;
+  - a double tap resets to the authored values exactly;
+  - the play fingerprint is unchanged after every camera transcript;
+  - `camera(_:orbit:)` at the authored orbit equals `camera(_:)` in target, yaw, pitch and distance.
+- [ ] T-R03G0106-011 [US3] (agent A) The camera paths in the controller: `CameraGestureMap` at π/600 per point,
+  distance clamping, and double-tap reset. `cameraChanged` is set. Expected: T-010 passes.
+
+## Phase 6: US4 — Play without touch (P1)
+
+**Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
+
+- [ ] T-R03G0106-012 [P] [US4] (agent B) Parity tests:
+  - for each of the 12 touch intents of T-006, a keyboard transcript (Tab to the dial, →/← k times, Return) and an
+    accessibility transcript (`select(dial:)`, increment or decrement k times, apply) give identical action lists and
+    move counts;
+  - ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view;
+  - `controls(state:)` gives one adjustable control per dial with label "<colour> spiral <n>", value
+    "step s of n" (plus "pending ±k" while pending) and the actions Undo, Redo, Restart, Check.
+- [ ] T-R03G0106-013 [US4] (agent A) `Scene/HarmonicHelixInputMap.swift`:
+  - `HelixKeyCommand` and its key table (data-model.md);
+  - `controls(state:)`;
+  - the command handling in the controller, with pending clearing per research D5.
+
+  Expected: T-012 passes.
+
+## Phase 7: US5 — Clear answers to impossible moves (P2)
+
+**Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
+
+- [ ] T-R03G0106-014 [P] [US5] (agent B) Refusal tests, 8 cases:
+  - budget exhausted;
+  - level ended (drag explains once);
+  - nothing to undo;
+  - nothing to redo;
+  - stale tick;
+  - a step-out-of-range set from a forged action;
+  - an invalid amount;
+  - an unknown dial.
+
+  Each must give its cue and its announcement text from the data-model.md table, the unchanged fingerprint, and no
+  retry.
+- [ ] T-R03G0106-015 [US5] (agent A) `rejected(_:action:)` and the announcement table. Expected: T-014 passes.
+
+## Phase 8: Replay and iOS bridge
+
+- [ ] T-R03G0106-016 [US1] (agent B, lead pins) Replay test:
+  - every transcript is replayed twice and gives equal outputs;
+  - the applied action lists feed the R03-G01-02 replay digest;
+  - the SHA-256 of all transcript results (canonical lines "<name> <fingerprint> <replay digest>") is pinned as
+    `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`.
+
+  While it is "RECORD", the test fails. The lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+- [ ] T-R03G0106-017 [P] [US4] (agent C) `Experience/HarmonicHelixInputView.swift` per the contract:
+  - touches become `PointerEvent`s (points, `UITouch.timestamp`, ids per touch);
+  - `keyCommands` come from the table;
+  - accessibility elements come from `SceneAccessibility.elements(for:in:showsResetView:handler:)`, with the reset
+    view shown when `orbit.isMoved`;
+  - `handler` receives each output.
+- [ ] T-R03G0106-018 [P] [US1] (agent C) Highlight:
+  - `u_highlight` in `HarmonicHelixShaders` (it multiplies the spiral rim term; the default uniform is 1.0);
+  - `HarmonicHelixLitDrawing.setHighlight(spiral:factor:)`, uniform only, with no rebuild.
+- [ ] T-R03G0106-019 [US4] (agent D) `ExperienceTests/HarmonicHelixInputTests.swift`:
+  - **Input view:** create it with a fixture level and assert:
+    - 11 key commands with the table's inputs and modifiers;
+    - one accessibility element per dial, plus reset view after a camera drag;
+    - activating an element and synthetic pointer events (through the view's pointer entry point) give the same
+      outputs as the pure controller.
+    Print `PROBE input-view`.
+  - **Highlight parity:** a 64 × 64 highlighted-spiral grid (factor 1.3) within 2/255 of
+    `HelixShading.shade(…highlight: 1.3)`.
+  - **Highlight and preview stills (SC-007, SC-008):** for hh-001, hh-061 and hh-081:
+    - a selection still (spiral 0 highlighted) whose spiral-0 mean luminance exceeds the unhighlighted still by
+      ≥ 0.05, with hue within 15°;
+    - a preview still (spiral 0 at pending +2);
+    - each printed `PROBE input-still <id>-<kind> sha256=<hex>`.
+    The PNGs are written under `VC_WRITE_STILLS`.
+
+  Run as `--name interaction-27` and `--name interaction-26`.
+- [ ] T-R03G0106-020 [US1] (lead) Write the stills to `docs/apps/harmonic-helix/stills-input/ios27/` and `.../ios26/`
+  and generalize `scripts/compare_stills.py` to take two folders (default: the lit stills). Then compare (≤ 2/255) as
+  `--name stills-compare`.
+- [ ] T-R03G0106-021 [device] After ImplementationLock-100, on D1–D3:
+  - touch latency;
+  - drag feel at 24 pt per step;
+  - VoiceOver and a hardware keyboard.
+  Do not update D3 from iPadOS 26.5.
+
+## Phase 9: Polish and evidence
+
+- [ ] T-R03G0106-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
+- [ ] T-R03G0106-023 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+  `--name reference-2`.
+- [ ] T-R03G0106-024 Docs:
+  - update the README R03-G01 row and `docs/automatedtesting.md` (pointer transcripts as fixtures, depth-pick
+    fixtures against a brute force, input parity across touch, keyboard and VoiceOver);
+  - render the docs, then run `--name docs`.
+- [ ] T-R03G0106-025 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0106-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push.
+
+## Dependencies
+
+- T-001 → T-002 → T-003 and T-004 (lead) → T-005 (agent A) → the US phases.
+- **Agent B in parallel with A:** T-006, T-008, T-010, T-012, T-014 and T-016 are drafted against the contract in
+  parallel with A's T-005, T-007, T-009, T-011, T-013 and T-015.
+- **Agents C and D:** C's T-017 and T-018 run in parallel with A and B. D's T-019 needs A, C and the lead's T-004.
+- T-020 follows T-019. Phase 9 comes last.
+
+## Parallel example
+
+One message spawns agents A, B, C and D, each in an isolated copy with its own files only. The lead installs,
+builds, runs host-interaction, interaction-27 and interaction-26, ticks and commits.
+
+## Implementation strategy
+
+MVP: US1 and US2 on the host (touch transcripts and depth picking). Then US3 and US4 parity, US5 refusals, the
+replay digest, and the iOS bridge with stills.
