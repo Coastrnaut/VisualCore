@@ -171,12 +171,12 @@ content shortfall.
 
 **Independent test**: `check_device_rows.py --experience r03-g02.ripple-clockwork` passes with 8 rows.
 
-- [ ] T-R03G0210-022 [P] [US4] Agent I drafts `docs/apps/ripple-clockwork/device-rows.json` (RC-D1 … RC-D8 of
+- [X] T-R03G0210-022 [P] [US4] Agent I drafts `docs/apps/ripple-clockwork/device-rows.json` (RC-D1 … RC-D8 of
   research R6, devices DEV1/2/3-R03-G02, 11 device scenarios, status "pending device campaign", the 30-minute stress
   on D3 only, D3 never updated from iPadOS 26.5), `device-campaign.md` and the handover class
-  `RippleClockworkDeviceRowsCheckTests` (FR-R03G0210-009, 010).
-- [ ] T-R03G0210-023 [US4] Lead installs T-022, adds release-check step `device-rows-r03-g02`, inserts the test
-  class; run-check `device-rows` (SC-R03G0210-005).
+  `RippleClockworkDeviceRowsCheckTests` (FR-R03G0210-009, 010). — Verified 2026-12-03: device-rows.json RC-D1…RC-D8 and device-campaign.md installed; check_device_rows PASS (8 rows, 11 scenarios)
+- [X] T-R03G0210-023 [US4] Lead installs T-022, adds release-check step `device-rows-r03-g02`, inserts the test
+  class; run-check `device-rows` (SC-R03G0210-005). — Verified 2026-12-03: release step device-rows-r03-g02 added; RippleClockworkDeviceRowsCheckTests 21/21; check device-rows exit=0
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 

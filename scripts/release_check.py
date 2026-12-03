@@ -205,6 +205,11 @@ def steps(stamp: str) -> list[Step]:
                                           "r03-g01.harmonic-helix"]),
         Step("device-rows-r03-g01", [PY, "scripts/check_device_rows.py", "--experience",
                                      "r03-g01.harmonic-helix"]),
+        # R03-G02-10: Ripple Clockwork's package manifest and device-row definition (no device is contacted).
+        Step("package-manifest-r03-g02", [PY, "scripts/check_package_manifest.py", "--experience",
+                                          "r03-g02.ripple-clockwork"]),
+        Step("device-rows-r03-g02", [PY, "scripts/check_device_rows.py", "--experience",
+                                     "r03-g02.ripple-clockwork"]),
         Step("public-api", [PY, "scripts/check_public_api.py"]),
         Step("documented-api-showcase", [PY, "scripts/check_documented_api.py", "--sources", "Showcase/App"]),
         Step("documented-api-interactive-demo", [PY, "scripts/check_documented_api.py", "--sources", "Harnesses/InteractiveDemo"]),

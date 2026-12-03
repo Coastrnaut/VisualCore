@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g02.ripple-clockwork"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g02.ripple-clockwork",
+  "elapsed_seconds": 0.035,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:33:12+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.device-rows.log",
+  "log_sha256": "288d9da7144b92a311399c2cbfb7f6a642386b61751644988fc2a06bb3a5b96d",
+  "name": "device-rows",
+  "started": "2026-12-03T23:33:12+00:00",
+  "timed_out": false
+}

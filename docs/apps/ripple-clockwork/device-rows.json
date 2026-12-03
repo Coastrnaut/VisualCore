@@ -1,0 +1,238 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R03-G02",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R03-G02",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R03-G02",
+      "name": "D3"
+    }
+  ],
+  "experience": "r03-g02.ripple-clockwork",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D1",
+      "measurements": [
+        "launch",
+        "first-frame",
+        "premium-lock"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "No purchase is made in this row: the entitlement comes from the testing argument, and buying is owner-only."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive (the seven pinned GLSL ES 3.00 programs, the vertex program and the matte, sheet, path, node, ring and particle fragment programs, compile during preparation); stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal). Without the entitlement the session is refused with notEntitled, nothing is prepared or drawn and the shared paywall is shown instead of the game; no purchase is made (recorded observation).",
+      "procedure": "Open Ripple Clockwork from the catalog with the testing arguments (-vcCandidates -uitestEntitlement premium -openExperience r03-g02.ripple-clockwork), 200 times per device across the four tiers level-0 … level-3; the campaign records preparation, shader set-up and first present as stage times. Then open it once without the entitlement argument and observe the premium lock.",
+      "status": "pending device campaign",
+      "title": "Launch, first frame and the premium lock"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R03G0204-016",
+        "T-R03G0205-024",
+        "T-R03G0209-027"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier",
+        "memory-per-tier",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "60 frames per second with automatic tiers (30 frames per second is acceptable at tier 3, level-3) and at least 95% of refreshes on time, 200 samples per device; frame time and memory footprint recorded per pinned tier; the lit frame's cost per tier is the presented-frame interval (time on the graphics processor is not observable on this rendering path, docs/performance/budgets.md); the colour roles of gears, path, nodes, capsules and particle are the same on every tier (recorded observation).",
+      "procedure": "Run the hero and full-playthrough scenarios and a band-5 level (levels 81 … 100) pinned to tiers level-0, level-1, level-2 and level-3 in turn, then with automatic tiers (the quality governor); the campaign records each frame's interval and the memory footprint per tier while gears turn, the ripple sheet moves, the wave point runs its path through the nodes and the solve celebration plays, and the owner looks at the lit picture on the device screen.",
+      "status": "pending device campaign",
+      "title": "Frame time and memory per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R03G0205-024",
+        "T-R03G0209-027"
+      ],
+      "devices": [
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner keeps D3 unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192); the tier steps down under serious thermal state and never moves more than one tier per 30 frames; thermal state and every tier change recorded.",
+      "procedure": "On D3 only (OD-08: 30 minutes on D3 for a round-three game), run the 30-minute stress session at the tier the quality governor chooses: levels opened from the list, dials twisted and stepped, ratio selectors shifted faster and slower, plays checked to solves and to missed nodes and touched capsules, refusals provoked, undo, redo and restart, hints shown at all three levels, the camera orbited, pinched and reset, kept solutions watched, the app sent to the background and resumed; the campaign samples memory footprint, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the 30-minute stress session (D3 only)"
+    },
+    {
+      "covers": [
+        "T-R03G0206-028"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D4",
+      "measurements": [
+        "touch-to-frame",
+        "twist-feel",
+        "hardware-keyboard"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner twists, drags, pinches, taps and double-taps and connects a hardware keyboard to each device; the campaign does not synthesise touches or key presses on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device (median under 80 ms and 95th percentile under 150 ms, docs/performance/budgets.md, proposal); a twist on a dial gear previews one step per 24 points of arc around the gear's projected centre, clamped to ±(steps − 1), and sends exactly one turn on release when the pending turn is not zero, nothing otherwise; choosing another gear discards the pending turn without spending a move; a drag elsewhere orbits the camera at π/600 rad per point and a pinch or double tap changes only the view, never the play; a refused action shows its cue and announcement and leaves the play unchanged (\"No faster ratio\" or \"No slower ratio\" at a ratio end); the keyboard gives the same actions and move counts as touch for the same intent; the twist at 24 points per step feels immediate and follows the finger around the gear to the owner (recorded observation).",
+      "procedure": "Twist a gear that carries a phase dial (drag around its centre) to preview a pending turn and release to apply it; twist a dial and return to the start before release; tap a gear to select it and use Faster and Slower on a gear with a ratio selector; drag a selector-only gear and empty space to orbit the camera, pinch to change the distance and double-tap empty space to reset the view; tap empty space to clear the selection; provoke one refused turn and one refused shift past a ratio end. Then with a hardware keyboard: Tab and Shift-Tab, → and ←, Return, Escape, ↑ and ↓, ⌘Z, ⇧⌘Z, ⌘R, Space and 0.",
+      "status": "pending device campaign",
+      "title": "Touch and spatial interaction: the twist feel of dials"
+    },
+    {
+      "covers": [
+        "T-R03G0207-028",
+        "T-R03G0206-028"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "RC-D5",
+      "measurements": [
+        "voiceover-observation",
+        "tutorial-observation",
+        "dynamic-type-layout"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "The four instructions (\"Drag around a gear to turn its dial; the wave point follows.\", \"Bring the wave point into the node, then press Check.\", \"Visit the nodes in order: circle first, then triangle.\", \"Undo, Redo and Restart are free; only turns and shifts use moves.\") are shown and spoken once each, in order; every gear element reads its label (for example \"Gear 2, phase dial 1, diamonds\") and its value (\"phase step s of N\"), every node reads its order, clue shape and tick (for example \"Node 2 of 3, triangle, tick 288\"), and \"The wave point holds in every node, in order: solved.\" is spoken on each solve; at the largest text size the level list's 5 bands of 20 levels show number, state and unaided mark unclipped and legible; recorded observation, non-gating (P-08).",
+      "procedure": "From a reset progress with VoiceOver on, play the tutorial on levels 1 and 2, turning each phase dial with its adjustable gear element (increment, decrement, activate) and the custom actions Faster, Slower, Undo, Redo, Restart and Check, and acknowledge the last instruction; then, at the largest accessibility text size, open the level list and scroll through its five bands.",
+      "status": "pending device campaign",
+      "title": "Tutorial, VoiceOver and Dynamic Type (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R03G0208-026"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D6",
+      "measurements": [
+        "progress-kept",
+        "offline-completion"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner ends the app from the app switcher and turns airplane mode on and off."
+      ],
+      "pass": "After each reopen level 2 is open at the same dial steps, ratio places, moves and history, level 1 is solved and its kept solution is offered; with airplane mode on every level 1 … 100 opens and is solved, and no network, store, account or permission prompt appears; recorded observation.",
+      "procedure": "Solve level 1, open level 2 and make two accepted turns or shifts without checking, send the app to the background, end it from the app switcher and reopen Ripple Clockwork. Then turn airplane mode on (Wi-Fi and cellular off), end and reopen the app again, and let the campaign open and solve levels 1 … 100 in order with their bundled certified witnesses through the core's controls.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination and offline play"
+    },
+    {
+      "covers": [
+        "T-R03G0208-026"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D7",
+      "measurements": [
+        "scenarios",
+        "journeys",
+        "watch"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "Every scenario of the device set reaches the digests of the scenario manifest; levels 1, 2 and 3 read \"The wave point holds in every node, in order: solved.\" and show as solved in the level list with level 4 open; Watch steps the kept solution of level 1 to \"Step n of n\" ending solved, and Stop returns to the play that was left with the progress and kept solutions unchanged; recorded observation.",
+      "procedure": "Run the device scenario set by id; then, with -vcResetData -vcSkipWelcome -vcCandidates -uitestEntitlement premium -openExperience r03-g02.ripple-clockwork, dismiss the tutorial and solve levels 1, 2 and 3 with the panel's dial and selector steppers and Commit, reading the status after each; end and reopen the app, choose Watch on level 1, Step to its last step and Stop.",
+      "status": "pending device campaign",
+      "title": "Full playthrough of levels 1–3 and watching a kept solution"
+    },
+    {
+      "covers": [
+        "T-R03G0207-028"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "RC-D8",
+      "measurements": [
+        "reduce-flashing-observation",
+        "reduce-motion-observation",
+        "clues-observation"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns Reduce Motion, Reduce Flashing and Differentiate Without Color on and off in Settings."
+      ],
+      "pass": "With Reduce Flashing on the solve celebration ramps the glow from 1.0 to 1.25 over 1.0 s and holds it, with no flash (the shared limiter of 0.3 mean-luminance change per second never clips it), the glow is halved, and the move counter turns bold outlined for 1 s instead of pulsing; with Reduce Motion on no gear shakes or wobbles (the refusal is still shown and announced), the camera cuts instead of gliding and the cycle preview still advances, drawn in steps of 16 ticks; with Differentiate Without Color on each node carries its own solid shape (circle, triangle, square, hexagon by order), every capsule the crosshatched plus and each dial's gear its striped clue (diamond, star, ring); recorded observation.",
+      "procedure": "With Reduce Flashing on, solve a level and provoke a refusal whose cue is flashBudget; with Reduce Motion on, provoke refusals whose cues are shakeDial and lockGear, reset the view, open a level and watch the cycle preview of the wave point; with Differentiate Without Color on, open levels with two and three nodes, with capsules and with two and three dials; then turn each setting off and repeat.",
+      "status": "pending device campaign",
+      "title": "Reduce Motion, Reduce Flashing and Differentiate Without Color"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero"
+  ],
+  "schema": 1
+}
