@@ -28,6 +28,58 @@ Canonical overrides:
 - **Model:** Round 2's solver features (for example feature 542, Starlight Surveyors' generator and solver witness)
   supply the witness, refusal and replay shape.
 
+## Clarifications
+
+### Session 2026-12-03
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only in
+R03-G01-01's code:
+
+- `HarmonicHelixField.judge` evaluates spin ticks 0 … hold − 1 and stops at the first failing tick.
+- A tick is satisfied when every spiral passes its rings in order and has no volume contact. Each spiral's samples use
+  only that spiral's harmonics, and the dials that target it.
+- `HarmonicHelixPlay` gives the block reason of a non-solving commit (`ringMissed`, `outOfOrder`, `volume`,
+  `heldOnly`).
+
+The answers:
+
+- **Q: Why is per-spiral search exact, and what counts as one unit of work?**
+  - **A:** A tick is satisfied exactly when every spiral is, and each spiral depends only on its own dials. So a level
+    setting holds for all hold ticks exactly when each spiral's part holds for all hold ticks. The set of solving
+    settings is therefore the Cartesian product of the per-spiral solving sets.
+  - The kernel gains an internal per-spiral check, `spiralHolds(level:spiral:steps:)`, which works at ticks
+    0 … hold − 1 and stops at the first failure. One call is one unit of work.
+  - The chosen witness is still re-checked with the full `judge`.
+  - **Rejected:** enumerating the full product of all dials, which costs exponentially in the number of spirals
+    without changing the answer.
+- **Q: How are the per-spiral results combined into one minimal witness?**
+  - **A:** Every dial belongs to exactly one spiral, so the move count is the sum over spirals of each spiral's own
+    circular distance. The minimum is the sum of the per-spiral minima.
+  - The lexicographic tie-break over the full step vector equals choosing, for each spiral, the lexicographic minimum
+    over its own dials in their dial order. This holds for a Cartesian product.
+  - A spiral with no dials is checked once: unsolved means `unsolvable`, solved contributes nothing.
+  - The solving-settings count is the product of the per-spiral counts, capped at 2⁶² to avoid overflow.
+- **Q: How is the contrasting turn chosen, and which reason does it report?**
+  - **A:** The candidates are taken in dial order, +1 before −1, from the witness target. The first one whose full
+    `judge` is not solved is the contrast.
+  - Its reason is the block reason that a commit would give, computed from that judgement with
+    `HarmonicHelixPlay`'s block rule. It does not depend on the move budget, so it never turns into
+    `failed(.noMovesLeft)`.
+  - If no candidate breaks the setting, the result is `noContrast`.
+- **Q: What exactly does the replay digest cover?**
+  - **A:** The lines are the initial state fingerprint, then the state fingerprint after each action of the list,
+    including rejected ones (unchanged state). Each line is the 64-character hex followed by an LF.
+  - The digest is the SHA-256 hex of the concatenated lines. The fingerprint covers level, steps, moves and status
+    (R03-G01-01 research N2), so the digest is independent of action ticks only where states coincide.
+  - **Rejected:** hashing only accepted actions (a replay that diverges in a rejected action would go unnoticed).
+- **Q: How does the work budget cut a search?**
+  - **A:** Spirals are searched in index order. Before enumerating a spiral, if the product of its dials' step
+    counts exceeds the remaining budget, the result is `undecided(work: spent)` at once, with no partial enumeration
+    of that spiral.
+  - A spiral whose solving set is empty gives `unsolvable(work: spent)` at once.
+  - Within a spiral, settings are enumerated in lexicographic order of its dials' steps.
+  - **Rejected:** a time budget, which is not deterministic.
+
 ## Product meaning
 
 For any level, the solver answers whether the level can be won. If it can, the solver returns the cheapest way:
@@ -127,7 +179,8 @@ without new proof code.
 
 ### Functional Requirements
 
-- **FR-R03G0102-001**: The solver MUST decompose the level per spiral. It enumerates each spiral's own dial settings
+- **FR-R03G0102-001**: The solver MUST decompose the level per spiral (clarification 1). It enumerates each spiral's
+  own dial settings
   (the dials that target that spiral) and keeps those where that spiral passes its rings in order, touches no volume,
   and holds for all hold ticks.
 - **FR-R03G0102-002**: A level setting MUST be solved exactly when every spiral's part is in that spiral's solving

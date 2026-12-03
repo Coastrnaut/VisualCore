@@ -32,4 +32,5 @@
 ## Notes
 
 - The users are the game engineer and the player; witness, contrast and replay digest are the domain vocabulary.
-- Clarification fixes the per-spiral decomposition proof, the work count and the contrast choice.
+- Clarifications 1–5 of 2026-12-03 fixed the decomposition proof, the witness combination, the contrast rule, the
+  replay digest lines and the budget cut.
