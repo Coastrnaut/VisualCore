@@ -83,6 +83,29 @@ round-two spec numbering.
   and the premium lock; `scripts/check_device_rows.py` learns the round-three spec directories without changing its
   rules; `release_check.py` gains `device-rows-r03-g01`. Impact: FR-R03G0110-009, 010; SC-R03G0110-005.
 
+- Q: How is the premium lock proven? → A: through the shared paths, unchanged: the verification runner's purchase
+  scenarios `locked-without-entitlement` (the session refuses with `notEntitled` and builds nothing) and
+  `opens-with-entitlement` (it runs), which `ScenarioLaunch` applies to every premium experience, plus the app UI test
+  launched with `-uitestEntitlement premium` and an app unit test without it. Rejected: a game-specific lock check
+  (would duplicate E-15's shared gate). Impact: FR-R03G0110-011; SC-R03G0110-001.
+- Q: Which snapshot examples does the registration carry? → A: one schema-1 example built from the R03-G01-08
+  migration chain (`HarmonicHelixExperienceCore.schemaOneExample()`, a new static that encodes a schema-1 payload and
+  must restore through the chain to a valid core); the live schema is 2. Rejected: no example (the app's X
+  follow-through test requires an example for every schema below the current one). Impact: FR-R03G0110-003.
+- Q: How are camera, spin and gesture timing fixed for scenarios and stills? → A: by ticks, never wall-clock: every
+  scenario frame and the `hero` still use the spin tick and size of R03-G01-09's golden `hero` key; pointer gestures
+  in the UI test are taps on labelled panel buttons (the segmented-picker lesson), not drags with timing. Rejected:
+  timed drags (flaky on CI). Impact: FR-R03G0110-005, 011.
+- Q: What does D3 get that D1 and D2 do not? → A: the 30-minute stress session of a round-three game runs on D3 only
+  (OD-08), at the tier the quality governor chooses, with memory flat and the tier stepping down under serious
+  thermal state as the pass condition; D3 is never updated from iPadOS 26.5. Rows HH-D1 … HH-D8 otherwise run on D1,
+  D2, D3 in order. Impact: FR-R03G0110-009.
+- Q: How is the package manifest hashed? → A: a standard-library script hashes the bytes of the files `git ls-files`
+  lists under the four Harmonic Helix target directories plus the scenario manifest (LF text as committed), sorted by
+  path, schema 1; it reads the curriculum digest and shader pins from the sources instead of recomputing them.
+  Rejected: reusing `scripts/lock_manifest.py` (it records whole source trees at HEAD for the app lock, not per-file
+  differences) and hashing built binaries (toolchain-dependent). Impact: FR-R03G0110-007, 008.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Harmonic Helix opens inside the one app (Priority: P1) 🎯
@@ -201,9 +224,9 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   factory with the registry's parameter list (id, storage, reduce motion, reduce flashing) returning an experience
   whose presenter adapts the existing scene compiler, lit drawing, input, guide and level-list views to the shared
   experience host.
-- **FR-R03G0110-003**: The app's registry MUST list Harmonic Helix among the candidates (with its scenario manifest
-  and snapshot examples, opening seed 0) and MUST NOT list it in the integrated experiences; the catalog keeps it
-  unavailable.
+- **FR-R03G0110-003**: The app's registry MUST list Harmonic Helix among the candidates (with its scenario manifest,
+  its schema-1 snapshot example and opening seed 0) and MUST NOT list it in the integrated experiences; the catalog
+  keeps it unavailable.
 - **FR-R03G0110-004**: The presenter MUST draw at the core's quality tier, declare frame probes that depend on the
   core's state (the open level and whether it is solved), speak a summary naming the level, the dials and the
   outcome, and release every GPU resource at teardown.
@@ -219,8 +242,9 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - **FR-R03G0110-008**: A check MUST recompute the package manifest and fail naming every `changed`, `missing` or
   `unlisted` path; it MUST run in the release check and in the game's regression command.
 - **FR-R03G0110-009**: `docs/apps/harmonic-helix/device-rows.json` and `device-campaign.md` MUST define rows HH-D1 …
-  HH-D8 on D1, D2, D3 in that order, covering the six open device tasks, launch and first frame, and the premium lock,
-  each "pending device campaign", with owner steps written as owner-only.
+  HH-D8 on D1, D2, D3 in that order (the 30-minute stress session on D3 only), covering the six open device tasks,
+  launch and first frame, and the premium lock, each "pending device campaign", with owner steps written as
+  owner-only.
 - **FR-R03G0110-010**: `scripts/check_device_rows.py` MUST find covered tasks in round-three spec directories
   (`specs/r03-gNN-0[1-9]-*`) with its rules unchanged, and `release_check.py` MUST run it as `device-rows-r03-g01`;
   the script tests MUST pass the real definition and fail each planted defect by name.
