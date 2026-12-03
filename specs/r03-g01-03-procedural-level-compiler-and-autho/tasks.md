@@ -96,7 +96,7 @@
 - [X] T-R03G0103-013 Docs: `docs/automatedtesting.md` (the curriculum resource and its regeneration switch) and the — Verified 2026-12-03: README R03-G01 row and automatedtesting bullet (stored curriculum resource, VC_WRITE_CURRICULUM); docs exit 0
   README R03-G01 row. Run `render_autocreator.py`, then `--name docs`.
 - [X] T-R03G0103-014 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0, run alone
-- [ ] T-R03G0103-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+- [X] T-R03G0103-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record. — Verified 2026-12-03: converge found nothing to append on the first run; sealed and recorded
 
 No `[device]` or `[owner]` task applies: the compiler and catalog are pure logic and data.
 
