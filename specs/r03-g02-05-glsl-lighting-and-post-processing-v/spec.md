@@ -42,6 +42,41 @@ Canonical overrides:
   `SurfaceShading`; R02-F07 emissive pass (bright extraction, blur, exposure, tone map) and `flashLimit`; the R02-F06
   variant machinery; `ShaderMeshRenderer`; `StillCapture`; `MeshShapes.surface` for the ripple sheet.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared API: `MeshShapes.surface(columns:rows:closedU:closedV:budget:_:)`,
+`SurfaceShading` (VisualCoreShaderSource) beside `GLSL/vc/surface.glsl` (VisualCoreRendering), `QualityGovernor`
+(VisualCoreDiagnostics, thermal and Low Power only), `PerceptualColor` (VisualCoreParameters), `ClockGear.phase` in
+1/65,536 of a turn.
+
+- Q: Is the ripple sheet displaced on the CPU or in the vertex shader? → A: on the CPU: a `MeshShapes.surface` grid
+  rebuilt per tick from the formula, with heights and vertex colours, uploaded as one dynamic part; the GPU only lights
+  it. Its heights are then exact on the host (SC-003 within 1e-9) and the parity grid covers its shading like any part.
+  Rejected: vertex-shader displacement (a second, float-precision copy of the formula with its own GPU parity test,
+  and normals that need derivatives).
+- Q: Which wavelengths and phases does the ripple formula use, and how fine must the grid be? → A: wave i (effective
+  gear i, 0-based) has wavelength λᵢ = 0.8 R ÷ (1 + 0.25 i) and temporal rate mᵢ ÷ 512 per tick with phase φᵢ ÷
+  65,536 turns (the kernel's phase unit); the sheet spans 2.6 R, so the shortest wave (i = 7, λ ≈ 0.29 R) fits about 9
+  times. Tier grids are 64, 48, 40 and 32 cells per side, so every tier has at least 3.5 cells per shortest
+  wavelength. Rejected: wavelength R ÷ mᵢ (up to 21 waves across, aliasing at coarse tiers) and grids below 32.
+- Q: Where do the shared pieces live? → A: following the existing `SurfaceShading` ↔ `vc/surface.glsl` pattern: the
+  base lighting CPU twin in VisualCoreShaderSource, its GLSL as a new shared file `vc/lighting.glsl` in
+  VisualCoreRendering, and the frame-time governor in VisualCoreDiagnostics beside `QualityGovernor` (which decides
+  from thermal state and Low Power Mode and stays unchanged). Rejected: extending `QualityGovernor` (changes a shipped
+  type's behaviour) and keeping game copies (owner ruling).
+- Q: How bright are the emitters relative to each other? → A: the sRGB-encoded peak luminance targets are particle
+  ≥ 0.9, path ≥ 0.7 and node 0.6 … 0.7 (all above the knee's soft start 0.275, so all glow), with gear rings, volumes
+  and the ripple sheet capped at 0.25; core gains are tuned in the look table to meet them and the CPU twin checks
+  them on the parity grid. Rejected: nodes without emission (targets must read as goals) and nodes as bright as the
+  path (the path is the hero).
+- Q: Must the lit stills be byte-identical across iOS 27.2 and 26.5? → A: no; each runtime's PNGs and SHA-256 are
+  stored, and every pixel may differ by at most 2/255 per channel between the runtimes' images of the same level
+  (the blur's float rounding is not guaranteed equal; Harmonic Helix's lit stills used the same rule). The look-table
+  digest must be equal everywhere. Rejected: byte equality.
+
 ## Product meaning
 
 The look is what makes Ripple Clockwork recognisable: a dark space in which the particle's path glows like a lit
@@ -207,7 +242,7 @@ drawing; five lit PNGs per runtime with their SHA-256.
 `ClockLook` per tier: `tier` (0 … 3), `keyLight` (unit direction), `keyIntensity` (0 … 4), `ambientSky` and
 `ambientGround` (linear RGB 0 … 1), `specularPower` (1 … 128), `specularIntensity` (0 … 1), `rimPower` (0.5 … 16) and
 `rimIntensity` (0 … 4) (shared ranges), `pathCore`, `particleCore`, `nodeCore` (emissive gains 0 … 4), `iridescence`
-(on/off), `filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0), `rippleGrid` (8 … 96 cells per side),
+(on/off), `filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0), `rippleGrid` (32 … 96 cells per side),
 `rippleAmplitude` (0 … 0.1, fraction of the reach R), `glow` (nil for no glow, else threshold 0 … 16, knee 0 … 1,
 intensity 0 … 1.5, radius 1 … 16, quality 0 or 1, exposure −4 … 4, tone map 0 … 2). Proposed tier values:
 
@@ -215,16 +250,17 @@ intensity 0 … 1.5, radius 1 … 16, quality 0 or 1, exposure −4 … 4, tone 
 |---|---|---|---|---|
 | 0 | on | on | 64 | 0.55, 0.5, 1.0, 8, half |
 | 1 | on | on | 48 | 0.55, 0.5, 0.9, 6, half |
-| 2 | on | on | 32 | 0.55, 0.5, 0.8, 4, quarter |
-| 3 | on | off | 16 | none |
+| 2 | on | on | 40 | 0.55, 0.5, 0.8, 4, quarter |
+| 3 | on | off | 32 | none |
 
 Exposure 0 and tone map 0 on every tier with glow (input already ≤ 1.0 per channel; colour roles keep their hues).
 
-**Ripple formula (proposal).** With g effective gears of ratio mᵢ and phase φᵢ (in 512ths of a turn), reach R, and ρ
-the distance from the sheet's centre in the plane: h(ρ, t) = (rippleAmplitude · R ÷ g) · Σᵢ sin(2π (mᵢ ρ ÷ R − mᵢ t ÷
-512 + φᵢ ÷ 512)). The sheet spans ±1.3 R in x and y, centred on the path's bounds centre, at z = (lowest path z) −
-0.25 R. Its colour at normalised height s = h ÷ (rippleAmplitude · R) ∈ [−1, 1] runs from deep blue (s = −1) through
-violet (s = 1), capped at luminance 0.25.
+**Ripple formula (clarification 2).** With g effective gears of ratio mᵢ and phase φᵢ (1/65,536 of a turn), reach
+R, λᵢ = 0.8 R ÷ (1 + 0.25 i) and ρ the distance from the sheet's centre in the plane: h(ρ, t) = (rippleAmplitude · R
+÷ g) · Σᵢ sin(2π (ρ ÷ λᵢ − mᵢ t ÷ 512 + φᵢ ÷ 65,536)). The sheet spans ±1.3 R in x and y, centred on the path's
+bounds centre, at z = (lowest path z) − 0.25 R − rippleAmplitude · R, so its crests stay below the path. Its vertex
+colour at normalised height s = h ÷ (rippleAmplitude · R) ∈ [−1, 1] runs from deep blue (s = −1) to violet (s = 1),
+interpolated in OKLab (shared `PerceptualColor`), with the lit result capped at luminance 0.25.
 
 ### Key Entities
 
@@ -266,7 +302,8 @@ violet (s = 1), capped at luminance 0.25.
   replay looks the same; the look and the ripple do not depend on wall-clock time.
 - **Invalid action**: refused by the rule kernel (R03-G02-01); the frame shows the unchanged state.
 - **UI**: no controls; the quality tier comes from the governor (or a fixed tier in tests).
-- **Limits**: glow intensity ≤ 1.5; ripple grid ≤ 96 × 96 cells (9,409 vertices); glow targets within the shared
+- **Limits**: glow intensity ≤ 1.5; ripple grid 32 … 96 cells per side (at most 9,409 vertices), at least 3.5
+  cells per shortest wavelength; glow targets within the shared
   effect quota; four tiers.
 - **Memory**: beside the R03-G02-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
   14 MB), an owned colour and depth target (about 29 MB), the ripple sheet (at tier 0 about 4,225 vertices, under
@@ -309,8 +346,8 @@ two chunks (VisualCore changes); docs check; script tests; converge clean; seal 
 
 ## Proposed files (not yet built)
 
-- VisualCore (shared, proposal): a frame-time governor and a lit-shading base with its CPU twin and GLSL source, with
-  tests and README entries (exact modules decided in the plan).
+- VisualCore (shared, clarification 3): a frame-time governor in VisualCoreDiagnostics, the base lighting CPU twin in
+  VisualCoreShaderSource and `GLSL/vc/lighting.glsl` in VisualCoreRendering, with tests and README entries.
 - `Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkLook.swift` — look settings, table, digest,
   refusals.
 - `Packages/ExperiencesRound03/RippleClockwork/Scene/ClockShading.swift` — the CPU twin of the Ripple part classes.
