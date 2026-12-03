@@ -136,6 +136,6 @@ Coverage:
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0203-016 In `Tests/RippleClockworkCurriculumTests.swift`, compare the stored resource's `rejections` totals
+- [X] T-R03G0203-016 In `Tests/RippleClockworkCurriculumTests.swift`, compare the stored resource's `rejections` totals
   with the sum of the per-band fresh rejection counts (`RippleClockworkCompiler.compileDetailed(_:band:)`, shared with
-  the per-band compiles, no extra compile) per FR-R03G0203-010 and clarification 1 (partial)
+  the per-band compiles, no extra compile) per FR-R03G0203-010 and clarification 1 (partial) — Verified 2026-12-03: host-core-r4 exit 0: rejectionTotalsEqualFreshCompile compares the stored rejection totals with the sum of the five shared per-band compiles (compileDetailed); suite 18 tests in 26.3 s

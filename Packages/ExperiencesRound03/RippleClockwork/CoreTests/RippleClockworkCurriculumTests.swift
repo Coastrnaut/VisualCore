@@ -60,19 +60,22 @@ import VisualCoreSimulation
         }
     }()
 
-    /// Band 0 of the standard manifest, compiled once per process.
-    static let band0: Result<[ClockCurriculumEntry], ClockCurriculumError> = timedBand(0)
-    /// Band 1 of the standard manifest, compiled once per process.
-    static let band1: Result<[ClockCurriculumEntry], ClockCurriculumError> = timedBand(1)
-    /// Band 2 of the standard manifest, compiled once per process.
-    static let band2: Result<[ClockCurriculumEntry], ClockCurriculumError> = timedBand(2)
-    /// Band 3 of the standard manifest, compiled once per process.
-    static let band3: Result<[ClockCurriculumEntry], ClockCurriculumError> = timedBand(3)
-    /// Band 4 of the standard manifest, compiled once per process.
-    static let band4: Result<[ClockCurriculumEntry], ClockCurriculumError> = timedBand(4)
+    /// A band's fresh entries and rejection counts.
+    typealias BandPart = (entries: [ClockCurriculumEntry], rejections: [String: Int])
 
-    /// The shared compilation of `band`.
-    static func freshBand(_ band: Int) -> Result<[ClockCurriculumEntry], ClockCurriculumError> {
+    /// Band 0 of the standard manifest, compiled once per process.
+    static let band0: Result<BandPart, ClockCurriculumError> = timedBand(0)
+    /// Band 1 of the standard manifest, compiled once per process.
+    static let band1: Result<BandPart, ClockCurriculumError> = timedBand(1)
+    /// Band 2 of the standard manifest, compiled once per process.
+    static let band2: Result<BandPart, ClockCurriculumError> = timedBand(2)
+    /// Band 3 of the standard manifest, compiled once per process.
+    static let band3: Result<BandPart, ClockCurriculumError> = timedBand(3)
+    /// Band 4 of the standard manifest, compiled once per process.
+    static let band4: Result<BandPart, ClockCurriculumError> = timedBand(4)
+
+    /// The shared compilation of `band` (entries and rejection counts).
+    static func freshPart(_ band: Int) -> Result<BandPart, ClockCurriculumError> {
         switch band {
         case 0: band0
         case 1: band1
@@ -82,13 +85,18 @@ import VisualCoreSimulation
         }
     }
 
+    /// The shared compilation of `band` (entries only).
+    static func freshBand(_ band: Int) -> Result<[ClockCurriculumEntry], ClockCurriculumError> {
+        freshPart(band).map { $0.entries }
+    }
+
     /// Compiles `band` of the standard manifest, printing `PROBE curriculum-compile-seconds <s> band <band>`.
-    static func timedBand(_ band: Int) -> Result<[ClockCurriculumEntry], ClockCurriculumError> {
+    static func timedBand(_ band: Int) -> Result<BandPart, ClockCurriculumError> {
         let clock: ContinuousClock = ContinuousClock()
         let started: ContinuousClock.Instant = clock.now
-        let result: Result<[ClockCurriculumEntry], ClockCurriculumError>
-        do {
-            result = .success(try Compiler.compileBand(Manifest.standard, band: band))
+        let result: Result<BandPart, ClockCurriculumError>
+        do throws(ClockCurriculumError) {
+            result = .success(try Compiler.compileDetailed(Manifest.standard, band: band))
         } catch {
             result = .failure(error)
         }
@@ -336,6 +344,18 @@ import VisualCoreSimulation
             let partial: String = Curriculum(id: catalog.id, seed: catalog.seed, entries: fresh, rejections: [:]).digest
             print("PROBE curriculum-band-mismatch \(band) \(partial)")
         }
+    }
+
+    /// The stored rejection totals equal the sum of the five fresh bands' counts (T-R03G0203-016, FR-010).
+    @Test func rejectionTotalsEqualFreshCompile() throws {
+        guard Self.writePath == nil else { return }
+        let catalog: Curriculum = try Self.catalog()
+        var totals: [String: Int] = [:]
+        for band in 0..<5 {
+            let part: BandPart = try Self.freshPart(band).get()
+            for (key, value) in part.rejections { totals[key, default: 0] += value }
+        }
+        #expect(totals == catalog.rejections)
     }
 
     @Test func writeFreshCatalogWhenAsked() throws {
