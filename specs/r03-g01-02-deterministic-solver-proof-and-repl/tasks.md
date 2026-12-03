@@ -19,13 +19,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0102-001 Baseline: VisualCore and ExperiencesRound03 are unchanged since R03-G01-01's `host-core`,
+- [X] T-R03G0102-001 Baseline: VisualCore and ExperiencesRound03 are unchanged since R03-G01-01's `host-core`, — Verified 2026-12-03: no package commit since 9e640eb20 (R03-G01-01 host-core, core-27/26 exit 0); VisualCore untouched; research D1–D4 re-read
   `core-27`/`core-26` and `host-full` runs (exit 0). Confirm with `git log` that no package commit followed them; no
   baseline rerun on an unchanged commit (owner, 2026-11-14). Re-read research D1–D4.
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0102-002 (lead) Add the internal `static func spiralHolds(_ level:, spiral:, steps:) -> Bool` to
+- [X] T-R03G0102-002 (lead) Add the internal `static func spiralHolds(_ level:, spiral:, steps:) -> Bool` to — Verified 2026-12-03: internal spiralHolds sharing the per-spiral tick code with judge; R03-G01-02.host-core exit=0 (existing tests unchanged)
   `Core/HarmonicHelixField.swift`. It is true when that spiral passes its rings in order and touches no volume at
   every spin tick 0 … hold − 1, using the same per-spiral code path as `judge`, so that `judge(...).isSolved` equals
   the AND of `spiralHolds` over all spirals. Expected: the 32 existing tests still pass (`--name host-core`), and

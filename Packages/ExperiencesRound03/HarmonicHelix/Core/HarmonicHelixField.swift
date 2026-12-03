@@ -18,6 +18,7 @@
 // the first unsatisfied one; the passes, order and contact are those of that first unsatisfied tick, or of the last
 // tick when all hold. The trace hash is `StableHash.sha256Hex` of the little-endian Int64 x, y, z of every sample,
 // ticks 0 … hold − 1 outermost, then spirals in level order, then samples in index order.
+// R03-G01-02 T-R03G0102-002 adds the internal per-spiral `spiralHolds`, sharing the per-spiral tick code with `judge`.
 // Cost per tick: O(samples · (harmonics + rings + volumes)) per spiral; at the limits 3 · 511 · 28 segment tests.
 
 import Foundation
@@ -199,36 +200,65 @@ public enum HarmonicHelixField {
         var ordered: [Bool] = []
         var contact: HelixContact? = nil
         for spiral in 0..<level.spirals.count {
-            let points: [GridPoint] = samples(level, spiral: spiral, steps: steps, spinTick: spinTick)
-            var segments: [Segment3] = []
-            segments.reserveCapacity(points.count - 1)
-            for j in 0..<(points.count - 1) {
-                segments.append(segment(vector(points[j]), vector(points[j + 1])))
-            }
-            var rings: [HelixRing] = []
-            for ring in level.rings where ring.spiral == spiral { rings.append(ring) }
-            rings.sort { (a: HelixRing, b: HelixRing) -> Bool in a.order < b.order }
-            var spiralPasses: [Bool] = []
-            var allPassed: Bool = true
-            var increasing: Bool = true
-            var previousEntry: Int = -1
-            for ring in rings {
-                let entry: Int? = entrySegment(ring, segments: segments)
-                spiralPasses.append(entry != nil)
-                if let entry {
-                    if entry <= previousEntry { increasing = false }
-                    previousEntry = entry
-                } else {
-                    allPassed = false
-                }
-            }
-            passes.append(spiralPasses)
-            ordered.append(allPassed && increasing)
-            if contact == nil {
-                contact = firstContact(level, spiral: spiral, segments: segments)
-            }
+            let part: SpiralTick = spiralTick(level, spiral: spiral, steps: steps, spinTick: spinTick)
+            passes.append(part.passes)
+            ordered.append(part.inOrder)
+            if contact == nil { contact = part.contact }
         }
         return TickResult(ringPasses: passes, inOrder: ordered, contact: contact)
+    }
+
+    /// Whether `spiral` passes its rings in order and touches no volume at every spin tick 0 … hold − 1.
+    ///
+    /// A spiral's samples depend only on the dials aimed at it, and a tick is satisfied exactly when every spiral is
+    /// in order and touches nothing, so `judge(level, steps).isSolved` equals the AND of `spiralHolds` over all
+    /// spirals (R03-G01-02 clarification 1). Uses the same per-spiral code as `judge`. Range: `spiral` an index of
+    /// `level.spirals`, `steps.count` == `level.dials.count`. Cost: at most hold ticks of O(samples · (harmonics +
+    /// rings + volumes)); stops at the first unsatisfied tick.
+    static func spiralHolds(_ level: HarmonicHelixLevel, spiral: Int, steps: [Int]) -> Bool {
+        precondition(spiral >= 0 && spiral < level.spirals.count, "spiral \(spiral) out of range")
+        for tick in 0..<HarmonicHelixLevel.hold {
+            let part: SpiralTick = spiralTick(level, spiral: spiral, steps: steps, spinTick: tick)
+            if !part.inOrder || part.contact != nil { return false }
+        }
+        return true
+    }
+
+    /// One spiral's ring passes, order and first contact at one spin tick.
+    private struct SpiralTick {
+        let passes: [Bool]
+        let inOrder: Bool
+        let contact: HelixContact?
+    }
+
+    /// The ring passes, order and first contact of one spiral at one spin tick.
+    private static func spiralTick(_ level: HarmonicHelixLevel, spiral: Int, steps: [Int],
+                                   spinTick: Int) -> SpiralTick {
+        let points: [GridPoint] = samples(level, spiral: spiral, steps: steps, spinTick: spinTick)
+        var segments: [Segment3] = []
+        segments.reserveCapacity(points.count - 1)
+        for j in 0..<(points.count - 1) {
+            segments.append(segment(vector(points[j]), vector(points[j + 1])))
+        }
+        var rings: [HelixRing] = []
+        for ring in level.rings where ring.spiral == spiral { rings.append(ring) }
+        rings.sort { (a: HelixRing, b: HelixRing) -> Bool in a.order < b.order }
+        var spiralPasses: [Bool] = []
+        var allPassed: Bool = true
+        var increasing: Bool = true
+        var previousEntry: Int = -1
+        for ring in rings {
+            let entry: Int? = entrySegment(ring, segments: segments)
+            spiralPasses.append(entry != nil)
+            if let entry {
+                if entry <= previousEntry { increasing = false }
+                previousEntry = entry
+            } else {
+                allPassed = false
+            }
+        }
+        return SpiralTick(passes: spiralPasses, inOrder: allPassed && increasing,
+                          contact: firstContact(level, spiral: spiral, segments: segments))
     }
 
     /// The first segment whose distance to the ring centre is certainly below the radius, or nil.
