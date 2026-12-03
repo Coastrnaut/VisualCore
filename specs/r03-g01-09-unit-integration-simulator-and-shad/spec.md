@@ -35,6 +35,45 @@ Canonical overrides:
   - R03-G01-08 (pass 2026-12-03): the experience core, the schema 2 save, checked-state restore, kept solutions and
     watching, offline completion and the privacy audit.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Public APIs read in code: `HarmonicHelixSolver` and `HelixCurriculum.load()` (Core), `HelixLookTable.standard`
+with four tiers 0 … 3 and `HelixShading` (Scene), `HarmonicHelixLitDrawing` and `StillImageEncoder` (Experience),
+`ProcessMemory.footprint()` (VisualCoreRendering), the round-two pattern `AuroraLoomRegression*Tests` and
+`scripts/aurora_loom_regression.py`.
+
+- Q: Which frames form the golden set, at what size? → A: one level per band (hh-001, hh-021, hh-041, hh-061, hh-081)
+  at their witness targets, each at tiers 0 … 3, plus the hero frame hh-100 at its target, tier 0: 21 frames of the
+  lit GL drawing at 256 × 256, spin tick 0, the R03-G01-05 camera. The manifest (schema 1) stores each frame's key and
+  the SHA-256 of its RGBA bytes. Rejected: CPU-only descriptions (the shader itself is what regresses); every level
+  (2,100 frames, slow); a smaller size (hides rim and thin-film detail). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `HelixRegression.check(catalog:)`, returns named failures (`level <id> <part>`); the host test applies each of the 9
+  alteration kinds to an in-memory copy and expects exactly the named failure. Shader sources are pinned by the SHA-256
+  of each GLSL string in a host test, so a shader edit fails by name before any simulator run; save bytes and kept
+  solutions reuse the R03-G01-08 strict decode. Rejected: mutating files on disk (unsafe in a shared tree); golden
+  digests alone (only simulator runs would catch a shader edit). Impact: FR-003; SC-002.
+- Q: What does the integration session do and how is it pinned? → A: 12 checkpoints on one simulator host: fresh
+  prepare; tutorial step 1; a refused stale tick; a turn by touch through the input view; a set by VoiceOver
+  increment; a commit (blocked); undo; the solving commit of hh-001; save; restore into a new core and view; watch
+  start; watch to the end and stop. Each checkpoint records the core digest, the SHA-256 of a 128 × 128 lit frame and
+  the accessibility value of the status element, in `session-transcript.json` (schema 1), written only with
+  `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game only at X-R03-G01); free-form
+  random play (not reproducible). Impact: FR-007; SC-004.
+- Q: How many quality tiers does the experience core declare and what changes with a tier? → A: four (the look
+  table's tiers 0 … 3, best first); `setQualityTier` clamps to 0 … 3 and changes no digest; the drawing reads the tier
+  for its look. Rejected: one tier (the X follow-through fails when the presenter's levels differ, as in round two).
+  Impact: FR-008; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in AuroraLoomRegressionMemoryTests:
+  12 cycles of open (seed 0, hh-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close; the game's live
+  GPU object count is 0 after each warning and close; `ProcessMemory.footprint()` after each cycle stays within 16 MB
+  of cycle 1 only when the suite runs in its own process (`TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1`, set by the
+  regression command); the GPU object checks always apply. Rejected: a fixed absolute bound (simulator noise);
+  checking only GPU objects (misses CPU caches). Impact: FR-009; SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Harmonic Helix that keeps working: every one of the 100 braids stays
@@ -161,8 +200,9 @@ host part and fails on any failure.
   compare each checkpoint's core digest, frame digest and accessibility values with a pinned transcript.
 - **FR-R03G0109-008**: The experience core MUST declare the game's quality tiers (as many as the look table) and
   accept a tier change without changing its digest.
-- **FR-R03G0109-009**: 12 open-draw-warn-close cycles MUST keep footprint growth within 16 MB of cycle 1 and leave no
-  live GPU object of the game after each close and each memory warning.
+- **FR-R03G0109-009**: 12 open-draw-warn-close cycles MUST keep footprint growth within 16 MB of cycle 1 (checked when
+  the suite runs in its own process, clarification 5) and leave no live GPU object of the game after each close and
+  each memory warning.
 - **FR-R03G0109-010**: Every game target and test target MUST build and its tests pass on iOS 27.2 and 26.5 and on the
   macOS host (host-testable targets).
 - **FR-R03G0109-011**: One documented local command MUST run the host, both simulator and stills parts with one
