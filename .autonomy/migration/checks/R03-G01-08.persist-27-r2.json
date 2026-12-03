@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixCoreTests/HarmonicHelixSolutionsTests",
+    "HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests",
+    "HarmonicHelixSceneTests/HarmonicHelixSaveTests",
+    "HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixSolutionsTests HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
+  "elapsed_seconds": 19.147,
+  "exit_code": 65,
+  "finished": "2026-12-03T09:30:19+00:00",
+  "gate": "R03-G01-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-08.persist-27-r2.log",
+  "log_sha256": "27b88ee62640448175bf748b8fc99cf9287ecf194012b798db29b3a59632df7e",
+  "name": "persist-27-r2",
+  "started": "2026-12-03T09:30:00+00:00",
+  "timed_out": false
+}

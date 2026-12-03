@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/harmonic-helix/stills-persistence"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-persistence",
+  "elapsed_seconds": 0.123,
+  "exit_code": 0,
+  "finished": "2026-12-03T09:31:03+00:00",
+  "gate": "R03-G01-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-08.stills-compare.log",
+  "log_sha256": "323791271e02ddc9066614587ee5430be0a6543277b2e25957178e92a5cdad31",
+  "name": "stills-compare",
+  "started": "2026-12-03T09:31:03+00:00",
+  "timed_out": false
+}

@@ -110,12 +110,12 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0108-017 (agent D) `ExperienceTests/HarmonicHelixPersistenceStillTests.swift` per research D10: hh-061
+- [X] T-R03G0108-017 (agent D) `ExperienceTests/HarmonicHelixPersistenceStillTests.swift` per research D10: hh-061
   mid-level before save and after restore equal byte for byte; hh-041 watching last step equals the solved witness
-  frame; stills written when `VC_WRITE_STILLS` is set, SHA-256 printed.
-- [ ] T-R03G0108-018 (lead) Simulator runs of the five suites on sim-27.2 (`--name persist-27`) and sim-26.5
+  frame; stills written when `VC_WRITE_STILLS` is set, SHA-256 printed. — Verified 2026-12-03: HarmonicHelixPersistenceStillTests 2/2 on sim-27.2 (persist-27-r3) and sim-26.5 (persist-26); hh-061 before = after, hh-041 watch last = witness, differing 0 (lead fixes: watched play state, action.rule code)
+- [X] T-R03G0108-018 (lead) Simulator runs of the five suites on sim-27.2 (`--name persist-27`) and sim-26.5
   (`--name persist-26`); save digests equal the host's; stills into
-  `docs/apps/harmonic-helix/stills-persistence/<runtime>/`; `--name stills-compare` (SC-008).
+  `docs/apps/harmonic-helix/stills-persistence/<runtime>/`; `--name stills-compare` (SC-008). — Verified 2026-12-03: persist-27-r3 exit=0, persist-26 exit=0; 12 save digests equal host and both runtimes; stills-compare exit=0 worst 0/255 over 4 stills
 - [ ] T-R03G0108-019 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100. Do not update D3 from iPadOS 26.5.
 
