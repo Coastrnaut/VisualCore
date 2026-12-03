@@ -90,34 +90,34 @@ rendered first frame and solves rc-001; without the entitlement it is refused; w
   `RippleClockworkExperienceCore.schemaOneMigrationExample() -> MigrationExample?`, version 1, the fresh opening's
   R03-G02-07 progress payload in the shape `RippleClockworkSave.migrateOneToTwo` accepts; it restores through
   `migrations` to a core whose digest equals a fresh preparation's (FR-R03G0210-003; research R4). — Verified 2026-12-03: RippleClockworkScenarioTests 9/9 (141 scenarios replayed twice, committed manifest equal to a regeneration, schema-1 example restores to the fresh digest), check host-scenarios exit=0
-- [ ] T-R03G0210-008 [P] [US1] Agent H drafts `RippleClockworkPresenterTests.swift` (simulator, written first):
-  prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-right`
+- [X] T-R03G0210-008 [P] [US1] Agent H drafts `RippleClockworkPresenterTests.swift` (simulator, written first):
+  prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-left`
   "dark"; panel controls turn a dial and shift a selector (digest changes as the core's); the summary names level 1
   and the dials; tiers 0 … 3 keep the digest; teardown and a memory warning leave zero live GL objects; 12 open/close
-  cycles grow memory under 2 MiB (SC-R03G0210-003).
-- [ ] T-R03G0210-009 [P] [US1] Agent H drafts `RippleClockworkFaultTests.swift`: one test per GL-side kind of
+  cycles grow memory under 2 MiB (SC-R03G0210-003). — Verified 2026-12-03: presenter, memory and fault suites 26/26 on sim-27.2 (sim27-presenter-r2) and sim-26.5 (sim26-presenter), after implement amendment I1
+- [X] T-R03G0210-009 [P] [US1] Agent H drafts `RippleClockworkFaultTests.swift`: one test per GL-side kind of
   research R3a (context recreation, rapid pause/resume, NaN payload, end-of-level save, tier switch, rotation, motion
   reduction, screen reader focus, corrupt save, shader variant failure, memory warning, double tap during drag,
   camera clipping, two-finger release, lost surface, disk write interruption, restarted process, keyboard focus,
   long procedural scene), named by case ids (e.g. `contextRecreationF001F026`), seed 0, the digest unchanged and the
-  drawing recovered or a typed failure (FR-R03G0210-005).
-- [ ] T-R03G0210-010 [P] [US1] Agent G drafts `RippleClockworkPresenter.swift` (`ExperiencePresenter`, Core
+  drawing recovered or a typed failure (FR-R03G0210-005). — Verified 2026-12-03: presenter, memory and fault suites 26/26 on sim-27.2 (sim27-presenter-r2) and sim-26.5 (sim26-presenter), after implement amendment I1
+- [X] T-R03G0210-010 [P] [US1] Agent G drafts `RippleClockworkPresenter.swift` (`ExperiencePresenter`, Core
   `RippleClockworkExperienceCore`): setup builds `RippleClockworkLitDrawing` at the core's tier (geometry drawing on
   a program failure, no probes then), draw recompiles only when the snapshot key (level, dial steps, selectors,
   tier) changes, teardown releases GPU, `shedCaches`, `describe`, `makeControls` (panel with dial and selector
   steppers, Undo, Redo, Restart, Commit, Hint, level list, guide, Watch; `HostedUIView` of a `SingleViewHost`
   ("rc.input.host") with `RippleClockworkInputView`), `pointer`/`cancelPointers` through
-  `RippleClockworkInteraction`, `probes` = `RippleClockworkFrameProbes` (FR-R03G0210-002, 004).
-- [ ] T-R03G0210-011 [P] [US1] Agent G drafts `RippleClockworkExperience.swift`: `id`
+  `RippleClockworkInteraction`, `probes` = `RippleClockworkFrameProbes` (FR-R03G0210-002, 004). — Verified 2026-12-03: installed; builds for iOS; presenter and fault suites 26/26 on sim-27.2 and sim-26.5 (sim27-presenter-r2, sim26-presenter)
+- [X] T-R03G0210-011 [P] [US1] Agent G drafts `RippleClockworkExperience.swift`: `id`
   (`r03-g02.ripple-clockwork`), public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience` and the
   internal test `make` returning `ExperienceShell<RippleClockworkPresenter>`, as `HarmonicHelixExperience`
-  (FR-R03G0210-002).
+  (FR-R03G0210-002). — Verified 2026-12-03: installed; builds for iOS; presenter and fault suites 26/26 on sim-27.2 and sim-26.5 (sim27-presenter-r2, sim26-presenter)
 - [X] T-R03G0210-029 [US1] Lead adds `VisualCoreExperienceHost` and `VisualCoreParameters` (package
   VisualCoreRendering and VisualCore, as Helix's targets name them) to the `RippleClockworkExperience` and
   `RippleClockworkExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift`; `swift build` passes
   (analyze A1; FR-R03G0210-002). — Verified 2026-12-03: swift build of ExperiencesRound03 with both products on the two Ripple targets, check package-deps exit=0
-- [ ] T-R03G0210-012 [US1] Lead installs T-007 … T-011 (after T-029) and runs the presenter and fault tests on
-  sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`.
+- [X] T-R03G0210-012 [US1] Lead installs T-007 … T-011 (after T-029) and runs the presenter and fault tests on
+  sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-03: T-007…T-011 installed after T-029; checks sim27-presenter-r2 and sim26-presenter exit=0 (26/26 each); first sim27-presenter exit=65 fixed by amendment I1
 - [ ] T-R03G0210-013 [US1] Lead links and registers the candidate: `project.yml` (products RippleClockworkCore,
   RippleClockworkScene, RippleClockworkExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var rippleClockwork`, `candidates = [rippleClockwork]` with the schema-1 example, opening seed
@@ -227,3 +227,12 @@ polish seal the gate. The package manifests are written last, after every source
   VisualCoreExperience (corrected at the second analysis pass: it lives in VisualCoreExperience, not the host).
 - Second pass (2026-12-03): no placeholder, no stale "no new package edge" text, 29 tasks; Helix's scene tests call
   only `acceptanceRows` and `faultCases` of the forwarded names, both kept. No blockers.
+
+## Implement amendment log (2026-12-03)
+
+- I1: the second backdrop probe moved from (0.98, 0.98) `backdrop-bottom-right` to (0.02, 0.98)
+  `backdrop-bottom-left`: on the iOS 27.2 simulator the ripple sheet covers the right of rc-001's frame (a 7 × 7 grid
+  of the first frame was dark only on its left), so the bottom-right corner drew `blue`. Spec text, research R7 and
+  the contract follow; the scenario manifest was regenerated (hero and Graphics probes).
+- I2: the presenter declares `RippleClockworkFrameProbes.frameProbes` (one table in the Scene target) instead of its
+  own position table.

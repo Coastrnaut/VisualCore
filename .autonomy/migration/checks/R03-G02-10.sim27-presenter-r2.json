@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkExperienceTests/RippleClockworkPresenterTests",
+    "RippleClockworkExperienceTests/RippleClockworkPresenterMemoryTests",
+    "RippleClockworkExperienceTests/RippleClockworkFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkPresenterTests RippleClockworkExperienceTests/RippleClockworkPresenterMemoryTests RippleClockworkExperienceTests/RippleClockworkFaultTests",
+  "elapsed_seconds": 51.296,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:38:33+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.sim27-presenter-r2.log",
+  "log_sha256": "68bdf9f5da8211afb8da184d10f7c56272f5397bd93fbcac8c7f82f1cdf6ae41",
+  "name": "sim27-presenter-r2",
+  "started": "2026-12-03T23:37:42+00:00",
+  "timed_out": false
+}

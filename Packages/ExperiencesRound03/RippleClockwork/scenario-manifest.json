@@ -1102,7 +1102,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -2499,7 +2499,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -4796,7 +4796,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -6823,7 +6823,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -9036,7 +9036,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -11175,7 +11175,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -13307,7 +13307,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },
@@ -15604,7 +15604,7 @@
         "initialDigest" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
         "outcome" : "level-solved",
         "probes" : {
-          "backdrop-bottom-right" : "dark",
+          "backdrop-bottom-left" : "dark",
           "backdrop-top-left" : "dark"
         }
       },

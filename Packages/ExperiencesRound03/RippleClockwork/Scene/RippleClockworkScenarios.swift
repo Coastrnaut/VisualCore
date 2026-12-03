@@ -79,18 +79,18 @@ import VisualCoreExperience
 public enum RippleClockworkFrameProbes {
     /// The name of the top-left backdrop probe.
     public static let topLeft: String = "backdrop-top-left"
-    /// The name of the bottom-right backdrop probe.
-    public static let bottomRight: String = "backdrop-bottom-right"
+    /// The name of the bottom-left backdrop probe.
+    public static let bottomLeft: String = "backdrop-bottom-left"
     /// The colour class both probes show: `dark`.
     public static let backdropClass: String = FrameColorClass.dark.rawValue
 
     /// The probes a scenario expects: probe name → colour class (contracts/api.md). Cost: O(1).
-    public static let probes: [String: String] = [topLeft: backdropClass, bottomRight: backdropClass]
+    public static let probes: [String: String] = [topLeft: backdropClass, bottomLeft: backdropClass]
 
-    /// The probes the presenter declares: (0.02, 0.02) and (0.98, 0.98), both `dark`. Cost: O(1).
+    /// The probes the presenter declares: (0.02, 0.02) and (0.02, 0.98), both `dark`. Cost: O(1).
     public static var frameProbes: [FrameProbe] {
         [FrameProbe(name: topLeft, x: 0.02, y: 0.02, expected: backdropClass),
-         FrameProbe(name: bottomRight, x: 0.98, y: 0.98, expected: backdropClass)].compactMap { $0 }
+         FrameProbe(name: bottomLeft, x: 0.02, y: 0.98, expected: backdropClass)].compactMap { $0 }
     }
 }
 

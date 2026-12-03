@@ -101,7 +101,7 @@ GL-side kind is "turn, idle steps" in the manifest and a named test in `RippleCl
   `HostedUIView`) and the guide and level-list views of `RippleClockworkGuideViews.swift` (`RippleClockworkGuideView`,
   `RippleClockworkLevelListView`); its mirror, summary and controls follow
   Helix's presenter shape with three dials and two selectors. Probes: `backdrop-top-left` and
-  `backdrop-bottom-right`, class `dark` (the lit drawing clears to black), none on the fallback.
+  `backdrop-bottom-left`, class `dark` (the lit drawing clears to black), none on the fallback.
 
 ## R8 UI test
 

@@ -88,7 +88,7 @@ public enum RippleClockworkScenarios {
     public static func scenarios() -> [ScenarioSpec]
     public static func manifest(for id: ExperienceID) -> ScenarioManifest?
 }
-public enum RippleClockworkFrameProbes {             // backdrop-top-left, backdrop-bottom-right, "dark"
+public enum RippleClockworkFrameProbes {             // backdrop-top-left, backdrop-bottom-left, "dark"
     public static let probes: [String: String]
 }
 extension RippleClockworkExperienceCore {
