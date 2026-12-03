@@ -232,14 +232,16 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
 - **FR-R03G0104-001**: The compiler MUST be a pure function of (level, dial setting, spin tick, tier) returning a
   scene snapshot: a list of parts (kind, index, mesh, colour role) and a digest. It MUST NOT read time, randomness,
   GPU state or UIKit.
-- **FR-R03G0104-002**: Each spiral MUST become a capped round tube (clarification 1) along all of its
+- **FR-R03G0104-002**: Each spiral MUST become a capped round tube of radius 0.12 world units (clarification 1)
+  along all of its
   `HarmonicHelixField.samples` points at the setting and tick, converted at 1,024 grid units per world unit.
 - **FR-R03G0104-003**: Each ring MUST become a closed torus around its centre in the plane z = centre.z, with major
   radius equal to the ring radius (world units) and minor radius 6 % of the major radius, at least 0.02 world units
   and below the major radius (clarification 1).
 - **FR-R03G0104-004**: Each volume MUST become a closed capsule between its end points with its radius; a zero-length
   volume becomes a sphere.
-- **FR-R03G0104-005**: Each spiral MUST have a start marker (proposal: a small sphere at its first sample).
+- **FR-R03G0104-005**: Each spiral MUST have a start marker: a closed sphere of radius 0.3 world units centred on its
+  first sample.
 - **FR-R03G0104-006**: Each tier 0 … 3 MUST have a detail table (tube sides, ring segments, capsule segments) and the
   scene MUST fit that tier's "Wave mathematics" budget (vertices, draw calls, instances) as planned by the shared
   batch planner. When it does not, the compiler MUST step down to the next tier's detail and record the step, and MUST
@@ -283,7 +285,9 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
   vertices for every level (samples are never thinned; clarification 2).
 - **SC-R03G0104-003**: 100 % of meshes validate as closed with no problem.
 - **SC-R03G0104-004**: Spiral tube centre lines pass through 100 % of the sample points (within 1e-9 world units).
-- **SC-R03G0104-005**: 5 pinned scene digests are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5).
+- **SC-R03G0104-005**: 5 pinned scene digests (hh-001, hh-021, hh-041, hh-061 and hh-081 at their witness setting,
+  tick 0, tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying each witness gives one scene
+  digest per step, equal on a second compile.
 - **SC-R03G0104-006**: 5 stills per runtime drawn off screen through the GL path meet the coverage bounds (≥ 95 %
   covered, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256 (clarification 4).
 - **SC-R03G0104-007**: At least 5 invalid inputs are refused with `r3-g01.scene`; 0 changes to the play fingerprint.
@@ -297,6 +301,19 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
 - **Invalid action**: actions are refused by the rule kernel (R03-G01-01); the scene shows the unchanged state.
 - **UI**: this feature has no controls; it provides the picture that R03-G01-06 makes touchable.
 - **Limits**: at most 3 spirals × 512 samples, 6 rings, 16 volumes per level; vertex budget per tier as above.
+- **Memory**: a scene holds at most its tier's vertex budget (tier 0: 262,144 vertices). At 64 bytes per CPU vertex
+  (position, normal and texture coordinate as Double) that is at most 16 MB; the largest curriculum scene is
+  estimated at about 30 k vertices (about 2 MB). GPU copies are released on a memory warning (FR-011).
+- **Colour roles** (clarification 3, linear RGBA): spiral 0 (0.20, 0.85, 1.00, 1), spiral 1 (1.00, 0.30, 0.85, 1),
+  spiral 2 (1.00, 0.80, 0.25, 1), ring (0.95, 0.95, 0.95, 1), volume (0.60, 0.12, 0.12, 1), marker (0.95, 0.95,
+  0.95, 1); clear colour black.
+- **Accessibility**: this feature has no controls or text. Reduce Motion is honoured by the caller, which holds the
+  spin tick still (R03-G01-07); the compiler only takes the tick as input.
+- **Portability**: no new GLSL; the shared mesh program already compiles on both simulator runtimes.
+- **Originality and licensing**: every mesh comes from the level's numbers and the repository's own code; no asset,
+  font, model or third-party code is added.
+- **Paid content, privacy, no ads**: the feature adds no network, purchase, tracking or advertising code; entitlement
+  stays with the shared purchase controller.
 
 ## Counterexamples (real cases the compiler must catch)
 
