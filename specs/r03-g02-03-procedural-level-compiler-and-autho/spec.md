@@ -35,7 +35,70 @@ Canonical overrides:
 
 ## Clarifications
 
-(Filled by `/speckit-clarify`.)
+### Session 2026-12-03
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only:
+`RippleClockworkSolver.solve` searches the whole product of dial steps and ratio indices and reports the total solving
+count (`ClockWitness.solvingSettings`), not the count at the minimal move cost; `LevelManifest.levelSeed(_:)` and
+`LevelVarietyPlanner.plan(_:seeds:bands:)` exist in VisualCoreSimulation; level budgets are 1 … 50 and dial steps are
+powers of two 4 … 1,024. The prompt's input-model, camera, gesture, geometry, normal and shading choices do not arise
+in a data-only feature; they belong to R03-G02-04 and R03-G02-05.
+
+- Q: Does the app compile the catalog at launch or load a stored one? → A: A stored one.
+  - The compiler runs in the test target; its output is a JSON resource of `RippleClockworkCore`
+    (`RippleClockworkCurriculum.json`, schema 1, sorted keys, LF). The app decodes it, checks the schema and the
+    digest, and refuses a mismatch. A host test recompiles from the manifest and requires byte equality with the
+    resource, so the stored file can never drift from the compiler.
+  - **Versioned persistence:** the file carries `schema` 1; another schema is refused with `r3-g02.curriculum`.
+  - **Rejected:** compiling at launch (solver work on a phone); levels as Swift literals (slow type checking on CI,
+    memory note `ci-slow-type-check`).
+- Q: What exactly does "unique" mean, and how is it checked? → A: Exactly one solving setting at the minimal move
+  cost, over the whole product of settings.
+  - An internal, additive helper beside the solver, `RippleClockworkSolver.solveDetailed(_:start:budget:)`, returns
+    `solve`'s result plus the number of solving settings whose cost equals the minimal cost, from the same search;
+    `solve` itself is unchanged.
+  - Each level is also certified with `PuzzleValidator.certify` against `RippleClockworkPuzzle` (`.unique` within its
+    moves); every band keeps a level's setting count at or below 2,048, so this applies to all 100 levels.
+  - **Rejected:** a single solving setting overall (node radii make neighbouring steps solve, so almost every
+    candidate would be refused); `LevelPipeline.generate` as the driver (one fixed rules value cannot describe levels
+    with different gears). Seeds come from `LevelManifest.levelSeed`.
+- Q: Which levels are authored, and where do they sit? → A: 10 authored levels, the first 2 of each band.
+  - Ideas: band 1 `oneDial`, `nodeOrder`; band 2 `twoDials`, `volume`; band 3 `ratio`, `practice`; band 4
+    `threeDials`, `practice`; band 5 `twoRatios`, `practice`. A `practice` level repeats its band's idea with a harder
+    start.
+  - An authored level is a fixed recipe: gears, dials, selectors, the target and start settings, the ticks and radii
+    of its nodes (centres derived exactly from the target's path at those ticks) and its volume placements. Authored
+    levels pass every check; a failing one refuses the whole compilation.
+  - **Rejected:** all authored levels in band 1 (band 1 has one dial and no selector, so later ideas cannot be taught
+    there).
+- Q: What are the band shapes? → A: (moves are the minimal move range of generated levels; budget = minimal moves +
+  slack)
+
+  | Band | Gears | Dials (steps) | Selectors (ratios each) | Nodes | Volumes | Moves | Slack |
+  |---|---|---|---|---|---|---|---|
+  | 1 | 2 | 1 (16) | 0 | 1–2 | 0 | 2–6 | 4 |
+  | 2 | 2–3 | 2 (8 or 16) | 0 | 2 | 0–1 | 3–10 | 3 |
+  | 3 | 3 | 2 (8 or 16) | 1 (3) | 2–3 | 1–2 | 4–12 | 3 |
+  | 4 | 3–4 | 3 (8) | 1 (2) | 2–3 | 1–3 | 6–13 | 2 |
+  | 5 | 4 | 3 (8) | 2 (2) | 3–4 | 2–4 | 8–14 | 2 |
+
+  - Setting counts are at most 16, 256, 768, 1,024 and 2,048; the most a level can cost is 8, 16, 18, 13 and 14
+    moves, so every move range is reachable.
+  - Feature use: `nodeOrder` with 2 or more nodes; `twoDials` with 2 or more dials; `volume` with a volume; `ratio`
+    with a selector; `threeDials` with 3 dials; `twoRatios` with 2 selectors. `oneDial` is used by every level.
+  - **Rejected:** dials of 32 or more steps (moves above the budgets and setting counts that slow the tests).
+- Q: How are levels ordered, and what does the digest cover? → A: In each band the 2 authored levels come first in
+  their written order, then the 18 generated levels sorted by minimal moves, then fingerprint. Level ids are
+  `rc-001` … `rc-100`.
+  - The digest is the SHA-256 hex of `"<catalog id>\n"` followed by one line per level:
+    `<fingerprint> <moves> <dial steps joined by ","> <ratio indices joined by "," or "-">\n`.
+  - The geometry key of a level is the fingerprint of the level with its id set to `rc-key`, every dial start set to
+    0 and every selector start set to index 0.
+  - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
+    replaced by a partial catalog, and the app only ever loads the verified resource.
+  - **D3 resource caps:** the resource stays under 1 MB (measured in planning) and is decoded once.
+  - **Test time:** the byte-for-byte recompile runs one band per test case (5 cases), each measured under 30 s on the
+    host; the full compile time is measured, not asserted on CI.
 
 ## Product meaning
 
@@ -171,8 +234,8 @@ the rejection counts.
 - **FR-R03G0203-002**: Compilation MUST be a pure, deterministic function of the manifest (id, seed, bands) and the
   authored levels, with no clock, no system random source and no file input.
 - **FR-R03G0203-003**: Each band MUST state its shape: gear count, dial count and steps, ratio selectors and their
-  list lengths, node count, volume count, move range and level budget slack. The bands grow from one dial to several
-  dials, then ratio selectors, more nodes and more volumes (proposal; the table is fixed by `/speckit-clarify`).
+  list lengths, node count, volume count, move range and level budget slack. The bands grow from one dial to two, a
+  first volume, a ratio selector, three dials and two selectors (clarification 4).
 - **FR-R03G0203-004**: A generated level MUST be built from a hidden target setting: nodes are placed on the traced
   path of the target at chosen ticks, and volumes are placed where the target's path does not touch them. The start
   setting is drawn at a cost in the band's move range.
@@ -180,16 +243,18 @@ the rejection counts.
   its work budget, with moves in the band's move range and at most the level's budget, a contrast, and a stored
   witness that `RippleClockworkReplay.verify` accepts.
 - **FR-R03G0203-006**: Every catalog level MUST have a unique minimal answer: exactly one solving setting at the minimal
-  move count, counted from the same whole-product search by an additive internal helper beside the solver.
+  move count, counted from the same whole-product search by an additive internal helper beside the solver, and
+  certified by `PuzzleValidator` (clarification 2).
 - **FR-R03G0203-007**: No two catalog levels MAY share a fingerprint or a geometry key (the level without its id and
   start settings).
 - **FR-R03G0203-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
-  tag and a note of at most 80 characters. No level MAY use a feature before the level that introduces it.
+  tag and a note of at most 80 characters. No level MAY use a feature before the level that introduces it; feature use
+  is defined in clarification 4.
 - **FR-R03G0203-009**: Each band MUST bound its attempts (at most 10,000 per level). A band that cannot be filled MUST
   fail with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G0203-010**: The catalog MUST have a digest over its catalog id and one line per level (fingerprint, minimal
-  moves, target settings), pinned in tests. The catalog is stored as a versioned JSON resource that a host test
-  recompiles byte for byte; the app loads only a resource whose schema and digest check.
+  moves, target settings; clarification 5), pinned in tests. The catalog is stored as a JSON resource (schema 1) that a
+  host test recompiles byte for byte; the app loads only a resource whose schema and digest check (clarification 1).
 - **FR-R03G0203-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` (a palette and
   value ranges) so the renderer can vary its look without changing the rules.
 - **FR-R03G0203-012**: Invalid manifests and authored levels MUST be refused with a typed error (`r3-g02.curriculum`)
@@ -201,9 +266,10 @@ the rejection counts.
 - **Manifest:** `id` (lowercase slug), `seed` (UInt64), `bands` (5 entries).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), `gears`, `dials` (count and steps),
   `selectors` (count and list length), `nodes`, `volumes`, `moves` (a range within 1 … 30), `slack` (0 … 10 moves); the
-  values come from the band table of `/speckit-clarify`.
+  values are the table of clarification 4.
 - **Authored level:** a fixed recipe (gears, dials, selectors, target and start settings, node ticks and radii,
-  volume placements), an `idea` tag and a `note`.
+  volume placements), an `idea` tag (`oneDial`, `nodeOrder`, `twoDials`, `volume`, `ratio`, `threeDials`,
+  `twoRatios`, `practice`) and a `note`.
 - **Catalog entry:** index, band, level, witness (target, moves, solving count), contrast, idea tag (authored levels)
   and variety.
 
@@ -233,8 +299,9 @@ Impossible states, each refused or never produced:
 
 - **SC-R03G0203-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
-- **SC-R03G0203-002**: 100% of levels have exactly one minimal answer, confirmed by the solver's minimal count and by
-  an independent brute force with the public judge on every level small enough for the short-test rule.
+- **SC-R03G0203-002**: 100% of levels have exactly one minimal answer, confirmed by the solver's minimal count, by
+  `PuzzleValidator.certify` on every level, and by an independent brute force with the public judge on the levels of
+  bands 1 and 2 (at most 256 settings each, within the short-test rule).
 - **SC-R03G0203-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels.
 - **SC-R03G0203-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
@@ -294,6 +361,6 @@ format beside R03-F07's pipeline records.
 ## Assumptions
 
 - 100 levels (not 96) are chosen; the contract allows either.
-- The catalog is compiled in the test target and stored as a verified JSON resource, following R03-G01-03.
+- The catalog is compiled in the test target and stored as a verified JSON resource (clarification 1).
 - Teaching notes are short English strings; localization follows the app's shared string handling in a later feature.
 - Witness storage reuses R03-F07's `LevelWitness` shape where it fits.
