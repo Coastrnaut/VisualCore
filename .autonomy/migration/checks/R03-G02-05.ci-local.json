@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03",
+  "elapsed_seconds": 281.851,
+  "exit_code": 0,
+  "finished": "2026-12-03T15:24:48+00:00",
+  "gate": "R03-G02-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-05.ci-local.log",
+  "log_sha256": "5dc23c7bc351d1a1c554625a644a175849ac7763f58d4b7dcec1e7a7bef171cd",
+  "name": "ci-local",
+  "started": "2026-12-03T15:20:06+00:00",
+  "timed_out": false
+}

@@ -65,9 +65,9 @@
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LightingParityTests.swift`: a 64 × 64 grid (normal
   angle π/2 · x/63, view angle π/2 · y/63) through `FullScreenShaderScene` equals `LitShading` within 2/255, 0 leaked
   objects, prints `PROBE lighting-parity <maxError>`. Runs `--name vc-lighting-27` and `--name vc-lighting-26`. — Verified 2026-12-03: vc-lighting-27 and vc-lighting-26 exit 0 (PROBE lighting-parity 0; ShaderBundleTests list vc/lighting.glsl)
-- [ ] T-R03G0205-007 (lead) Public API baseline (`check_public_api.py --update`), VisualCore and VisualCoreRendering
+- [X] T-R03G0205-007 (lead) Public API baseline (`check_public_api.py --update`), VisualCore and VisualCoreRendering
   README entries, `check_documented_api.py --sources Packages/ExperiencesRound03/RippleClockwork` after B–E install;
-  `--name visualcore-tests` (whole VisualCore suite).
+  `--name visualcore-tests` (whole VisualCore suite). — Verified 2026-12-03: check_public_api.py --update (+29) then PASS; check_documented_api.py --sources RippleClockwork PASS; VisualCore and VisualCoreRendering README sections; visualcore-tests exit 0
 - [X] T-R03G0205-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `RippleClockworkScene` (and its tests);
   VisualCoreEffects (iOS only) to `RippleClockworkExperience` and its tests. Expected: `swift build --build-tests`. — Verified 2026-12-03: Package.swift dump-package ok; host-look-pin and look-27 builds exit 0
@@ -159,10 +159,10 @@
 
 - [ ] T-R03G0205-024 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0205-025 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0205-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
-- [ ] T-R03G0205-027 Docs: README R03-G02 row, `docs/automatedtesting.md` (shared lighting parity, a CPU-built
-  animated sheet), then `--name docs`.
+- [X] T-R03G0205-025 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (swift test --package-path Packages/ExperiencesRound03, every suite passed)
+- [X] T-R03G0205-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-03: reference-1 and reference-2 exit 0 (two chunks)
+- [X] T-R03G0205-027 Docs: README R03-G02 row, `docs/automatedtesting.md` (shared lighting parity, a CPU-built
+  animated sheet), then `--name docs`. — Verified 2026-12-03: README R03-G02 row and docs/automatedtesting.md lesson; docs exit 0; validate_autocreator PASS
 - [ ] T-R03G0205-028 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0205-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record and push.
