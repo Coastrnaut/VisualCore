@@ -169,6 +169,23 @@ public struct HarmonicHelixPlay: Sendable {
                                         status: .playing)
     }
 
+    /// R03-G01-08 (research D2): a play at a stored `state` after re-checking it against `level`, or nil when the
+    /// state could not come from the rules: the level fingerprint differs; the steps count is not the dial count or a
+    /// step is outside 0 … steps − 1; the moves spent are outside 0 … budget; the last tick is negative; or the status
+    /// is neither `playing` nor exactly the status a commit of those steps and moves gives. The undo and redo stacks
+    /// start empty (the save keeps the state only), so the first undo is refused as nothing to undo, and an action
+    /// with a tick below the stored last tick is refused as stale. Deterministic; cost O(dials) plus one judgement.
+    public init?(level: HarmonicHelixLevel, restoring state: HarmonicHelixState) {
+        guard state.levelFingerprint == level.fingerprint, state.steps.count == level.dials.count,
+              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return nil }
+        for (index, dial) in level.dials.enumerated() {
+            if state.steps[index] < 0 || state.steps[index] >= dial.steps { return nil }
+        }
+        self.level = level
+        self.state = state
+        if state.status != .playing && state.status != committedStatus() { return nil }
+    }
+
     /// Applies `action` and returns the new state, or refuses it without any change (see the file header for the
     /// validation order and the rules).
     public mutating func apply(_ action: HarmonicHelixAction) -> Result<HarmonicHelixState, ActionRejected> {

@@ -26,12 +26,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0108-001 Baseline: VisualCore and VisualCoreRendering unchanged since the R03-G01-07 record (git diff
+- [X] T-R03G0108-001 Baseline: VisualCore and VisualCoreRendering unchanged since the R03-G01-07 record (git diff
   empty); ExperiencesRound03 at R03-G01-07's recorded tests (ci-local-r2 exit 0). Do not rerun on an unchanged commit.
-  Re-read research §0.
-- [ ] T-R03G0108-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add `VisualCorePersistence` and
+  Re-read research §0. — Verified 2026-12-03: git diff 07829b82f..HEAD of Packages/VisualCore and Packages/VisualCoreRendering empty; R03-G01-07 ci-local-r2 exit 0 reused (unchanged commit)
+- [X] T-R03G0108-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add `VisualCorePersistence` and
   `VisualCoreDiagnostics` products to `HarmonicHelixScene` and its test target if `MigrationChain` and `DigestBuilder`
-  are not reachable through `VisualCoreExperience`. Expected: `swift build --build-tests` (`--name host-build`).
+  are not reachable through `VisualCoreExperience`. Expected: `swift build --build-tests` (`--name host-build`). — Verified 2026-12-03: VisualCorePersistence and VisualCoreDiagnostics added to HarmonicHelixScene and its tests (MigrationChain not re-exported); host-build exit=0
 
 ## Phase 2: Foundational
 

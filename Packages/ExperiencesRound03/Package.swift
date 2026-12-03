@@ -48,7 +48,10 @@ let package = Package(
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                // R03-G01-07: the shared clue shapes and the accessibility choice.
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G01-08: the migration chain and the digest of the experience core.
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
                 path: "HarmonicHelix/Scene"),
         .testTarget(name: "HarmonicHelixSceneTests",
                     dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",
@@ -57,7 +60,9 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCorePersistence", package: visualCore),
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
                     path: "HarmonicHelix/SceneTests",
                     // R03-G01-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),
