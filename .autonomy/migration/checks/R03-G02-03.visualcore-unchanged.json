@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "004637006~1",
+    "--",
+    "Packages/VisualCore/Sources",
+    "Packages/VisualCore/Package.swift",
+    "docs/api"
+  ],
+  "command": "git diff --exit-code --stat '004637006~1' -- Packages/VisualCore/Sources Packages/VisualCore/Package.swift docs/api",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-03T13:49:07+00:00",
+  "gate": "R03-G02-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-03.visualcore-unchanged.log",
+  "log_sha256": "d5428095f370c2111a7fa6fc4c49cd3d9a1661caecb34be5f3031c25302134b6",
+  "name": "visualcore-unchanged",
+  "started": "2026-12-03T13:49:07+00:00",
+  "timed_out": false
+}

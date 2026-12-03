@@ -80,6 +80,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   the resource is regenerated only by the test. Uniqueness is checked per spiral on every level and by a full brute
   force only up to 4,096 settings; a 65,536-setting brute force and a second full compile made the first suite take
   239 s, the trimmed one about 60 s.
+- **A curriculum resource can be checked one band at a time** (R03-G02-03, 2026-12-03). Ripple Clockwork's compiler
+  derives every level's seed from its global index, so one band compiles on its own. Its curriculum test compiles
+  each band once per process (5 parametrized cases) and compares that band's encoding with the stored resource, and
+  only `VC_WRITE_CURRICULUM=<path>` runs the full compile. Uniqueness is the solver's minimal-cost count on all 100
+  levels; the brute force with the public judge and `PuzzleValidator.certify` run only on the 24 levels with at most
+  256 settings, because one judge with volumes costs about 27 ms in a debug build. The suite takes about 27 s alone.
 - **GL stills are checked against a CPU coverage reference** (R03-G01-04, 2026-12-03). A still test draws a compiled
   scene offscreen, reads it back and compares the lit pixels with a CPU projection of the same parts: every projected
   pixel must be lit within a 1-pixel neighbourhood and no lit pixel may lie outside the dilated projection (a strict
