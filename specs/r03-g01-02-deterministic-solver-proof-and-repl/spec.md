@@ -242,7 +242,8 @@ Impossible states, each refused or never produced:
 ## Success Criteria *(mandatory)*
 
 - **SC-R03G0102-001**: For every R03-G01-01 fixture level with at most 65,536 level settings, and at least 20
-  small fixed levels, every witness replays to `solved`. Its move count equals a brute force over all settings, in 100% of cases.
+  small fixed levels, every witness replays to `solved`. Its move count equals a brute force over all settings, in
+  100% of cases.
 - **SC-R03G0102-002**: The solving-setting counts equal the brute force in 100% of the small levels.
 - **SC-R03G0102-003**: The budget is honoured:
   - 1 over-budget level gives `undecided`, with work equal to the counted judgements;
@@ -250,7 +251,9 @@ Impossible states, each refused or never produced:
   - 1 unsolvable level gives `unsolvable`.
 - **SC-R03G0102-004**: Contrast turns:
   - every reported contrasting turn gives exactly its block reason on commit, in 100% of cases;
-  - 1 level with no contrast reports `noContrast`.
+  - a solved witness always has a contrast: the ±1 turn of a changed dial back toward the start is one move closer,
+    so by minimality it does not solve. The no-contrast path (`noContrast`) is therefore proven on 1 level where
+    every setting solves, through the internal contrast search (implementation finding, 2026-12-03).
 - **SC-R03G0102-005**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms. 1
   changed action changes it.
 - **SC-R03G0102-006**: `PuzzleValidator.certify` agrees with the solver (valid, with shortest equal to moves) on at

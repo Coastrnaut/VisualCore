@@ -33,7 +33,7 @@
 
 ## Phase 3: User Stories 1, 2 and 3 — minimal witness, bounded search, contrast (P1) 🎯
 
-- [ ] T-R03G0102-003 [P] [US1] [US2] [US3] Write tests first in `Tests/HarmonicHelixSolverTests.swift` (agent A,
+- [X] T-R03G0102-003 [P] [US1] [US2] [US3] Write tests first in `Tests/HarmonicHelixSolverTests.swift` (agent A, — Verified 2026-12-03: HarmonicHelixSolverTests: 8 fixtures + 24 seeded levels equal the brute force (target, moves, solving count), judge == AND spiralHolds, exact budget cuts, unsolvable, trivial, contrast rule and reason, 6 refusals, certify on 6 levels; R03-G01-02.host-core-r4 exit=0 (52 tests)
   Swift Testing):
   - **Brute force (SC-001, 002).** For every R03-G01-01 fixture level that is small enough (product of steps ≤
     65,536), and at least 20 small levels from the fixed seed (1–3 spirals, 1–4 dials of 4–16 steps), an in-test
@@ -46,13 +46,14 @@
     before the cut; the same level with an ample budget gives `solved`; one unsolvable level gives `unsolvable`; a
     start that already solves gives `trivial`.
   - **Contrast (SC-004).** Every contrast is the first candidate in dial order (+1, then −1) whose full judgement
-    does not solve; its `reason` equals the block the play reports on commit. One level where every ±1 neighbour
-    solves reports `noContrast == true` and `contrast == nil`.
+    does not solve; its `reason` equals the block the play reports on commit. Every solved witness has a contrast
+    (minimality argument, spec SC-004); the internal contrast search on a level where every setting solves gives
+    nil, which `solve` reports as `noContrast` (that level itself is `trivial`).
   - **Refusals (SC-007).** At least 4 with reason code `r3-g01.solver`: budget 0, budget −1, budget
     100,000,001, start of the wrong length, start value equal to steps.
   - **Certify (SC-006).** For at least 5 small levels, `PuzzleValidator.certify` on the witness gives `valid` with
     shortest equal to `moves`.
-- [ ] T-R03G0102-004 [US1] [US2] [US3] Write `Core/HarmonicHelixSolver.swift` (agent A) following the contract:
+- [X] T-R03G0102-004 [US1] [US2] [US3] Write `Core/HarmonicHelixSolver.swift` (agent A) following the contract: — Verified 2026-12-03: HarmonicHelixSolver.swift per contract (work = judged spiral settings; re-check and contrast not counted); host-core-r4 exit=0
   "The budget must be 1 … `maxBudget`"; per-spiral search in spiral, dial and lexicographic order; "a product of
   steps greater than the remaining budget gives `undecided`"; `solvingSettings` "saturates at 1 << 62"; `///` on
   every public declaration. Evidence: `--name host-core-r2 -- swift test --package-path Packages/ExperiencesRound03
@@ -60,19 +61,19 @@
 
 ## Phase 4: User Story 4 — replay digest and checker (P2)
 
-- [ ] T-R03G0102-005 [P] [US4] Write tests first in `Tests/HarmonicHelixReplayTests.swift` (agent B):
+- [X] T-R03G0102-005 [P] [US4] Write tests first in `Tests/HarmonicHelixReplayTests.swift` (agent B): — Verified 2026-12-03: HarmonicHelixReplayTests: 20-action script (7 refused, 2 undos), digest pinned after host-core-r2/r3 agreed (72b1466e…), recomputation equal, one changed action changes it, verify cases; host-core-r4 exit=0
   - **Pinned digest (SC-005).** A fixed 20-action list on a fixture level, including at least 3 rejected actions
     and an undo, gives a pinned digest (placeholder "RECORD" until two host runs agree). An in-test recomputation
     with `StableHash` over the listed fingerprints equals it. Changing one action changes the digest.
   - **Verify (FR-008).** Each solver witness of the fixture levels verifies true. A witness with one turn removed
     verifies false. A witness whose `moves` exceeds the level's move budget verifies false.
   - **Actions.** `actions(for:)` gives the turns at ticks 0, 1, 2, … followed by one commit.
-- [ ] T-R03G0102-006 [US4] Write `Core/HarmonicHelixReplay.swift` (agent B): lines of 64 hex characters plus LF,
+- [X] T-R03G0102-006 [US4] Write `Core/HarmonicHelixReplay.swift` (agent B): lines of 64 hex characters plus LF, — Verified 2026-12-03: HarmonicHelixReplay.swift (digest, verify, actions); host-core-r4 exit=0
   initial fingerprint first, rejected actions included. Evidence: `--name host-core-r3`.
 
 ## Phase 5: User Story 5 — shared pipeline (P2)
 
-- [ ] T-R03G0102-007 [US5] Confirm the witness maps to the R03-F07 shape (solution moves and shortest length) in the
+- [X] T-R03G0102-007 [US5] Confirm the witness maps to the R03-F07 shape (solution moves and shortest length) in the — Verified 2026-12-03: certifyAgreesWithTheWitness maps the witness to PuzzleLevel (solution turns, shortest == moves) on 6 levels; host-core-r4 exit=0
   certify test of T-R03G0102-003 (FR-010). Covered by `host-core-r3`.
 
 ## Phase 6: Platforms, CI, regression and close
