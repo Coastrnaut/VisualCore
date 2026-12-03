@@ -138,5 +138,10 @@ dependencies, `ClockSceneSnapshot`, `ClockSceneFraming`, `RippleClockworkSceneCo
    refused as `.sheet` (tasks.md), not `.range` (data-model.md), through an internal seam that takes the reach.
 4. **Counters.** The lit drawing counts `partBuilds` and `sheetBuilds`; `rendererBuilds` is their sum, which the tests
    read.
-5. **Look digest** pinned after two agreeing host runs: `2602c3c7afc5688a6b8c05c9dc68d82b002127864d34a3c5d520dd1a02808153`.
+5. **Look digest** pinned after two agreeing host runs: `2602c3c7afc5688a6b8c05c9dc68d82b002127864d34a3c5d520dd1a02808153`;
+   after converge round 1 the encoding gained a constants line (part and node caps, sheet spectrum ends) and the digest
+   is `9322dbc87b2bb60e22634c48af293593173c73fa7c47115227d651a84a75c65e`.
+6. **Converge round 1.** The pass-through graph is shared (`EffectGraphDescription.passThrough` in
+   VisualCoreEffectsGraph); `ClockLookTable.governor(level:budget:)` gives the shared `FrameTimeGovernor` with one level
+   per tier; the shaders read the cap and the sheet colours from the scene target instead of keeping copies.
 

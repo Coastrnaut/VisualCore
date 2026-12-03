@@ -16,6 +16,14 @@ public struct EffectGraphDescription: Codable, Equatable, Sendable {
     public init(version: Int = EffectGraphDescription.currentVersion, passes: [EffectPassDescription], output: String) {
         self.version = version; self.passes = passes; self.output = output
     }
+
+    /// The pass-through graph: one `copy` pass "copy" from `effectSceneSource` to "out", the graph output
+    /// (R03-G02-05 T-R03G0205-030). An `EffectScene` holds it while its effects are bypassed (a quality tier without
+    /// glow), so un-bypassing never runs an invalid graph. Valid at every size within the default quota.
+    /// Cost: O(1). Deterministic.
+    public static let passThrough: EffectGraphDescription = EffectGraphDescription(
+        passes: [EffectPassDescription(id: "copy", type: "copy", inputs: ["input": effectSceneSource], output: "out")],
+        output: "out")
 }
 
 /// One pass in an effect graph: a built-in type, its input bindings, output name, scale and parameters.

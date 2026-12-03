@@ -39,6 +39,7 @@ import Testing
 import VisualCoreMath
 import VisualCoreScenes
 import VisualCoreShaderSource
+import VisualCoreDiagnostics
 import VisualCoreEffectsGraph
 import RippleClockworkCore
 @testable import RippleClockworkScene
@@ -52,7 +53,7 @@ import RippleClockworkCore
     /// The look reason code of every refusal.
     static let reasonCode: String = "r3-g02.look"
     /// The pinned digest of `ClockLookTable.standard` (T-R03G0205-021 pins it after two agreeing host runs).
-    static let pinnedLookDigest: String = "2602c3c7afc5688a6b8c05c9dc68d82b002127864d34a3c5d520dd1a02808153"
+    static let pinnedLookDigest: String = "9322dbc87b2bb60e22634c48af293593173c73fa7c47115227d651a84a75c65e"
     /// Grid cells per axis of the twin sweep.
     static let gridSize: Int = 32
     /// Every part class.
@@ -818,4 +819,26 @@ import RippleClockworkCore
         let lookTier: LookError? = Self.lookRefusal(tier: 4)
         #expect(lookTier == .tier(4), "ClockLook tier 4 is refused")
     }
+
+    // MARK: - T-R03G0205-031
+
+    @Test func governorLevelsAreTableTiers() throws {
+        let table: ClockLookTable = ClockLookTable.standard
+        var governor: FrameTimeGovernor = try table.governor()
+        #expect(governor.levelCount == table.tiers.count)
+        var changedAt: [Int] = []
+        for frame in 1 ... 40 {
+            let before: Int = governor.level
+            let after: Int = governor.step(delta: 0.02)
+            if after != before { changedAt.append(frame) }
+            #expect((try? table.tier(after)) != nil, "level \(after) is a tier")
+        }
+        #expect(changedAt == [30])
+        #expect(governor.level == 1)
+        var slow: FrameTimeGovernor = try table.governor(level: 3)
+        for _ in 0 ..< 200 { slow.step(delta: 0.02) }
+        #expect(slow.level == 3)
+        #expect(throws: FrameTimeGovernorError.level(4)) { _ = try table.governor(level: 4) }
+    }
+
 }

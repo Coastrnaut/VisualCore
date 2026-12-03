@@ -591,6 +591,7 @@ VisualCoreEffectsGraph | let | public static let currentVersion
 VisualCoreEffectsGraph | let | public static let defaultQuota
 VisualCoreEffectsGraph | let | public static let maxDelta
 VisualCoreEffectsGraph | let | public static let maxPasses
+VisualCoreEffectsGraph | let | public static let passThrough: EffectGraphDescription
 VisualCoreEffectsGraph | let | public static let version
 VisualCoreEffectsGraph | struct | public struct EffectGraphDescription: Codable, Equatable, Sendable
 VisualCoreEffectsGraph | struct | public struct EffectPassDescription: Codable, Equatable, Sendable

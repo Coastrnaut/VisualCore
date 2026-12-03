@@ -73,14 +73,15 @@ enum RippleClockworkShaders {
 
     // MARK: Constants
 
-    /// The luminance cap of rings, volumes and the ripple sheet (research D1).
-    static let luminanceCap: Double = 0.25
+    /// The luminance cap of rings, volumes and the ripple sheet: the scene's `ClockLook.partLuminanceCap` (one owner,
+    /// T-R03G0205-033).
+    static var luminanceCap: Double { ClockLook.partLuminanceCap }
 
-    /// The linear colour of the ripple sheet's trough (s = −1): deep blue (data-model.md §ClockShading).
-    static let sheetDeep: SIMD3<Double> = SIMD3<Double>(0.02, 0.05, 0.35)
+    /// The linear colour of the ripple sheet's trough (s = −1): the twin's `ClockShading.sheetLow`.
+    static var sheetDeep: SIMD3<Double> { ClockShading.sheetLow }
 
-    /// The linear colour of the ripple sheet's crest (s = 1): violet (data-model.md §ClockShading).
-    static let sheetViolet: SIMD3<Double> = SIMD3<Double>(0.30, 0.08, 0.45)
+    /// The linear colour of the ripple sheet's crest (s = 1): the twin's `ClockShading.sheetHigh`.
+    static var sheetViolet: SIMD3<Double> { ClockShading.sheetHigh }
 
     /// The draw order of the part classes (T-R03G0205-017): matte, sheet, path, nodes, rings, particle.
     static let classOrder: [ClockPartClass] = [.matte, .sheet, .path, .node, .ring, .particle]

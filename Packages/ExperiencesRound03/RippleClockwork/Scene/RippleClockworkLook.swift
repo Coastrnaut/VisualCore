@@ -11,6 +11,7 @@
 // The first failure throws; a non-finite value is reported as `.range(field:value:)` with the value found. Nothing
 // here reads time, randomness, GPU state or UIKit.
 import Foundation
+import VisualCoreDiagnostics
 import VisualCoreEffectsGraph
 import VisualCoreMath
 import VisualCoreShaderSource
@@ -276,8 +277,22 @@ public struct ClockLookTable: Sendable, Equatable {
         return tiers[tier].glowGraph(reduceFlashing: reduceFlashing)
     }
 
-    /// The canonical encoding: "rc-look 1\n", then one line per tier in order with the fields in declaration order
-    /// separated by single spaces and ended by LF.
+    /// The shared frame-time governor that picks this table's tier (FR-R03G0205-008, T-R03G0205-031): a
+    /// `FrameTimeGovernor` with one level per tier, so a governor level is a tier for ``tier(_:)``.
+    ///
+    /// - Parameters:
+    ///   - level: the starting tier, 0 … tier count − 1 (0 is the richest).
+    ///   - budget: the frame budget in seconds, finite and > 0 (default 1/60).
+    /// - Throws: `FrameTimeGovernorError` for a level outside the table or an invalid budget.
+    /// Cost: O(1). Deterministic; not persisted.
+    public func governor(level: Int = 0, budget: Double = 1.0 / 60.0) throws(FrameTimeGovernorError)
+        -> FrameTimeGovernor {
+        try FrameTimeGovernor(level: level, levelCount: tiers.count, budget: budget)
+    }
+
+    /// The canonical encoding: "rc-look 1\n", the constants line (the part and node luminance caps and the sheet
+    /// spectrum ends), then one line per tier in order with the fields in declaration order separated by single spaces
+    /// and ended by LF.
     ///
     /// A line holds tier, the light (keyLight x y z, keyIntensity, ambientSky r g b, ambientGround r g b,
     /// specularPower, specularIntensity), rimPower, rimIntensity, pathCore, particleCore, nodeCore, iridescence (1 or
@@ -286,6 +301,7 @@ public struct ClockLookTable: Sendable, Equatable {
     /// Cost: O(size). Deterministic: identical bytes on every platform.
     public func encoded() -> Data {
         var text: String = Self.encodingHeader
+        text += Self.constantsLine()
         for look in tiers {
             text += Self.line(look)
         }
@@ -299,6 +315,17 @@ public struct ClockLookTable: Sendable, Equatable {
     }
 
     // MARK: Canonical encoding
+
+    /// The canonical line of the look constants shared by every tier (T-R03G0205-032): "constants", the part and node
+    /// luminance caps, then the sheet spectrum's low and high linear colours, LF-terminated.
+    private static func constantsLine() -> String {
+        var fields: [String] = ["constants"]
+        fields += [ClockLook.partLuminanceCap, ClockLook.nodeLuminanceCap].map(number)
+        let low: SIMD3<Double> = ClockShading.sheetLow
+        let high: SIMD3<Double> = ClockShading.sheetHigh
+        fields += [low.x, low.y, low.z, high.x, high.y, high.z].map(number)
+        return fields.joined(separator: " ") + "\n"
+    }
 
     /// The canonical line of one look, LF-terminated.
     private static func line(_ look: ClockLook) -> String {
@@ -335,7 +362,7 @@ public struct ClockLookTable: Sendable, Equatable {
     static let standardPathCore: Double = 0.4
     /// The standard emissive core of the particle: 0.8 (linear peak 1.0, ≥ 0.9; the whole sphere stays white-hot).
     static let standardParticleCore: Double = 0.8
-    /// The standard emissive core of nodes: 0.25 (linear peak held at the node cap 0.65; every lit node fragment
+    /// The standard emissive core of nodes: 0.25 (peak held at the node cap 0.37; every lit node fragment
     /// stays above the ring cap 0.25).
     static let standardNodeCore: Double = 0.25
 
@@ -370,7 +397,7 @@ public enum ClockPartClass: Int, Sendable, CaseIterable {
     case path = 0
     /// The particle: lit, with rim emission and the particle core (it glows brightest).
     case particle = 1
-    /// Target nodes: lit, with rim emission and the weaker node core, capped at luminance 0.65 (they glow softly).
+    /// Target nodes: lit, with rim emission and the weaker node core, capped at luminance 0.37 (they glow softly).
     case node = 2
     /// Gear rings: lit, with optional thin-film iridescence, capped at luminance 0.25.
     case ring = 3

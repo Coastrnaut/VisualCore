@@ -438,12 +438,9 @@ public final class RippleClockworkLitDrawing: RenderScene {
 /// glow (T-R03G0205-017; contracts/look.md). The presenter that drives it arrives with a later feature.
 @MainActor
 public enum RippleClockworkPresentation {
-    /// The graph an `EffectScene` holds while its effects are bypassed (a tier without glow): one `copy` pass from
-    /// "scene" to "out". It is valid, so un-bypassing never runs an invalid graph; it is never run while bypassed.
-    public static let passThroughGraph: EffectGraphDescription = EffectGraphDescription(
-        passes: [EffectPassDescription(id: "copy", type: "copy", inputs: ["input": effectSceneSource],
-                                       output: "out")],
-        output: "out")
+    /// The graph an `EffectScene` holds while its effects are bypassed (a tier without glow): the shared
+    /// `EffectGraphDescription.passThrough` (one `copy` pass from "scene" to "out", T-R03G0205-030).
+    public static let passThroughGraph: EffectGraphDescription = EffectGraphDescription.passThrough
 
     /// The effect graph of `look`: `ClockLookTable.standard.glowGraph(tier: look.tier, reduceFlashing:)`, or
     /// `passThroughGraph` when the tier has no glow. Cost: O(1).

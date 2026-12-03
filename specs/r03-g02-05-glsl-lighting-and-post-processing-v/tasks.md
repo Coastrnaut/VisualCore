@@ -214,16 +214,16 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0205-030 Lift the pass-through effect graph (one `copy` pass "scene" → "out") into
+- [X] T-R03G0205-030 Lift the pass-through effect graph (one `copy` pass "scene" → "out") into
   VisualCoreEffectsGraph as a documented public `EffectGraphDescription.passThrough` (API baseline, README,
   tests) and use it in `RippleClockworkPresentation` instead of a private copy (Helix keeps its own; completed work
-  stays completed) per owner ruling 2026-12-03 / FR-R03G0205-005 (partial)
-- [ ] T-R03G0205-031 Add `ClockLookTable.governor(level:budget:)` returning a shared `FrameTimeGovernor` with
+  stays completed) per owner ruling 2026-12-03 / FR-R03G0205-005 (partial) — Verified 2026-12-03: EffectGraphDescription.passThrough in VisualCoreEffectsGraph (+1 API line, README), vc-passthrough exit 0 (2 tests); Ripple presentation uses it; look-27-c1 and look-26-c1 exit 0
+- [X] T-R03G0205-031 Add `ClockLookTable.governor(level:budget:)` returning a shared `FrameTimeGovernor` with
   levelCount = the table's tier count, and a host test: a slow trace from tier 0 reaches tier 1 at frame 30 and
-  every level it yields is a valid `tier(_:)` per FR-R03G0205-008 / US4 (partial)
-- [ ] T-R03G0205-032 Encode `ClockLook.partLuminanceCap`, `ClockLook.nodeLuminanceCap` and the sheet spectrum ends
+  every level it yields is a valid `tier(_:)` per FR-R03G0205-008 / US4 (partial) — Verified 2026-12-03: ClockLookTable.governor(level:budget:); governorLevelsAreTableTiers in host-look-pin2 exit 0 (change at frame 30, tiers valid, level 4 refused)
+- [X] T-R03G0205-032 Encode `ClockLook.partLuminanceCap`, `ClockLook.nodeLuminanceCap` and the sheet spectrum ends
   (`ClockShading.sheetLow`, `sheetHigh`) in the look's canonical encoding, re-pin the digest after two agreeing host
-  runs and show it equal on iOS 27.2 and 26.5 per FR-R03G0205-009 (partial)
-- [ ] T-R03G0205-033 Make `RippleClockworkShaders` read the cap and the sheet colours from `ClockLook` and
+  runs and show it equal on iOS 27.2 and 26.5 per FR-R03G0205-009 (partial) — Verified 2026-12-03: constants line in the encoding; digest 9322dbc8… agreed in host-look-c1/c2, pinned, host-look-pin2 exit 0, equal in look-27-c1 and look-26-c1
+- [X] T-R03G0205-033 Make `RippleClockworkShaders` read the cap and the sheet colours from `ClockLook` and
   `ClockShading` instead of its own copies, and correct the `ClockPartClass.node` doc (cap 0.37) per data-model
-  §ClockShading and the plan's one-owner rule (partial)
+  §ClockShading and the plan's one-owner rule (partial) — Verified 2026-12-03: shaders read ClockLook.partLuminanceCap and ClockShading.sheetLow/High; node doc 0.37; parity unchanged (max 1/255) in look-27-c1 and look-26-c1

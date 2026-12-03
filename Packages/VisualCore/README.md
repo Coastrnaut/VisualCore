@@ -580,5 +580,6 @@ over the budget (default 1/60 s), one up after 120 frames under 0.7 × budget, a
 negative intervals ignored, `FrameTimeGovernorError` for an invalid level count, level or budget.
 VisualCoreShaderSource's `LitShading` is the CPU twin of `vc/lighting.glsl` (hemisphere ambient, Lambert key light,
 Blinn–Phong specular, Rec. 709 luminance cap, sRGB encoding) with a validated `LitLight`; lit experiences shade on it
-and prove GPU parity within 2/255. Contract:
+and prove GPU parity within 2/255. VisualCoreEffectsGraph's `EffectGraphDescription.passThrough` is the one-copy
+graph an `EffectScene` holds while its effects are bypassed. Contract:
 [look.md](../../specs/r03-g02-05-glsl-lighting-and-post-processing-v/contracts/look.md).
