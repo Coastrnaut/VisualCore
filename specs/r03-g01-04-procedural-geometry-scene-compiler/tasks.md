@@ -23,7 +23,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0104-001 Baseline: VisualCore is unchanged since R03-G01-03 and ExperiencesRound03 is at R03-G01-03's
+- [X] T-R03G0104-001 Baseline: VisualCore is unchanged since R03-G01-03 and ExperiencesRound03 is at R03-G01-03's — Verified 2026-12-03: no VisualCore or ExperiencesRound03 source change since the R03-G01-03 record (git diff empty); no rerun
   recorded commit (host-core-r5, core-27/26, ci-local exit 0). No baseline rerun on an unchanged commit. Re-read
   research §0.
 - [ ] T-R03G0104-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
