@@ -246,8 +246,9 @@ Motion on, and check the luminance trace and the cue list.
   answer."
 - **Progress decoded with an unknown level id, a solved set larger than 100 or a tutorial step past the end**: the
   decode is refused with a typed error; the caller (R03-G01-08) falls back to a fresh progress.
-- **Clue on the unlit fallback**: when the lit drawing has fallen back to unlit, the clues are drawn by the fallback
-  too (they are part of the surface colour), so colour-independence never depends on the lit path.
+- **Clue on the unlit fallback**: the unlit fallback draws flat colours through the shared mesh renderer and has no
+  surface-clue path. With clues on, it draws each spiral and that spiral's rings at a distinct lightness (spiral 1
+  dark, 2 middle, 3 light; research D3), so ownership stays visible in greyscale; labels still name the shapes.
 - **All 100 levels solved**: every level is open and solved; the level list shows "Every braid threaded" in the
   header.
 
