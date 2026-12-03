@@ -1,21 +1,30 @@
 #!/usr/bin/env python3
 """Package manifest of one experience (feature R03-G01-10, task T-R03G0110-016; FR-R03G0110-007, FR-R03G0110-008;
-research R5, data-model "Package manifest", specs/r03-g01-10-implementation-lock-and-device-read/contracts/api.md).
+research R5, data-model "Package manifest", specs/r03-g01-10-implementation-lock-and-device-read/contracts/api.md;
+second experience and per-row shader names: feature R03-G02-10, task T-R03G0210-020, FR-R03G0210-007, FR-R03G0210-008,
+specs/r03-g02-10-implementation-lock-and-device-read/research.md R5).
 
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix            (check)
+  python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork          (check)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --write    (record)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --root <fixture root>
 
-Inputs, found from the experience id through the constant table EXPERIENCES:
+Inputs, found from the experience id through the constant table EXPERIENCES (one row per experience; <P> is the row's
+package, e.g. Packages/ExperiencesRound03/HarmonicHelix or Packages/ExperiencesRound03/RippleClockwork):
 
-  package     Packages/ExperiencesRound03/HarmonicHelix, its six target folders Core, CoreTests, Scene, SceneTests,
-              Experience, ExperienceTests (the files git knows there: tracked, plus untracked files that are not
-              ignored, so that a new source file is reported before it is committed) and scenario-manifest.json
-  curriculum  the top-level "digest" of Core/Resources/HarmonicHelixCurriculum.json (64 lowercase hex)
-  pins        the four entries vertex, fragment-spiral, fragment-ring, fragment-matte of
-              `pinnedShaderDigests` in ExperienceTests/HarmonicHelixGoldenFrameTests.swift (64 lowercase hex each;
-              "RECORD" is refused)
-  output      docs/apps/harmonic-helix/package-manifest.json
+  package     <P>, its six target folders Core, CoreTests, Scene, SceneTests, Experience, ExperienceTests (the files
+              git knows there: tracked, plus untracked files that are not ignored, so that a new source file is
+              reported before it is committed) and <P>/scenario-manifest.json
+  curriculum  the top-level "digest" of the row's curriculum resource (64 lowercase hex):
+              Core/Resources/HarmonicHelixCurriculum.json, Core/Resources/RippleClockworkCurriculum.json
+  pins        exactly the row's `shader_names` in the Swift table `pinnedShaderDigests` of the row's golden-frame test
+              (64 lowercase hex each; "RECORD" is refused):
+                r03-g01.harmonic-helix    vertex, fragment-spiral, fragment-ring, fragment-matte
+                                          (ExperienceTests/HarmonicHelixGoldenFrameTests.swift)
+                r03-g02.ripple-clockwork  vertex, fragment-matte, fragment-sheet, fragment-path, fragment-node,
+                                          fragment-ring, fragment-particle
+                                          (ExperienceTests/RippleClockworkGoldenFrameTests.swift)
+  output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -28,7 +37,8 @@ Check (default): the stored manifest is compared with the recomputed one. Exit 1
   FAIL: curriculum digest changed: stored <12 hex>, now <12 hex>
   FAIL: shader pin <name> changed|missing|unlisted …
   FAIL: <reason>              unreadable or malformed stored manifest, unknown experience, unreadable input
-Exit 0: "PASS: package manifest <id>: <n> files, curriculum <12 hex>, 4 shader pins".
+Exit 0: "PASS: package manifest <id>: <n> files, curriculum <12 hex>, <k> shader pins" (k = 4 for Harmonic Helix,
+7 for Ripple Clockwork).
 Write (--write): records the recomputed manifest and prints "WROTE: package manifest <id>: <path> (<n> files)".
 
 Pure functions for tests: compute(root, experience) -> dict (ValueError naming the problem), compare(stored,
@@ -50,7 +60,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SCHEMA = 1
 TARGETS = ("Core", "CoreTests", "Scene", "SceneTests", "Experience", "ExperienceTests")
-SHADER_NAMES = ("vertex", "fragment-spiral", "fragment-ring", "fragment-matte")
 EXPERIENCES = {
     "r03-g01.harmonic-helix": {
         "package": "Packages/ExperiencesRound03/HarmonicHelix",
@@ -59,7 +68,19 @@ EXPERIENCES = {
         "shader_source": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/"
                          "HarmonicHelixGoldenFrameTests.swift",
         "shader_table": "pinnedShaderDigests",
+        "shader_names": ("vertex", "fragment-spiral", "fragment-ring", "fragment-matte"),
         "output": "docs/apps/harmonic-helix/package-manifest.json",
+    },
+    "r03-g02.ripple-clockwork": {
+        "package": "Packages/ExperiencesRound03/RippleClockwork",
+        "scenario_manifest": "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/RippleClockwork/Core/Resources/RippleClockworkCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/"
+                         "RippleClockworkGoldenFrameTests.swift",
+        "shader_table": "pinnedShaderDigests",
+        "shader_names": ("vertex", "fragment-matte", "fragment-sheet", "fragment-path", "fragment-node",
+                         "fragment-ring", "fragment-particle"),
+        "output": "docs/apps/ripple-clockwork/package-manifest.json",
     },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -103,9 +124,12 @@ def curriculum_digest(root: Path, rel: str) -> str:
     return digest
 
 
-def parse_shader_pins(text: str, table: str = "pinnedShaderDigests") -> dict[str, str]:
-    """The pins of the Swift dictionary literal `table` in `text`: exactly SHADER_NAMES, each 64 lowercase hex;
-    ValueError naming the first problem (no table, a missing or extra name, a RECORD or malformed value)."""
+def parse_shader_pins(text: str, table: str = "pinnedShaderDigests",
+                      names: tuple[str, ...] = EXPERIENCES["r03-g01.harmonic-helix"]["shader_names"]
+                      ) -> dict[str, str]:
+    """The pins of the Swift dictionary literal `table` in `text`: exactly `names` (an experience row's
+    `shader_names`; Harmonic Helix's four by default), each 64 lowercase hex; ValueError naming the first problem (no
+    table, a missing or extra name, a RECORD or malformed value)."""
     match = re.search(PIN_TABLE.format(name=re.escape(table)), text, re.DOTALL | re.MULTILINE)
     if not match:
         raise ValueError(f"shader pin table {table} not found")
@@ -119,10 +143,10 @@ def parse_shader_pins(text: str, table: str = "pinnedShaderDigests") -> dict[str
         if not HEX64.match(value):
             raise ValueError(f"shader pin {name} is not 64 lowercase hex")
         pins[name] = value
-    for name in SHADER_NAMES:
+    for name in names:
         if name not in pins:
             raise ValueError(f"shader pin {name} not found in {table}")
-    extra = sorted(set(pins) - set(SHADER_NAMES))
+    extra = sorted(set(pins) - set(names))
     if extra:
         raise ValueError(f"shader pin {extra[0]} not expected in {table}")
     return {name: pins[name] for name in sorted(pins)}
@@ -147,7 +171,7 @@ def compute(root: Path, experience: str) -> dict:
         "experience": experience,
         "files": [{"path": p, "sha256": sha256_file(root / p)} for p in paths],
         "schema": SCHEMA,
-        "shader_pins": parse_shader_pins(pin_text, spec["shader_table"]),
+        "shader_pins": parse_shader_pins(pin_text, spec["shader_table"], spec["shader_names"]),
     }
 
 
