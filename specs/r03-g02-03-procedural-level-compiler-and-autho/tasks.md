@@ -35,9 +35,9 @@
   its first part. Expected: the R03-G02-02 tests pass unchanged (`--name host-core`); agent A's tests assert the count
   equals an in-test brute force.
 - [ ] T-R03G0203-003 (lead) `Package.swift`: `RippleClockworkCore` gains
-  `resources: [.copy("Resources/RippleClockworkCurriculum.json")]`. The file starts as a valid empty placeholder only
-  in the working tree and is replaced by the first compile (T-R03G0203-009) before any task that depends on it is
-  ticked or committed.
+  `resources: [.copy("Resources/RippleClockworkCurriculum.json")]`. Until the first compile the file holds `{}` in the
+  working tree only (so the package builds; `load()` refuses it with `.resource` or `.schema`); this task is committed
+  and ticked together with T-R03G0203-009, which replaces the file.
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
@@ -77,9 +77,12 @@
   - **Teaching (SC-005).** The first 2 entries of each band are the authored recipes in order with their idea and note
     ("note ≤ 80 chars"); no entry uses a feature before its introduction (data model).
   - **Progression (SC-006).** Generated moves non-decreasing within each band; band medians strictly rising.
+  - **Variety (FR-011).** Every entry's palette is one of research D5's 5 palettes and its `glow`, `hueShift` and
+    `rippleScale` values lie in the D5 ranges; the variety equals `LevelVarietyPlanner.plan` for the level seeds.
   - **Refusals (SC-007).** At least 6 with `r3-g02.curriculum`: 4 shapes, 9 authored recipes, an id that is not a
     slug, a note of 81 characters, a decoded schema 2, a tampered digest; and one test manifest whose band has 1
-    attempt fails with `.exhausted` naming the band and rejection counts.
+    attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted by the
+    manifest (spec §Edge Cases).
 - [ ] T-R03G0203-007 [US2] [US4] [US5] Write `Core/RippleClockworkCurriculum.swift` (agent B): the types of the data
   model ("5 shapes, 10 recipes, slug id", "note ≤ 80 chars"), `ClockCurriculumManifest.standard` (id
   `ripple-clockwork`, a fixed 64-bit seed, the band table of clarification 4, 10 authored recipes per clarification
@@ -126,7 +129,7 @@ Coverage:
 | FR-R03G0203-003, 004 | 004, 005, 008 |
 | FR-R03G0203-005, 006, 007 | 002, 004, 005, 006 |
 | FR-R03G0203-008 | 004, 006, 007 |
-| FR-R03G0203-011 | 006, 007 |
+| FR-R03G0203-011 | 006 (variety), 007 |
 | FR-R03G0203-012 | 002, 006, 007, 011, 012 |
 | SC-R03G0203-001 … 007 | 004, 006 |
 | SC-R03G0203-008 | 006, 010, 011, 012 |
