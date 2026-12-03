@@ -193,11 +193,11 @@
 
 - [X] T-R03G0206-025 (lead) Stills: rerun T-023's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
   exported to `docs/apps/ripple-clockwork/stills-input/<runtime>`; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-03: stills-27c and stills-26c exit 0 with TEST_RUNNER_VC_WRITE_STILLS; 6 PNGs per runtime in docs/apps/ripple-clockwork/stills-input, byte-identical across iOS 27.2 and 26.5 and equal to the PROBE input-still hashes (stills-27/26 ran 0 tests, 27b/26b refused a method id)
-- [ ] T-R03G0206-026 (lead) Docs: README (R03-G02 row and VisualCore kit), `Packages/VisualCore/README.md` and
-  `Packages/VisualCoreRendering/README.md` sections for the kit, `docs/automatedtesting.md` lesson and date.
-- [ ] T-R03G0206-027 (lead) Closing checks: ci-local on VisualCore, VisualCoreRendering (host) and ExperiencesRound03;
+- [X] T-R03G0206-026 (lead) Docs: README (R03-G02 row and VisualCore kit), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` sections for the kit, `docs/automatedtesting.md` lesson and date. — Verified 2026-12-03: README R03-G02 row and date, VisualCore and VisualCoreRendering README kit sections, docs/automatedtesting.md lesson and date; validate_docs PASS (496 dossiers)
+- [X] T-R03G0206-027 (lead) Closing checks: ci-local on VisualCore, VisualCoreRendering (host) and ExperiencesRound03;
   `check_public_api.py`, `check_documented_api.py`; the reference regression in two chunks; `validate_docs.py`;
-  script tests (alone); `build_catalog.py --check` last before record.
+  script tests (alone); `build_catalog.py --check` last before record. — Verified 2026-12-03: visualcore-host exit 0; ci-local exit 0 (ExperiencesRound03, 122 tests in 14 suites); VisualCoreRendering has no macOS host build (iOS-only ANGLE xcframeworks, rendering-host exit 1 at link) so its tests ran on the simulators (bridge-27d, bridge-26b exit 0); check_public_api and check_documented_api PASS; reference-1 and reference-2 exit 0; script-tests-2 exit 0 (1,028 tests, after replacing NSSelectorFromString in the bridge tests and rewriting the Helix package manifest); build_catalog --check PASS
 - [ ] T-R03G0206-028 [device] Touch latency, twist feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids D1-R03G0206-01 … D3-R03G0206-01). Not before the lock.
 

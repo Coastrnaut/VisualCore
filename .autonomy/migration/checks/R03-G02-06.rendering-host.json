@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCoreRendering"
+  ],
+  "command": "swift test --package-path Packages/VisualCoreRendering",
+  "elapsed_seconds": 1.246,
+  "exit_code": 1,
+  "finished": "2026-12-03T16:33:10+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.rendering-host.log",
+  "log_sha256": "304b94d6ce7fd36eb5eee2db4b6f7ac6c4b7124c7cf8007b1ef70526b1a291cc",
+  "name": "rendering-host",
+  "started": "2026-12-03T16:33:09+00:00",
+  "timed_out": false
+}

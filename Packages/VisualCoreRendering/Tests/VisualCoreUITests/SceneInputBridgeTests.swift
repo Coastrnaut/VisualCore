@@ -11,6 +11,12 @@ import VisualCoreScenes
 import XCTest
 @testable import VisualCoreUI
 
+/// A key-command target whose selector the tests name with `#selector` (no runtime string dispatch).
+final class KeyCommandTarget: NSObject {
+    /// Receives a key command; the tests only build commands that name it.
+    @objc func handleKeyCommand(_ command: UIKeyCommand) {}
+}
+
 @MainActor
 final class SceneInputBridgeTests: XCTestCase {
     /// The commands of the test key table.
@@ -78,7 +84,7 @@ final class SceneInputBridgeTests: XCTestCase {
     // MARK: SceneKeyCommands
 
     func testMakeGivesOneCommandPerRow() throws {
-        let action: Selector = NSSelectorFromString("handleKeyCommand:")
+        let action: Selector = #selector(KeyCommandTarget.handleKeyCommand(_:))
         let keys: [UIKeyCommand] = SceneKeyCommands.make(table: table, action: action) { $0.rawValue }
         XCTAssertEqual(keys.count, table.count)
         for (row, key) in keys.enumerated() {
@@ -105,7 +111,7 @@ final class SceneInputBridgeTests: XCTestCase {
     }
 
     func testIndexOfForeignCommandIsNil() {
-        let action: Selector = NSSelectorFromString("handleKeyCommand:")
+        let action: Selector = #selector(KeyCommandTarget.handleKeyCommand(_:))
         let named = UIKeyCommand(title: "Other", action: action, input: "x", modifierFlags: [],
                                  propertyList: "next")
         XCTAssertNil(SceneKeyCommands.index(of: named))

@@ -132,15 +132,15 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixGuideView.swift",
-      "sha256": "5ea9f0a8bcf29740529f27e49386bf9a83b243535305b7f34989de85f5ed03d4"
+      "sha256": "d0695f55462e700cb472c4015ba971f7d9949cab87a7311986833da0e106cc20"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixInputView.swift",
-      "sha256": "8c0d62c88f16ca95ed43914c2b95d0f7f9edb6c1f7fbc307b04e14da8f6ab46a"
+      "sha256": "4a8e7807b9c6079b9b678d8cb866381f48d65c0b527defae9664b4ad1a25b33f"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLevelListView.swift",
-      "sha256": "b137ae3e45fbd08d4819f4e2f6dc4b26904c27055b61ddc0905b66155c81f028"
+      "sha256": "834c9302e9da71e2c1f76a7f0de752248fd429541281489ab27f83a8627c35bd"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLitDrawing.swift",
@@ -220,11 +220,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInputMap.swift",
-      "sha256": "58b9e1cffd6d0248ce5df8c0c760ada3db1f33e0a0f9776422b0bd35f0d7e5a0"
+      "sha256": "c37dd797624b1cc02adf7a5b030dec3849b1826fd0c3861e2d64d3155476fa02"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInteraction.swift",
-      "sha256": "e05126164c1e0993cd6e1961fb524dd9491478493a84fd6d290c5b098a662d7e"
+      "sha256": "ec7e417a319314aa7ac26b1cbcebce7531c008a5190a2e29789a57260b111d01"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixLook.swift",
@@ -232,7 +232,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixPicking.swift",
-      "sha256": "fe89d24fdec6216471a24337c3e87cffff06f066a763b401230681f252523667"
+      "sha256": "89419e1050d5472bf6d28d25b456f4adb0a0db87d97f099c1c43e515fd2888a8"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixSave.swift",
@@ -260,7 +260,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HelixSceneFraming.swift",
-      "sha256": "30d16adec514bf04fc5e42ad3b15219e5e8c173bd16a3305488c5786cd1fce0c"
+      "sha256": "df038ce0949f8c2060527a5f751bb59e13be4b8f414ffba2c2f599eeb97ca7d6"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HelixShading.swift",
