@@ -219,3 +219,16 @@
 - **Cost:** US3 adds adaptive quality.
 - **Determinism:** US4 pins it and proves fail-closed behaviour.
 - **Evidence:** US5 keeps the stills.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0105-024 (agent D, lead runs) In the lit still tests, draw hh-081 at tier 0 through
+  `HarmonicHelixPresentation.scene(reduceFlashing: true)` at 1,290 × 1,290 px: the effect scene has no `lastError`,
+  its renderer runs the limiter, and the band gain lies between 0.3 and 0.7 of the gain without Reduce Flashing;
+  prints `PROBE reduce-flashing`. Run as look-27 and look-26 reruns per FR-R03G0105-005, US2/AC3 (partial)
+- [ ] T-R03G0105-025 (agent D, lead runs) In the lit still tests, a presentation of hh-001 at tier 0: after
+  `RenderHost.recreateContext()`, after a resize to 128 px and back, and after the system memory warning, the frame
+  equals the first frame and every host ends with 0 leaked GPU objects per FR-R03G0105-010 (partial)
+- [ ] T-R03G0105-026 (agent D, lead runs) In the lit still tests, through `partBuilds`: `update(snapshot:)` with one
+  changed part rebuilds exactly one renderer, and `HarmonicHelixPresentation.apply` of tiers 0 → 2 → 3 rebuilds none
+  and keeps `fallbackReason` nil per contracts/look.md update/setLook (partial)
