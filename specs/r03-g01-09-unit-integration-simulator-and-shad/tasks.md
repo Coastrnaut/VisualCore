@@ -120,15 +120,15 @@
 
 **Goal**: one command, one summary; CI host part. **Independent test**: the script test and a full run.
 
-- [ ] T-R03G0109-016 [P] [US5] (agent E) `scripts/harmonic_helix_regression.py` after `aurora_loom_regression.py`:
+- [X] T-R03G0109-016 [P] [US5] (agent E) `scripts/harmonic_helix_regression.py` after `aurora_loom_regression.py`:
   parts host, sim27, sim26, memory, stills; `--only`, `--skip-simulator`, `--dry-run`; prints
   `harmonic-helix-regression <part>: PASS|FAIL (…)|NOT RUN (…)` and a total; exits 0 only if every part that should
-  run passed; a missing runtime is NOT RUN and exits non-zero; each simulator part runs with `--max-seconds 540`.
-- [ ] T-R03G0109-017 [US5] (lead) `scripts/test_scripts.py`: a test class for the script (dry-run plan of each part,
+  run passed; a missing runtime is NOT RUN and exits non-zero; each simulator part runs with `--max-seconds 540`. — Verified 2026-12-03: scripts/harmonic_helix_regression.py: parts host, sim27, sim26, memory, stills; --only, --skip-simulator, --dry-run; own 540 s limit (the package runner has none); regression-command exit=0
+- [X] T-R03G0109-017 [US5] (lead) `scripts/test_scripts.py`: a test class for the script (dry-run plan of each part,
   `--only`, a failing part named, a missing runtime NOT RUN); `python3 scripts/test_scripts.py` alone
-  (`--name script-tests`), exit 0.
-- [ ] T-R03G0109-018 [US5] (lead) Run `python3 scripts/harmonic_helix_regression.py` (`--name regression-command`),
-  exit 0 with all five parts PASS; confirm the CI round-three host job's filter covers the new host suites.
+  (`--name script-tests`), exit 0. — Verified 2026-12-03: HarmonicHelixRegressionTests class (8 tests) in scripts/test_scripts.py; script-tests exit=0 (.autonomy/migration/checks/R03-G01-09.script-tests.json)
+- [X] T-R03G0109-018 [US5] (lead) Run `python3 scripts/harmonic_helix_regression.py` (`--name regression-command`),
+  exit 0 with all five parts PASS; confirm the CI round-three host job's filter covers the new host suites. — Verified 2026-12-03: all five parts PASS (host, sim27, sim26, memory, stills); regression-command exit=0 (.autonomy/migration/checks/R03-G01-09.regression-command.json); CI's round-three host job is unfiltered (amendment A4)
 
 ## Phase 8: Polish and cross-cutting
 
