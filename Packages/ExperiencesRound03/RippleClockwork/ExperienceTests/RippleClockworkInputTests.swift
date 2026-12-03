@@ -325,7 +325,9 @@ import VisualCoreUI
             guard let element = item as? UIAccessibilityElement else { continue }
             let label: String = element.accessibilityLabel ?? ""
             names.append(label)
-            if label != SceneAccessibility.resetViewName { elements.append(element) }
+            // R03-G02-07: the node and capsule elements (T-R03G0207-022) are not gear controls.
+            let isPart: Bool = view.partElements.contains { (part: UIAccessibilityElement) -> Bool in part === element }
+            if label != SceneAccessibility.resetViewName && !isPart { elements.append(element) }
         }
         for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
         return (elements, names)

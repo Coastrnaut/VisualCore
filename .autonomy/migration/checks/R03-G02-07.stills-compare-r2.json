@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/ripple-clockwork/stills-guide"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-guide",
+  "elapsed_seconds": 0.237,
+  "exit_code": 0,
+  "finished": "2026-12-03T21:08:05+00:00",
+  "gate": "R03-G02-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-07.stills-compare-r2.log",
+  "log_sha256": "cb5b806726d136157d78321ce9b53b0966a444ee4be254ee7deb1396263e10e7",
+  "name": "stills-compare-r2",
+  "started": "2026-12-03T21:08:05+00:00",
+  "timed_out": false
+}

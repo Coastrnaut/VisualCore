@@ -134,19 +134,19 @@ rc-002 drives the instruction sequence.
   of rc-081 differ; cells (0.5 × node radius, 0.5 × capsule radius, 2 × ring tube radius); fallback luminance;
   `ClockComfortMapping.cue` (shakeDial → shake, lockGear → lock, flashBudget → flashBudget, none → none) and
   `previewStepTicks` 16 | 1; the twin darkens by 0.45 × coverage and equals the plain shading at coverage 0. — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): RippleClockworkCluesTests
-- [ ] T-R03G0207-019 [P] [US4] (agent G) `Experience/RippleClockworkShaders.swift` and
+- [X] T-R03G0207-019 [P] [US4] (agent G) `Experience/RippleClockworkShaders.swift` and
   `Experience/RippleClockworkLitDrawing.swift`: `v_world`, `#include "vc/clue3d.glsl"`, four uniforms, the darkening
   term; `setClues(level:on:)` writes them on every part draw (nodes, capsules, dial gears; others `u_clueOn = 0`);
-  `setCelebration(factor:)` on the node parts.
-- [ ] T-R03G0207-020 [P] [US4] (agent G) `Experience/RippleClockworkGeometryDrawing.swift`: `setClueLightness(_:)`
-  per class; off gives the R03-G02-04 colours exactly.
+  `setCelebration(factor:)` on the node parts. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0): clue parity max 1/255 on 8 parts, clues-off frames equal
+- [X] T-R03G0207-020 [P] [US4] (agent G) `Experience/RippleClockworkGeometryDrawing.swift`: `setClueLightness(_:)`
+  per class; off gives the R03-G02-04 colours exactly. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0); ios-build exit 0
 - [X] T-R03G0207-021 [US4] (lead) `Scene/RippleClockworkInputMap.swift`: gear labels "Gear 2, phase dial 1,
   diamonds" (a gear with both controls: "Gear 3, phase dial 2 and ratio selector 1, stars"; values unchanged); node
   label "Node 2 of 3, triangle, tick 288"; capsule label "Capsule 1, crosses"; R03-G02-06 transcripts keep their
   action lists and digest 354cec8a…. — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): RippleClockworkInteractionTests transcripts unchanged
-- [ ] T-R03G0207-022 [US4] (agent G) `Experience/RippleClockworkInputView.swift`: one VoiceOver element per visible
+- [X] T-R03G0207-022 [US4] (agent G) `Experience/RippleClockworkInputView.swift`: one VoiceOver element per visible
   node and capsule (static text, after the gear elements, framed at the projected bounds grown to the minimum
-  target), labelled by T-021's labels.
+  target), labelled by T-021's labels. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0): 4 visible rc-081 part elements after the gears
 
 ## Phase 7: US5 — Calm visuals (P2)
 
@@ -156,23 +156,23 @@ rc-002 drives the instruction sequence.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0207-024 [P] (agent J, amended at implement: research implement amendment 1) the shared
+- [X] T-R03G0207-024 [P] (agent J, amended at implement: research implement amendment 1) the shared
   `Packages/VisualCoreRendering/Sources/VisualCoreUI/LevelListView.swift` (`LevelListView<Rules>`) and
   `GuidePanelView.swift`, moved from the Helix views, plus `Experience/RippleClockworkGuideViews.swift` with the two
   Ripple typealiases; per contract §iOS: 5 band sections of 44-point cells scaled with
   `HUDScale`, scrolled to the last opened level; locked cells report the refusal; instruction, card or feedback, an
-  acknowledge button and a "Hint" button whose value is the ladder level; each new sentence is announced.
-- [ ] T-R03G0207-025 (agent H) `ExperienceTests/RippleClockworkGuideTests.swift`: 100 cells with labels, a locked
+  acknowledge button and a "Hint" button whose value is the ladder level; each new sentence is announced. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0): RippleClockworkGuideTests; Helix guide tests in helix-27/26 unchanged
+- [X] T-R03G0207-025 (agent H) `ExperienceTests/RippleClockworkGuideTests.swift`: 100 cells with labels, a locked
   tap reports `locked(previous:)`, `PROBE guide-view`; announcements replace each other; node and capsule elements
   read with order and shape; lit clue parity vs `ClockShading` within 2/255 on rc-081; clues off byte-identical;
   stills (with `VC_WRITE_STILLS`): rc-002, rc-022, rc-081 clue frames, close-ups of one node and one capsule of
-  rc-081 (at least a tenth of the lit part darkened), and the reduced celebration end frame, SHA-256 in the log.
-- [ ] T-R03G0207-026 (lead) Simulator runs of the Ripple host suites, `RippleClockworkGuideTests` and
+  rc-081 (at least a tenth of the lit part darkened), and the reduced celebration end frame, SHA-256 in the log. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0)
+- [X] T-R03G0207-026 (lead) Simulator runs of the Ripple host suites, `RippleClockworkGuideTests` and
   `RippleClockworkLookParityTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name guide-26`); the progress
-  digest equals the host's.
-- [ ] T-R03G0207-027 (lead) Stills into `docs/apps/ripple-clockwork/stills-guide/<runtime>/`; compare with
+  digest equals the host's. — Verified 2026-12-03: checks/R03-G02-07.guide-27-r2.json, guide-26.json (exit 0); progress digest 7a462db7… equals the host's
+- [X] T-R03G0207-027 (lead) Stills into `docs/apps/ripple-clockwork/stills-guide/<runtime>/`; compare with
   `scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-guide` (`--name stills-compare`, SC-005,
-  SC-008).
+  SC-008). — Verified 2026-12-03: checks/R03-G02-07.stills-compare-r2.json (exit 0, 6 stills, 0/255); lit and input stills byte-identical with clues off
 - [ ] T-R03G0207-028 [device] After ImplementationLock-100, on D1–D3: the tutorial with VoiceOver, Dynamic Type at
   the largest size in the level list, clues with Differentiate Without Color, Reduce Flashing and Reduce Motion, for
   Ripple Clockwork and (unchanged) Harmonic Helix. Evidence ids follow the device campaign's manifest. Do not update
