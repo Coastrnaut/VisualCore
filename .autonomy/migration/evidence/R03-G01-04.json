@@ -1,0 +1,150 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-04.host-scene-r2.log",
+      "log_sha256": "66c273eea0c85e007cdb6b524b0618c61a5c2e117db4b2e08a6947e005d9e76d",
+      "name": "host-scene-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-04.host-scene-r3.log",
+      "log_sha256": "cd77bcc39aaafa90f7dc4804e91f7c9ca170848776df3cfd1f99616dc459bb2f",
+      "name": "host-scene-r3",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-04.host-scene.log",
+      "log_sha256": "68977de5c4f58e6e3b79be1af28f8c8959039d70b85c31972506be08501e8c18",
+      "name": "host-scene",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixSceneTests HarmonicHelixExperienceTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G01-04.scene-27-r2.log",
+      "log_sha256": "3d19d8b4ff36a0226e21139456ae7aa71f0d62e6ebda9da5e827e33d04fef896",
+      "name": "scene-27-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03 --destination sim-27.2 --action test --only-testing HarmonicHelixSceneTests HarmonicHelixExperienceTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G01-04.scene-27.log",
+      "log_sha256": "4856bfd205bcb0712e9cc2cbe1f877b9c8bbafe379c09abc53751d5ac26d7ea3",
+      "name": "scene-27",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-04.script-tests.log",
+      "log_sha256": "624793b302ea5c35cb06fda8f4540a7e050e8c7b7466094d602a0242cd68636d",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G01-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:49:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.ci-local.log",
+      "log_sha256": "59d00701b6af6ce66fb0b7ca96bc5e5b6686050d03dec968886f0e14f61da7cc",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:51:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.docs.log",
+      "log_sha256": "ead34f0745a19bacad22f37495be21b78e846dc355dae7e7f691c4a3964b9bb3",
+      "name": "docs"
+    },
+    {
+      "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests/probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:42:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.host-compile-release.log",
+      "log_sha256": "3b5978053c993e77594a4aaf7a0c566bbba6ac636fb454b55b7379a2cd4dcaa3",
+      "name": "host-compile-release"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:42:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.host-scene-r4.log",
+      "log_sha256": "290b5c85a50c1845a71611320684d88cfe5e4ee040fe1be69053878dfcacfe1f",
+      "name": "host-scene-r4"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:50:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.reference-1.log",
+      "log_sha256": "946170efcf80052e75d0c5ac31968dc99ecf16eb102e9f95c9beab427b85aab4",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:50:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.reference-2.log",
+      "log_sha256": "082e2ef4c4b35d12591332af0c023f5173d8844922e9d10480bb982f0ed2546b",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixSceneTests HarmonicHelixExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:46:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.scene-26.log",
+      "log_sha256": "d801b3cdb9ed5e12fa3a456e118a7b3a44853a8b02edc5a1bfa5745c885ff098",
+      "name": "scene-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixSceneTests HarmonicHelixExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:45:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.scene-27-r3.log",
+      "log_sha256": "4b649e69bc72cd8893535b11eb2cc8919b48042358206f2a3b2ed5f7c88a49dd",
+      "name": "scene-27-r3"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T07:04:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.script-tests-r2.log",
+      "log_sha256": "8abccacdf5e29e78268d7bb4406a02698483f8e02d422ea52649d80f07916cc9",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:47:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.stills-26.log",
+      "log_sha256": "806026f2eda1dc9aa383e094beda8a4be85a55430755894eed1f1508fe400326",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T06:47:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-04.stills-27.log",
+      "log_sha256": "4f96d6019c0b0634350768e56ad1ac0b9a4e6183a9bb09a26274b05f8365f2fc",
+      "name": "stills-27"
+    }
+  ],
+  "revision": "043bb86a8583c6fc2bd6b6fc45999af37252c032",
+  "revision_number": 1,
+  "sealed": "2026-12-03T07:04:33+00:00"
+}
