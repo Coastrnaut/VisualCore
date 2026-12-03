@@ -153,3 +153,9 @@ watching.
   `PROBE worst-case-save bytes=<n>`. If it does not fit, shorten the save form and re-pin the digests. — Verified 2026-12-03: theHonestWorstCaseSaveFits: PROBE worst-case-save bytes=61848 actions=1494 (<= 65,536), 100 kept, 0 dropped, round trip; host-converge exit=0, persist-27-converge exit=0
 - [X] T-R03G0108-026 Make `HelixCatalogCache` (public in `Scene/HarmonicHelixSave.swift`, not in the contract)
   internal, or record why it is public, per plan: Scene API (unrequested). — Verified 2026-12-03: HelixCatalogCache made internal (used only by the save and the experience core); host-converge exit=0
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0108-027 Add `watchText: String?` ("Step p of n", nil when not watching) to
+  `Scene/HarmonicHelixExperienceCore.swift`; compare the core's text in the watching test, not a string the test
+  builds itself, per SC-R03G0108-007 (partial).
