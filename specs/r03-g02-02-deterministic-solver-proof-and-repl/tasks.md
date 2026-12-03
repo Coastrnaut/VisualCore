@@ -87,12 +87,12 @@
   `--name core-27` and `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   RippleClockworkCoreTests` (SC-R03G0202-005, 008). — Verified 2026-12-03: replay digest pinned after two agreeing host runs; core-27 and core-26 exit 0 (74 tests each; pinned digest and R03-G02-01 pins equal on iOS 27.2 and 26.5)
-- [ ] T-R03G0202-007 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no filter) and run its
-  command locally: `--name ci-local`.
+- [X] T-R03G0202-007 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no filter) and run its
+  command locally: `--name ci-local`. — Verified 2026-12-03: round03-host-tests runs the whole package (no filter), unchanged; ci-local exit 0 (RippleClockwork 74 tests and all Harmonic Helix suites pass)
 - [X] T-R03G0202-008 VisualCore is unchanged, so the API baseline is unchanged: `--name visualcore-unchanged` with
   `git diff --exit-code --stat` since the gate's first commit over `Packages/VisualCore/Sources`,
   `Packages/VisualCore/Package.swift` and `docs/api`. — Verified 2026-12-03: visualcore-unchanged exit 0: git diff since 1bdee4721~1 empty for Packages/VisualCore/Sources, Package.swift and docs/api; no API baseline change
-- [ ] T-R03G0202-009 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0202-009 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: reference-1 and reference-2 exit 0 (seven-step ProjectM reference regression in two chunks, 2026-12-03)
 - [X] T-R03G0202-010 Docs: `docs/automatedtesting.md` (solver brute force and replay digest of Ripple Clockwork) and
   the README R03-G02 row. Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (debug-build brute-force cost lesson) and README R03-G02 row (R03-G02-02) updated; validate_docs.py passes
 - [ ] T-R03G0202-011 Run the script tests on their own: `--name script-tests`.
