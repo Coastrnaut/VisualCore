@@ -186,7 +186,7 @@ picture through the GL path.
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0204-022 Record the host compile time of the largest level in a release build as
+- [X] T-R03G0204-022 Record the host compile time of the largest level in a release build as
   `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
   RippleClockworkSceneTests.probeCompileTimeOfTheLargestLevel` (the debug probe inside the parallel suite printed
-  1,313.6 ms) per SC-R03G0204-008 (partial)
+  1,313.6 ms) per SC-R03G0204-008 (partial) — Verified 2026-12-03: compile-time exit 0: release build, rc-083 tier 0 in 26.2 ms (17,790 vertices), under 50 ms
