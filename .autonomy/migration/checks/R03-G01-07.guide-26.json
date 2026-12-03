@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixCoreTests/HarmonicHelixProgressTests",
+    "HarmonicHelixCoreTests/HarmonicHelixTutorialTests",
+    "HarmonicHelixCoreTests/HarmonicHelixFeedbackTests",
+    "HarmonicHelixSceneTests/HarmonicHelixCluesTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixProgressTests HarmonicHelixCoreTests/HarmonicHelixTutorialTests HarmonicHelixCoreTests/HarmonicHelixFeedbackTests HarmonicHelixSceneTests/HarmonicHelixCluesTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
+  "elapsed_seconds": 44.87,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:50:58+00:00",
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-07.guide-26.log",
+  "log_sha256": "673c945041a05a4b1b540e23840140d5f61e0095693c2ce0e95504b552e4c20e",
+  "name": "guide-26",
+  "started": "2026-12-03T08:50:14+00:00",
+  "timed_out": false
+}

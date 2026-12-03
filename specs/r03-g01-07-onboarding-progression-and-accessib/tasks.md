@@ -146,11 +146,11 @@ rule.
   - clues off: the lit frame equals the frame without `setClues` byte for byte;
   - stills (written when `VC_WRITE_STILLS` is set): clue frames of hh-001, hh-041, hh-061 and the reduced
     celebration end frame of hh-001 (`setCelebration(factor: 1.25)`, reduced flashing), with SHA-256 in the log. — Verified 2026-12-03: run-check guide-view-2 exit=0 (6 tests; four stills with SHA-256 in the log)
-- [ ] T-R03G0107-019 (lead) Simulator runs: the four host suites, `HarmonicHelixGuideTests` and
+- [X] T-R03G0107-019 (lead) Simulator runs: the four host suites, `HarmonicHelixGuideTests` and
   `HarmonicHelixLookParityTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name guide-26`); the progress
-  digest equals the host's.
-- [ ] T-R03G0107-020 (lead) Stills into `docs/apps/harmonic-helix/stills-guide/<runtime>/`; compare with
-  `scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-guide` (`--name stills-compare`, SC-005, SC-008).
+  digest equals the host's. — Verified 2026-12-03: run-checks guide-27 and guide-26 exit=0 (35 tests each; progress digest 03b80215… equals the host's; hint-solves 100/100)
+- [X] T-R03G0107-020 (lead) Stills into `docs/apps/harmonic-helix/stills-guide/<runtime>/`; compare with
+  `scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-guide` (`--name stills-compare`, SC-005, SC-008). — Verified 2026-12-03: run-check stills-compare exit=0 (4 stills, worst 0/255 between iOS 27.2 and 26.5)
 - [ ] T-R03G0107-021 [device] After ImplementationLock-100, on D1–D3: the tutorial with VoiceOver, Dynamic Type at
   the largest size in the level list, clues with Differentiate Without Color, Reduce Flashing and Reduce Motion.
   Evidence ids follow the device campaign's manifest. Do not update D3 from iPadOS 26.5.
