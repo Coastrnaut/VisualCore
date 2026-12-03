@@ -29,11 +29,11 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0203-002 (lead) In `Core/RippleClockworkSolver.swift`, count during the existing search the solving
+- [X] T-R03G0203-002 (lead) In `Core/RippleClockworkSolver.swift`, count during the existing search the solving
   settings whose cost equals the best cost (reset when a cheaper solving setting is found) and add internal
   `static func solveDetailed(_:start:budget:) throws(ClockSolverError) -> (ClockSolveResult, Int)`; `solve` returns
   its first part. Expected: the R03-G02-02 tests pass unchanged (`--name host-core`); agent A's tests assert the count
-  equals an in-test brute force.
+  equals an in-test brute force. — Verified 2026-12-03: host-core exit 0: solveDetailed counts solving settings at the minimal cost in the same search; solve delegates; the R03-G02-02 tests pass unchanged
 - [ ] T-R03G0203-003 (lead) `Package.swift`: `RippleClockworkCore` gains
   `resources: [.copy("Resources/RippleClockworkCurriculum.json")]`. Until the first compile the file holds `{}` in the
   working tree only (so the package builds; `load()` refuses it with `.resource` or `.schema`); this task is committed

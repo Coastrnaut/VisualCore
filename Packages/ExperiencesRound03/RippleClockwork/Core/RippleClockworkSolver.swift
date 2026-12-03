@@ -121,17 +121,28 @@ public enum RippleClockworkSolver {
     ///   start settings of the wrong shape or with a value out of range.
     public static func solve(_ level: RippleClockworkLevel, start: ClockSettings? = nil,
                              budget: Int = defaultBudget) throws(ClockSolverError) -> ClockSolveResult {
+        try solveDetailed(level, start: start, budget: budget).0
+    }
+
+    /// The result of ``solve(_:start:budget:)`` plus the number of solving settings whose cost equals the minimal
+    /// cost (R03-G02-03 uniqueness check).
+    ///
+    /// The count comes from the same search, work and order as `solve`: the reach bound never drops a solving
+    /// setting, so it is exact. It is 0 for `unsolvable` and `undecided` and at least 1 otherwise. Range and throws:
+    /// as `solve`. Deterministic. Cost: as `solve`.
+    static func solveDetailed(_ level: RippleClockworkLevel, start: ClockSettings? = nil,
+                              budget: Int = defaultBudget) throws(ClockSolverError) -> (ClockSolveResult, Int) {
         guard budget >= 1 && budget <= maxBudget else { throw .budget(budget) }
         let origin: ClockSettings = try checkedStart(level, start)
         var search: Search = Search(level: level, origin: origin, budget: budget)
         search.visit(gear: 0)
-        if search.exceeded { return .undecided(work: budget) }
-        guard let target = search.best else { return .unsolvable(work: search.work) }
+        if search.exceeded { return (.undecided(work: budget), 0) }
+        guard let target = search.best else { return (.unsolvable(work: search.work), 0) }
         let moves: [ClockMove] = movesBetween(level, from: origin, to: target)
         let breaking: ClockContrast? = contrast(level, target: target)
         let witness: ClockWitness = ClockWitness(target: target, moves: moves, solvingSettings: search.count,
                                                  work: search.work, contrast: breaking, noContrast: breaking == nil)
-        return moves.isEmpty ? .trivial(witness) : .solved(witness)
+        return (moves.isEmpty ? .trivial(witness) : .solved(witness), search.minimalCount)
     }
 
     /// The move cost from `start` to `target`: Σ dial circular distance min(d, steps − d), d = (target − start) mod
@@ -251,6 +262,8 @@ public enum RippleClockworkSolver {
         var bestCost: Int = Int.max
         /// Its control vector.
         var bestVector: [Int] = []
+        /// Solving settings at ``bestCost`` (reset when a cheaper one is found).
+        var minimalCount: Int = 0
 
         init(level: RippleClockworkLevel, origin: ClockSettings, budget: Int) {
             self.level = level
@@ -333,6 +346,11 @@ public enum RippleClockworkSolver {
             count = count >= RippleClockworkSolver.solvingCap ? RippleClockworkSolver.solvingCap : count + 1
             let cost: Int = RippleClockworkSolver.cost(level, from: origin, to: settings)
             let vector: [Int] = dialSteps + ratioIndices
+            if cost < bestCost {
+                minimalCount = 1
+            } else if cost == bestCost {
+                minimalCount += 1
+            }
             if cost < bestCost || (cost == bestCost && Self.precedes(vector, bestVector)) {
                 best = settings
                 bestCost = cost
