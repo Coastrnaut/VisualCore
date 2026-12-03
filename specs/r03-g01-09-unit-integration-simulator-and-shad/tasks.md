@@ -74,7 +74,7 @@
 
 **Goal**: 21 golden frames pinned, shader sources pinned. **Independent test**: the golden suite on both runtimes.
 
-- [ ] T-R03G0109-009 [P] [US2] (agent C) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: renders each frame of
+- [X] T-R03G0109-009 [P] [US2] (agent C) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: renders each frame of
   `HelixGolden.frames` with `HarmonicHelixLitDrawing` at its tier's look, 256 × 256, spin 0, the R03-G01-05 camera;
   the manifest (`Bundle.module`, schema 1, exactly the 21 keys) names a missing, extra or malformed entry; each
   frame's RGBA SHA-256 equals its pin (failure names the key, counterexample 1: `hero tier 0`); the 12 parity grids
@@ -83,12 +83,12 @@
   SHA-256 of each of the 4 game shader sources (internal, `@testable import`: `HarmonicHelixShaders.vertex` and
   `expandedFragment(partClass:)` for spiral, ring and matte, so a shared include edit is caught too) equals its pin
   (failure names the shader name); `@MainActor`, one GL host per test; writes the manifest only with
-  `VC_WRITE_GOLDENS=1` and PNGs only with `VC_WRITE_STILLS`.
-- [ ] T-R03G0109-010 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1`, pin the
+  `VC_WRITE_GOLDENS=1` and PNGs only with `VC_WRITE_STILLS`. — Verified 2026-12-03: HarmonicHelixGoldenFrameTests 4/4 on iOS 27.2 and 26.5: manifest 21 keys, 21 digests equal, 12 parity grids maxError 0/255, 4 shader pins; sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G01-09.sim27-golden.json, .sim26-golden.json)
+- [X] T-R03G0109-010 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1`, pin the
   shader digests, commit the fixture; then run the suite without the switch on sim-27.2 and sim-26.5 with
-  `TEST_RUNNER_VC_WRITE_STILLS` (`--name sim27-golden`, `--name sim26-golden`), exit 0 on both.
-- [ ] T-R03G0109-011 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden`
-  (`--name stills-golden`): 21 pairs, worst difference at most 2/255.
+  `TEST_RUNNER_VC_WRITE_STILLS` (`--name sim27-golden`, `--name sim26-golden`), exit 0 on both. — Verified 2026-12-03: manifest generated on sim-27.2 with TEST_RUNNER_VC_WRITE_GOLDENS=1 (21 distinct digests, schema 1), shader digests pinned; no-switch runs sim27-golden exit=0, sim26-golden exit=0
+- [X] T-R03G0109-011 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden`
+  (`--name stills-golden`): 21 pairs, worst difference at most 2/255. — Verified 2026-12-03: 21 pairs, worst 0/255 (limit 2/255); stills-golden exit=0 (.autonomy/migration/checks/R03-G01-09.stills-golden.json)
 
 ## Phase 5: US3 — A real session works end to end (P1)
 

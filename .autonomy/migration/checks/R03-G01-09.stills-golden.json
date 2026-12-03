@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/harmonic-helix/stills-golden"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden",
+  "elapsed_seconds": 0.539,
+  "exit_code": 0,
+  "finished": "2026-12-03T10:04:18+00:00",
+  "gate": "R03-G01-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-09.stills-golden.log",
+  "log_sha256": "75018e8bb6125a1b24d4417e14d08c224d297b85e785642a6f7ee0a91b3086d3",
+  "name": "stills-golden",
+  "started": "2026-12-03T10:04:17+00:00",
+  "timed_out": false
+}
