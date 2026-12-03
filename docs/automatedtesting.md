@@ -86,6 +86,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   only `VC_WRITE_CURRICULUM=<path>` runs the full compile. Uniqueness is the solver's minimal-cost count on all 100
   levels; the brute force with the public judge and `PuzzleValidator.certify` run only on the 24 levels with at most
   256 settings, because one judge with volumes costs about 27 ms in a debug build. The suite takes about 27 s alone.
+- **A source audit's denylist belongs in the test target** (2026-12-03). Harmonic Helix's privacy audit held its
+  forbidden words (split by concatenation so the audit could scan itself) in the Core. Once X-R03-G01 linked that Core
+  into the app, a Release build folded the pieces back into whole literals and CI's `check_no_tracking.py` step in
+  app-build failed on `ASIdentifierManager` in VisualCore.app for several pushes. The audit now lives in
+  HarmonicHelixCoreTests; `release_check.py --only app-release-build app-no-tracking` proves the fix locally in about
+  80 s.
 - **GL stills are checked against a CPU coverage reference** (R03-G01-04, 2026-12-03). A still test draws a compiled
   scene offscreen, reads it back and compares the lit pixels with a CPU projection of the same parts: every projected
   pixel must be lit within a 1-pixel neighbourhood and no lit pixel may lie outside the dilated projection (a strict

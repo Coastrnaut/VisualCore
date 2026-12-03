@@ -27,10 +27,6 @@
       "sha256": "5b5878a79db348e4a02aa1ab168a0e5696813112340b05aaf491238a4c1d4e85"
     },
     {
-      "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPrivacyAudit.swift",
-      "sha256": "dc228ace7716b8c761e60e74e31dbe440666f5dbdb30b1feb5d349b6961bebc4"
-    },
-    {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixProgress.swift",
       "sha256": "054ee4c6dc1cec5d90555ce2c587d5d0705f796a2fda3744468d61b97834b3db"
     },
@@ -89,6 +85,10 @@
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixPlayTests.swift",
       "sha256": "dad1e68c486992bad6cb9bae23cef2379c1131e71f4aba38119928b675d4a9d2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixPrivacyAudit.swift",
+      "sha256": "7fab8558a0c262a2f8497c912a882c52db706020037e8f82461138ac5b2a7f15"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixPrivacyAuditTests.swift",

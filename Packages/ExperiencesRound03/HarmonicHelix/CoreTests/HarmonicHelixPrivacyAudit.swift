@@ -6,6 +6,9 @@
 // lines, with attributes (`@preconcurrency`, `@testable`), access modifiers and import kinds (`import struct X.Y`).
 // Tokens are matched as substrings of the stripped line. This file is scanned too, so the forbidden words are built
 // by concatenation and never appear verbatim outside comments. No clock, no random source.
+// Since 2026-12-03 the audit lives in the test target, not the Core: the app links the Core since X-R03-G01, and a
+// Release build folds the concatenations into whole literals, so the shipped binary carried the denylist's words
+// and the app's own tracking scan (`scripts/check_no_tracking.py`, UA-F11) failed on them.
 import Foundation
 
 /// The game's privacy audit: forbidden imports and tokens in its Swift sources (clarification 5).
