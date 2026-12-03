@@ -53,7 +53,8 @@ with four tiers 0 … 3 and `HelixShading` (Scene), `HarmonicHelixLitDrawing` an
 - Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
   `HelixRegression.check(catalog:)`, returns named failures (`level <id> <part>`); the host test applies each of the 9
   alteration kinds to an in-memory copy and expects exactly the named failure. Shader sources are pinned by the SHA-256
-  of each GLSL string in a host test, so a shader edit fails by name before any simulator run; save bytes and kept
+  of each GLSL string in an Experience test (the shaders build only for iOS), so a shader edit fails by name before
+  any frame is compared; save bytes and kept
   solutions reuse the R03-G01-08 strict decode. Rejected: mutating files on disk (unsafe in a shared tree); golden
   digests alone (only simulator runs would catch a shader edit). Impact: FR-003; SC-002.
 - Q: What does the integration session do and how is it pinned? → A: 12 checkpoints on one simulator host: fresh
