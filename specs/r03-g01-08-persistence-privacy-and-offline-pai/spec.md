@@ -35,6 +35,48 @@ Canonical overrides:
   - R03-G01-07 (pass 2026-12-03): the tutorial, the progress value (schema 1, canonical JSON, pinned SHA-256), the
     opening rule, the level list, feedback and hints, clues and calm visuals.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Answered autonomously under the owner's standing delegation (safest well-supported option, existing project patterns).
+Facts checked in committed code (read-only, 2026-12-03): the shared `SavedStateStore` keeps one save per experience,
+replaces it atomically, quarantines an unreadable file and reports `snapshot.newer-schema`; `MigrationChain(
+currentVersion:steps:)` migrates the payload object step by step before the core sees it; `HarmonicHelixPlay` has
+`apply(_:)` only (no undo stack accessor), a restart returns the start steps with 0 moves spent, a commit judges the
+dials (`blocked` keeps playing, `solved` and `failed` end), and an action whose tick is below the last accepted tick is
+refused `staleTick`; budgets are 5 … 32 and dials at most 6 (catalog); the R03-G01-07 progress is schema 1 canonical
+JSON with typed decode errors.
+
+- Q: Does the save keep the undo history, or the whole action log, or only the current state? → A: only the current
+  state (steps, moves spent, last tick, status), re-checked on restore; the undo history starts empty after a restore.
+  Rejected: the full action log (undo, redo, restart and blocked commits are free, so it has no bound); the undo and
+  redo stacks (larger saves, and each stacked state would need the same re-checks). Impact: FR-001, FR-002; US1/AC3.
+- Q: What exactly is the save form and the digest? → A: payload schema 2, one JSON object with sorted keys `{"kept",
+  "level", "play", "progress", "settings"}`: `level` the open level id; `play` `{"lastTick", "movesSpent", "status",
+  "steps"}` with the status in its canonical text (R03-G01-01: `playing`, `solved`, `blocked …`, `failed …`);
+  `progress` the R03-G01-07 progress object; `kept` an array sorted by level id of `{"actions", "level", "moves"}`;
+  `settings` `{"clues": "system"|"on"|"off", "tutorial": true|false}`. Digest domain `"r03-g01.harmonic-helix.v2"`
+  over the level id, the play fingerprint, the progress digest and the kept solutions in order. Rejected: storing the
+  rendered scene or camera (presentation, not truth), a binary form (not inspectable by the privacy test).
+  Impact: FR-001, FR-004.
+- Q: Is the watching position saved? → A: no. Watching is presentation over a fresh copy; a save made while watching
+  records the play the player left, and a restore always opens play mode. Rejected: saving the position (a second mode
+  to validate on restore for no player value). Impact: FR-001, FR-007; Edge Cases.
+- Q: What is a kept solution and its bound? → A: the effective actions of the winning play since its last restart:
+  the accepted turns and sets not undone, in order, then the solving commit (blocked commits and undone actions are
+  dropped; ticks are renumbered 1, 2, … so the trace is tick-independent). Honest traces hold at most 32 moves + 1
+  commit = 33 actions; any trace above 64 actions is dropped on restore. `moves` is the winning state's moves spent.
+  Rejected: the raw record list (unbounded), the witness only (would lose the player's own better solutions).
+  Impact: FR-005, FR-006, FR-011.
+- Q: What does the privacy audit forbid and where does it look? → A: it scans every Swift source of the game's Core,
+  Scene and Experience folders (tests excluded) for the imports `Network`, `StoreKit`, `AdSupport`,
+  `AppTrackingTransparency`, `CoreLocation`, `WebKit`, `CFNetwork`, `GameKit`, `AuthenticationServices`, and the
+  tokens `URLSession`, `URLRequest`, `NWConnection`, `identifierForVendor`, `ASIdentifierManager`, `http://`,
+  `https://`, `Date()`, `UserDefaults`; it fails on any hit and is proven by a seeded source string that must fail.
+  Rejected: an app-wide audit (the shell's purchase controller legitimately uses StoreKit; that is the shell's, not
+  the game's). Impact: FR-010; SC-005.
+
 ## Product meaning
 
 A player who paid once can leave Harmonic Helix at any moment (a call, a swipe home, the system ending the app) and
@@ -162,8 +204,8 @@ save stays within the size limit, and no value is a time, an identifier or free 
 
 - **FR-R03G0108-001**: The game MUST provide a saved state (schema 2) holding: the open level id, the current play
   (dial steps, moves spent, last tick, status), the progress value of R03-G01-07, the kept solution per solved level,
-  the settings (tutorial, clues) and the watching position when watching. It MUST be written as one JSON object with
-  sorted keys and no time, identifier or device field.
+  and the settings (tutorial, clues); not the undo history and not the watching position (clarifications 1 and 3). It
+  MUST be written as one JSON object with sorted keys (clarification 2) and no time, identifier or device field.
 - **FR-R03G0108-002**: Restoring MUST rebuild the play at the stored state and re-check it against the catalog level:
   steps within each dial's range, moves spent within the budget, last tick not negative, the stored status equal to
   the status the rules give for those steps and moves, and the level open under the progress. Any failure refuses the
@@ -206,8 +248,9 @@ commit) are R03-G01-01's.
 
 ### Key Entities
 
-- **Saved state (schema 2)**: open level id, play state, progress, kept solutions, settings, watching position.
-- **Kept solution**: level id, effective actions (≤ 64), moves spent.
+- **Saved state (schema 2)**: open level id, play state, progress, kept solutions, settings (clarification 2).
+- **Kept solution**: level id, effective actions since the last restart (≤ 33 when honest; > 64 dropped), moves
+  spent (clarification 4).
 - **Restore refusal**: typed reason (damaged, too large, newer schema, unknown level, locked level, invalid play,
   status mismatch) with a stable code.
 - **Privacy audit**: the list of forbidden interfaces and the sources it scans.
@@ -288,5 +331,4 @@ builder or the R03-G01-07 progress value instead of using them.
 - The R03-G01-07 progress value (schema 1) is the earlier save form: before this feature the game had no other stored
   state, so the only migration step is 1 → 2.
 - The shell saves at suspension and at safe points and owns Reset and the recoverable message (shared contract E-05).
-- The undo history is not part of the save (proposal, to be confirmed at clarify).
 - Entitlement is enforced by the shell before the experience opens (E-15); this feature adds nothing to it.

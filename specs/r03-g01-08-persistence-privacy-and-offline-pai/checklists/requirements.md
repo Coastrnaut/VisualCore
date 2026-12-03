@@ -33,4 +33,5 @@
 
 - The project's specs name shared pieces and proposed file paths by rule (constitution: traceability and the
   archived prompt's "every new necessary file"); they are proposals, not implementation facts.
-- Open choices (undo history in the save, kept-solution bound, the save form's exact fields) go to `/speckit-clarify`.
+- Clarify (2026-12-03) settled the undo history, the save form and digest, watching, the kept-solution bound and the
+  privacy audit; every item still passes.
