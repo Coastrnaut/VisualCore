@@ -168,8 +168,8 @@
     still statistics from GL masks, the WCAG flash count);
   - render the docs, then run `--name docs`.
 - [X] T-R03G0105-022 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone)
-- [ ] T-R03G0105-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0105-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 1 appended T-024 … T-026 (implemented, look-27-r6 and look-26-r2 exit 0); converge round 2 appended nothing; seal, catalog check, record follow
 
 ## Traceability
 
