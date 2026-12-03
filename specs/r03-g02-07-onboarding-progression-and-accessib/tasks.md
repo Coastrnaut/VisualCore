@@ -180,8 +180,8 @@ rc-002 drives the instruction sequence.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0207-029 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
-  `--name vc-host -- swift test --package-path Packages/VisualCore`.
+- [X] T-R03G0207-029 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
+  `--name vc-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-03: checks/R03-G02-07.ci-local.json, vc-host.json (exit 0)
 - [ ] T-R03G0207-030 The reference regression in two chunks (`--name reference-1`, `--name reference-2`): VisualCore
   changed.
 - [X] T-R03G0207-031 Docs: the README R03-G02 row, `Packages/VisualCore/README.md` (LevelProgression, GuideComfort),
