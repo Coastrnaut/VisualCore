@@ -197,6 +197,10 @@ save stays within the size limit, and no value is a time, an identifier or free 
 - Settings outside their values (a clue choice that is not system, on or off): refused as damaged.
 - A save exactly at 64 KiB is accepted; one byte more is refused as too large before any parsing.
 - The player watches a solution and the app is suspended: the save records the play they left, not the watching.
+- The first action after a restore carries a tick below the stored last tick: refused as a stale tick (the play's
+  rule); the shell's step counter continues from the stored tick, so a normal tap is never refused.
+- A schema 1 save whose progress fails its own decode (for example a duplicate level): migration fails, the shell
+  shows its recoverable message with Reset; the store's quarantine keeps the old file.
 
 ## Requirements *(mandatory)*
 
@@ -225,7 +229,8 @@ save stays within the size limit, and no value is a time, an identifier or free 
   (back to the play left, unchanged). Watching MUST NOT change the progress, the kept solutions or the play.
 - **FR-R03G0108-008**: Every invalid request MUST be refused with a stable reason code and leave the digest unchanged:
   `r03-g01.locked` (opening a locked level), `r03-g01.no-solution` (watching without one), `r03-g01.watch-end`
-  (a step past the end), `r03-g01.watching` (a play action while watching), plus the play's own rule refusals.
+  (a step past the end), `r03-g01.watching` (a play action while watching), `r03-g01.not-whole` (a value that is not
+  a whole number), plus the play's own rule refusals as `r03-g01.<reason>` (for example `r03-g01.staleTick`).
 - **FR-R03G0108-009**: All 100 levels, the solver and the witnesses MUST come from the game's bundled data; preparing,
   playing, saving, restoring and completing the game MUST need no network, store, account or permission.
 - **FR-R03G0108-010**: The game's sources MUST NOT reference network, store, payment, advertising, analytics, tracking
@@ -273,8 +278,10 @@ commit) are R03-G01-01's.
   restore of it takes under 1 second on the host (measured; not asserted on CI).
 - **SC-R03G0108-007**: Watching a kept solution for each of 3 levels (1, 2 and 3 spirals) shows "Step p of n" for every
   step, ends solved, and leaves the digest of the game equal to its value before watching.
-- **SC-R03G0108-008**: GL stills captured from the real renderer of a restored mid-level state and of a watched
-  solution's last step equal the stills of the same states before saving (0/255), on both runtimes.
+- **SC-R03G0108-008**: GL stills captured from the real renderer equal their references byte for byte on both
+  runtimes: a restored mid-level state of hh-061 equals the same state before saving, and the last step of watching
+  hh-041's kept solution equals the solved witness state of hh-041; the stills of the two runtimes differ by at most
+  2/255 per channel.
 
 ## Non-functional guardrails
 
@@ -311,6 +318,8 @@ builder or the R03-G01-07 progress value instead of using them.
 
 ## Exit gates
 
+Each gate is proven by a run-check attestation with exit 0 (never by a checkbox):
+
 - Host tests of the save, migration, restore, reconciliation, watching, completion and privacy audit (`swift test`).
 - Simulator tests on iOS 27.2 and 26.5 of the same suites and the stills; stills compared across runtimes.
 - ci-local, script tests, docs; VisualCore unchanged (reference regression not required unless it changes).
@@ -318,13 +327,15 @@ builder or the R03-G01-07 progress value instead of using them.
 
 ## Proposed files (not yet built)
 
-- `HarmonicHelix/Core/HarmonicHelixSave.swift`: the saved state, its canonical JSON, validation and migration step.
 - `HarmonicHelix/Core/HarmonicHelixSolutions.swift`: effective-action traces, keeping and reconciliation.
+- `HarmonicHelix/Core/HarmonicHelixPrivacyAudit.swift`: the forbidden imports and tokens and the scan.
+- `HarmonicHelix/Core/HarmonicHelixPlay.swift` (edit): a play restored at a checked state.
+- `HarmonicHelix/Scene/HarmonicHelixSave.swift`: the saved state, its canonical JSON, validation and the 1 → 2 step.
 - `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift`: the experience core (actions, digest, snapshot, restore,
   watching, outcome).
-- Tests: `CoreTests/HarmonicHelixSaveTests.swift`, `CoreTests/HarmonicHelixSolutionsTests.swift`,
-  `CoreTests/HarmonicHelixPrivacyAuditTests.swift`, `SceneTests/HarmonicHelixExperienceCoreTests.swift`,
-  `ExperienceTests/HarmonicHelixPersistenceStillTests.swift`; fixtures `CoreTests/Fixtures/save-fixtures.json`.
+- Tests: `CoreTests/HarmonicHelixSolutionsTests.swift`, `CoreTests/HarmonicHelixPrivacyAuditTests.swift`,
+  `SceneTests/HarmonicHelixSaveTests.swift`, `SceneTests/HarmonicHelixExperienceCoreTests.swift`,
+  `ExperienceTests/HarmonicHelixPersistenceStillTests.swift`; fixtures `SceneTests/Fixtures/save-fixtures.json`.
 
 ## Assumptions
 
