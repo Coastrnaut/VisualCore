@@ -112,8 +112,8 @@ animate the spin over a short tick range and measure the frame-to-frame luminanc
 
 1. **Given** tier 0, **When** the glow runs, **Then** pixels within 4 px outside a spiral's silhouette are brighter
    than without it, and the background farther than 16 px from every part stays below 5 % luminance.
-2. **Given** the spin animation, **When** 60 consecutive ticks are drawn, **Then** no pixel region's mean luminance
-   changes by more than the shared flash limit per second.
+2. **Given** the spin animation, **When** 60 consecutive ticks are drawn, **Then** no 8 × 8 pixel region flashes more
+   than 3 times (a flash: opposing luminance changes of at least 0.1 each, darker state below 0.8).
 3. **Given** the player's Reduce Flashing preference (shared), **When** it is on, **Then** the glow intensity is
    halved and the shared flash limit pass runs.
 
@@ -244,8 +244,9 @@ Exposure 0 and tone map 0 on every tier with glow.
   every spiral's mean hue is within 15° of its colour role.
 - **SC-R03G0105-003**: In 5 of 5 tier-0 stills the glow brightens the 4-px band outside spiral silhouettes, and the
   background farther than 16 px from every part stays below 5 % luminance; at tier 3 the band is unchanged.
-- **SC-R03G0105-004**: Over 60 animated ticks, no 8 × 8 region's mean luminance changes by more than the shared flash
-  limit (0.3 per second at 60 frames per second); with Reduce Flashing the glow intensity is half.
+- **SC-R03G0105-004**: Over 60 animated ticks (one second at 60 frames per second), no 8 × 8 region shows more than 3
+  flashes (opposing changes of at least 0.1 linear luminance each, darker state below 0.8; WCAG 2.x general flash
+  threshold); with Reduce Flashing the glow intensity is half and the shared flash limit pass runs.
 - **SC-R03G0105-005**: The governor gives the expected tier sequence on 6 synthetic frame-time traces (steady slow,
   steady fast, recovery, alternating, spike, floor and ceiling).
 - **SC-R03G0105-006**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5).
