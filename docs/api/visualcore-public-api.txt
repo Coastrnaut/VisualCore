@@ -318,6 +318,7 @@ VisualCoreAutomation | var | public var schema
 VisualCoreAutomation | var | public var startedAt: String
 VisualCoreAutomation | var | public var timeToFirstFrameMs: Double?
 VisualCoreDiagnostics | enum | public enum DiagnosticsInfo
+VisualCoreDiagnostics | enum | public enum FrameTimeGovernorError: Error, Sendable, Equatable
 VisualCoreDiagnostics | enum | public enum GrowthRule
 VisualCoreDiagnostics | enum | public enum GrowthVerdict: Sendable, Equatable
 VisualCoreDiagnostics | enum | public enum Level: String, Sendable, CaseIterable
@@ -350,6 +351,7 @@ VisualCoreDiagnostics | func | public mutating func reset()
 VisualCoreDiagnostics | func | public mutating func resume()
 VisualCoreDiagnostics | func | public mutating func setPin(_ pin: Int?)
 VisualCoreDiagnostics | func | public mutating func skipNext()
+VisualCoreDiagnostics | func | public mutating func step(delta: Double) -> Int
 VisualCoreDiagnostics | func | public mutating func transition(to next: RenderLifecycleState) -> Bool
 VisualCoreDiagnostics | func | public mutating func warn(_ message: String) -> Bool
 VisualCoreDiagnostics | func | public static func clampedDelta(_ delta: Double) -> Double
@@ -371,6 +373,7 @@ VisualCoreDiagnostics | init | public init(experience: String, presented: Bool, 
 VisualCoreDiagnostics | init | public init(footprintBytes: Int?, gpuBytes: Int)
 VisualCoreDiagnostics | init | public init(from: RenderLifecycleState, to: RenderLifecycleState, generation: Int, accepted: Bool)
 VisualCoreDiagnostics | init | public init(historyLimit: Int = 256)
+VisualCoreDiagnostics | init | public init(level: Int, levelCount: Int = 4, budget: Double = 1.0 / 60.0) throws(FrameTimeGovernorError)
 VisualCoreDiagnostics | init | public init(levelCount: Int, pin: Int? = nil)
 VisualCoreDiagnostics | init | public init(levels: [QualityLevel]) throws(QualityProfileError)
 VisualCoreDiagnostics | init | public init(milliseconds: Double, firstLaunch: Bool)
@@ -384,6 +387,7 @@ VisualCoreDiagnostics | init | public init(thermal: Thermal, lowPower: Bool, req
 VisualCoreDiagnostics | init | public init(tierCount: Int, lowPowerCeiling: Int = 1, decisionInterval: Double = 2, calmPeriod: Double = 10)
 VisualCoreDiagnostics | init | public init(total: Int = ResourceBudget.defaultTotal, perKind: [ResourceKind: Int] = [:])
 VisualCoreDiagnostics | let | public let accepted: Bool
+VisualCoreDiagnostics | let | public let budget: Double
 VisualCoreDiagnostics | let | public let budget: ResourceBudget
 VisualCoreDiagnostics | let | public let calmPeriod: Double
 VisualCoreDiagnostics | let | public let decisionInterval: Double
@@ -409,7 +413,10 @@ VisualCoreDiagnostics | let | public let tierCount: Int
 VisualCoreDiagnostics | let | public let to: RenderLifecycleState
 VisualCoreDiagnostics | let | public static let binCount
 VisualCoreDiagnostics | let | public static let binWidth: Double
+VisualCoreDiagnostics | let | public static let cooldown: Int
 VisualCoreDiagnostics | let | public static let defaultTotal
+VisualCoreDiagnostics | let | public static let downAfter: Int
+VisualCoreDiagnostics | let | public static let fastFraction: Double
 VisualCoreDiagnostics | let | public static let footprintMarginBytes
 VisualCoreDiagnostics | let | public static let footprintMarginShare
 VisualCoreDiagnostics | let | public static let footprintQuantity
@@ -427,9 +434,11 @@ VisualCoreDiagnostics | let | public static let optionalKeys: [String]
 VisualCoreDiagnostics | let | public static let requiredKeys: [String]
 VisualCoreDiagnostics | let | public static let single: QualityProfile
 VisualCoreDiagnostics | let | public static let standard
+VisualCoreDiagnostics | let | public static let upAfter: Int
 VisualCoreDiagnostics | let | public static let version
 VisualCoreDiagnostics | struct | public struct DeviceConditions: Sendable, Equatable
 VisualCoreDiagnostics | struct | public struct FramePacing: Sendable, Equatable
+VisualCoreDiagnostics | struct | public struct FrameTimeGovernor: Sendable, Equatable
 VisualCoreDiagnostics | struct | public struct LaunchTiming: Sendable, Equatable
 VisualCoreDiagnostics | struct | public struct PacingMeter: Sendable, Equatable
 VisualCoreDiagnostics | struct | public struct PacingSummary: Sendable, Equatable, Codable
@@ -447,10 +456,14 @@ VisualCoreDiagnostics | struct | public struct ResourceBudget: Sendable, Equatab
 VisualCoreDiagnostics | struct | public struct ResourceLedger: Sendable
 VisualCoreDiagnostics | struct | public struct ResourceSample: Sendable, Equatable
 VisualCoreDiagnostics | struct | public struct Snapshot: Sendable, Equatable, Codable
+VisualCoreDiagnostics | var | public private(set) var fastRun: Int
 VisualCoreDiagnostics | var | public private(set) var generation
 VisualCoreDiagnostics | var | public private(set) var history: [RenderLifecycleEvent]
+VisualCoreDiagnostics | var | public private(set) var level: Int
 VisualCoreDiagnostics | var | public private(set) var pin: Int?
 VisualCoreDiagnostics | var | public private(set) var rejectedTransitions
+VisualCoreDiagnostics | var | public private(set) var sinceChange: Int
+VisualCoreDiagnostics | var | public private(set) var slowRun: Int
 VisualCoreDiagnostics | var | public private(set) var state: RenderLifecycleState
 VisualCoreDiagnostics | var | public private(set) var stepsDown
 VisualCoreDiagnostics | var | public private(set) var stepsUp
@@ -3288,6 +3301,8 @@ VisualCoreShaderSource | enum | public enum BlendMode: Hashable, Sendable
 VisualCoreShaderSource | enum | public enum CullMode: Hashable, Sendable
 VisualCoreShaderSource | enum | public enum DefineError: Error, Equatable, Sendable
 VisualCoreShaderSource | enum | public enum InfoLogParser
+VisualCoreShaderSource | enum | public enum LitShading
+VisualCoreShaderSource | enum | public enum LitShadingError: Error, Sendable, Equatable
 VisualCoreShaderSource | enum | public enum PrecisionPolicy: String, Sendable, CaseIterable
 VisualCoreShaderSource | enum | public enum Severity: String, Sendable, Codable
 VisualCoreShaderSource | enum | public enum ShaderCacheKey
@@ -3310,11 +3325,16 @@ VisualCoreShaderSource | func | public func expand(source text: String, named na
 VisualCoreShaderSource | func | public func origin(ofExpandedLine line: Int) -> SourceOrigin
 VisualCoreShaderSource | func | public func type(of name: String) -> UniformType?
 VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text: String)
+VisualCoreShaderSource | func | public static func base(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func capLuminance(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func encode(_ c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: Double, curve: Double) throws(SurfaceShadingError) -> Double
+VisualCoreShaderSource | func | public static func luminance(_ c: SIMD3<Double>) -> Double
 VisualCoreShaderSource | func | public static func make(vertex: ExpandedShader, fragment: ExpandedShader) -> String
 VisualCoreShaderSource | func | public static func parse(_ log: String, stage: ShaderStage, map: ExpandedShader?) -> [ShaderDiagnostic]
 VisualCoreShaderSource | func | public static func rimEmission(normal: SIMD3<Double>, toViewer: SIMD3<Double>, power: Double,
 VisualCoreShaderSource | func | public static func sha256Hex(_ text: String) -> String
+VisualCoreShaderSource | func | public static func specular(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> Double
 VisualCoreShaderSource | func | public static func thinFilm(cosTheta: Double, thicknessNm: Double,
 VisualCoreShaderSource | func | public static func validate(name: String, value: String) throws(DefineError)
 VisualCoreShaderSource | init | public init()
@@ -3327,12 +3347,15 @@ VisualCoreShaderSource | init | public init(file: String, line: Int)
 VisualCoreShaderSource | init | public init(file: String, line: Int, message: String)
 VisualCoreShaderSource | init | public init(file: String, line: Int, stage: ShaderStage, severity: Severity, message: String)
 VisualCoreShaderSource | init | public init(fragmentHighpSupported: Bool)
+VisualCoreShaderSource | init | public init(keyLight: SIMD3<Double>, keyIntensity: Double, ambientSky: SIMD3<Double>,
 VisualCoreShaderSource | init | public init(name: String, declared: UniformType, actual: UniformType)
 VisualCoreShaderSource | init | public init(name: String, type: UniformType)
 VisualCoreShaderSource | init | public init(name: String, values: [String]) throws(VariantError)
 VisualCoreShaderSource | init | public init(red: Bool, green: Bool, blue: Bool, alpha: Bool)
 VisualCoreShaderSource | init | public init(undeclared: [String], mistyped: [UniformMismatch], unused: [String])
 VisualCoreShaderSource | let | public let actual: UniformType
+VisualCoreShaderSource | let | public let ambientGround: SIMD3<Double>
+VisualCoreShaderSource | let | public let ambientSky: SIMD3<Double>
 VisualCoreShaderSource | let | public let code: ShaderReasonCode
 VisualCoreShaderSource | let | public let combinations: [VariantCombination]
 VisualCoreShaderSource | let | public let declarations: [UniformDeclaration]
@@ -3345,6 +3368,8 @@ VisualCoreShaderSource | let | public let experience: String?
 VisualCoreShaderSource | let | public let feature: String
 VisualCoreShaderSource | let | public let file: String
 VisualCoreShaderSource | let | public let key: String
+VisualCoreShaderSource | let | public let keyIntensity: Double
+VisualCoreShaderSource | let | public let keyLight: SIMD3<Double>
 VisualCoreShaderSource | let | public let line: Int
 VisualCoreShaderSource | let | public let message: String
 VisualCoreShaderSource | let | public let mistyped: [UniformMismatch]
@@ -3352,6 +3377,8 @@ VisualCoreShaderSource | let | public let name: String
 VisualCoreShaderSource | let | public let origins: [SourceOrigin]
 VisualCoreShaderSource | let | public let seed: UInt64?
 VisualCoreShaderSource | let | public let severity: Severity
+VisualCoreShaderSource | let | public let specularIntensity: Double
+VisualCoreShaderSource | let | public let specularPower: Double
 VisualCoreShaderSource | let | public let stage: ShaderStage
 VisualCoreShaderSource | let | public let switches: [VariantSwitch]
 VisualCoreShaderSource | let | public let text: String
@@ -3380,9 +3407,11 @@ VisualCoreShaderSource | let | public static let premultipliedBlended
 VisualCoreShaderSource | let | public static let version
 VisualCoreShaderSource | let | public static let versionLine
 VisualCoreShaderSource | let | public static let wavelengthsNm: SIMD3<Double>
+VisualCoreShaderSource | let | public static let zeroLengthSquared: Double
 VisualCoreShaderSource | struct | public struct ColorMask: Hashable, Sendable
 VisualCoreShaderSource | struct | public struct DefineSet: Equatable, Sendable
 VisualCoreShaderSource | struct | public struct ExpandedShader: Sendable, Equatable
+VisualCoreShaderSource | struct | public struct LitLight: Sendable, Equatable
 VisualCoreShaderSource | struct | public struct PrecisionFinding: Equatable, Hashable, Sendable
 VisualCoreShaderSource | struct | public struct RenderState: Hashable, Sendable
 VisualCoreShaderSource | struct | public struct ShaderDiagnostic: Sendable, Equatable, Codable, CustomStringConvertible

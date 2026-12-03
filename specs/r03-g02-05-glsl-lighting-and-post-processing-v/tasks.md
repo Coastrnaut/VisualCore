@@ -39,27 +39,27 @@
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the Ripple look)
 
-- [ ] T-R03G0205-002 [P] (agent A) Tests first:
+- [X] T-R03G0205-002 [P] (agent A) Tests first:
   `Packages/VisualCore/Tests/VisualCoreDiagnosticsTests/FrameTimeGovernorTests.swift` — six traces from level 0, budget
   1/60 s, levelCount 4: slow (35 × 0.02 s → one step down at frame 30); fast (150
   × 0.005 s from level 2 → one step up at frame 120); recovery (slow then fast → down, then up); alternating (0.02 /
   0.005 for 300 frames → no change); spikes (NaN, −1, one 1 s frame among normal frames → no change); bounds (1,000
   constant slow or fast frames stay within 0 … 3); plus levelCount 1 never moves and levelCount 8 reaches 7; refusals
-  `.levelCount(0)`, `.levelCount(9)`, `.level(4)` with levelCount 4, `.budget(0)`, `.budget(.nan)`.
-- [ ] T-R03G0205-003 (agent A) `Packages/VisualCore/Sources/VisualCoreDiagnostics/FrameTimeGovernor.swift` per
+  `.levelCount(0)`, `.levelCount(9)`, `.level(4)` with levelCount 4, `.budget(0)`, `.budget(.nan)`. — Verified 2026-12-03: FrameTimeGovernorTests 12/12 pass (run-check vc-governor exit 0)
+- [X] T-R03G0205-003 (agent A) `Packages/VisualCore/Sources/VisualCoreDiagnostics/FrameTimeGovernor.swift` per
   data-model.md §FrameTimeGovernor ("down after 30 slow frames, up after 120 frames under 0.7 × budget, cooldown 30,
   non-finite or negative deltas ignored", levelCount 1 … 8, budget finite and > 0), `///` docs on every public
-  declaration. Expected: T-002 passes (`--name vc-governor`).
-- [ ] T-R03G0205-004 [P] (agent A) Tests first:
+  declaration. Expected: T-002 passes (`--name vc-governor`). — Verified 2026-12-03: run-check vc-governor exit 0 (12 governor tests)
+- [X] T-R03G0205-004 [P] (agent A) Tests first:
   `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitShadingTests.swift` — `LitLight` refusals (zero key light,
   keyIntensity 4.1, an ambient channel 1.1, specularPower 0.5 and 129,
   specularIntensity −0.1, any NaN); `base` equals the formula of data-model.md at 6 hand-computed points; zero normal
   or view gives finite output and specular 0; `capLuminance` keeps hue and caps Rec. 709 luminance; `encode` matches
-  the piecewise sRGB transfer at 0, 0.0031308, 0.5 and 1.
-- [ ] T-R03G0205-005 (agent A) `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading.swift`: `LitShadingError`,
+  the piecewise sRGB transfer at 0, 0.0031308, 0.5 and 1. — Verified 2026-12-03: LitShadingTests 9/9 pass (run-check vc-lighting exit 0)
+- [X] T-R03G0205-005 (agent A) `Packages/VisualCore/Sources/VisualCoreShaderSource/LitShading.swift`: `LitShadingError`,
   `LitLight` (keyLight finite non-zero, stored normalised; keyIntensity 0 … 4; ambient channels 0 … 1; specularPower
   1 … 128; specularIntensity 0 … 1), `LitShading.base`, `specular`, `luminance`, `capLuminance`, `encode`,
-  `zeroLengthSquared` 1e-20, `///` docs. Expected: T-004 passes (`--name vc-lighting`).
+  `zeroLengthSquared` 1e-20, `///` docs. Expected: T-004 passes (`--name vc-lighting`). — Verified 2026-12-03: run-check vc-lighting exit 0
 - [ ] T-R03G0205-006 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lighting.glsl`
   (`vc_litBase`, `vc_litSpecular`, `vc_capLuminance`, guard `VC_LIGHTING_GLSL`) and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LightingParityTests.swift`: a 64 × 64 grid (normal
