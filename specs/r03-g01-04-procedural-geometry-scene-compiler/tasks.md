@@ -86,10 +86,11 @@ Independent test: every mesh of the 800 scenes and the edge-case levels validate
   - `everyMeshIsClosed` over the 800 scenes (SC-003);
   - `edgeCaseLevelsAreClosed` with hand-built levels: a zero-length volume (sphere), a ring at radius 128 grid units,
     a spiral whose amplitudes are 0 at frequency 0 (coincident samples), and the largest shape (3 spirals, 6 rings,
-    16 volumes).
+    16 volumes);
+  - `farTicksStayValid`: tick 10,000 compiles closed scenes for the first level of each band.
 - [ ] T-R03G0104-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
-  `.mesh(part:reason:)` on a problem. Handle coincident samples by building the spiral as a marker-only part (no
-  tube) when `CurveSamples` throws for fewer than 2 distinct points, and record it in the part's role (spec US3 AC2).
+  `.mesh(part:reason:)` on a problem. When `CurveSamples` throws for fewer than 2 distinct points, build the spiral
+  part as a closed sphere of radius 0.12 at that point with `degenerate = true` (spec US3 AC2).
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
@@ -119,8 +120,9 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
     `HarmonicHelixGeometryDrawing`. A CPU rasterization of the same projected triangles is eroded or dilated by 1 px;
     the test requires ≥ 95 % of covered pixels to be non-black and ≤ 2 % of empty pixels to be non-black. It prints
     `PROBE still <id> <runtime> sha256=<hex>` and, under `VC_WRITE_STILLS`, writes PNGs (SC-006).
-  - `releaseAndRebuild`: after `releaseGPU()`, `gpuParts == 0`; the next frame rebuilds every part and its pixels are
-    equal.
+  - `releaseAndRebuild`: after `releaseGPU()`, after posting `UIApplication.didReceiveMemoryWarningNotification`,
+    and after `RenderHost.recreateContext()`, `gpuParts == 0` (or rebuilt by the host's setup); the next frame
+    rebuilds every part and its pixels are equal.
   - `updateRebuildsOnlyChangedParts`: after a dial turn, only the changed spiral is rebuilt.
   - `failureDrawsNothingPartial`: a forced setup failure sets `failureReason` and the frame is the clear colour only.
 - [ ] T-R03G0104-014 [US5] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`, a `RenderScene` per the
@@ -128,7 +130,8 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
   - one `MeshRenderer` per part with its colour role's RGBA (spec §Colour roles);
   - depth test on, with clear colour black;
   - a test-only failure seam (internal);
-  - `releaseGPU`, `update` and `teardown`.
+  - `releaseGPU` (also on the memory-warning notification, observed from `setup` to `teardown`), `update` and
+    `teardown`.
 - [ ] T-R03G0104-015 (lead) Run `--name scene-27` and `--name scene-26`:
   `scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test --only-testing
   HarmonicHelixSceneTests HarmonicHelixExperienceTests`. Expected: digests equal to the host; the stills pass. Then

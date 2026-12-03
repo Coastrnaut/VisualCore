@@ -2,7 +2,8 @@
 
 - **`HelixPartKind`**: `spiral`, `ring`, `volume`, `marker`. The raw values are the digest's kind names.
 - **`HelixColorRole`**: `spiral(Int)` (index 0 … 2), `ring`, `volume`, `marker`.
-- **`HelixScenePart`**: kind, index, role and mesh.
+- **`HelixScenePart`**: kind, index, role, mesh and `degenerate` (true only for a spiral whose samples merge to one
+  point; its mesh is then a sphere of radius 0.12).
   - The index is less than the count of its kind in the level.
   - The mesh validates closed.
 - **`HelixDetail`**: tier, tubeSides, ringSegments, ringSides and capsuleSegments. `table` has 4 rows (research D2).

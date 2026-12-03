@@ -7,7 +7,8 @@ Every public declaration has `///` documentation giving its range, cost and dete
 ```swift
 public enum HelixPartKind: String, Sendable, CaseIterable { case spiral, ring, volume, marker }
 public enum HelixColorRole: Sendable, Equatable { case spiral(Int), ring, volume, marker }
-public struct HelixScenePart: Sendable, Equatable { kind, index: Int, role: HelixColorRole, mesh: Mesh }
+public struct HelixScenePart: Sendable, Equatable { kind, index: Int, role: HelixColorRole, mesh: Mesh,
+                                                   degenerate: Bool }
 public struct HelixDetail: Sendable, Equatable {
     public let tier, tubeSides, ringSegments, ringSides, capsuleSegments: Int
     public static let table: [HelixDetail]            // 4 rows, research D2
@@ -69,7 +70,7 @@ public enum HelixSceneFraming {
     public private(set) var failureReason: String?
     public private(set) var gpuParts: Int                   // renderers currently built
     public func update(_ snapshot: HelixSceneSnapshot)      // rebuilds only parts whose mesh digest changed
-    public func releaseGPU()                                // memory warning or context loss
+    public func releaseGPU()                // also called on UIApplication.didReceiveMemoryWarningNotification
     public static func color(_ role: HelixColorRole) -> Vec4
     // RenderScene: setup, resize, render, teardown
 }

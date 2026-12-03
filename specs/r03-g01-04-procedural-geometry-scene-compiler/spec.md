@@ -179,9 +179,9 @@ tubes (with end caps) are closed manifolds.
 **Acceptance Scenarios**:
 
 1. **Given** any compiled scene, **When** each mesh is validated with closure required, **Then** the report is valid.
-2. **Given** a spiral whose consecutive samples coincide (a zero-amplitude spiral at a frequency-0 setting), **When**
-   compiled, **Then** the tube is still valid (coincident samples are merged) or the spiral is drawn as a marker only,
-   and the scene says which.
+2. **Given** a spiral whose samples all coincide (zero amplitudes and zero rise are impossible, so this needs fewer
+   than 2 distinct points after merging), **When** compiled, **Then** its part is a closed sphere of radius 0.12 at
+   that point marked `degenerate`, and the part counts are unchanged.
 
 ### User Story 4 - The same scene everywhere, separate from the truth (Priority: P1)
 
@@ -343,6 +343,7 @@ converge clean; seal and record.
 
 - `Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixScene.swift` — the snapshot, parts, detail table.
 - `Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixSceneCompiler.swift` — the compiler and cache.
+- `Packages/ExperiencesRound03/HarmonicHelix/Scene/HelixSceneFraming.swift` — the camera of the stills.
 - `Packages/ExperiencesRound03/HarmonicHelix/SceneTests/HarmonicHelixSceneTests.swift` — host tests.
 - `Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixGeometryDrawing.swift` — iOS: draws the
   snapshot with the shared mesh renderer and owns the GPU copies (clarification 5).
