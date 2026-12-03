@@ -57,4 +57,29 @@ public enum HelixSceneFraming {
         return OrbitCamera(target: sphere.centre, distance: distanceFactor * radius, yaw: yaw, pitch: pitch,
                            fovY: Double.pi / 3, near: 0.5 * radius, far: 4 * radius)
     }
+
+    /// The bounded orbit of R03-G01-06 (research D6): target the bounds centre; the authored view of
+    /// ``camera(_:)`` (yaw 0.6, pitch 0.35, distance 2.2 r); yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r;
+    /// field of view π/3 (r = the bounds radius, at least 0.01).
+    ///
+    /// Range: any snapshot; the limits always validate (the force-try cannot trap: every value is finite and the
+    /// authored view lies inside its ranges). Cost: O(vertices) for the bounds. Deterministic.
+    public static func orbitLimits(_ snapshot: HelixSceneSnapshot) -> OrbitLimits {
+        let sphere: (centre: Vec3, radius: Double) = bounds(snapshot)
+        let radius: Double = max(sphere.radius, minimumRadius)
+        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
+                                distance: (1.2 * radius)...(4 * radius), target: sphere.centre,
+                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: distanceFactor * radius,
+                                fovY: Double.pi / 3)
+    }
+
+    /// The drawing camera of an orbit over `snapshot`: the orbit's target, distance, yaw, pitch and field of view,
+    /// with near 0.25 r and far distance + 2 r, so nothing is clipped at any allowed distance (research D6).
+    ///
+    /// Range: any snapshot and an orbit from ``orbitLimits(_:)``. Cost: O(vertices) for the bounds. Deterministic.
+    public static func camera(_ snapshot: HelixSceneSnapshot, orbit: BoundedOrbit) -> OrbitCamera {
+        let radius: Double = max(bounds(snapshot).radius, minimumRadius)
+        return OrbitCamera(target: orbit.limits.target, distance: orbit.distance, yaw: orbit.yaw, pitch: orbit.pitch,
+                           fovY: orbit.limits.fovY, near: 0.25 * radius, far: orbit.distance + 2 * radius)
+    }
 }

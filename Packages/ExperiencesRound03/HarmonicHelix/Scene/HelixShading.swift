@@ -30,6 +30,24 @@ public enum HelixShading {
     /// - Complexity: O(1): a few square roots, two `pow` calls and at most three cosines. Deterministic.
     public static func shade(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                              toViewer: SIMD3<Double>, look: HelixLook) -> SIMD3<Double> {
+        shade(partClass, role: role, normal: normal, toViewer: toViewer, look: look, highlight: 1)
+    }
+
+    /// The same shading with the selection highlight of R03-G01-06 (research D7): `highlight` multiplies the spiral
+    /// rim term only; rings and matte parts ignore it. `highlight: 1` equals ``shade(_:role:normal:toViewer:look:)``
+    /// bit for bit.
+    ///
+    /// - Parameters:
+    ///   - partClass: Spiral (rim and core emission), ring (thin film, capped) or matte (capped).
+    ///   - role: The role colour b in linear RGB (`HelixColorRole.linear`).
+    ///   - normal: The surface normal n, any length.
+    ///   - toViewer: The direction v from the surface to the viewer, any length.
+    ///   - look: The tier's look.
+    ///   - highlight: The rim factor, 1 … 1.5 (`HelixInputSettings.highlightRim` on the selected spiral, else 1).
+    /// - Returns: `sRGBEncode(clamp(c, 0, 1))` per channel; each channel in 0 … 1.
+    /// - Complexity: O(1). Deterministic.
+    public static func shade(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                             toViewer: SIMD3<Double>, look: HelixLook, highlight: Double) -> SIMD3<Double> {
         let n: SIMD3<Double> = normalized(normal)
         let v: SIMD3<Double> = normalized(toViewer)
         let l: SIMD3<Double> = normalized(look.keyLight)
@@ -50,7 +68,7 @@ public enum HelixShading {
                                                                power: look.rimPower,
                                                                intensity: look.rimIntensity)) ?? 0
             let whiter: SIMD3<Double> = role * 0.5 + SIMD3<Double>(repeating: 0.5)
-            c = base + whiter * (rim + look.spiralCore * facing)
+            c = base + whiter * (rim * highlight + look.spiralCore * facing)
         case .ring:
             c = base
             if look.iridescence {

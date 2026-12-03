@@ -32,29 +32,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0106-001 Baseline:
+- [X] T-R03G0106-001 Baseline:
   - VisualCore and VisualCoreRendering must be unchanged since the R03-G01-05 record (git diff empty).
   - ExperiencesRound03 must be at R03-G01-05's recorded tests (look-27-r6, look-26-r2, ci-local exit 0).
-  - Do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0106-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - Do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: R03-G01-05 record 4155dd2af; VisualCore, VisualCoreRendering, ExperiencesRound03 diff empty; look-27-r6, look-26-r2, ci-local exit 0
+- [X] T-R03G0106-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `HarmonicHelixSceneTests`;
   - add VisualCoreUI (iOS only, `condition: .when(platforms: [.iOS])`) to `HarmonicHelixExperience` if it is
     missing.
 
-  Expected: `swift build --build-tests` succeeds on the host.
+  Expected: `swift build --build-tests` succeeds on the host. — Verified 2026-12-03: Fixtures resource and iOS VisualCoreUI added; host build in host-framing exit 0
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0106-003 (lead) `Scene/HelixSceneFraming.swift`: add `orbitLimits(_:)` and `camera(_:orbit:)` per
+- [X] T-R03G0106-003 (lead) `Scene/HelixSceneFraming.swift`: add `orbitLimits(_:)` and `camera(_:orbit:)` per
   research D6:
   - yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r;
   - near 0.25 r, far distance + 2 r.
 
   `camera(_:)` stays byte-equal. Expected: the R03-G01-04 scene tests and the look digest are unchanged (host run
-  `--name host-framing`).
-- [ ] T-R03G0106-004 (lead) `Scene/HelixShading.swift`: add the `highlight:` overload (multiplies the spiral rim term
+  `--name host-framing`). — Verified 2026-12-03: host-framing exit 0 (35 tests, R03-G01-04 scene tests unchanged)
+- [X] T-R03G0106-004 (lead) `Scene/HelixShading.swift`: add the `highlight:` overload (multiplies the spiral rim term
   only). The existing overload calls it with 1. Expected: HarmonicHelixLookTests pass unchanged, with the same
-  digest.
+  digest. — Verified 2026-12-03: host-framing exit 0 (HarmonicHelixLookTests, pinned look digest unchanged)
 - [ ] T-R03G0106-005 [P] (agent A) `Scene/HarmonicHelixPicking.swift` per contract and research D4:
   - spiral tubes from `HarmonicHelixSceneCompiler.worldSamples` with radius 0.12 (ids 0…; a degenerate spiral gives a
     sphere);

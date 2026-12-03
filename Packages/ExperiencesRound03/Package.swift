@@ -51,13 +51,18 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore)],
-                    path: "HarmonicHelix/SceneTests"),
+                    path: "HarmonicHelix/SceneTests",
+                    // R03-G01-06: the interaction transcript fixtures (research D10).
+                    resources: [.copy("Fixtures")]),
         // R03-G01-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "HarmonicHelixExperience",
                 dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",
                                .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G01-06: the shared scene accessibility of the input view.
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),

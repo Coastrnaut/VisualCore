@@ -1,28 +1,109 @@
 #!/usr/bin/env python3
-"""Compares the lit stills of two runtimes pixel by pixel (R03-G01-05 T-017): every channel within 2/255."""
-import zlib,struct,sys,hashlib
-def dec(p):
-    b=open(p,'rb').read(); i=8; idat=b''
-    while i<len(b):
-        n=struct.unpack('>I',b[i:i+4])[0]; t=b[i+4:i+8]; d=b[i+8:i+8+n]; i+=12+n
-        if t==b'IHDR': w,h,bd,ct=struct.unpack('>IIBB',d[:10])
-        elif t==b'IDAT': idat+=d
-    assert bd==8; bpp={6:4,2:3}[ct]; raw=zlib.decompress(idat); s=w*bpp; out=[]; prev=bytearray(s); o=0
-    for y in range(h):
-        f=raw[o]; o+=1; row=bytearray(raw[o:o+s]); o+=s
-        for x in range(s):
-            a=row[x-bpp] if x>=bpp else 0; c=prev[x-bpp] if x>=bpp else 0; up=prev[x]
-            if f==1: row[x]=(row[x]+a)&255
-            elif f==2: row[x]=(row[x]+up)&255
-            elif f==3: row[x]=(row[x]+(a+up)//2)&255
-            elif f==4:
-                pa,pb,pc=abs(up-c),abs(a-c),abs(a+up-2*c); pr=a if pa<=pb and pa<=pc else (up if pb<=pc else c); row[x]=(row[x]+pr)&255
-        out+=row; prev=row
-    return w,h,out
-worst=0
-for i in ['hh-001','hh-021','hh-041','hh-061','hh-081']:
-    a,b=[f'docs/apps/harmonic-helix/stills-lit/{r}/{i}.png' for r in ('ios27','ios26')]
-    wa,ha,pa=dec(a); wb,hb,pb=dec(b); assert (wa,ha)==(wb,hb)==(256,256)
-    m=max(abs(x-y) for x,y in zip(pa,pb)); worst=max(worst,m)
-    print(f"{i} 27={hashlib.sha256(open(a,'rb').read()).hexdigest()} 26={hashlib.sha256(open(b,'rb').read()).hexdigest()} maxdiff={m}/255")
-print(f"worst {worst}/255 limit 2/255"); sys.exit(0 if worst<=2 else 1)
+"""Compares the stills of two runtimes pixel by pixel: every channel within 2/255.
+
+R03-G01-05 T-017 introduced it for the lit stills; R03-G01-06 T-020 generalized it to any two folders.
+
+Usage:
+    python3 scripts/compare_stills.py                       # the lit stills, ios27 against ios26
+    python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-input
+    python3 scripts/compare_stills.py --a FOLDER --b FOLDER [--ids NAME ...] [--limit 2]
+
+With `--dir`, the folders are `<dir>/ios27` and `<dir>/ios26`. Without `--ids`, every PNG of folder a is compared,
+and both folders must hold the same file names. Pure Python (zlib); exit 0 when the worst difference is within the
+limit, 1 otherwise, 2 on missing or mismatched files.
+"""
+import argparse
+import hashlib
+import os
+import struct
+import sys
+import zlib
+
+LIT = "docs/apps/harmonic-helix/stills-lit"
+
+
+def decode(path):
+    """Returns (width, height, bytes) of an 8-bit RGB or RGBA PNG, every filter undone."""
+    data = open(path, "rb").read()
+    i, idat, width, height, depth, colour = 8, b"", 0, 0, 0, 0
+    while i < len(data):
+        n = struct.unpack(">I", data[i:i + 4])[0]
+        kind, chunk = data[i + 4:i + 8], data[i + 8:i + 8 + n]
+        i += 12 + n
+        if kind == b"IHDR":
+            width, height, depth, colour = struct.unpack(">IIBB", chunk[:10])
+        elif kind == b"IDAT":
+            idat += chunk
+    if depth != 8 or colour not in (2, 6):
+        raise ValueError(f"{path}: only 8-bit RGB or RGBA PNGs are supported")
+    bpp = 4 if colour == 6 else 3
+    raw, stride = zlib.decompress(idat), width * bpp
+    out, prev, o = bytearray(), bytearray(stride), 0
+    for _ in range(height):
+        f = raw[o]
+        o += 1
+        row = bytearray(raw[o:o + stride])
+        o += stride
+        for x in range(stride):
+            a = row[x - bpp] if x >= bpp else 0
+            c = prev[x - bpp] if x >= bpp else 0
+            up = prev[x]
+            if f == 1:
+                row[x] = (row[x] + a) & 255
+            elif f == 2:
+                row[x] = (row[x] + up) & 255
+            elif f == 3:
+                row[x] = (row[x] + (a + up) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(up - c), abs(a - c), abs(a + up - 2 * c)
+                pr = a if pa <= pb and pa <= pc else (up if pb <= pc else c)
+                row[x] = (row[x] + pr) & 255
+        out += row
+        prev = row
+    return width, height, out
+
+
+def sha256(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dir", help="a folder holding ios27/ and ios26/")
+    parser.add_argument("--a", help="the first folder (default: the lit stills, ios27)")
+    parser.add_argument("--b", help="the second folder (default: the lit stills, ios26)")
+    parser.add_argument("--ids", nargs="*", help="file names without .png (default: every PNG of folder a)")
+    parser.add_argument("--limit", type=int, default=2, help="largest allowed channel difference (default 2)")
+    args = parser.parse_args(argv)
+    base = args.dir or LIT
+    a_dir = args.a or os.path.join(base, "ios27")
+    b_dir = args.b or os.path.join(base, "ios26")
+    names = args.ids or sorted(n[:-4] for n in os.listdir(a_dir) if n.endswith(".png"))
+    if not args.ids:
+        b_names = sorted(n[:-4] for n in os.listdir(b_dir) if n.endswith(".png"))
+        if names != b_names:
+            print(f"file names differ: {sorted(set(names) ^ set(b_names))}")
+            return 2
+    if not names:
+        print("no stills found")
+        return 2
+    worst = 0
+    for name in names:
+        a, b = os.path.join(a_dir, name + ".png"), os.path.join(b_dir, name + ".png")
+        if not (os.path.isfile(a) and os.path.isfile(b)):
+            print(f"{name}: missing in one folder")
+            return 2
+        wa, ha, pa = decode(a)
+        wb, hb, pb = decode(b)
+        if (wa, ha) != (wb, hb) or len(pa) != len(pb):
+            print(f"{name}: sizes differ ({wa}x{ha} against {wb}x{hb})")
+            return 2
+        diff = max(abs(x - y) for x, y in zip(pa, pb))
+        worst = max(worst, diff)
+        print(f"{name} a={sha256(a)} b={sha256(b)} maxdiff={diff}/255")
+    print(f"worst {worst}/255 limit {args.limit}/255 over {len(names)} stills")
+    return 0 if worst <= args.limit else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
