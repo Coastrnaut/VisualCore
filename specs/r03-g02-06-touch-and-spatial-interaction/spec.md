@@ -419,6 +419,10 @@ into Ripple Clockwork instead of lifting it into VisualCore. It only maps inputs
   accessibility elements), Harmonic Helix's input tests, and the highlight and preview stills.
 - ci-local, the reference regression (two chunks), API baseline, docs and script tests; converge until nothing is
   appended.
+- Evidence types: the exit status of each run-check; independent replay proof (the Core replays each fixture's
+  action list to the pinned digest); final render stills (PNG with SHA-256); the source hash (the commit); the
+  simulator run log and result bundle summary; later, signed device samples after ImplementationLock-100. A ticked
+  Markdown box is never evidence.
 
 ## Proposed files (not yet built)
 
