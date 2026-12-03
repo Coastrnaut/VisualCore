@@ -131,7 +131,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 - [ ] T-R03F08-019 {device} After ImplementationLock-100: check the gesture feel of the bounded camera on D1–D3, and
   VoiceOver speech and navigation of a Round 3 scene. Run the system accessibility audits (`VC_RUN_AUDITS=1`) in the
   device campaign.
-- [ ] T-R03F08-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+- [X] T-R03F08-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record. — Verified 2026-12-02: /speckit-converge clean (0 findings, nothing appended); sealed and recorded
 
 ## Dependencies and parallel work
 
