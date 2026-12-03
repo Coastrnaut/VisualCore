@@ -104,6 +104,9 @@ evidence commands are found as described in Auto-Creator.md §19. Simulators are
 13. **Reuse.** Pure logic goes in `Packages/VisualCore`, GPU and UIKit code in `Packages/VisualCoreRendering`. Every
     VisualCore change needs `///` documentation, an API baseline update, tests and the seven-step ProjectM reference
     regression in two chunks.
+    **As much logic as possible in VisualCore** (owner, 2026-12-03): anything another app or experience could reuse
+    (mesh builders, sampling and period helpers, framing, coverage checks, caches) is lifted into the shared packages,
+    never copied from one game into the next; experience targets keep only game-specific code.
 14. **Spec Kit.** Every installed skill, in order, with the supplied prompt verbatim plus labelled
     `Canonical override:` notes (specify, clarify, plan, checklist, tasks, analyze, implement, converge). Converge,
     implement what it appended, converge again until nothing is appended; only then seal and record the gate.
