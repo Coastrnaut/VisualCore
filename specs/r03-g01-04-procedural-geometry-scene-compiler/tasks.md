@@ -1,0 +1,165 @@
+# Tasks: R03-G01-04 — Harmonic Helix: procedural geometry scene compiler
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/scene.md](contracts/scene.md), [quickstart.md](quickstart.md)
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G01-04 --name <check> -- <command>`.
+- **Commits:** commit after each task, with no trailers. Push at least once per gate, or every 30 minutes.
+- **Order:** write the tests before the code they prove; agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Package.swift`, the stills under `docs/apps/harmonic-helix/stills/`, the pinned digest constants
+    after two agreeing host runs, the documents, every run and every commit.
+  - Agent A drafts `Scene/HarmonicHelixScene.swift`, `Scene/HarmonicHelixSceneCompiler.swift` and
+    `Scene/HelixSceneFraming.swift`.
+  - Agent B drafts `SceneTests/HarmonicHelixSceneTests.swift`.
+  - Agent C drafts `Experience/HarmonicHelixGeometryDrawing.swift` and
+    `ExperienceTests/HarmonicHelixStillTests.swift`.
+- **Fixtures:** the curriculum resource of R03-G01-03 (deterministic; no new seed); hand-built levels for edge cases
+  (a zero-length volume, a minimum-radius ring, a coincident-sample spiral) with fixed numbers; synthetic small
+  budgets for the fallback. No random draw is used.
+- **Tags:** [device] tasks wait for ImplementationLock-100. No [owner] task.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/HarmonicHelix/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0104-001 Baseline: VisualCore is unchanged since R03-G01-03 and ExperiencesRound03 is at R03-G01-03's
+  recorded commit (host-core-r5, core-27/26, ci-local exit 0). No baseline rerun on an unchanged commit. Re-read
+  research §0.
+- [ ] T-R03G0104-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
+  `HarmonicHelixScene` (path `HarmonicHelix/Scene`; deps HarmonicHelixCore, VisualCoreScenes, VisualCoreMath) and
+  `HarmonicHelixExperience` (path `HarmonicHelix/Experience`; deps HarmonicHelixScene, VisualCoreRendering,
+  VisualCoreScenes, VisualCoreMath), plus `HarmonicHelixSceneTests` (path `HarmonicHelix/SceneTests`) and
+  `HarmonicHelixExperienceTests` (path `HarmonicHelix/ExperienceTests`). Expected: `swift build` succeeds on the host.
+  Experience sources are wrapped in `#if os(iOS)`.
+
+## Phase 2: Foundational
+
+- [ ] T-R03G0104-003 [P] (agent A) `Scene/HarmonicHelixScene.swift`: `HelixPartKind`, `HelixColorRole`,
+  `HelixScenePart`, `HelixDetail` (`table` rows of research D2: tier 0 (12, 48, 8, 16), tier 1 (10, 40, 8, 12),
+  tier 2 (8, 32, 6, 10), tier 3 (6, 24, 6, 8)), `HarmonicHelixSceneError` (`reasonCode` "r3-g01.scene") and
+  `HelixSceneSnapshot`, exactly per contracts/scene.md. Every public declaration has `///` with range, cost and
+  determinism.
+
+## Phase 3: User Story 1 — every level becomes a scene (P1)
+
+Independent test: all 100 curriculum levels compile at start and witness settings, tick 0, tiers 0 … 3, with the
+right part counts.
+
+- [ ] T-R03G0104-004 [P] [US1] (agent B) Tests first in `SceneTests/HarmonicHelixSceneTests.swift`:
+  - `everyCurriculumLevelCompiles`: 800 scenes; the counts are s spirals, r rings, v volumes and s markers, with kinds
+    and indices in order (SC-001).
+  - `centreLinePassesThroughSamples`: for every spiral of 20 levels (the first of each band at two ticks), each world
+    sample (grid ÷ 1,024) lies within 1e-9 of the tube's ring centroid at that sample (SC-004).
+  - `oneDialChangesOneSpiral`: turning one dial changes only its spiral's mesh digest (US1 AC2).
+  - `ticksFollowTheField`: tick 0 and tick hold give different spiral meshes matching `HarmonicHelixField.samples`.
+- [ ] T-R03G0104-005 [US1] (agent A) `Scene/HarmonicHelixSceneCompiler.swift` `compile`, per research D1:
+  - validation order tier, tick, steps;
+  - spiral tubes via `Mesh.tube(samples:radius: 0.12, sides:caps: true)`;
+  - ring tori via `Mesh.tube(path: circle, radius: max(0.06 R, 0.02) < R, sides: ringSides, caps: false, closed:
+    true)`;
+  - capsules and spheres via `Mesh.revolution`, then vertices turned onto the axis (normals turned too);
+  - markers as spheres of radius 0.3 at sample 0.
+
+  Expected: T-004 passes.
+
+## Phase 4: User Story 2 — bounded geometry on every tier (P1)
+
+Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
+are exercised with synthetic budgets.
+
+- [ ] T-R03G0104-006 [P] [US2] (agent B) Tests:
+  - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.waveMathematics, tier:)`; tier 3
+    ≤ 60 % of tier 0 vertices per level (SC-002).
+  - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
+    (US2 AC3).
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g01.scene".
+- [ ] T-R03G0104-007 [US2] (agent A) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part;
+  step down the detail rows until the plan fits the requested tier's budget; past row 3 throw `.budget(tier:vertices:)`.
+  Record `detailTier`, `vertexCount` and `drawCalls`.
+
+## Phase 5: User Story 3 — well-formed meshes (P1)
+
+Independent test: every mesh of the 800 scenes and the edge-case levels validates closed.
+
+- [ ] T-R03G0104-008 [P] [US3] (agent B) Tests:
+  - `everyMeshIsClosed` over the 800 scenes (SC-003);
+  - `edgeCaseLevelsAreClosed` with hand-built levels: a zero-length volume (sphere), a ring at radius 128 grid units,
+    a spiral whose amplitudes are 0 at frequency 0 (coincident samples), and the largest shape (3 spirals, 6 rings,
+    16 volumes).
+- [ ] T-R03G0104-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
+  `.mesh(part:reason:)` on a problem. Handle coincident samples by building the spiral as a marker-only part (no
+  tube) when `CurveSamples` throws for fewer than 2 distinct points, and record it in the part's role (spec US3 AC2).
+
+## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
+
+Independent test: 5 pinned digests on the host, equal on both simulators; fingerprints unchanged; cache equals compile.
+
+- [ ] T-R03G0104-010 [P] [US4] (agent B) Tests:
+  - `digestsArePinned`: hh-001, hh-021, hh-041, hh-061 and hh-081 at witness, tick 0, tier 0. The test prints
+    `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005).
+  - `replayGivesOneDigestPerStep`: hh-021's witness actions give an equal digest list on a second compile.
+  - `compilingLeavesThePlayStateUnchanged`: a `HarmonicHelixPlay` state fingerprint before and after (SC-007).
+  - `cacheEqualsCompileAndReuses`: `HelixSceneCache` snapshots equal `compile`, and over 10 dial turns
+    `levelBuilds == 1` and `spiralBuilds` counts only changed spirals (FR-008).
+  - `refusals`: steps of the wrong length, a step out of range, tier −1, tier 4 and tick −1 each throw with
+    "r3-g01.scene" (SC-007, ≥ 5).
+  - `PROBE scene-compile-ms` for the largest curriculum level at tier 0 (SC-008; printed only).
+- [ ] T-R03G0104-011 [US4] (agent A) `HelixSceneCache` (research D4), the digest per research D3, and
+  `Scene/HelixSceneFraming.swift` (bounds centre and radius; camera yaw 0.6, pitch 0.35, distance 2.2 × radius).
+- [ ] T-R03G0104-012 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
+  pinned. Expected: all pass.
+
+## Phase 7: User Story 5 — real stills from the GL renderer (P2)
+
+Independent test: 5 stills per runtime drawn off screen meet the coverage bounds; failure, release and rebuild paths.
+
+- [ ] T-R03G0104-013 [P] [US5] (agent C) `ExperienceTests/HarmonicHelixStillTests.swift` (iOS only):
+  - `stillsMatchTheCPUCoverage`: the 5 levels at 256 × 256 through `RenderHost.renderOffscreen` with
+    `HarmonicHelixGeometryDrawing`. A CPU rasterization of the same projected triangles is eroded or dilated by 1 px;
+    the test requires ≥ 95 % of covered pixels to be non-black and ≤ 2 % of empty pixels to be non-black. It prints
+    `PROBE still <id> <runtime> sha256=<hex>` and, under `VC_WRITE_STILLS`, writes PNGs (SC-006).
+  - `releaseAndRebuild`: after `releaseGPU()`, `gpuParts == 0`; the next frame rebuilds every part and its pixels are
+    equal.
+  - `updateRebuildsOnlyChangedParts`: after a dial turn, only the changed spiral is rebuilt.
+  - `failureDrawsNothingPartial`: a forced setup failure sets `failureReason` and the frame is the clear colour only.
+- [ ] T-R03G0104-014 [US5] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`, a `RenderScene` per the
+  contract:
+  - one `MeshRenderer` per part with its colour role's RGBA (spec §Colour roles);
+  - depth test on, with clear colour black;
+  - a test-only failure seam (internal);
+  - `releaseGPU`, `update` and `teardown`.
+- [ ] T-R03G0104-015 (lead) Run `--name scene-27` and `--name scene-26`:
+  `scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test --only-testing
+  HarmonicHelixSceneTests HarmonicHelixExperienceTests`. Expected: digests equal to the host; the stills pass. Then
+  run with `VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/harmonic-helix/stills/{ios27,ios26}/`.
+- [ ] T-R03G0104-016 [device] After ImplementationLock-100: frame time and memory of a band-5 scene on D1–D3 (device
+  campaign evidence id to be assigned then). Not done in this gate.
+
+## Phase 8: Polish
+
+- [ ] T-R03G0104-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
+- [ ] T-R03G0104-018 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+  `--name reference-2`.
+- [ ] T-R03G0104-019 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (GL stills with a CPU coverage
+  reference and the `VC_WRITE_STILLS` switch), then render and run `--name docs`.
+- [ ] T-R03G0104-020 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0104-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record and push.
+
+## Dependencies
+
+- T-001 → T-002 → T-003, which blocks every story.
+- US1 (T-004, T-005) comes before US2, US3 and US4: they share the compiler file and agent A writes them in one pass.
+- US5 needs US4's framing (T-011).
+- The polish tasks come after all stories.
+
+## Parallel execution
+
+- Agents A, B and C draft at the same time against the contract, since their files are disjoint.
+- The lead runs the host pass while agent C's simulator code is installed.
+
+## Implementation strategy
+
+The MVP is US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism, and US5 proves the
+picture through the GL path.
