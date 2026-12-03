@@ -137,15 +137,16 @@ returns `undecided` with the work spent. It is never reported as solvable or uns
 
 ### User Story 3 - Each level carries a rejection case (Priority: P1)
 
-For a solvable level, the solver also returns one contrasting single action from the witness settings that the rules
-judge as not solved, with the block reason a commit would give (`missedNode` or `touchedVolume`), so tests and hints
-can show "this nearly works, but…".
+For a solvable level, the solver also returns one contrasting single move (a puzzle move of one control by ±1) from
+the witness settings that the rules judge as not solved, with the block reason a commit would give (`missedNode` or
+`touchedVolume`), so tests and hints can show "this nearly works, but…".
 
 **Independent Test**:
 
-- For each solvable fixture, playing the witness, then the contrasting action, then committing gives exactly the
+- For each solvable fixture, playing the witness, then the contrasting move as one action, then committing gives
+  exactly the
   reported block reason.
-- A level where every single action from the witness still solves reports `noContrast`.
+- A level where every single move from the witness still solves reports `noContrast`.
 
 ### User Story 4 - Replays hash identically across launches and platforms (Priority: P2)
 

@@ -48,6 +48,10 @@
     dials then selectors, nil applies skipped) whose judgement does not solve, and its reason equals
     `RippleClockworkPlay`'s block; a solved witness with moves > 0 always has one; a level where every setting solves
     reports `noContrast` (SC-R03G0202-004).
+  - **Certified impossible:** a small level marked `certifiedImpossible` gives `unsolvable` (the flag is honest), and
+    the same geometry with one node moved into reach gives a witness (spec §Edge Cases).
+  - **Fixture budgets:** every solvable small level has a move budget at least its minimal move count, so the checker
+    of T-004 can play the whole witness.
   - **Determinism:** two solves of the same request are equal.
 - [ ] T-R03G0202-003 [US1] [US2] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift`
   (agent A) following the contract: validation ("budget 1 … 100,000,000"; "one step per dial in 0 … steps − 1 and one
