@@ -62,7 +62,8 @@ public struct HarmonicHelixInteraction: Sendable {
     public mutating func select(dial: Int?, state: HarmonicHelixState) -> HelixInteractionOutput   // a11y focus
     public mutating func time(now: Double) -> HelixInteractionOutput                // arbiter timeouts (double tap)
     public mutating func cancel() -> HelixInteractionOutput                         // system cancel
-    public func rejected(_ rejection: ActionRejected, action: HarmonicHelixAction) -> HelixInteractionOutput
+    public func rejected(_ rejection: ActionRejected, action: HarmonicHelixAction,
+                         state: HarmonicHelixState? = nil) -> HelixInteractionOutput
     public func controls(state: HarmonicHelixState) -> SceneControls               // one adjustable per dial
 }
 ```
@@ -76,7 +77,8 @@ extension HelixShading {
 }
 ```
 
-`highlight` multiplies the rim term of spirals only. The existing overload equals `highlight: 1`.
+`highlight` multiplies the emission (rim and core) of spirals only (research D7, amendment 1). The existing overload
+equals `highlight: 1`.
 
 ## HarmonicHelixExperience (iOS)
 

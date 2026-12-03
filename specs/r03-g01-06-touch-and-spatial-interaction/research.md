@@ -18,7 +18,8 @@
 | `HarmonicHelixPlay.apply(_:)` | `Result<HarmonicHelixState, ActionRejected>` | turn and set cost 1 move; undo, redo, restart, commit free; `staleTick` for a tick not newer |
 | `HarmonicHelixLitDrawing.update(snapshot:)`, `setLook(_:)`, `partBuilds` | — | rebuilds only parts whose mesh changed |
 
-No shared piece needs a change. Nothing in VisualCore or VisualCoreRendering changes.
+No shared piece needed a change at planning. At implement, the arbiter showed a defect, and it was fixed under
+[ADR-0012](../../docs/decisions/ADR-0012-arbiter-reports-every-move.md) (D1, amendment 2).
 
 ## Decisions
 
@@ -39,6 +40,11 @@ No shared piece needs a change. Nothing in VisualCore or VisualCoreRendering cha
   Starlit Cartouche).
 - **Rejected:** UIKit gesture recognizers in the controller (not host-testable); a private recognizer set (a
   duplicate of the arbiter).
+- **Amendment 2 (implement, 2026-12-03):** the host transcripts showed the pending turn one step behind the finger.
+  The shared arbiter reported only the first `changed` move of a drag or pinch (its owner stays in `changed`, and
+  outcomes were emitted only on a state change). Per the spec's rule for shared pieces, the fix came with a failing
+  test and an ADR: [ADR-0012](../../docs/decisions/ADR-0012-arbiter-reports-every-move.md). The arbiter now reports
+  every move; the controller is unchanged.
 
 ### D2 — Thresholds come from the shared defaults
 
@@ -103,11 +109,17 @@ No shared piece needs a change. Nothing in VisualCore or VisualCoreRendering cha
 
 - **Decision:**
   - **Highlight:** a `u_highlight` float uniform per part draw, 1.0 except `highlightRim` (1.3) on the selected
-    spiral's tube. It multiplies the rim term. The twin `HelixShading.shade` gains `highlight: Double = 1`, so
-    existing calls are unchanged and the look digest is unchanged.
+    spiral's tube. It multiplies the spiral emission, rim and core (amendment 1). The twin `HelixShading.shade`
+    gains `highlight: Double = 1`, so existing calls are unchanged and the look digest is unchanged.
   - **Preview:** `HarmonicHelixLitDrawing.update(snapshot:)` with the snapshot at steps + pending (a
     `HelixSceneCache` per level, R03-G01-04). Changes are coalesced: the presenter calls update once per frame.
 - **Rejected:** see clarification 3.
+- **Amendment 1 (implement, 2026-12-03):** the first draft multiplied the rim term only. On the iOS 27.2 simulator
+  the spiral-0 mean luminance then rose by 0.034 … 0.035 on hh-001, hh-061 and hh-081, short of SC-007's 0.05,
+  because the rim lights only the silhouette of a thin tube. The factor now multiplies the whole emission
+  `rim + core · facing`. The same run then measured a rise of 0.108 … 0.121, a hue shift of at most 1.3°, a parity
+  grid error of 0/255, and unchanged R03-G01-05 lit tests. At factor 1 the output stays bit-equal, so the look
+  digest is unchanged.
 
 ### D8 — Keyboard and accessibility mapping (pure)
 

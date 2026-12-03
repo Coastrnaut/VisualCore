@@ -132,3 +132,38 @@ private func phases(_ declarations: [GestureDeclaration], _ steps: [Step]) -> ([
     #expect(a.handle(PointerEvent(id: 1, phase: .ended, location: Vec2(30, 0), timestamp: 0.04)).isEmpty)
     #expect(a.cancelAll().isEmpty)
 }
+
+// R03-G01-06 (ADR-0012): every move of an active continuous owner reports `changed` with the current values, not only
+// the first one after `began` (the recognizer stays in `changed`, so a state comparison alone dropped later moves).
+@Test func arbiterReportsEveryMoveOfAnActiveDrag() {
+    let (p, o) = phases(standard, [
+        .e(1, .began, 0, 0, 0), .e(1, .moved, 12, 0, 0.02), .e(1, .moved, 24, 0, 0.04),
+        .e(1, .moved, 36, 0, 0.06), .e(1, .moved, 48, 0, 0.08), .e(1, .ended, 48, 0, 0.1),
+    ])
+    #expect(p == ["drag.began", "drag.changed", "drag.changed", "drag.changed", "drag.ended"])
+    let translations: [Double] = o.map { $0.values.count >= 4 ? $0.values[2] : -1 }
+    #expect(translations == [12, 24, 36, 48, 48], "each outcome carries the translation of its own move")
+}
+
+@Test func arbiterReportsEveryMoveOfAnActivePinch() {
+    let (p, o) = phases(standard, [
+        .e(1, .began, 0, 0, 0), .e(2, .began, 100, 0, 0.01), .e(2, .moved, 120, 0, 0.02),
+        .e(2, .moved, 150, 0, 0.03), .e(2, .moved, 200, 0, 0.04), .e(2, .ended, 200, 0, 0.05),
+    ])
+    let changed: [GestureOutcome] = o.filter { $0.gesture == "pinch" && $0.phase == .changed }
+    #expect(p.first == "pinch.began", "\(p)")
+    #expect(changed.count == 2, "\(p)")
+    #expect(changed.last?.values == [2.0], "the last move reports scale 200 / 100")
+    #expect(!o.contains { $0.gesture == "pinch" && $0.phase == .changed && $0.values.isEmpty })
+}
+
+@Test func arbiterTickDoesNotRepeatChanged() {
+    var arbiter = GestureArbiter(standard)
+    var out: [GestureOutcome] = []
+    for (x, t) in [(0.0, 0.0), (20.0, 0.02), (30.0, 0.04)] {
+        out += arbiter.handle(PointerEvent(id: 1, phase: x == 0 ? .began : .moved, location: Vec2(x, 0), timestamp: t))
+    }
+    let ticked: [GestureOutcome] = arbiter.tick(now: 0.05)
+    #expect(out.map(\.phase) == [.began, .changed])
+    #expect(ticked.isEmpty, "a tick without a move reports nothing")
+}

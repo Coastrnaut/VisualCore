@@ -33,9 +33,9 @@ public enum HelixShading {
         shade(partClass, role: role, normal: normal, toViewer: toViewer, look: look, highlight: 1)
     }
 
-    /// The same shading with the selection highlight of R03-G01-06 (research D7): `highlight` multiplies the spiral
-    /// rim term only; rings and matte parts ignore it. `highlight: 1` equals ``shade(_:role:normal:toViewer:look:)``
-    /// bit for bit.
+    /// The same shading with the selection highlight of R03-G01-06 (research D7, amendment 1): `highlight`
+    /// multiplies the spiral's emission (rim and core); rings and matte parts ignore it. `highlight: 1` equals
+    /// ``shade(_:role:normal:toViewer:look:)`` bit for bit.
     ///
     /// - Parameters:
     ///   - partClass: Spiral (rim and core emission), ring (thin film, capped) or matte (capped).
@@ -68,7 +68,7 @@ public enum HelixShading {
                                                                power: look.rimPower,
                                                                intensity: look.rimIntensity)) ?? 0
             let whiter: SIMD3<Double> = role * 0.5 + SIMD3<Double>(repeating: 0.5)
-            c = base + whiter * (rim * highlight + look.spiralCore * facing)
+            c = base + whiter * ((rim + look.spiralCore * facing) * highlight)
         case .ring:
             c = base
             if look.iridescence {

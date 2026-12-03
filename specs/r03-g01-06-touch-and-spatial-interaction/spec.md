@@ -50,8 +50,9 @@ Canonical overrides:
   framing it reads, so it is host-testable. The iOS target only bridges UIKit to it. Rejected: the Core target (it
   stays rules only, with no camera or picking); the Experience target (not host-testable).
 - Q: How are the highlight and the pending preview drawn? → A: both use the existing lit drawing.
-  - **Highlight:** a per-part uniform multiplies the selected spiral's rim intensity by `highlightRim` (1.3). The CPU
-    twin gains the same factor, and the parity grid adds a highlighted spiral.
+  - **Highlight:** a per-part uniform multiplies the selected spiral's emission (rim and core) by `highlightRim`
+    (1.3). The CPU twin gains the same factor, and the parity grid adds a highlighted spiral. (Amended at implement:
+    a rim-only factor raised the luminance by only 0.035; research D7, amendment 1.)
   - **Preview:** the snapshot compiled at the pending step through the R03-G01-04 scene cache, handed to
     `update(snapshot:)`, which rebuilds only that spiral's parts.
   Rejected: an outline post-pass (a second effect chain); a separate halo mesh (new geometry and new picking
@@ -217,7 +218,7 @@ When an action is refused, the player sees why, and nothing changes.
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
 - **FR-R03G0106-005**: Selection MUST be a single dial or none. Tapping a spiral selects its dial; tapping empty space
-  clears the selection. The drawing MUST show the selected spiral with a highlight: its rim emission is raised, it
+  clears the selection. The drawing MUST show the selected spiral with a highlight: its emission is raised, it
   keeps its role hue, and it stays under the glow cap of R03-G01-05. Selection, pending turn and camera are never
   persisted (clarification 4).
 - **FR-R03G0106-006**: A keyboard map MUST provide:
@@ -262,11 +263,12 @@ When an action is refused, the player sees why, and nothing changes.
 |---|---|---|---|
 | `stepTravel` | points per step | 8 … 64 | 24 |
 | `touchRadius` | points (shared picker minimum) | 22 … 44 | 22 |
-| `highlightRim` | rim intensity factor of the selected spiral | 1.0 … 1.5 | 1.3 |
+| `highlightRim` | emission factor (rim and core) of the selected spiral | 1.0 … 1.5 | 1.3 |
 
 Invalid values are refused with reason code `r3-g01.input`. Two values are fixed, not settings: the camera rate is
-the shared map's π/600 rad per point, and a pending turn is always clamped to ±(steps − 1). The drag start (10 points) and the double-tap interval
-(0.3 s) are the shared recognizers' defaults and are not settings of this game (research D2).
+the shared map's π/600 rad per point, and a pending turn is always clamped to ±(steps − 1). The drag start
+(10 points) and the double-tap interval (0.3 s) are the shared recognizers' defaults and are not settings of this
+game (research D2).
 
 ### Key Entities
 

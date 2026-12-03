@@ -5,7 +5,8 @@
 // tracker and then to all recognizers; the arbiter turns their state changes into outcomes for at most one owner:
 // - when several recognizers leave `possible` on the same event, the highest priority wins (ties: declaration order)
 //   and the others are reset;
-// - a continuous owner emits began / changed / ended; a discrete owner emits one `recognized`;
+// - a continuous owner emits began / changed / ended, with one `changed` per move while it stays active (R03-G01-06,
+//   ADR-0012); a discrete owner emits one `recognized`;
 // - a higher-priority declaration with more pointers that begins while a continuous owner is active takes over
 //   (the owner emits `cancelled`); an owner its own recognizer cancels (a drag when a second finger lands) frees the
 //   touch for the next gesture;
@@ -134,7 +135,7 @@ public struct GestureArbiter: Sendable {
         } else {
             let before = recognizers.map(\.state)
             for i in recognizers.indices { recognizers[i].handle(event, tracker: tracker) }
-            out = arbitrate(before)
+            out = arbitrate(before, moved: event.phase == .moved)
         }
         if tracker.count == 0, event.phase == .ended || event.phase == .cancelled { finishTouch() }
         return out
@@ -159,8 +160,10 @@ public struct GestureArbiter: Sendable {
 
     // MARK: Arbitration
 
-    /// Turns the state changes since `before` into outcomes for at most one owner.
-    private mutating func arbitrate(_ before: [GestureState]) -> [GestureOutcome] {
+    /// Turns the state changes since `before` into outcomes for at most one owner. `moved` is true for a `moved`
+    /// pointer event: an owner that stays in `changed` then still reports `changed` with its current values
+    /// (R03-G01-06, ADR-0012; before, only the first move after `began` was reported).
+    private mutating func arbitrate(_ before: [GestureState], moved: Bool = false) -> [GestureOutcome] {
         var out: [GestureOutcome] = []
         // Recognizers other than the owner that just left `possible` for began or recognized.
         let risen = recognizers.indices.filter { i in
@@ -179,7 +182,7 @@ public struct GestureArbiter: Sendable {
                 return out
             }
             resetAll(risen, except: nil)
-            if state != before[o] {
+            if state != before[o] || (moved && state == .changed) {
                 switch state {
                 case .changed: out.append(outcome(o, .changed))
                 case .ended: out.append(outcome(o, .ended)); owner = nil; locked = true

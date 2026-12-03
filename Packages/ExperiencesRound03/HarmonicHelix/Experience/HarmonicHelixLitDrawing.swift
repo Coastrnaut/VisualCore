@@ -24,6 +24,12 @@
 // `HarmonicHelixGeometryDrawing` (the R03-G01-04 unlit drawing) in the same frame; that drawing owns its own objects
 // and, if it fails too, draws only the black clear. `render` does not throw. A new context (`setup`) drops the
 // fallback and tries the lit path again. Drawing never mutates a Core value.
+//
+// R03-G01-06 T-R03G0106-018 (agent C) (research D7; contracts/interaction.md): `setHighlight(spiral:factor:)` stores
+// the selected spiral and its rim factor; every part draw writes `u_highlight` (the factor on that spiral's parts,
+// 1 elsewhere) where the program keeps the uniform. It is a uniform only: nothing is rebuilt, `partBuilds` does not
+// change, and with no highlight every draw writes 1, which leaves the R03-G01-05 picture unchanged. The unlit fallback
+// draws no highlight.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -59,6 +65,13 @@ public final class HarmonicHelixLitDrawing: RenderScene {
 
     /// The look whose uniforms the next frame uses.
     public private(set) var look: HelixLook
+
+    /// The highlighted spiral index (internal; tests): parts of kind spiral with this index, nil for none; set by
+    /// `setHighlight(spiral:factor:)`.
+    private(set) var highlightedSpiral: Int?
+
+    /// The rim factor of the highlighted spiral (internal; tests), 1 … 1.5 (1 while nothing is highlighted).
+    private(set) var highlightFactor: Double = 1
 
     /// The number of lit part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a fallback and before the first frame.
@@ -107,6 +120,29 @@ public final class HarmonicHelixLitDrawing: RenderScene {
     /// D2). Cost: O(1).
     public func setLook(_ look: HelixLook) {
         self.look = look
+    }
+
+    /// Highlights the spiral parts with index `spiral` (nil: none) with rim factor `factor` from the next frame on
+    /// (research D7: `HelixInputSettings.highlightRim` on the selected spiral). A uniform only: nothing is rebuilt and
+    /// no GL call is made here.
+    ///
+    /// Range: `factor` is clamped to 1 … 1.5; a non-finite factor, or `spiral` nil, gives 1 (no highlight). An index
+    /// that no spiral part carries highlights nothing. Cost: O(1). Deterministic.
+    public func setHighlight(spiral: Int?, factor: Double) {
+        guard let spiral, factor.isFinite else {
+            highlightedSpiral = nil
+            highlightFactor = 1
+            return
+        }
+        highlightedSpiral = spiral
+        highlightFactor = min(max(factor, 1), 1.5)
+    }
+
+    /// The `u_highlight` value of a part draw: `highlightFactor` for a spiral part whose index is
+    /// `highlightedSpiral`, otherwise 1. Cost: O(1). Deterministic.
+    func highlight(kind: HelixPartKind, index: Int) -> Double {
+        guard kind == .spiral, let highlightedSpiral, index == highlightedSpiral else { return 1 }
+        return highlightFactor
     }
 
     /// Releases every GPU object the drawing holds (part renderers, retired renderers, the depth target, and the
@@ -305,6 +341,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
             for part in snapshot.parts where HarmonicHelixShaders.partClass(part.kind) == partClass {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
                 let role: SIMD3<Double> = part.role.linear
+                let highlight: Double = self.highlight(kind: part.kind, index: part.index)
                 try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
                     p.set(HarmonicHelixShaders.modelUniform, matrix4: model)
                     p.set(HarmonicHelixShaders.viewUniform, matrix4: view)
@@ -312,6 +349,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
                     p.set(HarmonicHelixShaders.eyeUniform, eyeFloats)
                     HarmonicHelixShaders.setRole(p, role: role)
                     HarmonicHelixShaders.setLookUniforms(p, look: look)
+                    HarmonicHelixShaders.setHighlight(p, factor: highlight)
                 }
             }
         }

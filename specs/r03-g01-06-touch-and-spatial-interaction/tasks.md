@@ -55,18 +55,18 @@
 - [X] T-R03G0106-004 (lead) `Scene/HelixShading.swift`: add the `highlight:` overload (multiplies the spiral rim term
   only). The existing overload calls it with 1. Expected: HarmonicHelixLookTests pass unchanged, with the same
   digest. — Verified 2026-12-03: host-framing exit 0 (HarmonicHelixLookTests, pinned look digest unchanged)
-- [ ] T-R03G0106-005 [P] (agent A) `Scene/HarmonicHelixPicking.swift` per contract and research D4:
+- [X] T-R03G0106-005 [P] (agent A) `Scene/HarmonicHelixPicking.swift` per contract and research D4:
   - spiral tubes from `HarmonicHelixSceneCompiler.worldSamples` with radius 0.12 (ids 0…; a degenerate spiral gives a
     sphere);
   - ring meshes (100…) and volume meshes (200…); markers are excluded;
   - `target(at:…)` through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22;
-  - `dragDirection` per D3: foreshortening threshold 0.25; (1, 0) behind the camera.
+  - `dragDirection` per D3: foreshortening threshold 0.25; (1, 0) behind the camera. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; picking 64/64 on hh-021, hh-061, hh-081)
 
 ## Phase 3: US1 — Turn a spiral by dragging it (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0106-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixInteractionTests.swift` and the fixtures. For hh-001,
+- [X] T-R03G0106-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixInteractionTests.swift` and the fixtures. For hh-001,
   hh-021, hh-061 and hh-081, write turn forward (+2), turn back (−1) and cancelled-drag transcripts (12 in all). The
   harness applies each action to `HarmonicHelixPlay` and reports refusals back.
   - Assert: exactly the expected actions, one per gesture.
@@ -75,8 +75,8 @@
   - Edge cases (spec §Edge Cases): a second finger during a dial drag cancels it and pinches; a system cancel ends
     the preview with no action; a 5,000-pt drag clamps to ±(steps − 1); a viewport change mid-drag loses or doubles
     no action; a snapshot of another level clears the selection and the pending turn.
-  - Print `PROBE interaction-transcript <name> <fingerprint>`.
-- [ ] T-R03G0106-007 [US1] (agent A) `Scene/HarmonicHelixInteraction.swift`: the controller per the contract and
+  - Print `PROBE interaction-transcript <name> <fingerprint>`. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; 22 touch transcripts incl. edge cases)
+- [X] T-R03G0106-007 [US1] (agent A) `Scene/HarmonicHelixInteraction.swift`: the controller per the contract and
   data-model.md.
   - The `GestureArbiter` declarations are pinch 4/2, double 3/1, tap 2/1 and drag 1/1.
   - The pick is made on the first `began` with the touch-down snapshot.
@@ -85,59 +85,59 @@
   - `HelixInputSettings` ranges: stepTravel 8 … 64, touchRadius 22 … 44, highlightRim 1.0 … 1.5, else
     `.setting(name:value:)` with `r3-g01.input`.
 
-  Expected: T-006 passes (`--name host-interaction`).
+  Expected: T-006 passes (`--name host-interaction`). — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; controller with the ADR-0012 arbiter fix, arbiter-red exit 1 then visualcore-host exit 0)
 
 ## Phase 4: US2 — Pick the right spiral in depth (P1)
 
 **Independent test:** picking fixtures name the part the CPU ray test names.
 
-- [ ] T-R03G0106-008 [P] [US2] (agent B) Picking tests for hh-021, hh-061 and hh-081 at the authored camera: 64
+- [X] T-R03G0106-008 [P] [US2] (agent B) Picking tests for hh-021, hh-061 and hh-081 at the authored camera: 64
   screen points each, on a fixed 8 × 8 lattice over the scene bounds' projection.
   - Expected target: an independent brute-force ray test over the tube segments (capsules) and the ring and volume
     triangles, nearest in depth.
   - Assert 100 % agreement.
   - Assert that a touch on a ring, a volume or empty space never gives a turn (drag transcripts from those points).
   - Assert the 22-pt fallback: a point 15 pt off a tube's centre line selects it.
-  - Print `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0106-009 [US2] (agent A) Complete the picking edge cases: a degenerate spiral as a sphere; a pick that
-  throws gives `.empty` and no action. Expected: T-008 passes.
+  - Print `PROBE picking <level> <agree>/64`. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; brute-force agreement 64/64 ×3, 15-pt fallback selects the tube)
+- [X] T-R03G0106-009 [US2] (agent A) Complete the picking edge cases: a degenerate spiral as a sphere; a pick that
+  throws gives `.empty` and no action. Expected: T-008 passes. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; degenerate spiral as sphere, throwing pick gives .empty)
 
 ## Phase 5: US3 — Look around the braid (P1)
 
 **Independent test:** camera transcripts stay within limits; a reset returns the authored view.
 
-- [ ] T-R03G0106-010 [P] [US3] (agent B) Camera tests:
+- [X] T-R03G0106-010 [P] [US3] (agent B) Camera tests:
   - drags on empty space of ±2,000 pt in x and y, and pinches of 0.2 and 5.0, keep yaw, pitch and distance within
     `orbitLimits` at every event;
   - a double tap resets to the authored values exactly;
   - the play fingerprint is unchanged after every camera transcript;
-  - `camera(_:orbit:)` at the authored orbit equals `camera(_:)` in target, yaw, pitch and distance.
-- [ ] T-R03G0106-011 [US3] (agent A) The camera paths in the controller: `CameraGestureMap` at π/600 per point,
-  distance clamping, and double-tap reset. `cameraChanged` is set. Expected: T-010 passes.
+  - `camera(_:orbit:)` at the authored orbit equals `camera(_:)` in target, yaw, pitch and distance. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; 7 camera transcripts within orbitLimits, exact reset)
+- [X] T-R03G0106-011 [US3] (agent A) The camera paths in the controller: `CameraGestureMap` at π/600 per point,
+  distance clamping, and double-tap reset. `cameraChanged` is set. Expected: T-010 passes. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; camera map π/600, distance clamp, double-tap reset)
 
 ## Phase 6: US4 — Play without touch (P1)
 
 **Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
 
-- [ ] T-R03G0106-012 [P] [US4] (agent B) Parity tests:
+- [X] T-R03G0106-012 [P] [US4] (agent B) Parity tests:
   - for each of the 12 touch intents of T-006, a keyboard transcript (Tab to the dial, →/← k times, Return) and an
     accessibility transcript (`select(dial:)`, increment or decrement k times, apply) give identical action lists and
     move counts (a cancelled drag corresponds to Escape, or to moving focus away, with no action);
   - ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view;
   - `controls(state:)` gives one adjustable control per dial with label "<colour> spiral <n>", value
-    "step s of n" (plus "pending ±k" while pending) and the actions Undo, Redo, Restart, Check.
-- [ ] T-R03G0106-013 [US4] (agent A) `Scene/HarmonicHelixInputMap.swift`:
+    "step s of n" (plus "pending ±k" while pending) and the actions Undo, Redo, Restart, Check. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; keyboard and accessibility parity on 12 intents)
+- [X] T-R03G0106-013 [US4] (agent A) `Scene/HarmonicHelixInputMap.swift`:
   - `HelixKeyCommand` and its key table (data-model.md);
   - `controls(state:)`;
   - the command handling in the controller, with pending clearing per research D5.
 
-  Expected: T-012 passes.
+  Expected: T-012 passes. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; key table, controls(state:), pending clearing)
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
 **Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
 
-- [ ] T-R03G0106-014 [P] [US5] (agent B) Refusal tests, 8 cases:
+- [X] T-R03G0106-014 [P] [US5] (agent B) Refusal tests, 8 cases:
   - budget exhausted;
   - level ended (drag explains once);
   - nothing to undo;
@@ -148,18 +148,18 @@
   - an unknown dial.
 
   Each must give its cue and its announcement text from the data-model.md table (`staleTick`: cue `none`, no
-  announcement; `levelEnded` solved or failed text), the unchanged fingerprint, and no retry.
-- [ ] T-R03G0106-015 [US5] (agent A) `rejected(_:action:)` and the announcement table. Expected: T-014 passes.
+  announcement; `levelEnded` solved or failed text), the unchanged fingerprint, and no retry. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; 8 refusal cases incl. solved and failed texts)
+- [X] T-R03G0106-015 [US5] (agent A) `rejected(_:action:)` and the announcement table. Expected: T-014 passes. — Verified 2026-12-03: host-interaction and host-interaction-pin exit 0 (29 tests; rejected(_:action:state:) and the announcement table)
 
 ## Phase 8: Replay and iOS bridge
 
-- [ ] T-R03G0106-016 [US1] (agent B, lead pins) Replay test:
+- [X] T-R03G0106-016 [US1] (agent B, lead pins) Replay test:
   - every transcript is replayed twice and gives equal outputs;
   - the applied action lists feed the R03-G01-02 replay digest;
   - the SHA-256 of all transcript results (canonical lines "<name> <fingerprint> <replay digest>") is pinned as
     `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`.
 
-  While it is "RECORD", the test fails. The lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+  While it is "RECORD", the test fails. The lead pins it after two agreeing host runs (`--name host-interaction-pin`). — Verified 2026-12-03: host-interaction-pin exit 0; digest 8e33f2c0…7ead pinned after two agreeing runs
 - [ ] T-R03G0106-017 [P] [US4] (agent C) `Experience/HarmonicHelixInputView.swift` per the contract:
   - touches become `PointerEvent`s (points, `UITouch.timestamp`, ids per touch);
   - `keyCommands` come from the table;
@@ -167,7 +167,8 @@
     view shown when `orbit.isMoved`;
   - `handler` receives each output.
 - [ ] T-R03G0106-018 [P] [US1] (agent C) Highlight:
-  - `u_highlight` in `HarmonicHelixShaders` (it multiplies the spiral rim term; the default uniform is 1.0);
+  - `u_highlight` in `HarmonicHelixShaders` (it multiplies the spiral emission, research D7 amendment 1; the default
+    uniform is 1.0);
   - `HarmonicHelixLitDrawing.setHighlight(spiral:factor:)`, uniform only, with no rebuild.
 - [ ] T-R03G0106-019 [US4] (agent D) `ExperienceTests/HarmonicHelixInputTests.swift`:
   - **Input view:** create it with a fixture level and assert:
@@ -199,7 +200,8 @@
 ## Phase 9: Polish and evidence
 
 - [ ] T-R03G0106-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0106-023 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+- [ ] T-R03G0106-023 VisualCore changed only by the ADR-0012 arbiter fix. Run the reference regression in two
+  chunks: `--name reference-1` and
   `--name reference-2`.
 - [ ] T-R03G0106-024 Docs:
   - update the README R03-G01 row and `docs/automatedtesting.md` (pointer transcripts as fixtures, depth-pick

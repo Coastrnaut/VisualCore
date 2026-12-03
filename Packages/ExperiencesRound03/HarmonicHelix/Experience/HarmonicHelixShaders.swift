@@ -12,6 +12,15 @@
 // it is the zero vector and every term using it is 0 (`vc_rimEmission` guards the same way); `pow` gets clamped
 // non-negative bases; the luminance cap divides by max(Y, 1e-5); the colour is clamped to 0 … 1 and then encoded with
 // the exact piecewise sRGB transfer that the emissive pass decodes.
+//
+// R03-G01-06 T-R03G0106-018 (agent C) (research D7; contracts/interaction.md): the selection highlight. Every fragment
+// program declares `uniform float u_highlight` and passes it to `hh_shadeHighlighted`, which multiplies the spiral
+// emission, rim and core (the twin `HelixShading.shade(…, highlight:)`; research D7, amendment 1). GLSL ES 3.00 has
+// no uniform initialisers, so the drawing writes 1.0 on every part draw where the uniform is active (only the spiral
+// program keeps it). The extra term is added after the R03-G01-05 sum, `whiter · e · (highlight − 1)` with
+// e = rim + core · facing, which equals `whiter · e · highlight` mathematically and is exactly 0 at highlight 1, so an
+// unhighlighted frame keeps the R03-G01-05 expression as it was.
+// `hh_shade` keeps its signature and equals `hh_shadeHighlighted(…, 1.0)` (the look parity test calls it).
 #if os(iOS)
 import HarmonicHelixScene
 import VisualCoreRendering
@@ -49,6 +58,9 @@ enum HarmonicHelixShaders {
     static let iridescenceUniform: String = "u_iridescence"
     /// `vec2` (film thickness in nm, film index).
     static let filmUniform: String = "u_film"
+    /// `float` spiral emission factor of the part draw (R03-G01-06): 1 except `HelixInputSettings.highlightRim` on the
+    /// selected spiral. Declared by every fragment program; active only in the spiral program.
+    static let highlightUniform: String = "u_highlight"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -83,9 +95,11 @@ enum HarmonicHelixShaders {
 
     """
 
-    /// The look uniforms and `vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v)`, the sRGB-encoded colour 0 … 1 of
-    /// class `cls` (0 spiral, 1 ring, 2 matte) for linear role colour `role`, normal `n` and direction to the viewer
-    /// `v`, term by term as `HelixShading.shade` (data-model.md §HelixShading). Needs `header` before it.
+    /// The look uniforms, `vec3 hh_shadeHighlighted(int cls, vec3 role, vec3 n, vec3 v, float highlight)` and
+    /// `vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v)`: the sRGB-encoded colour 0 … 1 of class `cls` (0 spiral,
+    /// 1 ring, 2 matte) for linear role colour `role`, normal `n` and direction to the viewer `v`, term by term as
+    /// `HelixShading.shade` (data-model.md §HelixShading). `highlight` (1 … 1.5) multiplies the spiral emission;
+    /// `hh_shade` is `hh_shadeHighlighted` at highlight 1. Needs `header` before it.
     static let shadingFunction: String = """
     uniform vec3 u_keyLight;
     uniform float u_keyIntensity;
@@ -113,7 +127,7 @@ enum HarmonicHelixShaders {
     float hh_encode(float x) {
         return x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1.0 / 2.4) - 0.055;
     }
-    vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v) {
+    vec3 hh_shadeHighlighted(int cls, vec3 role, vec3 n, vec3 v, float highlight) {
         vec3 nh = hh_normalize(n);
         vec3 vh = hh_normalize(v);
         vec3 lh = hh_normalize(u_keyLight);
@@ -125,7 +139,11 @@ enum HarmonicHelixShaders {
         float facing = max(dot(nh, vh), 0.0);
         if (cls == 0) {
             float rim = vc_rimEmission(nh, vh, u_rim.x, u_rim.y);
-            c = c + mix(role, vec3(1.0), 0.5) * (rim + u_spiralCore * facing);
+            vec3 whiter = mix(role, vec3(1.0), 0.5);
+            c = c + whiter * (rim + u_spiralCore * facing);
+            // The selection highlight: emission · highlight in total; exactly 0 here at highlight 1 (research D7,
+            // amendment 1).
+            c = c + whiter * ((rim + u_spiralCore * facing) * (highlight - 1.0));
         } else if (cls == 1) {
             if (u_iridescence > 0.5) {
                 c = c + 0.5 * vc_thinFilm(facing, u_film.x, u_film.y);
@@ -137,19 +155,24 @@ enum HarmonicHelixShaders {
         c = clamp(c, 0.0, 1.0);
         return vec3(hh_encode(c.r), hh_encode(c.g), hh_encode(c.b));
     }
+    vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v) {
+        return hh_shadeHighlighted(cls, role, n, v, 1.0);
+    }
 
     """
 
     /// The fragment program of `partClass`: `header`, `#define HH_CLASS <raw value>`, `shadingFunction` and a `main`
-    /// writing `color = vec4(hh_shade(HH_CLASS, u_role, v_normal, v_toViewer), 1.0)` (opaque).
+    /// writing `color = vec4(hh_shadeHighlighted(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight), 1.0)`
+    /// (opaque). `u_highlight` must be written on every draw where it is active (see `setHighlight`).
     static func fragment(partClass: HelixPartClass) -> String {
         header + "#define HH_CLASS \(partClass.rawValue)\n" + shadingFunction + """
         uniform vec3 u_role;
+        uniform float u_highlight;
         in vec3 v_normal;
         in vec3 v_toViewer;
         out vec4 color;
         void main() {
-            color = vec4(hh_shade(HH_CLASS, u_role, v_normal, v_toViewer), 1.0);
+            color = vec4(hh_shadeHighlighted(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight), 1.0);
         }
 
         """
@@ -216,6 +239,14 @@ enum HarmonicHelixShaders {
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
         if program.uniforms[roleUniform] != nil { program.set(roleUniform, SIMD3<Float>(role)) }
+    }
+
+    /// Writes `u_highlight` (when active: the spiral program; the ring and matte programs drop it) as `factor`.
+    /// Called on every part draw, with 1 for every part but the highlighted spiral, so no program ever reads the
+    /// GL default 0. Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, factor: Double) {
+        if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(factor)) }
     }
 }
 #endif

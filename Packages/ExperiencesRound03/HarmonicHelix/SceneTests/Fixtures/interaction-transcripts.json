@@ -1,1 +1,556 @@
-{"schema":1,"transcripts":[]}
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 2 1"
+        ],
+        "moves": 1,
+        "pending": 2
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-001",
+      "name": "hh-001-turn-forward",
+      "parity": true,
+      "sample": 10,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": -24,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 -1 1"
+        ],
+        "moves": 1,
+        "pending": -1
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-001",
+      "name": "hh-001-turn-back",
+      "parity": true,
+      "sample": 14,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 2
+      },
+      "finish": "cancelled",
+      "kind": "dialDrag",
+      "level": "hh-001",
+      "name": "hh-001-cancelled",
+      "parity": true,
+      "sample": 18,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 2 1"
+        ],
+        "moves": 1,
+        "pending": 2
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-021",
+      "name": "hh-021-turn-forward",
+      "parity": true,
+      "sample": 10,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": -24,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 -1 1"
+        ],
+        "moves": 1,
+        "pending": -1
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-021",
+      "name": "hh-021-turn-back",
+      "parity": true,
+      "sample": 14,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 2
+      },
+      "finish": "cancelled",
+      "kind": "dialDrag",
+      "level": "hh-021",
+      "name": "hh-021-cancelled",
+      "parity": true,
+      "sample": 18,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 1,
+      "expect": {
+        "actions": [
+          "turn 1 2 1"
+        ],
+        "moves": 1,
+        "pending": 2
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-061",
+      "name": "hh-061-turn-forward",
+      "parity": true,
+      "sample": 14,
+      "spiral": 1,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": -24,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 -1 1"
+        ],
+        "moves": 1,
+        "pending": -1
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-061",
+      "name": "hh-061-turn-back",
+      "parity": true,
+      "sample": 14,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 2
+      },
+      "finish": "cancelled",
+      "kind": "dialDrag",
+      "level": "hh-061",
+      "name": "hh-061-cancelled",
+      "parity": true,
+      "sample": 10,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 2 1"
+        ],
+        "moves": 1,
+        "pending": 2
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-081",
+      "name": "hh-081-turn-forward",
+      "parity": true,
+      "sample": 10,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": -24,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 -1 1"
+        ],
+        "moves": 1,
+        "pending": -1
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-081",
+      "name": "hh-081-turn-back",
+      "parity": true,
+      "sample": 14,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 2
+      },
+      "finish": "cancelled",
+      "kind": "dialDrag",
+      "level": "hh-081",
+      "name": "hh-081-cancelled",
+      "parity": true,
+      "sample": 18,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 40,
+      "alongPoints": 0,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 0
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-001",
+      "name": "hh-001-zero-step",
+      "sample": 12,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 2
+      },
+      "finish": "systemCancel",
+      "kind": "dialDrag",
+      "level": "hh-001",
+      "name": "hh-001-system-cancel",
+      "sample": 12,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": 5000,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 15 1"
+        ],
+        "moves": 1,
+        "pending": 15
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-021",
+      "name": "hh-021-long-forward",
+      "sample": 12,
+      "spiral": 0,
+      "substeps": 10,
+      "tick": 1
+    },
+    {
+      "acrossPoints": 0,
+      "alongPoints": -5000,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 -15 1"
+        ],
+        "moves": 1,
+        "pending": -15
+      },
+      "finish": "ended",
+      "kind": "dialDrag",
+      "level": "hh-081",
+      "name": "hh-081-long-back",
+      "sample": 12,
+      "spiral": 0,
+      "substeps": 10,
+      "tick": 1
+    },
+    {
+      "alongPoints": 48,
+      "dial": 1,
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "pending": 2
+      },
+      "kind": "secondFinger",
+      "level": "hh-061",
+      "name": "hh-061-second-finger",
+      "pinchScale": 0.5,
+      "sample": 14,
+      "secondOffset": [
+        0,
+        120
+      ],
+      "spiral": 1,
+      "substeps": 4,
+      "tick": 1
+    },
+    {
+      "alongPoints": 48,
+      "dial": 0,
+      "expect": {
+        "actions": [
+          "turn 0 2 1"
+        ],
+        "moves": 1,
+        "pending": 2
+      },
+      "kind": "viewportChange",
+      "level": "hh-001",
+      "name": "hh-001-viewport-change",
+      "sample": 12,
+      "spiral": 0,
+      "substeps": 4,
+      "tick": 1,
+      "viewport2": [
+        844,
+        390
+      ]
+    },
+    {
+      "dial": 0,
+      "expect": {
+        "actions": [],
+        "moves": 0,
+        "pending": 0
+      },
+      "kind": "otherLevel",
+      "level": "hh-001",
+      "name": "hh-001-other-level",
+      "otherLevel": "hh-061",
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0
+      },
+      "kind": "surfaceDrag",
+      "level": "hh-061",
+      "name": "hh-061-ring-drag",
+      "substeps": 4,
+      "surface": "ring",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0
+      },
+      "kind": "surfaceDrag",
+      "level": "hh-022",
+      "name": "hh-022-volume-drag",
+      "substeps": 4,
+      "surface": "volume",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0
+      },
+      "kind": "surfaceDrag",
+      "level": "hh-081",
+      "name": "hh-081-empty-drag",
+      "substeps": 4,
+      "surface": "empty",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        2000,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "yawMax"
+      },
+      "kind": "cameraDrag",
+      "level": "hh-061",
+      "name": "hh-061-camera-right",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        -2000,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "yawMin"
+      },
+      "kind": "cameraDrag",
+      "level": "hh-061",
+      "name": "hh-061-camera-left",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        0,
+        2000
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "pitchMin"
+      },
+      "kind": "cameraDrag",
+      "level": "hh-061",
+      "name": "hh-061-camera-down",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        0,
+        -2000
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "pitchMax"
+      },
+      "kind": "cameraDrag",
+      "level": "hh-061",
+      "name": "hh-061-camera-up",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "distanceMax"
+      },
+      "kind": "pinch",
+      "level": "hh-061",
+      "name": "hh-061-pinch-in",
+      "pinchScale": 0.2,
+      "startSpan": 200,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0,
+        "orbitEnd": "distanceMin"
+      },
+      "kind": "pinch",
+      "level": "hh-061",
+      "name": "hh-061-pinch-out",
+      "pinchScale": 5.0,
+      "startSpan": 40,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        300,
+        150
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "moves": 0,
+        "orbitEnd": "authored"
+      },
+      "kind": "doubleTapReset",
+      "level": "hh-061",
+      "name": "hh-061-double-tap-reset",
+      "substeps": 6,
+      "tick": 1
+    }
+  ],
+  "viewport": [
+    390,
+    844
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixInteractionTests|HarmonicHelixLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixInteractionTests|HarmonicHelixLookTests'",
+  "elapsed_seconds": 6.131,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:11:13+00:00",
+  "gate": "R03-G01-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-06.host-interaction.log",
+  "log_sha256": "7ceb5dbd524c6702ef324fc0676a3bbb3d71e5ecbdf0cb7cf2eeea4a602dbe29",
+  "name": "host-interaction",
+  "started": "2026-12-03T08:11:07+00:00",
+  "timed_out": false
+}

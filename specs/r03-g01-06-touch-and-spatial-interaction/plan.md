@@ -21,7 +21,8 @@ The feature adds a pure interaction layer to `HarmonicHelixScene` and a thin UIK
     `SceneAccessibility`).
   - The lit drawing gains a highlight uniform.
 
-Nothing in VisualCore or VisualCoreRendering changes (research §0).
+VisualCoreRendering does not change. VisualCore changes in one place: the gesture arbiter fix of ADR-0012
+(research D1, amendment 2), made at implement after a failing test.
 
 ## Technical Context
 

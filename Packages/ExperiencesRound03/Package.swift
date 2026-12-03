@@ -64,6 +64,8 @@ let package = Package(
                                // R03-G01-06: the shared scene accessibility of the input view.
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
+                               // R03-G01-06: the shared HUD scale of the input view's touch targets.
+                               .product(name: "VisualCoreExperience", package: visualCore),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreShaderSource", package: visualCore),

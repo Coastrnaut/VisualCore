@@ -1,0 +1,295 @@
+// HarmonicHelixInputMap — feature R03-G01-06 T-R03G0106-013, T-R03G0106-015 (agent A) (FR-R03G0106-006 … 009;
+// SC-R03G0106-004, 005; research D5, D8, D9; data-model.md §HelixKeyCommand, §HelixFeedback; contract
+// specs/r03-g01-06-touch-and-spatial-interaction/contracts/interaction.md). The non-touch paths of the controller:
+//   - `HelixKeyCommand`, the closed set of keyboard and accessibility commands, and its key table as plain data (an
+//     input string and modifier flags; the iOS input view maps them to `UIKeyCommand`s);
+//   - the command handling: Tab / Shift-Tab choose the next or previous dial, → / ← move the pending turn by ±1
+//     (clamped to ±(steps − 1)), Return applies it as one `.turn`, Escape clears it, ⌘Z, ⇧⌘Z, ⌘R and Space send undo,
+//     redo, restart and commit (each clears the pending turn first), 0 resets the view; choosing another dial
+//     discards the pending turn without spending a move (research D5);
+//   - `controls(state:)`: one adjustable `ObjectControl` per dial (ids 0 … dials − 1) with the named actions Undo,
+//     Redo, Restart and Check;
+//   - `rejected(_:action:)` and the fixed announcement table of data-model.md §HelixFeedback (`staleTick`: cue
+//     `none`, no announcement).
+// Pure and deterministic: no clock, no randomness, no UIKit.
+import HarmonicHelixCore
+import VisualCoreMath
+import VisualCoreScenes
+
+/// The keyboard and accessibility commands of Harmonic Helix (research D8). The raw value is the case name.
+///
+/// Range: eleven cases. Cost: O(1). Deterministic.
+public enum HelixKeyCommand: String, Sendable, CaseIterable {
+    /// Select the next dial (Tab), wrapping; from no selection, dial 0.
+    case nextDial
+    /// Select the previous dial (Shift-Tab), wrapping; from no selection, the last dial.
+    case previousDial
+    /// Pending turn of the selected dial + 1 (→, accessibility increment).
+    case pendingUp
+    /// Pending turn of the selected dial − 1 (←, accessibility decrement).
+    case pendingDown
+    /// Apply the pending turn as one `.turn` (Return, accessibility activate).
+    case apply
+    /// Clear the pending turn (Escape).
+    case clearPending
+    /// Send `.undo` (⌘Z, the "Undo" action).
+    case undo
+    /// Send `.redo` (⇧⌘Z, the "Redo" action).
+    case redo
+    /// Send `.restart` (⌘R, the "Restart" action).
+    case restart
+    /// Send `.commit` (Space, the "Check" action).
+    case check
+    /// Reset the camera to the authored view (0, the shared "Reset view" action).
+    case resetView
+
+    /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
+    /// modifier flag must equal a table row.
+    ///
+    /// Range: any input. Cost: O(table rows) = O(11). Deterministic.
+    public static func command(input: String, modifiers: HelixKeyModifiers) -> HelixKeyCommand? {
+        for binding in HelixKeyBinding.table where binding.input == input && binding.modifiers == modifiers {
+            return binding.command
+        }
+        return nil
+    }
+
+    /// The command of a control's named action ("Undo", "Redo", "Restart", "Check"), or nil for any other name.
+    ///
+    /// Range: any name. Cost: O(1). Deterministic.
+    public static func command(action name: String) -> HelixKeyCommand? {
+        switch name {
+        case HarmonicHelixInteraction.undoAction: .undo
+        case HarmonicHelixInteraction.redoAction: .redo
+        case HarmonicHelixInteraction.restartAction: .restart
+        case HarmonicHelixInteraction.checkAction: .check
+        default: nil
+        }
+    }
+}
+
+/// The modifier keys of a key binding, as plain flags (the iOS view maps them to `UIKeyModifierFlags`).
+///
+/// Range: any combination of shift and command. Cost: O(1). Deterministic.
+public struct HelixKeyModifiers: OptionSet, Sendable, Hashable {
+    /// The raw flag bits: 1 shift, 2 command.
+    public let rawValue: Int
+
+    /// Flags from raw bits. Cost: O(1).
+    public init(rawValue: Int) {
+        self.rawValue = rawValue
+    }
+
+    /// The Shift key.
+    public static let shift: HelixKeyModifiers = HelixKeyModifiers(rawValue: 1)
+    /// The Command key.
+    public static let command: HelixKeyModifiers = HelixKeyModifiers(rawValue: 2)
+}
+
+/// One row of the key table: an input string, its modifiers and the command it sends (data-model.md
+/// §HelixKeyCommand).
+///
+/// Range: the inputs are the UIKit key input strings ("\t", "\r", " ", "z", "r", "0", and the UIKit names of the
+/// arrow and escape keys). Cost: O(1). Deterministic.
+public struct HelixKeyBinding: Sendable, Equatable {
+    /// The UIKit input string of the right arrow key (`UIKeyCommand.inputRightArrow`).
+    public static let rightArrow: String = "UIKeyInputRightArrow"
+    /// The UIKit input string of the left arrow key (`UIKeyCommand.inputLeftArrow`).
+    public static let leftArrow: String = "UIKeyInputLeftArrow"
+    /// The UIKit input string of the Escape key (`UIKeyCommand.inputEscape`).
+    public static let escape: String = "UIKeyInputEscape"
+
+    /// The key's input string.
+    public let input: String
+    /// The modifier keys held with it.
+    public let modifiers: HelixKeyModifiers
+    /// The command the key sends.
+    public let command: HelixKeyCommand
+
+    /// A binding. Cost: O(1).
+    public init(input: String, modifiers: HelixKeyModifiers, command: HelixKeyCommand) {
+        self.input = input
+        self.modifiers = modifiers
+        self.command = command
+    }
+
+    /// The key table, one row per command in `HelixKeyCommand.allCases` order: Tab, ⇧Tab, →, ←, Return, Escape,
+    /// ⌘Z, ⇧⌘Z, ⌘R, Space, 0.
+    ///
+    /// Range: 11 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
+    public static let table: [HelixKeyBinding] = [
+        HelixKeyBinding(input: "\t", modifiers: [], command: .nextDial),
+        HelixKeyBinding(input: "\t", modifiers: [.shift], command: .previousDial),
+        HelixKeyBinding(input: HelixKeyBinding.rightArrow, modifiers: [], command: .pendingUp),
+        HelixKeyBinding(input: HelixKeyBinding.leftArrow, modifiers: [], command: .pendingDown),
+        HelixKeyBinding(input: "\r", modifiers: [], command: .apply),
+        HelixKeyBinding(input: HelixKeyBinding.escape, modifiers: [], command: .clearPending),
+        HelixKeyBinding(input: "z", modifiers: [.command], command: .undo),
+        HelixKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
+        HelixKeyBinding(input: "r", modifiers: [.command], command: .restart),
+        HelixKeyBinding(input: " ", modifiers: [], command: .check),
+        HelixKeyBinding(input: "0", modifiers: [], command: .resetView),
+    ]
+}
+
+extension HarmonicHelixInteraction {
+    /// The named action of a dial control that sends undo: "Undo".
+    public static let undoAction: String = "Undo"
+    /// The named action of a dial control that sends redo: "Redo".
+    public static let redoAction: String = "Redo"
+    /// The named action of a dial control that sends restart: "Restart".
+    public static let restartAction: String = "Restart"
+    /// The named action of a dial control that sends commit: "Check".
+    public static let checkAction: String = "Check"
+    /// The colour names of the spiral roles of R03-G01-04, by spiral index: cyan, magenta, gold.
+    static let colourNames: [String] = ["Cyan", "Magenta", "Gold"]
+    /// The minus sign of a negative pending turn in a spoken value: U+2212.
+    static let minusSign: String = "\u{2212}"
+
+    // MARK: - Commands
+
+    /// Applies one keyboard or accessibility command with the play state and the caller's tick for any action.
+    ///
+    /// Dial commands need a state of this level (another state changes nothing). While the level is solved or
+    /// failed, → and ← announce the level-ended text instead of starting a pending turn; undo, redo and restart still
+    /// pass. → and ← with no selection do nothing. Return with no pending turn sends nothing.
+    ///
+    /// Range: any command; `tick` ≥ 0 is expected. Cost: O(1). Deterministic.
+    public mutating func handle(_ command: HelixKeyCommand, state: HarmonicHelixState,
+                                tick: Int) -> HelixInteractionOutput {
+        lastStatus = state.status
+        let dials: Int = level.dials.count
+        switch command {
+        case .nextDial, .previousDial:
+            guard consistent(state), dials > 0 else { return output() }
+            let next: Int
+            if let selection, selection >= 0, selection < dials {
+                next = command == .nextDial ? (selection + 1) % dials : (selection + dials - 1) % dials
+            } else {
+                next = command == .nextDial ? 0 : dials - 1
+            }
+            choose(next)
+            return output()
+        case .pendingUp, .pendingDown:
+            guard consistent(state), let dial = selection, dial >= 0, dial < dials else { return output() }
+            if Self.hasEnded(state.status) {
+                return output(feedback: [.announce(Self.levelEndedText(state.status))])
+            }
+            let current: Int = pending?.dial == dial ? (pending?.steps ?? 0) : 0
+            let limit: Int = level.dials[dial].steps - 1
+            let steps: Int = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+            pending = steps == 0 ? nil : HelixPendingTurn(dial: dial, steps: steps)
+            return output()
+        case .apply:
+            guard let turn = pending else { return output() }
+            pending = nil
+            return output(actions: [.turn(dial: turn.dial, by: turn.steps, tick: tick)])
+        case .clearPending:
+            pending = nil
+            return output()
+        case .undo:
+            pending = nil
+            return output(actions: [.undo(tick: tick)])
+        case .redo:
+            pending = nil
+            return output(actions: [.redo(tick: tick)])
+        case .restart:
+            pending = nil
+            return output(actions: [.restart(tick: tick)])
+        case .check:
+            pending = nil
+            return output(actions: [.commit(tick: tick)])
+        case .resetView:
+            let moved: Bool = orbit.isMoved
+            orbit.reset()
+            return output(cameraChanged: moved)
+        }
+    }
+
+    // MARK: - Accessibility
+
+    /// One adjustable control per dial (ids 0 … dials − 1, in dial order) for VoiceOver and Switch Control.
+    ///
+    /// Label "<colour> spiral <n>" (the colour of the dial's spiral role, n = spiral index + 1), followed by
+    /// ", dial <k>" (k = 1 … the spiral's dial count) only when the spiral has more than one dial. Value
+    /// "step <s> of <n>" with s = the dial's step + 1 and n its steps, plus ", pending +k" or ", pending −k" (U+2212)
+    /// while a turn is pending on it. Actions "Undo", "Redo", "Restart", "Check". A state of another level gives
+    /// the values of the level's start steps.
+    ///
+    /// Range: 1 … 8 controls. Cost: O(dials²) (dial counts per spiral, at most 64 steps). Deterministic.
+    public func controls(state: HarmonicHelixState) -> SceneControls {
+        let actions: [String] = [Self.undoAction, Self.redoAction, Self.restartAction, Self.checkAction]
+        let usable: Bool = consistent(state)
+        var list: [ObjectControl] = []
+        for (index, dial) in level.dials.enumerated() {
+            let siblings: [Int] = level.dials.indices.filter { (other: Int) -> Bool in
+                level.dials[other].spiral == dial.spiral
+            }
+            var label: String = "\(Self.colourName(spiral: dial.spiral)) spiral \(dial.spiral + 1)"
+            if siblings.count > 1, let at = siblings.firstIndex(of: index) { label += ", dial \(at + 1)" }
+            let step: Int = usable ? state.steps[index] : dial.start
+            var value: String = "step \(step + 1) of \(dial.steps)"
+            if let turn = pending, turn.dial == index {
+                value += turn.steps > 0 ? ", pending +\(turn.steps)" : ", pending \(Self.minusSign)\(-turn.steps)"
+            }
+            if let control = try? ObjectControl(id: index, label: label, value: value, kind: .adjustable,
+                                                actions: actions) {
+                list.append(control)
+            }
+        }
+        return (try? SceneControls(list)) ?? Self.noControls
+    }
+
+    /// The spoken colour name of spiral `spiral`'s role (cyan, magenta, gold), or "Spiral" beyond the three roles.
+    static func colourName(spiral: Int) -> String {
+        spiral >= 0 && spiral < colourNames.count ? colourNames[spiral] : "Spiral"
+    }
+
+    /// An empty control set; the force-try cannot trap (no control, no duplicate).
+    static let noControls: SceneControls = try! SceneControls([])
+
+    // MARK: - Refusals
+
+    /// The feedback for an action the rules refused (research D9): the refusal's cue with the action's dial (nil for
+    /// undo, redo, restart and commit), then the announcement of data-model.md §HelixFeedback when the reason has
+    /// one (`staleTick` has none). `levelEnded` uses the failed text when `state` (the state the action was refused
+    /// on; when nil, the last state this controller saw) has failed, else the solved text. Nothing is retried and
+    /// nothing changes: the selection and pending turn stay as they are.
+    ///
+    /// Range: any refusal and action. Cost: O(1). Deterministic.
+    public func rejected(_ rejection: ActionRejected, action: HarmonicHelixAction,
+                         state: HarmonicHelixState? = nil) -> HelixInteractionOutput {
+        let dial: Int?
+        switch action {
+        case .turn(let index, _, _), .set(let index, _, _): dial = index
+        case .undo, .redo, .restart, .commit: dial = nil
+        }
+        var feedback: [HelixFeedback] = [.cue(rejection.cue, dial: dial)]
+        if let text = Self.announcement(rejection.reason, status: state?.status ?? lastStatus) { feedback.append(.announce(text)) }
+        return output(feedback: feedback)
+    }
+
+    /// The announcement of a refusal reason (data-model.md §HelixFeedback), or nil for `staleTick` (a caller timing
+    /// fault, never a player's move). `status` picks the solved or failed text of `levelEnded`.
+    ///
+    /// Range: every reason. Cost: O(1). Deterministic.
+    static func announcement(_ reason: RejectReason, status: HelixStatus) -> String? {
+        switch reason {
+        case .budgetExhausted: "No moves left \u{2014} undo or restart"
+        case .levelEnded: levelEndedText(status)
+        case .nothingToUndo: "Nothing to undo"
+        case .nothingToRedo: "Nothing to redo"
+        case .staleTick: nil
+        case .unknownDial, .stepOutOfRange, .invalidAmount: "That move is not possible"
+        }
+    }
+
+    /// The level-ended text: "Out of moves — undo or restart to keep playing" for a failed status, else
+    /// "Solved — undo or restart to keep playing".
+    ///
+    /// Range: any status. Cost: O(1). Deterministic.
+    static func levelEndedText(_ status: HelixStatus) -> String {
+        if case .failed = status { return "Out of moves \u{2014} undo or restart to keep playing" }
+        return "Solved \u{2014} undo or restart to keep playing"
+    }
+}
