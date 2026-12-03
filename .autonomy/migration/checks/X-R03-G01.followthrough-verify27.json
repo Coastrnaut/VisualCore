@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g01.harmonic-helix",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g01.harmonic-helix --runtime 27",
+  "elapsed_seconds": 52.717,
+  "exit_code": 0,
+  "finished": "2026-12-03T12:16:29+00:00",
+  "gate": "X-R03-G01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G01.followthrough-verify27.log",
+  "log_sha256": "adc446d57c862d106bbec574accd7c4a06f30eb369789cbee93006eb479e067d",
+  "name": "followthrough-verify27",
+  "started": "2026-12-03T12:15:37+00:00",
+  "timed_out": false
+}

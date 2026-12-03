@@ -413,9 +413,17 @@
       "name": "Starlight Surveyors",
       "permissions": [],
       "tier": "free"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G01",
+      "id": "r03-g01.harmonic-helix",
+      "name": "Harmonic Helix",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "5c4def66c753441c55f124c1a678d3d7870951ee70b18376c5feed402dd62368",
+  "ledger_sha256": "90a37cb9fa793051ff274cf2faecd16d38ca9e9f200f2237fbbd7ce6c5dc397d",
   "privacy_answers": "unproven",
   "schema": 1
 }

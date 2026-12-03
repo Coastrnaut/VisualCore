@@ -1,11 +1,11 @@
 // HarmonicHelixCandidateTests — feature R03-G01-10 T-R03G0110-013 (agent G) (US1; FR-R03G0110-003, 011; research
-// R1, R7; spec counterexample 1). Harmonic Helix (R03-G01) is a candidate of the one app, not an integrated
-// experience: it is listed in `ExperienceRegistry.candidates` with its scenario manifest (141 scenarios), its schema-1
-// snapshot example (the migration check finds nothing missing) and opening seed 0, and never in
-// `ExperienceRegistry.all`; the bundled catalog keeps it unavailable, so without `-vcCandidates` 50 experiences are
-// available and it is not one of them. With `-vcCandidates` it becomes available and registered; as a premium
-// experience it is then refused without the entitlement (the paywall when chosen, nothing built; the session itself
-// answers `.refused(.notEntitled)` as the purchase scenario `locked-without-entitlement` expects) and opens with it.
+// R1, R7), updated at X-R03-G01's follow-through (2026-12-03). Harmonic Helix (R03-G01) was a candidate from
+// R03-G01-10 until X-R03-G01 and is now integrated: it is listed once in `ExperienceRegistry.all` with its scenario
+// manifest (141 scenarios), its schema-1 snapshot example (the migration check finds nothing missing) and opening seed
+// 0, and no longer in `ExperienceRegistry.candidates`; the bundled catalog makes it available, so 51 experiences are
+// available without `-vcCandidates`. As a premium experience it is refused without the entitlement (the paywall when
+// chosen, nothing built; the session itself answers `.refused(.notEntitled)` as the purchase scenario
+// `locked-without-entitlement` expects) and opens with it.
 // Modelled on `AppModelTests.testTheCandidatesArgumentMakesTheCandidatesAvailableAndRegistersThem`,
 // `EntitlementGateTests` and `ScenarioLaunch.purchase`. Bounded waits only (2 s in 10 ms steps).
 import Foundation
@@ -20,8 +20,8 @@ import XCTest
 final class HarmonicHelixCandidateTests: XCTestCase {
     /// The catalog id of Harmonic Helix.
     private static let rawID = "r03-g01.harmonic-helix"
-    /// The available experiences of the bundled catalog before X-R03-G01: A01–A25 and R02-G01 … R02-G25.
-    private static let availableBeforeX = 50
+    /// The available experiences of the bundled catalog since X-R03-G01: A01–A25, R02-G01 … R02-G25 and R03-G01.
+    private static let available = 51
     /// The scenarios of the candidate's manifest: 9 standard, `full-playthrough`, `hero`, 80 acceptance, 50 fault.
     private static let scenarioCount = 141
 
@@ -31,10 +31,10 @@ final class HarmonicHelixCandidateTests: XCTestCase {
         try XCTUnwrap(AppEnvironment.bundled(name), "\(name).json missing")
     }
 
-    /// The candidate's registration.
+    /// The integrated registration.
     private func candidate() throws -> ExperienceRegistration {
         let id = try id()
-        return try XCTUnwrap(ExperienceRegistry.candidates.first { $0.id == id }, "Harmonic Helix is a candidate")
+        return try XCTUnwrap(ExperienceRegistry.all.first { $0.id == id }, "Harmonic Helix is integrated")
     }
 
     /// The real catalog and registry on `storage`, with `arguments`, through the debug launch (the candidates of
@@ -61,12 +61,12 @@ final class HarmonicHelixCandidateTests: XCTestCase {
 
     // MARK: Registration
 
-    /// FR-R03G0110-003: a candidate, once, outside `all`, with opening seed 0, the core's 12 controls and a schema-1
-    /// example (the migration check reports nothing missing for the earlier schema 1 of the schema-2 core).
-    func testHarmonicHelixIsACandidateWithItsExampleAndOutsideAll() async throws {
+    /// X-R03-G01: integrated, once in `all`, no longer a candidate, with opening seed 0, the core's 12 controls and a
+    /// schema-1 example (the migration check reports nothing missing for the earlier schema 1 of the schema-2 core).
+    func testHarmonicHelixIsIntegratedWithItsExampleAndNotACandidate() async throws {
         let id = try id()
-        XCTAssertEqual(ExperienceRegistry.candidates.filter { $0.id == id }.count, 1, "listed once")
-        XCTAssertFalse(ExperienceRegistry.all.map(\.id).contains(id), "not integrated before X-R03-G01")
+        XCTAssertEqual(ExperienceRegistry.all.filter { $0.id == id }.count, 1, "listed once")
+        XCTAssertFalse(ExperienceRegistry.candidates.map(\.id).contains(id), "no longer a candidate")
         let registration = try candidate()
         XCTAssertEqual(registration.openingSeed, 0, "seed 0 opens certified level hh-001")
         XCTAssertEqual(registration.controls.map(\.id), HarmonicHelixExperienceCore.actionIDs)
@@ -79,7 +79,7 @@ final class HarmonicHelixCandidateTests: XCTestCase {
     }
 
     #if DEBUG
-    /// The candidate carries its scenario manifest (141 valid scenarios for its own id, a round-three game), so the
+    /// The registration carries its scenario manifest (141 valid scenarios for its own id, a round-three game), so the
     /// verification runner can open it; it is one of the runner's targets.
     func testTheCandidateCarriesAValidScenarioManifest() throws {
         let id = try id()
@@ -98,32 +98,32 @@ final class HarmonicHelixCandidateTests: XCTestCase {
 
     // MARK: Catalog
 
-    /// Spec counterexample 1: the bundled catalog keeps Harmonic Helix unavailable; without `-vcCandidates` 50
-    /// experiences are available, the registry is `all` and the launcher shows no Harmonic Helix tile.
-    func testWithoutTheCandidatesArgumentFiftyAreAvailableAndHarmonicHelixIsAbsent() throws {
+    /// X-R03-G01: the bundled catalog makes Harmonic Helix available; without `-vcCandidates` 51 experiences are
+    /// available, the registry is `all` and the launcher shows the Harmonic Helix tile.
+    func testWithoutTheCandidatesArgumentFiftyOneAreAvailableWithHarmonicHelix() throws {
         let id = try id()
         let storage = try TestStorage(self)
         let environment = try environment(storage, arguments: [], store: FakeStoreClient())
         let manifest = try manifest(environment)
         XCTAssertTrue(manifest.experiences.contains { $0.id == id }, "a catalog id")
         XCTAssertEqual(manifest.experiences.first { $0.id == id }?.tier, .premium)
-        XCTAssertEqual(manifest.available.count, Self.availableBeforeX)
-        XCTAssertFalse(manifest.available.contains { $0.id == id }, "unavailable before X-R03-G01")
+        XCTAssertEqual(manifest.available.count, Self.available)
+        XCTAssertTrue(manifest.available.contains { $0.id == id }, "available since X-R03-G01")
         XCTAssertEqual(environment.registry.map(\.id), ExperienceRegistry.all.map(\.id))
         let model = AppModel(environment: environment)
-        XCTAssertFalse(model.shown.contains { $0.id == id }, "no tile")
-        XCTAssertEqual(model.shown.count, Self.availableBeforeX)
+        XCTAssertTrue(model.shown.contains { $0.id == id }, "a tile")
+        XCTAssertEqual(model.shown.count, Self.available)
     }
 
-    /// With `-vcCandidates` the entry becomes available and the candidate is registered after `all`.
-    func testTheCandidatesArgumentMakesHarmonicHelixAvailableAndRegistered() throws {
+    /// With `-vcCandidates` (no candidates left) Harmonic Helix stays available and registered once.
+    func testTheCandidatesArgumentKeepsHarmonicHelixAvailableAndRegistered() throws {
         let id = try id()
         let storage = try TestStorage(self)
         let environment = try environment(storage, arguments: [DebugLaunch.candidatesArgument],
                                           store: FakeStoreClient())
         let manifest = try manifest(environment)
         XCTAssertTrue(manifest.available.contains { $0.id == id }, "available with -vcCandidates")
-        XCTAssertEqual(manifest.available.count, Self.availableBeforeX + ExperienceRegistry.candidates.count)
+        XCTAssertEqual(manifest.available.count, Self.available + ExperienceRegistry.candidates.count)
         XCTAssertEqual(environment.registry.map(\.id),
                        ExperienceRegistry.all.map(\.id) + ExperienceRegistry.candidates.map(\.id))
         XCTAssertTrue(manifest.registryReport(registered: environment.registry.map(\.id)).isMatch)
