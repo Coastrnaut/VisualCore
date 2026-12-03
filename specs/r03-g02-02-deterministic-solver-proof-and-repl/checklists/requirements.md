@@ -34,3 +34,5 @@
 - The users are the game engineer and the player; witness, contrast and replay digest are the domain vocabulary.
 - Validated 2026-12-03 at specify: no [NEEDS CLARIFICATION] markers; the pruning bound, work unit and contrast
   order are left to `/speckit-clarify` as precise decisions, not open questions.
+- Clarifications 1–5 of 2026-12-03 fixed the pruning bound, the work unit and budget cut, the witness action order
+  and ticks, the contrast rule, and the replay digest lines (16/16 → 16/16).

@@ -28,6 +28,65 @@ Canonical overrides:
   shape. Unlike Harmonic Helix, Ripple Clockwork has one path summed over every gear, so the level does not split into
   independent parts; the search runs over the whole control product with a sound pruning rule instead.
 
+## Clarifications
+
+### Session 2026-12-03
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only in
+R03-G02-01's code:
+
+- `RippleClockworkField.kernelPosition` sums each coordinate over all gears with `HarmonicKernel` in fixed point and
+  rounds the total half away from zero.
+- `judge` records every node's hold count, then looks for volume contact at a sub-tick depth chosen from the effective
+  gears.
+- `RippleClockworkPlay` blocks a non-solving commit with the first missed node, else the first contact. It rejects a
+  tick below the last accepted tick (`staleTick`), and its state fingerprint excludes `lastTick`.
+
+The answers:
+
+- **Q: What exactly is the pruning bound, and why is it sound?**
+  - **A:** After the controls of gears 0 … g − 1 are assigned, the partial position at tick t is `Field.position` of
+    the assigned gears alone. Each unassigned gear moves the particle by at most `radius + |lift|` (the norm of
+    (A cos θ, A sin θ, V sin θ) is at most √(A² + V²) ≤ A + |V|). Kernel and rounding error add at most 1 per gear
+    and 2 overall.
+  - So with the reach R = Σ over unassigned gears of (radius + |lift| + 1) + 2, a partial assignment is dropped when
+    some node has some tick t of its hold window with |P_partial(t) − centre|² > (radius + R)². This is an exact
+    `Int64` comparison.
+  - Only nodes prune; volumes are judged on complete settings by the full `judge`. Soundness is tested by comparing
+    the pruned and unpruned searches on every small level.
+  - **Rejected:** a frequency-domain bound per node, which is tighter but harder to prove; volume-based pruning,
+    which would need a swept bound over unassigned gears.
+- **Q: What is one unit of work, and how does the budget cut the search?**
+  - **A:** One unit is one visited search node: a gear whose controls were just assigned, whether partial or
+    complete. A gear without controls is one node with one child.
+  - The search is depth-first over gears in level order. Within a gear, its dial steps go 0 … steps − 1, then its
+    selector indices 0 … count − 1.
+  - When the count would exceed the budget, the result is `undecided(work: budget)` at once, with no verdict and no
+    partial witness. A complete search with no solving setting gives `unsolvable(work:)`.
+  - **Rejected:** a time budget, which is not deterministic.
+- **Q: In which order and at which ticks does the witness list its actions?**
+  - **A:** Dials go first in dial order, then selectors in selector order. Each control gives |distance| single
+    actions in its shorter direction (`turn` ±1 for dials, `shift` ±1 for selectors; a dial tie at half the steps
+    turns +1). The actions carry ticks 0, 1, 2, … and the commit carries the next tick.
+  - The checker plays exactly this list through `RippleClockworkPlay`, commits, and expects `solved` with `moves`
+    equal to the action count. On a `trivial` result it commits at tick 0.
+- **Q: How is the contrasting action chosen, and which reason does it report?**
+  - **A:** The candidates are the puzzle moves from the target in `RippleClockworkPuzzle` order: dials then selectors,
+    −1 before +1. A selector move past an end is skipped. The first candidate whose full `judge` is not solved is the
+    contrast.
+  - Its reason is the block that `RippleClockworkPlay` gives a commit, computed from that judgement. It does not
+    depend on the move budget.
+  - A witness with moves > 0 always has a contrast: the move that steps one control back toward the start is one move
+    cheaper, so by minimality it does not solve. `noContrast` is therefore proven on a level where every setting
+    solves.
+- **Q: What exactly does the replay digest cover?**
+  - **A:** The lines are the state fingerprint before the first action, then the fingerprint after each action of the
+    list, including rejected ones (unchanged state). Each line is the 64-character hex followed by an LF.
+  - The digest is the SHA-256 hex of the concatenated lines. Because the fingerprint excludes `lastTick`, two lists
+    that differ only in ticks of accepted actions give the same digest, while a stale-tick rejection is still visible
+    as an unchanged state.
+  - **Rejected:** hashing only accepted actions, since a divergence in a rejected action would go unnoticed.
+
 ## Product meaning
 
 For any level, the solver answers whether the level can be won. If it can, the solver returns the cheapest way: the
@@ -132,14 +191,16 @@ and store the curriculum without new proof code.
 - **FR-R03G0202-001**: The solver MUST enumerate the control settings of a level (each dial's steps, each selector's
   allowed ratios) as a depth-first search over gears in gear order, and judge each complete setting that survives
   pruning with the R03-G02-01 judge.
-- **FR-R03G0202-002**: Pruning MUST be sound: a partial assignment is dropped only when an integer bound proves that
-  no completion hits some node at some tick of its hold window. A setting the full judge solves is never dropped.
+- **FR-R03G0202-002**: Pruning MUST be sound: a partial assignment is dropped only when the reach bound of
+  clarification 1 (|P_partial(t) − centre|² > (radius + R)², with R = Σ unassigned (radius + |lift| + 1) + 2) proves
+  that no completion hits some node at some tick of its hold window. A setting the full judge solves is never dropped.
 - **FR-R03G0202-003**: The witness MUST minimise the total move count from the start (circular distance per dial plus
   linear distance per selector). Ties are broken by the lexicographic control vector.
 - **FR-R03G0202-004**: The witness MUST list actions in control order (dials, then selectors); each control's actions
-  are single ±1 turns or shifts in its shorter direction, so `RippleClockworkPlay` and the puzzle contract accept them.
+  are single ±1 turns or shifts in its shorter direction, carrying ticks 0, 1, 2, … (clarification 3), so
+  `RippleClockworkPlay` and the puzzle contract accept them.
 - **FR-R03G0202-005**: The solver MUST be bounded by a work budget counted in visited search nodes (partial and
-  complete). Exceeding it MUST give `undecided(work:)`, never a verdict.
+  complete; clarification 2). Exceeding it MUST give `undecided(work:)`, never a verdict.
 - **FR-R03G0202-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:)` or
   `undecided(work:)`, each deterministic.
 - **FR-R03G0202-007**: For a solved or trivial witness, the solver MUST report the count of solving settings and, if
