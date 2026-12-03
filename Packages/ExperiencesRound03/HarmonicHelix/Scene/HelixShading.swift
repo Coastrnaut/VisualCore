@@ -8,6 +8,7 @@
 // that uses it is 0 (the ambient then takes the midpoint of ground and sky). The specular term is 0 when the normal,
 // the view or the half vector is zero. Nothing here allocates or reads global state.
 import Foundation
+import VisualCoreParameters
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit part shading (data-model.md §HelixShading).
@@ -48,6 +49,45 @@ public enum HelixShading {
     /// - Complexity: O(1). Deterministic.
     public static func shade(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                              toViewer: SIMD3<Double>, look: HelixLook, highlight: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
+                                           highlight: highlight)
+        return encoded(c)
+    }
+
+    /// The same shading with the colour-independent clue of R03-G01-07 (research D2): after the class colour and
+    /// before the clamp and encode, the linear colour is multiplied by
+    /// `1 − HelixClueSet.darkening · SurfaceClue.coverage(position:normal:cell:shape:pattern:antialias:)` with
+    /// `HelixClueSet.antialias`. `clue: nil` equals ``shade(_:role:normal:toViewer:look:highlight:)`` bit for bit.
+    ///
+    /// - Parameters:
+    ///   - partClass: Spiral, ring or matte.
+    ///   - role: The role colour b in linear RGB.
+    ///   - normal: The surface normal n, any length.
+    ///   - toViewer: The direction v from the surface to the viewer, any length.
+    ///   - look: The tier's look.
+    ///   - highlight: The emission factor, 1 … 1.6 (selection or celebration), else 1.
+    ///   - clue: The clue of the part's spiral, or nil (clues off, volumes, markers).
+    ///   - position: The world-space surface position the clue is evaluated at.
+    ///   - cell: The clue cell size in world units (`HelixClueSet.cell(for:)`).
+    /// - Returns: `sRGBEncode(clamp(c · (1 − 0.45 · coverage), 0, 1))` per channel; each channel in 0 … 1.
+    /// - Complexity: O(1). Deterministic.
+    public static func shade(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                             toViewer: SIMD3<Double>, look: HelixLook, highlight: Double, clue: HelixClue?,
+                             position: SIMD3<Double>, cell: Double) -> SIMD3<Double> {
+        var c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
+                                           highlight: highlight)
+        if let clue {
+            let coverage: Double = SurfaceClue.coverage(position: position, normal: normal, cell: cell,
+                                                        shape: clue.shape, pattern: clue.pattern,
+                                                        antialias: HelixClueSet.antialias)
+            c *= 1 - HelixClueSet.darkening * coverage
+        }
+        return encoded(c)
+    }
+
+    /// The linear (unclamped) colour c of a part class before the clamp and encode.
+    private static func linearColor(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                                    toViewer: SIMD3<Double>, look: HelixLook, highlight: Double) -> SIMD3<Double> {
         let n: SIMD3<Double> = normalized(normal)
         let v: SIMD3<Double> = normalized(toViewer)
         let l: SIMD3<Double> = normalized(look.keyLight)
@@ -81,6 +121,11 @@ public enum HelixShading {
         case .matte:
             c = capped(base)
         }
+        return c
+    }
+
+    /// `sRGBEncode(clamp(c, 0, 1))` per channel.
+    private static func encoded(_ c: SIMD3<Double>) -> SIMD3<Double> {
         var out: SIMD3<Double> = .zero
         for channel in 0..<3 {
             out[channel] = encode(min(max(c[channel], 0), 1))

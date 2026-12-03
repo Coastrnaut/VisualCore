@@ -210,8 +210,8 @@ extension HarmonicHelixInteraction {
 
     /// One adjustable control per dial (ids 0 … dials − 1, in dial order) for VoiceOver and Switch Control.
     ///
-    /// Label "<colour> spiral <n>" (the colour of the dial's spiral role, n = spiral index + 1), followed by
-    /// ", dial <k>" (k = 1 … the spiral's dial count) only when the spiral has more than one dial. Value
+    /// Label "<colour> spiral <n>, <shape>" (the colour of the dial's spiral role, n = spiral index + 1, the shape
+    /// name of its R03-G01-07 clue: circles, triangles or diamonds), followed by ", dial <k>" (k = 1 … the spiral's dial count) only when the spiral has more than one dial. Value
     /// "step <s> of <n>" with s = the dial's step + 1 and n its steps, plus ", pending +k" or ", pending −k" (U+2212)
     /// while a turn is pending on it. Actions "Undo", "Redo", "Restart", "Check". A state of another level gives
     /// the values of the level's start steps.
@@ -226,6 +226,7 @@ extension HarmonicHelixInteraction {
                 level.dials[other].spiral == dial.spiral
             }
             var label: String = "\(Self.colourName(spiral: dial.spiral)) spiral \(dial.spiral + 1)"
+            if let clue = HelixClueSet.clue(spiral: dial.spiral) { label += ", \(clue.name)" }
             if siblings.count > 1, let at = siblings.firstIndex(of: index) { label += ", dial \(at + 1)" }
             let step: Int = usable ? state.steps[index] : dial.start
             var value: String = "step \(step + 1) of \(dial.steps)"
@@ -238,6 +239,18 @@ extension HarmonicHelixInteraction {
             }
         }
         return (try? SceneControls(list)) ?? Self.noControls
+    }
+
+    /// The spoken label of ring `ring` of `level` (R03-G01-07 FR-009): "ring <k> of spiral <n>, <shape>", k = the
+    /// ring's order + 1 (rings are threaded from the bottom up), n = its spiral + 1, shape the spiral's clue name.
+    ///
+    /// Range: `ring` within the level's rings, else nil. Cost: O(1). Deterministic.
+    public static func ringLabel(level: HarmonicHelixLevel, ring: Int) -> String? {
+        guard ring >= 0, ring < level.rings.count else { return nil }
+        let item: HelixRing = level.rings[ring]
+        var text: String = "ring \(item.order + 1) of spiral \(item.spiral + 1)"
+        if let clue = HelixClueSet.clue(spiral: item.spiral) { text += ", \(clue.name)" }
+        return text
     }
 
     /// The spoken colour name of spiral `spiral`'s role (cyan, magenta, gold), or "Spiral" beyond the three roles.

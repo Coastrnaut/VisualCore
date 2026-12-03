@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelix(Look|Interaction)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix(Look|Interaction)Tests'",
+  "elapsed_seconds": 9.149,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:46:12+00:00",
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-07.host-shading.log",
+  "log_sha256": "fad1bf6e152278b1cb0ae5fb8a747806f931a1fb84b404731ec0325be8bf6add",
+  "name": "host-shading",
+  "started": "2026-12-03T08:46:03+00:00",
+  "timed_out": false
+}

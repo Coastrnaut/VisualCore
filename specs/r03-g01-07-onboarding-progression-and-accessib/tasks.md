@@ -46,10 +46,10 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0107-003 (lead) `Scene/HelixShading.swift`: add the `clue:position:cell:` overload per research D2: after
+- [X] T-R03G0107-003 (lead) `Scene/HelixShading.swift`: add the `clue:position:cell:` overload per research D2: after
   the class colour c (before clamp and encode), `c *= 1 − 0.45 · SurfaceClue.coverage(position:, normal:, cell:,
   shape:, pattern:, antialias: 0.08)` when `clue` is non-nil. `clue: nil` equals the highlight overload bit for bit.
-  Expected: HarmonicHelixLookTests pass with the same look digest (`--name host-shading`).
+  Expected: HarmonicHelixLookTests pass with the same look digest (`--name host-shading`). — Verified 2026-12-03: run-check host-shading exit=0 (29 tests, Look and Interaction suites; look digest unchanged)
 - [ ] T-R03G0107-004 [P] (agent A) `Scene/HarmonicHelixClues.swift` per contract and data-model:
   - `HelixClue`, `HelixClueSet` (spiral 0 circle solid "circles", 1 triangle stripes "triangles", 2 diamond dots
     "diamonds"; `darkening` 0.45; `antialias` 0.08; `cell(for:)` = 2 × the level's tube radius;
@@ -119,9 +119,9 @@ rule.
   spiral part (research D8, amended at analyze).
 - [ ] T-R03G0107-014 [P] [US4] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`: `setClueLightness(_:)`
   scales spiral s and its rings to `fallbackLuminance(s)`; off gives the R03-G01-04 colours exactly.
-- [ ] T-R03G0107-015 [US4] (lead) `Scene/HarmonicHelixInputMap.swift`: labels gain the shape name ("spiral 2,
+- [X] T-R03G0107-015 [US4] (lead) `Scene/HarmonicHelixInputMap.swift`: labels gain the shape name ("spiral 2,
   triangles, dial 1 step 5 of 16"; "ring 1 of spiral 2, triangles"); R03-G01-06 transcripts keep their action lists
-  and digest.
+  and digest. — Verified 2026-12-03: run-check host-shading exit=0 (R03-G01-06 transcripts keep actions and digest; ringLabel and dial label add the shape)
 
 ## Phase 7: US5 — Calm visuals (P2)
 
