@@ -206,7 +206,7 @@ runs the host part and fails on any failure; Helix's regression, script tests an
 ### Functional Requirements
 
 - **FR-R03G0209-001**: The regression MUST replay each of the 100 stored witnesses through the experience core (open,
-  turns, sets, shifts, commit) to a solve in exactly its recorded moves.
+  dial and selector moves at ticks 0, 1, 2, …, then a commit) to a solve in exactly its recorded moves.
 - **FR-R03G0209-002**: The regression MUST re-solve each of the 100 levels and require exactly the certified fewest
   moves within the solver's default work budget (1,000,000 visited search nodes); an undecided result fails by level.
 - **FR-R03G0209-003**: Each kind of alteration (level geometry, budget, witness move, node target, curriculum digest,
@@ -217,7 +217,8 @@ runs the host part and fails on any failure; Helix's regression, script tests an
   be rendered by the real GL renderer, with each frame's SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0209-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
   most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 1/255 per 8-bit
-  channel on the parity grid of each part class (path, particle, node, ring, matte, sheet) at each of the 4 tiers.
+  channel on the 64 × 64 parity grid of each part class (path, particle, node, ring, matte, sheet) at each of the 4
+  tiers (24 grids; R03-G02-05 covered tier 0).
 - **FR-R03G0209-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
 - **FR-R03G0209-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
@@ -274,7 +275,8 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
   live GPU objects remain after each close and each warning.
 - **SC-R03G0209-006**: Every game test of both games passes on the host, iOS 27.2 and iOS 26.5 (0 failures in each).
 - **SC-R03G0209-007**: Both games' local commands run all parts and exit 0 with one summary; Helix's 21 digests, 12
-  checkpoints and shader pins are byte-identical to R03-G01-09; CI's host part passes.
+  checkpoints and shader pins are byte-identical to R03-G01-09 and its script tests pass unchanged; CI's host part
+  passes.
 - **SC-R03G0209-008** {device}: after ImplementationLock-100, frame time and memory at each tier are recorded on D1–D3.
 
 ## Non-functional guardrails
