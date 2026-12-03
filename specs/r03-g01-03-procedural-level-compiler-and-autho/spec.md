@@ -55,10 +55,10 @@ data-only feature; they belong to R03-G01-04 and R03-G01-05.
   - **A:** Exactly one solving setting at the minimal move count. Because the solving set is a product of per-spiral
     sets and the move count is a sum of per-spiral distances, the minimal setting is unique exactly when each spiral's
     minimal-distance solving setting is unique. An internal, additive helper beside the solver,
-    `HarmonicHelixSolver.minimalTies(level:start:)`, returns per spiral the minimal distance and how many solving
-    settings reach it, counting work like `solve`; `solve` itself is unchanged.
+    `HarmonicHelixSolver.solveDetailed(_:start:budget:)`, returns `solve`'s result plus, per spiral, how many
+    solving settings reach that spiral's minimal distance, from the same enumeration; `solve` itself is unchanged.
   - Each level is also certified with `PuzzleValidator.certify` against its own `HarmonicHelixPuzzle`
-    (`.unique` within its moves) when its setting count is at most 65,536.
+    (`.unique` within its moves) when its setting count is at most 4,096.
   - **Rejected:** requiring a single solving setting overall (ring tolerances make neighbouring steps solve, so almost
     every candidate would be refused); `LevelPipeline.generate` as the driver (one fixed rules value cannot describe
     levels with different geometry). The pipeline's `LevelManifest`, `LevelBand`-style attempts, seed derivation and
@@ -233,8 +233,8 @@ the rejection counts.
 - **FR-R03G0103-002**: Compilation MUST be a pure, deterministic function of the manifest (id, seed, bands) and the
   authored levels, with no clock, no system random source and no file input.
 - **FR-R03G0103-003**: Each band MUST state its shape: spiral count, dials per spiral, step counts, ring count, volume
-  count, spin, move range and level budget. The bands grow in this order: 1 spiral 1 dial; 1 spiral 2 dials; 2 spirals
-  with volumes; 3 spirals; 3 spirals with spin and more volumes (proposal).
+  count, spin, move range and level budget. The bands grow in this order: 1 spiral 1 dial; 1 spiral 2 dials and a first
+  volume; 2 spirals; 3 spirals; 3 spirals with spin and more volumes (clarification 4).
 - **FR-R03G0103-004**: A generated level MUST be built from a hidden target setting: rings are placed where the
   target's spiral passes, and volumes are placed where the target's spiral does not touch at any hold tick. The start
   setting is drawn at a distance in the band's move range.
@@ -260,7 +260,7 @@ the rejection counts.
   value ranges) so the renderer can vary its look without changing the rules.
 - **FR-R03G0103-012**: Invalid manifests and authored levels MUST be refused with a typed error (`r3-g01.curriculum`)
   naming the first bad value. The R03-G01-01 and R03-G01-02 code keeps its behaviour; new code goes into new files of
-  `HarmonicHelixCore`, except the additive internal `minimalTies` beside the solver.
+  `HarmonicHelixCore`, except the additive internal `solveDetailed` beside the solver.
 
 ### Input schema (proposal)
 
@@ -351,7 +351,7 @@ format beside R03-F07's pipeline records.
   the catalog with its digest.
 - `Packages/ExperiencesRound03/HarmonicHelix/Core/Resources/HarmonicHelixCurriculum.json`: the stored catalog.
 - `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixSolver.swift`: modify (additive internal
-  `minimalTies`).
+  `solveDetailed`).
 - `Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixCompilerTests.swift` and
   `HarmonicHelixCurriculumTests.swift`.
 

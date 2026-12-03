@@ -58,7 +58,9 @@
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-001, 003).** 100 entries, 20 per band in band order, ids `hh-001` … `hh-100`; every witness verifies
     with `HarmonicHelixReplay.verify` and moves ≤ budget; 0 duplicate fingerprints and geometry keys.
-  - **Uniqueness (SC-002).** Brute force on every level with ≤ 65,536 settings; `solveDetailed` ties all 1 on the rest.
+  - **Uniqueness (SC-002).** Brute force on every level with ≤ 65,536 settings; `solveDetailed` ties all 1 on the rest;
+    `PuzzleValidator.certify` with the level's own `HarmonicHelixPuzzle` gives `valid` (shortest == moves) on every
+    level with ≤ 4,096 settings (clarification 2).
   - **Digest and resource (SC-004).** The digest equals a pinned constant ("RECORD" until two host runs agree, printing
     `PROBE curriculum-digest <value>`); `encoded()` of the fresh compile equals the bytes of `HelixCurriculum.load()`'s
     resource; when `VC_WRITE_CURRICULUM` is set, the test writes the fresh bytes there instead of comparing; a
