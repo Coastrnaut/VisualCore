@@ -119,8 +119,8 @@ a forbidden volume or empty space never turns a dial.
    nearer hit along the view ray is selected.
 2. **Given** a touch that hits a ring or a volume first, **When** it is dragged, **Then** no dial turns, and the
    drag orbits the camera as on empty space.
-3. **Given** a touch within 12 points of a spiral's silhouette but not on it, **When** it goes down, **Then** that
-   spiral is selected (a touch slop; the nearer in depth wins when two qualify).
+3. **Given** a touch within 22 points of a spiral's centre line but on no surface, **When** it goes down, **Then**
+   that spiral is selected (the shared picker's touch radius; the nearer in depth wins when two qualify).
 
 ---
 
@@ -208,7 +208,8 @@ When an action is refused, the player sees why, and nothing changes.
   turn and feedback, with no screen.
 - **FR-R03G0106-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. Spirals are picked as their tubes; rings and volumes block what lies behind them. The nearest
-  hit in depth wins; the touch slop is 12 points.
+  hit in depth wins; with no surface hit, the shared screen fallback picks a spiral within the shared minimum
+  touch radius (22 points).
 - **FR-R03G0106-003**: A drag from a spiral MUST map travel along its drag direction (clarification 1) to a pending
   turn of round(travel / 24 points) steps, clamped to ±(steps − 1). It MUST send exactly one `.turn` on release when
   the pending turn is non-zero, and nothing otherwise.
@@ -258,14 +259,13 @@ When an action is refused, the player sees why, and nothing changes.
 | Field | Type | Range | Default |
 |---|---|---|---|
 | `stepTravel` | points per step | 8 … 64 | 24 |
-| `touchSlop` | points | 0 … 24 | 12 |
-| `dragStart` | points before a drag starts | 4 … 24 | 10 |
-| `doubleTapInterval` | seconds | 0.2 … 0.5 | 0.3 |
+| `touchRadius` | points (shared picker minimum) | 22 … 44 | 22 |
 | `radiansPerPoint` | camera yaw and pitch | the shared map's range | π/600 |
 | `highlightRim` | rim intensity factor of the selected spiral | 1.0 … 1.5 | 1.3 |
 | `maxPendingSteps` | clamp of a pending turn | 1 … steps − 1 | steps − 1 |
 
-Invalid values are refused with reason code `r3-g01.input`.
+Invalid values are refused with reason code `r3-g01.input`. The drag start (10 points) and the double-tap interval
+(0.3 s) are the shared recognizers' defaults and are not settings of this game (research D2).
 
 ### Key Entities
 
