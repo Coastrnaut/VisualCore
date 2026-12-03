@@ -178,3 +178,14 @@ T-001 → T-002 → T-003 → US1 (T-004 … T-008) → US2, US3, US4 (independe
 
 MVP is US1 (host regression). Then US2 and US3 (simulator goldens), US4, and US5 last, since its command runs the
 other parts.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0109-022 (lead) `SceneTests/HarmonicHelixGoldenTests.swift`: drive each of the 100 witnesses through
+  `HarmonicHelixExperienceCore` (the `HelixCoreDriver` of R03-G01-08) and require `level-solved` with
+  `save.play.movesSpent` equal to the entry's recorded moves, per FR-001 and SC-001 (partial: the regression replays
+  through `HarmonicHelixPlay`; R03-G01-08's offline test checks only the solve).
+- [ ] T-R03G0109-023 (lead) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: move the manifest check and the
+  digest comparisons into pure helpers and prove on in-memory copies that a missing, extra and malformed manifest
+  entry, an altered frame digest and an altered shader source each fail naming the key or shader, per FR-003, SC-002
+  and the golden-manifest edge case (partial: only the shipped pins are compared today).
