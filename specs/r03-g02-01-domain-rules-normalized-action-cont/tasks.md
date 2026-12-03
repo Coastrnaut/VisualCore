@@ -101,7 +101,7 @@
 - [X] T-R03G0201-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: reference-1 and reference-2 exit 0 (seven-step ProjectM reference regression in two chunks, 2026-12-03)
 - [X] T-R03G0201-015 Docs: update `docs/automatedtesting.md` (the new target and its commands) and the README (the
   R03-G02 row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (RippleClockworkCore commands, brute-force and chord lesson) and README R03-G02 row and path map updated; validate_docs.py passes
-- [ ] T-R03G0201-016 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0201-016 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests-2 exit 0 (run alone; script-tests exit 1 was the stale Harmonic Helix package manifest, regenerated in cc0b92461)
 - [ ] T-R03G0201-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
