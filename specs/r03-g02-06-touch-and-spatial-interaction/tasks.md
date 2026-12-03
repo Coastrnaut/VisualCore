@@ -1,0 +1,218 @@
+# Tasks: R03-G02-06 — Ripple Clockwork: Touch and spatial interaction
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/interaction.md](contracts/interaction.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G02-06 --name <check> -- <command>`.
+- **Commits:** commit after each task, with no trailers. Push once per gate or every 30 minutes, whichever comes
+  first.
+- **Order:** write the tests before the code they prove; agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `Scene/ClockSceneFraming.swift`,
+    `Scene/ClockShading.swift`, `Scene/RippleClockworkLook.swift`, `docs/api/visualcore-public-api.txt`, the stills
+    under `docs/apps/ripple-clockwork/stills-input/`, the pinned interaction digest (set after two agreeing host
+    runs), the documents, every run and every commit.
+  - Agent A drafts `Packages/VisualCore/Sources/VisualCoreScenes/SteppedControls.swift`,
+    `Packages/VisualCore/Sources/VisualCoreScenes/SphereFraming.swift` and their tests
+    `Packages/VisualCore/Tests/VisualCoreScenesTests/{SteppedControlsTests,SphereFramingTests}.swift`.
+  - Agent B drafts `Packages/VisualCoreRendering/Sources/VisualCoreUI/SceneInputBridge.swift` and
+    `Packages/VisualCoreRendering/Tests/VisualCoreUITests/SceneInputBridgeTests.swift`.
+  - Agent C drafts `Scene/RippleClockworkPicking.swift`, `Scene/RippleClockworkInteraction.swift` and
+    `Scene/RippleClockworkInputMap.swift`.
+  - Agent D drafts `SceneTests/RippleClockworkInteractionTests.swift` and
+    `SceneTests/Fixtures/interaction-transcripts.json`.
+  - Agent E drafts `Experience/RippleClockworkInputView.swift` and the highlight edits in
+    `Experience/RippleClockworkLitDrawing.swift` and `Experience/RippleClockworkShaders.swift`.
+  - Agent F drafts `ExperienceTests/RippleClockworkInputTests.swift`.
+  - Agent G (after A and B are installed) drafts the Harmonic Helix adoption in
+    `HarmonicHelix/Scene/{HarmonicHelixInteraction,HarmonicHelixInputMap,HarmonicHelixPicking,HelixSceneFraming}.swift`
+    and `HarmonicHelix/Experience/HarmonicHelixInputView.swift`.
+- **Fixtures:** the R03-G02-03 curriculum levels rc-001, rc-021, rc-042 and rc-081 at their start settings (rc-042 and
+  rc-081 hold selectors and overlapping rings). Transcripts are fixed JSON with synthetic timestamps. Pointer
+  locations come from projected ring samples, so nothing is random and no seed is needed (a fixed lattice for
+  picking).
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks. No placeholder levels and no
+  open-ended generation runs.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/RippleClockwork/` unless a full path is given.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0206-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+  R03-G02-05 record (a882ccde6; `git diff --stat a882ccde6 -- Packages` empty). Re-read research §0. Do not rerun
+  tests on an unchanged commit.
+- [ ] T-R03G0206-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - add `resources: [.copy("Fixtures")]` to `RippleClockworkSceneTests`;
+  - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `RippleClockworkExperience` and its tests.
+
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds.
+
+## Phase 2: Foundational (shared kit, blocks every story)
+
+- [ ] T-R03G0206-003 [P] (agent A) `SteppedControlsTests.swift` and `SphereFramingTests.swift`, written first:
+  - `SteppedDrag.steps`: 35.9/24 → 1, 36/24 → 2, −36/24 → −2, 5,000/24 with limit 15 → 15, NaN → 0, limit 0 → 0;
+  - `ScreenAxis.direction`: +z of a standing axis is (0, −1)-ish; foreshortened below 0.25 → (1, 0); a point
+    behind the camera → (1, 0); bit-equal to Helix's `dragDirection` on 16 fixed points of hh-021;
+  - `RingTwist`: a ring facing the camera has sense +1, the same ring orbited by π has sense −1; an anticlockwise
+    quarter turn at radius 100 pt gives travel ≈ +157 (±0.5); edge-on extent < 22 → nil; finger within 22 pt of c
+    → travel 0;
+  - `SceneKeyBinding.command(in:input:modifiers:)` exact match; `SceneKeyModifiers` bits shift 1, command 2;
+  - `SphereFraming`: `authoredCamera` equals `ClockSceneFraming.camera(_:)` and `HelixSceneFraming.camera(_:)`
+    for the same sphere; `orbitLimits` ranges yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r.
+- [ ] T-R03G0206-004 (agent A) `SteppedControls.swift` and `SphereFraming.swift` per contract and data-model.md.
+  Expected: T-003 passes (`--name host-kit`), `check_documented_api.py --sources Packages/VisualCore/Sources` passes,
+  and the API baseline is updated by the lead (`check_public_api.py --update`, then a clean check).
+- [ ] T-R03G0206-005 [P] (agent B) `SceneInputBridgeTests.swift` (iOS) then `SceneInputBridge.swift`:
+  - `ScenePointerIDs`: ids 1, 2 for two touches; ending 1 then a new touch gets 1; stable for a touch's life;
+  - `SceneKeyCommands.make`: one `UIKeyCommand` per row with the row's input and `UIKeyModifierFlags`, and
+    `index(of:)` returns the row; arrows not mirrored (`wantsPriorityOverSystemBehavior` and
+    `allowsAutomaticMirroring = false`);
+  - `SceneAccessibility.grownFrame`: a 10 × 10 frame grows to 44 × 44 about its centre; a larger frame is unchanged.
+
+  Expected: `--name bridge-27` and `--name bridge-26` (VisualCoreRendering, `VisualCoreUITests/SceneInputBridgeTests`)
+  exit 0.
+- [ ] T-R03G0206-006 (lead) `Scene/ClockSceneFraming.swift`: `orbitLimits(_:)` and `camera(_:orbit:)` forwarding to
+  `SphereFraming` with the bounds sphere; `camera(_:)` stays byte-equal. Expected: RippleClockworkSceneTests and the
+  R03-G02-05 look digest `9322dbc8…c65e` unchanged (`--name host-framing`).
+- [ ] T-R03G0206-007 (lead) `Scene/ClockShading.swift` and `Scene/RippleClockworkLook.swift`: `highlight:` (default 0)
+  per research D7 and `ClockLook.highlightLuminanceCap` = 0.40. Expected: RippleClockworkLookTests unchanged with the
+  same digest; a new test asserts the ring class at highlight 0.5 is brighter, hue within 15°, luminance ≤ 0.40.
+- [ ] T-R03G0206-008 [P] (agent C) `Scene/RippleClockworkPicking.swift` per research D4: ring tubes (ids 0 …),
+  node spheres (100 + i), volume capsules (200 + i), path tube (300), particle sphere (400); no sheet; `target(at:…)`
+  through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(gear:…)` builds `RingTwist` with axis
+  normalize(0, −V, A) and radius A ÷ 1,024.
+
+## Phase 3: US1 — Twist a gear to turn its phase dial (P1)
+
+**Independent test:** host touch transcripts give the expected action lists and fingerprints.
+
+- [ ] T-R03G0206-009 [P] [US1] (agent D) `SceneTests/RippleClockworkInteractionTests.swift` and the fixtures: for
+  rc-001, rc-021, rc-042 and rc-081, twist forward (+2), twist back (−1) and cancelled-twist transcripts (12). The
+  harness applies each action to `RippleClockworkPlay` and reports refusals back.
+  - Assert: the expected actions, one per gesture; no action before release; the final fingerprint and moves spent;
+    a 0-step twist sends nothing.
+  - Edge cases: a second finger cancels the twist and pinches; a system cancel ends the preview with no action; a
+    5,000-pt twist clamps to ±(steps − 1); an edge-on ring uses screen +x; a ring seen from behind (yaw + π) turns
+    with the finger (same sign of steps as the forward transcript for the same visual motion); a viewport change
+    mid-twist loses or doubles nothing; a snapshot of another level clears the selection and pending turn.
+  - Print `PROBE interaction-transcript <name> <fingerprint>`.
+- [ ] T-R03G0206-010 [US1] (agent C) `Scene/RippleClockworkInteraction.swift`: the controller per contract and
+  data-model.md: arbiter declarations pinch 4/2, double 3/1, tap 2/1, drag 1/1; one pick on the first `began`;
+  twist travel through `RingTwist` and `SteppedDrag`; release sends one `.turn`; `RippleClockworkInputSettings`
+  ranges stepTravel 8 … 64, touchRadius 22 … 44, highlightGain 0.0 … 1.0, else `.setting(name:value:)` with
+  `r3-g02.input`; `previewSettings(_:)`. Expected: T-009 passes (`--name host-interaction`).
+
+## Phase 4: US2 — Shift a gear's ratio (P1)
+
+**Independent test:** Faster and Slower give the expected shifts and refusals.
+
+- [ ] T-R03G0206-011 [P] [US2] (agent D) Shift tests on rc-042 and rc-081: select the selector gear, Faster then
+  Slower (keyboard ↑/↓ and accessibility custom actions) give `.shift(selector:by: +1)` and `.shift(…, −1)`, one move
+  each; at the last allowed ratio Faster is refused with `ratioOutOfRange`, cue `lockGear`, text "No faster ratio",
+  fingerprint unchanged; a dial-only gear offers no Faster/Slower and ↑/↓ do nothing.
+- [ ] T-R03G0206-012 [US2] (agent C) Shift paths in the controller and input map. Expected: T-011 passes.
+
+## Phase 5: US3 — Pick in depth and look around (P1)
+
+**Independent test:** picking fixtures name the part the CPU ray test names; camera transcripts stay in limits.
+
+- [ ] T-R03G0206-013 [P] [US3] (agent D) Picking tests for rc-021, rc-042 and rc-081 at the authored camera: 64
+  screen points each on a fixed 8 × 8 lattice over the projected bounds; expected target from an independent brute
+  force (ring and path tube segments as capsules, spheres, capsules), nearest in depth; assert 100 % agreement; a
+  drag from a node, volume, path, particle or empty point never gives a turn or a shift; the 22-pt fallback selects
+  a ring from 15 pt off its centre line. Print `PROBE picking <level> <agree>/64`.
+- [ ] T-R03G0206-014 [P] [US3] (agent D) Camera tests: ±2,000-pt drags and pinches of 0.2 and 5.0 stay within
+  `orbitLimits` at every event; a double tap resets exactly; the fingerprint is unchanged; `camera(_:orbit:)` at the
+  authored orbit equals `camera(_:)` in target, yaw, pitch and distance.
+- [ ] T-R03G0206-015 [US3] (agent C) Picking edge cases and camera paths (`CameraGestureMap` π/600, distance clamp,
+  double-tap reset, `cameraChanged`); a throwing pick gives `.empty` and no action. Expected: T-013 and T-014 pass.
+
+## Phase 6: US4 — Play without touch (P1)
+
+**Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
+
+- [ ] T-R03G0206-016 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-009 and the 4 shift intents of
+  T-011, keyboard transcripts (Tab to the gear, →/← k times, Return; ↑/↓) and accessibility transcripts
+  (`select(gear:)`, increment or decrement, activate; custom actions) give identical action lists and move counts
+  (16 of 16); ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; `controls(state:)` gives one
+  adjustable control per controllable gear with label "Gear n, <colour>", value "phase step s of N" / "ratio q" (plus
+  "pending ±k"), and the actions Faster, Slower (selector gears), Undo, Redo, Restart, Check.
+- [ ] T-R03G0206-017 [US4] (agent C) `Scene/RippleClockworkInputMap.swift`: `ClockKeyCommand` (13) with its
+  `SceneKeyBinding` table, `controls(state:)`, command handling. Expected: T-016 passes.
+
+## Phase 7: US5 — Clear answers to impossible moves (P2)
+
+**Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
+
+- [ ] T-R03G0206-018 [P] [US5] (agent D) Refusal tests, one per `RejectReason` (9): `unknownControl` and
+  `stepOutOfRange` and `invalidAmount` from forged actions, `ratioOutOfRange`, `budgetExhausted`, `levelEnded`
+  (a twist explains once, solved or failed text), `staleTick` (cue `none`, no text), `nothingToUndo`,
+  `nothingToRedo`; each with its cue, its text from research D9 (shared `SceneAnnouncements`), unchanged fingerprint
+  and no retry.
+- [ ] T-R03G0206-019 [US5] (agent C) `rejected(_:action:state:)` and the text table. Expected: T-018 passes.
+
+## Phase 8: Replay, iOS bridge, highlight
+
+- [ ] T-R03G0206-020 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+  applied action lists feed the R03-G02-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
+  <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
+  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+- [ ] T-R03G0206-021 [P] [US4] (agent E) `Experience/RippleClockworkInputView.swift` over the shared bridge:
+  `ScenePointerIDs` for touches, `SceneKeyCommands` from the `ClockKeyCommand` table, accessibility elements from
+  `SceneAccessibility.elements(for:in:showsResetView:handler:)` with `grownFrame` to the HUD target, reset view while
+  `orbit.isMoved`; internal test entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`.
+- [ ] T-R03G0206-022 [P] [US1] (agent E) Highlight: `u_highlight` in `RippleClockworkShaders` (ring class adds
+  `u_highlight * role`, cap 0.40 when > 0; default 0.0) and `RippleClockworkLitDrawing.setHighlight(gear:gain:)`,
+  uniform only, no rebuild; skipped in the unlit fallback.
+- [ ] T-R03G0206-023 [US4] (agent F) `ExperienceTests/RippleClockworkInputTests.swift`:
+  - input view: 13 key commands with the table's inputs and modifiers; one element per controllable gear plus reset
+    view after a camera drag; frames from the shared projection; synthetic pointer events and element activation
+    give the pure controller's outputs; print `PROBE input-view`;
+  - highlight parity: a 64 × 64 highlighted-ring grid (gain 0.5) within 2/255 of `ClockShading.shade(…highlight:)`;
+  - stills (SC-007, SC-008) for rc-001, rc-042 and rc-081: a selection still (gear 0 highlighted; its mean encoded
+    luminance exceeds the unhighlighted still by ≥ 0.05, hue within 15°) and a preview still (gear 0's dial at
+    pending +2), each printed `PROBE input-still <id>-<kind> sha256=<hex>`, written under `VC_WRITE_STILLS`.
+
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0.
+
+## Phase 9: Harmonic Helix adopts the kit
+
+- [ ] T-R03G0206-024 (agent G, after T-004 and T-005) Helix adoption per research D1: `HelixKeyModifiers` becomes a
+  typealias of `SceneKeyModifiers`; the key table uses `SceneKeyInput`; `pendingTurn` uses `SteppedDrag`;
+  `dragDirection` forwards to `ScreenAxis.direction`; the announcement texts come from `SceneAnnouncements`;
+  `HelixSceneFraming.camera(_:)`, `orbitLimits(_:)`, `camera(_:orbit:)` forward to `SphereFraming`; the input view uses
+  `ScenePointerIDs`, `SceneKeyCommands` and `grownFrame`. Expected: HarmonicHelixInteractionTests with the pinned
+  digest `8e33f2c0…7ead` and HarmonicHelixLookTests unchanged (`--name host-helix`); HarmonicHelixExperienceTests on
+  both runtimes with unchanged still hashes (`--name helix-27`, `--name helix-26`).
+
+## Phase 10: Polish and evidence
+
+- [ ] T-R03G0206-025 (lead) Stills: rerun T-023's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
+  exported to `docs/apps/ripple-clockwork/stills-input/<runtime>`; compare with `scripts/compare_stills.py` (2/255).
+- [ ] T-R03G0206-026 (lead) Docs: README (R03-G02 row and VisualCore kit), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` sections for the kit, `docs/automatedtesting.md` lesson and date.
+- [ ] T-R03G0206-027 (lead) Closing checks: ci-local on VisualCore, VisualCoreRendering (host) and ExperiencesRound03;
+  `check_public_api.py`, `check_documented_api.py`; the reference regression in two chunks; `validate_docs.py`;
+  script tests (alone); `build_catalog.py --check` last before record.
+- [ ] T-R03G0206-028 [device] Touch latency, twist feel, VoiceOver and hardware keyboard on D1–D3 after
+  ImplementationLock-100 (evidence ids D1-R03G0206-01 … D3-R03G0206-01). Not before the lock.
+
+## Dependencies
+
+- Phase 1 → Phase 2 (T-003/T-004 and T-005 block every story; T-006/T-007 block US3 and the highlight).
+- US1 (T-009/T-010) → US2, US3, US4, US5 (the controller).
+- T-021/T-022 → T-023 → T-025.
+- T-024 after T-004 and T-005; independent of the Ripple stories.
+- Everything → T-026, T-027; T-028 only after ImplementationLock-100.
+
+## Parallel example
+
+Agents A and B draft the shared kit while agent C drafts the picking file and agent D the host tests against the
+contract; once the kit is installed, agents E, F and G work in parallel on disjoint files.
+
+## Implementation strategy
+
+MVP: the shared kit plus US1 (twist a gear). Then US2 (shift), US3 (picking and camera), US4 (keyboard and
+VoiceOver), US5 (refusals), the iOS bridge and highlight, and the Helix adoption, each proven by its own run-check.
