@@ -149,8 +149,8 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 - [X] T-R03G0104-019 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (GL stills with a CPU coverage
   reference and the `VC_WRITE_STILLS` switch), then render and run `--name docs`. — Verified 2026-12-03: README row, testing-doc bullet; docs exit 0
 - [X] T-R03G0104-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 1 (EMPTY_PACKAGE: Scene and Experience targets of the unregistered game); package check widened (research, Implementation record); script-tests-r2 exit 0
-- [ ] T-R03G0104-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0104-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 1 clean (0 findings); sealed; catalog check; recorded
 
 ## Traceability
 
