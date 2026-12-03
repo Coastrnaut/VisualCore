@@ -56,6 +56,35 @@ public enum ClockShading {
         return LitShading.encode(clamped)
     }
 
+    /// The same shading with the colour-independent clue of R03-G02-07 (T-R03G0207-017, research D5): after the
+    /// class colour and before the clamp and encode, the linear colour is multiplied by
+    /// `1 − ClockClueSet.darkening · SurfaceClue.coverage(position:normal:cell:shape:pattern:antialias:)` with
+    /// `ClockClueSet.antialias`. `clue: nil` equals ``shade(_:role:normal:toViewer:look:sheet:highlight:)`` bit for
+    /// bit.
+    ///
+    /// - Parameters:
+    ///   - partClass: The shading class, as in the plain overload (also role, normal, toViewer, look, sheet and
+    ///     highlight).
+    ///   - clue: The part's clue (`ClockClueSet.clue(kind:index:level:)`), or nil (clues off, unclued parts).
+    ///   - position: The world-space surface position the clue is evaluated at.
+    ///   - cell: The clue cell size in world units (from the same lookup).
+    /// - Returns: `LitShading.encode(clamp(c · (1 − 0.45 · coverage), 0, 1))`; each channel in 0 … 1.
+    /// - Complexity: O(1) plus one clue coverage. Deterministic.
+    public static func shade(_ partClass: ClockPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                             toViewer: SIMD3<Double>, look: ClockLook, sheet: Double = 0, highlight: Double = 0,
+                             clue: ClockClue?, position: SIMD3<Double>, cell: Double) -> SIMD3<Double> {
+        var c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
+                                           sheet: sheet, highlight: highlight)
+        if let clue {
+            let coverage: Double = SurfaceClue.coverage(position: position, normal: normal, cell: cell,
+                                                        shape: clue.shape, pattern: clue.pattern,
+                                                        antialias: ClockClueSet.antialias)
+            c *= 1 - ClockClueSet.darkening * coverage
+        }
+        let clamped: SIMD3<Double> = SIMD3<Double>(min(max(c.x, 0), 1), min(max(c.y, 0), 1), min(max(c.z, 0), 1))
+        return LitShading.encode(clamped)
+    }
+
     /// The ripple spectrum's linear colour at normalised height `s`: OKLab interpolation from ``sheetLow`` (s = −1)
     /// to ``sheetHigh`` (s = 1) with t = (clamp(s, −1, 1) + 1) ÷ 2, through the shared `PerceptualColor`.
     ///

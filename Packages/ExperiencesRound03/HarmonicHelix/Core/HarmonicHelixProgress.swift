@@ -3,6 +3,12 @@
 // specs/r03-g01-07-onboarding-progression-and-accessib/contracts/guide.md). The player's progress through the 100
 // catalog levels of Harmonic Helix, the rule that opens a level, the level list and the progress's canonical encoding.
 //
+// R03-G02-07 T-R03G0207-008 (agent I) (research D3; contract
+// specs/r03-g02-07-onboarding-progression-and-accessib/contracts/guide.md §Harmonic Helix adoption): the code moved to
+// VisualCore (`VisualCoreSimulation/LevelProgression.swift`, `LevelProgress`, `LevelList`). Helix keeps only its
+// constants, ``HelixLevelRules``, and every former public name as a typealias of the shared type; the encoding, the
+// opening rule, the refusal order and the sentences are unchanged byte for byte.
+//
 // Level ids are "hh-001" … "hh-100"; the level number n is the id's suffix and its band b = (n − 1) / 20 + 1.
 // Opening rule (research D5): level n is open exactly when n = 1, or level n − 1 is solved, or n = 20b + 1 (b ≥ 1) and
 // at least 10 levels of band b (20(b − 1) + 1 … 20b) are solved. Nothing is stored about openness: the rule is a pure
@@ -18,372 +24,55 @@
 // duplicate), tutorial step (outside 0 … 4), last (unknown id). Id lists that are unique but not sorted are accepted
 // and sorted, so the decoded value re-encodes canonically. Integers and fixed strings only; no clock, no random source.
 import Foundation
-import VisualCoreMath
+import VisualCoreSimulation
 
-/// Why a locked or unknown level was not opened. The progress is unchanged.
+/// The progression constants of Harmonic Helix: ids "hh-001" … "hh-100", 5 bands of 20, 10 solved levels of a band
+/// open the next, tutorial steps 0 … 4, the 8 idea-card levels, reason code "r3-g01.progress" and the complete header
+/// "Every braid threaded".
 ///
-/// Range: `previous` 1 … 99, `band` 1 … 4. Cost: O(1). Deterministic.
-public enum HelixOpenRefusal: Error, Sendable, Equatable {
-    /// The level is not a band opener and level `previous` (the one before it) is not solved.
-    case locked(previous: Int)
-    /// The level opens band `band` + 1; neither level `previous` nor 10 levels of band `band` are solved.
-    case lockedBand(previous: Int, band: Int)
-    /// The id is not one of "hh-001" … "hh-100" (the id given).
-    case unknownLevel(String)
-
-    /// The sentence shown and announced (spec US2 scenario 4): "Locked: solve level k first.", "Locked: solve level k
-    /// or 10 levels of band b." or "No such level.". Cost: O(1).
-    public var text: String {
-        switch self {
-        case .locked(let previous): "Locked: solve level \(previous) first."
-        case .lockedBand(let previous, let band): "Locked: solve level \(previous) or 10 levels of band \(band)."
-        case .unknownLevel: "No such level."
-        }
-    }
-}
-
-/// Why stored progress bytes were refused (clarification 5). The caller then starts from ``HelixProgress/fresh``.
-///
-/// Cost: O(1). Deterministic.
-public enum HelixProgressError: Error, Sendable, Equatable {
-    /// Not the progress shape: unreadable JSON, not an object, a missing or extra key, or a mistyped value.
-    case damaged
-    /// The schema is not 1 (the value found).
-    case schema(Int)
-    /// An id in `solved`, `unaided` or `last` is not one of "hh-001" … "hh-100".
-    case unknownLevel(String)
-    /// An id appears twice in one list.
-    case duplicate(String)
-    /// An unaided id is not solved.
-    case unaidedNotSolved(String)
-    /// A card id is not one of the 8 idea-card levels.
-    case cardNotAuthored(String)
-    /// The tutorial step is outside 0 … 4 (the value found).
-    case tutorialStep(Int)
-    /// The input is larger than ``HelixProgress/maxBytes``.
-    case tooLarge
-
-    /// The stable reason code of every case: "r3-g01.progress". Cost: O(1).
-    public var reasonCode: String { "r3-g01.progress" }
-}
-
-/// The player's progress: solved and unaided levels, seen idea cards, the tutorial step and the last opened level.
-///
-/// Invariants: every list holds sorted, unique catalog ids; `unaided` ⊆ `solved`; `cards` ⊆ the 8 idea-card levels;
-/// `tutorialStep` 0 … 4. Every operation returns a new value and keeps the invariants. Encoded size stays below 4 KB
-/// (at most 208 ids of 8 bytes each plus keys). Deterministic; no clock, random source or device read.
-public struct HelixProgress: Sendable, Equatable {
-    /// The stored-form schema: 1.
-    public static let schema: Int = 1
-    /// The largest accepted stored form, bytes: 16,384.
-    public static let maxBytes: Int = 16_384
+/// Cost: O(1) per read. Deterministic.
+public enum HelixLevelRules: LevelProgressRules {
+    /// The id prefix: "hh-".
+    public static let idPrefix: String = "hh-"
     /// The catalog's level count: 100 (ids "hh-001" … "hh-100").
-    static let levelCount: Int = 100
+    public static let levelCount: Int = 100
     /// Levels per band: 20 (5 bands).
-    static let perBand: Int = 20
+    public static let perBand: Int = 20
     /// Solved levels of band b that open band b + 1: 10.
-    static let bandOpening: Int = 10
+    public static let bandOpening: Int = 10
     /// The last tutorial step: 4 (finished).
-    static let finishedStep: Int = 4
+    public static let finishedStep: Int = 4
     /// The 8 idea-card levels (the authored levels whose idea is not `oneDial` or `ringOrder`), sorted.
-    static let cardIDs: [String] = ["hh-021", "hh-022", "hh-041", "hh-042", "hh-061", "hh-062", "hh-081", "hh-082"]
-
-    /// A first-time player's progress: nothing solved, no card seen, tutorial step 0, no last level.
-    public static let fresh: HelixProgress = HelixProgress(solved: [], unaided: [], cards: [], tutorialStep: 0,
-                                                           last: nil)
-
-    /// The solved level ids, sorted and unique; only grows.
-    public let solved: [String]
-    /// The ids solved without the third hint level, sorted and unique, ⊆ `solved`; only grows.
-    public let unaided: [String]
-    /// The idea-card level ids whose card was shown, sorted and unique.
-    public let cards: [String]
-    /// The tutorial step, 0 … 4 (4 = finished).
-    public let tutorialStep: Int
-    /// The id of the last opened level, or nil before the first opening.
-    public let last: String?
-
-    /// A progress of already checked values.
-    private init(solved: [String], unaided: [String], cards: [String], tutorialStep: Int, last: String?) {
-        self.solved = solved
-        self.unaided = unaided
-        self.cards = cards
-        self.tutorialStep = tutorialStep
-        self.last = last
-    }
-
-    // MARK: Ids
-
-    /// The id of level `number`: "hh-" and the number in three digits (1 … 100 → "hh-001" … "hh-100"). Cost: O(1).
-    static func id(of number: Int) -> String {
-        let digits: String = String(number)
-        return "hh-" + String(repeating: "0", count: max(0, 3 - digits.count)) + digits
-    }
-
-    /// The level number of a catalog id, or nil when `id` is not exactly one of "hh-001" … "hh-100". Cost: O(1).
-    static func number(of id: String) -> Int? {
-        guard id.utf8.count == 6, id.hasPrefix("hh-") else { return nil }
-        guard let number = Int(id.dropFirst(3)), number >= 1, number <= levelCount else { return nil }
-        return Self.id(of: number) == id ? number : nil
-    }
-
-    /// The band of level `number`, 1 … 5. Cost: O(1).
-    static func band(of number: Int) -> Int {
-        (number - 1) / perBand + 1
-    }
-
-    // MARK: Opening rule
-
-    /// Whether level `number` is open (research D5). Numbers outside 1 … 100 are never open.
-    ///
-    /// Cost: O(solved) (at most 100 string comparisons for the band count). Deterministic.
-    public func isOpen(_ number: Int) -> Bool {
-        guard number >= 1, number <= Self.levelCount else { return false }
-        if number == 1 { return true }
-        if solved.contains(Self.id(of: number - 1)) { return true }
-        if (number - 1) % Self.perBand == 0 {
-            return solvedCount(band: (number - 1) / Self.perBand) >= Self.bandOpening
-        }
-        return false
-    }
-
-    /// The number of solved levels of band `band` (1 … 5). Cost: O(solved).
-    func solvedCount(band: Int) -> Int {
-        var count: Int = 0
-        for id in solved {
-            if let number = Self.number(of: id), Self.band(of: number) == band { count += 1 }
-        }
-        return count
-    }
-
-    /// Opens level `id`: the progress with `last` set to `id`, or the refusal for an unknown or locked level (the
-    /// band opener of band b + 1, b ≥ 1, refuses with `lockedBand(previous: 20b, band: b)`). Opening a solved level
-    /// keeps its solved mark (the play starts fresh; plays are not part of the progress).
-    ///
-    /// Cost: O(solved). Deterministic.
-    public func open(_ id: String) -> Result<HelixProgress, HelixOpenRefusal> {
-        guard let number = Self.number(of: id) else { return .failure(.unknownLevel(id)) }
-        guard isOpen(number) else {
-            if number > 1 && (number - 1) % Self.perBand == 0 {
-                return .failure(.lockedBand(previous: number - 1, band: (number - 1) / Self.perBand))
-            }
-            return .failure(.locked(previous: number - 1))
-        }
-        return .success(HelixProgress(solved: solved, unaided: unaided, cards: cards, tutorialStep: tutorialStep,
-                                      last: id))
-    }
-
-    // MARK: Changes
-
-    /// Records a solve of level `id`, marking it unaided when `unaided` is true. The sets only grow: a later aided
-    /// solve keeps an earlier unaided mark. An id that is not a catalog id changes nothing.
-    ///
-    /// Cost: O(solved · log solved). Deterministic.
-    public func recordSolve(_ id: String, unaided: Bool) -> HelixProgress {
-        guard Self.number(of: id) != nil else { return self }
-        let newSolved: [String] = Self.inserting(id, into: solved)
-        let newUnaided: [String] = unaided ? Self.inserting(id, into: self.unaided) : self.unaided
-        return HelixProgress(solved: newSolved, unaided: newUnaided, cards: cards, tutorialStep: tutorialStep,
-                             last: last)
-    }
-
-    /// Records that the idea card of level `id` was shown. An id that is not one of the 8 idea-card levels changes
-    /// nothing. Cost: O(cards). Deterministic.
-    public func markCardSeen(_ id: String) -> HelixProgress {
-        guard Self.cardIDs.contains(id) else { return self }
-        return HelixProgress(solved: solved, unaided: unaided, cards: Self.inserting(id, into: cards),
-                             tutorialStep: tutorialStep, last: last)
-    }
-
-    /// The progress with tutorial step `step`; a step outside 0 … 4 changes nothing. Cost: O(1). Deterministic.
-    public func setTutorialStep(_ step: Int) -> HelixProgress {
-        guard step >= 0, step <= Self.finishedStep else { return self }
-        return HelixProgress(solved: solved, unaided: unaided, cards: cards, tutorialStep: step, last: last)
-    }
-
-    /// `list` with `id` inserted, sorted and unique. Cost: O(n log n).
-    private static func inserting(_ id: String, into list: [String]) -> [String] {
-        if list.contains(id) { return list }
-        var next: [String] = list
-        next.append(id)
-        next.sort()
-        return next
-    }
-
-    // MARK: Canonical encoding
-
-    /// The canonical stored form of clarification 5 (see the file header): sorted keys, no spaces, sorted id lists,
-    /// `null` for no last level. Deterministic and identical on every platform. Cost: O(ids).
-    public func encoded() -> Data {
-        var text: String = "{\"cards\":" + Self.list(cards)
-        text += ",\"last\":" + (last.map { (id: String) -> String in "\"" + id + "\"" } ?? "null")
-        text += ",\"schema\":\(Self.schema)"
-        text += ",\"solved\":" + Self.list(solved)
-        text += ",\"tutorialStep\":\(tutorialStep)"
-        text += ",\"unaided\":" + Self.list(unaided) + "}"
-        return Data(text.utf8)
-    }
-
-    /// The JSON array of `ids` (plain ASCII ids need no escaping). Cost: O(ids).
-    private static func list(_ ids: [String]) -> String {
-        var quoted: [String] = []
-        for id in ids { quoted.append("\"" + id + "\"") }
-        return "[" + quoted.joined(separator: ",") + "]"
-    }
-
-    /// The lowercase hex SHA-256 (`StableHash.sha256Hex`) of ``encoded()``: 64 characters. Cost: O(ids).
-    public var digest: String {
-        StableHash.sha256Hex(Array(encoded()))
-    }
-
-    /// Decodes and re-checks a stored progress in the order of the file header.
-    ///
-    /// Range: inputs of at most ``maxBytes`` bytes. Cost: O(size + ids · log ids). Deterministic.
-    /// - Throws: the first ``HelixProgressError`` in that order.
-    public static func decode(_ data: Data) throws(HelixProgressError) -> HelixProgress {
-        guard data.count <= maxBytes else { throw .tooLarge }
-        let parsed: Any
-        do { parsed = try JSONSerialization.jsonObject(with: data, options: []) } catch { throw .damaged }
-        guard let object = parsed as? [String: Any] else { throw .damaged }
-        guard let schemaValue = object["schema"], let schemaNumber = integer(schemaValue) else { throw .damaged }
-        guard schemaNumber == schema else { throw .schema(schemaNumber) }
-        let keys: Set<String> = ["cards", "last", "schema", "solved", "tutorialStep", "unaided"]
-        guard Set(object.keys) == keys else { throw .damaged }
-        guard let solvedRaw = strings(object["solved"]), let unaidedRaw = strings(object["unaided"]),
-              let cardsRaw = strings(object["cards"]), let stepValue = object["tutorialStep"],
-              let step = integer(stepValue), let lastValue = object["last"] else { throw .damaged }
-        let last: String?
-        if lastValue is NSNull {
-            last = nil
-        } else if let text = lastValue as? String {
-            last = text
-        } else {
-            throw .damaged
-        }
-        let solved: [String] = try checkedLevels(solvedRaw)
-        let unaided: [String] = try checkedLevels(unaidedRaw)
-        for id in unaided where !solved.contains(id) { throw .unaidedNotSolved(id) }
-        var cards: [String] = []
-        for id in cardsRaw {
-            guard cardIDs.contains(id) else { throw .cardNotAuthored(id) }
-            guard !cards.contains(id) else { throw .duplicate(id) }
-            cards.append(id)
-        }
-        guard step >= 0, step <= finishedStep else { throw .tutorialStep(step) }
-        if let id = last, number(of: id) == nil { throw .unknownLevel(id) }
-        return HelixProgress(solved: solved, unaided: unaided, cards: cards.sorted(), tutorialStep: step, last: last)
-    }
-
-    /// `ids` checked as catalog ids without duplicates, sorted. Cost: O(n log n).
-    private static func checkedLevels(_ ids: [String]) throws(HelixProgressError) -> [String] {
-        var seen: Set<String> = []
-        for id in ids {
-            guard number(of: id) != nil else { throw .unknownLevel(id) }
-            guard seen.insert(id).inserted else { throw .duplicate(id) }
-        }
-        return ids.sorted()
-    }
-
-    /// A JSON array of strings, or nil for any other value. Cost: O(n).
-    private static func strings(_ value: Any?) -> [String]? {
-        guard let array = value as? [Any] else { return nil }
-        var out: [String] = []
-        for element in array {
-            guard let text = element as? String else { return nil }
-            out.append(text)
-        }
-        return out
-    }
-
-    /// A JSON integer, or nil for a boolean, a fraction, a string or any other value. `JSONSerialization` gives
-    /// numbers as `NSNumber`; booleans carry the Objective-C type "c" and fractions "d" or "f". Cost: O(1).
-    private static func integer(_ value: Any) -> Int? {
-        guard let number = value as? NSNumber, !(value is String) else { return nil }
-        let type: String = String(cString: number.objCType)
-        guard type != "c", type != "B", type != "d", type != "f" else { return nil }
-        return number.intValue
-    }
-}
-
-// MARK: - Level list
-
-/// The state of one level in the level list.
-public enum HelixLevelState: String, Sendable, Equatable {
-    /// The opening rule does not open it.
-    case locked
-    /// Open and not solved.
-    case open
-    /// Solved (always open).
-    case solved
-}
-
-/// One level of the level list.
-///
-/// Range: `number` 1 … 100, `band` 1 … 5. Cost: O(1). Deterministic.
-public struct HelixLevelEntry: Sendable, Equatable {
-    /// The catalog id, "hh-001" … "hh-100".
-    public let id: String
-    /// The level number, 1 … 100.
-    public let number: Int
-    /// The band, 1 … 5.
-    public let band: Int
-    /// Locked, open or solved.
-    public let state: HelixLevelState
-    /// True for a solved level solved without the third hint level.
-    public let unaided: Bool
-
-    /// The spoken label: "Level <n>, band <b>, <state>" with the state word "locked", "open" or "solved", plus
-    /// ", unaided" for an unaided solved level (e.g. "Level 23, band 2, solved, unaided"). Cost: O(1).
-    public var accessibilityLabel: String {
-        var text: String = "Level \(number), band \(band), \(state.rawValue)"
-        if state == .solved && unaided { text += ", unaided" }
-        return text
-    }
-}
-
-/// The 100 levels in catalog order with their state, derived from a progress (FR-R03G0107-004).
-///
-/// Cost: O(100 · solved) to build. Deterministic.
-public struct HelixLevelList: Sendable, Equatable {
+    public static let cardIDs: [String] = ["hh-021", "hh-022", "hh-041", "hh-042", "hh-061", "hh-062", "hh-081",
+                                           "hh-082"]
+    /// The stable reason code of every progress error: "r3-g01.progress".
+    public static let reasonCode: String = "r3-g01.progress"
     /// The header shown when every level is solved: "Every braid threaded".
     public static let completeHeader: String = "Every braid threaded"
+}
 
-    /// The 100 entries, level 1 first.
-    public let entries: [HelixLevelEntry]
+/// The player's progress: solved and unaided levels, seen idea cards, the tutorial step and the last opened level
+/// (the shared ``LevelProgress`` under ``HelixLevelRules``).
+public typealias HelixProgress = LevelProgress<HelixLevelRules>
 
-    /// The list of `progress`: each level's state by the opening rule and its unaided mark.
-    public init(progress: HelixProgress) {
-        var list: [HelixLevelEntry] = []
-        for number in 1...HelixProgress.levelCount {
-            let id: String = HelixProgress.id(of: number)
-            let state: HelixLevelState
-            if progress.solved.contains(id) {
-                state = .solved
-            } else if progress.isOpen(number) {
-                state = .open
-            } else {
-                state = .locked
-            }
-            list.append(HelixLevelEntry(id: id, number: number, band: HelixProgress.band(of: number), state: state,
-                                        unaided: state == .solved && progress.unaided.contains(id)))
-        }
-        entries = list
-    }
+/// Why a locked or unknown level was not opened (the shared ``LevelOpenRefusal``; its `text` uses 10 levels).
+public typealias HelixOpenRefusal = LevelOpenRefusal
 
-    /// The entries grouped by band: 5 arrays of 20, band 1 first. Cost: O(100).
-    public var bands: [[HelixLevelEntry]] {
-        var groups: [[HelixLevelEntry]] = []
-        var start: Int = 0
-        while start < entries.count {
-            let end: Int = min(start + HelixProgress.perBand, entries.count)
-            groups.append(Array(entries[start..<end]))
-            start = end
-        }
-        return groups
-    }
+/// Why stored progress bytes were refused (the shared ``LevelProgressError``); the reason code of every case is
+/// ``HelixLevelRules/reasonCode``.
+public typealias HelixProgressError = LevelProgressError
 
-    /// True when all 100 levels are solved (the header then reads ``completeHeader``). Cost: O(100).
-    public var allSolved: Bool {
-        entries.allSatisfy { (entry: HelixLevelEntry) -> Bool in entry.state == .solved }
-    }
+/// The state of one level in the level list (the shared ``LevelState``).
+public typealias HelixLevelState = LevelState
+
+/// One level of the level list (the shared ``LevelListEntry``).
+public typealias HelixLevelEntry = LevelListEntry
+
+/// The 100 levels in catalog order with their state (the shared ``LevelList`` under ``HelixLevelRules``).
+public typealias HelixLevelList = LevelList<HelixLevelRules>
+
+extension LevelProgress where Rules == HelixLevelRules {
+    /// The 8 idea-card levels, sorted: ``HelixLevelRules/cardIDs`` (kept for `HelixTutorial.cardLevels`).
+    /// Cost: O(1).
+    static var cardIDs: [String] { HelixLevelRules.cardIDs }
 }

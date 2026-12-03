@@ -4531,6 +4531,10 @@ VisualCoreTestSupport | var | public static var qualityProfile: QualityProfile
 VisualCoreTestSupport | var | public static var qualityTiers: Int
 VisualCoreTestSupport | var | public static var stepDuration: Double
 VisualCoreTestSupport | var | public var outcome: ExperienceOutcome?
+VisualCoreUI | class | public class LevelListBaseView: UIView
+VisualCoreUI | class | public final class GuidePanelView: UIView
+VisualCoreUI | class | public final class LevelListCell: UIControl
+VisualCoreUI | class | public final class LevelListView<Rules: LevelProgressRules>: LevelListBaseView
 VisualCoreUI | class | public final class RecordingAnnouncementSink: AnnouncementSink
 VisualCoreUI | class | public final class RecordingHapticSink: HapticSink
 VisualCoreUI | class | public final class SystemAccessibilityObserver
@@ -4541,22 +4545,34 @@ VisualCoreUI | enum | public enum ParameterPanelModel
 VisualCoreUI | enum | public enum SceneAccessibility
 VisualCoreUI | enum | public enum SceneKeyCommands
 VisualCoreUI | enum | public enum SceneTextSize
+VisualCoreUI | enum | public enum Symbol: Equatable, Sendable
 VisualCoreUI | enum | public enum UIInfo
+VisualCoreUI | func | public func acknowledge()
 VisualCoreUI | func | public func announce(_ text: String)
+VisualCoreUI | func | public func cell(id: String) -> LevelListCell?
 VisualCoreUI | func | public func contentSwipeBackDisabled(_ disabled: Bool = true) -> some View
 VisualCoreUI | func | public func existingID(for touch: ObjectIdentifier) -> Int?
+VisualCoreUI | func | public func identifier(number: Int) -> String
 VisualCoreUI | func | public func makeUIView(context: Context) -> UIView
 VisualCoreUI | func | public func play(_ kind: HapticKind)
 VisualCoreUI | func | public func prepare()
 VisualCoreUI | func | public func refresh()
+VisualCoreUI | func | public func requestHint()
 VisualCoreUI | func | public func reset()
+VisualCoreUI | func | public func select(_ id: String)
+VisualCoreUI | func | public func show(instruction: String?, card: String?, feedback: String?)
 VisualCoreUI | func | public func text(for entry: Entry) -> String
+VisualCoreUI | func | public func update(_ list: LevelList<Rules>, progress: LevelProgress<Rules>)
 VisualCoreUI | func | public func updateUIView(_ uiView: UIView, context: Context)
 VisualCoreUI | func | public mutating func id(for touch: ObjectIdentifier) -> Int
 VisualCoreUI | func | public mutating func release(_ touch: ObjectIdentifier)
 VisualCoreUI | func | public mutating func removeAll()
+VisualCoreUI | func | public override func didMoveToWindow()
+VisualCoreUI | func | public override func layoutSubviews()
+VisualCoreUI | func | public override func select(_ id: String)
 VisualCoreUI | func | public static func adjust(_ editor: inout ParameterEditor, _ name: String, up: Bool)
 VisualCoreUI | func | public static func background(for scheme: ColorScheme) -> SIMD3<Double>
+VisualCoreUI | func | public static func chosen(instruction: String?, card: String?, feedback: String?) -> String?
 VisualCoreUI | func | public static func command<C>(of key: UIKeyCommand, in table: [SceneKeyBinding<C>]) -> C?
 VisualCoreUI | func | public static func containerActions(showsResetView: Bool,
 VisualCoreUI | func | public static func contrastRatio(_ a: UIColor, _ b: UIColor) -> Double
@@ -4564,11 +4580,14 @@ VisualCoreUI | func | public static func elements(for model: [SceneElement], in 
 VisualCoreUI | func | public static func explanation(system: SystemAccessibility) -> String
 VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat) -> CGRect
 VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat, within bounds: CGSize) -> CGRect
+VisualCoreUI | func | public static func hintValue(_ level: Int) -> String
+VisualCoreUI | func | public static func identifier(prefix: String, number: Int) -> String
 VisualCoreUI | func | public static func index(of key: UIKeyCommand) -> Int?
 VisualCoreUI | func | public static func make<C>(table: [SceneKeyBinding<C>], action: Selector,
 VisualCoreUI | func | public static func minimumTarget(for category: UIContentSizeCategory) -> Double
 VisualCoreUI | func | public static func modifierFlags(_ modifiers: SceneKeyModifiers) -> UIKeyModifierFlags
 VisualCoreUI | func | public static func outlineWidth(side: CGFloat) -> CGFloat
+VisualCoreUI | func | public static func paths(_ symbol: Symbol, centre: CGPoint,
 VisualCoreUI | func | public static func rows(_ editor: ParameterEditor) -> [ParameterRow]
 VisualCoreUI | func | public static func smallestFreeID(_ used: Set<Int>) -> Int
 VisualCoreUI | func | public static func spokenLabel(for state: CodedState) -> String
@@ -4577,7 +4596,9 @@ VisualCoreUI | func | public static func systemValues() -> SystemAccessibility
 VisualCoreUI | init | public init()
 VisualCoreUI | init | public init(editor: Binding<ParameterEditor>)
 VisualCoreUI | init | public init(host: RenderHost, accessibilityLabel: String, accessibilityHint: String? = nil)
+VisualCoreUI | init | public init(identifierPrefix: String)
 VisualCoreUI | init | public init(inventory: LicenseInventory? = LicenseInventory(), identifierPrefix: String = "vc.acknowledgements")
+VisualCoreUI | init | public init(list: LevelList<Rules>, progress: LevelProgress<Rules>, identifierPrefix: String? = nil)
 VisualCoreUI | init | public init(preferences: Binding<AccessibilityPreferences>, system: SystemAccessibility, identifierPrefix: String)
 VisualCoreUI | init | public init(source: @escaping @MainActor () -> SystemAccessibility = SystemAccessibilityObserver.systemValues)
 VisualCoreUI | init | public init(state: CodedState, size: CGFloat = 28)
@@ -4585,25 +4606,38 @@ VisualCoreUI | init | public init?(bundle: Bundle = .main)
 VisualCoreUI | init | public init?(folder: URL)
 VisualCoreUI | let | public let accessibilityHint: String?
 VisualCoreUI | let | public let accessibilityLabel: String
+VisualCoreUI | let | public let acknowledgeButton: UIButton
 VisualCoreUI | let | public let entries: [Entry]
 VisualCoreUI | let | public let file: String
 VisualCoreUI | let | public let folder: URL
+VisualCoreUI | let | public let headerLabel: UILabel
+VisualCoreUI | let | public let hintButton: UIButton
 VisualCoreUI | let | public let host: RenderHost
 VisualCoreUI | let | public let id: String
+VisualCoreUI | let | public let identifierPrefix: String
 VisualCoreUI | let | public let isModified: Bool
+VisualCoreUI | let | public let label: UILabel
+VisualCoreUI | let | public let levelID: String
 VisualCoreUI | let | public let license: String
 VisualCoreUI | let | public let name: String
+VisualCoreUI | let | public let numberLabel: UILabel
 VisualCoreUI | let | public let position: Double
+VisualCoreUI | let | public let scrollView: UIScrollView
 VisualCoreUI | let | public let title: String
 VisualCoreUI | let | public let value: String
 VisualCoreUI | let | public static let accent
 VisualCoreUI | let | public static let accentUIColor
+VisualCoreUI | let | public static let acknowledgeTitle: String
 VisualCoreUI | let | public static let adjustStep
 VisualCoreUI | let | public static let changeNotifications: [Notification.Name]
 VisualCoreUI | let | public static let colorVisionExplanation
+VisualCoreUI | let | public static let hintTitle: String
+VisualCoreUI | let | public static let margin: CGFloat
+VisualCoreUI | let | public static let maximumHintLevel: Int
 VisualCoreUI | let | public static let minimumOutlineWidth: CGFloat
 VisualCoreUI | let | public static let resetViewID
 VisualCoreUI | let | public static let resetViewName
+VisualCoreUI | let | public static let spacing: CGFloat
 VisualCoreUI | let | public static let version
 VisualCoreUI | protocol | public protocol AnnouncementSink
 VisualCoreUI | protocol | public protocol HapticSink
@@ -4616,10 +4650,26 @@ VisualCoreUI | struct | public struct ParameterPanel: View
 VisualCoreUI | struct | public struct ParameterRow: Sendable, Equatable, Identifiable
 VisualCoreUI | struct | public struct RenderSurface: UIViewRepresentable
 VisualCoreUI | struct | public struct ScenePointerIDs
+VisualCoreUI | var | public override var isHighlighted: Bool
 VisualCoreUI | var | public private(set) var announced: [String]
+VisualCoreUI | var | public private(set) var bandLabels: [UILabel]
+VisualCoreUI | var | public private(set) var cells: [LevelListCell]
 VisualCoreUI | var | public private(set) var current: SystemAccessibility
+VisualCoreUI | var | public private(set) var list: LevelList<Rules>
 VisualCoreUI | var | public private(set) var played: [HapticKind]
+VisualCoreUI | var | public private(set) var progress: LevelProgress<Rules>
+VisualCoreUI | var | public private(set) var shownText: String?
+VisualCoreUI | var | public private(set) var symbol: Symbol
+VisualCoreUI | var | public static var allSolvedHeader: String
+VisualCoreUI | var | public static var defaultIdentifierPrefix: String
+VisualCoreUI | var | public var announcer: @MainActor (String) -> Void
 VisualCoreUI | var | public var body: some View
 VisualCoreUI | var | public var count: Int
+VisualCoreUI | var | public var hintLevel: Int
 VisualCoreUI | var | public var isEmpty: Bool
+VisualCoreUI | var | public var onAcknowledge: (() -> Void)?
+VisualCoreUI | var | public var onHint: (() -> Void)?
+VisualCoreUI | var | public var onOpen: ((String) -> Void)?
+VisualCoreUI | var | public var onRefused: ((LevelOpenRefusal) -> Void)?
 VisualCoreUI | var | public var palette: Palette?
+VisualCoreUI | var | public var scrollTargetID: String?

@@ -78,166 +78,65 @@ public enum HelixClueSet {
     }
 }
 
-/// The game's own guide settings (spec §Input schema): the tutorial and the clues. Stored by R03-G01-08.
-///
-/// Cost: O(1). Deterministic.
-public struct HelixGuideSettings: Sendable, Equatable, Codable {
-    /// Show tutorial instructions and idea cards (default true).
-    public var tutorial: Bool
-    /// Draw the clues: on, off or follow the system (default `.system`).
-    public var clues: AccessibilityChoice
+/// The game's own guide settings (spec §Input schema): the tutorial and the clues (the shared ``GuideSettings``, same
+/// Codable keys `tutorial` and `clues`). Stored by R03-G01-08.
+public typealias HelixGuideSettings = GuideSettings
 
-    /// The defaults: tutorial on, clues following the system.
-    public static let standard: HelixGuideSettings = HelixGuideSettings(tutorial: true, clues: .system)
+/// The system accessibility flags, read by the caller and passed in (FR-R03G0107-012; the shared ``GuideSystemFlags``).
+public typealias HelixSystemFlags = GuideSystemFlags
 
-    /// Settings of the given values. Cost: O(1).
-    public init(tutorial: Bool = true, clues: AccessibilityChoice = .system) {
-        self.tutorial = tutorial
-        self.clues = clues
-    }
-}
+/// How the camera moves to a new view (research D8; the shared ``GuideCameraTransition``).
+public typealias HelixCameraTransition = GuideCameraTransition
 
-/// The system accessibility flags, read by the caller and passed in (FR-R03G0107-012).
-///
-/// Cost: O(1). Deterministic.
-public struct HelixSystemFlags: Sendable, Equatable {
-    /// The system's Differentiate Without Color.
-    public var differentiateWithoutColor: Bool
-    /// The system's Reduce Motion.
-    public var reduceMotion: Bool
-    /// The app's resolved system Reduce Flashing (the system has no direct flag on every runtime; the caller decides).
-    public var reduceFlashing: Bool
-    /// True when the shell's colour vision setting is standard.
-    public var colorVisionStandard: Bool
+/// The resolved comfort settings: the game's tutorial and clues, the shell's Reduce Flashing and Reduce Motion (the
+/// shared ``GuideComfort``).
+public typealias HelixComfort = GuideComfort
 
-    /// Every flag off and standard colour vision.
-    public static let standard: HelixSystemFlags = HelixSystemFlags()
+/// How a refusal cue is presented (research D8; the shared ``GuideCuePresentation``, whose `wobble` Helix never
+/// produces).
+public typealias HelixCuePresentation = GuideCuePresentation
 
-    /// Flags of the given values (defaults: all off, standard colour vision). Cost: O(1).
-    public init(differentiateWithoutColor: Bool = false, reduceMotion: Bool = false, reduceFlashing: Bool = false,
-                colorVisionStandard: Bool = true) {
-        self.differentiateWithoutColor = differentiateWithoutColor
-        self.reduceMotion = reduceMotion
-        self.reduceFlashing = reduceFlashing
-        self.colorVisionStandard = colorVisionStandard
-    }
-}
-
-/// How the camera moves to a new view (research D8).
-public enum HelixCameraTransition: Sendable, Equatable {
-    /// Jump to the new view at once (Reduce Motion).
-    case cut
-    /// Glide to the new view over this many seconds.
-    case glide(Double)
-}
-
-/// The resolved comfort settings: the game's tutorial and clues, the shell's Reduce Flashing and Reduce Motion.
-///
-/// Cost: O(1). Deterministic: a pure function of its inputs.
-public struct HelixComfort: Sendable, Equatable {
-    /// The camera glide duration without Reduce Motion, seconds: 0.35.
-    public static let glideSeconds: Double = 0.35
-
-    /// Whether tutorial instructions and idea cards are shown.
-    public let tutorial: Bool
-    /// Whether the clues are drawn.
-    public let clues: Bool
-    /// Whether Reduce Flashing is on.
-    public let reduceFlashing: Bool
-    /// Whether Reduce Motion is on.
-    public let reduceMotion: Bool
-
-    /// Resolves `settings` and the shell's choices against `system`: `.on` → true, `.off` → false, `.system` → the
-    /// system flag; clues on `.system` follow Differentiate Without Color or non-standard colour vision.
-    public init(settings: HelixGuideSettings, shellReduceFlashing: AccessibilityChoice,
-                shellReduceMotion: AccessibilityChoice, system: HelixSystemFlags) {
-        tutorial = settings.tutorial
-        clues = Self.resolve(settings.clues,
-                             system: system.differentiateWithoutColor || !system.colorVisionStandard)
-        reduceFlashing = Self.resolve(shellReduceFlashing, system: system.reduceFlashing)
-        reduceMotion = Self.resolve(shellReduceMotion, system: system.reduceMotion)
-    }
-
-    /// `choice` resolved against the system flag. Cost: O(1).
-    static func resolve(_ choice: AccessibilityChoice, system: Bool) -> Bool {
-        switch choice {
-        case .on: true
-        case .off: false
-        case .system: system
-        }
-    }
-
-    /// The camera transition for a view reset or a level opening: `.cut` under Reduce Motion, else `.glide(0.35)`.
-    public var cameraTransition: HelixCameraTransition {
-        reduceMotion ? .cut : .glide(Self.glideSeconds)
-    }
-
-    /// Whether the rule spin is drawn interpolated between ticks: false under Reduce Motion (each tick is drawn as a
-    /// step; the spin itself still advances per tick, it is gameplay), else true.
-    public var spinInterpolation: Bool {
-        !reduceMotion
-    }
-}
-
-/// How a refusal cue is presented (research D8).
-public enum HelixCuePresentation: Sendable, Equatable {
-    /// The dial shakes for this many seconds.
-    case shake(Double)
-    /// The move counter pulses.
-    case pulse
-    /// The move counter takes a bold outlined style for this many seconds (no luminance change).
-    case outlinedCounter(Double)
-    /// No visual cue (the refusal is still shown and announced).
-    case none
-}
-
-/// The solve celebration curve and the refusal cue presentation (research D8, clarification 4).
+/// The solve celebration curve and the refusal cue presentation (research D8, clarification 4), forwarding to the
+/// shared ``GuideCelebration`` with identical values.
 ///
 /// Cost: O(1) per call. Deterministic: pure Double arithmetic.
 public enum HelixCelebration {
     /// The normal pulse's peak extra glow: 0.6 (factor 1.6).
-    public static let pulseGain: Double = 0.6
+    public static let pulseGain: Double = GuideCelebration.pulseGain
     /// The normal pulse's rise time, seconds: 0.15.
-    public static let riseSeconds: Double = 0.15
+    public static let riseSeconds: Double = GuideCelebration.riseSeconds
     /// The normal pulse's end, seconds: 0.6.
-    public static let fallEndSeconds: Double = 0.6
+    public static let fallEndSeconds: Double = GuideCelebration.fallEndSeconds
     /// The reduced ramp's extra glow: 0.25 (factor 1.25).
-    public static let reducedGain: Double = 0.25
+    public static let reducedGain: Double = GuideCelebration.reducedGain
     /// The reduced ramp's duration, seconds: 1.0.
-    public static let reducedSeconds: Double = 1.0
+    public static let reducedSeconds: Double = GuideCelebration.reducedSeconds
     /// The shake duration, seconds: 0.25.
-    public static let shakeSeconds: Double = 0.25
+    public static let shakeSeconds: Double = GuideCelebration.shakeSeconds
     /// The outlined counter duration, seconds: 1.0.
-    public static let outlineSeconds: Double = 1.0
+    public static let outlineSeconds: Double = GuideCelebration.outlineSeconds
 
     /// The glow factor `t` seconds after the solve. Normal: 1 + 0.6 · smoothstep(0, 0.15, t) up to 0.15 s, then
     /// 1 + 0.6 · (1 − smoothstep(0.15, 0.6, t)), and 1 from 0.6 s. Reduced: 1 + 0.25 · min(t / 1.0, 1), held.
-    /// A negative or non-finite `t` gives 1.
+    /// A negative or non-finite `t` gives 1. Forwards to `GuideCelebration.glowFactor(t:reduced:)`.
     ///
     /// Range: 1 … 1.6 (normal), 1 … 1.25 (reduced). Cost: O(1). Deterministic.
     public static func glowFactor(t: Double, reduced: Bool) -> Double {
-        guard t.isFinite, t >= 0 else { return 1 }
-        if reduced { return 1 + reducedGain * min(t / reducedSeconds, 1) }
-        if t < riseSeconds { return 1 + pulseGain * smoothstep(0, riseSeconds, t) }
-        if t < fallEndSeconds { return 1 + pulseGain * (1 - smoothstep(riseSeconds, fallEndSeconds, t)) }
-        return 1
+        GuideCelebration.glowFactor(t: t, reduced: reduced)
     }
 
     /// The presentation of refusal cue `cue` under `comfort`: `shakeDial` → `.shake(0.25)`, or `.none` under Reduce
-    /// Motion; `flashBudget` → `.pulse`, or `.outlinedCounter(1.0)` under Reduce Flashing; `none` → `.none`.
+    /// Motion; `flashBudget` → `.pulse`, or `.outlinedCounter(1.0)` under Reduce Flashing; `none` → `.none`. Maps the
+    /// cue onto `GuideRefusalCue` and forwards to `GuideCelebration.cue(_:comfort:)`.
     ///
     /// Cost: O(1). Deterministic.
     public static func cue(_ cue: RejectCue, comfort: HelixComfort) -> HelixCuePresentation {
+        let shared: GuideRefusalCue
         switch cue {
-        case .shakeDial: comfort.reduceMotion ? .none : .shake(shakeSeconds)
-        case .flashBudget: comfort.reduceFlashing ? .outlinedCounter(outlineSeconds) : .pulse
-        case .none: .none
+        case .shakeDial: shared = .shake
+        case .flashBudget: shared = .flashBudget
+        case .none: shared = .none
         }
-    }
-
-    /// The cubic smoothstep of `x` between `edge0` and `edge1` (edge0 < edge1), clamped to 0 … 1. Cost: O(1).
-    static func smoothstep(_ edge0: Double, _ edge1: Double, _ x: Double) -> Double {
-        let u: Double = min(max((x - edge0) / (edge1 - edge0), 0), 1)
-        return u * u * (3 - 2 * u)
+        return GuideCelebration.cue(shared, comfort: comfort)
     }
 }

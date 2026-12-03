@@ -215,8 +215,8 @@ extension RippleClockworkInteraction {
     /// One adjustable control per controllable gear (ids = gear index = the ring's pickable id, in gear order) for
     /// VoiceOver and Switch Control.
     ///
-    /// Label "Gear <n>, phase dial", "Gear <n>, ratio selector" or "Gear <n>, phase dial and ratio selector"
-    /// (n = gear index + 1; every ring shares the one gear colour role, so no colour is named). Value, the parts that
+    /// Label ``gearLabel(level:gear:)`` (R03-G02-07: the control numbers and the dial's clue shape; every ring
+    /// shares the one gear colour role, so no colour is named). Value, the parts that
     /// apply joined with ", ": "phase step <s> of <N>" (s = the dial's step + 1, N its steps), "ratio <q>"
     /// (q = allowed[index]), and "pending +k" or "pending −k" (U+2212) while a turn is pending on the gear's dial.
     /// Actions "Faster", "Slower" (selector gears), then "Undo", "Redo", "Restart", "Check". A state of another level
@@ -244,19 +244,56 @@ extension RippleClockworkInteraction {
             if let dialIndex, let turn = pending, turn.dial == dialIndex {
                 parts.append(turn.steps > 0 ? "pending +\(turn.steps)" : "pending \(Self.minusSign)\(-turn.steps)")
             }
-            let controlsName: String
-            switch (dialIndex != nil, selectorIndex != nil) {
-            case (true, true): controlsName = "phase dial and ratio selector"
-            case (true, false): controlsName = "phase dial"
-            default: controlsName = "ratio selector"
-            }
-            if let control = try? ObjectControl(id: gear, label: "Gear \(gear + 1), \(controlsName)",
+            if let control = try? ObjectControl(id: gear, label: Self.gearLabel(level: level, gear: gear),
                                                 value: parts.joined(separator: ", "), kind: .adjustable,
                                                 actions: actions) {
                 list.append(control)
             }
         }
         return (try? SceneControls(list)) ?? Self.noControls
+    }
+
+    // MARK: - Labels (R03-G02-07 T-R03G0207-021, FR-R03G0207-009; spec US4 scenario 3)
+
+    /// The spoken label of gear `gear` (n = gear + 1, d = its dial + 1, k = its selector + 1, shape the dial's clue
+    /// name from ``ClockClueSet/gear(dial:)``): "Gear n, phase dial d, shape", "Gear n, phase dial d and ratio
+    /// selector k, shape", "Gear n, ratio selector k" or, for a gear with no control, "Gear n".
+    ///
+    /// Range: any gear index (no control found gives "Gear n"). Cost: O(dials + selectors). Deterministic.
+    public static func gearLabel(level: RippleClockworkLevel, gear: Int) -> String {
+        var dial: Int?
+        for (index, candidate) in level.dials.enumerated() where candidate.gear == gear { dial = index }
+        var selector: Int?
+        for (index, candidate) in level.ratios.enumerated() where candidate.gear == gear { selector = index }
+        var text: String = "Gear \(gear + 1)"
+        switch (dial, selector) {
+        case (let d?, let k?): text += ", phase dial \(d + 1) and ratio selector \(k + 1)"
+        case (let d?, nil): text += ", phase dial \(d + 1)"
+        case (nil, let k?): text += ", ratio selector \(k + 1)"
+        case (nil, nil): break
+        }
+        if let d = dial, let clue = ClockClueSet.gear(dial: d) { text += ", " + clue.name }
+        return text
+    }
+
+    /// The spoken label of node `node` (an index into `level.nodes`): "Node k of n, shape, tick t" with k = its
+    /// order + 1, n the node count, shape its clue name (``ClockClueSet/node(order:)``) and t its scheduled tick.
+    ///
+    /// Range: a node index outside the level gives "Node". Cost: O(1). Deterministic.
+    public static func nodeLabel(level: RippleClockworkLevel, node: Int) -> String {
+        guard node >= 0, node < level.nodes.count else { return "Node" }
+        let spec: ClockNode = level.nodes[node]
+        var text: String = "Node \(spec.order + 1) of \(level.nodes.count)"
+        if let clue = ClockClueSet.node(order: spec.order) { text += ", " + clue.name }
+        return text + ", tick \(spec.tick)"
+    }
+
+    /// The spoken label of capsule `volume` (an index into `level.volumes`): "Capsule v, crosses" (v = volume + 1,
+    /// the capsule clue's name ``ClockClueSet/capsule``).
+    ///
+    /// Range: any index (no bounds are needed for the text). Cost: O(1). Deterministic.
+    public static func capsuleLabel(level: RippleClockworkLevel, volume: Int) -> String {
+        "Capsule \(volume + 1), " + ClockClueSet.capsule.name
     }
 
     /// An empty control set; the force-try cannot trap (no control, no duplicate).

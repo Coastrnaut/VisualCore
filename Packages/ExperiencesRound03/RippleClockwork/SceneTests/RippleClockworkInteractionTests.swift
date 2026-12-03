@@ -1729,12 +1729,15 @@ import RippleClockworkCore
                 let label: String = "\(id) control \(index)"
                 #expect(control.id == gear, "\(label): id is the gear index")
                 #expect(control.kind == .adjustable, "\(label): adjustable")
-                let kind: String
-                switch (dial != nil, selector != nil) {
-                case (true, true): kind = "phase dial and ratio selector"
-                case (true, false): kind = "phase dial"
-                default: kind = "ratio selector"
+                // R03-G02-07 T-R03G0207-021: the control numbers and the dial's clue shape (spec US4 scenario 3).
+                var kind: String
+                switch (dial, selector) {
+                case (let d?, let k?): kind = "phase dial \(d + 1) and ratio selector \(k + 1)"
+                case (let d?, nil): kind = "phase dial \(d + 1)"
+                case (nil, let k?): kind = "ratio selector \(k + 1)"
+                case (nil, nil): kind = ""
                 }
+                if let d = dial, let clue = ClockClueSet.gear(dial: d) { kind += ", " + clue.name }
                 #expect(control.label == "Gear \(gear + 1), \(kind)", "\(label): label \(control.label)")
                 if let dial {
                     let steps: Int = level.dials[dial].steps

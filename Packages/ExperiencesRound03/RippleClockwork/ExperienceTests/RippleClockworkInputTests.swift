@@ -197,13 +197,10 @@ import VisualCoreUI
         return false
     }
 
-    /// The data-model label of gear `gear`'s element: "Gear n, phase dial" / "…, ratio selector" / both.
+    /// The label of gear `gear`'s element: the Scene's `gearLabel(level:gear:)` (R03-G02-07 T-R03G0207-021, pinned
+    /// by the Scene interaction tests).
     static func expectedLabel(_ level: RippleClockworkLevel, _ gear: Int) -> String {
-        let dial: Bool = hasDial(level, gear)
-        let selector: Bool = hasSelector(level, gear)
-        let controls: String = dial && selector ? "phase dial and ratio selector" : (dial ? "phase dial"
-                                                                                       : "ratio selector")
-        return "Gear \(gear + 1), \(controls)"
+        RippleClockworkInteraction.gearLabel(level: level, gear: gear)
     }
 
     /// `p` projected through `camera` to view points (top-left origin, the `ScreenProjection` convention).

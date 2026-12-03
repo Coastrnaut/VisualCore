@@ -20,6 +20,14 @@
 //   a dial gear, sends apply. The named actions Faster and Slower select the gear first; Undo, Redo, Restart and
 //   Check send their commands. Moving VoiceOver focus onto a gear selects it; moving it off the gears clears a
 //   selection that focus made.
+// - Part elements — feature R03-G02-07 T-R03G0207-022 (agent G) (FR-R03G0207-009; US4 scenario 3; contracts/guide.md
+//   §iOS), as Harmonic Helix's ring elements of R03-G01-07: after the gear elements, one read-only element (trait
+//   `.staticText`, no actions) per visible node, labelled `RippleClockworkInteraction.nodeLabel(level:node:)` ("Node 2
+//   of 3, triangle, tick 288"), then one per visible capsule, labelled `capsuleLabel(level:volume:)` ("Capsule 1,
+//   crosses"). Their frames are the projected bounds of the node spheres (pickable id 100 + n) and volume capsules
+//   (200 + v) through the same camera as the gears, grown to the minimum touch target the same way
+//   (`SceneElement.grown(minimum:viewport:)`); a part wholly outside the view has no element. An unchanged part
+//   layout keeps its elements, so VoiceOver keeps its focus.
 // - Every output of the interaction goes to `handler`, in order. The caller applies the actions, reports refusals
 //   with `RippleClockworkInteraction.rejected(_:action:state:)`, sets the drawing's highlight and preview and calls
 //   `update(snapshot:state:tick:)`.
@@ -66,6 +74,11 @@ public final class RippleClockworkInputView: UIView {
     private(set) var accessibilityModel: [SceneElement] = []
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
     private(set) var objectElements: [UIAccessibilityElement] = []
+    /// One read-only element per visible node, then per visible capsule, after the gear elements (internal; tests;
+    /// R03-G02-07): trait `.staticText`, framed at the part's projected bounds grown to the minimum touch target.
+    private(set) var partElements: [UIAccessibilityElement] = []
+    /// The part entries behind `partElements` (visible only), so an unchanged part layout keeps its elements.
+    private var partModel: [SceneElement] = []
     /// The gear index of each element of `objectElements`.
     private var elementIDs: [Int] = []
     /// Whether the container offers "Reset view" now (internal; tests).
@@ -361,7 +374,8 @@ public final class RippleClockworkInputView: UIView {
     /// Rebuilds the element model from the gear controls, the pickables, the interaction's camera and the view's
     /// size; updates the existing UIKit elements in place when the visible gears, kinds and actions are unchanged (so
     /// VoiceOver keeps its focus), otherwise makes new ones and posts a layout change. "Reset view" follows
-    /// `orbit.isMoved`.
+    /// `orbit.isMoved`. The node and capsule elements (R03-G02-07) follow the gear elements and are rebuilt only when
+    /// their entries change.
     func refreshAccessibility() {
         guard snapshot != nil, let state else { return }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
@@ -379,7 +393,15 @@ public final class RippleClockworkInputView: UIView {
                 self?.performAccessibility(id: id, action: action)
             }
         }
-        guard model != accessibilityModel else { return }
+        let parts: [SceneElement] = Self.partControls(level: interaction.level)
+            .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
+            .filter { !$0.isHidden }
+            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
+        let partsChanged: Bool = refreshParts(parts)
+        guard model != accessibilityModel else {
+            if partsChanged { publishElements() }
+            return
+        }
         let visible: [SceneElement] = model.filter { !$0.isHidden }
         let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
         accessibilityModel = model
@@ -392,6 +414,7 @@ public final class RippleClockworkInputView: UIView {
                                                                     width: entry.frame.width,
                                                                     height: entry.frame.height)
             }
+            if partsChanged { publishElements() }
             return
         }
         objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
@@ -399,8 +422,57 @@ public final class RippleClockworkInputView: UIView {
             self?.performAccessibility(id: id, action: action)
         }
         elementIDs = visible.map(\.id)
-        accessibilityElements = objectElements
+        publishElements()
+    }
+
+    /// Sets the container's elements to the gear elements followed by the node and capsule elements and posts a
+    /// layout change.
+    private func publishElements() {
+        accessibilityElements = objectElements + partElements
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
+    }
+
+    /// The pickable id of node n: 100 + n, as `RippleClockworkPicking` numbers the node spheres (its constant is
+    /// internal to the scene module).
+    static let nodePickableBase: Int = 100
+    /// The pickable id of volume v: 200 + v, as `RippleClockworkPicking` numbers the volume capsules.
+    static let capsulePickableBase: Int = 200
+
+    /// One read-only control per node of `level` (id 100 + n, label `RippleClockworkInteraction.nodeLabel(level:
+    /// node:)`), then one per volume (id 200 + v, label `capsuleLabel(level:volume:)`), no actions (R03-G02-07). An
+    /// empty label is left out (`ObjectControl` refuses it), and an invalid set gives no controls.
+    ///
+    /// Range: any level (at most 12 nodes and 16 volumes). Cost: O(nodes + volumes). Deterministic.
+    static func partControls(level: RippleClockworkLevel) -> SceneControls {
+        var list: [ObjectControl] = []
+        for n in level.nodes.indices {
+            let label: String = RippleClockworkInteraction.nodeLabel(level: level, node: n)
+            if let control = try? ObjectControl(id: nodePickableBase + n, label: label) { list.append(control) }
+        }
+        for v in level.volumes.indices {
+            let label: String = RippleClockworkInteraction.capsuleLabel(level: level, volume: v)
+            if let control = try? ObjectControl(id: capsulePickableBase + v, label: label) { list.append(control) }
+        }
+        return (try? SceneControls(list)) ?? noPartControls
+    }
+
+    /// An empty control set; the force-try cannot trap (no control, no duplicate), as Harmonic Helix's `noControls`.
+    static let noPartControls: SceneControls = try! SceneControls([])
+
+    /// Makes one static-text element per entry of `parts` when the list changed; returns whether it did.
+    /// Cost: O(parts). Deterministic.
+    private func refreshParts(_ parts: [SceneElement]) -> Bool {
+        guard parts != partModel else { return false }
+        partModel = parts
+        partElements = parts.map { (entry: SceneElement) -> UIAccessibilityElement in
+            let element: UIAccessibilityElement = UIAccessibilityElement(accessibilityContainer: self)
+            element.accessibilityLabel = entry.label
+            element.accessibilityTraits = .staticText
+            element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
+                                                                width: entry.frame.width, height: entry.frame.height)
+            return element
+        }
+        return true
     }
 
     /// True when both lists hold the same ids, kinds and named actions in the same order.

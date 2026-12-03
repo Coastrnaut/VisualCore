@@ -74,10 +74,10 @@
 - [X] T-R03G0207-007 (lead) Install A, B, C; run `--name shared-host -- swift test --package-path Packages/VisualCore
   --filter "LevelProgressionTests|GuideComfortTests"`; update `docs/api/visualcore-public-api.txt` with
   `scripts/check_public_api.py` and run `scripts/check_documented_api.py` (`--name api-baseline`). — Verified 2026-12-03: shared-host, api-baseline, api-documented-2 (exit 0)
-- [ ] T-R03G0207-008 (agent I) Helix adoption per research D3 and contract §Harmonic Helix adoption:
+- [X] T-R03G0207-008 (agent I) Helix adoption per research D3 and contract §Harmonic Helix adoption:
   `HelixLevelRules` and typealiases in `HarmonicHelixProgress.swift`; comfort typealiases and the forwarding
   `HelixCelebration` in `HarmonicHelixClues.swift`; nothing else in Helix changes (no Helix `switch` over the cue
-  presentation exists, so the new `wobble` case needs no Helix edit; checked at analyze).
+  presentation exists, so the new `wobble` case needs no Helix edit; checked at analyze). — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests); ios-build exit 0
 - [ ] T-R03G0207-009 (lead) Install I; run `--name helix-host -- swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelix` (the pinned progress digests and every Helix test unchanged);
   refresh `docs/apps/harmonic-helix/package-manifest.json` with `check_package_manifest.py --write`; then
@@ -88,71 +88,71 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for rc-001 and
 rc-002 drives the instruction sequence.
 
-- [ ] T-R03G0207-010 [P] [US1] (agent E) `CoreTests/RippleClockworkTutorialTests.swift` (write first): contract id
+- [X] T-R03G0207-010 [P] [US1] (agent E) `CoreTests/RippleClockworkTutorialTests.swift` (write first): contract id
   `ripple-clockwork-basics`, steps `turn`, `check`, `order`, `free` with the US1 texts; a transcript (accepted turn,
   refused turn, undo, commit solving rc-001, solve of rc-002, acknowledge) shows each instruction once and ends
   finished; refusals, undo, redo, restart and commit advance nothing (SC-001); `restore(step:)` for 0 … 4; only
   rc-001 and rc-002, only when enabled; the 8 card levels give their catalog note once; `oneDial` and `nodeOrder`
-  levels have no card.
-- [ ] T-R03G0207-011 [P] [US1] (agent D) `Core/RippleClockworkTutorial.swift` per contract and research D8.
+  levels have no card. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
+- [X] T-R03G0207-011 [P] [US1] (agent D) `Core/RippleClockworkTutorial.swift` per contract and research D8. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Ripple's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0207-012 [P] [US2] (agent E) `CoreTests/Fixtures/progress-fixtures.json` (schema 1): 6 solve sequences
+- [X] T-R03G0207-012 [P] [US2] (agent E) `CoreTests/Fixtures/progress-fixtures.json` (schema 1): 6 solve sequences
   with expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping rc-020; all 100; a band-4 skip; unaided marks),
   6 valid progresses with digests (filled by the lead after two agreeing host runs), 5 malformed inputs
-  (`schema(2)`, `unknownLevel("rc-101")`, `duplicate`, `unaidedNotSolved`, `tutorialStep(5)`).
-- [ ] T-R03G0207-013 [P] [US2] (agent E) `CoreTests/RippleClockworkProgressTests.swift` (write first): the rule over
+  (`schema(2)`, `unknownLevel("rc-101")`, `duplicate`, `unaidedNotSolved`, `tutorialStep(5)`). — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
+- [X] T-R03G0207-013 [P] [US2] (agent E) `CoreTests/RippleClockworkProgressTests.swift` (write first): the rule over
   every prefix (SC-002); `ClockLevelRules` values ("rc-", 100, 20, 10, 4, cards rc-021 … rc-082, "r3-g02.progress",
-  "Every clockwork in time"); `PROBE progress-digest <hex>`; 6 digests; 5 refusals (SC-007); the list labels.
-- [ ] T-R03G0207-014 [P] [US2] (agent D) `Core/RippleClockworkProgress.swift`: `ClockLevelRules`, `ClockProgress`,
-  `ClockLevelList`.
+  "Every clockwork in time"); `PROBE progress-digest <hex>`; 6 digests; 5 refusals (SC-007); the list labels. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
+- [X] T-R03G0207-014 [P] [US2] (agent D) `Core/RippleClockworkProgress.swift`: `ClockLevelRules`, `ClockProgress`,
+  `ClockLevelList`. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: states per outcome; hints on all 100 levels.
 
-- [ ] T-R03G0207-015 [P] [US3] (agent E) `CoreTests/RippleClockworkFeedbackTests.swift` (write first): 5 of 5
+- [X] T-R03G0207-015 [P] [US3] (agent E) `CoreTests/RippleClockworkFeedbackTests.swift` (write first): 5 of 5
   sentences from constructed states (SC-003) and nil for `playing`; hint levels 1 … 3 on rc-001, rc-041, rc-081 name
   the witness's control, direction and target; on all 100 levels from their start, applying the level-3 hint (`set`
   or n `shift`s) and committing repeatedly solves within budget (SC-004, `PROBE hint-solves 100/100`); ready,
-  not-enough-moves, solved and failed sentences; the hint never changes the fingerprint or the move count.
-- [ ] T-R03G0207-016 [P] [US3] (agent D) `Core/RippleClockworkFeedback.swift` per contract and research D6, D7.
+  not-enough-moves, solved and failed sentences; the hint never changes the fingerprint or the move count. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
+- [X] T-R03G0207-016 [P] [US3] (agent D) `Core/RippleClockworkFeedback.swift` per contract and research D6, D7. — Verified 2026-12-03: checks/R03-G02-07.core-host.json (exit 0, 22 tests, digests pinned after two agreeing runs)
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: clues in the lit and fallback paths and labels. **Independent test**: CPU twin and greyscale stills.
 
-- [ ] T-R03G0207-017 (lead) `Scene/ClockShading.swift`: a `clue:position:cell:` overload darkening the linear colour
+- [X] T-R03G0207-017 (lead) `Scene/ClockShading.swift`: a `clue:position:cell:` overload darkening the linear colour
   by 1 − 0.45 · `SurfaceClue.coverage(…, antialias: 0.08)` before the clamp and encode; `clue: nil` equals the
-  highlight overload bit for bit; the look digest unchanged (`--name host-shading`).
-- [ ] T-R03G0207-018 [P] [US4] (agent F) `SceneTests/RippleClockworkCluesTests.swift` (write first) and
+  highlight overload bit for bit; the look digest unchanged (`--name host-shading`). — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): CPU twin in RippleClockworkCluesTests, look tests unchanged
+- [X] T-R03G0207-018 [P] [US4] (agent F) `SceneTests/RippleClockworkCluesTests.swift` (write first) and
   `Scene/RippleClockworkClues.swift` per research D5, D9: node order 0 … 3 → circle, triangle, square, hexagon
   (solid), nil for 4; capsule plus crosshatch; gear dial 0 … 2 → diamond, star, ring (stripes), nil for 3; all pairs
   of rc-081 differ; cells (0.5 × node radius, 0.5 × capsule radius, 2 × ring tube radius); fallback luminance;
   `ClockComfortMapping.cue` (shakeDial → shake, lockGear → lock, flashBudget → flashBudget, none → none) and
-  `previewStepTicks` 16 | 1; the twin darkens by 0.45 × coverage and equals the plain shading at coverage 0.
+  `previewStepTicks` 16 | 1; the twin darkens by 0.45 × coverage and equals the plain shading at coverage 0. — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): RippleClockworkCluesTests
 - [ ] T-R03G0207-019 [P] [US4] (agent G) `Experience/RippleClockworkShaders.swift` and
   `Experience/RippleClockworkLitDrawing.swift`: `v_world`, `#include "vc/clue3d.glsl"`, four uniforms, the darkening
   term; `setClues(level:on:)` writes them on every part draw (nodes, capsules, dial gears; others `u_clueOn = 0`);
   `setCelebration(factor:)` on the node parts.
 - [ ] T-R03G0207-020 [P] [US4] (agent G) `Experience/RippleClockworkGeometryDrawing.swift`: `setClueLightness(_:)`
   per class; off gives the R03-G02-04 colours exactly.
-- [ ] T-R03G0207-021 [US4] (lead) `Scene/RippleClockworkInputMap.swift`: gear labels "Gear 2, phase dial 1,
+- [X] T-R03G0207-021 [US4] (lead) `Scene/RippleClockworkInputMap.swift`: gear labels "Gear 2, phase dial 1,
   diamonds" (a gear with both controls: "Gear 3, phase dial 2 and ratio selector 1, stars"; values unchanged); node
   label "Node 2 of 3, triangle, tick 288"; capsule label "Capsule 1, crosses"; R03-G02-06 transcripts keep their
-  action lists and digest 354cec8a….
+  action lists and digest 354cec8a…. — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): RippleClockworkInteractionTests transcripts unchanged
 - [ ] T-R03G0207-022 [US4] (agent G) `Experience/RippleClockworkInputView.swift`: one VoiceOver element per visible
   node and capsule (static text, after the gear elements, framed at the projected bounds grown to the minimum
   target), labelled by T-021's labels.
 
 ## Phase 7: US5 — Calm visuals (P2)
 
-- [ ] T-R03G0207-023 [US5] (agent F, in `SceneTests/RippleClockworkCluesTests.swift`) under Reduce Motion: shake and
+- [X] T-R03G0207-023 [US5] (agent F, in `SceneTests/RippleClockworkCluesTests.swift`) under Reduce Motion: shake and
   lock cues give `.none`, `cameraTransition` `.cut`, `previewStepTicks` 16; under Reduce Flashing `flashBudget` →
-  `.outlinedCounter(1.0)` and the glow graph is `glowGraph(tier:reduceFlashing: true)` with the flash-limit pass.
+  `.outlinedCounter(1.0)` and the glow graph is `glowGraph(tier:reduceFlashing: true)` with the flash-limit pass. — Verified 2026-12-03: checks/R03-G02-07.ripple-helix-host.json (exit 0, 122 swift-testing tests): RippleClockworkCluesTests comfort cases
 
 ## Phase 8: Views and simulator evidence
 

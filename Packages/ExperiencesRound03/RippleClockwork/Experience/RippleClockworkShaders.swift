@@ -33,6 +33,19 @@
 // `ClockShading.shade(…, highlight:)`. The term sits in a branch, so at u_highlight 0.0 (and for a negative or NaN
 // value, which the twin counts as 0) the ring runs the R03-G02-05 expression unchanged and every existing output stays
 // bit-identical. The other classes never read it, so their programs drop the uniform.
+//
+// The colour-independent clue — feature R03-G02-07 T-R03G0207-019 (agent G) (FR-R03G0207-009; US4; research D5;
+// contracts/guide.md §iOS), the technique of Harmonic Helix's R03-G01-07 shaders: the vertex stage also writes the
+// world position `v_world` (the meshes are in world space, so it is `a_position`). Each fragment `main` includes
+// `vc/clue3d.glsl` (kept out of `shadingFunction`, so the look parity test still needs only `header`) and takes
+// `rc_shadeLinear` (the linear colour before the clamp); only while `u_clueOn > 0.5` it multiplies that colour by
+// `1 − 0.45 · vc_clueSurface(v_world, n̂, u_clueCell, u_clueShape, u_cluePattern, 0.08)` (`ClockClueSet.darkening`,
+// `ClockClueSet.antialias`) before `rc_encodeColor` (clamp, then the sRGB encoding), the twin
+// `ClockShading.shade(…, clue:position:cell:)`. `rc_shade` is `rc_encodeColor(rc_shadeLinear(…))`, so with
+// `u_clueOn = 0` the uniform branch runs no clue operation and the encoded colour is the R03-G02-06 one, bit for bit.
+// The four clue uniforms have no initialisers: the drawing writes them on every part draw (`setClue`), with
+// `u_clueOn = 0` for parts without a clue, because every part of a class shares one program and a value written for
+// one part would otherwise persist into the next. The sheet draw writes `u_clueOn = 0` as well.
 #if os(iOS)
 import RippleClockworkScene
 import VisualCoreRendering
@@ -75,6 +88,14 @@ enum RippleClockworkShaders {
     /// `float` selection highlight gain of the part draw (R03-G02-06): `RippleClockworkInputSettings.highlightGain`
     /// on the selected gear's ring, 0 on every other part; read by the ring program only.
     static let highlightUniform: String = "u_highlight"
+    /// `int` `ClueShape` raw value of the part's clue (R03-G02-07); read only while `u_clueOn` is 1.
+    static let clueShapeUniform: String = "u_clueShape"
+    /// `int` `CluePattern` raw value of the part's clue (R03-G02-07); read only while `u_clueOn` is 1.
+    static let cluePatternUniform: String = "u_cluePattern"
+    /// `float` 1 when the part draws its clue, 0 otherwise (R03-G02-07).
+    static let clueOnUniform: String = "u_clueOn"
+    /// `float` clue cell size in world units, the cell of `ClockClueSet.clue(kind:index:level:)` (R03-G02-07).
+    static let clueCellUniform: String = "u_clueCell"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -113,8 +134,9 @@ enum RippleClockworkShaders {
     """
 
     /// The shared vertex stage: `a_position` (location 0), `a_normal` (location 1) and `a_uv` (location 2) in world
-    /// space; outputs the normal `v_normal`, `v_toViewer` (`u_eye` − position) and `v_uv`. Neither direction is
-    /// normalised here; `rc_shade` and the shared functions normalise with their guard.
+    /// space; outputs the normal `v_normal`, `v_toViewer` (`u_eye` − position), `v_uv` and the world position
+    /// `v_world` (R03-G02-07, the clue's surface position). Neither direction is normalised here; `rc_shade` and the
+    /// shared functions normalise with their guard.
     static let vertex: String = """
     precision highp float;
     layout(location = 0) in vec3 a_position;
@@ -125,10 +147,12 @@ enum RippleClockworkShaders {
     out vec3 v_normal;
     out vec3 v_toViewer;
     out vec2 v_uv;
+    out vec3 v_world;
     void main() {
         v_normal = a_normal;
         v_toViewer = u_eye - a_position;
         v_uv = a_uv;
+        v_world = a_position;
         gl_Position = u_mvp * vec4(a_position, 1.0);
     }
 
@@ -211,22 +235,44 @@ enum RippleClockworkShaders {
         """
     }
 
-    /// The fragment program of `partClass`: `header`, `#define RC_CLASS <classIndex>`, `shadingFunction` and a `main`
-    /// that writes `vec4(rc_shade(RC_CLASS, u_role, v_normal, v_toViewer, 2 · v_uv.x − 1), 1)` (opaque; the sheet's
-    /// uv.x is (s + 1) ÷ 2, so s is recovered exactly; other classes ignore it).
+    /// The fragment program of `partClass`: `header`, `#define RC_CLASS <classIndex>`, `shadingFunction`,
+    /// `#include "vc/clue3d.glsl"`, the clue uniforms and a `main` that takes `c = rc_shadeLinear(RC_CLASS, u_role,
+    /// v_normal, v_toViewer, 2 · v_uv.x − 1)` (the sheet's uv.x is (s + 1) ÷ 2, so s is recovered exactly; other
+    /// classes ignore it), multiplies it by `1 − ClockClueSet.darkening · vc_clueSurface(v_world, n̂, u_clueCell,
+    /// u_clueShape, u_cluePattern, ClockClueSet.antialias)` only while `u_clueOn > 0.5` (R03-G02-07, research D5) and
+    /// writes `vec4(rc_encodeColor(c), 1)` (opaque). With `u_clueOn = 0` this is `vec4(rc_shade(RC_CLASS, u_role,
+    /// v_normal, v_toViewer, 2 · v_uv.x − 1), 1)`, the R03-G02-06 output. The clue uniforms must be written on every
+    /// draw (see `setClue`).
     static func fragment(partClass: ClockPartClass) -> String {
         header + "#define RC_CLASS \(classIndex(partClass))\n" + shadingFunction + """
+        #include "vc/clue3d.glsl"
         uniform vec3 u_role;
+        uniform int u_clueShape;
+        uniform int u_cluePattern;
+        uniform float u_clueOn;
+        uniform float u_clueCell;
         in vec3 v_normal;
         in vec3 v_toViewer;
         in vec2 v_uv;
+        in vec3 v_world;
         out vec4 color;
         void main() {
-            color = vec4(rc_shade(RC_CLASS, u_role, v_normal, v_toViewer, 2.0 * v_uv.x - 1.0), 1.0);
+            vec3 c = rc_shadeLinear(RC_CLASS, u_role, v_normal, v_toViewer, 2.0 * v_uv.x - 1.0);
+            if (u_clueOn > 0.5) {
+                c *= 1.0 - \(clueDarkening) * vc_clueSurface(v_world, rc_normalize(v_normal), u_clueCell, u_clueShape,
+                                                             u_cluePattern, \(clueAntialias));
+            }
+            color = vec4(rc_encodeColor(c), 1.0);
         }
 
         """
     }
+
+    /// `ClockClueSet.darkening` as a GLSL float literal (0.45; research D5).
+    static var clueDarkening: String { glslFloat(ClockClueSet.darkening) }
+
+    /// `ClockClueSet.antialias` as a GLSL float literal (0.08 cell units; research D5).
+    static var clueAntialias: String { glslFloat(ClockClueSet.antialias) }
 
     /// `fragment(partClass:)` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`.
     /// `ShaderMeshRenderer` expands with an empty library, so the lit drawing hands it this pre-expanded text; the
@@ -342,6 +388,38 @@ enum RippleClockworkShaders {
     static func setHighlight(_ program: ShaderProgram, gain: Double) {
         let value: Double = gain.isFinite ? max(gain, 0) : 0
         if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(value)) }
+    }
+
+    /// Writes the core gain `u_core` of a node part draw scaled by the celebration `factor` (R03-G02-07; research
+    /// D5, `GuideCelebration.glowFactor`), after `setLookUniforms`: `look.nodeCore · factor`, written only for the
+    /// node class (the other classes keep the gain `setLookUniforms` wrote). A factor that is not finite counts as 1;
+    /// at factor 1 the written Float equals the one `setLookUniforms` wrote, so the R03-G02-06 picture is unchanged.
+    /// The node luminance cap (`ClockLook.nodeLuminanceCap`) still applies after the core term. Cost: O(1).
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: ClockLook, partClass: ClockPartClass, factor: Double) {
+        guard partClass == .node, program.uniforms[coreUniform] != nil else { return }
+        let value: Double = factor.isFinite ? factor : 1
+        program.set(coreUniform, Float(core(.node, look: look) * value))
+    }
+
+    /// Writes the clue uniforms of a part draw (R03-G02-07; research D5), each only when active: with a `clue` and a
+    /// finite `cell` > 0, `u_clueOn` 1, `u_clueShape` and `u_cluePattern` the clue's raw values and `u_clueCell` the
+    /// cell; otherwise (no clue, or a cell that is not finite and positive: fail closed, no clue) `u_clueOn` 0 and the
+    /// other three 0, so no part ever inherits the previous part's clue from the shared program. Called on every part
+    /// draw and on the sheet draw. Cost: O(1).
+    @MainActor
+    static func setClue(_ program: ShaderProgram, clue: ClockClue?, cell: Double) {
+        let active: ClockClue? = (cell.isFinite && cell > 0) ? clue : nil
+        if program.uniforms[clueOnUniform] != nil { program.set(clueOnUniform, Float(active == nil ? 0 : 1)) }
+        if program.uniforms[clueShapeUniform] != nil {
+            program.set(clueShapeUniform, Int32(active?.shape.rawValue ?? 0))
+        }
+        if program.uniforms[cluePatternUniform] != nil {
+            program.set(cluePatternUniform, Int32(active?.pattern.rawValue ?? 0))
+        }
+        if program.uniforms[clueCellUniform] != nil {
+            program.set(clueCellUniform, Float(active == nil ? 0 : cell))
+        }
     }
 }
 #endif

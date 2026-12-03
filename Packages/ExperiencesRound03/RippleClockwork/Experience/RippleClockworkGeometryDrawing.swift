@@ -21,8 +21,18 @@
 // Fail closed: a forced setup failure, a renderer that cannot be built or a draw that throws sets `failureReason`,
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
 // throw, so the host keeps presenting frames. A new context (`setup`) clears the reason and tries again.
+//
+// The lightness clue of the fallback — feature R03-G02-07 T-R03G0207-020 (agent G) (FR-R03G0207-009; US4; research
+// D5; contracts/guide.md §iOS), as Harmonic Helix's R03-G01-07 fallback: `setClueLightness(_:level:)` switches it.
+// While on, the flat colour of every node, of every capsule and of every gear that has a clue
+// (`ClockClueSet.clue(kind: .gear, index:level:)` non-nil: the gear a dial drives) is its role colour scaled to the
+// relative luminance `ClockClueSet.fallbackLuminance(kind)` (nodes 0.55, dial gears 0.30, capsules 0.12), so goal,
+// hazard and dial gears read apart in greyscale; the path, the particle and gears without a clue keep their colours.
+// While off, every colour is exactly `color(_:)` of R03-G02-04. The colour is a per-draw value of the shared mesh
+// program, so switching rebuilds nothing: the next frame uses the new colours, and `partBuilds` does not change.
 #if os(iOS)
 import Foundation
+import RippleClockworkCore
 import RippleClockworkScene
 import UIKit
 import VisualCoreMath
@@ -63,6 +73,10 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     var failAfterBuildsForTesting: Int?
     /// Part renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
     private(set) var partBuilds: Int = 0
+    /// Whether the lightness clue is on (internal; tests); set by `setClueLightness(_:level:)`.
+    private(set) var clueLightness: Bool = false
+    /// The level whose dial gears the lightness clue scales (internal; tests); set by `setClueLightness(_:level:)`.
+    private(set) var clueLevel: RippleClockworkLevel?
 
     private var snapshot: ClockSceneSnapshot
     private var renderers: [PartKey: MeshRenderer] = [:]
@@ -120,6 +134,41 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
         }
     }
 
+    /// Turns the lightness clue of the fallback on or off from the next frame on (research D5; see the file header).
+    /// `level` names the gears a dial drives; without it (the one-argument form) nodes and capsules are still scaled
+    /// and every gear keeps the gear colour, so no gear claims a dial it cannot prove. Nothing is rebuilt and no GL
+    /// call is made here. Off gives exactly the R03-G02-04 colours. Cost: O(1). Deterministic.
+    public func setClueLightness(_ on: Bool, level: RippleClockworkLevel? = nil) {
+        clueLightness = on
+        clueLevel = level
+    }
+
+    /// The flat colour of `part` in the next frame: `color(part.role)`, or with the lightness clue on, that colour
+    /// scaled to `ClockClueSet.fallbackLuminance(part.kind)` for a node, a capsule, or a gear with a clue in
+    /// `clueLevel`. Cost: O(1). Deterministic.
+    func color(of part: ClockScenePart) -> Vec4 {
+        let base: Vec4 = Self.color(part.role)
+        guard clueLightness, let luminance = ClockClueSet.fallbackLuminance(part.kind) else { return base }
+        if part.kind == .gear {
+            guard let clueLevel, ClockClueSet.clue(kind: .gear, index: part.index, level: clueLevel) != nil else {
+                return base
+            }
+        }
+        return Self.lightness(base, luminance: luminance)
+    }
+
+    /// `color`'s RGB scaled so its relative luminance 0.2126 r + 0.7152 g + 0.0722 b equals `luminance`, each channel
+    /// then clamped to 0 … 1 (no role needs the clamp: every target is below the role's own luminance: node 0.82 →
+    /// 0.55, gear 0.80 → 0.30, volume 0.22 → 0.12); alpha is kept. A colour of luminance ≤ 0, or a target that is not
+    /// finite and non-negative, returns `color` unchanged (fail closed). Cost: O(1). Deterministic.
+    static func lightness(_ color: Vec4, luminance: Double) -> Vec4 {
+        let current: Double = 0.2126 * color.x + 0.7152 * color.y + 0.0722 * color.z
+        guard current > 0, luminance.isFinite, luminance >= 0 else { return color }
+        let scale: Double = luminance / current
+        func channel(_ value: Double) -> Double { min(max(value * scale, 0), 1) }
+        return Vec4(channel(color.x), channel(color.y), channel(color.z), color.w)
+    }
+
     /// The renderer currently built for part (kind, index), or nil (internal; lets the tests prove which renderers an
     /// update keeps). Cost: O(1).
     func renderer(_ kind: ClockPartKind, _ index: Int) -> MeshRenderer? {
@@ -162,7 +211,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
             items.reserveCapacity(snapshot.parts.count)
             for part in snapshot.parts {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
-                items.append(DepthMeshPass.Item(renderer: renderer, model: .identity, color: Self.color(part.role)))
+                items.append(DepthMeshPass.Item(renderer: renderer, model: .identity, color: color(of: part)))
             }
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
             let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)

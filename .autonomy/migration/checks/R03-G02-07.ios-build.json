@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "generic-sim",
+    "--action",
+    "build"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination generic-sim --action build",
+  "elapsed_seconds": 2.748,
+  "exit_code": 0,
+  "finished": "2026-12-03T20:53:59+00:00",
+  "gate": "R03-G02-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-07.ios-build.log",
+  "log_sha256": "20174da7dd0fe108681a0f0a49605e4914436c17f684c4bd230a00e1cd13adca",
+  "name": "ios-build",
+  "started": "2026-12-03T20:53:56+00:00",
+  "timed_out": false
+}

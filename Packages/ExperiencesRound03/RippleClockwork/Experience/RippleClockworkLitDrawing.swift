@@ -35,9 +35,25 @@
 // `u_highlight` (the gain on that gear's ring part, 0 on every other part, since all rings share one program). A
 // uniform only: no renderer or program is rebuilt, and with no highlight every draw writes 0, which leaves the
 // R03-G02-05 picture bit-identical. The unlit fallback draws no highlight.
+//
+// Clues and celebration — feature R03-G02-07 T-R03G0207-019 (agent G) (FR-R03G0207-009, 010; US4; research D5;
+// contracts/guide.md §iOS), as Harmonic Helix's R03-G01-07 lit drawing:
+// - `setClues(level:on:)` stores the level and the clue switch. Every part draw writes the four clue uniforms
+//   (`RippleClockworkShaders.setClue`) with `ClockClueSet.clue(kind:index:level:)` of the part (nodes by order,
+//   capsules, the gear driven by each dial); the path, the particle, gears without a dial, an index the level does
+//   not carry, the sheet, and every part while the switch is off or no level is set draw no clue (`u_clueOn = 0`).
+//   The switch and the level are forwarded to the unlit fallback as `setClueLightness(_:level:)`.
+// - `setCelebration(factor:)` stores the solve celebration glow (`GuideCelebration.glowFactor(t:reduced:)`). The
+//   node class has no emission factor uniform (`u_highlight` is read by the ring class only), so the factor scales
+//   the node class's emissive core gain `u_core` at draw time (`RippleClockworkShaders.setCelebration`): node parts
+//   draw `nodeCore · factor`, still under the node luminance cap, so the glow pass sees the nodes brighten. Adding a
+//   uniform to the node class instead would change the node expression; the core gain keeps it, and at factor 1 the
+//   written value is the R03-G02-06 one exactly.
+// Both are uniforms only: nothing is rebuilt, `partBuilds` does not change and no GL call is made when they are set.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
+import RippleClockworkCore
 import RippleClockworkScene
 import UIKit
 import VisualCoreEffects
@@ -95,6 +111,16 @@ public final class RippleClockworkLitDrawing: RenderScene {
 
     /// The highlight gain of the highlighted gear's ring (internal; tests), 0 … 1 (0 while nothing is highlighted).
     private(set) var highlightGain: Double = 0
+
+    /// The celebration glow factor of every node part (internal; tests), 1 … 2 (1 while nothing is celebrated); set
+    /// by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
+
+    /// The level whose clues the clue drawing uses (internal; tests); set by `setClues(level:on:)`.
+    private(set) var clueLevel: RippleClockworkLevel?
+
+    /// Whether parts draw their clues (internal; tests); set by `setClues(level:on:)`.
+    private(set) var cluesOn: Bool = false
 
     /// Test seam (internal): when true, `setup` starts the unlit fallback as if a program had failed.
     var failSetupForTesting: Bool = false
@@ -185,6 +211,47 @@ public final class RippleClockworkLitDrawing: RenderScene {
     func highlight(kind: ClockPartKind, index: Int) -> Double {
         guard kind == .gear, let highlightedGear, highlightedGear == index else { return 0 }
         return highlightGain
+    }
+
+    /// Turns the colour-independent clues on or off for `level` from the next frame on (research D5): each node,
+    /// capsule and dial-driven gear draws `ClockClueSet.clue(kind:index:level:)` at that lookup's cell; the path, the
+    /// particle, the sheet and gears without a dial never draw one. A uniform only: nothing is rebuilt and no GL call
+    /// is made here. The unlit fallback gets the same switch as its lightness clue
+    /// (`RippleClockworkGeometryDrawing.setClueLightness(_:level:)`).
+    ///
+    /// Range: `level` nil, or `on` false, draws no clue on any part (fail closed); the level should be the one the
+    /// snapshot was compiled from, and an index the level does not carry draws no clue. Off gives the R03-G02-06
+    /// picture bit for bit. Cost: O(1). Deterministic.
+    public func setClues(level: RippleClockworkLevel?, on: Bool) {
+        clueLevel = level
+        cluesOn = on
+        fallback?.setClueLightness(on, level: level)
+    }
+
+    /// Sets the solve celebration glow of every node part from the next frame on: each node part draws its core gain
+    /// `nodeCore · factor` (see the file header); `GuideCelebration.glowFactor(t:reduced:)` supplies the factor frame
+    /// by frame. A uniform only: nothing is rebuilt and no GL call is made here. The unlit fallback draws no
+    /// celebration.
+    ///
+    /// Range: `factor` is clamped to 1 … 2 (the normal curve peaks at 1.6); a non-finite factor gives 1, and 1
+    /// restores the R03-G02-06 picture. Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// The clue of a part draw and its cell (research D5): `ClockClueSet.clue(kind:index:level:)` of the part while
+    /// `cluesOn` and `clueLevel` is set; nil (cell 0) otherwise and for every part the lookup gives none.
+    /// Cost: O(1). Deterministic.
+    func clue(kind: ClockPartKind, index: Int) -> (clue: ClockClue?, cell: Double) {
+        guard cluesOn, let level = clueLevel,
+              let found = ClockClueSet.clue(kind: kind, index: index, level: level) else { return (nil, 0) }
+        return (found.clue, found.cell)
+    }
+
+    /// The celebration factor of a part draw: `celebrationFactor` for node parts, 1 for every other part.
+    /// Cost: O(1). Deterministic.
+    func celebration(kind: ClockPartKind) -> Double {
+        kind == .node ? celebrationFactor : 1
     }
 
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
@@ -289,6 +356,7 @@ public final class RippleClockworkLitDrawing: RenderScene {
         fallbackReason = reason
         releaseLit()
         let unlit: RippleClockworkGeometryDrawing = RippleClockworkGeometryDrawing(snapshot: snapshot)
+        unlit.setClueLightness(cluesOn, level: clueLevel)
         try unlit.setup(context)
         fallback = unlit
     }
@@ -444,25 +512,32 @@ public final class RippleClockworkLitDrawing: RenderScene {
         let look: ClockLook = self.look
 
         func draw(_ renderer: ShaderMeshRenderer, partClass: ClockPartClass, role: SIMD3<Double>,
-                  highlight: Double) throws {
+                  highlight: Double, celebration: Double, clue: (clue: ClockClue?, cell: Double)) throws {
             try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
                 p.set(RippleClockworkShaders.mvpUniform, matrix4: mvp)
                 p.set(RippleClockworkShaders.eyeUniform, eyeFloats)
                 RippleClockworkShaders.setRole(p, role: role)
                 RippleClockworkShaders.setLookUniforms(p, look: look, partClass: partClass)
                 RippleClockworkShaders.setHighlight(p, gain: highlight)
+                RippleClockworkShaders.setCelebration(p, look: look, partClass: partClass, factor: celebration)
+                RippleClockworkShaders.setClue(p, clue: clue.clue, cell: clue.cell)
             }
         }
 
         for partClass in RippleClockworkShaders.classOrder {
             if partClass == .sheet {
-                if let sheetRenderer { try draw(sheetRenderer, partClass: .sheet, role: .zero, highlight: 0) }
+                if let sheetRenderer {
+                    try draw(sheetRenderer, partClass: .sheet, role: .zero, highlight: 0, celebration: 1,
+                             clue: (nil, 0))
+                }
                 continue
             }
             for part in snapshot.parts where RippleClockworkShaders.partClass(part.kind) == partClass {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
                 try draw(renderer, partClass: partClass, role: part.role.linear,
-                         highlight: self.highlight(kind: part.kind, index: part.index))
+                         highlight: self.highlight(kind: part.kind, index: part.index),
+                         celebration: self.celebration(kind: part.kind),
+                         clue: self.clue(kind: part.kind, index: part.index))
             }
         }
         vcglDisable(GLenum(GL_DEPTH_TEST))
