@@ -251,10 +251,10 @@ Harmonic Helix levels in R03-G01-02.
 - **FR-R03G0101-006**: A volume test MUST decide whether the polyline comes within a capsule's radius. An `uncertain`
   verdict counts as touching.
 - **FR-R03G0101-007**: The win predicate MUST hold when every spiral passes its rings in ascending order and touches no
-  volume, at each of `hold` consecutive spin ticks starting at the commit tick.
+  volume, at each of the `hold` spin ticks 0 … hold − 1 (clarification 2: a dial setting is solved or not by itself).
 - **FR-R03G0101-008**: Actions MUST be normalized into `HarmonicHelixAction` (turn, set, undo, redo, restart and
-  commit, with a control id and a tick) and validated in a stated order: level state, dial id, step range, budget,
-  tick. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged.
+  commit, with a control id and a tick) and validated in the contract's order: level ended, stale tick, dial id,
+  amount, step range, budget. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged.
 - **FR-R03G0101-009**: Play MUST provide undo and redo by snapshot (moves spent included), restart, and the result
   states `playing`, `solved`, `blocked(reason)` and `failed(reason)`.
 - **FR-R03G0101-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g01-harmonic-helix`, moves of ±1 per

@@ -24,7 +24,7 @@ python3 scripts/migration_ledger.py run-check --gate R03-G01-01 --name <check> -
 2. **Simulators.** Repeat with `sim-26.5`. Expected: the same pinned fingerprints and trace hash on both runtimes.
 
    ```bash
-   python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests
+   python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03 --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests
    ```
 
 3. **CI.** The `round03-host-tests` job runs the host command above.

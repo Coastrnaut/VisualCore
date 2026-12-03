@@ -273,6 +273,30 @@ jobs:
         # name; the simulator part runs locally through scripts/starlight_surveyors_regression.py.
         run: swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyorsRegression
 
+  round03-host-tests:
+    # R03-G01-01 (2026-12-03): the round-three game Cores are pure and run on the host. They depend on VisualCore only
+    # (no rendering yet), so no ANGLE stand-ins are needed; a game's later features add them when an Experience target
+    # appears, as round02-host-tests does.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain
+        id: toolchain
+        run: |
+          swift --version
+          echo "xcode=$(xcodebuild -version | tr '\n' ' ' | tr -cs 'A-Za-z0-9.' '-')" >> "$GITHUB_OUTPUT"
+      - name: SwiftPM build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            Packages/VisualCore/.build
+            Packages/ExperiencesRound03/.build
+          key: spm-round03-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Packages/VisualCore/**/*.swift', 'Packages/ExperiencesRound03/**/*.swift') }}
+          restore-keys: spm-round03-${{ steps.toolchain.outputs.xcode }}-
+      - name: ExperiencesRound03 host tests
+        run: swift test --package-path Packages/ExperiencesRound03
+
   simulator-build:
     # US5/AC1: an iOS Simulator build of the pure VisualCore package (no ANGLE frameworks needed). Rendering, Showcase
     # and harness simulator tests need the locally built ANGLE frameworks and run in scripts/release_check.py.

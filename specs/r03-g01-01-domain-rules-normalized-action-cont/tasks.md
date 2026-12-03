@@ -14,9 +14,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0101-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`. Re-verify
+- [X] T-R03G0101-001 Baseline: `--name baseline-host -- swift test --package-path Packages/VisualCore`. Re-verify — Verified 2026-12-03: VisualCore unchanged since R03-F08.host-full (exit 0, no VisualCore commits since); research §0 re-read
   research.md §0.
-- [ ] T-R03G0101-002 (lead) Create `Packages/ExperiencesRound03/Package.swift`:
+- [X] T-R03G0101-002 (lead) Create `Packages/ExperiencesRound03/Package.swift`: — Verified 2026-12-03: Packages/ExperiencesRound03/Package.swift (HarmonicHelixCore, tests); R03-G01-01.host-core exit=0
   - `swift-tools-version` 6.0, platforms iOS 26 and macOS 15.
   - A dependency on `../VisualCore`.
   - The library `HarmonicHelixCore` (path `HarmonicHelix/Core`), depending on VisualCoreMath and VisualCoreSimulation.
@@ -27,7 +27,7 @@
 
 ## Phase 2: User Story 1 — an exact, versioned level (P1) 🎯
 
-- [ ] T-R03G0101-003 [P] [US1] Write tests first in
+- [X] T-R03G0101-003 [P] [US1] Write tests first in — Verified 2026-12-03: HarmonicHelixLevelTests: 10 fixtures round-trip, 41 refusals with reason codes, fingerprints pinned; host-core exit=0
   `Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixLevelTests.swift` (agent A, Swift Testing):
   - 10 fixed levels round-trip byte for byte (sorted keys, LF).
   - Their fingerprints equal pinned constants, recorded from the first host run after two runs agree. Use the
@@ -49,14 +49,14 @@
     - volume radius 262,145;
     - budget 0 and budget 51;
     - spin 1,025.
-- [ ] T-R03G0101-004 [US1] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift` (agent A),
+- [X] T-R03G0101-004 [US1] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift` (agent A), — Verified 2026-12-03: HarmonicHelixLevel.swift (research N3, N5); R03-G01-01.host-core exit=0
   following the contract and the data model ("rise 1 … 1,953; samples 2 … 512; steps power of two 4 … 1,024; radius
   1 … 262,144; budget 1 … 50; spin 0 … 1,024"). Evidence: `--name host-core -- swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelixCoreTests`.
 
 ## Phase 3: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0101-005 [P] [US3] Write tests first in
+- [X] T-R03G0101-005 [P] [US3] Write tests first in — Verified 2026-12-03: HarmonicHelixFieldTests: samples recomputed, dial and spin phases, 15 judgements equal a brute force, trace hashes pinned (equal to an independent Python port)
   `Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixFieldTests.swift` (agent A):
   - **Samples:**
     - Samples equal an in-test recomputation from `HarmonicKernel.sum` with the stated rounding.
@@ -73,12 +73,12 @@
     - a hold of 5;
     - a second win.
   - **Trace hash:** pinned with the same "RECORD" rule.
-- [ ] T-R03G0101-006 [US3] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift`
+- [X] T-R03G0101-006 [US3] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift` — Verified 2026-12-03: HarmonicHelixField.swift; R03-G01-01.host-core exit=0 (32 tests)
   (agent A), following clarifications 1–4. Evidence: `--name host-core-r2`.
 
 ## Phase 4: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0101-007 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0101-007 [P] [US2] [US4] Write tests first in — Verified 2026-12-03: HarmonicHelixPlayTests: 55-action script, 8 rejection reasons with unchanged fingerprints, commit outcomes, 14 undo/redo/restart restores
   `Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixPlayTests.swift` (agent B):
   - **Fixed script.** A script of at least 40 actions gives exactly the expected states and rejections. Every
     rejection leaves the fingerprint unchanged and carries its reason and cue. The rejections covered:
@@ -99,12 +99,12 @@
     - A commit on a `certifiedImpossible` level gives `failed(.impossible)`.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo from `failed` and a
     restart that can be undone.
-- [ ] T-R03G0101-008 [US2] [US4] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPlay.swift`
+- [X] T-R03G0101-008 [US2] [US4] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPlay.swift` — Verified 2026-12-03: HarmonicHelixPlay.swift (fingerprint excludes lastTick, research N2); host-core exit=0
   (agent B), following the contract's action rules and clarification 5. Evidence: `--name host-core-r3`.
 
 ## Phase 5: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0101-009 [P] [US5] Write tests first in
+- [X] T-R03G0101-009 [P] [US5] Write tests first in — Verified 2026-12-03: HarmonicHelixPuzzleTests: move order, wrap, isSolved equals judge on all 64 states, certify valid shortest 3, non-solving refused
   `Packages/ExperiencesRound03/HarmonicHelix/CoreTests/HarmonicHelixPuzzleTests.swift` (agent B):
   - The moves come in a fixed order: +1 then −1 for each dial.
   - `apply` wraps.
@@ -112,14 +112,14 @@
   - `PuzzleValidator.certify` on a small fixed level (2 dials of 8 steps, a solution of 3 moves) gives `valid` with
     shortest 3.
   - A level whose stated solution does not solve is not valid.
-- [ ] T-R03G0101-010 [US5] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPuzzle.swift`
+- [X] T-R03G0101-010 [US5] Write `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPuzzle.swift` — Verified 2026-12-03: HarmonicHelixPuzzle.swift; host-core exit=0
   (agent B), following research D6. Evidence: `--name host-core-r4`.
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0101-011 Record the pinned fingerprints and trace hash: run the host tests twice, then pin. Then run
+- [X] T-R03G0101-011 Record the pinned fingerprints and trace hash: run the host tests twice, then pin. Then run — Verified 2026-12-03: pins recorded after two agreeing host runs; R03-G01-01.core-27-r2 and core-26-r2 exit=0, 32 tests each (core-27/26 exit 65: scheme name, research N1)
   `--name core-27` and `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
-  --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
+  --scheme ExperiencesRound03 --destination sim-27.2|sim-26.5 --action test --only-testing
   HarmonicHelixCoreTests` (SC-R03G0101-001, 007).
 - [ ] T-R03G0101-012 (lead) Add a `round03-host-tests` job to `.github/workflows/ci.yml`. It runs
   `swift test --package-path Packages/ExperiencesRound03` with an SPM cache keyed on VisualCore and
