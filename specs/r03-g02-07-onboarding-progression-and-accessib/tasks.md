@@ -42,13 +42,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0207-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering at R03-G02-06's record
+- [X] T-R03G0207-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering at R03-G02-06's record
   (efbdacf5b; converge-27, converge-26, script-tests-2 exit 0); no rerun on an unchanged commit. Re-read the Helix
-  -07 lessons (tasks T-R03G0107-027, -028: per-part VoiceOver elements and close-up stills were needed).
-- [ ] T-R03G0207-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add
+  -07 lessons (tasks T-R03G0107-027, -028: per-part VoiceOver elements and close-up stills were needed). — Verified 2026-12-03: git diff efbdacf5b..HEAD -- Packages empty (R03-G02-06 record efbdacf5b; converge-27, converge-26, script-tests-2 exit 0); Helix -07 lessons re-read
+- [X] T-R03G0207-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add
   `.product(name: "VisualCoreExperience", package: visualCore)` to `RippleClockworkScene`, its test target and
   `RippleClockworkCoreTests` if the tests need it; add `resources: [.copy("Fixtures")]` to `RippleClockworkCoreTests`.
-  Expected: `swift build --build-tests` on the host (`--name host-build`).
+  Expected: `swift build --build-tests` on the host (`--name host-build`). — Verified 2026-12-03: run-check host-build exit=0 (Scene, SceneTests, Experience, ExperienceTests + VisualCoreExperience; CoreTests Fixtures resource)
 
 ## Phase 2: Foundational (shared VisualCore)
 

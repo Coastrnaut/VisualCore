@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "swift",
+    "build",
+    "--build-tests",
+    "--package-path",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+  "elapsed_seconds": 4.424,
+  "exit_code": 0,
+  "finished": "2026-12-03T20:38:39+00:00",
+  "gate": "R03-G02-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-07.host-build.log",
+  "log_sha256": "63789dd2c41fcac72e0fab75fb562ea0f39e8f3d5d68ba49f3e2bae1fbde4062",
+  "name": "host-build",
+  "started": "2026-12-03T20:38:34+00:00",
+  "timed_out": false
+}

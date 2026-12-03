@@ -40,7 +40,9 @@ let package = Package(
                     dependencies: ["RippleClockworkCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "RippleClockwork/CoreTests"),
+                    path: "RippleClockwork/CoreTests",
+                    // R03-G02-07: the progress fixtures (research D10).
+                    resources: [.copy("Fixtures")]),
         // R03-G02-04: world-space meshes of a level at a control setting, tick and tier (pure, host-testable).
         .target(name: "RippleClockworkScene",
                 dependencies: ["RippleClockworkCore",
@@ -50,7 +52,9 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G02-07: the shared guide comfort and the shell's AccessibilityChoice.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "RippleClockwork/Scene"),
         .testTarget(name: "RippleClockworkSceneTests",
                     dependencies: ["RippleClockworkScene", "RippleClockworkCore",
@@ -59,7 +63,8 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "RippleClockwork/SceneTests",
                     // R03-G02-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -77,7 +82,9 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
-                               .product(name: "VisualCoreEffectsGraph", package: visualCore)],
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               // R03-G02-07: HUDScale and the shared guide comfort for the guide views.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "RippleClockwork/Experience"),
         .testTarget(name: "RippleClockworkExperienceTests",
                     dependencies: ["RippleClockworkExperience", "RippleClockworkScene", "RippleClockworkCore",
@@ -90,7 +97,8 @@ let package = Package(
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
-                                   .product(name: "VisualCoreEffectsGraph", package: visualCore)],
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "RippleClockwork/ExperienceTests"),
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
         .target(name: "HarmonicHelixCore",
