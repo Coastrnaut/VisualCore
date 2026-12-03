@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixLitStillTests",
+  "elapsed_seconds": 17.085,
+  "exit_code": 0,
+  "finished": "2026-12-03T07:27:09+00:00",
+  "gate": "R03-G01-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-05.stills-27.log",
+  "log_sha256": "3b32e0bec53f7ae6b5491f540fd49bd9f0d7973991a8f415bc29c20b4d9d7232",
+  "name": "stills-27",
+  "started": "2026-12-03T07:26:52+00:00",
+  "timed_out": false
+}

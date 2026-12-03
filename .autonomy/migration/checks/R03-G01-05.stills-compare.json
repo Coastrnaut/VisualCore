@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py"
+  ],
+  "command": "python3 scripts/compare_stills.py",
+  "elapsed_seconds": 0.175,
+  "exit_code": 0,
+  "finished": "2026-12-03T07:27:47+00:00",
+  "gate": "R03-G01-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-05.stills-compare.log",
+  "log_sha256": "343ee580d049635e7ff58ee50fcec866e512238569dd5fb8e13b35539b7cada2",
+  "name": "stills-compare",
+  "started": "2026-12-03T07:27:47+00:00",
+  "timed_out": false
+}

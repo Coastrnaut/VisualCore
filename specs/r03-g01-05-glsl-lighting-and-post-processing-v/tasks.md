@@ -148,7 +148,7 @@
 
 ## Phase 7: US5 — Real hero stills (P2)
 
-- [ ] T-R03G0105-017 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS`, the lit still test writes
+- [X] T-R03G0105-017 [US5] (agent D, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS`, the lit still test writes — Verified 2026-12-03: stills-27, stills-26 exit 0; 5 PNGs per runtime in docs/apps/harmonic-helix/stills-lit/ios27|ios26; stills-compare (scripts/compare_stills.py) exit 0, byte-identical, max 0/255; order and hue asserted in the same test
   `hh-0X1.png` for the 5 levels (tier 0, witness setting, tick 0, 256 × 256 px) and prints `PROBE lit-still <id>
   sha256=<hex>`. The lead writes the stills to `docs/apps/harmonic-helix/stills-lit/ios27/` and `.../ios26/`, then
   compares the two runtimes' PNGs: every pixel may differ by at most 2/255 (a short Python check, logged as a
