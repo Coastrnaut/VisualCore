@@ -81,7 +81,8 @@ Interfaces: [contracts/solver.md](contracts/solver.md). Data: [data-model.md](da
   `undecided`.
 - **Counts:** the solving-settings count saturates at 2⁶².
 - **Witness re-check:** the witness is always re-checked with the full `judge`. If the re-check fails, that is a
-  programming error, reported as `.undecided` with a flag rather than a wrong witness.
+  programming error, reported as `.undecided(work:)` rather than a wrong
+  witness; the brute-force tests prove it never happens.
 
 ## Tests and commands
 

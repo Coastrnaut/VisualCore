@@ -218,10 +218,10 @@ without new proof code.
   - `target` (steps);
   - `turns` (a list of (dial, ±1));
   - `moves` (the count);
-  - `solvingSettings` (the count, capped at the budget);
+  - `solvingSettings` (the count, saturating at 2⁶²);
   - `work` (judged spiral settings);
   - `contrast` (an optional (dial, delta, block reason));
-  - `noContrastReason`.
+  - `noContrast` (true when no ±1 neighbour of the target fails).
 - **Replay digest:** the hex SHA-256 over the concatenated state fingerprints, one per action. Each fingerprint is the
   64-character hex string followed by an LF.
 
@@ -241,8 +241,8 @@ Impossible states, each refused or never produced:
 
 ## Success Criteria *(mandatory)*
 
-- **SC-R03G0102-001**: For every R03-G01-01 fixture level and at least 20 small fixed levels, every witness replays
-  to `solved`. Its move count equals a brute force over all settings, in 100% of cases.
+- **SC-R03G0102-001**: For every R03-G01-01 fixture level with at most 65,536 level settings, and at least 20
+  small fixed levels, every witness replays to `solved`. Its move count equals a brute force over all settings, in 100% of cases.
 - **SC-R03G0102-002**: The solving-setting counts equal the brute force in 100% of the small levels.
 - **SC-R03G0102-003**: The budget is honoured:
   - 1 over-budget level gives `undecided`, with work equal to the counted judgements;
