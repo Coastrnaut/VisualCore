@@ -112,7 +112,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 
 ## Phase 5: Audit, regression, documentation and close
 
-- [ ] T-R03F08-012 (lead) Write `docs/architecture/controls-audit-round3.md`. It covers:
+- [X] T-R03F08-012 (lead) Write `docs/architecture/controls-audit-round3.md`. It covers: — Verified 2026-12-02: docs/architecture/controls-audit-round3.md (4 control kinds, reused and new pieces, evidence per suite, 10 PROBE lines, refusals, package lines, device items)
   - the 4 control kinds, and the reused and new pieces;
   - the camera limits;
   - the element model;
@@ -123,10 +123,10 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 - [X] T-R03F08-013 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api`. — Verified 2026-12-02: baseline +82 declarations, 0 removed, 0 undocumented; R03-F08.public-api and documented-api exit=0
 - [X] T-R03F08-014 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests. — Verified 2026-12-02: R03-F08.rendering-27 and rendering-26 exit=0 (full VisualCoreRendering package, both runtimes)
 - [X] T-R03F08-015 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F08.host-full exit=0
-- [ ] T-R03F08-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03F08-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-02: R03-F08.reference-1 and reference-2 exit=0
 - [ ] T-R03F08-017 Render first, then run the script tests on their own: `render_autocreator.py`, then `--name
   script-tests`.
-- [ ] T-R03F08-018 Docs: write the `docs/catalog/shared-feature-map.json` F08 note, then render it. Update
+- [X] T-R03F08-018 Docs: write the `docs/catalog/shared-feature-map.json` F08 note, then render it. Update — Verified 2026-12-02: shared-feature-map F08 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F08.docs exit=0
   `docs/automatedtesting.md` and the README. Evidence: `--name docs -- python3 scripts/validate_autocreator.py`.
 - [ ] T-R03F08-019 {device} After ImplementationLock-100: check the gesture feel of the bounded camera on D1–D3, and
   VoiceOver speech and navigation of a Round 3 scene. Run the system accessibility audits (`VC_RUN_AUDITS=1`) in the

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs).
+Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility).
 
 ## 1. What is tested, and where
 
@@ -223,6 +223,17 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   exit 1, `script-tests-r2` exit 0 after rendering).
 - **Private test types leak into internal members.** A `private struct` used as a property type of an internal test
   struct fails to compile ("must be declared fileprivate"); keep shared test fixtures internal.
+
+### Touch, camera and accessibility adapters (R03-F08, 2026-12-02)
+
+- **One `--only-testing` flag, several ids.** `scripts/xcodebuild_package.py` takes `--only-testing A/B C/D`
+  (`nargs="+"`); repeating the flag keeps only the last value, so `clue-27` silently ran only ShaderBundleTests.
+  Check the executed test count of a scoped run.
+- **No mutating calls inside `#expect`.** The macro evaluates its argument as an immutable value; hoist the call
+  (`let stepped = dial.increment(); #expect(stepped)`).
+- **Accessibility elements are read back on the simulators.** `SceneAccessibilityTests` records the handler's
+  `(id, action)` calls for increment, decrement, activate and custom actions instead of relying on VoiceOver speech,
+  which waits for devices.
 
 ### CI checkouts are shallow (2026-12-02)
 

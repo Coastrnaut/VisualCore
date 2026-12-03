@@ -411,7 +411,7 @@
     "AccessibilityPreferences"
    ],
    "home": "VisualCoreScenes, VisualCoreUI",
-   "note": "Touch, camera and accessibility adapters on top of R02-F22 and R02-F26."
+   "note": "Touch, camera and accessibility adapters on top of R02-F22 and R02-F26. As built by R03-F08: VisualCoreScenes gained BoundedOrbit and CameraGestureMap (limits, authored view, reset, gesture deltas, Reduce Motion), SceneControls with SceneElement and DialControl (pick to action, a VoiceOver element model with projected frames, undoable discrete dials); VisualCoreUI gained SceneAccessibility (UIAccessibilityElements); vc/clue3d.glsl with SurfaceClue puts the existing clues on 3D surfaces; HUDScale in VisualCoreExperience (docs/architecture/controls-audit-round3.md)."
   },
   "F09": {
    "disposition": "superseded",
