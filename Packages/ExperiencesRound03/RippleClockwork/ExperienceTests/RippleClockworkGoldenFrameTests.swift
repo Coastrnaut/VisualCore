@@ -64,16 +64,16 @@ import VisualCoreTestSupport
         ("fragment-matte", .matte), ("fragment-sheet", .sheet), ("fragment-path", .path),
         ("fragment-node", .node), ("fragment-ring", .ring), ("fragment-particle", .particle),
     ]
-    /// The pinned SHA-256 of each game shader source (UTF-8 bytes, includes resolved); "RECORD" until the lead fills
-    /// them from the iOS 27.2 run (T-R03G0209-015).
+    /// The pinned SHA-256 of each game shader source (UTF-8 bytes, includes resolved), pinned 2026-12-03 from the
+    /// iOS 27.2 run (T-R03G0209-015).
     static let pinnedShaderDigests: [String: String] = [
-        "vertex": "RECORD",
-        "fragment-matte": "RECORD",
-        "fragment-sheet": "RECORD",
-        "fragment-path": "RECORD",
-        "fragment-node": "RECORD",
-        "fragment-ring": "RECORD",
-        "fragment-particle": "RECORD",
+        "vertex": "080ab5b44eab97d2e8e771d8f6d9a31e740c3300b71814fc5864151a25baf327",
+        "fragment-matte": "b29e216f79e836d0dcc9900f9d858d5f47bca069601eb1027740550ae0aa2bb3",
+        "fragment-sheet": "97dcb2d901df8ed4dec817a3b3c6cb3460e97212f489af2992214541cd97db19",
+        "fragment-path": "a7660e3ea02b469b6a375b927e52a006ade6418eab44b44df8b33141c0cfec21",
+        "fragment-node": "ac4b75bd54444519348c7d58477ec3e3f71748babe61160257e0566d0e9005da",
+        "fragment-ring": "9b71a2132c1a708543a79241c58821ef249ea29a7196adb819c9606337e2eb91",
+        "fragment-particle": "9ddb34b11f4a0395071e968fb8b68b6a0381e2a0eeca8fcaa75bd2dfe6a064d0",
     ]
 
     // MARK: - Helpers

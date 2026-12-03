@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Gear 1, phase dial 1, diamonds: phase step 2 of 16",
+      "core" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
+      "frame" : "9611def7411c213b8561b4c634be721d236541092ed4e32f43a74c52d740246f",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Drag around a gear to turn its dial; the wave point follows. | Gear 1, phase dial 1, diamonds: phase step 2 of 16",
+      "core" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
+      "frame" : "9611def7411c213b8561b4c634be721d236541092ed4e32f43a74c52d740246f",
+      "name" : "tutorial-1"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Gear 1, phase dial 1, diamonds: phase step 2 of 16",
+      "core" : "c6bfc586d4c4813728b20453211a0d19fa93de0abd8966eb26455f4e8d4295cd",
+      "frame" : "9611def7411c213b8561b4c634be721d236541092ed4e32f43a74c52d740246f",
+      "name" : "stale-tick"
+    },
+    {
+      "accessibility" : "status: Bring the wave point into the node, then press Check. | Gear 1, phase dial 1, diamonds: phase step 4 of 16",
+      "core" : "3676bef36befb9a030fbfd5764eab0f3bdd505cc1c8eb2ddca51062b1856a9e5",
+      "frame" : "8d6019422d6435cdba053ce820f598a341f87c67a43e173f6a79de6577326658",
+      "name" : "touch-turn"
+    },
+    {
+      "accessibility" : "status: Bring the wave point into the node, then press Check. | Gear 1, phase dial 1, diamonds: phase step 5 of 16",
+      "core" : "6712d50512c138cf7c585ba937a95f578df0e18f233471f0ca12f70542cc79fa",
+      "frame" : "add063532dac31e12c0f03b1676abeb2c3b3d132ca6cdb3150bd7a6bc7c02066",
+      "name" : "voiceover-set"
+    },
+    {
+      "accessibility" : "status: The wave point misses node 1 at tick 96. | Gear 1, phase dial 1, diamonds: phase step 5 of 16",
+      "core" : "0bca3f2826d3b5522dd45ad5e60273abf1cdc4cf8f1ed95ab302f8f7d65936fe",
+      "frame" : "add063532dac31e12c0f03b1676abeb2c3b3d132ca6cdb3150bd7a6bc7c02066",
+      "name" : "blocked-commit"
+    },
+    {
+      "accessibility" : "status: Bring the wave point into the node, then press Check. | Gear 1, phase dial 1, diamonds: phase step 5 of 16",
+      "core" : "6712d50512c138cf7c585ba937a95f578df0e18f233471f0ca12f70542cc79fa",
+      "frame" : "add063532dac31e12c0f03b1676abeb2c3b3d132ca6cdb3150bd7a6bc7c02066",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: The wave point holds in every node, in order: solved. | Gear 1, phase dial 1, diamonds: phase step 6 of 16",
+      "core" : "bbeefb73525109fae932278d6414f71f4b76ca9e1ca727fdf52f49a193e452c5",
+      "frame" : "eae56c251c5fe1d50ca416f48e9b051ad15bd6546a0303dad5b1fbb1456d18fa",
+      "name" : "solving-commit"
+    },
+    {
+      "accessibility" : "status: The wave point holds in every node, in order: solved. | Gear 1, phase dial 1, diamonds: phase step 6 of 16",
+      "core" : "bbeefb73525109fae932278d6414f71f4b76ca9e1ca727fdf52f49a193e452c5",
+      "frame" : "eae56c251c5fe1d50ca416f48e9b051ad15bd6546a0303dad5b1fbb1456d18fa",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: The wave point holds in every node, in order: solved. | Gear 1, phase dial 1, diamonds: phase step 6 of 16",
+      "core" : "bbeefb73525109fae932278d6414f71f4b76ca9e1ca727fdf52f49a193e452c5",
+      "frame" : "911b93ff846ed693d4c6f8c558ac796f46a2343ef3968500b8ff217bdca3a2b6",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 5 | Gear 1, phase dial 1, diamonds: phase step 6 of 16",
+      "core" : "bbeefb73525109fae932278d6414f71f4b76ca9e1ca727fdf52f49a193e452c5",
+      "frame" : "5e424ea78e7b387585ea65cb63899124f0a89cac06a8a5e1ac16dd997de5f1e7",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: The wave point holds in every node, in order: solved. | Gear 1, phase dial 1, diamonds: phase step 6 of 16",
+      "core" : "bbeefb73525109fae932278d6414f71f4b76ca9e1ca727fdf52f49a193e452c5",
+      "frame" : "911b93ff846ed693d4c6f8c558ac796f46a2343ef3968500b8ff217bdca3a2b6",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }
