@@ -41,25 +41,25 @@
 
 ## Phase 2: Foundational (blocks US1 and US2)
 
-- [ ] T-R03G0110-002 [P] Agent A drafts `Scene/HarmonicHelixSchemaExample.swift`:
+- [X] T-R03G0110-002 [P] Agent A drafts `Scene/HarmonicHelixSchemaExample.swift`:
   `HarmonicHelixExperienceCore.schemaOneExample() -> ExperienceSnapshot?`, version 1, the fresh opening's payload in
   the shape `HelixSave.migrateOneToTwo` accepts; unit assertion: it restores through `migrations` to a core whose
-  digest equals a fresh preparation's (FR-R03G0110-003; research R4).
-- [ ] T-R03G0110-003 [P] Agent A drafts `Scene/HarmonicHelixScenarios.swift` per contracts/api.md: `manifest(for:)`
+  digest equals a fresh preparation's (FR-R03G0110-003; research R4). — Verified 2026-12-03: 2026-12-03 host-scenarios exit 0 (9 tests, 141 scenarios replayed twice; manifest 473 KB)
+- [X] T-R03G0110-003 [P] Agent A drafts `Scene/HarmonicHelixScenarios.swift` per contracts/api.md: `manifest(for:)`
   with `controls` = the core's 12, `kind` "game", `round` 3, seed "0", and in order the 9 standard scenarios,
   `full-playthrough` (wins hh-001 … hh-003 by their certified witnesses and `play.commit`, `level.open` between),
   `hero` (hh-001 won; probes `level` "hh-001", `solved` "true"), `acceptance-01` … `acceptance-80` (row r on level
   (r − 1) mod 5 + 1, the archived row's condition, title with the archived level and seed) and `fault-01` …
   `fault-50` (the case's logic invariant), both by the analog tables of research R3a; every digest derived by
-  playing the entries on a core (FR-R03G0110-005).
-- [ ] T-R03G0110-004 [P] Agent B drafts `SceneTests/HarmonicHelixScenarioTests.swift` (written first, fails without
+  playing the entries on a core (FR-R03G0110-005). — Verified 2026-12-03: 2026-12-03 host-scenarios exit 0 (9 tests, 141 scenarios replayed twice; manifest 473 KB)
+- [X] T-R03G0110-004 [P] Agent B drafts `SceneTests/HarmonicHelixScenarioTests.swift` (written first, fails without
   T-003): 141 scenarios with unique names, counts 80 and 50, every entry's control declared, every scenario replayed
   twice to its expected digests and outcome, manifest < 4 MiB (`ScenarioManifest.maxBytes`), the committed file equal
   to a regeneration and rewritten only when `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example test of T-002
-  (SC-R03G0110-002).
-- [ ] T-R03G0110-005 Lead installs T-002 … T-004, generates `scenario-manifest.json` with
+  (SC-R03G0110-002). — Verified 2026-12-03: 2026-12-03 host-scenarios exit 0 (9 tests, 141 scenarios replayed twice; manifest 473 KB)
+- [X] T-R03G0110-005 Lead installs T-002 … T-004, generates `scenario-manifest.json` with
   `UPDATE_SCENARIO_MANIFEST=1`, then runs `swift test --package-path Packages/ExperiencesRound03 --filter
-  "HarmonicHelixScenario|HarmonicHelixSchemaExample"` without the switch; run-check `host-scenarios`.
+  "HarmonicHelixScenario|HarmonicHelixSchemaExample"` without the switch; run-check `host-scenarios`. — Verified 2026-12-03: 2026-12-03 host-scenarios exit 0 (9 tests, 141 scenarios replayed twice; manifest 473 KB)
 
 ## Phase 3: User Story 1 — Harmonic Helix opens inside the one app (P1) 🎯 MVP
 
