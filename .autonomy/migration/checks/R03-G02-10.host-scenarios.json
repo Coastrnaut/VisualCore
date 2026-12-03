@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockworkScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter RippleClockworkScenario",
+  "elapsed_seconds": 19.749,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:32:30+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.host-scenarios.log",
+  "log_sha256": "83c7578ba1fd97f44503d667576f02505f7548aa983bbd2f053c1f3961d2935e",
+  "name": "host-scenarios",
+  "started": "2026-12-03T23:32:11+00:00",
+  "timed_out": false
+}

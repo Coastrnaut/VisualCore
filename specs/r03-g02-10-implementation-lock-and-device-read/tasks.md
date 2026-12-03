@@ -86,10 +86,10 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Ripple Clockwork to a
 rendered first frame and solves rc-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0210-007 [P] [US1] Agent E drafts `RippleClockworkSchemaExample.swift`:
+- [X] T-R03G0210-007 [P] [US1] Agent E drafts `RippleClockworkSchemaExample.swift`:
   `RippleClockworkExperienceCore.schemaOneMigrationExample() -> MigrationExample?`, version 1, the fresh opening's
   R03-G02-07 progress payload in the shape `RippleClockworkSave.migrateOneToTwo` accepts; it restores through
-  `migrations` to a core whose digest equals a fresh preparation's (FR-R03G0210-003; research R4).
+  `migrations` to a core whose digest equals a fresh preparation's (FR-R03G0210-003; research R4). — Verified 2026-12-03: RippleClockworkScenarioTests 9/9 (141 scenarios replayed twice, committed manifest equal to a regeneration, schema-1 example restores to the fresh digest), check host-scenarios exit=0
 - [ ] T-R03G0210-008 [P] [US1] Agent H drafts `RippleClockworkPresenterTests.swift` (simulator, written first):
   prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-right`
   "dark"; panel controls turn a dial and shift a selector (digest changes as the core's); the summary names level 1
@@ -141,16 +141,16 @@ rendered first frame and solves rc-001; without the entitlement it is refused; w
 **Independent test**: `verify_experiences.py --only r03-g02.ripple-clockwork --dry-run` plans the scenarios with no
 content shortfall.
 
-- [ ] T-R03G0210-017 [P] [US2] Agent F drafts `RippleClockworkScenarioTests.swift` (first): 141 scenarios with unique
+- [X] T-R03G0210-017 [P] [US2] Agent F drafts `RippleClockworkScenarioTests.swift` (first): 141 scenarios with unique
   names in order, counts 80 and 50, titles from `RippleClockworkScenarios.plan`, every entry's control declared,
   every scenario replayed twice to its expected digests and outcome, `completion` and `full-playthrough`
   `level-solved`, `rejection` all refused, manifest < 4 MiB, the committed file equal to a regeneration and rewritten
-  only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example test of T-007 (SC-R03G0210-002).
-- [ ] T-R03G0210-018 [P] [US2] Agent E drafts `RippleClockworkScenarios.swift` per contracts/api.md and research
+  only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example test of T-007 (SC-R03G0210-002). — Verified 2026-12-03: RippleClockworkScenarioTests 9/9 (141 scenarios replayed twice, committed manifest equal to a regeneration, schema-1 example restores to the fresh digest), check host-scenarios exit=0
+- [X] T-R03G0210-018 [P] [US2] Agent E drafts `RippleClockworkScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G02, "rc", the 80 archived seeds), `RippleClockworkFrameProbes`, the 9 standard scenarios,
   `full-playthrough` (rc-001 … rc-003 by their certified witnesses and `play.commit`, `level.open` between), `hero`
   (rc-001 won; the probes), `acceptance-01` … `acceptance-80` and `fault-01` … `fault-50` by the analog tables, all
-  through `ScenarioScript<RippleClockworkExperienceCore>` (FR-R03G0210-005).
+  through `ScenarioScript<RippleClockworkExperienceCore>` (FR-R03G0210-005). — Verified 2026-12-03: RippleClockworkScenarioTests 9/9 (141 scenarios replayed twice, committed manifest equal to a regeneration, schema-1 example restores to the fresh digest), check host-scenarios exit=0
 - [ ] T-R03G0210-019 [US2] Lead installs T-017 and T-018, generates `RippleClockwork/scenario-manifest.json` with
   `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch (`host-scenarios`), then the runner's dry run and content
   audit for the id (`runner-plan`, `content-audit`) (US2; SC-R03G0210-002).
