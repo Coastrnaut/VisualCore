@@ -160,17 +160,17 @@
     `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`.
 
   While it is "RECORD", the test fails. The lead pins it after two agreeing host runs (`--name host-interaction-pin`). — Verified 2026-12-03: host-interaction-pin exit 0; digest 8e33f2c0…7ead pinned after two agreeing runs
-- [ ] T-R03G0106-017 [P] [US4] (agent C) `Experience/HarmonicHelixInputView.swift` per the contract:
+- [X] T-R03G0106-017 [P] [US4] (agent C) `Experience/HarmonicHelixInputView.swift` per the contract:
   - touches become `PointerEvent`s (points, `UITouch.timestamp`, ids per touch);
   - `keyCommands` come from the table;
   - accessibility elements come from `SceneAccessibility.elements(for:in:showsResetView:handler:)`, with the reset
     view shown when `orbit.isMoved`;
-  - `handler` receives each output.
-- [ ] T-R03G0106-018 [P] [US1] (agent C) Highlight:
+  - `handler` receives each output. — Verified 2026-12-03: interaction-27 and interaction-26 exit 0 (PROBE input-view keys=11, element per dial, reset view after a camera drag; pointer, key and accessibility parity with the pure controller)
+- [X] T-R03G0106-018 [P] [US1] (agent C) Highlight:
   - `u_highlight` in `HarmonicHelixShaders` (it multiplies the spiral emission, research D7 amendment 1; the default
     uniform is 1.0);
-  - `HarmonicHelixLitDrawing.setHighlight(spiral:factor:)`, uniform only, with no rebuild.
-- [ ] T-R03G0106-019 [US4] (agent D) `ExperienceTests/HarmonicHelixInputTests.swift`:
+  - `HarmonicHelixLitDrawing.setHighlight(spiral:factor:)`, uniform only, with no rebuild. — Verified 2026-12-03: interaction-27 and interaction-26 exit 0 (highlight parity 0/255 at 1.3, emission factor per research D7 amendment 1; R03-G01-05 lit tests unchanged)
+- [X] T-R03G0106-019 [US4] (agent D) `ExperienceTests/HarmonicHelixInputTests.swift`:
   - **Input view:** create it with a fixture level and assert:
     - 11 key commands with the table's inputs and modifiers;
     - one accessibility element per dial, plus reset view after a camera drag; frames from the shared projection of
@@ -187,10 +187,10 @@
     - each printed `PROBE input-still <id>-<kind> sha256=<hex>`.
     The PNGs are written under `VC_WRITE_STILLS`.
 
-  Run as `--name interaction-27` and `--name interaction-26`.
-- [ ] T-R03G0106-020 [US1] (lead) Write the stills to `docs/apps/harmonic-helix/stills-input/ios27/` and `.../ios26/`
+  Run as `--name interaction-27` and `--name interaction-26`. — Verified 2026-12-03: interaction-27 and interaction-26 exit 0 (18 experience tests; luminance rise 0.108 … 0.121, hue within 3.7° of the role; 6 input stills with SHA-256 PROBEs)
+- [X] T-R03G0106-020 [US1] (lead) Write the stills to `docs/apps/harmonic-helix/stills-input/ios27/` and `.../ios26/`
   and generalize `scripts/compare_stills.py` to take two folders (default: the lit stills). Then compare (≤ 2/255) as
-  `--name stills-compare`.
+  `--name stills-compare`. — Verified 2026-12-03: stills-compare exit 0: 6 input stills, ios27 and ios26 byte-identical (0/255); compare_stills.py --dir
 - [ ] T-R03G0106-021 [device] After ImplementationLock-100, on D1–D3:
   - touch latency;
   - drag feel at 24 pt per step;

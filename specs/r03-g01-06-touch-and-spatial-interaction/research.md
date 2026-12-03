@@ -152,3 +152,14 @@ No shared piece needed a change at planning. At implement, the arbiter showed a 
   - expected actions and final fingerprint.
   The replay digest of R03-G01-02 is computed from the applied action list and pinned per transcript. Synthetic
   timestamps only.
+
+## Observation at implement (2026-12-03)
+
+The interaction-27 and interaction-26 runs ran in parallel. Both wrote every still of the experience tests into
+`stills-input/<runtime>`, the R03-G01-05 lit stills included. The five lit by-products of the iOS 27.2 run differed
+in bytes from the stored `stills-lit/ios27`; the iOS 26.5 ones were identical. The by-products were deleted before
+their pixels were measured, so the size of the difference is unknown. Two sequential reruns on iOS 27.2 (the lit
+still suite alone, then the whole experience test target) reproduced all five stored lit stills at 0/255 and the
+input stills `hh-001-select` and `hh-061-preview` byte for byte. Measure stills from a run whose by-products are
+kept, and investigate any repeat before trusting a single parallel run.
+

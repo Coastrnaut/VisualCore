@@ -84,7 +84,18 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   `--only-testing` names a suite inside a test target as `Target/Suite` (`HarmonicHelixSceneTests/HarmonicHelixLookTests`);
   a bare suite name is exit 70. `ShaderMeshRenderer` expands with an empty shader library, so a fragment that includes
   `vc/…` is expanded against `ShaderBundle.visualCoreIncludes` first, or the build fails with `unknownInclude`.
-  `scripts/compare_stills.py` compares two runtimes' PNGs pixel by pixel.
+  `scripts/compare_stills.py` compares two runtimes' PNGs pixel by pixel (`--dir <folder>` for any `ios27`/`ios26`
+  pair, default the lit stills).
+- **Pointer transcripts are fixtures, not replays** (R03-G01-06). Harmonic Helix's touch tests keep the gesture intent
+  in `SceneTests/Fixtures/interaction-transcripts.json`: level, spiral sample, travel in points, finish. They
+  compute screen points by projecting spiral samples through the authored camera, so no coordinate is stored and
+  nothing is random. A harness applies every returned action to the rules and reports refusals back. The SHA-256 over
+  "<name> <fingerprint> <replay digest>" lines is pinned (`PROBE interaction-digest`). Depth picking is checked against
+  an independent brute force (capsules per tube segment, Möller–Trumbore on ring and volume triangles) on an 8 × 8
+  lattice (`PROBE picking <level> 64/64`). Input parity: the 12 touch intents are replayed as keyboard and
+  accessibility commands, and they must give equal action lists and move counts. A drag test with four moves caught
+  the shared arbiter dropping every `changed` after the first (fixed under ADR-0012). Use at least three moves after
+  `began` in any continuous-gesture test.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
