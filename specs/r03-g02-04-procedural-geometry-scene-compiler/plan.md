@@ -40,6 +40,7 @@ depth pass and the still encoder are the shared ones (research §0).
   asserted); the 800-scene sweep inside the 30 s class limit (estimate below).
 - **Constraints:** "Wave mathematics" budgets of tiers 0 … 3; no GPU, time or randomness in the compiler; one writer
   per file.
+- **Detail rows:** `ClockDetail.sphereSegments` serves node spheres, volume capsules and the marker alike.
 - **Scale:** 512 path points, at most 8 gears, 12 nodes, 16 volumes and 1 marker: at most 38 parts and draw calls
   (≤ 48). Largest tier-0 scene about 42 k vertices (research D2).
 - **XcodeGen:** no app target links the experience before X-R03-G02, so `project.yml` is unchanged.

@@ -93,8 +93,8 @@ Independent test: every mesh of the 800 scenes and the edge-case levels validate
     and a maximum-lift gear, and the largest shape (8 gears, 12 nodes, 16 volumes);
   - `farTicksStayValid`: tick 10,000 gives the same digest as tick 10,000 mod 512 for the first level of each band;
   - `degeneratePathBecomesSphere`: an internal test of the path builder with fewer than 3 distinct points gives a
-    closed sphere part with `degenerate == true` (unreachable for valid levels only if the cycle never collapses;
-    the builder is tested directly).
+    closed sphere part with `degenerate == true` (reachable only for a tiny gear chain whose cycle rounds to fewer
+    than 3 points, so the builder is tested directly).
 - [ ] T-R03G0204-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
   `.mesh(part:reason:)` on a problem; when the path has fewer than 3 distinct points build the path part as a closed
   sphere of the marker radius at point 0 with `degenerate = true` (spec US3 AC2).
