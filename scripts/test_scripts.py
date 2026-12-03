@@ -5705,7 +5705,9 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
               "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests "
               "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests "
               "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixStillTests")
+              "HarmonicHelixExperienceTests/HarmonicHelixStillTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixFaultTests")
 
     @classmethod
     def setUpClass(cls):
@@ -5749,9 +5751,12 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
             f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
             "# memory",
             f"$ env TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+            "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests "
+            "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests/twelveOpenCloseCyclesStayWithinTwoMiB()",
             "# stills",
             "$ python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden",
+            "# package",
+            "$ python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
         ])
         self.assertNotIn("HarmonicHelixMemoryTests", self.SUITES, "the memory suite runs only in its own part")
 
@@ -5762,7 +5767,7 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
         code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
         code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
         self.assertNotIn("xcodebuild_package.py", out)
         code, out, calls = self.run_main("--only", "host")
         self.assertEqual(code, 0)
@@ -5779,9 +5784,9 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 7)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills"):
+        self.assertEqual(len(calls), 8)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
             self.assertIn(f"harmonic-helix-regression {part}: PASS", out)
         self.assertTrue(out.rstrip().endswith("harmonic-helix-regression: PASS"))
 
@@ -5791,7 +5796,8 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
             "✘ Test pinnedDigestMatches() failed\n",
             "Test Case '-[HarmonicHelixExperienceTests.HarmonicHelixGoldenFrameTests testFrames]' failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertEqual(len(calls), 7, "sim27 stops at its failing golden run; sim26, memory, stills and package "
+                                         "still run")
         self.assertIn("harmonic-helix-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
         self.assertIn("harmonic-helix-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
         self.assertIn("harmonic-helix-regression sim26: PASS", out)
@@ -9594,6 +9600,213 @@ class StarlightSurveyorsDeviceRowsCheckTests(unittest.TestCase):
         steps = {s.name: s.argv for s in relcheck.steps("X")}
         self.assertEqual(steps["device-rows-r02-g25"][1:],
                          ["scripts/check_device_rows.py", "--experience", "r02-g25.starlight-surveyors"])
+
+
+class HarmonicHelixDeviceRowsCheckTests(unittest.TestCase):
+    """Feature R03-G01-10 (T-R03G0110-018, T-R03G0110-019, FR-R03G0110-009, FR-R03G0110-010, SC-R03G0110-005): the
+    device-row check finds the open [device] tasks of the round-three spec directories specs/r03-g01-0[1-9]-*, accepts
+    Harmonic Helix's real definition (HH-D1 ... HH-D8, 11 device scenarios) and names each defect of a temporary copy;
+    the release check runs it as `device-rows-r03-g01`. Reuses the fixture helpers of DeviceRowsCheckTests
+    (feature 310)."""
+
+    GAME = "r03-g01.harmonic-helix"
+    DEFINITION = "docs/apps/harmonic-helix/device-rows.json"
+    MANIFEST = "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json"
+    SPECS = "specs/r03-g01-0[1-9]-*/tasks.md"
+    CODE = "R03-G01"
+    DEVICE_TASKS = ["T-R03G0104-016", "T-R03G0105-018", "T-R03G0106-021", "T-R03G0107-021", "T-R03G0108-019",
+                    "T-R03G0109-021"]
+    SCENARIOS = ["launch-first-frame", "input-response", "completion", "rejection", "save-restore", "reset",
+                 "suspend-resume", "teardown-reentry", "cancel-prepare", "full-playthrough", "hero"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("check_device_rows")
+
+    setUp = DeviceRowsCheckTests.setUp
+    tearDown = DeviceRowsCheckTests.tearDown
+    run_main = DeviceRowsCheckTests.run_main
+    edit = DeviceRowsCheckTests.edit
+    assert_fails = DeviceRowsCheckTests.assert_fails
+
+    def drop_covered(self, task):
+        def drop(d):
+            for row in d["rows"]:
+                if task in row["covers"]:
+                    row["covers"].remove(task)
+        self.edit(self.DEFINITION, drop)
+
+    def test_real_repository_passes(self):
+        code, out = self.run_main(ROOT_DIR)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), "device-rows r03-g01.harmonic-helix: PASS (8 rows, 11 scenarios)")
+
+    def test_minimal_copy_passes(self):
+        code, out = self.run_main(self.root)
+        self.assertEqual(code, 0, out)
+
+    def test_round_three_device_tasks_discovered(self):
+        self.assertEqual(self.tool.open_device_tasks(ROOT_DIR, self.CODE, "harmonic-helix"), self.DEVICE_TASKS)
+
+    def test_definition_shape(self):
+        data = json.loads((ROOT_DIR / self.DEFINITION).read_text(encoding="utf-8"))
+        self.assertEqual([r["id"] for r in data["rows"]], [f"HH-D{n}" for n in range(1, 9)])
+        self.assertEqual(data["scenarios"], self.SCENARIOS)
+        self.assertEqual([r["id"] for r in data["rows"] if r["devices"] == ["D3"]], ["HH-D3"])
+        self.assertEqual([r["id"] for r in data["rows"] if not r["gating"]], ["HH-D5"])
+        self.assertEqual({r["status"] for r in data["rows"]}, {"pending device campaign"})
+
+    def test_uncovered_task_fails(self):
+        original = (self.root / self.DEFINITION).read_text(encoding="utf-8")
+        for task in self.DEVICE_TASKS:
+            with self.subTest(task=task):
+                (self.root / self.DEFINITION).write_text(original, encoding="utf-8")
+                self.drop_covered(task)
+                self.assert_fails(f"{task} not covered by any row")
+
+    def test_missing_row_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][0].pop("procedure"))
+        self.assert_fails("HH-D1: missing field procedure")
+
+    def test_a_device_claim_in_the_folder_fails(self):
+        # T-R03G0110-020, SC-R03G0110-008: a Markdown file of docs/apps/harmonic-helix/ stating a device result.
+        campaign = self.root / "docs/apps/harmonic-helix/device-campaign.md"
+        campaign.parent.mkdir(parents=True, exist_ok=True)
+        campaign.write_text("# Campaign\n\nHH-D1 passed on D1.\n", encoding="utf-8")
+        self.assert_fails("device claim before the campaign: docs/apps/harmonic-helix/device-campaign.md:3")
+
+    def test_scenario_removed_from_manifest_fails(self):
+        self.edit(self.MANIFEST, lambda d: d.update(scenarios=[s for s in d["scenarios"] if s["name"] != "hero"]))
+        self.assert_fails("scenario hero not in the manifest")
+
+    def test_unknown_scenario_in_definition_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["scenarios"].append("no-such-scenario"))
+        self.assert_fails("scenario no-such-scenario not in the manifest")
+
+    def test_scenarios_removed_from_definition_fails(self):
+        self.edit(self.DEFINITION, lambda d: d.update(scenarios=[]))
+        self.assert_fails("scenarios missing or empty")
+
+    def test_result_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][1].update(result="60 fps"))
+        self.assert_fails("HH-D2: result field result before the device campaign")
+
+    def test_other_status_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][2].update(status="done"))
+        self.assert_fails("HH-D3: status 'done' is not 'pending device campaign'")
+
+    def test_release_check_runs_the_check(self):
+        steps = {s.name: s.argv for s in relcheck.steps("X")}
+        self.assertEqual(steps["device-rows-r03-g01"][1:],
+                         ["scripts/check_device_rows.py", "--experience", "r03-g01.harmonic-helix"])
+
+
+class PackageManifestCheckTests(unittest.TestCase):
+    """The package manifest of Harmonic Helix (feature R03-G01-10, T-R03G0110-016, FR-R03G0110-007, 008): the real
+    tree passes against its recorded manifest; on a minimal temporary git tree recorded with --write a changed byte,
+    a deleted file, a new file and an edited shader pin each fail by name."""
+
+    GAME = "r03-g01.harmonic-helix"
+    PACKAGE = "Packages/ExperiencesRound03/HarmonicHelix"
+    OUTPUT = "docs/apps/harmonic-helix/package-manifest.json"
+    PINS = "ExperienceTests/HarmonicHelixGoldenFrameTests.swift"
+    DIGEST = "ab" * 32
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("check_package_manifest")
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        pins = "".join(f'        "{name}": "{str(i) * 64}",\n' for i, name in
+                       enumerate(("vertex", "fragment-spiral", "fragment-ring", "fragment-matte"), start=1))
+        files = {
+            "Core/Resources/HarmonicHelixCurriculum.json": json.dumps({"digest": self.DIGEST, "entries": []}),
+            "Core/HelixLevel.swift": "struct HelixLevel {}\n",
+            "CoreTests/HelixLevelTests.swift": "// tests\n",
+            "Scene/HelixScene.swift": "struct HelixScene {}\n",
+            "SceneTests/HelixSceneTests.swift": "// tests\n",
+            "Experience/HelixExperience.swift": "struct HelixExperience {}\n",
+            self.PINS: ("struct GoldenFrameTests {\n"
+                        "    static let pinnedShaderDigests: [String: String] = [\n" + pins + "    ]\n}\n"),
+            "scenario-manifest.json": json.dumps({"experience": self.GAME, "scenarios": []}),
+        }
+        for rel, text in files.items():
+            self.put(f"{self.PACKAGE}/{rel}", text)
+        self.put(f"{self.PACKAGE}/Package.swift", "// outside the six targets, not listed\n")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        code, out = self.run_main("--write")
+        self.assertEqual(code, 0, out)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def put(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def run_main(self, *extra, root=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(["--experience", self.GAME, "--root", str(root or self.root), *extra])
+        return code, out.getvalue()
+
+    def assert_fails(self, line):
+        code, out = self.run_main()
+        self.assertEqual(code, 1, out)
+        self.assertTrue(all(l.startswith("FAIL: ") for l in out.splitlines()), out)
+        self.assertIn(line, out.splitlines(), out)
+
+    def test_real_repository_passes(self):
+        code, out = self.run_main(root=ROOT_DIR)
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out.strip(), r"^PASS: package manifest r03-g01\.harmonic-helix: \d+ files, "
+                                      r"curriculum [0-9a-f]{12}, 4 shader pins$")
+
+    def test_recorded_minimal_tree_passes(self):
+        code, out = self.run_main()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), f"PASS: package manifest {self.GAME}: 8 files, curriculum {self.DIGEST[:12]}, "
+                                      "4 shader pins")
+        text = (self.root / self.OUTPUT).read_text(encoding="utf-8")
+        self.assertTrue(text.endswith("}\n") and '\n  "files": [' in text)
+        paths = [f["path"] for f in json.loads(text)["files"]]
+        self.assertEqual(paths, sorted(paths))
+        self.assertNotIn(f"{self.PACKAGE}/Package.swift", paths)
+
+    def test_changed_byte_fails(self):
+        self.put(f"{self.PACKAGE}/Scene/HelixScene.swift", "struct HelixScene { }\n")
+        self.assert_fails(f"FAIL: changed {self.PACKAGE}/Scene/HelixScene.swift")
+
+    def test_deleted_file_fails(self):
+        (self.root / self.PACKAGE / "CoreTests/HelixLevelTests.swift").unlink()
+        self.assert_fails(f"FAIL: missing {self.PACKAGE}/CoreTests/HelixLevelTests.swift")
+
+    def test_new_file_fails(self):
+        self.put(f"{self.PACKAGE}/Experience/HelixExtra.swift", "struct HelixExtra {}\n")
+        self.assert_fails(f"FAIL: unlisted {self.PACKAGE}/Experience/HelixExtra.swift")
+
+    def test_shader_pin_mismatch_fails(self):
+        path = self.root / self.PACKAGE / self.PINS
+        path.write_text(path.read_text(encoding="utf-8").replace("2" * 64, "f" * 64), encoding="utf-8")
+        self.assert_fails("FAIL: shader pin fragment-spiral changed: stored 222222222222, now ffffffffffff")
+
+    def test_curriculum_digest_change_fails(self):
+        self.put(f"{self.PACKAGE}/Core/Resources/HarmonicHelixCurriculum.json",
+                 json.dumps({"digest": "cd" * 32, "entries": []}))
+        self.assert_fails(f"FAIL: curriculum digest changed: stored {self.DIGEST[:12]}, now {'cd' * 6}")
+
+    def test_missing_stored_manifest_fails(self):
+        (self.root / self.OUTPUT).unlink()
+        self.assert_fails(f"FAIL: stored manifest {self.OUTPUT} not found (record it with --write)")
+
+    def test_unpinned_shader_is_refused(self):
+        path = self.root / self.PACKAGE / self.PINS
+        path.write_text(path.read_text(encoding="utf-8").replace("1" * 64, "RECORD"), encoding="utf-8")
+        self.assert_fails("FAIL: shader pin vertex is RECORD (not yet pinned)")
 
 
 if __name__ == "__main__":

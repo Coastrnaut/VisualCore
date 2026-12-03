@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g01.harmonic-helix"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g01.harmonic-helix",
+  "elapsed_seconds": 0.033,
+  "exit_code": 0,
+  "finished": "2026-12-03T11:02:11+00:00",
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-10.device-rows.log",
+  "log_sha256": "323e98d4dd4de8b24f2ffc1198db6d40e31b6daf6be8c5e6ef7282f435f46621",
+  "name": "device-rows",
+  "started": "2026-12-03T11:02:11+00:00",
+  "timed_out": false
+}

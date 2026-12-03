@@ -1,0 +1,238 @@
+{
+  "devices": [
+    {
+      "ledger": "DEV1-R03-G01",
+      "name": "D1"
+    },
+    {
+      "ledger": "DEV2-R03-G01",
+      "name": "D2"
+    },
+    {
+      "ledger": "DEV3-R03-G01",
+      "name": "D3"
+    }
+  ],
+  "experience": "r03-g01.harmonic-helix",
+  "rows": [
+    {
+      "covers": [
+        "launch",
+        "first-frame"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D1",
+      "measurements": [
+        "launch",
+        "first-frame",
+        "premium-lock"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "No purchase is made in this row: the entitlement comes from the testing argument, and buying is owner-only."
+      ],
+      "pass": "No shader program is compiled after the experience became interactive (the four pinned GLSL ES 3.00 programs compile during preparation); stage times recorded for 200 samples per device and tier (docs/performance/budgets.md, proposal). Without the entitlement the session is refused with notEntitled, nothing is prepared or drawn and the shared paywall is shown instead of the game; no purchase is made (recorded observation).",
+      "procedure": "Open Harmonic Helix from the catalog with the testing arguments (-vcCandidates -uitestEntitlement premium -openExperience r03-g01.harmonic-helix), 200 times per device across the four tiers level-0 … level-3; the campaign records preparation, shader set-up and first present as stage times. Then open it once without the entitlement argument and observe the premium lock.",
+      "status": "pending device campaign",
+      "title": "Launch, first frame and the premium lock"
+    },
+    {
+      "covers": [
+        "frame-pacing",
+        "T-R03G0104-016",
+        "T-R03G0105-018",
+        "T-R03G0109-021"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D2",
+      "measurements": [
+        "frame-pacing",
+        "frame-time-per-tier",
+        "memory-per-tier",
+        "look-on-screen"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "60 frames per second with automatic tiers (30 frames per second is acceptable at tier 3, level-3) and at least 95% of refreshes on time, 200 samples per device; frame time and memory footprint recorded per pinned tier; the lit frame's cost per tier is the presented-frame interval (time on the graphics processor is not observable on this rendering path, docs/performance/budgets.md); the colour roles are the same on every tier and tier 3 shows no glow and no iridescence (recorded observation).",
+      "procedure": "Run the hero and full-playthrough scenarios and a band-5 level (levels 81 … 100) pinned to tiers level-0, level-1, level-2 and level-3 in turn, then with automatic tiers (the quality governor); the campaign records each frame's interval and the memory footprint per tier while spirals turn, rings light and the solve celebration plays, and the owner looks at the lit picture on the device screen.",
+      "status": "pending device campaign",
+      "title": "Frame time and memory per tier"
+    },
+    {
+      "covers": [
+        "memory",
+        "thermal",
+        "stress",
+        "T-R03G0105-018",
+        "T-R03G0109-021"
+      ],
+      "devices": [
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D3",
+      "measurements": [
+        "memory",
+        "thermal",
+        "stress"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner keeps D3 unplugged for the stress session and tells the campaign the starting battery level."
+      ],
+      "pass": "Memory flat within the declared resource budget over the session (the growth rule of feature 192); the tier steps down under serious thermal state and never moves more than one tier per 30 frames; thermal state and every tier change recorded.",
+      "procedure": "On D3 only (OD-08: 30 minutes on D3 for a round-three game), run the 30-minute stress session at the tier the quality governor chooses: levels opened from the list, spirals dragged and dials stepped, plays committed to solves and failures, refusals provoked, undo, redo and restart, hints shown at all three levels, the camera orbited, pinched and reset, kept solutions watched, the app sent to the background and resumed; the campaign samples memory footprint, thermal state and the quality tier.",
+      "status": "pending device campaign",
+      "title": "Memory, thermal state and the 30-minute stress session (D3 only)"
+    },
+    {
+      "covers": [
+        "T-R03G0106-021"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D4",
+      "measurements": [
+        "touch-to-frame",
+        "drag-feel",
+        "hardware-keyboard"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner drags, pinches, taps and double-taps and connects a hardware keyboard to each device; the campaign does not synthesise touches or key presses on hardware."
+      ],
+      "pass": "Touch-to-frame latency recorded for 200 samples per device (median under 80 ms and 95th percentile under 150 ms, docs/performance/budgets.md, proposal); a drag on a spiral previews round(travel / 24 points) steps, clamped to ±(steps − 1), and sends exactly one turn on release when the pending turn is not zero, nothing otherwise; a drag elsewhere orbits the camera at π/600 rad per point and a pinch or double tap changes only the view, never the play; a refused action shows its cue and announcement and leaves the play unchanged; the keyboard gives the same actions and move counts as touch for the same intent; the drag at 24 points per step feels immediate to the owner (recorded observation).",
+      "procedure": "Drag a spiral along its braid to preview a pending turn and release to apply it; drag a spiral and return to the start before release; drag from empty space to orbit the camera, pinch to change the distance and double-tap empty space to reset the view; tap a spiral to select its dial and empty space to clear the selection; provoke one refused turn. Then with a hardware keyboard: Tab and Shift-Tab, → and ←, Return, Escape, ⌘Z, ⇧⌘Z, ⌘R, Space and 0.",
+      "status": "pending device campaign",
+      "title": "Touch and spatial interaction"
+    },
+    {
+      "covers": [
+        "T-R03G0107-021",
+        "T-R03G0106-021"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": false,
+      "id": "HH-D5",
+      "measurements": [
+        "voiceover-observation",
+        "tutorial-observation",
+        "dynamic-type-layout"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns VoiceOver and the text size on and off in Settings and performs the walk-through."
+      ],
+      "pass": "The four instructions (\"Drag the glowing spiral along the braid to turn its dial.\", \"Thread the ring, then press Check.\", \"A spiral threads its rings in order, from the bottom up.\", \"Undo, Redo and Restart are free; only turns use moves.\") are shown and spoken once each, in order; every dial element reads its label (colour role name, number and clue shape) and its value (\"step s of n\", with \"pending ±k\" while a turn is pending), and \"Every spiral threads its rings: solved.\" is spoken on each solve; at the largest text size the level list's 5 bands of 20 levels show number, state and unaided mark unclipped and legible; recorded observation, non-gating (P-08).",
+      "procedure": "From a reset progress with VoiceOver on, play the tutorial on levels 1 and 2, turning each dial with its adjustable element (increment, decrement, activate) and the custom actions Undo, Redo, Restart and Check, and acknowledge the last instruction; then, at the largest accessibility text size, open the level list and scroll through its five bands.",
+      "status": "pending device campaign",
+      "title": "Tutorial, VoiceOver and Dynamic Type (manual, non-gating)"
+    },
+    {
+      "covers": [
+        "T-R03G0108-019"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D6",
+      "measurements": [
+        "progress-kept",
+        "offline-completion"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner ends the app from the app switcher and turns airplane mode on and off."
+      ],
+      "pass": "After each reopen level 2 is open at the same dial steps, moves and history, level 1 is solved and its kept solution is offered; with airplane mode on every level 1 … 100 opens and is solved, and no network, store, account or permission prompt appears; recorded observation.",
+      "procedure": "Solve level 1, open level 2 and make two accepted turns without checking, send the app to the background, end it from the app switcher and reopen Harmonic Helix. Then turn airplane mode on (Wi-Fi and cellular off), end and reopen the app again, and let the campaign open and solve levels 1 … 100 in order with their bundled certified witnesses through the core's controls.",
+      "status": "pending device campaign",
+      "title": "Progress across a real termination and offline play"
+    },
+    {
+      "covers": [
+        "T-R03G0108-019"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D7",
+      "measurements": [
+        "scenarios",
+        "journeys",
+        "watch"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue."
+      ],
+      "pass": "Every scenario of the device set reaches the digests of the scenario manifest; levels 1, 2 and 3 read \"Every spiral threads its rings: solved.\" and show as solved in the level list with level 4 open; Watch steps the kept solution of level 1 to \"Step n of n\" ending solved, and Stop returns to the play that was left with the progress and kept solutions unchanged; recorded observation.",
+      "procedure": "Run the device scenario set by id; then, with -vcResetData -vcSkipWelcome -vcCandidates -uitestEntitlement premium -openExperience r03-g01.harmonic-helix, dismiss the tutorial and solve levels 1, 2 and 3 with the panel's dial steppers and Commit, reading the status after each; end and reopen the app, choose Watch on level 1, Step to its last step and Stop.",
+      "status": "pending device campaign",
+      "title": "Full playthrough of levels 1–3 and watching a kept solution"
+    },
+    {
+      "covers": [
+        "T-R03G0107-021"
+      ],
+      "devices": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "gating": true,
+      "id": "HH-D8",
+      "measurements": [
+        "reduce-flashing-observation",
+        "reduce-motion-observation",
+        "clues-observation"
+      ],
+      "owner_steps": [
+        "Owner-only: the device in hand, unlocked, trusted and charged, and the signing and installing of the automation build; D3 stays on iPadOS 26.5 and is never updated. A step not done is recorded as BLOCKED_OWNER_ACTION with its exact steps, and the other rows continue.",
+        "The owner turns Reduce Motion, Reduce Flashing and Differentiate Without Color on and off in Settings."
+      ],
+      "pass": "With Reduce Flashing on the solve celebration ramps the glow from 1.0 to 1.25 over 1.0 s and holds it, with no flash (the shared limiter of 0.3 mean-luminance change per second never clips it), and the move counter turns bold outlined for 1 s instead of pulsing; with Reduce Motion on no spiral shakes (the refusal is still shown and announced), the camera cuts instead of gliding and the rule spin still advances per tick, drawn as steps; with Differentiate Without Color on each spiral and its rings carry their own distinct clue; recorded observation.",
+      "procedure": "With Reduce Flashing on, solve a level and provoke a refusal whose cue is flashBudget; with Reduce Motion on, provoke a refusal whose cue is shakeDial, reset the view, open a level and play a spinning level; with Differentiate Without Color on, open levels with one, two and three spirals; then turn each setting off and repeat.",
+      "status": "pending device campaign",
+      "title": "Reduce Motion, Reduce Flashing and Differentiate Without Color"
+    }
+  ],
+  "scenarios": [
+    "launch-first-frame",
+    "input-response",
+    "completion",
+    "rejection",
+    "save-restore",
+    "reset",
+    "suspend-resume",
+    "teardown-reentry",
+    "cancel-prepare",
+    "full-playthrough",
+    "hero"
+  ],
+  "schema": 1
+}

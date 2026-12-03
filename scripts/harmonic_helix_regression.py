@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Harmonic Helix regression, one local command (feature R03-G01-09, task T-R03G0109-016, User Story 5, research D8):
-runs the host, iOS 27.2, iOS 26.5, memory and stills parts of the Harmonic Helix regression and prints one summary
-line per part.
+runs the host, iOS 27.2, iOS 26.5, memory, stills and package parts of the Harmonic Helix regression and prints one
+summary line per part (the package part: R03-G01-10, T-R03G0110-017).
 
-  python3 scripts/harmonic_helix_regression.py                    # host, sim27, sim26, memory, stills
+  python3 scripts/harmonic_helix_regression.py                    # host, sim27, sim26, memory, stills, package
   python3 scripts/harmonic_helix_regression.py --only host        # one part (or several: --only host stills)
-  python3 scripts/harmonic_helix_regression.py --skip-simulator   # host and stills only
+  python3 scripts/harmonic_helix_regression.py --skip-simulator   # host, stills and package only
   python3 scripts/harmonic_helix_regression.py --dry-run          # print the planned commands, run nothing
 
 Parts, in run order:
@@ -17,11 +17,13 @@ Parts, in run order:
   other still suites read the same variable and would write their stills into that folder too). The second runs
   HarmonicHelixCoreTests, HarmonicHelixSceneTests and every other HarmonicHelixExperienceTests suite except the memory
   suite (the package runner has no skip option, so the suites are listed). The part passes only when both runs pass.
-- memory: HarmonicHelixExperienceTests/HarmonicHelixMemoryTests alone on `sim-27.2` with
+- memory: HarmonicHelixExperienceTests/HarmonicHelixMemoryTests and the presenter's cycle test alone on `sim-27.2` with
   `TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1` (the footprint bound applies only in a process of its own);
   xcodebuild passes TEST_RUNNER_-prefixed variables to the test process without the prefix.
 - stills: `scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden` (every channel within 2/255);
   NOT RUN when `ios27` or `ios26` is missing there.
+- package: `scripts/check_package_manifest.py --experience r03-g01.harmonic-helix` (sha256 of every tracked file
+  of the six target folders and the scenario manifest, the curriculum digest and the four shader pins).
 
 Every simulator run is stopped after 540 s (`--max-seconds`, below the ten-minute limit of one foreground command)
 and reported as FAIL naming the test it was on; inside that, the package runner bounds every test with xcodebuild's
@@ -51,7 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "Packages/ExperiencesRound03"
 SCHEME = "ExperiencesRound03-Package"
 HOST_FILTER = "HarmonicHelix"
-PARTS = ("host", "sim27", "sim26", "memory", "stills")
+PARTS = ("host", "sim27", "sim26", "memory", "stills", "package")
 SIMULATOR_PARTS = ("sim27", "sim26", "memory")
 RUNTIMES = {"sim27": ("sim-27.2", "ios27"), "sim26": ("sim-26.5", "ios26")}
 MEMORY_DESTINATION = "sim-27.2"
@@ -68,8 +70,13 @@ SUITE_TESTS = (
     "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
     "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
     "HarmonicHelixExperienceTests/HarmonicHelixStillTests",
+    # R03-G01-10: the presenter of the one app and the simulator side of the fault cases.
+    "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
 )
-MEMORY_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",)
+MEMORY_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+                # R03-G01-10 SC-003: the presenter's 12 open/close cycles, bounded only in the isolated process.
+                "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests/twelveOpenCloseCyclesStayWithinTwoMiB()")
 MEMORY_ISOLATION = "TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1"
 TIMED_OUT = 124
 
@@ -99,6 +106,8 @@ def commands(root: Path = ROOT) -> list[tuple[str, list[list[str]]]]:
                              package_test(destination, SUITE_TESTS)]))
     parts.append(("memory", [package_test(MEMORY_DESTINATION, MEMORY_TESTS, [MEMORY_ISOLATION])]))
     parts.append(("stills", [["python3", "scripts/compare_stills.py", "--dir", STILLS]]))
+    parts.append(("package", [["python3", "scripts/check_package_manifest.py", "--experience",
+                               "r03-g01.harmonic-helix"]]))
     return parts
 
 

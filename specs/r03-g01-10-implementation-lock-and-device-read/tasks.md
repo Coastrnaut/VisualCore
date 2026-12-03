@@ -109,39 +109,39 @@ rendered first frame and solves hh-001; without the entitlement it is refused; w
 **Independent test**: `verify_experiences.py --only r03-g01.harmonic-helix --dry-run` plans 141 scenarios with no
 content shortfall.
 
-- [ ] T-R03G0110-015 [US2] Lead runs the runner's dry run and its content audit for the id; run-check `runner-plan`
-  (US2 scenario 3; SC-R03G0110-002).
+- [X] T-R03G0110-015 [US2] Lead runs the runner's dry run and its content audit for the id; run-check `runner-plan`
+  (US2 scenario 3; SC-R03G0110-002). — Verified 2026-12-03: runner-plan exit 0 (9 standard scenarios on iOS 27.x); content-audit exit 0 (51 registered; Harmonic Helix 80 acceptance, 50 fault, 100 levels)
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0110-016 [P] [US3] Agent E drafts `scripts/check_package_manifest.py` per contracts/api.md (schema 1,
+- [X] T-R03G0110-016 [P] [US3] Agent E drafts `scripts/check_package_manifest.py` per contracts/api.md (schema 1,
   `git ls-files` of the six target directories plus `scenario-manifest.json`, sha256, curriculum digest and four
   shader pins read from sources, `--write`, `--root`) and the handover test class `PackageManifestCheckTests`
-  (passes the real tree; planted changed, missing, unlisted and a pin mismatch fail by name) (FR-R03G0110-007, 008).
-- [ ] T-R03G0110-017 [US3] Lead installs T-016, writes `docs/apps/harmonic-helix/package-manifest.json` with
+  (passes the real tree; planted changed, missing, unlisted and a pin mismatch fail by name) (FR-R03G0110-007, 008). — Verified 2026-12-03: package-manifest exit 0 (PackageManifestCheckTests pass: changed, missing, unlisted, pin edit named)
+- [X] T-R03G0110-017 [US3] Lead installs T-016, writes `docs/apps/harmonic-helix/package-manifest.json` with
   `--write`, adds the release-check step `package-manifest-r03-g01` and the regression part `package`, inserts the
-  test class in `scripts/test_scripts.py`; run-check `package-manifest` (SC-R03G0110-004).
+  test class in `scripts/test_scripts.py`; run-check `package-manifest` (SC-R03G0110-004). — Verified 2026-12-03: package-manifest exit 0 (77 files, curriculum de1d4917ebed, 4 shader pins); release-steps exit 0
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g01.harmonic-helix` passes with 8 rows; planted defects
 fail by name.
 
-- [ ] T-R03G0110-018 [P] [US4] Agent F drafts the round-three task discovery in `scripts/check_device_rows.py` (rules
+- [X] T-R03G0110-018 [P] [US4] Agent F drafts the round-three task discovery in `scripts/check_device_rows.py` (rules
   unchanged), `docs/apps/harmonic-helix/device-rows.json` (HH-D1 … HH-D8 of research R6, devices
   DEV1/2/3-R03-G01, 11 device scenarios, status "pending device campaign", the 30-minute stress on D3 only),
-  `device-campaign.md` and the handover class `HarmonicHelixDeviceRowsCheckTests` (FR-R03G0110-009, 010).
-- [ ] T-R03G0110-019 [US4] Lead installs T-018, adds release-check step `device-rows-r03-g01`, inserts the test class;
+  `device-campaign.md` and the handover class `HarmonicHelixDeviceRowsCheckTests` (FR-R03G0110-009, 010). — Verified 2026-12-03: device-rows exit 0 (HarmonicHelixDeviceRowsCheckTests 13 pass; 6 round-three [device] tasks found)
+- [X] T-R03G0110-019 [US4] Lead installs T-018, adds release-check step `device-rows-r03-g01`, inserts the test class;
   reviews that plan and definition agree on ids, titles, devices and gating; run-check `device-rows`
-  (SC-R03G0110-005).
+  (SC-R03G0110-005). — Verified 2026-12-03: device-rows and release-steps exit 0 (8 rows, 11 scenarios)
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0110-020 [US5] Lead confirms the ledger leaves DEV1/2/3-R03-G01 pending and that no file under
+- [X] T-R03G0110-020 [US5] Lead confirms the ledger leaves DEV1/2/3-R03-G01 pending and that no file under
   `docs/apps/harmonic-helix/` or the README states a device result (`grep` for result fields); run-check
-  `no-device-claims`, the pattern `"result"|measured|passed on (D1|D2|D3|device)` (SC-R03G0110-008).
+  `no-device-claims`, the pattern `"result"|measured|passed on (D1|D2|D3|device)` (SC-R03G0110-008). — Verified 2026-12-03: no-device-claims exit 0 (DEV1/2/3-R03-G01 pending; round-three claim scan of docs/apps/harmonic-helix finds none)
 - [ ] T-R03G0110-021 [device] After ImplementationLock-100: run HH-D1 … HH-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G01, DEV2-R03-G01, DEV3-R03-G01.

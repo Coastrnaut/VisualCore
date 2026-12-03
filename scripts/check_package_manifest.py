@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Package manifest of one experience (feature R03-G01-10, task T-R03G0110-016; FR-R03G0110-007, FR-R03G0110-008;
+research R5, data-model "Package manifest", specs/r03-g01-10-implementation-lock-and-device-read/contracts/api.md).
+
+  python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix            (check)
+  python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --write    (record)
+  python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --root <fixture root>
+
+Inputs, found from the experience id through the constant table EXPERIENCES:
+
+  package     Packages/ExperiencesRound03/HarmonicHelix, its six target folders Core, CoreTests, Scene, SceneTests,
+              Experience, ExperienceTests (the files git knows there: tracked, plus untracked files that are not
+              ignored, so that a new source file is reported before it is committed) and scenario-manifest.json
+  curriculum  the top-level "digest" of Core/Resources/HarmonicHelixCurriculum.json (64 lowercase hex)
+  pins        the four entries vertex, fragment-spiral, fragment-ring, fragment-matte of
+              `pinnedShaderDigests` in ExperienceTests/HarmonicHelixGoldenFrameTests.swift (64 lowercase hex each;
+              "RECORD" is refused)
+  output      docs/apps/harmonic-helix/package-manifest.json
+
+Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
+  {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
+   "shader_pins": {name: digest}}; paths are relative to the repository root, sha256 of the file bytes.
+
+Check (default): the stored manifest is compared with the recomputed one. Exit 1 with one line per problem:
+  FAIL: changed <path>        listed, present, bytes differ
+  FAIL: missing <path>        listed, gone
+  FAIL: unlisted <path>       present, not listed
+  FAIL: curriculum digest changed: stored <12 hex>, now <12 hex>
+  FAIL: shader pin <name> changed|missing|unlisted …
+  FAIL: <reason>              unreadable or malformed stored manifest, unknown experience, unreadable input
+Exit 0: "PASS: package manifest <id>: <n> files, curriculum <12 hex>, 4 shader pins".
+Write (--write): records the recomputed manifest and prints "WROTE: package manifest <id>: <path> (<n> files)".
+
+Pure functions for tests: compute(root, experience) -> dict (ValueError naming the problem), compare(stored,
+computed) -> list[str] (the problems without the "FAIL: " prefix, [] when equal), render(manifest) -> str.
+Never contacts a device. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+SCHEMA = 1
+TARGETS = ("Core", "CoreTests", "Scene", "SceneTests", "Experience", "ExperienceTests")
+SHADER_NAMES = ("vertex", "fragment-spiral", "fragment-ring", "fragment-matte")
+EXPERIENCES = {
+    "r03-g01.harmonic-helix": {
+        "package": "Packages/ExperiencesRound03/HarmonicHelix",
+        "scenario_manifest": "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/HarmonicHelix/Core/Resources/HarmonicHelixCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/"
+                         "HarmonicHelixGoldenFrameTests.swift",
+        "shader_table": "pinnedShaderDigests",
+        "output": "docs/apps/harmonic-helix/package-manifest.json",
+    },
+}
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+# The pin table: `static let pinnedShaderDigests: [String: String] = [` … the first line that is only `]`.
+PIN_TABLE = r"\b{name}\s*:\s*\[\s*String\s*:\s*String\s*\]\s*=\s*\[(?P<body>.*?)^\s*\]"
+# One pin entry inside the table: `"vertex": "f64c…",` (a value of 64 hex or the word RECORD, or anything else that
+# is then refused by name).
+PIN_ENTRY = re.compile(r'^\s*"(?P<name>[A-Za-z0-9-]+)"\s*:\s*"(?P<value>[^"]*)"\s*,?\s*$', re.MULTILINE)
+
+
+def sha256_file(path: Path) -> str:
+    """The SHA-256 hex digest of the bytes of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def package_files(root: Path, package: str) -> list[str]:
+    """The repository-relative paths git knows under the six target folders of `package` (tracked plus untracked
+    and not ignored), present on disk, sorted; ValueError when git fails."""
+    targets = [f"{package}/{target}" for target in TARGETS]
+    done = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *targets],
+                          cwd=root, capture_output=True, check=False)
+    if done.returncode != 0:
+        raise ValueError(f"git ls-files failed in {root.name}: {done.stderr.decode(errors='replace').strip()}")
+    paths = {p for p in done.stdout.decode("utf-8").split("\0") if p}
+    return sorted(p for p in paths if (root / p).is_file())
+
+
+def curriculum_digest(root: Path, rel: str) -> str:
+    """The top-level `digest` of the curriculum resource; ValueError when unreadable or not 64 lowercase hex."""
+    try:
+        data = json.loads((root / rel).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"curriculum {rel} unreadable: {error.__class__.__name__}") from None
+    digest = data.get("digest") if isinstance(data, dict) else None
+    if not isinstance(digest, str) or not HEX64.match(digest):
+        raise ValueError(f"curriculum {rel}: digest is not 64 lowercase hex")
+    return digest
+
+
+def parse_shader_pins(text: str, table: str = "pinnedShaderDigests") -> dict[str, str]:
+    """The pins of the Swift dictionary literal `table` in `text`: exactly SHADER_NAMES, each 64 lowercase hex;
+    ValueError naming the first problem (no table, a missing or extra name, a RECORD or malformed value)."""
+    match = re.search(PIN_TABLE.format(name=re.escape(table)), text, re.DOTALL | re.MULTILINE)
+    if not match:
+        raise ValueError(f"shader pin table {table} not found")
+    pins: dict[str, str] = {}
+    for entry in PIN_ENTRY.finditer(match.group("body")):
+        name, value = entry.group("name"), entry.group("value")
+        if name in pins:
+            raise ValueError(f"shader pin {name} repeated")
+        if value == "RECORD":
+            raise ValueError(f"shader pin {name} is RECORD (not yet pinned)")
+        if not HEX64.match(value):
+            raise ValueError(f"shader pin {name} is not 64 lowercase hex")
+        pins[name] = value
+    for name in SHADER_NAMES:
+        if name not in pins:
+            raise ValueError(f"shader pin {name} not found in {table}")
+    extra = sorted(set(pins) - set(SHADER_NAMES))
+    if extra:
+        raise ValueError(f"shader pin {extra[0]} not expected in {table}")
+    return {name: pins[name] for name in sorted(pins)}
+
+
+def compute(root: Path, experience: str) -> dict:
+    """The manifest of `experience` recomputed from the tree at `root`; ValueError naming the problem (unknown
+    experience, no scenario manifest, unreadable curriculum or pin table)."""
+    spec = EXPERIENCES.get(experience)
+    if spec is None:
+        raise ValueError(f"unknown experience {experience} (known: {', '.join(sorted(EXPERIENCES))})")
+    scenario = spec["scenario_manifest"]
+    if not (root / scenario).is_file():
+        raise ValueError(f"scenario manifest {scenario} not found")
+    paths = sorted(set(package_files(root, spec["package"])) | {scenario})
+    try:
+        pin_text = (root / spec["shader_source"]).read_text(encoding="utf-8")
+    except OSError as error:
+        raise ValueError(f"shader pin source {spec['shader_source']} unreadable: {error.__class__.__name__}") from None
+    return {
+        "curriculum_digest": curriculum_digest(root, spec["curriculum"]),
+        "experience": experience,
+        "files": [{"path": p, "sha256": sha256_file(root / p)} for p in paths],
+        "schema": SCHEMA,
+        "shader_pins": parse_shader_pins(pin_text, spec["shader_table"]),
+    }
+
+
+def render(manifest: dict) -> str:
+    """The manifest text: sorted keys, 2-space indent, one LF at the end."""
+    return json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def _short(value: object) -> str:
+    return value[:12] if isinstance(value, str) else repr(value)
+
+
+def stored_shape(stored: object) -> list[str]:
+    """The structural problems of a stored manifest, [] when it has the schema-1 shape."""
+    if not isinstance(stored, dict):
+        return ["stored manifest is not a JSON object"]
+    problems: list[str] = []
+    expected = {"curriculum_digest", "experience", "files", "schema", "shader_pins"}
+    for key in sorted(expected - set(stored)):
+        problems.append(f"stored manifest lacks {key}")
+    for key in sorted(set(stored) - expected):
+        problems.append(f"stored manifest has unknown key {key}")
+    if "schema" in stored and stored["schema"] != SCHEMA:
+        problems.append(f"stored manifest schema {stored['schema']!r} is not {SCHEMA}")
+    files = stored.get("files")
+    if "files" in stored:
+        if not isinstance(files, list) or not all(
+                isinstance(f, dict) and set(f) == {"path", "sha256"} and isinstance(f["path"], str)
+                and isinstance(f["sha256"], str) for f in files):
+            problems.append("stored manifest files are not [{path, sha256}]")
+        else:
+            paths = [f["path"] for f in files]
+            if paths != sorted(paths):
+                problems.append("stored manifest files are not sorted by path")
+            if len(set(paths)) != len(paths):
+                problems.append("stored manifest files repeat a path")
+    if "shader_pins" in stored and not (isinstance(stored["shader_pins"], dict)
+                                        and all(isinstance(v, str) for v in stored["shader_pins"].values())):
+        problems.append("stored manifest shader_pins is not {name: digest}")
+    return problems
+
+
+def compare(stored: object, computed: dict) -> list[str]:
+    """The differences of a stored manifest from the recomputed one, without the "FAIL: " prefix: shape problems
+    first, then `changed|missing|unlisted <path>` by path, the curriculum digest and the shader pins by name."""
+    problems = stored_shape(stored)
+    if problems:
+        return problems
+    if stored["experience"] != computed["experience"]:
+        problems.append(f"experience {stored['experience']!r} is not {computed['experience']}")
+    old = {f["path"]: f["sha256"] for f in stored["files"]}
+    new = {f["path"]: f["sha256"] for f in computed["files"]}
+    for path in sorted(set(old) | set(new)):
+        if path not in new:
+            problems.append(f"missing {path}")
+        elif path not in old:
+            problems.append(f"unlisted {path}")
+        elif old[path] != new[path]:
+            problems.append(f"changed {path}")
+    if stored["curriculum_digest"] != computed["curriculum_digest"]:
+        problems.append(f"curriculum digest changed: stored {_short(stored['curriculum_digest'])}, "
+                        f"now {_short(computed['curriculum_digest'])}")
+    old_pins, new_pins = stored["shader_pins"], computed["shader_pins"]
+    for name in sorted(set(old_pins) | set(new_pins)):
+        if name not in new_pins:
+            problems.append(f"shader pin {name} missing")
+        elif name not in old_pins:
+            problems.append(f"shader pin {name} unlisted")
+        elif old_pins[name] != new_pins[name]:
+            problems.append(f"shader pin {name} changed: stored {_short(old_pins[name])}, "
+                            f"now {_short(new_pins[name])}")
+    return problems
+
+
+def write(manifest: dict, path: Path) -> None:
+    """Writes the manifest whole or not at all (temporary file, then os.replace)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(render(manifest), encoding="utf-8", newline="\n")
+    os.replace(temporary, path)
+
+
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--experience", required=True, help="experience id, e.g. r03-g01.harmonic-helix")
+    ap.add_argument("--write", action="store_true", help="record the recomputed manifest instead of checking")
+    ap.add_argument("--root", type=Path, default=None, help="repository root (default: this repository)")
+    args = ap.parse_args(argv)
+    base = (args.root or root).resolve()
+    try:
+        computed = compute(base, args.experience)
+    except ValueError as error:
+        print(f"FAIL: {error}")
+        return 1
+    output = base / EXPERIENCES[args.experience]["output"]
+    if args.write:
+        write(computed, output)
+        print(f"WROTE: package manifest {args.experience}: {output.relative_to(base).as_posix()} "
+              f"({len(computed['files'])} files)")
+        return 0
+    rel = output.relative_to(base).as_posix()
+    try:
+        stored = json.loads(output.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"FAIL: stored manifest {rel} not found (record it with --write)")
+        return 1
+    except (OSError, ValueError) as error:
+        print(f"FAIL: stored manifest {rel} unreadable: {error.__class__.__name__}")
+        return 1
+    problems = compare(stored, computed)
+    if problems:
+        for problem in problems:
+            print(f"FAIL: {problem}")
+        return 1
+    print(f"PASS: package manifest {args.experience}: {len(computed['files'])} files, "
+          f"curriculum {computed['curriculum_digest'][:12]}, {len(computed['shader_pins'])} shader pins")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

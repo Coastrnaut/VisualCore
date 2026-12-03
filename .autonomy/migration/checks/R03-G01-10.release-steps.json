@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "package-manifest-r03-g01",
+    "device-rows-r03-g01"
+  ],
+  "command": "python3 scripts/release_check.py --only package-manifest-r03-g01 device-rows-r03-g01",
+  "elapsed_seconds": 0.107,
+  "exit_code": 0,
+  "finished": "2026-12-03T11:02:14+00:00",
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-10.release-steps.log",
+  "log_sha256": "927ec1d7a921d5714dd717389573f8ab0537acc827fb07bb919964ea59e3f632",
+  "name": "release-steps",
+  "started": "2026-12-03T11:02:14+00:00",
+  "timed_out": false
+}

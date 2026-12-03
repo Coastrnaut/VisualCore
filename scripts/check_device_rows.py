@@ -8,16 +8,20 @@ FR-R02G0110-004; contract specs/310-aurora-loom-device-automation-preparation/co
 Inputs, all found from the experience id (`r02-g01.aurora-loom`: code `R02-G01`, folder `aurora-loom`):
 
   definition  docs/apps/<folder>/device-rows.json
-  manifest    the Packages/ExperiencesRound02/*/scenario-manifest.json whose `experience` equals the id
+  manifest    the Packages/ExperiencesRound02/*/ or Packages/ExperiencesRound03/*/scenario-manifest.json whose
+              `experience` equals the id
   ledger      .autonomy/migration/ledger.json (read only), its `gates` DEV1-<CODE>, DEV2-<CODE>, DEV3-<CODE>
-  tasks       the open device tasks (`- [ ] T-… {device} …`) of the experience's earlier features
+  tasks       the open device tasks (`- [ ] T-… {device} …`; round three `- [ ] T-… [device] …`) of the
+              experience's earlier features
 
 Round-two numbering: game Gnn of round two owns the ten features 3(nn-1)1 … 3(nn-1)0, i.e. G01 is 301–310 and G02
 311–320; the last of the ten is the device-preparation feature itself, so the coverage scan reads the first nine
-(for R02-G01: specs/301…309 whose folder name is `<number>-<folder>-…`).
+(for R02-G01: specs/301…309 whose folder name is `<number>-<folder>-…`). Round three (R03-G01-10, FR-R03G0110-010)
+names its spec directories by gate: game Gnn's first nine are `specs/r03-gnn-0[1-9]-*`, whose device tasks are tagged
+`[device]` with ids T-R03GNNNN-### (for R03-G01: specs/r03-g01-01-… … r03-g01-09-…). The rules below are the same.
 
 Required coverage (every item named by at least one row's `covers`):
-  * every open {device} task id of those nine features;
+  * every open {device} ([device] in round three) task id of those nine features;
   * the experience's extra device items, a constant table keyed by the experience id (EXTRA_ITEMS): items deferred
     to devices in a feature header rather than a task line (for Aurora Loom R02-G01-06 hearing, feeling and
     VoiceOver, research R2);
@@ -28,8 +32,9 @@ experience mismatch; unknown experience (no manifest); devices not exactly D1, D
 present in the ledger); a scenario not in the manifest or duplicated; a row missing a field or with an empty value
 (gating is a boolean and may be false); a status other than "pending device campaign"; a result field on a row
 (FORBIDDEN_FIELDS, no device number before the campaign); duplicate row ids; row devices outside D1, D2, D3; an
-uncovered required item. On success prints `device-rows <id>: PASS (<n> rows, <m> scenarios)` and exits 0. Never
-contacts a device. Standard library only.
+uncovered required item; in round three, a device result stated in a Markdown or JSON file of
+`docs/apps/<folder>/` (CLAIM_PATTERN). On success prints `device-rows <id>: PASS (<n> rows, <m> scenarios)` and
+exits 0. Never contacts a device. Standard library only.
 """
 from __future__ import annotations
 
@@ -53,6 +58,9 @@ EXTRA_ITEMS = {
 }
 EXPERIENCE_ID = re.compile(r"^(r\d{2}-g\d{2}|a\d{2})\.([a-z0-9-]+)$")
 OPEN_DEVICE_TASK = re.compile(r"^- \[ \] (T-[A-Z0-9]+-\d+)\b.*\{device\}")
+ROUND3_DEVICE_TASK = re.compile(r"^- \[ \] (T-R03G\d{4}-\d+)\b.*(?:\[device\]|\{device\})")
+MANIFEST_PACKAGES = ("ExperiencesRound02", "ExperiencesRound03")
+CLAIM_PATTERN = re.compile(r'"result"|measured|passed on (D1|D2|D3|device)')
 
 
 def experience_parts(experience: str) -> tuple[str, str] | None:
@@ -62,8 +70,10 @@ def experience_parts(experience: str) -> tuple[str, str] | None:
 
 
 def find_manifest(root: Path, experience: str) -> dict | None:
-    """The round-two scenario manifest whose `experience` equals the id, or None."""
-    for path in sorted((root / "Packages" / "ExperiencesRound02").glob("*/scenario-manifest.json")):
+    """The round-two or round-three scenario manifest whose `experience` equals the id, or None."""
+    paths = [p for package in MANIFEST_PACKAGES for p in sorted((root / "Packages" / package).glob(
+        "*/scenario-manifest.json"))]
+    for path in paths:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -82,19 +92,29 @@ def feature_range(code: str) -> range | None:
     return range(base + 1, base + 10)
 
 
-def open_device_tasks(root: Path, code: str, folder: str) -> list[str]:
-    """The ids of the open {device} task lines of the experience's earlier features, sorted."""
+def earlier_spec_dirs(root: Path, code: str, folder: str) -> tuple[list[Path], re.Pattern]:
+    """The spec directories of the experience's nine earlier features and the open-device-task pattern of its round:
+    round two by feature number (`3nn-<folder>-*`, `{device}`), round three by gate (`r03-gnn-0[1-9]-*`, `[device]`)."""
+    match = re.match(r"^R03-G(\d{2})$", code)
+    if match:
+        return sorted((root / "specs").glob(f"r03-g{match.group(1)}-0[1-9]-*")), ROUND3_DEVICE_TASK
     numbers = feature_range(code) or range(0)
+    return [spec for number in numbers for spec in sorted((root / "specs").glob(f"{number}-{folder}-*"))], \
+        OPEN_DEVICE_TASK
+
+
+def open_device_tasks(root: Path, code: str, folder: str) -> list[str]:
+    """The ids of the open device task lines of the experience's earlier features, sorted."""
+    specs, pattern = earlier_spec_dirs(root, code, folder)
     found: set[str] = set()
-    for number in numbers:
-        for spec in sorted((root / "specs").glob(f"{number}-{folder}-*")):
-            tasks = spec / "tasks.md"
-            if not tasks.is_file():
-                continue
-            for line in tasks.read_text(encoding="utf-8").splitlines():
-                match = OPEN_DEVICE_TASK.match(line)
-                if match:
-                    found.add(match.group(1))
+    for spec in specs:
+        tasks = spec / "tasks.md"
+        if not tasks.is_file():
+            continue
+        for line in tasks.read_text(encoding="utf-8").splitlines():
+            match = pattern.match(line)
+            if match:
+                found.add(match.group(1))
     return sorted(found)
 
 
@@ -162,6 +182,21 @@ def check_rows(rows, problems: list[str]) -> tuple[set[str], int]:
     return covered, len(rows)
 
 
+def device_claims(root: Path, folder: str) -> list[str]:
+    """Round three (R03-G01-10 FR-R03G0110-010, SC-R03G0110-008): the Markdown and JSON files directly under
+    `docs/apps/<folder>/` other than the row definition (checked by its own rules) that state a device result
+    (CLAIM_PATTERN), one problem per file and line."""
+    found: list[str] = []
+    base = root / "docs" / "apps" / folder
+    for path in sorted(base.glob("*")):
+        if path.suffix not in (".md", ".json") or path.name == "device-rows.json" or not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if CLAIM_PATTERN.search(line):
+                found.append(f"device claim before the campaign: {path.relative_to(root)}:{number}")
+    return found
+
+
 def check(root: Path, experience: str) -> tuple[list[str], int, int]:
     """All problems of the experience's definition, with the row and scenario counts."""
     parts = experience_parts(experience)
@@ -210,6 +245,8 @@ def check(root: Path, experience: str) -> tuple[list[str], int, int]:
         if manifest is not None and scenario not in known:
             problems.append(f"scenario {scenario} not in the manifest")
 
+    if code.startswith("R03-"):
+        problems.extend(device_claims(root, folder))
     covered, row_count = check_rows(data.get("rows"), problems)
     required = open_device_tasks(root, code, folder) + list(EXTRA_ITEMS.get(experience, ())) + list(UA_F13_ITEMS)
     for item in required:
