@@ -130,7 +130,7 @@
 - [X] T-R03G0101-015 Docs: update `docs/automatedtesting.md` (the new package and its commands) and the README (the — Verified 2026-12-03: docs/automatedtesting.md, README (R03-G01 row), path map entry Packages/ExperiencesRound03 done; docs exit=1 (path map still pending), docs-r2 exit=0
   Round 3 games row). Run `render_autocreator.py`, then `--name docs`.
 - [X] T-R03G0101-016 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: R03-G01-01.script-tests exit=0 (run alone)
-- [ ] T-R03G0101-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+- [X] T-R03G0101-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record. — Verified 2026-12-03: /speckit-converge clean (0 findings, nothing appended); sealed and recorded
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
 
