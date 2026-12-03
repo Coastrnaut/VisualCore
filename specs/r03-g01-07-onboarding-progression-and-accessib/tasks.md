@@ -50,7 +50,7 @@
   the class colour c (before clamp and encode), `c *= 1 − 0.45 · SurfaceClue.coverage(position:, normal:, cell:,
   shape:, pattern:, antialias: 0.08)` when `clue` is non-nil. `clue: nil` equals the highlight overload bit for bit.
   Expected: HarmonicHelixLookTests pass with the same look digest (`--name host-shading`). — Verified 2026-12-03: run-check host-shading exit=0 (29 tests, Look and Interaction suites; look digest unchanged)
-- [ ] T-R03G0107-004 [P] (agent A) `Scene/HarmonicHelixClues.swift` per contract and data-model:
+- [X] T-R03G0107-004 [P] (agent A) `Scene/HarmonicHelixClues.swift` per contract and data-model:
   - `HelixClue`, `HelixClueSet` (spiral 0 circle solid "circles", 1 triangle stripes "triangles", 2 diamond dots
     "diamonds"; `darkening` 0.45; `antialias` 0.08; `cell(for:)` = 2 × the level's tube radius;
     `fallbackLuminance` 0.12, 0.30, 0.55; `clue(spiral:)` nil for index ≥ 3);
@@ -58,60 +58,60 @@
     data-model §HelixComfort);
   - `HelixCelebration.glowFactor(t:reduced:)` and `cue(_:comfort:)` per research D8 (non-finite or negative t → 1);
   - `HelixComfort.cameraTransition` (`.cut` under Reduce Motion, else `.glide(0.35)`) and `spinInterpolation`
-    (false under Reduce Motion), research D8.
+    (false under Reduce Motion), research D8. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; clue pairs, cell 0.24)
 
 ## Phase 3: US1 — Learn by playing (P1)
 
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for hh-001 and
 hh-002 drives the instruction sequence.
 
-- [ ] T-R03G0107-005 [P] [US1] (agent B) `CoreTests/HarmonicHelixTutorialTests.swift` (write first):
+- [X] T-R03G0107-005 [P] [US1] (agent B) `CoreTests/HarmonicHelixTutorialTests.swift` (write first):
   - the contract has id `harmonic-helix-basics` and steps `turn`, `check`, `order`, `free` with the US1 texts;
   - a transcript (accepted turn, refused turn, undo, commit solving hh-001, solve of hh-002, acknowledge) shows each
     instruction once in order and ends finished; refusals, undo, redo and restart advance nothing (SC-001);
   - `restore(step: n)` for n = 0 … 4 lands on step n; instructions appear only on hh-001 and hh-002 and only when
     enabled;
   - the 8 card levels give their catalog note once; a seen card gives nil; `oneDial` and `ringOrder` levels have no
-    card.
-- [ ] T-R03G0107-006 [P] [US1] (agent A) `Core/HarmonicHelixTutorial.swift` per contract and research D4.
+    card. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; tutorial transcript and restore)
+- [X] T-R03G0107-006 [P] [US1] (agent A) `Core/HarmonicHelixTutorial.swift` per contract and research D4. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; tutorial)
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: the opening rule, level list and progress encoding. **Independent test**: solve sequences against the
 rule.
 
-- [ ] T-R03G0107-007 [P] [US2] (agent B) `CoreTests/Fixtures/progress-fixtures.json` (schema 1): 6 solve sequences
+- [X] T-R03G0107-007 [P] [US2] (agent B) `CoreTests/Fixtures/progress-fixtures.json` (schema 1): 6 solve sequences
   with expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping hh-020; all 100; a band-4 skip; unaided marks),
   6 valid progresses with expected digests (filled by the lead after two agreeing host runs), and 5 malformed inputs
-  with expected errors (`schema(2)`, `unknownLevel("hh-101")`, `duplicate`, `unaidedNotSolved`, `tutorialStep(5)`).
-- [ ] T-R03G0107-008 [P] [US2] (agent B) `CoreTests/HarmonicHelixProgressTests.swift` (write first):
+  with expected errors (`schema(2)`, `unknownLevel("hh-101")`, `duplicate`, `unaidedNotSolved`, `tutorialStep(5)`). — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; 6 sequences, 6 progresses with pinned digests, 5 malformed)
+- [X] T-R03G0107-008 [P] [US2] (agent B) `CoreTests/HarmonicHelixProgressTests.swift` (write first):
   - the rule over every prefix of the 6 sequences (SC-002); refusal texts of US2 scenario 4;
   - "`unaided` ⊆ `solved`; only grows", "0 … 4 (4 = finished)", "⊆ the 8 card ids" enforced by decode;
   - canonical bytes exactly as clarification 5; `PROBE progress-digest <hex>`; 6 digests; 5 refusals (SC-007);
-  - input over 16 KiB → `tooLarge`; the list's labels ("Level 23, band 2, solved, unaided") and `allSolved`.
-- [ ] T-R03G0107-009 [P] [US2] (agent A) `Core/HarmonicHelixProgress.swift` per contract, data-model and research
-  D5, D9.
+  - input over 16 KiB → `tooLarge`; the list's labels ("Level 23, band 2, solved, unaided") and `allSolved`. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; opening rule, canonical bytes, combined digest 03b80215…)
+- [X] T-R03G0107-009 [P] [US2] (agent A) `Core/HarmonicHelixProgress.swift` per contract, data-model and research
+  D5, D9. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; progress)
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: states per status kind; hints on all 100 levels.
 
-- [ ] T-R03G0107-010 [P] [US3] (agent B) `CoreTests/HarmonicHelixFeedbackTests.swift` (write first):
+- [X] T-R03G0107-010 [P] [US3] (agent B) `CoreTests/HarmonicHelixFeedbackTests.swift` (write first):
   - 7 of 7 status sentences from constructed states (SC-003), including solved and `failed(impossible)`;
   - hint levels 1 … 3 on hh-001, hh-041, hh-061 from fixed steps name the witness's spiral, direction and target;
   - on all 100 levels from their start, applying `set` to the level-3 hint repeatedly solves within budget (SC-004);
   - `trivial` → "The braid is ready: press Check."; too few moves → "Not enough moves left …"; solved → refusal
     sentence; the hint never changes the fingerprint or the move count;
-  - a level-3 hint has `clearsUnaided` true, levels 1 and 2 false (FR-004).
-- [ ] T-R03G0107-011 [P] [US3] (agent A) `Core/HarmonicHelixFeedback.swift` per contract and research D6, D7.
+  - a level-3 hint has `clearsUnaided` true, levels 1 and 2 false (FR-004). — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; hint-solves 100/100)
+- [X] T-R03G0107-011 [P] [US3] (agent A) `Core/HarmonicHelixFeedback.swift` per contract and research D6, D7. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; feedback)
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: clues in the lit and fallback paths and labels. **Independent test**: CPU twin and greyscale stills.
 
-- [ ] T-R03G0107-012 [P] [US4] (agent B) `SceneTests/HarmonicHelixCluesTests.swift` (write first): the three clue
+- [X] T-R03G0107-012 [P] [US4] (agent B) `SceneTests/HarmonicHelixCluesTests.swift` (write first): the three clue
   pairs differ; `clue(spiral: 3)` is nil; the CPU twin with clue darkens covered points by 0.45 × coverage and equals
-  the R03-G01-06 shading at coverage 0; comfort resolution for every choice × flag; celebration curves of D8.
+  the R03-G01-06 shading at coverage 0; comfort resolution for every choice × flag; celebration curves of D8. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; clue twin max 2.2e-16, 864 comfort cases)
 - [X] T-R03G0107-013 [P] [US4] (agent C) `Experience/HarmonicHelixShaders.swift` and
   `Experience/HarmonicHelixLitDrawing.swift`: `v_world`, `#include "vc/clue3d.glsl"`, the four uniforms and the
   darkening term (research D2); `setClues(level:on:)` writes them on every part draw (spiral s and its rings get
@@ -127,10 +127,10 @@ rule.
 
 **Goal**: Reduce Flashing and Reduce Motion substitutions. **Independent test**: the limiter trace.
 
-- [ ] T-R03G0107-016 [US5] (agent B, in `SceneTests/HarmonicHelixCluesTests.swift`) the reduced celebration sampled
+- [X] T-R03G0107-016 [US5] (agent B, in `SceneTests/HarmonicHelixCluesTests.swift`) the reduced celebration sampled
   at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped (|displayed − measured| ≤ 1e-9,
   SC-006); `flashBudget` → `outlinedCounter(1.0)`, `shakeDial` → none, `cameraTransition` `.cut` and
-  `spinInterpolation` false under Reduce Motion.
+  `spinInterpolation` false under Reduce Motion. — Verified 2026-12-03: run-check host-guide exit=0 (27 tests; flash-trace reduced maxDifference 0.0 over 121 frames, normal 0.205)
 
 ## Phase 8: Views and simulator evidence
 
