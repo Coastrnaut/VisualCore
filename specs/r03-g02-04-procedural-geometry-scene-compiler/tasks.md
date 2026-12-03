@@ -146,12 +146,12 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0204-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0204-018 VisualCore changed (research D8: `MeshPlacement`, `LoopPeriod`, a leaner `validate`): run
+- [X] T-R03G0204-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (swift test ExperiencesRound03: 122 + 92 tests pass)
+- [X] T-R03G0204-018 VisualCore changed (research D8: `MeshPlacement`, `LoopPeriod`, a leaner `validate`): run
   `--name visualcore-tests` (`swift test --package-path Packages/VisualCore`), `check_public_api.py`, and the reference
-  regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0204-019 Docs: update the README R03-G02 row and `docs/automatedtesting.md`, regenerate the package
-  manifest if the packaging check needs it, then run `--name docs`.
+  regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: visualcore-tests exit 0, check_public_api PASS (4448, +6), check_documented_api PASS for RippleClockwork; reference-1 and reference-2 exit 0
+- [X] T-R03G0204-019 Docs: update the README R03-G02 row and `docs/automatedtesting.md`, regenerate the package
+  manifest if the packaging check needs it, then run `--name docs`. — Verified 2026-12-03: README R03-G02 row and docs/automatedtesting.md updated, VisualCore README documents MeshPlacement and LoopPeriod; no Ripple package manifest yet (created at R03-G02-10), Helix manifest PASS; docs exit 0
 - [ ] T-R03G0204-020 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0204-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record and push.
