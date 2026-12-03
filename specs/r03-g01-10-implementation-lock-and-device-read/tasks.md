@@ -50,8 +50,8 @@
   `full-playthrough` (wins hh-001 … hh-003 by their certified witnesses and `play.commit`, `level.open` between),
   `hero` (hh-001 won; probes `level` "hh-001", `solved` "true"), `acceptance-01` … `acceptance-80` (row r on level
   (r − 1) mod 5 + 1, the archived row's condition, title with the archived level and seed) and `fault-01` …
-  `fault-50` (the case's logic invariant, research R3); every digest derived by playing the entries on a core
-  (FR-R03G0110-005).
+  `fault-50` (the case's logic invariant), both by the analog tables of research R3a; every digest derived by
+  playing the entries on a core (FR-R03G0110-005).
 - [ ] T-R03G0110-004 [P] Agent B drafts `SceneTests/HarmonicHelixScenarioTests.swift` (written first, fails without
   T-003): 141 scenarios with unique names, counts 80 and 50, every entry's control declared, every scenario replayed
   twice to its expected digests and outcome, manifest < 4 MiB (`ScenarioManifest.maxBytes`), the committed file equal
@@ -71,9 +71,9 @@ rendered first frame and solves hh-001; without the entitlement it is refused; w
   turn a dial (digest changes as the core's); summary names level 1 and the dials; tier 0 … 3 keeps the digest;
   teardown leaves zero live GL objects; 12 open/close cycles grow memory under 2 MiB (SC-R03G0110-003).
 - [ ] T-R03G0110-007 [P] [US1] Agent D drafts `ExperienceTests/HarmonicHelixFaultTests.swift`: one test per GL-side
-  fault kind named with its case ids (context recreation F001/F026-pair, lost surface, shader variant failure,
-  memory warning → `shedCaches`, thermal tier switch, rotation → `resize`), each with seed 0 and the digest unchanged
-  and the drawing recovered or a typed failure (FR-R03G0110-005).
+  simulator part of research R3a's fault table (17 kinds, named by their case ids, e.g.
+  `contextRecreationF001F026`), each with seed 0, the digest unchanged and the drawing recovered or a typed failure
+  (FR-R03G0110-005).
 - [ ] T-R03G0110-008 [P] [US1] Agent C drafts `Experience/HarmonicHelixPresenter.swift` (`ExperiencePresenter`, Core
   `HarmonicHelixExperienceCore`): setup builds `HarmonicHelixLitDrawing` at the core's tier, draw updates the snapshot
   only when level, settings or tier changed, teardown `releaseGPU`, `shedCaches`, `describe`, `makeControls`
@@ -141,7 +141,7 @@ fail by name.
 
 - [ ] T-R03G0110-020 [US5] Lead confirms the ledger leaves DEV1/2/3-R03-G01 pending and that no file under
   `docs/apps/harmonic-helix/` or the README states a device result (`grep` for result fields); run-check
-  `no-device-claims` (SC-R03G0110-008).
+  `no-device-claims`, the pattern `"result"|measured|passed on (D1|D2|D3|device)` (SC-R03G0110-008).
 - [ ] T-R03G0110-021 [device] After ImplementationLock-100: run HH-D1 … HH-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G01, DEV2-R03-G01, DEV3-R03-G01.

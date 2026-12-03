@@ -342,7 +342,7 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - **SC-R03G0110-002**: 141 of 141 scenarios reproduce their expected digests twice on the host; the regenerated
   manifest is byte-identical.
 - **SC-R03G0110-003**: The candidate's simulator runs on iOS 27.2 and 26.5 pass with zero live GL objects after
-  teardown.
+  teardown and memory growth under 2 MiB over 12 open/close cycles.
 - **SC-R03G0110-004**: The package manifest check passes on the committed tree and fails 3 of 3 planted differences
   (changed, missing, unlisted) by path.
 - **SC-R03G0110-005**: The device-row check passes with 8 rows and 11 device scenarios (the nine standard ones,
