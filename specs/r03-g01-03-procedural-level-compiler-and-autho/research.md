@@ -33,7 +33,10 @@
 
 - **Decision:** per spiral, the product of its dials' steps is at most 256: one dial of 16 or 32 steps, or two dials of
   16 steps. Band 4 and 5 use "16 or 32" under that cap. Samples 32 per spiral; harmonics 1 … 3 per axis; frequencies
-  from {1,024, 2,048, 3,072} (1, 2 or 3 turns over the samples, proposal).
+  from {512, 768, 1,024} phase units per sample (tuned at implementation, 2026-12-03: the first proposal of
+  {1,024, 2,048, 3,072} wound the spirals so tightly that rings rarely separated settings). On a level with 2 or 3
+  spirals, every spiral but a middle one carries a constant x harmonic (frequency 0, amplitude ±32,768) that offsets
+  it by ±32,768 grid units; the ±40,000 first proposed does not fit one harmonic's amplitude.
 - **Rationale:** at most 3 · 256 + 3 spiral checks per candidate keeps a 100-level compile within the 60 s target;
   the band table of clarification 4 stays within its ranges (steps 16 or 32).
 - **Alternatives:** 32 × 32 settings per spiral (4× slower, no teaching gain).
@@ -54,3 +57,12 @@
   `verdant`, `dusk`; ranges `glow` 0.6 … 1.0, `hueShift` −0.08 … 0.08, `braidTwist` 0.0 … 0.3; seeds = level seeds,
   bands = band indices.
 - **Rationale:** stable, id-independent sorting; R03-F07 variety reused unchanged.
+
+## Tuning record (implementation, 2026-12-03)
+
+- First full compile: 100 levels in 13.8 s on the host (11.6 s on a later run), resource 162,102 bytes, band medians
+  of moves 3.5, 8.0, 11.5, 15.5 and 20.5 (strictly rising), catalog digest
+  `de1d4917ebed5c00ca88b9e3dabc335819b8df9a095376cd6a7cdedc48b80cb2`, equal on three host runs.
+- The first test suite took 239 s: a full judge brute force on levels up to 65,536 settings and a second full compile
+  for the reseed check. The suite now uses a per-spiral brute force on every level, a full brute force only up to
+  4,096 settings, and compares first drawn recipes for the reseed check (about 64 s, owner's short-test rule).

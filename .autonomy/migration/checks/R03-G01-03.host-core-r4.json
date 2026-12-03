@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixCoreTests",
+  "elapsed_seconds": 65.517,
+  "exit_code": 1,
+  "finished": "2026-12-03T06:07:14+00:00",
+  "gate": "R03-G01-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-03.host-core-r4.log",
+  "log_sha256": "72230a23f0dc0fc5fda3c040d8d1ab24a95e15caf8073939f77e9765a0a14780",
+  "name": "host-core-r4",
+  "started": "2026-12-03T06:06:09+00:00",
+  "timed_out": false
+}

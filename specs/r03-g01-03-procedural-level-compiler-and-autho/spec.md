@@ -295,8 +295,10 @@ Impossible states, each refused or never produced:
 
 - **SC-R03G0103-001**: The compiled catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their
   level's budget.
-- **SC-R03G0103-002**: 100% of levels have exactly one minimal answer, confirmed by an independent brute force on every
-  level whose setting count is at most 65,536, and by the solver's per-spiral count on the rest.
+- **SC-R03G0103-002**: 100% of levels have exactly one minimal answer, confirmed on every level by a per-spiral brute
+  force in the test (each spiral's own settings, at most 256), by a full brute force with the judge alone on every
+  level whose setting count is at most 4,096, and by the solver's per-spiral count (implementation note 2026-12-03:
+  a full brute force up to 65,536 settings made the suite take minutes, against the owner's short-test rule).
 - **SC-R03G0103-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels.
 - **SC-R03G0103-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.

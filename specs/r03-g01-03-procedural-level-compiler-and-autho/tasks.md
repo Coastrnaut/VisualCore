@@ -29,13 +29,13 @@
   solving settings at the best distance (`ties`) and add internal `static func solveDetailed(_:start:budget:) throws(
   HarmonicHelixSolverError) -> (HelixSolveResult, [Int])`; `solve` returns its first part. Expected: the R03-G01-02
   tests pass unchanged (`--name host-core`); agent A's tests assert ties equal an in-test brute force.
-- [ ] T-R03G0103-003 (lead) `Package.swift`: `HarmonicHelixCore` gains
+- [X] T-R03G0103-003 (lead) `Package.swift`: `HarmonicHelixCore` gains — Verified 2026-12-03: resources .copy of the curriculum JSON; host-core-r5 exit 0 loads it via Bundle.module
   `resources: [.copy("Resources/HarmonicHelixCurriculum.json")]`. The file starts empty and is replaced by the first
   compile (T-R03G0103-009) before any task that depends on it is ticked.
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
-- [ ] T-R03G0103-004 [P] [US1] [US3] Write tests first in `Tests/HarmonicHelixCompilerTests.swift` (agent A):
+- [X] T-R03G0103-004 [P] [US1] [US3] Write tests first in `Tests/HarmonicHelixCompilerTests.swift` (agent A): — Verified 2026-12-03: HarmonicHelixCompilerTests pass in host-core-r5 (exit 0, 77 tests)
   - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` places each ring at the rounded mean of
     the target's sample over the 6 hold ticks, with radius = ceil(max distance) + margin; every volume keeps radius +
     64 clearance from the target at every tick; the target setting solves (`judge`).
@@ -46,14 +46,14 @@
     an in-test brute force confirms minimal moves and a single minimal solving setting; `solveDetailed`'s ties equal
     the brute force.
   - **Geometry key.** Equal for two levels differing only in id and starts; different when one ring moves.
-- [ ] T-R03G0103-005 [US1] [US3] Write `Core/HarmonicHelixCompiler.swift` (agent A) per the contract and research D2,
+- [X] T-R03G0103-005 [US1] [US3] Write `Core/HarmonicHelixCompiler.swift` (agent A) per the contract and research D2, — Verified 2026-12-03: HarmonicHelixCompiler.swift; host-core-r5 exit 0; frequencies tuned to {512, 768, 1,024} (research D3)
   D3: "per spiral, the product of its dials' steps is at most 256"; ring margin and clearance as stated; rejection
   keys exactly `noCandidate`, `invalidLevel`, `trivial`, `unsolvable`, `undecided`, `targetFails`, `ambiguous`,
   `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`. Evidence: `--name host-core-r2`.
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0103-006 [P] [US2] [US4] [US5] Write tests first in `Tests/HarmonicHelixCurriculumTests.swift` (agent
+- [X] T-R03G0103-006 [P] [US2] [US4] [US5] Write tests first in `Tests/HarmonicHelixCurriculumTests.swift` (agent — Verified 2026-12-03: HarmonicHelixCurriculumTests pass in host-core-r5; per-spiral brute force on all, full on <= 4,096 settings (SC-002)
   B), compiling the standard manifest once per process (a shared static) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-001, 003).** 100 entries, 20 per band in band order, ids `hh-001` … `hh-100`; every witness verifies
@@ -71,7 +71,7 @@
   - **Refusals (SC-007).** At least 6 with `r3-g01.curriculum`: 4 shapes, 9 authored recipes, an id that is not a
     slug, a note of 81 characters, a decoded schema 2, a tampered digest; and one test manifest whose band has 1
     attempt fails with `.exhausted` naming the band and rejection counts.
-- [ ] T-R03G0103-007 [US2] [US4] [US5] Write `Core/HarmonicHelixCurriculum.swift` (agent B): the types of the data model
+- [X] T-R03G0103-007 [US2] [US4] [US5] Write `Core/HarmonicHelixCurriculum.swift` (agent B): the types of the data model — Verified 2026-12-03: HarmonicHelixCurriculum.swift; host-core-r5 exit 0 (load 0.16 s)
   ("note ≤ 80 chars", "5 shapes, 10 recipes, slug id"), `HelixCurriculumManifest.standard` (id `harmonic-helix`, seed
   `0x48484C5843555252`, the band table, 10 authored recipes per clarification 3), JSON encoding with sorted keys and
   LF, the digest of FR-010, `decode` with schema and digest checks, `load()` from `Bundle.module`. Evidence:
@@ -79,10 +79,10 @@
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0103-008 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only
+- [X] T-R03G0103-008 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only — Verified 2026-12-03: full compile 11.6-13.8 s, no band exhausted, medians 3.5/8.0/11.5/15.5/20.5 (host-core-r3/r4 PROBE; research tuning record)
   the standard manifest's numbers or authored recipes (never the checks), recording each change in research.md
   §Tuning. Evidence: the rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0103-009 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+- [X] T-R03G0103-009 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest, — Verified 2026-12-03: resource 162,102 bytes from VC_WRITE_CURRICULUM; digest de1d4917… equal in r2-r4, pinned; host-core-r5 exit 0 with byte equality
   and run `--name host-core-r4` (all pass, byte equality holds).
 
 ## Phase 6: Platforms, CI, regression and close

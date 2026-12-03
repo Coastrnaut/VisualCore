@@ -24,7 +24,9 @@ let package = Package(
         .target(name: "HarmonicHelixCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "HarmonicHelix/Core"),
+                path: "HarmonicHelix/Core",
+                // R03-G01-03: the compiled, digest-checked 100-level curriculum (regenerated only by its test).
+                resources: [.copy("Resources/HarmonicHelixCurriculum.json")]),
         .testTarget(name: "HarmonicHelixCoreTests",
                     dependencies: ["HarmonicHelixCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
