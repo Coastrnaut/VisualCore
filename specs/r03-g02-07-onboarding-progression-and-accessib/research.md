@@ -117,3 +117,13 @@ Checked against the catalog resource and the sources on 2026-12-03.
 7. Stale assumptions to recheck before implement: `ClockShading.shade` signature (T-017); `ringTubeRadius(_:reach:)`
    in `RippleClockworkSceneCompiler` (cells); `vc/clue3d.glsl` include path as used by Helix (T-019); no `v_world`
    varying exists yet in Ripple's shaders.
+
+## Implement amendments (2026-12-03)
+
+1. **Shared views (owner reuse ruling).** Helix's `HarmonicHelixGuideView` is game-independent and its
+   `HarmonicHelixLevelListView` depends only on the progress, so a Ripple copy would duplicate them. Both move to
+   `Packages/VisualCoreRendering/Sources/VisualCoreUI/` as `GuidePanelView` and `LevelListView<Rules>` (generic over
+   `LevelProgressRules`), drafted by agent J. Helix keeps its names as typealiases (agent I) and its guide tests run
+   unchanged; Ripple uses `typealias RippleClockworkGuideView = GuidePanelView` and
+   `RippleClockworkLevelListView = LevelListView<ClockLevelRules>`. VisualCoreUI gains the VisualCoreSimulation
+   product if it lacks it. API baseline and reference regression cover the VisualCoreRendering change too.

@@ -26,10 +26,11 @@
     `CoreTests/RippleClockworkFeedbackTests.swift` and `CoreTests/Fixtures/progress-fixtures.json`.
   - Agent F drafts `Scene/RippleClockworkClues.swift` and `SceneTests/RippleClockworkCluesTests.swift`.
   - Agent G drafts `Experience/RippleClockworkShaders.swift`, `Experience/RippleClockworkLitDrawing.swift`,
-    `Experience/RippleClockworkGeometryDrawing.swift`, `Experience/RippleClockworkLevelListView.swift`,
-    `Experience/RippleClockworkGuideView.swift` and the node and capsule elements in
+    `Experience/RippleClockworkGeometryDrawing.swift` and the node and capsule elements in
     `Experience/RippleClockworkInputView.swift`.
   - Agent H drafts `ExperienceTests/RippleClockworkGuideTests.swift`.
+  - Agent J (added at implement) drafts `Packages/VisualCoreRendering/Sources/VisualCoreUI/LevelListView.swift`,
+    `GuidePanelView.swift` and `Experience/RippleClockworkGuideViews.swift` (T-024).
   - Agent I drafts the Helix adoption in `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixProgress.swift`
     and `Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixClues.swift` (after A and C).
 - **Fixtures and seeds:** the R03-G02-03 curriculum (its manifest seed, unchanged) and fixed JSON fixtures; the
@@ -155,8 +156,10 @@ rc-002 drives the instruction sequence.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0207-024 [P] (agent G) `Experience/RippleClockworkLevelListView.swift` and
-  `Experience/RippleClockworkGuideView.swift` per contract §iOS: 5 band sections of 44-point cells scaled with
+- [ ] T-R03G0207-024 [P] (agent J, amended at implement: research implement amendment 1) the shared
+  `Packages/VisualCoreRendering/Sources/VisualCoreUI/LevelListView.swift` (`LevelListView<Rules>`) and
+  `GuidePanelView.swift`, moved from the Helix views, plus `Experience/RippleClockworkGuideViews.swift` with the two
+  Ripple typealiases; per contract §iOS: 5 band sections of 44-point cells scaled with
   `HUDScale`, scrolled to the last opened level; locked cells report the refusal; instruction, card or feedback, an
   acknowledge button and a "Hint" button whose value is the ladder level; each new sentence is announced.
 - [ ] T-R03G0207-025 (agent H) `ExperienceTests/RippleClockworkGuideTests.swift`: 100 cells with labels, a locked
