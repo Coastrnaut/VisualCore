@@ -190,3 +190,11 @@ does T-002 meanwhile and installs, builds and retests each round.
 
 MVP is US1 (save and restore). US2 and US4 complete the P1 set; US5 is the audit; US3 adds kept solutions and
 watching. The shared lift lands first so Ripple is written against it, never against a copy.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0208-032 Bring save plus restore of the largest save under 1 s on the host per SC-R03G0208-006
+  (partial): `PROBE offline-completion` printed ms=2863.3 (Helix 627). Profile `RippleClockworkExperienceCore.restore`
+  and `RippleClockworkSave.decodeReconciling` (catalog loading, repeated replays of the 100 kept solutions, judge
+  calls) and remove the repeated work without changing a save byte, a digest or a refusal; the pinned save digests
+  and every Ripple suite must pass unchanged; the timing stays printed, never asserted.
