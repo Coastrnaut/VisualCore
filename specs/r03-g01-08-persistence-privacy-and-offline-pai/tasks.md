@@ -156,6 +156,6 @@ watching.
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0108-027 Add `watchText: String?` ("Step p of n", nil when not watching) to
+- [X] T-R03G0108-027 Add `watchText: String?` ("Step p of n", nil when not watching) to
   `Scene/HarmonicHelixExperienceCore.swift`; compare the core's text in the watching test, not a string the test
-  builds itself, per SC-R03G0108-007 (partial).
+  builds itself, per SC-R03G0108-007 (partial). — Verified 2026-12-03: watchText (Step p of n, nil when not watching) on the core; the watching test compares it at step 0 and every step for hh-001, hh-041, hh-061; host-converge-2 exit=0, persist-27-converge-2

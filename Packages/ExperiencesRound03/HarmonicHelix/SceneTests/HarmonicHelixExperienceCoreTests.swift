@@ -306,15 +306,16 @@ import VisualCoreDiagnostics
             let count: Int = solution.actions.count
             let digest: String = try Self.digest(driver.core)
             let save: Data = driver.core.save.encoded()
-            #expect(driver.core.watchPosition == nil)
+            #expect(driver.core.watchPosition == nil && driver.core.watchText == nil)
             try driver.must("watch.start", [Double(number)])
+            #expect(driver.core.watchText == "Step 0 of \(count)", "\(id) watching starts at step 0")
             let first: (step: Int, count: Int) = try #require(driver.core.watchPosition)
             #expect(first.step == 0 && first.count == count, "\(id) starts at step 0 of \(count)")
             for step in 1...count {
                 try driver.must("watch.step")
                 let position: (step: Int, count: Int) = try #require(driver.core.watchPosition)
-                let text: String = "Step \(position.step) of \(position.count)"
-                #expect(text == "Step \(step) of \(count)", "\(id)")
+                #expect(position.step == step && position.count == count, "\(id) position")
+                #expect(driver.core.watchText == "Step \(step) of \(count)", "\(id) watching value")
                 #expect(try Self.digest(driver.core) == digest, "\(id): watching changes no digest")
             }
             #expect(driver.act("watch.step").code == Self.rule("r03-g01.watch-end"), "\(id) past the end")

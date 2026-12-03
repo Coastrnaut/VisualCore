@@ -171,6 +171,13 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         return (step: watching.index, count: watching.count)
     }
 
+    /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
+    /// nil when not watching (T-R03G0108-027, SC-R03G0108-007).
+    public var watchText: String? {
+        guard let position = watchPosition else { return nil }
+        return "Step \(position.step) of \(position.count)"
+    }
+
     /// The kept solution of level `id`, or nil. Cost: O(kept).
     public func keptSolution(level id: String) -> HelixKeptSolution? {
         kept.first { (solution: HelixKeptSolution) -> Bool in solution.level == id }
