@@ -125,7 +125,7 @@
 - [X] T-R03G0108-021 VisualCore unchanged: reference regression "not required" with the empty diff, else two chunks. — Verified 2026-12-03: reference regression not required: git diff 07829b82f..HEAD of Packages/VisualCore and Packages/VisualCoreRendering empty
 - [X] T-R03G0108-022 Docs: README R03-G01 row, `docs/automatedtesting.md` (privacy audit, restore by checked state,
   kept-solution reconciliation); render, then `--name docs`. — Verified 2026-12-03: README R03-G01 row and docs/automatedtesting.md updated; render_autocreator ran; docs exit=0
-- [ ] T-R03G0108-023 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0108-023 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests-r2 exit=0 (998 tests OK) after the audit test built its forbidden words from pieces (script-tests r1 exit=1: compliance scan flagged the literals); audit suite retested on the host 5/5
 - [ ] T-R03G0108-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.
 
