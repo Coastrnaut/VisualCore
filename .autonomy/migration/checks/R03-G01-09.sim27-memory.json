@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+  "elapsed_seconds": 5.297,
+  "exit_code": 0,
+  "finished": "2026-12-03T10:04:43+00:00",
+  "gate": "R03-G01-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-09.sim27-memory.log",
+  "log_sha256": "f39975d190690703efb0d4b02f426c02994fa666f107d5850a8c5d835c15fe99",
+  "name": "sim27-memory",
+  "started": "2026-12-03T10:04:37+00:00",
+  "timed_out": false
+}

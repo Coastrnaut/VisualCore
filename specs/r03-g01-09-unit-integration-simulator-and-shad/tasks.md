@@ -108,13 +108,13 @@
 
 **Goal**: 12 cycles bounded. **Independent test**: the memory suite.
 
-- [ ] T-R03G0109-014 [P] [US4] (agent C) `ExperienceTests/HarmonicHelixMemoryTests.swift` after
+- [X] T-R03G0109-014 [P] [US4] (agent C) `ExperienceTests/HarmonicHelixMemoryTests.swift` after
   `AuroraLoomRegressionMemoryTests`: 12 cycles of open (seed 0, hh-001), 3 frames at tier 0, a memory warning,
   1 frame, close; `gpuParts` of the lit and geometry drawings is > 0 after drawing and 0 after each warning and close;
   `ProcessMemory.footprint()` of cycles 2 … 12 is within 16 MB of cycle 1 only with
-  `HARMONIC_HELIX_MEMORY_ISOLATED=1`; prints `PROBE memory cycle=<n> footprint=<bytes>`.
-- [ ] T-R03G0109-015 [US4] (lead) Run the suite alone on sim-27.2 with `TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1`
-  (`--name sim27-memory`), exit 0.
+  `HARMONIC_HELIX_MEMORY_ISOLATED=1`; prints `PROBE memory cycle=<n> footprint=<bytes>`. — Verified 2026-12-03: HarmonicHelixMemoryTests: 12 cycles, lit and geometry gpuParts >0 after drawing, 0 after each warning and close, leaked 0; sim27-memory exit=0
+- [X] T-R03G0109-015 [US4] (lead) Run the suite alone on sim-27.2 with `TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1`
+  (`--name sim27-memory`), exit 0. — Verified 2026-12-03: isolated run (bound applied): cycles 2…12 within 81,920 bytes of cycle 1 (29,985,048 → max 30,066,968; bound 16 MB); sim27-memory exit=0 (.autonomy/migration/checks/R03-G01-09.sim27-memory.json)
 
 ## Phase 7: US5 — The checks run on every change (P2)
 
