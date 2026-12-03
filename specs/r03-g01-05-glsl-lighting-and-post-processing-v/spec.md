@@ -41,7 +41,34 @@ Canonical overrides:
 
 ### Session 2026-12-03
 
-(none yet)
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+
+- Q: How does a spiral's emission reach the glow when the shared effect scene target holds 8-bit sRGB colour? → A:
+  every part shader writes sRGB-encoded colour of at most 1.0 per channel; the glow comes from luminance alone. The
+  shared prefilter keeps light above `threshold` with a soft knee from `threshold · (1 − knee)`; the look uses
+  threshold 0.55 and knee 0.5 (soft start 0.275). Spirals mix their colour role towards white in an emissive core
+  (gain `spiralCore`) so that their brightest fragments reach luminance ≥ 0.7; rings, volumes and markers are capped
+  at luminance 0.25, below the soft start, so they never glow. Rejected: a half-float scene target (the shared
+  `EffectScene` target is 8-bit; changing it needs an ADR and doubles memory); a separate glow-layer draw of the
+  spirals (a second geometry pass per frame).
+- Q: Which tone map and exposure does the composite use? → A: tone map 0 (clamp) and exposure 0, because the input
+  is already at most 1.0 and the colour roles must keep their hues; Reduce Flashing halves `intensity` only. Rejected:
+  ACES (shifts the cyan and magenta roles' hues by more than 15°) and Reinhard (dims the whole frame).
+- Q: Where do the governor's frame times come from, and is its tier kept between sessions? → A: from the frame
+  interval the presenter already receives (`FrameInfo.delta`), fed to the pure governor; the tier is not persisted:
+  each session starts at the tier the presenter picks for the device class (catalog quality level), and tests feed
+  synthetic traces. Rejected: GPU timer queries (not available on every runtime, R03-F02) and persisting the tier
+  (a slow first session would degrade every later one).
+- Q: How is GPU/CPU shading parity measured? → A: as in R03-F05: a full-screen test program evaluates the same GLSL
+  shading function over a 64 × 64 grid of normal angle × view angle for each part class, read back and compared with
+  the CPU twin per 8-bit channel (tolerance 2/255). Stills are checked separately for luminance order, hue and glow
+  band. Rejected: comparing whole stills with a CPU rasteriser (rasterisation and blur rounding would dominate the
+  error).
+- Q: Must the lit stills be byte-identical across iOS 27.2 and 26.5? → A: no; each runtime's PNGs and SHA-256 are
+  stored, and the test requires every pixel to differ by at most 2/255 per channel between the runtimes' images of the
+  same level (checked by the lead from the stored PNGs). The look-table digest must be equal everywhere. Rejected:
+  byte equality (the blur's float rounding is not guaranteed equal across runtimes; R03-G01-04's unlit stills
+  happened to be).
 
 ## Product meaning
 
@@ -162,11 +189,13 @@ The project keeps real screenshots of the lit, glowing scene as evidence, drawn 
   within 2/255 per 8-bit channel on a parity grid on both simulator runtimes.
 - **FR-R03G0105-004**: The frame MUST pass through the shared emissive pass (threshold, knee, intensity, radius,
   quality, exposure, tone map) configured from the tier's look settings; no other post-processing is added.
-- **FR-R03G0105-005**: Glow safety: the glow intensity MUST be at most a fixed cap, the threshold MUST be above the
-  background's linear value, and with Reduce Flashing the intensity is halved and the shared flash limit pass runs.
+- **FR-R03G0105-005**: Glow safety: the glow intensity MUST be at most 1.5, the knee's soft start MUST be above the
+  luminance cap of rings, volumes and markers (0.25) and the background (0), and with Reduce Flashing the intensity
+  is halved and the shared flash limit pass runs.
 - **FR-R03G0105-006**: A look table MUST define tiers 0 … 3 (shading switches, glow parameters); colour roles are the
   same on every tier; tier 3 has no glow and no iridescence.
-- **FR-R03G0105-007**: A quality governor MUST be a pure function of a frame-time history: down one tier after 30
+- **FR-R03G0105-007**: A quality governor MUST be a pure function of a frame-time history (the presenter's frame
+  interval; not persisted): down one tier after 30
   consecutive frames over budget, up one tier after 120 consecutive frames under 70 % of budget, at most one change
   per 30 frames, within 0 … 3.
 - **FR-R03G0105-008**: The look table MUST have a SHA-256 digest of a canonical encoding, pinned in tests and equal on
@@ -187,7 +216,16 @@ The project keeps real screenshots of the lit, glowing scene as evidence, drawn 
 `ambientGround` (linear RGB 0 … 1), `specularPower` (1 … 128), `rimPower` (0.5 … 16) and `rimIntensity` (0 … 4) (the
 shared ranges), `spiralCore` (emissive gain 0 … 4), `iridescence` (on/off), `filmThicknessNm` (100 … 1,000),
 `glow` (nil for no glow, else threshold 0 … 16, knee 0 … 1, intensity 0 … `glowCap`, radius 1 … 16, quality 0 or 1,
-exposure −4 … 4, tone map 0 … 2). `glowCap` = 1.5 (proposal).
+exposure −4 … 4, tone map 0 … 2). `glowCap` = 1.5. Tier values (clarification 1, 2):
+
+| Tier | Specular | Iridescence | Glow (threshold, knee, intensity, radius, quality) |
+|---|---|---|---|
+| 0 | on | on | 0.55, 0.5, 1.0, 8, half |
+| 1 | on | on | 0.55, 0.5, 0.9, 6, half |
+| 2 | on | on | 0.55, 0.5, 0.8, 4, quarter |
+| 3 | on | off | none |
+
+Exposure 0 and tone map 0 on every tier with glow.
 
 ### Key Entities
 
@@ -213,7 +251,8 @@ exposure −4 … 4, tone map 0 … 2). `glowCap` = 1.5 (proposal).
 - **SC-R03G0105-006**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5).
 - **SC-R03G0105-007**: At least 5 invalid look settings are refused with `r3-g01.look`; a forced shader failure draws
   the unlit fallback; 0 leaked GPU objects after release; 0 changes to the play fingerprint.
-- **SC-R03G0105-008**: 5 lit stills per runtime are stored with their SHA-256; the lit frame's GPU cost is measured on
+- **SC-R03G0105-008**: 5 lit stills per runtime are stored with their SHA-256 and differ between the runtimes by at
+  most 2/255 per channel; the lit frame's GPU cost is measured on
   devices only (device campaign), never claimed from the simulator.
 
 ## Replay, invalid actions, UI and limits
