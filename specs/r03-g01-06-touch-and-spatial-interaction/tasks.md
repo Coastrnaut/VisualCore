@@ -228,3 +228,20 @@ builds, runs host-interaction, interaction-27 and interaction-26, ticks and comm
 
 MVP: US1 and US2 on the host (touch transcripts and depth picking). Then US3 and US4 parity, US5 refusals, the
 replay digest, and the iOS bridge with stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0106-027 Make `HarmonicHelixInputView.time(now:)` and `cancelGesture()` public with `///` docs, so the
+  integration presenter can resolve a lone tap after the double-tap window and cancel on teardown. Add a simulator
+  check to `ExperienceTests/HarmonicHelixInputTests.swift`: a tap on spiral 0 selects dial 0, and a tap on empty space
+  clears it, only after `time(now:)` passes the window. Per FR-005, FR-011 and US3/AC2 (partial).
+- [ ] T-R03G0106-028 Record the dial-of-a-spiral mapping in data-model.md and research.md (amendment 3):
+  - a drag turns the selected dial when it lies on the touched spiral, else that spiral's lowest dial;
+  - a repeated tap cycles through the spiral's dials;
+  - a spiral with no dial acts as empty space;
+  - accessibility labels add ", dial k" when a spiral has several dials;
+  - element frames use `HarmonicHelixPicking.dialPickables`.
+  Per US1/AC1 d(s) and FR-007 (partial).
+- [ ] T-R03G0106-029 Add a fallback check to `ExperienceTests/HarmonicHelixInputTests.swift`: on a lit drawing that
+  fell back to unlit, `setHighlight(spiral: 0, factor: 1.3)` draws without error and the frame equals the
+  unhighlighted fallback frame. Per the spec edge case "lit drawing fell back" and plan fail-closed (partial).
