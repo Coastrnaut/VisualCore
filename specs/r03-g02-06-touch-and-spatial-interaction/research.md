@@ -1,0 +1,110 @@
+# Research: R03-G02-06 — Ripple Clockwork touch and spatial interaction
+
+## §0 Audit (read 2026-12-03; signatures as found in source)
+
+| Piece | Signature used | Finding |
+|---|---|---|
+| `ScenePicker.pick(touch:viewport:viewProjection:among:touchRadius:)` | `throws(ScenePickError) -> PickResult?` | nearest surface hit; screen fallback within `touchRadius` (≥ 22) for curve shapes |
+| `PickShape` | `.sphere`, `.box`, `.capsule`, `.tube(CurveSamples, radius:)`, `.ribbon`, `.polytope`, `.mesh`, `.instances` | rings as closed tubes, nodes as spheres, volumes as capsules, the path as a tube, the particle as a sphere |
+| `PointerEvent`, `GestureArbiter`, `BoundedOrbit`, `OrbitLimits`, `CameraGestureMap` | as audited in R03-G01-06 research §0 | the arbiter reports every move since ADR-0012 |
+| `SceneControls`, `ObjectControl`, `ControlAction`; `SceneAccessibility.elements(for:in:showsResetView:handler:)`; `HUDScale` | as audited in R03-G01-06 | reused unchanged |
+| `RippleClockworkSceneCompiler.ringShape` (internal) | closed tube along (A cos θ, A sin θ, V sin θ) ÷ 1,024, radius min(0.004 R, 0.1 A ÷ 1,024) | the ring plane normal is normalize(0, −V, A); the ring is moved to the gear centre at a tick |
+| `ClockSceneCache.snapshot(settings:tick:…)` | rebuilds the path only on a changed setting or detail row | the preview cost bound |
+| `ClockSceneFraming.camera(_:)` | yaw 0.6, pitch 0.35, distance 2.2 r, near 0.5 r, far 4 r | byte-identical to `HelixSceneFraming.camera(_:)` |
+| `RippleClockworkPlay.apply(_:)` | `Result<RippleClockworkState, ActionRejected>` | turn, set, shift cost 1; undo, redo, restart free; commit checks; `staleTick` for a tick not newer |
+| `RejectReason` | `unknownControl`, `stepOutOfRange`, `ratioOutOfRange`, `invalidAmount`, `budgetExhausted`, `levelEnded`, `staleTick`, `nothingToUndo`, `nothingToRedo` | 9 reasons → SC-005's 9 cases |
+| Helix pieces that both games need | `HarmonicHelixInteraction.pendingTurn` (private), `HarmonicHelixPicking.dragDirection`, `HelixKeyModifiers`, `HelixKeyBinding` arrow and escape constants, `announcement` texts, `HelixSceneFraming.orbitLimits` / `camera(_:orbit:)`, the input view's touch-id allocation and `UIKeyCommand` building | lifted (D1) |
+
+No shared piece needs a behavioural change; the lift moves code without changing its results.
+
+## Decisions
+
+### D1 — The shared cut (clarification 2)
+
+- **Decision:** new shared declarations (contract in [contracts/interaction.md](contracts/interaction.md)):
+  - `SteppedDrag.steps(travel:stepTravel:limit:)`: round(travel ÷ stepTravel) half away from zero, clamped to
+    ±limit, 0 for non-finite input or limit < 1;
+  - `ScreenAxis.direction(of:at:viewport:viewProjection:reference:foreshortening:)`: Helix's drag direction with the
+    axis and reference vectors as parameters;
+  - `RingTwist` with `init?(centre:axis:radius:viewport:viewProjection:eye:minimumExtent:)` and
+    `travel(at:delta:)`: the signed tangential travel of a finger move around a projected ring;
+  - `SceneKeyModifiers`, `SceneKeyBinding<Command>`, `SceneKeyInput` constants and `command(in:input:modifiers:)`;
+  - `SceneAnnouncements`: "No moves left — undo or restart", "Nothing to undo", "Nothing to redo", "That move is not
+    possible", and the two level-ended texts;
+  - `SphereFraming`: `authoredCamera`, `orbitLimits`, `camera(orbit:radius:)` for a bounding sphere;
+  - iOS: `ScenePointerIDs`, `SceneKeyCommands`, `SceneAccessibility.grownFrame(_:minimum:)`.
+- **Helix adoption:** `HelixKeyModifiers` becomes `public typealias HelixKeyModifiers = SceneKeyModifiers`;
+  `HelixKeyBinding` keeps its table, built from shared constants; `dragDirection`, `pendingTurn`, the texts, the
+  framing and the view's helpers forward to the kit. The Helix transcript digest, look digest and still hashes must
+  stay equal (SC-006).
+- **Rejected:** a generic dial-game controller (every game's pick targets, previews and actions differ); copying
+  Helix's files (owner ruling 2026-12-03).
+
+### D2 — Thresholds come from the shared defaults
+
+Drag start 10 pt and double tap 0.3 s (arbiter defaults); touch radius 22 pt (picker minimum); step travel 24 pt of
+arc. No per-game recognizer thresholds.
+
+### D3 — Ring twist (clarification 1)
+
+- **Decision:** at touch-down on gear g, `RingTwist` is built from the gear centre at the touch-down tick, the axis
+  n = normalize(0, −V, A), the ring radius A ÷ 1,024 and the camera eye. Its screen centre c is the projected centre;
+  its extent is the largest distance from c of the projected points centre ± radius · u and centre ± radius · w (u, w
+  orthonormal in the ring plane); its sense is sign(n · (eye − centre)). For each moved event with finger p and delta
+  Δp, travel += sense · Δp · t̂ with t̂ = perp(p − c) ÷ |p − c| and perp(x, y) = (y, −x) (anticlockwise on a y-down
+  screen). When |p − c| < 22 pt, the extent is under 22 pt, the sense is 0, or the centre is behind the camera, the
+  twist is nil and the travel is the x component of the total offset. The arbiter's drag outcome supplies the deltas
+  (every move since ADR-0012).
+- **Rejected:** see clarification 1.
+
+### D4 — Pickables
+
+- Ids: rings 0 … gears − 1 (closed tubes over the compiled ring samples moved to the centre, radius = the compiled
+  tube radius), nodes 100 + i (spheres), volumes 200 + i (capsules), the path 300 (tube over its world samples), the
+  particle 400 (sphere). The ripple sheet is not a pickable.
+- A ring whose gear has no dial and no selector still blocks; a drag from it orbits.
+- `target(at:…)` returns `ClockPickTarget` `.gear(Int)`, `.blocker(ClockPartKind, Int)` or `.empty`, plus the hit
+  point.
+
+### D5 — Pending turn, shift and actions
+
+- A twist previews `ClockPendingTurn(dial:steps:)` for the gear's dial; release sends `.turn(dial:by:tick:)` when
+  steps ≠ 0. Choosing another gear discards a pending turn without a move.
+- Faster and Slower (↑, ↓, custom actions, HUD buttons through the presenter later) send `.shift(selector:by: ±1)`
+  immediately; a pending turn on the same gear is kept.
+- `previewSettings(_ state:)` gives the state's settings with the pending turn applied modulo steps.
+
+### D6 — The camera
+
+`ClockSceneFraming.orbitLimits(_:)` and `camera(_:orbit:)` forward to `SphereFraming` with the bounds sphere: yaw
+0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r, authored (0.6, 0.35, 2.2 r), π/3, near 0.25 r, far distance + 2 r.
+`ClockSceneFraming.camera(_:)` stays byte-equal, so the R03-G02-04 and R03-G02-05 stills are unchanged.
+
+### D7 — Highlight and preview (clarification 3)
+
+- `ClockShading.shade(…, highlight: Double = 0)`: for the ring class only, c += highlight · role before the cap, and
+  the cap is `ClockLook.highlightLuminanceCap` (0.40) when highlight > 0, else 0.25. At highlight 0 the output is
+  bit-equal, so the look digest is unchanged. The GLSL gains `uniform float u_highlight;` with the same terms.
+- The preview is `update(snapshot:)` with the `ClockSceneCache` snapshot at `previewSettings`.
+
+### D8 — Keyboard and accessibility mapping (pure)
+
+- `ClockKeyCommand`: `nextGear`, `previousGear`, `pendingUp`, `pendingDown`, `apply`, `clearPending`, `faster`,
+  `slower`, `undo`, `redo`, `restart`, `check`, `resetView` (13), bound by a `SceneKeyBinding<ClockKeyCommand>` table.
+- Controllable gears (a dial, a selector or both) in gear order are the Tab order and the accessibility elements
+  (ids = gear index = ring pickable id). Increment and decrement: pending ±1 on dial gears, shift ±1 on
+  selector-only gears.
+
+### D9 — Refusals
+
+The controller never applies actions; the caller reports `ActionRejected` with `rejected(_:action:state:)`, which
+returns the cue (with the gear of the action) and the text: `budgetExhausted`, `nothingToUndo`, `nothingToRedo`,
+`levelEnded` from `SceneAnnouncements`; `unknownControl`, `stepOutOfRange`, `invalidAmount` → "That move is not
+possible"; `ratioOutOfRange` → "No faster ratio" or "No slower ratio" by the shift's sign; `staleTick` → none.
+
+### D10 — Transcript fixtures
+
+As R03-G01-06 D10: `SceneTests/Fixtures/interaction-transcripts.json`, schema 1, sorted keys, level id, viewport,
+camera, events (pointer offsets relative to a projected ring sample, key and accessibility commands, each with its
+tick), expected actions, final fingerprint and replay digest; synthetic timestamps only. The combined digest of all
+transcripts is printed as `PROBE interaction-digest <hex>` and pinned.
