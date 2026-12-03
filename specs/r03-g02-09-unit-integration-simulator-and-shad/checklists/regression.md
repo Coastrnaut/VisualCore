@@ -42,7 +42,8 @@ run-check record.
 - [x] CHK011 Is it stated that no shader changes and that every expanded shader source is pinned? [Guardrails;
   clarification 2: 7 sources]
 - [x] CHK012 Are the GPU/CPU tolerance and the parity grid given as numbers? [FR-005] Corrected at checklist: the
-  64 × 64 grid and the 24 grids written out next to 1/255.
+  64 × 64 grid and the 24 grids written out next to 2/255 (corrected at analyze from 1/255: the
+  R03-G02-05 bound is 2/255).
 
 ## Determinism
 

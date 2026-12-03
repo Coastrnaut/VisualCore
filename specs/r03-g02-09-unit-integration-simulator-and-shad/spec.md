@@ -131,7 +131,7 @@ CPU shading twin within the stated tolerance on every part class and tier.
 
 1. **Given** the golden set, **When** the frames are rendered on iOS 27.2 and 26.5, **Then** each frame equals its
    pinned digest and the two runtimes differ by at most 2/255 per channel; the GPU shading agrees with its CPU twin
-   within 1/255 (the R03-G02-05 tolerance) on the parity grid of every part class at every tier.
+   within 2/255 (the R03-G02-05 bound) on the parity grid of every part class at every tier.
 2. **Given** a change to a shader, the look table or the geometry, **When** the regression runs, **Then** a shader pin
    or a pinned frame digest no longer matches and the regression fails, naming the shader or the frame, until the
    baseline is regenerated on purpose with an explicit switch.
@@ -216,9 +216,10 @@ runs the host part and fails on any failure; Helix's regression, script tests an
 - **FR-R03G0209-004**: A golden set of frames (one level per band × all four quality tiers, plus the hero frame) MUST
   be rendered by the real GL renderer, with each frame's SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0209-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
-  most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 1/255 per 8-bit
+  most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 2/255 per 8-bit
   channel on the 64 × 64 parity grid of each part class (path, particle, node, ring, matte, sheet) at each of the 4
-  tiers (24 grids; R03-G02-05 covered tier 0).
+  tiers, the sheet at height s = 0 (24 grids; R03-G02-05 covered tier 0 and the ring at
+  tier 3).
 - **FR-R03G0209-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
 - **FR-R03G0209-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
@@ -269,7 +270,7 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 - **SC-R03G0209-002**: Each of at least 9 kinds of alteration is detected and named (one per kind of FR-003).
 - **SC-R03G0209-003**: The golden set has 5 levels × 4 tiers plus the hero frame (21 frames); 21 of 21 equal their
   pinned digests on both runtimes; the runtimes differ by at most 2/255 per channel; 24 of 24 parity grids (6 part
-  classes × 4 tiers) agree within 1/255.
+  classes × 4 tiers) agree within 2/255.
 - **SC-R03G0209-004**: The scripted session's 12 checkpoints equal the pinned transcript on iOS 27.2 and 26.5.
 - **SC-R03G0209-005**: Over 12 cycles, every footprint reading of cycles 2 … 12 stays within 16 MB of cycle 1, and 0
   live GPU objects remain after each close and each warning.

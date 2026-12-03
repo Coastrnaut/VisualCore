@@ -97,7 +97,7 @@ with the switch), the API baselines, stills, docs, README, ledger and every buil
 
 - One `RenderHost` per suite; every replaced drawing holds 0 `gpuParts`; every host is destroyed with no leak.
 - Gameplay truth stays CPU and deterministic: the checker and the golden set are pure; shaders only portray.
-- Frame digests are of 8-bit RGBA bytes; parity within 1/255 (the R03-G02-05 tolerance); runtimes within 2/255.
+- Frame digests are of 8-bit RGBA bytes; parity within 2/255 (the R03-G02-05 bound); runtimes within 2/255.
 
 ## Fail-closed paths
 

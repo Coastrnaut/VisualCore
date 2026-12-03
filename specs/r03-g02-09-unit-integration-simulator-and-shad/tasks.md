@@ -87,7 +87,9 @@
 - [ ] T-R03G0209-010 [P] [US1] (agent F) `Core/RippleClockworkRegression.swift`: `RippleRegression`
   (`pinnedCurriculumDigest`, `catalogItem` "catalog", `parts` witness, budget, fewest, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) returning `[RegressionFailure]`, re-solving at
-  `RippleClockworkSolver.defaultBudget` (undecided is `fewest`). `///` on every public declaration.
+  `RippleClockworkSolver.defaultBudget` (undecided is `fewest`). A witness `ClockMove(control, delta)` replays as
+  `.turn(dial: control, by: delta, tick:)` for a dial (control < dial count) and `.shift(selector: control − dials,
+  by: delta, tick:)` for a selector, at ticks 0, 1, 2, …, then `.commit`. `///` on every public declaration.
 - [ ] T-R03G0209-011 [P] [US1] (agent G) `SceneTests/RippleClockworkGoldenTests.swift` (write first): the golden set
   (21 frames, keys, tick 0, size 256, hero rc-100); a changed save byte and an altered kept solution are refused by
   name (R03-G02-08 codes); the 100 witnesses solve through `RippleClockworkExperienceCore` with `movesSpent` exact;
@@ -104,7 +106,7 @@
   every frame (`GoldenManifest.problems`); the 21 frames drawn by `RippleClockworkLitDrawing` at the witness
   settings, tick 0, their tier's look, the R03-G02-05 framing and the sheet, 256 × 256, equal their pins (one host,
   replaced drawings 0 `gpuParts`, no leak; `VC_WRITE_GOLDENS` writes, `VC_WRITE_STILLS` writes PNGs); the 24 parity
-  grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`) within 1/255; the 7 expanded
+  grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`; the sheet at s = 0) within 2/255; the 7 expanded
   shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory copies (missing, extra,
   malformed entry; `hero`; `shader vertex`).
 - [ ] T-R03G0209-015 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill
@@ -148,6 +150,27 @@
 - [ ] T-R03G0209-026 (lead) README R03-G02 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
   (shared regression pieces lesson); `validate_autocreator.py` (`--name docs`).
 - [ ] T-R03G0209-027 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
+
+## Analysis amendment log (2026-12-03, speckit-analyze)
+
+- A1 (FR-005, US2/AC1, SC-003, T-014; HIGH, inconsistency): `RippleClockworkLookParityTests.toleranceBytes` is 2,
+  so the parity bound is 2/255 (R03-G02-05 measured within 1/255); spec, plan, checklist and task corrected.
+- A2 (FR-005, T-014; MEDIUM): the sheet's parity grid per tier is drawn at height s = 0; R03-G02-05's grids at
+  s = −1 and 1 (tier 0) stay in its own suite.
+- A3 (FR-001, T-010; MEDIUM, underspecified): witness moves are `ClockMove(control, delta)`; the replay maps a dial
+  control to `.turn` and a selector control to `.shift` (task text names the mapping).
+- A4 (T-017; MEDIUM, as Helix A6): a stale tick is refused silently by design (cue only, R03-G02-06), so the
+  stale-tick checkpoint also opens the locked rc-002, refused with its text announced; the stale action uses tick
+  lastTick − 1; with no presenter before X-R03-G02 the recorded accessibility value is the guide label plus each dial
+  element's label and value.
+- A5 (T-023; LOW): CI's round-three host job runs `swift test --package-path Packages/ExperiencesRound03` unfiltered,
+  so the new host suites run on every push without a workflow edit; VisualCore's host tests run in its own job.
+- A6 (T-007, FR-012; LOW): `HelixRegressionFailure` and `HelixGoldenFrame` stay public names (type aliases), so
+  Helix's API baseline lists aliases instead of structs; no caller changes.
+
+Stale assumptions to verify before execution: Helix's fixtures re-encode byte-equal through the shared encoder; the
+round-three Experience test targets may depend on VisualCoreTestSupport (CoreTests already do); the parity scene of
+`RippleClockworkLookParityTests` is reachable from a new suite in the same target.
 
 ## Dependencies
 
