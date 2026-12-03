@@ -105,6 +105,33 @@ and existing project patterns, record the rejected alternatives). Public APIs ch
   The cost of the fastest answer from the current state is one move per changed dial plus one per selector shift;
   when it exceeds the moves left the hint is the not-enough-moves sentence.
 
+- Q: How does one shared progress serve two games with different reason codes, and do Helix's names survive? → A:
+  the shared decode throws one shared error enum with Helix's eight cases unchanged (`damaged`, `schema`,
+  `unknownLevel`, `duplicate`, `unaidedNotSolved`, `cardNotAuthored`, `tutorialStep`, `tooLarge`). The game's reason
+  code is a field of the game's progress rules (`r3-g01.progress` for Helix, `r3-g02.progress` for Ripple), read by
+  the caller that records a refusal. `HelixProgress`, `HelixProgressError`, `HelixOpenRefusal`, `HelixLevelList` and
+  the comfort names stay as typealiases or thin wrappers, so Helix's views and tests compile unchanged. Rejected: a
+  reason code inside each error case (every pattern match in Helix's tests would change); a generic error type
+  parameter (no second error shape exists).
+- Q: How large is a clue cell on each part? → A: fixed per part from scene geometry, never from the camera: a node
+  0.5 × its radius, a capsule 0.5 × its radius, a gear ring 2 × its tube radius (`ringTubeRadius`, R03-G02-06), so
+  every clued part shows at least two cells across its visible width. Antialias width 0.08 as in Helix. Rejected: a
+  screen-space cell (changes with zoom, so the CPU twin needs the camera); one global cell (nodes range 832 … 2,765
+  units in radius, so small nodes would show less than one cell).
+- Q: What do "forward", "back", "faster" and "slower" mean in a hint? → A: a witness move of +1 on a dial is "forward"
+  (the step number rises, wrapping), −1 "back"; on a selector +1 is "faster" (allowed ratios are strictly increasing,
+  R03-G02-01), −1 "slower". The level-3 dial target is the witness step; the level-3 selector target is the allowed
+  ratio at the witness index and the number of shifts |Δ index|.
+- Q: When does a play stop being "unaided"? → A: a play runs from opening a level until it is left; the first time
+  hint level 3 is shown the play is aided, and undo, redo and restart do not clear that. Opening the level again
+  starts a new, unaided play. A solve records the level as unaided only when its play is unaided; an earlier unaided
+  mark is never removed. Rejected: resetting on restart (a player could read the answer, restart and claim unaided).
+- Q: Which caps hold on the D3 tier, the unlit fallback and persistence versions? → A: clues add four uniforms per
+  program and no texture, buffer or mesh, so the R03-G02-05 vertex and memory budgets per tier are unchanged; the
+  unlit fallback uses per-class lightness (edge cases). Progress schema 1 is the only version; a newer schema is
+  refused as `schema(n)` and versioned migration is R03-G02-08's. The level catalog is read unchanged from the
+  R03-G02-03 resource. Rejected: a clue texture atlas (a second asset path and texture memory on D3).
+
 ## Product meaning
 
 A new player meets gold gear rings, a glowing wave point running a closed path and a few green nodes, and must learn
@@ -324,8 +351,8 @@ The R03-G02-06 input settings (step travel, touch radius, highlight gain) are un
 - **Shared level progress** (VisualCore): solved ids, unaided ids, seen idea cards, tutorial step, last opened id;
   schema 1; the opening rule; canonical encoding and typed decode refusals; configured per game.
 - **Shared level list** (VisualCore): the entries in bands, each with id, number, band, state and unaided mark.
-- **Shared hint ladder** (VisualCore): the level shown (0 … 3), its reset rule and the "level 3 shown" flag that
-  clears "unaided".
+- **Shared hint ladder** (VisualCore): the level shown (0 … 3), its reset rule and the per-play "aided" flag set the
+  first time level 3 is shown (clarification 9).
 - **Shared comfort** (VisualCore): guide settings, system flags, the resolved comfort, the camera transition, the
   refusal-cue presentation and the celebration curves.
 - **ClockTutorial**: the `ripple-clockwork-basics` contract, the idea cards and the texts keyed by step id.
@@ -444,6 +471,6 @@ hint or comfort code instead of lifting it into VisualCore, or if it adds a seco
 - The presenter (frame loop, HUD composition, storage calls and app registration) arrives at the integration gate.
 - The system accessibility flags are passed in by the caller.
 - Level ids are `rc-001` … `rc-100` in catalog order, as in R03-G02-03.
-- "Unaided" means the third hint level was never shown during the play that solved the level.
+- "Unaided" means the third hint level was never shown during the play that solved the level (clarification 9).
 - The Helix adoption keeps every public Helix name (as a typealias or wrapper) so the Helix views and tests compile
   unchanged.
