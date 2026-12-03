@@ -184,8 +184,8 @@ rc-002 drives the instruction sequence.
   `--name vc-host -- swift test --package-path Packages/VisualCore`.
 - [ ] T-R03G0207-030 The reference regression in two chunks (`--name reference-1`, `--name reference-2`): VisualCore
   changed.
-- [ ] T-R03G0207-031 Docs: the README R03-G02 row, `Packages/VisualCore/README.md` (LevelProgression, GuideComfort),
-  `docs/automatedtesting.md` (shared progression tests, Helix byte-stability proof); then `--name docs`.
+- [X] T-R03G0207-031 Docs: the README R03-G02 row, `Packages/VisualCore/README.md` (LevelProgression, GuideComfort),
+  `docs/automatedtesting.md` (shared progression tests, Helix byte-stability proof); then `--name docs`. — Verified 2026-12-03: checks/R03-G02-07.docs.json (exit 0); README row at record
 - [ ] T-R03G0207-032 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0207-033 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.

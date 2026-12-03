@@ -148,6 +148,11 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   SHA-256 is pinned and equal on the host and both simulators; malformed progresses are fixtures with their expected
   typed errors. Reduce Flashing is checked by passing the reduced celebration curve, sampled at 60 Hz, through the
   shared `FlashLimiterModel`: the curve must never need clipping, so the limiter never hides feedback.
+- **Shared progression is proven once and adopted byte for byte** (R03-G02-07). `LevelProgressionTests` and
+  `GuideComfortTests` (VisualCore) test the opening rule, canonical form and comfort resolution with a test rules
+  type; Harmonic Helix then adopts them through typealiases, and its pinned progress digests and every Helix test
+  must pass unchanged, which proves the lift changed no saved byte. Ripple Clockwork pins its own six progress
+  digests after two agreeing host runs and proves its level-3 hints on all 100 levels (`PROBE hint-solves 100/100`).
 - **Saves are restored by checked state, not replayed** (R03-G01-08). Harmonic Helix's schema 2 save keeps the play
   state only; `HarmonicHelixPlay.init?(level:restoring:)` re-checks it against the catalog level (fingerprint, ranges,
   budget, tick, and the status a commit would give), so a hand-edited "solved" save is refused. Kept solutions are
