@@ -17,14 +17,14 @@
 
 - [X] T-R03G0201-001 Baseline: VisualCore is unchanged since its last host-full run (re-verify with `git log` on
   `Packages/VisualCore` and record it); no baseline rerun on an unchanged commit. research.md §0. — Verified 2026-12-03: VisualCore sources unchanged since X-R03-G01.visualcore-host-2 (exit 0, 2026-12-03); later commits touch only catalog test fixtures, covered by X-R03-G01.followthrough-catalog exit 0
-- [ ] T-R03G0201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `RippleClockworkCore`, the target `RippleClockworkCore` (path `RippleClockwork/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `RippleClockworkCoreTests` (path `RippleClockwork/CoreTests`), with an
-  "R03-G02-01" comment. Proven by `host-core`.
+  "R03-G02-01" comment. Proven by `host-core`. — Verified 2026-12-03: host-core exit 0 (2026-12-03): RippleClockworkCore and RippleClockworkCoreTests targets build and 45 tests pass
 
 ## Phase 2: User Story 1 — an exact, versioned level (P1) 🎯
 
-- [ ] T-R03G0201-003 [P] [US1] Write tests first in
+- [X] T-R03G0201-003 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkLevelTests.swift` (agent A, Swift Testing):
   - 10 fixed levels round-trip byte for byte (sorted keys, LF) and decode only canonical bytes.
   - Their fingerprints equal pinned constants, recorded from the first host run after two runs agree ("RECORD" until
@@ -33,17 +33,17 @@
     lift 32,769; ratio 0 and 9; phase 65,536; a dial on a missing gear; two dials on one gear; steps 3 and 2,048; a
     start equal to steps; an unsorted, repeated or single-entry ratio list; a ratio start past the list; no control
     at all; a node order gap; node ticks that do not increase; overlapping hold windows (ticks 510 and 2); node
-    radius 0; node tick 512; volume radius 262,145; budget 0 and 51; hold 6.
-- [ ] T-R03G0201-004 [US1] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift`
+    radius 0; node tick 512; volume radius 262,145; budget 0 and 51; hold 6. — Verified 2026-12-03: host-core exit 0: RippleClockworkLevelTests (10 fixtures round-trip, refusals with reasons, fingerprints pinned after two agreeing host runs)
+- [X] T-R03G0201-004 [US1] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift`
   (agent A) following the contract and the data model ("radius 1 … 32,768; lift −32,768 … 32,768; ratio 1 … 8; steps
   power of two 4 … 1,024; allowed sorted distinct 1 … 8, 2 … 8 entries; node tick 0 … 511; radius 1 … 262,144;
   budget 1 … 50; hold 5; 1 … 8 gears, 0 … 8 dials, 0 … 4 ratio selectors, 1 … 12 nodes, 0 … 16 volumes").
   Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  RippleClockworkCoreTests`.
+  RippleClockworkCoreTests`. — Verified 2026-12-03: host-core exit 0: RippleClockworkLevel.swift passes RippleClockworkLevelTests
 
 ## Phase 3: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0201-005 [P] [US3] Write tests first in
+- [X] T-R03G0201-005 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkFieldTests.swift` (agent A):
   - **Positions:** equal an in-test recomputation from `HarmonicKernel.sum` (cosine as phase + 16,384) with the
     stated rounding; the cycle repeats after 512 ticks for every ratio 1 … 8; a sub-tick (k, j) at j = 0 equals the
@@ -56,13 +56,13 @@
     phase step; one tick late (hold 4 of 5); a graze between ticks only; a graze at a tick; an uncertain volume
     (touching); a hold wrapping the cycle end; a win reached through a ratio shift. The reported reason follows the
     precedence (first missed node, else first contact).
-  - **Trace hash:** 512 positions, pinned with the "RECORD" rule.
-- [ ] T-R03G0201-006 [US3] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkField.swift`
-  (agent A) following clarifications 1–4 and the second pass. Evidence: `--name host-core-r2`.
+  - **Trace hash:** 512 positions, pinned with the "RECORD" rule. — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkFieldTests (positions, sagitta soundness, 8 judgements vs dense brute force, trace hashes pinned)
+- [X] T-R03G0201-006 [US3] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkField.swift`
+  (agent A) following clarifications 1–4 and the second pass. Evidence: `--name host-core-r2`. — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkField.swift passes RippleClockworkFieldTests
 
 ## Phase 4: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0201-007 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0201-007 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkPlayTests.swift` (agent B):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and cue. Rejections covered: unknown control; turn by 0; turn by more than steps;
@@ -72,21 +72,21 @@
     `blocked(missedNode)`, `blocked(touchedVolume)`, `failed(.noMovesLeft)`, and `failed(.impossible)` on a
     `certifiedImpossible` level.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo from `failed` and an
-    undone restart.
-- [ ] T-R03G0201-008 [US2] [US4] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPlay.swift`
+    undone restart. — Verified 2026-12-03: host-core-r3 exit 0: RippleClockworkPlayTests (fixed script, rejections, commit outcomes, undo/redo/restart)
+- [X] T-R03G0201-008 [US2] [US4] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPlay.swift`
   (agent B) following the contract's action rules; the state fingerprint excludes `lastTick`. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-03: host-core-r3 exit 0: RippleClockworkPlay.swift passes RippleClockworkPlayTests
 
 ## Phase 5: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0201-009 [P] [US5] Write tests first in
+- [X] T-R03G0201-009 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkPuzzleTests.swift` (agent B):
   - moves in fixed order (dials, then selectors; −1 then +1 each); `apply` wraps dials and returns nil past a ratio
     end; `isSolved` equals the judgement on every state of a small level;
   - `PuzzleValidator.certify` on a small fixed level (a solution of 3 moves) gives `valid` with shortest 3;
-  - a level whose stated solution does not solve is not valid.
-- [ ] T-R03G0201-010 [US5] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPuzzle.swift`
-  (agent B) following research D7. Evidence: `--name host-core-r4`.
+  - a level whose stated solution does not solve is not valid. — Verified 2026-12-03: host-core-r4 exit 0: RippleClockworkPuzzleTests (move order, apply, isSolved, certify shortest 3, invalid witness)
+- [X] T-R03G0201-010 [US5] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPuzzle.swift`
+  (agent B) following research D7. Evidence: `--name host-core-r4`. — Verified 2026-12-03: host-core-r4 exit 0: RippleClockworkPuzzle.swift passes RippleClockworkPuzzleTests
 
 ## Phase 6: Platforms, CI, regression and close
 

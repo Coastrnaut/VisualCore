@@ -13,17 +13,29 @@ let package = Package(
     name: "ExperiencesRound03",
     platforms: [.iOS("26.0"), .macOS("15.0")],
     products: [
-        // R03-G01-01: Harmonic Helix's rule kernel, a candidate until X-R03-G01.
+        // R03-G01-01: Harmonic Helix's rule kernel (integrated at X-R03-G01).
         .library(name: "HarmonicHelixCore", targets: ["HarmonicHelixCore"]),
-        // R03-G01-04: the pure scene compiler and the iOS geometry drawing, candidates until X-R03-G01.
+        // R03-G01-04: the pure scene compiler and the iOS geometry drawing (integrated at X-R03-G01).
         .library(name: "HarmonicHelixScene", targets: ["HarmonicHelixScene"]),
         .library(name: "HarmonicHelixExperience", targets: ["HarmonicHelixExperience"]),
+        // R03-G02-01: Ripple Clockwork's rule kernel (linked into the app from R03-G02-10).
+        .library(name: "RippleClockworkCore", targets: ["RippleClockworkCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G02-01: Ripple Clockwork's pure rule kernel (levels, clock field, play, puzzle contract).
+        .target(name: "RippleClockworkCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "RippleClockwork/Core"),
+        .testTarget(name: "RippleClockworkCoreTests",
+                    dependencies: ["RippleClockworkCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "RippleClockwork/CoreTests"),
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
         .target(name: "HarmonicHelixCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
