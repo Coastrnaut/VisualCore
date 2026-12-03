@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixScenario",
+  "elapsed_seconds": 5.774,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:30:02+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.helix-rewrite.log",
+  "log_sha256": "ab643be43528b8b9562e693dd610cd09e9c5def927af411c4dc1c63c00cdc9ea",
+  "name": "helix-rewrite",
+  "started": "2026-12-03T23:29:56+00:00",
+  "timed_out": false
+}

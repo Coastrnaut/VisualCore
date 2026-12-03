@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
+  "elapsed_seconds": 0.034,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:30:02+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.helix-manifest-diff.log",
+  "log_sha256": "638a915c93e586cb1aa46bf6e3ce0e507f6117d534ee5e652812862d00ffe6fd",
+  "name": "helix-manifest-diff",
+  "started": "2026-12-03T23:30:02+00:00",
+  "timed_out": false
+}

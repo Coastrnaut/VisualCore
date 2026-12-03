@@ -65,12 +65,12 @@
   returns the given view from `makeUIView`; `SingleViewHost(identifier:)` is not an accessibility element, carries
   the identifier, pins an installed view to its bounds with flexible width and height, removes and cancels the old
   view on `install` (FR-R03G0210-012). — Verified 2026-12-03: HostedUIViewTests 4/4 on sim-27.2, check hosted-ui exit=0
-- [ ] T-R03G0210-005 [P] Agent D drafts the Helix adoption: `HarmonicHelixScenarios` builds on
+- [X] T-R03G0210-005 [P] Agent D drafts the Helix adoption: `HarmonicHelixScenarios` builds on
   `ArchivedScenarioPlan` (code "R03-G01", prefix "hh", its 80 seeds) and `ScenarioScript<HarmonicHelixExperienceCore>`
   (Helix-only helpers as an extension), keeping every public name as a forward; `HarmonicHelixPresenter` uses
   `HostedUIView` and `SingleViewHost` (identifier "hh.input.host") in place of its two private types. No change of
-  names, entries, digests, titles or identifiers (FR-R03G0210-012; SC-R03G0210-006).
-- [ ] T-R03G0210-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (run-check
+  names, entries, digests, titles or identifiers (FR-R03G0210-012; SC-R03G0210-006). — Verified 2026-12-03: Helix adoption installed; HarmonicHelixScenarioTests 9/9 against the committed manifest (helix-identical), rewrite + git diff --exit-code clean (helix-rewrite, helix-manifest-diff); presenter/fault/input 30/30 on sim-27.2 (helix-presenter)
+- [X] T-R03G0210-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (run-check
   `shared-host`); `check_public_api.py --update` then check (`api-baseline`); `check_documented_api.py --sources
   Packages/VisualCore/Sources` (`api-documented`); `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelixScenario`, then `git diff --exit-code
@@ -79,7 +79,7 @@
   Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --only-testing VisualCoreUITests/HostedUIViewTests`,
   `ui-glue`); Helix presenter tests on sim-27.2
   (`helix-presenter`); `check_package_manifest.py --experience r03-g01.harmonic-helix --write` then check
-  (`helix-package`).
+  (`helix-package`). — Verified 2026-12-03: shared-host exit=0 (479+ tests), api-baseline and api-documented exit=0, helix-identical/helix-rewrite/helix-manifest-diff exit=0, ui-glue = hosted-ui (HostedUIViewTests 4/4 sim-27.2), helix-presenter 30/30 sim-27.2, helix-package exit=0 after --write
 
 ## Phase 3: User Story 1 — Ripple Clockwork opens inside the one app (P1) 🎯 MVP
 

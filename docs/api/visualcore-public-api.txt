@@ -620,6 +620,7 @@ VisualCoreExperience | enum | public enum DigestError: Error, Sendable, Equatabl
 VisualCoreExperience | enum | public enum EntitlementPolicy
 VisualCoreExperience | enum | public enum EntitlementState: Sendable, Equatable
 VisualCoreExperience | enum | public enum EvidenceResult: String, Codable, Sendable, Equatable, CaseIterable
+VisualCoreExperience | enum | public enum Expectation: Sendable, Equatable
 VisualCoreExperience | enum | public enum ExperienceCategory: String, Sendable, Equatable, CaseIterable
 VisualCoreExperience | enum | public enum ExperienceConformance
 VisualCoreExperience | enum | public enum ExperienceError: Error, Sendable, Equatable
@@ -670,20 +671,25 @@ VisualCoreExperience | enum | public enum SnapshotMigrationCheck
 VisualCoreExperience | enum | public enum StorageError: Error, Sendable, Equatable
 VisualCoreExperience | enum | public enum StorageQuota
 VisualCoreExperience | enum | public enum TimeChangeKind: String, CaseIterable, Sendable
+VisualCoreExperience | func | public func acceptanceTitle(_ row: Int) -> String
 VisualCoreExperience | func | public func advance(by interval: TimeInterval)
 VisualCoreExperience | func | public func diagnostics(gpu: GPUResourceCounts? = nil) -> ExperienceDiagnostics
+VisualCoreExperience | func | public func digest() -> String?
 VisualCoreExperience | func | public func digest() throws(ExperienceError) -> StateDigest
 VisualCoreExperience | func | public func encode(to encoder: any Encoder) throws
 VisualCoreExperience | func | public func encoded() -> Data
 VisualCoreExperience | func | public func encoded() throws -> Data
 VisualCoreExperience | func | public func encoded() throws(SnapshotError) -> Data
 VisualCoreExperience | func | public func exists(_ name: String) -> Bool
+VisualCoreExperience | func | public func expectations(initial: String, probes: [String: String]? = nil) -> ScenarioExpectations?
 VisualCoreExperience | func | public func experience(_ id: ExperienceID) -> ExperienceDescriptor?
 VisualCoreExperience | func | public func experience(code: ExperienceCode) -> ExperienceDescriptor?
 VisualCoreExperience | func | public func experiences(in category: ExperienceCategory) -> [ExperienceDescriptor]
 VisualCoreExperience | func | public func families(in category: ExperienceCategory) -> [String]
+VisualCoreExperience | func | public func faultTitle(_ number: Int) -> String
 VisualCoreExperience | func | public func finish() -> StateDigest
 VisualCoreExperience | func | public func folder(for id: ExperienceID) -> URL
+VisualCoreExperience | func | public func levelID(_ number: Int) -> String
 VisualCoreExperience | func | public func list() -> [String]
 VisualCoreExperience | func | public func load(_ id: ExperienceID) -> SavedStateLoad
 VisualCoreExperience | func | public func namespaces(known: [ExperienceID]) -> [String]
@@ -702,6 +708,7 @@ VisualCoreExperience | func | public func search(_ text: String) -> [ExperienceD
 VisualCoreExperience | func | public func set(_ instant: Date)
 VisualCoreExperience | func | public func setValue(_ data: Data, for key: String) throws(StorageError)
 VisualCoreExperience | func | public func snapshotPayload() throws -> Data
+VisualCoreExperience | func | public func spec(_ name: String, seed: UInt64, initial: String,
 VisualCoreExperience | func | public func start()
 VisualCoreExperience | func | public func stateURL(for id: ExperienceID) -> URL
 VisualCoreExperience | func | public func stop()
@@ -727,13 +734,17 @@ VisualCoreExperience | func | public mutating func fail(_ failure: ExperienceFai
 VisualCoreExperience | func | public mutating func finishDeactivation(gpu: GPUResourceCounts? = nil) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func handle(_ action: ExperienceAction) -> ActionResult
 VisualCoreExperience | func | public mutating func handle(control: String, values: [Double] = []) -> ActionResult
+VisualCoreExperience | func | public mutating func idleUnchanged(_ count: Int)
 VisualCoreExperience | func | public mutating func permit(_ operation: ExperienceOperation) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func prepare(seed: UInt64, timeLimit: Duration? = nil) async throws(ExperienceError)
+VisualCoreExperience | func | public mutating func refusedInjection(_ control: String, _ values: [Double], steps: Int)
+VisualCoreExperience | func | public mutating func require(_ condition: Bool)
 VisualCoreExperience | func | public mutating func reset() throws(ExperienceError)
 VisualCoreExperience | func | public mutating func restore(_ snapshot: ExperienceSnapshot) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func resume() throws(ExperienceError)
 VisualCoreExperience | func | public mutating func run(_ scenario: ExperienceScenario) -> ExperienceScenarioResult
 VisualCoreExperience | func | public mutating func run(steps: Int) throws(ExperienceError)
+VisualCoreExperience | func | public mutating func send(_ control: String, _ values: [Double] = [], steps: Int = 1,
 VisualCoreExperience | func | public mutating func setQualityTier(_ tier: Int)
 VisualCoreExperience | func | public mutating func setQualityTier(_ tier: Int) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func shedCaches()
@@ -745,8 +756,12 @@ VisualCoreExperience | func | public mutating func transition(to next: SessionSt
 VisualCoreExperience | func | public static func < (lhs: ExperienceCode, rhs: ExperienceCode) -> Bool
 VisualCoreExperience | func | public static func < (lhs: ExperienceID, rhs: ExperienceID) -> Bool
 VisualCoreExperience | func | public static func < (lhs: RegressionFailure, rhs: RegressionFailure) -> Bool
+VisualCoreExperience | func | public static func acceptanceName(_ row: Int) -> String
+VisualCoreExperience | func | public static func analogLevel(_ number: Int) -> Int
+VisualCoreExperience | func | public static func archivedLevel(_ row: Int) -> Int
 VisualCoreExperience | func | public static func classify(r: UInt8, g: UInt8, b: UInt8) -> FrameColorClass
 VisualCoreExperience | func | public static func code(of error: CatalogError) -> String
+VisualCoreExperience | func | public static func condition(_ row: Int) -> String
 VisualCoreExperience | func | public static func cue(_ cue: GuideRefusalCue, comfort: GuideComfort) -> GuideCuePresentation
 VisualCoreExperience | func | public static func decide(preferences: ShellPreferences, shown: [ExperienceDescriptor]) -> ShellStartup
 VisualCoreExperience | func | public static func decode(_ data: Data, apply: @escaping @Sendable (inout State, Command) -> Void)
@@ -755,6 +770,10 @@ VisualCoreExperience | func | public static func decode(jsonObject: Any?) -> Res
 VisualCoreExperience | func | public static func defaultsPrefix(for id: ExperienceID) -> String
 VisualCoreExperience | func | public static func factor(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
 VisualCoreExperience | func | public static func failures(_ spec: ScenarioSpec, _ observation: ScenarioObservation) -> [String]
+VisualCoreExperience | func | public static func faultArchivedLevel(_ number: Int) -> Int
+VisualCoreExperience | func | public static func faultKind(_ number: Int) -> String
+VisualCoreExperience | func | public static func faultName(_ number: Int) -> String
+VisualCoreExperience | func | public static func faultTicks(_ number: Int) -> Int
 VisualCoreExperience | func | public static func fold(_ text: String) -> String
 VisualCoreExperience | func | public static func frames(levels: [String], tiers: Int, heroLevel: String, tick: Int, size: Int) -> [GoldenFrame]
 VisualCoreExperience | func | public static func glowFactor(t: Double, reduced: Bool) -> Double
@@ -775,6 +794,7 @@ VisualCoreExperience | func | public static func luma(r: UInt8, g: UInt8, b: UIn
 VisualCoreExperience | func | public static func missing(gesture: Set<String>, native: Set<String>) -> [String]
 VisualCoreExperience | func | public static func normalized(x: Double, y: Double, width: Double, height: Double) -> (x: Double, y: Double)?
 VisualCoreExperience | func | public static func observed(_ observation: ScenarioObservation, experience: ExperienceID, code: String,
+VisualCoreExperience | func | public static func padded(_ number: Int, _ width: Int) -> String
 VisualCoreExperience | func | public static func parse(_ environment: [String: String]) -> Result<ScenarioRequest, ScenarioRequestError>?
 VisualCoreExperience | func | public static func pixel(_ rgba: [UInt8], width: Int, height: Int,
 VisualCoreExperience | func | public static func play(_ reason: String) -> String
@@ -830,6 +850,7 @@ VisualCoreExperience | init | public init(from: ExperienceLifecycleState, to: Ex
 VisualCoreExperience | init | public init(from: String, to: String, gate: String, commit: String)
 VisualCoreExperience | init | public init(glVersion: String? = nil, glslVersion: String? = nil, renderer: String? = nil, vendor: String? = nil,
 VisualCoreExperience | init | public init(historyLimit: Int = 64)
+VisualCoreExperience | init | public init(id: ExperienceID, core: Core)
 VisualCoreExperience | init | public init(id: ExperienceID, maxStepsPerFrame: Int = 8)
 VisualCoreExperience | init | public init(id: ExperienceID, root: URL, defaults: UserDefaults)
 VisualCoreExperience | init | public init(id: String, attempt: Int? = nil, lockSHA256: String? = nil)
@@ -868,6 +889,7 @@ VisualCoreExperience | init | public init(tutorial: Bool = true, clues: Accessib
 VisualCoreExperience | init | public init(version: Int, snapshot: Data, expectedDigest: String)
 VisualCoreExperience | init | public init(width: Int, height: Int, sha256: String, nonBlank: Bool, probes: [String: String] = [:])
 VisualCoreExperience | init | public init?(code: String)
+VisualCoreExperience | init | public init?(gameCode: String, levelPrefix: String, seeds: [String])
 VisualCoreExperience | init | public init?(hex: String)
 VisualCoreExperience | init | public init?(name: String, x: Double, y: Double, expected: String)
 VisualCoreExperience | init | public init?(rawValue: String)
@@ -928,6 +950,7 @@ VisualCoreExperience | let | public let footprint: Int
 VisualCoreExperience | let | public let frame: FrameObservation?
 VisualCoreExperience | let | public let from: ExperienceLifecycleState
 VisualCoreExperience | let | public let from: String
+VisualCoreExperience | let | public let gameCode: String
 VisualCoreExperience | let | public let gate: String
 VisualCoreExperience | let | public let generation: Int
 VisualCoreExperience | let | public let gpu: GPUResourceCounts?
@@ -952,6 +975,7 @@ VisualCoreExperience | let | public let kind: Kind
 VisualCoreExperience | let | public let lastError: ExperienceFailure?
 VisualCoreExperience | let | public let leaked: Int
 VisualCoreExperience | let | public let level: String
+VisualCoreExperience | let | public let levelPrefix: String
 VisualCoreExperience | let | public let levels: Int
 VisualCoreExperience | let | public let live: Int
 VisualCoreExperience | let | public let log: EventLog<Command>
@@ -1011,6 +1035,7 @@ VisualCoreExperience | let | public let seconds: Int?
 VisualCoreExperience | let | public let seed: UInt32
 VisualCoreExperience | let | public let seed: UInt64
 VisualCoreExperience | let | public let seed: UInt64?
+VisualCoreExperience | let | public let seeds: [String]
 VisualCoreExperience | let | public let setup: Double
 VisualCoreExperience | let | public let sha256: String
 VisualCoreExperience | let | public let showWelcome: Bool
@@ -1046,10 +1071,12 @@ VisualCoreExperience | let | public let width: Int
 VisualCoreExperience | let | public let writer: String
 VisualCoreExperience | let | public let x: Double
 VisualCoreExperience | let | public let y: Double
+VisualCoreExperience | let | public static let acceptanceRows: Int
 VisualCoreExperience | let | public static let autorunKey
 VisualCoreExperience | let | public static let autorunValue
 VisualCoreExperience | let | public static let blackThreshold: UInt8
 VisualCoreExperience | let | public static let cancelOrder: [SessionCloseStep]
+VisualCoreExperience | let | public static let conditions: [String]
 VisualCoreExperience | let | public static let contextLostCode
 VisualCoreExperience | let | public static let cycleRange
 VisualCoreExperience | let | public static let darkLuma
@@ -1058,6 +1085,8 @@ VisualCoreExperience | let | public static let dominanceMargin
 VisualCoreExperience | let | public static let expectedDigestKey
 VisualCoreExperience | let | public static let experienceKey
 VisualCoreExperience | let | public static let fallEndSeconds: Double
+VisualCoreExperience | let | public static let faultCases: Int
+VisualCoreExperience | let | public static let faultKinds: [String]
 VisualCoreExperience | let | public static let format
 VisualCoreExperience | let | public static let foundationNames: [Notification.Name: TimeChangeKind]
 VisualCoreExperience | let | public static let glideSeconds: Double
@@ -1096,6 +1125,7 @@ VisualCoreExperience | let | public static let productID
 VisualCoreExperience | let | public static let pulseGain: Double
 VisualCoreExperience | let | public static let qualityRange
 VisualCoreExperience | let | public static let quarantinePrefix
+VisualCoreExperience | let | public static let reachableLevels: Int
 VisualCoreExperience | let | public static let reducedGain: Double
 VisualCoreExperience | let | public static let reducedSeconds: Double
 VisualCoreExperience | let | public static let riseSeconds: Double
@@ -1125,6 +1155,7 @@ VisualCoreExperience | let | public static let wobbleSeconds: Double
 VisualCoreExperience | protocol | public protocol ClockSource: Sendable
 VisualCoreExperience | protocol | public protocol ExperienceCore: Sendable
 VisualCoreExperience | protocol | public protocol PuzzleCodePrefix
+VisualCoreExperience | struct | public struct ArchivedScenarioPlan: Sendable, Equatable
 VisualCoreExperience | struct | public struct Artifacts: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct CatalogManifest: Sendable, Equatable
 VisualCoreExperience | struct | public struct CategoryList: Sendable, Equatable
@@ -1185,6 +1216,7 @@ VisualCoreExperience | struct | public struct ScenarioManifest: Sendable, Equata
 VisualCoreExperience | struct | public struct ScenarioObservation: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct ScenarioRequest: Sendable, Equatable
 VisualCoreExperience | struct | public struct ScenarioResources: Sendable, Equatable, Codable
+VisualCoreExperience | struct | public struct ScenarioScript<Core: ExperienceCore>: Sendable
 VisualCoreExperience | struct | public struct ScenarioSpec: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct ScenarioStep: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct ScenarioTiming: Sendable, Equatable, Codable
@@ -1205,9 +1237,12 @@ VisualCoreExperience | struct | public struct TimelineRunDocument<State: Codable
 VisualCoreExperience | struct | public struct Timing: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct VerifiedTransaction: Sendable, Equatable
 VisualCoreExperience | var | public private(set) var acceptedActions
+VisualCoreExperience | var | public private(set) var broken: Bool
 VisualCoreExperience | var | public private(set) var clock: FixedStepClock
+VisualCoreExperience | var | public private(set) var core: Core
 VisualCoreExperience | var | public private(set) var core: Core?
 VisualCoreExperience | var | public private(set) var discardedPreparations
+VisualCoreExperience | var | public private(set) var entries: [ScenarioStep]
 VisualCoreExperience | var | public private(set) var fieldCount: Int
 VisualCoreExperience | var | public private(set) var history: [ExperienceLifecycleEvent]
 VisualCoreExperience | var | public private(set) var lastError: ExperienceFailure?
@@ -1220,7 +1255,9 @@ VisualCoreExperience | var | public private(set) var rejectedTransitions: Int
 VisualCoreExperience | var | public private(set) var seed: UInt64?
 VisualCoreExperience | var | public private(set) var state: ExperienceLifecycleState
 VisualCoreExperience | var | public private(set) var state: SessionState
+VisualCoreExperience | var | public private(set) var step: Int
 VisualCoreExperience | var | public private(set) var stepIndex
+VisualCoreExperience | var | public static var acceptedCode: String
 VisualCoreExperience | var | public static var automationCompiled: Bool
 VisualCoreExperience | var | public static var environmentKind: String
 VisualCoreExperience | var | public static var jsonKeys: Set<String>
@@ -1352,6 +1389,7 @@ VisualCoreExperience | var | public var qualityTier: Int?
 VisualCoreExperience | var | public var reason: String?
 VisualCoreExperience | var | public var reasonCode: String
 VisualCoreExperience | var | public var recordSHA256: String?
+VisualCoreExperience | var | public var recordsDigests: Bool
 VisualCoreExperience | var | public var reduceFlashing: AccessibilityChoice
 VisualCoreExperience | var | public var reduceFlashing: Bool
 VisualCoreExperience | var | public var reduceMotion: AccessibilityChoice
@@ -4634,6 +4672,7 @@ VisualCoreUI | class | public final class LevelListCell: UIControl
 VisualCoreUI | class | public final class LevelListView<Rules: LevelProgressRules>: LevelListBaseView
 VisualCoreUI | class | public final class RecordingAnnouncementSink: AnnouncementSink
 VisualCoreUI | class | public final class RecordingHapticSink: HapticSink
+VisualCoreUI | class | public final class SingleViewHost: UIView
 VisualCoreUI | class | public final class SystemAccessibilityObserver
 VisualCoreUI | class | public final class SystemAnnouncementSink: AnnouncementSink
 VisualCoreUI | class | public final class SystemHapticSink: HapticSink
@@ -4650,6 +4689,7 @@ VisualCoreUI | func | public func cell(id: String) -> LevelListCell?
 VisualCoreUI | func | public func contentSwipeBackDisabled(_ disabled: Bool = true) -> some View
 VisualCoreUI | func | public func existingID(for touch: ObjectIdentifier) -> Int?
 VisualCoreUI | func | public func identifier(number: Int) -> String
+VisualCoreUI | func | public func install(_ view: UIView, cancel: ((UIView) -> Void)? = nil)
 VisualCoreUI | func | public func makeUIView(context: Context) -> UIView
 VisualCoreUI | func | public func play(_ kind: HapticKind)
 VisualCoreUI | func | public func prepare()
@@ -4691,8 +4731,10 @@ VisualCoreUI | func | public static func spokenLabel(for state: CodedState) -> S
 VisualCoreUI | func | public static func step(_ category: UIContentSizeCategory) -> Int
 VisualCoreUI | func | public static func systemValues() -> SystemAccessibility
 VisualCoreUI | init | public init()
+VisualCoreUI | init | public init(_ view: UIView)
 VisualCoreUI | init | public init(editor: Binding<ParameterEditor>)
 VisualCoreUI | init | public init(host: RenderHost, accessibilityLabel: String, accessibilityHint: String? = nil)
+VisualCoreUI | init | public init(identifier: String)
 VisualCoreUI | init | public init(identifierPrefix: String)
 VisualCoreUI | init | public init(inventory: LicenseInventory? = LicenseInventory(), identifierPrefix: String = "vc.acknowledgements")
 VisualCoreUI | init | public init(list: LevelList<Rules>, progress: LevelProgress<Rules>, identifierPrefix: String? = nil)
@@ -4701,6 +4743,7 @@ VisualCoreUI | init | public init(source: @escaping @MainActor () -> SystemAcces
 VisualCoreUI | init | public init(state: CodedState, size: CGFloat = 28)
 VisualCoreUI | init | public init?(bundle: Bundle = .main)
 VisualCoreUI | init | public init?(folder: URL)
+VisualCoreUI | init | public required init?(coder: NSCoder)
 VisualCoreUI | let | public let accessibilityHint: String?
 VisualCoreUI | let | public let accessibilityLabel: String
 VisualCoreUI | let | public let acknowledgeButton: UIButton
@@ -4722,6 +4765,7 @@ VisualCoreUI | let | public let position: Double
 VisualCoreUI | let | public let scrollView: UIScrollView
 VisualCoreUI | let | public let title: String
 VisualCoreUI | let | public let value: String
+VisualCoreUI | let | public let view: UIView
 VisualCoreUI | let | public static let accent
 VisualCoreUI | let | public static let accentUIColor
 VisualCoreUI | let | public static let acknowledgeTitle: String
@@ -4742,6 +4786,7 @@ VisualCoreUI | struct | public struct AccessibilitySettingsSection: View
 VisualCoreUI | struct | public struct AcknowledgementsView: View
 VisualCoreUI | struct | public struct ClueBadge: View
 VisualCoreUI | struct | public struct Entry: Codable, Sendable, Equatable, Identifiable
+VisualCoreUI | struct | public struct HostedUIView: UIViewRepresentable
 VisualCoreUI | struct | public struct LicenseInventory: Sendable, Equatable
 VisualCoreUI | struct | public struct ParameterPanel: View
 VisualCoreUI | struct | public struct ParameterRow: Sendable, Equatable, Identifiable
@@ -4755,6 +4800,7 @@ VisualCoreUI | var | public private(set) var current: SystemAccessibility
 VisualCoreUI | var | public private(set) var list: LevelList<Rules>
 VisualCoreUI | var | public private(set) var played: [HapticKind]
 VisualCoreUI | var | public private(set) var progress: LevelProgress<Rules>
+VisualCoreUI | var | public private(set) var shown: UIView?
 VisualCoreUI | var | public private(set) var shownText: String?
 VisualCoreUI | var | public private(set) var symbol: Symbol
 VisualCoreUI | var | public static var allSolvedHeader: String

@@ -1,5 +1,9 @@
 // HarmonicHelixScenarios — feature R03-G01-10 T-R03G0110-003 (agent A) (FR-R03G0110-005; SC-R03G0110-002; research
-// R3, R3a; data-model.md §Scenario manifest; contracts/api.md). The scenario manifest the verification runner plays for
+// R3, R3a; data-model.md §Scenario manifest; contracts/api.md). Adopted in R03-G02-10 T-R03G0210-005: the archived
+// plan (conditions, fault kinds, names, titles) is the shared `ArchivedScenarioPlan` (``HarmonicHelixScenarios/plan``)
+// and the script is the shared `ScenarioScript` with Helix's play in an extension; every name, entry, digest, title
+// and order is unchanged (the committed scenario-manifest.json still matches byte for byte).
+// The scenario manifest the verification runner plays for
 // Harmonic Helix, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Starlight Surveyors'
 // (`StarlightSurveyorsScenarios.swift`, feature 543). Every scenario is prepared with seed 0, which opens hh-001 fresh
 // (every seed does, R03-G01-08). 141 scenarios, in this order:
@@ -100,12 +104,13 @@ public enum HarmonicHelixScenarios {
     public static let manifestSeed: UInt64 = 0
     /// The round of the game in the manifest: 3.
     public static let manifestRound: Int = 3
-    /// The number of acceptance scenarios (archived rows R03-G01-S001 … S080).
-    public static let acceptanceRows: Int = 80
-    /// The number of fault scenarios (archived cases F001 … F050).
-    public static let faultCases: Int = 50
-    /// The levels a row or case may run on: hh-001 … hh-005 (at most four certified wins from the opening).
-    public static let reachableLevels: Int = 5
+    /// The number of acceptance scenarios (archived rows R03-G01-S001 … S080): `ArchivedScenarioPlan.acceptanceRows`.
+    public static let acceptanceRows: Int = ArchivedScenarioPlan.acceptanceRows
+    /// The number of fault scenarios (archived cases F001 … F050): `ArchivedScenarioPlan.faultCases`.
+    public static let faultCases: Int = ArchivedScenarioPlan.faultCases
+    /// The levels a row or case may run on: hh-001 … hh-005 (at most four certified wins from the opening;
+    /// `ArchivedScenarioPlan.reachableLevels`).
+    public static let reachableLevels: Int = ArchivedScenarioPlan.reachableLevels
     /// The levels `full-playthrough` wins in order, with `level.open` between them.
     public static let playthroughLevels: [Int] = [1, 2, 3]
     /// The idle steps of an analog that proves the digest does not move without an action.
@@ -118,11 +123,8 @@ public enum HarmonicHelixScenarios {
     public static let experienceID: String = HarmonicHelixExperienceCore.exampleExperienceID
 
     /// The twelve archived acceptance conditions, in the order the archived rows cycle through them (row r has
-    /// condition (r − 1) mod 12; verbatim prefixes of the rows' second column).
-    public static let acceptanceConditions: [String] = [
-        "Load/reset", "Win", "Failure", "Undo/redo", "Replay", "Gesture", "Accessibility", "Graphics", "Performance",
-        "Privacy", "Backgrounding", "iOS compatibility",
-    ]
+    /// condition (r − 1) mod 12; verbatim prefixes of the rows' second column): `ArchivedScenarioPlan.conditions`.
+    public static let acceptanceConditions: [String] = ArchivedScenarioPlan.conditions
 
     /// The archived seeds of rows S001 … S080, verbatim (round3.md §5.1.9; for every row the archived level is
     /// (13 · r) mod 100 + 1 and the config group r mod 8, as the archive gives them).
@@ -143,75 +145,54 @@ public enum HarmonicHelixScenarios {
         "24f86ffbb62f", "7264b456fe4d",
     ]
 
-    /// The 25 archived fault kinds (the mutation text after "inject"), in case order: case f has kind (f − 1) mod 25
-    /// (the archived level is (17 · f) mod 100 + 1, the ticks 9 · f and the quality f mod 3).
-    public static let faultKinds: [String] = [
-        "EGL context recreation", "rapid pause/resume", "invalid zero tick", "NaN input payload",
-        "negative parameter", "excess object count", "end-of-level save", "graphics thermal tier switch",
-        "display rotation", "motion reduction", "screen reader focus", "corrupt save checksum",
-        "shader variant compile fail", "out of memory warning", "double tap during drag", "level catalog mismatch",
-        "unavailable optional feature", "camera clipping", "two fingers release simultaneously",
-        "multiple undo stacks", "lost GL surface", "disk write interruption", "restarted process",
-        "keyboard focus handoff", "long procedural scene",
-    ]
+    /// The archived plan of Harmonic Helix: game code R03-G01, level prefix "hh" and the 80 archived seeds
+    /// ``acceptanceSeeds``. Nil only if the seeds were malformed (they are verbatim twelve-digit lower-case hex, so it
+    /// always builds; ``manifest(for:)`` then refuses to build and the scenario tests fail).
+    public static let plan: ArchivedScenarioPlan? = ArchivedScenarioPlan(gameCode: "R03-G01", levelPrefix: "hh",
+                                                                         seeds: acceptanceSeeds)
 
-    /// The result code of an accepted action.
-    static let acceptedCode: String = "accepted"
+    /// The 25 archived fault kinds (the mutation text after "inject"), in case order: case f has kind (f − 1) mod 25
+    /// (the archived level is (17 · f) mod 100 + 1, the ticks 9 · f and the quality f mod 3):
+    /// `ArchivedScenarioPlan.faultKinds`.
+    public static let faultKinds: [String] = ArchivedScenarioPlan.faultKinds
+
+    /// The result code of an accepted action: `ScenarioScript.acceptedCode`.
+    static let acceptedCode: String = HarmonicHelixScript.acceptedCode
 
     // MARK: Names and titles
 
-    /// `number` written with at least `width` digits.
-    static func padded(_ number: Int, _ width: Int) -> String {
-        let digits: String = String(number)
-        return String(repeating: "0", count: max(0, width - digits.count)) + digits
-    }
+    /// `number` written with at least `width` digits (`ArchivedScenarioPlan.padded`).
+    static func padded(_ number: Int, _ width: Int) -> String { ArchivedScenarioPlan.padded(number, width) }
 
     /// The scenario name of acceptance row `row` (1 … 80): `acceptance-01` … `acceptance-80`.
-    public static func acceptanceName(_ row: Int) -> String { "acceptance-" + padded(row, 2) }
+    public static func acceptanceName(_ row: Int) -> String { ArchivedScenarioPlan.acceptanceName(row) }
 
     /// The scenario name of fault case `number` (1 … 50): `fault-01` … `fault-50`.
-    public static func faultName(_ number: Int) -> String { "fault-" + padded(number, 2) }
+    public static func faultName(_ number: Int) -> String { ArchivedScenarioPlan.faultName(number) }
 
     /// The level a row or case runs on: (n − 1) mod 5 + 1 (hh-001 … hh-005).
-    public static func analogLevel(_ number: Int) -> Int {
-        ((number - 1) % reachableLevels + reachableLevels) % reachableLevels + 1
-    }
+    public static func analogLevel(_ number: Int) -> Int { ArchivedScenarioPlan.analogLevel(number) }
 
     /// The archived condition of acceptance row `row` (1 … 80), for example "Load/reset" for row 1.
-    public static func acceptanceCondition(_ row: Int) -> String {
-        let count: Int = acceptanceConditions.count
-        return acceptanceConditions[((row - 1) % count + count) % count]
-    }
+    public static func acceptanceCondition(_ row: Int) -> String { ArchivedScenarioPlan.condition(row) }
 
     /// The archived level of acceptance row `row`: (13 · row) mod 100 + 1 (014, 027, 040, …).
-    public static func acceptanceArchivedLevel(_ row: Int) -> Int { (13 * row % 100 + 100) % 100 + 1 }
+    public static func acceptanceArchivedLevel(_ row: Int) -> Int { ArchivedScenarioPlan.archivedLevel(row) }
 
-    /// The title of acceptance row `row` (1 … 80): the archived id, condition, level, seed and config group, and the
-    /// level it runs on, for example "R03-G01-S001 Load/reset: archived level 014, seed 518e0c5841c4, config group 1;
-    /// runs on hh-001".
-    public static func acceptanceTitle(_ row: Int) -> String {
-        let seed: String = (1...acceptanceSeeds.count).contains(row) ? acceptanceSeeds[row - 1] : "?"
-        return "R03-G01-S" + padded(row, 3) + " " + acceptanceCondition(row) + ": archived level "
-            + padded(acceptanceArchivedLevel(row), 3) + ", seed " + seed + ", config group " + String(row % 8)
-            + "; runs on hh-" + padded(analogLevel(row), 3)
-    }
+    /// The title of acceptance row `row` (1 … 80): the archived id, condition, level, seed ("?" outside 1 … 80) and
+    /// config group, and the level it runs on, for example "R03-G01-S001 Load/reset: archived level 014, seed
+    /// 518e0c5841c4, config group 1; runs on hh-001". "?" if ``plan`` did not build (it always does).
+    public static func acceptanceTitle(_ row: Int) -> String { plan?.acceptanceTitle(row) ?? "?" }
 
     /// The archived kind of fault case `number` (1 … 50), for example "EGL context recreation" for case 1.
-    public static func faultKind(_ number: Int) -> String {
-        let count: Int = faultKinds.count
-        return faultKinds[((number - 1) % count + count) % count]
-    }
+    public static func faultKind(_ number: Int) -> String { ArchivedScenarioPlan.faultKind(number) }
 
     /// The archived tick count of fault case `number`: 9 · number (the steps before its injection entry).
-    public static func faultTicks(_ number: Int) -> Int { 9 * max(number, 0) }
+    public static func faultTicks(_ number: Int) -> Int { ArchivedScenarioPlan.faultTicks(number) }
 
     /// The title of fault case `number` (1 … 50), for example "F001 EGL context recreation: archived level 018 after
-    /// 9 fixed ticks, quality 1; runs on hh-001".
-    public static func faultTitle(_ number: Int) -> String {
-        "F" + padded(number, 3) + " " + faultKind(number) + ": archived level "
-            + padded((17 * number % 100 + 100) % 100 + 1, 3) + " after " + String(faultTicks(number))
-            + " fixed ticks, quality " + String(number % 3) + "; runs on hh-" + padded(analogLevel(number), 3)
-    }
+    /// 9 fixed ticks, quality 1; runs on hh-001". "?" if ``plan`` did not build (it always does).
+    public static func faultTitle(_ number: Int) -> String { plan?.faultTitle(number) ?? "?" }
 
     // MARK: Manifest
 
@@ -223,14 +204,14 @@ public enum HarmonicHelixScenarios {
     }
 
     /// The scenario manifest of the experience `id`: kind `game`, round 3, the 141 scenarios of the file header with
-    /// every expectation derived by play. Nil for another experience's id, when the bundled catalog does not load,
-    /// when a digest cannot be written or when an analog's own invariant does not hold (a refused witness turn, an
-    /// unsolved win, an accepted injection, …).
+    /// every expectation derived by play. Nil for another experience's id, when ``plan`` did not build, when the
+    /// bundled catalog does not load, when a digest cannot be written or when an analog's own invariant does not hold
+    /// (a refused witness turn, an unsolved win, an accepted injection, …).
     ///
     /// Cost: about 1,500 actions and 1,000 digests. Deterministic.
     public static func manifest(for id: ExperienceID) -> ScenarioManifest? {
-        guard id.rawValue == experienceID else { return nil }
-        guard let fresh = HarmonicHelixScript(id: id), let initial = fresh.digest() else { return nil }
+        guard id.rawValue == experienceID, plan != nil else { return nil }
+        guard let fresh = HarmonicHelixScript.opening(id: id), let initial = fresh.digest() else { return nil }
         var specs: [ScenarioSpec] = []
         guard let standard = standardScenarios(id: id, initial: initial) else { return nil }
         specs += standard
@@ -245,28 +226,21 @@ public enum HarmonicHelixScenarios {
         return ScenarioManifest(experience: id, kind: .game, round: manifestRound, scenarios: specs)
     }
 
-    /// The expectations of a played script: the initial digest, its final digest and its outcome, and `probes`.
-    static func expectations(_ script: HarmonicHelixScript, initial: String,
-                             probes: [String: String]? = nil) -> ScenarioExpectations? {
-        guard let final = script.digest() else { return nil }
-        return ScenarioExpectations(initialDigest: initial, finalDigest: final, outcome: script.core.outcome?.code,
-                                    probes: probes)
-    }
-
-    /// A finished script as a scenario named `name`, or nil when it is broken or its digest cannot be written.
+    /// A finished script as a scenario named `name` with seed ``manifestSeed``, or nil when it is broken or its digest
+    /// cannot be written (`ScenarioScript.spec`: the initial digest, its final digest and its outcome, and `probes`).
     static func spec(_ name: String, _ script: HarmonicHelixScript, initial: String,
                      probes: [String: String]? = nil) -> ScenarioSpec? {
-        guard !script.broken, let expect = expectations(script, initial: initial, probes: probes) else { return nil }
-        return ScenarioSpec(name: name, seed: manifestSeed, entries: script.entries, expect: expect)
+        script.spec(name, seed: manifestSeed, initial: initial, probes: probes)
     }
 
     // MARK: Standard, playthrough and hero
 
     /// The nine standard scenarios, `full-playthrough` and `hero` (see the file header); nil when one is broken.
     static func standardScenarios(id: ExperienceID, initial: String) -> [ScenarioSpec]? {
-        guard var input = HarmonicHelixScript(id: id), var completion = HarmonicHelixScript(id: id),
-              var rejection = HarmonicHelixScript(id: id), var playthrough = HarmonicHelixScript(id: id),
-              var hero = HarmonicHelixScript(id: id) else { return nil }
+        guard var input = HarmonicHelixScript.opening(id: id), var completion = HarmonicHelixScript.opening(id: id),
+              var rejection = HarmonicHelixScript.opening(id: id),
+              var playthrough = HarmonicHelixScript.opening(id: id),
+              var hero = HarmonicHelixScript.opening(id: id) else { return nil }
         input.playInput()
         completion.win(1)
         rejection.playRejections()
@@ -308,7 +282,7 @@ public enum HarmonicHelixScenarios {
 
     /// The scenario of acceptance row `row` (see the file header); nil when it cannot be scripted.
     static func acceptanceScenario(row: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = HarmonicHelixScript(id: id) else { return nil }
+        guard var script = HarmonicHelixScript.opening(id: id) else { return nil }
         let number: Int = analogLevel(row)
         script.reach(number)
         guard let opened = script.digest() else { return nil }
@@ -363,7 +337,7 @@ public enum HarmonicHelixScenarios {
 
     /// The scenario of fault case `number` (see the file header); nil when it cannot be scripted.
     static func faultScenario(number: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = HarmonicHelixScript(id: id) else { return nil }
+        guard var script = HarmonicHelixScript.opening(id: id) else { return nil }
         let level: Int = analogLevel(number)
         let ticks: Int = faultTicks(number)
         script.reach(level)
@@ -403,112 +377,28 @@ public enum HarmonicHelixScenarios {
     }
 }
 
-/// A script being built: the core it is played on (exactly as the engine plays it), the step index, the entries with
-/// their derived results (and digests while ``recordsDigests``) and whether an analog's invariant broke.
+/// A script being built on Harmonic Helix's core: the shared `ScenarioScript` (the core played exactly as the engine
+/// plays it, the step index, the entries with their derived results and digests while `recordsDigests`, and whether an
+/// analog's invariant broke). Helix's own play (witness wins, the rejection list, the failure, watching, the sweep) is
+/// the extension below.
 ///
 /// Cost: O(1) per action plus a digest when recorded. Deterministic.
-struct HarmonicHelixScript {
-    /// What an analog expects of an action.
-    enum Expectation {
-        /// The action must be accepted.
-        case accepted
-        /// The action must be refused (any code).
-        case refused
-    }
+typealias HarmonicHelixScript = ScenarioScript<HarmonicHelixExperienceCore>
 
-    /// The experience id, the digest domain.
-    let id: ExperienceID
-    /// The bundled catalog (the certified witnesses and targets).
-    let catalog: HelixCurriculum
-    /// The core after the entries so far.
-    private(set) var core: HarmonicHelixExperienceCore
-    /// The engine's step index after the entries so far.
-    private(set) var step: Int = 0
-    /// The entries so far, with their derived results.
-    private(set) var entries: [ScenarioStep] = []
-    /// Whether an entry with an action carries the digest after it.
-    var recordsDigests: Bool = false
-    /// Whether an expectation of the analog failed (the scenario is then not built).
-    private(set) var broken: Bool = false
-
+/// Harmonic Helix's play on the shared script (R03-G02-10 T-R03G0210-005; formerly the `HarmonicHelixScript` struct).
+/// The bundled catalog (the certified witnesses and targets) is read from ``HelixCatalogCache``, loaded once per
+/// process, instead of a stored property.
+extension ScenarioScript where Core == HarmonicHelixExperienceCore {
     /// A script on the opening (hh-001 fresh); nil when the bundled catalog does not load.
-    init?(id: ExperienceID) {
+    static func opening(id: ExperienceID) -> HarmonicHelixScript? {
         guard let catalog = try? HelixCatalogCache.catalog(),
               let core = HarmonicHelixExperienceCore.opening(catalog: catalog) else { return nil }
-        self.id = id
-        self.catalog = catalog
-        self.core = core
-    }
-
-    /// The digest of the core as the engine computes it, or nil when it cannot be written.
-    func digest() -> String? {
-        var builder: DigestBuilder = DigestBuilder(domain: id.rawValue)
-        do {
-            try core.writeDigest(into: &builder)
-        } catch {
-            return nil
-        }
-        return builder.finish().hex
-    }
-
-    /// Marks the script broken unless `condition` holds.
-    mutating func require(_ condition: Bool) {
-        if !condition { broken = true }
-    }
-
-    /// Runs `count` fixed steps as the engine does (the core's `update(step:)` does nothing; the index advances).
-    private mutating func run(_ count: Int) {
-        for _ in 0..<max(count, 0) {
-            core.update(step: step)
-            step += 1
-        }
-    }
-
-    /// Plays one entry: `steps` steps, then `control` with `values` stamped with the step index, checked against the
-    /// declared controls first; a refused action changes nothing. Records the entry with its result code (and the
-    /// digest when ``recordsDigests``) and marks the script broken when the result contradicts `expect`.
-    @discardableResult
-    mutating func send(_ control: String, _ values: [Double] = [], steps: Int = 1,
-                       expect: Expectation) -> String {
-        run(steps)
-        let result: String
-        if let rejection = ExperienceInput.validate(control: control, values: values,
-                                                    controls: HarmonicHelixExperienceCore.controls) {
-            result = rejection.code
-        } else {
-            var next: HarmonicHelixExperienceCore = core
-            let answer: ActionResult = next.apply(ExperienceAction(control: control, values: values, step: step))
-            if answer.isAccepted { core = next }
-            result = answer.code
-        }
-        switch expect {
-        case .accepted: require(result == HarmonicHelixScenarios.acceptedCode)
-        case .refused: require(result != HarmonicHelixScenarios.acceptedCode)
-        }
-        let digest: String? = recordsDigests ? self.digest() : nil
-        if recordsDigests { require(digest != nil) }
-        entries.append(ScenarioStep(steps: steps, action: ScriptedAction(control, values), result: result,
-                                    digest: digest))
-        return result
-    }
-
-    /// An idle entry of `count` steps and no action; the digest must not move.
-    mutating func idleUnchanged(_ count: Int) {
-        let before: String? = digest()
-        run(count)
-        entries.append(ScenarioStep(steps: count))
-        require(digest() == before)
-    }
-
-    /// A refused injection: `control` with `values` after `steps` steps must be refused and leave the digest as it was.
-    mutating func refusedInjection(_ control: String, _ values: [Double], steps: Int) {
-        let before: String? = digest()
-        send(control, values, steps: steps, expect: .refused)
-        require(digest() == before)
+        return HarmonicHelixScript(id: id, core: core)
     }
 
     /// The catalog entry of level `number`, or nil.
     func entry(_ number: Int) -> HelixCurriculumEntry? {
+        guard let catalog = try? HelixCatalogCache.catalog() else { return nil }
         let id: String = HelixCatalogCache.id(number: number)
         for entry in catalog.entries where entry.level.id == id { return entry }
         return nil
@@ -523,7 +413,7 @@ struct HarmonicHelixScript {
     /// `firstSteps` steps, the others `gap` steps apart) and `play.commit`, which must solve it.
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
         guard let entry = entry(number), core.levelID == entry.level.id else {
-            broken = true
+            require(false)
             return
         }
         for (index, move) in entry.turns.enumerated() {
@@ -538,7 +428,7 @@ struct HarmonicHelixScript {
     /// opens level `number` with `level.open`.
     mutating func reach(_ number: Int) {
         guard (1...HarmonicHelixScenarios.reachableLevels).contains(number) else {
-            broken = true
+            require(false)
             return
         }
         for previous in 1..<number {
@@ -552,7 +442,7 @@ struct HarmonicHelixScript {
     /// ``HarmonicHelixScenarios/inputGap`` steps apart; the play stays playing.
     mutating func playInput() {
         guard let entry = entry(1), let first = entry.turns.first else {
-            broken = true
+            require(false)
             return
         }
         let second: HelixMove = entry.turns.count > 1 ? entry.turns[1] : first
@@ -653,14 +543,14 @@ struct HarmonicHelixScript {
                 return
             }
         }
-        broken = true
+        require(false)
     }
 
     /// Watches the kept solution of level `number`: `watch.start [number]`, `watch.step` once per action of the kept
     /// solution, one more `watch.step` refused (the end), then `watch.stop`.
     mutating func watch(_ number: Int) {
         guard let solution = core.keptSolution(level: HelixCatalogCache.id(number: number)) else {
-            broken = true
+            require(false)
             return
         }
         send("watch.start", [Double(number)], expect: .accepted)
@@ -688,7 +578,7 @@ struct HarmonicHelixScript {
     /// solve the level.
     mutating func setToTarget(_ number: Int) {
         guard let entry = entry(number), core.levelID == entry.level.id else {
-            broken = true
+            require(false)
             return
         }
         for (index, target) in entry.target.enumerated() {

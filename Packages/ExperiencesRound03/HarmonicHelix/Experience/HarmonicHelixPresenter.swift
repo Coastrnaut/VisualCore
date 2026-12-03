@@ -1,7 +1,8 @@
 // HarmonicHelixPresenter — feature R03-G01-10 T-R03G0110-008 (agent C) (FR-R03G0110-002, 004; research R2; plan
 // "Architecture and flow", "Context lifecycle"; contract specs/r03-g01-10-implementation-lock-and-device-read/
 // contracts/api.md). The adapter of Harmonic Helix to the shared experience host. It adds no rule, look or shader: it
-// routes the R03-G01-04 … 09 pieces.
+// routes the R03-G01-04 … 09 pieces. R03-G02-10 T-R03G0210-005: the input view's holder is the shared
+// `SingleViewHost` ("hh.input.host") and the panel wraps its UIKit views with the shared `HostedUIView` (VisualCoreUI).
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. Its scene is
 // `HarmonicHelixSceneCompiler.compile(level, steps:, spinTick: HelixGolden.spin, tier: core.qualityTier)` at the
@@ -55,6 +56,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreUI
 
 /// One dial row of the panel: the dial's index, its spoken label and its value ("step s of n").
 struct HarmonicHelixDialRow: Equatable, Identifiable {
@@ -114,51 +116,6 @@ struct HarmonicHelixSnapshotKey: Equatable {
     let tier: Int
 }
 
-/// A container that shows one input view at a time, pinned to its bounds; the presenter swaps it per level.
-@MainActor
-final class HarmonicHelixInputHost: UIView {
-    /// The input view shown, nil before the first level.
-    private(set) var helixInputView: HarmonicHelixInputView?
-
-    /// An empty host. Cost: O(1).
-    init() {
-        super.init(frame: .zero)
-        isAccessibilityElement = false
-        backgroundColor = .clear
-        accessibilityIdentifier = "hh.input.host"
-    }
-
-    /// Not supported: the view is made in code only.
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("HarmonicHelixInputHost is made in code only")
-    }
-
-    /// Shows `view` in place of the previous input view, whose gesture is cancelled first.
-    func install(_ view: HarmonicHelixInputView) {
-        if let old = helixInputView {
-            old.cancelGesture()
-            old.removeFromSuperview()
-        }
-        view.frame = bounds
-        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(view)
-        helixInputView = view
-    }
-}
-
-/// Shows a UIKit view made by the presenter inside the SwiftUI panel.
-struct HarmonicHelixHostedView: UIViewRepresentable {
-    /// The view shown; the presenter owns it.
-    let view: UIView
-
-    /// Returns the presenter's view.
-    func makeUIView(context: Context) -> UIView { view }
-
-    /// Nothing to update: the presenter updates its views itself.
-    func updateUIView(_ uiView: UIView, context: Context) {}
-}
-
 /// The presenter of Harmonic Helix (see the file header).
 @MainActor
 final class HarmonicHelixPresenter: ExperiencePresenter {
@@ -183,8 +140,8 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// The level list (`hh.levels`).
     let levelListView: HarmonicHelixLevelListView = HarmonicHelixLevelListView(list: HelixLevelList(progress: .fresh),
                                                                               progress: .fresh)
-    /// The holder of the panel's input view.
-    let inputHost: HarmonicHelixInputHost = HarmonicHelixInputHost()
+    /// The holder of the panel's input view (`hh.input.host`), swapped per level; the old view's gesture is cancelled.
+    let inputHost: SingleViewHost = SingleViewHost(identifier: "hh.input.host")
     /// The system flags read for the clues (tests replace it).
     var systemFlags: @MainActor () -> HelixSystemFlags = {
         HelixSystemFlags(differentiateWithoutColor: UIAccessibility.shouldDifferentiateWithoutColor)
@@ -307,6 +264,9 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         }
     }
 
+    /// The panel's input view shown, nil before the first level.
+    private var inputView: HarmonicHelixInputView? { inputHost.shown as? HarmonicHelixInputView }
+
     // MARK: Scene
 
     /// The snapshot of `level` at `steps` and `tier`: the kept one of that tier when its key matches, else compiled.
@@ -322,7 +282,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
 
     /// The interaction that last selected or previewed: the panel's input view's or the canvas'.
     private var activeInteraction: HarmonicHelixInteraction? {
-        if activeSource == .panel, let view = inputHost.helixInputView { return view.interaction }
+        if activeSource == .panel, let view = inputView { return view.interaction }
         return canvas
     }
 
@@ -341,7 +301,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
             inputHost.install(HarmonicHelixInputView(interaction: interaction) {
                 [weak self] (output: HelixInteractionOutput) in
                 self?.deliver(output, from: .panel)
-            })
+            }, cancel: { (old: UIView) in (old as? HarmonicHelixInputView)?.cancelGesture() })
             activeSource = .canvas
             drawnOrbit = nil
             clearHint()
@@ -352,7 +312,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         let key: HarmonicHelixSnapshotKey = HarmonicHelixSnapshotKey(levelID: shown.level.id, steps: steps, tier: tier)
         currentSnapshot = made
         currentKey = key
-        inputHost.helixInputView?.update(snapshot: made, state: shown.state, tick: shown.state.lastTick)
+        inputView?.update(snapshot: made, state: shown.state, tick: shown.state.lastTick)
         return made
     }
 
@@ -465,7 +425,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     private func advanceGestureClocks() {
         let now: Double = eventClock()
         guard now.isFinite else { return }
-        inputHost.helixInputView?.time(now: now)
+        inputView?.time(now: now)
         if let output = canvas?.time(now: now), !Self.isQuiet(output) { deliver(output, from: .canvas) }
     }
 
@@ -584,7 +544,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     // MARK: Controls
 
     /// The panel: the native buttons (sent through ``send(_:_:port:)``), the guide, the input view and the level
-    /// list, each UIKit view wrapped with `UIViewRepresentable`.
+    /// list, each UIKit view wrapped with the shared `HostedUIView`.
     func makeControls(_ port: ExperienceActionPort) -> AnyView {
         self.port = port
         return AnyView(HarmonicHelixControls(port: port, mirror: mirror, guideView: guideView, inputHost: inputHost,
@@ -614,7 +574,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// Forgets every touch in progress: nothing is sent and no turn stays pending.
     func cancelPointers() {
         _ = canvas?.cancel()
-        inputHost.helixInputView?.cancelGesture()
+        inputView?.cancelGesture()
         if let core = latestCore { _ = try? refreshScene(core) }
     }
 
@@ -629,7 +589,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         if output.pending != nil, let core = latestCore {
             let state: HarmonicHelixState = Self.shown(core).state
             switch source {
-            case .canvas: inputHost.helixInputView?.perform(.clearPending)
+            case .canvas: inputView?.perform(.clearPending)
             case .panel: _ = canvas?.handle(.clearPending, state: state, tick: state.lastTick)
             }
         }
@@ -657,7 +617,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
               code.hasPrefix(HarmonicHelixExperienceRule.prefix) else { return nil }
         var copy: HarmonicHelixPlay = core.play
         guard case .failure(let refused) = copy.apply(move) else { return nil }
-        let interaction: HarmonicHelixInteraction? = source == .panel ? inputHost.helixInputView?.interaction : canvas
+        let interaction: HarmonicHelixInteraction? = source == .panel ? inputView?.interaction : canvas
         return interaction?.rejected(refused, action: move, state: core.playState)
     }
 
@@ -821,7 +781,7 @@ struct HarmonicHelixControls: View {
     /// The guide view.
     let guideView: HarmonicHelixGuideView
     /// The holder of the input view.
-    let inputHost: HarmonicHelixInputHost
+    let inputHost: SingleViewHost
     /// The level list.
     let levelListView: HarmonicHelixLevelListView
     /// Sends a control with its values through the presenter.
@@ -866,13 +826,13 @@ struct HarmonicHelixControls: View {
                         sendAction("settings.clues", [Double((mirror.clues + 1) % 3)])
                     }
                 }
-                HarmonicHelixHostedView(view: guideView)
+                HostedUIView(guideView)
                     .frame(minHeight: 120)
                     .accessibilityIdentifier(port.identifier("guide"))
-                HarmonicHelixHostedView(view: inputHost)
+                HostedUIView(inputHost)
                     .frame(height: 120)
                     .accessibilityIdentifier(port.identifier("input"))
-                HarmonicHelixHostedView(view: levelListView)
+                HostedUIView(levelListView)
                     .frame(height: 260)
                     .accessibilityIdentifier(port.identifier("levels"))
             }

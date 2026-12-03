@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelixScenario",
+  "elapsed_seconds": 9.299,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:29:52+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.helix-identical.log",
+  "log_sha256": "546864573375669502cae1cf833ac8e019601ed557568108bb3d473ba07b47a6",
+  "name": "helix-identical",
+  "started": "2026-12-03T23:29:42+00:00",
+  "timed_out": false
+}

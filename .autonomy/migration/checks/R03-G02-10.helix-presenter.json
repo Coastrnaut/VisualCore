@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests HarmonicHelixExperienceTests/HarmonicHelixInputTests",
+  "elapsed_seconds": 15.911,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:30:49+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.helix-presenter.log",
+  "log_sha256": "b3639defe2993702129e070942186dbb8e9436862bf6000328a0d0dc2b4b05ac",
+  "name": "helix-presenter",
+  "started": "2026-12-03T23:30:33+00:00",
+  "timed_out": false
+}
