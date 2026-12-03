@@ -79,17 +79,17 @@
 - [X] T-R03G0206-007 (lead) `Scene/ClockShading.swift` and `Scene/RippleClockworkLook.swift`: `highlight:` (default 0)
   per research D7 and `ClockLook.highlightLuminanceCap` = 0.40. Expected: RippleClockworkLookTests unchanged with the
   same digest; a new test asserts the ring class at highlight 0.5 is brighter, hue within 15°, luminance ≤ 0.40. — Verified 2026-12-03: host-framing-r2 exit 0 (19 tests; look digest unchanged; ring highlight rise 0.131, mean hue 5.6° from the role, peak 0.40)
-- [ ] T-R03G0206-008 [P] (agent C) `Scene/RippleClockworkPicking.swift` per research D4: ring tubes (ids 0 …),
+- [X] T-R03G0206-008 [P] (agent C) `Scene/RippleClockworkPicking.swift` per research D4: ring tubes (ids 0 …),
   node spheres (100 + i), volume capsules (200 + i), path tube (300), particle sphere (400); no sheet; `target(at:…)`
   through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(gear:…)` builds `RingTwist` with axis
   normalize(0, −V, A), radius A ÷ 1,024 and centre `RippleClockworkField.position(effective gears 0 … g − 1, tick)`
-  ÷ 1,024 (research D3).
+  ÷ 1,024 (research D3). — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081); PROBE picking 64/64 on rc-021, rc-042, rc-081 against the brute force
 
 ## Phase 3: US1 — Twist a gear to turn its phase dial (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0206-009 [P] [US1] (agent D) `SceneTests/RippleClockworkInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0206-009 [P] [US1] (agent D) `SceneTests/RippleClockworkInteractionTests.swift` and the fixtures: for
   rc-001, rc-021, rc-042 and rc-081, twist forward (+2), twist back (−1) and cancelled-twist transcripts (12). The
   harness applies each action to `RippleClockworkPlay` and reports refusals back.
   - Assert: the expected actions, one per gesture; no action before release; the final fingerprint and moves spent;
@@ -98,68 +98,68 @@
     5,000-pt twist clamps to ±(steps − 1); an edge-on ring uses screen +x; a ring seen from behind (yaw + π) turns
     with the finger (same sign of steps as the forward transcript for the same visual motion); a viewport change
     mid-twist loses or doubles nothing; a snapshot of another level clears the selection and pending turn.
-  - Print `PROBE interaction-transcript <name> <fingerprint>`.
-- [ ] T-R03G0206-010 [US1] (agent C) `Scene/RippleClockworkInteraction.swift`: the controller per contract and
+  - Print `PROBE interaction-transcript <name> <fingerprint>`. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): 22 touch transcripts incl. edge cases
+- [X] T-R03G0206-010 [US1] (agent C) `Scene/RippleClockworkInteraction.swift`: the controller per contract and
   data-model.md: arbiter declarations pinch 4/2, double 3/1, tap 2/1, drag 1/1; one pick on the first `began`;
   twist travel through `RingTwist` and `SteppedDrag`; release sends one `.turn`; `RippleClockworkInputSettings`
   ranges stepTravel 8 … 64, touchRadius 22 … 44, highlightGain 0.0 … 1.0, else `.setting(name:value:)` with
-  `r3-g02.input`; `previewSettings(_:)`. Expected: T-009 passes (`--name host-interaction`).
+  `r3-g02.input`; `previewSettings(_:)`. Expected: T-009 passes (`--name host-interaction`). — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081)
 
 ## Phase 4: US2 — Shift a gear's ratio (P1)
 
 **Independent test:** Faster and Slower give the expected shifts and refusals.
 
-- [ ] T-R03G0206-011 [P] [US2] (agent D) Shift tests on rc-042 and rc-081: select the selector gear, Faster then
+- [X] T-R03G0206-011 [P] [US2] (agent D) Shift tests on rc-042 and rc-081: select the selector gear, Faster then
   Slower (keyboard ↑/↓ and accessibility custom actions) give `.shift(selector:by: +1)` and `.shift(…, −1)`, one move
   each; at the last allowed ratio Faster is refused with `ratioOutOfRange`, cue `lockGear`, text "No faster ratio",
-  fingerprint unchanged; a dial-only gear offers no Faster/Slower and ↑/↓ do nothing.
-- [ ] T-R03G0206-012 [US2] (agent C) Shift paths in the controller and input map. Expected: T-011 passes.
+  fingerprint unchanged; a dial-only gear offers no Faster/Slower and ↑/↓ do nothing. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): shiftTranscripts (4 shifts, two refusals with lockGear)
+- [X] T-R03G0206-012 [US2] (agent C) Shift paths in the controller and input map. Expected: T-011 passes. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081)
 
 ## Phase 5: US3 — Pick in depth and look around (P1)
 
 **Independent test:** picking fixtures name the part the CPU ray test names; camera transcripts stay in limits.
 
-- [ ] T-R03G0206-013 [P] [US3] (agent D) Picking tests for rc-021, rc-042 and rc-081 at the authored camera: 64
+- [X] T-R03G0206-013 [P] [US3] (agent D) Picking tests for rc-021, rc-042 and rc-081 at the authored camera: 64
   screen points each on a fixed 8 × 8 lattice over the projected bounds; expected target from an independent brute
   force (ring and path tube segments as capsules, spheres, capsules), nearest in depth; assert 100 % agreement; a
   drag from a node, volume, path, particle or empty point never gives a turn or a shift; the 22-pt fallback selects
-  a ring from 15 pt off its centre line. Print `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0206-014 [P] [US3] (agent D) Camera tests: ±2,000-pt drags and pinches of 0.2 and 5.0 stay within
+  a ring from 15 pt off its centre line. Print `PROBE picking <level> <agree>/64`. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): pickingAgreesWithBruteForce 64/64 ×3, surface drags send nothing, 15-pt fallback
+- [X] T-R03G0206-014 [P] [US3] (agent D) Camera tests: ±2,000-pt drags and pinches of 0.2 and 5.0 stay within
   `orbitLimits` at every event; a double tap resets exactly; the fingerprint is unchanged; `camera(_:orbit:)` at the
-  authored orbit equals `camera(_:)` in target, yaw, pitch and distance.
-- [ ] T-R03G0206-015 [US3] (agent C) Picking edge cases and camera paths (`CameraGestureMap` π/600, distance clamp,
-  double-tap reset, `cameraChanged`); a throwing pick gives `.empty` and no action. Expected: T-013 and T-014 pass.
+  authored orbit equals `camera(_:)` in target, yaw, pitch and distance. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): 7 camera transcripts stay within limits and reset exactly
+- [X] T-R03G0206-015 [US3] (agent C) Picking edge cases and camera paths (`CameraGestureMap` π/600, distance clamp,
+  double-tap reset, `cameraChanged`); a throwing pick gives `.empty` and no action. Expected: T-013 and T-014 pass. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081)
 
 ## Phase 6: US4 — Play without touch (P1)
 
 **Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
 
-- [ ] T-R03G0206-016 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-009 and the 4 shift intents of
+- [X] T-R03G0206-016 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-009 and the 4 shift intents of
   T-011, keyboard transcripts (Tab to the gear, →/← k times, Return; ↑/↓) and accessibility transcripts
   (`select(gear:)`, increment or decrement, activate; custom actions) give identical action lists and move counts (16 of
   16); ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; `controls(state:)` gives one adjustable
   control per controllable gear with label "Gear n, phase dial" (or "ratio selector", or both), value "phase step s of
-  N" / "ratio q" (plus "pending ±k"), and the actions Faster, Slower (selector gears), Undo, Redo, Restart, Check.
-- [ ] T-R03G0206-017 [US4] (agent C) `Scene/RippleClockworkInputMap.swift`: `ClockKeyCommand` (13) with its
-  `SceneKeyBinding` table, `controls(state:)`, command handling. Expected: T-016 passes.
+  N" / "ratio q" (plus "pending ±k"), and the actions Faster, Slower (selector gears), Undo, Redo, Restart, Check. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): keyboardAndAccessibilityMatchTouch 16/16 intents
+- [X] T-R03G0206-017 [US4] (agent C) `Scene/RippleClockworkInputMap.swift`: `ClockKeyCommand` (13) with its
+  `SceneKeyBinding` table, `controls(state:)`, command handling. Expected: T-016 passes. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): commandsAndControls (13 commands, labels, values, actions)
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
 **Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
 
-- [ ] T-R03G0206-018 [P] [US5] (agent D) Refusal tests, one per `RejectReason` (9): `unknownControl` and
+- [X] T-R03G0206-018 [P] [US5] (agent D) Refusal tests, one per `RejectReason` (9): `unknownControl` and
   `stepOutOfRange` and `invalidAmount` from forged actions, `ratioOutOfRange`, `budgetExhausted`, `levelEnded`
   (a twist explains once, solved or failed text), `staleTick` (cue `none`, no text), `nothingToUndo`,
   `nothingToRedo`; each with its cue, its text from research D9 (shared `SceneAnnouncements`), unchanged fingerprint
-  and no retry.
-- [ ] T-R03G0206-019 [US5] (agent C) `rejected(_:action:state:)` and the text table. Expected: T-018 passes.
+  and no retry. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): refusalsAnnounceAndKeepTheState (9 reasons)
+- [X] T-R03G0206-019 [US5] (agent C) `rejected(_:action:state:)` and the text table. Expected: T-018 passes. — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081)
 
 ## Phase 8: Replay, iOS bridge, highlight
 
-- [ ] T-R03G0206-020 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0206-020 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   applied action lists feed the R03-G02-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
-  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`). — Verified 2026-12-03: host-interaction-pin exit 0 (13 tests, 39 transcripts; PROBE interaction-digest 354cec8a… equal to host-interaction-4; first runs failed only on an off-screen rc-042 volume, retargeted to rc-081): every transcript replayed twice; digest pinned
 - [X] T-R03G0206-021 [P] [US4] (agent E) `Experience/RippleClockworkInputView.swift` over the shared bridge:
   `ScenePointerIDs` for touches, `SceneKeyCommands` from the `ClockKeyCommand` table, accessibility elements from
   `SceneAccessibility.elements(for:in:showsResetView:handler:)` with `grownFrame` to the HUD target, reset view while

@@ -151,3 +151,12 @@ the R03-G02-05 ring thin film plus ripple-sheet spectrum, with the selected ring
    `CameraGestureMap.kind(ofDeclaration:)` and `PickShape.curve(_:closed:radius:)`; VisualCoreUI gained
    `SceneTextSize` (it now depends on VisualCoreExperience for `HUDScale`). Ripple's picking reads the compiler's
    `ringPath(_:segments:)` and `ringTubeRadius(_:reach:)`, which the ring mesh also uses (bit-equal).
+5. **Transcripts against the source (T-009 … T-020).** A ring seen exactly edge-on still projects to a segment about
+   168 pt long, so its twist is nil through the zero sense, not through the 22-pt extent (the extent rule catches small
+   rings); a finger nearer than 22 pt to the projected centre adds no travel (`RingTwist.travel` returns 0) and the
+   transcripts keep it at least 40 pt away. Seen from behind, the sense flips, so the same screen motion turns the dial
+   the opposite way and the rider still follows the finger. rc-042's and rc-081's selectors start at their last ratio,
+   so the shift transcripts press Slower first where Faster would be refused. rc-042's only volume projects right of a
+   390-pt viewport at the authored camera, so the volume-drag transcript uses rc-081 (first visible volume from the
+   requested index). Pinned combined digest `354cec8a…b06b` (runs host-interaction-4 and host-interaction-pin agree).
+

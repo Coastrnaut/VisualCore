@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockworkInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter RippleClockworkInteractionTests",
+  "elapsed_seconds": 28.23,
+  "exit_code": 1,
+  "finished": "2026-12-03T16:15:54+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.host-interaction.log",
+  "log_sha256": "1816bec2b4dfdfee9d8a1a38dd2e052fc944d748dc9b901c30b3fdd15277d563",
+  "name": "host-interaction",
+  "started": "2026-12-03T16:15:25+00:00",
+  "timed_out": false
+}
