@@ -76,7 +76,7 @@ run-check record.
 
 ## Memory and performance
 
-- [x] CHK020 Are memory bounds stated for the interaction, the pickables (≤ 14) and the preview rebuild (path only)?
+- [x] CHK020 Are memory bounds stated for the interaction, the pickables (≤ 38) and the preview rebuild (path only)?
   [Spec §Non-functional guardrails, clarification 5]
 - [x] CHK021 Are latency and feel deferred to devices, with no simulator timing claim? [Spec §Non-functional
   guardrails]

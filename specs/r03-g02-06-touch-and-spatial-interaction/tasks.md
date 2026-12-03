@@ -82,7 +82,8 @@
 - [ ] T-R03G0206-008 [P] (agent C) `Scene/RippleClockworkPicking.swift` per research D4: ring tubes (ids 0 …),
   node spheres (100 + i), volume capsules (200 + i), path tube (300), particle sphere (400); no sheet; `target(at:…)`
   through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(gear:…)` builds `RingTwist` with axis
-  normalize(0, −V, A) and radius A ÷ 1,024.
+  normalize(0, −V, A), radius A ÷ 1,024 and centre `RippleClockworkField.position(effective gears 0 … g − 1, tick)`
+  ÷ 1,024 (research D3).
 
 ## Phase 3: US1 — Twist a gear to turn its phase dial (P1)
 
@@ -135,10 +136,10 @@
 
 - [ ] T-R03G0206-016 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-009 and the 4 shift intents of
   T-011, keyboard transcripts (Tab to the gear, →/← k times, Return; ↑/↓) and accessibility transcripts
-  (`select(gear:)`, increment or decrement, activate; custom actions) give identical action lists and move counts
-  (16 of 16); ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; `controls(state:)` gives one
-  adjustable control per controllable gear with label "Gear n, <colour>", value "phase step s of N" / "ratio q" (plus
-  "pending ±k"), and the actions Faster, Slower (selector gears), Undo, Redo, Restart, Check.
+  (`select(gear:)`, increment or decrement, activate; custom actions) give identical action lists and move counts (16 of
+  16); ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; `controls(state:)` gives one adjustable
+  control per controllable gear with label "Gear n, phase dial" (or "ratio selector", or both), value "phase step s of
+  N" / "ratio q" (plus "pending ±k"), and the actions Faster, Slower (selector gears), Undo, Redo, Restart, Check.
 - [ ] T-R03G0206-017 [US4] (agent C) `Scene/RippleClockworkInputMap.swift`: `ClockKeyCommand` (13) with its
   `SceneKeyBinding` table, `controls(state:)`, command handling. Expected: T-016 passes.
 
@@ -185,7 +186,8 @@
   `HelixSceneFraming.camera(_:)`, `orbitLimits(_:)`, `camera(_:orbit:)` forward to `SphereFraming`; the input view uses
   `ScenePointerIDs`, `SceneKeyCommands` and `grownFrame`. Expected: HarmonicHelixInteractionTests with the pinned
   digest `8e33f2c0…7ead` and HarmonicHelixLookTests unchanged (`--name host-helix`); HarmonicHelixExperienceTests on
-  both runtimes with unchanged still hashes (`--name helix-27`, `--name helix-26`).
+  both runtimes with `PROBE input-still` hashes equal to the committed `docs/apps/harmonic-helix/stills-input` PNGs
+  (`--name helix-27`, `--name helix-26`).
 
 ## Phase 10: Polish and evidence
 

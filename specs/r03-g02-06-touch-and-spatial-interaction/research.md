@@ -47,7 +47,9 @@ arc. No per-game recognizer thresholds.
 
 ### D3 — Ring twist (clarification 1)
 
-- **Decision:** at touch-down on gear g, `RingTwist` is built from the gear centre at the touch-down tick, the axis
+- **Decision:** at touch-down on gear g, `RingTwist` is built from the gear centre at the touch-down tick
+  (`RippleClockworkField.position(effectiveGears(level, settings)[0 ..< g], tick:)` ÷ 1,024, the same function the
+  compiler moves ring g with), the axis
   n = normalize(0, −V, A), the ring radius A ÷ 1,024 and the camera eye. Its screen centre c is the projected centre;
   its extent is the largest distance from c of the projected points centre ± radius · u and centre ± radius · w (u, w
   orthonormal in the ring plane); its sense is sign(n · (eye − centre)). For each moved event with finger p and delta
@@ -108,3 +110,24 @@ As R03-G01-06 D10: `SceneTests/Fixtures/interaction-transcripts.json`, schema 1,
 camera, events (pointer offsets relative to a projected ring sample, key and accessibility commands, each with its
 tick), expected actions, final fingerprint and replay digest; synthetic timestamps only. The combined digest of all
 transcripts is printed as `PROBE interaction-digest <hex>` and pinned.
+
+## Amendment log (analyze, 2026-12-03)
+
+1. **Gear colour.** `ClockColorRole` has one shared `gear` role, so the accessibility label names the gear's controls,
+   not a colour (spec FR-008, data model, T-016).
+2. **What moves.** Rings never spin: ring i is translated to `position(gears 0 … i − 1, tick)`, and a dial step moves
+   the rider (ring i + 1 or the particle) along ring i. The twist sense follows the phase direction (x uses the
+   cosine phase, y the sine phase), so an anticlockwise finger seen from +n gives +steps (spec edge case,
+   counterexample 3, assumptions; research D3).
+3. **Caps.** The R03-G02-01 limits are 8 gears, 12 nodes and 16 volumes, and one path cycle has at most 512 ticks;
+   the pick cap is 38 pickables and the path tube ≤ 512 samples (spec clarification 5 and guardrails, plan, checklist
+   CHK020). The curriculum uses at most 4 gears, 2 nodes and 4 volumes.
+4. **Helix stills.** Unchanged Helix stills are proven by `PROBE input-still` hashes equal to the committed PNGs
+   (T-024).
+
+Stale assumptions to verify before implement: the shared arbiter still reports every move (ADR-0012); the
+`ClockSceneCache` path rebuild count per changed setting (R03-G02-04 D4); the lit drawing's per-part uniform path
+(`setLookUniforms(partClass:)`, R03-G02-05) accepts one more float without a program rebuild.
+
+Unique mechanic and shader signature: the epicyclic phase twist (a dial step slides the rider along its ring) and
+the R03-G02-05 ring thin film plus ripple-sheet spectrum, with the selected ring's highlight as one uniform.

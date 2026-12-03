@@ -91,9 +91,10 @@ Canonical overrides:
   resumed level opens at the authored view with nothing selected. Persistence of play is R03-G02-08's, and the level
   catalog is unchanged. Rejected: saving the camera per level (a schema change for a view reset with one tap).
 - Q: What are the resource caps and fallback paths on the smallest device (D3)? → A:
-  - **Picking cap:** one pick per touch-down over at most 4 rings (exact closed tubes from the ring samples), 4 nodes
-    (spheres), 4 volumes (capsules), the path (a tube over its samples) and the particle (a sphere): at most 14
-    pickables, within the shared picker's limit.
+  - **Picking cap:** one pick per touch-down over at most 8 rings (exact closed tubes from the ring samples), 12 nodes
+    (spheres), 16 volumes (capsules), the path (a tube over at most 512 samples) and the particle (a sphere): at most
+    38 pickables (the R03-G02-01 level limits), within the shared picker's limit; the curriculum uses at most 4, 2
+    and 4.
   - **Rebuild cap:** a pending-step change rebuilds at most the path part, coalesced to one rebuild per frame, within
     the R03-G02-04 per-tier triangle and memory budgets.
   - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn; the selection
@@ -233,8 +234,8 @@ When an action is refused, the player sees why, and nothing changes.
 - **Very large twist.** The pending turn is clamped to ±(steps − 1); wrapping beyond a full turn is never sent.
 - **Gear seen edge-on.** When the ring's projected radius is under the touch radius (22 points), the twist cannot be
   read around the centre; screen +x travel is used instead.
-- **Gear seen from behind.** The twist sign follows the gear's own rotation sense as seen from the camera, so the ring
-  always turns with the finger.
+- **Gear seen from behind.** The twist sign follows the ring's sense as seen from the camera, so the rider (the next
+  ring or the particle, which sits on the ring at the dial's phase) always moves with the finger.
 - **Selection of a gear that the next level does not have.** The selection clears on the next snapshot.
 - **View resize or rotation during a twist.** The twist continues in the new coordinates; no action is lost or
   doubled.
@@ -282,7 +283,8 @@ When an action is refused, the player sees why, and nothing changes.
   The keyboard path MUST produce the same actions as touch for the same intent.
 - **FR-R03G0206-008**: Accessibility MUST expose one adjustable element per controllable gear, plus the shared "Reset
   view" when the camera has moved:
-  - **Label:** "Gear n" with its role colour name.
+  - **Label:** "Gear n" and its controls: "phase dial", "ratio selector" or "phase dial and ratio selector"
+    (every ring shares the one gear colour role of R03-G02-04).
   - **Value:** "phase step s of n" (dial gears), "ratio q" (selector gears), plus "pending ±k" while a turn is
     pending.
   - **Increment and decrement:** adjust the pending turn (dial gears) or shift the ratio (selector-only gears).
@@ -363,9 +365,8 @@ drag start (10 points) and double-tap interval (0.3 s).
 - **Memory.** The interaction keeps one snapshot reference, one arbiter and one orbit (under 1 MB). Preview rebuilds
   stay within the R03-G02-04 per-tier budgets: a pending-step change rebuilds at most the path part (through
   `ClockSceneCache`, which builds the path only on a changed setting); ring and particle moves are transforms.
-- **Performance.** At most one pick per touch-down (≤ 4 rings, ≤ 4 nodes, ≤ 4 volumes, the path and the particle)
-  and O(1) work per moved event. Latency and feel are measured only on devices after ImplementationLock-100; no
-  simulator timing is claimed.
+- **Performance.** At most one pick per touch-down (≤ 38 pickables, clarification 5) and O(1) work per moved event.
+  Latency and feel are measured only on devices after ImplementationLock-100; no simulator timing is claimed.
 - **Originality and licensing.** The code and shader change are written for this app. There are no third-party
   gesture libraries, assets or textures.
 - **Paid content, privacy, no ads.** Entitlement is untouched. No input is recorded, logged or sent anywhere. There are
@@ -393,8 +394,8 @@ drag start (10 points) and double-tap interval (0.3 s).
    chooses the far ring. The depth pick must choose the near one (SC-002).
 2. **Move drain by keyboard.** If each arrow press were a turn, a 5-step change would cost 5 moves by keyboard but 1
    by twist. The pending-turn model makes both cost 1 (SC-004, FR-010).
-3. **Gear seen from behind.** After an orbit past 90°, a screen-anticlockwise twist mapped straight to +steps turns
-   the ring against the finger. The sign must follow the gear's rotation sense as seen from the camera (FR-003).
+3. **Gear seen from behind.** After an orbit past 90°, a screen-anticlockwise twist mapped straight to +steps moves
+   the rider on the ring against the finger. The sign must follow the ring's sense as seen from the camera (FR-003).
 
 ## Impossible states
 
@@ -451,6 +452,9 @@ into Ripple Clockwork instead of lifting it into VisualCore. It only maps inputs
 - The caller supplies ticks that increase by at least 1 per applied action.
 - The highlight is a uniform change, not new geometry. The pending preview is the snapshot compiled at the pending
   setting through `ClockSceneCache`.
-- Colour role names come from the R03-G02-04 roles; gears are numbered from 1 in level order.
-- A gear's rotation sense is its ring axis (world +z of the ring's frame, as compiled by R03-G02-04); the twist sign is
-  positive when the finger moves anticlockwise as seen looking down that axis.
+- Gears are numbered from 1 in level order; all rings share the gear colour role of R03-G02-04.
+- A ring's sense is its plane normal n = normalize(0, −V, A) (the compiled ring (A cos θ, A sin θ, V sin θ)); a dial
+  step adds 65,536 ÷ steps phase units, which moves the rider anticlockwise as seen looking down n, so the twist sign
+  is positive for an anticlockwise finger seen from the +n side. Gear i's ring is centred at
+  `RippleClockworkField.position(gears 0 … i − 1, tick)` ÷ 1,024, so a dial change also moves every later ring and
+  the particle.

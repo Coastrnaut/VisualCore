@@ -72,7 +72,7 @@ cancels a twist into pinch. `inert` while the snapshot belongs to another level.
 
 ### Accessibility element of gear g (controllable only)
 
-- Label: "Gear n, <colour>" (n = g + 1; colour from the R03-G02-04 gear role).
+- Label: "Gear n, phase dial" / "Gear n, ratio selector" / "Gear n, phase dial and ratio selector" (n = g + 1).
 - Value: "phase step s of N" (dial), "ratio q" (selector, q = allowed[index]), ", pending +k" / "pending −k".
 - Actions: adjustable; named "Faster", "Slower" (selector gears), "Undo", "Redo", "Restart", "Check".
 

@@ -45,12 +45,12 @@ The feature has three parts. It adds no target.
   - `Packages/ExperiencesRound03`, `RippleClockworkSceneTests/RippleClockworkInteractionTests`,
     `RippleClockworkExperienceTests` and `HarmonicHelixExperienceTests`.
 - **Target platforms:** iOS 26+; macOS host for the pure layers (the iOS bridge compiles to nothing there).
-- **Performance goals:** one pick per touch-down over ≤ 14 pickables; O(1) per moved event; a pending change rebuilds
-  at most the path part (coalesced per frame); latency is device-only.
+- **Performance goals:** one pick per touch-down over ≤ 38 pickables (≤ 16 in the curriculum); O(1) per moved event; a
+  pending change rebuilds at most the path part (coalesced per frame); latency is device-only.
 - **Constraints:** one action per gesture or press; deterministic transcripts; no clock reads in pure layers; one
   writer per file; shared pieces with `///` docs and an API baseline update.
-- **Memory budget:** one snapshot reference, an arbiter and an orbit (well under 1 MB); pickables hold ≤ 4 ring
-  sample sets (≤ 4 × 96 points) and the path samples (≤ 2,048 points) plus references; the preview reuses
+- **Memory budget:** one snapshot reference, an arbiter and an orbit (well under 1 MB); pickables hold ≤ 8 ring
+  sample sets (≤ 8 × 96 points) and the path samples (≤ 512 points, one cycle) plus references; the preview reuses
   `ClockSceneCache` (≤ 4 level part sets and 4 path parts).
 - **XcodeGen:** unchanged. The app links the experience only at X-R03-G02.
 - **Device automation:** prepared but disabled (`VC_RUN_AUDITS` stays off). Touch latency, VoiceOver and hardware
