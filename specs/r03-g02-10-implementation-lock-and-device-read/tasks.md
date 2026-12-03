@@ -49,13 +49,13 @@
 
 ## Phase 2: Foundational — shared pieces and Helix adoption (blocks US1 and US2)
 
-- [ ] T-R03G0210-002 [P] Agent A drafts `ArchivedScenarioPlanTests.swift` (first) and `ArchivedScenarioPlan.swift`
+- [X] T-R03G0210-002 [P] Agent A drafts `ArchivedScenarioPlanTests.swift` (first) and `ArchivedScenarioPlan.swift`
   per contracts/api.md: 12 conditions, 25 fault kinds, 80 rows, 50 cases, 5 reachable levels; `init?` refuses a code
   not matching `^R\d{2}-G\d{2}$`, a prefix outside 1 … 8 lowercase letters, or a seed list that is not exactly 80
   strings of 12 lowercase hex; assertions: `acceptanceName(1)` "acceptance-01", `faultName(50)` "fault-50",
   `archivedLevel(1)` 14, `faultArchivedLevel(1)` 18, `faultTicks(50)` 450, `analogLevel(6)` 1; for Helix's code,
   prefix and seeds, `acceptanceTitle(1)` and `faultTitle(1)` equal Helix's R03-G01-10 strings byte for byte
-  (FR-R03G0210-012).
+  (FR-R03G0210-012). — Verified 2026-12-03: ArchivedScenarioPlanTests 5/5 (swift test --filter ArchivedScenarioPlan), check archived-plan exit=0
 - [ ] T-R03G0210-003 [P] Agent B drafts `ScenarioScriptTests.swift` (first) and `ScenarioScript.swift` per
   contracts/api.md, with a test-only counter core: `send` runs steps, validates against `Core.controls` (an undeclared
   value is refused with the validator's code), applies, records result and digest (when `recordsDigests`), marks the

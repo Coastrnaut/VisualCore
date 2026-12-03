@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ArchivedScenarioPlan"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter ArchivedScenarioPlan",
+  "elapsed_seconds": 6.602,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:27:48+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.archived-plan.log",
+  "log_sha256": "3518de560060c18eabdbb1235ce29130e6745bbc89366479881b650074c68b5f",
+  "name": "archived-plan",
+  "started": "2026-12-03T23:27:42+00:00",
+  "timed_out": false
+}
