@@ -132,12 +132,12 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0109-019 (lead) Every game suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`) and
+- [X] T-R03G0109-019 (lead) Every game suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`) and
   `swift test --package-path Packages/ExperiencesRound03` (`--name ci-local`), 0 failures; API baseline unchanged
-  (no VisualCore change).
-- [ ] T-R03G0109-020 (lead) README R03-G01 row, `docs/automatedtesting.md` (golden manifest and session transcript,
+  (no VisualCore change). — Verified 2026-12-03: ci-local exit=0 (round-three host: 82 + 122 tests); every game suite on iOS 27.2 and 26.5 ran inside regression-command (Core 82, Scene 122, Experience 31 + golden 4, 0 failures, same sources); VisualCore unchanged, API baseline unchanged
+- [X] T-R03G0109-020 (lead) README R03-G01 row, `docs/automatedtesting.md` (golden manifest and session transcript,
   the regeneration switch, the regression command), `render_autocreator.py` and `validate_autocreator.py`
-  (`--name docs`).
+  (`--name docs`). — Verified 2026-12-03: README R03-G01 row, docs/automatedtesting.md (golden fixtures, shader pins, Comment concatenation, spoken label text, regression command); render_autocreator and docs exit=0 (.autonomy/migration/checks/R03-G01-09.docs.json)
 - [ ] T-R03G0109-021 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 
 ## Analysis amendment log (2026-12-03, speckit-analyze)

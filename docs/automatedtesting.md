@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit).
+Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+session transcript, regression command).
 
 ## 1. What is tested, and where
 
@@ -110,6 +111,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   digests must appear on both simulators. A privacy audit test (`HelixPrivacyAudit`) scans every game source,
   comments stripped, for forbidden imports and tokens; its own forbidden words are built from pieces so it passes its
   own scan. Token test cases belong in string literals: a bare `https://` starts a comment and is stripped.
+- **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
+  (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
+  frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with
+  `Bundle.module` and regenerated only with `TEST_RUNNER_VC_WRITE_GOLDENS=1` on sim-27.2 (a write run records an issue
+  on purpose for the golden suite). The four game shader sources are pinned by SHA-256, so a shader edit fails by name
+  before any frame is compared. A whole frame has no per-pixel CPU twin, so twin parity runs on 64 × 64 grids per part
+  class and tier. The full re-solve of 100 levels is split into five band cases so each stays under 10 s. Swift
+  Testing's comment argument is a `Comment`, not a `String`: a `"…" + "…"` concatenation inside `#expect` or
+  `Issue.record` does not compile; build the text first and pass `Comment(rawValue:)`. `UILabel.accessibilityLabel` is
+  nil outside VoiceOver, so a test records a label's spoken text from `text`. One command,
+  `python3 scripts/harmonic_helix_regression.py`, runs the host, iOS 27.2, iOS 26.5, isolated memory and stills parts.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
