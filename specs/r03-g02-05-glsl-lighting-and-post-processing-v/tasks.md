@@ -13,7 +13,8 @@
   API is installed first because B–E build against it.
 - **Ownership (no overlaps):**
   - The lead owns `Packages/ExperiencesRound03/Package.swift`, both package READMEs,
-    `docs/api/visualcore-public-api.txt`, the stills under `docs/apps/ripple-clockwork/stills-lit/`, the pinned look digest, documents, runs and commits.
+    `docs/api/visualcore-public-api.txt`, the stills under `docs/apps/ripple-clockwork/stills-lit/`, the pinned look
+    digest, documents, runs and commits.
   - Agent A drafts the VisualCore files: `VisualCoreDiagnostics/FrameTimeGovernor.swift`,
     `VisualCoreShaderSource/LitShading.swift`, their tests, `VisualCoreRendering/GLSL/vc/lighting.glsl` and
     `VisualCoreRenderingTests/LightingParityTests.swift`.
@@ -39,7 +40,8 @@
 ## Phase 2: Foundational (shared VisualCore pieces, then the Ripple look)
 
 - [ ] T-R03G0205-002 [P] (agent A) Tests first:
-  `Packages/VisualCore/Tests/VisualCoreDiagnosticsTests/FrameTimeGovernorTests.swift` — six traces from level 0, budget 1/60 s, levelCount 4: slow (35 × 0.02 s → one step down at frame 30); fast (150
+  `Packages/VisualCore/Tests/VisualCoreDiagnosticsTests/FrameTimeGovernorTests.swift` — six traces from level 0, budget
+  1/60 s, levelCount 4: slow (35 × 0.02 s → one step down at frame 30); fast (150
   × 0.005 s from level 2 → one step up at frame 120); recovery (slow then fast → down, then up); alternating (0.02 /
   0.005 for 300 frames → no change); spikes (NaN, −1, one 1 s frame among normal frames → no change); bounds (1,000
   constant slow or fast frames stay within 0 … 3); plus levelCount 1 never moves and levelCount 8 reaches 7; refusals
@@ -49,7 +51,8 @@
   non-finite or negative deltas ignored", levelCount 1 … 8, budget finite and > 0), `///` docs on every public
   declaration. Expected: T-002 passes (`--name vc-governor`).
 - [ ] T-R03G0205-004 [P] (agent A) Tests first:
-  `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitShadingTests.swift` — `LitLight` refusals (zero key light, keyIntensity 4.1, an ambient channel 1.1, specularPower 0.5 and 129,
+  `Packages/VisualCore/Tests/VisualCoreShaderSourceTests/LitShadingTests.swift` — `LitLight` refusals (zero key light,
+  keyIntensity 4.1, an ambient channel 1.1, specularPower 0.5 and 129,
   specularIntensity −0.1, any NaN); `base` equals the formula of data-model.md at 6 hand-computed points; zero normal
   or view gives finite output and specular 0; `capLuminance` keeps hue and caps Rec. 709 luminance; `encode` matches
   the piecewise sRGB transfer at 0, 0.0031308, 0.5 and 1.
