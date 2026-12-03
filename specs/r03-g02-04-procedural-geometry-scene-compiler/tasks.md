@@ -123,7 +123,7 @@ Independent test: 5 pinned digests on the host, equal on both simulators; finger
 
 Independent test: 5 stills per runtime drawn off screen meet the coverage bounds; failure, release and rebuild paths.
 
-- [ ] T-R03G0204-013 [P] [US5] (agent C) `ExperienceTests/RippleClockworkStillTests.swift` (iOS only):
+- [X] T-R03G0204-013 [P] [US5] (agent C) `ExperienceTests/RippleClockworkStillTests.swift` (iOS only):
   - `stillsMatchTheCPUCoverage`: the 5 levels at 256 × 256 through `RenderHost.renderOffscreen` with
     `RippleClockworkGeometryDrawing`; a CPU rasterization of the same projected triangles; ≥ 95 % of covered pixels
     have a non-black pixel within 1 px and ≤ 2 % of pixels outside the mask dilated by 1 px are non-black. It prints
@@ -131,16 +131,16 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
   - `releaseAndRebuild`: after `releaseGPU()`, after posting `UIApplication.didReceiveMemoryWarningNotification`, and
     after `RenderHost.recreateContext()`, the next frame rebuilds every part and its pixels are equal.
   - `updateRebuildsOnlyChangedParts`: after a tick change, the path, node and volume renderers are kept.
-  - `failureDrawsNothingPartial`: a forced setup failure sets `failureReason` and the frame is the clear colour only.
-- [ ] T-R03G0204-014 [US5] (agent C) `Experience/RippleClockworkGeometryDrawing.swift`, a `RenderScene` per the
+  - `failureDrawsNothingPartial`: a forced setup failure sets `failureReason` and the frame is the clear colour only. — Verified 2026-12-03: RippleClockworkStillTests 4 tests pass on sim-27.2 (scene-27-r3) and sim-26.5 (scene-26); coverage complete, stray 0
+- [X] T-R03G0204-014 [US5] (agent C) `Experience/RippleClockworkGeometryDrawing.swift`, a `RenderScene` per the
   contract, as Harmonic Helix's drawing: one `MeshRenderer` per part with its colour role's RGBA (spec §Colour roles)
   through `DepthMeshPass`; clear colour black; a test-only failure seam (internal); replaced renderers set aside and
   released together; `releaseGPU` (also on the memory-warning notification, observed from `setup` to `teardown`),
-  `update` and `teardown`.
-- [ ] T-R03G0204-015 (lead) Run `--name scene-27` and `--name scene-26`: `scripts/xcodebuild_package.py …
+  `update` and `teardown`. — Verified 2026-12-03: RippleClockworkGeometryDrawing draws 5 stills; release/rebuild, partial-update and failure tests pass on both simulators
+- [X] T-R03G0204-015 (lead) Run `--name scene-27` and `--name scene-26`: `scripts/xcodebuild_package.py …
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   RippleClockworkSceneTests RippleClockworkExperienceTests`. Expected: digests equal to the host; the stills pass.
-  Then run with `VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/ripple-clockwork/stills/{ios27,ios26}/`.
+  Then run with `VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/ripple-clockwork/stills/{ios27,ios26}/`. — Verified 2026-12-03: scene-27-r3 and scene-26 exit 0 (22 tests each), scene digests equal to the host; 10 PNGs written, SHA-256 identical across iOS 27.2 and 26.5
 - [ ] T-R03G0204-016 [device] After ImplementationLock-100: frame time and memory of a band-5 scene on D1–D3 (device
   campaign evidence id to be assigned then). Not done in this gate.
 

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkSceneTests",
+    "RippleClockworkExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing RippleClockworkSceneTests RippleClockworkExperienceTests",
+  "elapsed_seconds": 69.24,
+  "exit_code": 0,
+  "finished": "2026-12-03T14:38:43+00:00",
+  "gate": "R03-G02-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-04.scene-26.log",
+  "log_sha256": "0514dd7d53d02c0bcf340d2acdc499a6e2d4cdc65ab51039cd3cac9f2b68558f",
+  "name": "scene-26",
+  "started": "2026-12-03T14:37:34+00:00",
+  "timed_out": false
+}
