@@ -75,7 +75,9 @@
   Packages/VisualCore/Sources` (`api-documented`); `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelixScenario`, then `git diff --exit-code
   Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json` and the run without the switch
-  (`helix-identical`); VisualCoreUI tests on sim-27.2 (`ui-glue`); Helix presenter tests on sim-27.2
+  (`helix-identical`); VisualCoreUI tests on sim-27.2 (`xcodebuild_package.py --package
+  Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --only-testing VisualCoreUITests/HostedUIViewTests`,
+  `ui-glue`); Helix presenter tests on sim-27.2
   (`helix-presenter`); `check_package_manifest.py --experience r03-g01.harmonic-helix --write` then check
   (`helix-package`).
 
@@ -110,8 +112,12 @@ rendered first frame and solves rc-001; without the entitlement it is refused; w
   (`r03-g02.ripple-clockwork`), public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience` and the
   internal test `make` returning `ExperienceShell<RippleClockworkPresenter>`, as `HarmonicHelixExperience`
   (FR-R03G0210-002).
-- [ ] T-R03G0210-012 [US1] Lead installs T-007 … T-011 and runs the presenter and fault tests on sim-27.2 and
-  sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`.
+- [ ] T-R03G0210-029 [US1] Lead adds `VisualCoreExperienceHost` and `VisualCoreParameters` (package
+  VisualCoreRendering and VisualCore, as Helix's targets name them) to the `RippleClockworkExperience` and
+  `RippleClockworkExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift`; `swift build` passes
+  (analyze A1; FR-R03G0210-002).
+- [ ] T-R03G0210-012 [US1] Lead installs T-007 … T-011 (after T-029) and runs the presenter and fault tests on
+  sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`.
 - [ ] T-R03G0210-013 [US1] Lead links and registers the candidate: `project.yml` (products RippleClockworkCore,
   RippleClockworkScene, RippleClockworkExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var rippleClockwork`, `candidates = [rippleClockwork]` with the schema-1 example, opening seed
@@ -207,3 +213,15 @@ change) and US4 (independent of US1) → US5 → Polish. T-025 waits for Impleme
 The shared pieces and Helix's unchanged output come first, so every later step builds on proven shared code. MVP is
 US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the packaging; US5 and
 polish seal the gate. The package manifests are written last, after every source of the gate is final.
+
+## Analysis amendment log (2026-12-03)
+
+- A1 (high): Ripple's Experience and ExperienceTests targets lack `VisualCoreExperienceHost` and
+  `VisualCoreParameters`; plan corrected, T-029 added before T-012.
+- A2: research R7 names the level-list view.
+- A3: T-006 names the VisualCoreUI test command.
+- A4: spec "Identity" line (mechanic and shader signature).
+- A5, stale assumptions to verify before execution: `AppModelTests.swift` line 132 still uses
+  `r03-g02.ripple-clockwork` as its synthetic candidate (verified; `r03-g03.prism-symphony` exists in the catalog);
+  Helix's forwarded helper names are the ones its tests call; `ExperienceStorage` is the factory's parameter type in
+  VisualCoreExperienceHost.

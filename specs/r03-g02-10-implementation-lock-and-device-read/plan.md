@@ -87,7 +87,8 @@ check_device_rows.py ──► device-rows.json (pending rows RC-D1 … RC-D8)
 ```
 
 Package dependency graph: Core ← Scene ← Experience (unchanged); Scene → VisualCoreExperience (already); Experience →
-VisualCoreRendering, VisualCoreUI, VisualCoreExperienceHost. No new package edge. The app target adds
+VisualCoreRendering, VisualCoreUI (already) and VisualCoreExperienceHost, VisualCoreParameters (new edges of the
+Ripple Experience and ExperienceTests targets, as Helix's have; analyze A1, T-029). No new package. The app target adds
 `RippleClockworkCore`, `RippleClockworkScene`, `RippleClockworkExperience`.
 
 Context lifecycle: `setup` builds the lit drawing for the open level at the core's tier and compiles its programs;

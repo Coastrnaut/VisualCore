@@ -30,6 +30,9 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
 - **Money.** Premium experience under the shared USD 1.99 non-consumable (tier `premium`, shared purchase controller).
   The experience contains no purchase code and never asks the store; the app's entitlement gate decides whether it
   opens. No advertising, analytics identifiers, subscriptions, consumables or accounts, ever.
+- **Identity.** One mechanic: circular waves timed so particles hit target nodes at exact ticks, set by dials and
+  gear selectors. One shader signature: the ripple heightfield sheet (`fragment-sheet`) under emissive nodes and gear
+  rings, among the seven pinned programs. Both are R03-G02-01 … 09's and unchanged here.
 - **Devices.** No device is contacted, listed or installed. Every device row stays "pending device campaign" until
   after ImplementationLock-100; D3 stays on iPadOS 26.5.
 - **Reuse (owner ruling 2026-12-03).** Whatever R03-G01-10 wrote for Harmonic Helix that is not about Harmonic Helix

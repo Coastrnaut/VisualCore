@@ -98,7 +98,8 @@ GL-side kind is "turn, idle steps" in the manifest and a named test in `RippleCl
 
 - **Decision:** `RippleClockworkPresenter` wraps `RippleClockworkLitDrawing` (geometry drawing as the fallback),
   `RippleClockworkInputView` with `RippleClockworkInteraction` (pointer and panel, hosted by `SingleViewHost` in a
-  `HostedUIView`) and the guide views of `RippleClockworkGuideViews.swift`; its mirror, summary and controls follow
+  `HostedUIView`) and the guide and level-list views of `RippleClockworkGuideViews.swift` (`RippleClockworkGuideView`,
+  `RippleClockworkLevelListView`); its mirror, summary and controls follow
   Helix's presenter shape with three dials and two selectors. Probes: `backdrop-top-left` and
   `backdrop-bottom-right`, class `dark` (the lit drawing clears to black), none on the fallback.
 
