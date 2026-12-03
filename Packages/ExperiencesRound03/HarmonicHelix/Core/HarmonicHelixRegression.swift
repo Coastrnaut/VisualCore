@@ -14,34 +14,19 @@
 // most once per level. Catalog part: `digest` (level "catalog") when the catalog's recomputed digest differs from the
 // expected digest. Failures are sorted by level, then part. Integers and fixed strings only; no clock, no random
 // source.
+// R03-G02-09 T-R03G0209-007: the failure shape is the shared `RegressionFailure` of VisualCoreExperience (same
+// fields, text and ordering); `HelixRegressionFailure` stays as its name here, so the API and the behaviour are
+// unchanged.
 
-/// One regression failure: the item that failed and the part of the check that failed.
+import VisualCoreExperience
+
+/// One regression failure of Harmonic Helix: the shared ``RegressionFailure`` of VisualCoreExperience (R03-G02-09).
 ///
-/// Ordering: by `level`, then `part` (plain string order, so "catalog" comes before every "hh-" id). Cost: O(1).
-/// Deterministic: equal inputs give equal failures.
-public struct HelixRegressionFailure: Sendable, Equatable, Comparable {
-    /// The catalog id of the level ("hh-001" … "hh-100"), or "catalog" for the curriculum digest.
-    public let level: String
-    /// The failed part: "witness", "fewest", "budget", "target" or "digest".
-    public let part: String
-
-    /// A failure of `part` for `level`; values are not checked. Cost: O(1).
-    public init(level: String, part: String) {
-        self.level = level
-        self.part = part
-    }
-
-    /// The name printed by the regression: "level <level> <part>", for example "level hh-037 budget". Cost: O(1).
-    public var text: String {
-        "level " + level + " " + part
-    }
-
-    /// Whether `lhs` sorts before `rhs`: by level, then by part. Cost: O(length).
-    public static func < (lhs: HelixRegressionFailure, rhs: HelixRegressionFailure) -> Bool {
-        if lhs.level != rhs.level { return lhs.level < rhs.level }
-        return lhs.part < rhs.part
-    }
-}
+/// `level` is the catalog id of the level ("hh-001" … "hh-100") or "catalog" for the curriculum digest; `part` is
+/// "witness", "fewest", "budget", "target" or "digest"; `text` is "level <level> <part>" (for example
+/// "level hh-037 budget"). Ordering: by `level`, then `part` (plain string order, so "catalog" comes before every
+/// "hh-" id). Cost: O(1) to build, O(length) to compare. Deterministic: equal inputs give equal failures.
+public typealias HelixRegressionFailure = RegressionFailure
 
 /// The regression check of the Harmonic Helix curriculum (see the file header for the parts).
 public enum HelixRegression {

@@ -49,8 +49,9 @@ is built on them.
  scripts/ripple_clockwork_regression.py ─► scripts/experience_regression.py ◄─ scripts/harmonic_helix_regression.py
 ```
 
-Package dependency graph (unchanged edges plus test-only ones): VisualCoreTestSupport → VisualCoreExperience; the
-game's Experience and Scene test targets → VisualCoreTestSupport. No product target depends on VisualCoreTestSupport.
+Package dependency graph: VisualCoreTestSupport → VisualCoreExperience; the games' Scene and Experience test targets →
+VisualCoreTestSupport; new product edges RippleClockworkCore and HarmonicHelixCore → VisualCoreExperience (pure,
+acyclic; corrected at implement: the shared failure lives there). No product target depends on VisualCoreTestSupport.
 
 ## Constitution Check
 

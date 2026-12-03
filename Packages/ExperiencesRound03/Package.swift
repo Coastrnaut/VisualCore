@@ -32,7 +32,9 @@ let package = Package(
         // R03-G02-01: Ripple Clockwork's pure rule kernel (levels, clock field, play, puzzle contract).
         .target(name: "RippleClockworkCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G02-09: the shared regression failure (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "RippleClockwork/Core",
                 // R03-G02-03: the compiled, digest-checked 100-level curriculum (regenerated only by its test).
                 resources: [.copy("Resources/RippleClockworkCurriculum.json")]),
@@ -41,7 +43,9 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    // R03-G02-08: the shared source privacy audit (test-only, rule R5).
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G02-09: the shared regression failure.
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "RippleClockwork/CoreTests",
                     // R03-G02-07: the progress fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -115,7 +119,9 @@ let package = Package(
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
         .target(name: "HarmonicHelixCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G02-09: the shared regression failure (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "HarmonicHelix/Core",
                 // R03-G01-03: the compiled, digest-checked 100-level curriculum (regenerated only by its test).
                 resources: [.copy("Resources/HarmonicHelixCurriculum.json")]),
@@ -124,7 +130,9 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    // R03-G02-08: the shared source privacy audit (test-only, rule R5).
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G02-09: the shared regression failure.
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "HarmonicHelix/CoreTests",
                     // R03-G01-07: the progress fixtures (research D11).
                     resources: [.copy("Fixtures")]),

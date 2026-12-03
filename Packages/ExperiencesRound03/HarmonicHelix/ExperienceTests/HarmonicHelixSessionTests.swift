@@ -22,6 +22,9 @@
 // to the source fixture (sorted keys, schema 1) instead of compared. Refused actions (a stale tick, a locked level)
 // leave the digest unchanged. Every host is destroyed with no leaked GPU object. No clock, no random source, no
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G02-09 T-R03G0209-007: the checkpoint and transcript types, the fixture decoding and encoding and the
+// comparison messages are the shared `SessionCheckpoint` / `SessionTranscript` of VisualCoreTestSupport; the
+// checkpoints, the fixture bytes, the issue texts and the PROBE lines are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -31,26 +34,16 @@ import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
-/// One checkpoint of the session transcript (data-model.md §Session transcript).
-struct HelixSessionCheckpoint: Codable, Equatable, Sendable {
-    /// The status label and the dial elements as VoiceOver reads them.
-    var accessibility: String
-    /// The core's state digest, 64 hex digits.
-    var core: String
-    /// The SHA-256 of the 128 × 128 lit frame's RGBA bytes, 64 hex digits.
-    var frame: String
-    /// The checkpoint name (clarification 3).
-    var name: String
-}
+/// One checkpoint of the session transcript (data-model.md §Session transcript): the shared checkpoint (name, core
+/// digest, frame digest, accessibility text).
+typealias HelixSessionCheckpoint = SessionCheckpoint
 
-/// The session transcript fixture: schema 1 and the 12 checkpoints in order.
-struct HelixSessionTranscript: Codable, Equatable, Sendable {
-    var checkpoints: [HelixSessionCheckpoint]
-    var schema: Int
-}
+/// The session transcript fixture: schema 1 and the 12 checkpoints in order (the shared transcript).
+typealias HelixSessionTranscript = SessionTranscript
 
 /// The input view, the experience core, the guide panel and the lit drawing of one session (test only). The host
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
@@ -283,8 +276,11 @@ struct HelixSessionTranscript: Codable, Equatable, Sendable {
 
     /// The checkpoint `name` of the current state.
     func checkpoint(_ name: String) throws -> HelixSessionCheckpoint {
-        let checkpoint: HelixSessionCheckpoint = HelixSessionCheckpoint(
-            accessibility: accessibilityValue(), core: try coreDigest(), frame: try frameDigest(name), name: name)
+        let accessibility: String = accessibilityValue()
+        let core: String = try coreDigest()
+        let frame: String = try frameDigest(name)
+        let checkpoint: HelixSessionCheckpoint = HelixSessionCheckpoint(name: name, core: core, frame: frame,
+                                                                         accessibility: accessibility)
         print("PROBE session \(name) core=\(checkpoint.core.prefix(12)) frame=\(checkpoint.frame.prefix(12)) "
               + "code=\(lastCode) a11y=\"\(checkpoint.accessibility)\"")
         return checkpoint
@@ -305,7 +301,7 @@ struct HelixSessionTranscript: Codable, Equatable, Sendable {
     /// The session's level.
     static let levelID: String = "hh-001"
     /// The transcript schema.
-    static let schema: Int = 1
+    static let schema: Int = SessionTranscript.currentSchema
     /// The 12 checkpoints of clarification 3, in order.
     static let names: [String] = ["fresh", "tutorial-1", "stale-tick", "touch-turn", "voiceover-set",
                                   "blocked-commit", "undo", "solving-commit", "save", "restore", "watch-start",
@@ -331,37 +327,20 @@ struct HelixSessionTranscript: Codable, Equatable, Sendable {
             throw CocoaError(.fileNoSuchFile)
         }
         let data: Data = try Data(contentsOf: url)
-        return try JSONDecoder().decode(HelixSessionTranscript.self, from: data)
+        return try SessionTranscript.decode(data)
     }
 
     /// Writes `checkpoints` to the source fixture: sorted keys, schema 1, a final newline.
     static func write(_ checkpoints: [HelixSessionCheckpoint]) throws {
-        let encoder: JSONEncoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        var data: Data = try encoder.encode(HelixSessionTranscript(checkpoints: checkpoints, schema: schema))
-        data.append(contentsOf: Array("\n".utf8))
+        let data: Data = try HelixSessionTranscript(checkpoints: checkpoints, schema: schema).encoded()
         try data.write(to: fixtureSource, options: .atomic)
         print("PROBE session-transcript written=\(fixtureSource.path) checkpoints=\(checkpoints.count)")
     }
 
     /// Compares the session with the pinned transcript, checkpoint by checkpoint, naming the checkpoint.
     static func compare(_ session: [HelixSessionCheckpoint], with pinned: HelixSessionTranscript) {
-        #expect(pinned.schema == schema, "the pinned transcript has schema \(pinned.schema), not \(schema)")
-        let countNote: String = "the pinned transcript holds \(pinned.checkpoints.count) checkpoints, not "
-            + "\(names.count) (generate it with VC_WRITE_GOLDENS=1)"
-        #expect(pinned.checkpoints.count == names.count, Comment(rawValue: countNote))
-        for index in 0..<session.count {
-            let got: HelixSessionCheckpoint = session[index]
-            guard index < pinned.checkpoints.count else {
-                Issue.record("\(got.name): missing from the pinned transcript")
-                continue
-            }
-            let want: HelixSessionCheckpoint = pinned.checkpoints[index]
-            #expect(want.name == got.name, "checkpoint \(index + 1): pinned \(want.name), session \(got.name)")
-            #expect(got.core == want.core, "\(got.name): core digest \(got.core), pinned \(want.core)")
-            #expect(got.frame == want.frame, "\(got.name): frame digest \(got.frame), pinned \(want.frame)")
-            #expect(got.accessibility == want.accessibility,
-                    "\(got.name): accessibility \"\(got.accessibility)\", pinned \"\(want.accessibility)\"")
+        for message in SessionTranscript.differences(session, pinned: pinned, names: names) {
+            Issue.record(Comment(rawValue: message))
         }
     }
 

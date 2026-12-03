@@ -5849,6 +5849,229 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
         self.assertIsNone(self.tool.missing_runtime(""))
 
 
+class ExperienceRegressionTests(unittest.TestCase):
+    """The shared runner of the per-experience regression commands (feature R03-G02-09, T-R03G0209-006): parts built
+    from a `Settings`, the stills variable only on the runs that ask for it, the time limit only on simulator parts,
+    the package part only with an experience id, and the summary named after the settings, all with an injected runner
+    (no process is spawned)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("experience_regression")
+
+    def settings(self, **changes):
+        values = dict(name="tiny", package="Packages/P", scheme="P-Package", host_filter="Tiny",
+                      runtimes={"simA": ("sim-27.2", "ios27")},
+                      simulator_runs=(self.tool.SimulatorRun(("TinyTests/TinyGoldenTests",), stills=True),
+                                      self.tool.SimulatorRun(("TinyCoreTests",))),
+                      memory_tests=("TinyTests/TinyMemoryTests",), memory_env="TEST_RUNNER_TINY_MEMORY=1",
+                      stills="docs/apps/tiny/stills", parts=("host", "simA", "memory", "stills"), max_seconds=30)
+        values.update(changes)
+        return self.tool.Settings(**values)
+
+    def run_main(self, settings, *argv, root=Path("/repo"), codes=(), outputs=()):
+        calls = []
+
+        def run(cmd, cwd, max_seconds=None):
+            calls.append((list(cmd), cwd, max_seconds))
+            i = len(calls) - 1
+            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(settings, list(argv), root=root, run=run)
+        return code, out.getvalue(), calls
+
+    def test_dry_run_builds_the_parts_from_the_settings(self):
+        code, out, calls = self.run_main(self.settings(), "--dry-run")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+        pkg = ("python3 scripts/xcodebuild_package.py --package Packages/P --scheme P-Package --destination sim-27.2 "
+               "--action test --only-testing ")
+        self.assertEqual(out.splitlines(), [
+            "# host",
+            "$ swift test --package-path Packages/P --filter Tiny",
+            "# simA",
+            f"$ env TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/tiny/stills/ios27 {pkg}TinyTests/TinyGoldenTests",
+            f"$ {pkg}TinyCoreTests",
+            "# memory",
+            f"$ env TEST_RUNNER_TINY_MEMORY=1 {pkg}TinyTests/TinyMemoryTests",
+            "# stills",
+            "$ python3 scripts/compare_stills.py --dir docs/apps/tiny/stills",
+        ])
+        self.assertEqual(self.settings().simulator_parts, ("simA", "memory"))
+
+    def test_package_part_needs_an_experience(self):
+        with_package = self.settings(parts=("host", "package"), experience="r00-g00.tiny")
+        code, out, _ = self.run_main(with_package, "--dry-run", "--only", "package")
+        self.assertEqual(out.splitlines(), ["# package",
+                                            "$ python3 scripts/check_package_manifest.py --experience r00-g00.tiny"])
+        with self.assertRaises(ValueError):
+            self.run_main(self.settings(parts=("host", "package")), "--dry-run")
+
+    def test_limits_summary_and_exit_code(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "docs/apps/tiny/stills/ios27").mkdir(parents=True)
+        code, out, calls = self.run_main(self.settings(), root=root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual([c[2] for c in calls], [None, 30, 30, 30, None])
+        self.assertEqual(out.splitlines()[-5:], ["tiny-regression host: PASS", "tiny-regression simA: PASS",
+                                                 "tiny-regression memory: PASS", "tiny-regression stills: PASS",
+                                                 "tiny-regression: PASS"])
+        code, out, calls = self.run_main(self.settings(), root=root, codes=(0, 124), outputs=(
+            "", "◇ Test goldenFrames() started.\n"))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 4, "simA stops at its timed-out run; memory and stills still run")
+        self.assertIn("tiny-regression simA: FAIL (stopped after 30 s; running: goldenFrames)", out)
+        self.assertTrue(out.rstrip().endswith("tiny-regression: FAIL"))
+        code, out, _ = self.run_main(self.settings(), "--only", "host", codes=(124,))
+        self.assertIn("tiny-regression host: FAIL (exit 124; first failing: unknown)", out,
+                      "the host part has no limit, so 124 is an ordinary exit code")
+
+    def test_skip_simulator_and_missing_stills(self):
+        code, out, calls = self.run_main(self.settings(), "--skip-simulator")
+        self.assertEqual(code, 1)
+        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
+        self.assertIn("tiny-regression stills: NOT RUN (missing docs/apps/tiny/stills/ios27)", out)
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main(self.settings(), "--only", "memory", "--skip-simulator")
+
+
+class RippleClockworkRegressionTests(unittest.TestCase):
+    """The local Ripple Clockwork regression command (feature R03-G02-09, T-R03G0209-021/022, User Story 5): the
+    planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a
+    missing stills folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner
+    (no process is spawned)."""
+
+    PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
+           "ExperiencesRound03-Package --destination ")
+    SUITES = ("RippleClockworkCoreTests RippleClockworkSceneTests "
+              "RippleClockworkExperienceTests/RippleClockworkGuideTests "
+              "RippleClockworkExperienceTests/RippleClockworkInputTests "
+              "RippleClockworkExperienceTests/RippleClockworkLitStillTests "
+              "RippleClockworkExperienceTests/RippleClockworkLookParityTests "
+              "RippleClockworkExperienceTests/RippleClockworkPersistenceStillTests "
+              "RippleClockworkExperienceTests/RippleClockworkStillTests "
+              "RippleClockworkExperienceTests/RippleClockworkSessionTests")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("ripple_clockwork_regression")
+
+    def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
+        calls = []
+
+        def run(cmd, cwd, max_seconds=None):
+            calls.append((list(cmd), cwd, max_seconds))
+            i = len(calls) - 1
+            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(list(argv), root=root, run=run)
+        return code, out.getvalue(), calls
+
+    def stills_root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for runtime in ("ios27", "ios26"):
+            (root / "docs/apps/ripple-clockwork/stills-golden" / runtime).mkdir(parents=True)
+        return root
+
+    def test_dry_run_prints_the_plan_of_every_part(self):
+        code, out, calls = self.run_main("--dry-run")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+        stills = "TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/ripple-clockwork/stills-golden/"
+        golden = "--action test --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests"
+        self.assertEqual(out.splitlines(), [
+            "# host",
+            "$ swift test --package-path Packages/ExperiencesRound03 --filter RippleClockwork",
+            "# sim27",
+            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            "# sim26",
+            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            "# memory",
+            f"$ env TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
+            "RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+            "# stills",
+            "$ python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden",
+        ])
+        self.assertNotIn("RippleClockworkMemoryTests", self.SUITES, "the memory suite runs only in its own part")
+        self.assertNotIn("RippleClockworkGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
+        self.assertNotIn("check_package_manifest.py", out, "the package part follows with R03-G02-10")
+
+    def test_only_and_skip_simulator_select_parts(self):
+        code, out, _ = self.run_main("--dry-run", "--only", "memory")
+        self.assertEqual(code, 0)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
+        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        self.assertNotIn("xcodebuild_package.py", out)
+        code, out, calls = self.run_main("--only", "host")
+        self.assertEqual(code, 0)
+        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
+        self.assertEqual(calls[0][1:], (Path("/repo"), None), "the host part runs from the root without a limit")
+        self.assertEqual(out.splitlines()[-2:], ["ripple-clockwork-regression host: PASS",
+                                                  "ripple-clockwork-regression: PASS"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--only", "memory", "--skip-simulator")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--only", "package")
+
+    def test_all_parts_pass_and_simulator_runs_are_limited(self):
+        root = self.stills_root()
+        code, out, calls = self.run_main(root=root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(calls), 7)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills"):
+            self.assertIn(f"ripple-clockwork-regression {part}: PASS", out)
+        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: PASS"))
+
+    def test_a_failing_part_is_named_and_the_others_still_run(self):
+        root = self.stills_root()
+        code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
+            "✘ Test pinnedDigestMatches() failed\n",
+            "Test Case '-[RippleClockworkExperienceTests.RippleClockworkGoldenFrameTests testFrames]' failed (2 s)."))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertIn("ripple-clockwork-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
+        self.assertIn("ripple-clockwork-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
+        self.assertIn("ripple-clockwork-regression sim26: PASS", out)
+        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: FAIL"))
+
+    def test_a_missing_runtime_is_not_run_and_fails(self):
+        code, out, calls = self.run_main("--only", "sim26", codes=(1,),
+                                         outputs=("no available iPhone simulator for iOS 26.5\n",))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
+        self.assertIn("ripple-clockwork-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
+        self.assertNotIn("sim26: PASS", out)
+        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: FAIL"))
+
+    def test_a_missing_stills_folder_is_not_run(self):
+        code, out, calls = self.run_main("--only", "stills")
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+        self.assertIn("ripple-clockwork-regression stills: NOT RUN (missing "
+                      "docs/apps/ripple-clockwork/stills-golden/ios27, "
+                      "docs/apps/ripple-clockwork/stills-golden/ios26)", out)
+
+    def test_a_run_over_the_limit_names_the_running_test(self):
+        code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
+            "Test Case '-[RippleClockworkExperienceTests.RippleClockworkMemoryTests testCycles]' started.\n",))
+        self.assertEqual(code, 1)
+        self.assertIn("ripple-clockwork-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+
+
 class LissajousLabyrinthRegressionTests(unittest.TestCase):
     """The local Lissajous Labyrinth regression command (feature 318, T-R02G0208-006, FR-R02G0208-006, Clarification
     Q5): the commands in order (the simulator part with its memory isolation variable), the first-failing-name parser

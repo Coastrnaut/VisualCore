@@ -38,12 +38,12 @@
 ## Phase 1: Setup
 
 - [X] T-R03G0209-001 Baseline: R03-G02-08 recorded pass at 5549826a0; ExperiencesRound03 at its recorded tests. Do not
-  rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: Verified 2026-12-03: R03-G02-08 recorded pass at 5549826a0; no rerun on the unchanged commit; research §0 re-read
+  rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: R03-G02-08 recorded pass at 5549826a0; no rerun on the unchanged commit; research §0 re-read
 - [X] T-R03G0209-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `RippleClockworkExperienceTests` gains
   `resources: [.copy("Fixtures")]`; Ripple's and Helix's Scene and Experience test targets gain
   `VisualCoreTestSupport` (`.product(name: "VisualCoreTestSupport", package: "VisualCore")`); seed
   `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty sets until generated). Expected: `swift build
-  --build-tests` (`--name host-build`). — Verified 2026-12-03: Verified 2026-12-03: Ripple ExperienceTests gains resources [.copy("Fixtures")]; Ripple and Helix Scene/Experience test targets gain VisualCoreTestSupport; schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G02-09.host-build.json)
+  --build-tests` (`--name host-build`). — Verified 2026-12-03: Ripple ExperienceTests gains resources [.copy("Fixtures")]; Ripple and Helix Scene/Experience test targets gain VisualCoreTestSupport; schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G02-09.host-build.json)
 
 ## Phase 2: Foundational (shared lift; blocks every story)
 
@@ -53,7 +53,7 @@
   "<level>-t<tier>", then the hero at tier 0) in `VisualCoreExperience`; tests prove ordering, text and that the set
   of Helix's levels gives Helix's 21 keys in Helix's order. `///` on every public declaration.
 - [ ] T-R03G0209-004 [P] (agent B) `GoldenManifest` (`schema` 1, `isDigest`, `parse(_:)` with named errors,
-  `problems(_:wanted:)` giving "missing key <k>", "extra key <k>", "malformed key <k>: …", `mismatches(frames:
+  `problems(_:wanted:)` giving "missing key <k>", "extra key <k>", "malformed key <k> (Optional(…))", `mismatches(frames:
   digests:pins:)` giving "<key> tier <t>: sha256 …, pinned …", `text(_:)` byte-equal to Helix's `manifestText`,
   `sourceURL(testFile:folder:name:)`), `ShaderSourcePins.mismatches` ("shader <name>: sha256 …, pinned …"; `RECORD`
   skipped), `SessionCheckpoint` / `SessionTranscript` (`encoded()` pretty, sorted keys, unescaped slashes, one LF;
@@ -107,8 +107,8 @@
   settings, tick 0, their tier's look, the R03-G02-05 framing and the sheet, 256 × 256, equal their pins (one host,
   replaced drawings 0 `gpuParts`, no leak; `VC_WRITE_GOLDENS` writes, `VC_WRITE_STILLS` writes PNGs); the 24 parity
   grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`; the sheet at s = 0) within
-  2/255; the 7 expanded shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory copies (missing, extra,
-  malformed entry; `hero`; `shader vertex`).
+  2/255; the 7 expanded shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory
+  copies (missing, extra, malformed entry; `hero`; `shader vertex`).
 - [ ] T-R03G0209-015 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill
   the shader pins; commit; run the suite on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
   `--name sim26-golden`).

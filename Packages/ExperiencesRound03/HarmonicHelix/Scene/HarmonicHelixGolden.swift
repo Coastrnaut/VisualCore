@@ -4,6 +4,11 @@
 // Helix frames: one level per band (hh-001, hh-021, hh-041, hh-061, hh-081) at each quality tier 0 … 3, level-major,
 // keyed "hh-001-t0" … "hh-081-t3", then the hero frame "hero" (hh-100 at tier 0); 21 frames, each at spin tick 0 and
 // 256 × 256 pixels, every level drawn at its witness target. Fixed data only; no clock, no random source.
+// R03-G02-09 T-R03G0209-007: the keys and the order come from the shared `GoldenFrameSet` of VisualCoreExperience
+// (`frames(levels:tiers:heroLevel:tick:size:)`, the tick read as the spin tick, and `heroKey`); the frames, keys and
+// this file's public API are unchanged.
+
+import VisualCoreExperience
 
 /// One frame of the golden set: its manifest key, the catalog level, the quality tier, the spin tick and the size.
 ///
@@ -32,8 +37,8 @@ public struct HelixGoldenFrame: Sendable, Equatable {
 
 /// The golden set of Harmonic Helix frames (see the file header).
 public enum HelixGolden {
-    /// The key of the hero frame: "hero".
-    public static let heroKey: String = "hero"
+    /// The key of the hero frame: "hero" (``GoldenFrameSet/heroKey``).
+    public static let heroKey: String = GoldenFrameSet.heroKey
     /// The catalog id of the hero frame's level: "hh-100".
     public static let heroLevel: String = "hh-100"
     /// The levels drawn at every tier, one per band, in order.
@@ -45,18 +50,18 @@ public enum HelixGolden {
     /// The spin tick of every frame: 0.
     public static let spin: Int = 0
 
-    /// The 21 frames in manifest order: each level of ``levels`` at tiers 0 … 3 (level-major), then the hero frame.
+    /// The 21 frames in manifest order: each level of ``levels`` at tiers 0 … 3 (level-major), then the hero frame;
+    /// built from ``GoldenFrameSet/frames(levels:tiers:heroLevel:tick:size:)`` with ``spin`` as the tick.
     /// Cost: O(1) after the first read. Deterministic.
     public static let frames: [HelixGoldenFrame] = {
+        let shared: [GoldenFrame] = GoldenFrameSet.frames(levels: levels, tiers: tiers, heroLevel: heroLevel,
+                                                          tick: spin, size: size)
         var result: [HelixGoldenFrame] = []
-        result.reserveCapacity(levels.count * tiers + 1)
-        for level in levels {
-            for tier in 0..<tiers {
-                result.append(HelixGoldenFrame(key: level + "-t" + String(tier), level: level, tier: tier,
-                                               spin: spin, size: size))
-            }
+        result.reserveCapacity(shared.count)
+        for frame in shared {
+            result.append(HelixGoldenFrame(key: frame.key, level: frame.level, tier: frame.tier, spin: frame.tick,
+                                           size: frame.size))
         }
-        result.append(HelixGoldenFrame(key: heroKey, level: heroLevel, tier: 0, spin: spin, size: size))
         return result
     }()
 }

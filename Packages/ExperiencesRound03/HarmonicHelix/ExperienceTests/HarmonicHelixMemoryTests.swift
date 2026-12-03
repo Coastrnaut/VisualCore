@@ -11,6 +11,10 @@
 // within 16 MB of cycle 1 only when `HARMONIC_HELIX_MEMORY_ISOLATED` is "1" (the footprint is process-wide, so other
 // suites in the same process move it; the regression command runs this suite alone with the switch). Small 128 × 128
 // frames keep the run short. No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
+// R03-G02-09 T-R03G0209-007: one drawing's cycle is the shared `RenderMemoryCycle.run` of VisualCoreRendering (each
+// returned message recorded as an issue), and the readings text and the drift notes are the shared
+// `FootprintCycles` of VisualCoreTestSupport; the cycles, the bound, the issue texts and the PROBE lines are
+// unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -19,6 +23,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
@@ -40,34 +45,18 @@ import VisualCoreScenes
 
     /// The readings in MB with two decimals, for the issue messages.
     static func describe(_ readings: [Int]) -> String {
-        var parts: [String] = []
-        for (index, bytes) in readings.enumerated() {
-            parts.append(String(format: "cycle %ld: %.2f MB", index + 1, Double(bytes) / 1_048_576))
-        }
-        return parts.joined(separator: ", ")
-    }
-
-    /// Renders `count` frames of `host`'s scene at `size` × `size`, frame time 0.
-    static func draw(_ host: RenderHost, frames count: Int) throws {
-        for _ in 0..<count {
-            _ = try host.renderOffscreen(width: size, height: size, time: 0)
-        }
+        FootprintCycles.describe(readings)
     }
 
     /// One drawing's part of a cycle: 3 frames, the memory warning, 1 frame, close. `gpuParts` reads the drawing's
     /// live part renderers.
     static func cycle(_ drawing: RenderScene, gpuParts: () -> Int, label: String) throws {
-        let host: RenderHost = try RenderHost(scene: drawing)
-        try draw(host, frames: framesBeforeWarning)
-        #expect(gpuParts() > 0, "\(label): no GPU part after \(framesBeforeWarning) frames")
-        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
-        #expect(gpuParts() == 0, "\(label): \(gpuParts()) GPU parts after the memory warning")
-        try draw(host, frames: 1)
-        #expect(gpuParts() > 0, "\(label): the frame after the warning did not rebuild")
-        #expect(host.lastError == nil, "\(label): \(String(describing: host.lastError))")
-        host.destroy()
-        #expect(gpuParts() == 0, "\(label): \(gpuParts()) GPU parts after close")
-        #expect(host.resources.stats.leaked == 0, "\(label): leaked GPU objects")
+        let messages: [String] = try RenderMemoryCycle.run(scene: drawing, gpuParts: gpuParts,
+                                                           framesBeforeWarning: framesBeforeWarning, size: size,
+                                                           label: label)
+        for message in messages {
+            Issue.record(Comment(rawValue: message))
+        }
     }
 
     // MARK: - T-R03G0109-014 (US4)
@@ -108,17 +97,14 @@ import VisualCoreScenes
         }
         print("harmonic-helix memory: \(Self.describe(readings))")
         #expect(readings.count == Self.cycles, "\(readings.count) readings: \(Self.describe(readings))")
-        guard let first: Int = readings.first else { return }
+        guard !readings.isEmpty else { return }
         guard Self.isolated else {
             print("harmonic-helix memory: footprint bound not applied (not isolated; run "
                   + "scripts/harmonic_helix_regression.py --only memory)")
             return
         }
-        for index in 1..<readings.count {
-            let drift: Int = readings[index] - first
-            let note: String = "cycle \(index + 1) is \(drift) bytes from cycle 1 (bound \(Self.bound)): "
-                + Self.describe(readings)
-            #expect(abs(drift) <= Self.bound, Comment(rawValue: note))
+        for note in FootprintCycles.drifts(readings, bound: Self.bound) {
+            Issue.record(Comment(rawValue: note))
         }
     }
 }

@@ -10,13 +10,15 @@ public struct RegressionFailure: Sendable, Equatable, Comparable {
 public struct GoldenFrame: Sendable, Equatable { public let key: String; public let level: String
     public let tier: Int; public let tick: Int; public let size: Int }
 public enum GoldenFrameSet { public static let heroKey: String  // "hero"
+    public static func key(level: String, tier: Int) -> String     // "<level>-t<tier>"
     public static func frames(levels: [String], tiers: Int, heroLevel: String, tick: Int, size: Int) -> [GoldenFrame] }
 // VisualCoreTestSupport
 public enum GoldenManifest { public static let schema: Int        // 1
     public static func isDigest(_ text: String) -> Bool
     public static func parse(_ data: Data) -> Result<[String: Any], GoldenManifestError>
     public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
-    public static func mismatches(frames: [GoldenFrame], digests: [String: String], pins: [String: String]) -> [String]
+    public static func mismatches(frames: [(key: String, tier: Int)], digests: [String: String],
+                                  pins: [String: String]) -> [String]
     public static func text(_ digests: [String: String]) -> String
     public static func sourceURL(testFile: String, folder: String, name: String) -> URL }
 public enum ShaderSourcePins {

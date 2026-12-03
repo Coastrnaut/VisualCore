@@ -23,6 +23,9 @@
 //   - goldenAlterationsAreNamed (T-R03G0109-023; FR-003, SC-002): the manifest check, the frame comparison and the
 //     shader comparison are pure helpers; on in-memory copies a missing, extra and malformed entry, an altered hero
 //     digest (`hero tier 0`) and an edited vertex source (`shader vertex`) each give exactly the named failure.
+// R03-G02-09 T-R03G0209-007: the manifest, frame-pin, shader-pin and PNG helpers call the shared pieces
+// (`GoldenManifest`, `ShaderSourcePins` of VisualCoreTestSupport, `StillImageEncoder.writePNG` of VisualCoreRendering);
+// the tests, their issue texts and their PROBE lines are unchanged.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -32,12 +35,13 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
 @Suite(.serialized) @MainActor struct HarmonicHelixGoldenFrameTests {
     /// The manifest's schema.
-    static let schema: Int = 1
+    static let schema: Int = GoldenManifest.schema
     /// The manifest's resource name and folder in the test bundle.
     static let manifestName: String = "golden-frames"
     static let manifestFolder: String = "Fixtures"
@@ -74,20 +78,12 @@ import VisualCoreScenes
 
     /// The source path of the manifest (next to this file), for the write switch.
     static func sourceManifestURL(_ file: String = #filePath) -> URL {
-        URL(fileURLWithPath: file).deletingLastPathComponent()
-            .appendingPathComponent(manifestFolder, isDirectory: true)
-            .appendingPathComponent(manifestName + ".json")
+        GoldenManifest.sourceURL(testFile: file, folder: manifestFolder, name: manifestName)
     }
 
     /// Whether `text` is 64 lowercase hexadecimal digits.
     static func isDigest(_ text: String) -> Bool {
-        guard text.utf8.count == 64 else { return false }
-        for byte in text.utf8 {
-            let digit: Bool = byte >= 0x30 && byte <= 0x39
-            let letter: Bool = byte >= 0x61 && byte <= 0x66
-            if !digit && !letter { return false }
-        }
-        return true
+        GoldenManifest.isDigest(text)
     }
 
     /// The manifest's frames as raw JSON values from the test bundle, or a named reason.
@@ -96,32 +92,17 @@ import VisualCoreScenes
                                           subdirectory: manifestFolder) else {
             return .failure(.unreadable("\(manifestFolder)/\(manifestName).json is not in the test bundle"))
         }
-        let object: Any
+        let data: Data
         do {
-            let data: Data = try Data(contentsOf: url)
-            object = try JSONSerialization.jsonObject(with: data)
+            data = try Data(contentsOf: url)
         } catch {
             return .failure(.unreadable("unreadable manifest: \(error)"))
         }
-        guard let root = object as? [String: Any] else { return .failure(.unreadable("not a JSON object")) }
-        guard let schema = root["schema"] as? Int, schema == Self.schema else {
-            return .failure(.unreadable("schema \(String(describing: root["schema"])) is not \(Self.schema)"))
-        }
-        guard let frames = root["frames"] as? [String: Any] else {
-            return .failure(.unreadable("no frames object"))
-        }
-        return .success(frames)
+        return GoldenManifest.parse(data)
     }
 
-    /// A manifest that cannot be read.
-    enum ManifestError: Error, CustomStringConvertible {
-        case unreadable(String)
-        var description: String {
-            switch self {
-            case .unreadable(let reason): return reason
-            }
-        }
-    }
+    /// A manifest that cannot be read (the shared reason).
+    typealias ManifestError = GoldenManifestError
 
     /// The pinned digests by key, or nil after recording why the manifest is unusable.
     static func pins() -> [String: String]? {
@@ -130,24 +111,13 @@ import VisualCoreScenes
             Issue.record("golden manifest: \(error)")
             return nil
         case .success(let frames):
-            var pins: [String: String] = [:]
-            for (key, value) in frames {
-                if let text = value as? String { pins[key] = text }
-            }
-            return pins
+            return GoldenManifest.pins(frames)
         }
     }
 
     /// The manifest text: schema 1 and the digests by key, keys sorted, one LF at the end.
     static func manifestText(_ digests: [String: String]) -> String {
-        var lines: [String] = []
-        for key in digests.keys.sorted() {
-            lines.append("    \"\(key)\": \"\(digests[key] ?? "")\"")
-        }
-        var text: String = "{\n  \"frames\": {\n"
-        text += lines.joined(separator: ",\n")
-        text += "\n  },\n  \"schema\": \(schema)\n}\n"
-        return text
+        GoldenManifest.text(digests)
     }
 
     /// The curriculum entry with level id `id`.
@@ -179,14 +149,6 @@ import VisualCoreScenes
                                                                                 tier: frame.tier)
         let camera: OrbitCamera = HelixSceneFraming.camera(snapshot)
         return HarmonicHelixLitDrawing(snapshot: snapshot, look: look, camera: camera)
-    }
-
-    /// Writes `image` as golden-<key>.png to `folder`.
-    static func writeStill(_ image: StillImage, key: String, folder: String) throws {
-        let png: Data = try StillImageEncoder.pngData(image)
-        let directory: URL = URL(fileURLWithPath: folder, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        try png.write(to: directory.appendingPathComponent("golden-\(key).png"))
     }
 
     // MARK: - T-R03G0109-009: the manifest
@@ -249,7 +211,7 @@ import VisualCoreScenes
             let digest: String = StableHash.sha256Hex(image.rgba)
             digests[frame.key] = digest
             print("PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) sha256=\(digest)")
-            if let folder { try Self.writeStill(image, key: frame.key, folder: folder) }
+            if let folder { try StillImageEncoder.writePNG(image, name: "golden-\(frame.key).png", folder: folder) }
         }
         if !writing {
             for mismatch in Self.digestMismatches(frames: frames, digests: digests, pins: pinned) {
@@ -332,10 +294,9 @@ import VisualCoreScenes
             }
         }
         #expect(sources.count == Self.pinnedShaderDigests.count, "\(sources.count) shader sources")
-        for source in sources where (Self.pinnedShaderDigests[source.name] ?? "RECORD") == "RECORD" {
-            let digest: String = StableHash.sha256Hex([UInt8](source.text.utf8))
-            print("PROBE shader-digest \(source.name) \(digest)")
-            Issue.record("shader \(source.name) not pinned yet; record this value: \(digest)")
+        for unpinned in ShaderSourcePins.unrecorded(sources, pins: Self.pinnedShaderDigests) {
+            print("PROBE shader-digest \(unpinned.name) \(unpinned.digest)")
+            Issue.record("shader \(unpinned.name) not pinned yet; record this value: \(unpinned.digest)")
         }
         for mismatch in Self.shaderMismatches(sources, pins: Self.pinnedShaderDigests) {
             Issue.record(Comment(rawValue: mismatch))
@@ -347,49 +308,21 @@ import VisualCoreScenes
     /// The problems of a manifest's frames object against the wanted keys, sorted: "missing key <k>", "extra key <k>",
     /// "malformed key <k> (…)" (a value that is not 64 lowercase hex characters).
     static func manifestProblems(_ raw: [String: Any], wanted: Set<String>) -> [String] {
-        var problems: [String] = []
-        for key in wanted.sorted() where raw[key] == nil {
-            problems.append("missing key \(key)")
-        }
-        for key in raw.keys.sorted() where !wanted.contains(key) {
-            problems.append("extra key \(key)")
-        }
-        for key in raw.keys.sorted() where wanted.contains(key) {
-            let text: String? = raw[key] as? String
-            if text == nil || !isDigest(text ?? "") {
-                problems.append("malformed key \(key) (\(String(describing: raw[key])))")
-            }
-        }
-        return problems
+        GoldenManifest.problems(raw, wanted: wanted)
     }
 
     /// Each frame whose drawn digest differs from its pin, or has no pin, named "<key> tier <t>: …", in frame order.
     static func digestMismatches(frames: [HelixGoldenFrame], digests: [String: String],
                                  pins: [String: String]) -> [String] {
-        var mismatches: [String] = []
-        for frame in frames {
-            let label: String = "\(frame.key) tier \(frame.tier)"
-            guard let digest = digests[frame.key] else { continue }
-            if let pin = pins[frame.key] {
-                if digest != pin { mismatches.append("\(label): sha256 \(digest), pinned \(pin)") }
-            } else {
-                mismatches.append("\(label): no pin in the golden manifest")
-            }
-        }
-        return mismatches
+        var keyed: [(key: String, tier: Int)] = []
+        keyed.reserveCapacity(frames.count)
+        for frame in frames { keyed.append((key: frame.key, tier: frame.tier)) }
+        return GoldenManifest.mismatches(frames: keyed, digests: digests, pins: pins)
     }
 
     /// Each pinned shader source whose SHA-256 differs from its pin, named "shader <name>: …" ("RECORD" pins skipped).
     static func shaderMismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String] {
-        var mismatches: [String] = []
-        for source in sources {
-            let digest: String = StableHash.sha256Hex([UInt8](source.text.utf8))
-            let pin: String = pins[source.name] ?? "RECORD"
-            if pin != "RECORD" && digest != pin {
-                mismatches.append("shader \(source.name): sha256 \(digest), pinned \(pin)")
-            }
-        }
-        return mismatches
+        ShaderSourcePins.mismatches(sources, pins: pins)
     }
 
     @Test func goldenAlterationsAreNamed() throws {

@@ -42,7 +42,7 @@
 
 - **Decision:** `{"frames": {key: sha256}, "schema": 1}` written by `GoldenManifest.text` (sorted keys, two-space
   indent, one LF: Helix's exact text); with `VC_WRITE_GOLDENS=1` the test writes it to the source fixture next to the
-  test file and fails on purpose. Problems: `missing key <k>`, `extra key <k>`, `malformed key <k>: …`; mismatches
+  test file and fails on purpose. Problems: `missing key <k>`, `extra key <k>`, `malformed key <k> (Optional(…))`; mismatches
   `<key> tier <t>: sha256 …, pinned …` (Helix's strings).
 
 ## D5 Session

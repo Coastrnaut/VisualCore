@@ -8,7 +8,8 @@
 ## GoldenFrame (VisualCoreExperience)
 
 `key: String` (`<level>-t<tier>` or `hero`), `level: String`, `tier: Int` (0 … tiers − 1), `tick: Int`, `size: Int`.
-`GoldenFrameSet.frames(levels:tiers:heroLevel:heroKey:tick:size:)`: level-major, then the hero at tier 0.
+`GoldenFrameSet.frames(levels:tiers:heroLevel:tick:size:)` (hero key `GoldenFrameSet.heroKey`): level-major, then
+the hero at tier 0.
 Ripple: `rc-001-t0` … `rc-081-t3`, `hero` (rc-100); tick 0; size 256.
 
 ## Golden manifest (fixture)

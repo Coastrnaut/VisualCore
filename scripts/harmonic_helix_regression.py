@@ -37,18 +37,19 @@ Each part prints `harmonic-helix-regression <part>: PASS`, `... FAIL (exit N; fi
 `... NOT RUN (<reason>)`, the name parsed from a swift-testing line `✘ Test <name>(` or an XCTest line
 `Test Case '-[<Module.Class> <name>]' failed`; then `harmonic-helix-regression: PASS|FAIL`. Exit code 0 only when
 every part that should run ran and passed, 1 otherwise. Never names a physical device. Standard library only.
+
+Since R03-G02-09 (T-R03G0209-006) this file holds only the settings; the runner is `scripts/experience_regression.py`.
 """
 from __future__ import annotations
 
-import argparse
-import contextlib
-import os
-import re
-import signal
-import subprocess
 import sys
-import threading
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import experience_regression as shared  # noqa: E402
+from experience_regression import (  # noqa: E402,F401  (re-exported: the script tests call these by name)
+    MISSING_RUNTIME, SWIFT_TESTING_FAILURE, SWIFT_TESTING_STARTED, TIMED_OUT, XCTEST_FAILURE, XCTEST_STARTED,
+    Settings, SimulatorRun, first_failing, last_started, missing_runtime, tee_run)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -61,6 +62,7 @@ RUNTIMES = {"sim27": ("sim-27.2", "ios27"), "sim26": ("sim-26.5", "ios26")}
 MEMORY_DESTINATION = "sim-27.2"
 MAX_SECONDS = 540
 STILLS = "docs/apps/harmonic-helix/stills-golden"
+EXPERIENCE = "r03-g01.harmonic-helix"
 GOLDEN_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",)
 SUITE_TESTS = (
     "HarmonicHelixCoreTests",
@@ -83,154 +85,50 @@ MEMORY_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
                 # R03-G01-10 SC-003: the presenter's 12 open/close cycles, bounded only in the isolated process.
                 "HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests")
 MEMORY_ISOLATION = "TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1"
-TIMED_OUT = 124
 
-SWIFT_TESTING_FAILURE = re.compile(r"✘ Test ([^\s(]+)\(")
-XCTEST_FAILURE = re.compile(r"Test Case '-\[[^\]]*?(\w+)\]' failed")
-SWIFT_TESTING_STARTED = re.compile(r"◇ Test ([^\s(]+)\(\) started")
-XCTEST_STARTED = re.compile(r"Test Case '-\[[^\]]*?(\w+)\]' started")
-MISSING_RUNTIME = re.compile(r"no available iPhone simulator for iOS (\S+)")
+
+SETTINGS = Settings(
+    name="harmonic-helix",
+    package=PACKAGE,
+    scheme=SCHEME,
+    host_filter=HOST_FILTER,
+    runtimes=RUNTIMES,
+    simulator_runs=(SimulatorRun(GOLDEN_TESTS, stills=True), SimulatorRun(SUITE_TESTS), SimulatorRun(PRESENTER_TESTS)),
+    memory_tests=MEMORY_TESTS,
+    memory_env=MEMORY_ISOLATION,
+    memory_destination=MEMORY_DESTINATION,
+    stills=STILLS,
+    experience=EXPERIENCE,
+    parts=PARTS,
+    max_seconds=MAX_SECONDS,
+    description=__doc__,
+)
+assert SETTINGS.simulator_parts == SIMULATOR_PARTS
 
 
 def package_test(destination: str, tests: tuple[str, ...], env: list[str] | None = None) -> list[str]:
     """One `xcodebuild_package.py --action test` run of `tests` on `destination`, with `env` assignments in front."""
-    prefix = ["env", *env] if env else []
-    return [*prefix, "python3", "scripts/xcodebuild_package.py", "--package", PACKAGE, "--scheme", SCHEME,
-            "--destination", destination, "--action", "test", "--only-testing", *tests]
+    return shared.package_test(SETTINGS, destination, tests, env)
 
 
 def commands(root: Path = ROOT) -> list[tuple[str, list[list[str]]]]:
-    """The parts in run order, each as (name, [argv, ...]); every argv runs from the repository root. The stills
-    folder is passed as an absolute path built from `root`, because the test process does not run in the
-    repository."""
-    parts: list[tuple[str, list[list[str]]]] = [
-        ("host", [["swift", "test", "--package-path", PACKAGE, "--filter", HOST_FILTER]])]
-    for part, (destination, folder) in RUNTIMES.items():
-        stills = f"TEST_RUNNER_VC_WRITE_STILLS={root / STILLS / folder}"
-        parts.append((part, [package_test(destination, GOLDEN_TESTS, [stills]),
-                             package_test(destination, SUITE_TESTS),
-                             package_test(destination, PRESENTER_TESTS)]))
-    parts.append(("memory", [package_test(MEMORY_DESTINATION, MEMORY_TESTS, [MEMORY_ISOLATION])]))
-    parts.append(("stills", [["python3", "scripts/compare_stills.py", "--dir", STILLS]]))
-    parts.append(("package", [["python3", "scripts/check_package_manifest.py", "--experience",
-                               "r03-g01.harmonic-helix"]]))
-    return parts
-
-
-def first_failing(output: str) -> str | None:
-    """The name of the first failing test in the output: swift-testing `✘ Test name(` or XCTest
-    `Test Case '-[Module.Class name]' failed`, whichever comes first; None when no line matches."""
-    for line in output.splitlines():
-        for pattern in (SWIFT_TESTING_FAILURE, XCTEST_FAILURE):
-            match = pattern.search(line)
-            if match:
-                return match.group(1)
-    return None
-
-
-def last_started(output: str) -> str | None:
-    """The name of the last test that started (swift-testing `◇ Test name() started` or XCTest
-    `Test Case '-[Module.Class name]' started`); None when no line matches."""
-    name = None
-    for line in output.splitlines():
-        for pattern in (SWIFT_TESTING_STARTED, XCTEST_STARTED):
-            match = pattern.search(line)
-            if match:
-                name = match.group(1)
-    return name
-
-
-def missing_runtime(output: str) -> str | None:
-    """The runtime the package runner found no simulator for, or None."""
-    match = MISSING_RUNTIME.search(output)
-    return match.group(1) if match else None
-
-
-def tee_run(cmd: list[str], cwd: Path, max_seconds: int | None = None) -> tuple[int, str]:
-    """Runs cmd in cwd, streaming its combined output to stdout while collecting it; returns (exit code, output).
-    With `max_seconds`, the whole process group is stopped after that many seconds and the code is 124."""
-    lines: list[str] = []
-    with subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                          encoding="utf-8", errors="replace", bufsize=1, start_new_session=True) as proc:
-        assert proc.stdout is not None
-
-        def pump() -> None:
-            for line in proc.stdout:
-                sys.stdout.write(line)
-                sys.stdout.flush()
-                lines.append(line)
-
-        reader = threading.Thread(target=pump, daemon=True)
-        reader.start()
-        try:
-            code = proc.wait(timeout=max_seconds)
-        except subprocess.TimeoutExpired:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(proc.pid, signal.SIGTERM)
-            try:
-                proc.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
-            code = TIMED_OUT
-        reader.join(timeout=10)
-    return code, "".join(lines)
+    """The parts in run order, each as (name, [argv, ...]); every argv runs from the repository root."""
+    return shared.commands(SETTINGS, root)
 
 
 def summary(part: str, status: str) -> str:
     """One summary line for a part."""
-    return f"harmonic-helix-regression {part}: {status}"
+    return shared.summary(SETTINGS, part, status)
 
 
 def run_part(part: str, cmds: list[list[str]], root: Path, run) -> str:
     """Runs the commands of one part in order, stopping at the first that does not pass; returns its status."""
-    limit = MAX_SECONDS if part in SIMULATOR_PARTS else None
-    for cmd in cmds:
-        print("$ " + " ".join(cmd), flush=True)
-        code, output = run(cmd, root, limit)
-        if code == 0:
-            continue
-        runtime = missing_runtime(output)
-        if runtime:
-            return f"NOT RUN (no available iPhone simulator for iOS {runtime})"
-        if code == TIMED_OUT and limit:
-            return f"FAIL (stopped after {limit} s; running: {last_started(output) or 'unknown'})"
-        return f"FAIL (exit {code}; first failing: {first_failing(output) or 'unknown'})"
-    return "PASS"
+    return shared.run_part(SETTINGS, part, cmds, root, run)
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT, run=tee_run) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dry-run", action="store_true", help="print the planned commands in order and run nothing")
-    ap.add_argument("--skip-simulator", action="store_true", help="skip the sim27, sim26 and memory parts")
-    ap.add_argument("--only", nargs="+", choices=PARTS, metavar="PART",
-                    help="run only these parts: " + ", ".join(PARTS))
-    a = ap.parse_args(argv)
-    parts = [p for p in commands(root)
-             if (not a.only or p[0] in a.only) and not (a.skip_simulator and p[0] in SIMULATOR_PARTS)]
-    if not parts:
-        ap.error("no part left to run")
-    if a.dry_run:
-        for part, cmds in parts:
-            print(f"# {part}")
-            for cmd in cmds:
-                print("$ " + " ".join(cmd))
-        return 0
-    ok = True
-    lines = []
-    for part, cmds in parts:
-        missing = [d for d in ("ios27", "ios26") if not (root / STILLS / d).is_dir()] if part == "stills" else []
-        if missing:
-            status = "NOT RUN (missing " + ", ".join(f"{STILLS}/{d}" for d in missing) + ")"
-        else:
-            status = run_part(part, cmds, root, run)
-        ok = ok and status == "PASS"
-        lines.append(summary(part, status))
-    for line in lines:
-        print(line)
-    print("harmonic-helix-regression: " + ("PASS" if ok else "FAIL"))
-    return 0 if ok else 1
+    """The Harmonic Helix regression: the shared runner with SETTINGS."""
+    return shared.main(SETTINGS, argv, root, run)
 
 
 if __name__ == "__main__":
