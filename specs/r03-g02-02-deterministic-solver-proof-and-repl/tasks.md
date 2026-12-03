@@ -17,10 +17,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0202-001 Baseline: VisualCore and the R03-G02-01 files are unchanged since R03-G02-01's record (`git diff
+- [X] T-R03G0202-001 Baseline: VisualCore and the R03-G02-01 files are unchanged since R03-G02-01's record (`git diff
   --stat` since the record commit over `Packages/VisualCore/Sources`, `docs/api` and
   `Packages/ExperiencesRound03/RippleClockwork/Core` is empty); record it as `--name baseline`. No baseline rerun on an
-  unchanged commit. `Package.swift` needs no change (new files join the existing targets).
+  unchanged commit. `Package.swift` needs no change (new files join the existing targets). — Verified 2026-12-03: baseline exit 0: no change since the R03-G02-01 record (90d51fdd9) in Packages/VisualCore/Sources, docs/api or RippleClockwork/Core; Package.swift unchanged
 
 ## Phase 2: User Stories 1 and 2 — minimal witness, bounded and soundly pruned search (P1) 🎯
 
