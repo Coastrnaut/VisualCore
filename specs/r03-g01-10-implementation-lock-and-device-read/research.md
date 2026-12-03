@@ -55,7 +55,7 @@ first dial; w is the level's witness.
 | Failure (7) | a play that spends the budget off the witness, then `play.commit`; outcome `level-failed` |
 | Undo/redo (7) | turn d +1, `play.undo`, `play.redo`; a divergent turn then `play.redo` refused |
 | Gesture (7) | the witness's turns as single steps (`dial.turn` ±1 repeated); same digest as w |
-| Graphics (7) | w, `play.commit`; probes `level`, `solved` "true" |
+| Graphics (7) | w, `play.commit`; outcome `level-solved`; backdrop probes "dark" (T-025: a probe is a colour class) |
 | Performance (6) | the longest legal dial sweep of the level (each dial to its last step and back), idle ticks |
 | Privacy (6) | tutorial 0/1, clues 0 … 2; play part unchanged |
 | Replay (7) | w, `play.commit`, `watch.start`, `watch.step` × len(w), `watch.stop` |

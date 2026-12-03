@@ -170,3 +170,14 @@ US1) → US5 → Polish. T-021 waits for ImplementationLock-100.
 
 MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the packaging;
 US5 and polish seal the gate. The package manifest is written last, after every source of the gate is final.
+
+## Phase 9: Convergence
+
+- [X] T-R03G0110-025 Reconcile the frame probes with the runner: `FrameProbe.expected` is a `FrameColorClass` read
+  at a pixel, so a level id or a solved flag cannot be a probe value. Amend FR-R03G0110-004, contracts/api.md and the
+  research R3a Graphics row to backdrop colour-class probes (`HarmonicHelixFrameProbes`, none on the fallback
+  drawing), with the open level and the solved state proven through the scenario outcome and digests; rerun the
+  docs check per FR-R03G0110-004 (contradicts) — Verified 2026-12-03: docs-converge exit 0 (FR-R03G0110-004, contracts/api.md and research R3a amended to the backdrop colour-class probes the presenter declares)
+- [X] T-R03G0110-026 Correct contracts/api.md (`scenarios() -> [ScenarioSpec]`, `schemaOneMigrationExample()` for
+  the registration) and data-model.md (`examples`: the schema-1 `MigrationExample`) to the implemented API per
+  contracts/api.md (partial) — Verified 2026-12-03: docs-converge exit 0 (contracts/api.md: [ScenarioSpec], schemaOneMigrationExample, HarmonicHelixFrameProbes; data-model examples row)

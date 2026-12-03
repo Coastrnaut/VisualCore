@@ -6,7 +6,7 @@
 |---|---|
 | id | `r03-g01.harmonic-helix` |
 | core | `HarmonicHelixExperienceCore.self` |
-| examples | `[schemaOneExample()]` (schema 1; live schema 2) |
+| examples | `[schemaOneMigrationExample()]`, the `MigrationExample` of `schemaOneExample()` (schema 1; live schema 2) |
 | openingSeed | 0 (hh-001) |
 | scenario manifest | `HarmonicHelixScenarios.manifest(for: id)` (DEBUG or VISUALCORE_AUTOMATION only) |
 | make | `HarmonicHelixExperience.make(id:storage:reduceMotion:reduceFlashing:)` |

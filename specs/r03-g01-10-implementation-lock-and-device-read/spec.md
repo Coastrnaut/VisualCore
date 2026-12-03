@@ -229,9 +229,11 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - **FR-R03G0110-003**: The app's registry MUST list Harmonic Helix among the candidates (with its scenario manifest,
   its schema-1 snapshot example and opening seed 0) and MUST NOT list it in the integrated experiences; the catalog
   keeps it unavailable.
-- **FR-R03G0110-004**: The presenter MUST draw at the core's quality tier, declare frame probes that depend on the
-  core's state (the open level and whether it is solved), speak a summary naming the level, the dials and the
-  outcome, and release every GPU resource at teardown.
+- **FR-R03G0110-004**: The presenter MUST draw at the core's quality tier, declare colour-class frame probes the
+  drawn frame shows (the backdrop corners; none on the fallback drawing; corrected at converge, T-025: a probe is a
+  `FrameColorClass` read at a pixel, so the open level and the solved state are proven by the scenario outcome and
+  digests instead), speak a summary naming the level, the dials and the outcome, and release every GPU resource at
+  teardown.
 - **FR-R03G0110-005**: The scenario manifest MUST contain the nine standard scenarios, `full-playthrough`, `hero`,
   `acceptance-01` … `acceptance-80` (the archived rows' conditions) and `fault-01` … `fault-50` (the archived fault
   cases' logic invariants), each with its seed, its control entries and its expected digests, generated from the

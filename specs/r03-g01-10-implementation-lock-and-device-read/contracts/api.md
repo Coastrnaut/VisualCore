@@ -10,10 +10,16 @@ public enum HarmonicHelixScenarios {
     public static let acceptanceRows: Int             // 80
     public static let faultCases: Int                 // 50
     public static func manifest(for id: ExperienceID) -> ScenarioManifest?
-    public static func scenarios() -> [Scenario]      // 141, in manifest order
+    public static func scenarios() -> [ScenarioSpec]  // 141, in manifest order
 }
 extension HarmonicHelixExperienceCore {
     public static func schemaOneExample() -> ExperienceSnapshot?   // version 1, restores through the chain
+    public static func schemaOneMigrationExample() -> MigrationExample?  // the registration's example
+}
+public enum HarmonicHelixFrameProbes {                // Scene target, outside the automation switch
+    public static var probes: [FrameProbe]            // backdrop-top-left (0.02, 0.02), backdrop-bottom-right
+                                                      // (0.98, 0.98), class "dark"
+    public static var expectations: [String: String]  // the same as a manifest's expect.probes
 }
 
 // Experience target (iOS only)
@@ -25,7 +31,8 @@ public enum HarmonicHelixExperience {
 @MainActor final class HarmonicHelixPresenter: ExperiencePresenter {   // Core = HarmonicHelixExperienceCore
     init(reduceMotion: Bool, reduceFlashing: Bool)
     // setup / resize / draw(core, tier:) / teardown / shedCaches / describe / makeControls / probes / pointer /
-    // cancelPointers; probes "level" (hh-NNN) and "solved" (true|false)
+    // cancelPointers; probes: `HarmonicHelixFrameProbes.probes` once set up, none on the fallback drawing (a probe
+    // is a FrameColorClass read at a pixel, so the level and the solved flag are proven by outcome and digests)
 }
 ```
 
