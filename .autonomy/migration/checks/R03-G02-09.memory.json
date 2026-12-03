@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkExperienceTests/RippleClockworkMemoryTests"
+  ],
+  "command": "env TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+  "elapsed_seconds": 7.584,
+  "exit_code": 0,
+  "finished": "2026-12-03T22:35:13+00:00",
+  "gate": "R03-G02-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-09.memory.log",
+  "log_sha256": "bcf27c40f75afc3a868cdacf58928b4e8d49e0ec9967b6273813f71173f95888",
+  "name": "memory",
+  "started": "2026-12-03T22:35:05+00:00",
+  "timed_out": false
+}

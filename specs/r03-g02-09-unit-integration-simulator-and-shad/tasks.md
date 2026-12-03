@@ -47,21 +47,21 @@
 
 ## Phase 2: Foundational (shared lift; blocks every story)
 
-- [ ] T-R03G0209-003 [P] (agent A) `RegressionFailure` (`level`, `part`, `init(level:part:)`, `text` "level <level>
+- [X] T-R03G0209-003 [P] (agent A) `RegressionFailure` (`level`, `part`, `init(level:part:)`, `text` "level <level>
   <part>", `<` by level then part) and `GoldenFrame` (`key`, `level`, `tier`, `tick`, `size`) with
   `GoldenFrameSet.heroKey` "hero" and `frames(levels:tiers:heroLevel:tick:size:)` (level-major keys
   "<level>-t<tier>", then the hero at tier 0) in `VisualCoreExperience`; tests prove ordering, text and that the set
-  of Helix's levels gives Helix's 21 keys in Helix's order. `///` on every public declaration.
-- [ ] T-R03G0209-004 [P] (agent B) `GoldenManifest` (`schema` 1, `isDigest`, `parse(_:)` with named errors,
+  of Helix's levels gives Helix's 21 keys in Helix's order. `///` on every public declaration. — Verified 2026-12-03: RegressionFailureTests and GoldenFrameSetTests (9 tests) pass in swift test --package-path Packages/VisualCore; shared-host exit=0 (.autonomy/migration/checks/R03-G02-09.shared-host.json)
+- [X] T-R03G0209-004 [P] (agent B) `GoldenManifest` (`schema` 1, `isDigest`, `parse(_:)` with named errors,
   `problems(_:wanted:)` giving "missing key <k>", "extra key <k>", "malformed key <k> (Optional(…))", `mismatches(frames:
   digests:pins:)` giving "<key> tier <t>: sha256 …, pinned …", `text(_:)` byte-equal to Helix's `manifestText`,
   `sourceURL(testFile:folder:name:)`), `ShaderSourcePins.mismatches` ("shader <name>: sha256 …, pinned …"; `RECORD`
   skipped), `SessionCheckpoint` / `SessionTranscript` (`encoded()` pretty, sorted keys, unescaped slashes, one LF;
   `differences(_:pinned:names:)` with Helix's messages) and `FootprintCycles` (`describe`, `drifts(_:bound:)`) in
-  `VisualCoreTestSupport`; tests on in-memory values, including Helix's committed fixtures re-encoded byte-equal.
-- [ ] T-R03G0209-005 [P] (agent C) `RenderMemoryCycle.run(scene:gpuParts:framesBeforeWarning:size:label:)` (iOS,
+  `VisualCoreTestSupport`; tests on in-memory values, including Helix's committed fixtures re-encoded byte-equal. — Verified 2026-12-03: RegressionSupportTests (15 tests: manifest parse errors, mismatches, shader pins, transcript, footprint drifts) pass; shared-host exit=0 (.autonomy/migration/checks/R03-G02-09.shared-host.json)
+- [X] T-R03G0209-005 [P] (agent C) `RenderMemoryCycle.run(scene:gpuParts:framesBeforeWarning:size:label:)` (iOS,
   `@MainActor`: frames, memory warning, one frame, destroy; returns named problems exactly as Helix's `cycle`
-  asserts) and `StillImageEncoder.writePNG(_:name:folder:)` in `VisualCoreRendering`.
+  asserts) and `StillImageEncoder.writePNG(_:name:folder:)` in `VisualCoreRendering`. — Verified 2026-12-03: RenderMemoryCycleTests 5/5 on sim-27.2, VisualCoreRendering-Package; rendering-cycle exit=0 (.autonomy/migration/checks/R03-G02-09.rendering-cycle.json)
 - [ ] T-R03G0209-006 [P] (agent D) `scripts/experience_regression.py`: `Settings` and `main(settings, argv, root,
   run)` with the parts, `--only`, `--skip-simulator`, `--dry-run`, runtime check, tee, first failing test and summary
   lines of `harmonic_helix_regression.py`; the Helix script keeps its docstring, constants and `main(argv, root, run)`
@@ -102,36 +102,36 @@
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
-- [ ] T-R03G0209-014 [P] [US2] (agent H) `ExperienceTests/RippleClockworkGoldenFrameTests.swift`: the manifest names
+- [X] T-R03G0209-014 [P] [US2] (agent H) `ExperienceTests/RippleClockworkGoldenFrameTests.swift`: the manifest names
   every frame (`GoldenManifest.problems`); the 21 frames drawn by `RippleClockworkLitDrawing` at the witness
   settings, tick 0, their tier's look, the R03-G02-05 framing and the sheet, 256 × 256, equal their pins (one host,
   replaced drawings 0 `gpuParts`, no leak; `VC_WRITE_GOLDENS` writes, `VC_WRITE_STILLS` writes PNGs); the 24 parity
   grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`; the sheet at s = 0) within
   2/255; the 7 expanded shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory
-  copies (missing, extra, malformed entry; `hero`; `shader vertex`).
-- [ ] T-R03G0209-015 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill
+  copies (missing, extra, malformed entry; `hero`; `shader vertex`). — Verified 2026-12-03: RippleClockworkGoldenFrameTests 5/5 on both runtimes: manifest 21 keys, 21 frames equal their pins, 24 parity grids within 2/255 (measured max 1), 7 shader pins, alterations named; sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G02-09.sim27-golden.json, .autonomy/migration/checks/R03-G02-09.sim26-golden.json)
+- [X] T-R03G0209-015 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill
   the shader pins; commit; run the suite on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
-  `--name sim26-golden`).
-- [ ] T-R03G0209-016 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden`
-  (`--name stills`): worst difference at most 2/255.
+  `--name sim26-golden`). — Verified 2026-12-03: manifest generated with TEST_RUNNER_VC_WRITE_GOLDENS=1 on sim-27.2 (21 frames), 7 shader pins filled from the PROBE lines; sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G02-09.sim27-golden.json, .autonomy/migration/checks/R03-G02-09.sim26-golden.json)
+- [X] T-R03G0209-016 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden`
+  (`--name stills`): worst difference at most 2/255. — Verified 2026-12-03: 21 golden stills per runtime, worst 0/255 (limit 2/255); stills exit=0 (.autonomy/migration/checks/R03-G02-09.stills.json)
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
-- [ ] T-R03G0209-017 [P] [US3] (agent I) `ExperienceTests/RippleClockworkSessionTests.swift`: one host of the input
+- [X] T-R03G0209-017 [P] [US3] (agent I) `ExperienceTests/RippleClockworkSessionTests.swift`: one host of the input
   view, the experience core (seed 0, rc-001), the guide panel and the lit drawing (tier 0, tick of the play, 128 ×
   128) through the 12 checkpoints of clarification 3; records with `SessionCheckpoint`, compares with
-  `SessionTranscript.differences`, writes with `encoded()` under the switch; refusals leave the digest unchanged.
-- [ ] T-R03G0209-018 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
-  sim-26.5 (`--name sim27-session`, `--name sim26-session`).
+  `SessionTranscript.differences`, writes with `encoded()` under the switch; refusals leave the digest unchanged. — Verified 2026-12-03: RippleClockworkSessionTests: 12 checkpoints in order (fresh … watch-end), refused stale tick and locked rc-002 leave the digest unchanged, hosts destroyed with no leak; sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G02-09.sim27-golden.json, .autonomy/migration/checks/R03-G02-09.sim26-golden.json)
+- [X] T-R03G0209-018 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`). — Verified 2026-12-03: transcript generated on sim-27.2 with the switch (12 checkpoints), equal on iOS 27.2 and 26.5; sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G02-09.sim27-golden.json, .autonomy/migration/checks/R03-G02-09.sim26-golden.json)
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
-- [ ] T-R03G0209-019 [P] [US4] (agent J) `ExperienceTests/RippleClockworkMemoryTests.swift`: 12 cycles of the lit and
+- [X] T-R03G0209-019 [P] [US4] (agent J) `ExperienceTests/RippleClockworkMemoryTests.swift`: 12 cycles of the lit and
   geometry drawings through `RenderMemoryCycle.run` (3 frames, warning, 1 frame, close; 0 `gpuParts` after each
   warning and close; no leak); footprint per cycle; `FootprintCycles.drifts(bound: 16 × 1,048,576)` applied only with
-  `RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1`.
-- [ ] T-R03G0209-020 [US4] (lead) Run the suite alone on sim-27.2 with
-  `TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1` (`--name memory`).
+  `RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1`. — Verified 2026-12-03: RippleClockworkMemoryTests: 12 cycles of the lit and geometry drawings through RenderMemoryCycle.run, 0 gpuParts after each warning and close, no leak, footprint drift within 16 MiB when isolated; memory exit=0 (.autonomy/migration/checks/R03-G02-09.memory.json)
+- [X] T-R03G0209-020 [US4] (lead) Run the suite alone on sim-27.2 with
+  `TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1` (`--name memory`). — Verified 2026-12-03: suite alone on sim-27.2 with TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1; memory exit=0, TEST SUCCEEDED (.autonomy/migration/checks/R03-G02-09.memory.json)
 
 ## Phase 7: US5 — The checks run on every change, for both games (P2)
 

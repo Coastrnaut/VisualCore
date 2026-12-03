@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixSessionTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixSessionTests HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+  "elapsed_seconds": 9.425,
+  "exit_code": 0,
+  "finished": "2026-12-03T22:35:22+00:00",
+  "gate": "R03-G02-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-09.helix-sim26.log",
+  "log_sha256": "bc1eb3e5e26131e7f080bb4cf4ec0dcdfc0c7474db4cb688af86d24f27592a68",
+  "name": "helix-sim26",
+  "started": "2026-12-03T22:35:13+00:00",
+  "timed_out": false
+}
