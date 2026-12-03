@@ -187,8 +187,8 @@ rc-002 drives the instruction sequence.
 - [X] T-R03G0207-031 Docs: the README R03-G02 row, `Packages/VisualCore/README.md` (LevelProgression, GuideComfort),
   `docs/automatedtesting.md` (shared progression tests, Helix byte-stability proof); then `--name docs`. — Verified 2026-12-03: checks/R03-G02-07.docs.json (exit 0); README row at record
 - [X] T-R03G0207-032 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: checks/R03-G02-07.script-tests.json (exit 0)
-- [ ] T-R03G0207-033 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0207-033 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 1 appended nothing; sealed evidence/R03-G02-07.json (19 passing), build_catalog --check PASS, recorded pass
 
 ## Dependencies
 
