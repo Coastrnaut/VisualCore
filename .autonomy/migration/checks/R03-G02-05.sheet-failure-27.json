@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkExperienceTests/RippleClockworkLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkLitStillTests",
+  "elapsed_seconds": 28.331,
+  "exit_code": 0,
+  "finished": "2026-12-03T15:45:33+00:00",
+  "gate": "R03-G02-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-05.sheet-failure-27.log",
+  "log_sha256": "c2825fd481de22cfec91bba78439fb4322c2a6a2a7680ddfbc9ac6028ba8c664",
+  "name": "sheet-failure-27",
+  "started": "2026-12-03T15:45:05+00:00",
+  "timed_out": false
+}

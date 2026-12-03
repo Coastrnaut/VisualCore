@@ -230,7 +230,7 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0205-034 Add a lit still test for the sheet-failure edge case: a drawing given no sheet with a caller's
+- [X] T-R03G0205-034 Add a lit still test for the sheet-failure edge case: a drawing given no sheet with a caller's
   reason, and one whose sheet renderer build fails (`failSheetForTesting`), each draws every part lit with
   `fallbackReason` nil, records `sheetReason`, shows no sheet pixels, leaks nothing and recovers the sheet after
-  `update(snapshot:sheet:)` with a valid sheet, per spec Edge Cases (sheet failure) / FR-R03G0205-011 (partial)
+  `update(snapshot:sheet:)` with a valid sheet, per spec Edge Cases (sheet failure) / FR-R03G0205-011 (partial) — Verified 2026-12-03: sheetFailureLeavesOnlyTheSheetOut: sheet-failure-27 and sheet-failure-26 exit 0 (11/11; missing and build cases lit=2434, reasons recorded, recovery equals the full frame)

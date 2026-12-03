@@ -722,6 +722,52 @@ import VisualCoreScenes
         }
     }
 
+    /// T-R03G0205-034 (spec Edge Cases, sheet failure; FR-R03G0205-011): a missing sheet (the caller's refusal) and a
+    /// failed sheet build each leave the sheet out with its reason while every part still draws lit; a later valid
+    /// sheet brings it back.
+    @Test func sheetFailureLeavesOnlyTheSheetOut() throws {
+        let curriculum: ClockCurriculum = try ClockCurriculum.load()
+        let entry: ClockCurriculumEntry = try Self.entry("rc-041", in: curriculum)
+        let snapshot: ClockSceneSnapshot = try Self.scene(entry)
+        let look: ClockLook = try ClockLookTable.standard.tier(0)
+        let ripple: ClockRippleSheet = try Self.sheet(entry, snapshot: snapshot, look: look)
+
+        let full: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: snapshot, sheet: ripple, look: look,
+                                                                        reduceFlashing: false)
+        let fullHost: RenderHost = try RenderHost(scene: full)
+        let withSheet: StillImage = try fullHost.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(full.sheetReason == nil)
+        Self.finish(fullHost, "sheet full")
+
+        let missing: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: snapshot, sheet: nil, look: look,
+                                                                           reduceFlashing: false,
+                                                                           sheetReason: "refused by the caller")
+        let broken: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: snapshot, sheet: ripple,
+                                                                          look: look, reduceFlashing: false)
+        broken.failSheetForTesting = true
+        var withoutSheet: [StillImage] = []
+        let cases: [(String, RippleClockworkLitDrawing)] = [("missing", missing), ("build", broken)]
+        for (name, drawing) in cases {
+            let host: RenderHost = try RenderHost(scene: drawing)
+            let image: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+            print("PROBE sheet-failure \(name) lit=\(Self.litPixels(image)) reason=\(drawing.sheetReason ?? "nil")")
+            #expect(drawing.fallbackReason == nil, "\(name): the parts stay lit, no fallback")
+            #expect(drawing.sheetReason != nil, "\(name): the sheet's reason is recorded")
+            #expect(host.lastError == nil, "\(name): the host keeps presenting")
+            #expect(Self.litPixels(image) > 0, "\(name): the parts draw")
+            #expect(image != withSheet, "\(name): the sheet is left out")
+            withoutSheet.append(image)
+            if name == "missing" {
+                drawing.update(snapshot: snapshot, sheet: ripple)
+                let recovered: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+                #expect(drawing.sheetReason == nil, "a valid sheet clears the reason")
+                #expect(recovered == withSheet, "a valid sheet brings the sheet back")
+            }
+            Self.finish(host, "sheet \(name)")
+        }
+        #expect(withoutSheet.count == 2 && withoutSheet[0] == withoutSheet[1], "both failures draw the same frame")
+    }
+
     @Test func lifecycleRedrawsTheFirstFrame() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
         let entry: ClockCurriculumEntry = try Self.entry("rc-001", in: curriculum)
