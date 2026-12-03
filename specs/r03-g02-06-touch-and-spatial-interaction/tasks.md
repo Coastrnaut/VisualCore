@@ -218,3 +218,10 @@ contract; once the kit is installed, agents E, F and G work in parallel on disjo
 
 MVP: the shared kit plus US1 (twist a gear). Then US2 (shift), US3 (picking and camera), US4 (keyboard and
 VoiceOver), US5 (refusals), the iOS bridge and highlight, and the Helix adoption, each proven by its own run-check.
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0206-029 Run `RippleClockworkSceneTests` (the 39 interaction transcripts with the pinned digest) on
+  sim-27.2 and sim-26.5 (`--name converge-27`, `--name converge-26`) and confirm `PROBE interaction-digest 354cec8a…`
+  and every transcript's action list, fingerprint and replay digest on both runtimes per SC-R03G0206-001 and
+  SC-R03G0206-006 (partial)
