@@ -38,7 +38,8 @@ own:
   - `scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package
     --destination sim-27.2|sim-26.5 --action test --only-testing VisualCoreRenderingTests/LightingParityTests`
   - `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
-    --destination sim-27.2|sim-26.5 --action test --only-testing RippleClockworkLookTests RippleClockworkExperienceTests`
+    --destination sim-27.2|sim-26.5 --action test --only-testing RippleClockworkLookTests
+    RippleClockworkExperienceTests`
 - **Target platforms:** iOS 26+; macOS 15 host (experience target empty there).
 - **Performance goals:** twin grids (6 × 4,096 cells) well under 1 s on the host; sheet rebuild about 34 k sines; the
   governor O(1) per frame; GPU cost device-only.

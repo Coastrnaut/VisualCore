@@ -15,12 +15,14 @@ All commands run from the repository root through `python3 scripts/migration_led
    VisualCoreRenderingTests/LightingParityTests` (and `sim-26.5`).
 6. Ripple simulator tests: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkLookTests
-   RippleClockworkExperienceTests` (and `sim-26.5`); with `TEST_RUNNER_VC_WRITE_STILLS=<repo>/docs/apps/ripple-clockwork/stills-lit/<runtime>`
-   set in the environment (not the argv) the five lit PNGs are written.
+   RippleClockworkExperienceTests` (and `sim-26.5`); with
+   `TEST_RUNNER_VC_WRITE_STILLS=<repo>/docs/apps/ripple-clockwork/stills-lit/<runtime>` set in the environment (not
+   the argv) the five lit PNGs are written.
 7. Reference regression in two chunks: `python3 scripts/release_check.py --only reference-engine-xcframework
    reference-build-projectm-ios-sim reference-clean` and `--only reference-test-anglerendering-ios27
    reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26`.
-8. Closing checks: `swift test --package-path Packages/ExperiencesRound03` (ci-local), `python3 scripts/validate_docs.py`,
+8. Closing checks: `swift test --package-path Packages/ExperiencesRound03` (ci-local),
+   `python3 scripts/validate_docs.py`,
    `python3 scripts/test_scripts.py` (alone), `python3 scripts/validate_autocreator.py`,
    `python3 scripts/migration_ledger.py validate`, `python3 scripts/prepush_scan.py`.
 
