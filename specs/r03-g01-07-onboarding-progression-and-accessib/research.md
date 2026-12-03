@@ -99,6 +99,12 @@ No VisualCore or VisualCoreRendering source changes. No ADR is needed.
   `outlinedCounter(1.0 s)`; under Reduce Motion: `shakeDial` → none, camera glides → cut. Measurement: the reduced
   curve's mean luminance proxy (factor − 1) / 0.6 · 0.25 sampled at 60 Hz through `FlashLimiterModel` is never
   clipped.
+- **Drawing (amended at analyze):** the lit drawing applies the factor through the existing emission multiplier:
+  `setCelebration(factor:)` writes `u_highlight = factor` on every spiral part (the selection is empty once a level
+  ends), and 1 restores the R03-G01-06 behaviour. The glow follows the emission, so no new uniform is needed.
+- **Reduce Motion (amended at analyze):** `HelixComfort.cameraTransition` is `.cut` under Reduce Motion, else
+  `.glide(0.35 s)`; `HelixComfort.spinInterpolation` is false under Reduce Motion (the rule spin is drawn at each
+  tick's position), else true.
 - **Alternatives:** no celebration under Reduce Flashing (no feedback).
 
 ## D9 Progress encoding

@@ -92,6 +92,8 @@ public struct HelixComfort: Sendable, Equatable {
     public let clues: Bool
     public let reduceFlashing: Bool
     public let reduceMotion: Bool
+    public var cameraTransition: HelixCameraTransition  // .cut under Reduce Motion, else .glide(0.35)
+    public var spinInterpolation: Bool                  // false under Reduce Motion
 }
 
 public enum HelixCelebration {
@@ -125,7 +127,10 @@ public final class HarmonicHelixGuideView: UIView {
     public var onHint: (() -> Void)?
 }
 
-extension HarmonicHelixLitDrawing { public func setClues(level: HarmonicHelixLevel?, on: Bool) }
+extension HarmonicHelixLitDrawing {
+    public func setClues(level: HarmonicHelixLevel?, on: Bool)
+    public func setCelebration(factor: Double)          // u_highlight on every spiral; 1 = off (research D8)
+}
 extension HarmonicHelixGeometryDrawing { public func setClueLightness(_ on: Bool) }
 ```
 

@@ -56,7 +56,9 @@
     `fallbackLuminance` 0.12, 0.30, 0.55; `clue(spiral:)` nil for index ≥ 3);
   - `HelixGuideSettings` (`tutorial` true, `clues` `.system`), `HelixSystemFlags` and `HelixComfort` (resolution of
     data-model §HelixComfort);
-  - `HelixCelebration.glowFactor(t:reduced:)` and `cue(_:comfort:)` per research D8 (non-finite or negative t → 1).
+  - `HelixCelebration.glowFactor(t:reduced:)` and `cue(_:comfort:)` per research D8 (non-finite or negative t → 1);
+  - `HelixComfort.cameraTransition` (`.cut` under Reduce Motion, else `.glide(0.35)`) and `spinInterpolation`
+    (false under Reduce Motion), research D8.
 
 ## Phase 3: US1 — Learn by playing (P1)
 
@@ -99,7 +101,8 @@ rule.
   - hint levels 1 … 3 on hh-001, hh-041, hh-061 from fixed steps name the witness's spiral, direction and target;
   - on all 100 levels from their start, applying `set` to the level-3 hint repeatedly solves within budget (SC-004);
   - `trivial` → "The braid is ready: press Check."; too few moves → "Not enough moves left …"; solved → refusal
-    sentence; the hint never changes the fingerprint or the move count.
+    sentence; the hint never changes the fingerprint or the move count;
+  - a level-3 hint has `clearsUnaided` true, levels 1 and 2 false (FR-004).
 - [ ] T-R03G0107-011 [P] [US3] (agent A) `Core/HarmonicHelixFeedback.swift` per contract and research D6, D7.
 
 ## Phase 6: US4 — Play without colour (P1)
@@ -112,7 +115,8 @@ rule.
 - [ ] T-R03G0107-013 [P] [US4] (agent C) `Experience/HarmonicHelixShaders.swift` and
   `Experience/HarmonicHelixLitDrawing.swift`: `v_world`, `#include "vc/clue3d.glsl"`, the four uniforms and the
   darkening term (research D2); `setClues(level:on:)` writes them on every part draw (spiral s and its rings get
-  clue s; volumes and markers `u_clueOn = 0`).
+  clue s; volumes and markers `u_clueOn = 0`); `setCelebration(factor:)` writes `u_highlight = factor` on every
+  spiral part (research D8, amended at analyze).
 - [ ] T-R03G0107-014 [P] [US4] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`: `setClueLightness(_:)`
   scales spiral s and its rings to `fallbackLuminance(s)`; off gives the R03-G01-04 colours exactly.
 - [ ] T-R03G0107-015 [US4] (lead) `Scene/HarmonicHelixInputMap.swift`: labels gain the shape name ("spiral 2,
@@ -125,7 +129,8 @@ rule.
 
 - [ ] T-R03G0107-016 [US5] (agent B, in `SceneTests/HarmonicHelixCluesTests.swift`) the reduced celebration sampled
   at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped (|displayed − measured| ≤ 1e-9,
-  SC-006); `flashBudget` → `outlinedCounter(1.0)`, `shakeDial` → none under Reduce Motion.
+  SC-006); `flashBudget` → `outlinedCounter(1.0)`, `shakeDial` → none, `cameraTransition` `.cut` and
+  `spinInterpolation` false under Reduce Motion.
 
 ## Phase 8: Views and simulator evidence
 
@@ -135,10 +140,12 @@ rule.
   instruction, card or feedback, an acknowledge button and a "Hint" button, and announces each new sentence.
 - [ ] T-R03G0107-018 (agent D) `ExperienceTests/HarmonicHelixGuideTests.swift`:
   - level list: 100 cells with labels, a locked tap reports `locked(previous:)`, `PROBE guide-view`;
+  - guide view: a new feedback sentence is posted as an announcement (captured through the view's announcement
+    hook) and replaces the previous one;
   - lit clue parity: GL pixels vs `HelixShading` with clue within 2/255 on a 3-spiral level;
   - clues off: the lit frame equals the frame without `setClues` byte for byte;
   - stills (written when `VC_WRITE_STILLS` is set): clue frames of hh-001, hh-041, hh-061 and the reduced
-    celebration end frame of hh-001, with SHA-256 in the log.
+    celebration end frame of hh-001 (`setCelebration(factor: 1.25)`, reduced flashing), with SHA-256 in the log.
 - [ ] T-R03G0107-019 (lead) Simulator runs: the four host suites, `HarmonicHelixGuideTests` and
   `HarmonicHelixLookParityTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name guide-26`); the progress
   digest equals the host's.
