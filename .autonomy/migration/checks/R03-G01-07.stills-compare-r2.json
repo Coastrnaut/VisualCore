@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/harmonic-helix/stills-guide"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-guide",
+  "elapsed_seconds": 0.238,
+  "exit_code": 0,
+  "finished": "2026-12-03T09:04:31+00:00",
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-07.stills-compare-r2.log",
+  "log_sha256": "780ce53cfb96d6e49251a6bf1702ed330ce7949086af142583f8ff3d0b211fc5",
+  "name": "stills-compare-r2",
+  "started": "2026-12-03T09:04:30+00:00",
+  "timed_out": false
+}

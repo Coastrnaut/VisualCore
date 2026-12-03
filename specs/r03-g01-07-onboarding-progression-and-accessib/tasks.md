@@ -191,7 +191,7 @@ views with stills.
   `HarmonicHelixInteraction.ringLabel(level:ring:)` ("ring 1 of spiral 2, triangles") and framed at the ring's
   projected bounds, after the dial elements; prove it in a simulator test (`--name rings-27`) per FR-R03G0107-009,
   US4/AC3 (partial) — Verified 2026-12-03: run-check rings-27 exit=0 (ringsAreReadWithOrderAndShape: 9 visible rings on hh-001, hh-041, hh-061 read as ring k of spiral n, shape; static text, frames at least the minimum target; off-screen rings have no element)
-- [ ] T-R03G0107-028 Add close-up clue stills of each spiral of hh-061 (camera at the middle of the spiral's tube, 1.2
+- [X] T-R03G0107-028 Add close-up clue stills of each spiral of hh-061 (camera at the middle of the spiral's tube, 1.2
   world units away) that show each clue legibly (at least a tenth of the lit tube darkened, only darkening, three
   distinct frames), store them under `docs/apps/harmonic-helix/stills-guide/<runtime>/`, and rerun `guide-27`,
-  `guide-26` and `stills-compare` per SC-R03G0107-005, SC-R03G0107-008 (partial)
+  `guide-26` and `stills-compare` per SC-R03G0107-005, SC-R03G0107-008 (partial) — Verified 2026-12-03: run-checks guide-27-r2 and guide-26-r2 exit=0 (closeUpCluesShowEachShape: 57, 30 and 35 % of the lit tube darkened, none brighter, three distinct frames); stills-compare-r2 exit=0 (7 stills, worst 0/255)

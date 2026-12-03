@@ -486,6 +486,71 @@ import VisualCoreScenes
         }
     }
 
+    // MARK: - Close-up clue stills (converge)
+
+    /// A close-up of spiral `spiral` of `snapshot`: the camera looks at the middle vertex of the spiral's tube from
+    /// `closeUpDistance` world units, so a clue cell (0.24) spans many pixels.
+    static func closeUpCamera(_ snapshot: HelixSceneSnapshot, spiral: Int) -> OrbitCamera? {
+        for part in snapshot.parts where part.kind == .spiral && part.index == spiral {
+            let positions: [Vec3] = part.mesh.positions
+            guard !positions.isEmpty else { return nil }
+            return OrbitCamera(target: positions[positions.count / 2], distance: closeUpDistance, yaw: 0.6,
+                               pitch: 0.35, fovY: Double.pi / 3, near: 0.05, far: 40)
+        }
+        return nil
+    }
+
+    static let closeUpDistance: Double = 1.2
+
+    @Test func closeUpCluesShowEachShape() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let entry: HelixCurriculumEntry = try HarmonicHelixLitStillTests.entry(Self.threeSpiralID, in: curriculum)
+        let snapshot: HelixSceneSnapshot = try Self.witness(entry)
+        let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
+        var digests: Set<String> = []
+        for spiral in HarmonicHelixLitStillTests.spiralIndices(snapshot) {
+            guard let camera = Self.closeUpCamera(snapshot, spiral: spiral) else {
+                Issue.record("spiral \(spiral): no tube to frame")
+                continue
+            }
+            let drawing: HarmonicHelixLitDrawing = HarmonicHelixLitDrawing(snapshot: snapshot, look: look,
+                                                                           camera: camera)
+            let host: RenderHost = try RenderHost(scene: drawing)
+            let plain: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+            drawing.setClues(level: entry.level, on: true)
+            let clued: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+            #expect(drawing.fallbackReason == nil, "spiral \(spiral): \(drawing.fallbackReason ?? "")")
+            #expect(host.lastError == nil, "spiral \(spiral): \(String(describing: host.lastError))")
+            HarmonicHelixLitStillTests.finish(host, "close-up \(spiral)")
+            var lit: Int = 0
+            var darkened: Int = 0
+            var brighter: Int = 0
+            for p in 0..<(plain.width * plain.height) {
+                let o: Int = p * 4
+                var sum: Int = 0
+                var darker: Bool = false
+                for c in 0..<3 {
+                    let a: Int = Int(clued.rgba[o + c])
+                    let b: Int = Int(plain.rgba[o + c])
+                    sum += b
+                    if a + 1 < b { darker = true }
+                    if a > b + 1 { brighter += 1 }
+                }
+                if sum > 30 { lit += 1 }
+                if darker { darkened += 1 }
+            }
+            let png: Data = try StillImageEncoder.pngData(clued)
+            digests.insert(StableHash.sha256Hex([UInt8](png)))
+            print("PROBE guide-closeup spiral=\(spiral) lit=\(lit) darkened=\(darkened) brighter=\(brighter)")
+            #expect(brighter == 0, "spiral \(spiral): clues only darken")
+            #expect(lit > 2_000, "spiral \(spiral): the close-up frames the tube (\(lit) lit pixels)")
+            #expect(darkened * 10 >= lit, "spiral \(spiral): at least a tenth of the tube shows the clue")
+            try Self.publish(clued, name: "guide-hh-061-closeup-spiral-\(spiral + 1)", folder: folder)
+        }
+        #expect(digests.count == 3, "the three close-ups differ")
+    }
+
     // MARK: - Stills (SC-005, SC-008)
 
     @Test func guideStills() throws {
