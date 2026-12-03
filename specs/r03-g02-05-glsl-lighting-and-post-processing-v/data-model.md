@@ -72,7 +72,9 @@ sheetHeight:)` → sRGB 0 … 1:
 
 ### ClockRippleSheet
 
-Inputs: level, settings, tick (reduced mod 512), look, the scene's bounds (centre, lowest path z), reach R. Output: a
+Inputs: level, settings, tick (reduced mod 512), look and the compiled `ClockSceneSnapshot` (bounds centre from
+`ClockSceneFraming.bounds`, lowest z of the path part's vertices); reach R from `RippleClockworkSceneCompiler.reach`.
+Built on the caller's thread (pure); the drawing uploads it on the render thread. Output: a
 `Mesh` of (grid + 1)² vertices, uv.x = (s + 1) ÷ 2, and `heights(at:)` for tests. Formula in spec §Ripple formula.
 Errors: `ClockLookError.range` for a non-finite reach; mesh errors propagate as `.sheet(String)`.
 

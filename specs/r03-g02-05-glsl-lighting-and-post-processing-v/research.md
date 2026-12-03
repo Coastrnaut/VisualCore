@@ -94,7 +94,31 @@ regression are required.
 - **Decision:** fragments are pre-expanded against `ShaderBundle.visualCoreIncludes` (R03-G01-05 amendment 7), so
   `#include "vc/lighting.glsl"`, `vc/surface.glsl` and `vc/spectral.glsl` resolve.
 
+## Amendment log (analyze, 2026-12-03)
+
+Cross-checked against the source (`Packages/VisualCore/Package.swift` products, `VisualCoreRendering` test target
+dependencies, `ClockSceneSnapshot`, `ClockSceneFraming`, `RippleClockworkSceneCompiler`, `EffectScene`,
+`EffectGraphValidator`, `FullScreenShaderScene`):
+
+1. The snapshot carries no bounds or reach, but the sheet needs both. The sheet now takes the snapshot and derives the
+   centre from `ClockSceneFraming.bounds`, the lowest point from the path part's vertices and R from
+   `RippleClockworkSceneCompiler.reach` (spec formula, data-model.md, contract).
+2. Thread affinity was unstated: the sheet and the twin are pure and built on the caller's thread; GL objects are
+   created, used and released only on the render thread of `RenderHost` (plan §Context lifecycle).
+3. `VisualCoreRenderingTests` is an XCTest target that already depends on VisualCoreShaderSource and
+   VisualCoreDiagnostics, so `LightingParityTests` (XCTest) needs no manifest change there; the only-testing selector
+   is `VisualCoreRenderingTests/LightingParityTests`.
+4. VisualCoreDiagnostics and VisualCoreShaderSource are pure products of the VisualCore package (`pure` list), so the
+   Ripple scene target can depend on them on the host.
+5. Identity: the unique mechanic is gear phase and ratio dials that time a particle's Fourier orbit through target
+   nodes (R03-G02-01); the shader signature is a cyan rim-lit filament path and white-hot particle over a CPU-built
+   spectral interference sheet, with thin-film gold gear rings (this feature). Harmonic Helix's signature (braided
+   spirals through rings, no floor) stays distinct.
+
 ## Stale assumptions to verify before execution
+
+- The camera of `ClockSceneFraming` frames the compiled parts; the sheet (±1.3 R) may extend past the still frame.
+  That is accepted; the "far background" of SC-004 excludes sheet pixels by the mask.
 
 - The sheet's crest motion per tick keeps every 8 × 8 region under the flash bound (T-measured).
 - The particle emissive core reaches 0.9 at tier 0 without clipping its hue (it is white; hue not checked).

@@ -111,8 +111,9 @@
   path point; grid vertex counts (grid + 1)²; ≥ 3.5 cells per shortest wavelength on every tier; a non-finite reach
   is refused with `.sheet`.
 - [ ] T-R03G0205-015 [US2] (agent B) `Scene/ClockRippleSheet.swift` per research D3 and the spec formula (λᵢ = 0.8 R ÷
-  (1 + 0.25 i), phase φᵢ ÷ 65,536, extent ±1.3 R, plane z₀ = lowest path z − 0.25 R − amplitude · R, `uv.x` = (s + 1) ÷
-  2). Expected: T-014 passes (`--name host-look`).
+  (1 + 0.25 i), phase φᵢ ÷ 65,536, extent ±1.3 R around `ClockSceneFraming.bounds(snapshot).centre`, plane z₀ = lowest
+  z of the path part's vertices − 0.25 R − amplitude · R, R = `RippleClockworkSceneCompiler.reach(level)`, `uv.x` =
+  (s + 1) ÷ 2; `build(level:settings:tick:look:snapshot:)`). Expected: T-014 passes (`--name host-look`).
 
 ## Phase 5: US3 — Safe glow (P1)
 

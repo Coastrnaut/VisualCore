@@ -259,8 +259,9 @@ Exposure 0 and tone map 0 on every tier with glow (input already ≤ 1.0 per cha
 
 **Ripple formula (clarification 2).** With g effective gears of ratio mᵢ and phase φᵢ (1/65,536 of a turn), reach
 R, λᵢ = 0.8 R ÷ (1 + 0.25 i) and ρ the distance from the sheet's centre in the plane: h(ρ, t) = (rippleAmplitude · R
-÷ g) · Σᵢ sin(2π (ρ ÷ λᵢ − mᵢ t ÷ 512 + φᵢ ÷ 65,536)). The sheet spans ±1.3 R in x and y, centred on the path's
-bounds centre, at z = (lowest path z) − 0.25 R − rippleAmplitude · R, so its crests stay below the path. Its vertex
+÷ g) · Σᵢ sin(2π (ρ ÷ λᵢ − mᵢ t ÷ 512 + φᵢ ÷ 65,536)). The sheet spans ±1.3 R in x and y, centred on the scene's
+bounds centre (`ClockSceneFraming.bounds`), at z = (lowest z of the path part's vertices) − 0.25 R − rippleAmplitude ·
+R, so its crests stay below the path; R is `RippleClockworkSceneCompiler.reach`. Its vertex
 colour at normalised height s = h ÷ (rippleAmplitude · R) ∈ [−1, 1] runs from deep blue (s = −1) to violet (s = 1),
 interpolated in OKLab (shared `PerceptualColor`), with the lit result capped at luminance 0.25.
 

@@ -34,7 +34,7 @@ of the twin with the same guards. Parity: GPU equals the twin within 2/255 per c
 - `ClockLookTable.standard` — the four tiers; `digest` pinned in tests (host, iOS 27.2, iOS 26.5 equal).
 - `ClockLookTable.tier(_:) throws(ClockLookError) -> ClockLook`; `glowGraph(tier:reduceFlashing:)`.
 - `ClockShading.shade(_:role:normal:toViewer:look:sheet:) -> SIMD3<Double>` (sRGB 0 … 1).
-- `ClockRippleSheet.build(level:settings:tick:look:bounds:) throws(ClockLookError) -> ClockRippleSheet` with `mesh`,
+- `ClockRippleSheet.build(level:settings:tick:look:snapshot:) throws(ClockLookError) -> ClockRippleSheet` with `mesh`,
   `height(x:y:)`, `planeZ`.
 - Reason code of every refusal: `r3-g02.look`.
 

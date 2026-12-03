@@ -127,6 +127,8 @@ Package dependency direction: VisualCore ← VisualCoreRendering ← Experiences
 
 ## Context lifecycle
 
+- **Threads:** the twin and the sheet are pure and built on the caller's thread; every GL object is made, used and
+  released on the render thread of `RenderHost`.
 - **Setup:** one `ShaderMeshRenderer` per part and one for the sheet; programs cached per class.
 - **Draw:** owned depth target cleared black; opaque parts, rings and sheet with depth testing; blit to the context
   framebuffer; `EffectScene` runs the glow.
