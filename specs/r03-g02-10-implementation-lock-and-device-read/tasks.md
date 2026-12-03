@@ -61,10 +61,10 @@
   value is refused with the validator's code), applies, records result and digest (when `recordsDigests`), marks the
   script broken on a contradicted expectation; `idleUnchanged` and `refusedInjection` keep the digest; `spec` is nil
   when broken; two identical scripts give equal specs (FR-R03G0210-012).
-- [ ] T-R03G0210-004 [P] Agent C drafts `HostedUIViewTests.swift` (first) and `HostedUIView.swift`: `HostedUIView`
+- [X] T-R03G0210-004 [P] Agent C drafts `HostedUIViewTests.swift` (first) and `HostedUIView.swift`: `HostedUIView`
   returns the given view from `makeUIView`; `SingleViewHost(identifier:)` is not an accessibility element, carries
   the identifier, pins an installed view to its bounds with flexible width and height, removes and cancels the old
-  view on `install` (FR-R03G0210-012).
+  view on `install` (FR-R03G0210-012). — Verified 2026-12-03: HostedUIViewTests 4/4 on sim-27.2, check hosted-ui exit=0
 - [ ] T-R03G0210-005 [P] Agent D drafts the Helix adoption: `HarmonicHelixScenarios` builds on
   `ArchivedScenarioPlan` (code "R03-G01", prefix "hh", its 80 seeds) and `ScenarioScript<HarmonicHelixExperienceCore>`
   (Helix-only helpers as an extension), keeping every public name as a forward; `HarmonicHelixPresenter` uses

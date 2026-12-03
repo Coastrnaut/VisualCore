@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreUITests/HostedUIViewTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreUITests/HostedUIViewTests",
+  "elapsed_seconds": 5.44,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:27:31+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.hosted-ui.log",
+  "log_sha256": "1e72f816afaf2b1c889b8a62c55cdfafa92a913e7a7a8e74b67b5652ab7f7166",
+  "name": "hosted-ui",
+  "started": "2026-12-03T23:27:26+00:00",
+  "timed_out": false
+}
