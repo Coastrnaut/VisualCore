@@ -69,8 +69,10 @@ round-two spec numbering.
   `rejection`, `save-restore`, `reset`, `suspend-resume`, `teardown-reentry`, `cancel-prepare`) plus
   `full-playthrough` and `hero` (11), each driven through the core's real controls from seed 0 (level hh-001), with
   the digests it must reach written in the manifest `Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json`.
-  The 80 acceptance and 50 fault-injection cases stay in the package's host tests. Impact: FR-R03G0110-003;
-  SC-R03G0110-002.
+  Amended at plan (2026-12-03, research R3): the X gate's content audit (`scripts/verify_experiences.py`
+  `audit_content`) requires at least the planning catalog's 80 `acceptance-*` and 50 `fault-*` scenarios in the
+  manifest, so the manifest also carries `acceptance-01` … `acceptance-80` (rows R03-G01-S001 … S080) and `fault-01`
+  … `fault-50` (cases F001 … F050): 141 scenarios. Impact: FR-R03G0110-003, 005; SC-R03G0110-002.
 - Q: What is hashed? → A: the inputs that make the experience: every source, resource and fixture file of the four
   Harmonic Helix targets, the scenario manifest, the curriculum digest, the four shader pins, the golden-frame set
   and the registration entry, in `docs/apps/harmonic-helix/package-manifest.json` (sha256 per file, sorted). A built
@@ -138,7 +140,7 @@ and compares the digests it reaches with the manifest.
 **Why this priority**: it is the X gate's evidence path; without it X-R03-G01 cannot be recorded.
 
 **Independent Test**: the manifest loads, every scenario's entries are accepted controls, and running the scenarios
-on the host reproduces every expected digest; a dry run of the runner lists the 11 scenarios for the id.
+on the host reproduces every expected digest; a dry run of the runner lists the 141 scenarios for the id.
 
 **Acceptance Scenarios**:
 
@@ -147,7 +149,7 @@ on the host reproduces every expected digest; a dry run of the runner lists the 
 2. **Given** each scenario, **When** it is replayed through the core from seed 0, **Then** it reaches its expected
    digest and outcome (`level-solved` for `completion` and `full-playthrough`, a typed rejection for `rejection`).
 3. **Given** the runner's dry run for `r03-g01.harmonic-helix`, **When** it plans, **Then** it finds the registration,
-   the manifest and 11 scenarios.
+   the manifest and 141 scenarios, and the content audit finds no shortfall.
 
 ### User Story 3 - The package is accounted for by hash (Priority: P2)
 
@@ -230,8 +232,11 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - **FR-R03G0110-004**: The presenter MUST draw at the core's quality tier, declare frame probes that depend on the
   core's state (the open level and whether it is solved), speak a summary naming the level, the dials and the
   outcome, and release every GPU resource at teardown.
-- **FR-R03G0110-005**: The scenario manifest MUST contain the nine standard scenarios plus `full-playthrough` and
-  `hero`, each with its seed, its control entries and its expected digest, generated from the core and committed.
+- **FR-R03G0110-005**: The scenario manifest MUST contain the nine standard scenarios, `full-playthrough`, `hero`,
+  `acceptance-01` … `acceptance-80` (the archived rows' conditions) and `fault-01` … `fault-50` (the archived fault
+  cases' logic invariants), each with its seed, its control entries and its expected digests, generated from the
+  core and committed; the GL side of each fault case (context loss, surface loss, shader failure, memory warning,
+  tier switch, rotation) MUST be exercised by presenter simulator tests named after the case.
 - **FR-R03G0110-006**: `Catalog/registrations.json` MUST hold Harmonic Helix's entry: capabilities, four quality tiers
   (`level-0` … `level-3`), a palette taken from the look table, content (curriculum digest and 100 levels), the
   manifest path, no permissions and a summary of at most 300 characters; the catalog build MUST fill the catalog's
@@ -298,7 +303,7 @@ everything is reachable by touch alone and labelled for VoiceOver; text scales w
 
 ### Limits
 
-100 levels; 6 dials; 64 steps per dial; 11 scenarios; 8 device rows; one candidate.
+100 levels; 6 dials; 64 steps per dial; 141 scenarios (manifest under 4 MiB); 8 device rows; one candidate.
 
 ### Counterexamples (what must fail)
 
@@ -325,14 +330,14 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 
 - **SC-R03G0110-001**: A debug build with candidates shown opens Harmonic Helix to a first frame and solves level 1;
   the same build without the unlock shows the paywall; a build without candidates lists 50 available experiences.
-- **SC-R03G0110-002**: 11 of 11 scenarios reproduce their expected digests twice on the host; the regenerated
+- **SC-R03G0110-002**: 141 of 141 scenarios reproduce their expected digests twice on the host; the regenerated
   manifest is byte-identical.
 - **SC-R03G0110-003**: The candidate's simulator runs on iOS 27.2 and 26.5 pass with zero live GL objects after
   teardown.
 - **SC-R03G0110-004**: The package manifest check passes on the committed tree and fails 3 of 3 planted differences
   (changed, missing, unlisted) by path.
-- **SC-R03G0110-005**: The device-row check passes with 8 rows and 11 scenarios and fails each planted defect by name;
-  6 of 6 open device tasks are covered.
+- **SC-R03G0110-005**: The device-row check passes with 8 rows and 11 device scenarios (the nine standard ones,
+  `full-playthrough` and `hero`) and fails each planted defect by name; 6 of 6 open device tasks are covered.
 - **SC-R03G0110-006**: The release check and the regression command include the package manifest and device-row
   steps and pass.
 - **SC-R03G0110-007**: CI's local mirror passes with the new files.
