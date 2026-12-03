@@ -49,6 +49,52 @@ Canonical overrides:
   heldOnly)` and `failed(noMovesLeft | impossible)`; `HarmonicHelixSolver.solve(_:start:budget:)` with the results
   `solved(witness)`, `trivial`, `unsolvable` and `undecided`.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Answered autonomously under the owner's standing delegation (archived clarify prompt: resolve every open choice with
+deterministic behaviour and existing project patterns, record the rejected alternatives). Public APIs checked in code
+on 2026-12-03: `ClueShape` (8 shapes), `CluePattern` (solid, stripes, dots, crosshatch), `SurfaceClue.coverage` and
+its GLSL twin `vc_clueSurface` in `vc/clue3d.glsl`; `FlashLimiterModel(limitPerSecond: 0.3)`, which `EffectScene`
+appends as the last pass when `reduceFlashing` is set; `ShellPreferences.reduceMotion`, `.reduceFlashing`
+(`AccessibilityChoice`) and `.colorVision`; `HarmonicHelixSolver.solve(_:start:budget:)`.
+
+- Q: How are the colour-independent clues drawn, and which clue does each spiral get? → A: in the existing lit and
+  unlit fragments, by `vc_clueSurface` on the world-space position and normal of the spiral's tube and of its rings,
+  with three per-part uniforms (shape, pattern, on/off). Covered pixels are darkened: c · (1 − 0.45 · coverage), so
+  the clue is a luminance contrast visible in greyscale. Spiral 1: circle, solid; spiral 2: triangle, stripes;
+  spiral 3: diamond, dots. The cell size is one world unit of the level grid scaled to the tube radius (fixed per
+  level). The CPU twin is `SurfaceClue.coverage` with the same darkening. Rejected: decal geometry (changes the
+  pinned R03-G01-04 scene digest); textures or atlases (not code art, and a second asset path); a hue shift (still
+  colour-dependent).
+- Q: How is ring order shown without colour? → A: by height. Rings are threaded from the bottom of the braid up, so
+  order is already spatial; the accessibility label of each ring states its order ("ring 2 of spiral 1, circles"),
+  and the level 2 instruction says "from the bottom up". No notches are drawn. Rejected: notches in the ring mesh
+  (changes the scene digest); notches in the shader (needs a per-ring angle frame for a cue the height already
+  gives).
+- Q: Which settings are the game's own, and which come from the app? → A: the game owns `tutorial` (Bool) and
+  `clues` (`AccessibilityChoice`). Reduce Flashing and Reduce Motion are the app shell's settings
+  (`ShellPreferences.reduceFlashing` and `.reduceMotion`, each resolved against the system), passed in by the caller;
+  the game adds no copy. `clues` set to `.system` resolves on when Differentiate Without Color is on or the shell's
+  colour vision is not standard. Rejected: per-game copies of Reduce Flashing and Reduce Motion (two switches could
+  disagree, and the shell already offers them).
+- Q: What exactly does Reduce Flashing change, and how is it measured? → A: the solve celebration is a glow-factor
+  curve. Normal: one pulse from 1.0 to 1.6 in 0.15 s and back to 1.0 by 0.6 s. Reduced: a ramp from 1.0 to 1.25
+  over 1.0 s, held while the level stays open. `flashBudget` becomes a 1 s outlined move counter instead of a pulse.
+  On top, `EffectScene` applies the shared flash limiter (mean-luminance change at most 0.3 per second). Measurement:
+  the reduced celebration curve sampled at 60 Hz through `FlashLimiterModel(limitPerSecond: 0.3)` needs no limiting
+  (displayed equals measured within 1e-9 on every frame), and the stored still is the end frame. Rejected: muting
+  the celebration (no reliable solve feedback); relying only on the limiter (the curve itself must be calm, so the
+  limiter never clips feedback).
+- Q: How is progress encoded and what does a decode refuse? → A: canonical JSON with sorted keys and no spaces:
+  `{"cards":[…],"last":"hh-…"|null,"schema":1,"solved":[…],"tutorialStep":n,"unaided":[…]}`, id lists sorted and
+  unique. The decode refuses, as `HelixProgressError`: `damaged` (not this shape), `schema(n)` (newer than 1),
+  `unknownLevel(id)`, `duplicate(id)`, `unaidedNotSolved(id)`, `cardNotAuthored(id)` (a card id that is not one of
+  the 8 idea-card levels) and `tutorialStep(n)` (outside 0 … 4). The solved and unaided sets only grow. Storing the
+  value is R03-G01-08's; on a refusal the caller starts from a fresh progress. Rejected: a bit string (opaque to
+  review and migration); storing whole plays here (persistence of play is R03-G01-08's).
+
 ## Product meaning
 
 A new player meets three glowing spirals and a few rings and must learn, without a manual, that each spiral is turned
@@ -147,17 +193,18 @@ comes first.
 colour-blind players.
 
 **Independent Test**: render the lit stills of three levels in greyscale and check that each spiral and its rings
-carry a distinct shape and pattern, and that the accessibility labels name them.
+carry a distinct shape and pattern, and that the accessibility labels name them and the ring order.
 
 **Acceptance Scenarios**:
 
 1. **Given** a level with 3 spirals, **Then** each spiral and every ring of that spiral carry the same surface clue
-   (spiral 1 circles, spiral 2 triangles, spiral 3 diamonds, each with its own pattern), and the three clues differ.
-2. **Given** a spiral with 2 or more rings, **Then** each ring shows its order (1, 2, …) as a count of notches, so the
-   order does not depend on colour.
+   (spiral 1 circles solid, spiral 2 triangles striped, spiral 3 diamonds dotted), and the three clues differ.
+2. **Given** a spiral with 2 or more rings, **Then** the rings are threaded from the bottom up, so their order is
+   given by height, and each ring's accessibility label states its order; nothing depends on colour.
 3. **Given** VoiceOver, **Then** a spiral is read as "spiral 2, triangles, dial 1 step 5 of 16" and a ring as "ring 1
    of spiral 2, triangles".
-4. **Given** the clue setting off (and Differentiate Without Color off when it follows the system), **Then** no clue
+4. **Given** the clue setting resolved off (when it follows the system: Differentiate Without Color off and standard
+   colour vision), **Then** no clue
    is drawn and the frame equals the R03-G01-05 lit frame.
 
 ---
@@ -173,9 +220,9 @@ Motion on, and check the luminance trace and the cue list.
 
 **Acceptance Scenarios**:
 
-1. **Given** Reduce Flashing on, **When** a level is solved, **Then** the celebration raises the glow once over at
-   least 0.5 s and holds it, with no luminance change faster than 3 per second (`FlashLimiterModel`), and the glow
-   is halved (R03-G01-05).
+1. **Given** Reduce Flashing on, **When** a level is solved, **Then** the celebration ramps the glow from 1.0 to 1.25
+   over 1.0 s and holds it, a curve the shared flash limiter (mean-luminance change at most 0.3 per second) never
+   has to clip, and the glow is halved (R03-G01-05).
 2. **Given** Reduce Flashing on, **When** a move is refused with `flashBudget`, **Then** the move counter changes to a
    bold outlined style for 1 s instead of pulsing.
 3. **Given** Reduce Motion on, **When** a move is refused with `shakeDial`, **Then** the spiral does not shake; the
@@ -233,19 +280,19 @@ Motion on, and check the luminance trace and the cue list.
 - **FR-R03G0107-007**: The special hints of US3 scenarios 7 and 8 and the edge cases (`undecided`, `unsolvable`,
   solved, failed) MUST each have one fixed sentence.
 - **FR-R03G0107-008**: Each spiral index s (0 … 2) MUST have a fixed clue: a distinct (`ClueShape`, `CluePattern`)
-  pair, drawn with `SurfaceClue` on that spiral's tube and on every ring of that spiral. Ring order MUST be shown by
-  1 … n notches. The clue MUST be drawn when the clue setting resolves to on (default: follow Differentiate Without
-  Color).
+  pair (clarification 1), drawn with `SurfaceClue` on that spiral's tube and on every ring of that spiral as a
+  darkening of 0.45 × coverage. Ring order is given by height (clarification 2). The clue MUST be drawn when the
+  `clues` setting resolves to on (default `.system`: Differentiate Without Color on or non-standard colour vision).
 - **FR-R03G0107-009**: Accessibility labels and values of spirals, dials and rings MUST include the clue's shape name
   and the ring order, as in US4 scenario 3; the R03-G01-06 dial labels gain the shape name.
-- **FR-R03G0107-010**: When Reduce Flashing resolves to on, the solve celebration and every refusal cue MUST pass
-  `FlashLimiterModel` (no luminance change faster than 3 per second) and the glow MUST use
-  `glowGraph(reduceFlashing: true)`. When Reduce Motion resolves to on, the shake, camera glides and idle rotation
-  MUST be replaced as in US5; rule spin stays.
+- **FR-R03G0107-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the reduced
+  curve and `flashBudget` the outlined counter (clarification 4); the reduced curve MUST need no clipping by
+  `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `glowGraph(reduceFlashing: true)`. When the
+  shell's Reduce Motion resolves to on, the shake and camera glides MUST be replaced as in US5; rule spin stays.
 - **FR-R03G0107-011**: The progress MUST be a value with schema 1 holding: the solved level ids, the unaided ids, the
-  seen idea cards, the tutorial step and the last opened level id. It MUST have one canonical encoding (sorted keys,
-  sorted id lists) whose SHA-256 is stable across the host and both simulator runtimes, and a decode that refuses
-  unknown ids, duplicates, out-of-range steps and a newer schema with typed errors.
+  seen idea cards, the tutorial step and the last opened level id. It MUST have one canonical encoding (clarification
+  5) whose SHA-256 is stable across the host and both simulator runtimes, and a decode that refuses with the typed
+  `HelixProgressError` cases of clarification 5.
 - **FR-R03G0107-012**: The settings of the input schema MUST be applied without changing the play state or the
   progress, and every model in this feature MUST be deterministic (no clock, random source or device state; the
   caller passes the system accessibility flags).
@@ -256,10 +303,9 @@ Motion on, and check the luminance trace and the cue list.
 |-------|------|---------|---------|
 | `tutorial` | Bool | true | Show the tutorial instructions and idea cards. |
 | `clues` | `AccessibilityChoice` | `.system` | Draw clues; `.system` follows Differentiate Without Color. |
-| `reduceFlashing` | `AccessibilityChoice` | `.system` | Calm cues; `.system` follows the app's Reduce Flashing. |
-| `reduceMotion` | `AccessibilityChoice` | `.system` | No shake or glides; `.system` follows Reduce Motion. |
-
-The R03-G01-06 input settings (drag step, highlight factor, double-tap window) are unchanged.
+Reduce Flashing and Reduce Motion are not game settings: they come from the app shell (`ShellPreferences`) and are
+passed in by the caller (clarification 3). The R03-G01-06 input settings (drag step, highlight factor, double-tap
+window) are unchanged.
 
 ### Key Entities
 
@@ -269,9 +315,9 @@ The R03-G01-06 input settings (drag step, highlight factor, double-tap window) a
   catalog and a progress.
 - **HelixTutorial**: the `harmonic-helix-basics` contract and the texts keyed by step id.
 - **HelixFeedback**: the status sentences, hint levels and hint sentences.
-- **HelixClueSet**: the (shape, pattern, name) per spiral index and the notch count per ring order.
-- **HelixComfort**: the resolved settings (tutorial, clues, reduce flashing, reduce motion) from the schema and the
-  system flags.
+- **HelixClueSet**: the (shape, pattern, name) per spiral index.
+- **HelixComfort**: the resolved settings (tutorial and clues from the game schema; reduce flashing and reduce motion
+  from the shell) and the celebration curves.
 
 ## Success Criteria *(mandatory)*
 
@@ -287,8 +333,9 @@ The R03-G01-06 input settings (drag step, highlight factor, double-tap window) a
   level within its budget, and every hint sentence names a spiral, dial and step of that level (100 of 100).
 - **SC-R03G0107-005**: In greyscale stills of 3 levels (one each with 1, 2 and 3 spirals), the clue coverage of each
   spiral matches its `SurfaceClue` twin within 2/255, and the three clue pairs differ.
-- **SC-R03G0107-006**: With Reduce Flashing on, the luminance trace of the celebration and the 3 refusal cues has no
-  change faster than 3 per second (0 violations reported by `FlashLimiterModel`).
+- **SC-R03G0107-006**: With Reduce Flashing on, the reduced celebration curve sampled at 60 Hz through
+  `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped (displayed equals measured within 1e-9 on every frame),
+  and no refusal cue changes luminance.
 - **SC-R03G0107-007**: The canonical progress encoding of 6 fixture progresses has the same SHA-256 on the host and
   both simulators; each of the 5 malformed fixtures is refused with its typed error.
 - **SC-R03G0107-008**: GL stills of the clue frames (3 levels) and the Reduce Flashing celebration end frame are stored
@@ -322,8 +369,8 @@ The R03-G01-06 input settings (drag step, highlight factor, double-tap window) a
     ring, filled ring) and an accessibility label ("Level 23, band 2, solved, unaided").
   - The feedback sentence replaces the previous one and is announced; the hint button reads "Hint" and its value the
     level shown.
-- **Limits.** 100 levels; 4 tutorial steps; 8 idea cards; 3 hint levels; 3 spiral clues; at most 4 notches per ring
-  (the catalog's largest ring count per spiral).
+- **Limits.** 100 levels; 4 tutorial steps; 8 idea cards; 3 hint levels; 3 spiral clues; at most 4 rings per spiral (the
+  catalog's largest).
 
 ## Counterexamples (real cases the feature must catch)
 
