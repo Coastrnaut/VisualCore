@@ -26,7 +26,8 @@ quickstart.md and its run-check record.
 ## Clarity
 
 - [x] CHK007 Is the unit conversion from grid to world exact and stated? [Spec §FR-002; Assumptions]
-- [x] CHK008 Is "closed manifold" defined by the shared validation with closure required? [Spec §FR-007; clarification 1]
+- [x] CHK008 Is "closed manifold" defined by the shared validation with closure required? [Spec §FR-007;
+  clarification 1]
 - [x] CHK009 Are the colour roles given as numbers? [Spec §Replay, invalid actions, UI and limits; corrected
   2026-12-03: linear RGBA values added]
 - [x] CHK010 Is the digest's input order defined? [Spec §FR-009; research D3]
