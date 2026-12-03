@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_docs.py"
+  ],
+  "command": "python3 scripts/validate_docs.py",
+  "elapsed_seconds": 0.359,
+  "exit_code": 0,
+  "finished": "2026-12-03T12:34:14+00:00",
+  "gate": "R03-G02-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-01.docs.log",
+  "log_sha256": "c85a9eb11e6c9522d17ab539f71b84c7d57a6391b6338401d8c1a116f389ad96",
+  "name": "docs",
+  "started": "2026-12-03T12:34:14+00:00",
+  "timed_out": false
+}

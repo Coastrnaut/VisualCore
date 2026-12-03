@@ -6,7 +6,7 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
-session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan).
+session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target).
 
 ## 1. What is tested, and where
 
@@ -55,6 +55,14 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
+- **A second core target in the round-three package** (R03-G02-01, 2026-12-03). Ripple Clockwork's rules are the
+  target `RippleClockworkCore` (tests `RippleClockworkCoreTests`): `swift test --package-path
+  Packages/ExperiencesRound03 --filter RippleClockworkCoreTests` on the host, and on the simulators
+  `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package
+  --destination sim-27.2 --action test --only-testing RippleClockworkCoreTests` (and sim-26.5). Its judgements are
+  checked against a dense brute force written in the test (1/8-tick samples, exact `Int64` distances); a chord
+  soundness test samples the curve at 1/64 tick and must ask for the next sub-tick at depth 0 (tick + 1), since a
+  depth-0 tick has no sub-tick 1.
 - **Game solvers are proven by brute force** (R03-G01-02, 2026-12-03). A solver test enumerates every setting of each
   small level with the public judgement only and compares the witness, its move count and the solving count; generated
   levels come from `SplitMix64` with a fixed seed and place their goals on a drawn solution, so most are solvable.
