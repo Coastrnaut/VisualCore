@@ -26,7 +26,8 @@ Bytes ≤ 65,536; keys exactly these (extra keys refused). Refusals `PuzzleSaveR
 ## RippleClockworkExperienceCore (Scene)
 
 State: catalog (shared, cached), `levelID`, `play`, `trace` (`ActionTrace`, not saved), `ladder` (`HintLadder`, level
-not saved, `aided` saved through `play.aided`), `progress`, `kept`, `settings`, `watching: (SolutionWatch, play)?`,
+not saved), `aided: Bool` (the core's own flag: saved as `play.aided`, or-ed with `ladder.aided` after each
+`hint.next`, cleared only by `level.open`), `progress`, `kept`, `settings`, `watching: (SolutionWatch, play)?`,
 `dropped: Int`. Transitions: play ⇄ watching (start/stop); `level.open` replaces the play, the trace and the ladder
 (new, unaided play); an accepted play action records the trace and may reset the ladder level; a solving commit
-records the progress (`unaided: !ladder.aided`) and may keep the trace's solution.
+records the progress (`unaided: !aided`) and may keep the trace's solution.
