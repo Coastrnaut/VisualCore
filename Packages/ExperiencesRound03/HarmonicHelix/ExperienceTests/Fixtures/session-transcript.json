@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Cyan spiral 1, circles: step 9 of 16",
+      "core" : "14c96529ad2c28163dd0421861b97b53577e8314e1af936a30ef96dc5654cdf8",
+      "frame" : "ebfea4580b27f6e6baa347bf5bdd1faf3717d2b3d92adb09ab6bcacfb9473bf2",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Drag the glowing spiral along the braid to turn its dial. | Cyan spiral 1, circles: step 9 of 16",
+      "core" : "14c96529ad2c28163dd0421861b97b53577e8314e1af936a30ef96dc5654cdf8",
+      "frame" : "ebfea4580b27f6e6baa347bf5bdd1faf3717d2b3d92adb09ab6bcacfb9473bf2",
+      "name" : "tutorial-1"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Cyan spiral 1, circles: step 9 of 16",
+      "core" : "14c96529ad2c28163dd0421861b97b53577e8314e1af936a30ef96dc5654cdf8",
+      "frame" : "ebfea4580b27f6e6baa347bf5bdd1faf3717d2b3d92adb09ab6bcacfb9473bf2",
+      "name" : "stale-tick"
+    },
+    {
+      "accessibility" : "status: Thread the ring, then press Check. | Cyan spiral 1, circles: step 11 of 16",
+      "core" : "041b5484b6a424f3fc681c960e895b3cf7ca09da071fcf3e34ca8ab65f4d4b8b",
+      "frame" : "9093b69aa69d25f9336a70933009e1ae4df47ba5a209c424fbde3e44eb1b91ae",
+      "name" : "touch-turn"
+    },
+    {
+      "accessibility" : "status: Thread the ring, then press Check. | Cyan spiral 1, circles: step 12 of 16",
+      "core" : "4a4bdffc969860e1232b382c911b67608fefbb908823142a086ccd05396c24fc",
+      "frame" : "4d8cf60eada6127981e80b8ccafe1fb3105d883ec49ea3cbeacb3c8aae443194",
+      "name" : "voiceover-set"
+    },
+    {
+      "accessibility" : "status: Spiral 1 misses its first ring. | Cyan spiral 1, circles: step 12 of 16",
+      "core" : "e3ca9cc866a9802bf061395fac03c77a569ac4eaf240261509b86855fc0d660c",
+      "frame" : "4d8cf60eada6127981e80b8ccafe1fb3105d883ec49ea3cbeacb3c8aae443194",
+      "name" : "blocked-commit"
+    },
+    {
+      "accessibility" : "status: Thread the ring, then press Check. | Cyan spiral 1, circles: step 12 of 16",
+      "core" : "4a4bdffc969860e1232b382c911b67608fefbb908823142a086ccd05396c24fc",
+      "frame" : "4d8cf60eada6127981e80b8ccafe1fb3105d883ec49ea3cbeacb3c8aae443194",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every spiral threads its rings: solved. | Cyan spiral 1, circles: step 6 of 16",
+      "core" : "b86535b8a200e1025aaddebb20462529e4ab74d3434fbc52e1d223ac087b1821",
+      "frame" : "8b4801280953fbbd85c3d6a34fc3c3897db3ac4115be5ed4b824291575e8bf83",
+      "name" : "solving-commit"
+    },
+    {
+      "accessibility" : "status: Every spiral threads its rings: solved. | Cyan spiral 1, circles: step 6 of 16",
+      "core" : "b86535b8a200e1025aaddebb20462529e4ab74d3434fbc52e1d223ac087b1821",
+      "frame" : "8b4801280953fbbd85c3d6a34fc3c3897db3ac4115be5ed4b824291575e8bf83",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every spiral threads its rings: solved. | Cyan spiral 1, circles: step 6 of 16",
+      "core" : "b86535b8a200e1025aaddebb20462529e4ab74d3434fbc52e1d223ac087b1821",
+      "frame" : "550dff481c29b1c1fdfa0dda6677c21052d29076fdee22aa2ed6435f8d6df284",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 4 | Cyan spiral 1, circles: step 6 of 16",
+      "core" : "b86535b8a200e1025aaddebb20462529e4ab74d3434fbc52e1d223ac087b1821",
+      "frame" : "4f03e4b22e89949462bc7f576d57c8261ad35cb4b84756966482b3b96c2665d7",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every spiral threads its rings: solved. | Cyan spiral 1, circles: step 6 of 16",
+      "core" : "b86535b8a200e1025aaddebb20462529e4ab74d3434fbc52e1d223ac087b1821",
+      "frame" : "550dff481c29b1c1fdfa0dda6677c21052d29076fdee22aa2ed6435f8d6df284",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }

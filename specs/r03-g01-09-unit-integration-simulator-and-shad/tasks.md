@@ -94,15 +94,15 @@
 
 **Goal**: 12 checkpoints pinned. **Independent test**: the session suite on both runtimes.
 
-- [ ] T-R03G0109-012 [P] [US3] (agent D) `ExperienceTests/HarmonicHelixSessionTests.swift`: one host of
+- [X] T-R03G0109-012 [P] [US3] (agent D) `ExperienceTests/HarmonicHelixSessionTests.swift`: one host of
   `HarmonicHelixInputView`, `HarmonicHelixExperienceCore` and `HarmonicHelixLitDrawing` (seed 0, hh-001) runs the 12
   checkpoints of clarification 3 in order (fresh, tutorial step 1, stale tick refused with its digest unchanged and
   its refusal announced, touch turn, VoiceOver increment, blocked commit, undo, solving commit, save, restore into a
   new core and view, watch start, watch end and stop); each records the core digest, the SHA-256 of a 128 × 128 lit
   frame and the status element's accessibility value; compares with `session-transcript.json` (schema 1, 12 named
-  entries; failure names the checkpoint); writes the transcript only with `VC_WRITE_GOLDENS=1`.
-- [ ] T-R03G0109-013 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run the suite on
-  sim-27.2 and sim-26.5 without it (`--name sim27-session`, `--name sim26-session`), exit 0 on both.
+  entries; failure names the checkpoint); writes the transcript only with `VC_WRITE_GOLDENS=1`. — Verified 2026-12-03: HarmonicHelixSessionTests: 12 checkpoints (core digest, 128×128 frame SHA-256, spoken status and dial values) equal the pinned transcript; stale tick refused silently plus locked hh-002 announced (amendment A6); sim27-session and sim26-session exit=0
+- [X] T-R03G0109-013 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run the suite on
+  sim-27.2 and sim-26.5 without it (`--name sim27-session`, `--name sim26-session`), exit 0 on both. — Verified 2026-12-03: transcript generated on sim-27.2 with TEST_RUNNER_VC_WRITE_GOLDENS=1 (12 entries, schema 1); sim27-session exit=0, sim26-session exit=0 (.autonomy/migration/checks/R03-G01-09.sim27-session.json, .sim26-session.json)
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
@@ -153,6 +153,11 @@
 
 - A5 (FR-005, US2/AC1, T-009): a whole frame has no per-pixel CPU twin (rasterization is GPU-only), so the twin
   check is the parity grid of each part class at each tier; R03-G01-05 covered 4 of the 12 grids.
+
+- A6 (T-012, implement): a stale tick is refused silently by design (R03-G01-06: a caller timing fault, cue only),
+  so the stale-tick checkpoint also opens the locked hh-002, refused `r03-g01.locked` with its text announced; the
+  stale action uses tick lastTick − 1 (−1 at that point); no presenter exists before X-R03-G01, so the recorded
+  accessibility value is the guide label plus each dial's label and value, and the test host tracks the tutorial step.
 
 Stale assumptions to verify before execution: GL frames byte-identical on 27.2 and 26.5 (true for R03-G01-04 … 08
 stills); `ProcessMemory.footprint()` available to the Experience test target; the R03-G01-05 parity grid helper
