@@ -6,7 +6,7 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
-session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check).
+session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost).
 
 ## 1. What is tested, and where
 
@@ -86,6 +86,13 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   only `VC_WRITE_CURRICULUM=<path>` runs the full compile. Uniqueness is the solver's minimal-cost count on all 100
   levels; the brute force with the public judge and `PuzzleValidator.certify` run only on the 24 levels with at most
   256 settings, because one judge with volumes costs about 27 ms in a debug build. The suite takes about 27 s alone.
+- **A closed path that repeats is non-manifold; a mesh sweep is bounded by validation** (R03-G02-04, 2026-12-03).
+  When every gear ratio of a Ripple Clockwork level is even, its 512-tick path closes after 256 ticks, and a tube
+  drawn through both laps shares every edge four times; `Mesh.validate(requireClosed:)` caught it on 20 of 100
+  levels. Paths are drawn over the minimal period (`LoopPeriod.minimal` in VisualCoreMath). The 800-scene closure
+  sweep (100 levels × 8 rows) is dominated by shared mesh validation in debug builds: one cache per level, the cycle
+  reused across rows, re-checks only of the parts a row changes and a leaner `validate` took it from 77 s to about
+  31 s alone (53 s inside the full 18-test suite). Parallel jobs scale only about 2.9× on 18 cores, so cut work before adding jobs.
 - **A source audit's denylist belongs in the test target** (2026-12-03). Harmonic Helix's privacy audit held its
   forbidden words (split by concatenation so the audit could scan itself) in the Core. Once X-R03-G01 linked that Core
   into the app, a Release build folded the pieces back into whole literals and CI's `check_no_tracking.py` step in

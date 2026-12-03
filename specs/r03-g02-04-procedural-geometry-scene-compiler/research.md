@@ -22,7 +22,8 @@
   simulator scheme is `ExperiencesRound03-Package`; `check_experience_packages.py` already allows every target named
   after an unregistered catalog experience whose Core exists.
 
-Conclusion: no VisualCore change is needed; the API baseline and reference regression run only as standing checks.
+Conclusion at plan time: no VisualCore change was needed. Superseded during implement by the owner ruling of
+2026-12-03 (maximal reuse, CLAUDE.md rule 13): see D8.
 
 ## D1 Part meshes in world coordinates
 
@@ -78,3 +79,20 @@ Conclusion: no VisualCore change is needed; the API baseline and reference regre
 
 Ripple heightfield, emission and glow (R03-G02-05); input and gesture timing (R03-G02-06); persistence (R03-G02-08);
 the level catalog (R03-G02-03, unchanged); D3 resource caps (shared tier table; device numbers wait for the campaign).
+
+## D8 Implementation record (2026-12-03)
+
+- **VisualCore lift** (owner ruling, 2026-12-03): the private sphere, capsule, translate and basis helpers that Harmonic
+  Helix and this compiler each carried became shared API in `VisualCoreScenes/MeshPlacement.swift`
+  (`Mesh.translated(by:)`, `Mesh.orthonormalFrame(_:)`, `Mesh.sphere(centre:radius:segments:budget:)`,
+  `Mesh.capsule(from:to:radius:segments:minimumLength:budget:)`) with tests; Harmonic Helix is not rewritten
+  (completed work stays completed). API baseline +6; the reference regression runs because VisualCore changed.
+- **Loop period:** when every effective ratio is even the 512-tick cycle repeats after 256 ticks, and a closed tube
+  through both laps is non-manifold (20 curriculum scenes). The path is drawn over ticks 0 … p − 1, p the minimal
+  period (`VisualCoreMath/LoopPeriod.swift`, `LoopPeriod.minimal`); a path with fewer than 3 distinct points is the
+  degenerate sphere.
+- **Validation speed:** `Mesh.validate` keeps corner tuples and an edge slot table instead of per-edge arrays (same
+  results and order; about 22 % faster in debug). A trial welding change gave no gain and was reverted.
+- **Test cost:** one `ClockSceneCache` per level, the cycle reused across detail rows, and closure re-checks scoped to
+  the parts a row changes; the 800-scene sweep fell from 77 s to about 31 s run alone (53 s inside the
+  full suite, host-scene-r5).

@@ -221,51 +221,76 @@ extension Mesh {
         let welded = MeshPositionWelding.representatives(of: positions)
         var reportedPosition = Set<Int>()
         var allFinite = true
-        var topology: [(triangle: Int, corners: [Int])] = []
+        // Corners are kept as tuples and each edge's users in one fixed-size record (R03-G02-04: the per-triangle
+        // and per-edge arrays dominated the cost in debug builds); the problems and their order are unchanged.
+        var topology: [(triangle: Int, c0: Int, c1: Int, c2: Int)] = []
+        topology.reserveCapacity(triangleCount)
         for t in 0..<triangleCount where usable[t] {
-            let corners = [Int(indices[3 * t]), Int(indices[3 * t + 1]), Int(indices[3 * t + 2])]
-            var finite = true
-            for v in corners where !positions[v].isFinite {
-                finite = false; allFinite = false
-                if reportedPosition.insert(v).inserted { collector.add(.nonFinitePosition, triangle: t, vertex: v) }
+            let c0 = Int(indices[3 * t]), c1 = Int(indices[3 * t + 1]), c2 = Int(indices[3 * t + 2])
+            var finite = positions[c0].isFinite && positions[c1].isFinite && positions[c2].isFinite
+            if !finite {
+                for v in [c0, c1, c2] where !positions[v].isFinite {
+                    finite = false; allFinite = false
+                    if reportedPosition.insert(v).inserted {
+                        collector.add(.nonFinitePosition, triangle: t, vertex: v)
+                    }
+                }
             }
             if finite {
-                let p0 = positions[corners[0]]
-                let area = 0.5 * (positions[corners[1]] - p0).cross(positions[corners[2]] - p0).length
+                let p0 = positions[c0]
+                let area = 0.5 * (positions[c1] - p0).cross(positions[c2] - p0).length
                 if area <= degenerateArea { collector.add(.degenerateTriangle, triangle: t) }
             }
-            let ids = corners.map { welded[$0] }
-            if ids[0] != ids[1], ids[1] != ids[2], ids[0] != ids[2] { topology.append((t, corners)) }
+            let w0 = welded[c0], w1 = welded[c1], w2 = welded[c2]
+            if w0 != w1, w1 != w2, w0 != w2 { topology.append((t, c0, c1, c2)) }
         }
-        // Edges of the welded topology, in order of first use.
+        // Edges of the welded topology, in order of first use: the user count, the first three users (the
+        // problems name users 0, 1 and 2) and the number of uses running from the lower to the higher id.
         var edgeOrder: [UInt64] = []
-        var edgeTriangles: [UInt64: [Int]] = [:]
-        var edgeForward: [UInt64: Int] = [:]
+        var edgeSlot: [UInt64: Int] = [:]
+        var edgeUses: [(count: Int, first: Int, second: Int, third: Int, forward: Int)] = []
+        edgeOrder.reserveCapacity(3 * topology.count / 2 + 1)
+        edgeSlot.reserveCapacity(3 * topology.count / 2 + 1)
+        edgeUses.reserveCapacity(3 * topology.count / 2 + 1)
         for entry in topology {
-            for k in 0..<3 {
-                let u = welded[entry.corners[k]], v = welded[entry.corners[(k + 1) % 3]]
+            let ring = (welded[entry.c0], welded[entry.c1], welded[entry.c2])
+            for (u, v) in [(ring.0, ring.1), (ring.1, ring.2), (ring.2, ring.0)] {
                 let key = UInt64(min(u, v)) << 32 | UInt64(max(u, v))
-                if edgeTriangles[key] == nil { edgeOrder.append(key) }
-                edgeTriangles[key, default: []].append(entry.triangle)
-                if u < v { edgeForward[key, default: 0] += 1 }
+                let slot: Int
+                if let known = edgeSlot[key] {
+                    slot = known
+                } else {
+                    slot = edgeUses.count
+                    edgeSlot[key] = slot
+                    edgeOrder.append(key)
+                    edgeUses.append((0, -1, -1, -1, 0))
+                }
+                switch edgeUses[slot].count {
+                case 0: edgeUses[slot].first = entry.triangle
+                case 1: edgeUses[slot].second = entry.triangle
+                case 2: edgeUses[slot].third = entry.triangle
+                default: break
+                }
+                edgeUses[slot].count += 1
+                if u < v { edgeUses[slot].forward += 1 }
             }
         }
         var boundary = 0, manifold = true, consistent = true
-        for key in edgeOrder {
-            let users = edgeTriangles[key] ?? []
+        for (slot, key) in edgeOrder.enumerated() {
+            let use = edgeUses[slot]
             let edge = [UInt32(key >> 32), UInt32(key & 0xFFFF_FFFF)]
-            switch users.count {
+            switch use.count {
             case 1:
                 boundary += 1
-                if requireClosed { collector.add(.boundaryEdge, triangle: users[0], edge: edge) }
+                if requireClosed { collector.add(.boundaryEdge, triangle: use.first, edge: edge) }
             case 2:
-                if edgeForward[key, default: 0] != 1 {
+                if use.forward != 1 {
                     consistent = false
-                    collector.add(.inconsistentWinding, triangle: users[1], edge: edge)
+                    collector.add(.inconsistentWinding, triangle: use.second, edge: edge)
                 }
             default:
                 manifold = false
-                collector.add(.nonManifoldEdge, triangle: users[2], edge: edge)
+                collector.add(.nonManifoldEdge, triangle: use.third, edge: edge)
             }
         }
         // Vertices.
@@ -293,8 +318,7 @@ extension Mesh {
         if closed, consistent, allFinite {
             var sum = 0.0
             for entry in topology {
-                let p = entry.corners.map { positions[$0] }
-                sum += p[0].dot(p[1].cross(p[2]))
+                sum += positions[entry.c0].dot(positions[entry.c1].cross(positions[entry.c2]))
             }
             volume = sum / 6
             if sum < 0 { collector.add(.invertedFaces) }

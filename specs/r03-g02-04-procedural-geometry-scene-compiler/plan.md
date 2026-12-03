@@ -17,8 +17,9 @@ The feature adds two targets to `Packages/ExperiencesRound03`, in the shape Harm
   owns the GPU copies, releases them on a memory warning or context loss and rebuilds them, and reports a failure
   without drawing anything partial.
 
-Nothing in VisualCore changes: every mesh primitive, the validation, the digest, the batch planner, the renderer, the
-depth pass and the still encoder are the shared ones (research §0).
+Every mesh primitive, the validation, the digest, the batch planner, the renderer, the depth pass and the still
+encoder are the shared ones (research §0). Under the owner ruling of 2026-12-03 the placement helpers (sphere,
+capsule, translate) and the loop period move into VisualCore, with a faster `validate` (research D8).
 
 ## Technical Context
 
@@ -53,7 +54,7 @@ depth pass and the still encoder are the shared ones (research §0).
 | One app, one bundle (I) | pass: targets inside the experience package only |
 | Visuals are code (IV) | pass: every mesh built from the level's numbers; no assets |
 | One renderer (IV) | pass: shared `MeshRenderer` and `DepthMeshPass` through the GL path |
-| Reuse; pure logic in packages (XIII) | pass: shared primitives called, not copied; VisualCore unchanged |
+| Reuse; pure logic in packages (XIII) | pass: shared primitives; new helpers lifted into VisualCore (D8) |
 | Truth separate from picture | pass: the compiler reads the Core and never writes it; fingerprint test |
 | Evidence (IX) | pass: host and simulator run-checks; stills are simulator evidence only |
 | Implementation before devices (V) | pass: no device work |

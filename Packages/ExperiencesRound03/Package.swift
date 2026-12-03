@@ -20,6 +20,9 @@ let package = Package(
         .library(name: "HarmonicHelixExperience", targets: ["HarmonicHelixExperience"]),
         // R03-G02-01: Ripple Clockwork's rule kernel (linked into the app from R03-G02-10).
         .library(name: "RippleClockworkCore", targets: ["RippleClockworkCore"]),
+        // R03-G02-04: the pure scene compiler and the iOS geometry drawing.
+        .library(name: "RippleClockworkScene", targets: ["RippleClockworkScene"]),
+        .library(name: "RippleClockworkExperience", targets: ["RippleClockworkExperience"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
@@ -38,6 +41,32 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "RippleClockwork/CoreTests"),
+        // R03-G02-04: world-space meshes of a level at a control setting, tick and tier (pure, host-testable).
+        .target(name: "RippleClockworkScene",
+                dependencies: ["RippleClockworkCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "RippleClockwork/Scene"),
+        .testTarget(name: "RippleClockworkSceneTests",
+                    dependencies: ["RippleClockworkScene", "RippleClockworkCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "RippleClockwork/SceneTests"),
+        // R03-G02-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
+        .target(name: "RippleClockworkExperience",
+                dependencies: ["RippleClockworkScene", "RippleClockworkCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "RippleClockwork/Experience"),
+        .testTarget(name: "RippleClockworkExperienceTests",
+                    dependencies: ["RippleClockworkExperience", "RippleClockworkScene", "RippleClockworkCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "RippleClockwork/ExperienceTests"),
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
         .target(name: "HarmonicHelixCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

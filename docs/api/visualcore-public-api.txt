@@ -1489,6 +1489,7 @@ VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
+VisualCoreMath | enum | public enum LoopPeriod
 VisualCoreMath | enum | public enum MathInfo
 VisualCoreMath | enum | public enum NumericError: Error, Equatable, Sendable
 VisualCoreMath | enum | public enum NumericHygiene
@@ -1617,6 +1618,7 @@ VisualCoreMath | func | public static func hash21(_ x: Float, _ y: Float) -> Flo
 VisualCoreMath | func | public static func hash22(_ x: Float, _ y: Float) -> (Float, Float)
 VisualCoreMath | func | public static func hyperbolicAnomaly(meanAnomaly m: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func lookAt(eye: Vec3, target: Vec3, up: Vec3) -> Mat4
+VisualCoreMath | func | public static func minimal<Sample: Equatable>(_ samples: [Sample]) -> Int
 VisualCoreMath | func | public static func minimumPixelStep(mantissaBits: Int, magnitude: Double) -> Double
 VisualCoreMath | func | public static func nearest(_ hits: [RayHit3?]) -> RayHit3?
 VisualCoreMath | func | public static func normalizedAngle(_ radians: Double) -> Double
@@ -2621,6 +2623,7 @@ VisualCoreScenes | func | public func toCamera(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toNDC(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toPixels(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toWorld(_ p: Vec2, camera: Camera2D) -> Vec2?
+VisualCoreScenes | func | public func translated(by offset: Vec3) -> Mesh
 VisualCoreScenes | func | public func translated(by offset: Vec3) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public func validate(requireClosed: Bool = false, budget: MeshBudget = .default) -> MeshReport
 VisualCoreScenes | func | public func validated() throws(SkyError) -> SkyParameters
@@ -2671,6 +2674,7 @@ VisualCoreScenes | func | public static func box(halfExtents: Vec3) throws(SDFEr
 VisualCoreScenes | func | public static func box(min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func build(_ skeleton: PlantSkeleton, petal: PetalShape, cap: CapShape,
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func capsule(from a: Vec3, to b: Vec3, radius: Double, segments: Int, minimumLength: Double = 0,
 VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
 VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, parameters: SkyParameters) throws(SkyError) -> Vec3
@@ -2699,6 +2703,7 @@ VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto pla
 VisualCoreScenes | func | public static func merged(_ meshes: [Mesh], budget: MeshBudget = .default) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> Mesh
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
+VisualCoreScenes | func | public static func orthonormalFrame(_ direction: Vec3) -> (e1: Vec3, e2: Vec3)
 VisualCoreScenes | func | public static func outline(of solid: ConvexSolid, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [Vec2]
 VisualCoreScenes | func | public static func parallelTransport(_ samples: CurveSamples,
 VisualCoreScenes | func | public static func pick(_ handles: [SpatialHandle], at touch: Vec2, viewProjection: Mat4, viewport: Vec2,
@@ -2722,6 +2727,7 @@ VisualCoreScenes | func | public static func scatter(minX: Double, maxX: Double,
 VisualCoreScenes | func | public static func select(_ settings: TerrainSettings, viewpoint: Vec3) throws(TerrainError) -> [TerrainPiece]
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double
 VisualCoreScenes | func | public static func smoothUnion(_ a: SDFShape, _ b: SDFShape, radius: Double) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func sphere(centre: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func sphere(radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func subtraction(_ a: SDFShape, _ b: SDFShape) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func surface(columns: Int, rows: Int, closedU: Bool, closedV: Bool, budget: MeshBudget = .default,

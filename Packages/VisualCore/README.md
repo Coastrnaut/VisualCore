@@ -563,3 +563,12 @@ reported.
 
 A picture decoded on the CPU becomes a pass input through `RenderTarget.upload(rgba:)` (VisualCoreRendering), one byte
 per channel; the experience keeps the bytes to upload them again after a context loss.
+
+## Mesh placement and loop periods (R03-G02-04)
+
+VisualCoreScenes places closed primitives in world space: `Mesh.sphere(centre:radius:segments:budget:)`,
+`Mesh.capsule(from:to:radius:segments:minimumLength:budget:)` (a sphere at the midpoint when the axis is shorter than
+`minimumLength`), `Mesh.translated(by:)` and `Mesh.orthonormalFrame(_:)` (two unit vectors perpendicular to an axis).
+VisualCoreMath's `LoopPeriod.minimal(_:)` gives the shortest period of a cyclic sample list, so a closed path that
+repeats its loop is drawn once and stays manifold. Contract:
+[scene.md](../../specs/r03-g02-04-procedural-geometry-scene-compiler/contracts/scene.md).

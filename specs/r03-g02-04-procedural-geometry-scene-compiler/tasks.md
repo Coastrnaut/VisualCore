@@ -147,8 +147,9 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 ## Phase 8: Polish
 
 - [ ] T-R03G0204-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0204-018 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
-  `--name reference-2`.
+- [ ] T-R03G0204-018 VisualCore changed (research D8: `MeshPlacement`, `LoopPeriod`, a leaner `validate`): run
+  `--name visualcore-tests` (`swift test --package-path Packages/VisualCore`), `check_public_api.py`, and the reference
+  regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G0204-019 Docs: update the README R03-G02 row and `docs/automatedtesting.md`, regenerate the package
   manifest if the packaging check needs it, then run `--name docs`.
 - [ ] T-R03G0204-020 Run the script tests on their own: `--name script-tests`.
