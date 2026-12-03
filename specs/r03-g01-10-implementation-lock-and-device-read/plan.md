@@ -49,7 +49,7 @@ patterns.
 
 | Principle | Status |
 |---|---|
-| I One app, registered experiences | Pass: packages linked into the one app; a candidate; no target, bundle id or scheme. |
+| I One app | Pass: packages linked into the one app; a candidate; no target, bundle id or scheme. |
 | II Launch scope, no placeholders | Pass: real scenarios through the real core; the candidate is hidden, not stubbed. |
 | III Money | Pass: premium via the shared entitlement gate; no store code in the experience. |
 | IV Visuals are code | Pass: the existing GL drawing; screenshots come from the renderer. |
@@ -154,7 +154,7 @@ nothing runs on a device; every row "pending device campaign".
 | C | `HarmonicHelixPresenter.swift`, `HarmonicHelixExperience.swift` | presenter and entry point |
 | D | `HarmonicHelixPresenterTests.swift`, `HarmonicHelixFaultTests.swift` | simulator tests |
 | E | `check_package_manifest.py`, `package_manifest_tests.py` (handover) | script and its test class |
-| F | `check_device_rows.py` edit, `device-rows.json`, `device-campaign.md`, `device_rows_tests.py` | rows, plan, tests |
+| F | `check_device_rows.py`, `device-rows.json`, `device-campaign.md`, `device_rows_tests.py` | rows, tests |
 | G | `HarmonicHelixCandidateTests.swift`, `HarmonicHelixUITests.swift` | app tests |
 
 ## Pre-mortem: wave-mathematics visual complexity
