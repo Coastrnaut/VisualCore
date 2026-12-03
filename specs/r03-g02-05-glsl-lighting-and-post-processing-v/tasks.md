@@ -60,11 +60,11 @@
   `LitLight` (keyLight finite non-zero, stored normalised; keyIntensity 0 … 4; ambient channels 0 … 1; specularPower
   1 … 128; specularIntensity 0 … 1), `LitShading.base`, `specular`, `luminance`, `capLuminance`, `encode`,
   `zeroLengthSquared` 1e-20, `///` docs. Expected: T-004 passes (`--name vc-lighting`). — Verified 2026-12-03: run-check vc-lighting exit 0
-- [ ] T-R03G0205-006 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lighting.glsl`
+- [X] T-R03G0205-006 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/lighting.glsl`
   (`vc_litBase`, `vc_litSpecular`, `vc_capLuminance`, guard `VC_LIGHTING_GLSL`) and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/LightingParityTests.swift`: a 64 × 64 grid (normal
   angle π/2 · x/63, view angle π/2 · y/63) through `FullScreenShaderScene` equals `LitShading` within 2/255, 0 leaked
-  objects, prints `PROBE lighting-parity <maxError>`. Runs `--name vc-lighting-27` and `--name vc-lighting-26`.
+  objects, prints `PROBE lighting-parity <maxError>`. Runs `--name vc-lighting-27` and `--name vc-lighting-26`. — Verified 2026-12-03: vc-lighting-27 and vc-lighting-26 exit 0 (PROBE lighting-parity 0; ShaderBundleTests list vc/lighting.glsl)
 - [ ] T-R03G0205-007 (lead) Public API baseline (`check_public_api.py --update`), VisualCore and VisualCoreRendering
   README entries, `check_documented_api.py --sources Packages/ExperiencesRound03/RippleClockwork` after B–E install;
   `--name visualcore-tests` (whole VisualCore suite).
@@ -92,14 +92,14 @@
 - [X] T-R03G0205-011 [US1] (agent B) `Scene/ClockShading.swift` per data-model.md §ClockShading on top of `LitShading`
   and `SurfaceShading`; core gains in the table tuned so that T-010's peaks hold. Expected: T-010 passes
   (`--name host-look`). — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
-- [ ] T-R03G0205-012 [US1] (agent D) `Experience/RippleClockworkShaders.swift`: shared vertex stage, `rc_shade` (GLSL
+- [X] T-R03G0205-012 [US1] (agent D) `Experience/RippleClockworkShaders.swift`: shared vertex stage, `rc_shade` (GLSL
   mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`, `vc/spectral.glsl`), `fragment(partClass:)` with
-  `RC_CLASS` 0 … 5; fragments pre-expanded against `ShaderBundle.visualCoreIncludes` (research D9).
-- [ ] T-R03G0205-013 [US1] (agent E) `ExperienceTests/RippleClockworkLookParityTests.swift`: per class a 64 × 64 grid
+  `RC_CLASS` 0 … 5; fragments pre-expanded against `ShaderBundle.visualCoreIncludes` (research D9). — Verified 2026-12-03: look-27 and look-26 exit 0 (parity max 1/255 on every class)
+- [X] T-R03G0205-013 [US1] (agent E) `ExperienceTests/RippleClockworkLookParityTests.swift`: per class a 64 × 64 grid
   through `FullScreenShaderScene` (roles: path cyan, particle white, node green, ring gold, matte red, sheet at s = −1,
   0, 1) equals `ClockShading.shade` within 2/255, 0 leaks, `PROBE look-parity <class> <maxError>`; also
   `ClockColorRole.linear` equals `RippleClockworkGeometryDrawing.color(_:)` for every role. Runs `--name look-27`,
-  `--name look-26`.
+  `--name look-26`. — Verified 2026-12-03: look-27, look-26 exit 0: PROBE look-parity max 1 (node, sheet-0), others 0; colour roles equal the unlit drawing
 
 ## Phase 4: US2 — Spectral ripple sheet (P1)
 
@@ -120,40 +120,40 @@
 - [X] T-R03G0205-016 [P] [US3] (agent C) Host tests: every tier's glow passes `EffectGraphValidator.validate` at
   1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; a knee whose soft start is ≤ 0.25 is refused. — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
-- [ ] T-R03G0205-017 [US3] (agent D) `Experience/RippleClockworkLitDrawing.swift` and a
+- [X] T-R03G0205-017 [US3] (agent D) `Experience/RippleClockworkLitDrawing.swift` and a
   `RippleClockworkPresentation.scene(snapshot:sheet:tier:reduceFlashing:)` factory: owned depth target; draw order
   matte, sheet, path, nodes, rings, particle; blit; `EffectScene` with the tier's graph, `bypassEffects` without glow;
   `update(snapshot:sheet:)` retires only changed renderers (limit 16); `fallbackReason` on a program failure with the
   unlit drawing; a sheet failure leaves the sheet out with its reason; seams `failSetupForTesting`,
-  `failAfterBuildsForTesting`; counters `programBuilds`, `partBuilds`.
-- [ ] T-R03G0205-018 [US3] (agent E) `ExperienceTests/RippleClockworkLitStillTests.swift`, glow and flash: three passes
+  `failAfterBuildsForTesting`; counters `programBuilds`, `partBuilds`. — Verified 2026-12-03: lit-27 and look-26 exit 0 (10 lit still tests through the presentation)
+- [X] T-R03G0205-018 [US3] (agent E) `ExperienceTests/RippleClockworkLitStillTests.swift`, glow and flash: three passes
   per research D7; at 1,290 × 1,290 px the 4-px band outside the path silhouette gains ≥ 0.02 from the glow and the
   far background (> 16 px from every part, outside the sheet) stays < 0.05 on all 5 levels; over 60 ticks at
   128 × 128 px every 8 × 8 region shows ≤ 3 flashes; rc-081 through the presentation with Reduce Flashing has no
   `lastError`, runs the limiter and gains 0.3 … 0.7 of the normal band; probes `glow-band`, `flashes`,
-  `reduce-flashing`.
+  `reduce-flashing`. — Verified 2026-12-03: lit-27/look-26: glow-band gain 0.027–0.057 at 1,290 px, far background 0.000, flashes max 1 per 8x8 region, reduce-flashing ratio 0.500 with passes glow,flashLimit
 
 ## Phase 6: US4 — Adaptive quality (P1)
 
-- [ ] T-R03G0205-019 [US4] (agent E) In the lit still tests: rc-081 at tiers 0 … 3 keeps the path hue within 15°;
+- [X] T-R03G0205-019 [US4] (agent E) In the lit still tests: rc-081 at tiers 0 … 3 keeps the path hue within 15°;
   tier 3 band change < 0.005; presentation `apply` of tiers 0 → 2 → 3 → 0 rebuilds no part renderer except the sheet
-  (grid change) and keeps `fallbackReason` nil. The governor is the shared `FrameTimeGovernor` (T-002, T-003).
+  (grid change) and keeps `fallbackReason` nil. The governor is the shared `FrameTimeGovernor` (T-002, T-003). — Verified 2026-12-03: lit-27/look-26: rc-081 path hue 187.4–187.8° on tiers 0–3 (role 188.0°), tier 3 gain 0, tier steps rebuild only the sheet (programs 6)
 
 ## Phase 7: US5 — Same picture everywhere; real stills (P2)
 
 - [X] T-R03G0205-020 [P] [US5] (agent C) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `tier(4)` refused; at least 5 invalid settings refused with exact errors (NaN key
   intensity, rim power 17, glow intensity 1.6, knee cap breach, ripple grid 31, amplitude 0.11). — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
-- [ ] T-R03G0205-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
-  printed equal in look-27 and look-26.
-- [ ] T-R03G0205-022 [US5] (agent E) In the lit still tests: play fingerprint unchanged after 10 lit frames; a forced
+- [X] T-R03G0205-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26. — Verified 2026-12-03: digest 2602c3c7… pinned after host-look-r2/r3 agreed; host-look-pin exit 0; equal in look-27 and look-26
+- [X] T-R03G0205-022 [US5] (agent E) In the lit still tests: play fingerprint unchanged after 10 lit frames; a forced
   program failure gives `fallbackReason` and a non-empty unlit frame; `releaseGPU`, a context recreation, a resize to
   128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects; `update` with a changed
-  tick rebuilds only gear rings, particle and sheet.
-- [ ] T-R03G0205-023 [US5] (agent E, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `rc-0X1.png` for
+  tick rebuilds only gear rings, particle and sheet. — Verified 2026-12-03: lit-27/look-26: fingerprint unchanged, fallback reason with a non-empty unlit frame, lifecycle release/context/resize/warning redraw the first frame, tick update rebuilt 3 of 7 parts
+- [X] T-R03G0205-023 [US5] (agent E, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `rc-0X1.png` for
   the 5 levels (tier 0, target setting, tick 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
   SC-002's order and hue; the lead stores them in `docs/apps/ripple-clockwork/stills-lit/ios27/` and `.../ios26/` and
-  runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
+  runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel). — Verified 2026-12-03: stills in docs/apps/ripple-clockwork/stills-lit/ios27 and ios26, identical sha256 on both runtimes; stills-compare exit 0
 
 ## Phase 8: Polish and evidence
 
