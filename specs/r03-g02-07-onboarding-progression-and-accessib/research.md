@@ -94,3 +94,26 @@ rationale, alternatives rejected.
 
 - **Decision:** `RippleClockwork/CoreTests/Fixtures/progress-fixtures.json`: 6 valid progresses with pinned digests
   and open sets, 5 malformed ones with their expected errors; 6 solve sequences. Synthetic data only.
+
+## Amendment log (analyze, 2026-12-03)
+
+Checked against the catalog resource and the sources on 2026-12-03.
+
+1. Capsules per level: the catalog's largest is 4, not 3 (spec Limits corrected). Node radii span 607 … 6,140 units
+   and capsule radii 1,024 … 6,106 (spec clarification 8 corrected); per-part cells keep every part at two or more
+   cells.
+2. Gear labels: R03-G02-06 names controls "phase dial" and "ratio selector" and a gear may carry both; the new label
+   keeps those words and adds the dial number and shape (spec US4 scenario 3, FR-009, T-021 corrected). Values
+   are unchanged, so the R03-G02-06 transcripts and digest 354cec8a… stay valid.
+3. SC-004 feasibility: the largest ratio of (changed dials + selector shifts from the start) to the budget over the
+   100 levels is 0.45, and no witness exceeds its budget, so following the level-3 hint always fits.
+4. API baseline: one file, `docs/api/visualcore-public-api.txt`, kept by `scripts/check_public_api.py`; docs by
+   `scripts/check_documented_api.py` (T-007 names them).
+5. `GuideCuePresentation.wobble` is new; Helix has no `switch` over its cue presentation, so the typealias adds no
+   Helix edit.
+6. Unique mechanic and shader signature (archived prompt): the mechanic stays timed node holds by summed gears
+   (R03-G02-01); the signature stays the spectral ripple sheet (R03-G02-05). This feature adds only the shared clue
+   term behind a uniform branch; with clues off the frame is bit-identical.
+7. Stale assumptions to recheck before implement: `ClockShading.shade` signature (T-017); `ringTubeRadius(_:reach:)`
+   in `RippleClockworkSceneCompiler` (cells); `vc/clue3d.glsl` include path as used by Helix (T-019); no `v_world`
+   varying exists yet in Ripple's shaders.

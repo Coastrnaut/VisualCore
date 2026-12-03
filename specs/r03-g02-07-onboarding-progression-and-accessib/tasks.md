@@ -71,11 +71,12 @@
   curve at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` never clipped (≤ 1e-9).
 - [ ] T-R03G0207-006 [P] (agent C) `GuideComfort.swift` per contract §VisualCoreExperience and research D2.
 - [ ] T-R03G0207-007 (lead) Install A, B, C; run `--name shared-host -- swift test --package-path Packages/VisualCore
-  --filter "LevelProgressionTests|GuideComfortTests"`; update the VisualCoreSimulation and VisualCoreExperience API
-  baselines (`--name api-baseline`).
+  --filter "LevelProgressionTests|GuideComfortTests"`; update `docs/api/visualcore-public-api.txt` with
+  `scripts/check_public_api.py` and run `scripts/check_documented_api.py` (`--name api-baseline`).
 - [ ] T-R03G0207-008 (agent I) Helix adoption per research D3 and contract §Harmonic Helix adoption:
   `HelixLevelRules` and typealiases in `HarmonicHelixProgress.swift`; comfort typealiases and the forwarding
-  `HelixCelebration` in `HarmonicHelixClues.swift`; nothing else in Helix changes.
+  `HelixCelebration` in `HarmonicHelixClues.swift`; nothing else in Helix changes (no Helix `switch` over the cue
+  presentation exists, so the new `wobble` case needs no Helix edit; checked at analyze).
 - [ ] T-R03G0207-009 (lead) Install I; run `--name helix-host -- swift test --package-path
   Packages/ExperiencesRound03 --filter HarmonicHelix` (the pinned progress digests and every Helix test unchanged);
   refresh `docs/apps/harmonic-helix/package-manifest.json` with `check_package_manifest.py --write`; then
@@ -138,9 +139,10 @@ rc-002 drives the instruction sequence.
   `setCelebration(factor:)` on the node parts.
 - [ ] T-R03G0207-020 [P] [US4] (agent G) `Experience/RippleClockworkGeometryDrawing.swift`: `setClueLightness(_:)`
   per class; off gives the R03-G02-04 colours exactly.
-- [ ] T-R03G0207-021 [US4] (lead) `Scene/RippleClockworkInputMap.swift`: gear labels "Gear 2, dial 1, diamonds, step 5
-  of 16"; node label "Node 2 of 3, triangle, tick 288" and capsule label "Capsule 1, crosses"; R03-G02-06 transcripts
-  keep their action lists and digest 354cec8a….
+- [ ] T-R03G0207-021 [US4] (lead) `Scene/RippleClockworkInputMap.swift`: gear labels "Gear 2, phase dial 1,
+  diamonds" (a gear with both controls: "Gear 3, phase dial 2 and ratio selector 1, stars"; values unchanged); node
+  label "Node 2 of 3, triangle, tick 288"; capsule label "Capsule 1, crosses"; R03-G02-06 transcripts keep their
+  action lists and digest 354cec8a….
 - [ ] T-R03G0207-022 [US4] (agent G) `Experience/RippleClockworkInputView.swift`: one VoiceOver element per visible
   node and capsule (static text, after the gear elements, framed at the projected bounds grown to the minimum
   target), labelled by T-021's labels.

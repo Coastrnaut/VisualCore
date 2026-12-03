@@ -116,8 +116,8 @@ and existing project patterns, record the rejected alternatives). Public APIs ch
 - Q: How large is a clue cell on each part? → A: fixed per part from scene geometry, never from the camera: a node
   0.5 × its radius, a capsule 0.5 × its radius, a gear ring 2 × its tube radius (`ringTubeRadius`, R03-G02-06), so
   every clued part shows at least two cells across its visible width. Antialias width 0.08 as in Helix. Rejected: a
-  screen-space cell (changes with zoom, so the CPU twin needs the camera); one global cell (nodes range 832 … 2,765
-  units in radius, so small nodes would show less than one cell).
+  screen-space cell (changes with zoom, so the CPU twin needs the camera); one global cell (node radii range 607 … 6,140
+  units across the catalog, so small nodes would show less than one cell).
 - Q: What do "forward", "back", "faster" and "slower" mean in a hint? → A: a witness move of +1 on a dial is "forward"
   (the step number rises, wrapping), −1 "back"; on a selector +1 is "faster" (allowed ratios are strictly increasing,
   R03-G02-01), −1 "slower". The level-3 dial target is the witness step; the level-3 selector target is the allowed
@@ -242,8 +242,8 @@ dial-driven gear carries its clue, and that the accessibility labels name the sh
    order (circle, triangle, square, hexagon), and the shapes of one level all differ.
 2. **Given** a level with capsules, **Then** every capsule carries the crosshatched plus clue, a pattern no node uses.
 3. **Given** a level with 2 or 3 dials, **Then** the gear driven by dial d carries a striped clue (dial 1 diamond,
-   2 star, 3 ring), and VoiceOver reads the gear as "Gear 2, dial 1, diamonds, step 5 of 16" and a node as "Node 2 of
-   3, triangle, tick 288".
+   2 star, 3 ring), and VoiceOver reads the gear as "Gear 2, phase dial 1, diamonds" (value unchanged) and a node
+   as "Node 2 of 3, triangle, tick 288".
 4. **Given** the clue setting resolved off (following the system with Differentiate Without Color off and standard
    colour vision), **Then** no clue is drawn and the frame equals the R03-G02-05 lit frame.
 
@@ -324,7 +324,8 @@ Motion on, and check the luminance trace and the cue list.
   `SurfaceClue` as a darkening of 0.45 × coverage, when the `clues` setting resolves to on; the clue pairs of one level
   MUST all differ.
 - **FR-R03G0207-009**: Accessibility labels and values of gears, nodes and capsules MUST include the clue's shape name
-  and, for nodes, the order and tick, as in US4 scenario 3; the R03-G02-06 gear labels gain the dial and shape names.
+  and, for nodes, the order and tick, as in US4 scenario 3; the R03-G02-06 gear labels keep their control names
+  ("phase dial", "ratio selector") and gain the dial number and the shape name.
 - **FR-R03G0207-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `glowGraph(tier:reduceFlashing: true)`. When the
@@ -415,7 +416,7 @@ The R03-G02-06 input settings (step travel, touch radius, highlight gain) are un
     to the last opened level (or level 1).
   - The feedback sentence replaces the previous one and is announced; the hint button reads "Hint" and its value the
     level shown.
-- **Limits.** 100 levels; 4 tutorial steps; 8 idea cards; 3 hint levels; at most 4 nodes, 3 capsules, 3 dials and 2
+- **Limits.** 100 levels; 4 tutorial steps; 8 idea cards; 3 hint levels; at most 4 nodes, 4 capsules, 3 dials and 2
   selectors per level (the catalog's largest).
 
 ## Counterexamples (real cases the feature must catch)
