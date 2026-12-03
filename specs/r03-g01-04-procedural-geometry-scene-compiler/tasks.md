@@ -152,6 +152,17 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 - [ ] T-R03G0104-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record and push.
 
+## Traceability
+
+- **FR-R03G0104-001** (purity), **FR-R03G0104-009** (digest) and **FR-R03G0104-010** (truth untouched): T-005,
+  T-010, T-011 and T-012.
+- **FR-R03G0104-002 … 005** (spirals, rings, volumes, markers): T-004 and T-005; the edge cases are in T-008.
+- **FR-R03G0104-006** (tier budgets and fallback): T-006 and T-007.
+- **FR-R03G0104-007** (closed meshes): T-008 and T-009.
+- **FR-R03G0104-008** (reuse): T-010 and T-011.
+- **FR-R03G0104-011** (GPU ownership, release and rebuild, failure): T-013 and T-014.
+- **FR-R03G0104-012** (refusals): T-010 and T-005.
+
 ## Dependencies
 
 - T-001 → T-002 → T-003, which blocks every story.
