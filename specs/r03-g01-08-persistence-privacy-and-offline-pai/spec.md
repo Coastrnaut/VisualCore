@@ -192,9 +192,10 @@ save stays within the size limit, and no value is a time, an identifier or free 
 
 - A save whose level is solved and whose dials show a solve: restored as solved, no move can be applied.
 - A save that is out of moves (failed `noMovesLeft`): restored failed; undo is empty, restart is accepted.
-- A save whose level is locked by the progress (a hand-edited save): refused as damaged (an opened level must be open).
+- A save whose level is locked by the progress (a hand-edited save): refused as a locked level (an opened level must
+  be open).
 - A kept solution longer than 64 actions, or with an action the level refuses: dropped on restore, counted.
-- Settings outside their values (a clue choice that is not system, on or off): refused as damaged.
+- Settings outside their values (a clue choice that is not system, on or off): refused as bad settings.
 - A save exactly at 64 KiB is accepted; one byte more is refused as too large before any parsing.
 - The player watches a solution and the app is suspended: the save records the play they left, not the watching.
 - The first action after a restore carries a tick below the stored last tick: refused as a stale tick (the play's
@@ -257,7 +258,7 @@ commit) are R03-G01-01's.
 - **Kept solution**: level id, effective actions since the last restart (≤ 33 when honest; > 64 dropped), moves
   spent (clarification 4).
 - **Restore refusal**: typed reason (damaged, too large, newer schema, unknown level, locked level, invalid play,
-  status mismatch) with a stable code.
+  status mismatch, bad settings, and bad solution in strict decode only) with a stable code.
 - **Privacy audit**: the list of forbidden interfaces and the sources it scans.
 
 ## Success Criteria *(mandatory)*

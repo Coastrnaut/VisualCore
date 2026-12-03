@@ -60,7 +60,8 @@
 - [ ] T-R03G0108-007 [P] [US1] (agent C) `SceneTests/HarmonicHelixExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` passes all checks on seeds 1 … 3; snapshot → restore → same digest for the 12 states;
   restore twice → same digest; reset equals a fresh prepare; undo right after a restore is refused and changes
-  nothing.
+  nothing; changing `settings.tutorial` or `settings.clues` leaves the digest unchanged (FR-004); `level.open` of a
+  locked level gives `r03-g01.locked` and a value of 2.5 gives `r03-g01.not-whole`, digest unchanged (FR-008).
 - [ ] T-R03G0108-008 [US1] (agent B) `Scene/HarmonicHelixExperienceCore.swift` per contract and research D6, D7: the
   12 controls, digest domain `r03-g01.harmonic-helix.v2` (level id, play fingerprint, progress digest, kept
   solutions), snapshot = `HelixSave.encoded()`, restore = decode + `HarmonicHelixPlay(level:restoring:)` +
@@ -82,7 +83,8 @@
 
 - [ ] T-R03G0108-011 [US4] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, `dial.set`, `play.commit`); all solved, 100 kept, reconcile drops 0, the
-  final save ≤ 65,536 bytes and round-trips; print `PROBE offline-completion 100/100 bytes=<n>`.
+  final save ≤ 65,536 bytes and round-trips; measure save plus restore of that save and print
+  `PROBE offline-completion 100/100 bytes=<n> ms=<m>` (SC-006: under 1 s on the host, printed, never asserted).
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
@@ -99,7 +101,8 @@
 
 - [ ] T-R03G0108-014 [P] [US3] (agent C, in `CoreTests/HarmonicHelixSolutionsTests.swift`): the recorder's trace
   (undo, redo, restart, blocked commit cases) replays to a solve; level 5 solved in 6 then 4 keeps 4, a later 5 keeps
-  4; counterexample 3 (level 6's witness kept for level 5) is dropped with count 1; > 64 actions dropped.
+  4, a later 4 keeps the first 4 (a tie keeps the old, FR-005); counterexample 3 (level 6's witness kept for
+  level 5) is dropped with count 1; > 64 actions dropped.
 - [ ] T-R03G0108-015 [P] [US3] (agent A) `Core/HarmonicHelixSolutions.swift` per contract and research D5.
 - [ ] T-R03G0108-016 [US3] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): watching hh-001,
   hh-041, hh-061: "Step p of n" each step, ends solved, `r03-g01.watch-end` past the end, `r03-g01.watching` for a
