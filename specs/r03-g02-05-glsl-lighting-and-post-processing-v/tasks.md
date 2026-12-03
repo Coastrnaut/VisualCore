@@ -163,7 +163,7 @@
 - [X] T-R03G0205-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-03: reference-1 and reference-2 exit 0 (two chunks)
 - [X] T-R03G0205-027 Docs: README R03-G02 row, `docs/automatedtesting.md` (shared lighting parity, a CPU-built
   animated sheet), then `--name docs`. — Verified 2026-12-03: README R03-G02 row and docs/automatedtesting.md lesson; docs exit 0; validate_autocreator PASS
-- [ ] T-R03G0205-028 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0205-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone)
 - [ ] T-R03G0205-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record and push.
 
