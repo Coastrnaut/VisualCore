@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource).
+Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference).
 
 ## 1. What is tested, and where
 
@@ -66,6 +66,13 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   the resource is regenerated only by the test. Uniqueness is checked per spiral on every level and by a full brute
   force only up to 4,096 settings; a 65,536-setting brute force and a second full compile made the first suite take
   239 s, the trimmed one about 60 s.
+- **GL stills are checked against a CPU coverage reference** (R03-G01-04, 2026-12-03). A still test draws a compiled
+  scene offscreen, reads it back and compares the lit pixels with a CPU projection of the same parts: every projected
+  pixel must be lit within a 1-pixel neighbourhood and no lit pixel may lie outside the dilated projection (a strict
+  1-pixel erosion left nothing of masks only 1–2 px wide). It prints `PROBE still-coverage`. The stills under
+  `docs/apps/<slug>/stills/` are written only when `VC_WRITE_STILLS=<dir>` is set; environment variables reach a
+  simulator test process only with the `TEST_RUNNER_` prefix (`TEST_RUNNER_VC_WRITE_STILLS`). A package with several
+  products builds through the scheme `<Package>-Package` (here `ExperiencesRound03-Package`).
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

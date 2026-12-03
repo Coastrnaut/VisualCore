@@ -144,10 +144,10 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 ## Phase 8: Polish
 
 - [X] T-R03G0104-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (scene 17 tests, core 77 tests)
-- [ ] T-R03G0104-018 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
-  `--name reference-2`.
-- [ ] T-R03G0104-019 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (GL stills with a CPU coverage
-  reference and the `VC_WRITE_STILLS` switch), then render and run `--name docs`.
+- [X] T-R03G0104-018 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+  `--name reference-2`. — Verified 2026-12-03: reference-1 and reference-2 exit 0
+- [X] T-R03G0104-019 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (GL stills with a CPU coverage
+  reference and the `VC_WRITE_STILLS` switch), then render and run `--name docs`. — Verified 2026-12-03: README row, testing-doc bullet; docs exit 0
 - [ ] T-R03G0104-020 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0104-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record and push.
