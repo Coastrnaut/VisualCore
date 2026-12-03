@@ -19,6 +19,8 @@
 //     every 8 × 8 region's mean linear luminance shows at most 3 flashes (pairs of opposing swings ≥ 0.1 whose
 //     darker state is below 0.8). Prints `PROBE flashes max=<n>`.
 //   - drawingLeavesThePlayUntouched, fallbackDrawsTheUnlitScene, releaseRebuildsTheSamePixels (T-016; SC-007).
+//   - reduceFlashingHalvesTheGlowAndLimits (T-024), presentationSurvivesContextLossResizeAndMemoryWarning (T-025),
+//     updateAndTierStepsRebuildOnlyWhatChanged (T-026): convergence round 1.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -617,6 +619,116 @@ import VisualCoreScenes
         #expect(rebuilt == first, "the frame after releaseGPU equals the first frame")
         #expect(drawing.fallbackReason == nil, "\(drawing.fallbackReason ?? "")")
         Self.finish(host, "release")
+    }
+
+    // MARK: - T-R03G0105-024 (FR-R03G0105-005, US2 AC3)
+
+    @Test func reduceFlashingHalvesTheGlowAndLimits() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        let entry: HelixCurriculumEntry = try Self.entry(Self.largestID, in: curriculum)
+        let full: LitMeasure = try Self.measure(entry, tier: 0, size: Self.bandSize)
+        let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
+        let reduced: EffectScene = HarmonicHelixPresentation.scene(
+            snapshot: full.snapshot, look: look, camera: HelixSceneFraming.camera(full.snapshot), reduceFlashing: true)
+        let host: RenderHost = try RenderHost(scene: reduced)
+        let image: StillImage = try host.renderOffscreen(width: Self.bandSize, height: Self.bandSize, time: 0)
+        #expect(reduced.lastError == nil, "\(String(describing: reduced.lastError))")
+        let order: [String] = reduced.renderer?.lastOrder ?? []
+        #expect(order.contains(EffectScene.flashLimitPassID), "the limiter runs: \(order)")
+        Self.finish(host, "reduce-flashing")
+        let halved: LitMeasure = LitMeasure(id: full.id, tier: 0, snapshot: full.snapshot, mask: full.mask,
+                                            withoutGlow: full.withoutGlow, withGlow: image)
+        let base: Double = Self.glowStatistics(full).gain
+        let gain: Double = Self.glowStatistics(halved).gain
+        let ratio: Double = base > 0 ? gain / base : 0
+        print("PROBE reduce-flashing \(full.id) gain=\(String(format: "%.5f", gain)) "
+              + "full=\(String(format: "%.5f", base)) ratio=\(String(format: "%.3f", ratio)) "
+              + "passes=\(order.joined(separator: ","))")
+        #expect(ratio >= 0.3 && ratio <= 0.7, "band gain ratio \(ratio) with Reduce Flashing")
+    }
+
+    // MARK: - T-R03G0105-025 (FR-R03G0105-010)
+
+    @Test func presentationSurvivesContextLossResizeAndMemoryWarning() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        let entry: HelixCurriculumEntry = try Self.entry("hh-001", in: curriculum)
+        let snapshot: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(entry.level, steps: entry.target,
+                                                                                spinTick: 0, tier: 0)
+        let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
+        let scene: EffectScene = HarmonicHelixPresentation.scene(snapshot: snapshot, look: look,
+                                                                 camera: HelixSceneFraming.camera(snapshot),
+                                                                 reduceFlashing: false)
+        let drawing: HarmonicHelixLitDrawing? = HarmonicHelixPresentation.litDrawing(of: scene)
+        #expect(drawing != nil, "the presentation holds the lit drawing")
+        let host: RenderHost = try RenderHost(scene: scene)
+        let first: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        #expect(drawing?.gpuParts == 0, "the memory warning releases the lit renderers")
+        let afterWarning: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(afterWarning == first, "the frame after the memory warning")
+
+        let small: StillImage = try host.renderOffscreen(width: Self.flashSize, height: Self.flashSize, time: 0)
+        #expect(small.width == Self.flashSize, "the resized frame")
+        let afterResize: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(afterResize == first, "the frame after a resize and back")
+
+        let generation: Int = host.generation
+        host.recreateContext()
+        #expect(host.generation != generation, "a new context generation")
+        let afterRecreate: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(afterRecreate == first, "the frame on the new context")
+        #expect(scene.lastError == nil, "\(String(describing: scene.lastError))")
+        #expect(host.lastError == nil, "\(String(describing: host.lastError))")
+        #expect(drawing?.fallbackReason == nil, "\(drawing?.fallbackReason ?? "")")
+        print("PROBE lit-lifecycle warning=\(afterWarning == first) resize=\(afterResize == first) "
+              + "context=\(afterRecreate == first)")
+        Self.finish(host, "lifecycle")
+    }
+
+    // MARK: - T-R03G0105-026 (contracts/look.md update, setLook)
+
+    @Test func updateAndTierStepsRebuildOnlyWhatChanged() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        let entry: HelixCurriculumEntry = try Self.entry("hh-021", in: curriculum)
+        var turned: [Int] = entry.target
+        turned[0] = (turned[0] + 1) % entry.level.dials[0].steps
+        let before: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(entry.level, steps: entry.target,
+                                                                              spinTick: 0, tier: 0)
+        let after: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(entry.level, steps: turned,
+                                                                             spinTick: 0, tier: 0)
+        var changed: Int = 0
+        for part in after.parts {
+            let old = before.parts.first { $0.kind == part.kind && $0.index == part.index }
+            if old?.mesh != part.mesh { changed += 1 }
+        }
+        #expect(changed > 0, "a dial turn changes a part")
+
+        let scene: EffectScene = HarmonicHelixPresentation.scene(snapshot: before,
+                                                                 look: try HelixLookTable.standard.look(tier: 0),
+                                                                 camera: HelixSceneFraming.camera(before),
+                                                                 reduceFlashing: false)
+        guard let drawing = HarmonicHelixPresentation.litDrawing(of: scene) else {
+            Issue.record("the presentation holds no lit drawing")
+            return
+        }
+        let host: RenderHost = try RenderHost(scene: scene)
+        _ = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(drawing.partBuilds == before.parts.count)
+        drawing.update(snapshot: after)
+        _ = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(drawing.partBuilds == before.parts.count + changed, "only the changed parts are rebuilt")
+        let builds: Int = drawing.partBuilds
+        for tier in [2, 3, 0] {
+            HarmonicHelixPresentation.apply(try HelixLookTable.standard.look(tier: tier), reduceFlashing: false,
+                                            to: scene)
+            _ = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+            #expect(drawing.partBuilds == builds, "tier \(tier) rebuilds no part")
+            #expect(scene.lastError == nil, "tier \(tier): \(String(describing: scene.lastError))")
+        }
+        #expect(drawing.fallbackReason == nil, "\(drawing.fallbackReason ?? "")")
+        print("PROBE lit-rebuilds parts=\(before.parts.count) changed=\(changed) total=\(drawing.partBuilds)")
+        Self.finish(host, "rebuilds")
     }
 }
 #endif
