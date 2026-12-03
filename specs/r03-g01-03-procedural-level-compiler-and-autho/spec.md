@@ -81,10 +81,11 @@ data-only feature; they belong to R03-G01-04 and R03-G01-05.
     | 1 | 1 | 1 | 16 | 1–2 | 0 | 0 | 2–6 | 4 |
     | 2 | 1 | 2 | 16 | 2–3 | 0–1 | 0 | 3–10 | 3 |
     | 3 | 2 | 1–2 | 16 | 2–3 | 1–2 | 0 | 5–14 | 3 |
-    | 4 | 3 | 1–2 | 32 | 2–3 | 1–3 | 0 | 8–22 | 2 |
-    | 5 | 3 | 1–2 | 32 | 2–4 | 2–4 | 64–256 | 10–30 | 2 |
+    | 4 | 3 | 1–2 | 16 or 32 | 2–3 | 1–3 | 0 | 8–22 | 2 |
+    | 5 | 3 | 1–2 | 16 or 32 | 2–4 | 2–4 | 64–256 | 10–30 | 2 |
 
-  - A band's largest per-spiral enumeration is 32 · 32 = 1,024 settings, well inside the 1,000,000 work budget.
+  - A spiral's dial steps multiply to at most 256 (one dial of 16 or 32, or two of 16; plan research D3), so a
+    candidate costs at most 3 · 256 + 3 spiral checks, well inside the 1,000,000 work budget.
   - **Rejected:** 64-step dials (moves above 30 would exceed several budgets and slow the brute force).
 - **Q: How are levels ordered, and what does the digest cover?**
   - **A:** In each band the 2 authored levels come first in their written order, then the 18 generated levels sorted by
