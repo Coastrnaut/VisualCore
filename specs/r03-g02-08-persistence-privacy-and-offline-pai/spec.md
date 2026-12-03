@@ -66,9 +66,9 @@ level fingerprint, the settings (dial steps and ratio indices), the moves spent,
   7); `progress` the
   R03-G02-07 progress object; `kept` an array sorted by level id of `{"actions", "level", "moves"}`; `settings`
   `{"clues": "system"|"on"|"off", "tutorial": true|false}`. Digest domain `"r03-g02.ripple-clockwork.v2"` over the
-  level id, the play fingerprint, the progress digest and the kept solutions in order. Rejected: storing the rendered
-  scene or camera (presentation, not truth), a binary form (not inspectable by the privacy test). Impact: FR-001,
-  FR-004.
+  level id, the play fingerprint, the aided flag (clarification 9), the progress digest and the kept solutions in
+  order. Rejected: storing the rendered scene or camera (presentation, not truth), a binary form (not inspectable by
+  the privacy test). Impact: FR-001, FR-004.
 - Q: Is the watching position saved? → A: no. Watching is presentation over a fresh copy; a save made while watching
   records the play the player left, and a restore always opens play mode. Rejected: saving the position (a second mode
   to validate on restore for no player value). Impact: FR-001, FR-007; Edge Cases.
@@ -247,6 +247,8 @@ save stays within the size limit, and no value is a time, an identifier or free 
 - Hint level 3 shown, the app ended and the game restored: the play is still aided, so its solve is not unaided.
 - A saved blocked status with every move spent: refused as a status mismatch (a commit there fails `noMovesLeft`).
 - A ratio index at the end of its allowed list: valid (ratios do not wrap); one past the end is an invalid play.
+- `hint.next` on an ended play or with the ladder at level 3: accepted; the ladder stays capped at 3 and the aided
+  flag, once set, stays set until another level is opened (a restart keeps it).
 
 ## Requirements *(mandatory)*
 

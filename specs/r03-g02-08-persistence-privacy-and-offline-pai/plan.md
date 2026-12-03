@@ -83,7 +83,9 @@ ADR is needed (constitution XIII: an ADR is for changing a shared piece's behavi
 Restore: store → `MigrationChain` (1 → 2: `RippleClockworkSave.migrateOneToTwo`) →
 `RippleClockworkExperienceCore.restore(payload:seed:)` → `RippleClockworkSave.decodeReconciling` (StrictJSON reads,
 `ClockProgress.decode`, `RippleClockworkPlay(level:restoring:)`, `KeptSolutions.reconcile`) → core with an empty
-trace, ladder level 0, the saved aided flag, play mode.
+trace, ladder level 0, the saved aided flag, play mode. The core keeps `aided` as its own Bool (the saved flag
+or-ed with `ladder.aided` after each `hint.next`; cleared only by `level.open`), so no new shared `HintLadder`
+initializer is needed and the shared API is unchanged by the restore (corrected at checklist).
 
 Play: `apply(ExperienceAction)` → control id → whole-number check → watching guard → `RippleClockworkPlay.apply` →
 on success `ActionTrace.record`, ladder reset (turn, set, shift, undo, redo, restart), and on a solving commit
