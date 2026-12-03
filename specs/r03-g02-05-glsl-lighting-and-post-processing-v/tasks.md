@@ -227,3 +227,10 @@
 - [X] T-R03G0205-033 Make `RippleClockworkShaders` read the cap and the sheet colours from `ClockLook` and
   `ClockShading` instead of its own copies, and correct the `ClockPartClass.node` doc (cap 0.37) per data-model
   §ClockShading and the plan's one-owner rule (partial) — Verified 2026-12-03: shaders read ClockLook.partLuminanceCap and ClockShading.sheetLow/High; node doc 0.37; parity unchanged (max 1/255) in look-27-c1 and look-26-c1
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0205-034 Add a lit still test for the sheet-failure edge case: a drawing given no sheet with a caller's
+  reason, and one whose sheet renderer build fails (`failSheetForTesting`), each draws every part lit with
+  `fallbackReason` nil, records `sheetReason`, shows no sheet pixels, leaks nothing and recovers the sheet after
+  `update(snapshot:sheet:)` with a valid sheet, per spec Edge Cases (sheet failure) / FR-R03G0205-011 (partial)
