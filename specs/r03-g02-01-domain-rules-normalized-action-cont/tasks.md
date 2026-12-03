@@ -94,11 +94,11 @@
   `--name core-27` and `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   RippleClockworkCoreTests` (SC-R03G0201-001, 007). — Verified 2026-12-03: fingerprints and trace hashes pinned after two agreeing host runs; core-27 and core-26 exit 0 (45 tests each, pins equal on iOS 27.2 and 26.5)
-- [ ] T-R03G0201-012 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no name filter); change it
-  only if it filters. Run its command locally: `--name ci-local`.
+- [X] T-R03G0201-012 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no name filter); change it
+  only if it filters. Run its command locally: `--name ci-local`. — Verified 2026-12-03: round03-host-tests runs swift test on the whole package (no filter), unchanged; ci-local exit 0 (whole ExperiencesRound03 package on the host)
 - [X] T-R03G0201-013 VisualCore is unchanged, so its API baseline does not change; record the unchanged state
   (`git diff --stat` of `Packages/VisualCore` and `docs/api` since the gate's first commit is empty). — Verified 2026-12-03: visualcore-unchanged exit 0: git diff since 00eb0c630~1 empty for Packages/VisualCore/Sources, Package.swift and docs/api (only X-R03-G01 catalog test fixtures changed); no API baseline change
-- [ ] T-R03G0201-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0201-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: reference-1 and reference-2 exit 0 (seven-step ProjectM reference regression in two chunks, 2026-12-03)
 - [X] T-R03G0201-015 Docs: update `docs/automatedtesting.md` (the new target and its commands) and the README (the
   R03-G02 row). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (RippleClockworkCore commands, brute-force and chord lesson) and README R03-G02 row and path map updated; validate_docs.py passes
 - [ ] T-R03G0201-016 Run the script tests on their own: `--name script-tests`.
