@@ -37,13 +37,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0209-001 Baseline: R03-G02-08 recorded pass at 5549826a0; ExperiencesRound03 at its recorded tests. Do not
-  rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0209-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `RippleClockworkExperienceTests` gains
+- [X] T-R03G0209-001 Baseline: R03-G02-08 recorded pass at 5549826a0; ExperiencesRound03 at its recorded tests. Do not
+  rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: Verified 2026-12-03: R03-G02-08 recorded pass at 5549826a0; no rerun on the unchanged commit; research §0 re-read
+- [X] T-R03G0209-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `RippleClockworkExperienceTests` gains
   `resources: [.copy("Fixtures")]`; Ripple's and Helix's Scene and Experience test targets gain
   `VisualCoreTestSupport` (`.product(name: "VisualCoreTestSupport", package: "VisualCore")`); seed
   `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty sets until generated). Expected: `swift build
-  --build-tests` (`--name host-build`).
+  --build-tests` (`--name host-build`). — Verified 2026-12-03: Verified 2026-12-03: Ripple ExperienceTests gains resources [.copy("Fixtures")]; Ripple and Helix Scene/Experience test targets gain VisualCoreTestSupport; schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G02-09.host-build.json)
 
 ## Phase 2: Foundational (shared lift; blocks every story)
 

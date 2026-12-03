@@ -70,7 +70,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCorePersistence", package: visualCore)],
+                                   .product(name: "VisualCorePersistence", package: visualCore),
+                                   // R03-G02-09: the shared regression support (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "RippleClockwork/SceneTests",
                     // R03-G02-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -104,8 +106,12 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
-                    path: "RippleClockwork/ExperienceTests"),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G02-09: the shared regression support (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "RippleClockwork/ExperienceTests",
+                    // R03-G02-09: the golden manifest and the session transcript (written only on purpose).
+                    resources: [.copy("Fixtures")]),
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
         .target(name: "HarmonicHelixCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
@@ -146,7 +152,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCorePersistence", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   // R03-G02-09: the shared regression support (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "HarmonicHelix/SceneTests",
                     // R03-G01-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -185,7 +193,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                                   // R03-G02-09: the shared regression support (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "HarmonicHelix/ExperienceTests",
                     resources: [.copy("Fixtures")]),
     ]
