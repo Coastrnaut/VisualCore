@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_autocreator.py"
+  ],
+  "command": "python3 scripts/validate_autocreator.py",
+  "elapsed_seconds": 1.816,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:51:30+00:00",
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-07.docs.log",
+  "log_sha256": "4ee050df847d3265839ed00ca4586979a48c298a3f8e83ecea63b9ac352426af",
+  "name": "docs",
+  "started": "2026-12-03T08:51:28+00:00",
+  "timed_out": false
+}

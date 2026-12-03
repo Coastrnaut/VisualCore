@@ -96,6 +96,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   accessibility commands, and they must give equal action lists and move counts. A drag test with four moves caught
   the shared arbiter dropping every `changed` after the first (fixed under ADR-0012). Use at least three moves after
   `began` in any continuous-gesture test.
+- **Hints are proven against the solver on every level** (R03-G01-07). Harmonic Helix's hint test follows the exact
+  hint (one `set` per hint) from the start of all 100 catalog levels and must solve each within its budget, so a hint
+  can never mislead. The progress value has one canonical JSON form, written by hand (not `JSONEncoder`), whose
+  SHA-256 is pinned and equal on the host and both simulators; malformed progresses are fixtures with their expected
+  typed errors. Reduce Flashing is checked by passing the reduced celebration curve, sampled at 60 Hz, through the
+  shared `FlashLimiterModel`: the curve must never need clipping, so the limiter never hides feedback.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
