@@ -21,9 +21,9 @@
 // the same play with status `playing` would be accepted (everything but the status is valid), else `invalidPlay`; a
 // kept list or entry of the wrong shape (keys exactly `actions`, `level`, `moves`; actions decodable) → `damaged`; a
 // kept entry out of order or repeated, for a level not solved in the progress or outside the catalog, with 0 or more
-// than 64 actions or negative moves → `badSolution(id)`; settings not an object with exactly `clues` and `tutorial` →
-// `damaged`, a clue choice other than system, on or off or a tutorial value that is not a JSON boolean →
-// `badSettings`. A save of a newer schema never reaches this decode: the shared migration chain refuses it.
+// than 64 actions, negative moves or a replay that does not solve → `badSolution(id)`; settings not an object with
+// exactly `clues` and `tutorial` → `damaged`, a clue choice other than system, on or off or a tutorial value that
+// is not a JSON boolean → `badSettings`. A save of a newer schema never reaches this decode: the shared migration chain refuses it.
 //
 // Reconciling decode (`decodeReconciling(_:catalog:)`, used by the experience core's restore, FR-R03G0108-006): the
 // same checks, except that a well-formed kept entry that fails a `badSolution` check is dropped and counted instead of
@@ -257,7 +257,11 @@ public struct HelixSave: Sendable, Equatable {
             let ordered: Bool = previous.map { (last: String) -> Bool in last < solution.level } ?? true
             let valid: Bool = isValid(solution, progress: progress, catalog: catalog)
             if strict {
-                guard ordered, valid else { throw .badSolution(solution.level) }
+                // Strict decode replays each kept solution too (data model: badSolution comes from strict decode).
+                let replays: Bool = HelixCatalogCache.level(solution.level, in: catalog).map {
+                    (kept: HarmonicHelixLevel) -> Bool in HelixSolutions.verifies(solution, level: kept)
+                } ?? false
+                guard ordered, valid, replays else { throw .badSolution(solution.level) }
                 accepted.append(solution)
                 previous = solution.level
             } else if valid && !accepted.contains(where: { (other: HelixKeptSolution) -> Bool in

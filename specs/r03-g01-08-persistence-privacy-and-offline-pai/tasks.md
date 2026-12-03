@@ -35,78 +35,78 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0108-003 (lead) `Core/HarmonicHelixPlay.swift`: `public init?(level:restoring:)` per research D2 (level
+- [X] T-R03G0108-003 (lead) `Core/HarmonicHelixPlay.swift`: `public init?(level:restoring:)` per research D2 (level
   fingerprint equal; steps count = dials and each in 0 … steps − 1; 0 ≤ movesSpent ≤ budget; lastTick ≥ 0; status
   `playing`, or exactly the status a commit at lastTick gives on those steps and moves; empty undo and redo). Proven
-  by T-005's restore cases (`--name host-solutions`).
+  by T-005's restore cases (`--name host-solutions`). — Verified 2026-12-03: init?(level:restoring:) refuses counterexamples 1-2, ranges, fingerprint, negative tick; staleTick after restore; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 3: US1 — Come back to the same braid (P1) 🎯 MVP
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0108-004 [P] [US1] (agent C) `SceneTests/HarmonicHelixSaveTests.swift` and
+- [X] T-R03G0108-004 [P] [US1] (agent C) `SceneTests/HarmonicHelixSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level hh-023 with 4 moves and
   dial 2 at step 7; out of moves; blocked; solved; all 100 solved; tutorial off; clues on and off; with kept
   solutions) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`), decode equal,
-  and re-encode byte for byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0108-005 [P] [US1] (agent C) `CoreTests/HarmonicHelixSolutionsTests.swift` (write first): the play
+  and re-encode byte for byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-03: 12 states canonical, round trip byte for byte, save digests pinned after two agreeing host runs; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-005 [P] [US1] (agent C) `CoreTests/HarmonicHelixSolutionsTests.swift` (write first): the play
   restore accepts the 12 play states and refuses counterexamples 1 and 2 (status mismatch, 33 moves on budget 32),
   steps out of range, a wrong level fingerprint and a negative tick; a restored play's next action at a lower tick is
-  refused `staleTick`.
-- [ ] T-R03G0108-006 [P] [US1] (agent B) `Scene/HarmonicHelixSave.swift` per contract and data-model: `schema` 2,
+  refused `staleTick`. — Verified 2026-12-03: HarmonicHelixSolutionsTests 10/10; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-006 [P] [US1] (agent B) `Scene/HarmonicHelixSave.swift` per contract and data-model: `schema` 2,
   `maxBytes` 65_536 (checked on raw bytes before parsing), canonical JSON with sorted keys, decode with
   `HelixSaveRefusal` (`damaged`, `tooLarge`, `unknownLevel`, `lockedLevel`, `invalidPlay`, `statusMismatch`,
-  `badSettings`; code `r03-g01.save.<name>`).
-- [ ] T-R03G0108-007 [P] [US1] (agent C) `SceneTests/HarmonicHelixExperienceCoreTests.swift` (write first):
+  `badSettings`; code `r03-g01.save.<name>`). — Verified 2026-12-03: HelixSave schema 2, maxBytes on raw bytes, typed refusals r03-g01.save.<name>; strict decode replays kept solutions (lead fix); host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-007 [P] [US1] (agent C) `SceneTests/HarmonicHelixExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` passes all checks on seeds 1 … 3; snapshot → restore → same digest for the 12 states;
   restore twice → same digest; reset equals a fresh prepare; undo right after a restore is refused and changes
   nothing; changing `settings.tutorial` or `settings.clues` leaves the digest unchanged (FR-004); `level.open` of a
-  locked level gives `r03-g01.locked` and a value of 2.5 gives `r03-g01.not-whole`, digest unchanged (FR-008).
-- [ ] T-R03G0108-008 [US1] (agent B) `Scene/HarmonicHelixExperienceCore.swift` per contract and research D6, D7: the
+  locked level gives `r03-g01.locked` and a value of 2.5 gives `r03-g01.not-whole`, digest unchanged (FR-008). — Verified 2026-12-03: conformance seeds 1-3, 12 snapshot round trips, reset, undo after restore, settings-free digest, locked and not-whole; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-008 [US1] (agent B) `Scene/HarmonicHelixExperienceCore.swift` per contract and research D6, D7: the
   12 controls, digest domain `r03-g01.harmonic-helix.v2` (level id, play fingerprint, progress digest, kept
   solutions), snapshot = `HelixSave.encoded()`, restore = decode + `HarmonicHelixPlay(level:restoring:)` +
-  reconciliation, outcome `level-solved` / `level-failed`, settings through `HelixGuideSettings`.
+  reconciliation, outcome `level-solved` / `level-failed`, settings through `HelixGuideSettings`. — Verified 2026-12-03: HarmonicHelixExperienceCore: 12 controls, digest v2, lenient restore with reconcile, outcomes; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0108-009 [P] [US2] (agent C, in `SceneTests/HarmonicHelixSaveTests.swift`): the 6 R03-G01-07 progress
+- [X] T-R03G0108-009 [P] [US2] (agent C, in `SceneTests/HarmonicHelixSaveTests.swift`): the 6 R03-G01-07 progress
   fixtures migrate through `migrations` to schema 2 with every solved, unaided, card and tutorial fact kept, the level
   = `last` or hh-001 at its start, default settings, no kept solutions; a schema 3 save is refused as newer; ≥ 10
-  malformed saves (one per refusal, plus 65,537 bytes, extra key, missing key, locked level) give their refusals.
-- [ ] T-R03G0108-010 [US2] (agent B, in `Scene/HarmonicHelixSave.swift`) `migrateOneToTwo` per research D4.
+  malformed saves (one per refusal, plus 65,537 bytes, extra key, missing key, locked level) give their refusals. — Verified 2026-12-03: 6 schema-1 fixtures migrate, schema 3 newer, 16 malformed bodies plus 65,536/65,537 bytes; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-010 [US2] (agent B, in `Scene/HarmonicHelixSave.swift`) `migrateOneToTwo` per research D4. — Verified 2026-12-03: migrateOneToTwo per D4; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0108-011 [US4] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0108-011 [US4] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, `dial.set`, `play.commit`); all solved, 100 kept, reconcile drops 0, the
   final save ≤ 65,536 bytes and round-trips; measure save plus restore of that save and print
-  `PROBE offline-completion 100/100 bytes=<n> ms=<m>` (SC-006: under 1 s on the host, printed, never asserted).
+  `PROBE offline-completion 100/100 bytes=<n> ms=<m>` (SC-006: under 1 s on the host, printed, never asserted). — Verified 2026-12-03: PROBE offline-completion 100/100 bytes=17574 ms=627.6 (host, not asserted); host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0108-012 [P] [US5] (agent D) `CoreTests/HarmonicHelixPrivacyAuditTests.swift` (write first): every
+- [X] T-R03G0108-012 [P] [US5] (agent D) `CoreTests/HarmonicHelixPrivacyAuditTests.swift` (write first): every
   `.swift` file under `Core`, `Scene`, `Experience` (located from `#filePath`) has 0 findings; a seeded string with
-  `import StoreKit` and `URLSession` gives 2; comments are ignored; the 12 saves' keys are exactly the save form's.
-- [ ] T-R03G0108-013 [P] [US5] (agent A) `Core/HarmonicHelixPrivacyAudit.swift` per clarification 5 and research D8.
+  `import StoreKit` and `URLSession` gives 2; comments are ignored; the 12 saves' keys are exactly the save form's. — Verified 2026-12-03: PROBE privacy-audit files=31 findings=0; seeded 2; comments 0 (token cases put in string literals, lead fix); host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-013 [P] [US5] (agent A) `Core/HarmonicHelixPrivacyAudit.swift` per clarification 5 and research D8. — Verified 2026-12-03: HelixPrivacyAudit per clarification 5, own tokens built from pieces; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0108-014 [P] [US3] (agent C, in `CoreTests/HarmonicHelixSolutionsTests.swift`): the recorder's trace
+- [X] T-R03G0108-014 [P] [US3] (agent C, in `CoreTests/HarmonicHelixSolutionsTests.swift`): the recorder's trace
   (undo, redo, restart, blocked commit cases) replays to a solve; level 5 solved in 6 then 4 keeps 4, a later 5 keeps
   4, a later 4 keeps the first 4 (a tie keeps the old, FR-005); counterexample 3 (level 6's witness kept for
-  level 5) is dropped with count 1; > 64 actions dropped.
-- [ ] T-R03G0108-015 [P] [US3] (agent A) `Core/HarmonicHelixSolutions.swift` per contract and research D5.
-- [ ] T-R03G0108-016 [US3] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): watching hh-001,
+  level 5) is dropped with count 1; > 64 actions dropped. — Verified 2026-12-03: recorder traces, keep rule 6 then 4, later 5, tie keeps old; counterexample 3 dropped count 1; >64 dropped; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-015 [P] [US3] (agent A) `Core/HarmonicHelixSolutions.swift` per contract and research D5. — Verified 2026-12-03: HelixSolutions per contract and D5 (restart kept in the trace for faithful undo); host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
+- [X] T-R03G0108-016 [US3] (agent C, in `SceneTests/HarmonicHelixExperienceCoreTests.swift`): watching hh-001,
   hh-041, hh-061: "Step p of n" each step, ends solved, `r03-g01.watch-end` past the end, `r03-g01.watching` for a
-  play action, `r03-g01.no-solution` without one; stop restores the digest exactly.
+  play action, `r03-g01.no-solution` without one; stop restores the digest exactly. — Verified 2026-12-03: watching hh-001, hh-041, hh-061 step p of n, watch-end, watching, no-solution, stop restores digest; host-solutions exit=0 (.autonomy/migration/checks/R03-G01-08.host-solutions.json)
 
 ## Phase 8: Simulator evidence and stills
 
