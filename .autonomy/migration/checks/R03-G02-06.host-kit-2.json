@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SteppedControlsTests|SphereFramingTests|SceneGestureDefaultsTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SteppedControlsTests|SphereFramingTests|SceneGestureDefaultsTests'",
+  "elapsed_seconds": 5.39,
+  "exit_code": 0,
+  "finished": "2026-12-03T16:06:57+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.host-kit-2.log",
+  "log_sha256": "8825f73a5b8ea4950db6b6e1e8ebefd9d661206e457e2c080f9bbb8e43b14f2b",
+  "name": "host-kit-2",
+  "started": "2026-12-03T16:06:52+00:00",
+  "timed_out": false
+}

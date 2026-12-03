@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreUITests/SceneInputBridgeTests",
+    "VisualCoreUITests/SceneTextSizeTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreUITests/SceneInputBridgeTests VisualCoreUITests/SceneTextSizeTests",
+  "elapsed_seconds": 10.782,
+  "exit_code": 65,
+  "finished": "2026-12-03T16:07:59+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.bridge-27b.log",
+  "log_sha256": "d99d47733bf3b94e343679eb140b789a3667c9292bcb99c729d43b2812ec8949",
+  "name": "bridge-27b",
+  "started": "2026-12-03T16:07:48+00:00",
+  "timed_out": false
+}

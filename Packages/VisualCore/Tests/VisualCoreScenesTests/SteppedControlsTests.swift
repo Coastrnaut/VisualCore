@@ -294,3 +294,28 @@ import VisualCoreMath
         #expect(SceneAnnouncements.outOfMoves == "Out of moves \u{2014} undo or restart to keep playing")
     }
 }
+
+@Suite("Shared scene gesture defaults and curve picks")
+struct SceneGestureDefaultsTests {
+    @Test func defaultsHoldTheFourDeclarationsAndTheirCameraKinds() {
+        let ids: [String] = GestureDeclaration.sceneDefaults.map(\.id)
+        #expect(ids == ["pinch", "double", "tap", "drag"])
+        #expect(GestureDeclaration.sceneDefaults.map(\.priority) == [4, 3, 2, 1])
+        #expect(CameraGestureMap.kind(ofDeclaration: "drag") == .drag)
+        #expect(CameraGestureMap.kind(ofDeclaration: "pinch") == .pinch)
+        #expect(CameraGestureMap.kind(ofDeclaration: "double") == .doubleTap)
+        #expect(CameraGestureMap.kind(ofDeclaration: "tap") == nil)
+        #expect(CameraGestureMap.standard == (try? CameraGestureMap()))
+    }
+
+    @Test func curveShapeRefusesBadInputAndBuildsATube() {
+        let ring: [Vec3] = (0 ..< 16).map { index in
+            let angle: Double = Double(index) * Double.pi / 8
+            return Vec3(cos(angle), sin(angle), 0)
+        }
+        #expect(PickShape.curve(ring, closed: true, radius: 0.05) != nil)
+        #expect(PickShape.curve(ring, closed: true, radius: 0) == nil)
+        #expect(PickShape.curve(ring, closed: true, radius: .nan) == nil)
+        #expect(PickShape.curve([Vec3(.nan, 0, 0), Vec3(1, 0, 0)], closed: false, radius: 0.1) == nil)
+    }
+}

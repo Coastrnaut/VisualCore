@@ -271,3 +271,55 @@ extension SceneElement {
                             frame: grownFrame, isHidden: false)
     }
 }
+
+extension GestureDeclaration {
+    /// The four declarations every orbiting dial scene uses (R03-G02-06 research D1, lifted from Harmonic Helix and
+    /// Ripple Clockwork): pinch (priority 4, two pointers), double tap (3, one), tap (2, one) and drag (1, one), with
+    /// the ids "pinch", "double", "tap" and "drag" that `CameraGestureMap.kind(ofDeclaration:)` reads.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    public static let sceneDefaults: [GestureDeclaration] = [
+        GestureDeclaration(id: "pinch", kind: .pinch, priority: 4, pointers: 2),
+        GestureDeclaration(id: "double", kind: .doubleTap, priority: 3, pointers: 1),
+        GestureDeclaration(id: "tap", kind: .tap, priority: 2, pointers: 1),
+        GestureDeclaration(id: "drag", kind: .drag, priority: 1, pointers: 1),
+    ]
+}
+
+extension CameraGestureMap {
+    /// The map with its default parameters (R03-G02-06 research D1); the force-try cannot trap because the
+    /// defaults are finite and positive.
+    ///
+    /// Range: fixed. Cost: O(1). Deterministic.
+    public static let standard: CameraGestureMap = try! CameraGestureMap()
+
+    /// The camera gesture of a `GestureDeclaration.sceneDefaults` id: "drag", "pinch" and "double" map to their
+    /// gestures; any other id, the tap included, gives nil.
+    ///
+    /// Range: any string. Cost: O(1). Deterministic.
+    public static func kind(ofDeclaration id: String) -> CameraGesture? {
+        switch id {
+        case "drag": .drag
+        case "pinch": .pinch
+        case "double": .doubleTap
+        default: nil
+        }
+    }
+}
+
+extension PickShape {
+    /// A tube pick shape of `radius` along `points` (closed or open), or nil when a point is not finite, the points
+    /// merge to too few samples or the radius is not finite and positive (R03-G02-06 research D1, lifted from
+    /// Harmonic Helix and Ripple Clockwork picking).
+    ///
+    /// Range: any input. Cost: O(points). Deterministic.
+    public static func curve(_ points: [Vec3], closed: Bool, radius: Double) -> PickShape? {
+        guard radius.isFinite, radius > 0, points.allSatisfy(\.isFinite) else { return nil }
+        do throws(MeshError) {
+            let samples: CurveSamples = try CurveSamples(positions: points, closed: closed)
+            return .tube(samples, radius: radius)
+        } catch {
+            return nil
+        }
+    }
+}

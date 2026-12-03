@@ -2704,6 +2704,7 @@ VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, 
 VisualCoreScenes | func | public static func command(in table: [SceneKeyBinding<Command>], input: String,
 VisualCoreScenes | func | public static func coverage(point: Vec3, a: Vec3, b: Vec3, width: Double) -> Double
 VisualCoreScenes | func | public static func cube() -> Mesh
+VisualCoreScenes | func | public static func curve(_ points: [Vec3], closed: Bool, radius: Double) -> PickShape?
 VisualCoreScenes | func | public static func decode(_ data: Data) throws(ConvexSolidError) -> ConvexSolidDocument
 VisualCoreScenes | func | public static func decode(_ data: Data) throws(PlantError) -> PlantGrammar
 VisualCoreScenes | func | public static func decode(_ data: Data) throws(SDFError) -> SDFDocument
@@ -2723,6 +2724,7 @@ VisualCoreScenes | func | public static func grow(_ grammar: PlantGrammar) throw
 VisualCoreScenes | func | public static func hull(_ points: [Vec2]) -> [Vec2]
 VisualCoreScenes | func | public static func interpret(_ word: String, grammar: PlantGrammar) throws(PlantError) -> PlantSkeleton
 VisualCoreScenes | func | public static func intersection(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func kind(ofDeclaration id: String) -> CameraGesture?
 VisualCoreScenes | func | public static func march(_ shape: SDFShape, ray: Ray3, options: SDFMarchOptions = .standard) -> SDFMarchResult
 VisualCoreScenes | func | public static func masks(of field: HeightField) -> FieldGrid
 VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Mat4
@@ -3098,11 +3100,13 @@ VisualCoreScenes | let | public static let problemLimit
 VisualCoreScenes | let | public static let rightArrow: String
 VisualCoreScenes | let | public static let ringRange
 VisualCoreScenes | let | public static let round3: [FamilyBudget]
+VisualCoreScenes | let | public static let sceneDefaults: [GestureDeclaration]
 VisualCoreScenes | let | public static let schema
 VisualCoreScenes | let | public static let segmentRange
 VisualCoreScenes | let | public static let shift: SceneKeyModifiers
 VisualCoreScenes | let | public static let solved: String
 VisualCoreScenes | let | public static let square
+VisualCoreScenes | let | public static let standard: CameraGestureMap
 VisualCoreScenes | let | public static let standard: SDFMarchOptions
 VisualCoreScenes | let | public static let story
 VisualCoreScenes | let | public static let subdivisionRange
@@ -4460,9 +4464,12 @@ VisualCoreUI | class | public final class SystemHapticSink: HapticSink
 VisualCoreUI | enum | public enum AccessibleColors
 VisualCoreUI | enum | public enum ParameterPanelModel
 VisualCoreUI | enum | public enum SceneAccessibility
+VisualCoreUI | enum | public enum SceneKeyCommands
+VisualCoreUI | enum | public enum SceneTextSize
 VisualCoreUI | enum | public enum UIInfo
 VisualCoreUI | func | public func announce(_ text: String)
 VisualCoreUI | func | public func contentSwipeBackDisabled(_ disabled: Bool = true) -> some View
+VisualCoreUI | func | public func existingID(for touch: ObjectIdentifier) -> Int?
 VisualCoreUI | func | public func makeUIView(context: Context) -> UIView
 VisualCoreUI | func | public func play(_ kind: HapticKind)
 VisualCoreUI | func | public func prepare()
@@ -4470,15 +4477,27 @@ VisualCoreUI | func | public func refresh()
 VisualCoreUI | func | public func reset()
 VisualCoreUI | func | public func text(for entry: Entry) -> String
 VisualCoreUI | func | public func updateUIView(_ uiView: UIView, context: Context)
+VisualCoreUI | func | public mutating func id(for touch: ObjectIdentifier) -> Int
+VisualCoreUI | func | public mutating func release(_ touch: ObjectIdentifier)
+VisualCoreUI | func | public mutating func removeAll()
 VisualCoreUI | func | public static func adjust(_ editor: inout ParameterEditor, _ name: String, up: Bool)
 VisualCoreUI | func | public static func background(for scheme: ColorScheme) -> SIMD3<Double>
+VisualCoreUI | func | public static func command<C>(of key: UIKeyCommand, in table: [SceneKeyBinding<C>]) -> C?
 VisualCoreUI | func | public static func containerActions(showsResetView: Bool,
 VisualCoreUI | func | public static func contrastRatio(_ a: UIColor, _ b: UIColor) -> Double
 VisualCoreUI | func | public static func elements(for model: [SceneElement], in container: Any, showsResetView: Bool,
 VisualCoreUI | func | public static func explanation(system: SystemAccessibility) -> String
+VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat) -> CGRect
+VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat, within bounds: CGSize) -> CGRect
+VisualCoreUI | func | public static func index(of key: UIKeyCommand) -> Int?
+VisualCoreUI | func | public static func make<C>(table: [SceneKeyBinding<C>], action: Selector,
+VisualCoreUI | func | public static func minimumTarget(for category: UIContentSizeCategory) -> Double
+VisualCoreUI | func | public static func modifierFlags(_ modifiers: SceneKeyModifiers) -> UIKeyModifierFlags
 VisualCoreUI | func | public static func outlineWidth(side: CGFloat) -> CGFloat
 VisualCoreUI | func | public static func rows(_ editor: ParameterEditor) -> [ParameterRow]
+VisualCoreUI | func | public static func smallestFreeID(_ used: Set<Int>) -> Int
 VisualCoreUI | func | public static func spokenLabel(for state: CodedState) -> String
+VisualCoreUI | func | public static func step(_ category: UIContentSizeCategory) -> Int
 VisualCoreUI | func | public static func systemValues() -> SystemAccessibility
 VisualCoreUI | init | public init()
 VisualCoreUI | init | public init(editor: Binding<ParameterEditor>)
@@ -4521,8 +4540,11 @@ VisualCoreUI | struct | public struct LicenseInventory: Sendable, Equatable
 VisualCoreUI | struct | public struct ParameterPanel: View
 VisualCoreUI | struct | public struct ParameterRow: Sendable, Equatable, Identifiable
 VisualCoreUI | struct | public struct RenderSurface: UIViewRepresentable
+VisualCoreUI | struct | public struct ScenePointerIDs
 VisualCoreUI | var | public private(set) var announced: [String]
 VisualCoreUI | var | public private(set) var current: SystemAccessibility
 VisualCoreUI | var | public private(set) var played: [HapticKind]
 VisualCoreUI | var | public var body: some View
+VisualCoreUI | var | public var count: Int
+VisualCoreUI | var | public var isEmpty: Bool
 VisualCoreUI | var | public var palette: Palette?

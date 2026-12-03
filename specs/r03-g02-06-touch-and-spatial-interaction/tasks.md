@@ -64,7 +64,7 @@
 - [X] T-R03G0206-004 (agent A) `SteppedControls.swift` and `SphereFraming.swift` per contract and data-model.md.
   Expected: T-003 passes (`--name host-kit`), `check_documented_api.py --sources Packages/VisualCore/Sources` passes,
   and the API baseline is updated by the lead (`check_public_api.py --update`, then a clean check). — Verified 2026-12-03: host-kit exit 0; check_public_api PASS (4527 declarations, baseline updated); check_documented_api PASS
-- [ ] T-R03G0206-005 [P] (agent B) `SceneInputBridgeTests.swift` (iOS) then `SceneInputBridge.swift`:
+- [X] T-R03G0206-005 [P] (agent B) `SceneInputBridgeTests.swift` (iOS) then `SceneInputBridge.swift`:
   - `ScenePointerIDs`: ids 1, 2 for two touches; ending 1 then a new touch gets 1; stable for a touch's life;
   - `SceneKeyCommands.make`: one `UIKeyCommand` per row with the row's input and `UIKeyModifierFlags`, and
     `index(of:)` returns the row; arrows not mirrored (`wantsPriorityOverSystemBehavior` and
@@ -72,7 +72,7 @@
   - `SceneAccessibility.grownFrame`: a 10 × 10 frame grows to 44 × 44 about its centre; a larger frame is unchanged.
 
   Expected: `--name bridge-27` and `--name bridge-26` (VisualCoreRendering, `VisualCoreUITests/SceneInputBridgeTests`)
-  exit 0.
+  exit 0. — Verified 2026-12-03: bridge-27c and bridge-26 exit 0 (13 XCTest cases each: SceneInputBridgeTests + SceneTextSizeTests); bridge-27b exit 65 on two wrong test expectations (centre 205 − 22 = 183), fixed; API baseline 4549 lines
 - [X] T-R03G0206-006 (lead) `Scene/ClockSceneFraming.swift`: `orbitLimits(_:)` and `camera(_:orbit:)` forwarding to
   `SphereFraming` with the bounds sphere; `camera(_:)` stays byte-equal. Expected: RippleClockworkSceneTests and the
   R03-G02-05 look digest `9322dbc8…c65e` unchanged (`--name host-framing`). — Verified 2026-12-03: host-framing-r3 exit 0 (37 tests; PROBE look-digest 9322dbc8… unchanged; authored camera forwarded to SphereFraming)
