@@ -218,6 +218,11 @@ the rejection counts.
   as `noContrast` if it ever occurs.
 - **An authored level that fails any check:** compilation is refused; authored levels are never skipped.
 - **Seed 0 or the largest seed:** valid; seeds are full 64-bit values.
+- **An authored level outside its band's move range:** allowed; authored levels are checked against moves 1 … 50 and
+  their budget is their minimal moves plus their own slack.
+- **Other rejection reasons** counted for generated candidates: `noCandidate` (the generator found no fitting draw),
+  `invalidLevel` (the level refuses a derived value), `targetFails` (the hidden target does not solve after
+  construction), `outOfBand` (minimal moves outside the band's range), `unverified` (the witness does not replay).
 
 ## Requirements *(mandatory)*
 
@@ -242,6 +247,9 @@ the rejection counts.
   start).
 - **FR-R03G0103-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
   tag and a note of at most 80 characters. No level MAY use a feature before the level that introduces it.
+  A level uses: `ringOrder` when a spiral has 2 or more rings; `twoDials` when a spiral has 2 dials; `volume` when
+  it has a volume; `twoSpirals` with 2 or more spirals; `threeSpirals` with 3; `spin` when spin > 0. `oneDial` is
+  used by every level.
 - **FR-R03G0103-009**: Each band MUST bound its attempts (at most 10,000 per level). A band that cannot be filled MUST
   fail with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G0103-010**: The catalog MUST have a digest: the SHA-256 hex of `"<catalog id>\n"` then one line per level,
