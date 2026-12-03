@@ -57,8 +57,10 @@ in a data-only feature; they belong to R03-G02-04 and R03-G02-05.
   - An internal, additive helper beside the solver, `RippleClockworkSolver.solveDetailed(_:start:budget:)`, returns
     `solve`'s result plus the number of solving settings whose cost equals the minimal cost, from the same search;
     `solve` itself is unchanged.
-  - Each level is also certified with `PuzzleValidator.certify` against `RippleClockworkPuzzle` (`.unique` within its
-    moves); every band keeps a level's setting count at or below 2,048, so this applies to all 100 levels.
+  - `PuzzleValidator.certify` against `RippleClockworkPuzzle` (`.unique` within its moves) and an independent brute
+    force with the public judge confirm it on every level with at most 256 settings that the short-test rule allows:
+    all of band 1 and the first 4 levels of band 2 (plan measurement 2026-12-03: one judge with volumes costs about
+    27 ms in a debug build, so a 2,048-setting brute force would take about 55 s per level).
   - **Rejected:** a single solving setting overall (node radii make neighbouring steps solve, so almost every
     candidate would be refused); `LevelPipeline.generate` as the driver (one fixed rules value cannot describe levels
     with different gears). Seeds come from `LevelManifest.levelSeed`.
@@ -299,9 +301,9 @@ Impossible states, each refused or never produced:
 
 - **SC-R03G0203-001**: The catalog holds 100 levels, 20 per band, and 100% of witnesses verify within their level's
   budget.
-- **SC-R03G0203-002**: 100% of levels have exactly one minimal answer, confirmed by the solver's minimal count, by
-  `PuzzleValidator.certify` on every level, and by an independent brute force with the public judge on the levels of
-  bands 1 and 2 (at most 256 settings each, within the short-test rule).
+- **SC-R03G0203-002**: 100% of levels have exactly one minimal answer by the solver's minimal count, re-run on all
+  100 levels; `PuzzleValidator.certify` and an independent brute force with the public judge agree on the 24 levels of
+  clarification 2 (all of band 1 and the first 4 of band 2).
 - **SC-R03G0203-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels.
 - **SC-R03G0203-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
