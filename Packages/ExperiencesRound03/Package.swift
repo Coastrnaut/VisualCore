@@ -35,7 +35,9 @@ let package = Package(
                     dependencies: ["HarmonicHelixCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "HarmonicHelix/CoreTests"),
+                    path: "HarmonicHelix/CoreTests",
+                    // R03-G01-07: the progress fixtures (research D11).
+                    resources: [.copy("Fixtures")]),
         // R03-G01-04: world-space meshes of a level at a dial setting, spin tick and tier (pure, host-testable).
         // R03-G01-05: the look table, the CPU shading twin and the quality governor (pure).
         .target(name: "HarmonicHelixScene",
@@ -43,14 +45,19 @@ let package = Package(
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
-                               .product(name: "VisualCoreEffectsGraph", package: visualCore)],
+                               .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                               // R03-G01-07: the shared clue shapes and the accessibility choice.
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "HarmonicHelix/Scene"),
         .testTarget(name: "HarmonicHelixSceneTests",
                     dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
-                                   .product(name: "VisualCoreEffectsGraph", package: visualCore)],
+                                   .product(name: "VisualCoreEffectsGraph", package: visualCore),
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "HarmonicHelix/SceneTests",
                     // R03-G01-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),

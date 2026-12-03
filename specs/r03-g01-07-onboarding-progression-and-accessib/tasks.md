@@ -33,16 +33,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0107-001 Baseline:
+- [X] T-R03G0107-001 Baseline:
   - VisualCore and VisualCoreRendering must be unchanged since the R03-G01-06 record (git diff empty).
   - ExperiencesRound03 must be at R03-G01-06's recorded tests (converge-27-r2, converge-26-r2, ci-local exit 0).
-  - Do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0107-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  - Do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: R03-G01-06 record dfba1469f; VisualCore, VisualCoreRendering, ExperiencesRound03 diff empty; converge-27-r2, converge-26-r2, ci-local exit 0
+- [X] T-R03G0107-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `.product(name: "VisualCoreParameters", package: visualCore)` and
     `.product(name: "VisualCoreExperience", package: visualCore)` to `HarmonicHelixScene` and its test target;
   - add `resources: [.copy("Fixtures")]` to `HarmonicHelixCoreTests`.
 
-  Expected: `swift build --build-tests` succeeds on the host (`--name host-build`).
+  Expected: `swift build --build-tests` succeeds on the host (`--name host-build`). — Verified 2026-12-03: host-build exit 0 (Scene + VisualCoreParameters, VisualCoreExperience; CoreTests Fixtures resource)
 
 ## Phase 2: Foundational
 
