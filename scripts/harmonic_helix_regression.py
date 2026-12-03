@@ -11,15 +11,17 @@ summary line per part (the package part: R03-G01-10, T-R03G0110-017).
 Parts, in run order:
 
 - host: `swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelix`.
-- sim27 / sim26: `scripts/xcodebuild_package.py --action test` on `sim-27.2` / `sim-26.5`, in two runs. The first runs
+- sim27 / sim26: `scripts/xcodebuild_package.py --action test` on `sim-27.2` / `sim-26.5`, in three runs. The first runs
   HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests alone with `TEST_RUNNER_VC_WRITE_STILLS` naming
   `docs/apps/harmonic-helix/stills-golden/ios27` (`ios26`), so the golden stills, and only they, land there (the
   other still suites read the same variable and would write their stills into that folder too). The second runs
   HarmonicHelixCoreTests, HarmonicHelixSceneTests and every other HarmonicHelixExperienceTests suite except the memory
-  suite (the package runner has no skip option, so the suites are listed). The part passes only when both runs pass.
-- memory: HarmonicHelixExperienceTests/HarmonicHelixMemoryTests and the presenter's cycle test alone on `sim-27.2` with
-  `TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1` (the footprint bound applies only in a process of its own);
-  xcodebuild passes TEST_RUNNER_-prefixed variables to the test process without the prefix.
+  and presenter suites (the package runner has no skip option, so the suites are listed). The third runs
+  HarmonicHelixPresenterTests and HarmonicHelixFaultTests (R03-G01-10) in a process of their own. The part passes only
+  when all three runs pass.
+- memory: HarmonicHelixExperienceTests/HarmonicHelixMemoryTests and HarmonicHelixPresenterMemoryTests alone on
+  `sim-27.2` with `TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1` (the footprint bound applies only in a process of
+  its own); xcodebuild passes TEST_RUNNER_-prefixed variables to the test process without the prefix.
 - stills: `scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden` (every channel within 2/255);
   NOT RUN when `ios27` or `ios26` is missing there.
 - package: `scripts/check_package_manifest.py --experience r03-g01.harmonic-helix` (sha256 of every tracked file
@@ -70,13 +72,16 @@ SUITE_TESTS = (
     "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
     "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
     "HarmonicHelixExperienceTests/HarmonicHelixStillTests",
-    # R03-G01-10: the presenter of the one app and the simulator side of the fault cases.
+)
+# R03-G01-10: the presenter of the one app and the simulator side of the fault cases, in a process of their own (their
+# async tests suspend on the main actor, and a still suite run in between lost its GL readback).
+PRESENTER_TESTS = (
     "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests",
     "HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
 )
 MEMORY_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
                 # R03-G01-10 SC-003: the presenter's 12 open/close cycles, bounded only in the isolated process.
-                "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests/twelveOpenCloseCyclesStayWithinTwoMiB()")
+                "HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests")
 MEMORY_ISOLATION = "TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1"
 TIMED_OUT = 124
 
@@ -103,7 +108,8 @@ def commands(root: Path = ROOT) -> list[tuple[str, list[list[str]]]]:
     for part, (destination, folder) in RUNTIMES.items():
         stills = f"TEST_RUNNER_VC_WRITE_STILLS={root / STILLS / folder}"
         parts.append((part, [package_test(destination, GOLDEN_TESTS, [stills]),
-                             package_test(destination, SUITE_TESTS)]))
+                             package_test(destination, SUITE_TESTS),
+                             package_test(destination, PRESENTER_TESTS)]))
     parts.append(("memory", [package_test(MEMORY_DESTINATION, MEMORY_TESTS, [MEMORY_ISOLATION])]))
     parts.append(("stills", [["python3", "scripts/compare_stills.py", "--dir", STILLS]]))
     parts.append(("package", [["python3", "scripts/check_package_manifest.py", "--experience",

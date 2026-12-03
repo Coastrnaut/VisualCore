@@ -5707,9 +5707,9 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
               "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests "
               "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests "
               "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixStillTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixFaultTests")
+              "HarmonicHelixExperienceTests/HarmonicHelixStillTests")
+    PRESENTER = ("HarmonicHelixExperienceTests/HarmonicHelixPresenterTests "
+                 "HarmonicHelixExperienceTests/HarmonicHelixFaultTests")
 
     @classmethod
     def setUpClass(cls):
@@ -5748,13 +5748,15 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
             "# sim27",
             f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
             f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
             "# sim26",
             f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
             f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
             "# memory",
             f"$ env TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
             "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests "
-            "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests/twelveOpenCloseCyclesStayWithinTwoMiB()",
+            "HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests",
             "# stills",
             "$ python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden",
             "# package",
@@ -5786,8 +5788,8 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 8)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None, None])
+        self.assertEqual(len(calls), 10)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
         for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
             self.assertIn(f"harmonic-helix-regression {part}: PASS", out)
         self.assertTrue(out.rstrip().endswith("harmonic-helix-regression: PASS"))
@@ -5798,7 +5800,7 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
             "✘ Test pinnedDigestMatches() failed\n",
             "Test Case '-[HarmonicHelixExperienceTests.HarmonicHelixGoldenFrameTests testFrames]' failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 7, "sim27 stops at its failing golden run; sim26, memory, stills and package "
+        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
                                          "still run")
         self.assertIn("harmonic-helix-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
         self.assertIn("harmonic-helix-regression sim27: FAIL (exit 65; first failing: testFrames)", out)

@@ -338,6 +338,17 @@ import VisualCoreScenes
         #expect(shell.engine.core == nil, "the state was dropped")
         #expect(shell.accessibilitySummary.isEmpty, "no summary without a state")
     }
+}
+
+/// SC-003 in a suite of its own, so the regression command can run it alone in the isolated memory process
+/// (`HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests`; a test id finer than a class is refused).
+@Suite(.serialized) @MainActor struct HarmonicHelixPresenterMemoryTests {
+    /// The open-close cycles of SC-003.
+    static let cycles: Int = HarmonicHelixPresenterTests.cycles
+    /// The footprint growth bound of SC-003: 2 MiB.
+    static let memoryBound: Int = HarmonicHelixPresenterTests.memoryBound
+    /// Whether the footprint bound applies (the memory suites run alone).
+    static var isolated: Bool { HarmonicHelixPresenterTests.isolated }
 
     @Test func twelveOpenCloseCyclesStayWithinTwoMiB() async throws {
         var readings: [Int] = []
