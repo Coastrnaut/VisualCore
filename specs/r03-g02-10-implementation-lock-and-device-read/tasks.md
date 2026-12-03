@@ -56,11 +56,11 @@
   `archivedLevel(1)` 14, `faultArchivedLevel(1)` 18, `faultTicks(50)` 450, `analogLevel(6)` 1; for Helix's code,
   prefix and seeds, `acceptanceTitle(1)` and `faultTitle(1)` equal Helix's R03-G01-10 strings byte for byte
   (FR-R03G0210-012). — Verified 2026-12-03: ArchivedScenarioPlanTests 5/5 (swift test --filter ArchivedScenarioPlan), check archived-plan exit=0
-- [ ] T-R03G0210-003 [P] Agent B drafts `ScenarioScriptTests.swift` (first) and `ScenarioScript.swift` per
+- [X] T-R03G0210-003 [P] Agent B drafts `ScenarioScriptTests.swift` (first) and `ScenarioScript.swift` per
   contracts/api.md, with a test-only counter core: `send` runs steps, validates against `Core.controls` (an undeclared
   value is refused with the validator's code), applies, records result and digest (when `recordsDigests`), marks the
   script broken on a contradicted expectation; `idleUnchanged` and `refusedInjection` keep the digest; `spec` is nil
-  when broken; two identical scripts give equal specs (FR-R03G0210-012).
+  when broken; two identical scripts give equal specs (FR-R03G0210-012). — Verified 2026-12-03: ScenarioScriptTests 11/11 (swift test --filter ScenarioScript), check scenario-script exit=0
 - [X] T-R03G0210-004 [P] Agent C drafts `HostedUIViewTests.swift` (first) and `HostedUIView.swift`: `HostedUIView`
   returns the given view from `makeUIView`; `SingleViewHost(identifier:)` is not an accessibility element, carries
   the identifier, pins an installed view to its bounds with flexible width and height, removes and cancels the old
