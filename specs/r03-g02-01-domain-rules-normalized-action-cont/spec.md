@@ -302,6 +302,8 @@ ratios: [ { gear: index, allowed: sorted distinct 1…8 (2…8 entries), start: 
 nodes: [ { order: 0…, centre: (x, y, z) grid units, radius: 1…262,144, tick: 0…511 } ]
        (1…12; orders 0,1,2… without gaps; ticks strictly increasing with order; hold windows disjoint mod 512)
 volumes: [ { a: (x, y, z), b: (x, y, z) grid units, radius: 1…262,144 } ] (0…16)
+(every stored coordinate of a node centre or capsule end within ±1,000,000 grid units, else refused with
+ r3-g02.node or r3-g02.volume; analyze U1)
 budget: 1…50 moves; hold: 5; certifiedImpossible: false (true only in negative fixtures)
 ```
 
@@ -395,7 +397,8 @@ closed epicycle cycle tested between ticks.
   and restart.
 - `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPuzzle.swift`: the `PuzzleRules` conformance.
 - Tests in `Packages/ExperiencesRound03/RippleClockwork/CoreTests/`.
-- `.github/workflows/ci.yml`: the round-three host job covers the new test target (filter or product list).
+- `.github/workflows/ci.yml`: unchanged unless the round-three host job filters by name (it runs the whole package;
+  plan §Summary, analyze I1).
 
 ## Assumptions
 

@@ -2,7 +2,7 @@
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `GridPoint` | `x`, `y`, `z` (Int) | |x|, |y|, |z| ≤ 262,144 for positions; ≤ 1,000,000 for stored points |
+| `GridPoint` | `x`, `y`, `z` (Int) | |x|, |y|, |z| ≤ 262,144 for positions; ≤ 1,000,000 for stored points (refused otherwise) |
 | `ClockGear` | `radius` (1 … 32,768), `lift` (−32,768 … 32,768), `ratio` (1 … 8), `phase` (0 … 65,535) | 1 … 8 gears |
 | `PhaseDial` | `gear`, `steps` (power of two 4 … 1,024), `start` (0 … steps − 1) | at most one per gear; 0 … 8 |
 | `RatioSelector` | `gear`, `allowed` (sorted distinct 1 … 8, 2 … 8 entries), `start` (index) | at most one per gear; 0 … 4 |
