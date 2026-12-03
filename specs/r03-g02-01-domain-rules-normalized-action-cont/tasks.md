@@ -15,8 +15,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0201-001 Baseline: VisualCore is unchanged since its last host-full run (re-verify with `git log` on
-  `Packages/VisualCore` and record it); no baseline rerun on an unchanged commit. research.md §0.
+- [X] T-R03G0201-001 Baseline: VisualCore is unchanged since its last host-full run (re-verify with `git log` on
+  `Packages/VisualCore` and record it); no baseline rerun on an unchanged commit. research.md §0. — Verified 2026-12-03: VisualCore sources unchanged since X-R03-G01.visualcore-host-2 (exit 0, 2026-12-03); later commits touch only catalog test fixtures, covered by X-R03-G01.followthrough-catalog exit 0
 - [ ] T-R03G0201-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `RippleClockworkCore`, the target `RippleClockworkCore` (path `RippleClockwork/Core`, depending on VisualCoreMath
   and VisualCoreSimulation) and the test target `RippleClockworkCoreTests` (path `RippleClockwork/CoreTests`), with an
