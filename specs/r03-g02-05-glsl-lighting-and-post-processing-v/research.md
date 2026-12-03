@@ -1,0 +1,101 @@
+# Research: R03-G02-05 — Ripple Clockwork lighting and post-processing
+
+## §0 Audit of the shared pieces (read from source on 2026-12-03)
+
+| Piece | Signature (actual) | Use |
+|---|---|---|
+| `ShaderMeshRenderer` | `init(mesh:vertex:fragment:registry:vertexName:fragmentName:) throws`; `draw(blend:cullBackFaces:depthTest:uniforms:) throws`; `release()` | One per part. Streams `a_position` (0), `a_normal` (1), `a_uv` (2). |
+| `Mesh` (VisualCoreScenes) | `positions`, `normals`, `uvs: [Vec2]`, `indices` (all `var`) | The ripple sheet carries its normalised height in `uv.x`. |
+| `MeshShapes.surface` | `(columns:rows:closedU:closedV:budget:_ point: (Double, Double) -> Vec3) throws(MeshError) -> Mesh` | Ripple grid; area-weighted normals; uv = (u, v). |
+| `ResourceRegistry.makeRenderTarget` | `(width:height:format: = .rgba8, depth: Bool = false, label:)` | Owned depth target. |
+| `ResourceRegistry.program` | caches by the SHA-256 of the expanded sources | Shared programs: retire, don't release (R03-G01-04/05 pattern). |
+| `SurfaceShading` | `rimEmission(normal:toViewer:power:intensity:) throws`; `thinFilm(cosTheta:thicknessNm:filmIndex:) throws` | CPU twin terms (R03-F05). |
+| `vc/surface.glsl`, `vc/spectral.glsl`, `vc/color.glsl` | `vc_rimEmission`, `vc_thinFilm`, `vc_linearToOklab`, `vc_oklabToLinear`, `vc_srgbEncode` | GPU terms. |
+| `ShaderBundle.visualCoreIncludes` | every file in `GLSL/vc/` of VisualCoreRendering's resources | A new `vc/lighting.glsl` is found without registration. |
+| `PerceptualColor` (VisualCoreParameters) | `oklab(fromLinear:)`, `linear(fromOklab:)` | CPU twin of the ripple spectrum. |
+| `EffectScene` (VisualCoreEffects) | `init(content:graph:)`; `reduceFlashing`; `bypassEffects`; `lastError`; 8-bit scene target | Wraps the lit drawing. |
+| emissive pass | threshold 0…16, knee 0…1, intensity 0…4, radius 1…16, quality 0/1, exposure −4…4, tonemap 0…2 | The glow; prefilter on luminance with a soft knee. |
+| `QualityGovernor` (VisualCoreDiagnostics) | `init(levelCount:pin:)`, `decide(conditions:now:)` — thermal state and Low Power Mode only | Unchanged; frame-time stepping is a separate shared type (D5). |
+| `HelixQualityGovernor`, `HelixShading` (R03-G01-05) | game-private governor and base lighting | The private copies the owner ruling forbids repeating; Helix keeps them (completed work stays). |
+
+Verdict: every shared piece exists except a frame-time governor and the base lighting function, which this feature
+adds to VisualCore (D5, D6). So the public API baseline, `check_documented_api.py` and the two-chunk reference
+regression are required.
+
+## Decisions
+
+### D1 — Glow from luminance on the 8-bit target
+
+- **Decision:** parts write sRGB-encoded colour ≤ 1 per channel; threshold 0.55, knee 0.5 (soft start 0.275).
+  Particle peak ≥ 0.9, path ≥ 0.7, node 0.6 … 0.7 (clarification 4); gear rings, volumes and the ripple sheet are
+  capped at luminance 0.25.
+- **Rationale:** the shared 8-bit scene target stays unchanged; only emitters reach the knee.
+- **Alternatives:** a half-float target (ADR, double memory); a glow-layer pass (second geometry pass).
+
+### D2 — Programs per part class
+
+- **Decision:** six fragment programs via an `RC_CLASS` define: 0 path, 1 particle, 2 node, 3 gear ring, 4 matte
+  (volumes) and 5 ripple sheet, with one shared vertex stage and one shading function. Tier switches are
+  uniforms. Programs compile once per drawing.
+- **Rationale:** per-class parity is exact; a tier change recompiles nothing.
+- **Alternatives:** one program with a class uniform (branchy, harder parity); a define per tier (24 programs).
+
+### D3 — Ripple sheet on the CPU (clarifications 1, 2)
+
+- **Decision:** `ClockRippleSheet.mesh(level:settings:tick:look:frame:)` builds a `MeshShapes.surface` grid of
+  `rippleGrid` cells per side over ±1.3 R around the path's bounds centre, at z₀ = (lowest path z) − 0.25 R −
+  amplitude, with heights from the formula and `uv.x` = (s + 1) ÷ 2, s the normalised height. The drawing rebuilds the
+  sheet's renderer when the tick or setting changes (retiring the old one).
+- **Rationale:** exact heights on the host; the fragment derives colour from `uv.x` with the shared OKLab functions,
+  so the twin uses `PerceptualColor`.
+- **Alternatives:** vertex-shader displacement (float copy of the formula, derivative normals).
+- **Cost:** tier 0, 65 × 65 = 4,225 vertices, 24,576 indices; the formula has at most 8 sines per vertex: about 34 k
+  sines per rebuild.
+
+### D4 — Clamp tone map, exposure 0
+
+- **Decision:** tone map 0, exposure 0 (as R03-G01-05 D4).
+
+### D5 — Shared frame-time governor (owner ruling; clarification 3)
+
+- **Decision:** `FrameTimeGovernor` in VisualCoreDiagnostics: a counter machine over `levelCount` levels (1 … 8) and a
+  budget: down one level after `downAfter` (30) consecutive frames over budget, up after `upAfter` (120) consecutive
+  frames under `fastFraction` (0.7) × budget, `cooldown` (30) frames between changes, non-finite or negative deltas
+  ignored. Errors `FrameTimeGovernorError` (`.level`, `.levelCount`, `.budget`).
+- **Rationale:** the Helix rule, generalised to any level count, reusable by every experience; `QualityGovernor`
+  (thermal) is unchanged and the two compose (the presenter takes the coarser level).
+- **Alternatives:** extending `QualityGovernor` (changes a shipped type); a game copy (owner ruling).
+
+### D6 — Shared base lighting (owner ruling; clarification 3)
+
+- **Decision:** `LitShading` and `LitLight` in VisualCoreShaderSource and `vc_litBase` / `vc_capLuminance` in
+  `GLSL/vc/lighting.glsl`: hemisphere ambient (sky weight 0.5 + 0.5 n.z), Lambert key, Blinn–Phong specular, the
+  1e-20 zero-vector guard, Rec. 709 luminance and the luminance cap. `LitLight` validates its ranges
+  (`LitShadingError`). A shared parity test in VisualCoreRendering compares the GLSL with the twin on a grid (0/255
+  target, 2/255 bound).
+- **Rationale:** exactly the terms Harmonic Helix wrote privately; every later lit game needs them.
+- **Alternatives:** adding them to `vc/surface.glsl` (that file is the emissive-term library of R03-F05; mixing
+  changes its parity test).
+
+### D7 — Silhouette masks and still statistics
+
+- **Decision:** as R03-G01-05 D7: three draws per still (flat masks, lit without glow, lit with glow). Luminance
+  order and hue on the 256 px stills; the glow band measured at 1,290 × 1,290 px (R03-G01-05 amendment 6).
+- **Alternatives:** CPU projection (no class per pixel where parts overlap).
+
+### D8 — Flash safety
+
+- **Decision:** 60 consecutive ticks at tier 0 on a 128 × 128 px view (WCAG 2.x general flash measure, ≤ 3 flashes
+  per 8 × 8 region). The ripple sheet moves every tick, but its luminance ≤ 0.25 bounds any change below the 0.1
+  opposing-change threshold only if crests move smoothly; this is measured, not assumed.
+
+### D9 — Shader includes
+
+- **Decision:** fragments are pre-expanded against `ShaderBundle.visualCoreIncludes` (R03-G01-05 amendment 7), so
+  `#include "vc/lighting.glsl"`, `vc/surface.glsl` and `vc/spectral.glsl` resolve.
+
+## Stale assumptions to verify before execution
+
+- The sheet's crest motion per tick keeps every 8 × 8 region under the flash bound (T-measured).
+- The particle emissive core reaches 0.9 at tier 0 without clipping its hue (it is white; hue not checked).
+- The 1,290 px glow-band draws fit the 540 s run alongside the parity grids (Helix: about 70 s).
