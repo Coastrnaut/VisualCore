@@ -87,9 +87,9 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0103-010 Run `--name core-27` and `--name core-26` (the simulator command of the quickstart); the loaded
+- [X] T-R03G0103-010 Run `--name core-27` and `--name core-26` (the simulator command of the quickstart); the loaded — Verified 2026-12-03: core-27 and core-26 exit 0, 77 tests each, digest de1d4917… equal to the host, load 0.12-0.13 s
   resource's digest equals the pin on both (SC-004, 008).
-- [ ] T-R03G0103-011 Run the CI command locally: `--name ci-local -- swift test --package-path
+- [X] T-R03G0103-011 Run the CI command locally: `--name ci-local -- swift test --package-path — Verified 2026-12-03: ci-local exit 0, 77 tests in 61.7 s
   Packages/ExperiencesRound03`.
 - [ ] T-R03G0103-012 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
   `--name reference-2`.
