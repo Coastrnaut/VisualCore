@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests",
+  "elapsed_seconds": 6.656,
+  "exit_code": 0,
+  "finished": "2026-12-03T06:47:19+00:00",
+  "gate": "R03-G01-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-04.stills-26.log",
+  "log_sha256": "806026f2eda1dc9aa383e094beda8a4be85a55430755894eed1f1508fe400326",
+  "name": "stills-26",
+  "started": "2026-12-03T06:47:12+00:00",
+  "timed_out": false
+}

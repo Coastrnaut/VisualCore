@@ -15,9 +15,13 @@ let package = Package(
     products: [
         // R03-G01-01: Harmonic Helix's rule kernel, a candidate until X-R03-G01.
         .library(name: "HarmonicHelixCore", targets: ["HarmonicHelixCore"]),
+        // R03-G01-04: the pure scene compiler and the iOS geometry drawing, candidates until X-R03-G01.
+        .library(name: "HarmonicHelixScene", targets: ["HarmonicHelixScene"]),
+        .library(name: "HarmonicHelixExperience", targets: ["HarmonicHelixExperience"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
+        .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
         // R03-G01-01: Harmonic Helix's pure rule kernel (levels, field, play, puzzle contract).
@@ -32,5 +36,31 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "HarmonicHelix/CoreTests"),
+        // R03-G01-04: world-space meshes of a level at a dial setting, spin tick and tier (pure, host-testable).
+        .target(name: "HarmonicHelixScene",
+                dependencies: ["HarmonicHelixCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "HarmonicHelix/Scene"),
+        .testTarget(name: "HarmonicHelixSceneTests",
+                    dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "HarmonicHelix/SceneTests"),
+        // R03-G01-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
+        .target(name: "HarmonicHelixExperience",
+                dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "HarmonicHelix/Experience"),
+        .testTarget(name: "HarmonicHelixExperienceTests",
+                    dependencies: ["HarmonicHelixExperience", "HarmonicHelixScene", "HarmonicHelixCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "HarmonicHelix/ExperienceTests"),
     ]
 )

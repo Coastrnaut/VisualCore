@@ -80,8 +80,12 @@ the gate's standing check.
     256 × 256 with clear colour black.
   - `HelixSceneFraming.camera` targets the bounds centre with yaw 0.6 and pitch 0.35, at a distance of 2.2 × the
     bounds radius, with a fixed field of view.
-  - The CPU reference rasterizes the same projected triangles (pixel-centre inclusion) into a mask. The test checks
-    "covered" as the mask eroded by 1 px and "empty" as the mask dilated by 1 px.
+  - The CPU reference rasterizes the same projected triangles (pixel-centre inclusion) into a mask. A mask pixel
+    counts as drawn when a lit pixel lies within 1 px; "empty" is the complement of the mask dilated by 1 px.
+    Revised 2026-12-03: the first rule eroded the mask by 1 px, which left no pixel, because spiral tubes
+    (0.12 world units) and rings (0.125 world units major radius) are 1–2 px wide at 256 × 256 and the framing.
+  - **Follow-up for R03-G01-05:** at this framing the rings are nearly invisible. The visual signature (glow, a minimum
+    on-screen width) must make rings and tubes readable. Until then, the stills prove the geometry, not the look.
   - The test prints `PROBE still <id> <runtime> sha256=<hex>` and, under `VC_WRITE_STILLS`, writes the PNGs.
 - **Rationale:** robust to the rasterization differences between runtimes; the PNGs are real GL frames.
 
@@ -94,3 +98,20 @@ The following items do not apply to this feature:
 - versioned persistence (R03-G01-08);
 - the level catalog (R03-G01-03, unchanged);
 - D3 resource caps (the shared tier table; device numbers wait for the campaign).
+
+## Implementation record (2026-12-03)
+
+- **Texture v of spiral tubes:** `CurveMeshes.tube` gives v = arc length ÷ `repeatLength`, and the default repeat
+  of 1 broke the shared check of texture coordinates in 0 … 1. The tube now repeats over the spiral's own length.
+- **Digest is computed on read:** in debug builds a fresh compile spent about 132 ms in mesh digests, out of
+  about 220 ms. `HelixSceneSnapshot.digest` is now computed when read, so drawing never pays for it. A release-build
+  compile of the largest curriculum level takes 12.1 ms (SC-008).
+- **Shared program hazard (VisualCore, unchanged):** `MeshRenderer.release()` releases the registry's shared cached
+  program for every renderer. The drawing therefore sets a replaced renderer aside and releases all of them together
+  at `releaseGPU()` or `teardown`. Past 16 set-aside renderers it rebuilds everything on the next frame. A VisualCore
+  fix would need its own feature.
+- **Depth:** the off-screen and window targets have no depth buffer, so the drawing uses the shared
+  `DepthMeshPass`.
+- **Package:** the experience's VisualCoreRendering dependency is limited to iOS
+  (`condition: .when(platforms: [.iOS])`), as in ExperiencesRound02, because the ANGLE binaries have no macOS
+  slice. With more than one product, the simulator scheme is `ExperiencesRound03-Package`.

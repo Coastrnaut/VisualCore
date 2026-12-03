@@ -96,8 +96,10 @@ facts were checked read-only:
   - The test prints `PROBE still <id> <runtime> sha256=<hex>`.
   - With `VC_WRITE_STILLS=<folder>` it also writes the PNG files. The lead commits them under
     `docs/apps/harmonic-helix/stills/<runtime>/`.
-  - The coverage reference is a CPU rasterization of the same projected triangles. "Covered" means the reference mask
-    eroded by 1 px; "empty" means it dilated by 1 px.
+  - The coverage reference is a CPU rasterization of the same projected triangles. A covered pixel counts as drawn
+    when a lit pixel lies within 1 px; "empty" means outside the mask dilated by 1 px. (Revised at implementation,
+    2026-12-03: the first rule, the mask eroded by 1 px, left no pixel to judge, because tubes and rings are only
+    1–2 px wide at this framing.)
 
   Rejected:
   - pixel-exact golden images, because GPU rasterization rules differ between runtimes;
@@ -212,7 +214,8 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
 **Acceptance Scenarios**:
 
 1. **Given** a level drawn off screen, **When** the frame is read back, **Then** at least 95 % of the pixels the CPU
-   projection marks as covered by a part are non-background, and at most 2 % of the pixels it marks empty are not.
+   projection marks as covered by a part have a non-background pixel within 1 px, and at most 2 % of the pixels
+   farther than 1 px from any covered pixel are non-background.
 2. **Given** a GL program or buffer failure, **When** a frame is drawn, **Then** the scene reports the reason and
    draws nothing partial; the game state is untouched.
 
@@ -247,9 +250,9 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
   batch planner. When it does not, the compiler MUST step down to the next tier's detail and record the step, and MUST
   refuse with `.budget` if tier 3's detail does not fit (clarification 2).
 - **FR-R03G0104-007**: Every mesh MUST pass the shared mesh validation with closure required.
-- **FR-R03G0104-008**: Meshes that depend only on the level (rings, volumes, markers) MUST be built once per level and
-  reused across dial settings and ticks; spiral tubes are rebuilt only when their own spiral's dials or the tick
-  change.
+- **FR-R03G0104-008**: Meshes that depend only on the level (rings and volumes) MUST be built once per level and detail
+  row and reused across dial settings and ticks; a spiral's tube and its start marker (which sits on the spiral's first
+  sample) are rebuilt only when that spiral's dials or the tick change (implementation note 2026-12-03).
 - **FR-R03G0104-009**: The scene digest MUST be the SHA-256 of the parts' kind, index and mesh digests in order, and
   MUST be equal on the host, iOS 27.2 and iOS 26.5.
 - **FR-R03G0104-010**: Compiling or drawing a scene MUST NOT change the play state (fingerprint unchanged).
@@ -289,7 +292,7 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
   tick 0, tier 0) are equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); replaying each witness gives one scene
   digest per step, equal on a second compile.
 - **SC-R03G0104-006**: 5 stills per runtime drawn off screen through the GL path meet the coverage bounds (≥ 95 %
-  covered, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256 (clarification 4).
+  covered within 1 px, ≤ 2 % stray) and are kept as PNG evidence with their SHA-256 (clarification 4).
 - **SC-R03G0104-007**: At least 5 invalid inputs are refused with `r3-g01.scene`; 0 changes to the play fingerprint.
 - **SC-R03G0104-008**: Compiling one tier-0 scene of the largest level takes under 50 ms on the host (measured and
   printed, not asserted on CI); device timing waits for the device campaign.

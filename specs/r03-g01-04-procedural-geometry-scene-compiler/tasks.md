@@ -26,7 +26,7 @@
 - [X] T-R03G0104-001 Baseline: VisualCore is unchanged since R03-G01-03 and ExperiencesRound03 is at R03-G01-03's — Verified 2026-12-03: no VisualCore or ExperiencesRound03 source change since the R03-G01-03 record (git diff empty); no rerun
   recorded commit (host-core-r5, core-27/26, ci-local exit 0). No baseline rerun on an unchanged commit. Re-read
   research §0.
-- [ ] T-R03G0104-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
+- [X] T-R03G0104-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets — Verified 2026-12-03: Package.swift scene and experience targets (rendering iOS-only like R02); swift build --build-tests ok; host-scene-r4 exit 0
   `HarmonicHelixScene` (path `HarmonicHelix/Scene`; deps HarmonicHelixCore, VisualCoreScenes, VisualCoreMath) and
   `HarmonicHelixExperience` (path `HarmonicHelix/Experience`; deps HarmonicHelixScene, VisualCoreRendering,
   VisualCoreScenes, VisualCoreMath), plus `HarmonicHelixSceneTests` (path `HarmonicHelix/SceneTests`) and
@@ -35,7 +35,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0104-003 [P] (agent A) `Scene/HarmonicHelixScene.swift`: `HelixPartKind`, `HelixColorRole`,
+- [X] T-R03G0104-003 [P] (agent A) `Scene/HarmonicHelixScene.swift`: `HelixPartKind`, `HelixColorRole`, — Verified 2026-12-03: HarmonicHelixScene.swift per contract (digest computed on read, research implementation record); host-scene-r4 exit 0
   `HelixScenePart`, `HelixDetail` (`table` rows of research D2: tier 0 (12, 48, 8, 16), tier 1 (10, 40, 8, 12),
   tier 2 (8, 32, 6, 10), tier 3 (6, 24, 6, 8)), `HarmonicHelixSceneError` (`reasonCode` "r3-g01.scene") and
   `HelixSceneSnapshot`, exactly per contracts/scene.md. Every public declaration has `///` with range, cost and
@@ -46,14 +46,14 @@
 Independent test: all 100 curriculum levels compile at start and witness settings, tick 0, tiers 0 … 3, with the
 right part counts.
 
-- [ ] T-R03G0104-004 [P] [US1] (agent B) Tests first in `SceneTests/HarmonicHelixSceneTests.swift`:
+- [X] T-R03G0104-004 [P] [US1] (agent B) Tests first in `SceneTests/HarmonicHelixSceneTests.swift`: — Verified 2026-12-03: centre-line, part-count, one-dial and tick tests pass in host-scene-r4 (17 tests) and scene-27-r3/scene-26
   - `everyCurriculumLevelCompiles`: 800 scenes; the counts are s spirals, r rings, v volumes and s markers, with kinds
     and indices in order (SC-001).
   - `centreLinePassesThroughSamples`: for every spiral of 20 levels (the first of each band at two ticks), each world
     sample (grid ÷ 1,024) lies within 1e-9 of the tube's ring centroid at that sample (SC-004).
   - `oneDialChangesOneSpiral`: turning one dial changes only its spiral's mesh digest (US1 AC2).
   - `ticksFollowTheField`: tick 0 and tick hold give different spiral meshes matching `HarmonicHelixField.samples`.
-- [ ] T-R03G0104-005 [US1] (agent A) `Scene/HarmonicHelixSceneCompiler.swift` `compile`, per research D1:
+- [X] T-R03G0104-005 [US1] (agent A) `Scene/HarmonicHelixSceneCompiler.swift` `compile`, per research D1: — Verified 2026-12-03: compile with world-space parts; tube repeat = spiral length (uv fix); host-scene-r4 exit 0
   - validation order tier, tick, steps;
   - spiral tubes via `Mesh.tube(samples:radius: 0.12, sides:caps: true)`;
   - ring tori via `Mesh.tube(path: circle, radius: max(0.06 R, 0.02) < R, sides: ringSides, caps: false, closed:
@@ -68,13 +68,13 @@ right part counts.
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0104-006 [P] [US2] (agent B) Tests:
+- [X] T-R03G0104-006 [P] [US2] (agent B) Tests: — Verified 2026-12-03: budget tests pass; tier-3 ratio PROBE 0.366 (<= 0.60); host-scene-r4
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.waveMathematics, tier:)`; tier 3
     ≤ 60 % of tier 0 vertices per level (SC-002).
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
     (US2 AC3).
   - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g01.scene".
-- [ ] T-R03G0104-007 [US2] (agent A) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part;
+- [X] T-R03G0104-007 [US2] (agent A) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part; — Verified 2026-12-03: BatchPlanner fallback and .budget refusal; host-scene-r4 exit 0
   step down the detail rows until the plan fits the requested tier's budget; past row 3 throw `.budget(tier:vertices:)`.
   Record `detailTier`, `vertexCount` and `drawCalls`.
 
@@ -82,7 +82,7 @@ are exercised with synthetic budgets.
 
 Independent test: every mesh of the 800 scenes and the edge-case levels validates closed.
 
-- [ ] T-R03G0104-008 [P] [US3] (agent B) Tests:
+- [X] T-R03G0104-008 [P] [US3] (agent B) Tests: — Verified 2026-12-03: 800 scenes closed, edge-case levels, far ticks, degenerate builder; host-scene-r4 exit 0
   - `everyMeshIsClosed` over the 800 scenes (SC-003);
   - `edgeCaseLevelsAreClosed` with hand-built levels: a zero-length volume (sphere), a ring at radius 128 grid units,
     a straight spiral (all amplitudes 0, so only the rise separates samples: a straight closed tube; the
@@ -90,7 +90,7 @@ Independent test: every mesh of the 800 scenes and the edge-case levels validate
     test of the part builder with one repeated point), and the largest shape (3 spirals, 6 rings,
     16 volumes);
   - `farTicksStayValid`: tick 10,000 compiles closed scenes for the first level of each band.
-- [ ] T-R03G0104-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
+- [X] T-R03G0104-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw — Verified 2026-12-03: closure validation and degenerate sphere part; host-scene-r4 exit 0
   `.mesh(part:reason:)` on a problem. When `CurveSamples` throws for fewer than 2 distinct points, build the spiral
   part as a closed sphere of radius 0.12 at that point with `degenerate = true` (spec US3 AC2).
 
@@ -98,7 +98,7 @@ Independent test: every mesh of the 800 scenes and the edge-case levels validate
 
 Independent test: 5 pinned digests on the host, equal on both simulators; fingerprints unchanged; cache equals compile.
 
-- [ ] T-R03G0104-010 [P] [US4] (agent B) Tests:
+- [X] T-R03G0104-010 [P] [US4] (agent B) Tests: — Verified 2026-12-03: pinned digests, replay, fingerprint, cache, refusals; compile PROBE 12.1 ms release (host-compile-release)
   - `digestsArePinned`: hh-001, hh-021, hh-041, hh-061 and hh-081 at witness, tick 0, tier 0. The test prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005).
   - `replayGivesOneDigestPerStep`: hh-021's witness actions give an equal digest list on a second compile.
@@ -108,16 +108,16 @@ Independent test: 5 pinned digests on the host, equal on both simulators; finger
   - `refusals`: steps of the wrong length, a step out of range, tier −1, tier 4 and tick −1 each throw with
     "r3-g01.scene" (SC-007, ≥ 5).
   - `PROBE scene-compile-ms` for the largest curriculum level at tier 0 (SC-008; printed only).
-- [ ] T-R03G0104-011 [US4] (agent A) `HelixSceneCache` (research D4), the digest per research D3, and
+- [X] T-R03G0104-011 [US4] (agent A) `HelixSceneCache` (research D4), the digest per research D3, and — Verified 2026-12-03: HelixSceneCache, digest, HelixSceneFraming; host-scene-r4 exit 0
   `Scene/HelixSceneFraming.swift` (bounds centre and radius; camera yaw 0.6, pitch 0.35, distance 2.2 × radius).
-- [ ] T-R03G0104-012 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
+- [X] T-R03G0104-012 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them — Verified 2026-12-03: digests agreed in host-scene-r2/r3, pinned; host-scene-r4 exit 0 (suite 39 s, sweep parallel)
   pinned. Expected: all pass.
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 
 Independent test: 5 stills per runtime drawn off screen meet the coverage bounds; failure, release and rebuild paths.
 
-- [ ] T-R03G0104-013 [P] [US5] (agent C) `ExperienceTests/HarmonicHelixStillTests.swift` (iOS only):
+- [X] T-R03G0104-013 [P] [US5] (agent C) `ExperienceTests/HarmonicHelixStillTests.swift` (iOS only): — Verified 2026-12-03: still tests pass on scene-27-r3 and scene-26: coverage 100 %, stray 0 (1-px tolerance, research D5 revised)
   - `stillsMatchTheCPUCoverage`: the 5 levels at 256 × 256 through `RenderHost.renderOffscreen` with
     `HarmonicHelixGeometryDrawing`. A CPU rasterization of the same projected triangles is eroded or dilated by 1 px;
     the test requires ≥ 95 % of covered pixels to be non-black and ≤ 2 % of empty pixels to be non-black. It prints
@@ -127,14 +127,14 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
     rebuilds every part and its pixels are equal.
   - `updateRebuildsOnlyChangedParts`: after a dial turn, only the changed spiral is rebuilt.
   - `failureDrawsNothingPartial`: a forced setup failure sets `failureReason` and the frame is the clear colour only.
-- [ ] T-R03G0104-014 [US5] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`, a `RenderScene` per the
+- [X] T-R03G0104-014 [US5] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`, a `RenderScene` per the — Verified 2026-12-03: HarmonicHelixGeometryDrawing via DepthMeshPass; release, memory warning, context loss and failure tests pass
   contract:
   - one `MeshRenderer` per part with its colour role's RGBA (spec §Colour roles);
   - depth test on, with clear colour black;
   - a test-only failure seam (internal);
   - `releaseGPU` (also on the memory-warning notification, observed from `setup` to `teardown`), `update` and
     `teardown`.
-- [ ] T-R03G0104-015 (lead) Run `--name scene-27` and `--name scene-26`:
+- [X] T-R03G0104-015 (lead) Run `--name scene-27` and `--name scene-26`: — Verified 2026-12-03: scene-27-r3 and scene-26 exit 0, digests equal to the host; stills-27/26 wrote 10 PNGs, identical SHA-256 across runtimes
   `scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test --only-testing
   HarmonicHelixSceneTests HarmonicHelixExperienceTests`. Expected: digests equal to the host; the stills pass. Then
   run with `VC_WRITE_STILLS` and commit the 10 PNGs under `docs/apps/harmonic-helix/stills/{ios27,ios26}/`.

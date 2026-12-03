@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixSceneTests/probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter HarmonicHelixSceneTests/probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 19.989,
+  "exit_code": 0,
+  "finished": "2026-12-03T06:42:27+00:00",
+  "gate": "R03-G01-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-04.host-compile-release.log",
+  "log_sha256": "3b5978053c993e77594a4aaf7a0c566bbba6ac636fb454b55b7379a2cd4dcaa3",
+  "name": "host-compile-release",
+  "started": "2026-12-03T06:42:07+00:00",
+  "timed_out": false
+}
