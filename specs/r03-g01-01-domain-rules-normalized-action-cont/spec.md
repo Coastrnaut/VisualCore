@@ -44,6 +44,62 @@ Canonical overrides:
 - **Model.** The Round 2 rule kernels (features 531 and 541) set the pattern followed here: stored form, records,
   refusals, undo by snapshot and the plan-then-commit shape.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Answered autonomously under the owner's standing delegation, taking the safest well-supported option each time, as in
+the Round 2 kernels (features 531, 541). Facts checked read-only in committed code:
+
+- `HarmonicKernel.sum(_:tick:)` returns Q30 sums of amplitude · sin(2π(frequency · tick + phase) / 65,536), with
+  amplitudes in −32,768 … 32,768, frequencies in 0 … 1,024 and phases in 0 … 65,535.
+- `SegmentDistance` works in `Double` on coordinates of at most 1,000,000, with `bound` and
+  `verdict(distanceSquared:radius:bound:)` returning `inside`, `outside` or `uncertain`.
+
+The answers:
+
+- Q: In what units are spiral coordinates, and how does a sample become a point? → A: In integer grid units, where
+  1,024 grid units make one world unit.
+  - Harmonic amplitudes are given in grid units. A sample's x and y are `HarmonicKernel.sum` over the axis's
+    harmonics, with the curve parameter equal to the sample index *k*, rounded half away from zero from Q30 to grid
+    units: round(n, 2³⁰).
+  - z = *k* · rise, with rise 1 … 1,953 grid units, so 512 samples stay under 1,000,000.
+  - Coordinates are therefore whole numbers with |x|, |y| ≤ 8 · 32,768 = 262,144, which `Double` and `Segment3`
+    represent exactly. The kernel is integer CORDIC, so every platform rounds the same way.
+  - Rejected: Q30 coordinates passed straight to `SegmentDistance` (beyond its 1,000,000 limit); floating-point
+    `sin` (platform-dependent).
+- Q: How do dials, spin and hold change the phases? → A: A dial with *n* steps (*n* a power of two, 4 … 1,024, so that
+  it divides 65,536) adds step · 65,536 / *n* to its harmonic's phase, modulo 65,536.
+  - The spin adds spin · *t* to every harmonic's phase at spin tick *t*.
+  - The win is judged at spin ticks 0 … hold − 1 (hold = 6), independent of when the player commits, so a dial
+    setting is solved or not by itself. That is what `PuzzleRules.isSolved` needs.
+  - Rejected: judging from the commit tick (the solved state would depend on timing, which breaks the puzzle
+    contract and replay).
+- Q: What exactly is a ring pass, and how is order judged? → A: A ring is a sphere of the given radius around its
+  centre.
+  - A spiral passes a ring when some segment between consecutive samples has `verdict(squared(point: centre, segment:),
+    radius:, bound:) == .inside`. `uncertain` does not count.
+  - The entry index of a ring is the first such segment index. A spiral's rings are in order when the entry indices
+    strictly increase with ring order.
+  - Rejected: a flat torus ring (a harder exact test, with no player-visible benefit at this zoom); counting
+    `uncertain` as a pass (rounding would make levels easier).
+- Q: What is a forbidden volume test? → A: A capsule (segment a–b with a radius). A spiral touches it when any of its
+  segments gives `verdict(squared(segment, capsuleAxis), radius:, bound:)` equal to `inside` or `uncertain`. The first
+  touch, in the order spiral, segment, volume, is reported.
+  - Rejected: spheres only (cannot model the source's forbidden bars).
+- Q: How do moves, commits and failure interact? → A: Turn and set cost 1 move each. Undo, redo, restart and commit
+  are free.
+  - A commit that solves sets `solved`.
+  - A commit that does not solve sets `blocked(reason)` while moves remain (play continues), and
+    `failed(.noMovesLeft)` when none remain.
+  - An action that needs a move when none remain is rejected (`budgetExhausted`) and does not fail the level by
+    itself.
+  - The source's "impossible state certificate" is a property of a level, proven by R03-G01-02's solver. A level may
+    carry `certifiedImpossible: true` only in negative fixtures, and committing on such a level fails with
+    `.impossible`.
+  - Rejected: charging moves for undo (it would punish exploration, against the storyboard's "wrong action gets
+    preview and undo").
+
 ## Product meaning
 
 Three luminous spirals (helices) wind around a vertical axis. Each spiral is drawn by a few harmonics, sine terms with
@@ -217,11 +273,12 @@ Harmonic Helix levels in R03-G01-02.
 ```text
 schema: 1
 id: "r03-g01-L001" (lowercase slug)
-spirals: [ { x: [Harmonic], y: [Harmonic], rise: Int (Q30 per sample, > 0), samples: 2…512 } ] (1…3)
+spirals: [ { x: [Harmonic], y: [Harmonic] (amplitude in grid units), rise: 1…1,953 grid units, samples: 2…512 } ] (1…3)
 dials: [ { spiral: 0…2, axis: x|y, harmonic: index, steps: divisor of 65,536 in 4…1,024, start: 0…steps−1 } ] (1…8)
-rings: [ { spiral, order: 0…, centre: (x, y, z) Q30, radius: Q30 > 0 } ] (1…12; orders 0,1,2… without gaps per spiral)
-volumes: [ { a: (x, y, z), b: (x, y, z), radius: Q30 > 0 } ] (0…16)
-budget: 1…50 moves; hold: 6; spin: phase units per tick 0…1,024
+rings: [ { spiral, order: 0…, centre: (x, y, z) grid units, radius: 1…262,144 } ] (1…12; orders 0,1,2… without gaps per spiral)
+volumes: [ { a: (x, y, z), b: (x, y, z) grid units, radius: 1…262,144 } ] (0…16)
+budget: 1…50 moves; hold: 6; spin: phase units per tick 0…1,024; certifiedImpossible: false (true only in
+negative fixtures)
 ```
 
 Impossible states, each refused:

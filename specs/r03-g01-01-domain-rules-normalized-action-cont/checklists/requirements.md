@@ -33,4 +33,5 @@
 
 - The users are the game engineer and the player; spirals, dials, rings and volumes are the game's domain vocabulary,
   and existing names appear only in the canonical overrides (R03-F03, R03-F07, the Round 2 kernels).
-- Clarification fixes the dial step counts, spin and hold, the ring order rule and the error-bound handling.
+- Clarifications 1–5 of 2026-12-03 fixed the grid units, dial, spin and hold rules, ring and volume tests, and the
+  move, commit and failure rules.
