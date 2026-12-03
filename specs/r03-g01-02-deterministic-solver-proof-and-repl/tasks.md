@@ -78,17 +78,17 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0102-008 Pin the replay digest after two agreeing host runs. Then run `--name core-27` and
+- [X] T-R03G0102-008 Pin the replay digest after two agreeing host runs. Then run `--name core-27` and — Verified 2026-12-03: digest pinned after host-core-r2/r3 agreed; R03-G01-02.core-27 and core-26 exit=0 (52 tests each, pinned digest asserted)
   `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
   ExperiencesRound03 --destination sim-27.2|sim-26.5 --action test --only-testing HarmonicHelixCoreTests` (SC-005,
   008).
-- [ ] T-R03G0102-009 Run the CI job's command locally: `--name ci-local -- swift test --package-path
+- [X] T-R03G0102-009 Run the CI job's command locally: `--name ci-local -- swift test --package-path — Verified 2026-12-03: R03-G01-02.ci-local exit=0
   Packages/ExperiencesRound03`. The `round03-host-tests` job already covers the new tests.
-- [ ] T-R03G0102-010 VisualCore is unchanged: its API baseline does not change and `host-full` is not rerun.
+- [X] T-R03G0102-010 VisualCore is unchanged: its API baseline does not change and `host-full` is not rerun. — Verified 2026-12-03: VisualCore unchanged (no public API change); R03-G01-02.reference-1 and reference-2 exit=0
   Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0102-011 Docs: update `docs/automatedtesting.md` (solver and replay tests) and the README R03-G01 row.
+- [X] T-R03G0102-011 Docs: update `docs/automatedtesting.md` (solver and replay tests) and the README R03-G01 row. — Verified 2026-12-03: docs/automatedtesting.md (solver brute force, replay digests), README R03-G01 row; rendered; R03-G01-02.docs exit=0
   Run `render_autocreator.py`, then `--name docs`.
-- [ ] T-R03G0102-012 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0102-012 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: R03-G01-02.script-tests exit=0 (run alone)
 - [ ] T-R03G0102-013 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: the solver is pure logic.

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores).
+Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests).
 
 ## 1. What is tested, and where
 
@@ -54,6 +54,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
+- **Game solvers are proven by brute force** (R03-G01-02, 2026-12-03). A solver test enumerates every setting of each
+  small level with the public judgement only and compares the witness, its move count and the solving count; generated
+  levels come from `SplitMix64` with a fixed seed and place their goals on a drawn solution, so most are solvable.
+  Replay digests hash the fingerprint after every action, rejected ones included; while the pinned constant is
+  `"RECORD"` the test prints `PROBE replay-digest <value>` and fails, and the lead pins the value after two agreeing
+  host runs.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
