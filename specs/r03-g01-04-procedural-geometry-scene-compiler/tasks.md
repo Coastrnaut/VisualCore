@@ -85,7 +85,9 @@ Independent test: every mesh of the 800 scenes and the edge-case levels validate
 - [ ] T-R03G0104-008 [P] [US3] (agent B) Tests:
   - `everyMeshIsClosed` over the 800 scenes (SC-003);
   - `edgeCaseLevelsAreClosed` with hand-built levels: a zero-length volume (sphere), a ring at radius 128 grid units,
-    a spiral whose amplitudes are 0 at frequency 0 (coincident samples), and the largest shape (3 spirals, 6 rings,
+    a straight spiral (all amplitudes 0, so only the rise separates samples: a straight closed tube; the
+    `degenerate` path is unreachable for valid levels since rise ≥ 1 grid unit, and is covered by an internal
+    test of the part builder with one repeated point), and the largest shape (3 spirals, 6 rings,
     16 volumes);
   - `farTicksStayValid`: tick 10,000 compiles closed scenes for the first level of each band.
 - [ ] T-R03G0104-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
