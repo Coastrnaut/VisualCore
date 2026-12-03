@@ -62,43 +62,43 @@
 - [X] T-R03G0209-005 [P] (agent C) `RenderMemoryCycle.run(scene:gpuParts:framesBeforeWarning:size:label:)` (iOS,
   `@MainActor`: frames, memory warning, one frame, destroy; returns named problems exactly as Helix's `cycle`
   asserts) and `StillImageEncoder.writePNG(_:name:folder:)` in `VisualCoreRendering`. — Verified 2026-12-03: RenderMemoryCycleTests 5/5 on sim-27.2, VisualCoreRendering-Package; rendering-cycle exit=0 (.autonomy/migration/checks/R03-G02-09.rendering-cycle.json)
-- [ ] T-R03G0209-006 [P] (agent D) `scripts/experience_regression.py`: `Settings` and `main(settings, argv, root,
+- [X] T-R03G0209-006 [P] (agent D) `scripts/experience_regression.py`: `Settings` and `main(settings, argv, root,
   run)` with the parts, `--only`, `--skip-simulator`, `--dry-run`, runtime check, tee, first failing test and summary
   lines of `harmonic_helix_regression.py`; the Helix script keeps its docstring, constants and `main(argv, root, run)`
-  and delegates. `scripts/test_scripts.py`'s Helix class passes unchanged.
-- [ ] T-R03G0209-007 [P] (agent E) Helix adoption: `HelixRegressionFailure` becomes `typealias` of
+  and delegates. `scripts/test_scripts.py`'s Helix class passes unchanged. — Verified 2026-12-03: experience_regression.py shared runner; Helix script delegates; ExperienceRegressionTests and HarmonicHelixRegressionTests pass in the full script tests; script-tests and helix-regression exit=0 (.autonomy/migration/checks/R03-G02-09.script-tests.json, .autonomy/migration/checks/R03-G02-09.helix-regression.json)
+- [X] T-R03G0209-007 [P] (agent E) Helix adoption: `HelixRegressionFailure` becomes `typealias` of
   `RegressionFailure`; `HelixGolden.frames` is built by `GoldenFrameSet.frames` (`HelixGoldenFrame` an alias with a
   `spin` accessor and its old initializer); the golden-frame, session and memory tests call the shared helpers. No
-  fixture, pin or printed probe changes.
-- [ ] T-R03G0209-008 (lead) Install T-003 … T-007; `check_public_api.py --update` then check, documented API, host
+  fixture, pin or printed probe changes. — Verified 2026-12-03: Helix adoption host suites pass in swift test --filter RippleClockwork|HarmonicHelix (host-regression exit=0), helix-sim27 and helix-sim26 exit=0 with pins unchanged, helix-package exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json, .autonomy/migration/checks/R03-G02-09.helix-sim27.json, .autonomy/migration/checks/R03-G02-09.helix-sim26.json, .autonomy/migration/checks/R03-G02-09.helix-package.json)
+- [X] T-R03G0209-008 (lead) Install T-003 … T-007; `check_public_api.py --update` then check, documented API, host
   tests of VisualCore (`--name shared-host`) and Helix (`--name helix-host`), script tests (`--name script-tests`),
   Helix's golden, session and memory suites on sim-27.2 and sim-26.5 (`--name helix-sim27`, `--name helix-sim26`),
-  `check_package_manifest.py --experience r03-g01.harmonic-helix --write` then check (`--name helix-package`).
+  `check_package_manifest.py --experience r03-g01.harmonic-helix --write` then check (`--name helix-package`). — Verified 2026-12-03: installed; api-baseline, api-documented, shared-host, host-regression (Helix host included), script-tests, helix-sim27, helix-sim26, helix-package exit=0 (.autonomy/migration/checks/R03-G02-09.api-baseline.json, .autonomy/migration/checks/R03-G02-09.shared-host.json, .autonomy/migration/checks/R03-G02-09.host-regression.json, .autonomy/migration/checks/R03-G02-09.script-tests.json, .autonomy/migration/checks/R03-G02-09.helix-package.json)
 
 ## Phase 3: US1 — Every clockwork stays solvable as certified (P1) 🎯 MVP
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0209-009 [P] [US1] (agent F) `CoreTests/RippleClockworkRegressionTests.swift` (write first): the shipped
+- [X] T-R03G0209-009 [P] [US1] (agent F) `CoreTests/RippleClockworkRegressionTests.swift` (write first): the shipped
   catalog gives 0 failures, split by band (5 tests of 20 levels, each under 10 s); 100 of 100 witnesses solve through
   `RippleClockworkPlay` in exactly their moves; each of the five catalog kinds (geometry, budget, witness move,
   target, curriculum digest) on an in-memory copy gives its named failure and no other (counterexample 2: rc-037's
-  budget below its fewest gives `level rc-037 budget`); the regression pin equals the R03-G02-03 curriculum pin.
-- [ ] T-R03G0209-010 [P] [US1] (agent F) `Core/RippleClockworkRegression.swift`: `RippleRegression`
+  budget below its fewest gives `level rc-037 budget`); the regression pin equals the R03-G02-03 curriculum pin. — Verified 2026-12-03: RippleClockwork host suites pass (Regression 14, Golden 8 among them); host-regression exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json)
+- [X] T-R03G0209-010 [P] [US1] (agent F) `Core/RippleClockworkRegression.swift`: `RippleRegression`
   (`pinnedCurriculumDigest`, `catalogItem` "catalog", `parts` witness, budget, fewest, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) returning `[RegressionFailure]`, re-solving at
   `RippleClockworkSolver.defaultBudget` (undecided is `fewest`). A witness `ClockMove(control, delta)` replays as
   `.turn(dial: control, by: delta, tick:)` for a dial (control < dial count) and `.shift(selector: control − dials,
-  by: delta, tick:)` for a selector, at ticks 0, 1, 2, …, then `.commit`. `///` on every public declaration.
-- [ ] T-R03G0209-011 [P] [US1] (agent G) `SceneTests/RippleClockworkGoldenTests.swift` (write first): the golden set
+  by: delta, tick:)` for a selector, at ticks 0, 1, 2, …, then `.commit`. `///` on every public declaration. — Verified 2026-12-03: RippleClockwork host suites pass (Regression 14, Golden 8 among them); host-regression exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json)
+- [X] T-R03G0209-011 [P] [US1] (agent G) `SceneTests/RippleClockworkGoldenTests.swift` (write first): the golden set
   (21 frames, keys, tick 0, size 256, hero rc-100); a changed save byte and an altered kept solution are refused by
   name (R03-G02-08 codes); the 100 witnesses solve through `RippleClockworkExperienceCore` with `movesSpent` exact;
-  the core digest is equal at tiers 0 … 3 and `setQualityTier` clamps (FR-008).
-- [ ] T-R03G0209-012 [P] [US1] (agent G) `Scene/RippleClockworkGolden.swift`: `ClockGolden` (`levels` rc-001, rc-021,
+  the core digest is equal at tiers 0 … 3 and `setQualityTier` clamps (FR-008). — Verified 2026-12-03: RippleClockwork host suites pass (Regression 14, Golden 8 among them); host-regression exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json)
+- [X] T-R03G0209-012 [P] [US1] (agent G) `Scene/RippleClockworkGolden.swift`: `ClockGolden` (`levels` rc-001, rc-021,
   rc-041, rc-061, rc-081; `heroLevel` rc-100; `tiers` 4; `tick` 0; `size` 256; `frames` from
-  `GoldenFrameSet.frames`).
-- [ ] T-R03G0209-013 [US1] (lead) Install T-009 … T-012; host run `swift test --package-path
-  Packages/ExperiencesRound03 --filter RippleClockwork` (`--name host-regression`).
+  `GoldenFrameSet.frames`). — Verified 2026-12-03: RippleClockwork host suites pass (Regression 14, Golden 8 among them); host-regression exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json)
+- [X] T-R03G0209-013 [US1] (lead) Install T-009 … T-012; host run `swift test --package-path
+  Packages/ExperiencesRound03 --filter RippleClockwork` (`--name host-regression`). — Verified 2026-12-03: swift test --package-path Packages/ExperiencesRound03 --filter RippleClockwork|HarmonicHelix passed (both games; Helix host covered by the same run); host-regression exit=0 (.autonomy/migration/checks/R03-G02-09.host-regression.json)
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
@@ -135,20 +135,20 @@
 
 ## Phase 7: US5 — The checks run on every change, for both games (P2)
 
-- [ ] T-R03G0209-021 [P] [US5] (agent J) `scripts/ripple_clockwork_regression.py`: settings for the shared runner
+- [X] T-R03G0209-021 [P] [US5] (agent J) `scripts/ripple_clockwork_regression.py`: settings for the shared runner
   (parts host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites; the memory
-  suite alone) and a snippet of its script test class.
-- [ ] T-R03G0209-022 [US5] (lead) `scripts/test_scripts.py`: the Ripple class (dry-run plan, `--only`,
-  `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime) and a shared-runner class.
-- [ ] T-R03G0209-023 [US5] (lead) Run both commands (`--name ripple-regression`, `--name helix-regression`) and the
-  script tests (`--name script-tests-2`); CI's round-three host job runs the new host suites unfiltered.
+  suite alone) and a snippet of its script test class. — Verified 2026-12-03: scripts/ripple_clockwork_regression.py runs host, sim27, sim26, memory and stills with one summary 'ripple-clockwork-regression: PASS'; ripple-regression exit=0 (.autonomy/migration/checks/R03-G02-09.ripple-regression.json)
+- [X] T-R03G0209-022 [US5] (lead) `scripts/test_scripts.py`: the Ripple class (dry-run plan, `--only`,
+  `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime) and a shared-runner class. — Verified 2026-12-03: RippleClockworkRegressionTests and ExperienceRegressionTests in scripts/test_scripts.py pass; script-tests exit=0 (.autonomy/migration/checks/R03-G02-09.script-tests.json)
+- [X] T-R03G0209-023 [US5] (lead) Run both commands (`--name ripple-regression`, `--name helix-regression`) and the
+  script tests (`--name script-tests-2`); CI's round-three host job runs the new host suites unfiltered. — Verified 2026-12-03: ripple-regression and helix-regression exit=0 with one PASS summary each, full script tests exit=0 (one run, named script-tests); CI round03-host-tests runs swift test --package-path Packages/ExperiencesRound03 unfiltered (.autonomy/migration/checks/R03-G02-09.ripple-regression.json, .autonomy/migration/checks/R03-G02-09.helix-regression.json, .autonomy/migration/checks/R03-G02-09.script-tests.json)
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0209-024 (lead) Every Ripple suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
-- [ ] T-R03G0209-025 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`).
-- [ ] T-R03G0209-026 (lead) README R03-G02 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
-  (shared regression pieces lesson); `validate_autocreator.py` (`--name docs`).
+- [X] T-R03G0209-024 (lead) Every Ripple suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-03: every Ripple suite on sim-27.2 and sim-26.5 run by the regression command's sim parts (94 + 31 tests per runtime, 0 failures), Helix likewise by helix-regression; ripple-regression and helix-regression exit=0 (.autonomy/migration/checks/R03-G02-09.ripple-regression.json, .autonomy/migration/checks/R03-G02-09.helix-regression.json)
+- [X] T-R03G0209-025 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`). — Verified 2026-12-03: seven-step ProjectM reference regression in two chunks; reference-1 and reference-2 exit=0 (.autonomy/migration/checks/R03-G02-09.reference-1.json, .autonomy/migration/checks/R03-G02-09.reference-2.json)
+- [X] T-R03G0209-026 (lead) README R03-G02 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
+  (shared regression pieces lesson); `validate_autocreator.py` (`--name docs`). — Verified 2026-12-03: README R03-G02 row (R03-G02-09 sentence, date line 2026-12-03), VisualCore and VisualCoreRendering README rows, docs/automatedtesting.md shared regression pieces lesson; docs exit=0 (.autonomy/migration/checks/R03-G02-09.docs.json)
 - [ ] T-R03G0209-027 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 
 ## Analysis amendment log (2026-12-03, speckit-analyze)
