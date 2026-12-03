@@ -211,3 +211,19 @@
 - **Shared first:** the governor and lighting in VisualCore, proven on the host and both simulators.
 - **MVP:** US1 + US2 + US3, the lit clockwork, its ripple sheet and the safe glow.
 - **Then:** US4 adaptive quality, US5 determinism and stills.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0205-030 Lift the pass-through effect graph (one `copy` pass "scene" → "out") into
+  VisualCoreEffectsGraph as a documented public `EffectGraphDescription.passThrough` (API baseline, README,
+  tests) and use it in `RippleClockworkPresentation` instead of a private copy (Helix keeps its own; completed work
+  stays completed) per owner ruling 2026-12-03 / FR-R03G0205-005 (partial)
+- [ ] T-R03G0205-031 Add `ClockLookTable.governor(level:budget:)` returning a shared `FrameTimeGovernor` with
+  levelCount = the table's tier count, and a host test: a slow trace from tier 0 reaches tier 1 at frame 30 and
+  every level it yields is a valid `tier(_:)` per FR-R03G0205-008 / US4 (partial)
+- [ ] T-R03G0205-032 Encode `ClockLook.partLuminanceCap`, `ClockLook.nodeLuminanceCap` and the sheet spectrum ends
+  (`ClockShading.sheetLow`, `sheetHigh`) in the look's canonical encoding, re-pin the digest after two agreeing host
+  runs and show it equal on iOS 27.2 and 26.5 per FR-R03G0205-009 (partial)
+- [ ] T-R03G0205-033 Make `RippleClockworkShaders` read the cap and the sheet colours from `ClockLook` and
+  `ClockShading` instead of its own copies, and correct the `ClockPartClass.node` doc (cap 0.37) per data-model
+  §ClockShading and the plan's one-owner rule (partial)
