@@ -427,6 +427,59 @@ import VisualCoreScenes
 
     // MARK: - Highlight parity (research D7)
 
+    // MARK: - Tap timing and fallback (T-R03G0106-027, T-R03G0106-029)
+
+    @Test func tapResolvesThroughTheViewsTime() throws {
+        let fixture: Fixture = try Self.fixture()
+        let camera: OrbitCamera = HelixSceneFraming.camera(fixture.snapshot)
+        let made: (view: HarmonicHelixInputView, log: HelixOutputLog) = Self.makeView(fixture)
+        let view: HarmonicHelixInputView = made.view
+        guard let spiral = Self.spiralTouch(fixture, camera: camera),
+              let empty = Self.emptyTouch(fixture, camera: camera) else {
+            Issue.record("no spiral or empty touch point on hh-001")
+            return
+        }
+        view.send(PointerEvent(id: 1, phase: .began, location: spiral.touch, timestamp: 10.0))
+        view.send(PointerEvent(id: 1, phase: .ended, location: spiral.touch, timestamp: 10.05))
+        #expect(view.interaction.selection == 0, "a tap on spiral 0 selects dial 0 at release")
+        view.time(now: 10.2)
+        view.time(now: 10.5)
+        #expect(view.interaction.selection == 0, "the double-tap window expiring through time(now:) keeps it")
+        view.send(PointerEvent(id: 1, phase: .began, location: empty, timestamp: 11.0))
+        view.send(PointerEvent(id: 1, phase: .ended, location: empty, timestamp: 11.05))
+        view.time(now: 11.5)
+        #expect(view.interaction.selection == nil, "a tap on empty space clears the selection")
+        view.send(PointerEvent(id: 1, phase: .began, location: spiral.touch, timestamp: 12.0))
+        view.send(PointerEvent(id: 1, phase: .moved, location: spiral.touch + spiral.direction * 30, timestamp: 12.02))
+        view.send(PointerEvent(id: 1, phase: .moved, location: spiral.touch + spiral.direction * 48, timestamp: 12.04))
+        #expect(view.interaction.pending != nil, "a dial drag holds a pending turn")
+        let sent: Int = Self.actions(made.log.outputs).count
+        view.cancelGesture()
+        #expect(view.interaction.pending == nil, "cancelGesture clears the pending turn")
+        #expect(Self.actions(made.log.outputs).count == sent, "cancelGesture sends no action")
+        print("PROBE input-tap-timing selected-at-release=true window-expired=true cleared=true cancel=true")
+    }
+
+    @Test func highlightOnTheFallbackChangesNothing() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        let entry: HelixCurriculumEntry = try HarmonicHelixLitStillTests.entry("hh-001", in: curriculum)
+        let snapshot: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(entry.level, steps: entry.target,
+                                                                                spinTick: 0, tier: 0)
+        let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
+        let drawing: HarmonicHelixLitDrawing = HarmonicHelixLitDrawing(snapshot: snapshot, look: look,
+                                                                       camera: HelixSceneFraming.camera(snapshot))
+        drawing.failProgramForTesting = true
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let plain: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(drawing.fallbackReason != nil, "the forced program failure falls back to the unlit drawing")
+        drawing.setHighlight(spiral: 0, factor: HelixInputSettings.standard.highlightRim)
+        let highlighted: StillImage = try host.renderOffscreen(width: Self.size, height: Self.size, time: 0)
+        #expect(host.lastError == nil, "the host keeps presenting")
+        #expect(highlighted == plain, "no highlight is drawn on the fallback")
+        print("PROBE input-fallback-highlight equal=\(highlighted == plain)")
+        HarmonicHelixLitStillTests.finish(host, "fallback-highlight")
+    }
+
     @Test func highlightMatchesTheTwinOnEveryCell() throws {
         let grid: Int = HarmonicHelixLookParityTests.grid
         let factor: Double = HelixInputSettings.standard.highlightRim

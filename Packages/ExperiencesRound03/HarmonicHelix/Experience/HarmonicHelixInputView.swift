@@ -168,16 +168,24 @@ public final class HarmonicHelixInputView: UIView {
     }
 
     /// Advances the interaction's gesture timeouts (double tap) to `now`, the event-clock time in seconds the
-    /// presenter's frame passes in; delivers the output when anything happened.
-    func time(now: Double) {
+    /// presenter's frame passes in; delivers the output when anything happened. The presenter calls it once per
+    /// frame so the arbiter's double-tap window (0.3 s) expires on time; a tap itself resolves at release
+    /// (T-R03G0106-027).
+    ///
+    /// Range: any time on the `UITouch.timestamp` clock; a non-finite time changes nothing. Cost: O(1) plus the
+    /// arbiter. Deterministic for the same events and times.
+    public func time(now: Double) {
         let selection: Int? = interaction.selection, pending: HelixPendingTurn? = interaction.pending
         let output: HelixInteractionOutput = interaction.time(now: now)
         if Self.isQuiet(output), output.selection == selection, output.pending == pending { return }
         deliver(output)
     }
 
-    /// Cancels the gesture in progress (system cancel) and forgets every live touch.
-    func cancelGesture() {
+    /// Cancels the gesture in progress (system cancel, teardown) and forgets every live touch: a dial drag ends with
+    /// no action and no pending turn.
+    ///
+    /// Range: any time. Cost: O(1). Deterministic.
+    public func cancelGesture() {
         touchIDs.removeAll()
         deliver(interaction.cancel())
     }

@@ -42,6 +42,19 @@ reason code `r3-g01.input`.
 - `downSnapshot: HelixSceneSnapshot?`: kept for the whole gesture.
 - `arbiter: GestureArbiter`.
 
+## Dial of a spiral, d(s)
+
+Several dials may lie on one spiral (hh-021 has two on spiral 0), so the spiral a touch picks does not name a dial
+by itself (research, amendment 3):
+
+- **Drag:** turns the selected dial when it lies on the touched spiral, otherwise that spiral's lowest-index dial.
+- **Repeated tap:** a tap on the spiral of the selected dial selects that spiral's next dial, wrapping round. A tap on
+  another spiral selects its lowest dial.
+- **Spiral with no dial:** acts as empty space; a drag orbits the camera.
+- **Accessibility:** one element per dial (id d). Its frame is the tube of `level.dials[d].spiral` re-keyed to d
+  (`HarmonicHelixPicking.dialPickables`). Its label is "<Colour> spiral <n>", with ", dial <k>" added when the
+  spiral holds several dials. Labels stay unique.
+
 ## HelixInteractionOutput
 
 | Field | Meaning |

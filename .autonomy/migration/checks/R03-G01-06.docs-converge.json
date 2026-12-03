@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_autocreator.py"
+  ],
+  "command": "python3 scripts/validate_autocreator.py",
+  "elapsed_seconds": 1.761,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:23:47+00:00",
+  "gate": "R03-G01-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-06.docs-converge.log",
+  "log_sha256": "7108f8b5416f595c94fa78c36987acc54f6f364ca4f3656b876c6e72eedb5c00",
+  "name": "docs-converge",
+  "started": "2026-12-03T08:23:45+00:00",
+  "timed_out": false
+}

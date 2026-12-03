@@ -153,6 +153,21 @@ No shared piece needed a change at planning. At implement, the arbiter showed a 
   The replay digest of R03-G01-02 is computed from the applied action list and pinned per transcript. Synthetic
   timestamps only.
 
+## Amendment 3 (convergence, 2026-12-03): the dial of a spiral
+
+The spec writes d(s) for the dial a drag on spiral s turns but did not define it, and several dials may share one
+spiral. The implementation rule is now recorded in data-model.md §"Dial of a spiral, d(s)":
+
+- a drag turns the selected dial on that spiral, else its lowest dial;
+- a repeated tap cycles through the spiral's dials;
+- a spiral without a dial is empty space;
+- accessibility frames are keyed by dial through `dialPickables`.
+
+Rejected:
+
+- one dial per spiral by fiat (the curriculum has shared spirals);
+- a drag that turns every dial on the spiral (more than one action per gesture).
+
 ## Observation at implement (2026-12-03)
 
 The interaction-27 and interaction-26 runs ran in parallel. Both wrote every still of the experience tests into

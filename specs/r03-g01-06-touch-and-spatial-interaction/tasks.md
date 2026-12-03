@@ -231,17 +231,19 @@ replay digest, and the iOS bridge with stills.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0106-027 Make `HarmonicHelixInputView.time(now:)` and `cancelGesture()` public with `///` docs, so the
-  integration presenter can resolve a lone tap after the double-tap window and cancel on teardown. Add a simulator
-  check to `ExperienceTests/HarmonicHelixInputTests.swift`: a tap on spiral 0 selects dial 0, and a tap on empty space
-  clears it, only after `time(now:)` passes the window. Per FR-005, FR-011 and US3/AC2 (partial).
-- [ ] T-R03G0106-028 Record the dial-of-a-spiral mapping in data-model.md and research.md (amendment 3):
+- [X] T-R03G0106-027 Make `HarmonicHelixInputView.time(now:)` and `cancelGesture()` public with `///` docs, so the
+  integration presenter can expire the double-tap window each frame and cancel on teardown. Add a simulator check
+  to `ExperienceTests/HarmonicHelixInputTests.swift`: a tap on spiral 0 selects dial 0, the selection holds through
+  `time(now:)`, a tap on empty space clears it, and `cancelGesture()` ends a dial drag with no action. (Corrected at
+  implement: the first run showed a tap resolving at release, not after the window.) Per FR-005, FR-011 and US3/AC2
+  (partial). — Verified 2026-12-03: converge-27-r2 and converge-26-r2 exit 0 (PROBE input-tap-timing: selected at release, window expired through time(now:), cleared on empty, cancelGesture sends nothing); first runs converge-27/26 exit 65 corrected the task's premise
+- [X] T-R03G0106-028 Record the dial-of-a-spiral mapping in data-model.md and research.md (amendment 3):
   - a drag turns the selected dial when it lies on the touched spiral, else that spiral's lowest dial;
   - a repeated tap cycles through the spiral's dials;
   - a spiral with no dial acts as empty space;
   - accessibility labels add ", dial k" when a spiral has several dials;
   - element frames use `HarmonicHelixPicking.dialPickables`.
-  Per US1/AC1 d(s) and FR-007 (partial).
-- [ ] T-R03G0106-029 Add a fallback check to `ExperienceTests/HarmonicHelixInputTests.swift`: on a lit drawing that
+  Per US1/AC1 d(s) and FR-007 (partial). — Verified 2026-12-03: docs-converge exit 0 (data-model §Dial of a spiral, research amendment 3; matches dialFor and tapDial)
+- [X] T-R03G0106-029 Add a fallback check to `ExperienceTests/HarmonicHelixInputTests.swift`: on a lit drawing that
   fell back to unlit, `setHighlight(spiral: 0, factor: 1.3)` draws without error and the frame equals the
-  unhighlighted fallback frame. Per the spec edge case "lit drawing fell back" and plan fail-closed (partial).
+  unhighlighted fallback frame. Per the spec edge case "lit drawing fell back" and plan fail-closed (partial). — Verified 2026-12-03: converge-27-r2 and converge-26-r2 exit 0 (PROBE input-fallback-highlight equal=true)
