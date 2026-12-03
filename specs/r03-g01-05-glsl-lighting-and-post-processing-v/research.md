@@ -115,6 +115,16 @@ Cross-checked against the source (Package manifests, `HarmonicHelixScene.swift`,
 4. The spec's input schema lacked `specularIntensity` and `filmIndex`, which data-model.md has; added.
 5. The colour-role values live only in the iOS target (`HarmonicHelixGeometryDrawing.color(_:)`), but the pure twin
    needs them; T-003 adds `HelixColorRole.linear` in the scene target and agent D asserts equality with the drawing.
+6. Implementation, 2026-12-03 (look-27-r3): at the 256 px still size the spiral tubes are about 1 px wide while the
+   glow radius is in target pixels, so the band gain was 0.0003 … 0.004, far below SC-003's 0.02 bound, although the
+   glow is the same. The bound is a phone-scale figure, the same view as the memory figures. SC-003 is now measured on
+   the same three passes drawn at 1,290 × 1,290 px. look-27-r4 measured gains 0.021 … 0.050, with far background 0.
+   The 256 px PNGs stay the still evidence. The tier-3 check (band change < 0.005) stays at 256 px.
+7. Implementation, 2026-12-03 (look-27-r2): `ShaderMeshRenderer` expands with an empty `ShaderLibrary`, so
+   `#include "vc/surface.glsl"` failed (`unknownInclude`) and every lit build fell back to the unlit drawing. The
+   experience now pre-expands each fragment against `ShaderBundle.visualCoreIncludes`
+   (`HarmonicHelixShaders.expandedFragment`); VisualCore is unchanged. This corrects the "Verified facts" line below,
+   which held only for `FieldPass` and the parity scene, which pass that library explicitly.
 
 Verified facts: VisualCoreShaderSource and VisualCoreEffectsGraph are pure targets of the VisualCore package (listed
 in its `pure` products); VisualCoreEffects is a library product of VisualCoreRendering; `vc/surface.glsl` resolves

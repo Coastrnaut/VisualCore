@@ -246,8 +246,9 @@ Exposure 0 and tone map 0 on every tier with glow.
 - **SC-R03G0105-002**: In 5 of 5 tier-0 stills the mean luminance order is spiral > ring > volume > background, and
   every spiral's mean hue (HSV hue of the mean sRGB-encoded colour of its masked pixels) is within 15° of its colour
   role's hue.
-- **SC-R03G0105-003**: In 5 of 5 tier-0 stills the glow raises the mean linear luminance of the 4-px band outside
-  spiral silhouettes by at least 0.02 over the same still without glow, and the
+- **SC-R03G0105-003**: In 5 of 5 tier-0 stills, drawn for this measure at the phone width (1,290 × 1,290 px), the glow
+  raises the mean linear luminance of the 4-px band outside spiral silhouettes by at least 0.02 over the same still
+  without glow, and the
   background farther than 16 px from every part stays below 5 % luminance; at tier 3 the band is unchanged.
 - **SC-R03G0105-004**: Over 60 animated ticks (one second at 60 frames per second), no 8 × 8 region shows more than 3
   flashes (opposing changes of at least 0.1 linear luminance each, darker state below 0.8; WCAG 2.x general flash

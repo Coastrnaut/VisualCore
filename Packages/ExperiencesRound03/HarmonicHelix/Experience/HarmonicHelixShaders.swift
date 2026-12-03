@@ -1,0 +1,221 @@
+// HarmonicHelixShaders — feature R03-G01-05 T-R03G0105-006 (agent C) (FR-R03G0105-001, 002; research D1, D2;
+// data-model.md §HelixShading; contracts/look.md). The GLSL ES 3.00 sources of the lit Harmonic Helix drawing: one
+// shared vertex stage (world-space meshes; model, view and projection uniforms; the world normal and the direction to
+// the viewer as varyings), one shading function `hh_shade` that mirrors the CPU twin `HelixShading.shade` term by term,
+// and one fragment program per part class chosen by `#define HH_CLASS` (0 spiral, 1 ring, 2 matte). Tier switches are
+// uniforms (`u_iridescence`), never defines, so a tier change recompiles nothing (research D2).
+//
+// `shadingFunction` carries no precision statement and no include: a full-screen parity test concatenates `header`,
+// `shadingFunction` and its own `main` (T-R03G0105-007). No `#version` line: the shader library adds it.
+//
+// Numeric guards (plan §Numeric stability): a vector is normalised only when its squared length is above 1e-20, else
+// it is the zero vector and every term using it is 0 (`vc_rimEmission` guards the same way); `pow` gets clamped
+// non-negative bases; the luminance cap divides by max(Y, 1e-5); the colour is clamped to 0 … 1 and then encoded with
+// the exact piecewise sRGB transfer that the emissive pass decodes.
+#if os(iOS)
+import HarmonicHelixScene
+import VisualCoreRendering
+import VisualCoreShaderSource
+
+/// The GLSL sources and uniform names of the lit Harmonic Helix drawing (see the file header).
+enum HarmonicHelixShaders {
+    // MARK: Uniform names
+
+    /// `mat4` model transform (world-space meshes: identity).
+    static let modelUniform: String = "u_model"
+    /// `mat4` view transform of the camera.
+    static let viewUniform: String = "u_view"
+    /// `mat4` projection (GL clip space).
+    static let projectionUniform: String = "u_projection"
+    /// `vec3` world position of the camera.
+    static let eyeUniform: String = "u_eye"
+    /// `vec3` linear RGB of the part's colour role (`HelixColorRole.linear`).
+    static let roleUniform: String = "u_role"
+    /// `vec3` unit key-light direction (towards the light).
+    static let keyLightUniform: String = "u_keyLight"
+    /// `float` key-light intensity.
+    static let keyIntensityUniform: String = "u_keyIntensity"
+    /// `vec3` linear ambient of an upward normal (n̂.z = 1).
+    static let ambientSkyUniform: String = "u_ambientSky"
+    /// `vec3` linear ambient of a downward normal (n̂.z = −1).
+    static let ambientGroundUniform: String = "u_ambientGround"
+    /// `vec2` (specular power, specular intensity).
+    static let specularUniform: String = "u_specular"
+    /// `vec2` (rim power, rim intensity).
+    static let rimUniform: String = "u_rim"
+    /// `float` spiral core emission.
+    static let spiralCoreUniform: String = "u_spiralCore"
+    /// `float` 1 with ring iridescence, 0 without.
+    static let iridescenceUniform: String = "u_iridescence"
+    /// `vec2` (film thickness in nm, film index).
+    static let filmUniform: String = "u_film"
+
+    /// The look uniforms `setLookUniforms` writes, in declaration order.
+    static let lookUniforms: [String] = [
+        keyLightUniform, keyIntensityUniform, ambientSkyUniform, ambientGroundUniform, specularUniform, rimUniform,
+        spiralCoreUniform, iridescenceUniform, filmUniform,
+    ]
+
+    // MARK: Sources
+
+    /// The fragment header: the float precision and the shared surface terms (`vc_rimEmission`, `vc_thinFilm`).
+    static let header: String = "precision highp float;\n#include \"vc/surface.glsl\"\n"
+
+    /// The shared vertex stage: `a_position` (location 0) and `a_normal` (location 1) in world space; outputs the world
+    /// normal `v_normal` (the model's upper 3 × 3 applied; model is a rotation or identity) and `v_toViewer`
+    /// (`u_eye` − world position). Neither varying is normalised here; `hh_shade` normalises with its guard.
+    static let vertex: String = """
+    precision highp float;
+    layout(location = 0) in vec3 a_position;
+    layout(location = 1) in vec3 a_normal;
+    uniform mat4 u_model;
+    uniform mat4 u_view;
+    uniform mat4 u_projection;
+    uniform vec3 u_eye;
+    out vec3 v_normal;
+    out vec3 v_toViewer;
+    void main() {
+        vec4 world = u_model * vec4(a_position, 1.0);
+        v_normal = mat3(u_model) * a_normal;
+        v_toViewer = u_eye - world.xyz;
+        gl_Position = u_projection * u_view * world;
+    }
+
+    """
+
+    /// The look uniforms and `vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v)`, the sRGB-encoded colour 0 … 1 of
+    /// class `cls` (0 spiral, 1 ring, 2 matte) for linear role colour `role`, normal `n` and direction to the viewer
+    /// `v`, term by term as `HelixShading.shade` (data-model.md §HelixShading). Needs `header` before it.
+    static let shadingFunction: String = """
+    uniform vec3 u_keyLight;
+    uniform float u_keyIntensity;
+    uniform vec3 u_ambientSky;
+    uniform vec3 u_ambientGround;
+    uniform vec2 u_specular;
+    uniform vec2 u_rim;
+    uniform float u_spiralCore;
+    uniform float u_iridescence;
+    uniform vec2 u_film;
+    // x / |x| when |x|² > 1e-20, else the zero vector (every term using it is then 0).
+    vec3 hh_normalize(vec3 x) {
+        float lengthSquared = dot(x, x);
+        return lengthSquared > 1e-20 ? x / sqrt(lengthSquared) : vec3(0.0);
+    }
+    // Rec. 709 luminance of a linear colour.
+    float hh_luminance(vec3 c) {
+        return dot(c, vec3(0.2126, 0.7152, 0.0722));
+    }
+    // c · min(1, 0.25 / max(Y(c), 1e-5)): luminance held at or below 0.25 (research D1).
+    vec3 hh_cap(vec3 c) {
+        return c * min(1.0, 0.25 / max(hh_luminance(c), 1e-5));
+    }
+    // Exact piecewise sRGB encoding of a linear value in 0 … 1.
+    float hh_encode(float x) {
+        return x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1.0 / 2.4) - 0.055;
+    }
+    vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v) {
+        vec3 nh = hh_normalize(n);
+        vec3 vh = hh_normalize(v);
+        vec3 lh = hh_normalize(u_keyLight);
+        vec3 hv = hh_normalize(lh + vh);
+        vec3 ambient = mix(u_ambientGround, u_ambientSky, 0.5 + 0.5 * nh.z);
+        float diffuse = u_keyIntensity * max(dot(nh, lh), 0.0);
+        float spec = dot(vh, vh) > 0.5 ? u_specular.y * pow(max(dot(nh, hv), 0.0), u_specular.x) : 0.0;
+        vec3 c = role * (ambient + vec3(diffuse)) + vec3(spec);
+        float facing = max(dot(nh, vh), 0.0);
+        if (cls == 0) {
+            float rim = vc_rimEmission(nh, vh, u_rim.x, u_rim.y);
+            c = c + mix(role, vec3(1.0), 0.5) * (rim + u_spiralCore * facing);
+        } else if (cls == 1) {
+            if (u_iridescence > 0.5) {
+                c = c + 0.5 * vc_thinFilm(facing, u_film.x, u_film.y);
+            }
+            c = hh_cap(c);
+        } else {
+            c = hh_cap(c);
+        }
+        c = clamp(c, 0.0, 1.0);
+        return vec3(hh_encode(c.r), hh_encode(c.g), hh_encode(c.b));
+    }
+
+    """
+
+    /// The fragment program of `partClass`: `header`, `#define HH_CLASS <raw value>`, `shadingFunction` and a `main`
+    /// writing `color = vec4(hh_shade(HH_CLASS, u_role, v_normal, v_toViewer), 1.0)` (opaque).
+    static func fragment(partClass: HelixPartClass) -> String {
+        header + "#define HH_CLASS \(partClass.rawValue)\n" + shadingFunction + """
+        uniform vec3 u_role;
+        in vec3 v_normal;
+        in vec3 v_toViewer;
+        out vec4 color;
+        void main() {
+            color = vec4(hh_shade(HH_CLASS, u_role, v_normal, v_toViewer), 1.0);
+        }
+
+        """
+    }
+
+    /// `fragment(partClass:)` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`.
+    /// `ShaderMeshRenderer` expands with an empty library, so the lit drawing hands it this pre-expanded text; the
+    /// expanded text keeps its leading `#version` line and has no includes left, so the second expansion is a no-op.
+    /// Throws `ShaderSourceError` when an include is unknown (the drawing then falls back to the unlit picture).
+    static func expandedFragment(partClass: HelixPartClass) throws -> String {
+        try ShaderBundle.visualCoreIncludes.expand(source: fragment(partClass: partClass),
+                                                   named: fragmentName(partClass: partClass)).text
+    }
+
+    /// The shader-library name of the shared vertex stage (diagnostics only; the registry caches by source).
+    static let vertexName: String = "harmonic-helix-lit.vert"
+
+    /// The shader-library name of `partClass`'s fragment program (diagnostics only).
+    static func fragmentName(partClass: HelixPartClass) -> String {
+        switch partClass {
+        case .spiral: return "harmonic-helix-spiral.frag"
+        case .ring: return "harmonic-helix-ring.frag"
+        case .matte: return "harmonic-helix-matte.frag"
+        }
+    }
+
+    /// The part class of a part kind (contracts/look.md): spiral → spiral, ring → ring, volume and marker → matte.
+    static func partClass(_ kind: HelixPartKind) -> HelixPartClass {
+        switch kind {
+        case .spiral: return .spiral
+        case .ring: return .ring
+        case .volume, .marker: return .matte
+        }
+    }
+
+    // MARK: Uniform upload
+
+    /// Writes the look uniforms of `look` into the bound `program` (call after `use()`): `u_keyLight`,
+    /// `u_keyIntensity`, `u_ambientSky`, `u_ambientGround`, `u_specular` (power, intensity), `u_rim` (power,
+    /// intensity), `u_spiralCore`, `u_iridescence` (1 or 0) and `u_film` (thickness nm, index), each as Float. A
+    /// uniform the compiler removed from this class's program (for example `u_film` in the matte program) is skipped
+    /// rather than set, so no warning is recorded. Cost: O(1).
+    @MainActor
+    static func setLookUniforms(_ program: ShaderProgram, look: HelixLook) {
+        func active(_ name: String) -> Bool { program.uniforms[name] != nil }
+        if active(keyLightUniform) { program.set(keyLightUniform, SIMD3<Float>(look.keyLight)) }
+        if active(keyIntensityUniform) { program.set(keyIntensityUniform, Float(look.keyIntensity)) }
+        if active(ambientSkyUniform) { program.set(ambientSkyUniform, SIMD3<Float>(look.ambientSky)) }
+        if active(ambientGroundUniform) { program.set(ambientGroundUniform, SIMD3<Float>(look.ambientGround)) }
+        if active(specularUniform) {
+            program.set(specularUniform, SIMD2<Float>(Float(look.specularPower), Float(look.specularIntensity)))
+        }
+        if active(rimUniform) {
+            program.set(rimUniform, SIMD2<Float>(Float(look.rimPower), Float(look.rimIntensity)))
+        }
+        if active(spiralCoreUniform) { program.set(spiralCoreUniform, Float(look.spiralCore)) }
+        if active(iridescenceUniform) { program.set(iridescenceUniform, Float(look.iridescence ? 1 : 0)) }
+        if active(filmUniform) {
+            program.set(filmUniform, SIMD2<Float>(Float(look.filmThicknessNm), Float(look.filmIndex)))
+        }
+    }
+
+    /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
+    @MainActor
+    static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
+        if program.uniforms[roleUniform] != nil { program.set(roleUniform, SIMD3<Float>(role)) }
+    }
+}
+#endif

@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "build"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action build",
+  "elapsed_seconds": 3.429,
+  "exit_code": 0,
+  "finished": "2026-12-03T07:20:53+00:00",
+  "gate": "R03-G01-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-05.experience-build-27.log",
+  "log_sha256": "def5478e39844dc490574ce9838df2a9018578fcdcfe07a894f619469e5b3432",
+  "name": "experience-build-27",
+  "started": "2026-12-03T07:20:50+00:00",
+  "timed_out": false
+}

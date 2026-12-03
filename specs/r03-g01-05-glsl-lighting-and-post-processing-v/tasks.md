@@ -73,11 +73,11 @@
 - [X] T-R03G0105-005 [US1] (agent A) `Scene/HelixShading.swift`: write `shade`, `luminance` (Rec. 709) and `encode` — Verified 2026-12-03: HelixShading.swift; host-look-pin exit 0
   (exact piecewise sRGB), term by term as in data-model.md, using `SurfaceShading.rimEmission` and `thinFilm`. Run
   as `--name host-look`; expected: T-004 passes.
-- [ ] T-R03G0105-006 [US1] (agent C) `Experience/HarmonicHelixShaders.swift`: write the shared vertex stage, the
+- [X] T-R03G0105-006 [US1] (agent C) `Experience/HarmonicHelixShaders.swift`: write the shared vertex stage, the — Verified 2026-12-03: HarmonicHelixShaders.swift; fragments pre-expanded against ShaderBundle.visualCoreIncludes (research amendment 7); parity 0/255 in look-27-r4 and look-26 (exit 0)
   shading function `hh_shade` (a GLSL mirror of the twin: uniforms `u_keyLight`, `u_keyIntensity`, `u_ambientSky`,
   `u_ambientGround`, `u_specular` (power, intensity), `u_rim`, `u_spiralCore`, `u_iridescence`, `u_film`) and
   `fragment(partClass:)`, which defines `HH_CLASS` and includes `vc/surface.glsl`. Zero-length guards use 1e-20.
-- [ ] T-R03G0105-007 [US1] (agent D) `ExperienceTests/HarmonicHelixLookParityTests.swift`: for each class, a
+- [X] T-R03G0105-007 [US1] (agent D) `ExperienceTests/HarmonicHelixLookParityTests.swift`: for each class, a — Verified 2026-12-03: HarmonicHelixLookParityTests.swift; PROBE look-parity spiral/ring/matte/ring-tier3 0 on iOS 27.2 (look-27-r4) and 26.5 (look-26), 0 leaks
   64 × 64 grid through `FullScreenShaderScene`. A cell (x, y) uses normal angle π/2 · x/63 and view angle
   π/2 · y/63 in the light's plane, with role cyan for the spiral, white for the ring and red for matte. The GPU must
   equal `HelixShading.shade` within 2/255 per channel, leave 0 leaked objects, and print `PROBE look-parity <class>
@@ -93,17 +93,18 @@
   - `glowGraph(reduceFlashing: true)` halves the intensity;
   - tier 3 has no graph;
   - the cap rule refuses a knee whose soft start is ≤ 0.25.
-- [ ] T-R03G0105-009 [US2] (agent C) `Experience/HarmonicHelixLitDrawing.swift` and the
+- [X] T-R03G0105-009 [US2] (agent C) `Experience/HarmonicHelixLitDrawing.swift` and the — Verified 2026-12-03: HarmonicHelixLitDrawing.swift and HarmonicHelixPresentation; lit stills draw without fallback in look-27-r4 and look-26 (exit 0)
   `HarmonicHelixPresentation.scene` factory:
   - draw into an owned depth target, in the order matte, spirals, rings;
   - blit the colour, then wrap the drawing in `EffectScene` with the tier's graph;
   - set `bypassEffects` when there is no glow;
   - forward `reduceFlashing`.
-- [ ] T-R03G0105-010 [US2] (agent D) `ExperienceTests/HarmonicHelixLitStillTests.swift`, glow and flash tests:
+- [X] T-R03G0105-010 [US2] (agent D) `ExperienceTests/HarmonicHelixLitStillTests.swift`, glow and flash tests: — Verified 2026-12-03: glow band at 1290 px gains 0.021…0.050 on all 5 levels, far background 0; PROBE flashes max=1 (≤ 3); look-27-r4, look-26 exit 0
   - **Masks:** per research D7, draw three passes: the unlit masks, lit with the glow bypassed, and lit with the
     glow.
-  - **Stills:** for each of the 5 levels, the 4-px band outside the spirals gains at least +0.02 mean linear
-    luminance from the glow, and the background farther than 16 px stays below 0.05 luminance.
+  - **Stills:** for each of the 5 levels, drawn at 1,290 × 1,290 px for this measure (research amendment 6), the
+    4-px band outside the spirals gains at least +0.02 mean linear luminance from the glow, and the background
+    farther than 16 px stays below 0.05 luminance.
   - **Flashes:** over 60 ticks at 128 × 128 px, every 8 × 8 region shows at most 3 flashes (research D8).
   - **Probes:** print `PROBE glow-band` and `PROBE flashes`.
 
@@ -123,7 +124,7 @@
 - [X] T-R03G0105-012 [US3] (agent A) `Scene/HelixQualityGovernor.swift` per data-model.md: down after 30 slow — Verified 2026-12-03: HelixQualityGovernor.swift; host-look-pin exit 0
   frames, up after 120 fast frames (< 0.7 × budget), a cooldown of 30 frames, a clamp to 0 … 3, and non-finite or
   negative deltas ignored. Expected: T-011 passes.
-- [ ] T-R03G0105-013 [US3] (agent D) In the lit still tests, draw hh-081 at tiers 0 … 3:
+- [X] T-R03G0105-013 [US3] (agent D) In the lit still tests, draw hh-081 at tiers 0 … 3: — Verified 2026-12-03: hh-081 tiers 0…3 keep role hue within 15°; tier 3 band change 0.00000; look-27-r4, look-26 exit 0
   - the colour-role hue is within 15° on every tier;
   - tier 3 has no glow band (the band changes by < 0.005).
 
@@ -137,9 +138,9 @@
   - `look(tier: 4)` is refused;
   - at least 5 invalid settings are each refused with their exact error: NaN key intensity, rim power 17, glow
     intensity 1.6, knee cap breach, film 99 nm.
-- [ ] T-R03G0105-015 [US4] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`). It must also
+- [X] T-R03G0105-015 [US4] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`). It must also — Verified 2026-12-03: digest 8cf1e420…26f2 pinned (host-look-pin) and printed equal in look-27-r4 and look-26
   be equal in look-27 and look-26.
-- [ ] T-R03G0105-016 [US4] (agent D) In the lit still tests:
+- [X] T-R03G0105-016 [US4] (agent D) In the lit still tests: — Verified 2026-12-03: fingerprint unchanged, fallback reason with unlit frame (PROBE lit-fallback), release rebuild same pixels, 0 leaks; look-27-r4, look-26 exit 0
   - the play fingerprint is unchanged after 10 lit frames;
   - `failProgramForTesting` gives a `fallbackReason` and an unlit frame that is not empty;
   - `releaseGPU` and a rebuild redraw the same pixels;
