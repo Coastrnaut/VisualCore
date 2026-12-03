@@ -31,7 +31,7 @@ Canonical overrides:
   A shared piece is changed only after a failing test and an ADR.
 - **Reuse first (owner ruling 2026-12-03).** Ripple Clockwork is the second game with a stepped-dial interaction
   (after Harmonic Helix, R03-G01-06). Every helper both games need is lifted into VisualCore instead of being copied
-  (proposal, research to confirm the exact cut):
+  (the cut of clarification 2):
   - the stepped drag (travel → pending steps, round half away from zero, clamp ±(steps − 1));
   - the projected drag direction of a world axis at a point, with its short-axis fallback, and the signed twist
     around a projected centre;
@@ -54,6 +54,51 @@ Canonical overrides:
   `shift`, `undo`, `redo`, `restart` and `commit`, typed rejections (`RejectReason`, `RejectCue`: `shakeDial`,
   `lockGear`, `flashBudget`, `none`) and the state fingerprint. A turn, a set and a shift cost one move each; undo,
   redo and restart are free; a commit checks the timing.
+
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: How does a finger movement on a gear ring become dial steps? → A: by tangential arc travel around the ring's
+  projected centre c (the gear centre projected with the touch-down camera). Each moved event adds Δp · t̂ to the
+  travel, where t̂ is the screen tangent at the finger, anticlockwise on screen, multiplied by the ring's sense: +1
+  when the ring axis n = normalize(0, −V, A) (the plane normal of the compiled ring (A cos θ, A sin θ, V sin θ)) points
+  towards the camera, −1 otherwise. The pending turn is round(travel ÷ stepTravel), half away from zero, clamped to
+  ±(steps − 1). When the finger is within the touch radius (22 points) of c, or the ring's projected extent is under
+  22 points (edge-on), screen +x travel is used instead. Rejected: an angle locked to the phase (one revolution per
+  dial turn; a 1,024-step dial would move a step per 0.35°); the drag direction of a fixed world axis (as Harmonic
+  Helix; a ring has no long axis); always screen-horizontal (the ring would not follow the finger).
+- Q: Which helpers move into VisualCore, and where does the game's interaction live? → A: the game's controller,
+  picking and input map live in the pure `RippleClockworkScene` target (host-testable), the iOS target only bridges
+  UIKit. Lifted into `VisualCoreScenes` (pure): the stepped drag (travel → steps, rounding, clamp), the screen
+  projection helpers (projected direction of a world vector with its short-axis fallback; screen tangent and sense of
+  a projected ring), the key modifiers and the key-binding lookup, and the refusal-announcement table (reason → cue →
+  text, silent reasons). Lifted into `VisualCoreUI` (iOS): the input view that turns touches into `PointerEvent`s, a
+  binding table into `UIKeyCommand`s and `SceneControls` into accessibility elements. Harmonic Helix adopts all of
+  them with its pinned transcript digest unchanged. Rejected: copying Helix's files (owner ruling 2026-12-03); a
+  generic "dial game" controller in VisualCore (the pick targets, previews and actions differ per game, and a
+  generic state machine would need game callbacks for each).
+- Q: How are the gear highlight and the pending preview drawn? → A: both use the existing lit drawing.
+  - **Highlight:** a per-part uniform `highlight` (0 for unselected parts, `highlightGain` 0.5 for the selected ring)
+    adds highlight · role emission to the ring class before its cap, and the selected ring's cap rises from 0.25 to
+    0.40 (`ClockLook.highlightLuminanceCap`). The CPU twin gains the same terms and the parity grid adds a
+    highlighted ring.
+  - **Preview:** the snapshot compiled at the pending setting through `ClockSceneCache` (which rebuilds only the path
+    part; rings and the particle move by transforms), handed to the drawing's `update(snapshot:)`.
+  Rejected: an outline post-pass (a second effect chain); a halo mesh (new geometry and picking exceptions); a ghost
+  ring (blending order and doubled glow); a colour swap (breaks the role hue).
+- Q: Is any interaction state persisted? → A: no. Selection, pending turn and camera live only for the session; a
+  resumed level opens at the authored view with nothing selected. Persistence of play is R03-G02-08's, and the level
+  catalog is unchanged. Rejected: saving the camera per level (a schema change for a view reset with one tap).
+- Q: What are the resource caps and fallback paths on the smallest device (D3)? → A:
+  - **Picking cap:** one pick per touch-down over at most 4 rings (exact closed tubes from the ring samples), 4 nodes
+    (spheres), 4 volumes (capsules), the path (a tube over its samples) and the particle (a sphere): at most 14
+    pickables, within the shared picker's limit.
+  - **Rebuild cap:** a pending-step change rebuilds at most the path part, coalesced to one rebuild per frame, within
+    the R03-G02-04 per-tier triangle and memory budgets.
+  - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn; the selection
+    is still shown by the accessibility value and announced, and play continues.
+  Device timing is measured only in the device campaign.
 
 ## Product meaning
 
@@ -223,8 +268,8 @@ When an action is refused, the player sees why, and nothing changes.
   change the play state.
 - **FR-R03G0206-006**: Selection MUST be a single gear or none. Tapping a gear ring with a dial or a selector selects
   it; tapping empty space clears the selection and the pending turn. The drawing MUST show the selected gear ring with
-  a highlight that raises its luminance, keeps its role hue and stays under the glow rules of R03-G02-05. Selection,
-  pending turn and camera are never persisted.
+  a highlight that adds `highlightGain` · role emission and raises its luminance cap from 0.25 to 0.40 (clarification
+  3); it keeps its role hue and the glow rules of R03-G02-05. Selection, pending turn and camera are never persisted.
 - **FR-R03G0206-007**: A keyboard map MUST provide:
   - Tab and Shift-Tab: next or previous controllable gear;
   - → and ←: pending ±1;
@@ -265,7 +310,7 @@ When an action is refused, the player sees why, and nothing changes.
 |---|---|---|---|
 | `stepTravel` | points of arc per step | 8 … 64 | 24 |
 | `touchRadius` | points (shared picker minimum) | 22 … 44 | 22 |
-| `highlightGain` | emission added to the selected ring, as a factor of its role colour | 0.0 … 1.0 | proposal 0.5 |
+| `highlightGain` | emission added to the selected ring, as a factor of its role colour | 0.0 … 1.0 | 0.5 |
 
 Invalid values are refused with reason code `r3-g02.input`. Fixed values, not settings: the camera rate (the shared
 map's π/600 rad per point), the pending-turn clamp ±(steps − 1), the shift amount ±1, and the shared recognizers'

@@ -33,5 +33,5 @@
 
 - Validated 2026-12-03 in one pass. As in R03-G01-06, the spec names shared VisualCore pieces, the normalized actions
   of R03-G02-01 and the proposed files because the canonical overrides require reuse, traceability and the file
-  list; all unbuilt properties are marked as proposals. The highlight gain (proposal 0.5) and the exact shared cut
-  are left for clarify and plan.
+  list; all unbuilt properties are marked as proposals. Clarify (2026-12-03) settled the twist mapping, the shared
+  cut, the highlight (gain 0.5, cap 0.40), no persistence and the D3 caps.
