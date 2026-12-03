@@ -63,7 +63,8 @@ Classes: `path`, `particle`, `node`, `ring`, `matte`, `sheet`. `ClockShading.sha
 sheetHeight:)` → sRGB 0 … 1:
 
 - base = role · `LitShading.base` + `LitShading.specular` (white);
-- path, particle, node: + `SurfaceShading.rimEmission` · role + core · mix(role, white, 0.5);
+- path, particle, node: + `SurfaceShading.rimEmission` · role + core · mix(role, white, 0.5); a node is then
+  capped at linear luminance 0.37 (`ClockLook.nodeLuminanceCap`, research amendment 1);
 - ring: + thin film (when `iridescence`) · 0.5, then `capLuminance(·, 0.25)`;
 - matte: `capLuminance(·, 0.25)`;
 - sheet: role replaced by the spectrum colour at s (OKLab lerp deep blue (0.02, 0.05, 0.35) → violet (0.30, 0.08,

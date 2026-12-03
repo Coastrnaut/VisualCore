@@ -68,10 +68,10 @@
 - [ ] T-R03G0205-007 (lead) Public API baseline (`check_public_api.py --update`), VisualCore and VisualCoreRendering
   README entries, `check_documented_api.py --sources Packages/ExperiencesRound03/RippleClockwork` after B–E install;
   `--name visualcore-tests` (whole VisualCore suite).
-- [ ] T-R03G0205-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
+- [X] T-R03G0205-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `RippleClockworkScene` (and its tests);
-  VisualCoreEffects (iOS only) to `RippleClockworkExperience` and its tests. Expected: `swift build --build-tests`.
-- [ ] T-R03G0205-009 [P] (agent B) `Scene/RippleClockworkLook.swift`: `ClockLookError` (reason code "r3-g02.look":
+  VisualCoreEffects (iOS only) to `RippleClockworkExperience` and its tests. Expected: `swift build --build-tests`. — Verified 2026-12-03: Package.swift dump-package ok; host-look-pin and look-27 builds exit 0
+- [X] T-R03G0205-009 [P] (agent B) `Scene/RippleClockworkLook.swift`: `ClockLookError` (reason code "r3-g02.look":
   `.tier`, `.range(field:value:)`, `.light(LitShadingError)`, `.sheet(String)`), `ClockGlow` (threshold 0 … 16 with
   `threshold · (1 − knee)` > 0.25, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1), `ClockLook` (fields
   and ranges of data-model.md: rimPower 0.5 … 16, rimIntensity 0 … 4, cores 0 … 4, film 100 … 1,000 nm and index
@@ -79,19 +79,19 @@
   of the spec), `encoded()`, `digest`, `glowGraph(tier:reduceFlashing:)` (one `emissive` pass id "glow", input
   "scene", output "out", exposure 0, tone map 0; halved intensity and the flash limit under Reduce Flashing; nil at
   tier 3), `ClockPartClass` (path, particle, node, ring, matte, sheet) and
-  `extension ClockColorRole { public var linear: SIMD3<Double> }` with the R03-G02-04 values.
+  `extension ClockColorRole { public var linear: SIMD3<Double> }` with the R03-G02-04 values. — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
 
 ## Phase 3: US1 — Lit, luminous clockwork (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0205-010 [P] [US1] (agent C) `SceneTests/RippleClockworkLookTests.swift`, twin tests: no NaN for zero
+- [X] T-R03G0205-010 [P] [US1] (agent C) `SceneTests/RippleClockworkLookTests.swift`, twin tests: no NaN for zero
   vectors; ring, matte and sheet luminance ≤ 0.25 over a 32 × 32 angle grid for every tier; peak luminance at tier 0
   over the grid: particle ≥ 0.9, path ≥ 0.7, node 0.6 … 0.7; back-facing light still gives ambient > 0; outputs in
-  0 … 1; `ClockColorRole.linear` values pinned.
-- [ ] T-R03G0205-011 [US1] (agent B) `Scene/ClockShading.swift` per data-model.md §ClockShading on top of `LitShading`
+  0 … 1; `ClockColorRole.linear` values pinned. — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
+- [X] T-R03G0205-011 [US1] (agent B) `Scene/ClockShading.swift` per data-model.md §ClockShading on top of `LitShading`
   and `SurfaceShading`; core gains in the table tuned so that T-010's peaks hold. Expected: T-010 passes
-  (`--name host-look`).
+  (`--name host-look`). — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
 - [ ] T-R03G0205-012 [US1] (agent D) `Experience/RippleClockworkShaders.swift`: shared vertex stage, `rc_shade` (GLSL
   mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`, `vc/spectral.glsl`), `fragment(partClass:)` with
   `RC_CLASS` 0 … 5; fragments pre-expanded against `ShaderBundle.visualCoreIncludes` (research D9).
@@ -105,21 +105,21 @@
 
 **Independent test:** the formula on the host; the sheet in the stills.
 
-- [ ] T-R03G0205-014 [P] [US2] (agent C) Sheet tests: heights at 25 vertices of each still level at ticks 0, 37 and
+- [X] T-R03G0205-014 [P] [US2] (agent C) Sheet tests: heights at 25 vertices of each still level at ticks 0, 37 and
   300 equal the spec formula within 1e-9 (computed independently in the test); sheets at t and t + 512 are equal;
   across the 800-scene sweep (100 levels × start and target × tiers 0 … 3) every sheet vertex lies below the lowest
   path point; grid vertex counts (grid + 1)²; ≥ 3.5 cells per shortest wavelength on every tier; a non-finite reach
-  is refused with `.sheet`.
-- [ ] T-R03G0205-015 [US2] (agent B) `Scene/ClockRippleSheet.swift` per research D3 and the spec formula (λᵢ = 0.8 R ÷
+  is refused with `.sheet`. — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
+- [X] T-R03G0205-015 [US2] (agent B) `Scene/ClockRippleSheet.swift` per research D3 and the spec formula (λᵢ = 0.8 R ÷
   (1 + 0.25 i), phase φᵢ ÷ 65,536, extent ±1.3 R around `ClockSceneFraming.bounds(snapshot).centre`, plane z₀ = lowest
   z of the path part's vertices − 0.25 R − amplitude · R, R = `RippleClockworkSceneCompiler.reach(level)`, `uv.x` =
-  (s + 1) ÷ 2; `build(level:settings:tick:look:snapshot:)`). Expected: T-014 passes (`--name host-look`).
+  (s + 1) ÷ 2; `build(level:settings:tick:look:snapshot:)`). Expected: T-014 passes (`--name host-look`). — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
 
 ## Phase 5: US3 — Safe glow (P1)
 
-- [ ] T-R03G0205-016 [P] [US3] (agent C) Host tests: every tier's glow passes `EffectGraphValidator.validate` at
+- [X] T-R03G0205-016 [P] [US3] (agent C) Host tests: every tier's glow passes `EffectGraphValidator.validate` at
   1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
-  limit; tier 3 has no graph; a knee whose soft start is ≤ 0.25 is refused.
+  limit; tier 3 has no graph; a knee whose soft start is ≤ 0.25 is refused. — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
 - [ ] T-R03G0205-017 [US3] (agent D) `Experience/RippleClockworkLitDrawing.swift` and a
   `RippleClockworkPresentation.scene(snapshot:sheet:tier:reduceFlashing:)` factory: owned depth target; draw order
   matte, sheet, path, nodes, rings, particle; blit; `EffectScene` with the tier's graph, `bypassEffects` without glow;
@@ -141,9 +141,9 @@
 
 ## Phase 7: US5 — Same picture everywhere; real stills (P2)
 
-- [ ] T-R03G0205-020 [P] [US5] (agent C) Host tests: look digest equals a pinned constant (while "RECORD", print
+- [X] T-R03G0205-020 [P] [US5] (agent C) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `tier(4)` refused; at least 5 invalid settings refused with exact errors (NaN key
-  intensity, rim power 17, glow intensity 1.6, knee cap breach, ripple grid 31, amplitude 0.11).
+  intensity, rim power 17, glow intensity 1.6, knee cap breach, ripple grid 31, amplitude 0.11). — Verified 2026-12-03: host-look-pin exit 0 (17/17 RippleClockworkLookTests; peaks particle 1.0, path 0.977, node 0.638 encoded; sweep margin 6.80; formula error 0), look-27 exit 0
 - [ ] T-R03G0205-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
   printed equal in look-27 and look-26.
 - [ ] T-R03G0205-022 [US5] (agent E) In the lit still tests: play fingerprint unchanged after 10 lit frames; a forced

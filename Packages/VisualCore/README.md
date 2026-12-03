@@ -572,3 +572,13 @@ VisualCoreScenes places closed primitives in world space: `Mesh.sphere(centre:ra
 VisualCoreMath's `LoopPeriod.minimal(_:)` gives the shortest period of a cyclic sample list, so a closed path that
 repeats its loop is drawn once and stays manifold. Contract:
 [scene.md](../../specs/r03-g02-04-procedural-geometry-scene-compiler/contracts/scene.md).
+
+## Frame-time governor and base lighting (R03-G02-05)
+
+VisualCoreDiagnostics' `FrameTimeGovernor` steps a quality level from frame intervals: one level down after 30 frames
+over the budget (default 1/60 s), one up after 120 frames under 0.7 × budget, a cooldown of 30 frames, non-finite or
+negative intervals ignored, `FrameTimeGovernorError` for an invalid level count, level or budget.
+VisualCoreShaderSource's `LitShading` is the CPU twin of `vc/lighting.glsl` (hemisphere ambient, Lambert key light,
+Blinn–Phong specular, Rec. 709 luminance cap, sRGB encoding) with a validated `LitLight`; lit experiences shade on it
+and prove GPU parity within 2/255. Contract:
+[look.md](../../specs/r03-g02-05-glsl-lighting-and-post-processing-v/contracts/look.md).

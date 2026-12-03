@@ -413,6 +413,12 @@ output size (half-float where supported), with exposure and tone mapping in line
 flash limiter measure linear light for graphs that contain it. Rules:
 [docs/architecture/shaders.md](../../docs/architecture/shaders.md).
 
+## Base lighting (R03-G02-05)
+
+`vc/lighting.glsl` (guard `VC_LIGHTING_GLSL`) gives `vc_litBase`, `vc_litSpecular` and `vc_capLuminance`, the GPU
+side of `LitShading` in VisualCoreShaderSource with the same zero-vector guards; `LightingParityTests` holds them within
+2/255 on a 64 × 64 grid. It loads with the rest of `ShaderBundle.visualCoreIncludes`.
+
 ## Procedural sky (feature 218, R02-F18)
 
 `vc/sky.glsl` (`vc_sky(d, s, zenith, horizon, ground, dusk, night, sunColour, sunShape)`) computes the analytic sky colour

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/LightingParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/LightingParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 11.195,
+  "exit_code": 0,
+  "finished": "2026-12-03T15:10:40+00:00",
+  "gate": "R03-G02-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-05.vc-lighting-27.log",
+  "log_sha256": "596920d2efe2bf52f16af12deeb38ba7a442cc595320a81659ed456dde473e41",
+  "name": "vc-lighting-27",
+  "started": "2026-12-03T15:10:29+00:00",
+  "timed_out": false
+}

@@ -123,3 +123,20 @@ dependencies, `ClockSceneSnapshot`, `ClockSceneFraming`, `RippleClockworkSceneCo
 - The sheet's crest motion per tick keeps every 8 × 8 region under the flash bound (T-measured).
 - The particle emissive core reaches 0.9 at tier 0 without clipping its hue (it is white; hue not checked).
 - The 1,290 px glow-band draws fit the 540 s run alongside the parity grids (Helix: about 70 s).
+
+## Amendment log (implement, 2026-12-03)
+
+1. **Node peak.** The data-model formula gives the green node an sRGB-encoded peak luminance of 0.82 (the key light
+   and specular alone exceed 0.7), outside clarification 4's band 0.6 … 0.7. A node is therefore capped at linear
+   luminance `ClockLook.nodeLuminanceCap` = 0.37 after its emission (twin and GLSL alike); the measured encoded peak
+   is 0.638, still above the glow's soft start 0.275 and below the path's 0.977. Core gains: path 0.4, particle 0.8,
+   node 0.25 on every tier; particle peak 1.0.
+2. **One flash limiter.** `glowGraph(tier:reduceFlashing:)` halves the glow and appends the shared `flashLimit` pass
+   as the data model says; the presentation therefore leaves `EffectScene.reduceFlashing` off, so the limiter runs once
+   (the still test asserts the graph's pass runs and the scene's does not).
+3. **Refusal names.** The soft-start rule reports `.range(field: "glow.softStart", value:)`; a non-finite reach is
+   refused as `.sheet` (tasks.md), not `.range` (data-model.md), through an internal seam that takes the reach.
+4. **Counters.** The lit drawing counts `partBuilds` and `sheetBuilds`; `rendererBuilds` is their sum, which the tests
+   read.
+5. **Look digest** pinned after two agreeing host runs: `2602c3c7afc5688a6b8c05c9dc68d82b002127864d34a3c5d520dd1a02808153`.
+

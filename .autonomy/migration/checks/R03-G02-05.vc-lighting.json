@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LitShadingTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter LitShadingTests",
+  "elapsed_seconds": 2.28,
+  "exit_code": 0,
+  "finished": "2026-12-03T15:08:52+00:00",
+  "gate": "R03-G02-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-05.vc-lighting.log",
+  "log_sha256": "2ca5d4df0c9fd58964f6a8f42f5092421b3f7fe196557c8622225d9c77192e1d",
+  "name": "vc-lighting",
+  "started": "2026-12-03T15:08:49+00:00",
+  "timed_out": false
+}
