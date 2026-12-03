@@ -121,8 +121,8 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
   - the refusals;
   - the dependency lines.
 - [X] T-R03F08-013 Run `--name public-api` (after `check_public_api.py --update`) and `--name documented-api`. — Verified 2026-12-02: baseline +82 declarations, 0 removed, 0 undocumented; R03-F08.public-api and documented-api exit=0
-- [ ] T-R03F08-014 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests.
-- [ ] T-R03F08-015 Run `--name host-full -- swift test --package-path Packages/VisualCore`.
+- [X] T-R03F08-014 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests. — Verified 2026-12-02: R03-F08.rendering-27 and rendering-26 exit=0 (full VisualCoreRendering package, both runtimes)
+- [X] T-R03F08-015 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F08.host-full exit=0
 - [ ] T-R03F08-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03F08-017 Render first, then run the script tests on their own: `render_autocreator.py`, then `--name
   script-tests`.
