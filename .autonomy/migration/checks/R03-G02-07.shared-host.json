@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LevelProgressionTests|GuideComfortTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'LevelProgressionTests|GuideComfortTests'",
+  "elapsed_seconds": 10.426,
+  "exit_code": 0,
+  "finished": "2026-12-03T20:44:17+00:00",
+  "gate": "R03-G02-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-07.shared-host.log",
+  "log_sha256": "7b876d1420850fed690cca2626bcb19994496594d5cdf8e633729e3c2c8fcc21",
+  "name": "shared-host",
+  "started": "2026-12-03T20:44:07+00:00",
+  "timed_out": false
+}

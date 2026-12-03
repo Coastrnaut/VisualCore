@@ -633,6 +633,10 @@ VisualCoreExperience | enum | public enum ExperienceTier: String, Sendable, Equa
 VisualCoreExperience | enum | public enum FrameChecks
 VisualCoreExperience | enum | public enum FrameColorClass: String, CaseIterable, Sendable, Codable
 VisualCoreExperience | enum | public enum GestureAlternatives
+VisualCoreExperience | enum | public enum GuideCameraTransition: Sendable, Equatable
+VisualCoreExperience | enum | public enum GuideCelebration
+VisualCoreExperience | enum | public enum GuideCuePresentation: Sendable, Equatable
+VisualCoreExperience | enum | public enum GuideRefusalCue: Sendable, Equatable
 VisualCoreExperience | enum | public enum HUDScale
 VisualCoreExperience | enum | public enum HUDScaleError: Error, Sendable, Equatable
 VisualCoreExperience | enum | public enum InventoryError: Error, Sendable, Equatable
@@ -738,6 +742,7 @@ VisualCoreExperience | func | public static func < (lhs: ExperienceCode, rhs: Ex
 VisualCoreExperience | func | public static func < (lhs: ExperienceID, rhs: ExperienceID) -> Bool
 VisualCoreExperience | func | public static func classify(r: UInt8, g: UInt8, b: UInt8) -> FrameColorClass
 VisualCoreExperience | func | public static func code(of error: CatalogError) -> String
+VisualCoreExperience | func | public static func cue(_ cue: GuideRefusalCue, comfort: GuideComfort) -> GuideCuePresentation
 VisualCoreExperience | func | public static func decide(preferences: ShellPreferences, shown: [ExperienceDescriptor]) -> ShellStartup
 VisualCoreExperience | func | public static func decode(_ data: Data, apply: @escaping @Sendable (inout State, Command) -> Void)
 VisualCoreExperience | func | public static func decode(_ data: Data?) -> (preferences: ShellPreferences, note: String?)
@@ -745,6 +750,7 @@ VisualCoreExperience | func | public static func defaultsPrefix(for id: Experien
 VisualCoreExperience | func | public static func factor(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
 VisualCoreExperience | func | public static func failures(_ spec: ScenarioSpec, _ observation: ScenarioObservation) -> [String]
 VisualCoreExperience | func | public static func fold(_ text: String) -> String
+VisualCoreExperience | func | public static func glowFactor(t: Double, reduced: Bool) -> Double
 VisualCoreExperience | func | public static func hasNonFinite(_ values: [Float]) -> Bool
 VisualCoreExperience | func | public static func histogram(_ rgba: [UInt8], width: Int, height: Int, bins: Int = 16) -> [Int]
 VisualCoreExperience | func | public static func isAllowed(from: ExperienceLifecycleState, to: ExperienceLifecycleState) -> Bool
@@ -798,6 +804,7 @@ VisualCoreExperience | init | public init(data: Data) throws(CatalogError)
 VisualCoreExperience | init | public init(data: Data) throws(ScenarioManifestError)
 VisualCoreExperience | init | public init(data: Data) throws(SnapshotError)
 VisualCoreExperience | init | public init(data: Data, categories: CategoryList? = nil) throws(CatalogError)
+VisualCoreExperience | init | public init(differentiateWithoutColor: Bool = false, reduceMotion: Bool = false, reduceFlashing: Bool = false,
 VisualCoreExperience | init | public init(digest: StateDigest?, stepIndex: Int, results: [String], error: ExperienceFailure?)
 VisualCoreExperience | init | public init(domain: String)
 VisualCoreExperience | init | public init(error: SnapshotError)
@@ -841,10 +848,12 @@ VisualCoreExperience | init | public init(scenario: String, seed: UInt64, steps:
 VisualCoreExperience | init | public init(schema: Int = EvidenceRecord.schemaVersion, experience: String, code: String, scenario: String,
 VisualCoreExperience | init | public init(seed: UInt64, entries: [Entry])
 VisualCoreExperience | init | public init(seeds: [UInt64], stepsPerSegment: Int, actions: [ScriptedAction], rejected: [ScriptedAction])
+VisualCoreExperience | init | public init(settings: GuideSettings, shellReduceFlashing: AccessibilityChoice,
 VisualCoreExperience | init | public init(state: SessionState, experience: ExperienceID?, experienceDiagnostics: ExperienceDiagnostics?,
 VisualCoreExperience | init | public init(steps: Int, action: ScriptedAction? = nil)
 VisualCoreExperience | init | public init(steps: Int, action: ScriptedAction? = nil, result: String? = nil, digest: String? = nil)
 VisualCoreExperience | init | public init(timeline: ReversibleTimeline<State, Command>)
+VisualCoreExperience | init | public init(tutorial: Bool = true, clues: AccessibilityChoice = .system)
 VisualCoreExperience | init | public init(version: Int, snapshot: Data, expectedDigest: String)
 VisualCoreExperience | init | public init(width: Int, height: Int, sha256: String, nonBlank: Bool, probes: [String: String] = [:])
 VisualCoreExperience | init | public init?(code: String)
@@ -870,6 +879,7 @@ VisualCoreExperience | let | public let category: ExperienceCategory
 VisualCoreExperience | let | public let center: NotificationCenter
 VisualCoreExperience | let | public let check: ConformanceCheck
 VisualCoreExperience | let | public let checksum: String
+VisualCoreExperience | let | public let clues: Bool
 VisualCoreExperience | let | public let code: ExperienceCode
 VisualCoreExperience | let | public let code: String
 VisualCoreExperience | let | public let colors: [String]
@@ -964,6 +974,8 @@ VisualCoreExperience | let | public let qualityTier: Int
 VisualCoreExperience | let | public let qualityTiers: [String]
 VisualCoreExperience | let | public let ranges: [ClosedRange<Double>]
 VisualCoreExperience | let | public let rawValue: String
+VisualCoreExperience | let | public let reduceFlashing: Bool
+VisualCoreExperience | let | public let reduceMotion: Bool
 VisualCoreExperience | let | public let rejectedActions: Int
 VisualCoreExperience | let | public let rejectedOperations: Int
 VisualCoreExperience | let | public let rejectedTransitions: Int
@@ -1009,6 +1021,7 @@ VisualCoreExperience | let | public let timing: ScenarioTiming
 VisualCoreExperience | let | public let title: String
 VisualCoreExperience | let | public let to: ExperienceLifecycleState
 VisualCoreExperience | let | public let to: String
+VisualCoreExperience | let | public let tutorial: Bool
 VisualCoreExperience | let | public let unexpectedRegistrations: [ExperienceID]
 VisualCoreExperience | let | public let values: [Double]
 VisualCoreExperience | let | public let version: Int
@@ -1027,8 +1040,10 @@ VisualCoreExperience | let | public static let defaultMaximum: Double
 VisualCoreExperience | let | public static let dominanceMargin
 VisualCoreExperience | let | public static let expectedDigestKey
 VisualCoreExperience | let | public static let experienceKey
+VisualCoreExperience | let | public static let fallEndSeconds: Double
 VisualCoreExperience | let | public static let format
 VisualCoreExperience | let | public static let foundationNames: [Notification.Name: TimeChangeKind]
+VisualCoreExperience | let | public static let glideSeconds: Double
 VisualCoreExperience | let | public static let hostFailedCode
 VisualCoreExperience | let | public static let launchCodes: [String]
 VisualCoreExperience | let | public static let lightChannelSpread
@@ -1057,10 +1072,15 @@ VisualCoreExperience | let | public static let newerSchemaCode
 VisualCoreExperience | let | public static let noteNewer
 VisualCoreExperience | let | public static let noteUnreadable
 VisualCoreExperience | let | public static let order: [SessionCloseStep]
+VisualCoreExperience | let | public static let outlineSeconds: Double
 VisualCoreExperience | let | public static let phaseKey
 VisualCoreExperience | let | public static let productID
+VisualCoreExperience | let | public static let pulseGain: Double
 VisualCoreExperience | let | public static let qualityRange
 VisualCoreExperience | let | public static let quarantinePrefix
+VisualCoreExperience | let | public static let reducedGain: Double
+VisualCoreExperience | let | public static let reducedSeconds: Double
+VisualCoreExperience | let | public static let riseSeconds: Double
 VisualCoreExperience | let | public static let runKey
 VisualCoreExperience | let | public static let scenarioKey
 VisualCoreExperience | let | public static let scenariosWithActions: Set<String>
@@ -1069,7 +1089,10 @@ VisualCoreExperience | let | public static let schema
 VisualCoreExperience | let | public static let schemaVersion
 VisualCoreExperience | let | public static let secondRange
 VisualCoreExperience | let | public static let seedKey
+VisualCoreExperience | let | public static let shakeSeconds: Double
 VisualCoreExperience | let | public static let sinkFailedCode
+VisualCoreExperience | let | public static let standard: GuideSettings
+VisualCoreExperience | let | public static let standard: GuideSystemFlags
 VisualCoreExperience | let | public static let standardNames: [String]
 VisualCoreExperience | let | public static let stateFileName
 VisualCoreExperience | let | public static let stepRange
@@ -1080,6 +1103,7 @@ VisualCoreExperience | let | public static let unreadableCopyKey
 VisualCoreExperience | let | public static let unreadableFileCode
 VisualCoreExperience | let | public static let unspecifiedCode
 VisualCoreExperience | let | public static let version
+VisualCoreExperience | let | public static let wobbleSeconds: Double
 VisualCoreExperience | protocol | public protocol ClockSource: Sendable
 VisualCoreExperience | protocol | public protocol ExperienceCore: Sendable
 VisualCoreExperience | struct | public struct Artifacts: Sendable, Equatable, Codable
@@ -1117,6 +1141,9 @@ VisualCoreExperience | struct | public struct FrameBounds: Sendable, Equatable
 VisualCoreExperience | struct | public struct FrameObservation: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct FrameProbe: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct GPUResourceCounts: Sendable, Equatable, Codable
+VisualCoreExperience | struct | public struct GuideComfort: Sendable, Equatable
+VisualCoreExperience | struct | public struct GuideSettings: Sendable, Equatable, Codable
+VisualCoreExperience | struct | public struct GuideSystemFlags: Sendable, Equatable
 VisualCoreExperience | struct | public struct InventoryRule: Sendable, Equatable
 VisualCoreExperience | struct | public struct LauncherSection: Sendable, Equatable, Identifiable
 VisualCoreExperience | struct | public struct LauncherTile: Sendable, Equatable, Identifiable
@@ -1196,12 +1223,15 @@ VisualCoreExperience | var | public var automation: Bool
 VisualCoreExperience | var | public var available: [ExperienceDescriptor]
 VisualCoreExperience | var | public var battery: Double?
 VisualCoreExperience | var | public var build: String
+VisualCoreExperience | var | public var cameraTransition: GuideCameraTransition
 VisualCoreExperience | var | public var cancelledPreparations: Int
 VisualCoreExperience | var | public var catalogSHA256: String?
 VisualCoreExperience | var | public var closes: Int
+VisualCoreExperience | var | public var clues: AccessibilityChoice
 VisualCoreExperience | var | public var code: ExperienceCode
 VisualCoreExperience | var | public var code: String
 VisualCoreExperience | var | public var colorVision: ColorVisionChoice?
+VisualCoreExperience | var | public var colorVisionStandard: Bool
 VisualCoreExperience | var | public var commit: String?
 VisualCoreExperience | var | public var configuration: Configuration
 VisualCoreExperience | var | public var contextRecreations: Int
@@ -1209,6 +1239,7 @@ VisualCoreExperience | var | public var control: String
 VisualCoreExperience | var | public var createHost: Double?
 VisualCoreExperience | var | public var description: String
 VisualCoreExperience | var | public var deviceType: String?
+VisualCoreExperience | var | public var differentiateWithoutColor: Bool
 VisualCoreExperience | var | public var digest: StateDigest?
 VisualCoreExperience | var | public var digests: Digests
 VisualCoreExperience | var | public var dirty: Bool?
@@ -1294,7 +1325,9 @@ VisualCoreExperience | var | public var reason: String?
 VisualCoreExperience | var | public var reasonCode: String
 VisualCoreExperience | var | public var recordSHA256: String?
 VisualCoreExperience | var | public var reduceFlashing: AccessibilityChoice
+VisualCoreExperience | var | public var reduceFlashing: Bool
 VisualCoreExperience | var | public var reduceMotion: AccessibilityChoice
+VisualCoreExperience | var | public var reduceMotion: Bool
 VisualCoreExperience | var | public var rejected: [ScriptedAction]
 VisualCoreExperience | var | public var rejectedTransitions: Int
 VisualCoreExperience | var | public var removesPreferences: Bool
@@ -1319,6 +1352,7 @@ VisualCoreExperience | var | public var shaderCompilationMS: Double
 VisualCoreExperience | var | public var signing: String?
 VisualCoreExperience | var | public var sinkFailures: Int
 VisualCoreExperience | var | public var source: Source
+VisualCoreExperience | var | public var spinInterpolation: Bool
 VisualCoreExperience | var | public var state: SessionState
 VisualCoreExperience | var | public var steps: [Step]
 VisualCoreExperience | var | public var stepsPerSegment: Int
@@ -1331,6 +1365,7 @@ VisualCoreExperience | var | public var thermalState: String
 VisualCoreExperience | var | public var timing: Timing
 VisualCoreExperience | var | public var timings: SessionStageTimings
 VisualCoreExperience | var | public var tree: String?
+VisualCoreExperience | var | public var tutorial: Bool
 VisualCoreExperience | var | public var unlocksPremium: Bool
 VisualCoreExperience | var | public var values: [Double]
 VisualCoreExperience | var | public var vendor: String?
@@ -3513,8 +3548,11 @@ VisualCoreSimulation | enum | public enum HapticKind: String, Sendable, Equatabl
 VisualCoreSimulation | enum | public enum HeightfieldEdges: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum HeightfieldError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum ImpulseSolver2D
+VisualCoreSimulation | enum | public enum LevelOpenRefusal: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum LevelPipeline
 VisualCoreSimulation | enum | public enum LevelPipelineError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum LevelProgressError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum LevelState: String, Sendable, Equatable
 VisualCoreSimulation | enum | public enum LevelVarietyError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum LevelVarietyPlanner
 VisualCoreSimulation | enum | public enum LevelWitnessError: Error, Sendable, Equatable
@@ -3558,6 +3596,7 @@ VisualCoreSimulation | enum | public enum TutorialCondition: Sendable, Equatable
 VisualCoreSimulation | enum | public enum TutorialEvent: Sendable, Equatable
 VisualCoreSimulation | func | public func acceleration(at position: Vec2, velocity: Vec2) -> Vec2
 VisualCoreSimulation | func | public func adjacent(_ a: Int, _ b: Int) -> Bool
+VisualCoreSimulation | func | public func advanced() -> HintLadder
 VisualCoreSimulation | func | public func amount(_ channel: Int, at cell: Int) -> Int64
 VisualCoreSimulation | func | public func bandIndex(ofLevel index: Int) -> Int
 VisualCoreSimulation | func | public func bound(speed: Double = 0) -> Double
@@ -3596,19 +3635,24 @@ VisualCoreSimulation | func | public func inertia(mass: Double) -> Double
 VisualCoreSimulation | func | public func instances() -> [ParticleInstance]
 VisualCoreSimulation | func | public func isOpen(_ cell: Int, at time: Int) -> Bool
 VisualCoreSimulation | func | public func isOpen(_ node: Int) -> Bool
+VisualCoreSimulation | func | public func isOpen(_ number: Int) -> Bool
 VisualCoreSimulation | func | public func latest(atOrBefore step: Int) -> Snapshot?
 VisualCoreSimulation | func | public func levelSeed(_ index: Int) -> UInt64
 VisualCoreSimulation | func | public func liveCount(source index: Int) -> Int
+VisualCoreSimulation | func | public func markCardSeen(_ id: String) -> LevelProgress
 VisualCoreSimulation | func | public func maxAbsDifference(_ other: FieldGrid) -> Float?
 VisualCoreSimulation | func | public func membership(_ units: Double) -> Double
 VisualCoreSimulation | func | public func neighbours(of index: Int, radius: Double, limit: Int) -> [Int]
 VisualCoreSimulation | func | public func networkGraph() -> RouteGraph
 VisualCoreSimulation | func | public func next(step: Int, checksum: UInt64) -> ReplayHash
 VisualCoreSimulation | func | public func node(x: Int, y: Int) -> Int
+VisualCoreSimulation | func | public func open(_ id: String) -> Result<LevelProgress, LevelOpenRefusal>
 VisualCoreSimulation | func | public func overlaps(_ other: AABB2D) -> Bool
 VisualCoreSimulation | func | public func padded(toChannels count: Int, fill: Float = 0) -> FieldGrid
 VisualCoreSimulation | func | public func poleForce(at position: Vec2, charge: Double) -> Vec2
 VisualCoreSimulation | func | public func poleForceBound(charge: Double) -> Double
+VisualCoreSimulation | func | public func recordSolve(_ id: String, unaided: Bool) -> LevelProgress
+VisualCoreSimulation | func | public func reset() -> HintLadder
 VisualCoreSimulation | func | public func resolve(_ system: SystemAccessibility) -> EffectiveAccessibility
 VisualCoreSimulation | func | public func round(_ x: Float) -> Float
 VisualCoreSimulation | func | public func rounded(to precision: StoragePrecision) -> FieldGrid
@@ -3616,9 +3660,11 @@ VisualCoreSimulation | func | public func sampleBilinear(cellX: Float, cellY: Fl
 VisualCoreSimulation | func | public func sampleBilinear(cellX: Float, cellY: Float, channel: Int) -> Float
 VisualCoreSimulation | func | public func save(to defaults: UserDefaults, keyPrefix prefix: String)
 VisualCoreSimulation | func | public func sediment(at cell: Int) -> Int64
+VisualCoreSimulation | func | public func setTutorialStep(_ step: Int) -> LevelProgress
 VisualCoreSimulation | func | public func stateSignProblems(_ signs: [StateSign]) -> [String]
 VisualCoreSimulation | func | public func surface(at cell: Int) -> Double
 VisualCoreSimulation | func | public func terrain(at cell: Int) -> Int64
+VisualCoreSimulation | func | public func text(bandOpening: Int) -> String
 VisualCoreSimulation | func | public func toLocal(_ world: Vec2) -> Vec2
 VisualCoreSimulation | func | public func toWorld(_ local: Vec2) -> Vec2
 VisualCoreSimulation | func | public func total(_ channel: Int) -> Int64
@@ -3699,6 +3745,7 @@ VisualCoreSimulation | func | public static func < (a: CutEdge, b: CutEdge) -> B
 VisualCoreSimulation | func | public static func < (a: PuzzleDifficulty, b: PuzzleDifficulty) -> Bool
 VisualCoreSimulation | func | public static func == (a: GrowthNetwork, b: GrowthNetwork) -> Bool
 VisualCoreSimulation | func | public static func apply(_ bodies: inout [RigidBodyState2D], springs: [Spring2D], dt: Double)
+VisualCoreSimulation | func | public static func band(of number: Int) -> Int
 VisualCoreSimulation | func | public static func bestFirst(in graph: RouteGraph, from: Int, to: Int, estimate: (Int) -> Int =
 VisualCoreSimulation | func | public static func between(_ source: Int, and sink: Int, in graph: RouteGraph) throws(RouteError) -> CutResult
 VisualCoreSimulation | func | public static func breadthFirst(in graph: RouteGraph, from: Int, to: Int,
@@ -3714,6 +3761,7 @@ VisualCoreSimulation | func | public static func collide(_ a: Shape2D, _ poseA: 
 VisualCoreSimulation | func | public static func colorVisionKey(prefix: String) -> String
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(ContentError) -> PuzzleCatalog
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(HeightfieldError) -> Heightfield
+VisualCoreSimulation | func | public static func decode(_ data: Data) throws(LevelProgressError) -> LevelProgress
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(NutrientError) -> NutrientField
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(PuzzleError) -> PuzzleLevel
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(RouteError) -> SolverCertificate
@@ -3728,12 +3776,14 @@ VisualCoreSimulation | func | public static func factor(strength: Double, delta:
 VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UInt64
 VisualCoreSimulation | func | public static func force(for index: Int, agents: [SteeringAgent], neighbours: [Int],
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(
+VisualCoreSimulation | func | public static func id(of number: Int) -> String
 VisualCoreSimulation | func | public static func isomorphic(_ a: RouteGraph, _ b: RouteGraph, budget: Int = maxSteps) throws(RouteError) -> Bool?
 VisualCoreSimulation | func | public static func issues(_ varieties: [LevelVariety], spec: VarietySpec, bands: [Int]) -> [String]
 VisualCoreSimulation | func | public static func keys(prefix: String) -> (reduceMotion: String, reduceFlashing: String)
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
 VisualCoreSimulation | func | public static func mix(_ z: UInt64) -> UInt64
 VisualCoreSimulation | func | public static func neighbours(of index: Int, in agents: [SteeringAgent], radius: Double, limit: Int) -> [Int]
+VisualCoreSimulation | func | public static func number(of id: String) -> Int?
 VisualCoreSimulation | func | public static func of(_ agents: [SteeringAgent], bounds: SteeringBounds, width: Int,
 VisualCoreSimulation | func | public static func of(_ swarm: Swarm, width: Int, height: Int) throws(SwarmError) -> DensityRaster
 VisualCoreSimulation | func | public static func outcomes<R: PuzzleRules>(_ level: PuzzleLevel<R>, rules: R,
@@ -3815,6 +3865,7 @@ VisualCoreSimulation | init | public init(position: Vec2, angle: Double, velocit
 VisualCoreSimulation | init | public init(position: Vec2, size: Double, color: Vec4)
 VisualCoreSimulation | init | public init(position: Vec2, strength: Double, softening: Double = 0.1) throws(SwarmError)
 VisualCoreSimulation | init | public init(position: Vec2, velocity: Vec2, group: Int)
+VisualCoreSimulation | init | public init(progress: LevelProgress<Rules>)
 VisualCoreSimulation | init | public init(reduceMotion: AccessibilityChoice = .system, reduceFlashing: AccessibilityChoice = .system,
 VisualCoreSimulation | init | public init(reduceMotion: Bool = false, dimFlashingLights: Bool = false)
 VisualCoreSimulation | init | public init(reduceMotion: Bool, autoplay: Bool = true)
@@ -3859,6 +3910,7 @@ VisualCoreSimulation | let | public let budget: FairnessBudget
 VisualCoreSimulation | let | public let bytes: [UInt8]
 VisualCoreSimulation | let | public let capacity: Int
 VisualCoreSimulation | let | public let capped: Int64
+VisualCoreSimulation | let | public let cards: [String]
 VisualCoreSimulation | let | public let catalog: PuzzleCatalog<Rules>
 VisualCoreSimulation | let | public let cell: Int
 VisualCoreSimulation | let | public let cellCount: Int
@@ -3891,6 +3943,7 @@ VisualCoreSimulation | let | public let edges: HeightfieldEdges
 VisualCoreSimulation | let | public let edges: SwarmEdges
 VisualCoreSimulation | let | public let edges: [CutEdge]
 VisualCoreSimulation | let | public let entries: [Entry]
+VisualCoreSimulation | let | public let entries: [LevelListEntry]
 VisualCoreSimulation | let | public let entries: [PuzzleCatalogEntry<Rules>]
 VisualCoreSimulation | let | public let examined: Int
 VisualCoreSimulation | let | public let explored: Int
@@ -3911,6 +3964,7 @@ VisualCoreSimulation | let | public let interval: Int
 VisualCoreSimulation | let | public let issues: [ProgressionIssue]
 VisualCoreSimulation | let | public let issues: [PuzzleCatalogIssue]
 VisualCoreSimulation | let | public let kind: NutrientSourceKind
+VisualCoreSimulation | let | public let last: String?
 VisualCoreSimulation | let | public let level: PuzzleLevel<Rules>
 VisualCoreSimulation | let | public let levels: [GeneratedLevel<Rules>]
 VisualCoreSimulation | let | public let limit: Int
@@ -3932,6 +3986,7 @@ VisualCoreSimulation | let | public let node: Int
 VisualCoreSimulation | let | public let nodeBudget: Int
 VisualCoreSimulation | let | public let nodeCount: Int
 VisualCoreSimulation | let | public let nodes: [Int]
+VisualCoreSimulation | let | public let number: Int
 VisualCoreSimulation | let | public let paletteID: String
 VisualCoreSimulation | let | public let paletteIndex: Int
 VisualCoreSimulation | let | public let palettes: [String]
@@ -3964,11 +4019,13 @@ VisualCoreSimulation | let | public let shortestPaths: Int
 VisualCoreSimulation | let | public let simulated: Double
 VisualCoreSimulation | let | public let softening: Double
 VisualCoreSimulation | let | public let solution: [Rules.Move]
+VisualCoreSimulation | let | public let solved: [String]
 VisualCoreSimulation | let | public let solvedStates: Int
 VisualCoreSimulation | let | public let speedLimit: Double
 VisualCoreSimulation | let | public let stages: [PuzzleCatalogStage]
 VisualCoreSimulation | let | public let start: Rules.State
 VisualCoreSimulation | let | public let start: Simulation
+VisualCoreSimulation | let | public let state: LevelState
 VisualCoreSimulation | let | public let state: State
 VisualCoreSimulation | let | public let step: Double
 VisualCoreSimulation | let | public let step: Int
@@ -3982,6 +4039,9 @@ VisualCoreSimulation | let | public let textKey: String
 VisualCoreSimulation | let | public let threshold: Double
 VisualCoreSimulation | let | public let time: Int
 VisualCoreSimulation | let | public let to: Int
+VisualCoreSimulation | let | public let tutorialStep: Int
+VisualCoreSimulation | let | public let unaided: Bool
+VisualCoreSimulation | let | public let unaided: [String]
 VisualCoreSimulation | let | public let uniform: Double
 VisualCoreSimulation | let | public let uniqueness: PuzzleUniqueness
 VisualCoreSimulation | let | public let upper: Double
@@ -4039,6 +4099,7 @@ VisualCoreSimulation | let | public static let maxSubsteps
 VisualCoreSimulation | let | public static let maxTextKeyLength
 VisualCoreSimulation | let | public static let maxUniform
 VisualCoreSimulation | let | public static let maxWindSpeed
+VisualCoreSimulation | let | public static let maximumLevel: Int
 VisualCoreSimulation | let | public static let minSide
 VisualCoreSimulation | let | public static let minSoftening
 VisualCoreSimulation | let | public static let minimumApplicable
@@ -4060,6 +4121,7 @@ VisualCoreSimulation | let | public static let strengthRange: ClosedRange<Double
 VisualCoreSimulation | let | public static let tolerance: Double
 VisualCoreSimulation | let | public static let version
 VisualCoreSimulation | protocol | public protocol FixedStepSimulation
+VisualCoreSimulation | protocol | public protocol LevelProgressRules: Sendable
 VisualCoreSimulation | protocol | public protocol PuzzleRules: Sendable
 VisualCoreSimulation | struct | public struct AABB2D: Sendable, Equatable
 VisualCoreSimulation | struct | public struct AccessibilityPreferences: Sendable, Equatable, Codable
@@ -4095,11 +4157,15 @@ VisualCoreSimulation | struct | public struct Heightfield: Sendable, Equatable
 VisualCoreSimulation | struct | public struct HeightfieldLedger: Sendable, Equatable, Codable
 VisualCoreSimulation | struct | public struct HeightfieldParameters: Sendable, Equatable, Codable
 VisualCoreSimulation | struct | public struct HeightfieldStepReport: Sendable, Equatable
+VisualCoreSimulation | struct | public struct HintLadder: Sendable, Equatable
 VisualCoreSimulation | struct | public struct LevelAlteration<Rules: PuzzleRules>: Sendable
 VisualCoreSimulation | struct | public struct LevelBand: Sendable, Equatable
 VisualCoreSimulation | struct | public struct LevelCandidate<Rules: PuzzleRules>: Sendable
 VisualCoreSimulation | struct | public struct LevelGeneration<Rules: PuzzleRules>: Sendable, Equatable
+VisualCoreSimulation | struct | public struct LevelList<Rules: LevelProgressRules>: Sendable, Equatable
+VisualCoreSimulation | struct | public struct LevelListEntry: Sendable, Equatable
 VisualCoreSimulation | struct | public struct LevelManifest: Sendable, Equatable
+VisualCoreSimulation | struct | public struct LevelProgress<Rules: LevelProgressRules>: Sendable, Equatable
 VisualCoreSimulation | struct | public struct LevelVariety: Sendable, Equatable
 VisualCoreSimulation | struct | public struct LevelWitness<Rules: PuzzleRules>: Sendable, Equatable
 VisualCoreSimulation | struct | public struct MagneticField: Sendable, Equatable, Codable
@@ -4175,6 +4241,7 @@ VisualCoreSimulation | var | public internal(set) var sources: [NutrientSource]
 VisualCoreSimulation | var | public internal(set) var water
 VisualCoreSimulation | var | public private(set) var accumulator
 VisualCoreSimulation | var | public private(set) var agents: [SteeringAgent]
+VisualCoreSimulation | var | public private(set) var aided: Bool
 VisualCoreSimulation | var | public private(set) var aliveCount
 VisualCoreSimulation | var | public private(set) var cells: [Double]
 VisualCoreSimulation | var | public private(set) var charges: [Double]
@@ -4192,6 +4259,7 @@ VisualCoreSimulation | var | public private(set) var invalidDeltas
 VisualCoreSimulation | var | public private(set) var isInBackground
 VisualCoreSimulation | var | public private(set) var isPaused
 VisualCoreSimulation | var | public private(set) var isPlaying: Bool
+VisualCoreSimulation | var | public private(set) var level: Int
 VisualCoreSimulation | var | public private(set) var log: EventLog<Command>
 VisualCoreSimulation | var | public private(set) var movesInStep: Int
 VisualCoreSimulation | var | public private(set) var nanRemoved
@@ -4209,7 +4277,10 @@ VisualCoreSimulation | var | public private(set) var time
 VisualCoreSimulation | var | public private(set) var time: Double
 VisualCoreSimulation | var | public private(set) var totalSteps
 VisualCoreSimulation | var | public private(set) var wantsToPlay: Bool
+VisualCoreSimulation | var | public static var completeHeader: String
 VisualCoreSimulation | var | public static var dropLast: LevelAlteration
+VisualCoreSimulation | var | public static var fresh: LevelProgress
+VisualCoreSimulation | var | public static var maxBytes: Int
 VisualCoreSimulation | var | public static var maxEntries: Int
 VisualCoreSimulation | var | public static var maxStep: Int
 VisualCoreSimulation | var | public static var replaceFirst: LevelAlteration
@@ -4217,9 +4288,11 @@ VisualCoreSimulation | var | public static var schema: Int
 VisualCoreSimulation | var | public var a: Int
 VisualCoreSimulation | var | public var a: SpringAnchor2D
 VisualCoreSimulation | var | public var a: Vec2
+VisualCoreSimulation | var | public var accessibilityLabel: String
 VisualCoreSimulation | var | public var accounts: [NutrientAccount]
 VisualCoreSimulation | var | public var added: Int64
 VisualCoreSimulation | var | public var alignmentWeight: Double
+VisualCoreSimulation | var | public var allSolved: Bool
 VisualCoreSimulation | var | public var alpha: Double
 VisualCoreSimulation | var | public var angle: Double
 VisualCoreSimulation | var | public var angularVelocity: Double
@@ -4228,6 +4301,7 @@ VisualCoreSimulation | var | public var autoreverses: Bool
 VisualCoreSimulation | var | public var b: Int
 VisualCoreSimulation | var | public var b: SpringAnchor2D
 VisualCoreSimulation | var | public var b: Vec2
+VisualCoreSimulation | var | public var bands: [[LevelListEntry]]
 VisualCoreSimulation | var | public var boundaryMargin: Double
 VisualCoreSimulation | var | public var boundaryWeight: Double
 VisualCoreSimulation | var | public var burst: EmitterBurst?
@@ -4245,6 +4319,7 @@ VisualCoreSimulation | var | public var damping
 VisualCoreSimulation | var | public var dampingRatio: Double
 VisualCoreSimulation | var | public var depositing
 VisualCoreSimulation | var | public var depth: Double
+VisualCoreSimulation | var | public var digest: String
 VisualCoreSimulation | var | public var dimFlashingLights: Bool
 VisualCoreSimulation | var | public var direction: Double
 VisualCoreSimulation | var | public var dissolving

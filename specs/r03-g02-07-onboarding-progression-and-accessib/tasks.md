@@ -53,7 +53,7 @@
 
 ## Phase 2: Foundational (shared VisualCore)
 
-- [ ] T-R03G0207-003 [P] (agent B) `LevelProgressionTests.swift` (write first), with a test rules type of prefix
+- [X] T-R03G0207-003 [P] (agent B) `LevelProgressionTests.swift` (write first), with a test rules type of prefix
   "tt-", 40 levels, bands of 10, opening 5, 3 tutorial steps, 2 cards:
   - opening rule over solve prefixes; refusal order and texts ("Locked: solve level k first.", "Locked: solve level k
     or 5 levels of band b.", "No such level.");
@@ -61,19 +61,19 @@
     (`tooLarge` over `maxBytes` = 16,384, `damaged`, `schema(2)`, `unknownLevel`, `duplicate`, `unaidedNotSolved`,
     `cardNotAuthored`, `tutorialStep`); "`unaided` ⊆ `solved`; only grows";
   - `LevelList` entries, bands, labels ("Level 23, band 3, solved, unaided"), `allSolved`;
-  - `HintLadder`: 0 → 1 → 2 → 3 (stays 3), `aided` set at 3, `reset()` → level 0 with `aided` kept.
-- [ ] T-R03G0207-004 [P] (agent A) `LevelProgression.swift` per contract §VisualCoreSimulation and research D1, D4: a
+  - `HintLadder`: 0 → 1 → 2 → 3 (stays 3), `aided` set at 3, `reset()` → level 0 with `aided` kept. — Verified 2026-12-03: checks/R03-G02-07.shared-host.json (exit 0): 10 LevelProgressionTests pass
+- [X] T-R03G0207-004 [P] (agent A) `LevelProgression.swift` per contract §VisualCoreSimulation and research D1, D4: a
   move of the Helix code with its constants turned into `LevelProgressRules` requirements; `///` docs on every
-  public declaration (range, cost, determinism).
-- [ ] T-R03G0207-005 [P] (agent B) `GuideComfortTests.swift` (write first): resolution for every choice × flag;
+  public declaration (range, cost, determinism). — Verified 2026-12-03: checks/R03-G02-07.shared-host.json (exit 0)
+- [X] T-R03G0207-005 [P] (agent B) `GuideComfortTests.swift` (write first): resolution for every choice × flag;
   `cameraTransition`, `spinInterpolation`; the curves of research D8 of R03-G01-07 (1.6 peak at 0.15 s, 1 at 0.6 s;
   reduced 1.25 at 1 s, held; non-finite or negative t → 1); cues (`shake` → `.shake(0.25)` or none, `lock` →
   `.wobble(0.25)` or none under Reduce Motion, `flashBudget` → `.pulse` or `.outlinedCounter(1.0)`); the reduced
-  curve at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` never clipped (≤ 1e-9).
-- [ ] T-R03G0207-006 [P] (agent C) `GuideComfort.swift` per contract §VisualCoreExperience and research D2.
-- [ ] T-R03G0207-007 (lead) Install A, B, C; run `--name shared-host -- swift test --package-path Packages/VisualCore
+  curve at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` never clipped (≤ 1e-9). — Verified 2026-12-03: checks/R03-G02-07.shared-host.json (exit 0): 7 GuideComfortTests pass, flash trace reduced 0.0
+- [X] T-R03G0207-006 [P] (agent C) `GuideComfort.swift` per contract §VisualCoreExperience and research D2. — Verified 2026-12-03: checks/R03-G02-07.shared-host.json (exit 0)
+- [X] T-R03G0207-007 (lead) Install A, B, C; run `--name shared-host -- swift test --package-path Packages/VisualCore
   --filter "LevelProgressionTests|GuideComfortTests"`; update `docs/api/visualcore-public-api.txt` with
-  `scripts/check_public_api.py` and run `scripts/check_documented_api.py` (`--name api-baseline`).
+  `scripts/check_public_api.py` and run `scripts/check_documented_api.py` (`--name api-baseline`). — Verified 2026-12-03: shared-host, api-baseline, api-documented-2 (exit 0)
 - [ ] T-R03G0207-008 (agent I) Helix adoption per research D3 and contract §Harmonic Helix adoption:
   `HelixLevelRules` and typealiases in `HarmonicHelixProgress.swift`; comfort typealiases and the forwarding
   `HelixCelebration` in `HarmonicHelixClues.swift`; nothing else in Helix changes (no Helix `switch` over the cue

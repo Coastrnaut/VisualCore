@@ -49,7 +49,9 @@ let package = Package(
         .testTarget(name: "VisualCorePersistenceTests", dependencies: ["VisualCorePersistence"]),
         .testTarget(name: "VisualCoreExperienceTests",
                     dependencies: ["VisualCoreExperience", "VisualCoreTestSupport", "VisualCorePersistence", "VisualCoreSimulation",
-                                   "VisualCoreMath", "VisualCoreDiagnostics"],
+                                   "VisualCoreMath", "VisualCoreDiagnostics",
+                                   // R03-G02-07: the flash-limiter trace of the shared celebration curve.
+                                   "VisualCoreEffectsGraph"],
                     resources: [.copy("Fixtures")]),
         .testTarget(name: "VisualCoreShaderSourceTests", dependencies: ["VisualCoreShaderSource"]),
         .testTarget(name: "VisualCoreEffectsGraphTests", dependencies: ["VisualCoreEffectsGraph"], resources: [.copy("Fixtures")]),
