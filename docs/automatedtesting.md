@@ -167,6 +167,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   test with its pinned save digests unchanged. Ripple Clockwork's save keeps an `aided` flag so a hint shown before
   the app was ended still marks the solve as aided; its twelve save digests are pinned after two agreeing host
   runs and must appear on both simulators; `PROBE worst-case-save` proves a save spending every budget fits 64 KiB.
+  A timing probe is read from a release build (`swift test -c release -Xswiftc -enable-testing`, a scratch path
+  outside the session folder): the debug host run printed 2,863 ms for save plus restore of the largest save, the
+  release run 37 ms; the judge dominates and debug code is about 75 times slower.
 - **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
   (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
   frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with

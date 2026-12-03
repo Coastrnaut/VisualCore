@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-enable-testing",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--scratch-path",
+    "/private/tmp/vc-release-build",
+    "--filter",
+    "RippleClockworkExperienceCoreTests/theHundredWitnessesCompleteTheGameOffline"
+  ],
+  "command": "swift test -c release -Xswiftc -enable-testing --package-path Packages/ExperiencesRound03 --scratch-path /private/tmp/vc-release-build --filter RippleClockworkExperienceCoreTests/theHundredWitnessesCompleteTheGameOffline",
+  "elapsed_seconds": 38.259,
+  "exit_code": 0,
+  "finished": "2026-12-03T22:14:39+00:00",
+  "gate": "R03-G02-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-08.timing-release-2.log",
+  "log_sha256": "43b2e1c769a6351be91f1245e252bd07f0f8f43b42ea3182666dc1db5288df63",
+  "name": "timing-release-2",
+  "started": "2026-12-03T22:14:01+00:00",
+  "timed_out": false
+}

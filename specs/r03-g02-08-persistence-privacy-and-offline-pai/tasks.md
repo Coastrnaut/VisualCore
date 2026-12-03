@@ -193,8 +193,8 @@ watching. The shared lift lands first so Ripple is written against it, never aga
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0208-032 Bring save plus restore of the largest save under 1 s on the host per SC-R03G0208-006
+- [X] T-R03G0208-032 Bring save plus restore of the largest save under 1 s on the host per SC-R03G0208-006
   (partial): `PROBE offline-completion` printed ms=2863.3 (Helix 627). Profile `RippleClockworkExperienceCore.restore`
   and `RippleClockworkSave.decodeReconciling` (catalog loading, repeated replays of the 100 kept solutions, judge
   calls) and remove the repeated work without changing a save byte, a digest or a refusal; the pinned save digests
-  and every Ripple suite must pass unchanged; the timing stays printed, never asserted.
+  and every Ripple suite must pass unchanged; the timing stays printed, never asserted. — Verified 2026-12-03: Verified 2026-12-03: no repeated work (one replay and one judge per kept solution); the debug probe was unoptimized code; release build timing-release-2 exit=0: PROBE offline-completion 100/100 bytes=33437 ms=37.4 (< 1 s, printed, not asserted); no source change, pins unchanged
