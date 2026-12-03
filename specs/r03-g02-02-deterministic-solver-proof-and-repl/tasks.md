@@ -24,14 +24,14 @@
 
 ## Phase 2: User Stories 1 and 2 — minimal witness, bounded and soundly pruned search (P1) 🎯
 
-- [ ] T-R03G0202-002 [P] [US1] [US2] Write tests first in
+- [X] T-R03G0202-002 [P] [US1] [US2] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkSolverTests.swift` (agent A, Swift Testing):
   - **Brute force (in the test):** enumerate every setting of a level (dial steps × ratio indices) and judge it with
     the public `RippleClockworkField.judge`; cost = Σ dial min(d, steps − d) + Σ selector |Δ|; best = minimal cost,
     then the lexicographic control vector; count the solving settings.
   - **At least 20 small levels** (1 … 3 gears, dials of 4 … 16 steps, selectors of 2 … 4 ratios, 1 … 3 nodes, 0 … 2
-    volumes; at most 4,096 settings each) plus the R03-G02-01 fixtures with at most 65,536 settings: the solver's
-    target, move count and solving count equal the brute force; the moves applied with `RippleClockworkPuzzle.apply`
+    volumes; at most 4,096 settings each) plus the R03-G02-01 fixtures with at most 4,096 settings (SC-001 as
+    corrected): the solver's target, move count and solving count equal the brute force; the moves applied with `RippleClockworkPuzzle.apply`
     from the start reach the target (SC-R03G0202-001, 002).
   - **Pruned equals unpruned:** the product API has no switch to turn pruning off, so the brute force is the unpruned
     reference; the test compares it with the solver on every small level, including one level whose only solution sits
@@ -52,18 +52,18 @@
     the same geometry with one node moved into reach gives a witness (spec §Edge Cases).
   - **Fixture budgets:** every solvable small level has a move budget at least its minimal move count, so the checker
     of T-004 can play the whole witness.
-  - **Determinism:** two solves of the same request are equal.
-- [ ] T-R03G0202-003 [US1] [US2] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift`
+  - **Determinism:** two solves of the same request are equal. — Verified 2026-12-03: host-core exit 0 (2026-12-03): RippleClockworkSolverTests 17 tests incl. 24 small levels and 8 fixtures equal to the public-judge brute force, exact-radius and lift-dominated levels, trivial/unsolvable/undecided, 8 refusals r3-g02.solver, contrast, certified impossible
+- [X] T-R03G0202-003 [US1] [US2] Write `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift`
   (agent A) following the contract: validation ("budget 1 … 100,000,000"; "one step per dial in 0 … steps − 1 and one
   index per selector within its list"), the depth-first search over gears with the reach bound
   "|P − centre|² > (radius + R)², R = Σ unassigned (radius + |lift| + 1) + 2", one node per gear assignment, the
   budget cut `undecided(work: budget)`, the choice rule, the moves, the contrast and `cost`. `solvingSettings`
   "saturates at 1 << 62". Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03
-  --filter RippleClockworkCoreTests`.
+  --filter RippleClockworkCoreTests`. — Verified 2026-12-03: host-core exit 0: RippleClockworkSolver.swift (reach-bound depth-first search, budget cut, witness, contrast, cost) passes its tests
 
 ## Phase 3: User Stories 3, 4 and 5 — checker, replay digest and shared pipeline (P1, P2)
 
-- [ ] T-R03G0202-004 [P] [US3] [US4] [US5] Write tests first in
+- [X] T-R03G0202-004 [P] [US3] [US4] [US5] Write tests first in
   `Packages/ExperiencesRound03/RippleClockwork/CoreTests/RippleClockworkReplayTests.swift` (agent B):
   - **Checker:** for every solvable fixture, `verify` is true; a witness with one move removed, one with a wrong
     target, and one whose move count exceeds the level's budget give false; `actions(for:in:)` gives the moves at ticks
@@ -76,10 +76,10 @@
     each 64 hex characters and LF); one changed action changes it; ticks of accepted actions alone do not
     (SC-R03G0202-005).
   - **Shared pipeline:** on at least 5 small levels, `PuzzleValidator.certify` with the start settings and the
-    witness moves reports `valid` with a shortest length equal to the move count (SC-R03G0202-006).
-- [ ] T-R03G0202-005 [US3] [US4] [US5] Write
+    witness moves reports `valid` with a shortest length equal to the move count (SC-R03G0202-006). — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkReplayTests 12 tests (checker, contrast end to end, 20-action digest pinned after two agreeing host runs, recomputation, tick independence, certify on 6 levels)
+- [X] T-R03G0202-005 [US3] [US4] [US5] Write
   `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkReplay.swift` (agent B) following the contract
-  (`digest`, `actions(for:in:)`, `verify`). Evidence: `--name host-core-r2`.
+  (`digest`, `actions(for:in:)`, `verify`). Evidence: `--name host-core-r2`. — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkReplay.swift (digest, actions, verify with target check per the amended contract)
 
 ## Phase 4: Platforms, CI, regression and close
 

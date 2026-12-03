@@ -70,8 +70,9 @@ public enum RippleClockworkReplay {
     /// the next tick.
     public static func actions(for witness: ClockWitness, in level: RippleClockworkLevel) -> [RippleClockworkAction]
     /// Plays `actions(for:in:)` from the level's start settings (a witness solved from another start is checked by
-    /// the solver tests, not here); true when every action is accepted, the final status is solved and the moves spent
-    /// equal the witness's move count.
+    /// the solver tests, not here); true when every action is accepted, the final status is solved, the final settings
+    /// equal the witness's target and the moves spent equal its move count (target check added at implement,
+    /// 2026-12-03).
     public static func verify(_ level: RippleClockworkLevel, witness: ClockWitness) -> Bool
 }
 ```

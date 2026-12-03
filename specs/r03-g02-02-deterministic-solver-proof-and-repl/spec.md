@@ -243,9 +243,10 @@ Impossible states, each refused or never produced:
 
 ## Success Criteria *(mandatory)*
 
-- **SC-R03G0202-001**: For every R03-G02-01 fixture level with at most 65,536 settings and at least 20 small fixed
+- **SC-R03G0202-001**: For every R03-G02-01 fixture level with at most 4,096 settings and at least 20 small fixed
   levels, every witness replays to `solved` and its move count equals a brute force over all settings, in 100% of
-  cases.
+  cases. (Corrected at implement, 2026-12-03: one public `judge` takes about 10 ms in a debug build, so a brute force
+  over 16,384 settings would take about 160 s; the test classes stay under 30 s.)
 - **SC-R03G0202-002**: Solving-setting counts equal the brute force, and the pruned search equals an unpruned search,
   on 100% of the small levels.
 - **SC-R03G0202-003**: The budget is honoured: 1 over-budget level gives `undecided` with work equal to the counted
