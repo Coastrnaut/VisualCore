@@ -35,9 +35,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0110-001 Check the duplicate rule (no Harmonic Helix registration, presenter, scenario manifest, package
+- [X] T-R03G0110-001 Check the duplicate rule (no Harmonic Helix registration, presenter, scenario manifest, package
   manifest or device rows exist) and baseline the package: `swift build --package-path Packages/ExperiencesRound03`
-  passes; record as run-check `baseline` (spec "Rejecting this feature as a duplicate").
+  passes; record as run-check `baseline` (spec "Rejecting this feature as a duplicate"). — Verified 2026-12-03: run-check baseline exit 0 (.autonomy/migration/checks/R03-G01-10.baseline.json); no Harmonic Helix registration, presenter, scenario or package manifest or device rows existed
 
 ## Phase 2: Foundational (blocks US1 and US2)
 
