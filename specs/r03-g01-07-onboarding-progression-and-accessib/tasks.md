@@ -163,8 +163,8 @@ rule.
 - [X] T-R03G0107-024 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (hint correctness against the
   solver on all levels, canonical progress digests, flash-limiter traces); render, then `--name docs`. — Verified 2026-12-03: README R03-G01 row and docs/automatedtesting.md updated; run-check docs exit=0
 - [X] T-R03G0107-025 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: run-check script-tests exit=0 (run alone)
-- [ ] T-R03G0107-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0107-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 1 appended T-027, T-028 (implemented, rings-27, guide-27-r2, guide-26-r2, stills-compare-r2 exit=0); round 2 appended nothing; ci-local-r2 exit=0; sealed, catalog checked and recorded
 
 ## Dependencies
 
