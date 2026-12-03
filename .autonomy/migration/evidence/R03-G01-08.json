@@ -1,0 +1,134 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixSolutionsTests HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-27-r2.log",
+      "log_sha256": "27b88ee62640448175bf748b8fc99cf9287ecf194012b798db29b3a59632df7e",
+      "name": "persist-27-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixSolutionsTests HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-27.log",
+      "log_sha256": "39ac8b47d6999a837c8987f2069d2953b60d1d4686fdc2f0c6c6240e94442e09",
+      "name": "persist-27",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-08.script-tests.log",
+      "log_sha256": "782b778c21ace7a80d6fd1d5cd37e429939fb0b13be2f64d05e108e34c8ee9ef",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G01-08",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:33:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.ci-local.log",
+      "log_sha256": "b7a851b66102aecd43e83ae300eb455739ebc35d1d3c63b6ffbc7daa5297548c",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:33:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.docs.log",
+      "log_sha256": "c113f65b0123a38cae4a894297c375eaa8f0bd537ab2edb2f612bebff716eb86",
+      "name": "docs"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:17:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.host-build.log",
+      "log_sha256": "548f2f92c012b6e0178a2ac160a0f3146acb0ab10e1667a50365bd22c7af7946",
+      "name": "host-build"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixSaveTests|HarmonicHelixExperienceCoreTests'",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:47:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.host-converge-2.log",
+      "log_sha256": "2d8d785e91877b21c5a8db9c44874a08de8502d9ba19436cfeca8e51f6c542cc",
+      "name": "host-converge-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixSolutionsTests|HarmonicHelixSaveTests|HarmonicHelixExperienceCoreTests|HarmonicHelixPrivacyAuditTests'",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:47:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.host-converge.log",
+      "log_sha256": "8e08edda8be8d04c4b2e632cedf1966f91430951732f56c6864763323328f33f",
+      "name": "host-converge"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixSolutionsTests|HarmonicHelixSaveTests|HarmonicHelixExperienceCoreTests|HarmonicHelixPrivacyAuditTests'",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:29:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.host-solutions.log",
+      "log_sha256": "d8e6c8ac45867bee2cb76e95812faf65be92e6bc773f257401a1a56c4eadef68",
+      "name": "host-solutions"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixSolutionsTests HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:30:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-26.log",
+      "log_sha256": "6b1ba232267aca9d07f5067479fb493ac09730ef28473157962ed5a4de511a33",
+      "name": "persist-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:48:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-27-converge-2.log",
+      "log_sha256": "86c5c1bc5f1cef03f393e42f6515089937bcd4c011d6a8aa972f81ecbc1efbe1",
+      "name": "persist-27-converge-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:47:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-27-converge.log",
+      "log_sha256": "4b8a4bf0c6ec9c5e50d56e72c129ac886b89e3ce8714020082b6ae3198c07cc9",
+      "name": "persist-27-converge"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixCoreTests/HarmonicHelixSolutionsTests HarmonicHelixCoreTests/HarmonicHelixPrivacyAuditTests HarmonicHelixSceneTests/HarmonicHelixSaveTests HarmonicHelixSceneTests/HarmonicHelixExperienceCoreTests HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:30:38+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.persist-27-r3.log",
+      "log_sha256": "7fc0fb048f1fd6758b41a200fac994b524f9670035379438c289da0e45cf5bcc",
+      "name": "persist-27-r3"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:45:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.script-tests-r2.log",
+      "log_sha256": "2be6e1f8d7723b19b508050337598985ebe6a2a936e4990cec307d85393f02d4",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-persistence",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:31:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-08.stills-compare.log",
+      "log_sha256": "323791271e02ddc9066614587ee5430be0a6543277b2e25957178e92a5cdad31",
+      "name": "stills-compare"
+    }
+  ],
+  "revision": "4803e444691639d98e87f374f97ff53b65d09b05",
+  "revision_number": 1,
+  "sealed": "2026-12-03T09:48:16+00:00"
+}
