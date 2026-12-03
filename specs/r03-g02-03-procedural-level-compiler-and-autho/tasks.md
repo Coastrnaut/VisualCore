@@ -133,3 +133,9 @@ Coverage:
 | FR-R03G0203-012 | 002, 006, 007, 011, 012 |
 | SC-R03G0203-001 … 007 | 004, 006 |
 | SC-R03G0203-008 | 006, 010, 011, 012 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0203-016 In `Tests/RippleClockworkCurriculumTests.swift`, compare the stored resource's `rejections` totals
+  with the sum of the per-band fresh rejection counts (`RippleClockworkCompiler.compileDetailed(_:band:)`, shared with
+  the per-band compiles, no extra compile) per FR-R03G0203-010 and clarification 1 (partial)
