@@ -39,6 +39,11 @@ public struct HelixLookTable: Sendable, Equatable {
 
 public enum HelixPartClass: Int, Sendable { case spiral = 0, ring = 1, matte = 2 }
 
+extension HelixColorRole {
+    /// Linear RGB of the role (R03-G01-04 clarification 3); equal to `HarmonicHelixGeometryDrawing.color(_:)`.
+    public var linear: SIMD3<Double> { get }
+}
+
 public enum HelixShading {
     /// sRGB-encoded colour 0…1 of a part class (see data-model.md); zero vectors give the guarded terms.
     public static func shade(_ partClass: HelixPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
