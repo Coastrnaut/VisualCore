@@ -92,8 +92,8 @@ tier 0 and measure the colours of each part class against a CPU reference of the
 
 **Acceptance Scenarios**:
 
-1. **Given** a compiled scene at tier 0, **When** it is drawn lit, **Then** every visible spiral pixel has the hue of
-   its colour role and the mean luminance order is spiral > ring > volume > background.
+1. **Given** a compiled scene at tier 0, **When** it is drawn lit, **Then** each spiral's mean hue is within 15° of its
+   colour role's hue (SC-002) and the mean luminance order is spiral > ring > volume > background.
 2. **Given** a grid of normals and view directions, **When** the GPU shading and its CPU twin are evaluated, **Then**
    they agree within 2/255 per 8-bit channel.
 3. **Given** the scene's lights, **When** a part faces away from the key light, **Then** it is still visible (ambient
@@ -110,8 +110,9 @@ animate the spin over a short tick range and measure the frame-to-frame luminanc
 
 **Acceptance Scenarios**:
 
-1. **Given** tier 0, **When** the glow runs, **Then** pixels within 4 px outside a spiral's silhouette are brighter
-   than without it, and the background farther than 16 px from every part stays below 5 % luminance.
+1. **Given** tier 0, **When** the glow runs, **Then** the 4-px band outside the spirals' silhouettes gains at least 0.02
+   mean linear luminance over the same frame without glow, and the background farther than 16 px from every part stays
+   below 5 % luminance.
 2. **Given** the spin animation, **When** 60 consecutive ticks are drawn, **Then** no 8 × 8 pixel region flashes more
    than 3 times (a flash: opposing luminance changes of at least 0.1 each, darker state below 0.8).
 3. **Given** the player's Reduce Flashing preference (shared), **When** it is on, **Then** the glow intensity is
@@ -170,8 +171,9 @@ The project keeps real screenshots of the lit, glowing scene as evidence, drawn 
 - A degenerate spiral drawn as a sphere (R03-G01-04) has well-defined normals and is lit like any spiral.
 - A normal of zero length (never produced by the compiler) must not produce NaN colour; the shader guards it.
 - A view-size change or context loss rebuilds programs and glow targets; nothing partial is drawn.
-- The glow targets exceed the effect memory quota at a very large view: the glow is skipped for that frame (tier 3
-  look) and the event is counted.
+- The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the
+  graph, passes the scene through without glow and records the error (`EffectScene.lastError`); at the largest
+  supported view (2,048 × 2,732 px) every tier's graph fits the default quota (T-008).
 - A shader compile failure on a runtime: the drawing falls back to the unlit drawing of R03-G01-04 and reports it;
   nothing crashes.
 - Reduce Motion holds the spin tick (caller, R03-G01-07); a held tick still draws the full look.
@@ -213,10 +215,11 @@ The project keeps real screenshots of the lit, glowing scene as evidence, drawn 
 ### Input schema (proposal)
 
 `HelixLook` per tier: `tier` (0 … 3), `keyLight` (unit direction), `keyIntensity` (0 … 4), `ambientSky` and
-`ambientGround` (linear RGB 0 … 1), `specularPower` (1 … 128), `rimPower` (0.5 … 16) and `rimIntensity` (0 … 4) (the
-shared ranges), `spiralCore` (emissive gain 0 … 4), `iridescence` (on/off), `filmThicknessNm` (100 … 1,000),
-`glow` (nil for no glow, else threshold 0 … 16, knee 0 … 1, intensity 0 … `glowCap`, radius 1 … 16, quality 0 or 1,
-exposure −4 … 4, tone map 0 … 2). `glowCap` = 1.5. Tier values (clarification 1, 2):
+`ambientGround` (linear RGB 0 … 1), `specularPower` (1 … 128), `specularIntensity` (0 … 1), `rimPower` (0.5 … 16) and
+`rimIntensity` (0 … 4) (the shared ranges), `spiralCore` (emissive gain 0 … 4), `iridescence` (on/off),
+`filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0), `glow` (nil for no glow, else threshold 0 … 16, knee 0 … 1,
+intensity 0 … `glowCap`, radius 1 … 16, quality 0 or 1, exposure −4 … 4, tone map 0 … 2). `glowCap` = 1.5. Tier values
+(clarification 1, 2):
 
 | Tier | Specular | Iridescence | Glow (threshold, knee, intensity, radius, quality) |
 |---|---|---|---|

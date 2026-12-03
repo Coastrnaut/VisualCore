@@ -53,7 +53,11 @@
   - every Double must be finite.
 
   `glowGraph` returns one `emissive` pass with id "glow", input "scene" and output "out". Its params are the tier's
-  values, with exposure 0 and tone map 0. It returns nil when the tier has no glow.
+  values, with exposure 0 and tone map 0. It returns nil when the tier has no glow. Also add
+  `extension HelixColorRole { public var linear: SIMD3<Double> }` with the R03-G01-04 clarification 3 values
+  (spiral 0 (0.20, 0.85, 1.00), spiral 1 (1.00, 0.30, 0.85), spiral 2 (1.00, 0.80, 0.25), ring and marker
+  (0.95, 0.95, 0.95), volume (0.60, 0.12, 0.12)); the twin and the lit drawing use it, and agent D's tests assert it
+  equals `HarmonicHelixGeometryDrawing.color(_:)` for every role.
 
 ## Phase 3: US1 — Lit, luminous spirals (P1)
 
@@ -84,7 +88,8 @@
 **Independent test:** the glow band and background statistics on the stills, plus the flash count over 60 ticks.
 
 - [ ] T-R03G0105-008 [P] [US2] (agent B) Host tests in the look tests file:
-  - every tier's glow passes `EffectGraphValidator.validate` at 1,290 × 2,796 within the default quota;
+  - every tier's glow passes `EffectGraphValidator.validate` at 1,290 × 2,796 and at 2,048 × 2,732 within the
+    default quota;
   - `glowGraph(reduceFlashing: true)` halves the intensity;
   - tier 3 has no graph;
   - the cap rule refuses a knee whose soft start is ≤ 0.25.

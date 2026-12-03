@@ -101,3 +101,27 @@ needed. The reference regression still runs as the routine closing check.
   constant, so no region should flash. A sum-of-changes bound was rejected: ordinary motion of a bright edge across a
   region exceeds it without any flash.
 - **Alternatives:** a long animated run (owner rule: short tests).
+
+## Amendment log (analyze, 2026-12-03)
+
+Cross-checked against the source (Package manifests, `HarmonicHelixScene.swift`, `HarmonicHelixGeometryDrawing.swift`,
+`EffectScene`, `ShaderLibrary` includes):
+
+1. US1 AC1 demanded the role hue on every spiral pixel while SC-002 measures the mean hue; AC1 now refers to SC-002.
+2. US2 AC1 said "brighter" without a number; it now uses SC-003's +0.02 band.
+3. The over-quota edge case promised a counted skip that no code provides; it now states the shared behaviour
+   (`EffectRenderer` refuses, `EffectScene` passes the scene through, `lastError` set) and T-008 proves every tier
+   fits at the largest supported view.
+4. The spec's input schema lacked `specularIntensity` and `filmIndex`, which data-model.md has; added.
+5. The colour-role values live only in the iOS target (`HarmonicHelixGeometryDrawing.color(_:)`), but the pure twin
+   needs them; T-003 adds `HelixColorRole.linear` in the scene target and agent D asserts equality with the drawing.
+
+Verified facts: VisualCoreShaderSource and VisualCoreEffectsGraph are pure targets of the VisualCore package (listed
+in its `pure` products); VisualCoreEffects is a library product of VisualCoreRendering; `vc/surface.glsl` resolves
+through the shared library include without a bundle file (R03-F05 parity tests); fragments carry no `#version` line
+(the expansion adds it). Stale assumptions to verify before execution: the effect scene target is RGBA8 (read in
+`EffectScene.makeSceneTarget`, default format); spin-tick rotation per tick is small enough that the flash count
+stays ≤ 3 (measured in T-010, not assumed).
+
+Unique mechanic and shader signature: phase dials that braid luminous spirals through ordered rings (R03-G01-01) and
+the signature of rim-lit glowing filaments with iridescent rings over a black field (this feature).
