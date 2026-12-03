@@ -208,8 +208,8 @@
     fixtures against a brute force, input parity across touch, keyboard and VoiceOver);
   - render the docs, then run `--name docs`. — Verified 2026-12-03: docs exit 0 (README R03-G01 row, automatedtesting pointer-transcript, depth-pick and input-parity lessons, render then validate: 16 checks, 0 problems)
 - [X] T-R03G0106-025 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone; ledger tree unchanged)
-- [ ] T-R03G0106-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0106-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 2 appended nothing; sealed (16 passing), build_catalog --check PASS, recorded pass
 
 ## Dependencies
 
