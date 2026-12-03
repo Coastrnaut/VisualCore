@@ -60,7 +60,53 @@ exactly six (T-R03G0204-016, T-R03G0205-024, T-R03G0206-028, T-R03G0207-028, T-R
 archived acceptance rows R03-G02-S001 … S080 and fault cases F001 … F050 (round3.md §5.2.9, §5.2.10) follow the
 same condition cycle, level formula and fault kinds as R03-G01's, with their own seeds and texts.
 
-(Further questions are answered at `/speckit-clarify`.)
+Answered autonomously under the owner's standing delegation (CLAUDE.md rule 7), safest well-supported option each
+time, following R03-G01-10 and the owner's reuse ruling of 2026-12-03. Further facts checked: the twelve acceptance
+conditions and the 25 fault kinds of R03-G02's archived tables equal R03-G01's word for word (80 rows, 50 cases);
+only the seeds (80 per game) and the game's prefixes differ; `ScenarioManifest`, `ScenarioSpec` and `ScenarioStep`
+live in VisualCoreExperience; Harmonic Helix's scenario script (`HarmonicHelixScript`) touches its core only through
+the `ExperienceCore` protocol and `ExperienceInput.validate`; its `HarmonicHelixHostedView` and
+`HarmonicHelixInputHost` are UIKit/SwiftUI glue with nothing of the game; Ripple Clockwork has a schema 1 → 2
+migration (`RippleClockworkSave.migrateOneToTwo`) and no schema-1 example yet.
+
+- Q: Where do the game-independent scenario pieces go? → A: into VisualCoreExperience: an archived scenario plan
+  (the twelve conditions, the 25 fault kinds, the names `acceptance-NN` and `fault-NN`, the archived level formulas
+  (13 · r) mod 100 + 1 and (17 · f) mod 100 + 1, config group r mod 8, ticks 9 · f, quality f mod 3, the analog level
+  (n − 1) mod 5 + 1 and the titles, parameterised by the game's id prefix, level prefix and 80 seeds) and a scenario
+  script generic over `ExperienceCore` (steps, entries with result codes and optional digests, accepted or refused
+  expectations, idle and refused-injection entries, the final expectations). Harmonic Helix adopts both; its
+  regenerated manifest must stay byte-identical. Rejected: copying Helix's code into Ripple (owner reuse ruling);
+  VisualCoreTestSupport (the manifest is built by shipped Scene code, and rule R5 keeps test support out of the app).
+  Impact: FR-R03G0210-005, 012; SC-R03G0210-002, 006.
+- Q: What of the presenter is shared? → A: only the game-free UIKit glue: a SwiftUI host for a presenter-owned UIKit
+  view and a container that shows one input view at a time, both in VisualCoreUI, adopted by Harmonic Helix. The
+  presenter itself (drawing, description, controls, mirror, pointer routing) stays per game: its shape follows each
+  game's look and controls, and a shared base class fitted to two games would bend the third. Impact:
+  FR-R03G0210-002, 004, 012.
+- Q: How are Ripple's scenarios scripted? → A: as Helix's, through the shared script from seed 0 (rc-001 fresh): a
+  row or case on level L first wins rc-001 … rc-(L − 1) by their certified witnesses (dial and selector moves at
+  steps 0, 1, 2, …, then `play.commit`) and opens L with `level.open`; the analog of each condition uses Ripple's
+  controls (Undo/redo and Load/reset on dial 0; Gesture as the witness's moves 0 steps apart; iOS compatibility as
+  `dial.set` of every dial to its target step and the witness's selector shifts; Accessibility adds `hint.next`
+  after `settings.clues [1]`); the `rejection` scenario pins Ripple's typed refusals (a turn of 0, a shift of 0, an
+  unknown dial or selector, a step out of range, nothing to undo or redo, a locked level, watching without a kept
+  solution). Every timing is in engine steps, never wall-clock. Impact: FR-R03G0210-005; SC-R03G0210-002.
+- Q: How do the package manifest and device-row scripts learn Ripple? → A: by one more row in each script's
+  experience table: the six target folders of `Packages/ExperiencesRound03/RippleClockwork` and its scenario
+  manifest, the curriculum digest of its bundled curriculum resource, the seven shader pins of
+  `RippleClockworkGoldenFrameTests`, output under `docs/apps/ripple-clockwork/`; `release_check.py` gains
+  `package-manifest-r03-g02` and `device-rows-r03-g02`; `scripts/ripple_clockwork_regression.py` gains the
+  `package` part Helix's command has. Rows RC-D1 … RC-D8 cover T-R03G0204-016, T-R03G0205-024, T-R03G0206-028,
+  T-R03G0207-028, T-R03G0208-026 and T-R03G0209-027, plus launch and the premium lock; the 30-minute stress session
+  runs on D3 only, at the governor's tier, D3 never updated from iPadOS 26.5. Rejected: per-game copies of the
+  scripts. Impact: FR-R03G0210-007 … 010; SC-R03G0210-004, 005.
+- Q: Which snapshot example, probes and premium proof does the candidate carry? → A: one schema-1 example
+  (`RippleClockworkExperienceCore.schemaOneMigrationExample()`, a schema-1 payload that restores through the
+  migration chain to a valid core); frame probes as Helix's: two backdrop corners of the colour class the look
+  table's backdrop has (decided at plan from the look table), none on the fallback drawing; the premium lock through
+  the shared paths unchanged (`locked-without-entitlement`, `opens-with-entitlement`, the UI test with
+  `-uitestEntitlement premium`, an app unit test without it). Rejected: a game-specific lock check (duplicates
+  E-15's shared gate). Impact: FR-R03G0210-003, 004, 011; SC-R03G0210-001.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -293,8 +339,10 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 
 - **Candidate registration**: id, core type, snapshot examples, opening seed, scenario manifest, factory.
 - **Scenario manifest**: schema, experience, kind, round, controls, scenarios (name, seed, entries, expect).
-- **Archived scenario plan** (shared): the acceptance-row conditions, seeds, levels and titles, the fault kinds,
-  ticks and titles, the scenario names.
+- **Archived scenario plan** (shared, VisualCoreExperience): the game's id prefix, level prefix and 80 seeds; the
+  conditions, fault kinds, names, archived levels, ticks and titles derived from them.
+- **Scenario script** (shared, VisualCoreExperience): a core, the step index, the entries with result codes and
+  digests, and whether an expectation broke.
 - **Package manifest**: schema, experience, files (path, sha256), curriculum digest, shader pins.
 - **Device row**: id, title, devices, procedure, measurements, pass, gating, covers, owner_steps, status.
 
@@ -348,7 +396,8 @@ sealed.
 - `Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkPresenterTests.swift`
 - `Apps/VisualCore/Tests/UI/RippleClockworkUITests.swift`
 - `docs/apps/ripple-clockwork/package-manifest.json`, `device-rows.json`, `device-campaign.md`
-- shared: an archived scenario plan in `Packages/VisualCore` (name decided at plan) and its tests
+- shared: the archived scenario plan and the scenario script in `Packages/VisualCore/Sources/VisualCoreExperience`,
+  the hosted view and input host in `Packages/VisualCoreRendering/Sources/VisualCoreUI`, and their tests
 
 ## Rejecting this feature as a duplicate
 

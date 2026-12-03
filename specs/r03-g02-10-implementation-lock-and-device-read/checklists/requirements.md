@@ -35,5 +35,6 @@
   the spec names the repository's own files, scripts and catalog ids: they are the feature's deliverables and the
   prompt asks for "every new necessary file"; they are proposals, not proven facts. Success criteria are stated as
   observable counts and outcomes.
-- No clarification marker was needed; `/speckit-clarify` answers the open choices (owner delegation, CLAUDE.md
-  rule 7).
+- No clarification marker was needed. `/speckit-clarify` (2026-12-03) answered five choices autonomously (owner
+  delegation, CLAUDE.md rule 7): shared scenario plan and script, shared UIKit glue, Ripple's scripting, the script
+  tables, the snapshot example, probes and premium proof; re-validated, 16/16 still pass.
