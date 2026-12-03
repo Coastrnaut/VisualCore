@@ -235,8 +235,8 @@ Harmonic Helix levels in R03-G01-02.
 ### Functional Requirements
 
 - **FR-R03G0101-001**: A level MUST be versioned, integer-only data. It holds the spirals (harmonics for x and y as
-  R03-F03 `Harmonic` values, a base phase and a rise per sample in z), the dials, the rings, the volumes, the move
-  budget, the hold length (6) and the spin rate, with the limits stated under Edge Cases.
+  R03-F03 `Harmonic` values, each carrying its own phase, and a rise per sample in z), the dials, the rings, the
+  volumes, the move budget, the hold length (6) and the spin rate, with the limits stated under the input schema.
 - **FR-R03G0101-002**: A level's canonical encoding MUST be deterministic: sorted keys, LF line endings, and integers
   only. Its fingerprint is the SHA-256 of that encoding (`StableHash`).
 - **FR-R03G0101-003**: Loading MUST refuse invalid data with a typed error and a reason code (`r3-g01.*`), naming the
