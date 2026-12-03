@@ -38,6 +38,83 @@ Canonical overrides:
   `FamilyBudget` table (family "Wave mathematics", tiers 0 … 3); the shared `MeshRenderer` of VisualCoreRendering for
   the stills; the scene, framing and still patterns of Harmonic Helix (R03-G01-04), copied in shape only.
 
+## Clarifications
+
+### Session 2026-12-03
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+
+- `MeshShapes.tube(path:radius:sides:caps:closed:)` drops repeated consecutive points (and, for a closed loop, a last
+  point equal to the first) and joins a closed tube's seam; a closed tube needs at least 3 distinct points.
+- `MeshShapes.revolution(profile:segments:)` makes a pole vertex on the axis.
+- `Mesh.validate(requireClosed:)` judges closure on the position-welded topology.
+- `Mesh` has no transform.
+- `RippleClockworkField.position(_:tick:)` takes 1 … 8 gears; `cycle` gives the 512 exact tick positions.
+- `FamilyBudget.round3(.waveMathematics, tier:)` gives the four budgets; the catalog family of R03-G02 is "Wave
+  mathematics".
+
+- Q: How is each part's geometry represented and placed in the world? → A: each part is one mesh already in world
+  coordinates (the compiler moves its vertices), drawn with the identity model matrix:
+  - the path is one closed `MeshShapes.tube` through the 512 tick positions of `cycle` (grid ÷ 1,024);
+  - gear i's ring is a closed `MeshShapes.tube` along its own orbit (A_i cos θ, A_i sin θ, V_i sin θ) ÷ 1,024 sampled
+    at θ = 2πk / ring segments, translated to the exact chain position of the effective gears 0 … i − 1 at the tick
+    (`position` of that prefix; the origin for gear 0);
+  - node spheres, volume capsules and the particle marker come from `MeshShapes.revolution` of a pole-to-pole
+    profile, capsules then turned onto the volume's axis.
+
+  Rejected: per-part model matrices (instancing), which make the digest and the coverage reference depend on
+  matrices; placing a ring at the full position minus its own gear (counterexample 2).
+- Q: How large are the tubes and the marker, given that levels differ in size by a factor of ten? → A: sizes scale
+  with the level's reach R = Σ_i (radius_i + |lift_i|) ÷ 1,024 world units, which depends on the level only:
+  - path tube radius 0.8 % of R, at least 0.02 world units;
+  - ring tube radius the smaller of 0.4 % of R and 10 % of the gear's own radius (A_i ÷ 1,024), so a small gear's
+    ring never closes on itself;
+  - particle marker radius 2.5 % of R;
+  - a degenerate path (fewer than 3 distinct points) becomes a sphere of the marker radius at the first position.
+
+  Rejected: fixed world radii as in Harmonic Helix, which would be invisible on the largest levels and swallow the
+  smallest.
+- Q: What detail does each quality tier use, and how does the compiler fall back when a scene is over budget? → A:
+  - Tier detail table, as (path tube sides, ring segments × ring sides, sphere and capsule segments):
+    - tier 0: 12, 48 × 8, 16;
+    - tier 1: 10, 40 × 8, 12;
+    - tier 2: 8, 32 × 6, 10;
+    - tier 3: 6, 24 × 6, 8.
+  - The 512 path points are never thinned, so every tier keeps every tick position on the centre line.
+  - An over-budget scene steps down to the next tier's detail and records it; past tier 3's detail the scene is
+    refused with `.budget` (`r3-g02.scene`).
+  - Estimate for the largest shape (8 gears, 12 nodes, 16 volumes) at tier 0: about 42,000 vertices, far below
+    262,144; tier 3 stays below 60 % of tier 0 because the path is 54 % at most and every other part falls further.
+- Q: How are the GL stills captured and kept as evidence? → A:
+  - Five curriculum levels are drawn: rc-001, rc-021, rc-041, rc-061 and rc-081, one per band.
+  - Each is drawn at its witness setting, tick 0 and tier 0, off screen at 256 × 256 through the existing
+    `RenderHost`, with a fixed camera that frames the scene's bounding sphere.
+  - The test prints `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes the PNG
+    files, which the lead commits under `docs/apps/ripple-clockwork/stills/<runtime>/`.
+  - The coverage reference is a CPU rasterization of the same projected triangles. A covered pixel counts as drawn
+    when a lit pixel lies within 1 px; "empty" means outside the covered mask dilated by 1 px (the rule Harmonic Helix
+    settled on at implementation).
+  - Colour roles (linear RGBA, drawn with the shared Lambert `MeshRenderer`): path (0.20, 0.85, 1.00, 1), gear
+    (1.00, 0.80, 0.25, 1), node (0.30, 1.00, 0.55, 1), volume (0.60, 0.12, 0.12, 1), particle (0.95, 0.95, 0.95, 1);
+    clear colour black.
+
+  Rejected: pixel-exact golden images (GPU rasterization differs between runtimes); whole-app screenshots (the
+  experience is not linked before X-R03-G02).
+- Q: Where do the new pieces live, and which choices of the prompt do not apply to this feature? → A:
+  - A new pure target, `RippleClockworkScene`, holds the compiler and cache and is host-testable. It depends on
+    RippleClockworkCore, VisualCoreScenes and VisualCoreMath.
+  - A new `RippleClockworkExperience` target holds the iOS-only GL drawing, which owns its `MeshRenderer`s, releases
+    them on a memory warning or context loss and rebuilds them. It depends on the scene target and
+    VisualCoreRendering.
+  - Their test targets are `RippleClockworkSceneTests` (host and simulators) and `RippleClockworkExperienceTests`
+    (simulators only).
+  - Not in this feature, recorded as such: the spectral ripple heightfield, emission and glow (R03-G02-05); input
+    model and gesture timing (R03-G02-06); persistence (R03-G02-08); the level catalog (unchanged from R03-G02-03);
+    D3 resource caps, which come from the shared tier table, with no device claim.
+
+  Rejected: putting the compiler in `RippleClockworkCore`, which would give the rule kernel a geometry dependency.
+
 ## Product meaning
 
 The player sees each level as a small clockwork floating in space: a chain of gear rings, each turning on the rim of
@@ -159,21 +236,22 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
   state or UIKit.
 - **FR-R03G0204-002**: The particle's path MUST become one closed round tube through all 512 tick positions of
   `RippleClockworkField.cycle` at the setting (converted at 1,024 grid units per world unit), coincident neighbours
-  merged; the tube radius is a fixed fraction of the level's reach (proposal: 0.8 % of Σ(radius + |lift|), at least
-  0.02 world units).
+  merged; the tube radius is 0.8 % of the level's reach R, at least 0.02 world units (clarification 2); a path with
+  fewer than 3 distinct points becomes a sphere of the marker radius at the first position, marked `degenerate`.
 - **FR-R03G0204-003**: Each gear i MUST become a closed ring tube along that gear's own orbit (A_i cos θ, A_i sin θ,
   V_i sin θ), centred at the exact position of the chain of gears 0 … i − 1 at the tick (the origin for gear 0), so
-  that the last ring passes through the particle within rounding (2 grid units).
+  that the last ring passes through the particle within rounding (2 grid units); its tube radius is the smaller of
+  0.4 % of R and 10 % of A_i ÷ 1,024 (clarifications 1, 2).
 - **FR-R03G0204-004**: Each target node MUST become a closed sphere at its centre with its radius.
 - **FR-R03G0204-005**: Each volume MUST become a closed capsule between its end points with its radius; a zero-length
   volume becomes a sphere.
 - **FR-R03G0204-006**: The particle MUST have a marker: a closed sphere centred on the exact position at the tick, its
-  radius a fixed fraction of the level's reach (proposal: 2.5 %).
+  radius 2.5 % of the level's reach R (clarification 2).
 - **FR-R03G0204-007**: Each tier 0 … 3 MUST have a detail table (tube sides, ring segments and sides, sphere and
   capsule segments) and the scene MUST fit that tier's "Wave mathematics" budget (vertices, draw calls, instances) as
   planned by the shared batch planner. When it does not, the compiler MUST step down to the next tier's detail and
   record the step, and MUST refuse with `.budget` if tier 3's detail does not fit. The 512 path points are never
-  thinned.
+  thinned. The detail rows are those of clarification 3.
 - **FR-R03G0204-008**: Every mesh MUST pass the shared mesh validation with closure required.
 - **FR-R03G0204-009**: Meshes that depend only on the level (nodes, volumes and each gear's ring shape before it is
   placed) MUST be built once per level and detail row and reused; the path tube is rebuilt only when the setting
@@ -235,8 +313,8 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage against 
 - **Memory**: a scene holds at most its tier's vertex budget (tier 0: 262,144 vertices, at 64 bytes per CPU vertex at
   most 16 MB); the largest curriculum scene is estimated well under that. GPU copies are released on a memory
   warning (FR-011).
-- **Colour roles** (proposal, linear RGBA): path (0.20, 0.85, 1.00, 1), gear (1.00, 0.80, 0.25, 1), node (0.30, 1.00,
-  0.55, 1), volume (0.60, 0.12, 0.12, 1), particle (0.95, 0.95, 0.95, 1); clear colour black.
+- **Colour roles** (clarification 4, linear RGBA): path (0.20, 0.85, 1.00, 1), gear (1.00, 0.80, 0.25, 1), node
+  (0.30, 1.00, 0.55, 1), volume (0.60, 0.12, 0.12, 1), particle (0.95, 0.95, 0.95, 1); clear colour black.
 - **Accessibility**: this feature has no controls or text. Reduce Motion is honoured by the caller, which holds the
   tick still (R03-G02-07); the compiler only takes the tick as input.
 - **Portability**: no new GLSL; the shared mesh program already compiles on both simulator runtimes.
