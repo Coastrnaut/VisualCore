@@ -144,8 +144,7 @@ the witness settings that the rules judge as not solved, with the block reason a
 **Independent Test**:
 
 - For each solvable fixture, playing the witness, then the contrasting move as one action, then committing gives
-  exactly the
-  reported block reason.
+  exactly the reported block reason.
 - A level where every single move from the witness still solves reports `noContrast`.
 
 ### User Story 4 - Replays hash identically across launches and platforms (Priority: P2)
