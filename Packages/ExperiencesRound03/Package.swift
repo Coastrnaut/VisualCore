@@ -96,7 +96,11 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                // R03-G02-07: HUDScale and the shared guide comfort for the guide views.
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G02-10: the shared presenter, shell and parameter shapes.
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "RippleClockwork/Experience"),
         .testTarget(name: "RippleClockworkExperienceTests",
                     dependencies: ["RippleClockworkExperience", "RippleClockworkScene", "RippleClockworkCore",
@@ -111,6 +115,10 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G02-10: the shared presenter, shell and parameter shapes.
+                                   .product(name: "VisualCoreParameters", package: visualCore),
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
                                    // R03-G02-09: the shared regression support (test-only, rule R5).
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "RippleClockwork/ExperienceTests",

@@ -112,10 +112,10 @@ rendered first frame and solves rc-001; without the entitlement it is refused; w
   (`r03-g02.ripple-clockwork`), public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience` and the
   internal test `make` returning `ExperienceShell<RippleClockworkPresenter>`, as `HarmonicHelixExperience`
   (FR-R03G0210-002).
-- [ ] T-R03G0210-029 [US1] Lead adds `VisualCoreExperienceHost` and `VisualCoreParameters` (package
+- [X] T-R03G0210-029 [US1] Lead adds `VisualCoreExperienceHost` and `VisualCoreParameters` (package
   VisualCoreRendering and VisualCore, as Helix's targets name them) to the `RippleClockworkExperience` and
   `RippleClockworkExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift`; `swift build` passes
-  (analyze A1; FR-R03G0210-002).
+  (analyze A1; FR-R03G0210-002). — Verified 2026-12-03: swift build of ExperiencesRound03 with both products on the two Ripple targets, check package-deps exit=0
 - [ ] T-R03G0210-012 [US1] Lead installs T-007 … T-011 (after T-029) and runs the presenter and fault tests on
   sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`.
 - [ ] T-R03G0210-013 [US1] Lead links and registers the candidate: `project.yml` (products RippleClockworkCore,
