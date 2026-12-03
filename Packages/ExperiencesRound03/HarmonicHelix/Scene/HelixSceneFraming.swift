@@ -1,29 +1,25 @@
 // HelixSceneFraming — feature R03-G01-04 T-R03G0104-011 (agent A) (SC-R03G0104-006; clarification 4; research D5;
 // contract specs/r03-g01-04-procedural-geometry-scene-compiler/contracts/scene.md). The fixed camera of the stills:
 // the bounding sphere of every part position (centre of the axis-aligned box, radius the largest distance from that
-// centre) seen by an orbit camera at yaw 0.6 and pitch 0.35 rad, 2.2 radii from the centre, with the default field of
-// view π/3. A sphere of radius r at 2.2 r subtends asin(1 / 2.2) ≈ 27° < 30°, so the whole scene is in view. The near
-// and far planes bracket the sphere: near 0.5 r (the nearest surface is 1.2 r away), far 4 r (the farthest 3.2 r).
+// centre) seen by an orbit camera at yaw 0.6 and pitch 0.35 rad, 2.2 radii from the centre, with the default field
+// of view π/3. A sphere of radius r at 2.2 r subtends asin(1 / 2.2) ≈ 27° < 30°, so the whole scene is in view. The
+// near and far planes bracket the sphere: near 0.5 r (the nearest surface is 1.2 r away), far 4 r (the farthest
+// 3.2 r).
+//
+// Shared kit (R03-G02-06 T-R03G0206-024, research D1): the cameras and the orbit limits are the shared
+// `SphereFraming` of the bounds (same constants and radius rule: at least 0.01; the shared upper clamp of 250,000 and
+// the origin for a non-finite centre never apply to a Helix scene, whose positions are finite and lie within about
+// 1,000 world units of the origin), so the results are bit-identical to the former local code.
 import VisualCoreMath
 import VisualCoreScenes
 
 /// The fixed framing of a scene snapshot (see the file header). Pure and deterministic.
 public enum HelixSceneFraming {
-    /// The orbit yaw of the stills, radians: 0.6.
-    static let yaw: Double = 0.6
-    /// The orbit pitch of the stills, radians: 0.35.
-    static let pitch: Double = 0.35
-    /// The eye distance in bounding radii: 2.2.
-    static let distanceFactor: Double = 2.2
-    /// The smallest radius used for the camera, world units, so an empty or point-like scene still gets a valid
-    /// camera.
-    static let minimumRadius: Double = 0.01
-
     /// The bounding sphere of every part position: the centre of their axis-aligned box and the largest distance
     /// from it.
     ///
-    /// Range: any snapshot; a snapshot without positions gives (0, 0, 0) and radius 0. Cost: O(vertices), two passes.
-    /// Deterministic.
+    /// Range: any snapshot; a snapshot without positions gives (0, 0, 0) and radius 0. Cost: O(vertices), two
+    /// passes. Deterministic.
     public static func bounds(_ snapshot: HelixSceneSnapshot) -> (centre: Vec3, radius: Double) {
         var low: Vec3? = nil
         var high: Vec3? = nil
@@ -48,38 +44,33 @@ public enum HelixSceneFraming {
     }
 
     /// The camera of the stills: target the bounds centre, distance 2.2 × the bounds radius, yaw 0.6, pitch 0.35,
-    /// field of view π/3, near 0.5 × radius and far 4 × radius (radius at least 0.01).
+    /// field of view π/3, near 0.5 × radius and far 4 × radius (radius at least 0.01):
+    /// `SphereFraming.authoredCamera(centre:radius:)` of the bounds.
     ///
     /// Range: any snapshot. Cost: O(vertices) for the bounds. Deterministic.
     public static func camera(_ snapshot: HelixSceneSnapshot) -> OrbitCamera {
         let sphere: (centre: Vec3, radius: Double) = bounds(snapshot)
-        let radius: Double = max(sphere.radius, minimumRadius)
-        return OrbitCamera(target: sphere.centre, distance: distanceFactor * radius, yaw: yaw, pitch: pitch,
-                           fovY: Double.pi / 3, near: 0.5 * radius, far: 4 * radius)
+        return SphereFraming.authoredCamera(centre: sphere.centre, radius: sphere.radius)
     }
 
     /// The bounded orbit of R03-G01-06 (research D6): target the bounds centre; the authored view of
     /// ``camera(_:)`` (yaw 0.6, pitch 0.35, distance 2.2 r); yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r;
-    /// field of view π/3 (r = the bounds radius, at least 0.01).
+    /// field of view π/3 (r = the bounds radius, at least 0.01): `SphereFraming.orbitLimits(centre:radius:)` of the
+    /// bounds.
     ///
-    /// Range: any snapshot; the limits always validate (the force-try cannot trap: every value is finite and the
-    /// authored view lies inside its ranges). Cost: O(vertices) for the bounds. Deterministic.
+    /// Range: any snapshot; the limits always validate (the shared framing's force-try cannot trap). Cost:
+    /// O(vertices) for the bounds. Deterministic.
     public static func orbitLimits(_ snapshot: HelixSceneSnapshot) -> OrbitLimits {
         let sphere: (centre: Vec3, radius: Double) = bounds(snapshot)
-        let radius: Double = max(sphere.radius, minimumRadius)
-        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
-                                distance: (1.2 * radius)...(4 * radius), target: sphere.centre,
-                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: distanceFactor * radius,
-                                fovY: Double.pi / 3)
+        return SphereFraming.orbitLimits(centre: sphere.centre, radius: sphere.radius)
     }
 
     /// The drawing camera of an orbit over `snapshot`: the orbit's target, distance, yaw, pitch and field of view,
-    /// with near 0.25 r and far distance + 2 r, so nothing is clipped at any allowed distance (research D6).
+    /// with near 0.25 r and far distance + 2 r, so nothing is clipped at any allowed distance (research D6):
+    /// `SphereFraming.camera(orbit:radius:)` with the bounds radius.
     ///
     /// Range: any snapshot and an orbit from ``orbitLimits(_:)``. Cost: O(vertices) for the bounds. Deterministic.
     public static func camera(_ snapshot: HelixSceneSnapshot, orbit: BoundedOrbit) -> OrbitCamera {
-        let radius: Double = max(bounds(snapshot).radius, minimumRadius)
-        return OrbitCamera(target: orbit.limits.target, distance: orbit.distance, yaw: orbit.yaw, pitch: orbit.pitch,
-                           fovY: orbit.limits.fovY, near: 0.25 * radius, far: orbit.distance + 2 * radius)
+        SphereFraming.camera(orbit: orbit, radius: bounds(snapshot).radius)
     }
 }

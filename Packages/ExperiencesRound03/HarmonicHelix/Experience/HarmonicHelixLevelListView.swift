@@ -6,7 +6,7 @@
 // - Layout: one vertical `UIScrollView` with an optional header ("Every braid threaded" once every level is solved),
 //   then 5 band sections ("Band b" headers), each a grid of its 20 levels in square cells. The cell side is the HUD
 //   touch target of the current text size (`HUDScale.touchTarget`, 44 pt at the default size, via
-//   `HarmonicHelixInputView.minimumTarget(for:)`); the columns are as many as fit the width (at least 1). A text-size
+//   `SceneTextSize.minimumTarget(for:)`); the columns are as many as fit the width (at least 1). A text-size
 //   change lays the list out again.
 // - Cells: the level number in the preferred body font (scaled with Dynamic Type) above a state symbol drawn in code
 //   with `CAShapeLayer` paths (no image asset, no symbol font): a padlock (locked), an open ring (open) or a filled
@@ -28,6 +28,7 @@ import Foundation
 import HarmonicHelixCore
 import UIKit
 import VisualCoreExperience
+import VisualCoreUI
 
 /// The level list of Harmonic Helix: 5 bands of 20 level cells with number, state symbol and accessibility label;
 /// taps are reported through `onOpen` or `onRefused` (see the file header).
@@ -146,7 +147,7 @@ public final class HarmonicHelixLevelListView: UIView {
         super.layoutSubviews()
         scrollView.frame = bounds
         let category: UIContentSizeCategory = traitCollection.preferredContentSizeCategory
-        let side: CGFloat = CGFloat(HarmonicHelixInputView.minimumTarget(for: category))
+        let side: CGFloat = CGFloat(SceneTextSize.minimumTarget(for: category))
         let margin: CGFloat = Self.margin, spacing: CGFloat = Self.spacing
         let width: CGFloat = max(bounds.width - 2 * margin, side)
         let columns: Int = max(1, Int((width + spacing) / (side + spacing)))

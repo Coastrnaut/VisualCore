@@ -180,14 +180,14 @@
 
 ## Phase 9: Harmonic Helix adopts the kit
 
-- [ ] T-R03G0206-024 (agent G, after T-004 and T-005) Helix adoption per research D1: `HelixKeyModifiers` becomes a
+- [X] T-R03G0206-024 (agent G, after T-004 and T-005) Helix adoption per research D1: `HelixKeyModifiers` becomes a
   typealias of `SceneKeyModifiers`; the key table uses `SceneKeyInput`; `pendingTurn` uses `SteppedDrag`;
   `dragDirection` forwards to `ScreenAxis.direction`; the announcement texts come from `SceneAnnouncements`;
   `HelixSceneFraming.camera(_:)`, `orbitLimits(_:)`, `camera(_:orbit:)` forward to `SphereFraming`; the input view uses
   `ScenePointerIDs`, `SceneKeyCommands` and `grownFrame`. Expected: HarmonicHelixInteractionTests with the pinned
   digest `8e33f2c0…7ead` and HarmonicHelixLookTests unchanged (`--name host-helix`); HarmonicHelixExperienceTests on
   both runtimes with `PROBE input-still` hashes equal to the committed `docs/apps/harmonic-helix/stills-input` PNGs
-  (`--name helix-27`, `--name helix-26`).
+  (`--name helix-27`, `--name helix-26`). — Verified 2026-12-03: host-helix exit 0 (92 tests; PROBE interaction-digest 8e33f2c0…7ead and look digest unchanged); helix-27-regression and helix-26-regression exit 0 (harmonic_helix_regression.py sim27/sim26: golden, 122-test suites, presenter/fault parts; golden stills byte-unchanged); input-still hashes equal the committed PNGs; whole-target helix-27/26 fail .readback before and after the change (helix-27-before)
 
 ## Phase 10: Polish and evidence
 

@@ -10,7 +10,10 @@
 //   - `controls(state:)`: one adjustable `ObjectControl` per dial (ids 0 … dials − 1) with the named actions Undo,
 //     Redo, Restart and Check;
 //   - `rejected(_:action:)` and the fixed announcement table of data-model.md §HelixFeedback (`staleTick`: cue
-//     `none`, no announcement).
+//     `none`, no announcement), built on the shared `SceneAnnouncements` texts.
+// Shared kit (R03-G02-06 T-R03G0206-024, research D1): `HelixKeyModifiers` is `SceneKeyModifiers`, the key table's
+// special keys are `SceneKeyInput` constants and a key press is matched by `SceneKeyBinding.command(in:input:
+// modifiers:)` over `HelixKeyBinding.sceneTable`.
 // Pure and deterministic: no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -44,14 +47,12 @@ public enum HelixKeyCommand: String, Sendable, CaseIterable {
     case resetView
 
     /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
-    /// modifier flag must equal a table row.
+    /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)` over
+    /// `HelixKeyBinding.sceneTable`).
     ///
     /// Range: any input. Cost: O(table rows) = O(11). Deterministic.
     public static func command(input: String, modifiers: HelixKeyModifiers) -> HelixKeyCommand? {
-        for binding in HelixKeyBinding.table where binding.input == input && binding.modifiers == modifiers {
-            return binding.command
-        }
-        return nil
+        SceneKeyBinding<HelixKeyCommand>.command(in: HelixKeyBinding.sceneTable, input: input, modifiers: modifiers)
     }
 
     /// The command of a control's named action ("Undo", "Redo", "Restart", "Check"), or nil for any other name.
@@ -68,23 +69,11 @@ public enum HelixKeyCommand: String, Sendable, CaseIterable {
     }
 }
 
-/// The modifier keys of a key binding, as plain flags (the iOS view maps them to `UIKeyModifierFlags`).
+/// The modifier keys of a key binding, as plain flags: the shared `SceneKeyModifiers` (raw bits 1 shift, 2 command,
+/// as before; the iOS view maps them to `UIKeyModifierFlags`).
 ///
 /// Range: any combination of shift and command. Cost: O(1). Deterministic.
-public struct HelixKeyModifiers: OptionSet, Sendable, Hashable {
-    /// The raw flag bits: 1 shift, 2 command.
-    public let rawValue: Int
-
-    /// Flags from raw bits. Cost: O(1).
-    public init(rawValue: Int) {
-        self.rawValue = rawValue
-    }
-
-    /// The Shift key.
-    public static let shift: HelixKeyModifiers = HelixKeyModifiers(rawValue: 1)
-    /// The Command key.
-    public static let command: HelixKeyModifiers = HelixKeyModifiers(rawValue: 2)
-}
+public typealias HelixKeyModifiers = SceneKeyModifiers
 
 /// One row of the key table: an input string, its modifiers and the command it sends (data-model.md
 /// §HelixKeyCommand).
@@ -92,12 +81,12 @@ public struct HelixKeyModifiers: OptionSet, Sendable, Hashable {
 /// Range: the inputs are the UIKit key input strings ("\t", "\r", " ", "z", "r", "0", and the UIKit names of the
 /// arrow and escape keys). Cost: O(1). Deterministic.
 public struct HelixKeyBinding: Sendable, Equatable {
-    /// The UIKit input string of the right arrow key (`UIKeyCommand.inputRightArrow`).
-    public static let rightArrow: String = "UIKeyInputRightArrow"
-    /// The UIKit input string of the left arrow key (`UIKeyCommand.inputLeftArrow`).
-    public static let leftArrow: String = "UIKeyInputLeftArrow"
-    /// The UIKit input string of the Escape key (`UIKeyCommand.inputEscape`).
-    public static let escape: String = "UIKeyInputEscape"
+    /// The UIKit input string of the right arrow key (`UIKeyCommand.inputRightArrow`): `SceneKeyInput.rightArrow`.
+    public static let rightArrow: String = SceneKeyInput.rightArrow
+    /// The UIKit input string of the left arrow key (`UIKeyCommand.inputLeftArrow`): `SceneKeyInput.leftArrow`.
+    public static let leftArrow: String = SceneKeyInput.leftArrow
+    /// The UIKit input string of the Escape key (`UIKeyCommand.inputEscape`): `SceneKeyInput.escape`.
+    public static let escape: String = SceneKeyInput.escape
 
     /// The key's input string.
     public let input: String
@@ -130,6 +119,15 @@ public struct HelixKeyBinding: Sendable, Equatable {
         HelixKeyBinding(input: " ", modifiers: [], command: .check),
         HelixKeyBinding(input: "0", modifiers: [], command: .resetView),
     ]
+
+    /// ``table`` as shared `SceneKeyBinding` rows, in the same order with the same inputs, modifiers and commands
+    /// (the iOS input view builds its `UIKeyCommand`s from it with `SceneKeyCommands.make`).
+    ///
+    /// Range: 11 rows. Cost: O(1). Deterministic.
+    public static let sceneTable: [SceneKeyBinding<HelixKeyCommand>] = table.map {
+        (binding: HelixKeyBinding) -> SceneKeyBinding<HelixKeyCommand> in
+        SceneKeyBinding(input: binding.input, modifiers: binding.modifiers, command: binding.command)
+    }
 }
 
 extension HarmonicHelixInteraction {
@@ -211,7 +209,8 @@ extension HarmonicHelixInteraction {
     /// One adjustable control per dial (ids 0 … dials − 1, in dial order) for VoiceOver and Switch Control.
     ///
     /// Label "<colour> spiral <n>, <shape>" (the colour of the dial's spiral role, n = spiral index + 1, the shape
-    /// name of its R03-G01-07 clue: circles, triangles or diamonds), followed by ", dial <k>" (k = 1 … the spiral's dial count) only when the spiral has more than one dial. Value
+    /// name of its R03-G01-07 clue: circles, triangles or diamonds), followed by ", dial <k>" (k = 1 … the spiral's
+    /// dial count) only when the spiral has more than one dial. Value
     /// "step <s> of <n>" with s = the dial's step + 1 and n its steps, plus ", pending +k" or ", pending −k" (U+2212)
     /// while a turn is pending on it. Actions "Undo", "Redo", "Restart", "Check". A state of another level gives
     /// the values of the level's start steps.
@@ -295,7 +294,9 @@ extension HarmonicHelixInteraction {
         case .undo, .redo, .restart, .commit: dial = nil
         }
         var feedback: [HelixFeedback] = [.cue(rejection.cue, dial: dial)]
-        if let text = Self.announcement(rejection.reason, status: state?.status ?? lastStatus) { feedback.append(.announce(text)) }
+        if let text = Self.announcement(rejection.reason, status: state?.status ?? lastStatus) {
+            feedback.append(.announce(text))
+        }
         return output(feedback: feedback)
     }
 
@@ -305,12 +306,12 @@ extension HarmonicHelixInteraction {
     /// Range: every reason. Cost: O(1). Deterministic.
     static func announcement(_ reason: RejectReason, status: HelixStatus) -> String? {
         switch reason {
-        case .budgetExhausted: "No moves left \u{2014} undo or restart"
+        case .budgetExhausted: SceneAnnouncements.noMovesLeft
         case .levelEnded: levelEndedText(status)
-        case .nothingToUndo: "Nothing to undo"
-        case .nothingToRedo: "Nothing to redo"
+        case .nothingToUndo: SceneAnnouncements.nothingToUndo
+        case .nothingToRedo: SceneAnnouncements.nothingToRedo
         case .staleTick: nil
-        case .unknownDial, .stepOutOfRange, .invalidAmount: "That move is not possible"
+        case .unknownDial, .stepOutOfRange, .invalidAmount: SceneAnnouncements.notPossible
         }
     }
 
@@ -319,7 +320,7 @@ extension HarmonicHelixInteraction {
     ///
     /// Range: any status. Cost: O(1). Deterministic.
     static func levelEndedText(_ status: HelixStatus) -> String {
-        if case .failed = status { return "Out of moves \u{2014} undo or restart to keep playing" }
-        return "Solved \u{2014} undo or restart to keep playing"
+        if case .failed = status { return SceneAnnouncements.outOfMoves }
+        return SceneAnnouncements.solved
     }
 }

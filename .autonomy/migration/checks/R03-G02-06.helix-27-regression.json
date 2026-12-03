@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_helix_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/harmonic_helix_regression.py --only sim27",
+  "elapsed_seconds": 205.53,
+  "exit_code": 0,
+  "finished": "2026-12-03T16:28:07+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.helix-27-regression.log",
+  "log_sha256": "510cc46c2d9f563b92c2655999b6fd9624bcc2ba10dbd3c79ad04aa1bc62b32e",
+  "name": "helix-27-regression",
+  "started": "2026-12-03T16:24:42+00:00",
+  "timed_out": false
+}

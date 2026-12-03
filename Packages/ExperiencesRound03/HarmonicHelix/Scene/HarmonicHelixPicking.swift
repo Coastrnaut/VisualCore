@@ -9,7 +9,9 @@
 //     volumes only block what lies behind them; start markers are not pickable;
 //   - a pick refused by the picker (it throws) gives `.empty` and no point.
 // The drag direction of a spiral press is the screen image of world +z at the hit point (the braid's long axis),
-// or screen +x when that image is shorter than 0.25 of the image of world +x, or when a point lies behind the camera.
+// or screen +x when that image is shorter than 0.25 of the image of world +x, or when a point lies behind the camera:
+// the shared `ScreenAxis.direction` with axis +z and reference +x; the tube pick shape is the shared
+// `PickShape.curve` (R03-G02-06 T-R03G0206-024, research D1).
 // Pure, deterministic `Double` arithmetic; no clock, no randomness, no UIKit.
 import HarmonicHelixCore
 import VisualCoreMath
@@ -57,8 +59,6 @@ public enum HarmonicHelixPicking {
     static let volumeEnd: Int = 300
     /// The pick radius of a spiral tube, world units: the drawn tube radius 0.12.
     static let tubeRadius: Double = HarmonicHelixSceneCompiler.spiralRadius
-    /// The foreshortening limit of research D3: below 0.25 × the image of world +x, screen +x is used.
-    static let foreshortening: Double = 0.25
 
     /// Spiral tubes (ids 0 …), ring meshes (100 …) and volume meshes (200 …) of `snapshot`'s level and steps.
     ///
@@ -138,24 +138,16 @@ public enum HarmonicHelixPicking {
     /// `camera.viewProjection(aspect: w / h)`. The result is the normalized image of the +z step; it is (1, 0) when
     /// that image is shorter than 0.25 × the image of the +x step, when it has zero length, when any of the three
     /// points lies behind the camera (clip w ≤ 0), or for non-finite input or viewport. Screen y grows downwards, so a
-    /// braid standing upright gives a direction with negative y.
+    /// braid standing upright gives a direction with negative y. This is
+    /// `ScreenAxis.direction(of: (0, 0, 1), at: point, viewport:, viewProjection:, reference: (1, 0, 0))` with the
+    /// default foreshortening 0.25.
     ///
     /// Range: any input; the result has unit length. Cost: three projections, O(1). Deterministic.
     public static func dragDirection(at point: Vec3, viewport: Vec2, camera: OrbitCamera) -> Vec2 {
-        let fallback: Vec2 = Vec2(1, 0)
-        guard point.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return fallback }
+        guard point.isFinite, viewport.isFinite, viewport.x > 0, viewport.y > 0 else { return Vec2(1, 0) }
         let viewProjection: Mat4 = camera.viewProjection(aspect: viewport.x / viewport.y)
-        guard let base = ScreenProjection.project(point, viewProjection: viewProjection, viewport: viewport),
-              let up = ScreenProjection.project(point + Vec3(0, 0, 1), viewProjection: viewProjection,
-                                                viewport: viewport),
-              let across = ScreenProjection.project(point + Vec3(1, 0, 0), viewProjection: viewProjection,
-                                                    viewport: viewport) else { return fallback }
-        let axis: Vec2 = up.point - base.point
-        let unit: Vec2 = across.point - base.point
-        let axisLength: Double = axis.length
-        guard axis.isFinite, unit.isFinite, axisLength > 0,
-              axisLength >= foreshortening * unit.length else { return fallback }
-        return axis / axisLength
+        return ScreenAxis.direction(of: Vec3(0, 0, 1), at: point, viewport: viewport, viewProjection: viewProjection,
+                                    reference: Vec3(1, 0, 0))
     }
 
     // MARK: - Helpers
@@ -172,16 +164,13 @@ public enum HarmonicHelixPicking {
         return true
     }
 
-    /// The pick shape of one spiral's world samples: a tube of radius 0.12, a sphere of radius 0.12 when the samples
-    /// merge to one point (research D4), or nil for no or non-finite samples. Cost: O(samples). Deterministic.
+    /// The pick shape of one spiral's world samples: a tube of radius 0.12 (`PickShape.curve`, open), a sphere of
+    /// radius 0.12 when the samples merge to one point (research D4), or nil for no or non-finite samples.
+    /// Cost: O(samples). Deterministic.
     static func tubeShape(_ points: [Vec3]) -> PickShape? {
         guard let first = points.first, points.allSatisfy(\.isFinite) else { return nil }
-        do throws(MeshError) {
-            let samples: CurveSamples = try CurveSamples(positions: points, closed: false)
-            return .tube(samples, radius: tubeRadius)
-        } catch {
-            return .sphere(center: first, radius: tubeRadius)
-        }
+        return PickShape.curve(points, closed: false, radius: tubeRadius)
+            ?? .sphere(center: first, radius: tubeRadius)
     }
 
     /// The pickables of the accessibility elements: one per dial, id d, the spiral tube (or sphere) of

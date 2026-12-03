@@ -5,8 +5,8 @@
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
 //   smallest id ≥ 1 not held by another live touch, stable for the touch's life; a cancelled touch is sent as
 //   `cancelled`. Leaving the window or the app resigning active cancels the whole gesture (`cancel()`).
-// - `keyCommands` are the 11 commands of the `HelixKeyCommand` key table (data-model.md): Tab / ⇧Tab, → / ←, Return,
-//   Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0. Arrows are never mirrored for right-to-left layouts.
+// - `keyCommands` are the 11 commands of the `HelixKeyCommand` key table (data-model.md): Tab / ⇧Tab, → / ←,
+//   Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0. Arrows are never mirrored for right-to-left layouts.
 // - Accessibility: one element per visible dial from `SceneAccessibility.elements(for:in:showsResetView:handler:)`
 //   over `controls(state:)`, framed by the shared projection (`SceneControls.elements`) of the snapshot's pickables
 //   through the interaction's camera at the view's size; a frame smaller than the HUD touch target (44 pt × the text
@@ -19,6 +19,11 @@
 //
 // The internal entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`,
 // `accessibilityFocus(dial:)` and `time(now:)` let simulator tests drive the view without real `UITouch` objects.
+//
+// Shared kit (R03-G02-06 T-R03G0206-024, research D1): pointer ids come from `ScenePointerIDs`, the key commands from
+// `SceneKeyCommands.make` over `HelixKeyBinding.sceneTable` (each command's property list is its table row), the
+// touch target from `SceneTextSize.minimumTarget(for:)` and the grown frames from `SceneElement.grown(minimum:
+// viewport:)`; nothing here is copied into another game.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -51,8 +56,8 @@ public final class HarmonicHelixInputView: UIView {
     /// The pickables of `snapshot` (recomputed only when the snapshot changes).
     private var pickables: [Pickable] = []
 
-    /// Live touches and their pointer ids.
-    private var touchIDs: [ObjectIdentifier: Int] = [:]
+    /// Live touches and their pointer ids (the shared allocation: smallest free id ≥ 1).
+    private var touchIDs: ScenePointerIDs = ScenePointerIDs()
 
     /// The element model of the last accessibility refresh (internal; tests): one entry per dial control, hidden
     /// entries included, frames already grown to the minimum touch target.
@@ -234,8 +239,8 @@ public final class HarmonicHelixInputView: UIView {
     private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
         let ordered: [UITouch] = touches.sorted { (a: UITouch, b: UITouch) -> Bool in
             if a.timestamp != b.timestamp { return a.timestamp < b.timestamp }
-            let ia: Int = touchIDs[ObjectIdentifier(a)] ?? Int.max
-            let ib: Int = touchIDs[ObjectIdentifier(b)] ?? Int.max
+            let ia: Int = touchIDs.existingID(for: ObjectIdentifier(a)) ?? Int.max
+            let ib: Int = touchIDs.existingID(for: ObjectIdentifier(b)) ?? Int.max
             if ia != ib { return ia < ib }
             let pa: CGPoint = a.location(in: self), pb: CGPoint = b.location(in: self)
             return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y
@@ -243,25 +248,17 @@ public final class HarmonicHelixInputView: UIView {
         for touch in ordered {
             let key: ObjectIdentifier = ObjectIdentifier(touch)
             let id: Int
-            if let known = touchIDs[key] {
+            if let known = touchIDs.existingID(for: key) {
                 id = known
             } else {
                 guard phase == .began else { continue }   // a move or end of a touch never seen began
-                id = Self.smallestFreeID(Set(touchIDs.values))
-                touchIDs[key] = id
+                id = touchIDs.id(for: key)
             }
-            if phase == .ended || phase == .cancelled { touchIDs[key] = nil }
+            if phase == .ended || phase == .cancelled { touchIDs.release(key) }
             let point: CGPoint = touch.location(in: self)
             send(PointerEvent(id: id, phase: phase, location: Vec2(Double(point.x), Double(point.y)),
                               timestamp: touch.timestamp))
         }
-    }
-
-    /// The smallest id ≥ 1 not in `used`. Cost: O(|used|). Deterministic.
-    static func smallestFreeID(_ used: Set<Int>) -> Int {
-        var id: Int = 1
-        while used.contains(id) { id += 1 }
-        return id
     }
 
     /// Forwards new touches as `began`.
@@ -283,43 +280,33 @@ public final class HarmonicHelixInputView: UIView {
     /// The 11 key commands of the `HelixKeyCommand` table, in `HelixKeyCommand.allCases` order.
     public override var keyCommands: [UIKeyCommand]? { Self.keyCommandTable }
 
-    /// The key commands, built once.
-    private static let keyCommandTable: [UIKeyCommand] = HelixKeyCommand.allCases.map { makeKeyCommand($0) }
+    /// The key commands, built once from the shared table (`SceneKeyCommands.make` over
+    /// `HelixKeyBinding.sceneTable`, in `HelixKeyCommand.allCases` order).
+    private static let keyCommandTable: [UIKeyCommand] = SceneKeyCommands.make(
+        table: HelixKeyBinding.sceneTable, action: #selector(HarmonicHelixInputView.handleKeyCommand(_:)),
+        title: HarmonicHelixInputView.title(_:))
 
-    /// The key binding of `command` (data-model.md §HelixKeyCommand): the UIKit input string, the modifier flags and
-    /// the discoverability title. Cost: O(1). Deterministic.
-    static func keyBinding(_ command: HelixKeyCommand) -> (input: String, modifiers: UIKeyModifierFlags,
-                                                            title: String) {
+    /// The discoverability title of `command` (shown in the hardware-keyboard overlay). Cost: O(1). Deterministic.
+    nonisolated static func title(_ command: HelixKeyCommand) -> String {
         switch command {
-        case .nextDial: return ("\t", [], "Next spiral")
-        case .previousDial: return ("\t", [.shift], "Previous spiral")
-        case .pendingUp: return (UIKeyCommand.inputRightArrow, [], "Turn forward")
-        case .pendingDown: return (UIKeyCommand.inputLeftArrow, [], "Turn back")
-        case .apply: return ("\r", [], "Apply turn")
-        case .clearPending: return (UIKeyCommand.inputEscape, [], "Cancel turn")
-        case .undo: return ("z", [.command], "Undo")
-        case .redo: return ("z", [.command, .shift], "Redo")
-        case .restart: return ("r", [.command], "Restart level")
-        case .check: return (" ", [], "Check")
-        case .resetView: return ("0", [], "Reset view")
+        case .nextDial: return "Next spiral"
+        case .previousDial: return "Previous spiral"
+        case .pendingUp: return "Turn forward"
+        case .pendingDown: return "Turn back"
+        case .apply: return "Apply turn"
+        case .clearPending: return "Cancel turn"
+        case .undo: return "Undo"
+        case .redo: return "Redo"
+        case .restart: return "Restart level"
+        case .check: return "Check"
+        case .resetView: return "Reset view"
         }
     }
 
-    /// The UIKit key command of `command`; its property list is the command's raw value.
-    static func makeKeyCommand(_ command: HelixKeyCommand) -> UIKeyCommand {
-        let binding = keyBinding(command)
-        let action: Selector = #selector(HarmonicHelixInputView.handleKeyCommand(_:))
-        let key: UIKeyCommand = UIKeyCommand(title: binding.title, action: action, input: binding.input,
-                                             modifierFlags: binding.modifiers, propertyList: command.rawValue)
-        key.wantsPriorityOverSystemBehavior = binding.modifiers.isEmpty || binding.input == "\t"
-        key.allowsAutomaticMirroring = false
-        return key
-    }
-
-    /// The command of a UIKit key command made by `makeKeyCommand`, nil for any other.
+    /// The command of a UIKit key command made from `HelixKeyBinding.sceneTable` (its property list is the table
+    /// row), nil for any other (internal; tests).
     static func command(of key: UIKeyCommand) -> HelixKeyCommand? {
-        guard let raw = key.propertyList as? String else { return nil }
-        return HelixKeyCommand(rawValue: raw)
+        SceneKeyCommands.command(of: key, in: HelixKeyBinding.sceneTable)
     }
 
     /// The action of every key command: sends its `HelixKeyCommand`.
@@ -392,48 +379,10 @@ public final class HarmonicHelixInputView: UIView {
 
     // MARK: Accessibility
 
-    /// The HUD touch target in points for `category` (`HUDScale.touchTarget`, 44 pt at the default text size).
+    /// The HUD touch target in points for `category` (`HUDScale.touchTarget`, 44 pt at the default text size):
+    /// `SceneTextSize.minimumTarget(for:)` (internal; tests).
     static func minimumTarget(for category: UIContentSizeCategory) -> Double {
-        (try? HUDScale.touchTarget(step: textSizeStep(category))) ?? HUDScale.minimumTarget
-    }
-
-    /// The `HUDScale` text-size step of `category`: −3 (extra small) … 0 (large, the default) … 8 (largest
-    /// accessibility size); 0 for an unspecified category.
-    static func textSizeStep(_ category: UIContentSizeCategory) -> Int {
-        switch category {
-        case .extraSmall: return -3
-        case .small: return -2
-        case .medium: return -1
-        case .large: return 0
-        case .extraLarge: return 1
-        case .extraExtraLarge: return 2
-        case .extraExtraExtraLarge: return 3
-        case .accessibilityMedium: return 4
-        case .accessibilityLarge: return 5
-        case .accessibilityExtraLarge: return 6
-        case .accessibilityExtraExtraLarge: return 7
-        case .accessibilityExtraExtraExtraLarge: return 8
-        default: return 0
-        }
-    }
-
-    /// `element` with its frame grown about its centre to at least `minimum` × `minimum` points and shifted inside
-    /// the viewport where it fits; hidden elements are returned unchanged. Cost: O(1). Deterministic.
-    static func enlarged(_ element: SceneElement, minimum: Double, viewport: Vec2) -> SceneElement {
-        guard !element.isHidden else { return element }
-        let frame: SceneFrame = element.frame
-        guard frame.width < minimum || frame.height < minimum else { return element }
-        let width: Double = max(frame.width, minimum), height: Double = max(frame.height, minimum)
-        func place(_ origin: Double, _ size: Double, _ grown: Double, _ limit: Double) -> Double {
-            let start: Double = origin + size / 2 - grown / 2
-            guard limit >= grown else { return start }
-            return min(max(start, 0), limit - grown)
-        }
-        let grownFrame: SceneFrame = SceneFrame(x: place(frame.x, frame.width, width, viewport.x),
-                                                y: place(frame.y, frame.height, height, viewport.y),
-                                                width: width, height: height)
-        return SceneElement(id: element.id, label: element.label, value: element.value, kind: element.kind,
-                            actions: element.actions, hint: element.hint, frame: grownFrame, isHidden: false)
+        SceneTextSize.minimumTarget(for: category)
     }
 
     /// Rebuilds the element model from the dial controls, the pickables, the interaction's camera and the view's
@@ -445,11 +394,11 @@ public final class HarmonicHelixInputView: UIView {
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
         let aspect: Double = viewport.y > 0 ? viewport.x / viewport.y : 1
         let viewProjection: Mat4 = interaction.camera.viewProjection(aspect: aspect)
-        let minimum: Double = Self.minimumTarget(for: traitCollection.preferredContentSizeCategory)
+        let minimum: Double = SceneTextSize.minimumTarget(for: traitCollection.preferredContentSizeCategory)
         let model: [SceneElement] = interaction.controls(state: state)
             .elements(pickables: HarmonicHelixPicking.dialPickables(level: interaction.level, pickables: pickables),
                       viewProjection: viewProjection, viewport: viewport)
-            .map { Self.enlarged($0, minimum: minimum, viewport: viewport) }
+            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let reset: Bool = interaction.orbit.isMoved
         if reset != showsResetView || accessibilityCustomActions == nil {
             showsResetView = reset
@@ -461,7 +410,7 @@ public final class HarmonicHelixInputView: UIView {
         let rings: [SceneElement] = HarmonicHelixInteraction.ringControls(level: interaction.level)
             .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
             .filter { !$0.isHidden }
-            .map { Self.enlarged($0, minimum: minimum, viewport: viewport) }
+            .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let ringsChanged: Bool = refreshRings(rings)
         guard model != accessibilityModel else {
             if ringsChanged {

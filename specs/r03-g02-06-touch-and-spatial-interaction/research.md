@@ -159,4 +159,12 @@ the R03-G02-05 ring thin film plus ripple-sheet spectrum, with the selected ring
    so the shift transcripts press Slower first where Faster would be refused. rc-042's only volume projects right of a
    390-pt viewport at the authored camera, so the volume-drag transcript uses rc-081 (first visible volume from the
    requested index). Pinned combined digest `354cec8a…b06b` (runs host-interaction-4 and host-interaction-pin agree).
+6. **Helix adoption evidence (T-024).** `HelixKeyModifiers` is a typealias of `SceneKeyModifiers` (raw values equal);
+   `HelixKeyBinding` keeps its public table and gains `sceneTable`; the gestures, camera map, stepped drag, drag
+   direction, curve picks, framing, pointer ids, key commands, text size and grown frames come from the kit. The
+   pinned interaction digest `8e33f2c0…7ead` and the look digest are unchanged (host-helix, 92 tests) and the input
+   stills equal the committed PNGs on both runtimes. One whole-target run of HarmonicHelixExperienceTests fails with
+   `.readback` with or without the adoption (helix-27-before): the presenter and fault suites must run in a process of
+   their own, as `scripts/harmonic_helix_regression.py` already does since R03-G01-10, so the evidence is that tool's
+   sim27 and sim26 parts.
 

@@ -23,6 +23,10 @@
 // timestamps are ignored. The camera never touches `HarmonicHelixState`; the controller never applies an action (the
 // caller does, and reports refusals back through `rejected(_:action:)`). Ticks come only from the caller and times
 // only from event timestamps: no clock, no randomness, no UIKit, so transcripts replay bit-identically.
+//
+// Shared kit (R03-G02-06 T-R03G0206-024, research D1): the declarations are `GestureDeclaration.sceneDefaults`, the
+// camera map is `CameraGestureMap.standard`, the pending turn is `SteppedDrag.steps` and the camera kind of a
+// declaration is `CameraGestureMap.kind(ofDeclaration:)`; the results are bit-identical to the former local code.
 import HarmonicHelixCore
 import VisualCoreMath
 import VisualCoreScenes
@@ -169,14 +173,6 @@ public struct HarmonicHelixInteraction: Sendable {
         case inert
     }
 
-    /// The arbiter declarations of research D1: pinch 4 (two pointers), double tap 3, tap 2, drag 1.
-    static let declarations: [GestureDeclaration] = [
-        GestureDeclaration(id: "pinch", kind: .pinch, priority: 4, pointers: 2),
-        GestureDeclaration(id: "double", kind: .doubleTap, priority: 3, pointers: 1),
-        GestureDeclaration(id: "tap", kind: .tap, priority: 2, pointers: 1),
-        GestureDeclaration(id: "drag", kind: .drag, priority: 1, pointers: 1),
-    ]
-
     /// The level played; dial indices, the dial controls and the pick ids refer to it. Never changes.
     ///
     /// Range: a validated level. Cost: O(1) to read. Deterministic.
@@ -205,13 +201,11 @@ public struct HarmonicHelixInteraction: Sendable {
     var pointers: [Int] = []
     /// The status of the last state seen, so `rejected(_:action:)` can name a solved or failed level.
     var lastStatus: HelixStatus = .playing
-    /// The shared arbiter that gives each touch one owner.
-    var arbiter: GestureArbiter = GestureArbiter(HarmonicHelixInteraction.declarations)
-    /// The shared camera map at π/600 rad per point (drag, pinch, double tap).
-    var cameraMap: CameraGestureMap = HarmonicHelixInteraction.defaultCameraMap
-
-    /// The default map; the force-try cannot trap (π/600 is finite and > 0).
-    static let defaultCameraMap: CameraGestureMap = try! CameraGestureMap()
+    /// The shared arbiter that gives each touch one owner, over `GestureDeclaration.sceneDefaults` (research D1:
+    /// pinch 4 with two pointers, double tap 3, tap 2, drag 1).
+    var arbiter: GestureArbiter = GestureArbiter(GestureDeclaration.sceneDefaults)
+    /// The shared camera map at π/600 rad per point (drag, pinch, double tap): `CameraGestureMap.standard`.
+    var cameraMap: CameraGestureMap = CameraGestureMap.standard
 
     /// A controller at the authored view with nothing selected and nothing pending (clarification 4: nothing is
     /// restored).
@@ -328,7 +322,9 @@ public struct HarmonicHelixInteraction: Sendable {
     public mutating func cancel() -> HelixInteractionOutput {
         let before: BoundedOrbit = orbit
         for outcome in arbiter.cancelAll() {
-            if let kind = cameraKind(of: outcome.gesture) { cameraMap.apply(outcome, kind: kind, to: &orbit) }
+            if let kind = CameraGestureMap.kind(ofDeclaration: outcome.gesture) {
+                cameraMap.apply(outcome, kind: kind, to: &orbit)
+            }
         }
         if case .dialDrag = phase { pending = nil }
         pointers = []
@@ -436,14 +432,12 @@ public struct HarmonicHelixInteraction: Sendable {
         return .zero
     }
 
-    /// The pending turn of a drag: round(travel · direction / stepTravel) half away from zero, clamped to
-    /// ±(steps − 1); nil for 0 or a non-finite travel.
+    /// The pending turn of a drag: `SteppedDrag.steps` of travel · direction at `stepTravel` points per step (round
+    /// half away from zero), clamped to ±(steps − 1); nil for 0 or a non-finite travel.
     private func pendingTurn(dial: Int, travel: Vec2, direction: Vec2) -> HelixPendingTurn? {
         guard dial >= 0, dial < level.dials.count else { return nil }
-        let raw: Double = (travel.dot(direction) / settings.stepTravel).rounded(.toNearestOrAwayFromZero)
-        guard raw.isFinite else { return nil }
-        let limit: Double = Double(level.dials[dial].steps - 1)
-        let steps: Int = Int(min(max(raw, -limit), limit))
+        let steps: Int = SteppedDrag.steps(travel: travel.dot(direction), stepTravel: settings.stepTravel,
+                                           limit: level.dials[dial].steps - 1)
         return steps == 0 ? nil : HelixPendingTurn(dial: dial, steps: steps)
     }
 
@@ -490,16 +484,6 @@ public struct HarmonicHelixInteraction: Sendable {
         switch status {
         case .solved, .failed: true
         case .playing, .blocked: false
-        }
-    }
-
-    /// The camera gesture of an arbiter declaration id, or nil for the tap.
-    func cameraKind(of gesture: String) -> CameraGesture? {
-        switch gesture {
-        case "drag": .drag
-        case "pinch": .pinch
-        case "double": .doubleTap
-        default: nil
         }
     }
 

@@ -13,7 +13,7 @@
 //   shown again).
 // - Dynamic Type: the label (numberOfLines 0) and the button titles use preferred fonts that follow the text size;
 //   both buttons are at least the HUD touch target (`HUDScale.touchTarget`, 44 pt at the default size, via
-//   `HarmonicHelixInputView.minimumTarget(for:)`) in each direction, updated when the text size changes.
+//   the shared `SceneTextSize.minimumTarget(for:)`) in each direction, updated when the text size changes.
 // - The hint button reads "Hint"; its accessibility value is the hint level shown (`hintLevel`: "None", or
 //   "Level n of 3").
 //
@@ -23,6 +23,7 @@
 import Foundation
 import UIKit
 import VisualCoreExperience
+import VisualCoreUI
 
 /// The guide panel of Harmonic Helix: the instruction, idea card or feedback sentence, an acknowledge button and a
 /// hint button; new sentences are announced (see the file header).
@@ -176,8 +177,7 @@ public final class HarmonicHelixGuideView: UIView {
 
     /// Sets both buttons' minimum width and height to the HUD touch target of the current text size.
     private func updateTargetSize() {
-        let target: CGFloat = CGFloat(HarmonicHelixInputView.minimumTarget(
-            for: traitCollection.preferredContentSizeCategory))
+        let target: CGFloat = CGFloat(SceneTextSize.minimumTarget(for: traitCollection.preferredContentSizeCategory))
         NSLayoutConstraint.deactivate(sizeConstraints)
         sizeConstraints = [acknowledgeButton, hintButton].flatMap { (button: UIButton) -> [NSLayoutConstraint] in
             [button.widthAnchor.constraint(greaterThanOrEqualToConstant: target),
