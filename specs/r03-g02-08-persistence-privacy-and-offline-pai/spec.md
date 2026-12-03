@@ -61,8 +61,9 @@ level fingerprint, the settings (dial steps and ratio indices), the moves spent,
   bound); the undo and redo stacks (larger saves, and each stacked state would need the same re-checks).
   Impact: FR-001, FR-002; US1/AC3.
 - Q: What exactly is the save form and the digest? → A: payload schema 2, one JSON object with sorted keys `{"kept",
-  "level", "play", "progress", "settings"}`: `level` the open level id; `play` `{"lastTick", "movesSpent",
-  "ratioIndices", "status", "steps"}` with the status in its canonical JSON form (R03-G02-01); `progress` the
+  "level", "play", "progress", "settings"}`: `level` the open level id; `play` `{"aided", "lastTick",
+  "movesSpent", "ratioIndices", "status", "steps"}` with the status in its canonical text (R03-G02-01, clarification
+  7); `progress` the
   R03-G02-07 progress object; `kept` an array sorted by level id of `{"actions", "level", "moves"}`; `settings`
   `{"clues": "system"|"on"|"off", "tutorial": true|false}`. Digest domain `"r03-g02.ripple-clockwork.v2"` over the
   level id, the play fingerprint, the progress digest and the kept solutions in order. Rejected: storing the rendered
@@ -85,6 +86,35 @@ level fingerprint, the settings (dial steps and ratio indices), the moves spent,
   `ASIdentifierManager`, `http://`, `https://`, `Date()`, `UserDefaults`; it fails on any hit and is proven by a seeded
   source string that must fail. Rejected: an app-wide audit (the shell's purchase controller legitimately uses
   StoreKit); a second copy of the list in Ripple (the owner's reuse ruling). Impact: FR-010; SC-005.
+- Q: Which stored statuses are valid for given settings and moves on restore? → A: the status a commit at those
+  settings and moves would give, or `playing`: `playing` is valid for any in-range settings with moves spent ≤ budget
+  (the status before a commit, and after any move that follows a blocked commit); `solved` only when the judge
+  solves the settings (and the level is not certified impossible); `blocked <reason>` only when moves remain (spent <
+  budget) and the judge gives exactly that first reason (the missed node and tick, or the volume contact's tick,
+  sub-tick and volume); `failed noMovesLeft` only when every move is spent and the judge does not solve; `failed
+  impossible` only on a certified-impossible level. Statuses are stored in their canonical text (`playing`,
+  `solved`, `blocked node 0 96`, `blocked volume 215 3 1`, `failed noMovesLeft`, `failed impossible`). A status the
+  rule does not give, on otherwise valid values, is a status mismatch. Rejected: trusting the stored status (a
+  hand-edited save could claim a solve); re-judging `playing` saves (a play before its commit has no judged status).
+  Impact: FR-002; Edge Cases; counterexample 1.
+- Q: What are the save refusal codes? → A: `r03-g02.save.<case>` with the same eight cases as Harmonic Helix
+  (`damaged`, `tooLarge`, `unknownLevel`, `lockedLevel`, `invalidPlay`, `statusMismatch`, `badSolution`,
+  `badSettings`), plus the shared chain's newer-schema refusal; the case list is one shared taxonomy and each game
+  supplies its own prefix, so Helix keeps `r03-g01.save.<case>` byte for byte. Rejected: one prefix for both games
+  (Helix's codes would change), free-form texts (not testable). Impact: FR-002, FR-008; SC-003.
+- Q: How is a kept solution's action written? → A: as the action's own canonical JSON from R03-G02-01 (sorted keys,
+  for example `{"shift":{"by":1,"selector":0,"tick":3}}` and `{"commit":{"tick":5}}`), ticks renumbered 1 … n.
+  Rejected: an ad-hoc tuple form (a second encoding to keep in step with the play's own), the catalog's `[control,
+  delta]` witness form (cannot express a set or a commit). Impact: FR-001, FR-005; clarification 4.
+- Q: How does a restore keep the R03-G02-07 "aided" rule (hint level 3 makes the play aided until the level is left)?
+  → A: the experience core owns the shared hint ladder: a `hint.next` action advances it (refused `r03-g02.watching`
+  while watching), any accepted turn, set, shift, undo, redo or restart resets its level to 0, and the play's aided
+  flag is saved as `play.aided` and restored; opening a level starts a new, unaided play; a solve records the level
+  unaided only when the play is unaided. The aided flag is in the digest (it decides a future progress fact); the
+  ladder's level shown is not (presentation, starts at 0 after a restore). Rejected: leaving hints to the shell (a
+  shell-only flag is lost when the system ends the app, so hint level 3, a kill and a restore would launder an aided
+  solve into an unaided one); saving the ladder level (no player value). Impact: FR-001, FR-004, FR-008; input
+  schema; Edge Cases.
 
 ## Product meaning
 
@@ -214,28 +244,31 @@ save stays within the size limit, and no value is a time, an identifier or free 
   rule); the shell's step counter continues from the stored tick, so a normal tap is never refused.
 - A schema 1 save whose progress fails its own decode (for example a duplicate level): migration fails, the shell
   shows its recoverable message with Reset; the store's quarantine keeps the old file.
+- Hint level 3 shown, the app ended and the game restored: the play is still aided, so its solve is not unaided.
+- A saved blocked status with every move spent: refused as a status mismatch (a commit there fails `noMovesLeft`).
 - A ratio index at the end of its allowed list: valid (ratios do not wrap); one past the end is an invalid play.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-R03G0208-001**: The game MUST provide a saved state (schema 2) holding: the open level id, the current play
-  (dial steps, ratio indices, moves spent, last tick, status), the progress value of R03-G02-07, the kept solution per
-  solved level, and the settings (tutorial, clues); not the undo history and not the watching position
+- **FR-R03G0208-001**: The game MUST provide a saved state (schema 2) holding: the open level id, the current play (dial
+  steps, ratio indices, moves spent, last tick, status, aided flag), the progress value of R03-G02-07, the kept solution
+  per solved level, and the settings (tutorial, clues); not the undo history and not the watching position
   (clarifications 1 and 3). It MUST be written as one JSON object with sorted keys (clarification 2) and no time,
   identifier or device field.
 - **FR-R03G0208-002**: Restoring MUST rebuild the play at the stored state and re-check it against the catalog level:
   one step per dial within its range, one ratio index per selector within its allowed list, moves spent within the
-  budget, last tick not negative, the stored status equal to the status the rules give for those settings and moves,
-  and the level open under the progress. Any failure refuses the restore with a typed reason; nothing is
+  budget, last tick not negative, the stored status valid for those settings and moves under the rule of clarification
+  6, and the level open under the progress. Any failure refuses the restore with a typed reason; nothing is
   half-restored.
 - **FR-R03G0208-003**: Migration MUST bring a schema 1 save (the R03-G02-07 progress value alone) to schema 2 without
   losing a solved, unaided, card or tutorial fact; a save newer than schema 2 MUST be refused as newer (shared store
   behaviour).
-- **FR-R03G0208-004**: The state digest MUST cover the level id, the play state fingerprint, the progress digest and
-  the kept solutions; it MUST NOT cover the settings, the watching position, the undo history, the dropped count, the
-  camera, selection, hint level or quality tier. Save then restore MUST give the same digest.
+- **FR-R03G0208-004**: The state digest MUST cover the level id, the play state fingerprint, the play's aided flag, the
+  progress digest and the kept solutions; it MUST NOT cover the settings, the hint level shown, the watching position,
+  the undo history, the dropped count, the camera, selection, hint level or quality tier. Save then restore MUST give
+  the same digest.
 - **FR-R03G0208-005**: A solve in normal play MUST keep the winning effective actions of that play (the accepted
   turns, sets and shifts not undone, in order, then the commit) when it spends fewer moves than the kept solution (a
   tie keeps the old one). Watching records nothing.
@@ -246,7 +279,9 @@ save stays within the size limit, and no value is a time, an identifier or free 
 - **FR-R03G0208-008**: Every invalid request MUST be refused with a stable reason code and leave the digest unchanged:
   `r03-g02.locked` (opening a locked level), `r03-g02.no-solution` (watching without one), `r03-g02.watch-end`
   (a step past the end), `r03-g02.watching` (a play action while watching), `r03-g02.not-whole` (a value that is not
-  a whole number), plus the play's own rule refusals as `r03-g02.<reason>` (for example `r03-g02.staleTick`).
+  a whole number), plus the play's own rule refusals as `r03-g02.<reason>` (for example `r03-g02.staleTick`). A
+  save refusal carries `r03-g02.save.<case>` (clarification 7). A solve records the level unaided only when the play
+  is unaided (clarification 9).
 - **FR-R03G0208-009**: All 100 levels, the solver and the witnesses MUST come from the game's bundled data; preparing,
   playing, saving, restoring and completing the game MUST need no network, store, account or permission.
 - **FR-R03G0208-010**: The game's sources MUST NOT reference network, store, payment, advertising, analytics, tracking
@@ -265,9 +300,9 @@ save stays within the size limit, and no value is a time, an identifier or free 
 | `tutorial` | Bool | true | Show the tutorial instructions and idea cards (R03-G02-07). |
 | `clues` | system / on / off | system | Draw colour-independent clues (R03-G02-07). |
 
-Actions added by this feature (proposal): `level.open [1 … 100]`, `watch.start [1 … 100]`, `watch.step`,
-`watch.stop`, and the settings `settings.tutorial [0 … 1]`, `settings.clues [0 … 2]`. The play actions (turn, set,
-shift, undo, redo, restart, commit) are R03-G02-01's.
+Actions added by this feature (proposal): `level.open [1 … 100]`, `hint.next`, `watch.start [1 … 100]`,
+`watch.step`, `watch.stop`, and the settings `settings.tutorial [0 … 1]`, `settings.clues [0 … 2]`. The play
+actions (turn, set, shift, undo, redo, restart, commit) are R03-G02-01's.
 
 ### Key Entities
 
