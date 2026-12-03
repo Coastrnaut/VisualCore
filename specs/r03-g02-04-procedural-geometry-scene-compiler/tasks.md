@@ -183,3 +183,10 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 
 The MVP is US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism, and US5 proves the
 picture through the GL path.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0204-022 Record the host compile time of the largest level in a release build as
+  `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
+  RippleClockworkSceneTests.probeCompileTimeOfTheLargestLevel` (the debug probe inside the parallel suite printed
+  1,313.6 ms) per SC-R03G0204-008 (partial)
