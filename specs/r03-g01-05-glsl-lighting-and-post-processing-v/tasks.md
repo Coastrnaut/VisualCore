@@ -43,7 +43,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0105-003 [P] (agent A) `Scene/HarmonicHelixLook.swift`: write `HarmonicHelixLookError` (reason code
+- [X] T-R03G0105-003 [P] (agent A) `Scene/HarmonicHelixLook.swift`: write `HarmonicHelixLookError` (reason code — Verified 2026-12-03: HarmonicHelixLook.swift per contract (glow fields named glow.<field>, cap breach .range(field: "softStart")); host-look-pin exit 0
   "r3-g01.look"), `HelixGlow`, `HelixLook`, `HelixLookTable.standard`, `encoded()`, `digest`,
   `glowGraph(reduceFlashing:)` and `HelixPartClass`, following contracts/look.md and the ranges in data-model.md:
   - glow: threshold 0 … 16 with `threshold · (1 − knee)` > 0.25, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16;
@@ -63,14 +63,14 @@
 
 **Independent test:** the twin's luminance properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0105-004 [P] [US1] (agent B) `SceneTests/HarmonicHelixLookTests.swift`, twin tests:
+- [X] T-R03G0105-004 [P] [US1] (agent B) `SceneTests/HarmonicHelixLookTests.swift`, twin tests: — Verified 2026-12-03: twin tests (caps ≤ 0.25, spiral peaks 0.98/1.0/1.0, zero vectors finite); host-look-pin exit 0
   - zero vectors give no NaN;
   - ring and matte luminance (before encoding) stays ≤ 0.25 over a 32 × 32 grid of normal and view angles, for
     every role and tier;
   - each spiral role reaches peak luminance ≥ 0.7 over the grid at tier 0;
   - the back-facing light still gives an ambient term > 0;
   - every output lies in 0 … 1.
-- [ ] T-R03G0105-005 [US1] (agent A) `Scene/HelixShading.swift`: write `shade`, `luminance` (Rec. 709) and `encode`
+- [X] T-R03G0105-005 [US1] (agent A) `Scene/HelixShading.swift`: write `shade`, `luminance` (Rec. 709) and `encode` — Verified 2026-12-03: HelixShading.swift; host-look-pin exit 0
   (exact piecewise sRGB), term by term as in data-model.md, using `SurfaceShading.rimEmission` and `thinFilm`. Run
   as `--name host-look`; expected: T-004 passes.
 - [ ] T-R03G0105-006 [US1] (agent C) `Experience/HarmonicHelixShaders.swift`: write the shared vertex stage, the
@@ -87,7 +87,7 @@
 
 **Independent test:** the glow band and background statistics on the stills, plus the flash count over 60 ticks.
 
-- [ ] T-R03G0105-008 [P] [US2] (agent B) Host tests in the look tests file:
+- [X] T-R03G0105-008 [P] [US2] (agent B) Host tests in the look tests file: — Verified 2026-12-03: glow graphs validate at 1290×2796 and 2048×2732, halving, tier 3 nil, cap refusals; host-look-pin exit 0
   - every tier's glow passes `EffectGraphValidator.validate` at 1,290 × 2,796 and at 2,048 × 2,732 within the
     default quota;
   - `glowGraph(reduceFlashing: true)` halves the intensity;
@@ -111,7 +111,7 @@
 
 **Independent test:** the governor traces on the host; one still per tier on the simulator.
 
-- [ ] T-R03G0105-011 [P] [US3] (agent B) Governor tests in the look tests file. Run six traces from tier 0 with a
+- [X] T-R03G0105-011 [P] [US3] (agent B) Governor tests in the look tests file. Run six traces from tier 0 with a — Verified 2026-12-03: governor traces (slow 30:1, fast 120:1, recovery 30:1,155:0, alternating and spikes no change, bounds); host-look-pin exit 0
   budget of 1/60 s, plus the refusals:
   - **Slow:** 35 frames of 0.02 s step down once, at frame 30.
   - **Fast:** 150 frames of 0.005 s starting at tier 2 step up once, at frame 120.
@@ -120,7 +120,7 @@
   - **Spike:** NaN, −1 and one 1 s spike within normal frames cause no change.
   - **Bounds:** the tier stays within 0 … 3 under a constant slow or fast input of 1,000 frames.
   - **Refusals:** `init(tier: 4)` and a budget ≤ 0 are refused with `r3-g01.look`.
-- [ ] T-R03G0105-012 [US3] (agent A) `Scene/HelixQualityGovernor.swift` per data-model.md: down after 30 slow
+- [X] T-R03G0105-012 [US3] (agent A) `Scene/HelixQualityGovernor.swift` per data-model.md: down after 30 slow — Verified 2026-12-03: HelixQualityGovernor.swift; host-look-pin exit 0
   frames, up after 120 fast frames (< 0.7 × budget), a cooldown of 30 frames, a clamp to 0 … 3, and non-finite or
   negative deltas ignored. Expected: T-011 passes.
 - [ ] T-R03G0105-013 [US3] (agent D) In the lit still tests, draw hh-081 at tiers 0 … 3:
@@ -131,7 +131,7 @@
 
 **Independent test:** the pinned look digest and the play fingerprint.
 
-- [ ] T-R03G0105-014 [P] [US4] (agent B) Host tests:
+- [X] T-R03G0105-014 [P] [US4] (agent B) Host tests: — Verified 2026-12-03: digest pinned, exact refusals (host-look exit 1: radius field is glow.radius, test corrected); host-look-pin exit 0
   - the look digest equals a pinned constant; while the constant is "RECORD", the test prints `PROBE look-digest`
     and fails;
   - `look(tier: 4)` is refused;
