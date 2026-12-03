@@ -154,12 +154,12 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0208-024 (agent J) `ExperienceTests/RippleClockworkPersistenceStillTests.swift` per research D10: rc-081
+- [X] T-R03G0208-024 (agent J) `ExperienceTests/RippleClockworkPersistenceStillTests.swift` per research D10: rc-081
   mid-level before save and after restore equal byte for byte (fingerprints equal first); rc-041 watching last step
-  equals the solved witness frame; stills written when `VC_WRITE_STILLS` is set, SHA-256 printed.
-- [ ] T-R03G0208-025 (lead) Ripple host run (`--name ripple-host`, twice for the pins); simulator runs of the Ripple
+  equals the solved witness frame; stills written when `VC_WRITE_STILLS` is set, SHA-256 printed. — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkPersistenceStillTests 2/2 on sim-27.2 (persist-27-r2) and sim-26.5 (persist-26); rc-081 before = after, rc-041 watch last = witness (lead fix: watchState name); persist-27 r1 exit=65 (build)
+- [X] T-R03G0208-025 (lead) Ripple host run (`--name ripple-host`, twice for the pins); simulator runs of the Ripple
   suites on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save digests equal the host's; stills
-  into `docs/apps/ripple-clockwork/stills-persistence/<runtime>/`; `--name stills-compare` (SC-008, ≤ 2/255).
+  into `docs/apps/ripple-clockwork/stills-persistence/<runtime>/`; `--name stills-compare` (SC-008, ≤ 2/255). — Verified 2026-12-03: Verified 2026-12-03: ripple-host and ripple-host-2 exit=0 (pins agree); persist-27-r2 exit=0, persist-26 exit=0; 12 save digests equal host and both runtimes; stills-compare exit=0 worst 0/255 over 4 stills
 - [ ] T-R03G0208-026 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100. Do not update D3 from iPadOS 26.5.
 

@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkCoreTests/RippleClockworkSolutionsTests",
+    "RippleClockworkCoreTests/RippleClockworkPrivacyAuditTests",
+    "RippleClockworkSceneTests/RippleClockworkSaveTests",
+    "RippleClockworkSceneTests/RippleClockworkExperienceCoreTests",
+    "RippleClockworkExperienceTests/RippleClockworkPersistenceStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkCoreTests/RippleClockworkSolutionsTests RippleClockworkCoreTests/RippleClockworkPrivacyAuditTests RippleClockworkSceneTests/RippleClockworkSaveTests RippleClockworkSceneTests/RippleClockworkExperienceCoreTests RippleClockworkExperienceTests/RippleClockworkPersistenceStillTests",
+  "elapsed_seconds": 53.076,
+  "exit_code": 0,
+  "finished": "2026-12-03T21:50:09+00:00",
+  "gate": "R03-G02-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-08.persist-27-r2.log",
+  "log_sha256": "87d45beb062128e798499d992f7b7a80b9c5537836591915fc9b0d62a90293fa",
+  "name": "persist-27-r2",
+  "started": "2026-12-03T21:49:16+00:00",
+  "timed_out": false
+}

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-03 (R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -161,6 +161,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   digests must appear on both simulators. A privacy audit test (`HelixPrivacyAudit`) scans every game source,
   comments stripped, for forbidden imports and tokens; its own forbidden words are built from pieces so it passes its
   own scan. Token test cases belong in string literals: a bare `https://` starts a comment and is stripped.
+- **Shared persistence is proven once and adopted byte for byte** (R03-G02-08). `KeptSolutionsTests`,
+  `StrictJSONTests`, `PuzzleSaveFormTests` and `SourcePrivacyAuditTests` (VisualCore) test the trace, keep and
+  reconcile rules, the strict readers and the refusal codes once; Harmonic Helix adopts them and must pass every
+  test with its pinned save digests unchanged. Ripple Clockwork's save keeps an `aided` flag so a hint shown before
+  the app was ended still marks the solve as aided; its twelve save digests are pinned after two agreeing host
+  runs and must appear on both simulators; `PROBE worst-case-save` proves a save spending every budget fits 64 KiB.
 - **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
   (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
   frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with
