@@ -159,13 +159,13 @@ content shortfall.
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0210-020 [P] [US3] Agent I extends `scripts/check_package_manifest.py`: the Ripple row of research R5,
+- [X] T-R03G0210-020 [P] [US3] Agent I extends `scripts/check_package_manifest.py`: the Ripple row of research R5,
   per-row `shader_names` replacing `SHADER_NAMES` (Helix's four unchanged), docstring updated; handover test class
   `RippleClockworkPackageManifestCheckTests` (real tree passes; planted changed, missing, unlisted and a pin edit fail
-  by name) (FR-R03G0210-007, 008).
-- [ ] T-R03G0210-021 [US3] Lead installs T-020, writes `docs/apps/ripple-clockwork/package-manifest.json` with
+  by name) (FR-R03G0210-007, 008). — Verified 2026-12-03: check_package_manifest per-row shader_names (Helix's four unchanged, PASS 77 files) and the Ripple row (7 pins); RippleClockworkPackageManifestCheckTests 15/15
+- [X] T-R03G0210-021 [US3] Lead installs T-020, writes `docs/apps/ripple-clockwork/package-manifest.json` with
   `--write` after the last source change, adds release-check step `package-manifest-r03-g02` and the regression part
-  `package`, inserts the test class; run-check `package-manifest` (SC-R03G0210-004).
+  `package`, inserts the test class; run-check `package-manifest` (SC-R03G0210-004). — Verified 2026-12-03: package-manifest.json written (76 files) after the last source change; release step package-manifest-r03-g02; regression part package (+ presenter run, presenter memory); RippleClockworkRegressionTests 7/7; check package-manifest exit=0
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 

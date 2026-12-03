@@ -5940,8 +5940,8 @@ class ExperienceRegressionTests(unittest.TestCase):
 
 
 class RippleClockworkRegressionTests(unittest.TestCase):
-    """The local Ripple Clockwork regression command (feature R03-G02-09, T-R03G0209-021/022, User Story 5): the
-    planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a
+    """The local Ripple Clockwork regression command (feature R03-G02-09, T-R03G0209-021/022, User Story 5; the
+    presenter run and the package part: R03-G02-10, T-R03G0210-021): the planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a
     missing stills folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner
     (no process is spawned)."""
 
@@ -5955,6 +5955,8 @@ class RippleClockworkRegressionTests(unittest.TestCase):
               "RippleClockworkExperienceTests/RippleClockworkPersistenceStillTests "
               "RippleClockworkExperienceTests/RippleClockworkStillTests "
               "RippleClockworkExperienceTests/RippleClockworkSessionTests")
+    PRESENTER = ("RippleClockworkExperienceTests/RippleClockworkPresenterTests "
+                 "RippleClockworkExperienceTests/RippleClockworkFaultTests")
 
     @classmethod
     def setUpClass(cls):
@@ -5993,18 +5995,22 @@ class RippleClockworkRegressionTests(unittest.TestCase):
             "# sim27",
             f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
             f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
             "# sim26",
             f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
             f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
             "# memory",
             f"$ env TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+            "RippleClockworkExperienceTests/RippleClockworkMemoryTests "
+            "RippleClockworkExperienceTests/RippleClockworkPresenterMemoryTests",
             "# stills",
             "$ python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden",
+            "# package",
+            "$ python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
         ])
         self.assertNotIn("RippleClockworkMemoryTests", self.SUITES, "the memory suite runs only in its own part")
         self.assertNotIn("RippleClockworkGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
-        self.assertNotIn("check_package_manifest.py", out, "the package part follows with R03-G02-10")
 
     def test_only_and_skip_simulator_select_parts(self):
         code, out, _ = self.run_main("--dry-run", "--only", "memory")
@@ -6013,7 +6019,7 @@ class RippleClockworkRegressionTests(unittest.TestCase):
         code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
         code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
         self.assertNotIn("xcodebuild_package.py", out)
         code, out, calls = self.run_main("--only", "host")
         self.assertEqual(code, 0)
@@ -6023,16 +6029,14 @@ class RippleClockworkRegressionTests(unittest.TestCase):
                                                   "ripple-clockwork-regression: PASS"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_main("--only", "memory", "--skip-simulator")
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "package")
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 7)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills"):
+        self.assertEqual(len(calls), 10)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
             self.assertIn(f"ripple-clockwork-regression {part}: PASS", out)
         self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: PASS"))
 
@@ -6042,7 +6046,8 @@ class RippleClockworkRegressionTests(unittest.TestCase):
             "✘ Test pinnedDigestMatches() failed\n",
             "Test Case '-[RippleClockworkExperienceTests.RippleClockworkGoldenFrameTests testFrames]' failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
+                                        "still run")
         self.assertIn("ripple-clockwork-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
         self.assertIn("ripple-clockwork-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
         self.assertIn("ripple-clockwork-regression sim26: PASS", out)
