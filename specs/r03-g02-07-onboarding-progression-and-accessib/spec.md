@@ -215,8 +215,9 @@ sentence; hints from fixed states are checked against the solver's witness.
 4. **Given** `failed(noMovesLeft)`, **Then** "Out of moves — undo or restart to keep playing" (the R03-G02-06 text);
    **given** `failed(impossible)`, **then** "This clockwork has no answer."
 5. **Given** a playing state and the hint button pressed once, twice and three times, **Then** the hint names in turn
-   the control to work on, then the control and direction, then the exact target; each is taken from a minimal
-   witness solved from the current settings.
+   the control to work on ("Work on dial 2."), then the control and direction ("Turn dial 2 forward." or "Shift
+   selector 1 faster."), then the exact target ("Set dial 2 to step 5." or "Shift selector 1 to ratio 3 (2
+   shifts)."); each is taken from a minimal witness solved from the current settings.
 6. **Given** the current settings already solve the level, **Then** the hint is "The clockwork is ready: press
    Check."
 7. **Given** the fastest answer needs more moves than are left, **Then** the hint is "Not enough moves left to reach an
