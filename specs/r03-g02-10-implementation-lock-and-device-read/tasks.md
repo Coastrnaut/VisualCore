@@ -43,9 +43,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0210-001 Check the duplicate rule (no Ripple Clockwork registration, presenter, scenario manifest,
+- [X] T-R03G0210-001 Check the duplicate rule (no Ripple Clockwork registration, presenter, scenario manifest,
   package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03`
-  passes; run-check `baseline` (spec "Rejecting this feature as a duplicate").
+  passes; run-check `baseline` (spec "Rejecting this feature as a duplicate"). — Verified 2026-12-03: run-check baseline exit 0 (.autonomy/migration/checks/R03-G02-10.baseline.json); no Ripple Clockwork registration, presenter, scenario or package manifest or device rows existed
 
 ## Phase 2: Foundational — shared pieces and Helix adoption (blocks US1 and US2)
 

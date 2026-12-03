@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "swift build --package-path Packages/ExperiencesRound03",
+  "elapsed_seconds": 2.004,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:23:46+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.baseline.log",
+  "log_sha256": "4b202ff4977608a5f12b3631363109c4ac2072525efe3fceae86f774b94bfee7",
+  "name": "baseline",
+  "started": "2026-12-03T23:23:44+00:00",
+  "timed_out": false
+}
