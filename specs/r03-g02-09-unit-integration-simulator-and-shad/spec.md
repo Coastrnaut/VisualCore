@@ -39,6 +39,54 @@ Canonical overrides:
   - R03-G02-08 (pass 2026-12-03): the schema 2 save, checked-state restore, kept solutions and watching, offline
     completion of all 100 levels and the privacy audit.
 
+## Clarifications
+
+### Session 2026-12-03
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Public APIs read in code: `RippleClockworkSolver.defaultBudget` (1,000,000 visited nodes) and the curriculum
+(Core), `ClockLookTable.standard` with four tiers 0 … 3 and `ClockPartClass` (Scene), `RippleClockworkLitDrawing`
+(`gpuParts`, `releaseGPU()`, `render`) and `RippleClockworkShaders` (one vertex source and six expanded fragment
+sources, class order matte, sheet, path, node, ring, particle) (Experience); Helix's `HelixRegression`,
+`HelixGolden`, `HarmonicHelixGoldenFrameTests`, `HarmonicHelixSessionTests`, `HarmonicHelixMemoryTests` and
+`scripts/harmonic_helix_regression.py`.
+
+- Q: Which frames form the golden set, at what size? → A: as in Helix: one level per band (rc-001, rc-021, rc-041,
+  rc-061, rc-081) at their witness settings, each at tiers 0 … 3, plus the hero frame rc-100 at its witness, tier 0:
+  21 frames of the lit GL drawing with the ripple sheet at 256 × 256, tick 0, the R03-G02-05 framing; keys
+  `<level> tier <t>` and `hero tier 0`. The manifest (schema 1) stores each key and the SHA-256 of its RGBA bytes.
+  Rejected: every level (2,100 frames, slow); a later tick (the particle's place at tick 0 is already pinned by the
+  scene digests); a smaller size (hides the ring film and the sheet). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `RippleRegression.check(catalog:digest:)`, returns shared regression failures (`level <id> <part>`, parts witness,
+  budget, fewest, target, digest); the host test applies each catalog alteration kind to an in-memory copy and
+  expects exactly the named failure; save byte and kept solution reuse the R03-G02-08 strict decode in a Scene host
+  test. The 7 expanded shader sources (vertex and the six fragments, with the shared lighting include expanded) are
+  pinned by SHA-256, so an edit of the game's shader or of the shared include is named before any frame is
+  compared. Rejected: mutating files on disk (unsafe in a shared tree); pinning unexpanded sources (a shared include
+  edit would pass unnamed). Impact: FR-003; SC-002.
+- Q: What does the integration session do? → A: Helix's 12 checkpoints in Ripple's terms on one simulator host:
+  fresh prepare; tutorial step 1; a refused stale tick; a ring twist by touch through the input view; a set by
+  VoiceOver increment; a commit (blocked); undo; the solving commit of rc-001; save; restore into a new core and view;
+  watch start; watch to the end and stop. Each checkpoint records its name, the core digest, the SHA-256 of a
+  128 × 128 lit frame and the accessibility value of the status element in `session-transcript.json` (schema 1),
+  written only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game only at
+  X-R03-G02); random play (not reproducible). Impact: FR-007; SC-004.
+- Q: Where do the shared regression pieces live, and how does Helix keep its results? → A: the named failure and the
+  golden frame set (key, level, tier, tick, size; band levels × tiers plus hero) in `VisualCoreExperience`, because
+  the shipped Core and Scene modules return and declare them; the manifest checker (schema, missing, unknown,
+  duplicate, digest mismatch by key), the shader source pins, the session transcript (decode, compare by checkpoint,
+  write) and the memory cycle bound in `VisualCoreTestSupport`; the runner (parts, runtime check, tee, first failing
+  test, one summary) in `scripts/experience_regression.py`. Helix keeps its public names as type aliases or thin
+  wrappers, and its fixtures, pins and script output are not regenerated: its tests pass against the same committed
+  bytes. Rejected: a copy per game (owner ruling 2026-12-03); moving the fixtures (Helix bytes unchanged). Impact:
+  FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Helix: 12 cycles of open (seed 0,
+  rc-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close; the lit and geometry drawings' `gpuParts`
+  are 0 after each warning and close; the footprint after each cycle stays within 16 MB of cycle 1 only when the
+  suite runs in its own process (`TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1`, set by the regression command);
+  the GPU object checks always apply. Rejected: a fixed absolute bound (simulator noise). Impact: FR-009; SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Ripple Clockwork that keeps working: every one of the 100 clockworks

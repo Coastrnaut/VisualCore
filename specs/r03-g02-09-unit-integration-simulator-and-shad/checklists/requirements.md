@@ -35,3 +35,5 @@
   archived prompt's "every new necessary file"); they are proposals, not implementation facts.
 - Validated at specify (2026-12-03): 16 of 16 pass; no [NEEDS CLARIFICATION] marker (defaults recorded in
   Assumptions).
+- Clarify (2026-12-03) settled the golden set, alteration detection and shader pins, the integration session, the
+  placement of the shared pieces and the memory measurement; every item still passes (16 of 16).
