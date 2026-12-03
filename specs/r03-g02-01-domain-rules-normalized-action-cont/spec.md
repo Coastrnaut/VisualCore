@@ -343,7 +343,8 @@ Impossible states, each refused:
 
 ## Replay, invalid actions, UI and limits
 
-- **Replay strategy:** state is a pure function of the level and the accepted action list. The tick on each action is
+- **Replay strategy:** state is a pure function of the level and the accepted action list; the kernel has no random
+  source, no clock and no shader (GLSL portability is first tested in R03-G02-04). The tick on each action is
   only checked for monotonicity and never read as a clock. Clock ticks are integer indices 0 … 511. Replays are
   compared by the fingerprint after each action, and the trace hash proves that the platforms agree.
 - **Invalid action:** the state is unchanged and the rejection carries its reason and a cue (`shakeDial`, `lockGear`,
