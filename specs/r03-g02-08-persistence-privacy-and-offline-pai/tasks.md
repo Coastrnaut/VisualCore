@@ -33,12 +33,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0208-001 Baseline: ExperiencesRound03 and VisualCore at R03-G02-07's recorded tests (ci-local and vc-host
-  exit 0 at the record commit); do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0208-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `RippleClockworkScene` +
+- [X] T-R03G0208-001 Baseline: ExperiencesRound03 and VisualCore at R03-G02-07's recorded tests (ci-local and vc-host
+  exit 0 at the record commit); do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: Verified 2026-12-03: git diff a31eab31c..HEAD of Packages empty (R03-G02-07 record commit); its ci-local and vc-host exit 0 reused (unchanged commit); research §0 re-read
+- [X] T-R03G0208-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `RippleClockworkScene` +
   `VisualCorePersistence`; `RippleClockworkCoreTests` + `VisualCoreTestSupport`; `HarmonicHelixCoreTests` +
   `VisualCoreTestSupport`. `Packages/VisualCore/Package.swift`: unchanged (`VisualCoreTestSupportTests` exists).
-  Expected: both packages `swift build --build-tests` (`--name host-build`).
+  Expected: both packages `swift build --build-tests` (`--name host-build`). — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkScene and SceneTests + VisualCorePersistence, Ripple and Helix CoreTests + VisualCoreTestSupport; VisualCore Package.swift unchanged; host-build exit=0
 
 ## Phase 2: Foundational (shared VisualCore pieces; block every story)
 

@@ -39,7 +39,9 @@ let package = Package(
         .testTarget(name: "RippleClockworkCoreTests",
                     dependencies: ["RippleClockworkCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G02-08: the shared source privacy audit (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "RippleClockwork/CoreTests",
                     // R03-G02-07: the progress fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -54,7 +56,9 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G02-07: the shared guide comfort and the shell's AccessibilityChoice.
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G02-08: MigrationChain and StrictJSON of the save.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "RippleClockwork/Scene"),
         .testTarget(name: "RippleClockworkSceneTests",
                     dependencies: ["RippleClockworkScene", "RippleClockworkCore",
@@ -64,7 +68,8 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "RippleClockwork/SceneTests",
                     // R03-G02-06: the interaction transcript fixtures (research D10).
                     resources: [.copy("Fixtures")]),
@@ -110,7 +115,9 @@ let package = Package(
         .testTarget(name: "HarmonicHelixCoreTests",
                     dependencies: ["HarmonicHelixCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G02-08: the shared source privacy audit (test-only, rule R5).
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "HarmonicHelix/CoreTests",
                     // R03-G01-07: the progress fixtures (research D11).
                     resources: [.copy("Fixtures")]),
