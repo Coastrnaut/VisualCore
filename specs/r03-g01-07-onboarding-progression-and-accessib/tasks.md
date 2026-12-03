@@ -184,3 +184,14 @@ builds, runs host-guide, guide-27 and guide-26, ticks and commits.
 
 MVP: US2 and US3 on the host (progress and feedback), then US1, then the clues and comfort (US4, US5), then the
 views with stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0107-027 Expose one VoiceOver element per ring in `Experience/HarmonicHelixInputView.swift`, labelled with
+  `HarmonicHelixInteraction.ringLabel(level:ring:)` ("ring 1 of spiral 2, triangles") and framed at the ring's
+  projected bounds, after the dial elements; prove it in a simulator test (`--name rings-27`) per FR-R03G0107-009,
+  US4/AC3 (partial)
+- [ ] T-R03G0107-028 Add close-up clue stills of each spiral of hh-061 (camera at the middle of the spiral's tube, 1.2
+  world units away) that show each clue legibly (at least a tenth of the lit tube darkened, only darkening, three
+  distinct frames), store them under `docs/apps/harmonic-helix/stills-guide/<runtime>/`, and rerun `guide-27`,
+  `guide-26` and `stills-compare` per SC-R03G0107-005, SC-R03G0107-008 (partial)
