@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "9af379de2",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/RippleClockwork/Core"
+  ],
+  "command": "git diff --exit-code --stat 9af379de2 -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/RippleClockwork/Core",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-03T13:29:53+00:00",
+  "gate": "R03-G02-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-03.baseline.log",
+  "log_sha256": "467ae2696e9dc983a28761e3495a469684ac4cf7a6f767ee4140cd92cb269a77",
+  "name": "baseline",
+  "started": "2026-12-03T13:29:53+00:00",
+  "timed_out": false
+}

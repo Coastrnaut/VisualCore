@@ -23,9 +23,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0203-001 Baseline: VisualCore and the R03-G02-01/02 files are unchanged since R03-G02-02's record (`git
+- [X] T-R03G0203-001 Baseline: VisualCore and the R03-G02-01/02 files are unchanged since R03-G02-02's record (`git
   diff --stat 9af379de2` over `Packages/VisualCore/Sources`, `docs/api` and `Core` is empty); record it as
-  `--name baseline`. No baseline rerun on an unchanged commit. Re-read research §0.
+  `--name baseline`. No baseline rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: baseline exit 0: no change since the R03-G02-02 record (9af379de2) in Packages/VisualCore/Sources, docs/api or RippleClockwork/Core; research §0 re-read
 
 ## Phase 2: Foundational
 
