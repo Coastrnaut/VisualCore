@@ -1306,6 +1306,35 @@
       "manifest": "Packages/ExperiencesRound02/StarlightSurveyors/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn a three-gimbal observatory in 5° steps and change its zoom, lock a pose for each checkpoint, then commit, so that every required star lands inside its lens on every checkpoint, without a star falling behind the near depth or off the viewport, or a bright star glaring through a lens."
+    },
+    "r03-g01.harmonic-helix": {
+      "capabilities": [
+        "Turn phase dials of three spirals",
+        "Thread every target ring in order",
+        "Exact quantized phase steps",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#7CEDFF",
+        "#FF95ED",
+        "#FFE789",
+        "#F9F9F9"
+      ],
+      "content": {
+        "catalog_sha256": "de1d4917ebed5c00ca88b9e3dabc335819b8df9a095376cd6a7cdedc48b80cb2",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Turn the phase dials of three luminous spirals in whole steps, so that every spiral threads its target rings in order while missing the forbidden volumes, then commit within the move budget; watch kept solutions step by step."
     }
   }
 }
