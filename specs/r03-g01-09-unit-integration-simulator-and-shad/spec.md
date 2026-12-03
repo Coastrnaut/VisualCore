@@ -52,11 +52,12 @@ with four tiers 0 … 3 and `HelixShading` (Scene), `HarmonicHelixLitDrawing` an
   (2,100 frames, slow); a smaller size (hides rim and thin-film detail). Impact: FR-004, 005, 006; SC-003.
 - Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
   `HelixRegression.check(catalog:)`, returns named failures (`level <id> <part>`); the host test applies each of the 9
-  alteration kinds to an in-memory copy and expects exactly the named failure. Shader sources are pinned by the SHA-256
-  of each GLSL string in an Experience test (the shaders build only for iOS), so a shader edit fails by name before
-  any frame is compared; save bytes and kept
-  solutions reuse the R03-G01-08 strict decode. Rejected: mutating files on disk (unsafe in a shared tree); golden
-  digests alone (only simulator runs would catch a shader edit). Impact: FR-003; SC-002.
+  catalog alteration kinds (geometry, budget, witness turn, target, curriculum digest) to an in-memory copy and expects
+  the named failure; save bytes and kept solutions reuse the R03-G01-08 strict decode in a Scene host test. Shader
+  sources are pinned by the SHA-256 of each GLSL string in an Experience test (the shaders build only for iOS), so a
+  shader edit fails by name before any frame is compared, and an altered manifest entry fails by frame key.
+  Rejected: mutating files on disk (unsafe in a shared tree); golden digests alone (only simulator runs would catch a
+  shader edit). Impact: FR-003; SC-002.
 - Q: What does the integration session do and how is it pinned? → A: 12 checkpoints on one simulator host: fresh
   prepare; tutorial step 1; a refused stale tick; a turn by touch through the input view; a set by VoiceOver
   increment; a commit (blocked); undo; the solving commit of hh-001; save; restore into a new core and view; watch
@@ -164,7 +165,7 @@ host part and fails on any failure.
 **Acceptance Scenarios**:
 
 1. **Given** a clean tree, **When** the local command runs, **Then** it reports host, iOS 27.2, iOS 26.5 and stills
-   parts as passing and exits 0.
+   parts (and the memory part) as passing and exits 0.
 2. **Given** one failing part, **When** the local command runs, **Then** it names the part and exits non-zero.
 
 ### Edge Cases
@@ -188,13 +189,16 @@ host part and fails on any failure.
 - **FR-R03G0109-001**: The regression MUST replay each of the 100 stored witnesses through the experience core (open,
   turns, commit) to a solve in exactly its recorded moves.
 - **FR-R03G0109-002**: The regression MUST re-solve each of the 100 levels and require exactly the certified fewest
-  moves within the solver's work bound.
+  moves within the solver's default work budget (1,000,000 judged spiral settings); an undecided result fails by level.
 - **FR-R03G0109-003**: Each kind of alteration (level geometry, budget, witness turn, target, curriculum digest, save
-  byte, kept solution, golden frame, shader source) MUST make the regression fail and name the item and the part.
+  byte, kept solution, golden frame, shader source) MUST make the regression fail and name the item and the part: the
+  named failure is present and no other item fails. The five catalog kinds are checked on the host (Core), save byte
+  and kept solution on the host (Scene), golden frame and shader source on the simulator (Experience).
 - **FR-R03G0109-004**: A golden set of frames (levels × all quality tiers, plus the hero frame) MUST be rendered by the
   real GL renderer, with each frame's SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0109-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
-  most 2/255 per channel between runtimes; each MUST agree with the CPU shading twin within the R03-G01-05 tolerance.
+  most 2/255 per channel between runtimes; each MUST agree with the CPU shading twin within 2/255 per 8-bit channel
+  (the R03-G01-05 tolerance).
 - **FR-R03G0109-006**: Regenerating a golden baseline MUST need an explicit environment switch; a run without it never
   writes a manifest.
 - **FR-R03G0109-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
@@ -202,8 +206,8 @@ host part and fails on any failure.
 - **FR-R03G0109-008**: The experience core MUST declare the game's quality tiers (as many as the look table) and
   accept a tier change without changing its digest.
 - **FR-R03G0109-009**: 12 open-draw-warn-close cycles MUST keep footprint growth within 16 MB of cycle 1 (checked when
-  the suite runs in its own process, clarification 5) and leave no live GPU object of the game after each close and
-  each memory warning.
+  the suite runs in its own process, clarification 5) and leave no live GPU object of the game (the lit and geometry
+  drawings' `gpuParts` are 0) after each close and each memory warning.
 - **FR-R03G0109-010**: Every game target and test target MUST build and its tests pass on iOS 27.2 and 26.5 and on the
   macOS host (host-testable targets).
 - **FR-R03G0109-011**: One documented local command MUST run the host, both simulator and stills parts with one
@@ -217,7 +221,10 @@ host part and fails on any failure.
 |-------|------|---------|---------|
 | `VC_WRITE_GOLDENS` | environment switch | unset | Regenerate the golden manifest (explicit, never automatic). |
 | `VC_WRITE_STILLS` | directory | unset | Write the golden and session stills as PNG files for comparison. |
-| `--only` | part name | all | Run one part of the local command (host, sim27, sim26, stills). |
+| `--only` | part name | all | Run one part of the local command (host, sim27, sim26, memory, stills). |
+| `HARMONIC_HELIX_MEMORY_ISOLATED` | environment switch | unset | Apply the 16 MB footprint bound (own process only). |
+
+On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 
 ### Key Entities
 
@@ -249,6 +256,7 @@ host part and fails on any failure.
 - Short: each host test under 10 seconds (measured locally, not asserted on CI); simulator parts under 540 s each.
 - Code-only visuals: goldens are frames of the GL renderer and CPU descriptions, never mockups or stored art.
 - No change to VisualCore or VisualCoreRendering is planned; one would need a failing test and an ADR.
+- GLSL 3 portability: no shader changes; the shader sources are pinned so that any later edit is named.
 
 ## Replay, invalid actions, UI and limits
 
@@ -286,12 +294,14 @@ regression property (alteration detection, golden pinning, integration, memory o
 - The local regression command exits 0; ci-local, script tests, docs; VisualCore unchanged (reference regression not
   required unless it changes).
 - Device items (after ImplementationLock-100): frame time and memory per tier on D1–D3.
+- Every exit gate is proven by a run-check attestation with exit 0 (never by a checkbox).
 
 ## Proposed files (not yet built)
 
 - `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift` (edit): the quality tiers.
 - `HarmonicHelix/Scene/HarmonicHelixGolden.swift`: the golden set (levels, tiers, spin, size).
-- `HarmonicHelix/Experience/golden-frames.json` or a test fixture: the pinned manifest.
+- `HarmonicHelix/ExperienceTests/Fixtures/golden-frames.json` and `session-transcript.json`: the pinned fixtures
+  (the Experience test target gains `resources: [.copy("Fixtures")]` in `Package.swift`).
 - Tests: `CoreTests/HarmonicHelixRegressionTests.swift` (witness replay, re-solve, alterations),
   `SceneTests/HarmonicHelixGoldenTests.swift`, `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`,
   `ExperienceTests/HarmonicHelixSessionTests.swift`, `ExperienceTests/HarmonicHelixMemoryTests.swift`.
