@@ -99,8 +99,8 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0203-010 Run `--name core-27` and `--name core-26` (the simulator command of the quickstart); the loaded
-  resource's digest equals the pin on both (SC-004, 008).
+- [X] T-R03G0203-010 Run `--name core-27` and `--name core-26` (the simulator command of the quickstart); the loaded
+  resource's digest equals the pin on both (SC-004, 008). — Verified 2026-12-03: core-27 and core-26 exit 0 (102 tests each); loaded resource digest e32f8454... equal to the pin on iOS 27.2 and 26.5
 - [ ] T-R03G0203-011 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no filter) and run its
   command locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
 - [ ] T-R03G0203-012 VisualCore is unchanged: `--name visualcore-unchanged` (`git diff --exit-code --stat` since the
