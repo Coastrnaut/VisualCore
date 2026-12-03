@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkExperienceTests/RippleClockworkInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkInputTests",
+  "elapsed_seconds": 6.915,
+  "exit_code": 0,
+  "finished": "2026-12-03T16:13:43+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.stills-26c.log",
+  "log_sha256": "ec6b0790b6acf25eabf683ea30ed67d7c78cacb3a4cf634cc1fa06da2096a6a7",
+  "name": "stills-26c",
+  "started": "2026-12-03T16:13:36+00:00",
+  "timed_out": false
+}

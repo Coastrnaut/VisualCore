@@ -191,8 +191,8 @@
 
 ## Phase 10: Polish and evidence
 
-- [ ] T-R03G0206-025 (lead) Stills: rerun T-023's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
-  exported to `docs/apps/ripple-clockwork/stills-input/<runtime>`; compare with `scripts/compare_stills.py` (2/255).
+- [X] T-R03G0206-025 (lead) Stills: rerun T-023's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
+  exported to `docs/apps/ripple-clockwork/stills-input/<runtime>`; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-03: stills-27c and stills-26c exit 0 with TEST_RUNNER_VC_WRITE_STILLS; 6 PNGs per runtime in docs/apps/ripple-clockwork/stills-input, byte-identical across iOS 27.2 and 26.5 and equal to the PROBE input-still hashes (stills-27/26 ran 0 tests, 27b/26b refused a method id)
 - [ ] T-R03G0206-026 (lead) Docs: README (R03-G02 row and VisualCore kit), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` sections for the kit, `docs/automatedtesting.md` lesson and date.
 - [ ] T-R03G0206-027 (lead) Closing checks: ci-local on VisualCore, VisualCoreRendering (host) and ExperiencesRound03;
