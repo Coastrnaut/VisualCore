@@ -1,0 +1,196 @@
+// KeptSolutions — feature R03-G02-08 T-R03G0208 (agent A) (clarification 4; research D2, D3;
+// contracts/persistence.md §VisualCoreSimulation). The game-independent kept-solution logic lifted from Harmonic Helix
+// (R03-G01-08) so Ripple Clockwork and Harmonic Helix share one rule. A game supplies only its action type through
+// ``TraceableAction``.
+//
+// A kept solution is the effective actions of a winning play since its last restart: the accepted moves not undone,
+// in order, then one solving commit, with ticks renumbered 1 … n so the trace is tick-independent. ``ActionTrace``
+// mirrors the play's undo and redo stacks from the accepted actions alone: every accepted move, restart and commit is
+// pushed (the play pushes a snapshot for each of them) and clears the redo list; an undo moves the last entry to the
+// redo list and a redo moves it back. Restarts and commits stay in the list so an undo of a restart or of a blocked
+// commit pops exactly what the play pops (an undone restart brings back the moves before it); they are dropped only
+// when the solution is built: the entries after the last restart are taken, the commits among them are left out, and
+// one commit is appended. The trace is returned only when its moves number exactly the moves spent, which refuses a
+// play restored from a save (its history before the restore is unknown), and only when it holds at most
+// ``KeptSolutions/maxActions`` actions. ``KeptSolutions`` decides which solution is kept (fewer moves; a tie keeps the
+// old one) and reconciles a stored list with a caller-supplied check; ``SolutionWatch`` steps through a kept solution
+// ("Step p of n"). Integers only; no clock, no random source.
+import Foundation
+
+/// The role an action plays in the undo and redo stacks of a play.
+///
+/// Cost: O(1). Deterministic.
+public enum TraceKind: Sendable, Equatable {
+    /// A move: spends one move and is kept in a solution (a turn, a set, a shift).
+    case move
+    /// An undo: moves the last entry of the trace to the redo list.
+    case undo
+    /// A redo: moves the last undone entry back to the trace.
+    case redo
+    /// A restart: returns the play to its start with no move spent; a solution starts after the last one.
+    case restart
+    /// A commit: judges the play; a solution ends with exactly one.
+    case commit
+}
+
+/// A game action that can be traced into a kept solution.
+///
+/// Range: `renumbered(tick:)` and `commit(tick:)` take ticks ≥ 1. Cost: O(1) per call. Deterministic.
+public protocol TraceableAction: Sendable, Equatable, Codable {
+    /// The role of this action in the play's undo and redo stacks.
+    var traceKind: TraceKind { get }
+    /// The same action at tick `tick` (every other field unchanged).
+    func renumbered(tick: Int) -> Self
+    /// The commit action at tick `tick`.
+    static func commit(tick: Int) -> Self
+}
+
+/// A kept solution of one level: the effective actions of a winning play, replayable on a fresh play.
+///
+/// Encoded with exactly the keys `level`, `actions` and `moves`. Cost: O(actions) to compare or encode.
+/// Deterministic.
+public struct KeptSolution<Action: TraceableAction>: Sendable, Equatable, Codable {
+    /// The id of the level solved.
+    public let level: String
+    /// The effective moves in order, then the solving commit; ticks 1 … n.
+    public let actions: [Action]
+    /// The moves spent by the winning state.
+    public let moves: Int
+
+    /// A kept solution of `level` made of `actions` that spends `moves` moves. Not checked; a game verifies it by
+    /// replay on a fresh play. Cost: O(1). Deterministic.
+    public init(level: String, actions: [Action], moves: Int) {
+        self.level = level
+        self.actions = actions
+        self.moves = moves
+    }
+}
+
+/// Records the accepted actions of one play and builds its kept solution on a solve.
+///
+/// Feed it only actions the play accepted, in order. Every accepted move, restart and commit is pushed and clears the
+/// redo list; an accepted undo moves the last entry to the redo list and an accepted redo moves it back, exactly as
+/// the play's own snapshot stacks do. Cost: O(1) per action (amortized); memory O(accepted pushes). Deterministic.
+public struct ActionTrace<Action: TraceableAction>: Sendable, Equatable {
+    /// The entries the play's undo stack stands for, oldest first.
+    private var effective: [Action] = []
+    /// The entries the play's redo stack stands for, most recent last.
+    private var undone: [Action] = []
+
+    /// An empty trace, for a play at its start (or freshly restored: its trace then starts empty). Cost: O(1).
+    public init() {}
+
+    /// Records `action`, which the play accepted. A move, restart or commit is pushed and clears the redo list; an
+    /// undo moves the last entry to the redo list; a redo moves it back. An undo or redo with nothing to move (a play
+    /// restored from a save has history the trace never saw) changes nothing. Cost: O(1) amortized, O(undone) when
+    /// a push clears the redo list. Deterministic.
+    public mutating func record(_ action: Action) {
+        switch action.traceKind {
+        case .move, .restart, .commit:
+            effective.append(action)
+            undone.removeAll()
+        case .undo:
+            if let last = effective.popLast() { undone.append(last) }
+        case .redo:
+            if let next = undone.popLast() { effective.append(next) }
+        }
+    }
+
+    /// The kept solution of `level` for a solved play that spent `movesSpent` moves, or nil when the effective moves
+    /// since the last restart do not number exactly `movesSpent` (the play did not start where the trace started, as
+    /// after a restore) or when the solution would exceed ``KeptSolutions/maxActions`` actions. The actions are those
+    /// moves in order, then one commit; ticks are renumbered 1 … n. The caller checks that the play is solved.
+    /// Cost: O(entries). Deterministic.
+    public func solution(level: String, movesSpent: Int) -> KeptSolution<Action>? {
+        var start: Int = 0
+        for (index, entry) in effective.enumerated() where entry.traceKind == .restart {
+            start = index + 1
+        }
+        var actions: [Action] = []
+        for entry in effective[start...] where entry.traceKind == .move {
+            actions.append(entry.renumbered(tick: actions.count + 1))
+        }
+        guard actions.count == movesSpent else { return nil }
+        actions.append(Action.commit(tick: actions.count + 1))
+        guard actions.count <= KeptSolutions.maxActions else { return nil }
+        return KeptSolution(level: level, actions: actions, moves: movesSpent)
+    }
+}
+
+/// Keeping and reconciling kept solutions (clarification 4).
+///
+/// Cost: see each member. Deterministic.
+public enum KeptSolutions {
+    /// The most actions a kept solution may hold: 64. A longer trace is not kept and a longer stored one is dropped.
+    public static let maxActions: Int = 64
+
+    /// Whether `new` replaces `old`: true when there is no old solution or `new` spends fewer moves; a tie keeps the
+    /// old one. Cost: O(1). Deterministic.
+    public static func keeps<A>(_ new: KeptSolution<A>, over old: KeptSolution<A>?) -> Bool {
+        guard let old else { return true }
+        return new.moves < old.moves
+    }
+
+    /// The solutions of `kept` that pass `verifies`, one per level, sorted by level id, and the number dropped. A
+    /// solution is dropped when it has more than ``maxActions`` actions, when `verifies` refuses it (an unknown level,
+    /// a failed replay) or when an earlier solution (in the order of `kept`) of the same level was already kept;
+    /// `verifies` is not called for an over-long solution or a duplicate.
+    /// Cost: O(k log k) plus Σ `verifies`. Deterministic when `verifies` is.
+    public static func reconcile<A>(_ kept: [KeptSolution<A>], verifies: (KeptSolution<A>) -> Bool)
+        -> (kept: [KeptSolution<A>], dropped: Int) {
+        var seen: Set<String> = []
+        var result: [KeptSolution<A>] = []
+        var dropped: Int = 0
+        for solution in kept {
+            guard solution.actions.count <= maxActions, !seen.contains(solution.level), verifies(solution) else {
+                dropped += 1
+                continue
+            }
+            seen.insert(solution.level)
+            result.append(solution)
+        }
+        result.sort { $0.level < $1.level }
+        return (kept: result, dropped: dropped)
+    }
+}
+
+/// Watching a kept solution: the solution and the number of its actions applied so far.
+///
+/// Range: `index` 0 … `count`. Cost: O(1) per member. Deterministic.
+public struct SolutionWatch<Action: TraceableAction>: Sendable, Equatable {
+    /// The kept solution being watched.
+    public let solution: KeptSolution<Action>
+    /// The number of actions applied so far (0 … ``count``).
+    public private(set) var index: Int
+
+    /// A watch of `solution` before its first action (index 0). Cost: O(1).
+    public init(solution: KeptSolution<Action>) {
+        self.solution = solution
+        self.index = 0
+    }
+
+    /// The solution's action count.
+    public var count: Int { solution.actions.count }
+
+    /// The next action to apply, or nil when every action was applied.
+    public var next: Action? {
+        index < count ? solution.actions[index] : nil
+    }
+
+    /// The watch after one more action, or nil when every action was already applied (past the end).
+    /// Cost: O(1). Deterministic.
+    public func advanced() -> SolutionWatch<Action>? {
+        guard index < count else { return nil }
+        var copy: SolutionWatch<Action> = self
+        copy.index += 1
+        return copy
+    }
+
+    /// The watching value shown and read aloud: "Step p of n" (p actions applied of n).
+    public var text: String { Self.text(step: index, count: count) }
+
+    /// "Step `step` of `count`", the integers printed as given. Cost: O(1). Deterministic.
+    public static func text(step: Int, count: Int) -> String {
+        "Step \(step) of \(count)"
+    }
+}

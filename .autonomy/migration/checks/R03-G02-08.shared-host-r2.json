@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "KeptSolutionsTests|StrictJSONTests|PuzzleSaveFormTests|SourcePrivacyAuditTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'KeptSolutionsTests|StrictJSONTests|PuzzleSaveFormTests|SourcePrivacyAuditTests'",
+  "elapsed_seconds": 3.558,
+  "exit_code": 0,
+  "finished": "2026-12-03T21:39:55+00:00",
+  "gate": "R03-G02-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-08.shared-host-r2.log",
+  "log_sha256": "768ded94fdddacf023fe65b7b5de4e668c8bda7a563980942f172cb1ac9ea8d3",
+  "name": "shared-host-r2",
+  "started": "2026-12-03T21:39:51+00:00",
+  "timed_out": false
+}

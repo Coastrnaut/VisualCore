@@ -42,31 +42,31 @@
 
 ## Phase 2: Foundational (shared VisualCore pieces; block every story)
 
-- [ ] T-R03G0208-003 [P] (agent B) `Tests/VisualCoreSimulationTests/KeptSolutionsTests.swift` (write first), over a
+- [X] T-R03G0208-003 [P] (agent B) `Tests/VisualCoreSimulationTests/KeptSolutionsTests.swift` (write first), over a
   test-only action type: `ActionTrace` mirrors moves, undo, redo, restart and commit; returns the effective moves since
   the last restart plus one commit with ticks 1 … n, or nil when they do not number the moves spent; `keeps` keeps
   fewer moves and keeps the old on a tie; `reconcile` keeps one per level (first kept), sorts by level, drops
-  `> maxActions` (64) and failing ones and counts them; `SolutionWatch` `text` "Step p of n", `next` nil at the end.
-- [ ] T-R03G0208-004 [P] (agent A) `Sources/VisualCoreSimulation/KeptSolutions.swift` per contract and research D2:
+  `> maxActions` (64) and failing ones and counts them; `SolutionWatch` `text` "Step p of n", `next` nil at the end. — Verified 2026-12-03: Verified 2026-12-03: KeptSolutionsTests 22/22; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests); shared-host r1 exit=1 (reconcile did not drop over-long solutions itself; lead fix in KeptSolutions.reconcile)
+- [X] T-R03G0208-004 [P] (agent A) `Sources/VisualCoreSimulation/KeptSolutions.swift` per contract and research D2:
   `TraceKind`, `TraceableAction`, `KeptSolution<A>` (Codable keys `actions`, `level`, `moves`), `ActionTrace<A>`,
-  `KeptSolutions` (`maxActions` 64, `keeps(_:over:)`, `reconcile(_:verifies:)`), `SolutionWatch<A>`; `///` docs.
-- [ ] T-R03G0208-005 [P] (agent B) `Tests/VisualCorePersistenceTests/StrictJSONTests.swift` and
+  `KeptSolutions` (`maxActions` 64, `keeps(_:over:)`, `reconcile(_:verifies:)`), `SolutionWatch<A>`; `///` docs. — Verified 2026-12-03: Verified 2026-12-03: KeptSolutions.swift per contract, Helix trace semantics; reconcile drops > maxActions before verifies; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests)
+- [X] T-R03G0208-005 [P] (agent B) `Tests/VisualCorePersistenceTests/StrictJSONTests.swift` and
   `Tests/VisualCoreExperienceTests/PuzzleSaveFormTests.swift` (write first): strict integer and boolean readers refuse
   1.5, `true` as an integer and 1 as a boolean; exact-key objects refuse extra and missing keys; canonical bytes sort
   keys; the size check refuses 65,537 bytes and accepts 65,536; `PuzzleSaveRefusal` codes for prefixes `r03-g01` and
   `r03-g02` for the eight cases; `PuzzleRuleCode` strings; `GuideSettings` JSON round trip and `badSettings` for
-  `"clues": "maybe"`.
-- [ ] T-R03G0208-006 [P] (agent C) `Sources/VisualCorePersistence/StrictJSON.swift` and
+  `"clues": "maybe"`. — Verified 2026-12-03: Verified 2026-12-03: StrictJSONTests 10/10, PuzzleSaveFormTests 13/13 (Helix split: shape -> damaged, mistyped value -> badSettings); shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests)
+- [X] T-R03G0208-006 [P] (agent C) `Sources/VisualCorePersistence/StrictJSON.swift` and
   `Sources/VisualCoreExperience/PuzzleSaveForm.swift` per contract (`PuzzleCodePrefix`, `PuzzleSaveRefusal<Game>`,
   `PuzzleRuleCode<Game>`, `GuideSettings.jsonObject`, `GuideSettings.decode(jsonObject:)`, `GuideSettingsFormError`);
-  `///` docs.
-- [ ] T-R03G0208-007 [P] (agent D) `Sources/VisualCoreTestSupport/SourcePrivacyAudit.swift` and
+  `///` docs. — Verified 2026-12-03: Verified 2026-12-03: StrictJSON (sortedKeys + withoutEscapingSlashes as Helix), PuzzleSaveForm codes <prefix>.save.<case>; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests)
+- [X] T-R03G0208-007 [P] (agent D) `Sources/VisualCoreTestSupport/SourcePrivacyAudit.swift` and
   `Tests/VisualCoreTestSupportTests/SourcePrivacyAuditTests.swift` per clarification 5 and research D9 (the Helix
   algorithm; the denylist built by concatenation): a seeded `import StoreKit` and `URLSession` give 2 findings;
-  comments and the audit's own sources give 0; `scan(directory:)` lists sorted `.swift` files.
-- [ ] T-R03G0208-008 (lead) Install A–D; `--name shared-host` (`swift test --package-path Packages/VisualCore
+  comments and the audit's own sources give 0; `scan(directory:)` lists sorted `.swift` files. — Verified 2026-12-03: Verified 2026-12-03: SourcePrivacyAudit (Helix algorithm, lists by concatenation) and tests 9/9; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests)
+- [X] T-R03G0208-008 (lead) Install A–D; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'KeptSolutionsTests|StrictJSONTests|PuzzleSaveFormTests|SourcePrivacyAuditTests'`);
-  `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented` (with `--sources`).
+  `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented` (with `--sources`). — Verified 2026-12-03: Verified 2026-12-03: installed A-D; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests); api-baseline exit=0 (46 new lines), api-documented exit=0 (4720 declarations, 0 undocumented)
 - [ ] T-R03G0208-009 (agent E) Helix adoption per research D3 in `HarmonicHelix/Core/HarmonicHelixSolutions.swift`,
   `HarmonicHelix/Scene/HarmonicHelixSave.swift`, `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift` and
   `HarmonicHelix/CoreTests/HarmonicHelixPrivacyAudit.swift`: typealiases, constrained extensions and forwards; codes
