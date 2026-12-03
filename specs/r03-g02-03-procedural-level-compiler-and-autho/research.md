@@ -63,3 +63,15 @@
   clarification 5. Variety: palettes `brass`, `tide`, `ember`, `aurora`, `dusk`; ranges `glow` 0.6 … 1.0, `hueShift`
   −0.08 … 0.08, `rippleScale` 0.8 … 1.2; seeds = level seeds, bands = band indices.
 - **Rationale:** stable, id-independent sorting; R03-F07 variety reused unchanged.
+
+## Tuning record (implementation, 2026-12-03)
+
+- First full compile with the drafted standard manifest: all 10 authored recipes accepted, no band exhausted, 133
+  rejected candidates in all; resource 103,417 bytes; band medians of moves 4.0, 5.5, 6.5, 7.0 and 9.0 (strictly
+  rising); catalog digest `e32f845485b4b54cb8f809625c7e437440819cd273508c84ed0051c454ed5d91`, equal on the write run
+  and two later host runs. No numbers were tuned.
+- Measured on the host (debug build): the whole Ripple Clockwork test target 47.6 s with all suites in parallel; the
+  curriculum suite alone 26.7 s, including the five per-band compiles.
+- Generation choices left open by D2 and fixed in the compiler: volume radii 2,048 … 6,144; volume ticks more than 8
+  ticks (circular) from every hold tick, 16 tries; axis components within ± radius / 2; node ticks at least 21 apart
+  (hold 5 + 16), across the wrap too.

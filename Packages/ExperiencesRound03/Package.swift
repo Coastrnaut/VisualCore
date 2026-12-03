@@ -30,7 +30,9 @@ let package = Package(
         .target(name: "RippleClockworkCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "RippleClockwork/Core"),
+                path: "RippleClockwork/Core",
+                // R03-G02-03: the compiled, digest-checked 100-level curriculum (regenerated only by its test).
+                resources: [.copy("Resources/RippleClockworkCurriculum.json")]),
         .testTarget(name: "RippleClockworkCoreTests",
                     dependencies: ["RippleClockworkCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

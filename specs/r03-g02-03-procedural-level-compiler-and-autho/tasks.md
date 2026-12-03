@@ -34,14 +34,14 @@
   `static func solveDetailed(_:start:budget:) throws(ClockSolverError) -> (ClockSolveResult, Int)`; `solve` returns
   its first part. Expected: the R03-G02-02 tests pass unchanged (`--name host-core`); agent A's tests assert the count
   equals an in-test brute force. — Verified 2026-12-03: host-core exit 0: solveDetailed counts solving settings at the minimal cost in the same search; solve delegates; the R03-G02-02 tests pass unchanged
-- [ ] T-R03G0203-003 (lead) `Package.swift`: `RippleClockworkCore` gains
+- [X] T-R03G0203-003 (lead) `Package.swift`: `RippleClockworkCore` gains
   `resources: [.copy("Resources/RippleClockworkCurriculum.json")]`. Until the first compile the file holds `{}` in the
   working tree only (so the package builds; `load()` refuses it with `.resource` or `.schema`); this task is committed
-  and ticked together with T-R03G0203-009, which replaces the file.
+  and ticked together with T-R03G0203-009, which replaces the file. — Verified 2026-12-03: Package.swift gives RippleClockworkCore resources .copy(Resources/RippleClockworkCurriculum.json); committed with the generated resource (T-009); host-core-r2 and -r3 load it via Bundle.module
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
-- [ ] T-R03G0203-004 [P] [US1] [US3] Write tests first in `Tests/RippleClockworkCompilerTests.swift` (agent A):
+- [X] T-R03G0203-004 [P] [US1] [US3] Write tests first in `Tests/RippleClockworkCompilerTests.swift` (agent A):
   - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` places each node at the rounded mean of
     the target's 5 hold-tick positions with radius = ceil(max distance) + margin; node ticks increase with windows
     disjoint; every volume is built from its spec (research D2); the target setting solves (`judge`) when no volume
@@ -54,15 +54,15 @@
     with ≤ 256 settings an in-test brute force with the public judge confirms minimal moves and a single minimal
     solving setting, and `solveDetailed`'s count equals the brute force.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and starts and different when a
-    node moves; `ideas(_:)` follows the data model's feature-use rules.
-- [ ] T-R03G0203-005 [US1] [US3] Write `Core/RippleClockworkCompiler.swift` (agent A) per the contract and research
+    node moves; `ideas(_:)` follows the data model's feature-use rules. — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkCompilerTests (construction of 7 recipes, 16 refusals, 5 shapes x 40 draws, acceptance reasons incl. ambiguous and overBudget, brute force on accepted small levels equals solveDetailed, geometry key, ideas)
+- [X] T-R03G0203-005 [US1] [US3] Write `Core/RippleClockworkCompiler.swift` (agent A) per the contract and research
   D2, D3: setting count ≤ 2,048; rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`,
   `unsolvable`, `undecided`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`;
-  `compileBand` uses global level indices for seeds so `compile` equals its 5 bands. Evidence: `--name host-core-r2`.
+  `compileBand` uses global level indices for seeds so `compile` equals its 5 bands. Evidence: `--name host-core-r2`. — Verified 2026-12-03: host-core-r2 exit 0: RippleClockworkCompiler.swift (exact construction, seeded generation, acceptance order, per-band compile with global seeds, variety)
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0203-006 [P] [US2] [US4] [US5] Write tests first in `Tests/RippleClockworkCurriculumTests.swift` (agent B),
+- [X] T-R03G0203-006 [P] [US2] [US4] [US5] Write tests first in `Tests/RippleClockworkCurriculumTests.swift` (agent B),
   compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-001, 003).** 100 entries, 20 per band in band order, ids `rc-001` … `rc-100`; every witness verifies
@@ -82,20 +82,20 @@
   - **Refusals (SC-007).** At least 6 with `r3-g02.curriculum`: 4 shapes, 9 authored recipes, an id that is not a
     slug, a note of 81 characters, a decoded schema 2, a tampered digest; and one test manifest whose band has 1
     attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted by the
-    manifest (spec §Edge Cases).
-- [ ] T-R03G0203-007 [US2] [US4] [US5] Write `Core/RippleClockworkCurriculum.swift` (agent B): the types of the data
+    manifest (spec §Edge Cases). — Verified 2026-12-03: host-core-r2 and host-core-r3 exit 0: RippleClockworkCurriculumTests 17 tests (catalog, minimal count on 100, brute force and certify on 24, per-band byte equality, digest pinned, teaching, progression, variety, 9 refusals, exhaustion, seed edges); suite alone 26.7 s
+- [X] T-R03G0203-007 [US2] [US4] [US5] Write `Core/RippleClockworkCurriculum.swift` (agent B): the types of the data
   model ("5 shapes, 10 recipes, slug id", "note ≤ 80 chars"), `ClockCurriculumManifest.standard` (id
   `ripple-clockwork`, a fixed 64-bit seed, the band table of clarification 4, 10 authored recipes per clarification
   3), JSON encoding with sorted keys and LF, the digest of clarification 5, `decode` with schema and digest checks,
-  `load()` from `Bundle.module`. Evidence: `--name host-core-r3`.
+  `load()` from `Bundle.module`. Evidence: `--name host-core-r3`. — Verified 2026-12-03: host-core-r3 exit 0: RippleClockworkCurriculum.swift (types, standard manifest with 10 authored recipes, sorted-key JSON, digest, decode, load from Bundle.module)
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0203-008 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only the
+- [X] T-R03G0203-008 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only the
   standard manifest's numbers or authored recipes (never the checks), recording each change in research.md §Tuning.
-  Evidence: the rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0203-009 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
-  digest, and run `--name host-core-r4` (all pass, byte equality holds).
+  Evidence: the rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-03: first full compile: no band exhausted, 133 rejections, medians 4.0/5.5/6.5/7.0/9.0 strictly rising; no tuning needed (research.md tuning record)
+- [X] T-R03G0203-009 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  digest, and run `--name host-core-r4` (all pass, byte equality holds). — Verified 2026-12-03: resource 103,417 bytes written by VC_WRITE_CURRICULUM; digest e32f8454... equal on the write run and host-core-r2, pinned; host-core-r3 exit 0 with the pin asserted and byte equality
 
 ## Phase 6: Platforms, CI, regression and close
 
