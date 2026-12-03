@@ -106,8 +106,8 @@
   every frame (`GoldenManifest.problems`); the 21 frames drawn by `RippleClockworkLitDrawing` at the witness
   settings, tick 0, their tier's look, the R03-G02-05 framing and the sheet, 256 × 256, equal their pins (one host,
   replaced drawings 0 `gpuParts`, no leak; `VC_WRITE_GOLDENS` writes, `VC_WRITE_STILLS` writes PNGs); the 24 parity
-  grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`; the sheet at s = 0) within 2/255; the 7 expanded
-  shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory copies (missing, extra,
+  grids (6 classes × 4 tiers, 64 × 64, the helpers of `RippleClockworkLookParityTests`; the sheet at s = 0) within
+  2/255; the 7 expanded shader sources equal their pins (`RECORD` prints a probe); alterations named on in-memory copies (missing, extra,
   malformed entry; `hero`; `shader vertex`).
 - [ ] T-R03G0209-015 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill
   the shader pins; commit; run the suite on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
