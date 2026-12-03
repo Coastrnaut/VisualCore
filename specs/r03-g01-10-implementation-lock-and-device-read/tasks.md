@@ -181,3 +181,10 @@ US5 and polish seal the gate. The package manifest is written last, after every 
 - [X] T-R03G0110-026 Correct contracts/api.md (`scenarios() -> [ScenarioSpec]`, `schemaOneMigrationExample()` for
   the registration) and data-model.md (`examples`: the schema-1 `MigrationExample`) to the implemented API per
   contracts/api.md (partial) — Verified 2026-12-03: docs-converge exit 0 (contracts/api.md: [ScenarioSpec], schemaOneMigrationExample, HarmonicHelixFrameProbes; data-model examples row)
+
+## Phase 10: Convergence
+
+- [X] T-R03G0110-027 Align plan.md's architecture flow and CPU-isolation note with the corrected FR-R03G0110-004: the
+  presenter's probes are `HarmonicHelixFrameProbes` backdrop colour classes read from the drawn frame (none on the
+  fallback drawing); the open level and the solved state are proven through outcome and digests, never pixels per
+  plan: architecture and flow (contradicts) — Verified 2026-12-03: docs-converge-2 exit 0 (plan.md architecture flow and CPU-isolation note name the backdrop colour-class probes)

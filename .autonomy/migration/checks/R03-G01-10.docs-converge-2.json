@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "docs"
+  ],
+  "command": "python3 scripts/release_check.py --only docs",
+  "elapsed_seconds": 0.303,
+  "exit_code": 0,
+  "finished": "2026-12-03T11:46:46+00:00",
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-10.docs-converge-2.log",
+  "log_sha256": "939b30063967c8cadb7b4204ea95a1474ef0a80fd5112f297665d84b4bce8c07",
+  "name": "docs-converge-2",
+  "started": "2026-12-03T11:46:46+00:00",
+  "timed_out": false
+}

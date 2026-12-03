@@ -70,7 +70,7 @@ launcher ──(entitled?)──► ExperienceShell<HarmonicHelixPresenter>
                                │  draw(core, tier) ─► HelixSceneCompiler ─► HarmonicHelixLitDrawing (GL)
                                │  makeControls ─► SwiftUI wrapper: InputView + GuideView + LevelListView
                                │  pointer ─► HarmonicHelixInteraction ─► port.send(control, values)
-                               │  probes(core) ─► "level" / "solved" FrameProbes
+                               │  probes(core) ─► HarmonicHelixFrameProbes (backdrop colour classes)
 verify_experiences.py ──► scenario-manifest.json (HarmonicHelixScenarios) ──► same shell
 check_package_manifest.py ──► package-manifest.json (sha256 of tracked files)
 check_device_rows.py ──► device-rows.json (pending rows)
@@ -86,8 +86,9 @@ releases every buffer and program (`releaseGPU`) and drops the drawing; `shedCac
 Fail-closed: a setup or draw error propagates to the shell's failure view (E-11); an unknown control is refused by the
 core; a missing catalog makes `prepare` throw a typed failure.
 
-CPU renderer isolation: rules and digests never read pixels; the frame probes read the core (open level, solved), not
-the frame. Numeric stability is the core's (integer dial steps, quantized phases; R03-G01-02).
+CPU renderer isolation: rules and digests never read pixels. The frame probes are colour classes the runner reads
+from the drawn frame (two backdrop corners, none on the fallback drawing; corrected at converge, T-027); the open level
+and the solved state are proven by the scenario outcome and digests. Numeric stability is the core's (integer dial steps, quantized phases; R03-G01-02).
 
 ## Project Structure
 
