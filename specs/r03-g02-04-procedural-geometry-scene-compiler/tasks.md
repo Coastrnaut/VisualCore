@@ -26,28 +26,28 @@
 - [X] T-R03G0204-001 Baseline: VisualCore is unchanged since R03-G02-03 and ExperiencesRound03 differs from
   R03-G02-03's recorded commit only by the Harmonic Helix audit move (test target only). No baseline rerun on an
   unchanged commit. Re-read research §0. — Verified 2026-12-03: Verified 2026-12-03: only change since the R03-G02-03 record (80d76fdf8) is the Helix privacy audit moved into its test target; VisualCore unchanged; no baseline rerun
-- [ ] T-R03G0204-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
+- [X] T-R03G0204-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `RippleClockworkScene` (path `RippleClockwork/Scene`; deps RippleClockworkCore, VisualCoreScenes, VisualCoreMath)
   and `RippleClockworkExperience` (path `RippleClockwork/Experience`; deps RippleClockworkScene, RippleClockworkCore,
   VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus `RippleClockworkSceneTests` (path
   `RippleClockwork/SceneTests`) and `RippleClockworkExperienceTests` (path `RippleClockwork/ExperienceTests`), in the
   shape of the Harmonic Helix targets. Expected: `swift build --build-tests` succeeds on the host. Experience sources
-  are wrapped in `#if os(iOS)`.
+  are wrapped in `#if os(iOS)`. — Verified 2026-12-03: products and targets in Package.swift; host-scene-r5 builds and runs the scene targets (commit 7d92c7ef5)
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0204-003 [P] (agent A) `Scene/RippleClockworkScene.swift`: `ClockPartKind`, `ClockColorRole`,
+- [X] T-R03G0204-003 [P] (agent A) `Scene/RippleClockworkScene.swift`: `ClockPartKind`, `ClockColorRole`,
   `ClockScenePart`, `ClockDetail` (`table` rows of research D2: tier 0 (12, 48, 8, 16), tier 1 (10, 40, 8, 12),
   tier 2 (8, 32, 6, 10), tier 3 (6, 24, 6, 8)), `RippleClockworkSceneError` (`reasonCode` "r3-g02.scene") and
   `ClockSceneSnapshot` (digest computed on read), exactly per contracts/scene.md. Every public declaration has `///`
-  with range, cost and determinism.
+  with range, cost and determinism. — Verified 2026-12-03: Scene/RippleClockworkScene.swift installed; host-scene-r5 exit 0
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and witness settings, tick 0, tiers 0 … 3, with the
 right part counts.
 
-- [ ] T-R03G0204-004 [P] [US1] (agent B) Tests first in `SceneTests/RippleClockworkSceneTests.swift`:
+- [X] T-R03G0204-004 [P] [US1] (agent B) Tests first in `SceneTests/RippleClockworkSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes; the counts are 1 path, g gears, n nodes, v volumes and 1 particle,
     with kinds and indices in order (SC-001).
   - `pathPassesThroughEveryTick`: for the first level of each band at start and witness settings, each of the 512
@@ -56,8 +56,8 @@ right part counts.
   - `particleAndLastRingMeetTheField`: the marker's centre equals `RippleClockworkField.position` of all effective
     gears at the tick; the last gear ring's orbit passes within 2 grid units of the particle (SC-004).
   - `tickMovesOnlyRingsAndParticle`: ticks 0 and 37 give equal path, node and volume meshes and different ring and
-    particle meshes (US1 AC2).
-- [ ] T-R03G0204-005 [US1] (agent A) `Scene/RippleClockworkSceneCompiler.swift` `compile`, per research D1:
+    particle meshes (US1 AC2). — Verified 2026-12-03: SceneTests/RippleClockworkSceneTests.swift, 18 tests; host-scene-r5 exit 0
+- [X] T-R03G0204-005 [US1] (agent A) `Scene/RippleClockworkSceneCompiler.swift` `compile`, per research D1:
   - validation order tier, tick, settings (no Core precondition reachable);
   - the path via `MeshShapes.tube(path: cycle ÷ 1,024, radius: max(0.008 R, 0.02), sides: pathSides, caps: false,
     closed: true)`;
@@ -66,44 +66,44 @@ right part counts.
   - nodes, capsules and the marker via `MeshShapes.revolution`, turned and moved (normals turned too);
   - tick reduced mod 512 (research D5).
 
-  Expected: T-004 passes.
+  Expected: T-004 passes. — Verified 2026-12-03: compile per D1 with shared Mesh.sphere/capsule/translated and LoopPeriod.minimal (research D8); host-scene-r5 exit 0
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0204-006 [P] [US2] (agent B) Tests:
+- [X] T-R03G0204-006 [P] [US2] (agent B) Tests:
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.waveMathematics, tier:)`; tier 3
     ≤ 60 % of tier 0 vertices per level; prints `PROBE tier3-ratio <max>` (SC-002).
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
     (US2 AC3).
-  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g02.scene".
-- [ ] T-R03G0204-007 [US2] (agent A) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part;
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g02.scene". — Verified 2026-12-03: budget, fallback and refusal tests pass in host-scene-r5
+- [X] T-R03G0204-007 [US2] (agent A) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part;
   step down the detail rows until the plan fits the requested tier's budget; past row 3 throw `.budget(tier:vertices:)`.
-  Record `detailTier`, `vertexCount` and `drawCalls`.
+  Record `detailTier`, `vertexCount` and `drawCalls`. — Verified 2026-12-03: BatchPlanner plan per part, tier step-down and .budget refusal; host-scene-r5 exit 0
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every mesh of the 800 scenes and the edge-case levels validates closed.
 
-- [ ] T-R03G0204-008 [P] [US3] (agent B) Tests:
+- [X] T-R03G0204-008 [P] [US3] (agent B) Tests:
   - `everyMeshIsClosed` over the 800 scenes (SC-003);
   - `edgeCaseLevelsAreClosed` with hand-built levels: a zero-length volume (sphere), a gear of radius 1, a zero-lift
     and a maximum-lift gear, and the largest shape (8 gears, 12 nodes, 16 volumes);
   - `farTicksStayValid`: tick 10,000 gives the same digest as tick 10,000 mod 512 for the first level of each band;
   - `degeneratePathBecomesSphere`: an internal test of the path builder with fewer than 3 distinct points gives a
     closed sphere part with `degenerate == true` (reachable only for a tiny gear chain whose cycle rounds to fewer
-    than 3 points, so the builder is tested directly).
-- [ ] T-R03G0204-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
+    than 3 points, so the builder is tested directly). — Verified 2026-12-03: closure sweep over 800 scenes passes (host-scene-r5, PROBE scene-sweep-seconds 53.2)
+- [X] T-R03G0204-009 [US3] (agent A) In the compiler: validate each mesh with `requireClosed: true` and throw
   `.mesh(part:reason:)` on a problem; when the path has fewer than 3 distinct points build the path part as a closed
-  sphere of the marker radius at point 0 with `degenerate = true` (spec US3 AC2).
+  sphere of the marker radius at point 0 with `degenerate = true` (spec US3 AC2). — Verified 2026-12-03: requireClosed validation and degenerate path; host-scene-r5 exit 0
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; fingerprints unchanged; cache equals compile.
 
-- [ ] T-R03G0204-010 [P] [US4] (agent B) Tests:
+- [X] T-R03G0204-010 [P] [US4] (agent B) Tests:
   - `digestsArePinned`: rc-001, rc-021, rc-041, rc-061 and rc-081 at the entry's `target`, tick 0, tier 0. The test
     prints `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005).
   - `replayGivesOneDigestPerStep`: rc-021's witness moves applied one by one give an equal digest list on a second
@@ -113,11 +113,11 @@ Independent test: 5 pinned digests on the host, equal on both simulators; finger
     `levelBuilds == 1` and `pathBuilds == 4` (FR-009).
   - `refusals`: a dial-step list of the wrong length, a step out of range, a ratio index out of range, tier −1, tier
     4 and tick −1 each throw with "r3-g02.scene" (SC-007, ≥ 5).
-  - `PROBE scene-compile-ms` for the largest curriculum level at tier 0 (SC-008; printed only).
-- [ ] T-R03G0204-011 [US4] (agent A) `ClockSceneCache` (research D4), the digest per research D3, and
-  `Scene/ClockSceneFraming.swift` (bounds centre and radius; camera yaw 0.6, pitch 0.35, distance 2.2 × radius).
-- [ ] T-R03G0204-012 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
-  pinned. Expected: all pass.
+  - `PROBE scene-compile-ms` for the largest curriculum level at tier 0 (SC-008; printed only). — Verified 2026-12-03: cache, digest and tick-reduction tests pass in host-scene-r5
+- [X] T-R03G0204-011 [US4] (agent A) `ClockSceneCache` (research D4), the digest per research D3, and
+  `Scene/ClockSceneFraming.swift` (bounds centre and radius; camera yaw 0.6, pitch 0.35, distance 2.2 × radius). — Verified 2026-12-03: ClockSceneCache with cycle reuse, digest per D3; host-scene-r5 exit 0
+- [X] T-R03G0204-012 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
+  pinned. Expected: all pass. — Verified 2026-12-03: host-scene, -r2 … -r5 exit 0 with the 5 digests pinned (rc-001 78b69aab…, rc-081 eca0f461…); visualcore-tests exit 0
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 
