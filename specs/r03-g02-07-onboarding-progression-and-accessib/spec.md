@@ -352,7 +352,7 @@ The R03-G02-06 input settings (step travel, touch radius, highlight gain) are un
   schema 1; the opening rule; canonical encoding and typed decode refusals; configured per game.
 - **Shared level list** (VisualCore): the entries in bands, each with id, number, band, state and unaided mark.
 - **Shared hint ladder** (VisualCore): the level shown (0 … 3), its reset rule and the per-play "aided" flag set the
-  first time level 3 is shown (clarification 9).
+  first time level 3 is shown (clarification 10).
 - **Shared comfort** (VisualCore): guide settings, system flags, the resolved comfort, the camera transition, the
   refusal-cue presentation and the celebration curves.
 - **ClockTutorial**: the `ripple-clockwork-basics` contract, the idea cards and the texts keyed by step id.
@@ -471,6 +471,6 @@ hint or comfort code instead of lifting it into VisualCore, or if it adds a seco
 - The presenter (frame loop, HUD composition, storage calls and app registration) arrives at the integration gate.
 - The system accessibility flags are passed in by the caller.
 - Level ids are `rc-001` … `rc-100` in catalog order, as in R03-G02-03.
-- "Unaided" means the third hint level was never shown during the play that solved the level (clarification 9).
+- "Unaided" means the third hint level was never shown during the play that solved the level (clarification 10).
 - The Helix adoption keeps every public Helix name (as a typealias or wrapper) so the Helix views and tests compile
   unchanged.
