@@ -1,0 +1,141 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R03-G01-09",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:24:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.ci-local.log",
+      "log_sha256": "a01aefc6e830c3eb37f1a38a56aefbccf66f8b360543f4f90cd36ea83d80170b",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:24:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.docs.log",
+      "log_sha256": "676e9b8965e3dc47cf094f2c23485f1d3a822fea91bc525e53a724d3a13f4b2c",
+      "name": "docs"
+    },
+    {
+      "command": "swift build --package-path Packages/ExperiencesRound03 --build-tests",
+      "exit_code": 0,
+      "finished": "2026-12-03T09:58:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.host-build.log",
+      "log_sha256": "f00b4e93f70872b73d4dc5170c1e8b1913f4bcacc35c4096770b5045aa6e9134",
+      "name": "host-build"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixRegression|HarmonicHelixGolden'",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:02:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.host-regression-r2.log",
+      "log_sha256": "9e30307c4e8bd41fd56eda2239b106e83cb065d7dc1dd14b287707b26916707d",
+      "name": "host-regression-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixRegression|HarmonicHelixGolden'",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:25:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.host-regression-r3.log",
+      "log_sha256": "de8b27bf13f862edde817da18e9caf6cccccfccd50b37e44b66132f7680ed52c",
+      "name": "host-regression-r3"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixRegression|HarmonicHelixGolden'",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:01:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.host-regression.log",
+      "log_sha256": "d03bfbe0c9f367272c103eb56702f033b87512dc87af9634a0f69d322eb5aa4b",
+      "name": "host-regression"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:15:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.regression-command.log",
+      "log_sha256": "c6ae07e35210c56f21f500bd30c02da5b1dd2e7dae3a33453dcdb0ce205337a4",
+      "name": "regression-command"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:21:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.script-tests.log",
+      "log_sha256": "c01569061008fd2fad552960e6e0bb9929e94ea590be05f8505873507cb3164b",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:26:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim26-golden-r2.log",
+      "log_sha256": "861a9c3be3c1f53ac49c83bdc1f5dec7dda186d5a2780fddd62ec9ed73b72cdd",
+      "name": "sim26-golden-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:04:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim26-golden.log",
+      "log_sha256": "622438edde5f7f988a0a046ba3db660f73cf022b9e8ce5ef15eabb876c3cd753",
+      "name": "sim26-golden"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixSessionTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:06:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim26-session.log",
+      "log_sha256": "e42be9aaab6e0496e50f02b4bd493f85a3e00f83eca4e808df27049d5f6e0797",
+      "name": "sim26-session"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:26:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim27-golden-r2.log",
+      "log_sha256": "64aa143ffe900b4fd59bf22746ccfdbfbf6fc52ac82c9f818be776375a17f250",
+      "name": "sim27-golden-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:04:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim27-golden.log",
+      "log_sha256": "08e51ce370e7bb41289441f66c8c26d93a240759b8374fe1314f0bc267ceb96d",
+      "name": "sim27-golden"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:04:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim27-memory.log",
+      "log_sha256": "f39975d190690703efb0d4b02f426c02994fa666f107d5850a8c5d835c15fe99",
+      "name": "sim27-memory"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixSessionTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:06:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.sim27-session.log",
+      "log_sha256": "bda13fa1298c2e24dfb6dbf2c7980fe9d8196ff4b8d9a9030714acb1536f424c",
+      "name": "sim27-session"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:04:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-09.stills-golden.log",
+      "log_sha256": "75018e8bb6125a1b24d4417e14d08c224d297b85e785642a6f7ee0a91b3086d3",
+      "name": "stills-golden"
+    }
+  ],
+  "revision": "a73e0c4b30060ab37c96f33f84277b08622ff3c0",
+  "revision_number": 1,
+  "sealed": "2026-12-03T10:26:30+00:00"
+}
