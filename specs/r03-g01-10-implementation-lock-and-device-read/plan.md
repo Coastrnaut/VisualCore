@@ -88,7 +88,8 @@ core; a missing catalog makes `prepare` throw a typed failure.
 
 CPU renderer isolation: rules and digests never read pixels. The frame probes are colour classes the runner reads
 from the drawn frame (two backdrop corners, none on the fallback drawing; corrected at converge, T-027); the open level
-and the solved state are proven by the scenario outcome and digests. Numeric stability is the core's (integer dial steps, quantized phases; R03-G01-02).
+and the solved state are proven by the scenario outcome and digests. Numeric stability is the core's (integer dial
+steps, quantized phases; R03-G01-02).
 
 ## Project Structure
 
