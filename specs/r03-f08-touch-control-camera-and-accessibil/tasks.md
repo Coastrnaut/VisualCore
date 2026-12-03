@@ -124,7 +124,7 @@ Fixtures are fixed scenes and gesture sequences written in code. There is no ran
 - [X] T-R03F08-014 Run `--name rendering-27` and `--name rendering-26`: the full VisualCoreRendering package tests. — Verified 2026-12-02: R03-F08.rendering-27 and rendering-26 exit=0 (full VisualCoreRendering package, both runtimes)
 - [X] T-R03F08-015 Run `--name host-full -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-02: R03-F08.host-full exit=0
 - [X] T-R03F08-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-02: R03-F08.reference-1 and reference-2 exit=0
-- [ ] T-R03F08-017 Render first, then run the script tests on their own: `render_autocreator.py`, then `--name
+- [X] T-R03F08-017 Render first, then run the script tests on their own: `render_autocreator.py`, then `--name — Verified 2026-12-02: rendered first; R03-F08.script-tests exit=0 (run alone)
   script-tests`.
 - [X] T-R03F08-018 Docs: write the `docs/catalog/shared-feature-map.json` F08 note, then render it. Update — Verified 2026-12-02: shared-feature-map F08 note rendered into Auto-Creator.md 13.5, docs/automatedtesting.md, README; R03-F08.docs exit=0
   `docs/automatedtesting.md` and the README. Evidence: `--name docs -- python3 scripts/validate_autocreator.py`.
