@@ -71,9 +71,9 @@
   `HarmonicHelix/Scene/HarmonicHelixSave.swift`, `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift` and
   `HarmonicHelix/CoreTests/HarmonicHelixPrivacyAudit.swift`: typealiases, constrained extensions and forwards; codes
   stay `r03-g01.…`. No Helix test file changes. — Verified 2026-12-03: Verified 2026-12-03: Helix adopts KeptSolution/ActionTrace/KeptSolutions/SolutionWatch, StrictJSON, PuzzleSaveRefusal<HelixCodes>, PuzzleRuleCode, GuideSettings form, SourcePrivacyAudit; no Helix test file changed; helix-host exit=0 (122 + 92 tests)
-- [ ] T-R03G0208-010 (lead) Helix unchanged: `--name helix-host` (`--filter HarmonicHelix`: save fixtures, pinned
+- [X] T-R03G0208-010 (lead) Helix unchanged: `--name helix-host` (`--filter HarmonicHelix`: save fixtures, pinned
   digests, codes), `check_package_manifest.py --experience r03-g01.harmonic-helix --write`, then
-  `harmonic_helix_regression.py --only sim27` (`--name helix-27`) and `--only sim26` (`--name helix-26`).
+  `harmonic_helix_regression.py --only sim27` (`--name helix-27`) and `--only sim26` (`--name helix-26`). — Verified 2026-12-03: Verified 2026-12-03: helix-host exit=0 (save fixtures, pinned digests, codes unchanged); package manifest rewritten (77 files); helix-27 exit=0, helix-26 exit=0
 
 ## Phase 3: US1 — Come back to the same clockwork (P1) 🎯 MVP
 
@@ -165,12 +165,12 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0208-027 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
-  vc-host -- swift test --package-path Packages/VisualCore`.
+- [X] T-R03G0208-027 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
+  vc-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-03: Verified 2026-12-03: ci-local exit=0 (ExperiencesRound03), vc-host exit=0 (VisualCore)
 - [ ] T-R03G0208-028 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).
-- [ ] T-R03G0208-029 Docs: README R03-G02 row, VisualCore README (shared persistence pieces),
-  `docs/automatedtesting.md` (shared audit, checked restore, reconciliation); render, then `--name docs`.
+- [X] T-R03G0208-029 Docs: README R03-G02 row, VisualCore README (shared persistence pieces),
+  `docs/automatedtesting.md` (shared audit, checked restore, reconciliation); render, then `--name docs`. — Verified 2026-12-03: Verified 2026-12-03: README R03-G02 row, VisualCore README (Simulation, Persistence, Experience, TestSupport rows), docs/automatedtesting.md (shared persistence lesson); render_autocreator ran (no change); docs exit=0
 - [ ] T-R03G0208-030 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0208-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.
