@@ -73,9 +73,9 @@
 
   Expected: `--name bridge-27` and `--name bridge-26` (VisualCoreRendering, `VisualCoreUITests/SceneInputBridgeTests`)
   exit 0.
-- [ ] T-R03G0206-006 (lead) `Scene/ClockSceneFraming.swift`: `orbitLimits(_:)` and `camera(_:orbit:)` forwarding to
+- [X] T-R03G0206-006 (lead) `Scene/ClockSceneFraming.swift`: `orbitLimits(_:)` and `camera(_:orbit:)` forwarding to
   `SphereFraming` with the bounds sphere; `camera(_:)` stays byte-equal. Expected: RippleClockworkSceneTests and the
-  R03-G02-05 look digest `9322dbc8…c65e` unchanged (`--name host-framing`).
+  R03-G02-05 look digest `9322dbc8…c65e` unchanged (`--name host-framing`). — Verified 2026-12-03: host-framing-r3 exit 0 (37 tests; PROBE look-digest 9322dbc8… unchanged; authored camera forwarded to SphereFraming)
 - [X] T-R03G0206-007 (lead) `Scene/ClockShading.swift` and `Scene/RippleClockworkLook.swift`: `highlight:` (default 0)
   per research D7 and `ClockLook.highlightLuminanceCap` = 0.40. Expected: RippleClockworkLookTests unchanged with the
   same digest; a new test asserts the ring class at highlight 0.5 is brighter, hue within 15°, luminance ≤ 0.40. — Verified 2026-12-03: host-framing-r2 exit 0 (19 tests; look digest unchanged; ring highlight rise 0.131, mean hue 5.6° from the role, peak 0.40)

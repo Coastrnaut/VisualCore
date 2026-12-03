@@ -4,20 +4,25 @@
 // centre) seen by an orbit camera at yaw 0.6 and pitch 0.35 rad, 2.2 radii from the centre, with the default field of
 // view π/3. A sphere of radius r at 2.2 r subtends asin(1 / 2.2) ≈ 27° < 30°, so the whole scene is in view. The near
 // and far planes bracket the sphere: near 0.5 r (the nearest surface is 1.2 r away), far 4 r (the farthest 3.2 r).
+//
+// R03-G02-06 T-R03G0206-006 (lead) (research D6): the framing arithmetic lives in the shared `SphereFraming`
+// (VisualCoreScenes), which Harmonic Helix uses too; this file only measures the bounds and adds the bounded orbit
+// of the interaction (yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r; drawing camera near 0.25 r, far
+// distance + 2 r).
 import VisualCoreMath
 import VisualCoreScenes
 
 /// The fixed framing of a scene snapshot (see the file header). Pure and deterministic.
 public enum ClockSceneFraming {
-    /// The orbit yaw of the stills, radians: 0.6.
-    static let yaw: Double = 0.6
-    /// The orbit pitch of the stills, radians: 0.35.
-    static let pitch: Double = 0.35
-    /// The eye distance in bounding radii: 2.2.
-    static let distanceFactor: Double = 2.2
-    /// The smallest radius used for the camera, world units, so an empty or point-like scene still gets a valid
-    /// camera.
-    static let minimumRadius: Double = 0.01
+    /// The orbit yaw of the stills, radians: 0.6 (`SphereFraming.yaw`).
+    static let yaw: Double = SphereFraming.yaw
+    /// The orbit pitch of the stills, radians: 0.35 (`SphereFraming.pitch`).
+    static let pitch: Double = SphereFraming.pitch
+    /// The eye distance in bounding radii: 2.2 (`SphereFraming.distanceFactor`).
+    static let distanceFactor: Double = SphereFraming.distanceFactor
+    /// The smallest radius used for the camera, world units (`SphereFraming.minimumRadius`, 0.01), so an empty or
+    /// point-like scene still gets a valid camera.
+    static let minimumRadius: Double = SphereFraming.minimumRadius
 
     /// The bounding sphere of every part position: the centre of their axis-aligned box and the largest distance
     /// from it.
@@ -53,8 +58,24 @@ public enum ClockSceneFraming {
     /// Range: any snapshot. Cost: O(vertices) for the bounds. Deterministic.
     public static func camera(_ snapshot: ClockSceneSnapshot) -> OrbitCamera {
         let sphere: (centre: Vec3, radius: Double) = bounds(snapshot)
-        let radius: Double = max(sphere.radius, minimumRadius)
-        return OrbitCamera(target: sphere.centre, distance: distanceFactor * radius, yaw: yaw, pitch: pitch,
-                           fovY: Double.pi / 3, near: 0.5 * radius, far: 4 * radius)
+        return SphereFraming.authoredCamera(centre: sphere.centre, radius: sphere.radius)
+    }
+
+    /// The bounded orbit of the interaction (R03-G02-06 research D6): `SphereFraming.orbitLimits` over the bounds
+    /// sphere: target the bounds centre; the authored view of ``camera(_:)``; yaw 0.6 ± π, pitch −1.2 … 1.2, distance
+    /// 1.2 r … 4 r; field of view π/3.
+    ///
+    /// Range: any snapshot; the limits always validate. Cost: O(vertices) for the bounds. Deterministic.
+    public static func orbitLimits(_ snapshot: ClockSceneSnapshot) -> OrbitLimits {
+        let sphere: (centre: Vec3, radius: Double) = bounds(snapshot)
+        return SphereFraming.orbitLimits(centre: sphere.centre, radius: sphere.radius)
+    }
+
+    /// The drawing camera of an orbit over `snapshot`: `SphereFraming.camera(orbit:radius:)` with the bounds radius
+    /// (near 0.25 r, far distance + 2 r, so nothing is clipped at any allowed distance).
+    ///
+    /// Range: any snapshot and an orbit from ``orbitLimits(_:)``. Cost: O(vertices) for the bounds. Deterministic.
+    public static func camera(_ snapshot: ClockSceneSnapshot, orbit: BoundedOrbit) -> OrbitCamera {
+        SphereFraming.camera(orbit: orbit, radius: bounds(snapshot).radius)
     }
 }

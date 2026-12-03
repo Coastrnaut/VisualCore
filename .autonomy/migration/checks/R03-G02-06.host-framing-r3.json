@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockworkSceneTests|RippleClockworkLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockworkSceneTests|RippleClockworkLookTests'",
+  "elapsed_seconds": 87.584,
+  "exit_code": 0,
+  "finished": "2026-12-03T16:06:33+00:00",
+  "gate": "R03-G02-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-06.host-framing-r3.log",
+  "log_sha256": "8fd8b60e344cd694a49ef12bf79057eb3f81aa36ecfbe80a3552f10def4a9ea9",
+  "name": "host-framing-r3",
+  "started": "2026-12-03T16:05:05+00:00",
+  "timed_out": false
+}
