@@ -143,7 +143,7 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0104-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
+- [X] T-R03G0104-017 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (scene 17 tests, core 77 tests)
 - [ ] T-R03G0104-018 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
   `--name reference-2`.
 - [ ] T-R03G0104-019 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (GL stills with a CPU coverage
