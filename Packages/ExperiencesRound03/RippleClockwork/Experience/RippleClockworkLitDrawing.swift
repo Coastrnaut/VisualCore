@@ -29,6 +29,12 @@
 // the fallback and tries the lit path again. The sheet fails alone: a sheet the caller could not build (nil, with the
 // reason passed in) or a sheet renderer build that throws leaves the sheet out with `sheetReason` set, and every part
 // still draws lit. Drawing never mutates a Core value.
+//
+// The selection highlight — feature R03-G02-06 T-R03G0206-022 (agent E) (spec clarification 3; research D7;
+// contracts/interaction.md): `setHighlight(gear:gain:)` stores the selected gear and its gain; every part draw writes
+// `u_highlight` (the gain on that gear's ring part, 0 on every other part, since all rings share one program). A
+// uniform only: no renderer or program is rebuilt, and with no highlight every draw writes 0, which leaves the
+// R03-G02-05 picture bit-identical. The unlit fallback draws no highlight.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -82,6 +88,13 @@ public final class RippleClockworkLitDrawing: RenderScene {
 
     /// Whether a sheet renderer is currently built.
     public var gpuSheet: Bool { sheetRenderer != nil }
+
+    /// The highlighted gear index (internal; tests): the gear part with this index draws the highlight; nil for none.
+    /// Set by `setHighlight(gear:gain:)`.
+    private(set) var highlightedGear: Int?
+
+    /// The highlight gain of the highlighted gear's ring (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    private(set) var highlightGain: Double = 0
 
     /// Test seam (internal): when true, `setup` starts the unlit fallback as if a program had failed.
     var failSetupForTesting: Bool = false
@@ -149,6 +162,29 @@ public final class RippleClockworkLitDrawing: RenderScene {
     /// D2). Cost: O(1).
     public func setLook(_ look: ClockLook) {
         self.look = look
+    }
+
+    /// Highlights the ring of gear `gear` (nil: none) with gain `gain` from the next frame on (research D7:
+    /// `RippleClockworkInputSettings.highlightGain` on the selected gear). A uniform only: nothing is rebuilt and no
+    /// GL call is made here; the unlit fallback draws no highlight.
+    ///
+    /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `gear` nil, highlights nothing (the
+    /// R03-G02-05 picture). An index that no gear part carries highlights nothing. Cost: O(1). Deterministic.
+    public func setHighlight(gear: Int?, gain: Double) {
+        guard let gear, gain.isFinite, gain > 0 else {
+            highlightedGear = nil
+            highlightGain = 0
+            return
+        }
+        highlightedGear = gear
+        highlightGain = min(gain, 1)
+    }
+
+    /// The `u_highlight` value of a part draw: `highlightGain` for the gear part whose index is `highlightedGear`, 0
+    /// for every other part. Cost: O(1). Deterministic.
+    func highlight(kind: ClockPartKind, index: Int) -> Double {
+        guard kind == .gear, let highlightedGear, highlightedGear == index else { return 0 }
+        return highlightGain
     }
 
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
@@ -407,23 +443,26 @@ public final class RippleClockworkLitDrawing: RenderScene {
         let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
         let look: ClockLook = self.look
 
-        func draw(_ renderer: ShaderMeshRenderer, partClass: ClockPartClass, role: SIMD3<Double>) throws {
+        func draw(_ renderer: ShaderMeshRenderer, partClass: ClockPartClass, role: SIMD3<Double>,
+                  highlight: Double) throws {
             try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
                 p.set(RippleClockworkShaders.mvpUniform, matrix4: mvp)
                 p.set(RippleClockworkShaders.eyeUniform, eyeFloats)
                 RippleClockworkShaders.setRole(p, role: role)
                 RippleClockworkShaders.setLookUniforms(p, look: look, partClass: partClass)
+                RippleClockworkShaders.setHighlight(p, gain: highlight)
             }
         }
 
         for partClass in RippleClockworkShaders.classOrder {
             if partClass == .sheet {
-                if let sheetRenderer { try draw(sheetRenderer, partClass: .sheet, role: .zero) }
+                if let sheetRenderer { try draw(sheetRenderer, partClass: .sheet, role: .zero, highlight: 0) }
                 continue
             }
             for part in snapshot.parts where RippleClockworkShaders.partClass(part.kind) == partClass {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
-                try draw(renderer, partClass: partClass, role: part.role.linear)
+                try draw(renderer, partClass: partClass, role: part.role.linear,
+                         highlight: self.highlight(kind: part.kind, index: part.index))
             }
         }
         vcglDisable(GLenum(GL_DEPTH_TEST))

@@ -206,10 +206,21 @@ public enum RippleClockworkSceneCompiler {
     static func ringShape(index: Int, gear: ClockGear, reach: Double,
                           detail: ClockDetail) throws(RippleClockworkSceneError) -> Mesh {
         let name: String = "\(ClockPartKind.gear.rawValue) \(index)"
+        let radius: Double = ringTubeRadius(gear, reach: reach)
+        let path: [Vec3] = ringPath(gear, segments: detail.ringSegments)
+        return try built(name) { () throws(MeshError) -> Mesh in
+            try Mesh.tube(path: path, radius: radius, sides: detail.ringSides, caps: false, closed: true)
+        }
+    }
+
+    /// The centre line of gear `gear`'s ring at the origin: (A cos θ, A sin θ, V sin θ) ÷ 1,024 at
+    /// θ = 2πk / `segments` (shared by the ring mesh and its pick tube, R03-G02-06 T-008).
+    ///
+    /// Range: any gear; no points for `segments` ≤ 0. Cost: O(segments). Deterministic.
+    static func ringPath(_ gear: ClockGear, segments: Int) -> [Vec3] {
         let amplitude: Double = Double(gear.radius) / gridPerWorld
         let lift: Double = Double(gear.lift) / gridPerWorld
-        let radius: Double = min(ringReachFraction * reach, ringRadiusFraction * amplitude)
-        let count: Int = detail.ringSegments
+        let count: Int = max(segments, 0)
         var path: [Vec3] = []
         path.reserveCapacity(count)
         for k in 0..<count {
@@ -217,9 +228,12 @@ public enum RippleClockworkSceneCompiler {
             let s: Double = sin(angle)
             path.append(Vec3(amplitude * cos(angle), amplitude * s, lift * s))
         }
-        return try built(name) { () throws(MeshError) -> Mesh in
-            try Mesh.tube(path: path, radius: radius, sides: detail.ringSides, caps: false, closed: true)
-        }
+        return path
+    }
+
+    /// The tube radius of gear `gear`'s ring: min(0.004 R, 0.1 · A ÷ 1,024). Cost: O(1). Deterministic.
+    static func ringTubeRadius(_ gear: ClockGear, reach: Double) -> Double {
+        min(ringReachFraction * reach, ringRadiusFraction * (Double(gear.radius) / gridPerWorld))
     }
 
     /// The sphere of the particle at the origin: radius 0.025 R. Cost: O(sphere segments²). Deterministic.

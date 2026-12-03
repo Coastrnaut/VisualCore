@@ -141,3 +141,13 @@ the R03-G02-05 ring thin film plus ripple-sheet spectrum, with the selected ring
    (`PROBE ring-highlight`, host run host-framing). The spec now says "within 15° of its role hue" (FR-006's wording).
 2. **Shadowed name.** `ClockShading.linearColor` already had a local `highlight` (the specular term); the new
    parameter is bound as `highlight selection`, so callers still write `highlight:`.
+3. **Hue in the presented still (SC-007).** Through the glow and the ripple-sheet blend the unselected ring 0 lies
+   42.0° (rc-001), 50.6° (rc-042) and 42.2° (rc-081) from the gear role hue; with the highlight it lies 17.3°, 18.8°
+   and 17.0°, and its encoded luminance rises by 0.139, 0.139 and 0.134 (`PROBE input-highlight`, simulator run
+   interaction-27c). The 15° role bound therefore stays with the shading twin (amendment 1), and the still asserts
+   that the highlight moves the ring's hue towards the role hue; the spec's SC-007 says so.
+4. **Shared helpers lifted during implement (owner ruling 2026-12-03).** Besides the contract's kit, VisualCoreScenes
+   gained `SceneElement.grown(minimum:viewport:)`, `GestureDeclaration.sceneDefaults`, `CameraGestureMap.standard`,
+   `CameraGestureMap.kind(ofDeclaration:)` and `PickShape.curve(_:closed:radius:)`; VisualCoreUI gained
+   `SceneTextSize` (it now depends on VisualCoreExperience for `HUDScale`). Ripple's picking reads the compiler's
+   `ringPath(_:segments:)` and `ringTubeRadius(_:reach:)`, which the ring mesh also uses (bit-equal).

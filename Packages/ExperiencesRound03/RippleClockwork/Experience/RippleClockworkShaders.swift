@@ -25,6 +25,14 @@
 // Numeric guards (plan §Numeric stability): a vector is normalised only when its squared length is above 1e-20, else
 // it is the zero vector and every term using it is 0 (the shared functions guard the same way); the luminance cap
 // divides by max(Y, 1e-5) inside `vc_capLuminance`; the colour is clamped to 0 … 1 before the encoding.
+//
+// The selection highlight — feature R03-G02-06 T-R03G0206-022 (agent E) (spec clarification 3; research D7;
+// contracts/interaction.md): `shadingFunction` declares `uniform float u_highlight;` (0.0 until written, as every
+// uniform after a link). For the ring class only, when u_highlight > 0.0 the ring adds `u_highlight · role` after the
+// film and is capped at `ClockLook.highlightLuminanceCap` (0.40) instead of 0.25, as the twin
+// `ClockShading.shade(…, highlight:)`. The term sits in a branch, so at u_highlight 0.0 (and for a negative or NaN
+// value, which the twin counts as 0) the ring runs the R03-G02-05 expression unchanged and every existing output stays
+// bit-identical. The other classes never read it, so their programs drop the uniform.
 #if os(iOS)
 import RippleClockworkScene
 import VisualCoreRendering
@@ -64,6 +72,9 @@ enum RippleClockworkShaders {
     static let filmThicknessUniform: String = "u_filmNm"
     /// `float` film index, `ClockLook.filmIndex`.
     static let filmIndexUniform: String = "u_filmIndex"
+    /// `float` selection highlight gain of the part draw (R03-G02-06): `RippleClockworkInputSettings.highlightGain`
+    /// on the selected gear's ring, 0 on every other part; read by the ring program only.
+    static let highlightUniform: String = "u_highlight"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -76,6 +87,9 @@ enum RippleClockworkShaders {
     /// The luminance cap of rings, volumes and the ripple sheet: the scene's `ClockLook.partLuminanceCap` (one owner,
     /// T-R03G0205-033).
     static var luminanceCap: Double { ClockLook.partLuminanceCap }
+
+    /// The luminance cap of a highlighted ring: the scene's `ClockLook.highlightLuminanceCap` (one owner, R03-G02-06).
+    static var highlightLuminanceCap: Double { ClockLook.highlightLuminanceCap }
 
     /// The linear colour of the ripple sheet's trough (s = −1): the twin's `ClockShading.sheetLow`.
     static var sheetDeep: SIMD3<Double> { ClockShading.sheetLow }
@@ -124,9 +138,11 @@ enum RippleClockworkShaders {
     /// `vec3 rc_encodeColor(vec3 c)` and `vec3 rc_shade(int cls, vec3 role, vec3 n, vec3 v, float s)`: the sRGB-encoded
     /// colour 0 … 1 of class `cls` (0 path, 1 particle, 2 node, 3 ring, 4 matte, 5 sheet) for linear role colour
     /// `role`, normal `n`, direction to the viewer `v` and normalised sheet height `s` (−1 … 1; read by the sheet
-    /// only), term by term as `ClockShading.shade` (see the file header). Needs `header` before it.
+    /// only), term by term as `ClockShading.shade` (see the file header). Needs `header` before it. The ring class also
+    /// reads `u_highlight` (R03-G02-06; 0.0 until written, which keeps the R03-G02-05 output bit-identical).
     static var shadingFunction: String {
         """
+        uniform float u_highlight;
         uniform vec3 u_key;
         uniform float u_keyI;
         uniform vec3 u_sky;
@@ -172,7 +188,12 @@ enum RippleClockworkShaders {
                 if (u_film > 0.5) {
                     c = c + 0.5 * vc_thinFilm(max(dot(nh, vh), 0.0), u_filmNm, u_filmIndex);
                 }
-                c = vc_capLuminance(c, \(glslFloat(luminanceCap)));
+                if (u_highlight > 0.0) {
+                    c = c + u_highlight * role;
+                    c = vc_capLuminance(c, \(glslFloat(highlightLuminanceCap)));
+                } else {
+                    c = vc_capLuminance(c, \(glslFloat(luminanceCap)));
+                }
             } else {
                 c = vc_capLuminance(c, \(glslFloat(luminanceCap)));
             }
@@ -312,6 +333,15 @@ enum RippleClockworkShaders {
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
         if program.uniforms[roleUniform] != nil { program.set(roleUniform, SIMD3<Float>(role)) }
+    }
+
+    /// Writes `u_highlight` (when active: the ring program; the other programs drop it) as `gain` (R03-G02-06).
+    /// Every ring renderer shares one program, so the drawing calls this on every part draw, with 0 for every part
+    /// but the selected gear's ring; a non-finite or negative gain is written as 0. Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, gain: Double) {
+        let value: Double = gain.isFinite ? max(gain, 0) : 0
+        if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(value)) }
     }
 }
 #endif

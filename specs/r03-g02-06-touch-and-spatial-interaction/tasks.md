@@ -160,14 +160,14 @@
   applied action lists feed the R03-G02-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
   fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
-- [ ] T-R03G0206-021 [P] [US4] (agent E) `Experience/RippleClockworkInputView.swift` over the shared bridge:
+- [X] T-R03G0206-021 [P] [US4] (agent E) `Experience/RippleClockworkInputView.swift` over the shared bridge:
   `ScenePointerIDs` for touches, `SceneKeyCommands` from the `ClockKeyCommand` table, accessibility elements from
   `SceneAccessibility.elements(for:in:showsResetView:handler:)` with `grownFrame` to the HUD target, reset view while
-  `orbit.isMoved`; internal test entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`.
-- [ ] T-R03G0206-022 [P] [US1] (agent E) Highlight: `u_highlight` in `RippleClockworkShaders` (ring class adds
+  `orbit.isMoved`; internal test entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`. — Verified 2026-12-03: interaction-27c and interaction-26 exit 0 (PROBE input-view keys=13 elements=3 hidden=3 twist=54.0 turned=2 reset=true); text size and frame growth from SceneTextSize and SceneElement.grown; key titles nonisolated
+- [X] T-R03G0206-022 [P] [US1] (agent E) Highlight: `u_highlight` in `RippleClockworkShaders` (ring class adds
   `u_highlight * role`, cap 0.40 when > 0; default 0.0) and `RippleClockworkLitDrawing.setHighlight(gear:gain:)`,
-  uniform only, no rebuild; skipped in the unlit fallback.
-- [ ] T-R03G0206-023 [US4] (agent F) `ExperienceTests/RippleClockworkInputTests.swift`:
+  uniform only, no rebuild; skipped in the unlit fallback. — Verified 2026-12-03: interaction-27c/26 exit 0: PROBE input-highlight-parity max=0 over 64×64, fallback equal=true; experience-27 exit 0 (21 tests, R03-G02-05 lit and still tests unchanged)
+- [X] T-R03G0206-023 [US4] (agent F) `ExperienceTests/RippleClockworkInputTests.swift`:
   - input view: 13 key commands with the table's inputs and modifiers; one element per controllable gear plus reset
     view after a camera drag; frames from the shared projection; synthetic pointer events and element activation
     give the pure controller's outputs; print `PROBE input-view`;
@@ -176,7 +176,7 @@
     luminance exceeds the unhighlighted still by ≥ 0.05, hue within 15°) and a preview still (gear 0's dial at
     pending +2), each printed `PROBE input-still <id>-<kind> sha256=<hex>`, written under `VC_WRITE_STILLS`.
 
-  Expected: `--name interaction-27` and `--name interaction-26` exit 0.
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-03: interaction-27c and interaction-26 exit 0 (4 tests each; still hashes equal on both runtimes); interaction-27 failed to compile (title actor), 27b failed the hue-shift reading, amended to SC-007 per research implement amendment 3
 
 ## Phase 9: Harmonic Helix adopts the kit
 

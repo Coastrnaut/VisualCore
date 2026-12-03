@@ -1,0 +1,326 @@
+// RippleClockworkInputMap — feature R03-G02-06 T-R03G0206-012, T-R03G0206-017, T-R03G0206-019 (agent C)
+// (FR-R03G0206-004, 007 … 011; SC-R03G0206-004, 005; research D5, D8, D9; data-model.md §ClockKeyCommand,
+// §Accessibility element of gear g, §ClockFeedback; contract
+// specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md). The non-touch paths of the controller:
+//   - `ClockKeyCommand`, the closed set of keyboard and accessibility commands, and its key table as plain data
+//     (`SceneKeyBinding` rows of an input string and modifier flags; the iOS input view maps them to `UIKeyCommand`s);
+//   - the command handling: Tab / Shift-Tab choose the next or previous controllable gear, → / ← move the pending
+//     turn of the selected gear's dial by ±1 (clamped to ±(steps − 1)), Return applies it as one `.turn`, Escape
+//     clears it, ↑ / ↓ send Faster and Slower as one `.shift(selector:by: ±1)` of the selected gear's selector (the
+//     pending turn is kept), ⌘Z, ⇧⌘Z, ⌘R and Space send undo, redo, restart and commit (each clears the pending turn
+//     first), 0 resets the view; choosing another gear discards the pending turn without spending a move;
+//   - `controls(state:)`: one adjustable `ObjectControl` per controllable gear (id = gear index = the ring's pickable
+//     id) with the named actions Faster and Slower (selector gears), Undo, Redo, Restart and Check, and
+//     `accessibilityCommand(_:gear:)`: increment and decrement adjust the pending turn on dial gears and shift the
+//     ratio on selector-only gears;
+//   - `rejected(_:action:state:)` and the fixed announcement table of research D9 (`staleTick`: cue `none`, no
+//     announcement), built on the shared `SceneAnnouncements` texts.
+// Pure and deterministic: no clock, no randomness, no UIKit.
+import RippleClockworkCore
+import VisualCoreMath
+import VisualCoreScenes
+
+/// The keyboard and accessibility commands of Ripple Clockwork (research D8). The raw value is the case name.
+///
+/// Range: thirteen cases. Cost: O(1). Deterministic.
+public enum ClockKeyCommand: String, Sendable, CaseIterable {
+    /// Select the next controllable gear (Tab), wrapping; from no selection, the first.
+    case nextGear
+    /// Select the previous controllable gear (Shift-Tab), wrapping; from no selection, the last.
+    case previousGear
+    /// Pending turn of the selected gear's dial + 1 (→, accessibility increment on a dial gear).
+    case pendingUp
+    /// Pending turn of the selected gear's dial − 1 (←, accessibility decrement on a dial gear).
+    case pendingDown
+    /// Apply the pending turn as one `.turn` (Return, accessibility activate).
+    case apply
+    /// Clear the pending turn (Escape).
+    case clearPending
+    /// Shift the selected gear's ratio selector by +1 (↑, the "Faster" action).
+    case faster
+    /// Shift the selected gear's ratio selector by −1 (↓, the "Slower" action).
+    case slower
+    /// Send `.undo` (⌘Z, the "Undo" action).
+    case undo
+    /// Send `.redo` (⇧⌘Z, the "Redo" action).
+    case redo
+    /// Send `.restart` (⌘R, the "Restart" action).
+    case restart
+    /// Send `.commit` (Space, the "Check" action).
+    case check
+    /// Reset the camera to the authored view (0, the shared "Reset view" action).
+    case resetView
+
+    /// The key table, one row per command in `allCases` order: Tab, ⇧Tab, →, ←, Return, Escape, ↑, ↓, ⌘Z, ⇧⌘Z, ⌘R,
+    /// Space, 0 (data-model.md §ClockKeyCommand).
+    ///
+    /// Range: 13 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
+    public static let table: [SceneKeyBinding<ClockKeyCommand>] = [
+        SceneKeyBinding(input: "\t", modifiers: [], command: .nextGear),
+        SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousGear),
+        SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .pendingUp),
+        SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .pendingDown),
+        SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
+        SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
+        SceneKeyBinding(input: SceneKeyInput.upArrow, modifiers: [], command: .faster),
+        SceneKeyBinding(input: SceneKeyInput.downArrow, modifiers: [], command: .slower),
+        SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
+        SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
+        SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
+        SceneKeyBinding(input: " ", modifiers: [], command: .check),
+        SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
+    ]
+
+    /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
+    /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
+    ///
+    /// Range: any input. Cost: O(table rows) = O(13). Deterministic.
+    public static func command(input: String, modifiers: SceneKeyModifiers) -> ClockKeyCommand? {
+        SceneKeyBinding<ClockKeyCommand>.command(in: table, input: input, modifiers: modifiers)
+    }
+
+    /// The command of a control's named action ("Faster", "Slower", "Undo", "Redo", "Restart", "Check"), or nil for
+    /// any other name.
+    ///
+    /// Range: any name. Cost: O(1). Deterministic.
+    public static func command(action name: String) -> ClockKeyCommand? {
+        switch name {
+        case RippleClockworkInteraction.fasterAction: .faster
+        case RippleClockworkInteraction.slowerAction: .slower
+        case RippleClockworkInteraction.undoAction: .undo
+        case RippleClockworkInteraction.redoAction: .redo
+        case RippleClockworkInteraction.restartAction: .restart
+        case RippleClockworkInteraction.checkAction: .check
+        default: nil
+        }
+    }
+}
+
+extension RippleClockworkInteraction {
+    /// The named action of a selector gear's control that shifts its ratio up: "Faster".
+    public static let fasterAction: String = "Faster"
+    /// The named action of a selector gear's control that shifts its ratio down: "Slower".
+    public static let slowerAction: String = "Slower"
+    /// The named action of a gear control that sends undo: "Undo".
+    public static let undoAction: String = "Undo"
+    /// The named action of a gear control that sends redo: "Redo".
+    public static let redoAction: String = "Redo"
+    /// The named action of a gear control that sends restart: "Restart".
+    public static let restartAction: String = "Restart"
+    /// The named action of a gear control that sends commit: "Check".
+    public static let checkAction: String = "Check"
+    /// The refusal text of a Faster press at the last allowed ratio: "No faster ratio".
+    public static let noFasterRatio: String = "No faster ratio"
+    /// The refusal text of a Slower press at the first allowed ratio: "No slower ratio".
+    public static let noSlowerRatio: String = "No slower ratio"
+    /// The minus sign of a negative pending turn in a spoken value: U+2212.
+    static let minusSign: String = "\u{2212}"
+
+    // MARK: - Commands
+
+    /// Applies one keyboard or accessibility command with the play state and the caller's tick for any action.
+    ///
+    /// Gear commands need a state of this level (another state changes nothing). While the level is solved or
+    /// failed, → and ← announce the level-ended text instead of starting a pending turn; Faster and Slower still send
+    /// their shift (the rules refuse it as `levelEnded`), and undo, redo and restart still pass. → and ← without a
+    /// selected dial gear, and ↑ and ↓ without a selected selector gear, do nothing. Return with no pending turn sends
+    /// nothing.
+    ///
+    /// Range: any command; `tick` ≥ 0 is expected. Cost: O(gears). Deterministic.
+    public mutating func handle(_ command: ClockKeyCommand, state: RippleClockworkState,
+                                tick: Int) -> ClockInteractionOutput {
+        lastStatus = state.status
+        switch command {
+        case .nextGear, .previousGear:
+            let order: [Int] = controllableGears
+            guard consistent(state), let first = order.first, let last = order.last else { return output() }
+            let next: Int
+            if let selection, let at = order.firstIndex(of: selection) {
+                next = command == .nextGear ? order[(at + 1) % order.count]
+                                            : order[(at + order.count - 1) % order.count]
+            } else {
+                next = command == .nextGear ? first : last
+            }
+            choose(next)
+            return output()
+        case .pendingUp, .pendingDown:
+            guard consistent(state), let gear = selection, let target = dial(ofGear: gear) else { return output() }
+            if Self.hasEnded(state.status) {
+                return output(feedback: [.announce(Self.levelEndedText(state.status))])
+            }
+            let current: Int = pending?.dial == target ? (pending?.steps ?? 0) : 0
+            let limit: Int = level.dials[target].steps - 1
+            let steps: Int = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+            pending = steps == 0 ? nil : ClockPendingTurn(dial: target, steps: steps)
+            return output()
+        case .apply:
+            guard let turn = pending else { return output() }
+            pending = nil
+            return output(actions: [.turn(dial: turn.dial, by: turn.steps, tick: tick)])
+        case .clearPending:
+            pending = nil
+            return output()
+        case .faster, .slower:
+            // Research D5: a shift is sent at once; a pending turn on the same gear is kept.
+            guard consistent(state), let gear = selection, let shifted = selector(ofGear: gear) else {
+                return output()
+            }
+            return output(actions: [.shift(selector: shifted, by: command == .faster ? 1 : -1, tick: tick)])
+        case .undo:
+            pending = nil
+            return output(actions: [.undo(tick: tick)])
+        case .redo:
+            pending = nil
+            return output(actions: [.redo(tick: tick)])
+        case .restart:
+            pending = nil
+            return output(actions: [.restart(tick: tick)])
+        case .check:
+            pending = nil
+            return output(actions: [.commit(tick: tick)])
+        case .resetView:
+            let moved: Bool = orbit.isMoved
+            orbit.reset()
+            return output(cameraChanged: moved)
+        }
+    }
+
+    // MARK: - Accessibility
+
+    /// The command an accessibility action on the element of gear `gear` sends (data-model.md §Accessibility element
+    /// of gear g): increment → `pendingUp` on a dial gear, `faster` on a selector-only gear; decrement → `pendingDown`
+    /// or `slower`; activate → `apply`; a named action → ``ClockKeyCommand/command(action:)``; the container's reset
+    /// view → `resetView`. Nil for increment, decrement or activate on a gear without controls, or an unknown name.
+    /// The caller selects the gear first (``select(gear:state:)``) when it is not the selection, then sends the command
+    /// through ``handle(_:state:tick:)``.
+    ///
+    /// Range: any action and gear. Cost: O(1). Deterministic.
+    public func accessibilityCommand(_ action: ControlAction, gear: Int) -> ClockKeyCommand? {
+        switch action {
+        case .resetView:
+            return .resetView
+        case .named(let name):
+            return ClockKeyCommand.command(action: name)
+        case .activate:
+            return isControllable(gear) ? .apply : nil
+        case .increment:
+            if dial(ofGear: gear) != nil { return .pendingUp }
+            return selector(ofGear: gear) != nil ? .faster : nil
+        case .decrement:
+            if dial(ofGear: gear) != nil { return .pendingDown }
+            return selector(ofGear: gear) != nil ? .slower : nil
+        }
+    }
+
+    /// One adjustable control per controllable gear (ids = gear index = the ring's pickable id, in gear order) for
+    /// VoiceOver and Switch Control.
+    ///
+    /// Label "Gear <n>, phase dial", "Gear <n>, ratio selector" or "Gear <n>, phase dial and ratio selector"
+    /// (n = gear index + 1; every ring shares the one gear colour role, so no colour is named). Value, the parts that
+    /// apply joined with ", ": "phase step <s> of <N>" (s = the dial's step + 1, N its steps), "ratio <q>"
+    /// (q = allowed[index]), and "pending +k" or "pending −k" (U+2212) while a turn is pending on the gear's dial.
+    /// Actions "Faster", "Slower" (selector gears), then "Undo", "Redo", "Restart", "Check". A state of another level
+    /// gives the values of the level's start settings.
+    ///
+    /// Range: 1 … 8 controls (every level has a control). Cost: O(gears). Deterministic.
+    public func controls(state: RippleClockworkState) -> SceneControls {
+        let settings: ClockSettings = consistent(state) ? state.settings : level.startSettings
+        let shared: [String] = [Self.undoAction, Self.redoAction, Self.restartAction, Self.checkAction]
+        var list: [ObjectControl] = []
+        for gear in controllableGears {
+            let dialIndex: Int? = dial(ofGear: gear)
+            let selectorIndex: Int? = selector(ofGear: gear)
+            var parts: [String] = []
+            var actions: [String] = shared
+            if let dialIndex {
+                parts.append("phase step \(settings.dialSteps[dialIndex] + 1) of \(level.dials[dialIndex].steps)")
+            }
+            if let selectorIndex {
+                let allowed: [Int] = level.ratios[selectorIndex].allowed
+                let index: Int = settings.ratioIndices[selectorIndex]
+                if index >= 0, index < allowed.count { parts.append("ratio \(allowed[index])") }
+                actions = [Self.fasterAction, Self.slowerAction] + shared
+            }
+            if let dialIndex, let turn = pending, turn.dial == dialIndex {
+                parts.append(turn.steps > 0 ? "pending +\(turn.steps)" : "pending \(Self.minusSign)\(-turn.steps)")
+            }
+            let controlsName: String
+            switch (dialIndex != nil, selectorIndex != nil) {
+            case (true, true): controlsName = "phase dial and ratio selector"
+            case (true, false): controlsName = "phase dial"
+            default: controlsName = "ratio selector"
+            }
+            if let control = try? ObjectControl(id: gear, label: "Gear \(gear + 1), \(controlsName)",
+                                                value: parts.joined(separator: ", "), kind: .adjustable,
+                                                actions: actions) {
+                list.append(control)
+            }
+        }
+        return (try? SceneControls(list)) ?? Self.noControls
+    }
+
+    /// An empty control set; the force-try cannot trap (no control, no duplicate).
+    static let noControls: SceneControls = try! SceneControls([])
+
+    // MARK: - Refusals
+
+    /// The feedback for an action the rules refused (research D9): the refusal's cue with the gear of the action's
+    /// dial or selector (nil for undo, redo, restart, commit and an unknown control), then the announcement when the
+    /// reason has one. `staleTick` is a caller timing fault: cue `none` and no announcement. `levelEnded` uses the
+    /// failed text when `state` (the state the action was refused on; when nil, the last state this controller saw)
+    /// has failed, else the solved text. `ratioOutOfRange` says "No faster ratio" for a shift by a positive amount and
+    /// "No slower ratio" otherwise. Nothing is retried and nothing changes: the selection and pending turn stay.
+    ///
+    /// Range: any refusal and action. Cost: O(1). Deterministic.
+    public func rejected(_ rejection: ActionRejected, action: RippleClockworkAction,
+                         state: RippleClockworkState? = nil) -> ClockInteractionOutput {
+        let gear: Int?
+        switch action {
+        case .turn(let index, _, _), .set(let index, _, _):
+            gear = index >= 0 && index < level.dials.count ? level.dials[index].gear : nil
+        case .shift(let index, _, _):
+            gear = index >= 0 && index < level.ratios.count ? level.ratios[index].gear : nil
+        case .undo, .redo, .restart, .commit:
+            gear = nil
+        }
+        let cue: RejectCue = rejection.reason == .staleTick ? .none : rejection.cue
+        var feedback: [ClockFeedback] = [.cue(cue, gear: gear)]
+        if let text = Self.announcement(rejection.reason, action: action, status: state?.status ?? lastStatus) {
+            feedback.append(.announce(text))
+        }
+        return output(feedback: feedback)
+    }
+
+    /// The announcement of a refusal reason (research D9), or nil for `staleTick` (a caller timing fault, never a
+    /// player's move). `action` picks the faster or slower text of `ratioOutOfRange`; `status` the solved or failed
+    /// text of `levelEnded`.
+    ///
+    /// Range: every reason. Cost: O(1). Deterministic.
+    static func announcement(_ reason: RejectReason, action: RippleClockworkAction, status: ClockStatus) -> String? {
+        switch reason {
+        case .budgetExhausted: SceneAnnouncements.noMovesLeft
+        case .levelEnded: levelEndedText(status)
+        case .nothingToUndo: SceneAnnouncements.nothingToUndo
+        case .nothingToRedo: SceneAnnouncements.nothingToRedo
+        case .staleTick: nil
+        case .unknownControl, .stepOutOfRange, .invalidAmount: SceneAnnouncements.notPossible
+        case .ratioOutOfRange: ratioText(action)
+        }
+    }
+
+    /// The `ratioOutOfRange` text: "No faster ratio" for a shift by a positive amount, "No slower ratio" for a shift
+    /// by a negative one, the shared "not possible" text for any other action. Cost: O(1). Deterministic.
+    static func ratioText(_ action: RippleClockworkAction) -> String {
+        guard case .shift(_, let by, _) = action, by != 0 else { return SceneAnnouncements.notPossible }
+        return by > 0 ? noFasterRatio : noSlowerRatio
+    }
+
+    /// The level-ended text: the shared out-of-moves text for any failed status (no moves left, or an impossible
+    /// level), else the shared solved text.
+    ///
+    /// Range: any status. Cost: O(1). Deterministic.
+    static func levelEndedText(_ status: ClockStatus) -> String {
+        if case .failed = status { return SceneAnnouncements.outOfMoves }
+        return SceneAnnouncements.solved
+    }
+}
