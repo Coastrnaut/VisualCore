@@ -1008,7 +1008,8 @@ import HarmonicHelixCore
                 _ = try HelixInputSettings(stepTravel: item.values[0], touchRadius: item.values[1],
                                            highlightRim: item.values[2])
                 Issue.record("\(item.name) \(item.bad) was accepted")
-            } catch let error as HarmonicHelixInputError {
+            } catch {
+                // Typed throws: `error` is a HarmonicHelixInputError (an `as` pattern crashed the CI compiler).
                 #expect(error == .setting(name: item.name, value: item.bad), "\(item.name) \(item.bad)")
                 #expect(error.reasonCode == "r3-g01.input")
             }
