@@ -1,0 +1,165 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R03-G02-09",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:43:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.api-baseline.log",
+      "log_sha256": "fcf3f58cfb0066edff6db525d13fa8a14baed4d1da3b7a4f7c92d38c7508a88c",
+      "name": "api-baseline"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:43:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.api-documented.log",
+      "log_sha256": "f5485e35d2a1ae457fa93072c21e03b1f359bde347a03707c728948550240437",
+      "name": "api-documented"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T23:13:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.docs.log",
+      "log_sha256": "5dc0f1b01c6d61e69d385983a96a94f3ea4b343f66f891bb07992dc30519d4dc",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:34:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.helix-package.log",
+      "log_sha256": "4e311faf7561c515e83c7fe1c941fb7759ada79534445c8d6692796e93c75628",
+      "name": "helix-package"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T23:06:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.helix-regression.log",
+      "log_sha256": "9d4104a20c00333c9b8a509fa7aaa83e077c06c9ff4469f50cfad8525973757f",
+      "name": "helix-regression"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixSessionTests HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:35:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.helix-sim26.log",
+      "log_sha256": "bc1eb3e5e26131e7f080bb4cf4ec0dcdfc0c7474db4cb688af86d24f27592a68",
+      "name": "helix-sim26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixSessionTests HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:32:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.helix-sim27.log",
+      "log_sha256": "e39e9afb89f49bbd80373d7d0cd2eb2a19fb1ccdfd7f7106c7b9f413606144c4",
+      "name": "helix-sim27"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:24:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.host-build.log",
+      "log_sha256": "ff57eb68d6030e8d571c409d49c81f1a02edd164addf6c4116d7374995834081",
+      "name": "host-build"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockwork|HarmonicHelix'",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:42:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.host-regression.log",
+      "log_sha256": "7e3329c4939976e11c0ab1a2c5592a566b6d4589d8e79f818f003a84663ccd04",
+      "name": "host-regression"
+    },
+    {
+      "command": "env TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkMemoryTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:35:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.memory.log",
+      "log_sha256": "bcf27c40f75afc3a868cdacf58928b4e8d49e0ec9967b6273813f71173f95888",
+      "name": "memory"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-03T23:12:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.reference-1.log",
+      "log_sha256": "b1ca45c3f241ac29a47f3922a740984989e7d089608612c470e1f9111870cac1",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-03T23:13:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.reference-2.log",
+      "log_sha256": "d1323caafcc4501848db1fc586fff5ea6d5359e95d0a85389471bcbdaea1a73e",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/RenderMemoryCycleTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:35:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.rendering-cycle.log",
+      "log_sha256": "3e153b48a1a2f397753caa297b8d5d3200d8dab80da0369aba431e9036db5409",
+      "name": "rendering-cycle"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:57:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.ripple-regression.log",
+      "log_sha256": "8294545501065d8db266adc13844373b63eecbcffdfa21257b03392c493cb4ef",
+      "name": "ripple-regression"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T23:12:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.script-tests.log",
+      "log_sha256": "ff978f0c19546ef64ff7c9d54c786ce763845d955793dac0df48ba00dabb49e8",
+      "name": "script-tests"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:36:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.shared-host.log",
+      "log_sha256": "a56def2cfbd82c43f69f36a3bef3c42bd11e5d3e15f30e3cc83f5420cbf0862e",
+      "name": "shared-host"
+    },
+    {
+      "command": "env TEST_RUNNER_VC_WRITE_STILLS=/Users/coast/Documents/GIT/VisualCore/docs/apps/ripple-clockwork/stills-golden/ios26 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkSessionTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:34:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.sim26-golden.log",
+      "log_sha256": "fc6c5383db0270583355f912528bd1dcf2dd82eafd8d95e64cfb5aa81aef28b2",
+      "name": "sim26-golden"
+    },
+    {
+      "command": "env TEST_RUNNER_VC_WRITE_STILLS=/Users/coast/Documents/GIT/VisualCore/docs/apps/ripple-clockwork/stills-golden/ios27 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkSessionTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:34:05+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.sim27-golden.log",
+      "log_sha256": "c61b2ea1fea985a99c9eadb90e62797db908e1b03a912190e8bf5c2b188d9375",
+      "name": "sim27-golden"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden",
+      "exit_code": 0,
+      "finished": "2026-12-03T22:34:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G02-09.stills.log",
+      "log_sha256": "2c03b329afd0641255cbbb8f922cd692ad5af2a0f822e64ab74206f37a136e33",
+      "name": "stills"
+    }
+  ],
+  "revision": "e40cdc53836ff36a4fee45633c689083a293e16f",
+  "revision_number": 1,
+  "sealed": "2026-12-03T23:13:24+00:00"
+}
