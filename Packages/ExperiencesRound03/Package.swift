@@ -83,7 +83,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                // R03-G01-07: the clue shapes of the lit and fallback clue paths.
-                               .product(name: "VisualCoreParameters", package: visualCore)],
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               // R03-G01-10: the presenter and shell of the shared experience host.
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "HarmonicHelix/Experience"),
         .testTarget(name: "HarmonicHelixExperienceTests",
                     dependencies: ["HarmonicHelixExperience", "HarmonicHelixScene", "HarmonicHelixCore",
@@ -96,7 +99,9 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                     path: "HarmonicHelix/ExperienceTests",
                     resources: [.copy("Fixtures")]),
     ]

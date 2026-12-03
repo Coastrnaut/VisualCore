@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
+  "elapsed_seconds": 7.947,
+  "exit_code": 0,
+  "finished": "2026-12-03T10:53:18+00:00",
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-10.sim27-presenter.log",
+  "log_sha256": "5670a2f58691dc26f0bb078000c91a4cf1c6ea3c33099fe19e6ad937317932e0",
+  "name": "sim27-presenter",
+  "started": "2026-12-03T10:53:10+00:00",
+  "timed_out": false
+}

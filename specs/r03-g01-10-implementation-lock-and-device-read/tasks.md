@@ -66,25 +66,25 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Harmonic Helix to a
 rendered first frame and solves hh-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0110-006 [P] [US1] Agent D drafts `ExperienceTests/HarmonicHelixPresenterTests.swift` (simulator):
+- [X] T-R03G0110-006 [P] [US1] Agent D drafts `ExperienceTests/HarmonicHelixPresenterTests.swift` (simulator):
   prepare seed 0, activate, draw one frame non-blank with probes `level` "hh-001" and `solved` "false"; panel controls
   turn a dial (digest changes as the core's); summary names level 1 and the dials; tier 0 … 3 keeps the digest;
-  teardown leaves zero live GL objects; 12 open/close cycles grow memory under 2 MiB (SC-R03G0110-003).
-- [ ] T-R03G0110-007 [P] [US1] Agent D drafts `ExperienceTests/HarmonicHelixFaultTests.swift`: one test per GL-side
+  teardown leaves zero live GL objects; 12 open/close cycles grow memory under 2 MiB (SC-R03G0110-003). — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
+- [X] T-R03G0110-007 [P] [US1] Agent D drafts `ExperienceTests/HarmonicHelixFaultTests.swift`: one test per GL-side
   simulator part of research R3a's fault table (17 kinds, named by their case ids, e.g.
   `contextRecreationF001F026`), each with seed 0, the digest unchanged and the drawing recovered or a typed failure
-  (FR-R03G0110-005).
-- [ ] T-R03G0110-008 [P] [US1] Agent C drafts `Experience/HarmonicHelixPresenter.swift` (`ExperiencePresenter`, Core
+  (FR-R03G0110-005). — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
+- [X] T-R03G0110-008 [P] [US1] Agent C drafts `Experience/HarmonicHelixPresenter.swift` (`ExperiencePresenter`, Core
   `HarmonicHelixExperienceCore`): setup builds `HarmonicHelixLitDrawing` at the core's tier, draw updates the snapshot
   only when level, settings or tier changed, teardown `releaseGPU`, `shedCaches`, `describe`, `makeControls`
   (`UIViewRepresentable` around input, guide and level-list views), `pointer`/`cancelPointers` through
-  `HarmonicHelixInteraction`, `probes` (FR-R03G0110-002, 004).
-- [ ] T-R03G0110-009 [P] [US1] Agent C drafts `Experience/HarmonicHelixExperience.swift`: `id`
+  `HarmonicHelixInteraction`, `probes` (FR-R03G0110-002, 004). — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
+- [X] T-R03G0110-009 [P] [US1] Agent C drafts `Experience/HarmonicHelixExperience.swift`: `id`
   (`r03-g01.harmonic-helix`), public `make(id:storage:reduceMotion:reduceFlashing:)` and the internal test `make`
-  returning `ExperienceShell<HarmonicHelixPresenter>`, as `StarlightSurveyorsExperience` (FR-R03G0110-002).
-- [ ] T-R03G0110-010 [US1] Lead installs T-006 … T-009 and runs the presenter and fault tests on sim-27.2 and
+  returning `ExperienceShell<HarmonicHelixPresenter>`, as `StarlightSurveyorsExperience` (FR-R03G0110-002). — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
+- [X] T-R03G0110-010 [US1] Lead installs T-006 … T-009 and runs the presenter and fault tests on sim-27.2 and
   sim-26.5 (`xcodebuild_package.py … --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests` and
-  `…/HarmonicHelixFaultTests`); run-checks `sim27-presenter`, `sim26-presenter`.
+  `…/HarmonicHelixFaultTests`); run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
 - [ ] T-R03G0110-011 [US1] Lead links the packages and registers the candidate: `project.yml` (package
   `ExperiencesRound03`; products HarmonicHelixCore, HarmonicHelixScene, HarmonicHelixExperience), `xcodegen generate`,
   `ExperienceRegistry.swift` (imports, `fileprivate static var harmonicHelix`, `candidates = [harmonicHelix]` with
