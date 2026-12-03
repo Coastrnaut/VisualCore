@@ -97,6 +97,7 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore)],
-                    path: "HarmonicHelix/ExperienceTests"),
+                    path: "HarmonicHelix/ExperienceTests",
+                    resources: [.copy("Fixtures")]),
     ]
 )

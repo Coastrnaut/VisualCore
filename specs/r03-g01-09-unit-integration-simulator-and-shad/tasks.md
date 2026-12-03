@@ -28,12 +28,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0109-001 Baseline: VisualCore and VisualCoreRendering unchanged since the R03-G01-08 record (git diff
+- [X] T-R03G0109-001 Baseline: VisualCore and VisualCoreRendering unchanged since the R03-G01-08 record (git diff
   empty); ExperiencesRound03 at R03-G01-08's recorded tests (ci-local exit 0). Do not rerun on an unchanged commit.
-  Re-read research §0.
-- [ ] T-R03G0109-002 (lead) `Packages/ExperiencesRound03/Package.swift`: the `HarmonicHelixExperienceTests` target
+  Re-read research §0. — Verified 2026-12-03: git diff 4960e23a1..HEAD of Packages/VisualCore and Packages/VisualCoreRendering empty; R03-G01-08 ci-local exit 0 reused (no source change since)
+- [X] T-R03G0109-002 (lead) `Packages/ExperiencesRound03/Package.swift`: the `HarmonicHelixExperienceTests` target
   gains `resources: [.copy("Fixtures")]`; create `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty
-  frame and checkpoint sets until generated). Expected: `swift build --build-tests` (`--name host-build`).
+  frame and checkpoint sets until generated). Expected: `swift build --build-tests` (`--name host-build`). — Verified 2026-12-03: HarmonicHelixExperienceTests gains resources [.copy("Fixtures")]; schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G01-09.host-build.json)
 
 ## Phase 2: Foundational
 

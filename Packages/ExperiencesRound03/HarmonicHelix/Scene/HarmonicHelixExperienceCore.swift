@@ -131,6 +131,10 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     public private(set) var dropped: Int
     /// The effective actions of the current play since its opening, restart or restore (research D5; not saved).
     var recorder: HelixTraceRecorder
+    /// The quality tier, 0 … 3 (0 is the richest look, `HelixLookTable.standard.tiers[qualityTier]`); set by the shell
+    /// through `setQualityTier(_:)` (R03-G01-09 T-R03G0109-003). Presentation only: not digested, not saved, kept by
+    /// `reset()`.
+    public private(set) var qualityTier: Int = 0
 
     init(catalog: HelixCurriculum, levelID: String, play: HarmonicHelixPlay, progress: HelixProgress,
          kept: [HelixKeptSolution], settings: HelixGuideSettings, dropped: Int) {
@@ -235,6 +239,14 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     /// Does nothing: Harmonic Helix is turn-based and its state changes only by actions.
     public mutating func update(step: Int) {}
 
+    /// The quality tiers of the game: 4, one per look of `HelixLookTable.standard` (FR-R03G0109-008).
+    public static var qualityTiers: Int { 4 }
+
+    /// Takes a quality tier, clamped to 0 … `qualityTiers` − 1. Changes no game state and no digest.
+    public mutating func setQualityTier(_ tier: Int) {
+        qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
+    }
+
     /// Applies one action (see the file header). Cost: O(1) except a solving commit and a level lookup.
     public mutating func apply(_ action: ExperienceAction) -> ActionResult {
         if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
@@ -280,7 +292,9 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     /// Returns to the preparation: hh-001 fresh, fresh progress, no kept solutions, standard settings, not watching,
     /// no dropped count.
     public mutating func reset() {
-        if let fresh = Self.opening(catalog: catalog) { self = fresh }
+        guard var fresh = Self.opening(catalog: catalog) else { return }
+        fresh.qualityTier = qualityTier
+        self = fresh
     }
 
     /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil.
