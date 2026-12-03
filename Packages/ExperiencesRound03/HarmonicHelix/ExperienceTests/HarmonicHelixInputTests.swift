@@ -250,7 +250,9 @@ import VisualCoreScenes
             guard let element = item as? UIAccessibilityElement else { continue }
             let label: String = element.accessibilityLabel ?? ""
             names.append(label)
-            if label != SceneAccessibilityName.resetView { elements.append(element) }
+            // R03-G01-07: the read-only ring elements (static text) are not dial controls.
+            let isRing: Bool = element.accessibilityTraits.contains(.staticText)
+            if label != SceneAccessibilityName.resetView, !isRing { elements.append(element) }
         }
         for action in view.accessibilityCustomActions ?? [] { names.append(action.name) }
         return (elements, names)
@@ -428,6 +430,57 @@ import VisualCoreScenes
     // MARK: - Highlight parity (research D7)
 
     // MARK: - Tap timing and fallback (T-R03G0106-027, T-R03G0106-029)
+
+    /// R03-G01-07 FR-009, US4 scenario 3: every visible ring is read as "ring k of spiral n, shape", after the dials,
+    /// as static text framed inside the view; the labels come from `ringLabel(level:ring:)`.
+    @Test func ringsAreReadWithOrderAndShape() throws {
+        let curriculum: HelixCurriculum = try HelixCurriculum.load()
+        var checked: Int = 0
+        for id in ["hh-001", "hh-041", "hh-061"] {
+            let entry: HelixCurriculumEntry = try HarmonicHelixLitStillTests.entry(id, in: curriculum)
+            let play: HarmonicHelixPlay = HarmonicHelixPlay(level: entry.level)
+            let snapshot: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(
+                entry.level, steps: play.state.steps, spinTick: 0, tier: 0)
+            let pickables: [Pickable] = HarmonicHelixPicking.pickables(level: entry.level, snapshot: snapshot)
+            let fixture: Fixture = Fixture(level: entry.level, state: play.state, snapshot: snapshot,
+                                           pickables: pickables)
+            let view: HarmonicHelixInputView = Self.makeView(fixture).view
+            // The visible rings of the pure model at the view's camera and size (a ring wholly off-screen has none).
+            let viewProjection: Mat4 = view.interaction.camera.viewProjection(aspect: Self.viewport.x / Self.viewport.y)
+            let model: [SceneElement] = HarmonicHelixInteraction.ringControls(level: entry.level)
+                .elements(pickables: pickables, viewProjection: viewProjection, viewport: Self.viewport)
+            #expect(model.count == entry.level.rings.count, "\(id): one ring control per ring")
+            let expected: [String] = model.filter { !$0.isHidden }.map(\.label)
+            let rings: [UIAccessibilityElement] = view.ringElements
+            let labels: [String] = rings.map { $0.accessibilityLabel ?? "" }
+            #expect(labels == expected, "\(id): ring labels \(labels) vs \(expected)")
+            let all: [Any] = view.accessibilityElements ?? []
+            #expect(all.count == view.objectElements.count + rings.count, "\(id): dials then rings")
+            let bounds: CGRect = view.bounds.insetBy(dx: -1, dy: -1)
+            for ring in rings {
+                let frame: CGRect = ring.accessibilityFrameInContainerSpace
+                #expect(ring.accessibilityTraits == .staticText, "\(id): a ring is read-only")
+                #expect(frame.width > 0 && frame.height > 0 && bounds.contains(frame), "\(id): \(frame)")
+            }
+            let category: UIContentSizeCategory = view.traitCollection.preferredContentSizeCategory
+            let minimum: Double = HarmonicHelixInputView.minimumTarget(for: category)
+            for ring in rings {
+                let frame: CGRect = ring.accessibilityFrameInContainerSpace
+                #expect(Double(frame.width) >= minimum - 1e-6 && Double(frame.height) >= minimum - 1e-6,
+                        "\(id): a ring frame is at least the minimum target: \(frame)")
+            }
+            for element in model {
+                let r: Int = element.id - HarmonicHelixPicking.ringBase
+                let ring: HelixRing = entry.level.rings[r]
+                let clue: String = HelixClueSet.clue(spiral: ring.spiral)?.name ?? "?"
+                let want: String = "ring \(ring.order + 1) of spiral \(ring.spiral + 1), \(clue)"
+                #expect(element.label == want, "\(id) ring \(r): \(element.label)")
+            }
+            checked += rings.count
+            print("PROBE input-rings \(id) rings=\(rings.count) first=\"\(labels.first ?? "")\"")
+        }
+        #expect(checked >= 6, "rings were checked: \(checked)")
+    }
 
     @Test func tapResolvesThroughTheViewsTime() throws {
         let fixture: Fixture = try Self.fixture()

@@ -187,10 +187,10 @@ views with stills.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0107-027 Expose one VoiceOver element per ring in `Experience/HarmonicHelixInputView.swift`, labelled with
+- [X] T-R03G0107-027 Expose one VoiceOver element per ring in `Experience/HarmonicHelixInputView.swift`, labelled with
   `HarmonicHelixInteraction.ringLabel(level:ring:)` ("ring 1 of spiral 2, triangles") and framed at the ring's
   projected bounds, after the dial elements; prove it in a simulator test (`--name rings-27`) per FR-R03G0107-009,
-  US4/AC3 (partial)
+  US4/AC3 (partial) — Verified 2026-12-03: run-check rings-27 exit=0 (ringsAreReadWithOrderAndShape: 9 visible rings on hh-001, hh-041, hh-061 read as ring k of spiral n, shape; static text, frames at least the minimum target; off-screen rings have no element)
 - [ ] T-R03G0107-028 Add close-up clue stills of each spiral of hh-061 (camera at the middle of the spiral's tube, 1.2
   world units away) that show each clue legibly (at least a tenth of the lit tube darkened, only darkening, three
   distinct frames), store them under `docs/apps/harmonic-helix/stills-guide/<runtime>/`, and rerun `guide-27`,

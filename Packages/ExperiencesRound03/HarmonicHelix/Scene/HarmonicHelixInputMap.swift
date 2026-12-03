@@ -253,6 +253,23 @@ extension HarmonicHelixInteraction {
         return text
     }
 
+    /// One read-only control per ring of `level` (R03-G01-07 FR-009, US4 scenario 3): id = the ring's pickable id
+    /// (100 + r, as in `HarmonicHelixPicking`), label = ``ringLabel(level:ring:)``, no actions. Frame them with
+    /// `SceneControls.elements(pickables:viewProjection:viewport:)` over the snapshot's pickables.
+    ///
+    /// Range: any level (an empty set without rings). Cost: O(rings). Deterministic.
+    public static func ringControls(level: HarmonicHelixLevel) -> SceneControls {
+        var list: [ObjectControl] = []
+        for r in level.rings.indices {
+            guard let label = ringLabel(level: level, ring: r),
+                  let control = try? ObjectControl(id: HarmonicHelixPicking.ringBase + r, label: label) else {
+                continue
+            }
+            list.append(control)
+        }
+        return (try? SceneControls(list)) ?? noControls
+    }
+
     /// The spoken colour name of spiral `spiral`'s role (cyan, magenta, gold), or "Spiral" beyond the three roles.
     static func colourName(spiral: Int) -> String {
         spiral >= 0 && spiral < colourNames.count ? colourNames[spiral] : "Spiral"

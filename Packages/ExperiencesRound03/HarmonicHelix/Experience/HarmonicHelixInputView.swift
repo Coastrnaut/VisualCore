@@ -59,6 +59,12 @@ public final class HarmonicHelixInputView: UIView {
     private(set) var accessibilityModel: [SceneElement] = []
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
     private(set) var objectElements: [UIAccessibilityElement] = []
+    /// One read-only element per visible ring, after the dial elements (internal; tests): label "ring k of spiral n,
+    /// shape", trait `.staticText`, framed at the ring's projected bounds grown to the minimum touch target like the
+    /// dials (R03-G01-07 FR-009). A ring wholly outside the view has no element, as a hidden dial has none.
+    private(set) var ringElements: [UIAccessibilityElement] = []
+    /// The ring entries behind `ringElements` (visible only), so an unchanged ring layout keeps its elements.
+    private var ringModel: [SceneElement] = []
     /// The dial id of each element of `objectElements`.
     private var elementIDs: [Int] = []
     /// Whether the container offers "Reset view" now.
@@ -452,7 +458,18 @@ public final class HarmonicHelixInputView: UIView {
                 self?.performAccessibility(id: id, action: action)
             }
         }
-        guard model != accessibilityModel else { return }
+        let rings: [SceneElement] = HarmonicHelixInteraction.ringControls(level: interaction.level)
+            .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
+            .filter { !$0.isHidden }
+            .map { Self.enlarged($0, minimum: minimum, viewport: viewport) }
+        let ringsChanged: Bool = refreshRings(rings)
+        guard model != accessibilityModel else {
+            if ringsChanged {
+                accessibilityElements = objectElements + ringElements
+                UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            }
+            return
+        }
         let visible: [SceneElement] = model.filter { !$0.isHidden }
         let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
         accessibilityModel = model
@@ -465,6 +482,10 @@ public final class HarmonicHelixInputView: UIView {
                                                                     width: entry.frame.width,
                                                                     height: entry.frame.height)
             }
+            if ringsChanged {
+                accessibilityElements = objectElements + ringElements
+                UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            }
             return
         }
         objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
@@ -472,8 +493,24 @@ public final class HarmonicHelixInputView: UIView {
             self?.performAccessibility(id: id, action: action)
         }
         elementIDs = visible.map(\.id)
-        accessibilityElements = objectElements
+        accessibilityElements = objectElements + ringElements
         UIAccessibility.post(notification: .layoutChanged, argument: nil)
+    }
+
+    /// Makes one static-text element per entry of `rings` when the list changed; returns whether it did.
+    /// Cost: O(rings). Deterministic.
+    private func refreshRings(_ rings: [SceneElement]) -> Bool {
+        guard rings != ringModel else { return false }
+        ringModel = rings
+        ringElements = rings.map { (entry: SceneElement) -> UIAccessibilityElement in
+            let element: UIAccessibilityElement = UIAccessibilityElement(accessibilityContainer: self)
+            element.accessibilityLabel = entry.label
+            element.accessibilityTraits = .staticText
+            element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
+                                                                width: entry.frame.width, height: entry.frame.height)
+            return element
+        }
+        return true
     }
 
     /// True when both lists hold the same ids, kinds and named actions in the same order.
