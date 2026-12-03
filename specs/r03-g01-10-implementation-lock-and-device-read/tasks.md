@@ -148,12 +148,12 @@ fail by name.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0110-022 Lead runs `scripts/test_scripts.py` alone and the regression command (all parts); run-checks
-  `script-tests`, `regression-command`.
-- [ ] T-R03G0110-023 Lead runs the CI local mirror; run-check `ci-local` (SC-R03G0110-007).
-- [ ] T-R03G0110-024 Lead updates `README.md` (R03-G01 row: candidate, package manifest, pending device rows; date)
+- [X] T-R03G0110-022 Lead runs `scripts/test_scripts.py` alone and the regression command (all parts); run-checks
+  `script-tests`, `regression-command`. — Verified 2026-12-03: script-tests-3 exit 0 (1028); regression-command-3 exit 0 (host, sim27, sim26, memory 320 KiB growth isolated, stills 0/255, package)
+- [X] T-R03G0110-023 Lead runs the CI local mirror; run-check `ci-local` (SC-R03G0110-007). — Verified 2026-12-03: ci-local exit 0 (swift test, 122 tests in 14 suites)
+- [X] T-R03G0110-024 Lead updates `README.md` (R03-G01 row: candidate, package manifest, pending device rows; date)
   and `docs/automatedtesting.md` (new checks and lessons); runs `validate_autocreator.py`; run-check `docs`
-  (FR-R03G0110-012).
+  (FR-R03G0110-012). — Verified 2026-12-03: docs exit 0 (README R03-G01 row and docs/automatedtesting.md updated; validate_docs now reads wrapped task blocks: 490 dossiers, 0 problems)
 
 ## Dependencies
 

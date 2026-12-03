@@ -28,6 +28,27 @@ DEF = re.compile(r"\*\*((?:FR|SC)-[A-Z0-9]+-?\d{3})\*\*")
 NAMESPACE = r"(?:F|A\d{2}-|U\d{2}-|R\d{2}[FG]\d{2,4}-)"
 REF = re.compile(r"\b((?:FR|SC)-" + NAMESPACE + r"\d{3})\b")
 TASK = re.compile(r"^- \[( |x|X)\] (T-[A-Z0-9]+(?:-[A-Z0-9]+)*)(.*)$", re.M)
+
+
+def task_blocks(text: str) -> list[tuple[str, str, str]]:
+    """(mark, id, rest) of every task line of `text`; `rest` is the line's remainder joined with the indented
+    continuation lines that follow it (blank lines between them included), so a `— Verified YYYY-MM-DD:`
+    annotation on a wrapped line counts (R03-G01-10)."""
+    lines = text.splitlines()
+    blocks: list[tuple[str, str, str]] = []
+    for index, line in enumerate(lines):
+        match = TASK.match(line)
+        if not match:
+            continue
+        rest = [match.group(3)]
+        for follow in lines[index + 1:]:
+            if not follow.strip():
+                continue  # a blank line inside the block; the next unindented line ends it
+            if not follow.startswith("  "):
+                break
+            rest.append(follow.strip())
+        blocks.append((match.group(1), match.group(2), " ".join(rest)))
+    return blocks
 NUMBERED_DIR = re.compile(r"^(\d{3})-.+")
 # Rounds 03-12; shared features 01-99; games 01-25 with features 01-10 (data-model of feature 186, section 1).
 ROUND_DIR = re.compile(r"^r(0[3-9]|1[0-2])-(?:f(0[1-9]|[1-9]\d)|g(0[1-9]|1\d|2[0-5])-(0[1-9]|10))-.+")
@@ -137,7 +158,7 @@ def validate(root: Path = ROOT) -> list[str]:
         tasks_md = feature / "tasks.md"
         if tasks_md.exists():
             text = tasks_md.read_text(encoding="utf-8")
-            for mark, ident, rest in TASK.findall(text):
+            for mark, ident, rest in task_blocks(text):
                 if not shape.fullmatch(ident.split("-", 1)[1]):
                     problems.append(f"{tasks_md.relative_to(root)}: {ident} outside namespace {ns}")
                 if ident in tasks:

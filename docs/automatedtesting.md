@@ -6,7 +6,7 @@ new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons f
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
 Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
-session transcript, regression command).
+session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan).
 
 ## 1. What is tested, and where
 
@@ -121,7 +121,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   Testing's comment argument is a `Comment`, not a `String`: a `"…" + "…"` concatenation inside `#expect` or
   `Issue.record` does not compile; build the text first and pass `Comment(rawValue:)`. `UILabel.accessibilityLabel` is
   nil outside VoiceOver, so a test records a label's spoken text from `text`. One command,
-  `python3 scripts/harmonic_helix_regression.py`, runs the host, iOS 27.2, iOS 26.5, isolated memory and stills parts.
+  `python3 scripts/harmonic_helix_regression.py`, runs the host, iOS 27.2, iOS 26.5, isolated memory, stills and package parts.
+- **A candidate is packaged with a scenario manifest, a package hash list and device rows** (R03-G01-10). Harmonic
+  Helix's 141 scenarios are built by `HarmonicHelixScenarios` from the core itself and written to
+  `scenario-manifest.json` only with `UPDATE_SCENARIO_MANIFEST=1`; the scenario tests replay every one twice in 8
+  slices. The X gate's content audit (`verify_experiences.py --audits`) needs at least 80 `acceptance-*` and 50
+  `fault-*` names, so archived rows run on the levels reachable in four certified wins. Frame probes are colour
+  classes (`FrameColorClass`) read at a point of the drawn frame, never values such as a level id. The package
+  manifest (`scripts/check_package_manifest.py`, `--write` to record) hashes every tracked file of the game and names
+  each changed, missing or unlisted path; regenerate it last, after every source edit. In round three
+  `check_device_rows.py` reads `[device]` tasks from `specs/r03-gNN-0[1-9]-*` and fails a device result stated in
+  `docs/apps/<folder>/`. A UIKit view must not name a property `inputView` (it overrides `UIResponder`).
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

@@ -156,6 +156,14 @@ class DocsTests(unittest.TestCase):
             probs = docs.validate(d)
             self.assertTrue(any("T-R02F05-001 ticked without" in p for p in probs))
             self.assertTrue(any("undefined FR-R02F05-999" in p for p in probs))
+            # R03-G01-10: an annotation on a wrapped line of the task (a blank line between) counts; the next
+            # task's annotation does not.
+            (d / "specs/205-mesh/tasks.md").write_text(
+                "- [X] T-R02F05-001 wrapped\n  - item\n\n  more. — Verified 2026-12-03: cmd\n"
+                "- [X] T-R02F05-002 bare\n- [ ] T-R02F05-003 — Verified 2026-12-03: other\n")
+            probs = docs.validate(d)
+            self.assertFalse(any("T-R02F05-001 ticked without" in p for p in probs), probs)
+            self.assertTrue(any("T-R02F05-002 ticked without" in p for p in probs), probs)
             (d / "specs/205-mesh/tasks.md").write_text("")
             (d / "specs/250-nowhere").mkdir()
             self.assertTrue(any("250-nowhere: feature directory outside the numbering map" in p for p in docs.validate(d)))

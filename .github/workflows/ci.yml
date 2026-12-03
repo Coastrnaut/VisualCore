@@ -274,9 +274,9 @@ jobs:
         run: swift test --package-path Packages/ExperiencesRound02 --filter StarlightSurveyorsRegression
 
   round03-host-tests:
-    # R03-G01-01 (2026-12-03): the round-three game Cores are pure and run on the host. They depend on VisualCore only
-    # (no rendering yet), so no ANGLE stand-ins are needed; a game's later features add them when an Experience target
-    # appears, as round02-host-tests does.
+    # R03-G01-01 (2026-12-03): the round-three game Cores are pure and run on the host. Since R03-G01-04 the package's
+    # iOS-only Experience targets depend on VisualCoreRendering, whose ANGLE binary targets SwiftPM must find even
+    # though a macOS build never links them; the link-only stand-ins are made as in round02-host-tests (R03-G01-10).
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -294,6 +294,15 @@ jobs:
             Packages/ExperiencesRound03/.build
           key: spm-round03-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Packages/VisualCore/**/*.swift', 'Packages/ExperiencesRound03/**/*.swift') }}
           restore-keys: spm-round03-${{ steps.toolchain.outputs.xcode }}-
+      - name: ANGLE stand-in cache
+        id: round03-standin-cache
+        uses: actions/cache@v4
+        with:
+          path: External/projectm-ios/Build/ANGLEFrameworks
+          key: angle-standins-${{ steps.toolchain.outputs.xcode }}-${{ hashFiles('Packages/VisualCoreRendering/Sources/CVisualCoreEGL/include/CVisualCoreEGL.h', 'scripts/make_ci_angle_standins.py') }}
+      - name: ANGLE stand-ins (link only)
+        if: steps.round03-standin-cache.outputs.cache-hit != 'true'
+        run: python3 scripts/make_ci_angle_standins.py --out External/projectm-ios/Build/ANGLEFrameworks
       - name: ExperiencesRound03 host tests
         run: swift test --package-path Packages/ExperiencesRound03
 

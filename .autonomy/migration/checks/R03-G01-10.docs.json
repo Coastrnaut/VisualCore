@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "docs"
+  ],
+  "command": "python3 scripts/release_check.py --only docs",
+  "elapsed_seconds": 0.308,
+  "exit_code": 0,
+  "finished": "2026-12-03T11:45:26+00:00",
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-10.docs.log",
+  "log_sha256": "ca86feff140dd55e3910c2d692a2986e5fdae4002b0b9ad680f217a8db47cf7f",
+  "name": "docs",
+  "started": "2026-12-03T11:45:26+00:00",
+  "timed_out": false
+}
