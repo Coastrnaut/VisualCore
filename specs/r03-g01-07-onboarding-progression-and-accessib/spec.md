@@ -272,7 +272,8 @@ Motion on, and check the luminance trace and the cue list.
   level MUST be refused with the typed reason `locked(previous:)` or `lockedBand(previous:band:)` and the texts of
   US2.
 - **FR-R03G0107-005**: Every status after a check MUST have exactly one sentence, from a fixed table keyed by status
-  kind with numbers filled in (US3 scenarios 1 … 5). The sentence MUST be shown and announced, and never depend on
+  kind with numbers filled in (US3 scenarios 1 … 5; `solved` → "Every spiral threads its rings: solved.";
+  `failed(impossible)` → "This braid has no answer."). The sentence MUST be shown and announced, and never depend on
   colour.
 - **FR-R03G0107-006**: Hints MUST come in three levels (spiral, dial and direction, exact step) computed by
   `HarmonicHelixSolver.solve(level, start: currentSteps)` from the current state. The first turn of the witness gives
@@ -362,12 +363,14 @@ window) are unchanged.
 
 - **Replay.** Progress changes only through solves, unaided marks, seen cards, tutorial events and level openings; a
   progress is replayed from that event list. Plays are still replayed from their R03-G01-01 action lists.
-- **Invalid actions.** Opening a locked level, acknowledging when no acknowledge step is shown, or a hint request on a
-  solved play is refused with a typed reason and a fixed sentence; nothing changes.
+- **Invalid actions.** Each is refused with a typed reason and a fixed sentence, and nothing changes: opening a locked
+  level (US2 scenario 4); acknowledging when no acknowledge step is shown ("Nothing to acknowledge."); a hint request
+  on a solved play ("The braid is solved.").
 - **UI.**
   - The tutorial instruction and idea card appear in a wrapping text panel above the HUD, scaled with Dynamic Type.
   - The level list is a grid of 44-point cells grouped by band, each cell with number, state symbol (lock, open
-    ring, filled ring) and an accessibility label ("Level 23, band 2, solved, unaided").
+    ring, filled ring) and an accessibility label ("Level 23, band 2, solved, unaided"). On display the list scrolls
+    to the last opened level (or level 1).
   - The feedback sentence replaces the previous one and is announced; the hint button reads "Hint" and its value the
     level shown.
 - **Limits.** 100 levels; 4 tutorial steps; 8 idea cards; 3 hint levels; 3 spiral clues; at most 4 rings per spiral (the
