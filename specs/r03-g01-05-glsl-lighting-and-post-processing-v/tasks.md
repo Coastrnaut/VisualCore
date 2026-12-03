@@ -160,10 +160,10 @@
 - [ ] T-R03G0105-018 [device] After ImplementationLock-100, on D1–D3: the lit frame's GPU time per tier, thermal
   behaviour over the device campaign's run, and the look on device screens. Evidence ids are those of the device
   campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0105-019 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0105-020 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+- [X] T-R03G0105-019 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (swift test, ExperiencesRound03 host)
+- [X] T-R03G0105-020 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and — Verified 2026-12-03: VisualCore and VisualCoreRendering diff empty since R03-G01-04; reference-1 and reference-2 exit 0
   `--name reference-2`.
-- [ ] T-R03G0105-021 Docs:
+- [X] T-R03G0105-021 Docs: — Verified 2026-12-03: README R03-G01 row and automatedtesting bullet (twin parity, GL-mask stills, WCAG flash count, Target/Suite, include expansion); render, docs exit 0
   - update the README R03-G01 row and `docs/automatedtesting.md` (parity of a game shader with its CPU twin, the
     still statistics from GL masks, the WCAG flash count);
   - render the docs, then run `--name docs`.

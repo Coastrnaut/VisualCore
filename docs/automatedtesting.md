@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference).
+Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count).
 
 ## 1. What is tested, and where
 
@@ -73,6 +73,18 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   `docs/apps/<slug>/stills/` are written only when `VC_WRITE_STILLS=<dir>` is set; environment variables reach a
   simulator test process only with the `TEST_RUNNER_` prefix (`TEST_RUNNER_VC_WRITE_STILLS`). A package with several
   products builds through the scheme `<Package>-Package` (here `ExperiencesRound03-Package`).
+- **A game shader is held to its CPU twin, and its stills are measured with GL masks** (R03-G01-05, 2026-12-03).
+  The lit Harmonic Helix fragment and `HelixShading.shade` are drawn on a 64 × 64 grid of normal and view angles per
+  part class through `FullScreenShaderScene`; every channel must agree within 2/255 (measured: 0). The lit stills are
+  judged on three draws of the same scene: unlit role colours give a class per pixel, then the lit drawing without and
+  with glow give the luminance order, the hue per spiral and the glow-band gain. The band gain is measured at the
+  phone width (1,290 px), because the glow radius is in target pixels and at 256 px the tubes are about 1 px wide
+  (gain 0.004 against a bound of 0.02). Photosensitivity uses the WCAG general flash count: at most 3 opposing
+  changes of ≥ 0.1 luminance (darker state < 0.8) per 8 × 8 region over 60 ticks (`PROBE flashes`).
+  `--only-testing` names a suite inside a test target as `Target/Suite` (`HarmonicHelixSceneTests/HarmonicHelixLookTests`);
+  a bare suite name is exit 70. `ShaderMeshRenderer` expands with an empty shader library, so a fragment that includes
+  `vc/…` is expanded against `ShaderBundle.visualCoreIncludes` first, or the build fails with `unknownInclude`.
+  `scripts/compare_stills.py` compares two runtimes' PNGs pixel by pixel.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
