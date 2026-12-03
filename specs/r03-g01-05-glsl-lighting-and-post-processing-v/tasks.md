@@ -28,12 +28,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0105-001 Baseline:
+- [X] T-R03G0105-001 Baseline: — Verified 2026-12-03: no VisualCore, VisualCoreRendering or ExperiencesRound03 change since the R03-G01-04 record (git diff empty); no rerun
   - VisualCore must be unchanged since R03-G01-04, and ExperiencesRound03 must be at R03-G01-04's recorded commit,
     which ran host-scene, scene-27, scene-26 and ci-local with exit 0. Do not rerun the baseline on an unchanged
     commit.
   - Re-read research §0.
-- [ ] T-R03G0105-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+- [X] T-R03G0105-002 (lead) `Packages/ExperiencesRound03/Package.swift`: — Verified 2026-12-03: dependencies added; swift build --build-tests complete on the host
   - add VisualCoreShaderSource and VisualCoreEffectsGraph (products of the VisualCore package) to
     `HarmonicHelixScene`;
   - add VisualCoreEffects (iOS only, `condition: .when(platforms: [.iOS])`) to `HarmonicHelixExperience`;
