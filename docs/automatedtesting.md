@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-03 (R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -55,6 +55,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
+- **Package test ids and swift-testing** (R03-G02-06, 2026-12-03). `scripts/xcodebuild_package.py
+  --only-testing` takes several ids after one flag (`--only-testing A/B C/D`); a second `--only-testing` flag replaces
+  the first, and a run then quietly covers one class. It refuses a method id: a swift-testing method needs its
+  trailing `()`, so run the whole suite instead (a filter without `()` runs 0 tests and exits 0, so read
+  `Test run with N tests` before ticking). A shared still asserted against a twin-measured hue bound may fail through
+  glow and blends; assert what the still can show (the hue moving towards the role) and keep the bound on the twin.
 - **A second core target in the round-three package** (R03-G02-01, 2026-12-03). Ripple Clockwork's rules are the
   target `RippleClockworkCore` (tests `RippleClockworkCoreTests`): `swift test --package-path
   Packages/ExperiencesRound03 --filter RippleClockworkCoreTests` on the host, and on the simulators

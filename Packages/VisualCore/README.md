@@ -583,3 +583,15 @@ Blinn–Phong specular, Rec. 709 luminance cap, sRGB encoding) with a validated 
 and prove GPU parity within 2/255. VisualCoreEffectsGraph's `EffectGraphDescription.passThrough` is the one-copy
 graph an `EffectScene` holds while its effects are bypassed. Contract:
 [look.md](../../specs/r03-g02-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
+## Stepped controls and sphere framing (R03-G02-06)
+
+VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`
+(round half away from zero, clamped, 0 for non-finite input), `ScreenAxis.direction` (the on-screen direction of a
+world axis with foreshortening), `RingTwist` (the signed tangential travel of a finger around a projected ring, nil
+when the ring is edge-on, too small or behind the camera), `SceneKeyModifiers`, `SceneKeyInput`,
+`SceneKeyBinding<Command>`, `SceneAnnouncements`, `SceneElement.grown(minimum:viewport:)` (accessibility frames grown
+to the touch target inside the viewport), `GestureDeclaration.sceneDefaults`, `CameraGestureMap.standard` and
+`kind(ofDeclaration:)`, and `PickShape.curve(_:closed:radius:)`. `SphereFraming` gives the authored camera, the orbit
+limits and the orbit camera of a bounding sphere. Contract:
+[interaction.md](../../specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md).

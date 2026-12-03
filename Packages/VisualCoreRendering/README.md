@@ -485,3 +485,11 @@ a scripted `PurchaseScript` (`success`, `pending`, `cancel`, `fail`, `hold`), ca
 entitlement reads, `emit(_:)`s updates and `approvePending()`s a pending purchase. `ExperienceOpenRequest` carries
 `tier` and `entitled`; `ExperienceSession.open` refuses a premium request without the entitlement with
 `.refused(.notEntitled)` (`SessionRefusal`) before anything is built.
+
+## Scene input bridge (R03-G02-06)
+
+VisualCoreUI's `SceneInputBridge.swift` (iOS) carries the UIKit side of a scene's input: `ScenePointerIDs` (the
+smallest free pointer id per touch, stable for the touch's life), `SceneKeyCommands` (UIKit key commands from a
+`SceneKeyBinding` table and back), `SceneAccessibility.grownFrame(_:minimum:)` and `grownFrame(_:minimum:within:)`, and
+`SceneTextSize` (the `HUDScale` step and minimum touch target of a content size category; VisualCoreUI therefore
+depends on VisualCoreExperience).
