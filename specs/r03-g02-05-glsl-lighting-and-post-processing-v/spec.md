@@ -199,6 +199,8 @@ drawing; five lit PNGs per runtime with their SHA-256.
 - A shader compile failure on a runtime: the drawing falls back to the unlit drawing of R03-G02-04 (without the ripple
   sheet) and reports it; nothing crashes.
 - Reduce Motion holds the tick (caller, R03-G02-07); a held tick still draws the full look with a still sheet.
+- The ripple sheet cannot be built (a non-finite reach or a mesh refusal): the sheet is left out, the reason is
+  recorded, and every other part still draws lit.
 
 ## Requirements *(mandatory)*
 
@@ -278,8 +280,9 @@ interpolated in OKLab (shared `PerceptualColor`), with the lit result capped at 
 
 - **SC-R03G0205-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each part
   class on 2 of 2 simulator runtimes.
-- **SC-R03G0205-002**: In 5 of 5 tier-0 stills the mean luminance order is particle > path > node > gear ring > volume
-  > background, and the path's mean hue is within 15° of its colour role's hue.
+- **SC-R03G0205-002**: In 5 of 5 tier-0 stills the mean luminance decreases in the order particle, path, node, gear
+  ring, volume, background, and the path's mean hue (HSV hue of the mean sRGB-encoded colour of its masked pixels) is
+  within 15° of its colour role's hue.
 - **SC-R03G0205-003**: Ripple heights equal the formula within 1e-9 world units at 100 % of the sampled vertices of
   the five still levels at 3 ticks each; sheets at t and t + 512 are equal; the sheet lies below the path in 100 % of
   the 800 scenes of the curriculum sweep (100 levels × start and target × 4 tiers).
