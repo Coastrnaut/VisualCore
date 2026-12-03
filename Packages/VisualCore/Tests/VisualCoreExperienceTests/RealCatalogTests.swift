@@ -208,7 +208,9 @@ enum CatalogFixture {
                                // Feature 543 (R02-G25-03); integrated at X-R02-G25.
                                "r02-g25.starlight-surveyors",
                                // R03-G01-10: integrated at X-R03-G01.
-                               "r03-g01.harmonic-helix"],
+                               "r03-g01.harmonic-helix",
+                               // R03-G02-10: a registered candidate (unavailable until X-R03-G02).
+                               "r03-g02.ripple-clockwork"],
                 "the registrations of Catalog/registrations.json")
     }
 

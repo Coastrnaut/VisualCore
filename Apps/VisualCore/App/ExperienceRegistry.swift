@@ -77,6 +77,8 @@ import StarlightSurveyorsCore
 import StarlightSurveyorsExperience
 import HarmonicHelixScene
 import HarmonicHelixExperience
+import RippleClockworkScene
+import RippleClockworkExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -199,7 +201,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [rippleClockwork].compactMap { $0 }
+
+    /// R03-G02 Ripple Clockwork (features R03-G02-01…10): a candidate since R03-G02-10 (2026-12-03), premium, opened
+    /// only with the shared entitlement; X-R03-G02's follow-through moves it to `all`. Snapshot schema 2 since
+    /// R03-G02-07; its schema-1 example is registered.
+    fileprivate static var rippleClockwork: ExperienceRegistration? {
+        guard let id = RippleClockworkExperience.id else { return nil }
+        let examples = [RippleClockworkExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: RippleClockworkExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return RippleClockworkExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens rc-001 (the opening of the progress save, R03-G02-07).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { RippleClockworkScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R03-G01 Harmonic Helix (features R03-G01-01…10): integrated at X-R03-G01 (2026-12-03), premium, opened only
     /// with the shared entitlement. Snapshot schema 2 since R03-G01-08; its schema-1 example is registered.

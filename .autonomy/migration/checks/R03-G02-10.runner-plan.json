@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g02.ripple-clockwork",
+    "--runtime",
+    "27",
+    "--dry-run"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g02.ripple-clockwork --runtime 27 --dry-run",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:45:41+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.runner-plan.log",
+  "log_sha256": "cd2dd7084f3573aa6b802285f9b47f35d1a08ed223e8433ff850701b68ceb9df",
+  "name": "runner-plan",
+  "started": "2026-12-03T23:45:41+00:00",
+  "timed_out": false
+}

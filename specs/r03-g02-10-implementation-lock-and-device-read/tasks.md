@@ -118,23 +118,23 @@ rendered first frame and solves rc-001; without the entitlement it is refused; w
   (analyze A1; FR-R03G0210-002). — Verified 2026-12-03: swift build of ExperiencesRound03 with both products on the two Ripple targets, check package-deps exit=0
 - [X] T-R03G0210-012 [US1] Lead installs T-007 … T-011 (after T-029) and runs the presenter and fault tests on
   sim-27.2 and sim-26.5; run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-03: T-007…T-011 installed after T-029; checks sim27-presenter-r2 and sim26-presenter exit=0 (26/26 each); first sim27-presenter exit=65 fixed by amendment I1
-- [ ] T-R03G0210-013 [US1] Lead links and registers the candidate: `project.yml` (products RippleClockworkCore,
+- [X] T-R03G0210-013 [US1] Lead links and registers the candidate: `project.yml` (products RippleClockworkCore,
   RippleClockworkScene, RippleClockworkExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var rippleClockwork`, `candidates = [rippleClockwork]` with the schema-1 example, opening seed
   0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic candidate
-  id moves to `r03-g03.prism-symphony`) (FR-R03G0210-001, 003).
-- [ ] T-R03G0210-014 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  id moves to `r03-g03.prism-symphony`) (FR-R03G0210-001, 003). — Verified 2026-12-03: project.yml links the three Ripple products, xcodegen generate; registry candidates = [rippleClockwork] with schema-1 example, seed 0, manifest; AppModelTests synthetic id r03-g03.prism-symphony; app build-for-testing PASS, app-unit exit=0 (161 tests)
+- [X] T-R03G0210-014 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
   palette from the look table, content {curriculum digest, 100}, manifest path, permissions [], summary ≤ 300
   characters), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays
-  false (FR-R03G0210-006).
-- [ ] T-R03G0210-015 [P] [US1] Agent J drafts `RippleClockworkCandidateTests.swift` (not in `all`; in `candidates`
+  false (FR-R03G0210-006). — Verified 2026-12-03: registrations.json entry (5 capabilities, level-0…3, palette, curriculum e32f8454…, 100 levels, manifest, summary 248 chars); build_catalog then --check (catalog exit=0); CatalogSearchTests in app-unit; RealCatalogTests updated (catalog-fixtures-r2 exit=0); available stays false (51)
+- [X] T-R03G0210-015 [P] [US1] Agent J drafts `RippleClockworkCandidateTests.swift` (not in `all`; in `candidates`
   with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count
   unchanged without `-vcCandidates`) and `RippleClockworkUITests.swift` (launch `-vcCandidates -uitestEntitlement
   premium`, open Ripple Clockwork, first frame, solve rc-001 with panel buttons, read the solved text, attach a
-  screenshot) (FR-R03G0210-011).
-- [ ] T-R03G0210-016 [US1] Lead installs T-015, builds the app for testing on sim-27.2 and runs the chunks
+  screenshot) (FR-R03G0210-011). — Verified 2026-12-03: RippleClockworkCandidateTests 7/7 (app-unit) and RippleClockworkUITests 1/1 solving rc-001 (app-ui), iOS 27.2
+- [X] T-R03G0210-016 [US1] Lead installs T-015, builds the app for testing on sim-27.2 and runs the chunks
   `RippleClockworkCandidateTests`, `HarmonicHelixCandidateTests`, `AppModelTests`, `CatalogSearchTests`,
-  `RippleClockworkUITests`; run-checks `app-unit`, `app-ui` (SC-R03G0210-001).
+  `RippleClockworkUITests`; run-checks `app-unit`, `app-ui` (SC-R03G0210-001). — Verified 2026-12-03: built once for testing on sim-27.2; app-unit exit=0 (Ripple 7, Helix 7, AppModelTests, CatalogSearchTests; 161 tests), app-ui exit=0 (UI chunk l4)
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 
@@ -151,9 +151,9 @@ content shortfall.
   `full-playthrough` (rc-001 … rc-003 by their certified witnesses and `play.commit`, `level.open` between), `hero`
   (rc-001 won; the probes), `acceptance-01` … `acceptance-80` and `fault-01` … `fault-50` by the analog tables, all
   through `ScenarioScript<RippleClockworkExperienceCore>` (FR-R03G0210-005). — Verified 2026-12-03: RippleClockworkScenarioTests 9/9 (141 scenarios replayed twice, committed manifest equal to a regeneration, schema-1 example restores to the fresh digest), check host-scenarios exit=0
-- [ ] T-R03G0210-019 [US2] Lead installs T-017 and T-018, generates `RippleClockwork/scenario-manifest.json` with
+- [X] T-R03G0210-019 [US2] Lead installs T-017 and T-018, generates `RippleClockwork/scenario-manifest.json` with
   `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch (`host-scenarios`), then the runner's dry run and content
-  audit for the id (`runner-plan`, `content-audit`) (US2; SC-R03G0210-002).
+  audit for the id (`runner-plan`, `content-audit`) (US2; SC-R03G0210-002). — Verified 2026-12-03: manifest generated with UPDATE_SCENARIO_MANIFEST=1 and rerun (host-scenarios-r2 exit=0), runner-plan exit=0 (9 standard scenarios, iOS 27.x), content-audit exit=0 (52 registered)
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 

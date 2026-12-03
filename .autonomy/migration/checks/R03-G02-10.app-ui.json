@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreUITests/RippleClockworkUITests",
+    "--log-name",
+    "rc-app-ui",
+    "--max-seconds",
+    "560"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/RippleClockworkUITests --log-name rc-app-ui --max-seconds 560",
+  "elapsed_seconds": 77.558,
+  "exit_code": 0,
+  "finished": "2026-12-03T23:45:30+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.app-ui.log",
+  "log_sha256": "26a9454145fcf963b0ab91078edec2ce13ed25d844d8042cfa07399f4c1fb0de",
+  "name": "app-ui",
+  "started": "2026-12-03T23:44:13+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "Catalog"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter Catalog",
+  "elapsed_seconds": 5.373,
+  "exit_code": 1,
+  "finished": "2026-12-03T23:46:01+00:00",
+  "gate": "R03-G02-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-10.catalog-fixtures.log",
+  "log_sha256": "87ad46c54859c4eb05ea3b51356f31671f9cca453933561793e4926233e16d7d",
+  "name": "catalog-fixtures",
+  "started": "2026-12-03T23:45:55+00:00",
+  "timed_out": false
+}

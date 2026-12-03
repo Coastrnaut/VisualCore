@@ -1335,6 +1335,35 @@
       "manifest": "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn the phase dials of three luminous spirals in whole steps, so that every spiral threads its target rings in order while missing the forbidden volumes, then commit within the move budget; watch kept solutions step by step."
+    },
+    "r03-g02.ripple-clockwork": {
+      "capabilities": [
+        "Turn harmonic dials in whole steps",
+        "Visit every target node in order",
+        "Exact quantized frequency and phase",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#7CEDFF",
+        "#FFE789",
+        "#95FFC4",
+        "#F9F9F9"
+      ],
+      "content": {
+        "catalog_sha256": "e32f845485b4b54cb8f809625c7e437440819cd273508c84ed0051c454ed5d91",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Turn the harmonic dials of nested clockwork ripples in whole steps, so that the wave point visits every target node in order and holds there while missing the forbidden volumes, then commit within the move budget; watch kept solutions step by step."
     }
   }
 }
