@@ -199,14 +199,14 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0106-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0106-023 VisualCore changed only by the ADR-0012 arbiter fix. Run the reference regression in two
+- [X] T-R03G0106-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit 0 (ExperiencesRound03 host suite: 77 tests in 8 suites plus 46 in 3, all pass)
+- [X] T-R03G0106-023 VisualCore changed only by the ADR-0012 arbiter fix. Run the reference regression in two
   chunks: `--name reference-1` and
-  `--name reference-2`.
-- [ ] T-R03G0106-024 Docs:
+  `--name reference-2`. — Verified 2026-12-03: reference-1 exit 0 and reference-2 exit 0 (4/4 steps) after the ADR-0012 arbiter fix
+- [X] T-R03G0106-024 Docs:
   - update the README R03-G01 row and `docs/automatedtesting.md` (pointer transcripts as fixtures, depth-pick
     fixtures against a brute force, input parity across touch, keyboard and VoiceOver);
-  - render the docs, then run `--name docs`.
+  - render the docs, then run `--name docs`. — Verified 2026-12-03: docs exit 0 (README R03-G01 row, automatedtesting pointer-transcript, depth-pick and input-parity lessons, render then validate: 16 checks, 0 problems)
 - [ ] T-R03G0106-025 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0106-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.
