@@ -102,6 +102,10 @@ public struct ClockLook: Sendable, Equatable {
     /// clarification-4 band 0.6 … 0.7 (the key light and specular highlight alone reach about 0.91 linear on the green
     /// role), below the path's peak and above the glow's soft start 0.275.
     public static let nodeLuminanceCap: Double = 0.37
+    /// The linear luminance cap of the selected gear ring while it is highlighted: 0.40 (R03-G02-06 clarification 3,
+    /// research D7). It is a constant of the interaction, not of a tier, so it stays out of the look encoding and the
+    /// look digest.
+    public static let highlightLuminanceCap: Double = 0.40
 
     /// The quality tier, 0 (richest) … 3.
     public let tier: Int

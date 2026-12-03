@@ -131,3 +131,13 @@ Stale assumptions to verify before implement: the shared arbiter still reports e
 
 Unique mechanic and shader signature: the epicyclic phase twist (a dial step slides the rider along its ring) and
 the R03-G02-05 ring thin film plus ripple-sheet spectrum, with the selected ring's highlight as one uniform.
+
+## Amendment log (implement, 2026-12-03)
+
+1. **Highlight hue measure (D7, SC-007).** Per pixel, the ring's hue swings with the thin film and the white specular
+   (up to 72° from the gear role on the 32 × 32 twin grid with or without the highlight), so SC-007 measures the mean
+   colour: at gain 0.5 the mean highlighted ring lies 5.6° from the gear role hue (the unselected ring 20.0°), the
+   mean encoded luminance rises by 0.131 (tiers 0–2) and 0.156 (tier 3), and the peak stays at the 0.40 cap
+   (`PROBE ring-highlight`, host run host-framing). The spec now says "within 15° of its role hue" (FR-006's wording).
+2. **Shadowed name.** `ClockShading.linearColor` already had a local `highlight` (the specular term); the new
+   parameter is bound as `highlight selection`, so callers still write `highlight:`.

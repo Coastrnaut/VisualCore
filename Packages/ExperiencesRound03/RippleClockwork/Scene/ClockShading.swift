@@ -8,7 +8,8 @@
 // Per class, from base = role · LitShading.base + LitShading.specular (white):
 // - path, particle, node: + rim · role + core · mix(role, white, 0.5), the class's own core gain; a node is then
 //   capped at linear luminance `ClockLook.nodeLuminanceCap` (0.37);
-// - ring: + thin film (when `iridescence`, at cosθ = clamp(n̂ · v̂, 0, 1)) · 0.5, then capped at 0.25;
+// - ring: + thin film (when `iridescence`, at cosθ = clamp(n̂ · v̂, 0, 1)) · 0.5, then capped at 0.25; a highlighted
+//   ring (R03-G02-06 T-R03G0206-007, research D7) also adds highlight · role before a cap of 0.40;
 // - matte: capped at 0.25;
 // - sheet: the role is replaced by the spectrum colour at the normalised height s (OKLab interpolation of deep blue
 //   → violet), then capped at 0.25;
@@ -40,13 +41,17 @@ public enum ClockShading {
     ///   - toViewer: The direction v from the surface to the viewer, any length.
     ///   - look: The tier's look.
     ///   - sheet: The normalised ripple height s, −1 … 1 (clamped), used only by the sheet class; 0 by default.
+    ///   - highlight: The selection highlight gain, 0 … 1, used only by the ring class (R03-G02-06): when > 0 the ring
+    ///     adds `highlight · role` and is capped at `ClockLook.highlightLuminanceCap` (0.40) instead of 0.25; 0 by
+    ///     default, which gives the R03-G02-05 output bit for bit. A non-finite or negative gain counts as 0.
     /// - Returns: `LitShading.encode(clamp(c, 0, 1))`; each channel in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most two `pow` calls, three cosines (ring) or two cube-root colour
     ///   conversions (sheet). Deterministic.
     public static func shade(_ partClass: ClockPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
-                             toViewer: SIMD3<Double>, look: ClockLook, sheet: Double = 0) -> SIMD3<Double> {
+                             toViewer: SIMD3<Double>, look: ClockLook, sheet: Double = 0,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
-                                           sheet: sheet)
+                                           sheet: sheet, highlight: highlight)
         let clamped: SIMD3<Double> = SIMD3<Double>(min(max(c.x, 0), 1), min(max(c.y, 0), 1), min(max(c.z, 0), 1))
         return LitShading.encode(clamped)
     }
@@ -67,7 +72,8 @@ public enum ClockShading {
     ///
     /// Cost: O(1). Deterministic.
     static func linearColor(_ partClass: ClockPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
-                            toViewer: SIMD3<Double>, look: ClockLook, sheet: Double) -> SIMD3<Double> {
+                            toViewer: SIMD3<Double>, look: ClockLook, sheet: Double,
+                            highlight selection: Double = 0) -> SIMD3<Double> {
         let albedo: SIMD3<Double> = partClass == .sheet ? spectrum(sheet) : role
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let highlight: Double = LitShading.specular(normal: normal, toViewer: toViewer, light: look.light)
@@ -86,6 +92,11 @@ public enum ClockShading {
             var c: SIMD3<Double> = base
             if look.iridescence {
                 c += film(normal: normal, toViewer: toViewer, look: look) * filmWeight
+            }
+            let gain: Double = selection.isFinite ? max(selection, 0) : 0
+            if gain > 0 {
+                c += role * gain
+                return LitShading.capLuminance(c, cap: ClockLook.highlightLuminanceCap)
             }
             return LitShading.capLuminance(c, cap: ClockLook.partLuminanceCap)
         case .matte, .sheet:

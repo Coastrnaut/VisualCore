@@ -351,8 +351,8 @@ drag start (10 points) and double-tap interval (0.3 s).
 - **SC-R03G0206-006**: A transcript replayed twice, and on the host and both simulators, gives the same action list,
   fingerprint and replay digest; the digest of the fixture transcripts is pinned. Harmonic Helix's pinned transcript
   digest is unchanged after it adopts the shared kit.
-- **SC-R03G0206-007**: The highlight keeps the selected ring's hue within 15°, raises its encoded luminance by at
-  least 0.05 over the unselected ring in the still, and the R03-G02-05 glow and cap rules still pass.
+- **SC-R03G0206-007**: The highlight keeps the selected ring's mean hue within 15° of its role hue, raises its encoded
+  luminance by at least 0.05 over the unselected ring in the still, and the R03-G02-05 glow and cap rules still pass.
 - **SC-R03G0206-008**: Stills of the selection and pending-preview frames for 3 levels (rc-001, rc-042, rc-081) are
   stored per runtime with their SHA-256 and differ between the runtimes by at most 2/255 per channel.
 

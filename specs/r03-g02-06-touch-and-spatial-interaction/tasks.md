@@ -40,14 +40,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0206-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0206-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G02-05 record (a882ccde6; `git diff --stat a882ccde6 -- Packages` empty). Re-read research §0. Do not rerun
-  tests on an unchanged commit.
-- [ ] T-R03G0206-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  tests on an unchanged commit. — Verified 2026-12-03: Packages diff against a882ccde6 empty; research §0 re-read
+- [X] T-R03G0206-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `RippleClockworkSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `RippleClockworkExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds.
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds. — Verified 2026-12-03: Fixtures resource and iOS VisualCoreUI added; host build in host-framing-r2 exit 0
 
 ## Phase 2: Foundational (shared kit, blocks every story)
 
@@ -76,9 +76,9 @@
 - [ ] T-R03G0206-006 (lead) `Scene/ClockSceneFraming.swift`: `orbitLimits(_:)` and `camera(_:orbit:)` forwarding to
   `SphereFraming` with the bounds sphere; `camera(_:)` stays byte-equal. Expected: RippleClockworkSceneTests and the
   R03-G02-05 look digest `9322dbc8…c65e` unchanged (`--name host-framing`).
-- [ ] T-R03G0206-007 (lead) `Scene/ClockShading.swift` and `Scene/RippleClockworkLook.swift`: `highlight:` (default 0)
+- [X] T-R03G0206-007 (lead) `Scene/ClockShading.swift` and `Scene/RippleClockworkLook.swift`: `highlight:` (default 0)
   per research D7 and `ClockLook.highlightLuminanceCap` = 0.40. Expected: RippleClockworkLookTests unchanged with the
-  same digest; a new test asserts the ring class at highlight 0.5 is brighter, hue within 15°, luminance ≤ 0.40.
+  same digest; a new test asserts the ring class at highlight 0.5 is brighter, hue within 15°, luminance ≤ 0.40. — Verified 2026-12-03: host-framing-r2 exit 0 (19 tests; look digest unchanged; ring highlight rise 0.131, mean hue 5.6° from the role, peak 0.40)
 - [ ] T-R03G0206-008 [P] (agent C) `Scene/RippleClockworkPicking.swift` per research D4: ring tubes (ids 0 …),
   node spheres (100 + i), volume capsules (200 + i), path tube (300), particle sphere (400); no sheet; `target(at:…)`
   through `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(gear:…)` builds `RingTwist` with axis

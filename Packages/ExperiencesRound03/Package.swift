@@ -60,7 +60,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore)],
-                    path: "RippleClockwork/SceneTests"),
+                    path: "RippleClockwork/SceneTests",
+                    // R03-G02-06: the interaction transcript fixtures (research D10).
+                    resources: [.copy("Fixtures")]),
         // R03-G02-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "RippleClockworkExperience",
                 dependencies: ["RippleClockworkScene", "RippleClockworkCore",
@@ -68,6 +70,9 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                // R03-G02-05: the shared emissive glow of the lit drawing.
                                .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G02-06: the shared input bridge and scene accessibility.
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreScenes", package: visualCore),
                                .product(name: "VisualCoreMath", package: visualCore),
@@ -77,6 +82,8 @@ let package = Package(
         .testTarget(name: "RippleClockworkExperienceTests",
                     dependencies: ["RippleClockworkExperience", "RippleClockworkScene", "RippleClockworkCore",
                                    .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),

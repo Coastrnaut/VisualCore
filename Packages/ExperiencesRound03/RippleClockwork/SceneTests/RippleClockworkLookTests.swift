@@ -841,4 +841,76 @@ import RippleClockworkCore
         #expect(throws: FrameTimeGovernorError.level(4)) { _ = try table.governor(level: 4) }
     }
 
+    // MARK: - R03-G02-06 T-R03G0206-007: the gear-ring highlight (research D7)
+
+    /// The hue of a colour in degrees 0 … 360 (0 for a grey).
+    static func hueDegrees(_ c: SIMD3<Double>) -> Double {
+        let high: Double = max(c.x, max(c.y, c.z))
+        let low: Double = min(c.x, min(c.y, c.z))
+        let chroma: Double = high - low
+        if chroma <= 1e-12 { return 0 }
+        var h: Double
+        if high == c.x {
+            h = (c.y - c.z) / chroma
+        } else if high == c.y {
+            h = (c.z - c.x) / chroma + 2
+        } else {
+            h = (c.x - c.y) / chroma + 4
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    @Test func ringHighlightRaisesTheRingWithinItsHueAndCap() throws {
+        let n: Int = Self.gridSize
+        let role: SIMD3<Double> = ClockColorRole.gear.linear
+        #expect(ClockLook.highlightLuminanceCap == 0.40)
+        for tier in 0...3 {
+            let look: ClockLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let p: SIMD3<Double> = Self.perpendicular(to: l)
+            var plainSum: Double = 0
+            var litSum: Double = 0
+            var plainMean: SIMD3<Double> = .zero
+            var litMean: SIMD3<Double> = .zero
+            var highest: Double = 0
+            var unchanged: Int = 0
+            for x in 0..<n {
+                let normal: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(x))
+                for y in 0..<n {
+                    let viewer: SIMD3<Double> = Self.inPlane(l, p, angle: Self.gridAngle(y))
+                    let plain: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
+                                                                  toViewer: viewer, look: look)
+                    let zero: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
+                                                                 toViewer: viewer, look: look, highlight: 0)
+                    if zero != plain { unchanged += 1 }
+                    let lit: SIMD3<Double> = ClockShading.shade(.ring, role: role, normal: normal,
+                                                                toViewer: viewer, look: look, highlight: 0.5)
+                    #expect(Self.inUnitRange(lit))
+                    plainSum += Self.encodedLuminance(plain)
+                    litSum += Self.encodedLuminance(lit)
+                    highest = max(highest, Self.decodedLuminance(lit))
+                    plainMean += plain
+                    litMean += lit
+                }
+            }
+            let count: Double = Double(n * n)
+            let rise: Double = (litSum - plainSum) / count
+            // SC-007 is a mean-colour measure (as the stills): the hue of the mean highlighted colour against the
+            // gear role's hue (FR-006; single pixels swing with the thin film and the white specular, research D7
+            // amendment 1); the shift from the unselected ring is printed for the record.
+            var worstHue: Double = abs(Self.hueDegrees(litMean / count) - Self.hueDegrees(plainMean / count))
+            if worstHue > 180 { worstHue = 360 - worstHue }
+            var roleHue: Double = abs(Self.hueDegrees(litMean / count) - Self.hueDegrees(role))
+            if roleHue > 180 { roleHue = 360 - roleHue }
+            var plainRoleHue: Double = abs(Self.hueDegrees(plainMean / count) - Self.hueDegrees(role))
+            if plainRoleHue > 180 { plainRoleHue = 360 - plainRoleHue }
+            print("PROBE ring-highlight tier=\(tier) rise=\(rise) hue=\(worstHue) role-hue=\(roleHue) "
+                  + "plain-role-hue=\(plainRoleHue) peak=\(highest)")
+            #expect(unchanged == 0, "tier \(tier): highlight 0 is bit-equal to the R03-G02-05 output")
+            #expect(rise >= 0.05, "tier \(tier): mean encoded luminance rises by \(rise) ≥ 0.05")
+            #expect(highest <= ClockLook.highlightLuminanceCap + 1e-9, "tier \(tier): peak \(highest) ≤ 0.40")
+            #expect(roleHue <= 15, "tier \(tier): mean hue within 15° of the gear role (\(roleHue))")
+        }
+    }
 }
