@@ -36,6 +36,40 @@ Canonical overrides:
   `undo`, `redo`, `restart` and `commit`, typed rejections (`RejectReason`, `RejectCue`) and the state fingerprint.
   A turn and a set cost one move each; undo, redo, restart and commit are free.
 
+## Clarifications
+
+### Session 2026-12-03
+
+- Q: Which screen direction turns a spiral's dial? → A: the braid's long axis (world +z, along which every spiral
+  rises), projected to the screen at the touch-down hit point. Travel along it counts positive steps, against it
+  negative. When the projected axis is shorter than 0.25 of the projected world x unit at that point (the camera
+  looks down the braid), the screen +x direction is used instead. Rejected: a circular twist around the spiral (thin
+  tubes give no stable centre); always screen-horizontal (wrong when the braid stands vertical); the spiral's local
+  tangent (it swings with every sample and reverses on loops).
+- Q: Where does the interaction logic live? → A: in the pure `HarmonicHelixScene` target, beside the snapshot and
+  framing it reads, so it is host-testable. The iOS target only bridges UIKit to it. Rejected: the Core target (it
+  stays rules only, with no camera or picking); the Experience target (not host-testable).
+- Q: How are the highlight and the pending preview drawn? → A: both use the existing lit drawing.
+  - **Highlight:** a per-part uniform multiplies the selected spiral's rim intensity by `highlightRim` (1.3). The CPU
+    twin gains the same factor, and the parity grid adds a highlighted spiral.
+  - **Preview:** the snapshot compiled at the pending step through the R03-G01-04 scene cache, handed to
+    `update(snapshot:)`, which rebuilds only that spiral's parts.
+  Rejected: an outline post-pass (a second effect chain); a separate halo mesh (new geometry and new picking
+  exceptions); a translucent ghost spiral (blending order and doubled glow).
+- Q: Is any interaction state persisted? → A: no. Selection, pending turn and camera live only for the session. A
+  resumed level opens at the authored view with nothing selected. Persistence of play is R03-G01-08's, and the level
+  catalog is unchanged. Rejected: saving the camera per level (a schema change for a view the player resets with one
+  tap).
+- Q: What are the resource caps and fallback paths on the smallest device (D3)? → A:
+  - **Rebuild cap:** a pending-step change rebuilds at most the parts of one spiral (its tube and its marker). Changes
+    are coalesced to one rebuild per frame, and the R03-G01-04 per-tier triangle and memory budgets bound each
+    rebuild.
+  - **Picking cap:** picking tests at most the level's parts (≤ 3 spirals, ≤ 24 rings, ≤ 16 volumes) once per
+    touch-down.
+  - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn. The selection
+    is still shown by the accessibility value and announced, and play continues.
+  Device timing is measured only in the device campaign.
+
 ## Product meaning
 
 The player shifts the phase of each spiral until all three thread their target rings. This feature makes that shift
@@ -161,6 +195,7 @@ When an action is refused, the player sees why, and nothing changes.
   doubled.
 - **Spin animation.** Picking uses the snapshot shown at touch-down for the whole gesture. Spin never moves the
   pick target under the finger.
+- **Lit drawing fell back to unlit.** No highlight is drawn; the selection is still announced (clarification 5).
 - **Stale tick.** Actions carry the presenter's tick. An action whose tick is not newer than the last one is refused
   by the rules (`staleTick`), and the interaction never retries it.
 
@@ -174,7 +209,7 @@ When an action is refused, the player sees why, and nothing changes.
 - **FR-R03G0106-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. Spirals are picked as their tubes; rings and volumes block what lies behind them. The nearest
   hit in depth wins; the touch slop is 12 points.
-- **FR-R03G0106-003**: A drag from a spiral MUST map travel along the spiral's projected drag direction to a pending
+- **FR-R03G0106-003**: A drag from a spiral MUST map travel along its drag direction (clarification 1) to a pending
   turn of round(travel / 24 points) steps, clamped to ±(steps − 1). It MUST send exactly one `.turn` on release when
   the pending turn is non-zero, and nothing otherwise.
 - **FR-R03G0106-004**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
@@ -182,7 +217,8 @@ When an action is refused, the player sees why, and nothing changes.
   change the play state.
 - **FR-R03G0106-005**: Selection MUST be a single dial or none. Tapping a spiral selects its dial; tapping empty space
   clears the selection. The drawing MUST show the selected spiral with a highlight: its rim emission is raised, it
-  keeps its role hue, and it stays under the glow cap of R03-G01-05.
+  keeps its role hue, and it stays under the glow cap of R03-G01-05. Selection, pending turn and camera are never
+  persisted (clarification 4).
 - **FR-R03G0106-006**: A keyboard map MUST provide:
   - Tab and Shift-Tab: next or previous dial;
   - → and ←: pending ±1;
@@ -329,5 +365,5 @@ arbiter, or if it adds a second action set beside R03-G01-01's. It only maps inp
   pieces it composes.
 - The caller supplies ticks that increase by at least 1 per applied action.
 - The highlight is a uniform change, not new geometry. The pending preview is the snapshot compiled at the pending
-  step (reusing the scene cache of R03-G01-04).
+  step (reusing the scene cache of R03-G01-04); see clarification 3.
 - Colour role names (cyan, magenta, gold) come from the R03-G01-04 roles.
