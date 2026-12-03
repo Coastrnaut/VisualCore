@@ -115,3 +115,9 @@ The following items do not apply to this feature:
 - **Package:** the experience's VisualCoreRendering dependency is limited to iOS
   (`condition: .when(platforms: [.iOS])`), as in ExperiencesRound02, because the ANGLE binaries have no macOS
   slice. With more than one product, the simulator scheme is `ExperiencesRound03-Package`.
+- **Package check:** `check_experience_packages.py` allowed only `<Name>Core` and `<Name>CoreTests` of an
+  unregistered experience, so the new Scene and Experience targets made `ExperiencesRound03` an `EMPTY_PACKAGE` and
+  the script tests failed. Round 2 registered a candidate at its renderer gate; Round 3 registers later (R03-G01-06
+  and after), and registering an unfinished game early was rejected. The allowance now covers every target named
+  after the unregistered catalog experience once its Core exists; a link of its product by the app is still
+  `EXTRA_LINK`, so nothing reaches the app before registration. Three tests cover the new rule.

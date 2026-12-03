@@ -19,12 +19,15 @@ Rules (one finding line `RULE location: detail` each):
   MISSING_PRODUCT  the library product <Name>Experience is not declared
   NOT_LINKED       the VisualCore target of project.yml does not list the product as a package dependency
   EXTRA_TARGET     a target of an Experiences* package belongs to no registered experience of that package; the
-                   one allowance is a pending core (feature 124, A17-P01 clarification Q5): <Name>Core and
-                   <Name>CoreTests of a catalog experience of that package that is not registered yet, with no
-                   <Name>Experience or <Name>ExperienceTests target, are the core-first phase of its feature
+                   one allowance is a pending experience (feature 124, A17-P01 clarification Q5; widened by R03-G01-04):
+                   while a catalog experience of that package is not registered yet, its <Name>Core target and any
+                   other target whose name is <Name> followed by an upper-case word (<Name>CoreTests, <Name>Scene,
+                   <Name>Experience, ...) are the pre-registration phase of its feature; a link of its product by the
+                   app is still EXTRA_LINK, so none of it reaches the app before registration
   EXTRA_LINK       an <X>Experience product linked by the VisualCore target belongs to no registered experience
   EMPTY_PACKAGE    an Experiences* package exists although no registered experience belongs to it and it holds
-                   more than pending cores (feature 301: a package of only pending cores is the core-first phase)
+                   more than pending targets (feature 301: a package of only pending targets is the
+                   pre-registration phase)
 
 A package of a round without a registered experience may be absent. Package.swift and project.yml are read
 textually (no Swift toolchain, no YAML library).
@@ -159,11 +162,16 @@ def app_package_products(root: Path) -> list[tuple[str, str]]:
 
 
 def is_pending_core(target: str, base: str | None, targets: set[str], catalog: set[str]) -> bool:
-    """True when `target` is the Core or CoreTests target of a catalog experience `base` of the package that has no
-    Experience or ExperienceTests target yet (the core-first phase of an unregistered experience)."""
-    if base is None or base not in catalog or target not in (base + "Core", base + "CoreTests"):
+    """True when `target` belongs to a catalog experience of the package in its pre-registration phase: the target is
+    named after the experience (its type name followed by an upper-case word) and the experience has a Core target.
+    `base` is unused and kept for callers; the longest matching catalog name is taken."""
+    del base
+    owners = [name for name in catalog if name and target.startswith(name) and len(target) > len(name)
+              and target[len(name)].isupper()]
+    if not owners:
         return False
-    return base + "Experience" not in targets and base + "ExperienceTests" not in targets
+    owner = max(owners, key=len)
+    return owner + "Core" in targets
 
 
 def check(root: Path) -> tuple[list[str], int, int]:

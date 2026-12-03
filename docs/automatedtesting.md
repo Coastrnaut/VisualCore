@@ -2011,9 +2011,11 @@ other: the runner holds a lock), the experience's UI chunk and the reference reg
   a CLAUDE.md edit was once committed before its failure was read, and the next commit fixed it.
 - **A core can come before its experience.** `check_experience_packages.py` refused a feature's first phase,
   whose clarification adds only `<Name>Core` and `<Name>CoreTests`, as `EXTRA_TARGET`. Since A17-P01 it allows exactly
-  that pair for an unregistered launch-scope catalog experience of the same package, as long as no `<Name>Experience`
-  or `<Name>ExperienceTests` target exists. Run the package check before ticking the first core task, not at the end
-  of the phase.
+  that pair for an unregistered launch-scope catalog experience of the same package. Since R03-G01-04 (Round 3 games
+  register at a later gate than Round 2 games did) the allowance covers every target named `<Name>` plus an
+  upper-case word (`<Name>Scene`, `<Name>Experience`, ...) once `<Name>Core` exists; a link of the product by the app
+  is still `EXTRA_LINK`. Run the package check (or the script tests) before pushing a new target, not at the end of
+  the phase: the four R03-G01-04 target pushes left CI's script tests red until the rule was widened.
 - **Test picking with probe rays, not one ray through the centre.** A thin part (cartilage, a meniscus, a cruciate
   ligament) can be covered from every single direction by its neighbours, so "a ray through its centre picks it" may
   be false for correct geometry. A17-P02's picker tests aim 26 rays (axes and diagonals) at each part's centre. At

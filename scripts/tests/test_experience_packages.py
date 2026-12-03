@@ -113,17 +113,42 @@ class CheckExperiencePackagesTests(unittest.TestCase):
         code, out = self.run_tool()
         self.assertEqual(code, 0, out)
 
-    def test_pending_core_with_an_experience_target_is_extra(self) -> None:
+    def test_pending_experience_with_scene_and_experience_targets_passes(self) -> None:
+        # R03-G01-04: the pre-registration phase may hold scene and experience targets named after the experience.
         catalog = json.loads(json.dumps(CATALOG))
         catalog["experiences"].append({"code": "A02", "name": "Second Art", "id": "a02.second-art"})
         self.fx.write("docs/catalog/experience-catalog.json", json.dumps(catalog))
         self.fx.write("Packages/ExperiencesCreative/Package.swift",
                       package_swift(["GenerativeArtStudio"],
-                                    extra_targets=("SecondArtCore", "SecondArtCoreTests", "SecondArtExperience")))
+                                    extra_targets=("SecondArtCore", "SecondArtCoreTests", "SecondArtScene",
+                                                   "SecondArtExperience", "SecondArtExperienceTests")))
+        code, out = self.run_tool()
+        self.assertEqual(code, 0, out)
+
+    def test_pending_experience_without_core_is_extra(self) -> None:
+        catalog = json.loads(json.dumps(CATALOG))
+        catalog["experiences"].append({"code": "A02", "name": "Second Art", "id": "a02.second-art"})
+        self.fx.write("docs/catalog/experience-catalog.json", json.dumps(catalog))
+        self.fx.write("Packages/ExperiencesCreative/Package.swift",
+                      package_swift(["GenerativeArtStudio"], extra_targets=("SecondArtExperience", "SecondArtartCore")))
         code, out = self.run_tool()
         self.assertEqual(code, 1)
-        self.assertIn("EXTRA_TARGET Packages/ExperiencesCreative/Package.swift: SecondArtCore belongs", out)
         self.assertIn("SecondArtExperience belongs", out)
+        self.assertIn("SecondArtartCore belongs", out)
+
+    def test_pending_experience_linked_by_the_app_is_extra_link(self) -> None:
+        catalog = json.loads(json.dumps(CATALOG))
+        catalog["experiences"].append({"code": "A02", "name": "Second Art", "id": "a02.second-art"})
+        self.fx.write("docs/catalog/experience-catalog.json", json.dumps(catalog))
+        self.fx.write("Packages/ExperiencesCreative/Package.swift",
+                      package_swift(["GenerativeArtStudio"], extra_targets=("SecondArtCore", "SecondArtExperience")))
+        self.fx.write("project.yml", project_yml([("ExperiencesCreative", "GenerativeArtStudioExperience"),
+                                                  ("ExperiencesRound02", "AuroraLoomExperience"),
+                                                  ("ExperiencesCreative", "SecondArtExperience")]))
+        code, out = self.run_tool()
+        self.assertEqual(code, 1)
+        self.assertIn("EXTRA_LINK", out)
+        self.assertIn("SecondArtExperience", out)
 
     def test_pending_core_of_another_package_is_extra(self) -> None:
         # Later Thing (R05) is outside the launch scope, so its core is never pending.
@@ -163,7 +188,9 @@ class CheckExperiencePackagesTests(unittest.TestCase):
         self.assertIn("GhostExperience", out)
 
     def test_empty_package(self) -> None:
+        # Targets of no catalog experience of the package (an unregistered catalog experience is pre-registration).
         self.fx.registrations(["a01.generative-art-studio"])
+        self.fx.write("Packages/ExperiencesRound02/Package.swift", package_swift(["NotInCatalog"]))
         self.fx.write("project.yml", project_yml([("ExperiencesCreative", "GenerativeArtStudioExperience")]))
         code, out = self.run_tool()
         self.assertEqual(code, 1)
