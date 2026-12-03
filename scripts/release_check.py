@@ -199,6 +199,12 @@ def steps(stamp: str) -> list[Step]:
         # Feature 550 (R02-G25-10): Starlight Surveyors' device-row definition (no device is contacted).
         Step("device-rows-r02-g25", [PY, "scripts/check_device_rows.py", "--experience",
                                      "r02-g25.starlight-surveyors"]),
+        # R03-G01-10: Harmonic Helix's package manifest (sha256 of its sources, curriculum digest, shader pins) and
+        # device-row definition (no device is contacted).
+        Step("package-manifest-r03-g01", [PY, "scripts/check_package_manifest.py", "--experience",
+                                          "r03-g01.harmonic-helix"]),
+        Step("device-rows-r03-g01", [PY, "scripts/check_device_rows.py", "--experience",
+                                     "r03-g01.harmonic-helix"]),
         Step("public-api", [PY, "scripts/check_public_api.py"]),
         Step("documented-api-showcase", [PY, "scripts/check_documented_api.py", "--sources", "Showcase/App"]),
         Step("documented-api-interactive-demo", [PY, "scripts/check_documented_api.py", "--sources", "Harnesses/InteractiveDemo"]),
@@ -355,11 +361,12 @@ UI_CHUNKS = {
     "g4": ["CQPlayUITests", "CQReplayUITests"],   # feature 539 R02-G24-09 (T-R02G2409-004)
     "h4": ["STSPlayUITests", "STSReplayUITests"],   # feature 549 R02-G25-09 (T-R02G2509-004)
     "i4": ["PaywallUITests"],   # feature 194 UA-F08 (T-U08-018): the paywall states and the purchase gates
+    "k4": ["HarmonicHelixUITests"],   # R03-G01-10 (T-R03G0110-014): the premium candidate solves hh-001
 }
 # Chunks that run on one simulator (feature 066 A08-P06): the oscilloscope draws every frame on the main thread, and
 # two parallel clones competing for the host's CPU kept XCTest's idle wait from settling (single tests took 60–89 s in
 # parallel, 23–41 s serially, with the same total time).
-SERIAL_CHUNKS = {"p2", "q2", "r2", "s2", "t2", "u2", "v2", "w2", "x2", "y2", "z2", "a3", "b3", "c3", "d3", "e3", "f3", "h3", "i3", "k3", "l3", "m3", "n3", "o3", "p3", "q3", "r3", "s3", "t3", "u3", "v3", "w3", "x3", "y3", "z3", "a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4", "i4"}
+SERIAL_CHUNKS = {"p2", "q2", "r2", "s2", "t2", "u2", "v2", "w2", "x2", "y2", "z2", "a3", "b3", "c3", "d3", "e3", "f3", "h3", "i3", "k3", "l3", "m3", "n3", "o3", "p3", "q3", "r3", "s3", "t3", "u3", "v3", "w3", "x3", "y3", "z3", "a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4", "i4", "k4"}
 UNIFIED_LIMIT = 590       # seconds, below the ten-minute limit of one foreground command
 RELEASE_FORBIDDEN = ["DebugLaunch", "DebugExperience", "DebugInventory", "ScenarioLaunch", "ScenarioHostView",
                      # Feature 194 (UA-F08, FR-U08-016): the entitlement fixture and the fake store exist only in

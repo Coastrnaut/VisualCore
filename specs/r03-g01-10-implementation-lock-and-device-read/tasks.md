@@ -85,24 +85,24 @@ rendered first frame and solves hh-001; without the entitlement it is refused; w
 - [X] T-R03G0110-010 [US1] Lead installs T-006 … T-009 and runs the presenter and fault tests on sim-27.2 and
   sim-26.5 (`xcodebuild_package.py … --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests` and
   `…/HarmonicHelixFaultTests`); run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-03: sim27-presenter and sim26-presenter exit 0 (25 tests: 7 presenter, 18 fault; growth 208 KiB over 12 cycles)
-- [ ] T-R03G0110-011 [US1] Lead links the packages and registers the candidate: `project.yml` (package
+- [X] T-R03G0110-011 [US1] Lead links the packages and registers the candidate: `project.yml` (package
   `ExperiencesRound03`; products HarmonicHelixCore, HarmonicHelixScene, HarmonicHelixExperience), `xcodegen generate`,
   `ExperienceRegistry.swift` (imports, `fileprivate static var harmonicHelix`, `candidates = [harmonicHelix]` with
   examples, opening seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift`
   (the synthetic candidate becomes `r03-g02.ripple-clockwork`), and the `Package.swift` comment (FR-R03G0110-001,
-  003).
-- [ ] T-R03G0110-012 [US1] Lead adds the `Catalog/registrations.json` entry (5 capabilities, `level-0` … `level-3`, a
+  003). — Verified 2026-12-03: app-unit exit 0 (HarmonicHelixCandidateTests 7, AppModelTests, CatalogSearchTests; 154 tests, iOS 27.2)
+- [X] T-R03G0110-012 [US1] Lead adds the `Catalog/registrations.json` entry (5 capabilities, `level-0` … `level-3`, a
   5-colour palette from the look table, content {curriculum digest, 100}, manifest path, permissions [], summary ≤
   300 characters) and runs `python3 scripts/build_catalog.py` then `--check`; `available` stays false
-  (FR-R03G0110-006).
-- [ ] T-R03G0110-013 [P] [US1] Agent G drafts `Tests/Unit/HarmonicHelixCandidateTests.swift` (candidate not in `all`,
+  (FR-R03G0110-006). — Verified 2026-12-03: catalog exit 0 (build_catalog --check: 100 experiences, 50 available)
+- [X] T-R03G0110-013 [P] [US1] Agent G drafts `Tests/Unit/HarmonicHelixCandidateTests.swift` (candidate not in `all`,
   in `candidates` with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; 50
   available without `-vcCandidates`) and `Tests/UI/HarmonicHelixUITests.swift` (launch `-vcCandidates
   -uitestEntitlement premium`, open Harmonic Helix, first frame, solve hh-001 with panel buttons, read the solved text,
-  attach a screenshot) (FR-R03G0110-011).
-- [ ] T-R03G0110-014 [US1] Lead installs T-013, builds the app for testing on sim-27.2 and runs the chunks
+  attach a screenshot) (FR-R03G0110-011). — Verified 2026-12-03: app-unit exit 0 (7 candidate tests)
+- [X] T-R03G0110-014 [US1] Lead installs T-013, builds the app for testing on sim-27.2 and runs the chunks
   `HarmonicHelixCandidateTests`, `AppModelTests`, `CatalogSearchTests`, `HarmonicHelixUITests`; run-checks
-  `app-unit`, `app-ui` (SC-R03G0110-001).
+  `app-unit`, `app-ui` (SC-R03G0110-001). — Verified 2026-12-03: app-unit and app-ui-2 exit 0 (UI: hh-001 solved with panel buttons, iOS 27.2)
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 

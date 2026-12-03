@@ -75,6 +75,8 @@ import CrystalQuarryCore
 import CrystalQuarryExperience
 import StarlightSurveyorsCore
 import StarlightSurveyorsExperience
+import HarmonicHelixScene
+import HarmonicHelixExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -197,7 +199,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [harmonicHelix].compactMap { $0 }
+
+    /// R03-G01 Harmonic Helix (features R03-G01-01…10): a candidate since R03-G01-10 (2026-12-03), premium, opened
+    /// only with the shared entitlement; X-R03-G01's follow-through moves it to `all`. Snapshot schema 2 since
+    /// R03-G01-08; its schema-1 example is registered.
+    fileprivate static var harmonicHelix: ExperienceRegistration? {
+        guard let id = HarmonicHelixExperience.id else { return nil }
+        let examples = [HarmonicHelixExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: HarmonicHelixExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return HarmonicHelixExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens hh-001 (R03-G01-08).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { HarmonicHelixScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R02-G25 Starlight Surveyors (features 541–550, R02-G25-01…10): integrated at X-R02-G25 (2026-11-30). Snapshot
     /// schema 3 since feature 547 (R02-G25-07); its schema-1 and schema-2 examples are registered since feature 549

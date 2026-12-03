@@ -25,6 +25,10 @@ packages:
   # The round-two game experiences (feature 301, R02-G01-01; Auto-Creator.md section 16).
   ExperiencesRound02:
     path: Packages/ExperiencesRound02
+  # The round-three game experiences (feature R03-G01-01; linked from R03-G01-10, Harmonic Helix as a candidate until
+  # X-R03-G01).
+  ExperiencesRound03:
+    path: Packages/ExperiencesRound03
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -324,6 +328,12 @@ targets:
         product: StarlightSurveyorsCore
       - package: ExperiencesRound02
         product: StarlightSurveyorsExperience
+      - package: ExperiencesRound03
+        product: HarmonicHelixCore
+      - package: ExperiencesRound03
+        product: HarmonicHelixScene
+      - package: ExperiencesRound03
+        product: HarmonicHelixExperience
     postBuildScripts:
       - name: Bundle licenses (UA-F04)
         basedOnDependencyAnalysis: false
