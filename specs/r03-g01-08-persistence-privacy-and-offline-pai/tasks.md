@@ -142,3 +142,14 @@ Agents A, B, C, D draft at once (disjoint files). The lead does T-002 and T-003 
 
 MVP is US1 (save and restore). US2 and US4 complete the P1 set; US5 is the audit; US3 adds kept solutions and
 watching.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0108-025 Prove the honest worst-case save fits per FR-011 and SC-006 (partial): in
+  `SceneTests/HarmonicHelixExperienceCoreTests.swift`, solve all 100 levels through the core, spending each level's
+  whole budget. Pad with `dial.turn` of dial 0 by −steps (a no-op that still costs a move), then `dial.set` each
+  dial to its witness target, then `play.commit`. Every kept solution then has budget + 1 actions of the widest
+  form. Expect 100 kept, 0 dropped and a save of at most 65,536 bytes that round-trips. Print
+  `PROBE worst-case-save bytes=<n>`. If it does not fit, shorten the save form and re-pin the digests.
+- [ ] T-R03G0108-026 Make `HelixCatalogCache` (public in `Scene/HarmonicHelixSave.swift`, not in the contract)
+  internal, or record why it is public, per plan: Scene API (unrequested).
