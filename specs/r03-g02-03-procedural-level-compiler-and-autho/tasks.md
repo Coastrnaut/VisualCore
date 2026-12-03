@@ -109,7 +109,7 @@
 - [X] T-R03G0203-013 Docs: `docs/automatedtesting.md` (the Ripple Clockwork curriculum resource and its per-band
   byte-equality test) and the README R03-G02 row; the Harmonic Helix package manifest is not touched. Then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (per-band curriculum byte check, judge cost lesson) and README R03-G02 row (R03-G02-03) updated; validate_docs.py passes
-- [ ] T-R03G0203-014 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0203-014 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone, 1,028 tests)
 - [ ] T-R03G0203-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: the compiler and catalog are pure logic and data.
