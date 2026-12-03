@@ -103,9 +103,9 @@
   resource's digest equals the pin on both (SC-004, 008). — Verified 2026-12-03: core-27 and core-26 exit 0 (102 tests each); loaded resource digest e32f8454... equal to the pin on iOS 27.2 and 26.5
 - [X] T-R03G0203-011 (lead) Confirm the `round03-host-tests` CI job runs the whole package (no filter) and run its
   command locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: round03-host-tests runs swift test on the whole package (no filter), unchanged; ci-local exit 0 (Ripple Clockwork 102 tests and every other round-three suite pass)
-- [ ] T-R03G0203-012 VisualCore is unchanged: `--name visualcore-unchanged` (`git diff --exit-code --stat` since the
+- [X] T-R03G0203-012 VisualCore is unchanged: `--name visualcore-unchanged` (`git diff --exit-code --stat` since the
   gate's first commit over `Packages/VisualCore/Sources`, `Packages/VisualCore/Package.swift` and `docs/api`). Run the
-  reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+  reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: visualcore-unchanged exit 0 (git diff since 004637006~1 empty for Packages/VisualCore/Sources, Package.swift and docs/api); reference-1 and reference-2 exit 0
 - [X] T-R03G0203-013 Docs: `docs/automatedtesting.md` (the Ripple Clockwork curriculum resource and its per-band
   byte-equality test) and the README R03-G02 row; the Harmonic Helix package manifest is not touched. Then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (per-band curriculum byte check, judge cost lesson) and README R03-G02 row (R03-G02-03) updated; validate_docs.py passes
