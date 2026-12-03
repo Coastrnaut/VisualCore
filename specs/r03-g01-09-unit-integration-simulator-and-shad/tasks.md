@@ -9,10 +9,10 @@
 - **Commits:** commit after each task, with no trailers. Push once per gate or every 30 minutes.
 - **Order:** tests before the code they prove; agents draft both against the contract in parallel.
 - **Ownership (no overlaps):**
-  - The lead owns `Package.swift`, `Scene/HarmonicHelixExperienceCore.swift`, `Experience/HarmonicHelixLitDrawing.swift`
-    (only if the tier is not yet an input), the fixtures `ExperienceTests/Fixtures/golden-frames.json` and
-    `session-transcript.json`, the stills under `docs/apps/harmonic-helix/stills-golden/`, the script test in
-    `scripts/test_scripts.py`, the documents, every run and every commit.
+  - The lead owns `Package.swift`, `Scene/HarmonicHelixExperienceCore.swift`, the fixtures
+    `ExperienceTests/Fixtures/golden-frames.json` and `session-transcript.json`, the stills under
+    `docs/apps/harmonic-helix/stills-golden/`, the script test in `scripts/test_scripts.py`, the documents,
+    every run and every commit.
   - Agent A drafts `Core/HarmonicHelixRegression.swift` and `Scene/HarmonicHelixGolden.swift`.
   - Agent B drafts `CoreTests/HarmonicHelixRegressionTests.swift` and `SceneTests/HarmonicHelixGoldenTests.swift`.
   - Agent C drafts `ExperienceTests/HarmonicHelixGoldenFrameTests.swift` and
@@ -39,7 +39,9 @@
 
 - [ ] T-R03G0109-003 (lead) `Scene/HarmonicHelixExperienceCore.swift`: `public static var qualityTiers: Int { 4 }`
   (equal to `HelixLookTable.standard`'s tier count), `qualityTier` (0 … 3, default 0), `setQualityTier` clamps to
-  0 … 3 and leaves the digest unchanged; the tier is not saved. Proven by T-006 (`--name host-regression`).
+  0 … 3 and leaves the digest unchanged; the tier is not saved. The tier selects `HelixLookTable.standard.tiers[t]`,
+  which callers pass to `HarmonicHelixLitDrawing.setLook(_:)` (no drawing edit); `HelixQualityGovernor` is unchanged.
+  Proven by T-006 (`--name host-regression`).
 
 ## Phase 3: US1 — Every braid stays solvable as certified (P1) 🎯 MVP
 
@@ -52,7 +54,8 @@
   failure for that level and no failure for another level; prints `PROBE regression levels=100 failures=0`.
 - [ ] T-R03G0109-005 [P] [US1] (agent A) `Core/HarmonicHelixRegression.swift` per the contract and data model:
   `HelixRegressionFailure` (`level`, `part` in `witness`, `fewest`, `budget`, `target`, `digest`; `text` "level <id>
-  <part>"; sorted by level, then part); `HelixRegression.pinnedCurriculumDigest` (the R03-G01-03 digest);
+  <part>"; sorted by level, then part); `HelixRegression.pinnedCurriculumDigest` equal to the value already pinned in
+  `CoreTests/HarmonicHelixReplayTests.swift` (`72b1466e…`; T-004 asserts both agree with `HelixCurriculum.digest`);
   `check(catalog:digest:)` replays each witness, re-solves with `HarmonicHelixSolver.defaultBudget` (an undecided
   result is `fewest`), and compares budget, target and digest. `///` on every public declaration.
 - [ ] T-R03G0109-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixGoldenTests.swift` (write first): the save-byte and
@@ -74,9 +77,12 @@
 - [ ] T-R03G0109-009 [P] [US2] (agent C) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: renders each frame of
   `HelixGolden.frames` with `HarmonicHelixLitDrawing` at its tier's look, 256 × 256, spin 0, the R03-G01-05 camera;
   the manifest (`Bundle.module`, schema 1, exactly the 21 keys) names a missing, extra or malformed entry; each
-  frame's RGBA SHA-256 equals its pin (failure names the key, counterexample 1: `hero tier 0`); every frame agrees
-  with the CPU twin within 2/255 per channel on the R03-G01-05 parity grid; the SHA-256 of each GLSL source in
-  `HarmonicHelixShaders` equals its pinned value (failure names the shader); writes the manifest only with
+  frame's RGBA SHA-256 equals its pin (failure names the key, counterexample 1: `hero tier 0`); the 12 parity grids
+  (spiral, ring, matte × tiers 0 … 3, 64 × 64, reusing `HarmonicHelixLookParityTests`' case and fragment helpers)
+  agree with the CPU twin within 2/255 per channel, printing `PROBE golden-parity <class> t<tier> <maxError>`; the
+  SHA-256 of each of the 4 game shader sources (internal, `@testable import`: `HarmonicHelixShaders.vertex` and
+  `expandedFragment(partClass:)` for spiral, ring and matte, so a shared include edit is caught too) equals its pin
+  (failure names the shader name); `@MainActor`, one GL host per test; writes the manifest only with
   `VC_WRITE_GOLDENS=1` and PNGs only with `VC_WRITE_STILLS`.
 - [ ] T-R03G0109-010 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1`, pin the
   shader digests, commit the fixture; then run the suite without the switch on sim-27.2 and sim-26.5 with
@@ -133,6 +139,24 @@
   the regeneration switch, the regression command), `render_autocreator.py` and `validate_autocreator.py`
   (`--name docs`).
 - [ ] T-R03G0109-021 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
+
+## Analysis amendment log (2026-12-03, speckit-analyze)
+
+- A1 (T-003, plan): the drawing already takes a look per tier (`setLook(_:)`), so no drawing edit; the adaptive
+  `HelixQualityGovernor` is unchanged and the core's tier is the shell's requested tier.
+- A2 (T-005): the curriculum digest has one pin; the regression constant equals the R03-G01-03 test's pin.
+- A3 (T-009): the shader sources are internal; four are pinned (the vertex stage and three expanded fragments); the
+  unlit geometry drawing uses a shared VisualCoreRendering shader, guarded by its own package.
+- A4 (T-018): CI's round-three host job runs `swift test --package-path Packages/ExperiencesRound03` unfiltered, so
+  the new host suites run on every push without a workflow edit.
+
+- A5 (FR-005, US2/AC1, T-009): a whole frame has no per-pixel CPU twin (rasterization is GPU-only), so the twin
+  check is the parity grid of each part class at each tier; R03-G01-05 covered 4 of the 12 grids.
+
+Stale assumptions to verify before execution: GL frames byte-identical on 27.2 and 26.5 (true for R03-G01-04 … 08
+stills); `ProcessMemory.footprint()` available to the Experience test target; the R03-G01-05 parity grid helper
+reachable from a new suite; the session's input view accepts synthetic touches and accessibility increments as in
+`HarmonicHelixInputTests`.
 
 ## Dependencies
 

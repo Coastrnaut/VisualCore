@@ -53,7 +53,7 @@ Packages/ExperiencesRound03/HarmonicHelix/
   Core/HarmonicHelixRegression.swift                       (new, agent A)
   Scene/HarmonicHelixExperienceCore.swift                  (edit: quality tiers, lead)
   Scene/HarmonicHelixGolden.swift                          (new, agent A)
-  Experience/HarmonicHelixLitDrawing.swift                 (read; edit only if the tier is not yet an input, lead)
+  Experience/HarmonicHelixLitDrawing.swift                 (read only: setLook(_:) already takes a tier's look)
   CoreTests/HarmonicHelixRegressionTests.swift             (new, agent B)
   SceneTests/HarmonicHelixGoldenTests.swift                (new, agent B: set shape, tier declaration)
   ExperienceTests/HarmonicHelixGoldenFrameTests.swift      (new, agent C)

@@ -117,7 +117,8 @@ shading twin within the stated tolerance.
 **Acceptance Scenarios**:
 
 1. **Given** the golden set, **When** the frames are rendered on iOS 27.2 and 26.5, **Then** each frame equals its
-   pinned digest, the two runtimes differ by at most 2/255 per channel, and every frame agrees with its CPU twin.
+   pinned digest and the two runtimes differ by at most 2/255 per channel; the GPU shading agrees with its CPU twin
+   on the parity grid of every part class at every tier.
 2. **Given** a change to a shader, the look table or the geometry, **When** the regression runs, **Then** a pinned
    digest no longer matches and the regression fails, naming the frame, until the baseline is regenerated on purpose
    with an explicit switch.
@@ -173,8 +174,8 @@ host part and fails on any failure.
 - **A baseline that must change on purpose** (a deliberate visual change): regeneration is an explicit environment
   switch, never automatic, and the new digests are committed with the change.
 - **A solver that exceeds its work bound:** the check fails with the level id instead of hanging.
-- **A tier whose detail differs:** each tier has its own golden frames; geometry shared by all tiers is checked
-  against the same CPU twin.
+- **A tier whose detail differs:** each tier has its own golden frames, and each tier's shading is checked against
+  the CPU twin on its own parity grids.
 - **Memory noise:** the bound applies after a warm-up cycle and to growth relative to cycle 1, not to one sample.
 - **A slower CI runner:** no wall-clock assertion runs on CI; bounds are counted in solver work, not seconds.
 - **A missing, unreadable or incomplete golden manifest** (a frame without a digest, an unknown frame, a schema other
@@ -197,8 +198,9 @@ host part and fails on any failure.
 - **FR-R03G0109-004**: A golden set of frames (levels × all quality tiers, plus the hero frame) MUST be rendered by the
   real GL renderer, with each frame's SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0109-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
-  most 2/255 per channel between runtimes; each MUST agree with the CPU shading twin within 2/255 per 8-bit channel
-  (the R03-G01-05 tolerance).
+  most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 2/255 per
+  8-bit channel (the R03-G01-05 tolerance) on the 64 × 64 parity grid of each part class (spiral, ring, matte) at
+  each of the 4 tiers (12 grids; R03-G01-05 covered tier 0 and the ring at tier 3).
 - **FR-R03G0109-006**: Regenerating a golden baseline MUST need an explicit environment switch; a run without it never
   writes a manifest.
 - **FR-R03G0109-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
