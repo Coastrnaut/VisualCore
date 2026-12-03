@@ -157,7 +157,7 @@ rule.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0107-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
+- [X] T-R03G0107-022 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: run-check ci-local exit=0 (swift test, whole ExperiencesRound03 package)
 - [X] T-R03G0107-023 VisualCore is unchanged; the reference regression is run in two chunks only if a VisualCore
   change was needed (`--name reference-1`, `--name reference-2`), else record "not required" with the empty diff. — Verified 2026-12-03: not required: git diff 9a6b2b827..HEAD -- Packages/VisualCore Packages/VisualCoreRendering is empty
 - [X] T-R03G0107-024 Docs: update the README R03-G01 row and `docs/automatedtesting.md` (hint correctness against the
