@@ -49,7 +49,8 @@
     stated rounding; the cycle repeats after 512 ticks for every ratio 1 … 8; a sub-tick (k, j) at j = 0 equals the
     tick position; a dial phase equals step · 65,536 / steps.
   - **Sagitta:** S_k equals the integer formula on 3 gear sets; the depth rule picks the smallest k ≤ 3; for 64 fixed
-    chords (every 8th tick of 2 gear sets) the curve at 1/64-tick samples never leaves the chord by more than S_k (a soundness check).
+    chords (every 8th tick of 2 gear sets) the curve at 1/64-tick samples never leaves the chord by more than S_k
+    (a soundness check).
   - **Judgements:** at least 8 fixed configurations, each equal to an independent dense brute force (1/8-tick samples,
     exact `Int64` distances to nodes, exact point-to-capsule-axis distance in the test): a win; a node missed by one
     phase step; one tick late (hold 4 of 5); a graze between ticks only; a graze at a tick; an uncertain volume
