@@ -167,7 +167,7 @@
   - update the README R03-G01 row and `docs/automatedtesting.md` (parity of a game shader with its CPU twin, the
     still statistics from GL masks, the WCAG flash count);
   - render the docs, then run `--name docs`.
-- [ ] T-R03G0105-022 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0105-022 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone)
 - [ ] T-R03G0105-023 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.
 
