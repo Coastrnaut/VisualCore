@@ -153,8 +153,8 @@ Independent test: 5 stills per runtime drawn off screen meet the coverage bounds
 - [X] T-R03G0204-019 Docs: update the README R03-G02 row and `docs/automatedtesting.md`, regenerate the package
   manifest if the packaging check needs it, then run `--name docs`. — Verified 2026-12-03: README R03-G02 row and docs/automatedtesting.md updated, VisualCore README documents MeshPlacement and LoopPeriod; no Ripple package manifest yet (created at R03-G02-10), Helix manifest PASS; docs exit 0
 - [X] T-R03G0204-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone)
-- [ ] T-R03G0204-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
-  `build_catalog.py --check`, record and push.
+- [X] T-R03G0204-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record and push. — Verified 2026-12-03: converge round 1 appended T-022 (done); round 2 appended nothing; sealed, build_catalog --check and recorded
 
 ## Traceability
 
