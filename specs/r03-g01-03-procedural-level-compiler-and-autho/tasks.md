@@ -20,12 +20,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0103-001 Baseline: VisualCore is unchanged since R03-G01-02; ExperiencesRound03 is at R03-G01-02's
+- [X] T-R03G0103-001 Baseline: VisualCore is unchanged since R03-G01-02; ExperiencesRound03 is at R03-G01-02's — Verified 2026-12-03: VisualCore untouched; ExperiencesRound03 at R03-G01-02 record (host-core-r4, core-27/26 exit 0); research §0 re-read
   recorded commit (host-core-r4, core-27/26 exit 0). No baseline rerun on an unchanged commit. Re-read research §0.
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0103-002 (lead) In `Core/HarmonicHelixSolver.swift`, extend the private per-spiral search to count the
+- [X] T-R03G0103-002 (lead) In `Core/HarmonicHelixSolver.swift`, extend the private per-spiral search to count the — Verified 2026-12-03: solveDetailed with per-spiral ties from the same enumeration; solve delegates; R03-G01-03.host-core exit=0 (52 tests unchanged)
   solving settings at the best distance (`ties`) and add internal `static func solveDetailed(_:start:budget:) throws(
   HarmonicHelixSolverError) -> (HelixSolveResult, [Int])`; `solve` returns its first part. Expected: the R03-G01-02
   tests pass unchanged (`--name host-core`); agent A's tests assert ties equal an in-test brute force.

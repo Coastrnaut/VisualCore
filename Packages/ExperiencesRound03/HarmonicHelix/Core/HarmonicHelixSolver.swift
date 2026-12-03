@@ -114,36 +114,48 @@ public enum HarmonicHelixSolver {
     ///   ``HarmonicHelixSolverError/start(_:)`` for a start of the wrong length or with a value out of range.
     public static func solve(_ level: HarmonicHelixLevel, start: [Int]? = nil,
                              budget: Int = defaultBudget) throws(HarmonicHelixSolverError) -> HelixSolveResult {
+        try solveDetailed(level, start: start, budget: budget).0
+    }
+
+    /// The result of ``solve(_:start:budget:)`` plus, per spiral in index order, the number of solving settings at that
+    /// spiral's minimal circular distance from the start (R03-G01-03 clarification 2): the level's minimal answer is
+    /// unique exactly when every entry is 1. The ties are empty unless the result is `.solved`. Same validation,
+    /// enumeration, work and result as `solve`; internal. Cost: as `solve`.
+    static func solveDetailed(
+        _ level: HarmonicHelixLevel, start: [Int]? = nil, budget: Int = defaultBudget
+    ) throws(HarmonicHelixSolverError) -> (HelixSolveResult, [Int]) {
         guard budget >= 1 && budget <= maxBudget else { throw .budget(budget) }
         let origin: [Int] = try checkedStart(level, start)
         let spiralCount: Int = level.spirals.count
-        if spiralCount > budget { return .undecided(work: 0) }
+        if spiralCount > budget { return (.undecided(work: 0), []) }
         var work: Int = spiralCount
-        if HarmonicHelixField.judge(level, steps: origin).isSolved { return .trivial(work: work) }
+        if HarmonicHelixField.judge(level, steps: origin).isSolved { return (.trivial(work: work), []) }
 
         var target: [Int] = origin
         var solving: UInt64 = 1
+        var ties: [Int] = []
         for spiral in 0..<spiralCount {
             var dials: [Int] = []
             for d in 0..<level.dials.count where level.dials[d].spiral == spiral { dials.append(d) }
             guard let size = settingCount(level, dials: dials), size <= budget - work else {
-                return .undecided(work: work)
+                return (.undecided(work: work), [])
             }
             let part: SpiralPart = searchSpiral(level, spiral: spiral, dials: dials, origin: origin, size: size)
             work += size
-            guard let best = part.best else { return .unsolvable(work: work) }
+            guard let best = part.best else { return (.unsolvable(work: work), []) }
             for i in 0..<dials.count { target[dials[i]] = best[i] }
             solving = saturatingProduct(solving, UInt64(part.count))
+            ties.append(part.ties)
         }
         // Never fails by clarification 1; kept so a witness is only ever reported for a solving target.
-        guard HarmonicHelixField.judge(level, steps: target).isSolved else { return .undecided(work: work) }
+        guard HarmonicHelixField.judge(level, steps: target).isSolved else { return (.undecided(work: work), []) }
 
         let turns: [HelixMove] = turnsBetween(level, from: origin, to: target)
         let breaking: HelixContrast? = contrast(level, target: target)
         let witness: HelixWitness = HelixWitness(target: target, turns: turns, moves: turns.count,
                                                  solvingSettings: solving, work: work, contrast: breaking,
                                                  noContrast: breaking == nil)
-        return .solved(witness)
+        return (.solved(witness), ties)
     }
 
     /// The first ±1 turn from `target`, dial by dial in order, +1 then −1 (wrapping), whose full judgement does not
@@ -191,10 +203,12 @@ public enum HarmonicHelixSolver {
 
     // MARK: - Search
 
-    /// One spiral's search result: its solving count and its best setting (one step per dial of the spiral).
+    /// One spiral's search result: its solving count, its best setting (one step per dial of the spiral) and the
+    /// number of solving settings at the best distance.
     private struct SpiralPart {
         let count: Int
         let best: [Int]?
+        let ties: Int
     }
 
     /// The validated start: the dials' starts when `start` is nil.
@@ -232,6 +246,7 @@ public enum HarmonicHelixSolver {
         var count: Int = 0
         var best: [Int]? = nil
         var bestDistance: Int = Int.max
+        var ties: Int = 0
         for _ in 0..<size {
             for i in 0..<dials.count { setting[dials[i]] = values[i] }
             if HarmonicHelixField.spiralHolds(level, spiral: spiral, steps: setting) {
@@ -243,6 +258,9 @@ public enum HarmonicHelixSolver {
                 if distance < bestDistance {
                     bestDistance = distance
                     best = values
+                    ties = 1
+                } else if distance == bestDistance {
+                    ties += 1
                 }
             }
             var i: Int = dials.count - 1
@@ -253,7 +271,7 @@ public enum HarmonicHelixSolver {
                 i -= 1
             }
         }
-        return SpiralPart(count: count, best: best)
+        return SpiralPart(count: count, best: best, ties: ties)
     }
 
     /// a · b, saturating at ``solvingCap``.
