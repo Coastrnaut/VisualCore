@@ -51,7 +51,7 @@
 
 ## Phase 2: Foundational (shared kit, blocks every story)
 
-- [ ] T-R03G0206-003 [P] (agent A) `SteppedControlsTests.swift` and `SphereFramingTests.swift`, written first:
+- [X] T-R03G0206-003 [P] (agent A) `SteppedControlsTests.swift` and `SphereFramingTests.swift`, written first:
   - `SteppedDrag.steps`: 35.9/24 → 1, 36/24 → 2, −36/24 → −2, 5,000/24 with limit 15 → 15, NaN → 0, limit 0 → 0;
   - `ScreenAxis.direction`: +z of a standing axis is (0, −1)-ish; foreshortened below 0.25 → (1, 0); a point
     behind the camera → (1, 0); bit-equal to Helix's `dragDirection` on 16 fixed points of hh-021;
@@ -60,10 +60,10 @@
     → travel 0;
   - `SceneKeyBinding.command(in:input:modifiers:)` exact match; `SceneKeyModifiers` bits shift 1, command 2;
   - `SphereFraming`: `authoredCamera` equals `ClockSceneFraming.camera(_:)` and `HelixSceneFraming.camera(_:)`
-    for the same sphere; `orbitLimits` ranges yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r.
-- [ ] T-R03G0206-004 (agent A) `SteppedControls.swift` and `SphereFraming.swift` per contract and data-model.md.
+    for the same sphere; `orbitLimits` ranges yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r. — Verified 2026-12-03: host-kit exit 0, 25 tests in SteppedControlsTests and SphereFramingTests (R03-G02-06.host-kit)
+- [X] T-R03G0206-004 (agent A) `SteppedControls.swift` and `SphereFraming.swift` per contract and data-model.md.
   Expected: T-003 passes (`--name host-kit`), `check_documented_api.py --sources Packages/VisualCore/Sources` passes,
-  and the API baseline is updated by the lead (`check_public_api.py --update`, then a clean check).
+  and the API baseline is updated by the lead (`check_public_api.py --update`, then a clean check). — Verified 2026-12-03: host-kit exit 0; check_public_api PASS (4527 declarations, baseline updated); check_documented_api PASS
 - [ ] T-R03G0206-005 [P] (agent B) `SceneInputBridgeTests.swift` (iOS) then `SceneInputBridge.swift`:
   - `ScenePointerIDs`: ids 1, 2 for two touches; ending 1 then a new touch gets 1; stable for a touch's life;
   - `SceneKeyCommands.make`: one `UIKeyCommand` per row with the row's input and `UIKeyModifierFlags`, and

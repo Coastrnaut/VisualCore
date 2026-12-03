@@ -1,0 +1,91 @@
+// SphereFraming — feature R03-G02-06 T-R03G0206-004 (agent A) (FR-R03G0206-005, FR-R03G0206-012; SC-R03G0206-003,
+// SC-R03G0206-006; research D1, D6; data-model.md; contract
+// specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md). The camera of a scene framed by its
+// bounding sphere, lifted from Harmonic Helix's `HelixSceneFraming` (R03-G01-04, R03-G01-06) so Ripple Clockwork's
+// `ClockSceneFraming` shares it:
+//   - the authored still camera: yaw 0.6, pitch 0.35 rad, 2.2 radii from the centre, field of view π/3, near 0.5 r,
+//     far 4 r. A sphere of radius r at 2.2 r subtends asin(1 / 2.2) ≈ 27° < 30°, so the whole scene is in view;
+//   - the bounded orbit: yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r, the authored view above;
+//   - the drawing camera of an orbit: near 0.25 r and far distance + 2 r, so nothing is clipped at any allowed
+//     distance.
+// r is the bounding radius, at least 0.01 (so an empty or point-like scene still gets a valid camera) and at most
+// 250,000 (so 4 r stays inside `OrbitCamera.distanceRange`); the results equal Helix's and Ripple's for every
+// finite radius in that range. Pure, deterministic `Double` arithmetic.
+import VisualCoreMath
+
+/// The framing of a scene by its bounding sphere (see the file header).
+///
+/// Range: any centre and radius (sanitized as documented per function). Cost: O(1). Deterministic.
+public enum SphereFraming {
+    /// The authored orbit yaw, radians: 0.6.
+    ///
+    /// Range: 0.6. Cost: O(1). Deterministic.
+    public static let yaw: Double = 0.6
+    /// The authored orbit pitch, radians: 0.35.
+    ///
+    /// Range: 0.35. Cost: O(1). Deterministic.
+    public static let pitch: Double = 0.35
+    /// The authored eye distance in bounding radii: 2.2.
+    ///
+    /// Range: 2.2. Cost: O(1). Deterministic.
+    public static let distanceFactor: Double = 2.2
+    /// The smallest radius used for a camera, world units: 0.01.
+    ///
+    /// Range: 0.01. Cost: O(1). Deterministic.
+    public static let minimumRadius: Double = 0.01
+    /// The largest radius used for a camera, world units: 250,000, so 4 r stays inside
+    /// `OrbitCamera.distanceRange` (at most 1,000,000).
+    ///
+    /// Range: 250,000. Cost: O(1). Deterministic.
+    public static let maximumRadius: Double = 250_000
+    /// The vertical field of view, radians: π/3.
+    ///
+    /// Range: π/3. Cost: O(1). Deterministic.
+    public static let fovY: Double = Double.pi / 3
+
+    /// The radius a camera uses: `radius` clamped to ``minimumRadius`` … ``maximumRadius``, or ``minimumRadius``
+    /// when it is not finite.
+    ///
+    /// Range: 0.01 … 250,000. Cost: O(1). Deterministic.
+    public static func effectiveRadius(_ radius: Double) -> Double {
+        guard radius.isFinite else { return minimumRadius }
+        return min(max(radius, minimumRadius), maximumRadius)
+    }
+
+    /// The authored still camera: target `centre`, distance 2.2 r, yaw 0.6, pitch 0.35, field of view π/3, near
+    /// 0.5 r and far 4 r with r = ``effectiveRadius(_:)`` of `radius`.
+    ///
+    /// Range: any input; a non-finite `centre` is replaced by the origin. Cost: O(1). Deterministic.
+    public static func authoredCamera(centre: Vec3, radius: Double) -> OrbitCamera {
+        let r: Double = effectiveRadius(radius)
+        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: distanceFactor * r, yaw: yaw,
+                           pitch: pitch, fovY: fovY, near: 0.5 * r, far: 4 * r)
+    }
+
+    /// The bounded orbit limits: target `centre`; yaw 0.6 ± π, pitch −1.2 … 1.2, distance 1.2 r … 4 r; the authored
+    /// view of ``authoredCamera(centre:radius:)`` (yaw 0.6, pitch 0.35, distance 2.2 r); field of view π/3 (r =
+    /// ``effectiveRadius(_:)`` of `radius`).
+    ///
+    /// Range: any input; a non-finite `centre` is replaced by the origin. The limits always validate (the force-try
+    /// cannot trap: every value is finite, pitch lies inside ±89°, the distance range inside 0.012 … 1,000,000, and
+    /// the authored view inside its ranges). Cost: O(1). Deterministic.
+    public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits {
+        let r: Double = effectiveRadius(radius)
+        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
+                                distance: (1.2 * r)...(4 * r), target: centre.isFinite ? centre : Vec3.zero,
+                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: distanceFactor * r,
+                                fovY: fovY)
+    }
+
+    /// The drawing camera of `orbit`: the orbit's target, distance, yaw, pitch and field of view, with near 0.25 r
+    /// and far distance + 2 r (r = ``effectiveRadius(_:)`` of `radius`), so nothing is clipped at any allowed
+    /// distance.
+    ///
+    /// Range: any orbit, typically one over ``orbitLimits(centre:radius:)`` of the same radius. Cost: O(1).
+    /// Deterministic.
+    public static func camera(orbit: BoundedOrbit, radius: Double) -> OrbitCamera {
+        let r: Double = effectiveRadius(radius)
+        return OrbitCamera(target: orbit.limits.target, distance: orbit.distance, yaw: orbit.yaw, pitch: orbit.pitch,
+                           fovY: orbit.limits.fovY, near: 0.25 * r, far: orbit.distance + 2 * r)
+    }
+}
