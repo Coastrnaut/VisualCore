@@ -181,11 +181,11 @@ other parts.
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0109-022 (lead) `SceneTests/HarmonicHelixGoldenTests.swift`: drive each of the 100 witnesses through
+- [X] T-R03G0109-022 (lead) `SceneTests/HarmonicHelixGoldenTests.swift`: drive each of the 100 witnesses through
   `HarmonicHelixExperienceCore` (the `HelixCoreDriver` of R03-G01-08) and require `level-solved` with
   `save.play.movesSpent` equal to the entry's recorded moves, per FR-001 and SC-001 (partial: the regression replays
-  through `HarmonicHelixPlay`; R03-G01-08's offline test checks only the solve).
-- [ ] T-R03G0109-023 (lead) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: move the manifest check and the
+  through `HarmonicHelixPlay`; R03-G01-08's offline test checks only the solve). — Verified 2026-12-03: everyWitnessSolvesThroughTheCoreInExactlyItsMoves: PROBE core-witness solved=100/100 (level.open, one dial.turn per witness turn, play.commit; moves and target exact); host-regression-r3 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r3.json)
+- [X] T-R03G0109-023 (lead) `ExperienceTests/HarmonicHelixGoldenFrameTests.swift`: move the manifest check and the
   digest comparisons into pure helpers and prove on in-memory copies that a missing, extra and malformed manifest
   entry, an altered frame digest and an altered shader source each fail naming the key or shader, per FR-003, SC-002
-  and the golden-manifest edge case (partial: only the shipped pins are compared today).
+  and the golden-manifest edge case (partial: only the shipped pins are compared today). — Verified 2026-12-03: manifestProblems, digestMismatches, shaderMismatches helpers; goldenAlterationsAreNamed: missing, extra, malformed entry, hero tier 0 and shader vertex each named; sim27-golden-r2 and sim26-golden-r2 exit=0 (5/5)

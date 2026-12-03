@@ -20,6 +20,9 @@
 //     `expandedFragment(partClass:)` for spiral, ring and matte (includes resolved, so an edit of a shared include
 //     is caught) equals its pin; a failure names the shader. A pin "RECORD" prints `PROBE shader-digest <name> <hex>`
 //     and records an issue so the lead fills it in.
+//   - goldenAlterationsAreNamed (T-R03G0109-023; FR-003, SC-002): the manifest check, the frame comparison and the
+//     shader comparison are pure helpers; on in-memory copies a missing, extra and malformed entry, an altered hero
+//     digest (`hero tier 0`) and an edited vertex source (`shader vertex`) each give exactly the named failure.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -205,17 +208,8 @@ import VisualCoreScenes
         }
         var wanted: Set<String> = []
         for frame in frames { wanted.insert(frame.key) }
-        for key in wanted.sorted() where raw[key] == nil {
-            Issue.record("golden manifest: missing key \(key)")
-        }
-        for key in raw.keys.sorted() where !wanted.contains(key) {
-            Issue.record("golden manifest: extra key \(key)")
-        }
-        for key in raw.keys.sorted() where wanted.contains(key) {
-            let text: String? = raw[key] as? String
-            if text == nil || !Self.isDigest(text ?? "") {
-                Issue.record("golden manifest: malformed key \(key) (\(String(describing: raw[key])))")
-            }
+        for problem in Self.manifestProblems(raw, wanted: wanted) {
+            Issue.record(Comment(rawValue: "golden manifest: " + problem))
         }
         print("PROBE golden-manifest keys=\(raw.count) wanted=\(wanted.count)")
     }
@@ -256,12 +250,10 @@ import VisualCoreScenes
             digests[frame.key] = digest
             print("PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) sha256=\(digest)")
             if let folder { try Self.writeStill(image, key: frame.key, folder: folder) }
-            if !writing {
-                if let pin = pinned[frame.key] {
-                    #expect(digest == pin, "\(label): sha256 \(digest), pinned \(pin)")
-                } else {
-                    Issue.record("\(label): no pin in the golden manifest")
-                }
+        }
+        if !writing {
+            for mismatch in Self.digestMismatches(frames: frames, digests: digests, pins: pinned) {
+                Issue.record(Comment(rawValue: mismatch))
             }
         }
         if let host {
@@ -340,16 +332,104 @@ import VisualCoreScenes
             }
         }
         #expect(sources.count == Self.pinnedShaderDigests.count, "\(sources.count) shader sources")
-        for source in sources {
+        for source in sources where (Self.pinnedShaderDigests[source.name] ?? "RECORD") == "RECORD" {
             let digest: String = StableHash.sha256Hex([UInt8](source.text.utf8))
-            let pin: String = Self.pinnedShaderDigests[source.name] ?? "RECORD"
-            if pin == "RECORD" {
-                print("PROBE shader-digest \(source.name) \(digest)")
-                Issue.record("shader \(source.name) not pinned yet; record this value: \(digest)")
-            } else {
-                #expect(digest == pin, "shader \(source.name): sha256 \(digest), pinned \(pin)")
+            print("PROBE shader-digest \(source.name) \(digest)")
+            Issue.record("shader \(source.name) not pinned yet; record this value: \(digest)")
+        }
+        for mismatch in Self.shaderMismatches(sources, pins: Self.pinnedShaderDigests) {
+            Issue.record(Comment(rawValue: mismatch))
+        }
+    }
+
+    // MARK: - T-R03G0109-023: the golden-frame, shader and manifest alteration kinds (FR-003, SC-002)
+
+    /// The problems of a manifest's frames object against the wanted keys, sorted: "missing key <k>", "extra key <k>",
+    /// "malformed key <k> (…)" (a value that is not 64 lowercase hex characters).
+    static func manifestProblems(_ raw: [String: Any], wanted: Set<String>) -> [String] {
+        var problems: [String] = []
+        for key in wanted.sorted() where raw[key] == nil {
+            problems.append("missing key \(key)")
+        }
+        for key in raw.keys.sorted() where !wanted.contains(key) {
+            problems.append("extra key \(key)")
+        }
+        for key in raw.keys.sorted() where wanted.contains(key) {
+            let text: String? = raw[key] as? String
+            if text == nil || !isDigest(text ?? "") {
+                problems.append("malformed key \(key) (\(String(describing: raw[key])))")
             }
         }
+        return problems
+    }
+
+    /// Each frame whose drawn digest differs from its pin, or has no pin, named "<key> tier <t>: …", in frame order.
+    static func digestMismatches(frames: [HelixGoldenFrame], digests: [String: String],
+                                 pins: [String: String]) -> [String] {
+        var mismatches: [String] = []
+        for frame in frames {
+            let label: String = "\(frame.key) tier \(frame.tier)"
+            guard let digest = digests[frame.key] else { continue }
+            if let pin = pins[frame.key] {
+                if digest != pin { mismatches.append("\(label): sha256 \(digest), pinned \(pin)") }
+            } else {
+                mismatches.append("\(label): no pin in the golden manifest")
+            }
+        }
+        return mismatches
+    }
+
+    /// Each pinned shader source whose SHA-256 differs from its pin, named "shader <name>: …" ("RECORD" pins skipped).
+    static func shaderMismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String] {
+        var mismatches: [String] = []
+        for source in sources {
+            let digest: String = StableHash.sha256Hex([UInt8](source.text.utf8))
+            let pin: String = pins[source.name] ?? "RECORD"
+            if pin != "RECORD" && digest != pin {
+                mismatches.append("shader \(source.name): sha256 \(digest), pinned \(pin)")
+            }
+        }
+        return mismatches
+    }
+
+    @Test func goldenAlterationsAreNamed() throws {
+        guard let pins = Self.pins() else {
+            Issue.record("golden manifest unreadable")
+            return
+        }
+        let frames: [HelixGoldenFrame] = HelixGolden.frames
+        var wanted: Set<String> = []
+        for frame in frames { wanted.insert(frame.key) }
+        var raw: [String: Any] = [:]
+        for (key, value) in pins { raw[key] = value }
+        #expect(Self.manifestProblems(raw, wanted: wanted).isEmpty)
+        #expect(Self.digestMismatches(frames: frames, digests: pins, pins: pins).isEmpty)
+
+        var missing: [String: Any] = raw
+        missing["hh-001-t0"] = nil
+        #expect(Self.manifestProblems(missing, wanted: wanted) == ["missing key hh-001-t0"])
+        var extra: [String: Any] = raw
+        extra["hh-099-t0"] = pins["hero"] ?? ""
+        #expect(Self.manifestProblems(extra, wanted: wanted) == ["extra key hh-099-t0"])
+        var malformed: [String: Any] = raw
+        malformed["hero"] = "not-a-digest"
+        let malformedProblems: [String] = Self.manifestProblems(malformed, wanted: wanted)
+        #expect(malformedProblems.count == 1 && (malformedProblems.first ?? "").hasPrefix("malformed key hero"))
+
+        // Counterexample 1: an altered hero digest names `hero tier 0` and nothing else.
+        var drawn: [String: String] = pins
+        let hero: String = pins[HelixGolden.heroKey] ?? ""
+        drawn[HelixGolden.heroKey] = String(hero.reversed())
+        let mismatches: [String] = Self.digestMismatches(frames: frames, digests: drawn, pins: pins)
+        #expect(mismatches.count == 1 && (mismatches.first ?? "").hasPrefix("hero tier 0:"), "\(mismatches)")
+
+        // A shader edit names the shader before any frame is compared.
+        let vertex: String = HarmonicHelixShaders.vertex
+        #expect(Self.shaderMismatches([("vertex", vertex)], pins: Self.pinnedShaderDigests).isEmpty)
+        let edited: [String] = Self.shaderMismatches([("vertex", vertex + "\n// edited\n")],
+                                                     pins: Self.pinnedShaderDigests)
+        #expect(edited.count == 1 && (edited.first ?? "").hasPrefix("shader vertex:"), "\(edited)")
+        print("PROBE golden-alterations missing extra malformed frame shader: named")
     }
 }
 #endif

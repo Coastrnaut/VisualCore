@@ -14,6 +14,9 @@
 // - Golden set (FR-004, SC-003): 21 frames in the fixed order hh-001, hh-021, hh-041, hh-061, hh-081 × tiers
 //   0 … 3 (keys "hh-001-t0" … "hh-081-t3"), then the hero frame (hh-100 at tier 0, key `HelixGolden.heroKey`
 //   "hero"), unique keys, spin 0, size 256, every level a catalog level.
+// - Witnesses through the experience core (T-R03G0109-022; FR-001, SC-001): each of the 100 witnesses, sent as the
+//   player would (`level.open`, one `dial.turn` per witness turn, `play.commit`), solves its level with exactly its
+//   recorded moves and ends on its target (`PROBE core-witness solved=<n>/100`).
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -228,5 +231,31 @@ import VisualCoreDiagnostics
         for frame in HelixGolden.frames {
             #expect(ids.contains(frame.level), "\(frame.key): \(frame.level) is a catalog level")
         }
+    }
+
+    // MARK: - T-R03G0109-022: witnesses through the experience core
+
+    @Test func everyWitnessSolvesThroughTheCoreInExactlyItsMoves() async throws {
+        let catalog: HelixCurriculum = try HelixSaveStates.catalog()
+        var driver: HelixCoreDriver = HelixCoreDriver(core: try await Core.prepare(seed: 0))
+        var solved: Int = 0
+        for entry in catalog.entries {
+            let id: String = entry.level.id
+            try driver.must("level.open", [Double(entry.index + 1)])
+            var refused: String? = nil
+            for turn in entry.turns where refused == nil {
+                let result: ActionResult = driver.act("dial.turn", [Double(turn.dial), Double(turn.delta)])
+                if result != .accepted { refused = result.code }
+            }
+            #expect(refused == nil, "\(id): a witness turn was refused (\(refused ?? ""))")
+            try driver.must("play.commit")
+            let play: HarmonicHelixState = driver.core.save.play
+            #expect(driver.core.outcome?.code == "level-solved", "\(id) ended \(play.status)")
+            #expect(play.movesSpent == entry.moves, "\(id): \(play.movesSpent) moves, recorded \(entry.moves)")
+            #expect(play.steps == entry.target, "\(id) ended off its target")
+            if driver.core.outcome?.code == "level-solved" && play.movesSpent == entry.moves { solved += 1 }
+        }
+        print("PROBE core-witness solved=\(solved)/100")
+        #expect(solved == 100)
     }
 }
