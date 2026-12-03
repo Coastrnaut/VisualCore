@@ -1,0 +1,374 @@
+{
+  "format": "schema1Progress: the 6 R03-G02-07 progress fixtures (name, schema 1 canonical bytes and pinned digest, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read) that migrate to save schema 2. malformed: saves that RippleClockworkSave.decode refuses; either raw bytes, or a base state built by the test (fresh, solved, out-of-moves) whose encoded save is parsed and edited (set: path -> value, remove: path; an array index is written as a decimal string) and re-serialized with sorted keys; refusal is the ClockSaveRefusal case and value its associated id (empty for none). The size limit cases are generated in code.",
+  "malformed": [
+    {
+      "name": "not-json",
+      "raw": "not a save",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "name": "top-level-array",
+      "raw": "[1,2,3]",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "name": "empty-object",
+      "raw": "{}",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "extra"
+          ],
+          "value": 1
+        }
+      ],
+      "name": "extra-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "remove",
+          "path": [
+            "settings"
+          ]
+        }
+      ],
+      "name": "missing-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "remove",
+          "path": [
+            "play",
+            "aided"
+          ]
+        }
+      ],
+      "name": "play-missing-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "dialSteps"
+          ],
+          "value": [
+            1
+          ]
+        }
+      ],
+      "name": "play-extra-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "aided"
+          ],
+          "value": 1
+        }
+      ],
+      "name": "aided-not-boolean",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "progress",
+            "schema"
+          ],
+          "value": 2
+        }
+      ],
+      "name": "progress-damaged",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "level"
+          ],
+          "value": "rc-101"
+        }
+      ],
+      "name": "unknown-level",
+      "refusal": "unknownLevel",
+      "value": "rc-101"
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "level"
+          ],
+          "value": "rc-005"
+        }
+      ],
+      "name": "locked-level",
+      "refusal": "lockedLevel",
+      "value": "rc-005"
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "solved"
+        }
+      ],
+      "name": "status-mismatch-solved",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "out-of-moves",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "blocked node 0 0"
+        }
+      ],
+      "name": "status-mismatch-blocked-no-moves",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "movesSpent"
+          ],
+          "value": 51
+        }
+      ],
+      "name": "over-budget",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "steps"
+          ],
+          "value": [
+            16
+          ]
+        }
+      ],
+      "name": "step-out-of-range",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "steps"
+          ],
+          "value": [
+            1,
+            0
+          ]
+        }
+      ],
+      "name": "wrong-step-count",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "ratioIndices"
+          ],
+          "value": [
+            0
+          ]
+        }
+      ],
+      "name": "ratio-index-without-selector",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "lastTick"
+          ],
+          "value": -1
+        }
+      ],
+      "name": "negative-tick",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "settings",
+            "clues"
+          ],
+          "value": "sometimes"
+        }
+      ],
+      "name": "bad-settings",
+      "refusal": "badSettings",
+      "value": ""
+    },
+    {
+      "base": "solved",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "kept",
+            "0",
+            "actions"
+          ],
+          "value": [
+            {
+              "commit": {
+                "tick": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "kept",
+            "0",
+            "moves"
+          ],
+          "value": 0
+        }
+      ],
+      "name": "bad-solution",
+      "refusal": "badSolution",
+      "value": "rc-001"
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "kept"
+          ],
+          "value": [
+            {
+              "actions": [
+                {
+                  "commit": {
+                    "tick": 1
+                  }
+                }
+              ],
+              "level": "rc-001",
+              "moves": 0
+            }
+          ]
+        }
+      ],
+      "name": "kept-unsolved-level",
+      "refusal": "badSolution",
+      "value": "rc-001"
+    }
+  ],
+  "schema": 1,
+  "schema1Progress": [
+    {
+      "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+      "digest": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455",
+      "name": "fresh"
+    },
+    {
+      "canonical": "{\"cards\":[],\"last\":\"rc-001\",\"schema\":1,\"solved\":[\"rc-001\"],\"tutorialStep\":2,\"unaided\":[\"rc-001\"]}",
+      "digest": "6084db67adf67b8e8c316ece5a3186724c9cffab907ebd1122abec841a93cd56",
+      "name": "first-solve"
+    },
+    {
+      "canonical": "{\"cards\":[],\"last\":\"rc-006\",\"schema\":1,\"solved\":[\"rc-001\",\"rc-002\",\"rc-003\",\"rc-004\",\"rc-005\"],\"tutorialStep\":4,\"unaided\":[\"rc-002\",\"rc-004\"]}",
+      "digest": "e4ff55d025d2a474c91793553cad1696927f8e48d7cec511be93d0d88c7fa11a",
+      "name": "chain-1-5"
+    },
+    {
+      "canonical": "{\"cards\":[\"rc-021\"],\"last\":\"rc-021\",\"schema\":1,\"solved\":[\"rc-001\",\"rc-002\",\"rc-003\",\"rc-004\",\"rc-005\",\"rc-006\",\"rc-007\",\"rc-008\",\"rc-009\",\"rc-010\",\"rc-021\"],\"tutorialStep\":4,\"unaided\":[\"rc-021\"]}",
+      "digest": "e7f7d2be7d34744294b022daa51379f4d264bbbfe610436c53a0df540eb1d1d5",
+      "name": "band1-skip-card"
+    },
+    {
+      "canonical": "{\"cards\":[\"rc-021\",\"rc-041\",\"rc-061\",\"rc-081\"],\"last\":\"rc-081\",\"schema\":1,\"solved\":[\"rc-001\",\"rc-002\",\"rc-003\",\"rc-004\",\"rc-005\",\"rc-006\",\"rc-007\",\"rc-008\",\"rc-009\",\"rc-010\",\"rc-021\",\"rc-022\",\"rc-023\",\"rc-024\",\"rc-025\",\"rc-026\",\"rc-027\",\"rc-028\",\"rc-029\",\"rc-030\",\"rc-041\",\"rc-042\",\"rc-043\",\"rc-044\",\"rc-045\",\"rc-046\",\"rc-047\",\"rc-048\",\"rc-049\",\"rc-050\",\"rc-061\",\"rc-062\",\"rc-063\",\"rc-064\",\"rc-065\",\"rc-066\",\"rc-067\",\"rc-068\",\"rc-069\",\"rc-070\",\"rc-081\"],\"tutorialStep\":4,\"unaided\":[\"rc-061\",\"rc-081\"]}",
+      "digest": "69c059cd110401bba213857037922f1c2df03764bff13795e4464e023bd5c517",
+      "name": "band4-skip"
+    },
+    {
+      "canonical": "{\"cards\":[\"rc-021\",\"rc-022\",\"rc-041\",\"rc-042\",\"rc-061\",\"rc-062\",\"rc-081\",\"rc-082\"],\"last\":\"rc-100\",\"schema\":1,\"solved\":[\"rc-001\",\"rc-002\",\"rc-003\",\"rc-004\",\"rc-005\",\"rc-006\",\"rc-007\",\"rc-008\",\"rc-009\",\"rc-010\",\"rc-011\",\"rc-012\",\"rc-013\",\"rc-014\",\"rc-015\",\"rc-016\",\"rc-017\",\"rc-018\",\"rc-019\",\"rc-020\",\"rc-021\",\"rc-022\",\"rc-023\",\"rc-024\",\"rc-025\",\"rc-026\",\"rc-027\",\"rc-028\",\"rc-029\",\"rc-030\",\"rc-031\",\"rc-032\",\"rc-033\",\"rc-034\",\"rc-035\",\"rc-036\",\"rc-037\",\"rc-038\",\"rc-039\",\"rc-040\",\"rc-041\",\"rc-042\",\"rc-043\",\"rc-044\",\"rc-045\",\"rc-046\",\"rc-047\",\"rc-048\",\"rc-049\",\"rc-050\",\"rc-051\",\"rc-052\",\"rc-053\",\"rc-054\",\"rc-055\",\"rc-056\",\"rc-057\",\"rc-058\",\"rc-059\",\"rc-060\",\"rc-061\",\"rc-062\",\"rc-063\",\"rc-064\",\"rc-065\",\"rc-066\",\"rc-067\",\"rc-068\",\"rc-069\",\"rc-070\",\"rc-071\",\"rc-072\",\"rc-073\",\"rc-074\",\"rc-075\",\"rc-076\",\"rc-077\",\"rc-078\",\"rc-079\",\"rc-080\",\"rc-081\",\"rc-082\",\"rc-083\",\"rc-084\",\"rc-085\",\"rc-086\",\"rc-087\",\"rc-088\",\"rc-089\",\"rc-090\",\"rc-091\",\"rc-092\",\"rc-093\",\"rc-094\",\"rc-095\",\"rc-096\",\"rc-097\",\"rc-098\",\"rc-099\",\"rc-100\"],\"tutorialStep\":4,\"unaided\":[\"rc-001\",\"rc-002\",\"rc-004\",\"rc-005\",\"rc-007\",\"rc-008\",\"rc-010\",\"rc-011\",\"rc-013\",\"rc-014\",\"rc-016\",\"rc-017\",\"rc-019\",\"rc-020\",\"rc-022\",\"rc-023\",\"rc-025\",\"rc-026\",\"rc-028\",\"rc-029\",\"rc-031\",\"rc-032\",\"rc-034\",\"rc-035\",\"rc-037\",\"rc-038\",\"rc-040\",\"rc-041\",\"rc-043\",\"rc-044\",\"rc-046\",\"rc-047\",\"rc-049\",\"rc-050\",\"rc-052\",\"rc-053\",\"rc-055\",\"rc-056\",\"rc-058\",\"rc-059\",\"rc-061\",\"rc-062\",\"rc-064\",\"rc-065\",\"rc-067\",\"rc-068\",\"rc-070\",\"rc-071\",\"rc-073\",\"rc-074\",\"rc-076\",\"rc-077\",\"rc-079\",\"rc-080\",\"rc-082\",\"rc-083\",\"rc-085\",\"rc-086\",\"rc-088\",\"rc-089\",\"rc-091\",\"rc-092\",\"rc-094\",\"rc-095\",\"rc-097\",\"rc-098\",\"rc-100\"]}",
+      "digest": "8b4a11ee31e8d31d68ebe70d9436f2ec5102c32a73e04c254595f621f4c585f3",
+      "name": "all-100"
+    }
+  ]
+}

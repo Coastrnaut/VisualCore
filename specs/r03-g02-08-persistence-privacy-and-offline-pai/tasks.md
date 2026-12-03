@@ -67,10 +67,10 @@
 - [X] T-R03G0208-008 (lead) Install A–D; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'KeptSolutionsTests|StrictJSONTests|PuzzleSaveFormTests|SourcePrivacyAuditTests'`);
   `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented` (with `--sources`). — Verified 2026-12-03: Verified 2026-12-03: installed A-D; shared-host-r2 exit=0 (KeptSolutions 22, StrictJSON 10, PuzzleSaveForm 13, SourcePrivacyAudit 9 tests); api-baseline exit=0 (46 new lines), api-documented exit=0 (4720 declarations, 0 undocumented)
-- [ ] T-R03G0208-009 (agent E) Helix adoption per research D3 in `HarmonicHelix/Core/HarmonicHelixSolutions.swift`,
+- [X] T-R03G0208-009 (agent E) Helix adoption per research D3 in `HarmonicHelix/Core/HarmonicHelixSolutions.swift`,
   `HarmonicHelix/Scene/HarmonicHelixSave.swift`, `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift` and
   `HarmonicHelix/CoreTests/HarmonicHelixPrivacyAudit.swift`: typealiases, constrained extensions and forwards; codes
-  stay `r03-g01.…`. No Helix test file changes.
+  stay `r03-g01.…`. No Helix test file changes. — Verified 2026-12-03: Verified 2026-12-03: Helix adopts KeptSolution/ActionTrace/KeptSolutions/SolutionWatch, StrictJSON, PuzzleSaveRefusal<HelixCodes>, PuzzleRuleCode, GuideSettings form, SourcePrivacyAudit; no Helix test file changed; helix-host exit=0 (122 + 92 tests)
 - [ ] T-R03G0208-010 (lead) Helix unchanged: `--name helix-host` (`--filter HarmonicHelix`: save fixtures, pinned
   digests, codes), `check_package_manifest.py --experience r03-g01.harmonic-helix --write`, then
   `harmonic_helix_regression.py --only sim27` (`--name helix-27`) and `--only sim26` (`--name helix-26`).
@@ -79,78 +79,78 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0208-011 [P] [US1] (agent H) `CoreTests/RippleClockworkSolutionsTests.swift` (write first): the play
+- [X] T-R03G0208-011 [P] [US1] (agent H) `CoreTests/RippleClockworkSolutionsTests.swift` (write first): the play
   restore accepts the 12 play states and refuses counterexamples 1 and 2 (status mismatch; 17 moves on budget 16),
   a step out of range, a ratio index one past its list, a wrong fingerprint and a negative tick; accepts a ratio index
   at the end of its list; refuses a blocked status with every move spent; a restored play's next action at a lower
-  tick is refused `staleTick`; undo right after a restore is refused.
-- [ ] T-R03G0208-012 [P] [US1] (agent F) `Core/RippleClockworkPlay.swift`: `public init?(level:restoring:)` per
+  tick is refused `staleTick`; undo right after a restore is refused. — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkSolutionsTests (12 play states, counterexamples 1-2, ranges, last ratio index, blocked at budget, staleTick, undo after restore); ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-012 [P] [US1] (agent F) `Core/RippleClockworkPlay.swift`: `public init?(level:restoring:)` per
   research D4 and clarification 6 (fingerprint equal; one step per dial in 0 … steps − 1; one ratio index per
   selector in 0 … allowed − 1; 0 ≤ movesSpent ≤ budget; lastTick ≥ 0; status `playing`, or exactly what a commit at
-  those settings and moves gives; empty undo and redo).
-- [ ] T-R03G0208-013 [P] [US1] (agent I) `SceneTests/RippleClockworkSaveTests.swift` and
+  those settings and moves gives; empty undo and redo). — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkPlay.restoreCheck and init?(level:restoring:) reuse committedStatus on a probe play; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-013 [P] [US1] (agent I) `SceneTests/RippleClockworkSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level rc-081 with 2 moves; out
   of moves; blocked node; blocked volume; solved; all 100 solved; tutorial off; clues on and off; aided; with kept
   solutions) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly
   `aided`, `lastTick`, `movesSpent`, `ratioIndices`, `status`, `steps`), decode equal, re-encode byte for byte;
-  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0208-014 [P] [US1] (agent G) `Scene/RippleClockworkSave.swift` per contract and data-model: `schema` 2,
+  digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-03: Verified 2026-12-03: 12 saves canonical and byte-identical round trips; save digests pinned after two agreeing runs; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-014 [P] [US1] (agent G) `Scene/RippleClockworkSave.swift` per contract and data-model: `schema` 2,
   `maxBytes` 65_536 checked on raw bytes before parsing, `StrictJSON.canonical`, decode with
-  `PuzzleSaveRefusal<ClockCodes>` (`r03-g02.save.<case>`), strict and reconciling decodes.
-- [ ] T-R03G0208-015 [P] [US1] (agent I) `SceneTests/RippleClockworkExperienceCoreTests.swift` (write first):
+  `PuzzleSaveRefusal<ClockCodes>` (`r03-g02.save.<case>`), strict and reconciling decodes. — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkSave schema 2, maxBytes on raw bytes, ClockSaveRefusal r03-g02.save.<case>, strict and reconciling decodes; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-015 [P] [US1] (agent I) `SceneTests/RippleClockworkExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-004); `level.open` of a locked level gives
   `r03-g02.locked`, 2.5 gives `r03-g02.not-whole`, digest unchanged (FR-008); hint level 3, snapshot, restore, solve →
-  the level is not unaided (clarification 9); `hint.next` at level 3 accepted and capped.
-- [ ] T-R03G0208-016 [US1] (agent G) `Scene/RippleClockworkExperienceCore.swift` per contract and research D7, D8:
+  the level is not unaided (clarification 9); `hint.next` at level 3 accepted and capped. — Verified 2026-12-03: Verified 2026-12-03: conformance seeds 1-3, 12 snapshot round trips, reset, settings-free digest, locked and not-whole, aided through a restore, hint capped; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-016 [US1] (agent G) `Scene/RippleClockworkExperienceCore.swift` per contract and research D7, D8:
   the 14 controls, digest domain `r03-g02.ripple-clockwork.v2` (level id, play fingerprint, aided flag, progress
   digest, kept solutions), snapshot = save bytes, restore = reconciling decode, the core-owned `HintLadder` and its
-  own `aided` Bool (plan §Architecture), outcome `level-solved` / `level-failed`, `watchText`.
+  own `aided` Bool (plan §Architecture), outcome `level-solved` / `level-failed`, `watchText`. — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkExperienceCore 14 controls, digest r03-g02.ripple-clockwork.v2 with aided flag, core-owned ladder and aided Bool, watchText; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0208-017 [P] [US2] (agent I, in `SceneTests/RippleClockworkSaveTests.swift`): the 6 R03-G02-07 progress
+- [X] T-R03G0208-017 [P] [US2] (agent I, in `SceneTests/RippleClockworkSaveTests.swift`): the 6 R03-G02-07 progress
   fixtures migrate to schema 2 with every solved, unaided, card and tutorial fact kept, level = `last` or rc-001 at
   its start, unaided, default settings, no kept solutions; a damaged progress fails the step; a schema 3 save is
   refused as newer; ≥ 10 malformed saves (one per refusal case, plus 65,537 bytes, extra key, missing key, locked
-  level, bad settings) give their refusals.
-- [ ] T-R03G0208-018 [US2] (agent G, in `Scene/RippleClockworkSave.swift`) `migrateOneToTwo` per research D6.
+  level, bad settings) give their refusals. — Verified 2026-12-03: Verified 2026-12-03: 6 schema-1 progress fixtures migrate, damaged progress fails the step, schema 3 newer, 21 malformed saves and 65,536/65,537 bytes; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-018 [US2] (agent G, in `Scene/RippleClockworkSave.swift`) `migrateOneToTwo` per research D6. — Verified 2026-12-03: Verified 2026-12-03: migrateOneToTwo per D6; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0208-019 [US4] (agent I, in `SceneTests/RippleClockworkExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0208-019 [US4] (agent I, in `SceneTests/RippleClockworkExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, turn or shift per witness move, `play.commit`); 100 solved, 100 kept,
   reconcile drops 0, the final save ≤ 65,536 bytes and round-trips; the honest worst case (each level's whole budget
   spent, budget + 1 actions kept) fits; print `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and
-  `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted).
+  `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted). — Verified 2026-12-03: Verified 2026-12-03: PROBE offline-completion 100/100 bytes=33437 ms=2863.3 (host, not asserted); PROBE worst-case-save bytes=43849 actions=1059 (<= 65,536); ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0208-020 [P] [US5] (agent H) `CoreTests/RippleClockworkPrivacyAuditTests.swift`: every `.swift` file
+- [X] T-R03G0208-020 [P] [US5] (agent H) `CoreTests/RippleClockworkPrivacyAuditTests.swift`: every `.swift` file
   under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded
-  string gives its findings; the save fixtures' keys are exactly the save form's (no time, identifier or locale).
+  string gives its findings; the save fixtures' keys are exactly the save form's (no time, identifier or locale). — Verified 2026-12-03: Verified 2026-12-03: PROBE privacy-audit files=29 findings=0 through SourcePrivacyAudit, seeded source 2 findings; save keys checked in the Scene save suite; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0208-021 [P] [US3] (agent H, in `CoreTests/RippleClockworkSolutionsTests.swift`): Ripple's trace (undo,
+- [X] T-R03G0208-021 [P] [US3] (agent H, in `CoreTests/RippleClockworkSolutionsTests.swift`): Ripple's trace (undo,
   redo, restart, blocked-commit cases, set and shift) replays to a solve; the keep rule (fewer keeps, tie keeps old);
   counterexample 3 (rc-006's witness kept for rc-005) dropped with count 1; > 64 actions dropped; kept actions encode
-  as the action's own JSON (`{"commit":{"tick":5}}`).
-- [ ] T-R03G0208-022 [P] [US3] (agent F) `Core/RippleClockworkSolutions.swift` per contract: `RippleClockworkAction:
+  as the action's own JSON (`{"commit":{"tick":5}}`). — Verified 2026-12-03: Verified 2026-12-03: trace cases (undo, redo, restart, blocked commit, set, shift), keep rule, counterexample 3 dropped count 1, > 64 dropped, action JSON; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-022 [P] [US3] (agent F) `Core/RippleClockworkSolutions.swift` per contract: `RippleClockworkAction:
   TraceableAction`, `ClockKeptSolution`, `ClockTrace`, `ClockSolutions` (the replay check on a fresh
-  play).
-- [ ] T-R03G0208-023 [US3] (agent I, in `SceneTests/RippleClockworkExperienceCoreTests.swift`): watching rc-001,
+  play). — Verified 2026-12-03: Verified 2026-12-03: RippleClockworkAction: TraceableAction, ClockKeptSolution, ClockTrace, ClockSolutions verifies and reconcile; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
+- [X] T-R03G0208-023 [US3] (agent I, in `SceneTests/RippleClockworkExperienceCoreTests.swift`): watching rc-001,
   rc-041, rc-081: the core's `watchText` "Step p of n" each step, ends solved, `r03-g02.watch-end` past the end,
   `r03-g02.watching` for a play action and for `hint.next`, `r03-g02.no-solution` without one; stop restores the
-  digest exactly (SC-007).
+  digest exactly (SC-007). — Verified 2026-12-03: Verified 2026-12-03: watching rc-001, rc-041, rc-081 watchText each step, watch-end, watching (play action and hint.next), no-solution, stop restores the digest; ripple-host exit=0 (Solutions+PrivacyAudit 17, Save+ExperienceCore 24), ripple-host-2 exit=0 (save digests agree)
 
 ## Phase 8: Simulator evidence and stills
 

@@ -2,7 +2,9 @@
 // SC-R03G0108-001, 002; clarifications 1 … 3; research D2 … D5; data-model.md §HelixSave; contract
 // specs/r03-g01-08-persistence-privacy-and-offline-pai/contracts/persistence.md). The saved state of Harmonic Helix
 // (payload schema 2), its canonical bytes, its checked decode, the migration from schema 1 and the per-process cache of
-// the bundled catalog.
+// the bundled catalog. Since R03-G02-08 (research D2, D5) the strict readers, the canonical bytes, the settings object
+// and the refusal codes are the shared `StrictJSON`, `GuideSettings` form and `PuzzleSaveRefusal`; every byte and code
+// is unchanged.
 //
 // Form (clarification 2): one JSON object, keys sorted, no whitespace, written by `JSONSerialization` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"hh-…","moves":n},…],"level":"hh-…","play":{"lastTick":n,
@@ -23,7 +25,8 @@
 // kept entry out of order or repeated, for a level not solved in the progress or outside the catalog, with 0 or more
 // than 64 actions, negative moves or a replay that does not solve → `badSolution(id)`; settings not an object with
 // exactly `clues` and `tutorial` → `damaged`, a clue choice other than system, on or off or a tutorial value that
-// is not a JSON boolean → `badSettings`. A save of a newer schema never reaches this decode: the shared migration chain refuses it.
+// is not a JSON boolean → `badSettings`. A save of a newer schema never reaches this decode: the shared migration
+// chain refuses it.
 //
 // Reconciling decode (`decodeReconciling(_:catalog:)`, used by the experience core's restore, FR-R03G0108-006): the
 // same checks, except that a well-formed kept entry that fails a `badSolution` check is dropped and counted instead of
@@ -34,42 +37,21 @@
 import Foundation
 import HarmonicHelixCore
 import VisualCoreExperience
+import VisualCorePersistence
 
-/// Why a saved Harmonic Helix state was refused (data-model.md §HelixSave). Codes are `r03-g01.save.<case name>`.
+/// Harmonic Helix's code prefix, "r03-g01", for its save and rule codes.
 ///
 /// Cost: O(1). Deterministic.
-public enum HelixSaveRefusal: Error, Sendable, Equatable {
-    /// Not a JSON object, wrong or missing keys, mistyped values, a progress that does not decode.
-    case damaged
-    /// More than ``HelixSave/maxBytes`` raw bytes (checked before parsing).
-    case tooLarge
-    /// The open level id is not a catalog level.
-    case unknownLevel(String)
-    /// The open level id is not open under the saved progress.
-    case lockedLevel(String)
-    /// The play is out of range: dial count or a step, moves spent above the budget, a negative tick, another level.
-    case invalidPlay
-    /// The play is valid except for its status, which a commit on those steps and moves does not give.
-    case statusMismatch
-    /// A kept solution is out of order, repeated, for an unsolved level or of a bad length (strict decode only).
-    case badSolution(String)
-    /// A settings value is not one of its exact values.
-    case badSettings
-
-    /// The stable code: "r03-g01.save." followed by the case name, for example "r03-g01.save.tooLarge".
-    public var code: String {
-        switch self {
-        case .damaged: "r03-g01.save.damaged"
-        case .tooLarge: "r03-g01.save.tooLarge"
-        case .unknownLevel: "r03-g01.save.unknownLevel"
-        case .lockedLevel: "r03-g01.save.lockedLevel"
-        case .invalidPlay: "r03-g01.save.invalidPlay"
-        case .statusMismatch: "r03-g01.save.statusMismatch"
-        case .badSolution: "r03-g01.save.badSolution"
-        case .badSettings: "r03-g01.save.badSettings"
-        }
-    }
+public enum HelixCodes: PuzzleCodePrefix {
+    /// "r03-g01".
+    public static let codePrefix: String = "r03-g01"
 }
+
+/// Why a saved Harmonic Helix state was refused (data-model.md §HelixSave): the shared ``PuzzleSaveRefusal`` under
+/// ``HelixCodes``. Codes are `r03-g01.save.<case name>`, for example "r03-g01.save.tooLarge"; `tooLarge` is more than
+/// ``HelixSave/maxBytes`` raw bytes and `invalidPlay` a dial count or step, moves spent above the budget, a negative
+/// tick or another level.
+public typealias HelixSaveRefusal = PuzzleSaveRefusal<HelixCodes>
 
 /// The bundled 100-level catalog, loaded and checked once per process (FR-R03G0108-009), and its id lookups. Internal
 /// to the scene target (R03-G01-08 T-026): only the save and the experience core use it.
@@ -125,8 +107,6 @@ public struct HelixSave: Sendable, Equatable {
     static let playKeys: Set<String> = ["lastTick", "movesSpent", "status", "steps"]
     /// The keys of a kept solution object, exactly.
     static let keptKeys: Set<String> = ["actions", "level", "moves"]
-    /// The keys of the settings object, exactly.
-    static let settingsKeys: Set<String> = ["clues", "tutorial"]
 
     /// The open level id ("hh-001" … "hh-100").
     public let level: String
@@ -152,11 +132,12 @@ public struct HelixSave: Sendable, Equatable {
 
     // MARK: Encoding
 
-    /// The canonical bytes: the save object serialised with sorted keys and no whitespace (clarification 2).
+    /// The canonical bytes: the save object serialised with sorted keys, unescaped slashes and no whitespace
+    /// (clarification 2; ``StrictJSON/canonical(_:)``).
     ///
     /// Deterministic and identical on every platform. Cost: O(save size).
     public func encoded() -> Data {
-        Self.serialized(jsonObject())
+        StrictJSON.canonical(jsonObject())
     }
 
     /// The save as a JSON object of plain values (the shape `encoded()` serialises and a migration step returns).
@@ -167,17 +148,8 @@ public struct HelixSave: Sendable, Equatable {
                                         "moves": solution.moves]
             keptList.append(entry)
         }
-        let settingsObject: [String: Any] = ["clues": settings.clues.rawValue, "tutorial": settings.tutorial]
         return ["kept": keptList, "level": level, "play": Self.playObject(play),
-                "progress": Self.progressObject(progress), "settings": settingsObject]
-    }
-
-    /// `object` serialised with sorted keys, unescaped slashes and no whitespace; empty data for an object that
-    /// is not valid JSON (never the case for the objects built here).
-    static func serialized(_ object: Any) -> Data {
-        guard JSONSerialization.isValidJSONObject(object) else { return Data() }
-        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]))
-            ?? Data()
+                "progress": Self.progressObject(progress), "settings": settings.jsonObject]
     }
 
     /// The encoder of the JSON forms of actions and play states: sorted keys, unescaped slashes.
@@ -239,11 +211,13 @@ public struct HelixSave: Sendable, Equatable {
     /// The shared decode of both modes.
     static func parse(_ data: Data, catalog: HelixCurriculum, strict: Bool)
         throws(HelixSaveRefusal) -> (save: HelixSave, dropped: Int) {
-        guard data.count <= maxBytes else { throw .tooLarge }
-        guard let object = (try? JSONSerialization.jsonObject(with: data, options: [])) as? [String: Any] else {
-            throw .damaged
+        let parsed: [String: Any]
+        switch StrictJSON.parseObject(data, maxBytes: maxBytes) {
+        case .success(let value): parsed = value
+        case .failure(.tooLarge): throw .tooLarge
+        case .failure(.notObject): throw .damaged
         }
-        guard Set(object.keys) == keys else { throw .damaged }
+        guard let object = StrictJSON.object(parsed, keys: keys) else { throw .damaged }
         guard let id = object["level"] as? String else { throw .damaged }
         guard let level = HelixCatalogCache.level(id, in: catalog) else { throw .unknownLevel(id) }
         let progress: HelixProgress = try progressValue(object["progress"])
@@ -293,7 +267,8 @@ public struct HelixSave: Sendable, Equatable {
         return solution.moves >= 0
     }
 
-    /// The progress embedded as an object, through `HelixProgress.decode`.
+    /// The progress embedded as an object, through `HelixProgress.decode`. Re-serialised with sorted keys only (not
+    /// ``StrictJSON/canonical(_:)``): the progress decode checks the byte count, which an escaped slash changes.
     static func progressValue(_ value: Any?) throws(HelixSaveRefusal) -> HelixProgress {
         guard let object = value as? [String: Any], JSONSerialization.isValidJSONObject(object),
               let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
@@ -303,14 +278,15 @@ public struct HelixSave: Sendable, Equatable {
 
     /// The play object, rebuilt and checked through `HarmonicHelixPlay(level:restoring:)` (research D2).
     static func playState(_ value: Any?, level: HarmonicHelixLevel) throws(HelixSaveRefusal) -> HarmonicHelixState {
-        guard let object = value as? [String: Any], Set(object.keys) == playKeys,
-              let lastTick = integer(object["lastTick"]), let movesSpent = integer(object["movesSpent"]),
+        guard let object = StrictJSON.object(value, keys: playKeys),
+              let lastTick = StrictJSON.integer(object["lastTick"]),
+              let movesSpent = StrictJSON.integer(object["movesSpent"]),
               let status = object["status"] as? String, let rawSteps = object["steps"] as? [Any] else {
             throw .damaged
         }
         var steps: [Int] = []
         for raw in rawSteps {
-            guard let step = integer(raw) else { throw .damaged }
+            guard let step = StrictJSON.integer(raw) else { throw .damaged }
             steps.append(step)
         }
         guard let state = makeState(level: level, steps: steps, movesSpent: movesSpent, lastTick: lastTick,
@@ -325,28 +301,26 @@ public struct HelixSave: Sendable, Equatable {
     }
 
     /// A play state of the given values through the state's own decoder (its memberwise initializer is not public),
-    /// or nil when the status text is not canonical.
+    /// or nil when the status text is not canonical. The intermediate bytes are only decoded again, so the canonical
+    /// form serves (an empty result for an invalid object fails the decode).
     static func makeState(level: HarmonicHelixLevel, steps: [Int], movesSpent: Int, lastTick: Int,
                           status: String) -> HarmonicHelixState? {
         let object: [String: Any] = ["lastTick": lastTick, "levelFingerprint": level.fingerprint,
                                      "movesSpent": movesSpent, "status": status, "steps": steps]
-        guard JSONSerialization.isValidJSONObject(object),
-              let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]) else {
-            return nil
-        }
-        return try? JSONDecoder().decode(HarmonicHelixState.self, from: data)
+        return try? JSONDecoder().decode(HarmonicHelixState.self, from: StrictJSON.canonical(object))
     }
 
-    /// The kept list's entries, shape-checked (keys exactly `actions`, `level`, `moves`; actions decodable).
+    /// The kept list's entries, shape-checked (keys exactly `actions`, `level`, `moves`; actions decodable). The
+    /// actions' intermediate bytes are only decoded again, so the canonical form serves.
     static func keptEntries(_ value: Any?) throws(HelixSaveRefusal) -> [HelixKeptSolution] {
         guard let list = value as? [Any] else { throw .damaged }
         var entries: [HelixKeptSolution] = []
         for raw in list {
-            guard let object = raw as? [String: Any], Set(object.keys) == keptKeys,
-                  let level = object["level"] as? String, let moves = integer(object["moves"]),
-                  let rawActions = object["actions"] as? [Any], JSONSerialization.isValidJSONObject(rawActions),
-                  let data = try? JSONSerialization.data(withJSONObject: rawActions, options: [.sortedKeys]),
-                  let actions = try? JSONDecoder().decode([HarmonicHelixAction].self, from: data) else {
+            guard let object = StrictJSON.object(raw, keys: keptKeys),
+                  let level = object["level"] as? String, let moves = StrictJSON.integer(object["moves"]),
+                  let rawActions = object["actions"] as? [Any],
+                  let actions = try? JSONDecoder().decode([HarmonicHelixAction].self,
+                                                          from: StrictJSON.canonical(rawActions)) else {
                 throw .damaged
             }
             entries.append(HelixKeptSolution(level: level, actions: actions, moves: moves))
@@ -354,37 +328,14 @@ public struct HelixSave: Sendable, Equatable {
         return entries
     }
 
-    /// The settings object: exactly `clues` (system, on or off) and `tutorial` (a JSON boolean).
+    /// The settings object: exactly `clues` (system, on or off) and `tutorial` (a JSON boolean), through
+    /// ``GuideSettings/decode(jsonObject:)``: a wrong shape is `damaged`, a wrong value `badSettings`.
     static func settingsValue(_ value: Any?) throws(HelixSaveRefusal) -> HelixGuideSettings {
-        guard let object = value as? [String: Any], Set(object.keys) == settingsKeys else { throw .damaged }
-        guard let tutorial = boolean(object["tutorial"]), let clues = object["clues"] as? String else {
-            throw .badSettings
+        switch HelixGuideSettings.decode(jsonObject: value) {
+        case .success(let settings): return settings
+        case .failure(.shape): throw .damaged
+        case .failure(.value): throw .badSettings
         }
-        var settings: HelixGuideSettings = HelixGuideSettings.standard
-        settings.tutorial = tutorial
-        switch clues {
-        case "system": settings.clues = .system
-        case "on": settings.clues = .on
-        case "off": settings.clues = .off
-        default: throw .badSettings
-        }
-        return settings
-    }
-
-    /// A JSON integer (not a boolean, not a fraction), or nil.
-    static func integer(_ value: Any?) -> Int? {
-        guard let value, let number = value as? NSNumber, !(value is String) else { return nil }
-        let type: String = String(cString: number.objCType)
-        guard type != "c", type != "B", type != "d", type != "f" else { return nil }
-        return number.intValue
-    }
-
-    /// A JSON boolean (not a number), or nil.
-    static func boolean(_ value: Any?) -> Bool? {
-        guard let value, let number = value as? NSNumber, !(value is String) else { return nil }
-        let type: String = String(cString: number.objCType)
-        guard type == "c" || type == "B" else { return nil }
-        return number.boolValue
     }
 
     // MARK: Migration

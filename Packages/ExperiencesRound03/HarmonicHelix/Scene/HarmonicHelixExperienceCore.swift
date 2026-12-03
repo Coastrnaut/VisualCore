@@ -39,30 +39,37 @@
 // `HarmonicHelixPlay(level:restoring:)` with empty undo and redo; watching is never restored. Migration 1 → 2:
 // `HelixSave.migrateOneToTwo`; a newer schema is refused by the shared chain. Outcome: `level-solved` while the play
 // is solved, `level-failed` while it has failed, else nil. Integers only.
+//
+// Since R03-G02-08 (research D3, D5) the rule codes come from the shared `PuzzleRuleCode` under `HelixCodes`, the
+// watching position is the shared `SolutionWatch` ("Step p of n") and the trace is the shared `ActionTrace`; every
+// code, text and digest is unchanged.
 import Foundation
 import HarmonicHelixCore
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCorePersistence
 
-/// The refusal codes of the Harmonic Helix experience core (FR-R03G0108-008; research D6).
+/// The refusal codes of the Harmonic Helix experience core (FR-R03G0108-008; research D6): the shared
+/// ``PuzzleRuleCode`` under ``HelixCodes``.
 public enum HarmonicHelixExperienceRule {
-    /// The prefix of every code, and of the play's own refusals (`r03-g01.<RejectReason raw value>`).
-    public static let prefix: String = "r03-g01."
-    /// Opening a level the progress does not open.
-    public static let locked: String = "r03-g01.locked"
-    /// Watching a level without a kept solution, or stepping or stopping when not watching.
-    public static let noSolution: String = "r03-g01.no-solution"
-    /// A watching step past the last action.
-    public static let watchEnd: String = "r03-g01.watch-end"
-    /// A play action or a level opening while watching.
-    public static let watching: String = "r03-g01.watching"
-    /// A value that is not a whole number.
-    public static let notWhole: String = "r03-g01.not-whole"
+    /// The rule codes of the game.
+    typealias Codes = PuzzleRuleCode<HelixCodes>
+    /// The prefix of every code, and of the play's own refusals (`r03-g01.<RejectReason raw value>`): "r03-g01.".
+    public static let prefix: String = HelixCodes.codePrefix + "."
+    /// Opening a level the progress does not open: "r03-g01.locked".
+    public static let locked: String = Codes.locked
+    /// Watching a level without a kept solution, or stepping or stopping when not watching: "r03-g01.no-solution".
+    public static let noSolution: String = Codes.noSolution
+    /// A watching step past the last action: "r03-g01.watch-end".
+    public static let watchEnd: String = Codes.watchEnd
+    /// A play action or a level opening while watching: "r03-g01.watching".
+    public static let watching: String = Codes.watching
+    /// A value that is not a whole number: "r03-g01.not-whole".
+    public static let notWhole: String = Codes.notWhole
 
     /// The code of a play refusal: the prefix and the reason's raw value. Cost: O(1).
     public static func play(_ reason: RejectReason) -> String {
-        prefix + reason.rawValue
+        Codes.play(reason.rawValue)
     }
 }
 
@@ -70,17 +77,25 @@ public enum HarmonicHelixExperienceRule {
 ///
 /// Cost: O(1) to read. Deterministic.
 public struct HelixWatching: Sendable {
-    /// The kept solution being watched.
-    public let solution: HelixKeptSolution
+    /// The watching position: the kept solution and the number of its actions applied (the shared watch).
+    public internal(set) var watch: HelixSolutionWatch
     /// The copy of the level the solution is applied to.
     public internal(set) var play: HarmonicHelixPlay
-    /// The number of actions applied so far (0 … the solution's action count).
-    public internal(set) var index: Int
 
+    /// A watch of `solution` at position 0 on `play`, a fresh copy of its level.
+    init(solution: HelixKeptSolution, play: HarmonicHelixPlay) {
+        self.watch = HelixSolutionWatch(solution: solution)
+        self.play = play
+    }
+
+    /// The kept solution being watched.
+    public var solution: HelixKeptSolution { watch.solution }
+    /// The number of actions applied so far (0 … the solution's action count).
+    public var index: Int { watch.index }
     /// The watched level id.
     public var level: String { solution.level }
     /// The solution's action count.
-    public var count: Int { solution.actions.count }
+    public var count: Int { watch.count }
 }
 
 /// Harmonic Helix's experience core: play, progress, kept solutions, watching and settings over the bundled catalog
@@ -178,8 +193,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
     /// nil when not watching (T-R03G0108-027, SC-R03G0108-007).
     public var watchText: String? {
-        guard let position = watchPosition else { return nil }
-        return "Step \(position.step) of \(position.count)"
+        watchState?.watch.text
     }
 
     /// The kept solution of level `id`, or nil. Cost: O(kept).
@@ -419,19 +433,21 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         guard let solution = keptSolution(level: id), let level = HelixCatalogCache.level(id, in: catalog) else {
             return Self.refuse(HarmonicHelixExperienceRule.noSolution)
         }
-        watchState = HelixWatching(solution: solution, play: HarmonicHelixPlay(level: level), index: 0)
+        watchState = HelixWatching(solution: solution, play: HarmonicHelixPlay(level: level))
         return .accepted
     }
 
     /// Applies the next action of the watched solution to the copy.
     private mutating func stepWatching() -> ActionResult {
         guard var watching = watchState else { return Self.refuse(HarmonicHelixExperienceRule.noSolution) }
-        guard watching.index < watching.count else { return Self.refuse(HarmonicHelixExperienceRule.watchEnd) }
-        switch watching.play.apply(watching.solution.actions[watching.index]) {
+        guard let next = watching.watch.next, let advanced = watching.watch.advanced() else {
+            return Self.refuse(HarmonicHelixExperienceRule.watchEnd)
+        }
+        switch watching.play.apply(next) {
         case .failure(let rejected):
             return Self.refuse(HarmonicHelixExperienceRule.play(rejected.reason))
         case .success:
-            watching.index += 1
+            watching.watch = advanced
             watchState = watching
             return .accepted
         }

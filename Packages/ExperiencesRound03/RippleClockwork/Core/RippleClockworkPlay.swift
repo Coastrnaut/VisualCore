@@ -320,6 +320,60 @@ public struct RippleClockworkPlay: Sendable {
     }
 }
 
+// MARK: - Restore (R03-G02-08)
+
+extension RippleClockworkPlay {
+    /// The verdict of ``restoreCheck(level:state:)`` on a stored state (R03-G02-08 research D4, clarification 6).
+    public enum RestoreCheck: Sendable, Equatable {
+        /// The state is a valid play of the level; ``init(level:restoring:)`` accepts it.
+        case valid
+        /// A value is out of range: the level fingerprint differs, a dial step or ratio index count or value is
+        /// outside the level's controls (ratio indices do not wrap), the moves spent are outside 0 … budget, or the
+        /// last tick is negative.
+        case invalidPlay
+        /// The values are in range but the status is neither `playing` nor exactly what a commit at those settings
+        /// and moves spent gives.
+        case statusMismatch
+    }
+
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first (``RestoreCheck/invalidPlay``):
+    /// the level fingerprint equals `level.fingerprint`; one dial step per dial, each in 0 … steps − 1; one ratio index
+    /// per selector, each in 0 … allowed count − 1; 0 ≤ moves spent ≤ budget; last tick ≥ 0. Then the status
+    /// (``RestoreCheck/statusMismatch`` otherwise): `playing` is always valid; any other status must equal the status
+    /// the play's own commit rule gives at those settings and moves spent — `failed impossible` on a
+    /// certified-impossible level, else `solved` when the judge solves, else `failed noMovesLeft` with every move
+    /// spent, else `blocked` with exactly the judge's first reason. Deterministic; cost O(controls) plus the level
+    /// fingerprint, plus one judgement for a status other than `playing`.
+    public static func restoreCheck(level: RippleClockworkLevel, state: RippleClockworkState) -> RestoreCheck {
+        guard state.levelFingerprint == level.fingerprint,
+              state.settings.dialSteps.count == level.dials.count,
+              state.settings.ratioIndices.count == level.ratios.count,
+              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return .invalidPlay }
+        for (index, dial) in level.dials.enumerated() {
+            let step: Int = state.settings.dialSteps[index]
+            if step < 0 || step >= dial.steps { return .invalidPlay }
+        }
+        for (index, selector) in level.ratios.enumerated() {
+            let ratio: Int = state.settings.ratioIndices[index]
+            if ratio < 0 || ratio >= selector.allowed.count { return .invalidPlay }
+        }
+        if state.status == .playing { return .valid }
+        var probe: RippleClockworkPlay = RippleClockworkPlay(level: level)
+        probe.state = state
+        return state.status == probe.committedStatus() ? .valid : .statusMismatch
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``RestoreCheck/valid``. The undo and redo stacks start empty (the history before the save is not kept), and an
+    /// action with a tick below `state.lastTick` is refused as a stale tick, as in any play. Deterministic; cost as
+    /// ``restoreCheck(level:state:)``.
+    public init?(level: RippleClockworkLevel, restoring state: RippleClockworkState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
+    }
+}
+
 // MARK: - Coding
 
 /// The status and the block are coded as one canonical text each, so the state's JSON stays flat and deterministic:

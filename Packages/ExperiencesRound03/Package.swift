@@ -57,8 +57,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G02-07: the shared guide comfort and the shell's AccessibilityChoice.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               // R03-G02-08: MigrationChain and StrictJSON of the save.
-                               .product(name: "VisualCorePersistence", package: visualCore)],
+                               // R03-G02-08: MigrationChain and StrictJSON of the save; kept solutions and the ladder.
+                               .product(name: "VisualCorePersistence", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "RippleClockwork/Scene"),
         .testTarget(name: "RippleClockworkSceneTests",
                     dependencies: ["RippleClockworkScene", "RippleClockworkCore",

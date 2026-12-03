@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockwork(Save|ExperienceCore)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockwork(Save|ExperienceCore)Tests'",
+  "elapsed_seconds": 31.58,
+  "exit_code": 0,
+  "finished": "2026-12-03T21:48:29+00:00",
+  "gate": "R03-G02-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-08.ripple-host-2.log",
+  "log_sha256": "33a4f9e011290e8ec2671af7af786eb5b39a6114b89373adf6df9a39d8fff939",
+  "name": "ripple-host-2",
+  "started": "2026-12-03T21:47:58+00:00",
+  "timed_out": false
+}
