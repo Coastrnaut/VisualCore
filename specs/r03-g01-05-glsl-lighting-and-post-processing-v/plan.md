@@ -49,7 +49,8 @@ Nothing in VisualCore changes (research §0).
   - glow intensity ≤ 1.5;
   - glow targets within the shared effect quota (256 MiB);
   - one writer per file.
-- **Memory budget:** at a 1,290 × 2,796 px phone view, the scene target with depth takes 8 B/px, about 29 MB. Tier 0
+- **Memory budget:** at a 1,290 × 2,796 px phone view, the effect scene target takes 4 B/px (about 14 MB) and the
+  owned colour and depth target 8 B/px (about 29 MB). Tier 0
   adds two half-size blur targets of 8 B/px each (about 14 MB). Tier 2 adds two quarter-size ones (about 3.6 MB).
   Tier 3 adds none.
 - **XcodeGen:** unchanged. The app links the experience only at X-R03-G01.

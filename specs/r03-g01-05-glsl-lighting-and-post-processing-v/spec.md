@@ -241,8 +241,10 @@ Exposure 0 and tone map 0 on every tier with glow.
 - **SC-R03G0105-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each
   part class on 2 of 2 simulator runtimes.
 - **SC-R03G0105-002**: In 5 of 5 tier-0 stills the mean luminance order is spiral > ring > volume > background, and
-  every spiral's mean hue is within 15° of its colour role.
-- **SC-R03G0105-003**: In 5 of 5 tier-0 stills the glow brightens the 4-px band outside spiral silhouettes, and the
+  every spiral's mean hue (HSV hue of the mean sRGB-encoded colour of its masked pixels) is within 15° of its colour
+  role's hue.
+- **SC-R03G0105-003**: In 5 of 5 tier-0 stills the glow raises the mean linear luminance of the 4-px band outside
+  spiral silhouettes by at least 0.02 over the same still without glow, and the
   background farther than 16 px from every part stays below 5 % luminance; at tier 3 the band is unchanged.
 - **SC-R03G0105-004**: Over 60 animated ticks (one second at 60 frames per second), no 8 × 8 region shows more than 3
   flashes (opposing changes of at least 0.1 linear luminance each, darker state below 0.8; WCAG 2.x general flash
@@ -262,7 +264,12 @@ Exposure 0 and tone map 0 on every tier with glow.
   replay looks the same; the look does not depend on wall-clock time.
 - **Invalid action**: refused by the rule kernel (R03-G01-01); the frame shows the unchanged state.
 - **UI**: no controls; the quality tier is chosen by the governor (or a fixed tier in tests).
-- **Limits**: glow intensity ≤ 1.5; glow targets within the shared effect quota; four tiers.
+- **Limits**: glow intensity ≤ 1.5; glow targets within the shared effect quota (256 MiB); four tiers.
+- **Memory**: beside the R03-G01-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
+  14 MB), an owned colour and depth target (about 29 MB) and, at tier 0, two half-size blur targets (about 14 MB);
+  tier 2 uses quarter-size blur targets (about 3.6 MB) and tier 3 none. All are released on a memory warning.
+- **Determinism**: the look, the shading and the governor use no time, randomness or noise; the spin tick is the only
+  animation input.
 - **Accessibility**: Reduce Flashing halves the glow and adds the flash limit; colour roles keep their hues on every
   tier, and the shapes stay distinguishable without colour (tube, torus, capsule).
 - **Portability**: GLSL ES 3.0 through the shared expansion; no extension beyond those R03-F02 proved on both runtimes.
