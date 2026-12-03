@@ -36,7 +36,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixRegression.swift",
-      "sha256": "f616f5fdbd91d0c85efc087d60b6d3410c413482f1d87fd294d272cb05fc81b5"
+      "sha256": "21641efeb041ba9769a669e4dac46b4a4580cec3fb944a76aaf6c470819a6933"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixReplay.swift",
@@ -168,7 +168,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixGoldenFrameTests.swift",
-      "sha256": "ae9ce063cca4d04895f5ac7d9fd2f730b300ffff4c9ec076b893867e2e25bbf8"
+      "sha256": "db92c6b2a2fb670730131dea20533b2b12e0226cce9a4973da18d8ce639ccedd"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixGuideTests.swift",
@@ -188,7 +188,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixMemoryTests.swift",
-      "sha256": "6cf602e06114685f5b7a1e61bda9c14477063ff8ad48d95207cc513d321ee3fa"
+      "sha256": "932a495aed9ac874fb36537fc7e9907a9a98f1ac8d6c6d905b68a0d18a8f76a9"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixPersistenceStillTests.swift",
@@ -200,7 +200,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixSessionTests.swift",
-      "sha256": "21d638026cd977ad787afec49e133c4c19e57751dff0f0aecaac853a9768847f"
+      "sha256": "af8c7977b72497a82cae6ab6c0fa5d9f6171e66650a2b15b45109df4b28ff6ba"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixStillTests.swift",
@@ -216,7 +216,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixGolden.swift",
-      "sha256": "659f681f3acaaa1229d4dcef82cdb6650c48cf9eb7391888e83ce75463af56d7"
+      "sha256": "f235b84a7b320190a0a3211472958d462e6a90a23c3e1ec87443041b5ecad792"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInputMap.swift",

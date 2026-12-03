@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_VC_WRITE_STILLS=/Users/coast/Documents/GIT/VisualCore/docs/apps/ripple-clockwork/stills-golden/ios26",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests",
+    "RippleClockworkExperienceTests/RippleClockworkSessionTests"
+  ],
+  "command": "env TEST_RUNNER_VC_WRITE_STILLS=/Users/coast/Documents/GIT/VisualCore/docs/apps/ripple-clockwork/stills-golden/ios26 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkSessionTests",
+  "elapsed_seconds": 23.602,
+  "exit_code": 0,
+  "finished": "2026-12-03T22:34:34+00:00",
+  "gate": "R03-G02-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G02-09.sim26-golden.log",
+  "log_sha256": "fc6c5383db0270583355f912528bd1dcf2dd82eafd8d95e64cfb5aa81aef28b2",
+  "name": "sim26-golden",
+  "started": "2026-12-03T22:34:11+00:00",
+  "timed_out": false
+}

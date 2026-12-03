@@ -181,6 +181,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   `Issue.record` does not compile; build the text first and pass `Comment(rawValue:)`. `UILabel.accessibilityLabel` is
   nil outside VoiceOver, so a test records a label's spoken text from `text`. One command,
   `python3 scripts/harmonic_helix_regression.py`, runs the host, iOS 27.2, iOS 26.5, isolated memory, stills and package parts.
+- **The regression pieces are shared, so a game writes settings, not a runner** (R03-G02-09). `RegressionFailure` and
+  `GoldenFrameSet` (VisualCoreExperience), `GoldenManifest`, `ShaderSourcePins`, `SessionTranscript` and
+  `FootprintCycles` (VisualCoreTestSupport), `RenderMemoryCycle` and `StillImageEncoder.writePNG`
+  (VisualCoreRendering) and `scripts/experience_regression.py` carry Harmonic Helix's messages and fixture formats
+  byte for byte; Helix adopted them with its fixtures, pins and script output unchanged (its golden, session and memory
+  suites and script tests pass as before), and Ripple Clockwork's `scripts/ripple_clockwork_regression.py` is settings
+  only. A lifted helper returns its messages instead of calling `#expect`, so the caller records each with
+  `Issue.record(Comment(rawValue:))`. `String(describing:)` of an optional string prints its quotes
+  (`Optional("x")`), so an expected message must include them. A budget below a witness's moves fails two parts
+  (`budget` and `witness`): the play refuses the last move.
 - **A candidate is packaged with a scenario manifest, a package hash list and device rows** (R03-G01-10). Harmonic
   Helix's 141 scenarios are built by `HarmonicHelixScenarios` from the core itself and written to
   `scenario-manifest.json` only with `UPDATE_SCENARIO_MANIFEST=1`; the scenario tests replay every one twice in 8
