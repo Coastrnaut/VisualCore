@@ -287,7 +287,8 @@ device campaign"; the README and the campaign plan say the device rows are pendi
 - Tier changes never change the digest (E-13); teardown leaves zero live GL objects (E-09).
 - No network symbol, no purchase call and no ad or tracking code in the experience (E-14, E-15).
 - Each test run under 540 s; host tests short; no wall-clock assertion on CI.
-- No new or changed shader: the candidate draws with the seven pinned programs of R03-G02-05/09.
+- No new or changed shader: the candidate draws with the seven pinned GLSL ES 3.00 programs of R03-G02-05/09 (their
+  digests in the package manifest); a pin mismatch fails the package check.
 - No random source and no clock in any scenario or digest: scenarios are deterministic control lists from seed 0.
 - Originality and licensing: every added file is written in this repository; no third-party code, font, image, sound
   or data is added.
