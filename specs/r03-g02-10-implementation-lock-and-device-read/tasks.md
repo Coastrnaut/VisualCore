@@ -224,4 +224,6 @@ polish seal the gate. The package manifests are written last, after every source
 - A5, stale assumptions to verify before execution: `AppModelTests.swift` line 132 still uses
   `r03-g02.ripple-clockwork` as its synthetic candidate (verified; `r03-g03.prism-symphony` exists in the catalog);
   Helix's forwarded helper names are the ones its tests call; `ExperienceStorage` is the factory's parameter type in
-  VisualCoreExperienceHost.
+  VisualCoreExperience (corrected at the second analysis pass: it lives in VisualCoreExperience, not the host).
+- Second pass (2026-12-03): no placeholder, no stale "no new package edge" text, 29 tasks; Helix's scene tests call
+  only `acceptanceRows` and `faultCases` of the forwarded names, both kept. No blockers.
