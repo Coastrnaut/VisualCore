@@ -91,11 +91,11 @@
   resource's digest equals the pin on both (SC-004, 008).
 - [X] T-R03G0103-011 Run the CI command locally: `--name ci-local -- swift test --package-path — Verified 2026-12-03: ci-local exit 0, 77 tests in 61.7 s
   Packages/ExperiencesRound03`.
-- [ ] T-R03G0103-012 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and
+- [X] T-R03G0103-012 VisualCore is unchanged. Run the reference regression in two chunks: `--name reference-1` and — Verified 2026-12-03: reference-1 and reference-2 exit 0; VisualCore unchanged
   `--name reference-2`.
-- [ ] T-R03G0103-013 Docs: `docs/automatedtesting.md` (the curriculum resource and its regeneration switch) and the
+- [X] T-R03G0103-013 Docs: `docs/automatedtesting.md` (the curriculum resource and its regeneration switch) and the — Verified 2026-12-03: README R03-G01 row and automatedtesting bullet (stored curriculum resource, VC_WRITE_CURRICULUM); docs exit 0
   README R03-G01 row. Run `render_autocreator.py`, then `--name docs`.
-- [ ] T-R03G0103-014 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0103-014 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0, run alone
 - [ ] T-R03G0103-015 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: the compiler and catalog are pure logic and data.
