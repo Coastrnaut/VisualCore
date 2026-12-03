@@ -28,7 +28,8 @@
    - `PROBE input-view` shows the key commands and accessibility elements;
    - the highlight and preview stills meet SC-007.
 3. **Stills.** Rerun the still test with
-   `TEST_RUNNER_VC_WRITE_STILLS=$PWD/docs/apps/harmonic-helix/stills-input/<runtime>`. Compare with `scripts/compare_stills.py` (2/255).
+   `TEST_RUNNER_VC_WRITE_STILLS=$PWD/docs/apps/harmonic-helix/stills-input/<runtime>`.
+   Compare with `scripts/compare_stills.py` (2/255).
 4. **Closing checks.**
    - CI locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`;
    - the reference regression (two chunks);

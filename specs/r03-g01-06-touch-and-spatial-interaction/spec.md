@@ -301,6 +301,24 @@ Invalid values are refused with reason code `r3-g01.input`. The drag start (10 p
 - **SC-R03G0106-008**: Stills of the selection and pending-preview frames for 3 levels are stored per runtime with
   their SHA-256, and differ between the runtimes by at most 2/255 per channel.
 
+## Non-functional guardrails
+
+- **Determinism.** The interaction reads no clock, no random source and no device state. Time comes only from event
+  timestamps and caller ticks. The same transcript gives the same outputs on the host and both simulator runtimes
+  (SC-006).
+- **Portability.** The highlight is one float uniform in the existing GLSL ES 3.00 lit fragment, with no extension.
+  The highlighted spiral matches its CPU twin within 2/255 on both runtimes (as FR-R03G0105-003).
+- **Memory.** The interaction keeps one snapshot reference, one arbiter and one orbit (under 1 MB). The pickables add
+  at most 3 × 512 samples. Preview rebuilds stay within the R03-G01-04 per-tier budgets, at most one spiral's parts
+  per frame.
+- **Performance.** At most one pick per touch-down and O(1) work per moved event. Latency and feel are measured only
+  on devices after ImplementationLock-100; no simulator timing is claimed.
+- **Originality and licensing.** The code and shader change are written for this game. There are no third-party
+  gesture libraries, assets or textures.
+- **Paid content, privacy, no ads.** Entitlement is untouched (the shared purchase controller). No input is recorded,
+  logged or sent anywhere. There are no analytics, ad SDKs or tracking identifiers. Announcements are English strings
+  in a fixed table, localized later with the app's strings.
+
 ## Replay, invalid actions, UI and limits
 
 - **Replay.** The interaction emits only R03-G01-01 actions. A game is replayed from its action list, never from
