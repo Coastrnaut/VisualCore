@@ -71,10 +71,11 @@ public enum HelixSaveRefusal: Error, Sendable, Equatable {
     }
 }
 
-/// The bundled 100-level catalog, loaded and checked once per process (FR-R03G0108-009), and its id lookups.
+/// The bundled 100-level catalog, loaded and checked once per process (FR-R03G0108-009), and its id lookups. Internal
+/// to the scene target (R03-G01-08 T-026): only the save and the experience core use it.
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
-public enum HelixCatalogCache {
+enum HelixCatalogCache {
     /// The result of the one load of the bundled catalog.
     private static let loaded: Result<HelixCurriculum, HelixCurriculumError> = {
         () -> Result<HelixCurriculum, HelixCurriculumError> in
@@ -88,7 +89,7 @@ public enum HelixCatalogCache {
     /// The bundled catalog of this process.
     ///
     /// - Throws: the load's ``HelixCurriculumError`` (a damaged bundle), the same error on every call.
-    public static func catalog() throws(HelixCurriculumError) -> HelixCurriculum {
+    static func catalog() throws(HelixCurriculumError) -> HelixCurriculum {
         switch loaded {
         case .success(let catalog): return catalog
         case .failure(let error): throw error
@@ -98,13 +99,13 @@ public enum HelixCatalogCache {
     /// The level id of catalog number `number`: "hh-" and the number in at least three digits (1 → "hh-001").
     ///
     /// Cost: O(1).
-    public static func id(number: Int) -> String {
+    static func id(number: Int) -> String {
         let digits: String = String(number)
         return "hh-" + String(repeating: "0", count: max(0, 3 - digits.count)) + digits
     }
 
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
-    public static func level(_ id: String, in catalog: HelixCurriculum) -> HarmonicHelixLevel? {
+    static func level(_ id: String, in catalog: HelixCurriculum) -> HarmonicHelixLevel? {
         for entry in catalog.entries where entry.level.id == id { return entry.level }
         return nil
     }

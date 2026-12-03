@@ -253,6 +253,42 @@ import VisualCoreDiagnostics
         print("PROBE offline-completion \(solvedLevels)/100 bytes=\(payload.count) ms=\(String(format: "%.1f", ms))")
     }
 
+    /// T-R03G0108-025 (FR-R03G0108-011, SC-R03G0108-006): the honest worst case. Every level is solved spending its
+    /// whole budget: no-op turns of the widest dial by −steps, then one set per dial off its target, then a commit,
+    /// so each kept solution has budget + 1 actions of the widest form. The save must still fit 64 KiB.
+    @Test func theHonestWorstCaseSaveFits() async throws {
+        let catalog: HelixCurriculum = try HelixSaveStates.catalog()
+        var driver: HelixCoreDriver = HelixCoreDriver(core: try await Core.prepare(seed: 0))
+        for entry in catalog.entries {
+            let level: HarmonicHelixLevel = entry.level
+            try driver.must("level.open", [Double(entry.index + 1)])
+            var widest: Int = 0
+            for dial in 0..<level.dials.count where level.dials[dial].steps > level.dials[widest].steps {
+                widest = dial
+            }
+            var sets: [(dial: Int, step: Int)] = []
+            for dial in 0..<level.dials.count where entry.target[dial] != level.dials[dial].start {
+                sets.append((dial: dial, step: entry.target[dial]))
+            }
+            let steps: Int = level.dials[widest].steps
+            for _ in 0..<(level.budget - sets.count) {
+                try driver.must("dial.turn", [Double(widest), Double(-steps)])
+            }
+            for set in sets { try driver.must("dial.set", [Double(set.dial), Double(set.step)]) }
+            try driver.must("play.commit")
+            #expect(driver.core.outcome?.code == "level-solved", "\(level.id)")
+        }
+        let save: HelixSave = driver.core.save
+        var actions: Int = 0
+        for kept in save.kept { actions += kept.actions.count }
+        #expect(save.kept.count == 100 && HelixSolutions.reconcile(save.kept, catalog: catalog).dropped == 0)
+        let payload: Data = try driver.core.snapshotPayload()
+        print("PROBE worst-case-save bytes=\(payload.count) actions=\(actions)")
+        #expect(payload.count <= HelixSave.maxBytes, "the honest worst case fits: \(payload.count) bytes")
+        let restored: Core = try Core.restore(payload: payload, seed: 0)
+        #expect(restored.save == save && restored.dropped == 0)
+    }
+
     // MARK: - Watching (T-016)
 
     @Test func watchingKeptSolutionsStepsToTheSolveAndStopRestores() async throws {
