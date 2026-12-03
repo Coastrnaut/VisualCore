@@ -121,10 +121,10 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0108-020 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`.
-- [ ] T-R03G0108-021 VisualCore unchanged: reference regression "not required" with the empty diff, else two chunks.
-- [ ] T-R03G0108-022 Docs: README R03-G01 row, `docs/automatedtesting.md` (privacy audit, restore by checked state,
-  kept-solution reconciliation); render, then `--name docs`.
+- [X] T-R03G0108-020 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03`. — Verified 2026-12-03: ci-local exit=0: 74 + 111 tests pass in ExperiencesRound03
+- [X] T-R03G0108-021 VisualCore unchanged: reference regression "not required" with the empty diff, else two chunks. — Verified 2026-12-03: reference regression not required: git diff 07829b82f..HEAD of Packages/VisualCore and Packages/VisualCoreRendering empty
+- [X] T-R03G0108-022 Docs: README R03-G01 row, `docs/automatedtesting.md` (privacy audit, restore by checked state,
+  kept-solution reconciliation); render, then `--name docs`. — Verified 2026-12-03: README R03-G01 row and docs/automatedtesting.md updated; render_autocreator ran; docs exit=0
 - [ ] T-R03G0108-023 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0108-024 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check`, record and push.

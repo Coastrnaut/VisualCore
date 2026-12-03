@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count).
+Last updated: 2026-12-03 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit).
 
 ## 1. What is tested, and where
 
@@ -102,6 +102,14 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   SHA-256 is pinned and equal on the host and both simulators; malformed progresses are fixtures with their expected
   typed errors. Reduce Flashing is checked by passing the reduced celebration curve, sampled at 60 Hz, through the
   shared `FlashLimiterModel`: the curve must never need clipping, so the limiter never hides feedback.
+- **Saves are restored by checked state, not replayed** (R03-G01-08). Harmonic Helix's schema 2 save keeps the play
+  state only; `HarmonicHelixPlay.init?(level:restoring:)` re-checks it against the catalog level (fingerprint, ranges,
+  budget, tick, and the status a commit would give), so a hand-edited "solved" save is refused. Kept solutions are
+  replayed on a fresh play at restore and dropped (and counted) when they no longer solve. Twelve named states are
+  built by driving the core, and their canonical save bytes are pinned after two agreeing host runs; the same
+  digests must appear on both simulators. A privacy audit test (`HelixPrivacyAudit`) scans every game source,
+  comments stripped, for forbidden imports and tokens; its own forbidden words are built from pieces so it passes its
+  own scan. Token test cases belong in string literals: a bare `https://` starts a comment and is stripped.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
