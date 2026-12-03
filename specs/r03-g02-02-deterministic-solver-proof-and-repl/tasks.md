@@ -95,7 +95,7 @@
 - [X] T-R03G0202-009 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: reference-1 and reference-2 exit 0 (seven-step ProjectM reference regression in two chunks, 2026-12-03)
 - [X] T-R03G0202-010 Docs: `docs/automatedtesting.md` (solver brute force and replay digest of Ripple Clockwork) and
   the README R03-G02 row. Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md (debug-build brute-force cost lesson) and README R03-G02 row (R03-G02-02) updated; validate_docs.py passes
-- [ ] T-R03G0202-011 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0202-011 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone, 2026-12-03)
 - [ ] T-R03G0202-012 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: the solver is pure logic.
