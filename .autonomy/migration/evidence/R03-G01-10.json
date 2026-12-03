@@ -1,0 +1,206 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/HarmonicHelixUITests --log-name hh-app-ui --max-seconds 530",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-10.app-ui.log",
+      "log_sha256": "f09528735319a8f30e82d2d80a2a76b771ded9bdbc7b5527a62172e711afc701",
+      "name": "app-ui",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-10.regression-command-2.log",
+      "log_sha256": "f98666191e263eec83bcd94aea0eabe64e092e6b628b7bda3ef6dcb2845ae287",
+      "name": "regression-command-2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-10.regression-command.log",
+      "log_sha256": "5ee687f072da9aa0378746298e51c28266da78cef85d854327ca3bb6760a773e",
+      "name": "regression-command",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G01-10.script-tests.log",
+      "log_sha256": "8292bb3cbbf75ded764f677ff77e1958d707d84f9d7b45148177d08a1d073a5f",
+      "name": "script-tests",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G01-10",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/HarmonicHelixUITests --log-name hh-app-ui --max-seconds 530",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:00:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.app-ui-2.log",
+      "log_sha256": "290cbd20e0109f52ba7c2d9a3b9d4e7979ec3a686d824701b6fe29b0e41e1008",
+      "name": "app-ui-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreTests/HarmonicHelixCandidateTests VisualCoreTests/AppModelTests VisualCoreTests/CatalogSearchTests --log-name hh-app-unit --max-seconds 530",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:55:52+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.app-unit.log",
+      "log_sha256": "511a3d247c89e0d806899a125549efbe348ca986080d4b3490d6dfbca11985e0",
+      "name": "app-unit"
+    },
+    {
+      "command": "swift build --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:39:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.baseline.log",
+      "log_sha256": "6ae3ae0ce4a0ce577e87aee7757f517b239241f7b9f71ff27aebbaa7a94e25a0",
+      "name": "baseline"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:00:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.catalog.log",
+      "log_sha256": "30572854dd6ce7d85fc9a768ad212c94f0b5db3e427884e110c98d50a24a67c9",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:38:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.ci-local.log",
+      "log_sha256": "f64dc5ea2208351296d4ba1d073017e5b9a28c57a97795e889e035f9d0735ace",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:01:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.content-audit.log",
+      "log_sha256": "9cafdd54785139e81dc4b007362a2f48dc1dc2e6228140aa2f1360cffd865175",
+      "name": "content-audit"
+    },
+    {
+      "command": "python3 scripts/check_device_rows.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:02:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.device-rows.log",
+      "log_sha256": "323e98d4dd4de8b24f2ffc1198db6d40e31b6daf6be8c5e6ef7282f435f46621",
+      "name": "device-rows"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only docs",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:46:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.docs-converge-2.log",
+      "log_sha256": "939b30063967c8cadb7b4204ea95a1474ef0a80fd5112f297665d84b4bce8c07",
+      "name": "docs-converge-2"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only docs",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:46:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.docs-converge.log",
+      "log_sha256": "1416210a537058ece2483c89bb5792ed1b162171fa9320a863db5fdba5a6af2d",
+      "name": "docs-converge"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only docs",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:45:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.docs.log",
+      "log_sha256": "ca86feff140dd55e3910c2d692a2986e5fdae4002b0b9ad680f217a8db47cf7f",
+      "name": "docs"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixScenario|HarmonicHelixSchemaExample'",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:51:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.host-scenarios.log",
+      "log_sha256": "e8703b0fbcc402b58290f419a13a5f221aaef2cedbd452b22888639be94a654e",
+      "name": "host-scenarios"
+    },
+    {
+      "command": "python3 scripts/check_device_rows.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:03:08+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.no-device-claims.log",
+      "log_sha256": "f0913cce2aa66e09cdf59a4fad04123135ebba978e2e74f01faec8d9cafb4999",
+      "name": "no-device-claims"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:02:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.package-manifest.log",
+      "log_sha256": "87184698f517033789faa1085430aac4514c7ea2272a4d8279fdfbe0ff37faef",
+      "name": "package-manifest"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:35:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.regression-command-3.log",
+      "log_sha256": "312404b1d87395643d154e930d6bb105968a35ccbe743af1d7b469f1be40bea6",
+      "name": "regression-command-3"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only package-manifest-r03-g01 device-rows-r03-g01",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:02:14+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.release-steps.log",
+      "log_sha256": "927ec1d7a921d5714dd717389573f8ab0537acc827fb07bb919964ea59e3f632",
+      "name": "release-steps"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g01.harmonic-helix --runtime 27 --dry-run",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:01:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.runner-plan.log",
+      "log_sha256": "e7a6b9cbefffd85a483688ebe2dbdd31e9de955a4e88573c33cd9ff3a532d26f",
+      "name": "runner-plan"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:14:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.script-tests-2.log",
+      "log_sha256": "642fdfd19ec007d66668161dbde762cfcdfdeada98510d09f8d3f3948bbdd5f9",
+      "name": "script-tests-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-03T11:43:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.script-tests-3.log",
+      "log_sha256": "1f6dad888cb46591187522e13ab1e71ce3fec7fa7366f792295a4febed2f998f",
+      "name": "script-tests-3"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:53:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.sim26-presenter.log",
+      "log_sha256": "a972c9801f3ac181a7bbf9aa25778df33df98fa761df7920635d4ca8daba974d",
+      "name": "sim26-presenter"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
+      "exit_code": 0,
+      "finished": "2026-12-03T10:53:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G01-10.sim27-presenter.log",
+      "log_sha256": "5670a2f58691dc26f0bb078000c91a4cf1c6ea3c33099fe19e6ad937317932e0",
+      "name": "sim27-presenter"
+    }
+  ],
+  "revision": "d392e2bf200ec65dadd928a3267e30d7df1f529d",
+  "revision_number": 1,
+  "sealed": "2026-12-03T11:47:08+00:00"
+}
