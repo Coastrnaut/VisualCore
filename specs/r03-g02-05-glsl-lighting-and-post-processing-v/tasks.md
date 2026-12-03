@@ -33,9 +33,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0205-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at the R03-G02-04 record
+- [X] T-R03G0205-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at the R03-G02-04 record
   (git diff of their sources since the record commit is empty); that gate ran visualcore-tests, host-scene-r5,
-  scene-27-r3, scene-26, ci-local and reference-1/2 with exit 0; no rerun on an unchanged commit. Re-read research §0.
+  scene-27-r3, scene-26, ci-local and reference-1/2 with exit 0; no rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: git diff 4066f435d..a76381d91 of Packages/ExperiencesRound03, VisualCore, VisualCoreRendering is empty; R03-G02-04 record checks reused, no rerun on an unchanged commit
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the Ripple look)
 
