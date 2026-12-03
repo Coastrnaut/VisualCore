@@ -72,6 +72,9 @@
   - Assert: exactly the expected actions, one per gesture.
   - Assert: the final fingerprint, the moves spent, and no action before release.
   - Assert: a 0-step drag sends nothing.
+  - Edge cases (spec §Edge Cases): a second finger during a dial drag cancels it and pinches; a system cancel ends
+    the preview with no action; a 5,000-pt drag clamps to ±(steps − 1); a viewport change mid-drag loses or doubles
+    no action; a snapshot of another level clears the selection and the pending turn.
   - Print `PROBE interaction-transcript <name> <fingerprint>`.
 - [ ] T-R03G0106-007 [US1] (agent A) `Scene/HarmonicHelixInteraction.swift`: the controller per the contract and
   data-model.md.
@@ -119,7 +122,7 @@
 - [ ] T-R03G0106-012 [P] [US4] (agent B) Parity tests:
   - for each of the 12 touch intents of T-006, a keyboard transcript (Tab to the dial, →/← k times, Return) and an
     accessibility transcript (`select(dial:)`, increment or decrement k times, apply) give identical action lists and
-    move counts;
+    move counts (a cancelled drag corresponds to Escape, or to moving focus away, with no action);
   - ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view;
   - `controls(state:)` gives one adjustable control per dial with label "<colour> spiral <n>", value
     "step s of n" (plus "pending ±k" while pending) and the actions Undo, Redo, Restart, Check.
@@ -144,8 +147,8 @@
   - an invalid amount;
   - an unknown dial.
 
-  Each must give its cue and its announcement text from the data-model.md table, the unchanged fingerprint, and no
-  retry.
+  Each must give its cue and its announcement text from the data-model.md table (`staleTick`: cue `none`, no
+  announcement; `levelEnded` solved or failed text), the unchanged fingerprint, and no retry.
 - [ ] T-R03G0106-015 [US5] (agent A) `rejected(_:action:)` and the announcement table. Expected: T-014 passes.
 
 ## Phase 8: Replay and iOS bridge
@@ -169,7 +172,8 @@
 - [ ] T-R03G0106-019 [US4] (agent D) `ExperienceTests/HarmonicHelixInputTests.swift`:
   - **Input view:** create it with a fixture level and assert:
     - 11 key commands with the table's inputs and modifiers;
-    - one accessibility element per dial, plus reset view after a camera drag;
+    - one accessibility element per dial, plus reset view after a camera drag; frames from the shared projection of
+      the spiral bounds, and a spiral outside the view gives a hidden element;
     - activating an element and synthetic pointer events (through the view's pointer entry point) give the same
       outputs as the pure controller.
     Print `PROBE input-view`.

@@ -59,7 +59,8 @@ reason code `r3-g01.input`.
 | Reason | Announcement |
 |---|---|
 | `budgetExhausted` | "No moves left — undo or restart" |
-| `levelEnded` | "Solved — undo or restart to keep playing" |
+| `levelEnded` (solved) | "Solved — undo or restart to keep playing" |
+| `levelEnded` (failed) | "Out of moves — undo or restart to keep playing" |
 | `nothingToUndo` | "Nothing to undo" |
 | `nothingToRedo` | "Nothing to redo" |
 | `staleTick` | none (internal) |

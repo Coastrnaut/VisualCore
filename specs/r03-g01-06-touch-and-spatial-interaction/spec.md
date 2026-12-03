@@ -196,8 +196,8 @@ When an action is refused, the player sees why, and nothing changes.
 - **Spin animation.** Picking uses the snapshot shown at touch-down for the whole gesture. Spin never moves the
   pick target under the finger.
 - **Lit drawing fell back to unlit.** No highlight is drawn; the selection is still announced (clarification 5).
-- **Stale tick.** Actions carry the presenter's tick. An action whose tick is not newer than the last one is refused
-  by the rules (`staleTick`), and the interaction never retries it.
+- **Stale tick.** Actions carry the presenter's tick. An action whose tick is lower than the last accepted one is
+  refused by the rules (`staleTick`), and the interaction never retries it.
 
 ## Requirements *(mandatory)*
 
@@ -237,8 +237,10 @@ When an action is refused, the player sees why, and nothing changes.
   - **Activate:** applies it.
   - **Custom actions:** Undo, Redo, Restart, Check.
   Element frames MUST come from the shared projection of the spiral bounds; hidden parts give hidden elements.
-- **FR-R03G0106-008**: Every refused action MUST surface its `RejectCue` and an announcement text, and MUST leave the
-  play state unchanged. The interaction MUST never retry a refused action.
+- **FR-R03G0106-008**: Every refused action MUST surface its `RejectCue` and the announcement text of the fixed
+  table, and MUST leave the play state unchanged. The interaction MUST never retry a refused action. The one
+  exception is `staleTick`: it is a caller timing fault, never a player's move, so its cue is `none` and nothing is
+  announced.
 - **FR-R03G0106-009**: The same intent MUST cost the same moves whatever the input method: one move per applied turn,
   however many steps it covers; no move for selection, preview, camera or a cancelled gesture.
 - **FR-R03G0106-010**: Pointer, keyboard and accessibility transcripts MUST replay deterministically:
@@ -260,22 +262,22 @@ When an action is refused, the player sees why, and nothing changes.
 |---|---|---|---|
 | `stepTravel` | points per step | 8 … 64 | 24 |
 | `touchRadius` | points (shared picker minimum) | 22 … 44 | 22 |
-| `radiansPerPoint` | camera yaw and pitch | the shared map's range | π/600 |
 | `highlightRim` | rim intensity factor of the selected spiral | 1.0 … 1.5 | 1.3 |
-| `maxPendingSteps` | clamp of a pending turn | 1 … steps − 1 | steps − 1 |
 
-Invalid values are refused with reason code `r3-g01.input`. The drag start (10 points) and the double-tap interval
+Invalid values are refused with reason code `r3-g01.input`. Two values are fixed, not settings: the camera rate is
+the shared map's π/600 rad per point, and a pending turn is always clamped to ±(steps − 1). The drag start (10 points) and the double-tap interval
 (0.3 s) are the shared recognizers' defaults and are not settings of this game (research D2).
 
 ### Key Entities
 
-- **HelixPointerEvent**: phase (down, move, up, cancel), pointer id, location in points, timestamp. The tick is
-  supplied by the caller.
+- **PointerEvent** (shared, reused unchanged): phase (began, moved, ended, cancelled), pointer id, location in
+  points, timestamp. The tick is supplied by the caller.
 - **HelixInteractionState**: idle, spiral press, dial drag, camera drag, pinch, or explaining. It holds the
   touch-down snapshot, the selected dial and the pending turn.
 - **HelixInteractionOutput**: the actions to apply, the camera, selection, the pending turn, feedback cues and
   announcements.
-- **HelixKeyCommand / HelixAccessibilityCommand**: the closed sets of non-touch inputs.
+- **HelixKeyCommand** and the accessibility path (`select(dial:)` plus the per-dial `SceneControls` with increment,
+  decrement, activate and custom actions): the closed sets of non-touch inputs.
 
 ## Success Criteria *(mandatory)*
 
@@ -292,8 +294,8 @@ Invalid values are refused with reason code `r3-g01.input`. The drag start (10 p
   - keyboard and accessibility transcripts for the same intents as SC-001 produce identical action lists and move
     counts (12 of 12);
   - each dial has one accessibility element with the stated label, value and actions.
-- **SC-R03G0106-005**: Every refusal in a transcript of 8 refusal cases surfaces its cue and announcement and leaves
-  the fingerprint unchanged (8 of 8).
+- **SC-R03G0106-005**: Every refusal in a transcript of 8 refusal cases surfaces its cue and the table's
+  announcement (none for `staleTick`) and leaves the fingerprint unchanged (8 of 8).
 - **SC-R03G0106-006**: A transcript replayed twice, and on the host and both simulators, gives the same action list,
   fingerprint and replay digest. The digest of the fixture transcripts is pinned.
 - **SC-R03G0106-007**: The highlight keeps the selected spiral's hue within 15°. Its luminance rises by at least 0.05

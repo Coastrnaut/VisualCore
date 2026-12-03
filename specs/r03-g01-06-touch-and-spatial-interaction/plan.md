@@ -123,7 +123,7 @@ The input view owns no GL objects.
 
 | Failure | Result |
 |---|---|
-| Pick throws (invalid pickable) | empty target; logged once as feedback `.announce` none; no action |
+| Pick throws (invalid pickable) | `.empty` target, no feedback, no action |
 | Snapshot mismatch (level changed) | selection and pending turn cleared on the next `handle` |
 | Refused action | feedback only; state unchanged; no retry |
 | Lit drawing in fallback | highlight skipped; announcement still made |
