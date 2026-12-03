@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility).
+Last updated: 2026-12-02 (UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores).
 
 ## 1. What is tested, and where
 
@@ -49,6 +49,11 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
 - **Game Cores run on the host.** `swift test --package-path Packages/ExperiencesRound02` runs the round-two games'
   pure Cores (rules, levels, solvers) on macOS in seconds, locally and on CI; their Experience targets (UIKit, GL) are
   tested on the simulator from each game's renderer feature on.
+- **Round-three game Cores** (R03-G01-01, 2026-12-03). `swift test --package-path Packages/ExperiencesRound03` runs
+  them on the host (CI job `round03-host-tests`); on the simulators the package's scheme is `ExperiencesRound03` while
+  it has one product (`--only-testing HarmonicHelixCoreTests`), and becomes `ExperiencesRound03-Package` only once it
+  has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
+  cross-checked against an independent model of the integer kernel.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

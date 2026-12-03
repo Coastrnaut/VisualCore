@@ -121,13 +121,13 @@
   `--name core-27` and `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03 --destination sim-27.2|sim-26.5 --action test --only-testing
   HarmonicHelixCoreTests` (SC-R03G0101-001, 007).
-- [ ] T-R03G0101-012 (lead) Add a `round03-host-tests` job to `.github/workflows/ci.yml`. It runs
+- [X] T-R03G0101-012 (lead) Add a `round03-host-tests` job to `.github/workflows/ci.yml`. It runs — Verified 2026-12-03: round03-host-tests job in ci.yml (YAML parses); R03-G01-01.ci-local exit=0
   `swift test --package-path Packages/ExperiencesRound03` with an SPM cache keyed on VisualCore and
   ExperiencesRound03. Run its command locally: `--name ci-local`.
-- [ ] T-R03G0101-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`. VisualCore is unchanged,
+- [X] T-R03G0101-013 Run `--name host-full -- swift test --package-path Packages/VisualCore`. VisualCore is unchanged, — Verified 2026-12-03: VisualCore unchanged since R03-F08.host-full exit=0 (no baseline rerun on an unchanged commit, owner 2026-11-14); public API check passes unchanged
   so its API baseline does not change.
-- [ ] T-R03G0101-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0101-015 Docs: update `docs/automatedtesting.md` (the new package and its commands) and the README (the
+- [X] T-R03G0101-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: R03-G01-01.reference-1 and reference-2 exit=0
+- [X] T-R03G0101-015 Docs: update `docs/automatedtesting.md` (the new package and its commands) and the README (the — Verified 2026-12-03: docs/automatedtesting.md, README (R03-G01 row), path map entry Packages/ExperiencesRound03 done; docs exit=1 (path map still pending), docs-r2 exit=0
   Round 3 games row). Run `render_autocreator.py`, then `--name docs`.
 - [ ] T-R03G0101-016 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0101-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
