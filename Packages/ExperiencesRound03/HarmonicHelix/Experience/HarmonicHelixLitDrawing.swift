@@ -30,9 +30,21 @@
 // 1 elsewhere) where the program keeps the uniform. It is a uniform only: nothing is rebuilt, `partBuilds` does not
 // change, and with no highlight every draw writes 1, which leaves the R03-G01-05 picture unchanged. The unlit fallback
 // draws no highlight.
+//
+// R03-G01-07 T-R03G0107-013 (agent C) (FR-R03G0107-007, 009; research D2, D3, D8; contracts/guide.md):
+// - `setClues(level:on:)` stores the level and the clue switch. Every part draw writes the four clue uniforms
+//   (`HarmonicHelixShaders.setClue`): spiral part s and every ring part i with `level.rings[i].spiral == s` draw
+//   `HelixClueSet.clue(spiral: s)` with cell `HelixClueSet.cell(for: level)`; volumes, markers, a ring whose index the
+//   level does not carry, and every part while the switch is off or no level is set draw no clue (`u_clueOn = 0`).
+//   The switch and the level are forwarded to the unlit fallback as `setClueLightness(_:level:)` (research D3).
+// - `setCelebration(factor:)` stores the celebration glow (research D8, amended at analyze): every spiral part draws
+//   `u_highlight = max(selection factor, celebration factor)`, so a celebration never dims a selection and a factor of
+//   1 restores the R03-G01-06 values exactly.
+// Both are uniforms only: nothing is rebuilt, `partBuilds` does not change and no GL call is made when they are set.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
+import HarmonicHelixCore
 import HarmonicHelixScene
 import UIKit
 import VisualCoreEffects
@@ -72,6 +84,17 @@ public final class HarmonicHelixLitDrawing: RenderScene {
 
     /// The rim factor of the highlighted spiral (internal; tests), 1 … 1.5 (1 while nothing is highlighted).
     private(set) var highlightFactor: Double = 1
+
+    /// The celebration glow factor of every spiral part (internal; tests), 1 … 2 (1 while nothing is celebrated); set
+    /// by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
+
+    /// The level whose ring owners and clue cell the clue drawing uses (internal; tests); set by
+    /// `setClues(level:on:)`.
+    private(set) var clueLevel: HarmonicHelixLevel?
+
+    /// Whether parts draw their clues (internal; tests); set by `setClues(level:on:)`.
+    private(set) var cluesOn: Bool = false
 
     /// The number of lit part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a fallback and before the first frame.
@@ -138,11 +161,55 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         highlightFactor = min(max(factor, 1), 1.5)
     }
 
-    /// The `u_highlight` value of a part draw: `highlightFactor` for a spiral part whose index is
-    /// `highlightedSpiral`, otherwise 1. Cost: O(1). Deterministic.
+    /// The `u_highlight` value of a part draw: for a spiral part, the larger of the selection factor
+    /// (`highlightFactor` when its index is `highlightedSpiral`, else 1) and `celebrationFactor`; 1 for every other
+    /// part. With no selection and no celebration it is 1 everywhere. Cost: O(1). Deterministic.
     func highlight(kind: HelixPartKind, index: Int) -> Double {
-        guard kind == .spiral, let highlightedSpiral, index == highlightedSpiral else { return 1 }
-        return highlightFactor
+        guard kind == .spiral else { return 1 }
+        let selection: Double = (highlightedSpiral == index) ? highlightFactor : 1
+        return max(selection, celebrationFactor)
+    }
+
+    /// Turns the colour-independent clues on or off for `level` from the next frame on (research D2): spiral s and
+    /// its rings draw `HelixClueSet.clue(spiral: s)` at cell `HelixClueSet.cell(for: level)`; volumes and markers
+    /// never draw one. A uniform only: nothing is rebuilt and no GL call is made here. The unlit fallback gets the same
+    /// switch as its lightness clue (`HarmonicHelixGeometryDrawing.setClueLightness(_:level:)`, research D3).
+    ///
+    /// Range: `level` nil, or `on` false, draws no clue on any part (fail closed); the level should be the one the
+    /// snapshot was compiled from, and a ring index it does not carry draws no clue. Cost: O(1). Deterministic.
+    public func setClues(level: HarmonicHelixLevel?, on: Bool) {
+        clueLevel = level
+        cluesOn = on
+        fallback?.setClueLightness(on, level: level)
+    }
+
+    /// Sets the celebration glow of every spiral part from the next frame on (research D8): each spiral part writes
+    /// `u_highlight = max(selection factor, factor)`, which multiplies its emission as the selection highlight does;
+    /// `HelixCelebration.glowFactor(t:reduced:)` supplies the factor frame by frame. A uniform only: nothing is
+    /// rebuilt and no GL call is made here. The unlit fallback draws no celebration.
+    ///
+    /// Range: `factor` is clamped to 1 … 2 (the normal curve peaks at 1.6); a non-finite factor gives 1, and 1
+    /// restores the R03-G01-06 picture. Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// The clue of a part draw and its cell (research D2): spiral part s → `HelixClueSet.clue(spiral: s)`; ring part i
+    /// → the clue of `clueLevel.rings[i].spiral`; volumes, markers, an unknown ring index and every part while
+    /// `cluesOn` is false or `clueLevel` is nil → nil. The cell is `HelixClueSet.cell(for: clueLevel)` (0 without a
+    /// level). Cost: O(1). Deterministic.
+    func clue(kind: HelixPartKind, index: Int) -> (clue: HelixClue?, cell: Double) {
+        guard cluesOn, let level = clueLevel else { return (nil, 0) }
+        let cell: Double = HelixClueSet.cell(for: level)
+        switch kind {
+        case .spiral:
+            return (HelixClueSet.clue(spiral: index), cell)
+        case .ring:
+            guard level.rings.indices.contains(index) else { return (nil, cell) }
+            return (HelixClueSet.clue(spiral: level.rings[index].spiral), cell)
+        case .volume, .marker:
+            return (nil, cell)
+        }
     }
 
     /// Releases every GPU object the drawing holds (part renderers, retired renderers, the depth target, and the
@@ -219,6 +286,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         fallbackReason = reason
         releaseLit()
         let unlit: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
+        unlit.setClueLightness(cluesOn, level: clueLevel)
         try unlit.setup(context)
         fallback = unlit
     }
@@ -342,6 +410,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
                 let role: SIMD3<Double> = part.role.linear
                 let highlight: Double = self.highlight(kind: part.kind, index: part.index)
+                let partClue: (clue: HelixClue?, cell: Double) = self.clue(kind: part.kind, index: part.index)
                 try renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
                     p.set(HarmonicHelixShaders.modelUniform, matrix4: model)
                     p.set(HarmonicHelixShaders.viewUniform, matrix4: view)
@@ -350,6 +419,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
                     HarmonicHelixShaders.setRole(p, role: role)
                     HarmonicHelixShaders.setLookUniforms(p, look: look)
                     HarmonicHelixShaders.setHighlight(p, factor: highlight)
+                    HarmonicHelixShaders.setClue(p, clue: partClue.clue, cell: partClue.cell)
                 }
             }
         }

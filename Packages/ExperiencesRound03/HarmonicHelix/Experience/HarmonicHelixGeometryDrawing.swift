@@ -20,8 +20,17 @@
 // Fail closed: a forced setup failure, a renderer that cannot be built or a draw that throws sets `failureReason`,
 // releases every GPU object and from then on draws only the black clear colour (nothing partial); `render` does not
 // throw, so the host keeps presenting frames. A new context (`setup`) clears the reason and tries again.
+//
+// R03-G01-07 T-R03G0107-014 (agent C) (FR-R03G0107-007; research D3; contracts/guide.md): the lightness clue of the
+// fallback. `setClueLightness(_:level:)` switches it: while on, the flat colour of spiral s and of every ring owned by
+// spiral s (`level.rings[i].spiral`) is its role colour scaled to the relative luminance
+// `HelixClueSet.fallbackLuminance(spiral: s)` (0.12, 0.30, 0.55), so ownership reads in greyscale; volumes and markers
+// keep their colours. While off, every colour is exactly `color(_:)` of R03-G01-04. The colour is a per-draw value of
+// the shared mesh program, so switching rebuilds nothing: the next frame (the host draws every frame) uses the new
+// colours, and `partBuilds` does not change.
 #if os(iOS)
 import Foundation
+import HarmonicHelixCore
 import HarmonicHelixScene
 import UIKit
 import VisualCoreMath
@@ -62,6 +71,11 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
     var failAfterBuildsForTesting: Int?
     /// Part renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
     private(set) var partBuilds: Int = 0
+    /// Whether the lightness clue is on (internal; tests); set by `setClueLightness(_:level:)`.
+    private(set) var clueLightness: Bool = false
+    /// The owning spiral of each ring index (internal; tests), from the level given to `setClueLightness(_:level:)`;
+    /// empty without a level.
+    private(set) var ringSpirals: [Int] = []
 
     private var snapshot: HelixSceneSnapshot
     private var renderers: [PartKey: MeshRenderer] = [:]
@@ -122,6 +136,44 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
         }
     }
 
+    /// Turns the lightness clue of the fallback on or off from the next frame on (research D3; see the file header).
+    /// `level` names each ring's owning spiral; without it (the contract's one-argument form) spirals are still
+    /// scaled and rings keep the ring colour, so nothing claims an owner it cannot prove. Nothing is rebuilt and no
+    /// GL call is made here. Off gives exactly the R03-G01-04 colours. Cost: O(rings). Deterministic.
+    public func setClueLightness(_ on: Bool, level: HarmonicHelixLevel? = nil) {
+        clueLightness = on
+        ringSpirals = level?.rings.map(\.spiral) ?? []
+    }
+
+    /// The flat colour of `part` in the next frame: `color(part.role)`, or with the lightness clue on, the
+    /// lightness colour of the owning spiral for a spiral part (its index) or a ring part (`ringSpirals[index]`, when
+    /// known). Cost: O(1). Deterministic.
+    func color(of part: HelixScenePart) -> Vec4 {
+        let base: Vec4 = Self.color(part.role)
+        guard clueLightness else { return base }
+        switch part.kind {
+        case .spiral:
+            return Self.lightness(base, luminance: HelixClueSet.fallbackLuminance(spiral: part.index))
+        case .ring:
+            guard ringSpirals.indices.contains(part.index) else { return base }
+            return Self.lightness(base, luminance: HelixClueSet.fallbackLuminance(spiral: ringSpirals[part.index]))
+        case .volume, .marker:
+            return base
+        }
+    }
+
+    /// `color`'s RGB scaled so its relative luminance 0.2126 r + 0.7152 g + 0.0722 b equals `luminance`, each channel
+    /// then clamped to 0 … 1 (no role needs the clamp: every target is below the role's own luminance); alpha is
+    /// kept. A colour of luminance ≤ 0, or a target that is not finite, returns `color` unchanged (fail closed).
+    /// Cost: O(1). Deterministic.
+    static func lightness(_ color: Vec4, luminance: Double) -> Vec4 {
+        let current: Double = 0.2126 * color.x + 0.7152 * color.y + 0.0722 * color.z
+        guard current > 0, luminance.isFinite, luminance >= 0 else { return color }
+        let scale: Double = luminance / current
+        func channel(_ value: Double) -> Double { min(max(value * scale, 0), 1) }
+        return Vec4(channel(color.x), channel(color.y), channel(color.z), color.w)
+    }
+
     // MARK: RenderScene
 
     /// Records the registry, clears an earlier failure (a new context is a new attempt) and observes the memory
@@ -158,7 +210,7 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
             items.reserveCapacity(snapshot.parts.count)
             for part in snapshot.parts {
                 guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
-                items.append(DepthMeshPass.Item(renderer: renderer, model: .identity, color: Self.color(part.role)))
+                items.append(DepthMeshPass.Item(renderer: renderer, model: .identity, color: color(of: part)))
             }
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
             let camera: OrbitCamera = HelixSceneFraming.camera(snapshot)

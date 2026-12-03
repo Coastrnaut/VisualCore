@@ -112,13 +112,13 @@ rule.
 - [ ] T-R03G0107-012 [P] [US4] (agent B) `SceneTests/HarmonicHelixCluesTests.swift` (write first): the three clue
   pairs differ; `clue(spiral: 3)` is nil; the CPU twin with clue darkens covered points by 0.45 × coverage and equals
   the R03-G01-06 shading at coverage 0; comfort resolution for every choice × flag; celebration curves of D8.
-- [ ] T-R03G0107-013 [P] [US4] (agent C) `Experience/HarmonicHelixShaders.swift` and
+- [X] T-R03G0107-013 [P] [US4] (agent C) `Experience/HarmonicHelixShaders.swift` and
   `Experience/HarmonicHelixLitDrawing.swift`: `v_world`, `#include "vc/clue3d.glsl"`, the four uniforms and the
   darkening term (research D2); `setClues(level:on:)` writes them on every part draw (spiral s and its rings get
   clue s; volumes and markers `u_clueOn = 0`); `setCelebration(factor:)` writes `u_highlight = factor` on every
-  spiral part (research D8, amended at analyze).
-- [ ] T-R03G0107-014 [P] [US4] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`: `setClueLightness(_:)`
-  scales spiral s and its rings to `fallbackLuminance(s)`; off gives the R03-G01-04 colours exactly.
+  spiral part (research D8, amended at analyze). — Verified 2026-12-03: run-check guide-view-2 exit=0 on sim-27.2 (clue parity max 1/255 on hh-061; clues off byte-identical)
+- [X] T-R03G0107-014 [P] [US4] (agent C) `Experience/HarmonicHelixGeometryDrawing.swift`: `setClueLightness(_:)`
+  scales spiral s and its rings to `fallbackLuminance(s)`; off gives the R03-G01-04 colours exactly. — Verified 2026-12-03: run-check guide-view-2 exit=0 (fallbackLightnessSeparatesSpirals: targets 0.12, 0.30, 0.55 within 1e-9; off restores R03-G01-04 colours)
 - [X] T-R03G0107-015 [US4] (lead) `Scene/HarmonicHelixInputMap.swift`: labels gain the shape name ("spiral 2,
   triangles, dial 1 step 5 of 16"; "ring 1 of spiral 2, triangles"); R03-G01-06 transcripts keep their action lists
   and digest. — Verified 2026-12-03: run-check host-shading exit=0 (R03-G01-06 transcripts keep actions and digest; ringLabel and dial label add the shape)
@@ -134,18 +134,18 @@ rule.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0107-017 [P] (agent C) `Experience/HarmonicHelixLevelListView.swift` and
+- [X] T-R03G0107-017 [P] (agent C) `Experience/HarmonicHelixLevelListView.swift` and
   `Experience/HarmonicHelixGuideView.swift` per contract and research D10: 5 band sections of 44-point cells scaled
   with `HUDScale`, scrolled to the last opened level; locked cells report the refusal; the guide view shows
-  instruction, card or feedback, an acknowledge button and a "Hint" button, and announces each new sentence.
-- [ ] T-R03G0107-018 (agent D) `ExperienceTests/HarmonicHelixGuideTests.swift`:
+  instruction, card or feedback, an acknowledge button and a "Hint" button, and announces each new sentence. — Verified 2026-12-03: run-check guide-view-2 exit=0 (100 cells, locked refusal text, announcements)
+- [X] T-R03G0107-018 (agent D) `ExperienceTests/HarmonicHelixGuideTests.swift`:
   - level list: 100 cells with labels, a locked tap reports `locked(previous:)`, `PROBE guide-view`;
   - guide view: a new feedback sentence is posted as an announcement (captured through the view's announcement
     hook) and replaces the previous one;
   - lit clue parity: GL pixels vs `HelixShading` with clue within 2/255 on a 3-spiral level;
   - clues off: the lit frame equals the frame without `setClues` byte for byte;
   - stills (written when `VC_WRITE_STILLS` is set): clue frames of hh-001, hh-041, hh-061 and the reduced
-    celebration end frame of hh-001 (`setCelebration(factor: 1.25)`, reduced flashing), with SHA-256 in the log.
+    celebration end frame of hh-001 (`setCelebration(factor: 1.25)`, reduced flashing), with SHA-256 in the log. — Verified 2026-12-03: run-check guide-view-2 exit=0 (6 tests; four stills with SHA-256 in the log)
 - [ ] T-R03G0107-019 (lead) Simulator runs: the four host suites, `HarmonicHelixGuideTests` and
   `HarmonicHelixLookParityTests` on sim-27.2 (`--name guide-27`) and sim-26.5 (`--name guide-26`); the progress
   digest equals the host's.

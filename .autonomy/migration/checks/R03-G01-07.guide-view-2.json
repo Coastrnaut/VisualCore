@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixGuideTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
+  "elapsed_seconds": 5.823,
+  "exit_code": 0,
+  "finished": "2026-12-03T08:47:25+00:00",
+  "gate": "R03-G01-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-07.guide-view-2.log",
+  "log_sha256": "cf0e55c6c746c0f1730b86f11f098a4effce6d01c036a64ceb5f1c8604b0b8cb",
+  "name": "guide-view-2",
+  "started": "2026-12-03T08:47:19+00:00",
+  "timed_out": false
+}

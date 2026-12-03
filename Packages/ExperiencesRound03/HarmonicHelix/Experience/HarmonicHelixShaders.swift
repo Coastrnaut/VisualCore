@@ -21,6 +21,18 @@
 // e = rim + core · facing, which equals `whiter · e · highlight` mathematically and is exactly 0 at highlight 1, so an
 // unhighlighted frame keeps the R03-G01-05 expression as it was.
 // `hh_shade` keeps its signature and equals `hh_shadeHighlighted(…, 1.0)` (the look parity test calls it).
+//
+// R03-G01-07 T-R03G0107-013 (agent C) (FR-R03G0107-007; research D2; contracts/guide.md): the colour-independent
+// clue. The vertex stage also writes the world position `v_world`. `hh_shadeHighlighted` is split into
+// `hh_shadeLinear` (the linear colour before the clamp, the same operations in the same order) and `hh_encodeColor`
+// (clamp, then the sRGB encoding), and equals their composition. Each fragment `main` includes `vc/clue3d.glsl`
+// (kept out of `shadingFunction`, so the look parity test still needs only `header`) and, only while
+// `u_clueOn > 0.5`, multiplies the linear colour by `1 − 0.45 · vc_clueSurface(v_world, n̂, u_clueCell, u_clueShape,
+// u_cluePattern, 0.08)` before the clamp and encode, the twin `HelixShading.shade(…, clue:position:cell:)`. The
+// term sits behind a uniform branch, so with `u_clueOn = 0` no clue operation runs and the encoded colour is the
+// R03-G01-06 one. The four clue uniforms have no initialisers: the drawing writes them on every part draw
+// (`setClue`), with `u_clueOn = 0` for parts without a clue, because programs are shared by every part of a class
+// and a value written for one part would otherwise persist into the next.
 #if os(iOS)
 import HarmonicHelixScene
 import VisualCoreRendering
@@ -59,8 +71,17 @@ enum HarmonicHelixShaders {
     /// `vec2` (film thickness in nm, film index).
     static let filmUniform: String = "u_film"
     /// `float` spiral emission factor of the part draw (R03-G01-06): 1 except `HelixInputSettings.highlightRim` on the
-    /// selected spiral. Declared by every fragment program; active only in the spiral program.
+    /// selected spiral. Declared by every fragment program; active only in the spiral program. R03-G01-07: the
+    /// celebration glow raises it on every spiral to max(selection, glow factor), at most 2 (research D8).
     static let highlightUniform: String = "u_highlight"
+    /// `int` `ClueShape` raw value of the part's clue (R03-G01-07); read only while `u_clueOn` is 1.
+    static let clueShapeUniform: String = "u_clueShape"
+    /// `int` `CluePattern` raw value of the part's clue (R03-G01-07); read only while `u_clueOn` is 1.
+    static let cluePatternUniform: String = "u_cluePattern"
+    /// `float` 1 when the part draws its clue, 0 otherwise (R03-G01-07).
+    static let clueOnUniform: String = "u_clueOn"
+    /// `float` clue cell size in world units, `HelixClueSet.cell(for:)` (R03-G01-07).
+    static let clueCellUniform: String = "u_clueCell"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -74,8 +95,9 @@ enum HarmonicHelixShaders {
     static let header: String = "precision highp float;\n#include \"vc/surface.glsl\"\n"
 
     /// The shared vertex stage: `a_position` (location 0) and `a_normal` (location 1) in world space; outputs the world
-    /// normal `v_normal` (the model's upper 3 × 3 applied; model is a rotation or identity) and `v_toViewer`
-    /// (`u_eye` − world position). Neither varying is normalised here; `hh_shade` normalises with its guard.
+    /// normal `v_normal` (the model's upper 3 × 3 applied; model is a rotation or identity), `v_toViewer`
+    /// (`u_eye` − world position) and the world position `v_world` (R03-G01-07, the clue's surface position). Neither
+    /// direction is normalised here; `hh_shade` normalises with its guard.
     static let vertex: String = """
     precision highp float;
     layout(location = 0) in vec3 a_position;
@@ -86,10 +108,12 @@ enum HarmonicHelixShaders {
     uniform vec3 u_eye;
     out vec3 v_normal;
     out vec3 v_toViewer;
+    out vec3 v_world;
     void main() {
         vec4 world = u_model * vec4(a_position, 1.0);
         v_normal = mat3(u_model) * a_normal;
         v_toViewer = u_eye - world.xyz;
+        v_world = world.xyz;
         gl_Position = u_projection * u_view * world;
     }
 
@@ -100,6 +124,10 @@ enum HarmonicHelixShaders {
     /// 1 ring, 2 matte) for linear role colour `role`, normal `n` and direction to the viewer `v`, term by term as
     /// `HelixShading.shade` (data-model.md §HelixShading). `highlight` (1 … 1.5) multiplies the spiral emission;
     /// `hh_shade` is `hh_shadeHighlighted` at highlight 1. Needs `header` before it.
+    ///
+    /// R03-G01-07: `vec3 hh_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float highlight)` is the linear colour
+    /// before the clamp and `vec3 hh_encodeColor(vec3 c)` clamps to 0 … 1 and encodes; `hh_shadeHighlighted` is
+    /// `hh_encodeColor(hh_shadeLinear(…))`, the same operations in the same order as before the split.
     static let shadingFunction: String = """
     uniform vec3 u_keyLight;
     uniform float u_keyIntensity;
@@ -127,7 +155,8 @@ enum HarmonicHelixShaders {
     float hh_encode(float x) {
         return x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1.0 / 2.4) - 0.055;
     }
-    vec3 hh_shadeHighlighted(int cls, vec3 role, vec3 n, vec3 v, float highlight) {
+    // The linear colour of class cls before the clamp (R03-G01-07: the clue darkening applies to it).
+    vec3 hh_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float highlight) {
         vec3 nh = hh_normalize(n);
         vec3 vh = hh_normalize(v);
         vec3 lh = hh_normalize(u_keyLight);
@@ -152,8 +181,15 @@ enum HarmonicHelixShaders {
         } else {
             c = hh_cap(c);
         }
-        c = clamp(c, 0.0, 1.0);
-        return vec3(hh_encode(c.r), hh_encode(c.g), hh_encode(c.b));
+        return c;
+    }
+    // The clamp to 0 … 1 and the exact sRGB encoding of a linear colour.
+    vec3 hh_encodeColor(vec3 c) {
+        vec3 k = clamp(c, 0.0, 1.0);
+        return vec3(hh_encode(k.r), hh_encode(k.g), hh_encode(k.b));
+    }
+    vec3 hh_shadeHighlighted(int cls, vec3 role, vec3 n, vec3 v, float highlight) {
+        return hh_encodeColor(hh_shadeLinear(cls, role, n, v, highlight));
     }
     vec3 hh_shade(int cls, vec3 role, vec3 n, vec3 v) {
         return hh_shadeHighlighted(cls, role, n, v, 1.0);
@@ -161,21 +197,50 @@ enum HarmonicHelixShaders {
 
     """
 
-    /// The fragment program of `partClass`: `header`, `#define HH_CLASS <raw value>`, `shadingFunction` and a `main`
-    /// writing `color = vec4(hh_shadeHighlighted(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight), 1.0)`
-    /// (opaque). `u_highlight` must be written on every draw where it is active (see `setHighlight`).
+    /// The fragment program of `partClass`: `header`, `#define HH_CLASS <raw value>`, `shadingFunction`,
+    /// `#include "vc/clue3d.glsl"`, the clue uniforms and a `main` that takes `hh_shadeLinear(HH_CLASS, u_role,
+    /// v_normal, v_toViewer, u_highlight)`, multiplies it by `1 − HelixClueSet.darkening · vc_clueSurface(v_world,
+    /// n̂, u_clueCell, u_clueShape, u_cluePattern, HelixClueSet.antialias)` only while `u_clueOn > 0.5` (research D2)
+    /// and writes `vec4(hh_encodeColor(c), 1.0)` (opaque). With `u_clueOn = 0` this is
+    /// `hh_shadeHighlighted(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight)`. `u_highlight` and the clue uniforms
+    /// must be written on every draw where they are active (see `setHighlight`, `setClue`).
     static func fragment(partClass: HelixPartClass) -> String {
         header + "#define HH_CLASS \(partClass.rawValue)\n" + shadingFunction + """
+        #include "vc/clue3d.glsl"
         uniform vec3 u_role;
         uniform float u_highlight;
+        uniform int u_clueShape;
+        uniform int u_cluePattern;
+        uniform float u_clueOn;
+        uniform float u_clueCell;
         in vec3 v_normal;
         in vec3 v_toViewer;
+        in vec3 v_world;
         out vec4 color;
         void main() {
-            color = vec4(hh_shadeHighlighted(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight), 1.0);
+            vec3 c = hh_shadeLinear(HH_CLASS, u_role, v_normal, v_toViewer, u_highlight);
+            if (u_clueOn > 0.5) {
+                c *= 1.0 - \(clueDarkening) * u_clueOn * vc_clueSurface(v_world, hh_normalize(v_normal), u_clueCell,
+                                                                      u_clueShape, u_cluePattern, \(clueAntialias));
+            }
+            color = vec4(hh_encodeColor(c), 1.0);
         }
 
         """
+    }
+
+    /// `HelixClueSet.darkening` as a GLSL float literal (0.45; research D2).
+    static var clueDarkening: String { glslFloat(HelixClueSet.darkening) }
+
+    /// `HelixClueSet.antialias` as a GLSL float literal (0.08 cell units; research D2).
+    static var clueAntialias: String { glslFloat(HelixClueSet.antialias) }
+
+    /// A finite `value` as a GLSL float literal with a decimal point (Swift's shortest round-trip form, which never
+    /// uses an exponent for 1e-4 ≤ |value| < 2^53); a non-finite value gives "0.0", which turns the term off.
+    static func glslFloat(_ value: Double) -> String {
+        guard value.isFinite else { return "0.0" }
+        let text: String = "\(value)"
+        return text.contains(".") || text.contains("e") ? text : text + ".0"
     }
 
     /// `fragment(partClass:)` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`.
@@ -247,6 +312,26 @@ enum HarmonicHelixShaders {
     @MainActor
     static func setHighlight(_ program: ShaderProgram, factor: Double) {
         if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(factor)) }
+    }
+
+    /// Writes the clue uniforms of a part draw (R03-G01-07; research D2), each only when active: with a `clue` and a
+    /// finite `cell` > 0, `u_clueOn` 1, `u_clueShape` and `u_cluePattern` the clue's raw values and `u_clueCell` the
+    /// cell; otherwise (no clue, or a cell that is not finite and positive: fail closed, no clue) `u_clueOn` 0 and the
+    /// other three 0, so no part ever inherits the previous part's clue from the shared program. Called on every part
+    /// draw. Cost: O(1).
+    @MainActor
+    static func setClue(_ program: ShaderProgram, clue: HelixClue?, cell: Double) {
+        let active: HelixClue? = (cell.isFinite && cell > 0) ? clue : nil
+        if program.uniforms[clueOnUniform] != nil { program.set(clueOnUniform, Float(active == nil ? 0 : 1)) }
+        if program.uniforms[clueShapeUniform] != nil {
+            program.set(clueShapeUniform, Int32(active?.shape.rawValue ?? 0))
+        }
+        if program.uniforms[cluePatternUniform] != nil {
+            program.set(cluePatternUniform, Int32(active?.pattern.rawValue ?? 0))
+        }
+        if program.uniforms[clueCellUniform] != nil {
+            program.set(clueCellUniform, Float(active == nil ? 0 : cell))
+        }
     }
 }
 #endif
