@@ -37,38 +37,38 @@
 
 ## Phase 2: Foundational
 
-- [ ] T-R03G0109-003 (lead) `Scene/HarmonicHelixExperienceCore.swift`: `public static var qualityTiers: Int { 4 }`
+- [X] T-R03G0109-003 (lead) `Scene/HarmonicHelixExperienceCore.swift`: `public static var qualityTiers: Int { 4 }`
   (equal to `HelixLookTable.standard`'s tier count), `qualityTier` (0 … 3, default 0), `setQualityTier` clamps to
   0 … 3 and leaves the digest unchanged; the tier is not saved. The tier selects `HelixLookTable.standard.tiers[t]`,
   which callers pass to `HarmonicHelixLitDrawing.setLook(_:)` (no drawing edit); `HelixQualityGovernor` is unchanged.
-  Proven by T-006 (`--name host-regression`).
+  Proven by T-006 (`--name host-regression`). — Verified 2026-12-03: qualityTiers 4, setQualityTier clamps 0…3, kept by reset, digest and save equal at every tier; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json)
 
 ## Phase 3: US1 — Every braid stays solvable as certified (P1) 🎯 MVP
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suite.
 
-- [ ] T-R03G0109-004 [P] [US1] (agent B) `CoreTests/HarmonicHelixRegressionTests.swift` (write first): the shipped
+- [X] T-R03G0109-004 [P] [US1] (agent B) `CoreTests/HarmonicHelixRegressionTests.swift` (write first): the shipped
   catalog gives 0 failures; 100 of 100 witnesses solve in exactly their moves through `HarmonicHelixPlay`
   (counterexample 2: hh-037's budget lowered below its fewest gives `level hh-037 budget`); each of the five catalog
   kinds (geometry, budget, witness turn, target, curriculum digest), applied to an in-memory copy, gives its named
-  failure for that level and no failure for another level; prints `PROBE regression levels=100 failures=0`.
-- [ ] T-R03G0109-005 [P] [US1] (agent A) `Core/HarmonicHelixRegression.swift` per the contract and data model:
+  failure for that level and no failure for another level; prints `PROBE regression levels=100 failures=0`. — Verified 2026-12-03: HarmonicHelixRegressionTests 11/11: 5 bands × 20 levels 0 failures (PROBE regression band=<b> levels=20 failures=0; split by band, the single 100-level case took 10.4 s), 5 alteration kinds named, hh-037 budget named, pin = curriculum pin; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json)
+- [X] T-R03G0109-005 [P] [US1] (agent A) `Core/HarmonicHelixRegression.swift` per the contract and data model:
   `HelixRegressionFailure` (`level`, `part` in `witness`, `fewest`, `budget`, `target`, `digest`; `text` "level <id>
   <part>"; sorted by level, then part); `HelixRegression.pinnedCurriculumDigest` equal to the value already pinned in
-  `CoreTests/HarmonicHelixReplayTests.swift` (`72b1466e…`; T-004 asserts both agree with `HelixCurriculum.digest`);
+  `CoreTests/HarmonicHelixCurriculumTests.swift` (`de1d4917…`; T-004 asserts both agree with the loaded digest);
   `check(catalog:digest:)` replays each witness, re-solves with `HarmonicHelixSolver.defaultBudget` (an undecided
-  result is `fewest`), and compares budget, target and digest. `///` on every public declaration.
-- [ ] T-R03G0109-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixGoldenTests.swift` (write first): the save-byte and
+  result is `fewest`), and compares budget, target and digest. `///` on every public declaration. — Verified 2026-12-03: HelixRegression check(catalog:digest:) and check(entry:), failures sorted and named; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json)
+- [X] T-R03G0109-006 [P] [US1] (agent B) `SceneTests/HarmonicHelixGoldenTests.swift` (write first): the save-byte and
   kept-solution alterations (one flipped byte of each R03-G01-08 fixture; one kept solution with a changed turn) are
   refused by the strict decode with `damaged` or `badSolution`; `HarmonicHelixExperienceCore.qualityTiers == 4`;
   `setQualityTier(-1)` gives 0 and `(9)` gives 3; the digest is equal at every tier (counterexample 3); the golden set
-  has 21 frames in a fixed order with unique keys (`hh-001-t0` … `hh-081-t3`, `hero`), tiers 0 … 3, spin 0, size 256.
-- [ ] T-R03G0109-007 [P] [US1] (agent A) `Scene/HarmonicHelixGolden.swift`: `HelixGoldenFrame` (`key`, `level`,
+  has 21 frames in a fixed order with unique keys (`hh-001-t0` … `hh-081-t3`, `hero`), tiers 0 … 3, spin 0, size 256. — Verified 2026-12-03: HarmonicHelixGoldenTests 7/7: flipped save bytes damaged, changed kept solution badSolution, 4 tiers clamped and digest-neutral, golden set 21 in order; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json)
+- [X] T-R03G0109-007 [P] [US1] (agent A) `Scene/HarmonicHelixGolden.swift`: `HelixGoldenFrame` (`key`, `level`,
   `tier`, `spin`, `size`) and `HelixGolden.frames` (hh-001, hh-021, hh-041, hh-061, hh-081 × tiers 0 … 3, then
-  `hero` = hh-100 at tier 0), `HelixGolden.heroKey`. `///` on every public declaration.
-- [ ] T-R03G0109-008 [US1] (lead) Install T-004 … T-007; host run
+  `hero` = hh-100 at tier 0), `HelixGolden.heroKey`. `///` on every public declaration. — Verified 2026-12-03: HelixGolden.frames 21 (hh-001…hh-081 × t0…t3, hero hh-100 t0), spin 0, size 256; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json)
+- [X] T-R03G0109-008 [US1] (lead) Install T-004 … T-007; host run
   `swift test --package-path Packages/ExperiencesRound03 --filter "HarmonicHelixRegression|HarmonicHelixGolden"`
-  (`--name host-regression`), exit 0, each test under 10 s locally.
+  (`--name host-regression`), exit 0, each test under 10 s locally. — Verified 2026-12-03: installed T-004…T-007; host-regression-r2 exit=0 (.autonomy/migration/checks/R03-G01-09.host-regression-r2.json); slowest case 8.0 s
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
@@ -144,7 +144,8 @@
 
 - A1 (T-003, plan): the drawing already takes a look per tier (`setLook(_:)`), so no drawing edit; the adaptive
   `HelixQualityGovernor` is unchanged and the core's tier is the shell's requested tier.
-- A2 (T-005): the curriculum digest has one pin; the regression constant equals the R03-G01-03 test's pin.
+- A2 (T-005): the curriculum digest has one pin; the regression constant equals the R03-G01-03 test's pin
+  (`HarmonicHelixCurriculumTests.pinnedDigest`; corrected at implement from the replay-script pin).
 - A3 (T-009): the shader sources are internal; four are pinned (the vertex stage and three expanded fragments); the
   unlit geometry drawing uses a shared VisualCoreRendering shader, guarded by its own package.
 - A4 (T-018): CI's round-three host job runs `swift test --package-path Packages/ExperiencesRound03` unfiltered, so

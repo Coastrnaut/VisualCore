@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixRegression|HarmonicHelixGolden"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixRegression|HarmonicHelixGolden'",
+  "elapsed_seconds": 11.605,
+  "exit_code": 0,
+  "finished": "2026-12-03T10:02:25+00:00",
+  "gate": "R03-G01-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G01-09.host-regression-r2.log",
+  "log_sha256": "9e30307c4e8bd41fd56eda2239b106e83cb065d7dc1dd14b287707b26916707d",
+  "name": "host-regression-r2",
+  "started": "2026-12-03T10:02:13+00:00",
+  "timed_out": false
+}

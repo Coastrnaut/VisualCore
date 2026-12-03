@@ -1,0 +1,257 @@
+// HarmonicHelixRegressionTests — feature R03-G01-09 T-R03G0109-004 (agent B) (FR-R03G0109-001, 002, 003;
+// SC-R03G0109-001, 002; counterexample 2; research D1, D2; data-model.md §HelixRegressionFailure;
+// contracts/regression.md). Written before the code it proves.
+// - The shipped catalog gives 0 failures, checked per band of 20 levels so each case stays under 10 s
+//   (`PROBE regression band=<b> levels=20 failures=<f>`); the pin equals the R03-G01-03 test's pin and the digest.
+// - 100 of 100 stored witnesses replay through `HarmonicHelixPlay` (`HarmonicHelixReplay.verify`) to a solve in
+//   exactly their recorded moves, within each level's budget.
+// - The five catalog alteration kinds (geometry, budget, witness turn, target, curriculum digest) are applied to an
+//   in-memory copy; each per-level kind is checked with `HelixRegression.check(entry:)` on the altered entry alone
+//   (one re-solve, not 100) and an untouched level gives no failure; the digest kind is checked on a two-level
+//   catalog copy (hh-001, hh-002, which passes against its own digest) given a digest with one hex digit changed:
+//   exactly `level catalog digest`. A budget below the fewest names `budget` (with `witness`); a reversed witness
+//   turn names `witness` or `target`.
+// - Counterexample 2: hh-037's budget lowered below its fewest moves gives `level hh-037 budget`.
+// Why each alteration must fail: a witness with one turn reversed ends at circular distance moves − 2 or less from
+// the start, closer than the certified fewest, so it cannot solve; a ring moved 400,000 grid units aside is threaded
+// by no setting, so the witness misses it and the re-solve is not `moves`; a target one step off differs from the
+// solver's unique minimal target; a budget below the fewest moves refuses the witness's last turn.
+// Explicit types, plain loops; no clock, no random source.
+import Foundation
+import Testing
+import VisualCoreMath
+@testable import HarmonicHelixCore
+
+@Suite struct HarmonicHelixRegressionTests {
+    typealias Curriculum = HelixCurriculum
+    typealias Entry = HelixCurriculumEntry
+    typealias Level = HarmonicHelixLevel
+    typealias Failure = HelixRegressionFailure
+
+    /// The level count of the shipped catalog.
+    static let levelCount: Int = 100
+    /// The grid units a geometry alteration moves ring 0 along x (no spiral reaches it; within ±1,000,000).
+    static let ringShift: Int = 400_000
+
+    // MARK: Shared values
+
+    /// The bundled catalog, loaded once per process.
+    static let loaded: Result<Curriculum, HelixCurriculumError> = loadCatalog()
+
+    /// Loads the bundled catalog.
+    static func loadCatalog() -> Result<Curriculum, HelixCurriculumError> {
+        do throws(HelixCurriculumError) {
+            return .success(try Curriculum.load())
+        } catch {
+            return .failure(error)
+        }
+    }
+
+    /// The bundled catalog.
+    static func catalog() throws -> Curriculum {
+        try loaded.get()
+    }
+
+    // MARK: Helpers
+
+    /// The catalog entry `id`.
+    static func entry(_ id: String) throws -> Entry {
+        for entry in try catalog().entries where entry.level.id == id { return entry }
+        throw HelixCurriculumError.resource
+    }
+
+    /// `base` with `level`, `turns` and `target` replaced (moves = turns.count); every other field kept.
+    static func entry(_ base: Entry, level: Level, turns: [HelixMove], target: [Int]) -> Entry {
+        Entry(index: base.index, band: base.band, level: level, target: target, turns: turns, moves: turns.count,
+              solvingSettings: base.solvingSettings, contrast: base.contrast, idea: base.idea, note: base.note,
+              palette: base.palette, variety: base.variety)
+    }
+
+    /// `base` rebuilt through the checked initializer with `rings` and `budget` replaced.
+    static func level(_ base: Level, rings: [HelixRing], budget: Int) throws -> Level {
+        try Level(id: base.id, spirals: base.spirals, dials: base.dials, rings: rings, volumes: base.volumes,
+                  budget: budget, spin: base.spin, certifiedImpossible: base.certifiedImpossible)
+    }
+
+    /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept).
+    static func pair(_ altered: Entry, _ untouched: Entry) throws -> Curriculum {
+        let shipped: Curriculum = try catalog()
+        return Curriculum(id: shipped.id, seed: shipped.seed, entries: [altered, untouched],
+                          rejections: shipped.rejections)
+    }
+
+    /// The failures of `copy` checked against its own digest.
+    static func failures(_ copy: Curriculum) -> [Failure] {
+        HelixRegression.check(catalog: copy, digest: copy.digest)
+    }
+
+    /// The parts named for level `id` in `failures`, in order.
+    static func parts(_ failures: [Failure], level id: String) -> [String] {
+        var result: [String] = []
+        for failure in failures where failure.level == id { result.append(failure.part) }
+        return result
+    }
+
+    /// The texts of `failures`, in order.
+    static func texts(_ failures: [Failure]) -> [String] {
+        var result: [String] = []
+        for failure in failures { result.append(failure.text) }
+        return result
+    }
+
+    /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known.
+    static func expectWellFormed(_ failures: [Failure]) {
+        let known: Set<String> = Set(HelixRegression.parts)
+        #expect(failures == failures.sorted(), "failures are sorted by level, then part")
+        for failure in failures {
+            #expect(failure.text == "level \(failure.level) \(failure.part)")
+            #expect(known.contains(failure.part), "unknown part \(failure.part)")
+        }
+    }
+
+    // MARK: Shipped catalog (SC-001)
+
+    /// The five bands of 20 levels; each band is its own test case so each stays under 10 s (FR-R03G0109-012).
+    static let bands: [Int] = [0, 1, 2, 3, 4]
+
+    @Test(arguments: bands) func shippedBandHasNoFailures(band: Int) throws {
+        let catalog: Curriculum = try Self.catalog()
+        #expect(catalog.entries.count == Self.levelCount)
+        var failures: [Failure] = []
+        var levels: Int = 0
+        for entry in catalog.entries where entry.index / 20 == band {
+            failures += HelixRegression.check(entry: entry)
+            levels += 1
+        }
+        print("PROBE regression band=\(band) levels=\(levels) failures=\(failures.count)")
+        #expect(levels == 20)
+        #expect(failures.isEmpty, "failures: \(Self.texts(failures))")
+    }
+
+    @Test func shippedCatalogDigestIsPinned() throws {
+        let catalog: Curriculum = try Self.catalog()
+        #expect(catalog.digest == HelixRegression.pinnedCurriculumDigest)
+    }
+
+    @Test func pinnedDigestAgreesWithCurriculumPinAndCatalog() throws {
+        // The R03-G01-03 pin lives in HarmonicHelixCurriculumTests (HarmonicHelixReplayTests pins the replay
+        // script's digest, a different value).
+        let catalog: Curriculum = try Self.catalog()
+        #expect(HelixRegression.pinnedCurriculumDigest.count == 64)
+        #expect(HelixRegression.pinnedCurriculumDigest == HarmonicHelixCurriculumTests.pinnedDigest)
+        #expect(HelixRegression.pinnedCurriculumDigest == catalog.digest)
+    }
+
+    @Test func everyWitnessReplaysInExactlyItsMoves() throws {
+        let catalog: Curriculum = try Self.catalog()
+        var solved: Int = 0
+        for entry in catalog.entries {
+            let witness: HelixWitness = HelixWitness(target: entry.target, turns: entry.turns, moves: entry.moves,
+                                                     solvingSettings: entry.solvingSettings, work: 0,
+                                                     contrast: entry.contrast, noContrast: entry.contrast == nil)
+            let replays: Bool = HarmonicHelixReplay.verify(entry.level, witness: witness)
+            #expect(replays, "\(entry.level.id): the witness solves")
+            #expect(entry.moves == entry.turns.count, "\(entry.level.id): moves equal the turns")
+            #expect(entry.moves <= entry.level.budget, "\(entry.level.id): moves within the budget")
+            if replays { solved += 1 }
+        }
+        #expect(solved == Self.levelCount)
+    }
+
+    // MARK: Catalog alterations (FR-003, SC-002)
+
+    @Test func untouchedPairHasNoFailures() throws {
+        let copy: Curriculum = try Self.pair(try Self.entry("hh-001"), try Self.entry("hh-002"))
+        let failures: [Failure] = Self.failures(copy)
+        #expect(failures.isEmpty, "failures: \(Self.texts(failures))")
+    }
+
+    @Test func geometryAlterationIsNamed() throws {
+        let base: Entry = try Self.entry("hh-001")
+        var rings: [HelixRing] = base.level.rings
+        let first: HelixRing = rings[0]
+        let moved: GridPoint = GridPoint(x: first.centre.x + Self.ringShift, y: first.centre.y, z: first.centre.z)
+        rings[0] = HelixRing(spiral: first.spiral, order: first.order, centre: moved, radius: first.radius)
+        let level: Level = try Self.level(base.level, rings: rings, budget: base.level.budget)
+        let altered: Entry = Self.entry(base, level: level, turns: base.turns, target: base.target)
+        let failures: [Failure] = HelixRegression.check(entry: altered)
+        Self.expectWellFormed(failures)
+        let named: [String] = Self.parts(failures, level: "hh-001")
+        #expect(named.contains("witness"), "parts: \(named)")
+        #expect(named.contains("fewest"), "parts: \(named)")
+        let other: [Failure] = HelixRegression.check(entry: try Self.entry("hh-002"))
+        #expect(other.isEmpty, "untouched hh-002: \(Self.texts(other))")
+        #expect(failures.count == named.count, "only hh-001 fails: \(Self.texts(failures))")
+    }
+
+    @Test func budgetAlterationIsNamed() throws {
+        let base: Entry = try Self.entry("hh-001")
+        #expect(base.moves >= 2)
+        let level: Level = try Self.level(base.level, rings: base.level.rings, budget: base.moves - 1)
+        let altered: Entry = Self.entry(base, level: level, turns: base.turns, target: base.target)
+        let failures: [Failure] = HelixRegression.check(entry: altered)
+        Self.expectWellFormed(failures)
+        #expect(Self.texts(failures).contains("level hh-001 budget"), "failures: \(Self.texts(failures))")
+        let other: [Failure] = HelixRegression.check(entry: try Self.entry("hh-002"))
+        #expect(other.isEmpty, "untouched hh-002: \(Self.texts(other))")
+        #expect(failures.count == Self.parts(failures, level: "hh-001").count)
+    }
+
+    @Test func witnessTurnAlterationIsNamed() throws {
+        let base: Entry = try Self.entry("hh-001")
+        var turns: [HelixMove] = base.turns
+        #expect(!turns.isEmpty)
+        turns[0] = HelixMove(dial: turns[0].dial, delta: -turns[0].delta)
+        let altered: Entry = Self.entry(base, level: base.level, turns: turns, target: base.target)
+        let failures: [Failure] = HelixRegression.check(entry: altered)
+        Self.expectWellFormed(failures)
+        let named: [String] = Self.parts(failures, level: "hh-001")
+        #expect(named.contains("witness") || named.contains("target"), "failures: \(Self.texts(failures))")
+        let other: [Failure] = HelixRegression.check(entry: try Self.entry("hh-002"))
+        #expect(other.isEmpty, "untouched hh-002: \(Self.texts(other))")
+        #expect(failures.count == Self.parts(failures, level: "hh-001").count)
+    }
+
+    @Test func targetAlterationIsNamed() throws {
+        let base: Entry = try Self.entry("hh-001")
+        var target: [Int] = base.target
+        let steps: Int = base.level.dials[0].steps
+        target[0] = (target[0] + 1) % steps
+        let altered: Entry = Self.entry(base, level: base.level, turns: base.turns, target: target)
+        let failures: [Failure] = HelixRegression.check(entry: altered)
+        Self.expectWellFormed(failures)
+        #expect(Self.texts(failures).contains("level hh-001 target"), "failures: \(Self.texts(failures))")
+        let other: [Failure] = HelixRegression.check(entry: try Self.entry("hh-002"))
+        #expect(other.isEmpty, "untouched hh-002: \(Self.texts(other))")
+        #expect(failures.count == Self.parts(failures, level: "hh-001").count)
+    }
+
+    @Test func curriculumDigestAlterationIsNamed() throws {
+        let copy: Curriculum = try Self.pair(try Self.entry("hh-001"), try Self.entry("hh-002"))
+        let digest: String = copy.digest
+        let last: Character = digest[digest.index(before: digest.endIndex)]
+        let wrong: String = String(digest.dropLast()) + (last == "0" ? "1" : "0")
+        #expect(wrong != digest)
+        let failures: [Failure] = HelixRegression.check(catalog: copy, digest: wrong)
+        Self.expectWellFormed(failures)
+        #expect(failures.count == 1, "failures: \(Self.texts(failures))")
+        #expect(failures.first?.level == HelixRegression.catalogItem)
+        #expect(failures.first?.part == "digest")
+        #expect(failures.first == HelixRegressionFailure(level: HelixRegression.catalogItem, part: "digest"))
+    }
+
+    // MARK: Counterexample 2
+
+    @Test func hh037BudgetBelowFewestIsNamed() throws {
+        let base: Entry = try Self.entry("hh-037")
+        #expect(base.moves >= 2)
+        let level: Level = try Self.level(base.level, rings: base.level.rings, budget: base.moves - 1)
+        let altered: Entry = Self.entry(base, level: level, turns: base.turns, target: base.target)
+        let failures: [Failure] = HelixRegression.check(entry: altered)
+        Self.expectWellFormed(failures)
+        #expect(Self.texts(failures).contains("level hh-037 budget"), "failures: \(Self.texts(failures))")
+        let other: [Failure] = HelixRegression.check(entry: try Self.entry("hh-001"))
+        #expect(other.isEmpty, "untouched hh-001: \(Self.texts(other))")
+        #expect(failures.count == Self.parts(failures, level: "hh-037").count)
+    }
+}
