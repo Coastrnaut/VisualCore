@@ -245,7 +245,7 @@ Harmonic Helix levels in R03-G01-02.
   - x and y are the harmonic sums, with dial phases added and the spin applied as a phase offset, taken from
     `HarmonicKernel`;
   - z is *k* · rise;
-  - all values are Q30 integers.
+  - the Q30 sums are rounded half away from zero to integer grid units (1,024 per world unit; clarification 1).
 - **FR-R03G0101-005**: A ring test MUST decide whether the polyline of a spiral passes within the ring's radius of the
   ring centre. It uses `SegmentDistance` with its error bound, and an `uncertain` verdict counts as not passing.
 - **FR-R03G0101-006**: A volume test MUST decide whether the polyline comes within a capsule's radius. An `uncertain`
@@ -274,8 +274,9 @@ Harmonic Helix levels in R03-G01-02.
 schema: 1
 id: "r03-g01-L001" (lowercase slug)
 spirals: [ { x: [Harmonic], y: [Harmonic] (amplitude in grid units), rise: 1…1,953 grid units, samples: 2…512 } ] (1…3)
-dials: [ { spiral: 0…2, axis: x|y, harmonic: index, steps: divisor of 65,536 in 4…1,024, start: 0…steps−1 } ] (1…8)
-rings: [ { spiral, order: 0…, centre: (x, y, z) grid units, radius: 1…262,144 } ] (1…12; orders 0,1,2… without gaps per spiral)
+dials: [ { spiral: 0…2, axis: x|y, harmonic: index, steps: power of two 4…1,024, start: 0…steps−1 } ] (1…8)
+rings: [ { spiral, order: 0…, centre: (x, y, z) grid units, radius: 1…262,144 } ]
+       (1…12; orders 0,1,2… without gaps per spiral)
 volumes: [ { a: (x, y, z), b: (x, y, z) grid units, radius: 1…262,144 } ] (0…16)
 budget: 1…50 moves; hold: 6; spin: phase units per tick 0…1,024; certifiedImpossible: false (true only in
 negative fixtures)
