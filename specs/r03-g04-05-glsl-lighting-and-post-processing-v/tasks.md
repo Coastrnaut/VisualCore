@@ -115,7 +115,8 @@
   the maximum |lift| over bridges and ticks when that is larger; every coloured membrane vertex has uv.x = (value +
   1) ÷ 2 of its ring (body ring index ÷ (sides + 1), caps their end ring) and keeps uv.y, positions, normals and
   indices; a membrane mesh with a wrong vertex count throws `.interference(bridge:)`; island copies flag exactly
-  the vertices above anchor y + 0.02 (crown vertex count 2 · 2L + caps of R03-G04-04, counted per island); the twin
+  the vertices above anchor y + 0.02 (their count equals the island mesh's vertex count minus the
+  rock revolution's, A2); the twin
   is monotone in v for fixed normal, view and beat.
 - [ ] T-R03G0405-015 [US2] (agent C) `Scene/ArchipelagoInterference.swift`: `lifts`, `scale`, `values`, `membrane`,
   `island`, `colored` per research D5, D6 ("lift_k = samples[k].z − roundedQuotient(p.z · (M − k) + q.z · k, M)",
@@ -137,7 +138,7 @@
   6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame.
 - [ ] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `ArchipelagoLitKey`; class order island, stone, storm, membrane; snapshots from an
-  `ArchipelagoSceneCache` at `look.tick(beat:)` and the look tier's detail tier; coloured meshes from
+  `ArchipelagoSceneCache` at `look.tick(beat:)` and the look's quality tier (the cache picks the detail tier, A1); coloured meshes from
   `ArchipelagoInterference.colored` cached per tick for the current setting (≤ 7); membrane states and beat as
   uniforms (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0); `effectScene(...)` with the tier's graph,
   `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(settings:)` recomputes states and

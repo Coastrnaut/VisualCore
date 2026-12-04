@@ -190,6 +190,29 @@ Agents A and B start together (contract fixed); C–F draft against the contract
 after A and B. Agents draft in isolated scratchpad copies, never build, commit or push; the lead installs, builds,
 retests, ticks and commits.
 
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-04 cross-checked spec, plan, tasks and checklist against the source (VisualCore test
+targets `VisualCoreMathTests` and `VisualCoreParametersTests` exist; `GlowSetting` takes `softStartAbove`;
+`FullScreenShaderScene` and `ProjectedCoverage` are public; `ArchipelagoPartKind` is island, membrane, stones, storm
+and `ArchipelagoColorRole` island, membrane, stone, storm; `ArchipelagoSceneCache.snapshot(settings:tick:tier:)`
+takes the quality tier and derives the detail tier). Two issues were found and resolved in place; no blocker remains.
+
+- **A1 (medium):** T-019 asked the cache for "the look tier's detail tier"; the cache takes the quality tier and
+  picks the detail row itself. T-019 now passes the look's quality tier.
+- **A2 (low):** T-014 gave the crown vertex count as a formula not taken from the R03-G04-04 source; it now compares
+  with the island mesh's count minus the rock revolution's.
+
+Unique mechanic and shader signature: tuning two islands' standing modes so their summed wave lifts a walkway clear
+of storms (R03-G04-01); the signature is the interference heightfield shading of the walkway itself (brightness
+following the exact lift above the anchors' chord) with held walkways glowing and unsafe ones drawn as ghosts. No
+other experience shades a strip by its lift or gates its glow on a per-bridge verdict.
+
+Stale assumptions to verify before execution: the membrane strip's vertex layout ((M + 1 + 2) · (sides + 1) with
+caps, research D5); the crown's lowest vertex 0.04 above the rock's top pole (D6); the island cap 0.26 and the
+membrane core reaching ≥ 0.6 sRGB luminance (D4, tuned in T-011); 420 frames at 128 px staying a short simulator test
+(T-020).
+
 ## Complexity Tracking
 
 None.
