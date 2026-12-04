@@ -68,7 +68,45 @@ Canonical overrides:
 
 ### Session 2026-12-04
 
-*(to be filled by `/speckit-clarify`)*
+Answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour
+and existing project patterns, record the rejected alternatives). Public APIs checked in code on 2026-12-04:
+`LevelProgressRules` (id prefix, level count, per band, band opening, finished step, card ids, reason code, complete
+header), `LevelProgress`, `LevelList`, `HintLadder` (level 0 … 3, aided once level 3 is reached, kept by `reset()`);
+`GuideSettings`, `GuideSystemFlags`, `GuideComfort` (`cameraTransition`, `spinInterpolation`), `GuideCelebration`;
+`ClueShape` (8 shapes), `CluePattern` (solid, stripes, dots, crosshatch), `SurfaceClue` and `vc/clue3d.glsl`;
+`HueStep.glyph` and `HueStep.name`; Prism's lit drawing (voice uv.x = fractional hue step ÷ 12, `u_wave`, `u_beat`)
+and the R03-G03-06 input map; Ripple Clockwork's per-part clue uniforms (R03-G02-07).
+
+- Q: How does a voice tube carry a different clue on each segment when it is drawn as one part? → A: the clue is
+  derived per fragment from the hue the fragment already carries: step = round(uv.x · 12) mod 12, shape from
+  `HueStep(step).glyph.shape` (0 circle, 1 triangle, 2 square, 3 diamond), pattern from its marks (1 solid, 2 stripes,
+  3 dots). Inside a prism's short-way cross-over the rounded step switches at the mid-point, hidden by the opaque
+  glass. The cell is fixed by scene geometry, 2 × the voice tube radius, antialias 0.08 as in Ripple and Helix.
+  Rejected: one clue uniform per voice part (Ripple's per-part path; a voice carries up to 9 hues); splitting the
+  voice into segment parts (changes the pinned R03-G03-04 part keys and scene digests); decal geometry.
+- Q: What exactly holds still under Reduce Motion? → A: the travelling wave and the rhythm: the drawing holds
+  `u_beat` at 0 and the wave phase at 0, so a playing frame is time-invariant while the hues, ring states and glow
+  levels are those of beat 0; the refusal shake and wobble are not drawn (`GuideCuePresentation`), and the camera
+  cuts (`GuideComfort.cameraTransition`). Rejected: an amplitude of 0 (changes the look's brightness, so the
+  R03-G03-05 stills and parity no longer describe the frame); a slower wave (still motion).
+- Q: How does the level-3 hint count places and turns, and what is the cost of the fastest answer? → A: places are
+  numbered from 1 in the prism's allowed list ("place i + 1 of n"); the turn count is the witness's turns of that
+  prism, the shorter way round ("1 turn back", "2 turns forward"). Following the hints sets each changed prism once,
+  so the cost is the number of prisms whose witness target differs from the current setting; when it exceeds the
+  moves left the hint is the not-enough-moves sentence. Every catalog level's budget is at least its turn count
+  (checked on all 100 entries), so the hints solve every level from its start. Rejected: the solver's fewest-sets
+  count as the cost (the hinted target is the fewest-turns setting, which may change more prisms).
+- Q: Which hues do the ring and prism values speak, and in what order? → A: the current settings only (the
+  R03-G03-06 pending clause stays as it is): a ring adds "hues " and the three hues arriving at its junction in voice
+  order A, B, C; a prism adds, for each voice passing through it in voice order and once per voice, "voice X to hue
+  h" (the hue that voice carries after this prism), joined by commas, each hue by `HueStep.name`. Rejected: speaking
+  hues for the pending preview too (doubles the value length; the pending clause already says whether the ring would
+  sound).
+- Q: What does the player see about clues while the unlit fallback draws? → A: while the drawing reports a fallback
+  reason and clues resolve on, the guide panel shows the fixed line "Hue marks need the full renderer." beneath any
+  instruction; the accessibility values still name every hue. It goes away when the lit drawing is back. Rejected:
+  per-class lightness as Ripple does (12 hues cannot be told apart by lightness); once per session (needs session
+  state outside the pure guide model).
 
 ## Product meaning
 
@@ -213,8 +251,9 @@ Reduce Motion on, and check the luminance trace and the cue list.
    bold outlined style for 1 s instead of pulsing.
 3. **Given** Reduce Motion on, **When** a move is refused with `shakePrism` or `lockPrism`, **Then** the prism does
    not shake or wobble; the refusal is still shown and announced.
-4. **Given** Reduce Motion on, **Then** the travelling wave and the rhythm of the voices hold still (the hues are
-   unchanged), and the camera cuts instead of gliding when the view resets or a level opens.
+4. **Given** Reduce Motion on, **Then** the travelling wave and the rhythm of the voices hold still at beat 0 (the
+   hues are unchanged, clarification 2), and the camera cuts instead of gliding when the view resets or a level
+   opens.
 
 ---
 
@@ -235,7 +274,8 @@ Reduce Motion on, and check the luminance trace and the cue list.
   an idea card or a tutorial step past the end**: the decode is refused with a typed error; the caller (R03-G03-08)
   falls back to a fresh progress.
 - **Clue on the unlit fallback**: the unlit fallback has no surface-clue path; the accessibility values still name
-  every hue, and the instruction panel says "Hue marks need the full renderer." once per session.
+  every hue, and while it draws with clues on the guide panel shows "Hue marks need the full renderer." (clarification
+  5).
 - **A level whose voice carries one hue on every segment**: the segments share one clue, as their hue does.
 - **All 100 levels solved**: every level is open and solved; the level list header reads "Every chord in tune".
 
@@ -263,18 +303,21 @@ Reduce Motion on, and check the luminance trace and the cue list.
   announced, and never depend on colour: every hue it names is given by `HueStep.name`.
 - **FR-R03G0307-006**: Hints MUST come in three levels (prism; prism and direction; exact target) computed by
   `PrismSymphonySolver.solve(level, start: currentSettings)`. The first turn of the witness gives the prism and
-  direction (+1 "forward", −1 "back"); the witness target gives the place and the number of turns of that prism.
+  direction (+1 "forward", −1 "back"); the witness target gives the place (numbered from 1) and the number of turns
+  of that prism, the shorter way round (clarification 3).
   Hints MUST NOT change the play state, the move count or the fingerprint; the shared hint ladder resets to level 1
   after any accepted action, undo, redo or restart.
 - **FR-R03G0307-007**: The special hints of US3 scenarios 6 and 7 and the edge cases (`undecided`, `unsolvable`,
-  solved, failed) MUST each have one fixed sentence. The cost of the fastest answer is the witness's number of changed
-  prisms (one set each).
+  solved, failed) MUST each have one fixed sentence. The cost of the fastest answer is the number of prisms whose
+  witness target differs from the current setting (one set each, clarification 3).
 - **FR-R03G0307-008**: When the `clues` setting resolves to on, every voice segment MUST carry the clue of its hue's
-  glyph (shape from the glyph shape, pattern solid, stripes or dots from its marks) and every fixed-root ring the
-  root glyph's shape crosshatched, drawn with `SurfaceClue` as a darkening of 0.45 × coverage; two segments MUST carry
-  the same clue exactly when they carry the same hue.
-- **FR-R03G0307-009**: Accessibility values of rings and prisms MUST add the hues of US4 scenario 3, each by
-  `HueStep.name`; the R03-G03-06 labels, actions and key table are kept.
+  glyph (shape from the glyph shape, pattern solid, stripes or dots from its marks), derived per fragment from the
+  carried hue step with a cell of 2 × the voice tube radius (clarification 1), and every fixed-root ring the root
+  glyph's shape crosshatched, drawn with `SurfaceClue` as a darkening of 0.45 × coverage; two segments MUST carry the
+  same clue exactly when they carry the same hue.
+- **FR-R03G0307-009**: Accessibility values of rings and prisms MUST add the hues of US4 scenario 3 for the current
+  settings, in voice order A, B, C, each by `HueStep.name` (clarification 4); the R03-G03-06 labels, actions, pending
+  clause and key table are kept.
 - **FR-R03G0307-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve and `flashBudget` the outlined counter; the reduced curve MUST need no clipping by
   `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing: true)`. When the
