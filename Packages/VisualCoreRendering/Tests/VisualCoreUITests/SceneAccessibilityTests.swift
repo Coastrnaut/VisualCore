@@ -133,6 +133,14 @@ final class SceneAccessibilityTests: XCTestCase {
         }
     }
 
+    /// R03-G03-06: a static element reads as static text, never as a button or an adjustable.
+    func testStaticElementTraitsAreStaticText() {
+        let traits: UIAccessibilityTraits = SceneObjectElement.traits(for: .staticElement)
+        XCTAssertEqual(traits, .staticText, "static element")
+        XCTAssertFalse(traits.contains(.button), "no button trait")
+        XCTAssertFalse(traits.contains(.adjustable), "no adjustable trait")
+    }
+
     func testIncrementDecrementActivateAndNamedActionsCallTheHandler() throws {
         let model: [SceneElement] = try model(sixthBehind: true)
         let recorder = Recorder()

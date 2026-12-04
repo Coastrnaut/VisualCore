@@ -539,13 +539,18 @@ import VisualCoreUI
                 let ring: Int = want.id - Self.ringBase
                 #expect(label == PrismSymphonyInputMap.ringLabel(ring, level: level), "ring \(ring): label \(label)")
                 #expect(value == "sounding" || value == "silent", "ring \(ring): value \(value)")
-                #expect(traits.contains(.button), "ring \(ring): button trait")
+                #expect(traits.contains(.staticText) && !traits.contains(.button),
+                        "ring \(ring): a static element, not a button")
             } else {
                 #expect(label == PrismSymphonyInputMap.prismLabel(want.id, level: level),
                         "prism \(want.id): label \(label)")
                 #expect(value.hasPrefix("transfer +"), "prism \(want.id): value \(value)")
                 let adjustableTrait: Bool = traits.contains(.adjustable)
                 #expect(adjustableTrait == level.prisms[want.id].isAdjustable, "prism \(want.id): trait")
+                if !level.prisms[want.id].isAdjustable {
+                    #expect(traits.contains(.staticText) && !traits.contains(.button),
+                            "fixed prism \(want.id): a static element, not a button")
+                }
             }
             #expect(value == want.value, "control \(want.id): value \(value) vs \(want.value)")
         }

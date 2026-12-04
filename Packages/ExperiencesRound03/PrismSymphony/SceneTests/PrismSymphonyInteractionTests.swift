@@ -1982,7 +1982,8 @@ import PrismSymphonyCore
                 } else {
                     #expect(control.label == "Prism \(prism + 1), fixed", "\(id): \(control.label)")
                     #expect(control.value == "transfer +\(allowed[0])", "\(id): \(control.value)")
-                    #expect(control.kind != .adjustable && control.actions.isEmpty, "\(id): a fixed prism is static")
+                    #expect(control.kind == .staticElement && control.actions.isEmpty,
+                            "\(id): a fixed prism is static")
                 }
             }
             let judged: PrismJudgement = PrismSymphonyField.judge(level, settings)
@@ -1992,7 +1993,7 @@ import PrismSymphonyCore
                 #expect(control.label == "Ring \(ring + 1), " + Self.chord(level, ring: ring), "\(control.label)")
                 #expect(control.value == (judged.junctionRoots[ring].isEmpty ? "silent" : "sounding"),
                         "\(id) ring \(ring): \(control.value) equals the judgement")
-                #expect(control.kind != .adjustable && control.actions.isEmpty, "\(id): a ring is static")
+                #expect(control.kind == .staticElement && control.actions.isEmpty, "\(id): a ring is static")
             }
             // A pending count reads in the prism's value (U+2212 for minus) and in every ring's value.
             guard let prism = level.adjustablePrisms.first else { continue }

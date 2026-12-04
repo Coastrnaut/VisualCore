@@ -9,7 +9,7 @@ import VisualCoreMath
 
 /// How an object behaves for VoiceOver and Switch Control.
 ///
-/// Range: three kinds. Cost: O(1). Deterministic.
+/// Range: four kinds. Cost: O(1). Deterministic.
 public enum ControlKind: Sendable, Equatable {
     /// One activation action (trait `.button`).
     case button
@@ -17,6 +17,10 @@ public enum ControlKind: Sendable, Equatable {
     case adjustable
     /// A button with an on or off state (traits `.button`, plus `.selected` when on).
     case toggle(isOn: Bool)
+    /// A part to read, not to act on (trait `.staticText`): VoiceOver speaks its label and value and does not call it
+    /// a button; an activation still reaches the handler, so a game may read it again (R03-G03-06, a fixed prism or
+    /// a chord ring of Prism Symphony).
+    case staticElement
 }
 
 /// The description of one pickable object: its id, spoken label and value, kind, named actions and hint.

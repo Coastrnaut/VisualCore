@@ -99,12 +99,14 @@ final class SceneObjectElement: UIAccessibilityElement {
         accessibilityCustomActions = custom
     }
 
-    /// The traits of `kind`: `.button`; `.adjustable`; or `.button` plus `.selected` for a toggle that is on.
+    /// The traits of `kind`: `.button`; `.adjustable`; `.button` plus `.selected` for a toggle that is on; or
+    /// `.staticText` for a static element.
     static func traits(for kind: ControlKind) -> UIAccessibilityTraits {
         switch kind {
         case .button: return .button
         case .adjustable: return .adjustable
         case .toggle(let isOn): return isOn ? [.button, .selected] : .button
+        case .staticElement: return .staticText
         }
     }
 

@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreUITests/SceneAccessibilityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreUITests/SceneAccessibilityTests",
+  "elapsed_seconds": 14.41,
+  "exit_code": 0,
+  "finished": "2026-12-04T07:38:06+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.ui-static-27.log",
+  "log_sha256": "993fc1a55b580998b3304838381528ea5136d777b6a19f0f8fe4dff17025be98",
+  "name": "ui-static-27",
+  "started": "2026-12-04T07:37:52+00:00",
+  "timed_out": false
+}

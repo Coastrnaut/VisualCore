@@ -126,10 +126,11 @@ public enum PrismSymphonyInputMap {
     ///   - adjustable prism p: id p, label "Prism <p + 1>", value "transfer +δ, place <i + 1> of n" plus ", pending
     ///     +k, transfer +δ′" (−k with U+2212) while `pending` names it, kind `.adjustable`, actions "Undo", "Redo",
     ///     "Restart", "Check";
-    ///   - fixed prism p: id p, label "Prism <p + 1>, fixed", value "transfer +δ", kind `.button`, no action (the
-    ///     shared kinds have no static kind; activating it announces its fixed text);
+    ///   - fixed prism p: id p, label "Prism <p + 1>, fixed", value "transfer +δ", kind `.staticElement`, no
+    ///     action (activating it announces its fixed text);
     ///   - ring j: id 100 + j, label ``ringLabel(_:level:)``, value "sounding" or "silent" plus ", at pending setting
-    ///     sounding|silent" while a count is pending, kind `.button`, no action (activating it reads it).
+    ///     sounding|silent" while a count is pending, kind `.staticElement`, no action (activating it reads
+    ///     it).
     /// A state of another level gives the values of the level's start settings.
     ///
     /// Range: prisms + rings controls (≤ 30). Cost: O(prisms) plus two judgements. Deterministic.
@@ -159,7 +160,7 @@ public enum PrismSymphonyInputMap {
                                              kind: .adjustable, actions: shared)
             } else {
                 control = try? ObjectControl(id: prism, label: prismLabel(prism, level: level),
-                                             value: "transfer +\(transfers[prism])", kind: .button)
+                                             value: "transfer +\(transfers[prism])", kind: .staticElement)
             }
             if let control { list.append(control) }
         }
@@ -172,7 +173,7 @@ public enum PrismSymphonyInputMap {
             if let previewJudged { value += ", at pending setting " + soundWord(previewJudged, ring) }
             if let control = try? ObjectControl(id: PrismSymphonyPicking.ringBase + ring,
                                                 label: ringLabel(ring, level: level), value: value,
-                                                kind: .button) {
+                                                kind: .staticElement) {
                 list.append(control)
             }
         }

@@ -219,10 +219,10 @@ VoiceOver), US5 (refusals), the iOS view and highlight, and Ripple's adoption, e
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0306-027 Add a shared static accessibility kind (`ControlKind.staticElement`, trait `.staticText`, no
+- [X] T-R03G0306-027 Add a shared static accessibility kind (`ControlKind.staticElement`, trait `.staticText`, no
   activation or adjustment) to `Packages/VisualCore/Sources/VisualCoreScenes/SceneControls.swift` and its UIKit
   bridge, with `///` docs, tests and the API baseline; expose fixed prisms and chord rings in
   `PrismSymphonyInputMap` with it, so VoiceOver no longer calls them buttons; Prism input tests assert the kind per
-  FR-R03G0306-008 (partial)
+  FR-R03G0306-008 (partial) — Verified 2026-12-04: host-static-kind exit 0 (58 tests, digest 7c525741 unchanged); ui-static-27 exit 0 (SceneAccessibilityTests 8); static-input-27 and static-input-26 exit 0 (fixed prisms and rings carry .staticText, not .button)
 - [ ] T-R03G0306-028 Store `SHA256SUMS` beside `docs/apps/prism-symphony/stills-input/ios27` and `ios26` (one line
   per PNG, checked against the files) per SC-R03G0306-008 (partial)

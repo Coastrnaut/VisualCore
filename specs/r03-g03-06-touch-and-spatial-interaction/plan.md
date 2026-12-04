@@ -220,7 +220,7 @@ Re-run after the edits: no CRITICAL or HIGH finding remains.
 - `TwistControlGesture.makeInert()` ends a gesture without an event; a fixed control (limit 0) sends `.blocked` once
   and the rest of that drag orbits the camera.
 - The key table has 22 bindings of 14 kinds; spoken prism and ring numbers are 1-based. Fixed prisms and rings are
-  buttons with no adjustable actions.
+  static elements with no actions.
 - The screen fallback for mesh pickables (agent C drafted it in `PrismSymphonyPicking.swift`) is lifted into the
   shared `ScenePicker.nearestProjectedMesh` (`ScenePicker+MeshFallback.swift`, owner ruling 2026-12-03); Prism
   passes its prism and ring ids as the eligible set.
@@ -231,7 +231,7 @@ Re-run after the edits: no CRITICAL or HIGH finding remains.
   part cap; the cap is outside the look digest.
 - Agent D's host tests (2026-12-04) named four places where the documents and the code differ; each is settled
   here: the key table has 14 kinds in 22 bindings (data-model.md, research D6 and T-016 corrected); fixed prisms and
-  rings are buttons with no actions, since the shared `ControlKind` has no static kind; a digit that wraps forward
+  rings are static elements through the new shared `ControlKind.staticElement` (convergence T-027); a digit that wraps forward
   (index n − 1, digit 1) sends `set` with k = −(n − 1) by clarification 1, so the keyboard parity cases use prisms
   that do not wrap (arrows always match touch); and a two-transfer prism turns by a half turn per step, so its key
   vertex has no "with the finger" sense: counterexample 3 is checked for n ≥ 3.
