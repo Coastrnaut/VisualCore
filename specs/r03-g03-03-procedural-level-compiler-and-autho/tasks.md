@@ -108,8 +108,8 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0303-013 Run `--name core-27` and `--name core-26` (Prism core on iOS 27.2 and 26.5; the loaded digest
-  equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-004, 008).
+- [X] T-R03G0303-013 Run `--name core-27` and `--name core-26` (Prism core on iOS 27.2 and 26.5; the loaded digest
+  equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-004, 008). — Verified 2026-12-03: core-27 and core-26 exit 0 (Prism core 116 tests each; the loaded resource's digest equals the pin d6850559... on iOS 27.2 and 26.5); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests 494 each)
 - [ ] T-R03G0303-014 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
   `--name documented-api` over `Core` and `Sim`.
