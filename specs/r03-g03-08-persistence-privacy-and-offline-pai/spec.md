@@ -48,6 +48,100 @@ Canonical overrides:
     rules (schema 1, canonical JSON, six pinned SHA-256 digests), the level list, status sentences and the three-level
     hint ladder, hue-glyph clues, spoken hues and calm visuals.
 
+## Clarifications
+
+### Session 2026-12-04
+
+Answered autonomously under the owner's standing delegation: the safest well-supported option, existing project
+patterns, and Ripple Clockwork's R03-G02-08 decisions where the game does not differ. Facts were checked read-only in
+the committed code on 2026-12-04:
+
+- `PrismSymphonyPlay` has `init(level:)` and `apply(_:)` only. It has no restoring initializer, and its undo and redo
+  stacks are private.
+- A turn and a set cost one move each; undo, redo, restart and commit are free.
+- A commit judges the settings with this precedence: `certifiedImpossible`, then solved, then `noMovesLeft`, then
+  `blocked` with the first unsounded junction, else the first conflicting pair.
+- An action whose tick is below the last accepted tick is refused `staleTick`.
+- `PrismSymphonyState` holds the level fingerprint, the settings (`indices`), the moves spent, the last tick and the
+  status. It is `Equatable` but not `Codable`. Its fingerprint covers the status's canonical text (`playing`,
+  `solved`, `blocked chord <j>`, `blocked conflict <v> <k> <v> <k>`, `failed noMovesLeft`, `failed impossible`) and
+  leaves out the last tick.
+- `PrismSymphonyAction` is `Codable` (synthesized: `{"set":{"index":…,"prism":…,"tick":…}}`).
+- The catalog's budgets are 6 … 14 moves; levels have 3 … 9 prisms.
+- The R03-G03-07 progress is the shared `LevelProgress` with Prism's rules. It has schema 1, canonical JSON, a `last`
+  opened level and typed decode errors.
+- Ripple Clockwork's save, experience core and solutions use the shared `KeptSolutions`, `SolutionWatch`,
+  `StrictJSON`, `PuzzleSaveRefusal` and `GuideSettings.jsonObject`.
+
+- Q: What exactly is the save form and the digest? → A: The payload is schema 2: one JSON object with sorted keys
+  `{"kept", "level", "play", "progress", "settings"}`. The fields are:
+  - `level`: the open level id ("ps-001" … "ps-100").
+  - `play`: `{"aided", "indices", "lastTick", "movesSpent", "status"}`, with the status in its canonical text.
+  - `progress`: the R03-G03-07 progress object.
+  - `kept`: an array sorted by level id of `{"actions", "level", "moves"}`.
+  - `settings`: `{"clues": "system"|"on"|"off", "tutorial": true|false}`.
+
+  The digest domain is `"r03-g03.prism-symphony.v2"`. It covers, in order: the level id, the play fingerprint, the
+  aided flag, the progress digest and the kept solutions.
+
+  Rejected:
+  - storing the scene, camera or selection (presentation, not truth);
+  - a `Codable` dump of the state (not canonical, and it would carry the stacks);
+  - a binary form (the privacy test cannot inspect it).
+
+  Impact: FR-001, FR-004.
+- Q: Which stored statuses are valid for the stored settings and moves on restore? → A: The status a commit at those
+  settings and moves would give, or `playing`:
+  - `playing` is valid for any in-range settings with moves spent ≤ budget.
+  - `solved` only when the judge solves the settings and the level is not certified impossible.
+  - `blocked <reason>` only when moves remain and the judge gives exactly that first reason.
+  - `failed noMovesLeft` only when every move is spent and the judge does not solve.
+  - `failed impossible` only on a certified-impossible level.
+
+  Any other status on otherwise valid values is a status mismatch.
+
+  Rejected:
+  - trusting the stored status (a hand-edited save could claim a solve);
+  - re-judging `playing` saves (a play before its commit has no judged status).
+
+  Impact: FR-002; Edge Cases; counterexample 1.
+- Q: Which level does a migrated schema 1 save open? → A: The progress's `last` opened level, or "ps-001" when it is
+  null. The level opens at its start settings, with 0 moves, tick 0, `playing`, not aided, the standard settings and
+  no kept solutions. This is Ripple's step 1 → 2.
+
+  Rejected:
+  - the highest open level (it would move a player away from the level they last chose);
+  - always level 1 (it would lose the `last` fact).
+
+  Impact: FR-003; US2/AC1.
+- Q: How is a kept solution written, and what is its bound? → A: It holds the effective actions of the winning play
+  since its last restart: the accepted turns and sets not undone, in order, then the solving commit. Each action is
+  the play's own synthesized JSON with sorted keys (for example `{"turn":{"by":1,"prism":2,"tick":3}}` and
+  `{"commit":{"tick":4}}`), with ticks renumbered 1 … n.
+
+  Honest traces hold at most 14 moves + 1 commit = 15 actions in this catalog. Any trace above the shared bound of 64
+  actions is dropped on restore. `moves` is the winning state's moves spent.
+
+  Rejected:
+  - the raw record list (unbounded);
+  - the catalog's target settings (they would lose the player's own path);
+  - a Prism-only bound of 15 (it would differ from the shared rule).
+
+  Impact: FR-005, FR-006, FR-011.
+- Q: Who keeps the R03-G03-07 "aided" rule across a restore? → A: The experience core owns the shared hint ladder:
+  - `hint.next` advances it, and is refused `r03-g03.watching` while watching.
+  - Any accepted turn, set, undo, redo or restart resets its level to 0.
+  - The play's aided flag is saved as `play.aided` and restored; opening a level starts a new, unaided play.
+  - A solve records the level unaided only when the play is unaided.
+
+  The aided flag is in the digest; the ladder level shown is not.
+
+  Rejected:
+  - leaving hints to the shell (a hint level 3, a kill and a restore would launder an aided solve);
+  - saving the ladder level (no player value).
+
+  Impact: FR-001, FR-004, FR-008; Edge Cases.
+
 ## Product meaning
 
 A player who paid once can leave Prism Symphony at any moment (a call, a swipe home, the system ending the app) and
@@ -94,7 +188,8 @@ unaided, card and tutorial facts exactly.
 **Acceptance Scenarios**:
 
 1. **Given** a schema 1 save (a progress value alone), **When** it is opened, **Then** it becomes a current save with
-   the same progress, the highest open level at its start settings, default settings and no stored solutions.
+   the same progress, the last opened level (or ps-001) at its start settings, default settings and no stored
+   solutions.
 2. **Given** a save of a newer schema than the game knows, **Then** it is not opened; the shell shows its recoverable
    message with Reset, and nothing is overwritten until the player chooses Reset.
 3. **Given** a damaged save (not JSON, wrong fields, a level id outside the catalog, a prism setting out of range or
