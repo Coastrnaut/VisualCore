@@ -48,7 +48,7 @@ Refusal: `PrismSymphonyInputError.setting(name:value:)`, reason code `r3-g03.inp
 
 `.cue(RejectCue, prism: Int?)`, `.announce(String)`.
 
-### PrismKeyCommand (16 kinds)
+### PrismKeyCommand (14 kinds, 22 bindings)
 
 | Key | Command |
 |---|---|
@@ -67,9 +67,10 @@ Refusal: `PrismSymphonyInputError.setting(name:value:)`, reason code `r3-g03.inp
 
 - Prism p (adjustable): label "Prism p"; value "transfer +δ, place i + 1 of n" plus ", pending ±k, transfer +δ′";
   increment and decrement adjust the pending count; activate applies it; custom actions Undo, Redo, Restart, Check.
-- Prism p (fixed): label "Prism p, fixed"; value "transfer +δ"; static.
+- Prism p (fixed): label "Prism p, fixed"; value "transfer +δ"; a button with no actions (the shared
+  `ControlKind` has no static kind).
 - Ring j: label "Ring j, <kind>[ on <HueStep.name>]"; value "sounding" or "silent" plus ", at pending setting
-  sounding|silent" while a count is pending; static.
+  sounding|silent" while a count is pending; a button with no actions.
 - "Reset view" (button) while the camera has moved.
 
 ### Look additions

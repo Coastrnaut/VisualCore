@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphonyInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyInteractionTests",
+  "elapsed_seconds": 10.306,
+  "exit_code": 1,
+  "finished": "2026-12-04T07:12:18+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.host-interaction-2.log",
+  "log_sha256": "5dbc9aedd77151eb43dd0a1bb53d4beddd47985dbac2f26a571a0740c01e57a0",
+  "name": "host-interaction-2",
+  "started": "2026-12-04T07:12:08+00:00",
+  "timed_out": false
+}

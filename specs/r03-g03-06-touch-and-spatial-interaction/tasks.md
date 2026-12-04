@@ -144,7 +144,7 @@
   and 0 send undo, redo, restart, commit and reset view; a digit d > n does nothing; `controls(…)` gives one
   adjustable element per adjustable prism ("Prism p", "transfer +δ, place i + 1 of n" plus ", pending ±k, transfer
   +δ′"), one static per fixed prism ("Prism p, fixed") and per ring, and the actions Undo, Redo, Restart, Check.
-- [ ] T-R03G0306-016 [US4] (agent C) `Scene/PrismSymphonyInputMap.swift`: `PrismKeyCommand` (16 kinds) with its
+- [ ] T-R03G0306-016 [US4] (agent C) `Scene/PrismSymphonyInputMap.swift`: `PrismKeyCommand` (14 kinds, 22 bindings) with its
   `SceneKeyBinding` table, `controls(level:state:pending:)`, command handling in the controller. Expected: T-015
   passes.
 

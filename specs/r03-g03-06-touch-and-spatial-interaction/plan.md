@@ -229,6 +229,16 @@ Re-run after the edits: no CRITICAL or HIGH finding remains.
   4–8° on iOS 27 and 26, limit 15°). The ring keeps the lit-pixel check (3–4°).
 - With the highlight the glass may reach the 0.40 luminance cap (`PrismLook.highlightLuminanceCap`), above the plain
   part cap; the cap is outside the look digest.
+- Agent D's host tests (2026-12-04) named four places where the documents and the code differ; each is settled
+  here: the key table has 14 kinds in 22 bindings (data-model.md, research D6 and T-016 corrected); fixed prisms and
+  rings are buttons with no actions, since the shared `ControlKind` has no static kind; a digit that wraps forward
+  (index n − 1, digit 1) sends `set` with k = −(n − 1) by clarification 1, so the keyboard parity cases use prisms
+  that do not wrap (arrows always match touch); and a two-transfer prism turns by a half turn per step, so its key
+  vertex has no "with the finger" sense: counterexample 3 is checked for n ≥ 3.
+- The authored camera frames the bounding sphere vertically (`SphereFraming`, field of view π/3 in y), so a narrow
+  portrait viewport (390 × 844) leaves an outer part out of view: ps-081's third ring is reached after a pinch out
+  (distance 12.03; `PROBE ring-reach`). Ripple Clockwork and Harmonic Helix share the framing; an aspect-aware
+  field of view would change their pinned interaction transcripts, so it is left to the converge assessment.
 
 ## Complexity Tracking
 

@@ -61,7 +61,7 @@ these entries settle the remaining design choices.
 
 ## D6. Keyboard and accessibility
 
-- **Decision:** `PrismKeyCommand` (16 bindings) through `SceneKeyBinding`; digits 1 … 9 map to `.place(d)`, refused
+- **Decision:** `PrismKeyCommand` (14 kinds, 22 bindings) through `SceneKeyBinding`; digits 1 … 9 map to `.place(d)`, refused
   with no text for d > n. Accessibility controls through `ObjectControl`/`SceneControls`; frames from
   `SceneControls.elements(pickables:viewProjection:viewport:)` grown by `SceneElement.grown(minimum: 44, …)`.
   Every path ends in the same `commit(k)` of the flow or the same action builder.
