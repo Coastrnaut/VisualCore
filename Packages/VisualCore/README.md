@@ -678,6 +678,11 @@ VisualCoreShaderSource's `GLSLLiteral` writes the numbers a shader source interp
 non-finite value), `vec3(_:)` three of them in `vec3(…)`. Harmonic Archipelago, Prism Symphony, Ripple Clockwork and
 Harmonic Helix build their shaders with it (their copies removed, every shader pin and golden frame unchanged).
 
+`LitShading.fitted(_:)` (VisualCoreShaderSource) is the luminance-preserving fit of a linear colour: negative channels
+to 0, and above 1 a mix towards its own grey until the largest channel is 1, keeping luminance and hue.
+`TravellingWave.reducedBeat(_:period:)` (VisualCoreParameters) is the beat a shader receives, in 0 … period − 1. Both
+were lifted from Prism Symphony and Harmonic Archipelago (R03-G04-05) with every look digest unchanged.
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

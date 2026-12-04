@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoLookTests|PrismSymphonyLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelagoLookTests|PrismSymphonyLookTests'",
+  "elapsed_seconds": 16.549,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:33:10+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-host.log",
+  "log_sha256": "849eb1267032e0c5e8560049e462c909469b103ad495a175a2bf944d2d47b0cb",
+  "name": "shared-fit-host",
+  "started": "2026-12-04T17:32:53+00:00",
+  "timed_out": false
+}

@@ -19,7 +19,7 @@
 //   vc_capLuminance(·, cap);
 // - link (3): matte, role · linkAlbedo · lit, vc_capLuminance(·, cap);
 // - the luminance-preserving desaturation (negative channels to 0; above 1, mixed towards its own grey until the
-//   largest channel is 1, `PrismShading.fitted`) and the shared sRGB encoding `vc_srgbEncode` (the emissive pass
+//   largest channel is 1, `LitShading.fitted`) and the shared sRGB encoding `vc_srgbEncode` (the emissive pass
 //   decodes it).
 // `cap` is `PrismLook.partLuminanceCap` (0.25), written as `u_cap`; the unsounded grey is `PrismLook.unsoundedGrey`,
 // baked as a literal; the wheel is `PrismLook.wheel.uniforms`. No constant has a second copy here.
@@ -428,12 +428,6 @@ enum PrismSymphonyShaders {
     /// The linear grey of an unsounded ring: `PrismLook.unsoundedGrey` (one owner).
     static var unsoundedGrey: SIMD3<Double> { PrismLook.unsoundedGrey }
 
-    /// `beat` reduced into 0 … period − 1 (a non-positive period gives 0). Cost: O(1). Deterministic.
-    static func reducedBeat(_ beat: Int, period: Int) -> Int {
-        guard period > 0 else { return 0 }
-        let r: Int = beat % period
-        return r < 0 ? r + period : r
-    }
 
     // MARK: Uniform upload
 
@@ -479,7 +473,7 @@ enum PrismSymphonyShaders {
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).
     @MainActor
     static func setBeat(_ program: ShaderProgram, beat: Int, look: PrismLook) {
-        set(program, beatUniform, Double(reducedBeat(beat, period: look.beatPeriod)))
+        set(program, beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
     }
 
     /// Writes the ring state: `u_sounded` 1 or 0 and `u_chord` (a non-finite chord is written as black). Every ring

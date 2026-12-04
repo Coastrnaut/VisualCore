@@ -2216,6 +2216,7 @@ VisualCoreParameters | func | public static func outline(for color: SIMD3<Double
 VisualCoreParameters | func | public static func outline(shape: ClueShape, at p: SIMD2<Double>, width: Double, antialias: Double) -> Double
 VisualCoreParameters | func | public static func outlineRings(for color: SIMD3<Double>, on background: SIMD3<Double>)
 VisualCoreParameters | func | public static func pattern(_ pattern: CluePattern, at p: SIMD2<Double>) -> Double
+VisualCoreParameters | func | public static func reducedBeat(_ beat: Int, period: Int) -> Int
 VisualCoreParameters | func | public static func relativeLuminance(sRGB c: SIMD3<Double>) -> Double
 VisualCoreParameters | func | public static func root(_ glyph: HueGlyph) -> HueGlyphClue
 VisualCoreParameters | func | public static func rotateHue(sRGB c: SIMD3<Double>, by radians: Double) throws(ColorAccessError) -> SIMD3<Double>
@@ -3698,6 +3699,7 @@ VisualCoreShaderSource | func | public mutating func add(_ name: String, _ text:
 VisualCoreShaderSource | func | public static func base(normal: SIMD3<Double>, toViewer: SIMD3<Double>, light: LitLight) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func capLuminance(_ c: SIMD3<Double>, cap: Double) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func encode(_ c: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreShaderSource | func | public static func fitted(_ c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreShaderSource | func | public static func float(_ value: Double) -> String
 VisualCoreShaderSource | func | public static func ghostFade(age: Double, life: Double, curve: Double) throws(SurfaceShadingError) -> Double
 VisualCoreShaderSource | func | public static func luminance(_ c: SIMD3<Double>) -> Double

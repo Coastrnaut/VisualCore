@@ -265,7 +265,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     /// filtered by `PrismComfortMapping.beat` while a comfort is set; a filtered value that is not a finite beat of
     /// the period gives 0. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
-        let reduced: Int = PrismSymphonyShaders.reducedBeat(beat, period: look.beatPeriod)
+        let reduced: Int = TravellingWave.reducedBeat(beat, period: look.beatPeriod)
         guard let comfort else { return reduced }
         let filtered: Double = PrismComfortMapping.beat(Double(reduced), comfort: comfort)
         guard filtered.isFinite, filtered >= 0, filtered < Double(max(look.beatPeriod, 1)) else { return 0 }

@@ -42,6 +42,7 @@ import UIKit
 import VisualCoreEffects
 import VisualCoreEffectsGraph
 import VisualCoreMath
+import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreScenes
 
@@ -219,7 +220,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// The beat a frame writes as `u_beat` (internal; tests): 0 under Reduce Motion, else `beat` reduced into
     /// 0 … `look.beatPeriod` − 1. Cost: O(1). Deterministic.
     func drawnBeat() -> Int {
-        reduceMotion ? 0 : HarmonicArchipelagoShaders.reducedBeat(beat, period: look.beatPeriod)
+        reduceMotion ? 0 : TravellingWave.reducedBeat(beat, period: look.beatPeriod)
     }
 
     /// Releases every GPU object the drawing holds (part and retired renderers, the owned target, and the fallback's

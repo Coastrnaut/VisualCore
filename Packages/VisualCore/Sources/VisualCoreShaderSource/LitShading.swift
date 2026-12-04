@@ -141,6 +141,27 @@ public enum LitShading {
         c * min(1, cap / max(luminance(c), 1e-5))
     }
 
+    /// `c` with negative channels raised to 0 and, when a channel exceeds 1, moved towards its own grey Y
+    /// (``luminance(_:)``) until the largest channel is exactly 1: c + t · (Y − c), t = (peak − 1) ÷ (peak − Y);
+    /// white when Y ≥ 1.
+    ///
+    /// The mix with grey keeps the linear luminance and the hue, so a bright emitter neither dims nor turns where one
+    /// channel saturates (a plain clamp turns it). Lifted from Prism Symphony and Harmonic Archipelago (R03-G04-05).
+    ///
+    /// - Parameter c: Linear RGB, any finite values.
+    /// - Returns: Channels in 0 … 1.
+    /// - Complexity: O(1). Deterministic. GPU twin `vc_fitLuminance` of `vc/fit.glsl` (VisualCoreRendering).
+    public static func fitted(_ c: SIMD3<Double>) -> SIMD3<Double> {
+        let positive: SIMD3<Double> = SIMD3<Double>(max(c.x, 0), max(c.y, 0), max(c.z, 0))
+        let peak: Double = max(positive.x, positive.y, positive.z)
+        guard peak > 1 else { return positive }
+        let y: Double = luminance(positive)
+        guard y < 1 else { return SIMD3<Double>(repeating: 1) }
+        let t: Double = (peak - 1) / (peak - y)
+        let mixed: SIMD3<Double> = positive + t * (SIMD3<Double>(repeating: y) - positive)
+        return SIMD3<Double>(min(mixed.x, 1), min(mixed.y, 1), min(mixed.z, 1))
+    }
+
     /// The sRGB encoding of a linear colour: each channel clamped to 0 … 1, then `12.92 x` for x ≤ 0.0031308, else
     /// `1.055 x^(1/2.4) − 0.055`.
     ///

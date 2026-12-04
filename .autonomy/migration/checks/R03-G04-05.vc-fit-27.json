@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0405-vc-fit-27",
+    "--only-testing",
+    "VisualCoreRenderingTests/FitParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0405-vc-fit-27 --only-testing VisualCoreRenderingTests/FitParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 7.561,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:33:37+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.vc-fit-27.log",
+  "log_sha256": "bbb5e03b67e0521fb1c2aa5111bf695423cb7329d364d8ec500fc7aaf647cb94",
+  "name": "vc-fit-27",
+  "started": "2026-12-04T17:33:29+00:00",
+  "timed_out": false
+}

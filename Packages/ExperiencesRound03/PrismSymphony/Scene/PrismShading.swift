@@ -64,7 +64,8 @@ public enum PrismShading {
     ///   - chord: The sounded ring's chord colour in linear RGB (`PrismRingStates.chord`; ring only).
     ///   - highlight: The selection highlight h, 0 … 1 (prism and ring only; 0 by default, bit-equal output). A
     ///     non-finite or negative value counts as 0 and a value above 1 as 1.
-    /// - Returns: `LitShading.encode(fitted(c))` (the luminance-preserving desaturation); each channel in 0 … 1.
+    /// - Returns: `LitShading.encode(LitShading.fitted(c))` (the luminance-preserving desaturation); each channel
+    ///   in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most three `pow` calls, two sines (voice), three cosines (prism) and
     ///   one hue-wheel lookup (voice). Deterministic.
     public static func shade(_ partClass: PrismPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
@@ -75,7 +76,7 @@ public enum PrismShading {
         let c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
                                            uvx: uvx, x: x, beat: beat, sounded: sounded, chord: chord,
                                            highlight: highlight)
-        return LitShading.encode(fitted(c))
+        return LitShading.encode(LitShading.fitted(c))
     }
 
     /// The clue overload of ``shade(_:role:normal:toViewer:look:uvx:x:beat:sounded:chord:highlight:)``: the linear
@@ -93,7 +94,7 @@ public enum PrismShading {
                                            highlight: highlight)
         let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
         let factor: Double = 1 - PrismClueSet.darkening * coverage
-        return LitShading.encode(fitted(c * factor))
+        return LitShading.encode(LitShading.fitted(c * factor))
     }
 
     /// The hue-clue coverage 0 … 1 of a part class at world point `position` with normal `normal` (see the file
@@ -117,22 +118,6 @@ public enum PrismShading {
         }
     }
 
-    /// `c` with negative channels raised to 0 and, when a channel exceeds 1, moved towards its own grey Y (Rec. 709
-    /// luminance) until the largest channel is exactly 1: c + t · (Y − c), t = (peak − 1) ÷ (peak − Y); white when
-    /// Y ≥ 1. This keeps the linear luminance and the hue (a mix with grey), so a bright emitter neither dims nor turns
-    /// where one channel saturates.
-    ///
-    /// Cost: O(1). Deterministic.
-    static func fitted(_ c: SIMD3<Double>) -> SIMD3<Double> {
-        let positive: SIMD3<Double> = SIMD3<Double>(max(c.x, 0), max(c.y, 0), max(c.z, 0))
-        let peak: Double = max(positive.x, positive.y, positive.z)
-        guard peak > 1 else { return positive }
-        let y: Double = 0.2126 * positive.x + 0.7152 * positive.y + 0.0722 * positive.z
-        guard y < 1 else { return SIMD3<Double>(repeating: 1) }
-        let t: Double = (peak - 1) / (peak - y)
-        let mixed: SIMD3<Double> = positive + t * (SIMD3<Double>(repeating: y) - positive)
-        return SIMD3<Double>(min(mixed.x, 1), min(mixed.y, 1), min(mixed.z, 1))
-    }
 
     /// The voice core gain at world `x` and `beat` (spec §Wave and rhythm): voiceCore · (1 + waveAmplitude ·
     /// sin(2π · fract(x ÷ waveLength − b ÷ P)) + rhythmAmplitude · sin(2π · b ÷ P)), b = beat mod P (non-negative).

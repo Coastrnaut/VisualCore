@@ -30,7 +30,7 @@ public enum TravellingWave {
     public static func gain(core: Double, wave: Double, length: Double, rhythm: Double, position: Double,
                             beat: Int, period: Int) -> Double {
         guard valid(core: core, wave: wave, length: length, rhythm: rhythm, period: period) else { return core }
-        let b: Int = ((beat % period) + period) % period
+        let b: Int = reducedBeat(beat, period: period)
         let rhythmPhase: Double = Double(b) / Double(period)
         let x: Double = position.isFinite ? position : 0
         var wavePhase: Double = x / length - rhythmPhase
@@ -50,5 +50,15 @@ public enum TravellingWave {
     public static func maxStep(core: Double, wave: Double, length: Double, rhythm: Double, period: Int) -> Double {
         guard valid(core: core, wave: wave, length: length, rhythm: rhythm, period: period) else { return 0 }
         return abs(core) * 2 * Double.pi * (abs(wave) + abs(rhythm)) / Double(period)
+    }
+
+    /// `beat` reduced into 0 … period − 1 (beat −1 gives period − 1); a period below 1 gives 0.
+    ///
+    /// The beat a shader receives as a uniform, so the GPU phase stays small and exact. Lifted from Prism Symphony and
+    /// Harmonic Archipelago (R03-G04-05). Cost: O(1). Deterministic.
+    public static func reducedBeat(_ beat: Int, period: Int) -> Int {
+        guard period > 0 else { return 0 }
+        let r: Int = beat % period
+        return r < 0 ? r + period : r
     }
 }

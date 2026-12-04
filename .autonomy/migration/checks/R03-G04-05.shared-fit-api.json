@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py"
+  ],
+  "command": "python3 scripts/check_public_api.py",
+  "elapsed_seconds": 0.334,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:35:49+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-api.log",
+  "log_sha256": "5a50344470642cd88c094610066b925ab9dad194d1813c4b12d8a8d336ec8389",
+  "name": "shared-fit-api",
+  "started": "2026-12-04T17:35:49+00:00",
+  "timed_out": false
+}

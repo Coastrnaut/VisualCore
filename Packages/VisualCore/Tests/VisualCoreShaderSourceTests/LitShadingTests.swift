@@ -181,3 +181,20 @@ private func close(_ a: SIMD3<Double>, _ b: SIMD3<Double>, _ limit: Double = tol
     #expect(LitShading.specular(normal: n, toViewer: v, light: overhead)
             == LitShading.specular(normal: n, toViewer: v, light: overhead))
 }
+
+// R03-G04-05 T-R03G0405-032: the luminance-preserving fit.
+@Test func fittedKeepsInRangeColoursAndRaisesNegatives() {
+    #expect(LitShading.fitted(SIMD3<Double>(0.2, 0.5, 1.0)) == SIMD3<Double>(0.2, 0.5, 1.0))
+    #expect(LitShading.fitted(SIMD3<Double>(-0.3, 0.5, 0.25)) == SIMD3<Double>(0, 0.5, 0.25))
+}
+
+@Test func fittedKeepsLuminanceAndBringsThePeakToOne() {
+    // (0.5, 1.2, 2.0): Y = 0.1063 + 0.85824 + 0.1444 = 1.10894 ≥ 1 → white; (0.2, 0.6, 1.6): Y = 0.04252 + 0.42912
+    // + 0.11552 = 0.58716, t = 0.6 ÷ 1.01284, the result keeps Y and has blue exactly 1.
+    #expect(LitShading.fitted(SIMD3<Double>(0.5, 1.2, 2.0)) == SIMD3<Double>(repeating: 1))
+    let c: SIMD3<Double> = SIMD3<Double>(0.2, 0.6, 1.6)
+    let f: SIMD3<Double> = LitShading.fitted(c)
+    #expect(abs(f.z - 1) <= tolerance)
+    #expect(abs(LitShading.luminance(f) - LitShading.luminance(c)) <= tolerance)
+    #expect(f.x > c.x && f.y < c.y, "the mix moves each channel towards the grey 0.58716")
+}

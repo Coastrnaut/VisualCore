@@ -69,14 +69,15 @@ public enum ArchipelagoShading {
     ///   - uvy: The membrane's arc-length fraction s for the shimmer (0 by default; non-finite counts as 0).
     ///   - beat: The integer beat, reduced mod `look.beatPeriod` (held membranes only; 0 by default).
     ///   - held: True when the membrane is held (`ArchipelagoMembraneStates.held`); membranes only (true by default).
-    /// - Returns: `LitShading.encode(fitted(c))` (the luminance-preserving desaturation); each channel in 0 … 1.
+    /// - Returns: `LitShading.encode(LitShading.fitted(c))` (the luminance-preserving desaturation); each channel
+    ///   in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most four `pow` calls and two sines. Deterministic.
     public static func color(_ partClass: ArchipelagoPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                              toViewer: SIMD3<Double>, look: ArchipelagoLook, uvx: Double = 0, uvy: Double = 0,
                              beat: Int = 0, held: Bool = true) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
                                       uvx: uvx, uvy: uvy, beat: beat, held: held)
-        return LitShading.encode(fitted(c))
+        return LitShading.encode(LitShading.fitted(c))
     }
 
     /// The linear colour c of a part class before the fit and encode (see the file header): the value whose
@@ -128,22 +129,6 @@ public enum ArchipelagoShading {
                             rhythm: look.rhythmAmplitude, position: uvy, beat: beat, period: look.beatPeriod)
     }
 
-    /// `c` with negative channels raised to 0 and, when a channel exceeds 1, moved towards its own grey Y (Rec. 709
-    /// luminance) until the largest channel is exactly 1: c + t · (Y − c), t = (peak − 1) ÷ (peak − Y); white when
-    /// Y ≥ 1. This keeps the linear luminance and the hue (a mix with grey), so a bright membrane neither dims nor
-    /// turns where one channel saturates (the rule of Prism Symphony's `PrismShading.fitted`).
-    ///
-    /// Range: any finite channels; the result is in 0 … 1. Cost: O(1). Deterministic.
-    static func fitted(_ c: SIMD3<Double>) -> SIMD3<Double> {
-        let positive: SIMD3<Double> = SIMD3<Double>(max(c.x, 0), max(c.y, 0), max(c.z, 0))
-        let peak: Double = max(positive.x, positive.y, positive.z)
-        guard peak > 1 else { return positive }
-        let y: Double = LitShading.luminance(positive)
-        guard y < 1 else { return SIMD3<Double>(repeating: 1) }
-        let t: Double = (peak - 1) / (peak - y)
-        let mixed: SIMD3<Double> = positive + t * (SIMD3<Double>(repeating: y) - positive)
-        return SIMD3<Double>(min(mixed.x, 1), min(mixed.y, 1), min(mixed.z, 1))
-    }
 
     /// The shared rim emission, or 0 if the shared term refuses (never for a checked look: rimPower 0.5 … 16 and
     /// intensities 0 … 4 lie within its ranges) or for a zero vector.

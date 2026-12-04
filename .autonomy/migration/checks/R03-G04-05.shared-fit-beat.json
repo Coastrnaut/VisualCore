@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LitShadingTests|TravellingWaveTests|fitted|reducedBeat"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'LitShadingTests|TravellingWaveTests|fitted|reducedBeat'",
+  "elapsed_seconds": 6.682,
+  "exit_code": 1,
+  "finished": "2026-12-04T17:31:45+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-beat.log",
+  "log_sha256": "f996e03a926c86b7590ed0695d83b4814d4b3d474688cd5c295770b3ca753c97",
+  "name": "shared-fit-beat",
+  "started": "2026-12-04T17:31:38+00:00",
+  "timed_out": false
+}

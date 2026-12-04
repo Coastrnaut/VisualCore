@@ -119,3 +119,14 @@ private func expectedGain(core: Double, wave: Double, length: Double, rhythm: Do
         #expect(abs(prismGain(p.position, p.beat) - p.value) <= 1e-12, "(\(p.position), \(p.beat))")
     }
 }
+
+// R03-G04-05 T-R03G0405-033: the beat a shader receives.
+@Test func reducedBeatWrapsIntoThePeriod() {
+    #expect(TravellingWave.reducedBeat(0, period: 420) == 0)
+    #expect(TravellingWave.reducedBeat(419, period: 420) == 419)
+    #expect(TravellingWave.reducedBeat(420, period: 420) == 0)
+    #expect(TravellingWave.reducedBeat(-1, period: 420) == 419)
+    #expect(TravellingWave.reducedBeat(-841, period: 420) == 419)
+    #expect(TravellingWave.reducedBeat(5, period: 0) == 0)
+    #expect(TravellingWave.reducedBeat(5, period: -3) == 0)
+}

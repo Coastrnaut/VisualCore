@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0405-shared-fit-27",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-shared-fit-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+  "elapsed_seconds": 119.468,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:35:43+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-27.log",
+  "log_sha256": "33591194404dae35dc3f9e36ebb7e8b4a1fd76ddc7a03b79b0ab9056d3f8575f",
+  "name": "shared-fit-27",
+  "started": "2026-12-04T17:33:43+00:00",
+  "timed_out": false
+}

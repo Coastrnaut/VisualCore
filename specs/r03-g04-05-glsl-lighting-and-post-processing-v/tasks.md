@@ -248,15 +248,21 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0405-032 CRITICAL: lift the luminance-preserving fit into `LitShading.fitted(_:)` (VisualCoreShaderSource,
+- [X] T-R03G0405-032 CRITICAL: lift the luminance-preserving fit into `LitShading.fitted(_:)` (VisualCoreShaderSource,
   `///` docs, `LitShadingTests` cases, API baseline, README) and adopt it in `PrismShading` and `ArchipelagoShading`,
   removing both copies; Prism Symphony's and Harmonic Archipelago's look digests and parity unchanged per Constitution
-  II and CLAUDE.md rule 13 (contradicts)
-- [ ] T-R03G0405-033 CRITICAL: lift `reducedBeat(_:period:)` into `TravellingWave.reducedBeat(_:period:)`
+  II and CLAUDE.md rule 13 (contradicts) — Verified 2026-12-04: shared-fit-beat-r2 exit 0 (LitShading fitted cases),
+  shared-fit-host exit 0 (Prism and Harmonic Archipelago look digests 68acff7e… and 59fa8eed… unchanged), shared-fit-api
+  exit 0, visualcore-tests-r2 exit 0
+- [X] T-R03G0405-033 CRITICAL: lift `reducedBeat(_:period:)` into `TravellingWave.reducedBeat(_:period:)`
   (VisualCoreParameters, docs, `TravellingWaveTests` case, API baseline) and adopt it in Prism Symphony's and Harmonic
-  Archipelago's shaders, removing both copies, pins unchanged per Constitution II and CLAUDE.md rule 13 (contradicts)
-- [ ] T-R03G0405-034 CRITICAL: add `vc_fitLuminance(vec3)` to `GLSL/vc/lighting.glsl` (the GPU twin of
+  Archipelago's shaders, removing both copies, pins unchanged per Constitution II and CLAUDE.md rule 13 (contradicts) —
+  Verified 2026-12-04: shared-fit-beat-r2 exit 0 (reducedBeat case), shared-fit-27 exit 0 (Prism and Harmonic
+  Archipelago lit stills and golden frames unchanged)
+- [X] T-R03G0405-034 CRITICAL: add `vc_fitLuminance(vec3)` to `GLSL/vc/lighting.glsl` (the GPU twin of
   `LitShading.fitted`, parity in the shared lighting parity test) and use it in Harmonic Archipelago's `ha_fitEncode`;
   Prism Symphony's `ps_fitEncode` stays because its expanded source is pinned by the sealed R03-G03-09 shader pins and
   golden frames (recorded in implement-log, adopted at Prism's next shader change) per Constitution II and CLAUDE.md
-  rule 13 (contradicts)
+  rule 13 (contradicts) — Verified 2026-12-04: vc-fit-27 exit 0 (PROBE fit-parity 0, ShaderBundleTests list),
+  shared-fit-27 exit 0 (Harmonic Archipelago parity and stills byte-identical), reference-1-r3 and reference-2-r3 exit
+  0; Prism ps_fitEncode exception in implement-log I9

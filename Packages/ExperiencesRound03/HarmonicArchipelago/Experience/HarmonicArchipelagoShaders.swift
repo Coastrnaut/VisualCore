@@ -21,9 +21,9 @@
 //   unheld membranes and stones);
 // - storm (3): role · stormAlbedo · base + stormRimColor · vc_rimEmission(n, v, rimPow, stormRim), capped at
 //   `stormCap`;
-// - then the luminance-preserving fit (negative channels to 0; above 1, mixed towards its own grey until the largest
-//   channel is 1, as Prism Symphony's `ps_fitEncode`) and the shared sRGB encoding `vc_srgbEncode` (the emissive pass
-//   decodes it).
+// - then the shared luminance-preserving fit `vc_fitLuminance` of `vc/fit.glsl` (negative channels to 0; above 1,
+//   mixed towards its own grey until the largest channel is 1; twin `LitShading.fitted`) and the shared sRGB
+//   encoding `vc_srgbEncode` (the emissive pass decodes it).
 // Constants have one owner, `ArchipelagoShading`: `ghost`, `ghostCap` and `rockShade` are written as the uniforms
 // `u_ghost`, `u_cap` and `u_rockShade` by `setLookUniforms`; `islandCap`, `membraneAlbedo`, `ghostFloor`,
 // `stoneAlbedo`, `stormAlbedo`, `stormCap` and `stormRimColor` are interpolated into the source from the Swift
@@ -42,6 +42,7 @@
 #if os(iOS)
 import HarmonicArchipelagoScene
 import VisualCoreMath
+import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreShaderSource
 
@@ -109,12 +110,13 @@ enum HarmonicArchipelagoShaders {
     // MARK: Sources
 
     /// The fragment header: the float precision and the shared terms (`vc/lighting.glsl`, `vc/surface.glsl`,
-    /// `vc/wave.glsl`, `vc/color.glsl`).
+    /// `vc/wave.glsl`, `vc/fit.glsl`, `vc/color.glsl`).
     static let header: String = """
     precision highp float;
     #include "vc/lighting.glsl"
     #include "vc/surface.glsl"
     #include "vc/wave.glsl"
+    #include "vc/fit.glsl"
     #include "vc/color.glsl"
 
     """
@@ -200,16 +202,9 @@ enum HarmonicArchipelagoShaders {
             }
             return c;
         }
-        // A linear colour fitted (negative channels to 0, luminance-preserving desaturation above 1) and
-        // sRGB-encoded (the fit of Prism Symphony, then the shared encoding).
+        // A linear colour fitted (the shared `vc_fitLuminance`, twin of `LitShading.fitted`) and sRGB-encoded.
         vec3 ha_fitEncode(vec3 linear) {
-            vec3 c = max(linear, vec3(0.0));
-            float peak = max(c.r, max(c.g, c.b));
-            if (peak > 1.0) {
-                float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
-                c = y < 1.0 ? min(c + (peak - 1.0) / (peak - y) * (vec3(y) - c), vec3(1.0)) : vec3(1.0);
-            }
-            return vc_srgbEncode(c);
+            return vc_srgbEncode(vc_fitLuminance(linear));
         }
         // The sRGB-encoded colour 0 … 1 (`ArchipelagoShading.color`).
         vec3 ha_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held) {
@@ -301,12 +296,6 @@ enum HarmonicArchipelagoShaders {
         partClass == .membrane ? look.membraneCore : 0
     }
 
-    /// `beat` reduced into 0 … period − 1 (a non-positive period gives 0). Cost: O(1). Deterministic.
-    static func reducedBeat(_ beat: Int, period: Int) -> Int {
-        guard period > 0 else { return 0 }
-        let r: Int = beat % period
-        return r < 0 ? r + period : r
-    }
 
     // MARK: Uniform upload
 
@@ -341,7 +330,7 @@ enum HarmonicArchipelagoShaders {
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).
     @MainActor
     static func setBeat(_ program: ShaderProgram, beat: Int, look: ArchipelagoLook) {
-        set(program, beatUniform, Double(reducedBeat(beat, period: look.beatPeriod)))
+        set(program, beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
     }
 
     /// Writes the membrane state `u_held` (1 held, 0 ghost). Every membrane shares one program, so the drawing calls

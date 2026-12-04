@@ -44,3 +44,12 @@ Amendments found while implementing, each applied to the documents named.
   literal. Golden frames and shader pins of the three earlier games and the Harmonic Archipelago look digest are
   unchanged (glsl-literal-golden-27-r2, glsl-literal-parity-27); the three package manifests were rewritten for the
   changed file hashes, with their shader pins unchanged.
+- **I9 (2026-12-04, T-032 … T-034, converge round 2):** the luminance-preserving fit is `LitShading.fitted`
+  (VisualCoreShaderSource) and the shader beat `TravellingWave.reducedBeat` (VisualCoreParameters); Prism Symphony and
+  Harmonic Archipelago lost their copies. The GLSL twin `vc_fitLuminance` lives in a new `vc/fit.glsl`, not in
+  `vc/lighting.glsl`, because every expanded source that includes lighting (Ripple Clockwork, Harmonic Helix, Prism
+  Symphony) is pinned; Harmonic Archipelago's `ha_fitEncode` calls it (fit parity 0/255 in its own
+  `FitParityTests`, not in `LightingParityTests` as T-034 said, for the same reason). Prism's `ps_fitEncode`
+  stays, with the GLSL comment naming the old `PrismShading.fitted`, because its expanded source is one of the five
+  shader pins sealed by R03-G03-09; it moves to `vc_fitLuminance` at Prism's next shader change. Look digests
+  (68acff7e… and 59fa8eed…), Prism's golden frames and the five Harmonic Archipelago stills are unchanged.
