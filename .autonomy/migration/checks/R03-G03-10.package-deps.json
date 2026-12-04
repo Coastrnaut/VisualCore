@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/ExperiencesRound03"
+  ],
+  "command": "swift build --package-path Packages/ExperiencesRound03",
+  "elapsed_seconds": 2.368,
+  "exit_code": 0,
+  "finished": "2026-12-04T10:55:58+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.package-deps.log",
+  "log_sha256": "43315253d651506b8efafb9323f2f41c7e33bf7408acc8ba011cabe70184f73f",
+  "name": "package-deps",
+  "started": "2026-12-04T10:55:56+00:00",
+  "timed_out": false
+}

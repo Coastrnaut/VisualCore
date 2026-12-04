@@ -101,7 +101,10 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: visualCore),
                                // R03-G03-07: the guide comfort and the shared progression.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G03-10: the shared presenter and shell.
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "PrismSymphony/Experience"),
         .testTarget(name: "PrismSymphonyExperienceTests",
                     dependencies: ["PrismSymphonyExperience", "PrismSymphonyScene", "PrismSymphonyCore",
@@ -120,7 +123,10 @@ let package = Package(
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    // R03-G03-09: the shared golden manifest, pins, transcript and cycles.
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G03-10: the presenter and fault tests drive the shared shell.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "PrismSymphony/ExperienceTests",
                     // R03-G03-09: the golden manifest and the session transcript.
                     resources: [.copy("Fixtures")]),
