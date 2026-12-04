@@ -193,6 +193,21 @@ ticks and commits.
 - **F2 (medium):** `prismRim` (0 … 1) was missing from the spec's input schema; it has been added.
 - **F3 (low):** T-002's comparison with the Ripple glow graph now names the literal fields it asserts.
 
+## Implementation decisions
+
+Taken during `/speckit-implement` on 2026-12-04 and proven on the host and both simulators:
+
+- **Glass constants:** the prism glass shades as role · `glassAlbedo` (0.10) · base + `glassSpecular` (0.25) ·
+  specular + `filmWeight` (0.06) · thin film, so its face-on colour stays below the 0.25 cap and the grazing rim is
+  brighter (T-012). The constants live once in `PrismShading`; the GLSL reads them.
+- **Matte links:** links shade as role · `linkAlbedo` (0.10) · base with no specular. With the full base they reached
+  the 0.25 cap and outshone the glass, breaking US1's order voice > sounded ring > prism > link > background (the
+  lit stills measured link 0.25 against prism 0.09; now 0.04 … 0.05).
+- **Luminance-preserving fit:** before encoding, a colour with a channel above 1 is mixed towards its own grey until
+  that channel is 1 (`PrismShading.fitted`; white when the luminance is ≥ 1). A plain clamp turned a bright blue
+  voice section 22° towards purple (SC-002 allows 15°); dividing by the largest channel kept the hue but dropped the
+  weakest voice peak to 0.72 (target 0.75). The fit keeps the hue (worst section 4.7°) and the linear luminance.
+
 ## Complexity Tracking
 
 None.

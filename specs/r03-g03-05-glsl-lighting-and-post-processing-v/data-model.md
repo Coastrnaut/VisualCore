@@ -91,7 +91,9 @@ pinned).
 ### PrismShading (CPU twin)
 
 `shade(_ class:, role:, normal:, toViewer:, look:, uvx:, x:, beat:, sounded:, chord:) -> SIMD3<Double>` (sRGB 0 … 1)
-and `linearColor(…)` (before encoding).
+and `linearColor(…)` (before encoding); constants `glassAlbedo` 0.10, `glassSpecular` 0.25, `filmWeight` 0.06,
+`linkAlbedo` 0.10 (matte links); `fitted(_:)` mixes a colour with a channel above 1 towards its own grey before the
+encoding (plan §Implementation decisions).
 
 ## Prism Symphony (iOS)
 

@@ -87,10 +87,10 @@
   labelled with the init label, clear `clearColor` and depth 1, opaque, depth LESS, classes in `order`, part order
   within a class, nearest blit to `context.framebuffer`, state restored on throw; `retiredLimit` 16), `///` docs.
   Expected: T-007 passes (`--name vc-litparts-27`, `--name vc-litparts-26`). — Verified 2026-12-04: vc-litparts-27-r2 and vc-shared-26-r2 exit 0
-- [ ] T-R03G0305-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
+- [X] T-R03G0305-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Glow setting, §Hue wheel) and VisualCoreRendering README (§Lit part drawing, `vc/hue.glsl`),
   `check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` after D–G install;
-  `--name visualcore-tests` (whole VisualCore suite).
+  `--name visualcore-tests` (whole VisualCore suite). — Verified 2026-12-04: api-baseline exit 0 (4,944 declarations, 0 undocumented); README sections added; documented-api exit 0 after D–G install; visualcore-tests exit 0 (whole VisualCore suite)
 - [X] T-R03G0305-010 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `PrismSymphonyScene` (and its tests);
   VisualCoreEffects (iOS only) to `PrismSymphonyExperience` and its tests. Expected: `swift build --build-tests`. — Verified 2026-12-04: swift build --build-tests clean; host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
