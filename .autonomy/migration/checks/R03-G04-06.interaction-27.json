@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0406-interaction-27",
+    "--only-testing",
+    "HarmonicArchipelagoSceneTests/HarmonicArchipelagoInteractionTests",
+    "PrismSymphonySceneTests/PrismSymphonyInteractionTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0406-interaction-27 --only-testing HarmonicArchipelagoSceneTests/HarmonicArchipelagoInteractionTests PrismSymphonySceneTests/PrismSymphonyInteractionTests PrismSymphonyExperienceTests/PrismSymphonyInputTests",
+  "elapsed_seconds": 32.575,
+  "exit_code": 0,
+  "finished": "2026-12-04T19:10:47+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.interaction-27.log",
+  "log_sha256": "9bb774f3f730ce4ad44fceef34b78067ca8aea9f341b995774f619412e95551f",
+  "name": "interaction-27",
+  "started": "2026-12-04T19:10:15+00:00",
+  "timed_out": false
+}
