@@ -45,10 +45,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0407-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G04-06's record
+- [X] T-R03G0407-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G04-06's record
   (c9a3800ba; interaction-27, interaction-26 and the closing checks exit 0). There is no rerun on an unchanged commit.
   Re-read the Prism -07 lessons (convergence T-030: settings leave play and progress unchanged). Expected: `git diff
-  c9a3800ba..HEAD -- Packages` is empty.
+  c9a3800ba..HEAD -- Packages` is empty. — Verified 2026-12-04: git diff c9a3800ba..HEAD -- Packages empty (R03-G04-06 record c9a3800ba; interaction-27, interaction-26 and closing checks exit 0); Prism -07 lessons I1-I5 and T-030 re-read
 - [ ] T-R03G0407-002 (lead) `Packages/ExperiencesRound03/Package.swift`: HarmonicArchipelagoScene and its tests gain
   `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice); Core already has
   VisualCoreSimulation and Experience already has VisualCoreUI (plan A3); HarmonicArchipelagoCoreTests gains
@@ -57,17 +57,17 @@
 
 ## Phase 2: Foundational (shared VisualCore)
 
-- [ ] T-R03G0407-003 [P] (agent A) `SphereFramingAspectTests.swift` (write first), per contract §VisualCoreScenes:
+- [X] T-R03G0407-003 [P] (agent A) `SphereFramingAspectTests.swift` (write first), per contract §VisualCoreScenes:
   - for aspects 1, 1.5, 2.164 (844 ÷ 390), ∞, NaN, 0 and −1, the three functions equal the two-argument functions
     bit for bit (camera fields and limits);
   - at 390 ÷ 844 the distance is 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)) within 1e-12 (about 4.27 r), far is
     d + 1.8 r, and the limits hold distance 1.2 r … max(4 r, d · 4 ÷ 2.2) with authored distance d;
   - a = 0.1 gives the a = 0.25 result (clamp); the distance is non-increasing over a = 0.25 … 1 in steps of 0.05;
   - the camera lies inside its limits, and the sphere's projected horizontal half-angle at the first view is at most
-    the vertical one at a = 1, for radii 0.01, 1 and 250,000.
-- [ ] T-R03G0407-004 (lead) `SphereFraming.swift`: `authoredDistance(radius:aspect:)`,
+    the vertical one at a = 1, for radii 0.01, 1 and 250,000. — Verified 2026-12-04: checks/R03-G04-07.shared-host.json (exit 0): SphereFramingAspectTests 7 tests (6 drafted plus the 550,000 cap for very large spheres, found by agent A)
+- [X] T-R03G0407-004 (lead) `SphereFraming.swift`: `authoredDistance(radius:aspect:)`,
   `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` per research D1, with `///` docs
-  (range, cost, determinism); the two-argument functions are unchanged.
+  (range, cost, determinism); the two-argument functions are unchanged. — Verified 2026-12-04: checks/R03-G04-07.shared-host.json (exit 0): authoredDistance, authoredCamera and orbitLimits with aspect, adaptedAspect, maximumAuthoredDistance 550,000; SphereFramingTests unchanged
 - [ ] T-R03G0407-005 [P] (agent B) `SurfaceClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
   body of Helix's `setClue`), and `SurfaceClueUniformsTests.swift`: on an offscreen program with the four uniforms, a
   clue with cell 0.3 writes on 1, shape, pattern and 0.3; a nil shape, cell 0, a negative and a NaN cell write 0, 0,

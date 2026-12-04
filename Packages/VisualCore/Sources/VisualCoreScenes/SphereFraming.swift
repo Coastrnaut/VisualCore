@@ -11,6 +11,18 @@
 // r is the bounding radius, at least 0.01 (so an empty or point-like scene still gets a valid camera) and at most
 // 250,000 (so 4 r stays inside `OrbitCamera.distanceRange`); the results equal Helix's and Ripple's for every
 // finite radius in that range. Pure, deterministic `Double` arithmetic.
+//
+// R03-G04-07 T-R03G0407-004 (lead) (FR-R03G0407-012, SC-R03G0407-008; research D1; contract
+// specs/r03-g04-07-onboarding-progression-and-accessib/contracts/guide.md): the aspect-aware first view. The authored
+// camera fits the sphere vertically only, so in a portrait view (aspect a = width ÷ height < 1) its sides fall outside.
+// For a < 1 the distance grows to d = 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)), which keeps the sphere's angular
+// radius inside the horizontal half field of view with the same margin the vertical one has at 2.2 r (about 4.27 r at
+// 390 × 844); yaw, pitch and field of view are unchanged, near stays 0.5 r and far is d + 1.8 r (4 r at d = 2.2 r).
+// The orbit's distance range becomes 1.2 r … max(4 r, d · 4 ÷ 2.2) with the authored distance d. The aspect is clamped
+// to 0.25 … 1, and d to 550,000 so the orbit's upper bound stays inside `OrbitCamera.distanceRange`. For a ≥ 1, or an
+// aspect that is not finite or not positive, the three functions return the two-argument results themselves (the
+// same code), so every adopter's pins hold.
+import Foundation
 import VisualCoreMath
 
 /// The framing of a scene by its bounding sphere (see the file header).
@@ -87,5 +99,69 @@ public enum SphereFraming {
         let r: Double = effectiveRadius(radius)
         return OrbitCamera(target: orbit.limits.target, distance: orbit.distance, yaw: orbit.yaw, pitch: orbit.pitch,
                            fovY: orbit.limits.fovY, near: 0.25 * r, far: orbit.distance + 2 * r)
+    }
+
+    // MARK: Aspect-aware first view (R03-G04-07)
+
+    /// The largest authored distance an aspect may give: 550,000, so the orbit's upper bound d · 4 ÷ 2.2 stays inside
+    /// `OrbitCamera.distanceRange` (at most 1,000,000).
+    public static let maximumAuthoredDistance: Double = 550_000
+
+    /// The smallest aspect the first view adapts to (a 1 : 4 view); a narrower aspect is framed as this one.
+    public static let minimumAspect: Double = 0.25
+
+    /// The first-view distance for a view of aspect `aspect` (width ÷ height): `distanceFactor` · r for an aspect of 1
+    /// or wider, or one that is not finite or not positive; otherwise, with a = max(aspect, 0.25),
+    /// min(2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)), 550,000), never below 2.2 r (r = ``effectiveRadius(_:)``).
+    ///
+    /// Range: any input. Monotone non-increasing in the aspect. Cost: O(1). Deterministic.
+    public static func authoredDistance(radius: Double, aspect: Double) -> Double {
+        let r: Double = effectiveRadius(radius)
+        let base: Double = distanceFactor * r
+        guard let a = adaptedAspect(aspect) else { return base }
+        let halfFovY: Double = fovY / 2
+        let halfFovX: Double = atan(tan(halfFovY) * a)
+        let fitted: Double = base * sin(halfFovY) / sin(halfFovX)
+        return max(base, min(fitted, maximumAuthoredDistance))
+    }
+
+    /// The authored still camera for a view of aspect `aspect`: exactly ``authoredCamera(centre:radius:)`` for an
+    /// aspect of 1 or wider (or not finite or not positive); otherwise the same target, yaw, pitch, field of view and
+    /// near 0.5 r at distance d = ``authoredDistance(radius:aspect:)`` with far d + 1.8 r.
+    ///
+    /// Range: any input; a non-finite `centre` is replaced by the origin. Cost: O(1). Deterministic.
+    public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera {
+        guard adaptedAspect(aspect) != nil else { return authoredCamera(centre: centre, radius: radius) }
+        let r: Double = effectiveRadius(radius)
+        let d: Double = authoredDistance(radius: radius, aspect: aspect)
+        return OrbitCamera(target: centre.isFinite ? centre : Vec3.zero, distance: d, yaw: yaw, pitch: pitch,
+                           fovY: fovY, near: 0.5 * r, far: d + 1.8 * r)
+    }
+
+    /// The bounded orbit limits for a view of aspect `aspect`: exactly ``orbitLimits(centre:radius:)`` for an aspect
+    /// of 1 or wider (or not finite or not positive); otherwise the same yaw and pitch ranges, target and field of
+    /// view, the distance range 1.2 r … max(4 r, d · 4 ÷ 2.2) and the authored distance d =
+    /// ``authoredDistance(radius:aspect:)``, so a reset returns to the first view.
+    ///
+    /// Range: any input; the limits always validate (d ≤ 550,000 keeps the upper bound at most 1,000,000, and d lies
+    /// inside the range). Cost: O(1). Deterministic.
+    public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double) -> OrbitLimits {
+        guard adaptedAspect(aspect) != nil else { return orbitLimits(centre: centre, radius: radius) }
+        let r: Double = effectiveRadius(radius)
+        let d: Double = authoredDistance(radius: radius, aspect: aspect)
+        let upper: Double = max(4 * r, d * 4 / distanceFactor)
+        return try! OrbitLimits(yaw: (yaw - Double.pi)...(yaw + Double.pi), pitch: -1.2...1.2,
+                                distance: (1.2 * r)...upper, target: centre.isFinite ? centre : Vec3.zero,
+                                authoredYaw: yaw, authoredPitch: pitch, authoredDistance: d, fovY: fovY)
+    }
+
+    /// The aspect the first view adapts to: nil for an aspect of 1 or wider, or one that is not finite or not
+    /// positive (the authored camera applies); otherwise max(aspect, ``minimumAspect``). Two aspects with the same
+    /// adapted value give the same first view and limits.
+    ///
+    /// Range: any input. Cost: O(1). Deterministic.
+    public static func adaptedAspect(_ aspect: Double) -> Double? {
+        guard aspect.isFinite, aspect > 0, aspect < 1 else { return nil }
+        return max(aspect, minimumAspect)
     }
 }
