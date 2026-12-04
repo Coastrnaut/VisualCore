@@ -88,7 +88,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   and the selection stills under `TEST_RUNNER_VC_WRITE_STILLS` (`docs/apps/prism-symphony/stills-input/`, identical on
   both runtimes). The hue of a highlighted glass pixel is not the role hue: the pixel also holds the thin film and the
   specular (21–27° off). Measure the hue of the lift instead, the mean linear colour with the highlight minus the mean
-  without it (4–8°); a part whose highlight only adds colour keeps the lit-pixel check (the ring, 3–4°).
+  without it (4–8°); a part whose highlight only adds colour keeps the lit-pixel check (the ring, 3–4°). A stills folder
+  may hold a `SHA256SUMS` file (`shasum -a 256 *.png`); `scripts/compare_stills.py` then also fails when a compared PNG
+  is missing from it or differs.
 - **A shared coverage mask, a shared part drawing and welded tubes** (R03-G03-04, 2026-12-03).
   `VisualCoreScenes/ProjectedCoverage.swift` (`ProjectedCoverageTests`, host) is the CPU still reference that Ripple
   Clockwork, Harmonic Helix and Prism Symphony stills now share; its dilation and erosion are separable, since the lit

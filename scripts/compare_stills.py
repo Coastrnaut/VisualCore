@@ -10,7 +10,8 @@ Usage:
 
 With `--dir`, the folders are `<dir>/ios27` and `<dir>/ios26`. Without `--ids`, every PNG of folder a is compared,
 and both folders must hold the same file names. Pure Python (zlib); exit 0 when the worst difference is within the
-limit, 1 otherwise, 2 on missing or mismatched files.
+limit, 1 otherwise, 2 on missing or mismatched files. A folder that holds a SHA256SUMS file (R03-G03-06) must list
+every compared PNG with its digest, or the exit is 1.
 """
 import argparse
 import hashlib
@@ -102,7 +103,29 @@ def main(argv):
         worst = max(worst, diff)
         print(f"{name} a={sha256(a)} b={sha256(b)} maxdiff={diff}/255")
     print(f"worst {worst}/255 limit {args.limit}/255 over {len(names)} stills")
-    return 0 if worst <= args.limit else 1
+    sums_ok = check_sums(a_dir, names) and check_sums(b_dir, names)
+    return 0 if worst <= args.limit and sums_ok else 1
+
+
+def check_sums(folder, names):
+    """When `folder` holds SHA256SUMS, every compared PNG must be listed with its digest (R03-G03-06)."""
+    path = os.path.join(folder, "SHA256SUMS")
+    if not os.path.isfile(path):
+        return True
+    listed = {}
+    for line in open(path, encoding="utf-8"):
+        parts = line.split()
+        if len(parts) == 2:
+            listed[parts[1]] = parts[0]
+    ok = True
+    for name in names:
+        file = name + ".png"
+        digest = sha256(os.path.join(folder, file))
+        if listed.get(file) != digest:
+            print(f"{folder}/SHA256SUMS: {file} {'missing' if file not in listed else 'differs'}")
+            ok = False
+    print(f"{folder}/SHA256SUMS: {'ok' if ok else 'FAILED'} ({len(names)} stills)")
+    return ok
 
 
 if __name__ == "__main__":
