@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "75e5729d8",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Core"
+  ],
+  "command": "git diff --exit-code --stat 75e5729d8 -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/HarmonicArchipelago/Core",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-04T14:49:35+00:00",
+  "gate": "R03-G04-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-03.baseline.log",
+  "log_sha256": "22231774db76f9ccccbdc6a33341bbfefc4b5237280f7e129bc4af57a2b64640",
+  "name": "baseline",
+  "started": "2026-12-04T14:49:35+00:00",
+  "timed_out": false
+}

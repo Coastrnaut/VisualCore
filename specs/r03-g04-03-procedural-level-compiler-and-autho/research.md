@@ -91,6 +91,9 @@ All draws come from the given `SeededRandom` in this fixed order. Unit u = 16,38
   host. If one solve exceeds 0.2 s, band 5 uses 8 segments per bridge (pairs cost segments²); the change is recorded in
   the implement log and the spec table. Compilation runs one band per test case; brute force only on bands 1–4.
 - **Rationale:** measured, not guessed; the fallback keeps every rule.
+- **Result (2026-12-04, `R03-G04-03.probe-r3`):** one solve of the hand-built band-5 level takes about 0.57 s with
+  16 segments and 0.33 s with 8 on the host (debug build; about 130 visited nodes, so the evaluators' per-node cost
+  dominates). Both exceed 0.2 s, so band 5 uses 8 segments per bridge; bands 1–4 keep 16.
 
 ## D7 — Authored levels
 

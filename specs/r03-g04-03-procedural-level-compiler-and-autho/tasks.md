@@ -28,26 +28,29 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0403-001 Baseline: VisualCore, `docs/api` and the R03-G04-01/02 Harmonic Archipelago files are unchanged
+- [X] T-R03G0403-001 Baseline: VisualCore, `docs/api` and the R03-G04-01/02 Harmonic Archipelago files are unchanged
   since R03-G04-02's record (`git diff --exit-code --stat 75e5729d8` over `Packages/VisualCore/Sources`, `docs/api`
-  and `Core`); record it as `--name baseline`. Re-read research §0.
-- [ ] T-R03G0403-002 (lead) Probe (research D6): write `Tests/HarmonicArchipelagoProbeTests.swift` with one fixed,
+  and `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-04: baseline exit 0: no change since the R03-G04-02 record (75e5729d8)
+  in Packages/VisualCore/Sources, docs/api or HarmonicArchipelago/Core; research §0 re-read
+- [X] T-R03G0403-002 (lead) Probe (research D6): write `Tests/HarmonicArchipelagoProbeTests.swift` with one fixed,
   hand-built band-5-shaped level (6 islands, 4 tuned of 3 modes and 4 steps, 5 bridges of 16 segments, 2 stones per
   bridge on the target's walkway, 2 volumes, clearance u/8, drift 16) whose solve gives a verdict other than
   `undecided` within 1,000,000 work, printing `PROBE band5-solve-seconds <s>` and `PROBE band5-work <n>` (no
   wall-clock assertion). Evidence: `--name probe` (`--filter HarmonicArchipelagoProbeTests`). When one solve exceeds
-  0.2 s, band 5 uses 8 segments per bridge in the spec table, research D2 and the standard manifest.
+  0.2 s, band 5 uses 8 segments per bridge in the spec table, research D2 and the standard manifest. — Verified 2026-12-04: probe-r3 exit 0: band-5 level of 20,736 settings solved in 0.57 s (16 segments, 121 work) and
+  0.33 s (8 segments, 136 work) on the host; above 0.2 s, so band 5 uses 8 segments (spec table, research D6)
 
 ## Phase 2: Foundational — shared curriculum text (US5, blocks the curriculum)
 
-- [ ] T-R03G0403-003 [P] [US5] Write tests first in `SimTests/CurriculumTextTests.swift` (agent A): `isSlug` accepts
+- [X] T-R03G0403-003 [P] [US5] Write tests first in `SimTests/CurriculumTextTests.swift` (agent A): `isSlug` accepts
   "a", "ha-001", a 64-character slug at maxLength 64 and refuses "", 65 characters, "A", "a_b", "é"; `seedHex(0)` is
   16 zeros, `seedHex(UInt64.max)` 16 "f"s; `seed(hex:)` reads those back and refuses 15 or 17 characters and non-hex
   text, with the same answers as `UInt64(_, radix: 16)` on 16-character inputs (including a leading "+", as the earlier
   games do today); `joined([])` is "", `joined([3, -1, 20])` "3,-1,20"; `catalogDigest(id: "x", lines: ["a b"])`
-  equals `StableHash.sha256Hex` of "x\na b\n" and the empty-lines digest that of "x\n".
-- [ ] T-R03G0403-004 [US5] Write `Sim/CurriculumText.swift` (agent A) exactly per the contract and research D1, with
-  `///` docs (range, cost, determinism). Evidence: `--name host-sim` (`--filter CurriculumTextTests`).
+  equals `StableHash.sha256Hex` of "x\na b\n" and the empty-lines digest that of "x\n". — Verified 2026-12-04: host-sim exit 0: CurriculumTextTests 10 tests (slug, seed hex, parsing equal to UInt64(radix: 16)
+  with a leading "+", joined, digest text and a pinned literal)
+- [X] T-R03G0403-004 [US5] Write `Sim/CurriculumText.swift` (agent A) exactly per the contract and research D1, with
+  `///` docs (range, cost, determinism). Evidence: `--name host-sim` (`--filter CurriculumTextTests`). — Verified 2026-12-04: host-sim exit 0: CurriculumText.swift per contract and research D1, documented
 - [ ] T-R03G0403-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
   VisualCore README VisualCoreSimulation row and a paragraph on the curriculum text; `check_documented_api.py` on `Sim`.
 - [ ] T-R03G0403-006 (lead) [US5] Adoptions: `HarmonicHelixCurriculum`, `RippleClockworkCurriculum` and

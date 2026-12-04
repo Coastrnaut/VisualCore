@@ -69,7 +69,7 @@ and later.
 - Q: What are the band shapes? → A: (overtones are the bridges with fixed modes; every tuned (adjustable) island of a
   band has a mode list and a phase ring of the stated lengths; fixed islands have one mode and one step; bridges form a
   spanning tree of the islands, so bridges = islands − 1; tunes are the fewest-tune witness range of generated levels;
-  budget = tunes + slack; 16 segments per bridge throughout)
+  budget = tunes + slack; 16 segments per bridge in bands 1–4 and 8 in band 5, after the probe of research D6)
 
   | Band | Islands | Tuned (modes, steps) | Stones/bridge | Volumes | Clearance | Overtones | Drift | Tunes | Slack |
   |---|---|---|---|---|---|---|---|---|---|
