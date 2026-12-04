@@ -1,0 +1,233 @@
+# Tasks: R03-G04-05 — Harmonic Archipelago: GLSL lighting and post-processing visual signature
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/look.md](contracts/look.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G04-05 --name <check> -- <command>`.
+  Environment switches (`TEST_RUNNER_VC_WRITE_STILLS`) go in the environment of a run outside run-check, never in
+  the argv (no home paths in attestations); every argv path is relative.
+- **Commits:** commit after each task with explicit paths and no trailers; push after the pre-push scan passes.
+- **Order:** tests before the code they prove; agents draft both against the contract in parallel; the shared API of
+  agents A and B is installed first because C–F build against it.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `VisualCoreRenderingTests/ShaderBundleTests.swift`
+    (its list), both package READMEs, `docs/api/visualcore-public-api.txt`, the stills under
+    `docs/apps/harmonic-archipelago/stills-lit/`, the pinned look digest, documents, runs and commits.
+  - Agent A: `VisualCoreMath/LookEncoding.swift`, `VisualCoreMathTests/LookEncodingTests.swift`.
+  - Agent B: `VisualCoreParameters/TravellingWave.swift`, `VisualCoreParametersTests/TravellingWaveTests.swift`,
+    `VisualCoreRendering/GLSL/vc/wave.glsl`, `VisualCoreRenderingTests/WaveParityTests.swift`.
+  - Agent C: `Scene/HarmonicArchipelagoLook.swift`, `Scene/ArchipelagoInterference.swift`,
+    `Scene/ArchipelagoShading.swift`.
+  - Agent D: `SceneTests/HarmonicArchipelagoLookTests.swift`.
+  - Agent E: `Experience/HarmonicArchipelagoShaders.swift`, `Experience/HarmonicArchipelagoLitDrawing.swift`.
+  - Agent F: `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`,
+    `ExperienceTests/HarmonicArchipelagoLitStillTests.swift`.
+- **Fixtures:** the R03-G04-03 curriculum (ha-001, ha-021, ha-041, ha-061, ha-081 at their target setting; all 100
+  levels at start and target for the sweeps; the 20 band-5 levels for the seven-tick sweep); fixed parity grids
+  (64 × 64; cell formulas in the tests). Nothing is random, so there is no seed.
+- **Tags:** [device] tasks wait for ImplementationLock-100; no [owner] tasks; no placeholder levels and no open-ended
+  generation runs.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/HarmonicArchipelago/`.
+- **Lessons carried:** the look's canonical encoding carries its constants line from the start; shaders read caps
+  and constants from the look types (one owner per value); a pass-through graph comes from
+  `EffectGraphDescription.passThrough`; the whole ExperiencesRound03 host run is split by `--filter` (R03-G04-04 I7).
+
+## Phase 1: Setup
+
+- [ ] T-R03G0405-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G04-04
+  record (git diff of their sources since 3cbc7a1ba is empty); that gate's host, simulator, ci-local and reference
+  checks passed; no rerun on an unchanged commit. Re-read research §0.
+
+## Phase 2: Foundational (shared VisualCore pieces, then the look)
+
+- [ ] T-R03G0405-002 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreMathTests/LookEncodingTests.swift`
+  — `number` equals `String(format: "%.17g")` on a fixed set (0, −0, 1, 0.1, 1e-300, 1e300, π, −2.5, 0.55); "nan",
+  "inf", "-inf" for non-finite values; every finite output parses back to the same Double; `vector` joins three
+  numbers by one space; `line(["a", "b"])` is "a b\n"; `digest([])` is the SHA-256 of the empty string; `digest` of
+  two lines equals `StableHash.sha256Hex` of their concatenated UTF-8; 64 lowercase hex characters.
+- [ ] T-R03G0405-003 (agent A) `Packages/VisualCore/Sources/VisualCoreMath/LookEncoding.swift` per research D1 and
+  contracts/look.md, `///` docs. Expected: T-002 passes (`--name vc-encoding`).
+- [ ] T-R03G0405-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
+  TravellingWaveTests.swift` — `gain` equals the formula (core · (1 + wave · sin(2π fract(x ÷ length − b ÷ P)) +
+  rhythm · sin(2π b ÷ P))) on a 16 × 16 grid of (position, beat) within 1e-12; beat −1 equals beat P − 1; beat P
+  equals beat 0; non-finite position counts as 0; period 0, length 0 and non-finite inputs return `core`; consecutive
+  beats differ by at most `maxStep` for positions moving at most one length per period; equal to Prism Symphony's
+  documented `voiceGain` values at 4 literal points (literals in the test, no dependency on Prism's targets).
+- [ ] T-R03G0405-005 (agent B) `Packages/VisualCore/Sources/VisualCoreParameters/TravellingWave.swift` per research
+  D2, no new dependency, `///` docs. Expected: T-004 passes (`--name vc-wave`).
+- [ ] T-R03G0405-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/wave.glsl`
+  (`vc_travellingGain`, guard `VC_WAVE_GLSL`, no includes, phase reduced with `fract` before `sin`) and
+  `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/WaveParityTests.swift`: a 64 × 64 grid of (position,
+  beat) through `FullScreenShaderScene` (gain ÷ 4 written to a channel) equals `TravellingWave.gain` ÷ 4 within
+  2/255, 0 leaked objects, prints `PROBE wave-parity <maxError>`; the lead adds `vc/wave.glsl` to the
+  `ShaderBundleTests` list. Runs `--name vc-wave-27`, `--name vc-wave-26`.
+- [ ] T-R03G0405-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
+  VisualCore README (§Look encoding, §Travelling wave) and VisualCoreRendering README (`vc/wave.glsl`),
+  `check_documented_api.py` on the new sources after C–F install; `--name visualcore-tests` (whole VisualCore suite).
+- [ ] T-R03G0405-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
+  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `HarmonicArchipelagoScene` (and its
+  tests); VisualCoreEffects (iOS only) to `HarmonicArchipelagoExperience` and its tests. Expected:
+  `swift build --build-tests`.
+- [ ] T-R03G0405-009 [P] (agent C) `Scene/HarmonicArchipelagoLook.swift`: `ArchipelagoLookError` (reason code
+  "r3-g04.look": `.tier`, `.range(field:value:)` with glow fields prefixed "glow.", `.beatPeriod`,
+  `.light(LitShadingError)`, `.interference(bridge:)`), `ArchipelagoLook` (fields and ranges of data-model.md
+  §ArchipelagoLook: rimPower 0.5 … 16, rimIntensity 0 … 4, membraneCore 0 … 4, interference 0 … 1, stormRim 0 … 1,
+  shimmerLength 0.05 … 1, shimmerAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with shimmerAmplitude + rhythmAmplitude
+  ≤ 0.8, beatPeriod 70 … 700 and a multiple of 7, glow a shared `GlowSetting` with softStartAbove 0.26, every Double
+  finite; `tick(beat:)` = 7 · (beat mod P) ÷ P), `ArchipelagoLookTable.standard` (tier table of data-model.md),
+  `encoded()` ("ha-look 1", the constants line: caps 0.26 / 0.25 / 0.20, ghost colour, albedos, rock shade, storm rim
+  colour, then one line per tier, all through `LookEncoding`), `digest`, `glowGraph(tier:reduceFlashing:)` (nil at
+  tier 3), `governor(level:budget:)`, `ArchipelagoPartClass` (island 0, membrane 1, stone 2, storm 3; `init(kind:)`)
+  and `extension ArchipelagoColorRole { public var linear: SIMD3<Double> }` with the R03-G04-04 values.
+
+## Phase 3: US1 — Lit islands and luminous membranes (P1)
+
+**Independent test:** twin properties on the host, then GPU parity on both simulators.
+
+- [ ] T-R03G0405-010 [P] [US1] (agent D) `SceneTests/HarmonicArchipelagoLookTests.swift`, twin tests: no NaN for
+  zero vectors; ghost membrane and stone linear luminance ≤ 0.25, island ≤ 0.26, storm ≤ 0.20 over a 32 × 32 angle
+  grid on every tier (specular included); held membrane peak sRGB luminance at tier 0 ≥ 0.6 at a shimmer crest with
+  v = 1; storm rim (normal ⟂ view) brighter than its face-on centre; crown brighter than rock under the same normal;
+  back-facing light still gives ambient > 0; outputs in 0 … 1; `ArchipelagoColorRole.linear` values pinned.
+- [ ] T-R03G0405-011 [US1] (agent C) `Scene/ArchipelagoShading.swift` per research D4 and data-model.md
+  §ArchipelagoShading on `LitShading`, `SurfaceShading` and `TravellingWave`; constants tuned so T-010 holds and
+  recorded in plan §Implementation decisions. Expected: T-010 passes (`--name host-look`).
+- [ ] T-R03G0405-012 [US1] (agent E) `Experience/HarmonicArchipelagoShaders.swift`: shared vertex stage (world
+  position, normal, uv), `ha_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
+  `vc/wave.glsl`, `vc/color.glsl`), `fragment(partClass:)` with `HA_CLASS` 0 … 3, fragments pre-expanded against
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `ArchipelagoShading` (no second copy).
+- [ ] T-R03G0405-013 [US1] (agent F) `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`: per class a 64 × 64
+  grid through `FullScreenShaderScene` (island rock and crown; membrane held at v = −1, 0, 1 and beats 0, 60, and
+  ghost; stone; storm) equals `ArchipelagoShading.color` within 2/255, 0 leaks, `PROBE look-parity <class>
+  <maxError>`; also `ArchipelagoColorRole.linear` equals `HarmonicArchipelagoGeometryDrawing.color(_:)` for every
+  role; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`.
+
+## Phase 4: US2 — The membrane shows its interference (P1)
+
+**Independent test:** interference values against the field on the host; crest and trough thirds in the stills.
+
+- [ ] T-R03G0405-014 [P] [US2] (agent D) Interference tests: over the 200 curriculum scenes (100 levels × start and
+  target, tick 0) and all 7 ticks of the 20 band-5 levels, `lifts` equals samples[k].z − the field's rounded chord z
+  exactly, is 0 at both anchors, and `values` equals lift ÷ scale clamped within 1e-12; `scale` ≥ 4,096 and equals
+  the maximum |lift| over bridges and ticks when that is larger; every coloured membrane vertex has uv.x = (value +
+  1) ÷ 2 of its ring (body ring index ÷ (sides + 1), caps their end ring) and keeps uv.y, positions, normals and
+  indices; a membrane mesh with a wrong vertex count throws `.interference(bridge:)`; island copies flag exactly
+  the vertices above anchor y + 0.02 (crown vertex count 2 · 2L + caps of R03-G04-04, counted per island); the twin
+  is monotone in v for fixed normal, view and beat.
+- [ ] T-R03G0405-015 [US2] (agent C) `Scene/ArchipelagoInterference.swift`: `lifts`, `scale`, `values`, `membrane`,
+  `island`, `colored` per research D5, D6 ("lift_k = samples[k].z − roundedQuotient(p.z · (M − k) + q.z · k, M)",
+  "at least 4,096"). Expected: T-014 passes (`--name host-look`).
+
+## Phase 5: US3 — Held walkways glow, unsafe ones are ghosts (P1)
+
+- [ ] T-R03G0405-016 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
+  `bridgeHolds(b)` ∧ every `clearanceHolds` pair containing b; `allHeld` at every target setting; at least one
+  ghost at the start setting of some level (counted); a level with one bridge needs no pair.
+- [ ] T-R03G0405-017 [US3] (agent C) `ArchipelagoMembraneStates` in `Scene/ArchipelagoInterference.swift` per
+  research D7. Expected: T-016 passes (`--name host-look`).
+
+## Phase 6: US4 — Swaying membranes and a breathing glow, safely (P1)
+
+- [ ] T-R03G0405-018 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+  at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
+  limit; tier 3 has no graph; `tick(beat:)` steps 0 … 6 once every 60 beats at P = 420 and is 0 at beat 0 and 419 →
+  6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame.
+- [ ] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
+  `LitPartDrawing` keyed by `ArchipelagoLitKey`; class order island, stone, storm, membrane; snapshots from an
+  `ArchipelagoSceneCache` at `look.tick(beat:)` and the look tier's detail tier; coloured meshes from
+  `ArchipelagoInterference.colored` cached per tick for the current setting (≤ 7); membrane states and beat as
+  uniforms (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0); `effectScene(...)` with the tier's graph,
+  `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(settings:)` recomputes states and
+  scale; `fallbackReason` with the unlit `HarmonicArchipelagoGeometryDrawing` on a build or draw failure;
+  `interferenceReason` when a membrane cannot be coloured (that membrane drawn lit with uv.x 0.5); seams
+  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
+- [ ] T-R03G0405-020 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoLitStillTests.swift`, glow and flash: at
+  1,290 × 1,290 px the 4-px band outside the held membranes' silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the
+  glow and the far background (> 16 px from every part) stays < 0.05 on all 5 levels; over 420 frames at 128 × 128 px
+  for ha-081 every 8 × 8 region shows ≤ 3 flashes in any 60-frame window; ha-081 with Reduce Flashing has no
+  `lastError`, runs the limiter and gains 0.3 … 0.7 of the normal band; with Reduce Motion frames at indices 0 and 137
+  are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`.
+
+## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
+
+- [ ] T-R03G0405-021 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
+  `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
+  key intensity, rim power 17, glow intensity 1.6, glow soft start ≤ 0.26, beat period 421, shimmer + rhythm 0.85,
+  interference 1.1); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0 reaches
+  tier 1 at frame 30.
+- [ ] T-R03G0405-022 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26.
+- [ ] T-R03G0405-023 [US5] (agent F) In the lit still tests: ha-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+  band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
+  `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
+  `fallbackReason` and a non-empty unlit frame; a snapshot whose membrane mesh is replaced by a wrong one sets
+  `interferenceReason`, keeps `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context
+  recreation, a resize to 128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects;
+  a state change rebuilds nothing; a tick step rebuilds only membranes.
+- [ ] T-R03G0405-024 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `ha-0X1.png` for
+  the 5 levels (tier 0, target setting, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
+  SC-002's order and crest/trough thirds; the lead stores them in `docs/apps/harmonic-archipelago/stills-lit/ios27/`
+  and `.../ios26/` and runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
+
+## Phase 8: Polish and evidence
+
+- [ ] T-R03G0405-025 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
+  and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
+- [ ] T-R03G0405-026 Run ci-local split by target: `--name ci-local-a -- swift test --package-path
+  Packages/ExperiencesRound03 --filter HarmonicArchipelago` and `--name ci-local-b` with the other targets' filter;
+  Prism Symphony's and Ripple Clockwork's look digest tests pass unchanged.
+- [ ] T-R03G0405-027 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+- [ ] T-R03G0405-028 Docs: README R03-G04 row, `docs/automatedtesting.md` (look encoding, wave parity, interference
+  in uv.x), then `--name docs`.
+- [ ] T-R03G0405-029 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0405-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record.
+
+## Traceability
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G0405-001 lighting, shared base | T-010, T-011, T-012, T-013 |
+| FR-R03G0405-002 emission and caps per class | T-010, T-011, T-012 |
+| FR-R03G0405-003 interference values | T-014, T-015, T-024 |
+| FR-R03G0405-004 membrane state | T-016, T-017, T-023 |
+| FR-R03G0405-005 sway, shimmer, shared wave | T-004, T-005, T-006, T-018, T-019, T-020 |
+| FR-R03G0405-006 parity | T-006, T-013 |
+| FR-R03G0405-007 shared glow, emissive pass | T-009, T-018, T-019, T-020 |
+| FR-R03G0405-008 tiers | T-009, T-023 |
+| FR-R03G0405-009 governor, digest, shared encoding | T-002, T-003, T-021, T-022 |
+| FR-R03G0405-010 truth untouched | T-023 |
+| FR-R03G0405-011 GPU ownership, fallback | T-019, T-023 |
+| FR-R03G0405-012 refusals, stills | T-021, T-024 |
+
+| Success criterion | Tasks |
+|---|---|
+| SC-R03G0405-001 | T-006, T-013 |
+| SC-R03G0405-002 | T-024 |
+| SC-R03G0405-003 | T-014 |
+| SC-R03G0405-004 | T-010, T-016 |
+| SC-R03G0405-005 | T-020, T-023 |
+| SC-R03G0405-006 | T-018, T-020 |
+| SC-R03G0405-007 | T-002, T-004, T-007, T-021, T-022, T-023, T-026 |
+| SC-R03G0405-008 | T-024, T-025 |
+
+## Dependencies
+
+- T-001 → agents A, B (T-002 … T-006) → T-007, T-008 → C–F. The shared API blocks every story.
+- US1 first (the lit drawing needs the shaders); US2 and US3 are pure and parallel with US1; US4 and US5 need T-019.
+- Polish after all stories.
+
+## Parallel execution
+
+- Agents A and B at the same time (disjoint VisualCore files); C, D, E and F draft against the contract at the same
+  time and are installed after A and B.
+- The lead runs host passes while E's and F's simulator code is installed.
+
+## Implementation strategy
+
+- **Shared first:** the look encoding and the travelling wave in VisualCore, proven on the host and both simulators.
+- **MVP:** US1 + US2 + US3, the lit islands, interference membranes and held-or-ghost states.
+- **Then:** US4 sway, shimmer and safe glow, US5 tiers, determinism and stills.
