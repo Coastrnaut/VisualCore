@@ -3815,6 +3815,7 @@ VisualCoreSimulation | enum | public enum Contacts2D
 VisualCoreSimulation | enum | public enum ContentError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum GridNeighbourhood: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum HapticKind: String, Sendable, Equatable, CaseIterable
@@ -4037,6 +4038,7 @@ VisualCoreSimulation | func | public static func between(_ source: Int, and sink
 VisualCoreSimulation | func | public static func breadthFirst(in graph: RouteGraph, from: Int, to: Int,
 VisualCoreSimulation | func | public static func build<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func capped(_ v: Vec2, to limit: Double) -> Vec2
+VisualCoreSimulation | func | public static func catalogDigest(id: String, lines: [String]) -> String
 VisualCoreSimulation | func | public static func certify<R: PuzzleRules>(_ level: PuzzleLevel<R>, rules: R) -> PuzzleCertificate
 VisualCoreSimulation | func | public static func check(bands: [Int], shortest: [Int], manifest: LevelManifest,
 VisualCoreSimulation | func | public static func check<R: PuzzleRules>(_ catalog: PuzzleCatalog<R>, rules: R,
@@ -4065,8 +4067,10 @@ VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UIn
 VisualCoreSimulation | func | public static func force(for index: Int, agents: [SteeringAgent], neighbours: [Int],
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func id(of number: Int) -> String
+VisualCoreSimulation | func | public static func isSlug(_ id: String, maxLength: Int) -> Bool
 VisualCoreSimulation | func | public static func isomorphic(_ a: RouteGraph, _ b: RouteGraph, budget: Int = maxSteps) throws(RouteError) -> Bool?
 VisualCoreSimulation | func | public static func issues(_ varieties: [LevelVariety], spec: VarietySpec, bands: [Int]) -> [String]
+VisualCoreSimulation | func | public static func joined(_ values: [Int]) -> String
 VisualCoreSimulation | func | public static func keeps<A>(_ new: KeptSolution<A>, over old: KeptSolution<A>?) -> Bool
 VisualCoreSimulation | func | public static func keys(prefix: String) -> (reduceMotion: String, reduceFlashing: String)
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
@@ -4084,6 +4088,8 @@ VisualCoreSimulation | func | public static func placements(of pattern: RouteGra
 VisualCoreSimulation | func | public static func plan(_ spec: VarietySpec, seeds: [UInt64], bands: [Int]) -> [LevelVariety]
 VisualCoreSimulation | func | public static func reconcile<A>(_ kept: [KeptSolution<A>], verifies: (KeptSolution<A>) -> Bool)
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
+VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
+VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String
 VisualCoreSimulation | func | public static func solve(_ bodies: inout [RigidBodyState2D], contacts: [Contact2D],
 VisualCoreSimulation | func | public static func solve(_ bodies: inout [RigidBodyState2D], contacts: inout [Contact2D],
 VisualCoreSimulation | func | public static func stableDamping(effectiveMass m: Double, dt: Double) -> Double

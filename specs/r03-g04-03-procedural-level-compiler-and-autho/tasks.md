@@ -51,8 +51,9 @@
   with a leading "+", joined, digest text and a pinned literal)
 - [X] T-R03G0403-004 [US5] Write `Sim/CurriculumText.swift` (agent A) exactly per the contract and research D1, with
   `///` docs (range, cost, determinism). Evidence: `--name host-sim` (`--filter CurriculumTextTests`). — Verified 2026-12-04: host-sim exit 0: CurriculumText.swift per contract and research D1, documented
-- [ ] T-R03G0403-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
-  VisualCore README VisualCoreSimulation row and a paragraph on the curriculum text; `check_documented_api.py` on `Sim`.
+- [X] T-R03G0403-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
+  VisualCore README VisualCoreSimulation row and a paragraph on the curriculum text; `check_documented_api.py` on `Sim`. — Verified 2026-12-04: api exit 0: baseline +6 lines, only CurriculumText's declarations; VisualCore README row and
+  paragraph; check_documented_api on VisualCoreSimulation PASS
 - [ ] T-R03G0403-006 (lead) [US5] Adoptions: `HarmonicHelixCurriculum`, `RippleClockworkCurriculum` and
   `PrismSymphonyCurriculum` forward `isSlug`, `hex`, `joined` (where present), seed parsing and the digest text to
   `CurriculumText`; public API, resources and pins unchanged; `check_package_manifest.py --experience <id> --write` for
