@@ -44,9 +44,9 @@
   `Packages/VisualCore/Sources/VisualCoreSimulation/FingerprintChain.swift` (agent A) per the contract and research
   D4 ("sizes ≥ 1, ≤ 64 variables"; "counts saturate at 2⁶²"; no product of domain sizes formed). Evidence: `--name
   host-sim -- swift test --package-path Packages/VisualCore --filter VisualCoreSimulationTests`. — Verified 2026-12-03: host-sim exit 0, attestation R03-G03-02.host-sim
-- [ ] T-R03G0302-005 (lead) Update the API baseline (`check_public_api.py --update`, then `--name api`) and add rows
+- [X] T-R03G0302-005 (lead) Update the API baseline (`check_public_api.py --update`, then `--name api`) and add rows
   for `ProductSearch`, `ProductRefutation`, `RefutationChecker` and `FingerprintChain` to
-  `Packages/VisualCore/README.md`.
+  `Packages/VisualCore/README.md`. — Verified 2026-12-03: api exit 0 (4859 declarations, undocumented 0); VisualCore README row and section
 - [ ] T-R03G0302-006 (lead) Adopt the chain in
   `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixReplay.swift` and `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkReplay.swift` (`digest` builds a
   `FingerprintChain`), then `--name host-adopt -- swift test --package-path Packages/ExperiencesRound03 --filter

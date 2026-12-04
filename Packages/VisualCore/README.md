@@ -7,7 +7,7 @@ iOS 26+ inside apps. The package map and dependency rules R1–R5 are in
 | Product | Purpose |
 |---|---|
 | VisualCoreMath | vectors, matrices, quaternions, cameras, double-precision plane viewports (PlaneViewport) and size-independent framings (PlaneFraming), log-scale framing flights and tour timelines (FramingFlight, TourTimeline), precision advice (PrecisionAdvisor), easing, camera rails with comfort limits (CameraRail, RailPose, ComfortLimits, RailFlight) origin rebasing for long journeys (OriginRebase), anchored-label layout (AnchoredLabelLayout) and the hue ring of Z_12 with chord kinds (HueStep, HueGlyph, ChordKind) |
-| VisualCoreSimulation | fixed-step clock, seeded RNG, timelines, particle pool, NaN guard, CPU field grids, storage precision, time-step policy, bounded steering and neighbour search, 2D overlap and swept collision tests; R03-G02-07: the level progression shared by puzzle games (`LevelProgressRules`, `LevelProgress<Rules>` with one canonical JSON form and SHA-256 digest, the band opening rule, `LevelOpenRefusal`, `LevelProgressError`, `LevelList<Rules>`, `HintLadder`); R03-G02-08: kept solutions (`TraceableAction`, `ActionTrace` of the effective actions since the last restart, `KeptSolution`, `KeptSolutions` with the 64-action bound, keep rule and reconciliation, `SolutionWatch` "Step p of n") |
+| VisualCoreSimulation | fixed-step clock, seeded RNG, timelines, particle pool, NaN guard, CPU field grids, storage precision, time-step policy, bounded steering and neighbour search, 2D overlap and swept collision tests; R03-G02-07: the level progression shared by puzzle games (`LevelProgressRules`, `LevelProgress<Rules>` with one canonical JSON form and SHA-256 digest, the band opening rule, `LevelOpenRefusal`, `LevelProgressError`, `LevelList<Rules>`, `HintLadder`); R03-G02-08: kept solutions (`TraceableAction`, `ActionTrace` of the effective actions since the last restart, `KeptSolution`, `KeptSolutions` with the 64-action bound, keep rule and reconciliation, `SolutionWatch` "Step p of n"); R03-G03-02: the product search with a refutation certificate (`ProductSearch`, `ProductSearchOutcome`, `ProductRefutation`, `RefutationEntry`, `RefutationChecker`) and the replay digest chain (`FingerprintChain`) |
 | VisualCoreScenes | input mapping, pointer tracking and velocity, seeded synthetic gesture scripts, mesh generators, export geometry, streaming piece windows (SegmentWindow), fixed-size slot pools (SlotPool) and per-quality-level streaming budgets (StreamingBudget, StreamingLevel); feature 062 (A08-P02): `Primitive.polyline` (a bounded multi-point line of up to 8,192 finite points with a width) |
 | VisualCoreShaderSource | shader library, includes, line maps, diagnostics parsing |
 | VisualCoreEffectsGraph | effect DAG model, validation, quotas, flash-limiter model |
@@ -375,6 +375,19 @@ VisualCoreSimulation certifies puzzle levels: `PuzzleRules` (the pure rules an e
 breadth-first proof of branching, shortest length and uniqueness) and `PuzzleGenerator` with `PuzzleGeneration`
 (seeded attempts that hand out only certified levels). Refusals are `PuzzleError` with `r2-f23.*` codes. Rules:
 [docs/architecture/puzzle-contract.md](../../docs/architecture/puzzle-contract.md).
+
+## Product search, refutation certificates and the replay chain (R03-G03-02)
+
+VisualCoreSimulation searches a product of small finite domains: `ProductSearch.run(domainSizes:budget:keepLimit:
+violated:onSolution:)` walks every setting in odometer order (last variable fastest, values ascending), counts one unit
+of work per node (the root and each single assignment), prunes a prefix as soon as the caller names a violated
+constraint, stops unfinished at the budget and returns a `ProductSearchOutcome` with a saturating solution count and,
+when finished within `keepLimit` entries, a `ProductRefutation` of `RefutationEntry` dead ends and solutions.
+`RefutationChecker.verify(_:violates:solves:)` checks such a certificate on its own: sizes, then the tiling (a `next`
+vector advanced with carry, so no product of domain sizes is ever formed), then each entry's judgement; refusals are
+`ProductSearchError` (`vc.search.*`) and `RefutationError` (`vc.refutation.size|gap|overlap|incomplete|notViolated|
+notSolved`). `FingerprintChain` hashes state fingerprints, each followed by LF, with SHA-256; Harmonic Helix, Ripple
+Clockwork and Prism Symphony build their replay digests with it.
 
 ## Spatial controls (feature 222, R02-F22)
 
