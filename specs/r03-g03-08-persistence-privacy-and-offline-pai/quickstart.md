@@ -1,7 +1,7 @@
 # Quickstart: R03-G03-08 validation
 
 1. Shared host (only if research D1 lifts a piece): `swift test --package-path Packages/VisualCore --filter
-   PuzzleSaveEnvelopeTests`; API baseline and docs checks.
+   'PuzzleSavePartsTests|PuzzleWatchingTests|KeptSolutionsTests'`; API baseline and docs checks.
 2. Ripple and Helix unchanged: `swift test --package-path Packages/ExperiencesRound03 --filter
    'RippleClockwork|HarmonicHelix'` with every pinned save digest, fixture and refusal code as before.
 3. Prism host: `swift test --package-path Packages/ExperiencesRound03 --filter

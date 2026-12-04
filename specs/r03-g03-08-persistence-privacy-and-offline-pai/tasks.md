@@ -82,9 +82,9 @@
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
 - [ ] T-R03G0308-011 [P] [US1] (agent H) `CoreTests/PrismSymphonySolutionsTests.swift` (write first): the play
-  restore accepts the 12 play states and refuses counterexamples 1 and 2 (ps-002 status mismatch; 15 moves on budget
-  14), an index out of range, a fixed prism at index 1, a wrong fingerprint, a negative tick and an unknown status
-  text; accepts an index at the end of its allowed list; `PrismStatus(text:)` inverts `text` for every status case; a
+  restore accepts the 12 play states and refuses counterexamples 1 and 2 (ps-002 status mismatch; 15 moves on
+  ps-082, budget 14), an index out of range, a fixed prism at index 1, a wrong fingerprint, a negative tick and an
+  unknown status text; accepts an index at the end of its allowed list; `PrismStatus(text:)` inverts `text` for every status case; a
   restored play's next action at a lower tick is refused `staleTick`; undo right after a restore is refused.
 - [ ] T-R03G0308-012 [P] [US1] (agent F) `Core/PrismSymphonyPlay.swift`: `public init?(level:restoring:)` and
   `restoreCheck` per research D3 (fingerprint equal; one index per prism in 0 … allowed − 1, a fixed prism at 0;
@@ -129,9 +129,9 @@
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
 - [ ] T-R03G0308-019 [US4] (agent I, in `SceneTests/PrismSymphonyExperienceCoreTests.swift`): play the 100 catalog
-  witnesses through the core (`level.open`, one `prism.set` per prism whose `solvingSettings` entry differs from its
-  start, `play.commit`); 100 solved, 100 kept, reconcile drops 0, the final save ≤ 65,536 bytes and round-trips; the
-  honest worst case of research D10 (each level's whole budget spent, budget + 1 actions kept, a long blocked status)
+  witnesses through the core (`level.open`, then the sets and the commit of the committed
+  `PrismSymphonyReplay.setActions`, sent as `prism.set` and `play.commit`); 100 solved, 100 kept, reconcile drops
+  0, the final save ≤ 65,536 bytes and round-trips; the honest worst case of research D10 (each level's whole budget spent, budget + 1 actions kept, a long blocked status)
   fits; print `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006:
   timing printed, never asserted on CI).
 

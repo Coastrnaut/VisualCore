@@ -21,6 +21,9 @@
   1 … 6 (slack ≥ 3), and no `certifiedImpossible` level. The level format allows 1 … 24 prisms and 1 … 11 transfers.
 - `PrismProgress` = `LevelProgress<PrismLevelRules>` (schema 1, `last`, `encoded()`, `digest`, typed `decode`);
   `HintLadder`; `PrismGuideFeedback.hint(level:play:ladderLevel:)` (R03-G03-07).
+- Named levels (catalog, 2026-12-04): ps-002 budget 7; ps-005 and ps-006 budget 6, 2 sets each; ps-023 4 prisms
+  (1 fixed), budget 6; ps-041 5 prisms, 1 neighbour pair, 4 sets; ps-081 8 prisms (2 fixed), budget 11, 5 sets;
+  ps-082 and ps-100 budget 14 (counterexample 2 uses ps-082).
 - PrismSymphonyScene already has VisualCoreExperience and VisualCoreDiagnostics; it lacks VisualCorePersistence.
   PrismSymphonyCoreTests lack VisualCoreTestSupport.
 
@@ -141,8 +144,9 @@
 
 ## D9 Offline completion and stills
 
-- **Decision:** a host test plays the 100 catalog witnesses through the core. For each level it opens the level,
-  sends one `prism.set` per prism whose `solvingSettings` entry differs from its start, then commits. It checks that
+- **Decision:** a host test plays the 100 catalog witnesses through the core. For each level it opens the level
+  and sends the committed `PrismSymphonyReplay.setActions` (one set per prism whose target differs from its start,
+  prism order, then the commit) as `prism.set` and `play.commit`. It checks that
   all 100 are solved and kept, that all 100 reconcile, and the largest save's size. It reads only bundled resources.
 - **Stills:** the simulator suite renders two pairs, each through the R03-G03-05 lit drawing at a fixed tier,
   framing camera, beat 0, with no highlight and clues off. Both pairs must be equal byte for byte:
@@ -159,3 +163,10 @@
   whitespace gives 40,896 bytes, under the 65,536-byte limit (62 %). The host test builds this save from honest
   traces (repeated sets, then the commit), measures it, and measures save plus restore; the timing is asserted only
   locally, not on CI.
+
+## Analyze amendments (2026-12-04)
+
+- A1: the quickstart's shared filter was corrected to the plan's three suites.
+- A2: counterexample 2 is pinned to ps-082 (budget 14); ps-002's budget is 7.
+- A3: the offline run reuses `PrismSymphonyReplay.setActions` (constitution XIII), not a new set derivation.
+- A4: the named levels' facts were checked against the catalog (§0).
