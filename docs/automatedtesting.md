@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-08: shared core parts lifted before the fourth save, blocked save states
+Last updated: 2026-12-04 (R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
 found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
 pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
@@ -445,6 +445,14 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   delta with `--since <rev> --allow <the adopted file>`. Before the app run of a new candidate, add its products to
   the pinned list and its id to `RealCatalogTests`' registrations, and move the synthetic candidate of
   `AppModelTests` to a catalog id that is still unregistered.
+- **The fourth candidate adopts presenter lifts first** (R03-G04-10). Before Harmonic Archipelago's presenter was
+  written, ten pieces the three earlier presenters repeated moved into the shared packages: the schema-1 example
+  (`SchemaOneExample`), the scenario defaults of `ArchivedScenarioGame` (only `levelID(number:)` and
+  `keptActionCount` stay per game), two-corner backdrop probes, the per-tier snapshot cache, the outcome, status,
+  refusal and summary texts, the program warm-up set, the lit-effect slot, the status mirror and the panel scaffold.
+  Each earlier game adopts them one at a time and proves the adoption by a byte-identical scenario manifest, its
+  regression on both simulators and a package delta limited to the adopted files. Check the documented-API rule on
+  every module the lifts touch (`check_documented_api.py --sources` per module), not only `Packages/VisualCore`.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

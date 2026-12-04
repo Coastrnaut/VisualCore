@@ -7,6 +7,11 @@
 // `ArchivedScenarioBuilder` (VisualCoreExperience); `HarmonicHelixScenarios` conforms to `ArchivedScenarioGame` and
 // supplies Helix's analogs (its opening, nudge, accessibility prelude, injection lists and moves). Every name, entry,
 // digest, title and order is unchanged (the committed scenario-manifest.json still matches byte for byte).
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts L2 and L3. The manifest forwarders, `open`, `reach`, `watch`
+// and the rejection helper `refuse` are the `ArchivedScenarioGame` defaults (ArchivedScenarioGameDefaults.swift),
+// which send the same entries in the same order (Helix supplies `keptActionCount(_:level:)`; the default level id
+// `plan?.levelID(n)` is `HelixCatalogCache.id(number:)`, "hh-001"); the frame probes are a `BackdropFrameProbes`
+// pair (top-left, bottom-right). The committed scenario-manifest.json is unchanged.
 // The scenario manifest the verification runner plays for
 // Harmonic Helix, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Starlight Surveyors'
 // (`StarlightSurveyorsScenarios.swift`, feature 543). Every scenario is prepared with seed 0, which opens hh-001 fresh
@@ -79,23 +84,20 @@ import VisualCoreExperience
 /// acceptance scenarios expect exactly ``expectations``: the runner compares a manifest probe with the colour class it
 /// reads at the presenter's probe of the same name, so a probe value is always a `FrameColorClass` raw value.
 public enum HarmonicHelixFrameProbes {
+    /// The shared backdrop pair (R03-G04-10, research R2 L3): top-left then bottom-right, both `dark`.
+    public static let pair: BackdropFrameProbes = BackdropFrameProbes(.topLeft, .bottomRight)
     /// The name of the top-left backdrop probe.
-    public static let topLeft: String = "backdrop-top-left"
+    public static let topLeft: String = pair.first.name
     /// The name of the bottom-right backdrop probe.
-    public static let bottomRight: String = "backdrop-bottom-right"
+    public static let bottomRight: String = pair.second.name
     /// The colour class both probes show: `dark`.
-    public static let backdropClass: String = FrameColorClass.dark.rawValue
+    public static let backdropClass: String = pair.expected
 
     /// The probes the presenter declares: (0.02, 0.02) and (0.98, 0.98), both `dark`. Cost: O(1).
-    public static var probes: [FrameProbe] {
-        [FrameProbe(name: topLeft, x: 0.02, y: 0.02, expected: backdropClass),
-         FrameProbe(name: bottomRight, x: 0.98, y: 0.98, expected: backdropClass)].compactMap { $0 }
-    }
+    public static var probes: [FrameProbe] { pair.frameProbes }
 
     /// The probes a scenario expects: probe name → colour class. Cost: O(1).
-    public static var expectations: [String: String] {
-        [topLeft: backdropClass, bottomRight: backdropClass]
-    }
+    public static var expectations: [String: String] { pair.probes }
 }
 
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -199,25 +201,6 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
     /// 9 fixed ticks, quality 1; runs on hh-001". "?" if ``plan`` did not build (it always does).
     public static func faultTitle(_ number: Int) -> String { plan?.faultTitle(number) ?? "?" }
 
-    // MARK: Manifest
-
-    /// The scenarios of the default manifest (experience ``experienceID``), in manifest order; empty when the
-    /// manifest cannot be built (see ``manifest(for:)``). Forwards to `ArchivedScenarioBuilder.scenarios()`.
-    public static func scenarios() -> [ScenarioSpec] {
-        ArchivedScenarioBuilder<HarmonicHelixScenarios>.scenarios()
-    }
-
-    /// The scenario manifest of the experience `id`: kind `game`, round 3, the 141 scenarios of the file header with
-    /// every expectation derived by play. Nil for another experience's id, when ``plan`` did not build, when the
-    /// bundled catalog does not load, when a digest cannot be written or when an analog's own invariant does not hold
-    /// (a refused witness turn, an unsolved win, an accepted injection, …). Forwards to
-    /// `ArchivedScenarioBuilder.manifest(for:)` (R03-G03-10).
-    ///
-    /// Cost: about 1,500 actions and 1,000 digests. Deterministic.
-    public static func manifest(for id: ExperienceID) -> ScenarioManifest? {
-        ArchivedScenarioBuilder<HarmonicHelixScenarios>.manifest(for: id)
-    }
-
     // MARK: Archived scenario game (R03-G03-10 T-R03G0310-003)
 
     /// The core the scripts play: `HarmonicHelixExperienceCore`.
@@ -272,20 +255,10 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
         [("dial.set", [6, 0]), ("dial.set", [Double(script.core.play.level.dials.count), 0])]
     }
 
-    /// Opens catalog level `number` (`level.open`), which must be accepted.
-    public static func open(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.open(number)
-    }
-
     /// Wins the open level `number` by its certified witness and `play.commit` (the first turn after `firstSteps`
     /// steps, the others `gap` steps apart).
     public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
         script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// Wins levels 1 … `number` − 1 from the opening, then opens level `number`.
-    public static func reach(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.reach(number)
     }
 
     /// The input entries of hh-001 (input-response, save-restore and reset).
@@ -303,11 +276,6 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
         script.fail()
     }
 
-    /// Watches the kept solution of level `number` to its end and stops.
-    public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.watch(number)
-    }
-
     /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
     public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
         script.sweep(firstSteps: firstSteps)
@@ -317,11 +285,17 @@ public enum HarmonicHelixScenarios: ArchivedScenarioGame {
     public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
         script.setToTarget(number)
     }
+
+    /// The action count of the kept solution of level `id` on `core`, or nil when none is kept: what the default
+    /// `watch` steps through, as Helix's own `watch` did (R03-G04-10, research R2 L2). Cost: O(1).
+    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
+        core.keptSolution(level: id)?.actions.count
+    }
 }
 
 /// A script being built on Harmonic Helix's core: the shared `ScenarioScript` (the core played exactly as the engine
 /// plays it, the step index, the entries with their derived results and digests while `recordsDigests`, and whether an
-/// analog's invariant broke). Helix's own play (witness wins, the rejection list, the failure, watching, the sweep) is
+/// analog's invariant broke). Helix's own play (witness wins, the rejection list, the failure, the sweep) is
 /// the extension below.
 ///
 /// Cost: O(1) per action plus a digest when recorded. Deterministic.
@@ -346,11 +320,6 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
         return nil
     }
 
-    /// Opens catalog level `number` (`level.open`), which must be accepted.
-    mutating func open(_ number: Int) {
-        send("level.open", [Double(number)], expect: .accepted)
-    }
-
     /// Wins the open level `number` by its certified witness (`dial.turn [dial, ±1]` per turn; the first after
     /// `firstSteps` steps, the others `gap` steps apart) and `play.commit`, which must solve it.
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
@@ -364,20 +333,6 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
         }
         send("play.commit", steps: entry.turns.isEmpty ? firstSteps : 1, expect: .accepted)
         require(core.outcome?.code == HarmonicHelixExperienceCore.solvedCode)
-    }
-
-    /// From the opening, wins levels 1 … `number` − 1 by their witnesses (with `level.open` between them), then
-    /// opens level `number` with `level.open`.
-    mutating func reach(_ number: Int) {
-        guard (1...HarmonicHelixScenarios.reachableLevels).contains(number) else {
-            require(false)
-            return
-        }
-        for previous in 1..<number {
-            if previous > 1 { open(previous) }
-            win(previous)
-        }
-        open(number)
     }
 
     /// The input entries of hh-001: its witness's first two turns (the first twice when it has one) and an undo,
@@ -463,11 +418,6 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
         refuse("settings.clues", [1, 1])
     }
 
-    /// One rejection entry: `control` with `values` at 0 steps, which must be refused.
-    private mutating func refuse(_ control: String, _ values: [Double] = []) {
-        send(control, values, steps: 0, expect: .refused)
-    }
-
     /// Spends the open level's whole budget off its witness with turns of dial 0, then commits, which must fail the
     /// level. The first of four patterns (+1/−1 alternating, −1/+1 alternating, all +1, all −1) whose commit fails is
     /// played; it is chosen by playing each on a copy.
@@ -486,19 +436,6 @@ extension ScenarioScript where Core == HarmonicHelixExperienceCore {
             }
         }
         require(false)
-    }
-
-    /// Watches the kept solution of level `number`: `watch.start [number]`, `watch.step` once per action of the kept
-    /// solution, one more `watch.step` refused (the end), then `watch.stop`.
-    mutating func watch(_ number: Int) {
-        guard let solution = core.keptSolution(level: HelixCatalogCache.id(number: number)) else {
-            require(false)
-            return
-        }
-        send("watch.start", [Double(number)], expect: .accepted)
-        for _ in 0..<solution.actions.count { send("watch.step", expect: .accepted) }
-        send("watch.step", expect: .refused)
-        send("watch.stop", expect: .accepted)
     }
 
     /// The longest legal sweep of the open level: `dial.set` of every dial to its last step and back to its start

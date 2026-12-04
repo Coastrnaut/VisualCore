@@ -3,6 +3,14 @@
 // contracts/api.md). The adapter of Harmonic Helix to the shared experience host. It adds no rule, look or shader: it
 // routes the R03-G01-04 … 09 pieces. R03-G02-10 T-R03G0210-005: the input view's holder is the shared
 // `SingleViewHost` ("hh.input.host") and the panel wraps its UIKit views with the shared `HostedUIView` (VisualCoreUI).
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts L4 (`TierSnapshotCache`, the kept snapshot per tier and the
+// compile count), L7 (`WarmProgramSet`, the three lit programs warmed in `setup`), L8 (`LitEffectSlot`, the effect
+// scene and the drawn key, tier and orbit; `requiresLitFrame` false, the probe timing unchanged), L9 (the panel status
+// is a `PuzzleStatusMirror` held by ``HarmonicHelixMirror``), L10 (`PuzzlePanelScaffold`: header, shared button rows
+// and hosted views, identifiers from the port, no Hint button, hosted views tagged, 100 levels) and the
+// `PuzzleCoreParts` outcome words, clue index and `PuzzleInputSource`. Every identifier, label, title, button order,
+// summary sentence and GL call order is unchanged. One difference: when several lit programs fail to warm,
+// ``HarmonicHelixPresenter/warmFailure`` now keeps the first failure instead of the last (the text format is the same).
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. Its scene is
 // `HarmonicHelixSceneCompiler.compile(level, steps:, spinTick: HelixGolden.spin, tier: core.qualityTier)` at the
@@ -70,44 +78,20 @@ struct HarmonicHelixDialRow: Equatable, Identifiable {
     let start: Int
 }
 
-/// What the controls show: the latest state the presenter described.
+/// What the controls show: the latest state the presenter described. The shared status (level, moves, status line,
+/// watching position, message, tutorial and clue settings, summary) is a `PuzzleStatusMirror` (R03-G04-10, L9); the
+/// dial rows are Helix's own.
 @MainActor
 @Observable
 final class HarmonicHelixMirror {
-    /// The open level's number, 1 … 100.
-    var levelNumber: Int = 1
-    /// "Level n of 100".
-    var levelText: String = ""
-    /// "Moves m of b".
-    var movesText: String = ""
-    /// The status sentence of the shown play ("Playing" while it has nothing to report).
-    var statusText: String = ""
-    /// The last refusal or announcement in words, nil after an accepted action.
-    var message: String?
-    /// "Step p of n" while watching, else nil.
-    var watchText: String?
-    /// Whether the open level has a kept solution to watch.
-    var hasKept: Bool = false
-    /// Whether the tutorial is on.
-    var tutorialOn: Bool = true
-    /// The clue setting: 0 system, 1 on, 2 off.
-    var clues: Int = 0
+    /// The level, moves, status, watching, message, settings and summary the shared panel shows.
+    let status: PuzzleStatusMirror = PuzzleStatusMirror()
     /// The dial rows of the shown level.
     var dials: [HarmonicHelixDialRow] = []
-    /// The spoken summary.
-    var summary: String = ""
-}
-
-/// Where an interaction output came from.
-enum HarmonicHelixInputSource: Equatable {
-    /// A canvas touch (the presenter's interaction).
-    case canvas
-    /// The panel's input view (keys, VoiceOver, Switch Control).
-    case panel
 }
 
 /// The key of a compiled snapshot: the shown level, the shown dial steps and the tier.
-struct HarmonicHelixSnapshotKey: Equatable {
+struct HarmonicHelixSnapshotKey: Hashable {
     /// The level id.
     let levelID: String
     /// The dial steps drawn.
@@ -115,6 +99,10 @@ struct HarmonicHelixSnapshotKey: Equatable {
     /// The quality tier, 0 … 3.
     let tier: Int
 }
+
+/// The lit drawing reports its fallback and releases its GPU objects for the shared `LitEffectSlot` (R03-G04-10 L8):
+/// `fallbackReason` and `releaseGPU()` are its own public members.
+extension HarmonicHelixLitDrawing: LitFallbackReporting {}
 
 /// The presenter of Harmonic Helix (see the file header).
 @MainActor
@@ -154,29 +142,27 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// The level id the interactions belong to.
     private(set) var interactionLevelID: String?
     /// The source that last selected or previewed.
-    private(set) var activeSource: HarmonicHelixInputSource = .canvas
+    private(set) var activeSource: PuzzleInputSource = .canvas
     /// The latest core seen.
     private(set) var latestCore: HarmonicHelixExperienceCore?
-    /// The kept snapshot per tier with its key.
-    private var snapshots: [Int: (key: HarmonicHelixSnapshotKey, snapshot: HelixSceneSnapshot)] = [:]
+    /// The kept snapshot per tier with its key (the shared `TierSnapshotCache`, R03-G04-10 L4).
+    private var snapshots: TierSnapshotCache<HarmonicHelixSnapshotKey, HelixSceneSnapshot> = TierSnapshotCache()
     /// The snapshot shown now and its key.
     private(set) var currentSnapshot: HelixSceneSnapshot?
     /// The key of ``currentSnapshot``.
     private(set) var currentKey: HarmonicHelixSnapshotKey?
     /// Scene compilations since creation (tests: a frame without a change compiles nothing).
-    private(set) var compileCount: Int = 0
+    var compileCount: Int { snapshots.compileCount }
+    /// The effect scene around the lit drawing and the key, tier and orbit the drawing holds (the shared
+    /// `LitEffectSlot`, R03-G04-10 L8): no lit frame is required before the probes, as before.
+    private let slot: LitEffectSlot<EffectScene, HarmonicHelixLitDrawing, HarmonicHelixSnapshotKey> =
+        LitEffectSlot(requiresLitFrame: false, lit: HarmonicHelixPresentation.litDrawing(of:))
     /// The effect scene around the lit drawing; nil before setup and after teardown.
-    private(set) var effect: EffectScene?
-    /// The key the drawing holds.
-    private var drawnKey: HarmonicHelixSnapshotKey?
-    /// The tier whose look the drawing holds.
-    private var drawnTier: Int?
-    /// The orbit the drawing's camera was made from.
-    private var drawnOrbit: BoundedOrbit?
-    /// The programs compiled in `setup`, released in `teardown`.
-    private var warmPrograms: [ShaderProgram] = []
+    var effect: EffectScene? { slot.effect }
+    /// The programs compiled in `setup`, released in `teardown` (the shared `WarmProgramSet`, R03-G04-10 L7).
+    private var warm: WarmProgramSet = WarmProgramSet()
     /// Why warming a program failed, if it did (the lit drawing then falls back on the first frame).
-    private(set) var warmFailure: String?
+    var warmFailure: String? { warm.failure }
     /// The port of the controls (set by `makeControls` and `pointer`).
     private weak var port: ExperienceActionPort?
     /// The tutorial step shown (0 turn, 1 check, 2 order, 3 free, 4 done).
@@ -243,15 +229,6 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
         ["level": core.levelID, "solved": core.playState.status == .solved ? "true" : "false"]
     }
 
-    /// The outcome in words: "solved", "failed" or "not solved yet".
-    static func outcomeText(_ core: HarmonicHelixExperienceCore) -> String {
-        switch core.outcome?.code {
-        case HarmonicHelixExperienceCore.solvedCode?: "solved"
-        case HarmonicHelixExperienceCore.failedCode?: "failed"
-        default: "not solved yet"
-        }
-    }
-
     /// The control and values of a play action of an interaction (the engine supplies the tick).
     static func control(for move: HarmonicHelixAction) -> (control: String, values: [Double]) {
         switch move {
@@ -272,12 +249,9 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// The snapshot of `level` at `steps` and `tier`: the kept one of that tier when its key matches, else compiled.
     private func snapshot(_ level: HarmonicHelixLevel, steps: [Int], tier: Int) throws -> HelixSceneSnapshot {
         let key: HarmonicHelixSnapshotKey = HarmonicHelixSnapshotKey(levelID: level.id, steps: steps, tier: tier)
-        if let kept = snapshots[tier], kept.key == key { return kept.snapshot }
-        let made: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(level, steps: steps,
-                                                                              spinTick: Self.spinTick, tier: tier)
-        compileCount += 1
-        snapshots[tier] = (key: key, snapshot: made)
-        return made
+        return try snapshots.value(key: key, tier: tier) {
+            try HarmonicHelixSceneCompiler.compile(level, steps: steps, spinTick: Self.spinTick, tier: tier)
+        }
     }
 
     /// The interaction that last selected or previewed: the panel's input view's or the canvas'.
@@ -303,7 +277,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
                 self?.deliver(output, from: .panel)
             }, cancel: { (old: UIView) in (old as? HarmonicHelixInputView)?.cancelGesture() })
             activeSource = .canvas
-            drawnOrbit = nil
+            slot.drawnOrbit = nil
             clearHint()
         }
         let steps: [Int] = shown.watching ? shown.state.steps
@@ -327,71 +301,61 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// Compiles the three lit programs through the registry's cache and sets the effect scene up when a snapshot is
     /// already known. A program that fails is recorded in ``warmFailure``; the drawing then takes its unlit fallback.
     func setup(_ context: RenderContext) throws {
-        releaseWarmPrograms(context.resources)
-        warmFailure = nil
-        for partClass in [HelixPartClass.matte, .spiral, .ring] {
-            do {
-                let fragment: String = try HarmonicHelixShaders.expandedFragment(partClass: partClass)
-                let program: ShaderProgram = try context.resources.program(
-                    vertex: HarmonicHelixShaders.vertex, fragment: fragment,
-                    vertexName: HarmonicHelixShaders.vertexName,
-                    fragmentName: HarmonicHelixShaders.fragmentName(partClass: partClass))
-                warmPrograms.append(program)
-            } catch {
-                warmFailure = "\(partClass): \(error)"
-            }
-        }
-        if let effect {
-            try effect.setup(context)
-        } else if let snapshot = currentSnapshot, let core = latestCore {
+        warm.warm(Self.warmSources, registry: context.resources)
+        if try !slot.setUpAgain(context), let snapshot = currentSnapshot, let core = latestCore {
             _ = try makeEffect(snapshot, tier: Self.drawTier(core), context: context)
+        }
+    }
+
+    /// The three lit programs warmed by `setup`, in order matte, spiral, ring: the shared vertex shader and the part
+    /// class's expanded fragment, named "<part class>" in ``warmFailure``. Cost: O(1) until called.
+    private static var warmSources: [(name: String, source: () throws -> LitProgramSource)] {
+        [HelixPartClass.matte, .spiral, .ring].map { (partClass: HelixPartClass) in
+            (name: "\(partClass)", source: { () throws -> LitProgramSource in
+                try LitProgramSource(vertex: HarmonicHelixShaders.vertex,
+                                     fragment: HarmonicHelixShaders.expandedFragment(partClass: partClass),
+                                     vertexName: HarmonicHelixShaders.vertexName,
+                                     fragmentName: HarmonicHelixShaders.fragmentName(partClass: partClass))
+            })
         }
     }
 
     /// Follows the new drawable size.
     func resize(_ context: RenderContext) {
-        effect?.resize(context)
+        slot.resize(context)
     }
 
     /// The effect scene around a new lit drawing of `snapshot` at `tier`'s look, set up on `context`.
     private func makeEffect(_ snapshot: HelixSceneSnapshot, tier: Int,
                             context: RenderContext) throws -> EffectScene {
-        let look: HelixLook = HelixLookTable.standard.tiers[tier]
-        let made: EffectScene = HarmonicHelixPresentation.scene(snapshot: snapshot, look: look, camera: nil,
-                                                                reduceFlashing: reduceFlashing)
-        try made.setup(context)
-        effect = made
-        drawnKey = currentKey
-        drawnTier = tier
-        drawnOrbit = nil
-        return made
+        try slot.install(key: currentKey, tier: tier, context: context) {
+            HarmonicHelixPresentation.scene(snapshot: snapshot, look: HelixLookTable.standard.tiers[tier], camera: nil,
+                                            reduceFlashing: reduceFlashing)
+        }
     }
 
     /// The lit drawing inside the effect scene, nil without one.
-    var drawing: HarmonicHelixLitDrawing? {
-        guard let effect else { return nil }
-        return HarmonicHelixPresentation.litDrawing(of: effect)
-    }
+    var drawing: HarmonicHelixLitDrawing? { slot.drawing }
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
     func draw(_ core: HarmonicHelixExperienceCore, tier: Int, context: RenderContext, frame: FrameInfo) throws {
         follow(core)
         let snapshot: HelixSceneSnapshot = try refreshScene(core)
         let drawTier: Int = Self.drawTier(core)
-        let scene: EffectScene = try effect ?? makeEffect(snapshot, tier: drawTier, context: context)
+        let scene: EffectScene = try slot.effect ?? makeEffect(snapshot, tier: drawTier, context: context)
         guard let lit = HarmonicHelixPresentation.litDrawing(of: scene) else { return }
-        if drawnKey != currentKey {
+        if slot.drawnKey != currentKey {
             lit.update(snapshot: snapshot)
-            drawnKey = currentKey
+            slot.drawnKey = currentKey
         }
-        if drawnTier != drawTier {
+        if slot.drawnTier != drawTier {
             HarmonicHelixPresentation.apply(HelixLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
                                             to: scene)
-            drawnTier = drawTier
+            slot.drawnTier = drawTier
         }
-        if let canvas, drawnOrbit != canvas.orbit {
+        if let canvas, slot.drawnOrbit != canvas.orbit {
             lit.camera = canvas.camera
-            drawnOrbit = canvas.orbit
+            slot.drawnOrbit = canvas.orbit
         }
         let shown = Self.shown(core)
         var spiral: Int?
@@ -425,26 +389,15 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// Tears the effect scene and the lit drawing down (every buffer, program and target), releases the warmed
     /// programs and drops the drawing.
     func teardown(_ context: RenderContext) {
-        effect?.teardown(context)
-        effect = nil
-        drawnKey = nil
-        drawnTier = nil
-        drawnOrbit = nil
-        releaseWarmPrograms(context.resources)
-    }
-
-    /// Releases the warmed programs (a program the drawing already released is skipped by the registry).
-    private func releaseWarmPrograms(_ registry: ResourceRegistry) {
-        for program in warmPrograms { registry.release(program) }
-        warmPrograms = []
+        slot.teardown(context)
+        warm.release(context.resources)
     }
 
     /// Releases the drawing's meshes (rebuilt from the snapshot on the next frame) and drops the kept snapshots of
     /// every tier but the shown one.
     func shedCaches() {
-        drawing?.releaseGPU()
-        let tier: Int? = currentKey?.tier
-        for key in Array(snapshots.keys) where key != tier { snapshots[key] = nil }
+        slot.shed()
+        snapshots.keepOnly(tier: currentKey?.tier)
     }
 
     /// The probes of a drawn frame: exactly `HarmonicHelixFrameProbes.probes` (the backdrop corners, `dark`: the lit
@@ -452,7 +405,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// before the effect scene exists (before setup or the first frame) or while the lit drawing falls back, as
     /// Starlight Surveyors' probes. They do not depend on pixels read back or on the core's values.
     func probes(_ core: HarmonicHelixExperienceCore) -> [FrameProbe] {
-        guard let lit = drawing, lit.fallbackReason == nil else { return [] }
+        guard slot.probesAllowed else { return [] }
         return HarmonicHelixFrameProbes.probes
     }
 
@@ -487,19 +440,15 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
                                              start: dial.start))
         }
         let sentence: String = HarmonicHelixCore.HelixFeedback.sentence(for: shown.state.status)
-        mirror.levelNumber = number
-        mirror.levelText = "Level \(number) of \(Self.levelCount)"
-        mirror.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        mirror.statusText = sentence.isEmpty ? "Playing" : sentence
-        mirror.message = message
-        mirror.watchText = core.watchText
-        mirror.hasKept = core.keptSolution(level: core.levelID) != nil
-        mirror.tutorialOn = core.settings.tutorial
-        switch core.settings.clues {
-        case .on: mirror.clues = 1
-        case .off: mirror.clues = 2
-        default: mirror.clues = 0
-        }
+        mirror.status.levelNumber = number
+        mirror.status.levelText = "Level \(number) of \(Self.levelCount)"
+        mirror.status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
+        mirror.status.statusText = sentence.isEmpty ? "Playing" : sentence
+        mirror.status.message = message
+        mirror.status.watchText = core.watchText
+        mirror.status.hasKept = core.keptSolution(level: core.levelID) != nil
+        mirror.status.tutorialOn = core.settings.tutorial
+        mirror.status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
         if mirror.dials != rows { mirror.dials = rows }
         let instruction: String? = HelixTutorial.instruction(progress: HelixTutorial.restore(step: tutorialStep),
                                                              levelID: core.levelID, enabled: core.settings.tutorial)
@@ -508,12 +457,13 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
             text += "Watching the kept solution of \(watching.level), \(watch). "
         }
         for row in rows { text += "\(row.label): \(row.value). " }
-        text += "Moves \(shown.state.movesSpent) of \(shown.level.budget). Outcome: \(Self.outcomeText(core))."
+        let outcome: String = PuzzleCoreParts.outcomeText(core.outcome)
+        text += "Moves \(shown.state.movesSpent) of \(shown.level.budget). Outcome: \(outcome)."
         if !sentence.isEmpty { text += " " + sentence }
         if let instruction { text += " Tutorial: " + instruction }
         if let hintText { text += " Hint: " + hintText }
         if let message { text += " " + message }
-        mirror.summary = text
+        mirror.status.summary = text
         showGuide(core)
         return text
     }
@@ -578,7 +528,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
 
     /// Handles one interaction output from `source`: a pending turn clears the other source's, the source becomes
     /// the active one when it selects or previews, every action is sent, every piece of feedback is shown.
-    func deliver(_ output: HelixInteractionOutput, from source: HarmonicHelixInputSource) {
+    func deliver(_ output: HelixInteractionOutput, from source: PuzzleInputSource) {
         if output.pending != nil, let core = latestCore {
             let state: HarmonicHelixState = Self.shown(core).state
             switch source {
@@ -605,7 +555,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// The interaction's feedback for a refused play action: the refused play is copied from the latest core and
     /// asked once more, which gives the typed refusal. Nil for a refusal that is not the play's.
     private func rejection(_ result: ActionResult, move: HarmonicHelixAction,
-                           source: HarmonicHelixInputSource) -> HelixInteractionOutput? {
+                           source: PuzzleInputSource) -> HelixInteractionOutput? {
         guard case .rejected(.rule(let code)) = result, let core = latestCore, core.watchState == nil,
               code.hasPrefix(HarmonicHelixExperienceRule.prefix) else { return nil }
         var copy: HarmonicHelixPlay = core.play
@@ -631,7 +581,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
     /// Shows and announces `text` as the message.
     private func say(_ text: String) {
         message = text
-        mirror.message = text
+        mirror.status.message = text
         if let core = latestCore { showGuide(core) }
         guideView.announce(text)
     }
@@ -644,7 +594,7 @@ final class HarmonicHelixPresenter: ExperiencePresenter {
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
         message = nil
-        mirror.message = nil
+        mirror.status.message = nil
         let result: ActionResult = port.send(control, values)
         if result.isAccepted {
             advanceTutorial(after: control)
@@ -780,74 +730,15 @@ struct HarmonicHelixControls: View {
     /// Sends a control with its values through the presenter.
     let sendAction: (String, [Double]) -> Void
 
-    /// The text size: rows become columns at accessibility sizes.
-
-    /// The widest the panel grows.
-    static let readableWidth: CGFloat = 520
-
-    /// The panel.
+    /// The panel: the shared `PuzzlePanelScaffold` (R03-G04-10 L10) with the header, then the dial rows, then
+    /// Undo/Redo/Restart/Check, Previous/Next level (no Hint button), Watch solution/step/stop, Tutorial/Clues, and the
+    /// guide, input view and level list tagged `guide`, `input` and `levels`; identifiers from the port; 100 levels.
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                header
-                ForEach(mirror.dials) { (row: HarmonicHelixDialRow) in dialRow(row) }
-                row {
-                    button("Undo", "undo") { sendAction("play.undo", []) }
-                    button("Redo", "redo") { sendAction("play.redo", []) }
-                    button("Restart", "restart") { sendAction("play.restart", []) }
-                    button("Check", "commit") { sendAction("play.commit", []) }
-                }
-                row {
-                    button("Previous level", "previous-level") {
-                        sendAction("level.open", [Double(max(mirror.levelNumber - 1, 1))])
-                    }
-                    button("Next level", "next-level") {
-                        sendAction("level.open", [Double(min(mirror.levelNumber + 1, 100))])
-                    }
-                }
-                row {
-                    button("Watch solution", "watch") { sendAction("watch.start", [Double(mirror.levelNumber)]) }
-                    button("Watch step", "watch-step") { sendAction("watch.step", []) }
-                    button("Stop watching", "watch-stop") { sendAction("watch.stop", []) }
-                }
-                row {
-                    button(mirror.tutorialOn ? "Tutorial: on" : "Tutorial: off", "tutorial") {
-                        sendAction("settings.tutorial", [mirror.tutorialOn ? 0 : 1])
-                    }
-                    button(GuideSettings.cluesTitle(mirror.clues), "clues") {
-                        sendAction("settings.clues", [Double((mirror.clues + 1) % 3)])
-                    }
-                }
-                HostedUIView(guideView)
-                    .frame(minHeight: 120)
-                    .accessibilityIdentifier(port.identifier("guide"))
-                HostedUIView(inputHost)
-                    .frame(height: 120)
-                    .accessibilityIdentifier(port.identifier("input"))
-                HostedUIView(levelListView)
-                    .frame(height: 260)
-                    .accessibilityIdentifier(port.identifier("levels"))
-            }
-            .padding(12)
-            .frame(maxWidth: Self.readableWidth, alignment: .leading)
-        }
-    }
-
-    /// The level, moves, status, watching and message lines.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(mirror.levelText).font(.headline)
-                .accessibilityIdentifier(port.identifier("level"))
-            Text(mirror.movesText)
-                .accessibilityIdentifier(port.identifier("moves"))
-            Text(mirror.statusText)
-                .accessibilityIdentifier(port.identifier("status"))
-            if let watch = mirror.watchText {
-                Text(watch).accessibilityIdentifier(port.identifier("watch-position"))
-            }
-            if let message = mirror.message {
-                Text(message).accessibilityIdentifier(port.identifier("message"))
-            }
+        PuzzlePanelScaffold(mirror: mirror.status, identifier: { port.identifier($0) }, hasHint: false,
+                            tagsHostedViews: true, levelCount: 100, send: sendAction, hint: {},
+                            guide: HostedUIView(guideView), input: HostedUIView(inputHost),
+                            levels: HostedUIView(levelListView)) {
+            ForEach(mirror.dials) { (row: HarmonicHelixDialRow) in dialRow(row) }
         }
     }
 
