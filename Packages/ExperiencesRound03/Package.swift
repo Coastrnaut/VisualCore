@@ -48,7 +48,10 @@ let package = Package(
         .testTarget(name: "HarmonicArchipelagoCoreTests",
                     dependencies: ["HarmonicArchipelagoCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G04-08: the shared privacy audit and the save form's settings.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "HarmonicArchipelago/CoreTests",
                     resources: [.copy("Fixtures")]),
         // R03-G04-04: world-space meshes of a level at a setting, tick and tier (pure, host-testable).
@@ -63,7 +66,9 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G04-07: the shared guide comfort and accessibility choice for the clue set.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G04-08: the migration chain and the strict JSON readers of the save.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "HarmonicArchipelago/Scene"),
         .testTarget(name: "HarmonicArchipelagoSceneTests",
                     dependencies: ["HarmonicArchipelagoScene", "HarmonicArchipelagoCore",
@@ -74,7 +79,8 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "HarmonicArchipelago/SceneTests",
                     // R03-G04-06: the interaction transcripts (schema 1).
                     resources: [.copy("Fixtures")]),

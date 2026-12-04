@@ -34,13 +34,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0408-001 Baseline: ExperiencesRound03 and VisualCore at R03-G04-07's recorded tests (ci-local and vc-host
-  exit 0 at its record commit 0b86539eb); do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0408-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `HarmonicArchipelagoScene` +
+- [X] T-R03G0408-001 Baseline: ExperiencesRound03 and VisualCore at R03-G04-07's recorded tests (ci-local and vc-host
+  exit 0 at its record commit 0b86539eb); do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-04: baseline reused: R03-G04-07 ci-local and vc-host exit 0 at record commit 0b86539eb; research §0 re-read
+- [X] T-R03G0408-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `HarmonicArchipelagoScene` +
   `VisualCorePersistence`; `HarmonicArchipelagoCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
   `HarmonicArchipelagoSceneTests` + `VisualCorePersistence`. `Packages/VisualCore/Package.swift`: unchanged (the test
   target exists). Expected: `--name host-build` (`swift build --build-tests --package-path
-  Packages/ExperiencesRound03`) exit 0.
+  Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-04: host-build exit 0 (.autonomy/migration/checks/R03-G04-08.host-build.json)
 
 ## Phase 2: Foundational (shared VisualCore lift; blocks every story)
 
