@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0310-sim26-presenter",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyPresenterTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyPresenterMemoryTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0310-sim26-presenter --only-testing PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyPresenterMemoryTests PrismSymphonyExperienceTests/PrismSymphonyFaultTests",
+  "elapsed_seconds": 19.749,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:04:42+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.sim26-presenter.log",
+  "log_sha256": "1ac974332ceb938e16139895450e3f73cc575a302c6be9292545e65583ec1027",
+  "name": "sim26-presenter",
+  "started": "2026-12-04T11:04:22+00:00",
+  "timed_out": false
+}

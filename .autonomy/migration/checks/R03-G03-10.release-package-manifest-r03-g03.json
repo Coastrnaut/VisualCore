@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "package-manifest-r03-g03"
+  ],
+  "command": "python3 scripts/release_check.py --only package-manifest-r03-g03",
+  "elapsed_seconds": 0.074,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:05:34+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.release-package-manifest-r03-g03.log",
+  "log_sha256": "b7ee6cfdeb1434ab112f0cfd706ec831f52c61d31fa850bfcc2588df251fffee",
+  "name": "release-package-manifest-r03-g03",
+  "started": "2026-12-04T11:05:34+00:00",
+  "timed_out": false
+}

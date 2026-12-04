@@ -10494,6 +10494,296 @@ class RippleClockworkDeviceRowsCheckTests(unittest.TestCase):
                          ["scripts/check_device_rows.py", "--experience", "r03-g02.ripple-clockwork"])
 
 
+class PrismSymphonyPackageManifestCheckTests(unittest.TestCase):
+    """The package manifest of Prism Symphony (feature R03-G03-10, T-R03G0310-019, T-R03G0310-020, FR-R03G0310-007,
+    008): the real tree passes against its recorded manifest with five shader pins; the experience rows carry their
+    own `shader_names` (Harmonic Helix's four and Ripple Clockwork's seven unchanged); on a minimal temporary git tree
+    recorded with --write a changed byte, a deleted file, a new file and an edited shader pin each fail by name, and a
+    Ripple pin name in Prism's table is refused."""
+
+    GAME = "r03-g03.prism-symphony"
+    PACKAGE = "Packages/ExperiencesRound03/PrismSymphony"
+    OUTPUT = "docs/apps/prism-symphony/package-manifest.json"
+    PINS = "ExperienceTests/PrismSymphonyGoldenFrameTests.swift"
+    NAMES = ("vertex", "fragment-voice", "fragment-prism", "fragment-ring", "fragment-link")
+    DIGEST = "cd" * 32
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("check_package_manifest")
+
+    def pin_table(self, names):
+        pins = "".join(f'        "{name}": "{str(i) * 64}",\n' for i, name in enumerate(names, start=1))
+        return ("struct GoldenFrameTests {\n"
+                "    static let pinnedShaderDigests: [String: String] = [\n" + pins + "    ]\n}\n")
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        files = {
+            "Core/Resources/PrismSymphonyCurriculum.json": json.dumps({"digest": self.DIGEST, "entries": []}),
+            "Core/PrismSymphonyLevel.swift": "struct PrismSymphonyLevel {}\n",
+            "CoreTests/PrismSymphonyLevelTests.swift": "// tests\n",
+            "Scene/PrismSymphonyScene.swift": "struct PrismSymphonyScene {}\n",
+            "SceneTests/PrismSymphonySceneTests.swift": "// tests\n",
+            "Experience/PrismSymphonyShaders.swift": "struct PrismSymphonyShaders {}\n",
+            self.PINS: self.pin_table(self.NAMES),
+            "scenario-manifest.json": json.dumps({"experience": self.GAME, "scenarios": []}),
+        }
+        for rel, text in files.items():
+            self.put(f"{self.PACKAGE}/{rel}", text)
+        self.put(f"{self.PACKAGE}/Package.swift", "// outside the six targets, not listed\n")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        code, out = self.run_main("--write")
+        self.assertEqual(code, 0, out)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def put(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def run_main(self, *extra, root=None):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(["--experience", self.GAME, "--root", str(root or self.root), *extra])
+        return code, out.getvalue()
+
+    def assert_fails(self, line):
+        code, out = self.run_main()
+        self.assertEqual(code, 1, out)
+        self.assertTrue(all(l.startswith("FAIL: ") for l in out.splitlines()), out)
+        self.assertIn(line, out.splitlines(), out)
+
+    def test_real_repository_passes(self):
+        # Needs docs/apps/prism-symphony/package-manifest.json (T-R03G0310-020) and the scenario manifest.
+        code, out = self.run_main(root=ROOT_DIR)
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out.strip(), r"^PASS: package manifest r03-g03\.prism-symphony: \d+ files, "
+                                      r"curriculum [0-9a-f]{12}, 5 shader pins$")
+
+    def test_shader_names_per_row(self):
+        rows = self.tool.EXPERIENCES
+        self.assertFalse(hasattr(self.tool, "SHADER_NAMES"))
+        self.assertEqual(rows["r03-g01.harmonic-helix"]["shader_names"],
+                         ("vertex", "fragment-spiral", "fragment-ring", "fragment-matte"))
+        self.assertEqual(rows["r03-g02.ripple-clockwork"]["shader_names"],
+                         ("vertex", "fragment-matte", "fragment-sheet", "fragment-path", "fragment-node",
+                          "fragment-ring", "fragment-particle"))
+        self.assertEqual(rows[self.GAME]["shader_names"], self.NAMES)
+        self.assertEqual(rows[self.GAME]["package"], self.PACKAGE)
+        self.assertEqual(rows[self.GAME]["output"], self.OUTPUT)
+
+    def test_real_pins_are_the_five_names(self):
+        spec = self.tool.EXPERIENCES[self.GAME]
+        text = (ROOT_DIR / spec["shader_source"]).read_text(encoding="utf-8")
+        pins = self.tool.parse_shader_pins(text, spec["shader_table"], spec["shader_names"])
+        self.assertEqual(sorted(pins), sorted(self.NAMES))
+
+    def test_recorded_minimal_tree_passes(self):
+        code, out = self.run_main()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), f"PASS: package manifest {self.GAME}: 8 files, curriculum {self.DIGEST[:12]}, "
+                                      "5 shader pins")
+        text = (self.root / self.OUTPUT).read_text(encoding="utf-8")
+        self.assertTrue(text.endswith("}\n") and '\n  "files": [' in text)
+        paths = [f["path"] for f in json.loads(text)["files"]]
+        self.assertEqual(paths, sorted(paths))
+        self.assertNotIn(f"{self.PACKAGE}/Package.swift", paths)
+
+    def test_changed_byte_fails(self):
+        self.put(f"{self.PACKAGE}/Scene/PrismSymphonyScene.swift", "struct PrismSymphonyScene { }\n")
+        self.assert_fails(f"FAIL: changed {self.PACKAGE}/Scene/PrismSymphonyScene.swift")
+
+    def test_deleted_file_fails(self):
+        (self.root / self.PACKAGE / "CoreTests/PrismSymphonyLevelTests.swift").unlink()
+        self.assert_fails(f"FAIL: missing {self.PACKAGE}/CoreTests/PrismSymphonyLevelTests.swift")
+
+    def test_new_file_fails(self):
+        self.put(f"{self.PACKAGE}/Experience/PrismSymphonyExtra.swift", "struct PrismSymphonyExtra {}\n")
+        self.assert_fails(f"FAIL: unlisted {self.PACKAGE}/Experience/PrismSymphonyExtra.swift")
+
+    def test_shader_pin_mismatch_fails(self):
+        # The fourth name, fragment-ring, carries "4" * 64 in the fixture table.
+        path = self.root / self.PACKAGE / self.PINS
+        path.write_text(path.read_text(encoding="utf-8").replace("4" * 64, "f" * 64), encoding="utf-8")
+        self.assert_fails("FAIL: shader pin fragment-ring changed: stored 444444444444, now ffffffffffff")
+
+    def test_ripple_pin_name_is_refused(self):
+        # Prism's row expects its own five names: a Ripple-only name in the table is not accepted.
+        self.put(f"{self.PACKAGE}/{self.PINS}", self.pin_table(self.NAMES + ("fragment-sheet",)))
+        self.assert_fails("FAIL: shader pin fragment-sheet not expected in pinnedShaderDigests")
+
+    def test_missing_pin_name_fails(self):
+        self.put(f"{self.PACKAGE}/{self.PINS}", self.pin_table(self.NAMES[:-1]))
+        self.assert_fails("FAIL: shader pin fragment-link not found in pinnedShaderDigests")
+
+    def test_curriculum_digest_change_fails(self):
+        self.put(f"{self.PACKAGE}/Core/Resources/PrismSymphonyCurriculum.json",
+                 json.dumps({"digest": "ab" * 32, "entries": []}))
+        self.assert_fails(f"FAIL: curriculum digest changed: stored {self.DIGEST[:12]}, now {'ab' * 6}")
+
+    def test_missing_scenario_manifest_fails(self):
+        (self.root / self.PACKAGE / "scenario-manifest.json").unlink()
+        self.assert_fails(f"FAIL: scenario manifest {self.PACKAGE}/scenario-manifest.json not found")
+
+    def test_missing_stored_manifest_fails(self):
+        (self.root / self.OUTPUT).unlink()
+        self.assert_fails(f"FAIL: stored manifest {self.OUTPUT} not found (record it with --write)")
+
+    def test_unpinned_shader_is_refused(self):
+        path = self.root / self.PACKAGE / self.PINS
+        path.write_text(path.read_text(encoding="utf-8").replace("1" * 64, "RECORD"), encoding="utf-8")
+        self.assert_fails("FAIL: shader pin vertex is RECORD (not yet pinned)")
+
+    def test_release_check_runs_the_check(self):
+        # Needs the release-check step package-manifest-r03-g03 (T-R03G0310-020).
+        steps = {s.name: s.argv for s in relcheck.steps("X")}
+        self.assertEqual(steps["package-manifest-r03-g03"][1:],
+                         ["scripts/check_package_manifest.py", "--experience", self.GAME])
+
+
+class PrismSymphonyDeviceRowsCheckTests(unittest.TestCase):
+    """Feature R03-G03-10 (T-R03G0310-021, T-R03G0310-022, T-R03G0310-023, FR-R03G0310-009, FR-R03G0310-010,
+    SC-R03G0310-005, SC-R03G0310-008): the device-row check finds the open [device] tasks of specs/r03-g03-0[1-9]-*,
+    accepts Prism Symphony's real definition (PS-D1 ... PS-D8, 11 device scenarios) and names each defect of a
+    temporary copy; the release check runs it as `device-rows-r03-g03`. Reuses the fixture helpers of
+    DeviceRowsCheckTests (feature 310)."""
+
+    GAME = "r03-g03.prism-symphony"
+    DEFINITION = "docs/apps/prism-symphony/device-rows.json"
+    MANIFEST = "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json"
+    SPECS = "specs/r03-g03-0[1-9]-*/tasks.md"
+    CODE = "R03-G03"
+    DEVICE_TASKS = ["T-R03G0304-020", "T-R03G0305-027", "T-R03G0306-026", "T-R03G0307-024", "T-R03G0308-026",
+                    "T-R03G0309-029"]
+    SCENARIOS = ["launch-first-frame", "input-response", "completion", "rejection", "save-restore", "reset",
+                 "suspend-resume", "teardown-reentry", "cancel-prepare", "full-playthrough", "hero"]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("check_device_rows")
+
+    setUp = DeviceRowsCheckTests.setUp
+    tearDown = DeviceRowsCheckTests.tearDown
+    run_main = DeviceRowsCheckTests.run_main
+    edit = DeviceRowsCheckTests.edit
+    assert_fails = DeviceRowsCheckTests.assert_fails
+
+    def drop_covered(self, task):
+        def drop(d):
+            for row in d["rows"]:
+                if task in row["covers"]:
+                    row["covers"].remove(task)
+        self.edit(self.DEFINITION, drop)
+
+    def test_real_repository_passes(self):
+        code, out = self.run_main(ROOT_DIR)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.strip(), "device-rows r03-g03.prism-symphony: PASS (8 rows, 11 scenarios)")
+
+    def test_minimal_copy_passes(self):
+        code, out = self.run_main(self.root)
+        self.assertEqual(code, 0, out)
+
+    def test_round_three_device_tasks_discovered(self):
+        self.assertEqual(self.tool.open_device_tasks(ROOT_DIR, self.CODE, "prism-symphony"), self.DEVICE_TASKS)
+
+    def test_definition_shape(self):
+        data = json.loads((ROOT_DIR / self.DEFINITION).read_text(encoding="utf-8"))
+        self.assertEqual([r["id"] for r in data["rows"]], [f"PS-D{n}" for n in range(1, 9)])
+        self.assertEqual(data["scenarios"], self.SCENARIOS)
+        self.assertEqual(data["devices"], [{"ledger": f"DEV{n}-R03-G03", "name": f"D{n}"} for n in (1, 2, 3)])
+        self.assertEqual([r["id"] for r in data["rows"] if r["devices"] == ["D3"]], ["PS-D3"])
+        self.assertEqual([r["id"] for r in data["rows"] if not r["gating"]], ["PS-D5"])
+        self.assertEqual({r["status"] for r in data["rows"]}, {"pending device campaign"})
+        self.assertTrue(all(r["owner_steps"][0].startswith("Owner-only:") for r in data["rows"]))
+        self.assertTrue(all("iPadOS 26.5" in r["owner_steps"][0] for r in data["rows"]))
+
+    def test_every_device_task_covered(self):
+        data = json.loads((ROOT_DIR / self.DEFINITION).read_text(encoding="utf-8"))
+        covered = {c for r in data["rows"] for c in r["covers"]}
+        self.assertEqual(sorted(c for c in covered if c.startswith("T-")), self.DEVICE_TASKS)
+
+    def test_uncovered_task_fails(self):
+        original = (self.root / self.DEFINITION).read_text(encoding="utf-8")
+        for task in self.DEVICE_TASKS:
+            with self.subTest(task=task):
+                (self.root / self.DEFINITION).write_text(original, encoding="utf-8")
+                self.drop_covered(task)
+                self.assert_fails(f"{task} not covered by any row")
+
+    def test_uncovered_ua_f13_item_fails(self):
+        self.drop_covered("stress")
+        self.assert_fails("stress not covered by any row")
+
+    def test_missing_row_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][0].pop("procedure"))
+        self.assert_fails("PS-D1: missing field procedure")
+
+    def test_empty_owner_steps_fail(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][3].update(owner_steps=[]))
+        self.assert_fails("PS-D4: empty field owner_steps")
+
+    def test_duplicate_row_id_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][7].update(id="PS-D7"))
+        self.assert_fails("duplicate row id PS-D7")
+
+    def test_unknown_device_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][1]["devices"].append("D4"))
+        self.assert_fails("PS-D2: unknown devices D4")
+
+    def test_wrong_ledger_device_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["devices"][2].update(ledger="DEV3-R03-G02"))
+        self.assert_fails("devices are not exactly D1=DEV1-R03-G03, D2=DEV2-R03-G03, D3=DEV3-R03-G03")
+
+    def test_a_device_claim_in_the_folder_fails(self):
+        # SC-R03G0310-008: a Markdown file of docs/apps/prism-symphony/ stating a device result.
+        campaign = self.root / "docs/apps/prism-symphony/device-campaign.md"
+        campaign.parent.mkdir(parents=True, exist_ok=True)
+        campaign.write_text("# Campaign\n\nPS-D1 passed on D1.\n", encoding="utf-8")
+        self.assert_fails("device claim before the campaign: docs/apps/prism-symphony/device-campaign.md:3")
+
+    def test_real_campaign_page_states_no_result(self):
+        text = (ROOT_DIR / "docs/apps/prism-symphony/device-campaign.md").read_text(encoding="utf-8")
+        self.assertIsNone(self.tool.CLAIM_PATTERN.search(text))
+        for n in range(1, 9):
+            self.assertIn(f"### PS-D{n} — ", text)
+
+    def test_scenario_removed_from_manifest_fails(self):
+        self.edit(self.MANIFEST, lambda d: d.update(scenarios=[s for s in d["scenarios"] if s["name"] != "hero"]))
+        self.assert_fails("scenario hero not in the manifest")
+
+    def test_unknown_scenario_in_definition_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["scenarios"].append("no-such-scenario"))
+        self.assert_fails("scenario no-such-scenario not in the manifest")
+
+    def test_duplicate_scenario_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["scenarios"].append("hero"))
+        self.assert_fails("duplicate scenario hero")
+
+    def test_scenarios_removed_from_definition_fails(self):
+        self.edit(self.DEFINITION, lambda d: d.update(scenarios=[]))
+        self.assert_fails("scenarios missing or empty")
+
+    def test_result_field_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][1].update(result="60 fps"))
+        self.assert_fails("PS-D2: result field result before the device campaign")
+
+    def test_other_status_fails(self):
+        self.edit(self.DEFINITION, lambda d: d["rows"][2].update(status="done"))
+        self.assert_fails("PS-D3: status 'done' is not 'pending device campaign'")
+
+    def test_release_check_runs_the_check(self):
+        # Needs the release-check step device-rows-r03-g03 (T-R03G0310-022).
+        steps = {s.name: s.argv for s in relcheck.steps("X")}
+        self.assertEqual(steps["device-rows-r03-g03"][1:],
+                         ["scripts/check_device_rows.py", "--experience", "r03-g03.prism-symphony"])
+
+
 if __name__ == "__main__":
     tree_before = ledger_tree_hash()
     program = unittest.main(verbosity=2, exit=False)

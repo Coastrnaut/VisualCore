@@ -1,0 +1,314 @@
+{
+  "curriculum_digest": "d6850559af3f60a1156144d097dfcab0b3f381e57b011cea1baedb11cc456f65",
+  "experience": "r03-g03.prism-symphony",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyCompiler.swift",
+      "sha256": "804645ccd153fa17efedbc5ab91d000d2f1507a4b01b01156f7161c9d15edfef"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyCurriculum.swift",
+      "sha256": "bd515f1e50046575f4bd8538bad2937e44dd15c6bca5b62086611c5508a2efa4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyFeedback.swift",
+      "sha256": "f83d4bcfa04661a54371891f4e6e483fb57c7e37f1dc2bcc9009cb0db05c6914"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyField.swift",
+      "sha256": "a8698b83ac86d6b30abca1d373bbb5ff7f78ab4cbb92a2ddcb59a7f8e517ccfa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyLevel.swift",
+      "sha256": "e20888d982b3cfefb1787a9104761a85d37d5fe9a2de7dfe1b03767d03be9b36"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPlay.swift",
+      "sha256": "d73631ca9612e02769dff23ba41a1a4ae2999e1c41049982a13d98470ac306c2"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyProgress.swift",
+      "sha256": "f15a6a649d0239b8b26c6ece038003bb7c215fb5cd977c6c1ce720746628fcdd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPuzzle.swift",
+      "sha256": "efa6af321ed7bfaeda40082bfb5b768d1f0168f617c3a647aa9570fab8478e90"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyRegression.swift",
+      "sha256": "1c06ea8ac90f872f69f4e3eec049600f6cc3f5ffce24fae5035b16fe566c3334"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyReplay.swift",
+      "sha256": "bcc61f4ea68555e9a350d77929276ddded30339b64a858fa230e1ae63a3adfbc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonySolutions.swift",
+      "sha256": "52e6a30aa2346b6e25221bfbc348a69212b868e5d7a6ea218e254b20ef7c99de"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonySolver.swift",
+      "sha256": "01ab0331f596b2cf00c373c4986c53c466baf66cb71843eab85f349e6928cb1f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyTutorial.swift",
+      "sha256": "489cc5fe98c22cbbfc151e2c997b119fa7b83a8d465fa788ce74287065361175"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Core/Resources/PrismSymphonyCurriculum.json",
+      "sha256": "e8c6507b569834893d6546128dc855518f77cd1bb01acb540ce68ae0eee3be7a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "ddc33f08feb82f9f0b22286e6205364b037f2c853fd94dcc09c918fae8abd2e6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyCompilerTests.swift",
+      "sha256": "b1e716c774f53b1b3ea2b961f982e8d245da38d031388d101b2eb4cbb397c5ec"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyCurriculumTests.swift",
+      "sha256": "c48ea42f85c13bbe5c5a8270ace7d012e3f0a4c246700c73b6f8bf882d29dff6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyFeedbackTests.swift",
+      "sha256": "7798049dd533a392836f8c30a539eab63eb0f6dcb2e79a731dfd2d7451b26450"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyFieldTests.swift",
+      "sha256": "093d55ed7dfb84ee005d36155aec49212f2960edf82c4e306b2421471e889763"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyLevelTests.swift",
+      "sha256": "e3fb3e53f3e8854b622a13565742e6b411b92691629eecce316e4ab9dd9c1654"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyPlayTests.swift",
+      "sha256": "111111f19d266d5eb5ab5ee500cf6453f29df79bbee7f7880229483a0e568718"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyPrivacyAuditTests.swift",
+      "sha256": "c00770b44eed2ce614a534471b9fc92ad9a6a9172b5f85fead7c6d713bef4da1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyProgressTests.swift",
+      "sha256": "5da0c650d4e30667bf3c12b870ebc782914d1362a568578b0515ba41711bb5fe"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyPuzzleTests.swift",
+      "sha256": "6d22e0a45b8729104bd5534dfb91d654d2f727277cfacb122b00ff8dc66bc313"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyRegressionTests.swift",
+      "sha256": "a35dae3af178965392ea0565690c7f1f9cbbbf41e171323a24ceedca827a7dda"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift",
+      "sha256": "37cfddfcfd91beb0dcd812cf0d4cc2a987ec740cdcbf48d80d34334ae28bc5a5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonySolutionsTests.swift",
+      "sha256": "cccecd80e8d193cad8492a9711c61bb33865e42eae0d2fae9a62e939db7e66fd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonySolverTests.swift",
+      "sha256": "823becf074c61628118590301d0ad92240207947426dbd137766ac445c1e9055"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyTutorialTests.swift",
+      "sha256": "881540da6be65a73aa0c089e49fa0511f8f19566074af925ddc3c5286b884734"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyExperience.swift",
+      "sha256": "066ad264c3f0cd056d8dbb1635ad243977875b68b7c572482d84c6de3aa37758"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyGeometryDrawing.swift",
+      "sha256": "901519f6a37d6917bd7ba5cf290e33fe9923486b9df85f72afff6e349fdf7380"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyGuideViews.swift",
+      "sha256": "4c650272d88bab7bf8fa99b231e86fc62f9e8b0b2ea2dda24de474c6f4acfd1b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyInputView.swift",
+      "sha256": "9e3226ee1e5d413dd8346d37463d8a5c369531e9b240383aa75a0eeb6e98cdc5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift",
+      "sha256": "8e7dd64b629b898bfe5e98917f7a4258d9aceb7a082e751dcc9e98bb75de05ac"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
+      "sha256": "1aa10b9b62cf0e0cb482236e4c38bebca63a73e2838eb15e1847e05587ab4d10"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyShaders.swift",
+      "sha256": "482417b70a49b730a9faec15907d105f9b9258b647f15fc7666042f16f9d5d99"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "acdf0cb1494e69115cf0fe08d6aaced94fefedfb6fe036ee881ca3cdd3158b55"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "e810607b88d76530282d9754bf379bc5ed177e4527a7ef3b84a29b1f4c388048"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift",
+      "sha256": "affd3aca81330807ce0b5e3951943cd11b7c3ee5aea8e73099a4f699b80bfdfa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGoldenFrameTests.swift",
+      "sha256": "efea4751b25258e114df9a25924814b4db8374214a0fa7cf19c84ff881a701d5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGuideTests.swift",
+      "sha256": "88630242a13d2dca4d0c5a15552f5507ea4d646c775b66fce1df3f84eb2e134c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyInputTests.swift",
+      "sha256": "37e7834024f9a71a0de726eed38b56bef9780336e1f2ada115bb1684bd1b7a09"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyLitStillTests.swift",
+      "sha256": "4c1b2e9b2fea8fc3595901c847da8c6387d9ad8b20028408d1a0818f0bcd9d68"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyLookParityTests.swift",
+      "sha256": "da5ddb78b253845e4b6f1fdd38ead4d3c183c509e9b62b42b4dda960c7a264c3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyMemoryTests.swift",
+      "sha256": "04aed8314098a6ef40d1ddccabd67c169adeb8cf5af96420ba3a58f41f44f936"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPersistenceStillTests.swift",
+      "sha256": "0b42f1c69fdc7f5d6a6c45615a8dc6063e043a892e285268f16d14daaeec5cd3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift",
+      "sha256": "493b96580ed3c6cc7d034ef24da78c44a552c8af9a89779708a45e96484f79bf"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",
+      "sha256": "64e9428fcce7048aaa5665d8fe1febb91261013d51465fa7d50c0a2e53506d93"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyStillTests.swift",
+      "sha256": "ceb084565af02bb22412971dff10e198eb71b5a7bb3bf124e727c0eb51162b10"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismHueColoring.swift",
+      "sha256": "69ecf15559d8ed8af0a7687b26429430814f7de62a42f87b929c40e5bcde61a0"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSceneLayout.swift",
+      "sha256": "b2438dbadc0905daba2ef798171abc2703fe3571b9aed97a24d3d9c48aecdf45"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismShading.swift",
+      "sha256": "4c66c4a68758a490c1c0ebd269206040a646df4cf1e7ac38e066c35b7e72a21e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyClues.swift",
+      "sha256": "2cb8994f6976dc702d3dc71ff2c87ca9983f38b2281a8bb86d0a43da485d4f1b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyExperienceCore.swift",
+      "sha256": "2d2095879eab6f5c426d84f627837ba024f16cc7584e6e9318246f765bf0f208"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyGolden.swift",
+      "sha256": "664b6b17c5f7367b648e365dca9c9f1f23fc6bed5a0484bee026802eae859be1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInputMap.swift",
+      "sha256": "d82783bc5d9594b4bbba524bfcde80417722454593f8a7db54356e119084ed1c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyInteraction.swift",
+      "sha256": "8c5fbe53a0d93bd7613f3c59c529899de88873b7688884fca8692422c69051e9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyLook.swift",
+      "sha256": "a76a2ce6272258fcb1b9cae432c208c9e0c9b7e38cd5297feeedfe11e0aaa4f3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyPicking.swift",
+      "sha256": "be361acc065bae64d24a5f47724860b8de98c19d351fec5cc3daa42beafedbb6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySave.swift",
+      "sha256": "92ead4857a667c9ff7166bff4c76d2e676223663ef13461f3803306faa356a34"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift",
+      "sha256": "d05050e7e25f74fc70e3f067187d87299a8802c730d5a0ee54a8ee3f84a0e8b1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScene.swift",
+      "sha256": "ac9cac9e57b0246165f9d262be9aaf0bbc3da035e4a454e4750fe318819b23c6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySceneCompiler.swift",
+      "sha256": "d669dd6007626d95cd9e6bba2f69649f64b91148c5eac4e7b6b25e4c2782bf8f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySchemaExample.swift",
+      "sha256": "0e6422015429dc5156f7579ba9486bb7fb727be1e958769c6eefaae9cf422b1b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "0652cd3f1ca844cffcbf9339199e769a7b0121825deb5181b2c6a02e219749aa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "0a494c3fb263eef9ca6aed3fd95dac83c27795ad9026af730db57aa970e906b9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyCluesTests.swift",
+      "sha256": "2cf30d2d6c703967997a2a5bc4207c1c623d2c1628774a8fbdc9b941757dff61"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyExperienceCoreTests.swift",
+      "sha256": "f49fa7c93cf03d4d8c5d3805fe85efd076d0837a132158d57b888c2da1b0033e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyGoldenTests.swift",
+      "sha256": "65370647291b0fea677dea0aeb20b9cd997cafe948ad92a2699895a67a233189"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyInteractionTests.swift",
+      "sha256": "9cf7f8cf0235966dc03d46be44bc3e9fb2bea8577764778d30979407423d31f4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyLookTests.swift",
+      "sha256": "f97d7cf7775937ac58f495969f29d51bb3942422dcd80b3ef6b6fd308c3ca62f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonySaveTests.swift",
+      "sha256": "429947713939d0e1db3b30ebf958b98c8856f8ba2fcc7e23230192f79b759aa7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyScenarioTests.swift",
+      "sha256": "707a766579020580e3f8985ca86396ccbb01ac6e01196bcec399dd722d65d8e3"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonySceneTests.swift",
+      "sha256": "e402144efdc2108e41d9a4d820fd46ed075dd76b454137e9a7ce06161b8a043e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
+      "sha256": "128bea4785f818548bc3c49f28efc8d31fe602763247fc789bc23b0e43fe517b"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "fragment-link": "7ab421d6471e8463713823a081fd63551e10aa9c94269f821134bb0b4fe832d0",
+    "fragment-prism": "3c4763cf4799820d7c404fda0e6198eb733ff7fd906c55f1ea8323cc7926ced3",
+    "fragment-ring": "461e3818eb44b555eeb62745ba909157682c74aa9142f3a602ccfcf49ed5a1d0",
+    "fragment-voice": "73ebbcd23faaac6e82170bc229308bbdccfc06df440e6029700a52a3d3f156b8",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}

@@ -72,37 +72,37 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Prism Symphony to a
 rendered first frame and solves ps-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0310-006 [P] [US1] Agent D drafts `PrismSymphonySchemaExample.swift`:
+- [X] T-R03G0310-006 [P] [US1] Agent D drafts `PrismSymphonySchemaExample.swift`:
   `PrismSymphonyExperienceCore.schemaOneMigrationExample() -> MigrationExample?`, version 1, the fresh opening's
   R03-G03-07 progress payload in the shape `PrismSymphonySave.migrateOneToTwo` accepts; it restores through
   `migrations` to a core whose digest equals a fresh preparation's (FR-R03G0310-003; research R4). Acceptance: the
-  example test in T-012.
-- [ ] T-R03G0310-007 [P] [US1] Agent G drafts `PrismSymphonyPresenterTests.swift` (simulator, written first): prepare
+  example test in T-012. — Verified 2026-12-04: schemaOneMigrationExample installed; Prism scenario tests incl. the example 10/10 (host-scenarios exit=0); app example test follows in app-unit.
+- [X] T-R03G0310-007 [P] [US1] Agent G drafts `PrismSymphonyPresenterTests.swift` (simulator, written first): prepare
   seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-left` "dark"; panel
   controls turn and set a prism (digest changes as the core's); the summary names level 1, its voices and their
   hues; tiers 0 … 3 keep the digest; teardown and a memory warning leave zero live GL objects; 12 open/close cycles
-  grow memory under 2 MiB (SC-R03G0310-003). Acceptance: T-011.
-- [ ] T-R03G0310-008 [P] [US1] Agent H drafts `PrismSymphonyFaultTests.swift`: one test per GL-side fault kind of
+  grow memory under 2 MiB (SC-R03G0310-003). Acceptance: T-011. — Verified 2026-12-04: PrismSymphonyPresenterTests + PresenterMemoryTests in sim27-presenter and sim26-presenter, 26/26 each, exit=0.
+- [X] T-R03G0310-008 [P] [US1] Agent H drafts `PrismSymphonyFaultTests.swift`: one test per GL-side fault kind of
   research R3a (context recreation, rapid pause/resume, NaN payload, end-of-level save, tier switch, rotation, motion
   reduction, screen reader focus, corrupt save, shader variant failure, memory warning, double tap during drag,
   camera clipping, two-finger release, lost surface, disk write interruption, restarted process, keyboard focus,
   long procedural scene), named by case ids, seed 0, the digest unchanged and the drawing recovered or a typed
-  failure (FR-R03G0310-005). Acceptance: T-011.
-- [ ] T-R03G0310-009 [P] [US1] Agent F drafts `PrismSymphonyPresenter.swift` (`ExperiencePresenter`, Core
+  failure (FR-R03G0310-005). Acceptance: T-011. — Verified 2026-12-04: PrismSymphonyFaultTests 19 cases in sim27-presenter and sim26-presenter exit=0.
+- [X] T-R03G0310-009 [P] [US1] Agent F drafts `PrismSymphonyPresenter.swift` (`ExperiencePresenter`, Core
   `PrismSymphonyExperienceCore`): setup builds `PrismSymphonyLitDrawing` at the core's tier (geometry drawing on a
   program failure, no probes then), draw recompiles only when the snapshot key (level, prism settings, selection,
   tier) changes, teardown releases GPU, `shedCaches`, `describe` (level, voices and hues, outcome), `makeControls`
   (panel with prism turn and set controls, Undo, Redo, Restart, Commit, Hint, level list, guide, Watch; a
   `HostedUIView` of a `SingleViewHost` ("ps.input.host") with `PrismSymphonyInputView`), `pointer`/`cancelPointers`
   through `PrismSymphonyInteraction`, `probes` = `PrismSymphonyFrameProbes.frameProbes` (FR-R03G0310-002, 004).
-  Acceptance: T-011.
-- [ ] T-R03G0310-010 [P] [US1] Agent F drafts `PrismSymphonyExperience.swift`: `id` (`r03-g03.prism-symphony`),
+  Acceptance: T-011. — Verified 2026-12-04: PrismSymphonyPresenter compiled and tested (sim27-presenter, sim26-presenter exit=0).
+- [X] T-R03G0310-010 [P] [US1] Agent F drafts `PrismSymphonyExperience.swift`: `id` (`r03-g03.prism-symphony`),
   public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience` and the internal test `make` returning
-  `ExperienceShell<PrismSymphonyPresenter>`, as `RippleClockworkExperience` (FR-R03G0310-002). Acceptance: T-011.
-- [ ] T-R03G0310-011 [US1] Lead adds `VisualCoreExperienceHost` (package VisualCoreRendering, iOS) to the
+  `ExperienceShell<PrismSymphonyPresenter>`, as `RippleClockworkExperience` (FR-R03G0310-002). Acceptance: T-011. — Verified 2026-12-04: PrismSymphonyExperience compiled and tested (sim27-presenter, sim26-presenter exit=0).
+- [X] T-R03G0310-011 [US1] Lead adds `VisualCoreExperienceHost` (package VisualCoreRendering, iOS) to the
   `PrismSymphonyExperience` and `PrismSymphonyExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift`
   (`package-deps`), installs T-006 … T-010 and runs the presenter and fault tests on sim-27.2 and sim-26.5;
-  run-checks `sim27-presenter`, `sim26-presenter`.
+  run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-04: package-deps exit=0; sim27-presenter 26/26 exit=0; sim26-presenter 26/26 exit=0.
 - [ ] T-R03G0310-012 [US1] Lead links and registers the candidate: `project.yml` (products PrismSymphonyCore,
   PrismSymphonyScene, PrismSymphonyExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var prismSymphony`, `candidates = [prismSymphony]` with the schema-1 example, opening seed 0
@@ -145,29 +145,29 @@ content shortfall.
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0310-019 [P] [US3] Agent I extends `scripts/check_package_manifest.py` with the Prism row of research R5
+- [X] T-R03G0310-019 [P] [US3] Agent I extends `scripts/check_package_manifest.py` with the Prism row of research R5
   (five shader names) and its docstring; handover test class `PrismSymphonyPackageManifestCheckTests` (real tree
-  passes; planted changed, missing, unlisted and a pin edit fail by name) (FR-R03G0310-007, 008).
-- [ ] T-R03G0310-020 [US3] Lead installs T-019, writes `docs/apps/prism-symphony/package-manifest.json` with
+  passes; planted changed, missing, unlisted and a pin edit fail by name) (FR-R03G0310-007, 008). — Verified 2026-12-04: Prism row and five pins; PrismSymphonyPackageManifestCheckTests pass (36 tests with the device-row class).
+- [X] T-R03G0310-020 [US3] Lead installs T-019, writes `docs/apps/prism-symphony/package-manifest.json` with
   `--write` after the last source change, adds release-check step `package-manifest-r03-g03` and the regression part
-  `package`, inserts the test class; run-check `package-manifest` (SC-R03G0310-004).
+  `package`, inserts the test class; run-check `package-manifest` (SC-R03G0310-004). — Verified 2026-12-04: package-manifest (75 files) exit=0; release-package-manifest-r03-g03 exit=0; regression part package added.
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g03.prism-symphony` passes with 8 rows.
 
-- [ ] T-R03G0310-021 [P] [US4] Agent I drafts `docs/apps/prism-symphony/device-rows.json` (PS-D1 … PS-D8 of the
+- [X] T-R03G0310-021 [P] [US4] Agent I drafts `docs/apps/prism-symphony/device-rows.json` (PS-D1 … PS-D8 of the
   Clarifications, devices DEV1/2/3-R03-G03, 11 device scenarios, status "pending device campaign", the 30-minute
   stress on D3 only, D3 never updated from iPadOS 26.5), `device-campaign.md` and the handover class
-  `PrismSymphonyDeviceRowsCheckTests` (FR-R03G0310-009, 010).
-- [ ] T-R03G0310-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g03`, inserts the test class;
-  run-check `device-rows` (SC-R03G0310-005).
+  `PrismSymphonyDeviceRowsCheckTests` (FR-R03G0310-009, 010). — Verified 2026-12-04: device-rows.json PS-D1…PS-D8 and campaign page; PrismSymphonyDeviceRowsCheckTests pass.
+- [X] T-R03G0310-022 [US4] Lead installs T-021, adds release-check step `device-rows-r03-g03`, inserts the test class;
+  run-check `device-rows` (SC-R03G0310-005). — Verified 2026-12-04: device-rows exit=0 (8 rows, 11 scenarios); release-device-rows-r03-g03 exit=0.
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0310-023 [US5] Lead confirms DEV1/2/3-R03-G03 pending and no file under `docs/apps/prism-symphony/` or the
+- [X] T-R03G0310-023 [US5] Lead confirms DEV1/2/3-R03-G03 pending and no file under `docs/apps/prism-symphony/` or the
   README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
-  `no-device-claims` (SC-R03G0310-008).
+  `no-device-claims` (SC-R03G0310-008). — Verified 2026-12-04: DEV1/2/3-R03-G03 pending in the ledger; no claim pattern under docs/apps/prism-symphony/; no-device-claims exit=0.
 - [ ] T-R03G0310-024 [device] After ImplementationLock-100: run PS-D1 … PS-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G03, DEV2-R03-G03, DEV3-R03-G03.

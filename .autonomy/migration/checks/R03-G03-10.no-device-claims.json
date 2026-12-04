@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g03.prism-symphony"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g03.prism-symphony",
+  "elapsed_seconds": 0.036,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:05:23+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.no-device-claims.log",
+  "log_sha256": "a0851aec7593475620dc037c3451e514ccde7c7bb04541937d10d068fa24e0b5",
+  "name": "no-device-claims",
+  "started": "2026-12-04T11:05:23+00:00",
+  "timed_out": false
+}
