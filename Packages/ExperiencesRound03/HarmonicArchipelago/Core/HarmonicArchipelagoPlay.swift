@@ -28,8 +28,15 @@
 // it is `blocked` with the judgement's one reason (missed stone, else touched volume, else crossing). The state is
 // fingerprinted as the SHA-256 of its canonical JSON (sorted keys) without the last tick. Integers only; no clock, no
 // random source.
+//
+// Additions — feature R03-G04-08 T-R03G0408-010 (agent E) (research D3; clarification 2; contracts/persistence.md):
+// the commit judgement is also a static function of the level, the settings and the moves spent
+// (`committedStatus(level:settings:movesSpent:)`), which `apply` and the restore check share; a stored state is
+// checked by `restoreCheck(level:state:)` and restored by `init?(level:restoring:)` with empty undo and redo stacks;
+// `ArchipelagoStatus(canonicalText:)` is the exact inverse of `canonicalText`, so a save can store the status as text.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Why a level failed.
 public enum ArchipelagoFailure: String, Sendable, Equatable, Codable {
@@ -378,10 +385,20 @@ public struct HarmonicArchipelagoPlay: Sendable, Equatable {
 
     /// The status a commit of the current settings gives (precedence in the file header).
     private func committedStatus() -> ArchipelagoStatus {
+        Self.committedStatus(level: level, settings: state.settings, movesSpent: state.movesSpent)
+    }
+
+    /// The status a commit of `settings` with `movesSpent` moves spent gives on `level`: `failed impossible` on a
+    /// certified-impossible level, else `solved` when the judgement solves, else `failed noMovesLeft` with every move
+    /// of the budget spent, else `blocked` with the judgement's one reason. The one commit rule of the play, shared
+    /// by ``apply(_:)`` and ``restoreCheck(level:state:)`` (R03-G04-08). Deterministic; cost one judgement (none on
+    /// a certified-impossible level).
+    static func committedStatus(level: HarmonicArchipelagoLevel, settings: ArchipelagoSettings,
+                                movesSpent: Int) -> ArchipelagoStatus {
         if level.certifiedImpossible { return .failed(.impossible) }
-        let judgement: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: state.settings)
+        let judgement: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: settings)
         if judgement.isSolved { return .solved }
-        if state.movesSpent >= level.budget { return .failed(.noMovesLeft) }
+        if movesSpent >= level.budget { return .failed(.noMovesLeft) }
         return .blocked(Self.reason(of: judgement))
     }
 
@@ -415,5 +432,123 @@ extension ArchipelagoStatus {
             case .crossing(let first, let second): return "blocked crossing \(first) \(second)"
             }
         }
+    }
+}
+
+// MARK: - Canonical text, inverse (R03-G04-08)
+
+// Feature R03-G04-08 T-R03G0408-010 (agent E) (research D3; data-model.md "Play status text";
+// contracts/persistence.md). The save form stores the status as its canonical text; `ArchipelagoStatus(canonicalText:)`
+// gives the status whose `canonicalText` is exactly the given string and nil for any other string (an unknown word, a
+// missing or extra field, a sign, a leading zero, a non-decimal digit, an integer beyond `Int`, a double or edge
+// space).
+
+extension ArchipelagoStatus {
+    /// The status whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: `playing`,
+    /// `solved`, `failed noMovesLeft`, `failed impossible`, `blocked missedStone <bridge> <stone>`,
+    /// `blocked touchedVolume <bridge> <volume>` or `blocked crossing <first> <second>`, integers decimal with no
+    /// sign and no leading zero ("0" itself allowed), single spaces, no leading or trailing space. Exact inverse of
+    /// ``canonicalText``. Deterministic; cost O(text length).
+    public init?(canonicalText: String) {
+        let parts: [Substring] = canonicalText.split(separator: " ", omittingEmptySubsequences: false)
+        let status: ArchipelagoStatus
+        switch parts.count {
+        case 1:
+            switch parts[0] {
+            case "playing": status = .playing
+            case "solved": status = .solved
+            default: return nil
+            }
+        case 2:
+            guard parts[0] == "failed", let failure = ArchipelagoFailure(rawValue: String(parts[1])) else {
+                return nil
+            }
+            status = .failed(failure)
+        case 4:
+            guard parts[0] == "blocked",
+                  let first = Self.canonicalInteger(parts[2]),
+                  let second = Self.canonicalInteger(parts[3]) else { return nil }
+            switch parts[1] {
+            case "missedStone": status = .blocked(.missedStone(bridge: first, stone: second))
+            case "touchedVolume": status = .blocked(.touchedVolume(bridge: first, volume: second))
+            case "crossing": status = .blocked(.crossing(first: first, second: second))
+            default: return nil
+            }
+        default:
+            return nil
+        }
+        guard status.canonicalText == canonicalText else { return nil }
+        self = status
+    }
+
+    /// The integer of `part` when it is a canonical decimal: ASCII digits only, no sign, no leading zero (except
+    /// "0" itself) and within `Int`; nil otherwise. Exact; cost O(part length).
+    static func canonicalInteger(_ part: Substring) -> Int? {
+        CurriculumText.canonicalInteger(part)
+    }
+}
+
+// MARK: - Restore (R03-G04-08)
+
+// Feature R03-G04-08 T-R03G0408-010 (agent E) (research D3; clarification 2; contracts/persistence.md). A play is
+// restored from a stored state only when the state is a valid play of the level: the level fingerprint matches, one
+// mode index and one phase step per island, each in 0 … modes − 1 and 0 … steps − 1 (a fixed control at 0),
+// 0 ≤ moves spent ≤ budget, the last tick ≥ 0 (each failure: `invalidPlay`); and the status is `playing` or exactly
+// the status the play's own commit rule (`committedStatus(level:settings:movesSpent:)`, reused, not copied) gives at
+// those settings and moves spent (else `statusMismatch`). The restored play's undo and redo stacks start empty; its
+// history before the save is not kept.
+
+/// The verdict of ``HarmonicArchipelagoPlay/restoreCheck(level:state:)`` on a stored state (R03-G04-08 research D3).
+public enum ArchipelagoRestoreCheck: Sendable, Equatable {
+    /// The state is a valid play of the level; ``HarmonicArchipelagoPlay/init(level:restoring:)`` accepts it.
+    case valid
+    /// A value is out of range: the level fingerprint differs, the mode or step count is not the island count, a mode
+    /// index is outside 0 … modes − 1, a step is outside 0 … steps − 1, the moves spent are outside 0 … budget, or
+    /// the last tick is negative.
+    case invalidPlay
+    /// The values are in range but the status is neither `playing` nor exactly what a commit at those settings and
+    /// moves spent gives.
+    case statusMismatch
+}
+
+extension HarmonicArchipelagoPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``ArchipelagoRestoreCheck/invalidPlay``): the level fingerprint equals `level.fingerprint`; one mode index and
+    /// one phase step per island, each in 0 … modes − 1 and 0 … steps − 1 (so a fixed control is at 0);
+    /// 0 ≤ moves spent ≤ budget; last tick ≥ 0. Then the status (``ArchipelagoRestoreCheck/statusMismatch``
+    /// otherwise): `playing` is always valid; any other status must equal the status the play's own commit rule gives
+    /// at those settings and moves spent — `failed impossible` on a certified-impossible level, else `solved` when the
+    /// judgement solves, else `failed noMovesLeft` with every move spent, else `blocked` with exactly the judgement's
+    /// one reason. Deterministic; cost O(islands) plus the level fingerprint, plus one judgement for a status other
+    /// than `playing`.
+    public static func restoreCheck(level: HarmonicArchipelagoLevel,
+                                    state: HarmonicArchipelagoState) -> ArchipelagoRestoreCheck {
+        let islands: [ArchipelagoIsland] = level.islands
+        guard state.levelFingerprint == level.fingerprint,
+              state.settings.modes.count == islands.count,
+              state.settings.steps.count == islands.count,
+              state.movesSpent >= 0, state.movesSpent <= level.budget,
+              state.lastTick >= 0 else { return .invalidPlay }
+        for (index, island) in islands.enumerated() {
+            let mode: Int = state.settings.modes[index]
+            let step: Int = state.settings.steps[index]
+            if mode < 0 || mode >= island.modes.count { return .invalidPlay }
+            if step < 0 || step >= island.steps { return .invalidPlay }
+        }
+        if state.status == .playing { return .valid }
+        let committed: ArchipelagoStatus = committedStatus(level: level, settings: state.settings,
+                                                           movesSpent: state.movesSpent)
+        return state.status == committed ? .valid : .statusMismatch
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``ArchipelagoRestoreCheck/valid``. The state is kept exactly as given, its last tick included, and the undo and
+    /// redo stacks start empty (the history before the save is not kept), so an undo or redo right after a restore is
+    /// refused, and an action with a tick below `state.lastTick` is refused as a stale tick, as in any play.
+    /// Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: HarmonicArchipelagoLevel, restoring state: HarmonicArchipelagoState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
     }
 }

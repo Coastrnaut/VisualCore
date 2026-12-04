@@ -77,92 +77,92 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0408-009 [P] [US1] (agent G) `CoreTests/HarmonicArchipelagoSolutionsTests.swift` (write first): the play
+- [X] T-R03G0408-009 [P] [US1] (agent G) `CoreTests/HarmonicArchipelagoSolutionsTests.swift` (write first): the play
   restore accepts 12 play states and refuses counterexamples 1 and 2 (ha-002 claimed `solved` at its start settings:
   `statusMismatch`; 15 moves on ha-082, budget 14: `invalidPlay`), a mode index out of range, a phase step out of
   range, a fixed control at 1, a wrong count of modes, a wrong fingerprint and a negative tick; accepts a mode index
   and a phase step at the end of their ranges; `ArchipelagoStatus(canonicalText:)` inverts `canonicalText` for every
   status case and refuses "blocked crossing 01 2", "blocked crossing -1 2" and "Solved"; a restored play's next action
-  at a lower tick is refused `staleTick`; undo right after a restore is refused `nothingToUndo`.
-- [ ] T-R03G0408-010 [P] [US1] (agent E) `Core/HarmonicArchipelagoPlay.swift`: `ArchipelagoRestoreCheck`,
+  at a lower tick is refused `staleTick`; undo right after a restore is refused `nothingToUndo`. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); blocked states from the catalog (ha-001, ha-022, ha-041)
+- [X] T-R03G0408-010 [P] [US1] (agent E) `Core/HarmonicArchipelagoPlay.swift`: `ArchipelagoRestoreCheck`,
   `public static func restoreCheck(level:state:)` and `public init?(level:restoring:)` per research D3 (fingerprint
   equal; one mode and one step per island in 0 … modes − 1 and 0 … steps − 1; 0 ≤ movesSpent ≤ budget; lastTick ≥ 0;
   status `playing`, or exactly what the internal commit judgement gives there; `invalidPlay` before
-  `statusMismatch`; empty undo and redo); `public init?(canonicalText:)` on `ArchipelagoStatus`, the exact inverse.
-- [ ] T-R03G0408-011 [P] [US1] (agent H) `SceneTests/HarmonicArchipelagoSaveTests.swift` and
+  `statusMismatch`; empty undo and redo); `public init?(canonicalText:)` on `ArchipelagoStatus`, the exact inverse. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
+- [X] T-R03G0408-011 [P] [US1] (agent H) `SceneTests/HarmonicArchipelagoSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level ha-023 with 2 moves; a
   tuned phase; a set mode; out of moves; blocked missedStone; blocked touchedVolume; blocked crossing (each from the
   first catalog level and setting whose commit gives it); solved; all 100 solved; aided by hint level 3; settings
   changed) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly
   `aided`, `lastTick`, `modes`, `movesSpent`, `status`, `steps`), decode equal, re-encode byte for byte; digests
-  printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0408-012 [P] [US1] (agent F) `Scene/HarmonicArchipelagoSave.swift` per contract and data-model:
+  printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); 12 save digests pinned, archipelago-host-3 exit 0 with pins mandatory
+- [X] T-R03G0408-012 [P] [US1] (agent F) `Scene/HarmonicArchipelagoSave.swift` per contract and data-model:
   `schema` 2, `maxBytes` 65_536 checked on raw bytes before parsing, `StrictJSON.canonical`, `PuzzleSaveParts`
   (object, progress, kept entries and screening with `keptIsValid`, settings), decode in the order size, object, keys,
   level, progress, open, play, kept entries, settings, screening with `PuzzleSaveRefusal<ArchipelagoCodes>`
-  (`r03-g04.save.<case>`); strict and reconciling decodes; `ArchipelagoCatalogCache`.
-- [ ] T-R03G0408-013 [P] [US1] (agent H) `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift` (write first):
+  (`r03-g04.save.<case>`); strict and reconciling decodes; `ArchipelagoCatalogCache`. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
+- [X] T-R03G0408-013 [P] [US1] (agent H) `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-004); `level.open` of a locked level gives
   `r03-g04.locked`, 2.5 gives `r03-g04.not-whole`, digest unchanged (FR-008); a mode tune on a one-mode island gives
   `r03-g04.fixedIsland`; hint level 3, snapshot, restore, solve → the level is not unaided (clarification 5);
-  `hint.next` at level 3 accepted and capped; `controls` lists the 15 ids of research D6 in order.
-- [ ] T-R03G0408-014 [US1] (agent F) `Scene/HarmonicArchipelagoExperienceCore.swift` per contract and research D6,
+  `hint.next` at level 3 accepted and capped; `controls` lists the 15 ids of research D6 in order. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
+- [X] T-R03G0408-014 [US1] (agent F) `Scene/HarmonicArchipelagoExperienceCore.swift` per contract and research D6,
   D7: the 15 controls (`island.tuneMode [0…7, −1…1]`, `island.tunePhase [0…7, −1…1]`, `island.setMode [0…7, 0…5]`,
   `island.setPhase [0…7, 0…15]`, then `PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`), digest
   domain `r03-g04.harmonic-archipelago.v2` (level id, play fingerprint, aided flag, progress digest, `addKept`),
   snapshot = save bytes, restore = reconciling decode, the core-owned `HintLadder` and `aided` flag, outcome through
-  `PuzzleCoreParts`, `watchText`, refusals through `PuzzleRuleCode<ArchipelagoCodes>`, `qualityTiers` 4.
+  `PuzzleCoreParts`, `watchText`, refusals through `PuzzleRuleCode<ArchipelagoCodes>`, `qualityTiers` 4. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0408-015 [P] [US2] (agent H, in `SceneTests/HarmonicArchipelagoSaveTests.swift`): the 6 R03-G04-07 progress
+- [X] T-R03G0408-015 [P] [US2] (agent H, in `SceneTests/HarmonicArchipelagoSaveTests.swift`): the 6 R03-G04-07 progress
   fixtures (the six objects of `CoreTests/Fixtures/progress-fixtures.json`, copied into the `migrations` section of
   `save-fixtures.json`, since the scene test bundle cannot read the core test bundle) migrate to schema 2 with every
   solved, unaided, card and tutorial fact kept, level = `last` or ha-001 at its start, unaided, default settings, no
   kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one per
   refusal case, plus 65,537 bytes, extra key, missing key, locked level, bad settings, unknown status text, a non-string
-  status) give their refusals.
-- [ ] T-R03G0408-016 [US2] (agent F, in `Scene/HarmonicArchipelagoSave.swift`) `migrateOneToTwo` per research D5.
+  status) give their refusals. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); 6 migrations
+- [X] T-R03G0408-016 [US2] (agent F, in `Scene/HarmonicArchipelagoSave.swift`) `migrateOneToTwo` per research D5. — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0408-017 [US4] (agent H, in `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift`): play the 100
+- [X] T-R03G0408-017 [US4] (agent H, in `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift`): play the 100
   catalog witnesses through the core (`level.open`, then `HarmonicArchipelagoReplay.tuneActions` of each entry's
   witness sent as `island.tuneMode` / `island.tunePhase` and `play.commit`); 100 solved, 100 kept, reconcile drops 0,
   the final save ≤ 65,536 bytes and round-trips; the honest worst case of research D10 (each level's whole budget
   spent, budget + 1 actions kept, all 8 cards seen, a long blocked status) fits; print `PROBE offline-completion
-  100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted on CI).
+  100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted on CI). — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); offline-completion 100/100 at 29,366 bytes, worst case 41,819 bytes
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0408-018 [P] [US5] (agent G) `CoreTests/HarmonicArchipelagoPrivacyAuditTests.swift`: every `.swift` file
+- [X] T-R03G0408-018 [P] [US5] (agent G) `CoreTests/HarmonicArchipelagoPrivacyAuditTests.swift`: every `.swift` file
   under `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded
   string built by concatenation gives its findings; the save form's keys are exactly the five (no time, identifier or
-  locale).
+  locale). — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); privacy-audit 28 files, 0 findings
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0408-019 [P] [US3] (agent G, in `CoreTests/HarmonicArchipelagoSolutionsTests.swift`): Archipelago's trace
+- [X] T-R03G0408-019 [P] [US3] (agent G, in `CoreTests/HarmonicArchipelagoSolutionsTests.swift`): Archipelago's trace
   (undo, redo, restart, blocked-commit cases, tune and set) replays to a solve; the keep rule (fewer keeps, tie keeps
   old); counterexample 3 (ha-006's witness kept for ha-005) dropped with count 1, the level stays solved; > 64 actions
-  dropped; kept actions encode as the action's own JSON (`{"tunePhase":{"by":1,"island":0,"tick":1}}`).
-- [ ] T-R03G0408-020 [P] [US3] (agent E) `Core/HarmonicArchipelagoSolutions.swift` per contract and research D2:
+  dropped; kept actions encode as the action's own JSON (`{"tunePhase":{"by":1,"island":0,"tick":1}}`). — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests); witness-solutions 100, longest 9
+- [X] T-R03G0408-020 [P] [US3] (agent E) `Core/HarmonicArchipelagoSolutions.swift` per contract and research D2:
   `HarmonicArchipelagoAction: TraceableAction`, `ArchipelagoKeptSolution`, `ArchipelagoTrace`, `ArchipelagoSolutions`
   (`verifies` on a fresh play: level id equal, 1 … 64 actions, every one accepted, ends solved, moves equal;
-  `reconcile`).
-- [ ] T-R03G0408-021 [US3] (agent H, in `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift`): watching ha-001,
+  `reconcile`). — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
+- [X] T-R03G0408-021 [US3] (agent H, in `SceneTests/HarmonicArchipelagoExperienceCoreTests.swift`): watching ha-001,
   ha-041, ha-081: the core's `watchText` "Step p of n" each step, ends solved, `r03-g04.watch-end` past the end,
   `r03-g04.watching` for a play action and for `hint.next`, `r03-g04.no-solution` without one; stop restores the
-  digest exactly (SC-007).
+  digest exactly (SC-007). — Verified 2026-12-04: archipelago-host and archipelago-host-2 exit 0 (Core 104, Scene 174 tests)
 
 ## Phase 8: Simulator evidence and stills
 

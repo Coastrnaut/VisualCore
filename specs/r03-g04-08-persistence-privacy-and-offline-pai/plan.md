@@ -243,6 +243,14 @@ The equal-fingerprint check catches this before the pixels are compared.
 - A3: T-015 reads the six R03-G04-07 progress objects from the `migrations` section of `save-fixtures.json`; the
   scene test bundle cannot read the core test bundle's fixture.
 
+## Implement amendments (2026-12-04)
+
+- I1: Archipelago's status text needs the same canonical decimal parser as Prism's play; instead of a second copy it
+  is lifted as `CurriculumText.canonicalInteger(_:)` into `VisualCoreSimulation`, and Prism's private function now
+  forwards to it (owner reuse rule of 2026-12-03; Prism's tests unchanged, adopt-host exit 0).
+- I2: the scene save tests' setting search names its helper `ArchipelagoSearchControl`; `ArchipelagoControl` is
+  already the scene's public picking type.
+
 ## Complexity tracking
 
 None.
