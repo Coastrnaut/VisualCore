@@ -25,9 +25,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0402-001 Baseline: record from `git log` that `Packages/VisualCore` and `Packages/ExperiencesRound03`
+- [X] T-R03G0402-001 Baseline: record from `git log` that `Packages/VisualCore` and `Packages/ExperiencesRound03`
   last changed at R03-G04-01 (e9f858816). R03-G04-01's `baseline-host`, `host-core-r5` and `ci-local` passed on those
-  sources, so nothing is rerun on an unchanged commit.
+  sources, so nothing is rerun on an unchanged commit. — Verified 2026-12-04: git log e9f858816..HEAD shows no change
+  under Packages; R03-G04-01 baseline-host, host-core-r5 and ci-local stand
 
 ## Phase 2: Foundational — the shared ring piece and the constraint evaluators (blocks every story)
 
