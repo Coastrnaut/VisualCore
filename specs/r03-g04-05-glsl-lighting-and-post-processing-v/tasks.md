@@ -233,3 +233,12 @@
 - **Shared first:** the look encoding and the travelling wave in VisualCore, proven on the host and both simulators.
 - **MVP:** US1 + US2 + US3, the lit islands, interference membranes and held-or-ghost states.
 - **Then:** US4 sway, shimmer and safe glow, US5 tiers, determinism and stills.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0405-031 CRITICAL: lift the GLSL literal helper into
+  `Packages/VisualCore/Sources/VisualCoreShaderSource/GLSLLiteral.swift` (`public enum GLSLLiteral { float(_:), vec3(_:)
+  }`, Swift's shortest round-trip form with a decimal point, non-finite → "0.0", `///` docs, tests `GLSLLiteralTests`,
+  API baseline, README) and adopt it in Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix
+  shaders and their parity tests, removing every copy; every expanded shader source, shader pin and look digest
+  unchanged (`--name glsl-literal`, ci-local, reference) per Constitution II and CLAUDE.md rule 13 (contradicts)
