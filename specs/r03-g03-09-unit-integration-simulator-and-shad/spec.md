@@ -38,6 +38,57 @@ Canonical overrides:
   - R03-G03-08 (pass 2026-12-04): the schema 2 save, checked restore, kept solutions and watching, offline completion
     of all 100 levels and the privacy audit.
 
+## Clarifications
+
+### Session 2026-12-04
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Public APIs read in code: `PrismSymphonySolver.solve(_:start:budget:)` with `defaultBudget` 1,000,000 and
+`PrismWitness` (target, turns, fewestSets, solvingSettings, `isUnique`), `PrismCurriculumManifest.standard` (Core);
+`PrismLookTable.standard` with four tiers 0 … 3, `PrismPartClass` (voice 0, prism 1, ring 2, link 3) and the core's
+actions `prism.turn`, `prism.set`, `play.undo`, `play.commit`, `watch.start`, `watch.step`, `watch.stop` (Scene);
+`PrismSymphonyLitDrawing` and `PrismSymphonyGeometryDrawing` (`gpuParts`, `releaseGPU()`; the lit one `setBeat`) and
+`PrismSymphonyShaders` (one vertex stage and one fragment program per part class) (Experience); Ripple Clockwork's
+`RippleRegression`, `RippleClockworkGolden`, golden-frame, session and memory tests and
+`scripts/ripple_clockwork_regression.py` on the shared pieces.
+
+- Q: Which frames form the golden set, at what size? → A: as in Ripple Clockwork: one level per band (ps-001, ps-021,
+  ps-041, ps-061, ps-081) at their target settings, each at tiers 0 … 3, plus the hero frame ps-100 at its target,
+  tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, the R03-G03-05 framing; keys
+  `<level>-t<tier>` and `hero`, in the shared manifest (schema 1, SHA-256 of the RGBA bytes). Rejected: every level
+  (2,100 frames, slow); frames with the shared glow graph (a shared post-process already pinned by its own tests,
+  and a blur would hide a part's shading change); a later beat (the beat's wave is pinned by the held-beat and flash
+  tests). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `PrismRegression.check(catalog:digest:)`, returns the shared regression failures (`level <id> <part>`, parts
+  witness, budget, fewest, turns, unique, target, digest); the host test applies each catalog alteration kind to an
+  in-memory copy and expects exactly the named failure; save byte and kept solution reuse the R03-G03-08 strict
+  restore in a Scene host test. The 5 expanded shader sources (the vertex stage and the four fragment programs, with
+  the shared lighting, hue-wheel and thin-film includes expanded) are pinned by SHA-256 through the shared shader
+  source pins, so an edit of the game's shader or of a shared include is named before any frame is compared.
+  Rejected: mutating files on disk (unsafe in a shared tree); pinning unexpanded sources (a shared include edit would
+  pass unnamed). Impact: FR-003; SC-002; counterexample 1.
+- Q: What does the integration session do? → A: Ripple's 12 checkpoints in Prism's terms on one simulator host: fresh
+  prepare; tutorial step 1; a refused stale tick; a prism turn by touch through the input view; a set by VoiceOver
+  increment; a commit (blocked); undo; the solving commit of ps-001; save; restore into a new core and view; watch
+  start; watch to the end and stop. Each checkpoint records its name, the core digest, the SHA-256 of a 128 × 128 lit
+  frame (beat 0) and the accessibility value of the status element in `session-transcript.json` (schema 1), written
+  only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app (the app links the game only at X-R03-G03);
+  random play (not reproducible). Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 are used unchanged
+  (`RegressionFailure`, `GoldenFrameSet`, `GoldenManifest`, `ShaderSourcePins`, `SessionTranscript`,
+  `FootprintCycles`, `scripts/experience_regression.py`); Prism adds only its own settings and fixtures. The plan
+  compares Ripple's and Helix's regression code read-only; any helper a third game would copy (for example the
+  catalog-alteration loop or the transcript recorder) is lifted into `VisualCoreTestSupport` with both games'
+  committed fixtures, pins and outputs unchanged byte for byte. Rejected: a copy in Prism (owner ruling 2026-12-03);
+  regenerating the earlier games' fixtures. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Ripple: 12 cycles of open (seed
+  0, ps-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close; the lit and geometry drawings'
+  `gpuParts` are 0 after each warning and close; the footprint after each cycle stays within 16 MB of cycle 1 only
+  when the suite runs in its own process (`TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1`, set by the regression
+  command); the GPU object checks always apply. Rejected: a fixed absolute bound (simulator noise). Impact: FR-009;
+  SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Prism Symphony that keeps working: every one of the 100 chords stays
@@ -170,7 +221,8 @@ host part and fails on any failure; Ripple Clockwork's and Harmonic Helix's regr
   (Core), save byte and kept solution on the host (Scene), golden frame and shader source on the simulator
   (Experience).
 - **FR-R03G0309-004**: A golden set of frames (one level per band × all four quality tiers, plus the hero frame) MUST
-  be rendered by the real GL renderer, with each frame's SHA-256 pinned in a manifest in the repository.
+  be rendered by the real GL renderer (the lit drawing without the glow pass, 256 × 256, beat 0), with each frame's
+  SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0309-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
   most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 1/255 per 8-bit
   channel on the parity grid of each part class (voice, prism, ring, link) at each of the 4 tiers (16 grids).
