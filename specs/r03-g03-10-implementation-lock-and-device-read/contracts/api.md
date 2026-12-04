@@ -15,13 +15,14 @@ public protocol ArchivedScenarioGame {
     static var plan: ArchivedScenarioPlan? { get }
     static var frameProbes: [String: String] { get }
     static var solvedCode: String { get }
-    static var nudge: (control: String, values: [Double]) { get }
-    static var nudgeBack: (control: String, values: [Double]) { get }
-    static var accessibilityPrelude: [(control: String, values: [Double])] { get }
-    static var zeroTickInjections: [(control: String, values: [Double])] { get }
-    static var nanInjections: [(control: String, values: [Double])] { get }
-    static var negativeInjections: [(control: String, values: [Double])] { get }
-    static func excessInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])]
+    typealias Command = (control: String, values: [Double])
+    static func nudge(_ script: ScenarioScript<Core>) -> Command
+    static func nudgeBack(_ script: ScenarioScript<Core>) -> Command
+    static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [Command]
+    static func zeroTickInjections(_ script: ScenarioScript<Core>) -> [Command]
+    static func nanInjections(_ script: ScenarioScript<Core>) -> [Command]
+    static func negativeInjections(_ script: ScenarioScript<Core>) -> [Command]
+    static func excessInjections(_ script: ScenarioScript<Core>) -> [Command]
     static func opening(id: ExperienceID) -> ScenarioScript<Core>?
     static func open(_ script: inout ScenarioScript<Core>, _ number: Int)
     static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int)

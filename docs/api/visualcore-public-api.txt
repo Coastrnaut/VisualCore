@@ -628,6 +628,7 @@ VisualCoreExperience | class | public final class TimeChangeMonitor: Sendable
 VisualCoreExperience | enum | public enum AccessibilityChoice: String, Sendable, Codable, CaseIterable
 VisualCoreExperience | enum | public enum ActionRejection: Error, Sendable, Equatable, Codable
 VisualCoreExperience | enum | public enum ActionResult: Sendable, Equatable, Codable
+VisualCoreExperience | enum | public enum ArchivedScenarioBuilder<Game: ArchivedScenarioGame>
 VisualCoreExperience | enum | public enum CatalogError: Error, Equatable, Sendable
 VisualCoreExperience | enum | public enum CatalogSearch
 VisualCoreExperience | enum | public enum ConformanceCheck: String, Sendable, Codable, CaseIterable
@@ -775,6 +776,7 @@ VisualCoreExperience | func | public static func < (lhs: ExperienceCode, rhs: Ex
 VisualCoreExperience | func | public static func < (lhs: ExperienceID, rhs: ExperienceID) -> Bool
 VisualCoreExperience | func | public static func < (lhs: RegressionFailure, rhs: RegressionFailure) -> Bool
 VisualCoreExperience | func | public static func acceptanceName(_ row: Int) -> String
+VisualCoreExperience | func | public static func acceptanceScenario(row: Int, id: ExperienceID, initial: String) -> ScenarioSpec?
 VisualCoreExperience | func | public static func actionText<A: Encodable>(_ action: A) -> String
 VisualCoreExperience | func | public static func analogLevel(_ number: Int) -> Int
 VisualCoreExperience | func | public static func archivedLevel(_ row: Int) -> Int
@@ -794,6 +796,7 @@ VisualCoreExperience | func | public static func failures(_ spec: ScenarioSpec, 
 VisualCoreExperience | func | public static func faultArchivedLevel(_ number: Int) -> Int
 VisualCoreExperience | func | public static func faultKind(_ number: Int) -> String
 VisualCoreExperience | func | public static func faultName(_ number: Int) -> String
+VisualCoreExperience | func | public static func faultScenario(number: Int, id: ExperienceID, initial: String) -> ScenarioSpec?
 VisualCoreExperience | func | public static func faultTicks(_ number: Int) -> Int
 VisualCoreExperience | func | public static func fold(_ text: String) -> String
 VisualCoreExperience | func | public static func frames(levels: [String], tiers: Int, heroLevel: String, tick: Int, size: Int) -> [GoldenFrame]
@@ -815,6 +818,7 @@ VisualCoreExperience | func | public static func keptList<A: TraceableAction>(_ 
 VisualCoreExperience | func | public static func key(level: String, tier: Int) -> String
 VisualCoreExperience | func | public static func limit(requested: Int?, budgetTotal: Int) -> Int
 VisualCoreExperience | func | public static func luma(r: UInt8, g: UInt8, b: UInt8) -> Double
+VisualCoreExperience | func | public static func manifest(for id: ExperienceID) -> ScenarioManifest?
 VisualCoreExperience | func | public static func missing(gesture: Set<String>, native: Set<String>) -> [String]
 VisualCoreExperience | func | public static func normalized(x: Double, y: Double, width: Double, height: Double) -> (x: Double, y: Double)?
 VisualCoreExperience | func | public static func object<G: PuzzleCodePrefix>(_ data: Data, maxBytes: Int, keys: Set<String>, codes: G.Type)
@@ -832,11 +836,13 @@ VisualCoreExperience | func | public static func removeValues(of id: ExperienceI
 VisualCoreExperience | func | public static func restore(payload: Data, seed: UInt64) throws -> Self
 VisualCoreExperience | func | public static func run<Core: ExperienceCore>(_ core: Core.Type, id: ExperienceID,
 VisualCoreExperience | func | public static func runScenario(_ scenario: ExperienceScenario, id: ExperienceID) async -> ExperienceScenarioResult
+VisualCoreExperience | func | public static func scenarios() -> [ScenarioSpec]
 VisualCoreExperience | func | public static func screenKept<A: TraceableAction, G: PuzzleCodePrefix>(
 VisualCoreExperience | func | public static func settings<G: PuzzleCodePrefix>(_ value: Any?, codes: G.Type)
 VisualCoreExperience | func | public static func shouldClose(liveBytes: Int, limit: Int) -> Bool
 VisualCoreExperience | func | public static func shown(manifest: CatalogManifest, registered: Set<ExperienceID>) -> [ExperienceDescriptor]
 VisualCoreExperience | func | public static func silhouette(_ rgba: [UInt8], width: Int, height: Int,
+VisualCoreExperience | func | public static func standardScenarios(id: ExperienceID, initial: String) -> [ScenarioSpec]?
 VisualCoreExperience | func | public static func state(from current: [VerifiedTransaction], previous: EntitlementState) -> EntitlementState
 VisualCoreExperience | func | public static func state(manifest: Result<CatalogManifest, CatalogError>, categories: CategoryList?,
 VisualCoreExperience | func | public static func tag(forFamily family: String) -> String
@@ -1181,6 +1187,7 @@ VisualCoreExperience | let | public static let unreadableFileCode
 VisualCoreExperience | let | public static let unspecifiedCode
 VisualCoreExperience | let | public static let version
 VisualCoreExperience | let | public static let wobbleSeconds: Double
+VisualCoreExperience | protocol | public protocol ArchivedScenarioGame
 VisualCoreExperience | protocol | public protocol ClockSource: Sendable
 VisualCoreExperience | protocol | public protocol ExperienceCore: Sendable
 VisualCoreExperience | protocol | public protocol PuzzleCodePrefix

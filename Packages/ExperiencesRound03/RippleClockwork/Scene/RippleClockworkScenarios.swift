@@ -2,10 +2,16 @@
 // R3, R3a; data-model.md §Scenario manifest; contracts/api.md). The scenario manifest the verification runner plays for
 // Ripple Clockwork, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Harmonic Helix's
 // (`HarmonicHelixScenarios.swift`, R03-G01-10) and built on the shared `ArchivedScenarioPlan` and `ScenarioScript`
-// (VisualCoreExperience, R03-G02-10). Every scenario is prepared with seed 0, which opens rc-001 fresh (every seed
-// does, R03-G02-08). A witness move of a control below the level's dial count is `dial.turn [control, delta]`, any
-// other `selector.shift [control − dials, delta]` (the mapping of `RippleClockworkReplay.action(for:in:tick:)`); its
-// tick is the engine's step index, which never decreases, so no move is stale. 141 scenarios, in this order:
+// (VisualCoreExperience, R03-G02-10). Since R03-G03-10 (T-R03G0310-004) the assembly of the manifest (the nine
+// standard scenarios, `full-playthrough`, `hero`, the switch over the twelve acceptance conditions and the switch over
+// the fault kinds) lives in the shared `ArchivedScenarioBuilder` (VisualCoreExperience): `RippleClockworkScenarios`
+// conforms to `ArchivedScenarioGame` and supplies Ripple's analogs below (its opening, nudge, accessibility prelude,
+// injection lists and moves); every name, entry, digest, title and order is unchanged (the committed
+// scenario-manifest.json still matches byte for byte). Every scenario is prepared with seed 0, which opens rc-001
+// fresh (every seed does, R03-G02-08). A witness move of a control below the level's dial count is
+// `dial.turn [control, delta]`, any other `selector.shift [control − dials, delta]` (the mapping of
+// `RippleClockworkReplay.action(for:in:tick:)`); its tick is the engine's step index, which never decreases, so no
+// move is stale. 141 scenarios, in this order:
 //   - the nine standard ones: launch-first-frame (initial digest), input-response (the first two witness moves of
 //     rc-001 and an undo, 10 steps apart), completion (rc-001's witness and `play.commit`, `level-solved`), rejection
 //     (only refused actions: values outside the declared ranges, fractional values `r03-g02.not-whole`, wrong value
@@ -99,10 +105,11 @@ public enum RippleClockworkFrameProbes {
 typealias RippleScript = ScenarioScript<RippleClockworkExperienceCore>
 
 /// The scenario manifest of Ripple Clockwork (see the file header): 141 scenarios, every expectation derived by play.
+/// An `ArchivedScenarioGame`: `ArchivedScenarioBuilder` assembles the manifest from Ripple's analogs (R03-G03-10).
 ///
 /// Cost: one build plays a few thousand actions on value copies of the core (milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum RippleClockworkScenarios {
+public enum RippleClockworkScenarios: ArchivedScenarioGame {
     /// The seed of every scenario: 0, which opens rc-001 fresh.
     public static let manifestSeed: UInt64 = 0
     /// The round of the game in the manifest: 3.
@@ -146,182 +153,124 @@ public enum RippleClockworkScenarios {
     // MARK: Manifest
 
     /// The scenarios of the default manifest (experience ``experienceID``), in manifest order; empty when the
-    /// manifest cannot be built (see ``manifest(for:)``).
+    /// manifest cannot be built (see ``manifest(for:)``). Forwards to `ArchivedScenarioBuilder.scenarios()`.
     ///
     /// Cost: as ``manifest(for:)``. Deterministic.
     public static func scenarios() -> [ScenarioSpec] {
-        guard let id = ExperienceID(rawValue: experienceID) else { return [] }
-        return manifest(for: id)?.scenarios ?? []
+        ArchivedScenarioBuilder<RippleClockworkScenarios>.scenarios()
     }
 
     /// The scenario manifest of the experience `id`: kind `game`, round 3, the 141 scenarios of the file header with
     /// every expectation derived by play. Nil for another experience's id, when the plan is nil, when the bundled
     /// catalog does not load, when a digest cannot be written or when an analog's own invariant does not hold (a
-    /// refused witness move, an unsolved win, an accepted injection, …).
+    /// refused witness move, an unsolved win, an accepted injection, …). Forwards to
+    /// `ArchivedScenarioBuilder.manifest(for:)` (R03-G03-10).
     ///
     /// Cost: a few thousand actions and digests. Deterministic.
     public static func manifest(for id: ExperienceID) -> ScenarioManifest? {
-        guard id.rawValue == experienceID, plan != nil else { return nil }
-        guard let fresh = RippleScript.rippleOpening(id: id), let initial = fresh.digest() else { return nil }
-        var specs: [ScenarioSpec] = []
-        guard let standard = standardScenarios(id: id, initial: initial) else { return nil }
-        specs += standard
-        for row in 1...ArchivedScenarioPlan.acceptanceRows {
-            guard let spec = acceptanceScenario(row: row, id: id, initial: initial) else { return nil }
-            specs.append(spec)
-        }
-        for number in 1...ArchivedScenarioPlan.faultCases {
-            guard let spec = faultScenario(number: number, id: id, initial: initial) else { return nil }
-            specs.append(spec)
-        }
-        return ScenarioManifest(experience: id, kind: .game, round: manifestRound, scenarios: specs)
+        ArchivedScenarioBuilder<RippleClockworkScenarios>.manifest(for: id)
     }
 
-    // MARK: Standard, playthrough and hero
+    // MARK: Archived scenario game (R03-G03-10 T-R03G0310-004)
 
-    /// The nine standard scenarios, `full-playthrough` and `hero` (see the file header); nil when one is broken.
-    static func standardScenarios(id: ExperienceID, initial: String) -> [ScenarioSpec]? {
-        guard var input = RippleScript.rippleOpening(id: id), var completion = RippleScript.rippleOpening(id: id),
-              var rejection = RippleScript.rippleOpening(id: id), var playthrough = RippleScript.rippleOpening(id: id),
-              var hero = RippleScript.rippleOpening(id: id) else { return nil }
-        let heroProbes: [String: String] = RippleClockworkFrameProbes.probes
-        let seed: UInt64 = manifestSeed
-        let solved: String = RippleClockworkExperienceCore.solvedCode
-        input.playInput()
-        completion.win(1)
-        rejection.playRejections()
-        for (index, number) in playthroughLevels.enumerated() {
-            if index > 0 { playthrough.open(number) }
-            playthrough.win(number)
-        }
-        hero.win(1)
-        guard !input.broken, !rejection.broken, let inputFinal = input.digest(),
-              let rejectionFinal = rejection.digest(), rejectionFinal == initial,
-              let completionSpec = completion.spec("completion", seed: seed, initial: initial),
-              completionSpec.expect.outcome == solved,
-              let playthroughSpec = playthrough.spec("full-playthrough", seed: seed, initial: initial),
-              playthroughSpec.expect.outcome == solved,
-              let heroSpec = hero.spec("hero", seed: seed, initial: initial, probes: heroProbes),
-              heroSpec.expect.outcome == solved else { return nil }
-        return [
-            ScenarioSpec(name: "launch-first-frame", seed: seed, entries: [],
-                         expect: ScenarioExpectations(initialDigest: initial)),
-            ScenarioSpec(name: "input-response", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: inputFinal)),
-            completionSpec,
-            ScenarioSpec(name: "rejection", seed: seed, entries: rejection.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: initial)),
-            ScenarioSpec(name: "save-restore", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: inputFinal)),
-            ScenarioSpec(name: "reset", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, resetDigest: true)),
-            ScenarioSpec(name: "suspend-resume", seed: seed, entries: []),
-            ScenarioSpec(name: "teardown-reentry", seed: seed, entries: [], cycles: reentryCycles),
-            ScenarioSpec(name: "cancel-prepare", seed: seed, entries: []),
-            playthroughSpec,
-            heroSpec,
-        ]
+    /// The core the scripts play: `RippleClockworkExperienceCore`.
+    public typealias Core = RippleClockworkExperienceCore
+
+    /// The outcome code every win must reach: `RippleClockworkExperienceCore.solvedCode` ("level-solved").
+    public static let solvedCode: String = RippleClockworkExperienceCore.solvedCode
+
+    /// The probes `hero` and the Graphics rows expect: ``RippleClockworkFrameProbes/probes``. Cost: O(1).
+    public static var frameProbes: [String: String] { RippleClockworkFrameProbes.probes }
+
+    /// A script on the opening (rc-001 fresh, as `prepare(seed:)` gives for every seed); nil when the bundled catalog
+    /// does not load or has no rc-001. Cost: one catalog read (cached per process).
+    public static func opening(id: ExperienceID) -> ScenarioScript<Core>? {
+        RippleScript.rippleOpening(id: id)
     }
 
-    // MARK: Acceptance rows
+    /// The accepted move of the analogs: `dial.turn [0, 1]` (dial d = 0, one step forward).
+    public static func nudge(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
+        ("dial.turn", [0, 1])
+    }
 
-    /// The scenario of acceptance row `row` (see the file header); nil when it cannot be scripted.
-    static func acceptanceScenario(row: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = RippleScript.rippleOpening(id: id) else { return nil }
-        let number: Int = ArchivedScenarioPlan.analogLevel(row)
+    /// The divergent inverse of ``nudge(_:)`` in Undo/redo: `dial.turn [0, −1]`.
+    public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
+        ("dial.turn", [0, -1])
+    }
+
+    /// The entries before the Accessibility win: `settings.clues [1]` and `hint.next` (settings and the ladder level
+    /// are not digested; one hint does not make the play aided).
+    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("settings.clues", [1]), ("hint.next", [])]
+    }
+
+    /// The invalid-zero-tick injections, refused: `dial.turn [0, 0]` and `selector.shift [0, 0]`.
+    public static func zeroTickInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.turn", [0, 0]), ("selector.shift", [0, 0])]
+    }
+
+    /// The NaN-payload injection, refused: `dial.turn [0, 0.5]` (JSON carries no NaN; the core refuses the
+    /// fraction `r03-g02.not-whole`).
+    public static func nanInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.turn", [0, 0.5])]
+    }
+
+    /// The negative-parameter injection, refused: `dial.set [0, −1]`.
+    public static func negativeInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.set", [0, -1])]
+    }
+
+    /// The excess-object-count injections, refused: `dial.set [3, 0]` (past the declared dial range) and
+    /// `selector.shift [2, 1]` (past the declared selector range).
+    public static func excessInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.set", [3, 0]), ("selector.shift", [2, 1])]
+    }
+
+    /// Opens catalog level `number` (`level.open`), which must be accepted.
+    public static func open(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.open(number)
+    }
+
+    /// Wins the open level `number` by its certified witness and `play.commit` (the first move after `firstSteps`
+    /// steps, the others `gap` steps apart).
+    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
+        script.win(number, firstSteps: firstSteps, gap: gap)
+    }
+
+    /// Wins levels 1 … `number` − 1 from the opening, then opens level `number`.
+    public static func reach(_ script: inout ScenarioScript<Core>, _ number: Int) {
         script.reach(number)
-        guard let opened = script.digest() else { return nil }
-        script.recordsDigests = true
-        var probes: [String: String]? = nil
-        switch ArchivedScenarioPlan.condition(row) {
-        case "Load/reset":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            script.send("play.restart", expect: .accepted)
-            script.require(script.digest() == opened)
-        case "Win":
-            script.win(number)
-        case "Failure":
-            script.fail()
-        case "Undo/redo":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            let turned: String? = script.digest()
-            script.send("play.undo", expect: .accepted)
-            script.require(script.digest() == opened)
-            script.send("play.redo", expect: .accepted)
-            script.require(script.digest() == turned)
-            script.send("dial.turn", [0, -1], expect: .accepted)
-            script.send("play.redo", expect: .refused)
-        case "Replay":
-            script.win(number)
-            script.watch(number)
-        case "Gesture":
-            script.win(number, gap: 0)
-        case "Accessibility":
-            script.send("settings.clues", [1], expect: .accepted)
-            script.send("hint.next", expect: .accepted)
-            script.win(number)
-        case "Graphics":
-            script.win(number)
-            probes = RippleClockworkFrameProbes.probes
-        case "Performance":
-            script.sweep()
-            script.idleUnchanged(idleSteps)
-        case "Privacy":
-            for value in [0.0, 1.0] { script.send("settings.tutorial", [value], expect: .accepted) }
-            for value in [0.0, 1.0, 2.0] { script.send("settings.clues", [value], expect: .accepted) }
-            script.require(script.digest() == opened)
-        case "Backgrounding":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            script.idleUnchanged(idleSteps)
-        default:   // iOS compatibility
-            script.setToTarget(number)
-        }
-        return script.spec(ArchivedScenarioPlan.acceptanceName(row), seed: manifestSeed, initial: initial,
-                           probes: probes)
     }
 
-    // MARK: Fault cases
+    /// The input entries of rc-001 (input-response, save-restore and reset).
+    public static func playInput(_ script: inout ScenarioScript<Core>) {
+        script.playInput()
+    }
 
-    /// The scenario of fault case `number` (see the file header); nil when it cannot be scripted.
-    static func faultScenario(number: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = RippleScript.rippleOpening(id: id) else { return nil }
-        let level: Int = ArchivedScenarioPlan.analogLevel(number)
-        let ticks: Int = ArchivedScenarioPlan.faultTicks(number)
-        script.reach(level)
-        script.recordsDigests = true
-        switch ArchivedScenarioPlan.faultKind(number) {
-        case "invalid zero tick":
-            script.refusedInjection("dial.turn", [0, 0], steps: ticks)
-            script.refusedInjection("selector.shift", [0, 0], steps: 1)
-        case "NaN input payload":
-            script.refusedInjection("dial.turn", [0, 0.5], steps: ticks)
-        case "negative parameter":
-            script.refusedInjection("dial.set", [0, -1], steps: ticks)
-        case "excess object count":
-            script.refusedInjection("dial.set", [3, 0], steps: ticks)
-            script.refusedInjection("selector.shift", [2, 1], steps: 1)
-        case "end-of-level save":
-            script.win(level, firstSteps: ticks)
-        case "level catalog mismatch":
-            script.refusedInjection("level.open", [101], steps: ticks)
-            script.refusedInjection("level.open", [Double(level + 1)], steps: 1)
-        case "unavailable optional feature":
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            let turned: String? = script.digest()
-            script.send("settings.tutorial", [0], expect: .accepted)
-            script.require(script.digest() == turned)
-        case "multiple undo stacks":
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            script.send("play.undo", expect: .accepted)
-            script.refusedInjection("play.undo", [], steps: 1)
-        case "long procedural scene":
-            script.sweep(firstSteps: ticks)
-            script.idleUnchanged(idleSteps)
-        default:   // turn, idle ticks: the GL-side and lifecycle kinds, a drag's single turn, a two-finger release
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            script.idleUnchanged(idleSteps)
-        }
-        return script.spec(ArchivedScenarioPlan.faultName(number), seed: manifestSeed, initial: initial)
+    /// The rejection entries on the opening, every one refused.
+    public static func playRejections(_ script: inout ScenarioScript<Core>) {
+        script.playRejections()
+    }
+
+    /// Spends the open level's budget off its witness with ±1 turns of dial 0 and commits, which must fail the level.
+    public static func fail(_ script: inout ScenarioScript<Core>) {
+        script.fail()
+    }
+
+    /// Watches the kept solution of level `number` to its end and stops.
+    public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.watch(number)
+    }
+
+    /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
+    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
+        script.sweep(firstSteps: firstSteps)
+    }
+
+    /// Sets the open level `number`'s dials to their certified targets, plays the witness's selector shifts and
+    /// commits, which must solve it.
+    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.setToTarget(number)
     }
 }
 

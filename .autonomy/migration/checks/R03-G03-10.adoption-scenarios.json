@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelixScenario|RippleClockworkScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelixScenario|RippleClockworkScenario'",
+  "elapsed_seconds": 23.07,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:00:23+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.adoption-scenarios.log",
+  "log_sha256": "29a7aac674eb0fdbf418681161cfa3c4f97cdb9500ebaa778ade5debf050f5b5",
+  "name": "adoption-scenarios",
+  "started": "2026-12-04T11:00:00+00:00",
+  "timed_out": false
+}

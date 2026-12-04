@@ -1,8 +1,12 @@
 // HarmonicHelixScenarios — feature R03-G01-10 T-R03G0110-003 (agent A) (FR-R03G0110-005; SC-R03G0110-002; research
 // R3, R3a; data-model.md §Scenario manifest; contracts/api.md). Adopted in R03-G02-10 T-R03G0210-005: the archived
 // plan (conditions, fault kinds, names, titles) is the shared `ArchivedScenarioPlan` (``HarmonicHelixScenarios/plan``)
-// and the script is the shared `ScenarioScript` with Helix's play in an extension; every name, entry, digest, title
-// and order is unchanged (the committed scenario-manifest.json still matches byte for byte).
+// and the script is the shared `ScenarioScript` with Helix's play in an extension. Adopted in R03-G03-10
+// T-R03G0310-003: the assembly of the manifest (the nine standard scenarios, `full-playthrough`, `hero`, the switch
+// over the twelve acceptance conditions and the switch over the fault kinds) now lives in the shared
+// `ArchivedScenarioBuilder` (VisualCoreExperience); `HarmonicHelixScenarios` conforms to `ArchivedScenarioGame` and
+// supplies Helix's analogs (its opening, nudge, accessibility prelude, injection lists and moves). Every name, entry,
+// digest, title and order is unchanged (the committed scenario-manifest.json still matches byte for byte).
 // The scenario manifest the verification runner plays for
 // Harmonic Helix, a round-three game, all short (owner rule of 2026-11-13), on the pattern of Starlight Surveyors'
 // (`StarlightSurveyorsScenarios.swift`, feature 543). Every scenario is prepared with seed 0, which opens hh-001 fresh
@@ -96,10 +100,11 @@ public enum HarmonicHelixFrameProbes {
 
 #if DEBUG || VISUALCORE_AUTOMATION
 /// The scenario manifest of Harmonic Helix (see the file header): 141 scenarios, every expectation derived by play.
+/// An `ArchivedScenarioGame`: `ArchivedScenarioBuilder` assembles the manifest from Helix's analogs (R03-G03-10).
 ///
 /// Cost: one build plays about 1,500 actions on value copies of the core (a few milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum HarmonicHelixScenarios {
+public enum HarmonicHelixScenarios: ArchivedScenarioGame {
     /// The seed of every scenario: 0, which opens hh-001 fresh.
     public static let manifestSeed: UInt64 = 0
     /// The round of the game in the manifest: 3.
@@ -197,183 +202,120 @@ public enum HarmonicHelixScenarios {
     // MARK: Manifest
 
     /// The scenarios of the default manifest (experience ``experienceID``), in manifest order; empty when the
-    /// manifest cannot be built (see ``manifest(for:)``).
+    /// manifest cannot be built (see ``manifest(for:)``). Forwards to `ArchivedScenarioBuilder.scenarios()`.
     public static func scenarios() -> [ScenarioSpec] {
-        guard let id = ExperienceID(rawValue: experienceID) else { return [] }
-        return manifest(for: id)?.scenarios ?? []
+        ArchivedScenarioBuilder<HarmonicHelixScenarios>.scenarios()
     }
 
     /// The scenario manifest of the experience `id`: kind `game`, round 3, the 141 scenarios of the file header with
     /// every expectation derived by play. Nil for another experience's id, when ``plan`` did not build, when the
     /// bundled catalog does not load, when a digest cannot be written or when an analog's own invariant does not hold
-    /// (a refused witness turn, an unsolved win, an accepted injection, …).
+    /// (a refused witness turn, an unsolved win, an accepted injection, …). Forwards to
+    /// `ArchivedScenarioBuilder.manifest(for:)` (R03-G03-10).
     ///
     /// Cost: about 1,500 actions and 1,000 digests. Deterministic.
     public static func manifest(for id: ExperienceID) -> ScenarioManifest? {
-        guard id.rawValue == experienceID, plan != nil else { return nil }
-        guard let fresh = HarmonicHelixScript.opening(id: id), let initial = fresh.digest() else { return nil }
-        var specs: [ScenarioSpec] = []
-        guard let standard = standardScenarios(id: id, initial: initial) else { return nil }
-        specs += standard
-        for row in 1...acceptanceRows {
-            guard let spec = acceptanceScenario(row: row, id: id, initial: initial) else { return nil }
-            specs.append(spec)
-        }
-        for number in 1...faultCases {
-            guard let spec = faultScenario(number: number, id: id, initial: initial) else { return nil }
-            specs.append(spec)
-        }
-        return ScenarioManifest(experience: id, kind: .game, round: manifestRound, scenarios: specs)
+        ArchivedScenarioBuilder<HarmonicHelixScenarios>.manifest(for: id)
     }
 
-    /// A finished script as a scenario named `name` with seed ``manifestSeed``, or nil when it is broken or its digest
-    /// cannot be written (`ScenarioScript.spec`: the initial digest, its final digest and its outcome, and `probes`).
-    static func spec(_ name: String, _ script: HarmonicHelixScript, initial: String,
-                     probes: [String: String]? = nil) -> ScenarioSpec? {
-        script.spec(name, seed: manifestSeed, initial: initial, probes: probes)
+    // MARK: Archived scenario game (R03-G03-10 T-R03G0310-003)
+
+    /// The core the scripts play: `HarmonicHelixExperienceCore`.
+    public typealias Core = HarmonicHelixExperienceCore
+
+    /// The outcome code every win must reach: `HarmonicHelixExperienceCore.solvedCode` ("level-solved").
+    public static let solvedCode: String = HarmonicHelixExperienceCore.solvedCode
+
+    /// The probes `hero` and the Graphics rows expect: ``HarmonicHelixFrameProbes/expectations``. Cost: O(1).
+    public static var frameProbes: [String: String] { HarmonicHelixFrameProbes.expectations }
+
+    /// A script on the opening (hh-001 fresh); nil when the bundled catalog does not load. Cost: one catalog read
+    /// (cached per process).
+    public static func opening(id: ExperienceID) -> ScenarioScript<Core>? {
+        HarmonicHelixScript.opening(id: id)
     }
 
-    // MARK: Standard, playthrough and hero
-
-    /// The nine standard scenarios, `full-playthrough` and `hero` (see the file header); nil when one is broken.
-    static func standardScenarios(id: ExperienceID, initial: String) -> [ScenarioSpec]? {
-        guard var input = HarmonicHelixScript.opening(id: id), var completion = HarmonicHelixScript.opening(id: id),
-              var rejection = HarmonicHelixScript.opening(id: id),
-              var playthrough = HarmonicHelixScript.opening(id: id),
-              var hero = HarmonicHelixScript.opening(id: id) else { return nil }
-        input.playInput()
-        completion.win(1)
-        rejection.playRejections()
-        for (index, number) in playthroughLevels.enumerated() {
-            if index > 0 { playthrough.open(number) }
-            playthrough.win(number)
-        }
-        hero.win(1)
-        guard !input.broken, !rejection.broken, let inputFinal = input.digest(),
-              let rejectionFinal = rejection.digest(), rejectionFinal == initial,
-              let completionSpec = spec("completion", completion, initial: initial),
-              completionSpec.expect.outcome == HarmonicHelixExperienceCore.solvedCode,
-              let playthroughSpec = spec("full-playthrough", playthrough, initial: initial),
-              playthroughSpec.expect.outcome == HarmonicHelixExperienceCore.solvedCode,
-              let heroSpec = spec("hero", hero, initial: initial, probes: HarmonicHelixFrameProbes.expectations),
-              heroSpec.expect.outcome == HarmonicHelixExperienceCore.solvedCode else { return nil }
-        let seed: UInt64 = manifestSeed
-        return [
-            ScenarioSpec(name: "launch-first-frame", seed: seed, entries: [],
-                         expect: ScenarioExpectations(initialDigest: initial)),
-            ScenarioSpec(name: "input-response", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: inputFinal)),
-            completionSpec,
-            ScenarioSpec(name: "rejection", seed: seed, entries: rejection.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: initial)),
-            ScenarioSpec(name: "save-restore", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, finalDigest: inputFinal)),
-            ScenarioSpec(name: "reset", seed: seed, entries: input.entries,
-                         expect: ScenarioExpectations(initialDigest: initial, resetDigest: true)),
-            ScenarioSpec(name: "suspend-resume", seed: seed, entries: []),
-            ScenarioSpec(name: "teardown-reentry", seed: seed, entries: [], cycles: reentryCycles),
-            ScenarioSpec(name: "cancel-prepare", seed: seed, entries: []),
-            playthroughSpec,
-            heroSpec,
-        ]
+    /// The accepted move of the analogs: `dial.turn [0, 1]` (dial d = 0, one step forward).
+    public static func nudge(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
+        ("dial.turn", [0, 1])
     }
 
-    // MARK: Acceptance rows
+    /// The divergent inverse of ``nudge(_:)`` in Undo/redo: `dial.turn [0, −1]`.
+    public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
+        ("dial.turn", [0, -1])
+    }
 
-    /// The scenario of acceptance row `row` (see the file header); nil when it cannot be scripted.
-    static func acceptanceScenario(row: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = HarmonicHelixScript.opening(id: id) else { return nil }
-        let number: Int = analogLevel(row)
+    /// The entries before the Accessibility win: `settings.clues [1]` (settings are not digested).
+    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("settings.clues", [1])]
+    }
+
+    /// The invalid-zero-tick injection, refused: `dial.turn [0, 0]`.
+    public static func zeroTickInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.turn", [0, 0])]
+    }
+
+    /// The NaN-payload injection, refused: `dial.turn [0, 0.5]` (JSON carries no NaN; the core refuses the
+    /// fraction `r03-g01.not-whole`).
+    public static func nanInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.turn", [0, 0.5])]
+    }
+
+    /// The negative-parameter injection, refused: `dial.set [0, −1]`.
+    public static func negativeInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.set", [0, -1])]
+    }
+
+    /// The excess-object-count injections, refused: `dial.set [6, 0]` (past the declared dial range) and
+    /// `dial.set [dials, 0]` (the open level's dial count, one past its last dial). Cost: O(1).
+    public static func excessInjections(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
+        [("dial.set", [6, 0]), ("dial.set", [Double(script.core.play.level.dials.count), 0])]
+    }
+
+    /// Opens catalog level `number` (`level.open`), which must be accepted.
+    public static func open(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.open(number)
+    }
+
+    /// Wins the open level `number` by its certified witness and `play.commit` (the first turn after `firstSteps`
+    /// steps, the others `gap` steps apart).
+    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
+        script.win(number, firstSteps: firstSteps, gap: gap)
+    }
+
+    /// Wins levels 1 … `number` − 1 from the opening, then opens level `number`.
+    public static func reach(_ script: inout ScenarioScript<Core>, _ number: Int) {
         script.reach(number)
-        guard let opened = script.digest() else { return nil }
-        script.recordsDigests = true
-        var probes: [String: String]? = nil
-        switch acceptanceCondition(row) {
-        case "Load/reset":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            script.send("play.restart", expect: .accepted)
-            script.require(script.digest() == opened)
-        case "Win":
-            script.win(number)
-        case "Failure":
-            script.fail()
-        case "Undo/redo":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            let turned: String? = script.digest()
-            script.send("play.undo", expect: .accepted)
-            script.require(script.digest() == opened)
-            script.send("play.redo", expect: .accepted)
-            script.require(script.digest() == turned)
-            script.send("dial.turn", [0, -1], expect: .accepted)
-            script.send("play.redo", expect: .refused)
-        case "Replay":
-            script.win(number)
-            script.watch(number)
-        case "Gesture":
-            script.win(number, gap: 0)
-        case "Accessibility":
-            script.send("settings.clues", [1], expect: .accepted)
-            script.win(number)
-        case "Graphics":
-            script.win(number)
-            probes = HarmonicHelixFrameProbes.expectations
-        case "Performance":
-            script.sweep()
-            script.idleUnchanged(idleSteps)
-        case "Privacy":
-            for value in [0.0, 1.0] { script.send("settings.tutorial", [value], expect: .accepted) }
-            for value in [0.0, 1.0, 2.0] { script.send("settings.clues", [value], expect: .accepted) }
-            script.require(script.digest() == opened)
-        case "Backgrounding":
-            script.send("dial.turn", [0, 1], expect: .accepted)
-            script.idleUnchanged(idleSteps)
-        default:   // iOS compatibility
-            script.setToTarget(number)
-        }
-        return spec(acceptanceName(row), script, initial: initial, probes: probes)
     }
 
-    // MARK: Fault cases
+    /// The input entries of hh-001 (input-response, save-restore and reset).
+    public static func playInput(_ script: inout ScenarioScript<Core>) {
+        script.playInput()
+    }
 
-    /// The scenario of fault case `number` (see the file header); nil when it cannot be scripted.
-    static func faultScenario(number: Int, id: ExperienceID, initial: String) -> ScenarioSpec? {
-        guard var script = HarmonicHelixScript.opening(id: id) else { return nil }
-        let level: Int = analogLevel(number)
-        let ticks: Int = faultTicks(number)
-        script.reach(level)
-        script.recordsDigests = true
-        switch faultKind(number) {
-        case "invalid zero tick":
-            script.refusedInjection("dial.turn", [0, 0], steps: ticks)
-        case "NaN input payload":
-            script.refusedInjection("dial.turn", [0, 0.5], steps: ticks)
-        case "negative parameter":
-            script.refusedInjection("dial.set", [0, -1], steps: ticks)
-        case "excess object count":
-            script.refusedInjection("dial.set", [6, 0], steps: ticks)
-            script.refusedInjection("dial.set", [Double(script.core.play.level.dials.count), 0], steps: 1)
-        case "end-of-level save":
-            script.win(level, firstSteps: ticks)
-        case "level catalog mismatch":
-            script.refusedInjection("level.open", [101], steps: ticks)
-            script.refusedInjection("level.open", [Double(level + 1)], steps: 1)
-        case "unavailable optional feature":
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            let turned: String? = script.digest()
-            script.send("settings.tutorial", [0], expect: .accepted)
-            script.require(script.digest() == turned)
-        case "multiple undo stacks":
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            script.send("play.undo", expect: .accepted)
-            script.refusedInjection("play.undo", [], steps: 1)
-        case "long procedural scene":
-            script.sweep(firstSteps: ticks)
-            script.idleUnchanged(idleSteps)
-        default:   // turn, idle ticks: the GL-side and lifecycle kinds, a drag's single turn, a two-finger release
-            script.send("dial.turn", [0, 1], steps: ticks, expect: .accepted)
-            script.idleUnchanged(idleSteps)
-        }
-        return spec(faultName(number), script, initial: initial)
+    /// The rejection entries on the opening, every one refused.
+    public static func playRejections(_ script: inout ScenarioScript<Core>) {
+        script.playRejections()
+    }
+
+    /// Spends the open level's budget off its witness and commits, which must fail the level.
+    public static func fail(_ script: inout ScenarioScript<Core>) {
+        script.fail()
+    }
+
+    /// Watches the kept solution of level `number` to its end and stops.
+    public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.watch(number)
+    }
+
+    /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
+    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
+        script.sweep(firstSteps: firstSteps)
+    }
+
+    /// Sets every dial of the open level `number` to its certified target and commits, which must solve it.
+    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
+        script.setToTarget(number)
     }
 }
 
