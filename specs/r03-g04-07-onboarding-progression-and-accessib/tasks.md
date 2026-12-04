@@ -290,7 +290,7 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0407-032 Bring `contracts/guide.md` and `data-model.md` up to the built API: `SphereFraming`
+- [X] T-R03G0407-032 Bring `contracts/guide.md` and `data-model.md` up to the built API: `SphereFraming`
   `maximumAuthoredDistance` (550,000), `minimumAspect` (0.25) and `adaptedAspect(_:)`, and the public
   `HarmonicArchipelagoInteraction.reframe(viewport:)` with the input view's layout framing, per plan I7 and FR-012
-  (partial). Expected: `--name docs-converge` (`validate_docs.py`) exit 0.
+  (partial). Expected: `--name docs-converge` (`validate_docs.py`) exit 0. — Verified 2026-12-04: contract and data model list maximumAuthoredDistance, minimumAspect, adaptedAspect(_:) and the public reframe(viewport:) with the layout framing; docs-converge-2 exit 0.

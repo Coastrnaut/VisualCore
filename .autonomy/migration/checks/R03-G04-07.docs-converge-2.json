@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_docs.py"
+  ],
+  "command": "python3 scripts/validate_docs.py",
+  "elapsed_seconds": 0.316,
+  "exit_code": 0,
+  "finished": "2026-12-04T20:06:19+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.docs-converge-2.log",
+  "log_sha256": "ca637642a6a6c995919393727f16cbdee3b24606f5b5578a956f6a29aa69f2f2",
+  "name": "docs-converge-2",
+  "started": "2026-12-04T20:06:18+00:00",
+  "timed_out": false
+}

@@ -10,11 +10,18 @@
 ## Shared (new)
 
 - `SphereFraming.authoredDistance(radius:aspect:)`: 2.2 r for a ≥ 1, or a not finite or ≤ 0; otherwise a is clamped
-  to ≥ 0.25 and the distance is 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)).
+  to ≥ 0.25 (`minimumAspect`) and the distance is 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)), capped at 550,000
+  (`maximumAuthoredDistance`) so the orbit range stays inside `OrbitCamera.distanceRange`, and never below 2.2 r.
+- `SphereFraming.adaptedAspect(_:)`: nil for an aspect that is not finite, ≤ 0 or ≥ 1; otherwise max(aspect, 0.25).
 - `SphereFraming.authoredCamera(centre:radius:aspect:)`: equals `authoredCamera(centre:radius:)` for a ≥ 1;
   otherwise distance d, near 0.5 r and far d + 1.8 r.
 - `SphereFraming.orbitLimits(centre:radius:aspect:)`: equals `orbitLimits(centre:radius:)` for a ≥ 1; otherwise
   distance 1.2 r … max(4 r, d · 4 ÷ 2.2) and authored distance d.
+- `HarmonicArchipelagoInteraction.reframe(viewport:)` (public, plan I7): when the adapted aspect of the viewport
+  differs from the framed one, the limits become those of the new aspect; an orbit at its authored view moves to the
+  new first view, a moved orbit keeps yaw, pitch and distance (clamped). `HarmonicArchipelagoInputView` builds its
+  interaction at its bounds' aspect and calls it from `layoutSubviews` while no touch is down; `handle` calls it on a
+  touch-down with no other touch.
 - `SurfaceClueUniforms`: the names `u_clueOn`, `u_clueShape`, `u_cluePattern`, `u_clueCell` and `write`; a nil shape
   or a cell that is not finite and positive writes 0, 0, 0, 0.
 

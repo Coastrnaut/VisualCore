@@ -11,6 +11,9 @@ extension SphereFraming {
     public static func authoredDistance(radius: Double, aspect: Double) -> Double
     public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera
     public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double) -> OrbitLimits
+    public static let maximumAuthoredDistance: Double   // 550,000
+    public static let minimumAspect: Double             // 0.25
+    public static func adaptedAspect(_ aspect: Double) -> Double?   // nil unless finite, > 0 and < 1
 }
 ```
 
@@ -72,7 +75,10 @@ extension ArchipelagoShading {                                                  
     clueCoverage(_ partClass:, position:, normal:, shape: ClueShape?, pattern: CluePattern, cell: Double) -> Double
     color(_ partClass:, select: Double = 0, clueCoverage: Double) -> SIMD3<Double>
 }
-extension HarmonicArchipelagoInteraction { init(level:snapshot:settings:aspect:) }
+extension HarmonicArchipelagoInteraction {
+    init(level:snapshot:settings:aspect:)
+    public mutating func reframe(viewport: Vec2)   // plan I7: called by the input view on layout, no touch down
+}
 ```
 
 Names checked in source at analyze (A1): `ArchipelagoStatus`, `ArchipelagoReason`, `ArchipelagoSettings` (`modes`,
