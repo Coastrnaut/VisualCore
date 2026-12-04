@@ -198,9 +198,9 @@
 
 - [ ] T-R03G0305-027 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0305-028 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` (split by
+- [X] T-R03G0305-028 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` (split by
   `--filter` if near the limit) and `check_package_manifest.py --experience r03-g03.prism-symphony --write` then
-  without `--write` (`--name manifest`).
+  without `--write` (`--name manifest`). — Verified 2026-12-04: ci-local exit 0 (whole ExperiencesRound03 host suite); Prism has no package manifest before its G-10 gate (as Ripple's came at R03-G02-10), so manifest and manifest-helix check the Ripple and Helix manifests unchanged, both exit 0
 - [ ] T-R03G0305-029 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
 - [X] T-R03G0305-030 Docs: README R03-G03 row, `docs/automatedtesting.md` (shared hue parity, lit part drawing, a
   hue carried in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G03 row and date, docs/automatedtesting.md entry and date; docs exit 0 (505 dossiers, 0 problems)
