@@ -103,8 +103,8 @@
 - [X] T-R03G0302-014 (lead) `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PrismSymphony`. — Verified 2026-12-03: documented-api exit 0 (every VisualCore API the consumer uses is documented)
 - [X] T-R03G0302-015 Reference regression in two chunks: `--name reference-1`, `--name reference-2`. — Verified 2026-12-03: reference-1 exit 0, reference-2 exit 0
-- [ ] T-R03G0302-016 Docs: `docs/automatedtesting.md` (the shared search, certificate and chain, their commands) and
-  the README rows at record; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0302-016 Docs: `docs/automatedtesting.md` (the shared search, certificate and chain, their commands) and
+  the README rows at record; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: testing doc entry and README R03-G03 row; docs exit 0 (502 dossiers, 0 problems)
 - [ ] T-R03G0302-017 Script tests on their own: `--name script-tests`.
 - [ ] T-R03G0302-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.
 
