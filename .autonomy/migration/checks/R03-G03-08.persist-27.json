@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyCoreTests/PrismSymphonySolutionsTests",
+    "PrismSymphonyCoreTests/PrismSymphonyPrivacyAuditTests",
+    "PrismSymphonySceneTests/PrismSymphonySaveTests",
+    "PrismSymphonySceneTests/PrismSymphonyExperienceCoreTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyPersistenceStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyCoreTests/PrismSymphonySolutionsTests PrismSymphonyCoreTests/PrismSymphonyPrivacyAuditTests PrismSymphonySceneTests/PrismSymphonySaveTests PrismSymphonySceneTests/PrismSymphonyExperienceCoreTests PrismSymphonyExperienceTests/PrismSymphonyPersistenceStillTests",
+  "elapsed_seconds": 37.996,
+  "exit_code": 0,
+  "finished": "2026-12-04T09:08:45+00:00",
+  "gate": "R03-G03-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-08.persist-27.log",
+  "log_sha256": "cbf600583377bbf44bf4e536a6fdd7e6de5cc93497c31b9c89705864932a83d3",
+  "name": "persist-27",
+  "started": "2026-12-04T09:08:07+00:00",
+  "timed_out": false
+}

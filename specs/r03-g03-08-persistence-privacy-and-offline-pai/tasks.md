@@ -163,14 +163,14 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0308-024 (agent J) `ExperienceTests/PrismSymphonyPersistenceStillTests.swift` per research D9: ps-081
+- [X] T-R03G0308-024 (agent J) `ExperienceTests/PrismSymphonyPersistenceStillTests.swift` per research D9: ps-081
   mid-level (two sets) before save and after restore equal byte for byte (fingerprints equal first); ps-041 watching
   last step equals the solved witness frame; fixed tier, framing camera, beat 0, no highlight, clues off; stills
-  written when `VC_WRITE_STILLS` is set, SHA-256 printed.
-- [ ] T-R03G0308-025 (lead) Prism host run (`--name prism-host`, twice for the pins, filter
+  written when `VC_WRITE_STILLS` is set, SHA-256 printed. — Verified 2026-12-04: persist-27 and persist-26 exit 0: ps-081 before/after and ps-041 watch-last/witness differing=0; stills identical on both runtimes
+- [X] T-R03G0308-025 (lead) Prism host run (`--name prism-host`, twice for the pins, filter
   `'PrismSymphony(Solutions|PrivacyAudit|Save|ExperienceCore)Tests'`); simulator runs of the Prism suites plus the still
   test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save digests equal the host's; stills into
-  `docs/apps/prism-symphony/stills-persistence/<runtime>/` with SHA256SUMS; `--name stills-compare` (SC-008).
+  `docs/apps/prism-symphony/stills-persistence/<runtime>/` with SHA256SUMS; `--name stills-compare` (SC-008). — Verified 2026-12-04: prism-host x2 (pins), persist-27, persist-26 exit 0; 12 save digests equal host = iOS 27.2 = iOS 26.5; stills-compare exit 0
 - [ ] T-R03G0308-026 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100. Do not update D3 from iPadOS 26.5.
 
