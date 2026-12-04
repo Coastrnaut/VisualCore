@@ -175,19 +175,19 @@
 - [X] T-R03G0409-026 [US5] (lead) `scripts/test_scripts.py`: the Archipelago class (dry-run plan, `--only`,
   `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime) and a `Settings.for_game` test; the
   earlier classes unchanged; script tests alone (`--name script-tests`). — Verified 2026-12-04: HarmonicArchipelagoRegressionTests (7 tests: dry-run plan, --only, for_game reproducing the three earlier games' Settings) in scripts/test_scripts.py; run-check script-tests-scripts exit 0 (whole script suite, ledger tree unchanged).
-- [ ] T-R03G0409-027 [US5] (lead) Run the four commands (`--name archipelago-regression`, `--name prism-regression`,
+- [X] T-R03G0409-027 [US5] (lead) Run the four commands (`--name archipelago-regression`, `--name prism-regression`,
   `--name ripple-regression`, `--name helix-regression`; the earlier three with `--only host`); CI's round-three host
-  jobs run the new host suites.
+  jobs run the new host suites. — Verified 2026-12-04: archipelago-regression exit 0 (host, sim27, sim26, memory, stills); prism-regression, ripple-regression, helix-regression exit 0 (--only host); CI's round-three host job runs ExperiencesRound03 unfiltered, so the new suites run there.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0409-028 (lead) Every Archipelago suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
-- [ ] T-R03G0409-029 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
+- [X] T-R03G0409-028 (lead) Every Archipelago suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-04: run-check sim27-all exit 0 and sim26-all exit 0 (harmonic_archipelago_regression.py --only sim27 / --only sim26: the golden suite alone with stills, then 338 tests of the other suites on each runtime).
+- [X] T-R03G0409-029 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter HarmonicArchipelago`, `--filter 'HarmonicHelix|PrismSymphony|RippleClockwork'`), `vc-host`
   (`swift test --package-path Packages/VisualCore`), the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`), `check_package_manifest.py --experience r03-g04.harmonic-archipelago` if a manifest exists.
-- [ ] T-R03G0409-030 (lead) README R03-G04 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
-  (the ten lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`).
+  `--name reference-2`), `check_package_manifest.py --experience r03-g04.harmonic-archipelago` if a manifest exists. — Verified 2026-12-04: ci-local-a and ci-local-b exit 0, vc-host exit 0, reference-1 and reference-2 exit 0; Archipelago has no package manifest yet (registered at X-R03-G04), so no manifest check.
+- [X] T-R03G0409-030 (lead) README R03-G04 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
+  (the ten lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`). — Verified 2026-12-04: README R03-G04 row (R03-G04-09), VisualCore and VisualCoreRendering README rows (CoreDriver … ParityScene), docs/automatedtesting.md lessons (ten lifts, rethrows default closure, palindrome digest, memory beside presenter .readback); run-check docs (validate_docs) exit 0 and autocreator (validate_autocreator) exit 0.
 - [ ] T-R03G0409-031 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0409-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
