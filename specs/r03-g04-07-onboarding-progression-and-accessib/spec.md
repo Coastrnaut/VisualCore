@@ -69,6 +69,49 @@ Canonical overrides:
   `unsolvable(work:certificate:)` and `undecided(work:)`; the witness gives the target setting and the ±1 tunes
   (island, phase or mode, by) that reach it, each control the shorter way round its ring.
 
+## Clarifications
+
+### Session 2026-12-04
+
+Answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour
+and existing project patterns, record the rejected alternatives). Public APIs checked in code on 2026-12-04:
+`SphereFraming` (yaw 0.6, pitch 0.35, `distanceFactor` 2.2, `fovY` π/3, `authoredCamera(centre:radius:)`,
+`orbitLimits(centre:radius:)` with distance 1.2 r … 4 r, `camera(orbit:radius:)` with far = distance + 2 r);
+`ClueShape` (circle 0, square 1, triangle 2, diamond 3, hexagon 4, plus 5, ring 6, star 7), `CluePattern` (solid,
+stripes, dots, crosshatch), `SurfaceClue.cell(position:normal:cell:)` and `coverage(…)`; `HueGlyphClue` (hue-specific,
+not reused here); Ripple Clockwork's per-part clue uniforms (`setClues(level:on:)`, four uniforms per part draw); the
+Archipelago scene constants (`stripWidth` 0.30, `crownLift` 0.08) and lit drawing (`setReduceMotion`, per-part
+`setSelect`, the drawn setting through `update(settings:)`); the R03-G04-06 `bridgeReading`.
+
+- Q: Which clue does each part carry, and how large is a clue cell? → A: bridge b (0-based) takes the shape
+  [circle, triangle, square, diamond, star][b] (the most distinct silhouettes; the catalog has at most 5 bridges); its
+  membrane uses pattern solid while it holds and stripes while unsafe, its stone group pattern dots; every storm
+  volume uses shape plus with pattern crosshatch. Cells come from scene geometry: a membrane cell is the strip width
+  (0.30 world units), a stone group's cell 0.5 × the smallest stone radius of its bridge, a storm's cell 0.5 × the
+  smallest capsule radius of the level; antialias 0.08 cell units, as in Ripple and Prism. Rejected: hexagon for
+  bridge 5 (reads as a circle at small cells); a clue per stone (stones of a bridge are one merged part since
+  R03-G04-04); numbering glyphs (digits are text, not shapes, and fail at small cells).
+- Q: How does the first view fit a portrait view, and what happens to the orbit limits? → A: for a view aspect
+  a = width ÷ height ≥ 1 the first view is exactly `SphereFraming.authoredCamera(centre:radius:)` (the same code path,
+  so bit for bit). For a < 1 the distance grows to keep the vertical margin in the horizontal direction:
+  d = 2.2 r × sin(π/6) ÷ sin(atan(tan(π/6) × a)) (about 4.27 r at 390 × 844), with yaw, pitch and field of view
+  unchanged; the orbit's maximum distance becomes max(4 r, d × 4 ÷ 2.2) and its authored distance d, so reset returns
+  to the first view and the zoom-out range keeps its ratio. A crown centre must lie at least the touch radius (22
+  points) inside every edge of the first view (US5 scenario 5, SC-008). Rejected: a wider field of view in portrait
+  (distorts the islands and changes the look); fitting the bounding box instead of the sphere (the first view would
+  jump when the yaw changes); per-game framing (duplicate logic, rule 13).
+- Q: Which setting's verdict do the membrane clues show while a pending count is previewed? → A: the drawn setting,
+  the same one the membrane colours show: the R03-G04-06 preview hands the pending setting to the drawing, so the
+  verdict pattern (solid or stripes) changes with the colour on the same frame and never disagrees with it. The
+  status sentence and the accessibility verdicts keep describing the current (committed) setting. Rejected: clues of
+  the committed setting during a preview (colour and pattern would disagree).
+- Q: How exactly does an island's accessibility value add its bridge verdicts? → A: after the R03-G04-06 value (and
+  its pending clause) the value adds "; bridges: " and, for each bridge touching the island in bridge order, its
+  number and the state words of the R03-G04-06 `bridgeReading` ("holds", or "unsafe, misses stone 1", "unsafe, touches
+  storm 2", "unsafe, crosses bridge 3"), joined by "; ". An island on no bridge adds nothing (the catalog has none).
+  Rejected: repeating the whole bridge reading with its island pair (doubles the length; the bridge elements already
+  read it).
+
 ## Product meaning
 
 A new player meets floating islands joined by glowing wave membranes and must learn, without a manual, that turning
@@ -186,13 +229,14 @@ accessibility values name the verdicts.
 **Acceptance Scenarios**:
 
 1. **Given** clues on, **Then** each membrane carries its bridge's shape (bridge 1 circle, 2 triangle, 3 square, 4
-   diamond, 5 the fifth shared shape) with the pattern solid while the bridge holds and stripes while it is unsafe;
-   the clue changes with the verdict and with nothing else.
+   diamond, 5 star) with the pattern solid while the bridge holds and stripes while it is unsafe, for the drawn
+   setting (clarification 3); the clue changes with the verdict and with nothing else.
 2. **Given** clues on, **Then** the stepping stones of bridge b carry bridge b's shape with the pattern dots, so a
-   player can tell which stones a membrane must pass; storm volumes carry the crosshatch pattern, which no membrane or
-   stone uses.
-3. **Given** VoiceOver, **Then** an island's value adds the verdict of each bridge it carries ("on bridge 1, holds;
-   bridge 2, unsafe, misses stone 1"), using the bridge reading of R03-G04-06, so the puzzle can be solved by ear.
+   player can tell which stones a membrane must pass; storm volumes carry the plus shape crosshatched, a pattern no
+   membrane or stone uses.
+3. **Given** VoiceOver, **Then** an island's value adds the verdict of each bridge it carries ("; bridges: 1 holds;
+   2 unsafe, misses stone 1", clarification 4), using the bridge reading of R03-G04-06, so the puzzle can be solved by
+   ear.
 4. **Given** the clue setting resolved off (following the system with Differentiate Without Color off), **Then** no
    clue is drawn and the frame equals the R03-G04-05 lit frame.
 
@@ -222,7 +266,7 @@ view of a portrait and a landscape phone viewport.
    `setReduceMotion`), a drifting level's failing tick is named in words (US3 scenario 1), and the camera cuts instead
    of gliding when the view resets or a level opens.
 5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** every
-   island's crown centre projects inside the view with a margin of at least 8 % of the shorter side, and the reset
+   island's crown centre projects at least 22 points inside every edge of the view (clarification 2), and the reset
    view returns to that first view.
 
 ---
@@ -285,8 +329,9 @@ view of a portrait and a landscape phone viewport.
   witness target differs from the current setting (one set each).
 - **FR-R03G0407-008**: When the `clues` setting resolves to on, every membrane MUST carry its bridge's shape with the
   pattern solid (holds) or stripes (unsafe), every stone group its bridge's shape with dots, and every storm volume the
-  crosshatch pattern (US4 scenarios 1 and 2), drawn with `SurfaceClue` as a darkening of 0.45 × coverage; two
-  membranes MUST carry the same clue only when they are the same bridge in the same verdict.
+  plus shape crosshatched (US4 scenarios 1 and 2, cells and shapes of clarification 1), drawn with `SurfaceClue` as a
+  darkening of 0.45 × coverage; two membranes MUST carry the same clue only when they are the same bridge in the same
+  verdict.
 - **FR-R03G0407-009**: Accessibility values of islands MUST add the verdict of each bridge the island carries, in
   bridge order, through the R03-G04-06 bridge reading (US4 scenario 3); the R03-G04-06 labels, actions, pending
   clause, bridge elements and key table are kept.
@@ -354,7 +399,7 @@ app shell and are passed in by the caller, as is the view's aspect for the first
   both simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple and Prism
   progress digests are unchanged.
 - **SC-R03G0407-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every island's crown centre projects
-  inside the first view with a margin of at least 8 % of the shorter side (200 of 200 views); at a square view the
+  at least 22 points inside every edge of the first view (200 of 200 views); at a square view the
   first view equals the R03-G04-05 camera bit for bit, and the R03-G04-05 look digest, lit stills and the R03-G04-06
   interaction digest are unchanged. GL stills of the clue frames (3 levels), the Reduce Flashing celebration end frame
   and a portrait first view are stored per runtime with their SHA-256 and differ between the runtimes by at most 2/255
