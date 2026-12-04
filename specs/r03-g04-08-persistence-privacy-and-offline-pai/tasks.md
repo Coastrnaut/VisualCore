@@ -191,7 +191,7 @@
   `docs/automatedtesting.md` (Archipelago persistence suites, the lift's unchanged-bytes proof); render, then
   `--name docs` (`validate_docs.py`, `validate_autocreator.py`); the package manifest of Harmonic Archipelago if the
   script knows it. — Verified 2026-12-04: README R03-G04 row and package row, VisualCore README (PuzzleCoreParts, save parts, canonicalInteger), docs/automatedtesting.md; docs and docs-steering exit 0
-- [ ] T-R03G0408-028 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0408-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0 (run alone, ledger tree unchanged)
 - [ ] T-R03G0408-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last, seal, record and `next`.
 
