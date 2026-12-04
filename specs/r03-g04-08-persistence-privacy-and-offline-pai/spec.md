@@ -440,9 +440,12 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore, if the plan finds a piece Archipelago would copy from Prism): additions to
-  `VisualCoreExperience/PuzzleSaveParts.swift` or `VisualCoreSimulation/PuzzleWatching.swift`, with their tests; Prism
-  Symphony's save and experience core (edits) adopt them.
+- Shared (VisualCore, plan research D1): additions to `VisualCoreExperience/PuzzleSaveParts.swift` (the progress
+  object, the checked progress value, the kept entry's structural check) and the new
+  `VisualCoreExperience/PuzzleCoreParts.swift` (whole numbers, rule refusal, outcome codes, the shared control tail,
+  the guide-setting update), with `VisualCoreExperienceTests/PuzzleCorePartsTests.swift`. Prism Symphony's and Ripple
+  Clockwork's save and experience core (edits) adopt them all; Harmonic Helix's (edits) adopt those whose behaviour is
+  identical.
 - `HarmonicArchipelago/Core/HarmonicArchipelagoSolutions.swift`: Archipelago's kept solution and trace over the shared
   rules.
 - `HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift` (edit): a play restored at a checked state.
