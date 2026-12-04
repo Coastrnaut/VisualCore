@@ -116,7 +116,7 @@ facts were checked read-only:
     - With `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
       `docs/apps/harmonic-archipelago/stills/<runtime>/`.
     - Coverage uses the shared `ProjectedCoverage` with the bounds of SC-006.
-    - Colour roles (linear RGBA, shared Lambert `MeshRenderer`, clear black): rock (0.55, 0.50, 0.45, 1), crown (1.00,
+    - Colour roles (linear RGBA, shared Lambert `MeshRenderer`, clear black): island (rock and crown in one part) (1.00,
       0.85, 0.30, 1), membrane (0.35, 0.85, 1.00, 1), stone (0.80, 0.90, 1.00, 1), storm (0.70, 0.35, 0.90, 1).
   - The scene is never stored; the digest header carries the schema `ha-scene 1`.
   - The level catalog is the R03-G04-03 curriculum, unchanged. A mesh failure is refused as `.mesh(part:reason:)`. D3
@@ -264,7 +264,8 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage with the
   radii; a level without volumes has no storm part.
 - **FR-R03G0404-007**: Each tier 0 … 3 MUST have the detail row of clarification 4 and the scene MUST fit that tier's
   "Wave mathematics" budget as planned by the shared batch planner. When it does not, the compiler MUST step down to
-  the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Walkway samples and crown outlines are never reduced.
+  the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Walkway samples and crown
+  outlines are never reduced.
 - **FR-R03G0404-008**: Every part MUST pass the shared mesh validation with closure required.
 - **FR-R03G0404-009**: Meshes that depend only on the level and detail row (the rocks, the stone parts, the storm
   part) MUST be built once and reused; a setting change MUST rebuild only the changed islands' crowns and the
