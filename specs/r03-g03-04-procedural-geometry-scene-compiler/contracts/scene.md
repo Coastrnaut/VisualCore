@@ -10,7 +10,7 @@ public struct ProjectedCoverage: Sendable, Equatable {
     public private(set) var cells: [Bool]                  // size × size, row-major, rows top down
     public init(size: Int, cells: [Bool])                  // precondition: cells.count == size * size
     public static func mask(_ meshes: [Mesh], viewProjection: Mat4, size: Int) -> ProjectedCoverage
-    public subscript(x: Int, y: Int) -> Bool { get }
+    public subscript(x x: Int, y y: Int) -> Bool { get }  // labelled: coverage[x: i, y: j]
     public var count: Int                                  // set cells
     public func dilated(radius: Int) -> ProjectedCoverage  // (2r + 1)-pixel square; outside ignored
     public func eroded(radius: Int) -> ProjectedCoverage   // every cell of the square set; outside counts unset
@@ -26,8 +26,14 @@ count (1 when count is 0); `stray` = |{lit cells outside dilated(radius: 1)}| ÷
 ## VisualCoreRendering/PartMeshDrawing.swift (iOS)
 
 ```swift
+public struct PartMeshInjectedFailure: Error, CustomStringConvertible, Sendable, Equatable {
+    public let description: String; public init(description: String)  // thrown by the test seam
+}
 @MainActor public final class PartMeshDrawing<Key: Hashable & Sendable> {
     public static var retiredLimit: Int { 16 }
+    public var retiredCount: Int                           // retired renderers held
+    public private(set) var needsSync: Bool                // a sync is pending
+    public func markNeedsSync()                            // compare again at the next sync; no GL call
     public init()
     public var clearColor: Vec4                            // default (0, 0, 0, 1)
     public private(set) var partBuilds: Int
