@@ -217,3 +217,10 @@ against the contract; once the mapping is installed, agents B, E and F work in p
 
 MVP: the shared mapping plus US1 (twist a crown). Then US2 (rock), US3 (bridges, picking and camera), US4 (keyboard
 and VoiceOver), US5 (refusals), the iOS view and selection, and Prism's adoption, each proven by its own run-check.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0406-027 Run `HarmonicArchipelagoSceneTests/HarmonicArchipelagoInteractionTests`,
+  `PrismSymphonySceneTests/PrismSymphonyInteractionTests` and `PrismSymphonyExperienceTests/PrismSymphonyInputTests`
+  on sim-27.2 and sim-26.5 (quickstart step 3); `PROBE interaction-digest` equal to the host's pinned `6c8c95e1…`
+  and Prism's `7c525741…` on both runtimes per SC-R03G0406-006 (partial)
