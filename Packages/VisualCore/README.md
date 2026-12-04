@@ -6,7 +6,7 @@ iOS 26+ inside apps. The package map and dependency rules R1–R5 are in
 
 | Product | Purpose |
 |---|---|
-| VisualCoreMath | vectors, matrices, quaternions, cameras, double-precision plane viewports (PlaneViewport) and size-independent framings (PlaneFraming), log-scale framing flights and tour timelines (FramingFlight, TourTimeline), precision advice (PrecisionAdvisor), easing, camera rails with comfort limits (CameraRail, RailPose, ComfortLimits, RailFlight) origin rebasing for long journeys (OriginRebase) and anchored-label layout (AnchoredLabelLayout) |
+| VisualCoreMath | vectors, matrices, quaternions, cameras, double-precision plane viewports (PlaneViewport) and size-independent framings (PlaneFraming), log-scale framing flights and tour timelines (FramingFlight, TourTimeline), precision advice (PrecisionAdvisor), easing, camera rails with comfort limits (CameraRail, RailPose, ComfortLimits, RailFlight) origin rebasing for long journeys (OriginRebase), anchored-label layout (AnchoredLabelLayout) and the hue ring of Z_12 with chord kinds (HueStep, HueGlyph, ChordKind) |
 | VisualCoreSimulation | fixed-step clock, seeded RNG, timelines, particle pool, NaN guard, CPU field grids, storage precision, time-step policy, bounded steering and neighbour search, 2D overlap and swept collision tests; R03-G02-07: the level progression shared by puzzle games (`LevelProgressRules`, `LevelProgress<Rules>` with one canonical JSON form and SHA-256 digest, the band opening rule, `LevelOpenRefusal`, `LevelProgressError`, `LevelList<Rules>`, `HintLadder`); R03-G02-08: kept solutions (`TraceableAction`, `ActionTrace` of the effective actions since the last restart, `KeptSolution`, `KeptSolutions` with the 64-action bound, keep rule and reconciliation, `SolutionWatch` "Step p of n") |
 | VisualCoreScenes | input mapping, pointer tracking and velocity, seeded synthetic gesture scripts, mesh generators, export geometry, streaming piece windows (SegmentWindow), fixed-size slot pools (SlotPool) and per-quality-level streaming budgets (StreamingBudget, StreamingLevel); feature 062 (A08-P02): `Primitive.polyline` (a bounded multi-point line of up to 8,192 finite points with a width) |
 | VisualCoreShaderSource | shader library, includes, line maps, diagnostics parsing |
@@ -595,3 +595,12 @@ to the touch target inside the viewport), `GestureDeclaration.sceneDefaults`, `C
 `kind(ofDeclaration:)`, and `PickShape.curve(_:closed:radius:)`. `SphereFraming` gives the authored camera, the orbit
 limits and the orbit camera of a bounding sphere. Contract:
 [interaction.md](../../specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md).
+
+**Hue ring and chord kinds** (`VisualCoreMath`, R03-G03-01, 2026-12-03): `HueStep` is a hue index of Z_12
+(`init?(_:)` refuses values outside 0 … 11, `init(wrapping:)` reduces any integer, `adding(_:)`, `difference(to:)` in
+−5 … 6 and `distance(to:)` in 0 … 6, all constant-time integer arithmetic). Each step has an injective
+colour-independent `HueGlyph` (shape = step / 3, marks = step % 3 + 1) and a `name`, so a view can state a hue without
+colour. `ChordKind` (major, minor, diminished, augmented, suspended, quartal) gives its `intervals`, the `steps(root:)`
+of a chord and the sorted `roots(sounding:)` of three distinct steps (augmented is symmetric: three roots). No game
+state; Prism Symphony judges its junctions with it. Contract:
+[prism-symphony-core.md](../../specs/r03-g03-01-domain-rules-normalized-action-cont/contracts/prism-symphony-core.md).

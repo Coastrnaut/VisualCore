@@ -27,7 +27,7 @@
 
 ## Phase 2: Foundational — the shared hue and chord kernel (blocks every story)
 
-- [ ] T-R03G0301-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HueRingTests.swift`
+- [X] T-R03G0301-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/HueRingTests.swift`
   (agent A, Swift Testing, suites `HueStepTests` and `ChordKindTests`):
   - `HueStep(_:)` accepts 0 … 11 and refuses −1 and 12; `HueStep(wrapping:)` maps −13, −1, 12, 25 to 11, 11, 0, 1;
   - all 144 pairs: `adding` equals (a + b) mod 12; `difference(to:)` is in −5 … 6 and `a.adding(d) == b`;
@@ -36,14 +36,14 @@
     glyph `text` is non-empty and distinct;
   - the six kinds' intervals are [0,4,7], [0,3,7], [0,3,6], [0,4,8], [0,5,7], [0,5,10]; for every kind and every
     root, `roots(sounding: steps(root:))` contains that root, in any order of the three steps; augmented returns three
-    roots; a set with a repeated step or of size ≠ 3 returns [].
-- [ ] T-R03G0301-004 Write `Packages/VisualCore/Sources/VisualCoreMath/HueRing.swift` (agent A) following the contract:
+    roots; a set with a repeated step or of size ≠ 3 returns []. — Verified 2026-12-03: 8 tests in HueStepTests and ChordKindTests pass (R03-G03-01.host-math exit 0, 241 VisualCoreMath tests)
+- [X] T-R03G0301-004 Write `Packages/VisualCore/Sources/VisualCoreMath/HueRing.swift` (agent A) following the contract:
   `HueGlyph`, `HueStep` ("rawValue 0 … 11"), `ChordKind` (six cases, `String` raw values), every declaration with
   `///` docs giving range, cost and determinism; no imports. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0301-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-03: HueRing.swift installed; R03-G03-01.host-math exit 0
+- [X] T-R03G0301-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`) and add `HueStep`, `HueGlyph`, `ChordKind` rows to
-  `Packages/VisualCore/README.md` (the VisualCoreMath row and a short section).
+  `Packages/VisualCore/README.md` (the VisualCoreMath row and a short section). — Verified 2026-12-03: baseline +20 lines (HueGlyph, HueStep, ChordKind only); R03-G03-01.api exit 0; VisualCore README row and section
 
 ## Phase 3: User Story 1 — an exact, versioned level (P1) 🎯
 
