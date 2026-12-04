@@ -160,6 +160,24 @@
 - [ ] T-R03G0309-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
 
+## Analysis amendment log (2026-12-04, speckit-analyze)
+
+- A1 (T-019, FR-007; MEDIUM, underspecified): `PrismSymphonyPlay` refuses a stale tick (tick below `lastTick`) with
+  cue `none`, silently by design (R03-G03-06), so the stale-tick checkpoint also opens the locked ps-002, refused
+  `r03-g03.locked` with its text announced; the stale action uses tick `lastTick − 1`; with no presenter before
+  X-R03-G03 the recorded accessibility value is the guide label plus each prism element's label and value (the
+  input view's elements, `PrismSymphonyInputView`).
+- A2 (T-010, T-011; LOW): curriculum entries are indexed from 0 (`index` 36 is ps-037: budget 8, fewest sets 3, turn
+  count 5; `index` 99 is ps-100: budget 14, fewest sets 6, 12 turns); level ids come from the entry index + 1.
+- A3 (T-011, T-012, FR-001; LOW): sets spent are read as `PrismSymphonyState.movesSpent` (each set is one move); the
+  stored ±1 `turns` are checked only through the re-solve's turn count (part `turns`).
+- A4 (T-016; LOW): the 16 new grids use the sounded ring; the unsounded ring stays in the R03-G03-05 cases, which keep
+  their names and tolerance.
+- A5 (T-025; LOW, as R03-G02-09 A5): CI's round-three host job runs `swift test --package-path
+  Packages/ExperiencesRound03` unfiltered, so the new host suites run on every push without a workflow edit.
+
+No CRITICAL or HIGH finding; coverage of FR-001 … 012 and SC-001 … 008 is 100 % (SC-008 by the [device] T-029).
+
 ## Dependencies
 
 T-001 → T-002 → wave 1 (T-003 … T-005 in parallel) → T-006 → wave 2 (T-007, T-008 and T-010 … T-013, T-015, T-016,
