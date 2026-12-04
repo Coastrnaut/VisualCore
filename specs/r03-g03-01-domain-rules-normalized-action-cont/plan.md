@@ -153,8 +153,8 @@ Revert the commits; both additions are additive (a new public type pair and a ne
 - **Agent A:** `HueRing.swift` and `HueRingTests.swift` (shared kernel).
 - **Agent B:** Level, Field and their tests, coded against A's contract.
 - **Agent C:** Play, Puzzle and their tests, coded against A's and B's contract.
-- **The lead:** Package.swift, API baseline, READMEs, documents, installation, runs, ticks and commits. Agents draft in a
-  scratchpad copy and never build or commit.
+- **The lead:** Package.swift, API baseline, READMEs, documents, installation, runs, ticks and commits. Agents draft
+  in a scratchpad copy and never build or commit.
 
 Memory budget: one judgement holds at most 39 hues and 68 pair facts (well under 10 KB) and no caches.
 
