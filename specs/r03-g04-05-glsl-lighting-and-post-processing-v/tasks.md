@@ -184,7 +184,7 @@
 - [X] T-R03G0405-027 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-04: reference-1 exit 0 and reference-2 exit 0 (4/4 steps)
 - [X] T-R03G0405-028 Docs: README R03-G04 row, `docs/automatedtesting.md` (look encoding, wave parity, interference
   in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G04 row and docs/automatedtesting.md updated, run-check docs exit 0 (515 dossiers, 0 problems)
-- [ ] T-R03G0405-029 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0405-029 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: run-check script-tests exit 0 (ledger tree unchanged)
 - [ ] T-R03G0405-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record.
 
