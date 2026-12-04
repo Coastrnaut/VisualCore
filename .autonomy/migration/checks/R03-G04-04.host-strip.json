@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshShapesStripTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter MeshShapesStripTests",
+  "elapsed_seconds": 7.687,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:01:09+00:00",
+  "gate": "R03-G04-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-04.host-strip.log",
+  "log_sha256": "12f7a81ac0748778076bd4d4bf0baeff3a47260e5b5257bc2cd073de66e1b375",
+  "name": "host-strip",
+  "started": "2026-12-04T16:01:01+00:00",
+  "timed_out": false
+}
