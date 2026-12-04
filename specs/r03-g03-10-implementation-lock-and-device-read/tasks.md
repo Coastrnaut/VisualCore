@@ -38,9 +38,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0310-001 Check the duplicate rule (no Prism Symphony registration, presenter, scenario manifest, package
+- [X] T-R03G0310-001 Check the duplicate rule (no Prism Symphony registration, presenter, scenario manifest, package
   manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03` passes;
-  run-check `baseline` (spec "Rejecting this feature as a duplicate").
+  run-check `baseline` (spec "Rejecting this feature as a duplicate"). — Verified 2026-12-04: 2026-12-04: baseline exit=0 (.autonomy/migration/checks/R03-G03-10.baseline.json); no Prism registration, presenter, scenario or package manifest or device rows exist (only AppModelTests' synthetic id)
 
 ## Phase 2: Foundational — the shared builder and both adoptions (blocks US1 and US2)
 
