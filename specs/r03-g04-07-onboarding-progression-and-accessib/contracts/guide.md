@@ -48,7 +48,8 @@ public enum ArchipelagoTutorial {
 }
 public enum ArchipelagoHint: Sendable, Equatable { … }
 public enum ArchipelagoGuideFeedback {
-    public static func sentence(for status: HarmonicArchipelagoStatus, level: HarmonicArchipelagoLevel) -> String
+    public static func sentence(for status: ArchipelagoStatus, level: HarmonicArchipelagoLevel,
+                                 settings: ArchipelagoSettings) -> String?   // nil while playing
     public static func hint(level: HarmonicArchipelagoLevel, play: HarmonicArchipelagoPlay,
                             ladderLevel: Int) -> ArchipelagoHint
     public static func hintSentence(_ hint: ArchipelagoHint) -> String
@@ -61,14 +62,16 @@ public enum ArchipelagoGuideFeedback {
 public struct ArchipelagoClue: Sendable, Equatable { shape, pattern, name }
 public enum ArchipelagoClueSet {
     public static func clue(kind: ArchipelagoPartKind, index: Int, level: HarmonicArchipelagoLevel,
-                            setting: [Int]) -> (clue: ArchipelagoClue, cell: Double)?
+                            settings: ArchipelagoSettings) -> (clue: ArchipelagoClue, cell: Double)?
 }
 public enum ArchipelagoComfortMapping { refusalCue(_:), cue(_:comfort:), fallbackNotice }
 extension ArchipelagoShading { linear(…, clue: ArchipelagoClue?, position: SIMD3<Double>, cell: Double) }
 extension HarmonicArchipelagoInteraction { init(level:snapshot:settings:aspect:) }
 ```
 
-The exact setting type and status names follow the R03-G04-01 Core (read at implement and recorded in tasks).
+Names checked in source at analyze (A1): `ArchipelagoStatus`, `ArchipelagoReason`, `ArchipelagoSettings` (`modes`,
+`steps`), `ArchipelagoCue`, `ArchipelagoPartKind` (`island`, `membrane`, `stones`, `storm`), the action `.commit`,
+`ArchipelagoWitness` (`target`, `tunes`) and `HarmonicArchipelagoField.judge(_:settings:)` (`failingTick`).
 
 ## HarmonicArchipelagoExperience (iOS)
 

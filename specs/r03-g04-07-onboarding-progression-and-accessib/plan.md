@@ -44,10 +44,10 @@ portrait phone. The shared pieces of R03-G02-07 and R03-G03-07 are used unchange
 - **Dependencies:**
   - VisualCoreScenes already has VisualCoreMath (`OrbitCamera`, `OrbitLimits`).
   - VisualCoreRendering already depends on VisualCoreParameters (`ClueShape`, `CluePattern`).
-  - HarmonicArchipelagoCore gains `VisualCoreExperience` if `LevelProgressRules`, `TutorialContract` and `HintLadder`
-    live there (as for Prism; checked at implement and recorded).
-  - HarmonicArchipelagoScene gains `VisualCoreExperience` for `AccessibilityChoice` and `GuideComfort`.
-  - HarmonicArchipelagoExperience gains `VisualCoreUI` (iOS) for the shared views.
+  - HarmonicArchipelagoCore needs nothing new: `LevelProgression` and `TutorialContract` are in
+    VisualCoreSimulation, which it already has (analyze A3).
+  - HarmonicArchipelagoScene and its tests gain `VisualCoreExperience` for `AccessibilityChoice` and `GuideComfort`.
+  - HarmonicArchipelagoExperience already has `VisualCoreUI` (iOS, since R03-G04-06) for the shared views.
   - HarmonicArchipelagoCoreTests gains `resources: [.copy("Fixtures")]`.
 - **Storage:** none. R03-G04-08 stores the progress.
 - **Host testing:**
@@ -150,8 +150,8 @@ docs/apps/harmonic-archipelago/package-manifest.json               (lead) refres
 
 **Call order on a check** (the caller, later the presenter):
 
-1. `play.apply(.check)`
-2. `ArchipelagoGuideFeedback.sentence(for: status, level:, tick:)`
+1. `play.apply(.commit(tick:))`
+2. `ArchipelagoGuideFeedback.sentence(for: status, level:, settings:)`
 3. On a solve: `progress.recordSolve(id, unaided: !ladder.aided)` and `tutorial.apply(.solved(id))`
 4. `GuideCelebration` (reduced under Reduce Flashing) into `LitDrawing.setCelebration(factor:)`
 5. List refresh
@@ -159,7 +159,7 @@ docs/apps/harmonic-archipelago/package-manifest.json               (lead) refres
 On every accepted action, undo, redo or restart, `ladder.reset()` runs: the level goes back to 0 and the aided flag is
 kept. An accepted tune or set also sends `.moved` to the tutorial.
 
-**Per-part clue** (clarification 1, 3). The drawing asks `ArchipelagoClueSet.clue(kind:index:level:setting:)` for each
+**Per-part clue** (clarification 1, 3). The drawing asks `ArchipelagoClueSet.clue(kind:index:level:settings:)` for each
 part draw, with the drawn setting (the preview's while a pending count is shown), and writes the result with
 `SurfaceClueUniforms.write`. The fragment multiplies the linear colour by 1 − 0.45 · `vc_clueSurface(v_world, n̂,
 u_clueCell, u_clueShape, u_cluePattern, 0.08)` behind `if (u_clueOn > 0.5)`, before clamp and encode. Islands carry no
@@ -250,6 +250,28 @@ matters; and with drift the verdict flips between ticks, so the pattern flickers
 
 The lead also owns `Interaction`, the API baselines, stills and manifests. Agents draft in
 `scratchpad/r03-g04-07/<letter>/`. They do not build or commit. The lead installs, builds, retests, ticks and commits.
+
+## Analysis amendments (2026-12-04)
+
+Checked against the source of `SphereFraming`, Helix's and Ripple's `setClue`, the Archipelago Core
+(`HarmonicArchipelagoPlay.swift`, `HarmonicArchipelagoField.swift`, `HarmonicArchipelagoSolver.swift`), the lit
+drawing, `LevelProgression.swift`, `TutorialContract.swift` and Prism's -07 files.
+
+- **A1 (names):** the status type is `ArchipelagoStatus` (with `ArchipelagoReason`), the setting `ArchipelagoSettings`
+  (`modes`, `steps`), the check action `.commit(tick:)`, the stone part kind `stones`, the fixed-control refusal
+  `fixedIsland`. Contract, data model, plan and tasks now use these names.
+- **A2 (drift tick):** `ArchipelagoReason` carries no tick; the tick clause comes from
+  `HarmonicArchipelagoField.judge(level, settings:).failingTick`, so the sentence takes the settings:
+  `sentence(for:level:settings:)`, and "of 7" is the level's hold length (7 in the whole catalog).
+- **A3 (packages):** Core needs no new dependency (progression and tutorial are in VisualCoreSimulation); the
+  Experience target already links VisualCoreUI; only Scene and its tests gain VisualCoreExperience (T-002).
+- **A4 (identity):** the one unique mechanic is tuning island waves (phase crown, mode rock) so that membranes pass
+  their stones; the shader signature is the membrane's verdict pattern (solid or stripes) over the R03-G04-05
+  travelling-wave membrane. Neither is shared with another game; only the clue SDFs and the uniform writer are.
+- **Stale assumptions to verify before execution:** `setReduceMotion(true)` already holds the membrane tick as well
+  as the beat (read the lit drawing; if it holds only the beat, agent G adds the tick); `GlowSetting.graph(
+  reduceFlashing:)` is the name Archipelago's look uses; `LevelListView` and `GuidePanelView` keep the generic shapes
+  Prism uses; the 22-point margin holds for all 100 levels at 4.27 r (the first-view test decides, not the plan).
 
 ## Complexity Tracking
 

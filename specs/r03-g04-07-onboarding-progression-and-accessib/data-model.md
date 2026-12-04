@@ -27,7 +27,7 @@
   only on ha-001 and ha-002.
 - `ArchipelagoHint`: `.island(Int)`, `.control(island:kind:direction:)`, `.target(island:kind:place:tunes:)` and the
   special cases; a hint never changes the play.
-- `ArchipelagoGuideFeedback`: `sentence(for:level:)`, `hint(level:play:ladderLevel:)`, `hintSentence(_:)`; one
+- `ArchipelagoGuideFeedback`: `sentence(for:level:settings:)`, `hint(level:play:ladderLevel:)`, `hintSentence(_:)`; one
   sentence per status.
 
 Idea cards: ha-021 (sharedIsland), ha-022 (storm), ha-041 (clearance), ha-042 (practice), ha-061 (overtone), ha-062
@@ -37,7 +37,7 @@ Idea cards: ha-021 (sharedIsland), ha-022 (storm), ha-041 (clearance), ha-042 (p
 
 - `ArchipelagoClue`: `shape: ClueShape`, `pattern: CluePattern`, `name: String`; Equatable.
 - `ArchipelagoClueSet`: `darkening` 0.45, `antialias` 0.08, `bridgeShapes` [circle, triangle, square, diamond,
-  star], `membraneCell` 0.30; `clue(kind:index:level:setting:)` returns the clue and its cell, or nil.
+  star], `membraneCell` 0.30; `clue(kind:index:level:settings:)` returns the clue and its cell, or nil.
 - `ArchipelagoComfortMapping`: `refusalCue(_:)`, `cue(_:comfort:)`, `fallbackNotice`; outlined cues under comfort.
 - Island value clause: "; bridges: b holds; c unsafe, misses stone s", for the bridges touching the island in bridge
   order.

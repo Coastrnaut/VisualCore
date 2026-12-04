@@ -100,3 +100,9 @@ Clockwork, R03-G03-07 Prism Symphony). Public APIs were read in code on 2026-12-
   first view of ha-041 at 390 × 844, each PNG with `SHA256SUMS`, compared across runtimes within 2/255.
 - **Rationale:** the R03-G03-07 evidence form; the portrait still is counterexample 3.
 - **Alternatives rejected:** host-rendered images (not renderer output).
+
+## Amendment log (analyze, 2026-12-04)
+
+- D5: the sentence reads the failing tick from `HarmonicArchipelagoField.judge(_:settings:)` (plan A2); the hold
+  length gives the "of 7".
+- D9 and the contract: names aligned to the source (plan A1); package edges corrected (plan A3).

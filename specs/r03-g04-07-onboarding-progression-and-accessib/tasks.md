@@ -49,10 +49,10 @@
   (c9a3800ba; interaction-27, interaction-26 and the closing checks exit 0). There is no rerun on an unchanged commit.
   Re-read the Prism -07 lessons (convergence T-030: settings leave play and progress unchanged). Expected: `git diff
   c9a3800ba..HEAD -- Packages` is empty.
-- [ ] T-R03G0407-002 (lead) `Packages/ExperiencesRound03/Package.swift`: HarmonicArchipelagoCore, Scene and their tests
-  gain `.product(name: "VisualCoreExperience", package: visualCore)` where the shared progression, tutorial, hint and
-  comfort types require it; HarmonicArchipelagoExperience gains `VisualCoreUI` (iOS); HarmonicArchipelagoCoreTests
-  gains `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests --package-path
+- [ ] T-R03G0407-002 (lead) `Packages/ExperiencesRound03/Package.swift`: HarmonicArchipelagoScene and its tests gain
+  `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice); Core already has
+  VisualCoreSimulation and Experience already has VisualCoreUI (plan A3); HarmonicArchipelagoCoreTests gains
+  `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests --package-path
   Packages/ExperiencesRound03` on the host (`--name host-build`).
 
 ## Phase 2: Foundational (shared VisualCore)
@@ -89,9 +89,9 @@ ha-002 drives the instruction sequence.
 
 - [ ] T-R03G0407-007 [P] [US1] (agent D) `CoreTests/HarmonicArchipelagoTutorialTests.swift` (write first):
   - the contract id is `harmonic-archipelago-basics`, with steps `tune`, `check`, `back` and `free` and the US1 texts;
-  - a transcript (accepted tune, refused tune on a fixed control, undo, check solving ha-001, a solve of ha-002,
-    acknowledge) shows each instruction once and ends finished;
-  - refusals, undo, redo, restart and check advance nothing (SC-001);
+  - a transcript (accepted tune, refused tune on a fixed control (`fixedIsland`), undo, commit solving ha-001, a
+    solve of ha-002, acknowledge) shows each instruction once and ends finished;
+  - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4;
   - instructions appear only on ha-001 and ha-002, and only when enabled;
   - the 8 card levels give their catalog note once, and the `oneBridge` and `tuneBack` levels have no card.
@@ -121,7 +121,8 @@ ha-002 drives the instruction sequence.
 **Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
 
 - [ ] T-R03G0407-012 [P] [US3] (agent D) `CoreTests/HarmonicArchipelagoFeedbackTests.swift` (write first):
-  - 6 of 6 sentences from constructed states (SC-003) with the exact US3 texts, and the tick clause on ha-081 (drift);
+  - 6 of 6 sentences from constructed states (SC-003) with the exact US3 texts, and the tick clause on ha-081 (drift)
+    from `HarmonicArchipelagoField.judge(_:settings:).failingTick` (plan A2);
     `playing` gives nil;
   - hint levels 1 … 3 on ha-001, ha-041 and ha-081 name the witness's island, control, direction and target (place
     counted from 1, tunes the shorter way round);
