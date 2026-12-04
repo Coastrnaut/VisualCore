@@ -1,0 +1,222 @@
+# Tasks: R03-G04-10 — Harmonic Archipelago: Implementation lock and device-ready production packaging
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/api.md](contracts/api.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G04-10 --name <check> -- <command>`.
+- **Commits:** commit after each task, with no trailers; push once per gate or every 30 minutes.
+- **Order:** tests before the code they prove; agents draft both against contracts/api.md in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, `Packages/VisualCore*/Package.swift`, `project.yml`,
+    `Apps/VisualCore/App/ExperienceRegistry.swift`, `Apps/VisualCore/Tests/Unit/AppModelTests.swift`,
+    `Catalog/registrations.json`, `Catalog/experiences.json`, the generated `scenario-manifest.json` and
+    `package-manifest.json` files, `scripts/release_check.py`, `scripts/harmonic_archipelago_regression.py`,
+    `scripts/test_scripts.py` (L11), `docs/api/*`, the documents, every run and every commit.
+  - Agent A (L1, L2, L3): `VisualCoreExperience/SchemaOneExample.swift`, `VisualCoreExperience/BackdropFrameProbes.swift`,
+    the defaults in `VisualCoreExperience/ArchivedScenarioBuilder.swift`, their tests under
+    `Packages/VisualCore/Tests/VisualCoreExperienceTests/`.
+  - Agent B (L4, L5, L6): `VisualCoreExperience/TierSnapshotCache.swift`,
+    `VisualCoreExperience/PuzzleCoreParts+Presenter.swift`, `VisualCoreExperience/PuzzleSummaryText.swift`, their tests.
+  - Agent C (L7, L8): `Packages/VisualCoreRendering/Sources/VisualCoreRendering/WarmProgramSet.swift`,
+    `LitEffectSlot.swift`, their tests.
+  - Agent D (L9, L10): `Packages/VisualCoreRendering/Sources/VisualCoreUI/PuzzleStatusMirror.swift`,
+    `PuzzlePanelScaffold.swift`, their tests.
+  - Agents E, F, G: the Helix, Ripple, Prism adoptions (each game's Presenter, Scenarios, SchemaExample and
+    FrameProbes files only).
+  - Agent H: `HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift`,
+    `HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift`.
+  - Agent I: `HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift`,
+    `HarmonicArchipelago/Experience/HarmonicArchipelagoExperience.swift`.
+  - Agent J: `HarmonicArchipelago/SceneTests/HarmonicArchipelagoScenarioTests.swift`.
+  - Agent K: `HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPresenterTests.swift`.
+  - Agent L: `HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift`.
+  - Agent M: `scripts/check_package_manifest.py` (one row), `docs/apps/harmonic-archipelago/device-rows.json`,
+    `docs/apps/harmonic-archipelago/device-campaign.md`.
+  - Agent N: `Apps/VisualCore/Tests/Unit/HarmonicArchipelagoCandidateTests.swift`,
+    `Apps/VisualCore/Tests/UI/HarmonicArchipelago/HarmonicArchipelagoUITests.swift`.
+  - Agents draft in `scratchpad/r03-g04-10/<letter>/` only: no build, no commit, no edit of the repository tree.
+- **Seeds and fixtures:** seed 0 for every scenario and test (ha-001 opening, R03-G04-08); the certified witnesses of
+  ha-001 … ha-005 from the R03-G04-03 curriculum; the 80 archived seeds of rows R03-G04-S001 … S080 (round3.md lines
+  5222 … 5301) verbatim; no clock, no random source. No placeholder level, no open-ended generation run.
+- **Tags:** [device] tasks wait for ImplementationLock-100; [owner] items are recorded as BLOCKED_OWNER_ACTION by the
+  device campaign, never done here.
+- **Paths:** `HarmonicHelix/…`, `RippleClockwork/…`, `PrismSymphony/…`, `HarmonicArchipelago/…` are under
+  `Packages/ExperiencesRound03/`; `VisualCoreExperience/…` is under `Packages/VisualCore/Sources/`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0410-001 Check the duplicate rule (no Harmonic Archipelago registration, presenter, scenario manifest,
+  package manifest or device rows exist) and baseline: `swift build --package-path Packages/ExperiencesRound03`
+  passes; run-check `baseline` (spec "Rejecting this feature as a duplicate").
+
+## Phase 2: Foundational — lifts L1 … L11 and the three adoptions (blocks US1 and US2)
+
+- [ ] T-R03G0410-002 [P] Agent A drafts tests first, then L1 `SchemaOneExample.migrationExample`, L2 the
+  `ArchivedScenarioGame` defaults (`scenarios()`, `manifest(for:)`, `open`, `reach`, `watch`, requirements
+  `levelID(number:)`, `keptActionCount(level:)`) and `ScenarioScript.refuse`, L3 `BackdropFrameProbes`, per
+  contracts/api.md; a test-only counter game (seed 0) proves the defaults give the same 141 scenarios as the
+  builder's explicit members, nil on another id, the schema example restoring to the fresh digest
+  (FR-R03G0410-012). Acceptance: T-006 `shared-host`.
+- [ ] T-R03G0410-003 [P] Agent B drafts tests first, then L4 `TierSnapshotCache` (one compile per key and tier,
+  `keepOnly` drops other tiers), L5 the `PuzzleCoreParts` helpers, `PuzzleInputSource`, `PuzzleHintKey`,
+  `GuideComfort.init(settings:reduceMotion:reduceFlashing:system:)`, L6 `PuzzleSummaryText.compose` (each earlier
+  game's exact sentence reproduced from its inputs) (FR-R03G0410-012). Acceptance: T-006 `shared-host`.
+- [ ] T-R03G0410-004 [P] Agent C drafts tests first, then L7 `WarmProgramSet` (first failure by name, release twice
+  safe) and L8 `LitFallbackReporting` and `LitEffectSlot` (probes gate with `requiresLitFrame`, teardown leaves zero
+  live objects in a recording registry) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`.
+- [ ] T-R03G0410-005 [P] Agent D drafts tests first, then L9 `PuzzleStatusMirror` and L10 `PuzzlePanelScaffold`
+  (identifiers through the caller's function, `hasHint`, `tagsHostedViews`; the three earlier panels' identifiers,
+  labels and order reproducible) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`.
+- [ ] T-R03G0410-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`);
+  the VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
+  (`api-baseline`); `check_documented_api.py --sources Packages/VisualCore/Sources` and the rendering sources
+  (`api-documented`); adds L11 `RoundThreePackagingChecks` to `scripts/test_scripts.py` with Helix's, Ripple's and
+  Prism's package-manifest and device-row classes inheriting it, every method name kept.
+- [ ] T-R03G0410-007 [P] Agents E, F, G draft the Helix (L1, L2, L3, L7, L10, and L4/L8 where its types fit), Ripple
+  and Prism (all lifts) adoptions; every public name kept (FR-R03G0410-012; SC-R03G0410-006). Acceptance: T-008.
+- [ ] T-R03G0410-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
+  (`manifests-identical-<game>`), the game's SaveTests and presenter suites on sim-27.2 and sim-26.5 through its
+  regression script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base>
+  --allow <adopted files>` (`<game>-package-delta`).
+
+## Phase 3: User Story 1 — Harmonic Archipelago opens inside the one app (P1) 🎯 MVP
+
+**Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Harmonic Archipelago to a
+rendered first frame and solves ha-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
+
+- [ ] T-R03G0410-009 [P] [US1] Agent H drafts `HarmonicArchipelagoSchemaExample.swift`:
+  `HarmonicArchipelagoExperienceCore.schemaOneMigrationExample() -> MigrationExample?` through L1, version 1, the
+  fresh opening's R03-G04-07 progress payload in the shape `HarmonicArchipelagoSave.migrateOneToTwo` accepts; it
+  restores to a core whose digest equals a fresh preparation's (FR-R03G0410-003; research R4). Acceptance: T-017.
+- [ ] T-R03G0410-010 [P] [US1] Agent K drafts `HarmonicArchipelagoPresenterTests.swift` (simulator, written first):
+  prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-left`
+  "dark"; panel controls tune and set an island (digest changes as the core's); the summary names level 1, its
+  islands and bridges; tiers 0 … 3 keep the digest; the forced fallback keeps the digest and declares no probe;
+  teardown and a memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB
+  (SC-R03G0410-003). Acceptance: T-013.
+- [ ] T-R03G0410-011 [P] [US1] Agent L drafts `HarmonicArchipelagoFaultTests.swift`: one test per GL-side fault kind
+  of research R3a (as Prism's: context recreation, rapid pause/resume, NaN payload, end-of-level save, tier switch,
+  rotation, motion reduction, screen reader focus, corrupt save, shader variant failure, memory warning, double tap
+  during drag, camera clipping, two-finger release, lost surface, disk write interruption, restarted process,
+  keyboard focus, long procedural scene), named by case ids F001 … F050, seed 0, digest unchanged and the drawing
+  recovered or a typed failure (FR-R03G0410-005). Acceptance: T-013.
+- [ ] T-R03G0410-012 [P] [US1] Agent I drafts `HarmonicArchipelagoPresenter.swift` on L4 … L10 per research R7 and
+  `HarmonicArchipelagoExperience.swift` (`id` `r03-g04.harmonic-archipelago`, public
+  `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
+  `ExperienceShell<HarmonicArchipelagoPresenter>`); `HarmonicArchipelagoLitDrawing` gains `LitFallbackReporting`
+  conformance (FR-R03G0410-002, 004). Acceptance: T-013.
+- [ ] T-R03G0410-013 [US1] Lead adds `VisualCoreExperienceHost` to the `HarmonicArchipelagoExperience` and
+  `HarmonicArchipelagoExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`),
+  installs T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks
+  `sim27-presenter`, `sim26-presenter`.
+- [ ] T-R03G0410-014 [US1] Lead links and registers the candidate: `project.yml` (products HarmonicArchipelagoCore,
+  HarmonicArchipelagoScene, HarmonicArchipelagoExperience), `xcodegen generate`, `ExperienceRegistry.swift`
+  (imports, `fileprivate static var harmonicArchipelago`, `candidates = [harmonicArchipelago]` with the schema-1
+  example, opening seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the
+  synthetic candidate id moves from `r03-g04.harmonic-archipelago` to `r03-g05.color-alchemy-spires`)
+  (FR-R03G0410-001, 003).
+- [ ] T-R03G0410-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  palette from `HarmonicArchipelagoLook`, content {curriculum digest, 100}, manifest path, permissions [], summary
+  "≤ 300 characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available`
+  stays false (FR-R03G0410-006).
+- [ ] T-R03G0410-016 [P] [US1] Agent N drafts `HarmonicArchipelagoCandidateTests.swift` (not in `all`; in
+  `candidates` with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available
+  count unchanged without `-vcCandidates`) and `HarmonicArchipelagoUITests.swift` (launch `-vcCandidates
+  -uitestEntitlement premium`, open Harmonic Archipelago, first frame, solve ha-001 with panel buttons, read the
+  solved text, attach a screenshot) (FR-R03G0410-011).
+- [ ] T-R03G0410-017 [US1] Lead installs T-016, adds the UI chunk `"n4": ["HarmonicArchipelagoUITests"]` (key checked
+  unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
+  `HarmonicArchipelagoCandidateTests`, the three earlier `*CandidateTests` or integration tests, `AppModelTests`,
+  `CatalogSearchTests`, `HarmonicArchipelagoUITests`, `PrismSymphonyUITests`; run-checks `app-unit`, `app-ui`
+  (SC-R03G0410-001).
+
+## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
+
+**Independent test**: `verify_experiences.py --only r03-g04.harmonic-archipelago --dry-run` plans the scenarios with
+no content shortfall.
+
+- [ ] T-R03G0410-018 [P] [US2] Agent J drafts `HarmonicArchipelagoScenarioTests.swift` (first): 141 scenarios with
+  unique names in order, counts 80 and 50, titles from `HarmonicArchipelagoScenarios.plan`, every entry's control
+  declared, every scenario replayed twice to its expected digests and outcome, `completion` and `full-playthrough`
+  `level-solved`, `rejection` all refused, manifest < 4 MiB, the committed file equal to a regeneration and
+  rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-009 (SC-R03G0410-002). Acceptance:
+  T-020.
+- [ ] T-R03G0410-019 [P] [US2] Agent H drafts `HarmonicArchipelagoScenarios.swift` per contracts/api.md and research
+  R3/R3a: `plan` (R03-G04, "ha", the 80 archived seeds), `HarmonicArchipelagoFrameProbes` through L3, the
+  conformance's moves on `ScenarioScript<HarmonicArchipelagoExperienceCore>` (witness tunes through
+  `HarmonicArchipelagoReplay.tuneActions(for:)`, the target sets through `HarmonicArchipelagoReplay.setActions`, the
+  rejection set with `fixedIsland` and `stepOutOfRange`, the injections), the rest from the L2 defaults
+  (FR-R03G0410-005). Acceptance: T-020.
+- [ ] T-R03G0410-020 [US2] Lead installs T-018 and T-019 after T-008, generates
+  `HarmonicArchipelago/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
+  (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
+  SC-R03G0410-002).
+
+## Phase 5: User Story 3 — The package is accounted for by hash (P2)
+
+**Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
+
+- [ ] T-R03G0410-021 [P] [US3] Agent M extends `scripts/check_package_manifest.py` with the Archipelago row of
+  research R5 (shader names vertex, fragment-island, fragment-membrane, fragment-stone, fragment-storm) and its
+  docstring (FR-R03G0410-007, 008).
+- [ ] T-R03G0410-022 [US3] Lead installs T-021, writes `docs/apps/harmonic-archipelago/package-manifest.json` with
+  `--write` after the last source change, adds release-check step `package-manifest-r03-g04` and the regression part
+  `package`, adds the `HarmonicArchipelagoPackageManifestCheckTests` class on L11; run-check `package-manifest`
+  (SC-R03G0410-004).
+
+## Phase 6: User Story 4 — The device campaign knows what to run (P2)
+
+**Independent test**: `check_device_rows.py --experience r03-g04.harmonic-archipelago` passes with 8 rows.
+
+- [ ] T-R03G0410-023 [P] [US4] Agent M drafts `docs/apps/harmonic-archipelago/device-rows.json` (HA-D1 … HA-D8 of the
+  Clarifications, devices DEV1/2/3-R03-G04, 11 device scenarios, status "pending device campaign", the 30-minute
+  stress on D3 only, D3 never updated from iPadOS 26.5) and `device-campaign.md` (FR-R03G0410-009, 010).
+- [ ] T-R03G0410-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g04`, adds the
+  `HarmonicArchipelagoDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0410-005).
+
+## Phase 7: User Story 5 — No device success is claimed (P3)
+
+- [ ] T-R03G0410-025 [US5] Lead confirms DEV1/2/3-R03-G04 pending and no file under
+  `docs/apps/harmonic-archipelago/` or the README states a device result (pattern
+  `"result"|measured|passed on (D1|D2|D3|device)`); run-check `no-device-claims` (SC-R03G0410-008).
+- [ ] T-R03G0410-026 [device] After ImplementationLock-100: run HA-D1 … HA-D8 on D1, D2, D3 in order (the stress
+  session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
+  evidence ids DEV1-R03-G04, DEV2-R03-G04, DEV3-R03-G04.
+
+## Phase 8: Polish and cross-cutting
+
+- [ ] T-R03G0410-027 Lead runs `scripts/test_scripts.py` alone and the four regression commands (memory parts alone);
+  run-checks `script-tests`, `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression`.
+- [ ] T-R03G0410-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0410-007), the
+  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
+- [ ] T-R03G0410-029 Lead updates `README.md` (R03-G04 row, date), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` rows for L1 … L10, `docs/automatedtesting.md` (L11 and the lifted presenter
+  pieces lesson); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0410-012).
+- [ ] T-R03G0410-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record.
+
+## Dependencies
+
+Phase 1 → Phase 2 (T-006 needs T-002 … T-005; T-008 needs T-006 and T-007) → US1 (T-013 needs T-010 … T-012; T-014
+needs T-012 and T-020's manifest; T-017 needs T-014 … T-016) and US2 (T-020 needs T-008, T-018, T-019) → US3 (T-022
+after the last source change) and US4 (independent of US1) → US5 → Polish → T-030. T-026 waits for
+ImplementationLock-100.
+
+## Parallel execution
+
+- Wave 1: agents A, B, C, D (lifts), H, J (Archipelago scenarios and their tests against contracts/api.md): six file
+  sets, no overlap.
+- Wave 2 after T-006: agents E, F, G (adoptions) and I (presenter); the lead installs each adoption alone.
+- Wave 3 after T-013's install of I: agents K, L, M, N.
+- On the lead: T-006 first (shared pieces), then T-008 per game, T-020 while presenter tests run, T-024 while app
+  tests run.
+
+## Implementation strategy
+
+The shared pieces and the three earlier games' unchanged output come first, so Archipelago builds on proven shared
+code. MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the
+packaging; US5 and polish seal the gate. The package manifests are written last, after every source of the gate is
+final.
