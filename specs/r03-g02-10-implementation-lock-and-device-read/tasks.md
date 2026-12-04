@@ -236,3 +236,10 @@ polish seal the gate. The package manifests are written last, after every source
   the contract follow; the scenario manifest was regenerated (hero and Graphics probes).
 - I2: the presenter declares `RippleClockworkFrameProbes.frameProbes` (one table in the Scene target) instead of its
   own position table.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0210-030 Record that Harmonic Helix's package manifest changed only in the sha256 of the two adopted
+  sources (`HarmonicHelixScenarios.swift`, `HarmonicHelixPresenter.swift`), with its curriculum digest, four shader
+  pins and scenario-manifest hash unchanged since R03-G02-09 (run-check `helix-package-delta`) per SC-R03G0210-006
+  (partial)
