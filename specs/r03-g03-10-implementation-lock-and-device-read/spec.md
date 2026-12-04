@@ -49,6 +49,71 @@ Canonical overrides (Auto-Creator.md sections 19 and 21):
     0 … 3 on the core, the isolated memory run, the 12-checkpoint session transcript and the one regression command
     `scripts/prism_symphony_regression.py`; its package part is added by this feature.
 
+## Clarifications
+
+### Session 2026-12-04
+
+Facts checked (read-only, 2026-12-04): the ledger holds X-R03-G03, DEV1-R03-G03 (D1), DEV2-R03-G03 (D2) and
+DEV3-R03-G03 (D3, must stay on iPadOS 26.5), all pending; `Catalog/experiences.json` lists `r03-g03.prism-symphony`
+(premium, puzzle, order 53) with empty palette, capabilities and quality tiers, no content and `available` false;
+`Catalog/registrations.json` has no entry for it; `ExperienceRegistry.candidates` is empty (Ripple Clockwork is
+integrated); `project.yml` links the Harmonic Helix and Ripple Clockwork products of `Packages/ExperiencesRound03`
+only; Prism Symphony has Core, Scene and Experience targets with lit and geometry drawings, input and guide views,
+but no presenter, no public entry point, no schema-1 example and no scenario manifest; its core declares 13 controls
+(`prism.turn` prism 0 … 23 by −1 … 1, `prism.set` prism 0 … 23 index 0 … 10, the play, level, hint, watch and
+settings controls), refuses with `r03-g03.<reason>` (`unknownControl`, `fixedPrism`, `indexOutOfRange`,
+`invalidAmount`, `budgetExhausted`, `levelEnded`, `staleTick`, `nothingToUndo`, …), restores schema 1 through
+`PrismSymphonySave.migrateOneToTwo`, and its lit drawing clears to black (`clearColor` (0, 0, 0, 1)); a witness is a
+list of ±1 turns (`PrismSymphonyReplay.turnActions(for:)`) and the target a list of direct sets; the open device
+tasks of R03-G03-01 … 09 are exactly six (T-R03G0304-020, T-R03G0305-027, T-R03G0306-026, T-R03G0307-024,
+T-R03G0308-026, T-R03G0309-029); `HarmonicHelixScenarios.swift` (591 lines) and `RippleClockworkScenarios.swift`
+(570 lines) build their 141 scenarios with the same manifest assembly, the same nine standard scenarios, the same
+switch over the twelve archived conditions and the same switch over the fault kinds, and differ only in the moves
+each case plays (open, win, reach, the input pair, the rejection set, fail, watch, sweep, set to target, one nudge
+and its inverse, the four injections) and in their probes.
+
+Answered autonomously under the owner's standing delegation (CLAUDE.md rule 7), safest well-supported option each
+time, following R03-G02-10 and the owner's reuse ruling of 2026-12-03.
+
+- Q: Should Prism Symphony copy the scenario assembly of the two earlier games, or should it be shared? → A: shared.
+  The manifest assembly, the nine standard scenarios, the acceptance-condition dispatch and the fault-kind dispatch
+  are lifted into VisualCoreExperience as an archived scenario builder over a game-moves protocol (the moves listed
+  above, the frame probes, the opening, the round and the seed); Harmonic Helix and Ripple Clockwork adopt it with
+  their committed scenario manifests byte-identical (each game's regeneration test is the proof), and Prism Symphony
+  supplies only its moves. Rejected: a third copy (owner reuse ruling); a shared builder only for Prism (two games
+  would keep the duplicate). Impact: FR-R03G0310-005, 012; SC-R03G0310-002, 006.
+- Q: Which Prism moves play each analog? → A: the nudge is `prism.turn [a, 1]` and its inverse `prism.turn [a, −1]`
+  on the level's first adjustable prism a; a win is the certified witness's turns at steps 0, 1, 2, … then
+  `play.commit`; Gesture is the same turns 0 steps apart; the iOS compatibility analog is `prism.set` of every
+  adjustable prism whose target differs from its start, then `play.commit`; the sweep turns a forward while the
+  budget allows; the injections are `prism.turn [a, 0]` (invalid zero tick), `prism.turn [a, 0.5]` (NaN payload,
+  `r03-g03.not-whole`), `prism.set [a, −1]` (negative parameter), `prism.set [24, 0]` and `prism.turn [n, 1]` with n
+  the level's prism count (excess object count); the rejection scenario adds a turn of a fixed prism
+  (`fixedPrism`), an index beyond the prism's transfers (`indexOutOfRange`), nothing to undo or redo, a locked
+  `level.open` and watching without a kept solution. Every timing is in engine steps. Impact: FR-R03G0310-005;
+  SC-R03G0310-002.
+- Q: Which frame probes does the candidate declare? → A: two backdrop points (`backdrop-top-left`,
+  `backdrop-bottom-left`) of class `dark`, because the lit drawing clears to black; none on the fallback drawing, as
+  in both earlier games. Rejected: probes on a prism or tube (their colour depends on the tier and the beat).
+  Impact: FR-R03G0310-004; SC-R03G0310-001.
+- Q: Which snapshot example and premium proof does the candidate carry? → A: one schema-1 example
+  (`PrismSymphonyExperienceCore.schemaOneMigrationExample()`, a schema-1 payload of the R03-G03-07 progress that
+  restores through `migrateOneToTwo` to a valid core); the premium lock through the shared paths unchanged
+  (`locked-without-entitlement`, `opens-with-entitlement`, the UI test with `-uitestEntitlement premium`, an app unit
+  test without it). Rejected: a game-specific lock check (duplicates E-15's shared gate). Impact: FR-R03G0310-003,
+  011; SC-R03G0310-001.
+- Q: Which device rows cover the six open device tasks? → A: eight rows in Ripple Clockwork's pattern: PS-D1 launch,
+  first frame and the premium lock; PS-D2 frame time and memory per tier (T-R03G0304-020, T-R03G0305-027,
+  T-R03G0309-029); PS-D3 memory, thermal state and the 30-minute stress session on D3 only (T-R03G0305-027,
+  T-R03G0309-029); PS-D4 touch, twist feel, VoiceOver and the hardware keyboard (T-R03G0306-026); PS-D5 tutorial,
+  VoiceOver and Dynamic Type, manual and non-gating (T-R03G0307-024, T-R03G0306-026); PS-D6 progress across a real
+  termination and offline play (T-R03G0308-026); PS-D7 the playthrough of levels 1–3 and watching a kept solution
+  (T-R03G0308-026); PS-D8 Reduce Motion, Reduce Flashing and Differentiate Without Color (T-R03G0307-024). The
+  package-manifest and device-row scripts learn Prism by one more row in their experience tables (the six target
+  folders and the scenario manifest, the bundled curriculum digest, the five shader pins of
+  `PrismSymphonyGoldenFrameTests`, output under `docs/apps/prism-symphony/`). Impact: FR-R03G0310-007 … 010;
+  SC-R03G0310-004, 005.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Prism Symphony opens inside the one app (Priority: P1) 🎯
@@ -202,8 +267,9 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   and solve level ps-001 through the panel; an app unit test MUST show it locked without the entitlement and absent
   without `-vcCandidates`.
 - **FR-R03G0310-012**: The packaging MUST use the shared scenario plan, scenario script, hosted view, input host and
-  script experience tables unchanged (additions only); any game-independent piece it needs that a game still holds as
-  game code MUST be lifted into the shared packages or scripts, with Harmonic Helix's and Ripple Clockwork's scenario
+  script experience tables unchanged (additions only); the scenario assembly the earlier games hold as game code (the
+  archived scenario builder of the Clarifications) and any other game-independent piece it needs MUST be lifted into
+  the shared packages or scripts, with Harmonic Helix's and Ripple Clockwork's scenario
   manifests, package digests, pins and saves unchanged; no file, test name, README line or ledger note MAY claim
   device success, and README and the testing document MUST describe the candidate, the package manifest and the
   pending device rows.
@@ -289,6 +355,8 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
   80 seeds; the conditions, fault kinds, names, archived levels, ticks and titles derived from them.
 - **Scenario script** (shared, VisualCoreExperience, used unchanged): a core, the step index, the entries with
   result codes and digests, and whether an expectation broke.
+- **Archived scenario builder** (shared, VisualCoreExperience, new): the manifest assembly, the nine standard
+  scenarios and the condition and fault dispatch over a game-moves protocol; each game supplies its moves and probes.
 - **Package manifest**: schema, experience, files (path, sha256), curriculum digest, shader pins.
 - **Device row**: id, title, devices, procedure, measurements, pass, gating, covers, owner_steps, status.
 
@@ -316,7 +384,7 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 ## Assumptions
 
 - The shared experience host, entitlement gate, catalog build and verification runner are reused unchanged.
-- Ripple Clockwork's presenter, scenario builder and schema example (R03-G02-10) are the model.
+- Ripple Clockwork's presenter, scenario moves and schema example (R03-G02-10) are the model.
 - X-R03-G03 (a later gate) runs the full verification, makes the candidate available and flips the catalog flag.
 
 ## Source provenance
@@ -344,6 +412,8 @@ the gate sealed.
   `PrismSymphonyFaultTests.swift`
 - `Apps/VisualCore/Tests/UI/PrismSymphony/` (the UI test)
 - `docs/apps/prism-symphony/package-manifest.json`, `device-rows.json`, `device-campaign.md`
+- shared: the archived scenario builder in `Packages/VisualCore/Sources/VisualCoreExperience` and its tests; Harmonic
+  Helix's and Ripple Clockwork's scenario files reduced to their moves
 
 ## Rejecting this feature as a duplicate
 
