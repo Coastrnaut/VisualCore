@@ -128,3 +128,11 @@ Coverage:
 | FR-R03G0302-011 | 007, 008 |
 | FR-R03G0302-012 | 007, 011, 013 |
 | SC-R03G0302-001 … 008 | 002, 006, 007, 009, 011, 012, 013, 015 |
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0302-019 In `PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift`, prove the solver's 22 small levels
+  (`PrismSymphonySolverTests.smallLevels()`) the same way as the replay set: every witness passes `verify` and its
+  `turnActions` replay to `solved`, every certificate is accepted by `verifyCertificate` with the brute-force count,
+  and every contrast gives exactly its block on commit after the set actions; evidence `--name host-core-r4` per
+  SC-R03G0302-001, 004, 005 (partial)
