@@ -141,9 +141,9 @@
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
-- [ ] T-R03G0309-023 [P] [US5] (agent J) `scripts/prism_symphony_regression.py`: settings for the shared runner (parts
+- [X] T-R03G0309-023 [P] [US5] (agent J) `scripts/prism_symphony_regression.py`: settings for the shared runner (parts
   host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory; the
-  memory suite alone) and a snippet of its script test class.
+  memory suite alone) and a snippet of its script test class. — Verified 2026-12-04: scripts/prism_symphony_regression.py (settings for the shared runner; parts host, sim27, sim26, memory, stills) runs every part: prism-regression exit=0, all parts PASS (.autonomy/migration/checks/R03-G03-09.prism-regression.json)
 - [X] T-R03G0309-024 [US5] (lead) `scripts/test_scripts.py`: the Prism class (dry-run plan, `--only`,
   `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); script tests alone
   (`--name script-tests`). — Verified 2026-12-04: PrismSymphonyRegressionTests class (7 tests) in scripts/test_scripts.py; script-tests exit=0, run alone (.autonomy/migration/checks/R03-G03-09.script-tests.json)
@@ -152,7 +152,7 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0309-026 (lead) Every Prism suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
+- [X] T-R03G0309-026 (lead) Every Prism suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-04: every Prism suite on sim-27.2 and sim-26.5 through the command's sim27 and sim26 parts (Core 107, Scene 171, Experience 35 + 4 golden tests per runtime, 0 failures) and the isolated memory part; prism-regression exit=0 on this commit (no duplicate run)
 - [ ] T-R03G0309-027 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`).
 - [X] T-R03G0309-028 (lead) README R03-G03 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
   (the six lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`). — Verified 2026-12-04: README R03-G03 row (R03-G03-09 pass), Packages/VisualCore/README.md and Packages/VisualCoreRendering/README.md rows, docs/automatedtesting.md lesson and Last-updated line; validate_docs PASS; docs exit=0 (.autonomy/migration/checks/R03-G03-09.docs.json)
