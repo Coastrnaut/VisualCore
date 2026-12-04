@@ -91,6 +91,12 @@ public enum PrismSymphonySolver {
     public static func solve(_ level: PrismSymphonyLevel, start: PrismSettings? = nil,
                              budget: Int = defaultBudget) throws(PrismSolverError) -> PrismSolverResult
 }
+// internal, for tests (@testable): the same search with every constraint checked only at the full depth
+// (plain enumeration), so "propagating = plain" (SC-R03G0302-002) compares two runs of one code path's judgement.
+extension PrismSymphonySolver {
+    static func solve(_ level: PrismSymphonyLevel, start: PrismSettings?, budget: Int,
+                      checkAtFullDepth: Bool) throws(PrismSolverError) -> PrismSolverResult
+}
 ```
 
 ## PrismSymphonyReplay.swift

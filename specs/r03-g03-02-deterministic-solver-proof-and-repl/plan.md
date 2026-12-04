@@ -177,3 +177,17 @@ Revert the commits; the shared pieces are additive and the adoption edits keep t
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-03)
+
+- A1 (MEDIUM, tasks T-R03G0302-007): "every decision depth forced to the full depth" had no API; the contract now names
+  the internal `solve(_:start:budget:checkAtFullDepth:)` used by the tests through `@testable`.
+- A2 (LOW, tasks T-R03G0302-006): the adoption edits change hashed files of two packaged games; the task already
+  writes both package manifests (`check_package_manifest.py --write`), and the X-gate manifests stay consistent.
+- No CRITICAL or HIGH finding. 12 of 12 requirements and 8 of 8 success criteria have tasks; every task maps to a
+  story or a requirement. No shader, bundle, scheme, texture, mesh memory or thread affinity is involved (pure values,
+  non-escaping closures).
+
+Stale assumptions to verify before execution: no `ProductSearch`, `ProductRefutation`, `RefutationChecker` or
+`FingerprintChain` exists in `Packages` (checked 2026-12-03); `HarmonicHelixReplay.digest` and
+`RippleClockworkReplay.digest` still hash fp LF lines; `PuzzleValidator.certify(_:rules:)` keeps its signature.
