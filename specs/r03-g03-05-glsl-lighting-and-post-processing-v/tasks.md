@@ -208,6 +208,13 @@
 - [ ] T-R03G0305-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record.
 
+## Phase 9: Convergence
+
+- [ ] T-R03G0305-033 Add a lit-still test that builds `PrismSymphonyLitDrawing` with a snapshot of another setting
+  (so `PrismHueColoring.voices` refuses), draws a non-empty frame with no `fallbackReason`, sets `coloringReason`
+  and draws every voice at its constant source hue h(v, 0) (uv.x = h(v, 0) ÷ 12 on every vertex), on iOS 27.2 and
+  26.5, per T-021 and spec Edge Cases (partial)
+
 ## Traceability
 
 | Requirement | Tasks |
