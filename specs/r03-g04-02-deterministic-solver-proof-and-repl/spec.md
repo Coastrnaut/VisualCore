@@ -66,9 +66,9 @@ platform.
   - **Clearance constraints** come next, when the clearance is above 0: one per bridge pair i < j, in pair order. A
     clearance constraint holds when, at every tick, the two bridges keep the clearance, with the shared-island
     exemption of R03-G04-01.
-  - Each constraint's **decision depth** is the position of the last variable among its islands' controls, or 0 when
-    those islands are fixed. After each assignment, every constraint decided at that depth is checked in number order.
-    The first violated one ends the branch as a dead end that names it.
+  - Each constraint's **decision depth** is 1 + the number of the last variable among its islands' controls, or 0
+    when those islands are fixed (second-pass clarification 1). After each assignment, every constraint decided at
+    that depth is checked in number order. The first violated one ends the branch as a dead end that names it.
   - This is exact: the level is solved exactly when every constraint holds (FR-R03G0402-002), so a dead end never
     contains a solving setting.
 - Q: Which cost does the witness minimise? → A: The **tune distance**: the sum over the variables of the circular
@@ -87,6 +87,70 @@ platform.
 - Q: Which wrong tune is the rejection case? → A: The first puzzle move from the witness target, in
   `moves(in:)` order, whose judgement does not solve, together with the reason a commit gives (`missedStone`,
   `touchedVolume` or `crossing`). The result is `noContrast` when every single move still solves.
+
+### Session 2026-12-04 (clarify, second pass; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` and `RefutationChecker.verify(_:violates:solves:)
+throws(RefutationError) -> Int` in `VisualCoreSimulation/ProductRefutation.swift`; `FingerprintChain` (`append`,
+`digest`, `static digest(_:)`); `PrismSymphonySolver` and `PrismSymphonyReplay`; the ring helpers
+`HarmonicHelixSolver.turnsBetween`/`circularDistance`, `RippleClockworkSolver.movesBetween` (its dial part) and
+`PrismSymphonySolver.turnDistance`/`turnsBetween`; and `HarmonicArchipelagoField.judge`, `samples`, `judgeTick`,
+`firstCrossing` and `exemption`, `HarmonicArchipelagoPlay` and `HarmonicArchipelagoPuzzle`.
+
+- Q: At which search node is a constraint checked, and how is a prefix judged? → A: `ProductSearch` calls
+  `violated(prefix)` once per visited node, the root being the empty prefix. A constraint's **decision depth** is 1 +
+  the largest variable number among its islands' controls, or 0 when those controls are all fixed. At a node of
+  prefix length L, the constraints of depth L are evaluated in number order, and the first that fails is returned.
+  - The prefix is turned into settings by putting the assigned values on their controls and the start values on the
+    rest. Fixed controls stay 0.
+  - A bridge depends on its `from` and `to` islands, the only oscillators `samples` reads. Its fixed modes depend on
+    no control.
+  - A clearance pair depends on the islands of both bridges. The exemption is level structure only.
+  - Rejected: checking every constraint at every node, which is exact but wasteful. Also rejected: a lookahead
+    bound, which is not exact.
+- Q: How can the witness's tunes be checked, given that the play refuses a tune once the move budget is spent? → A:
+  The **tunes** are checked only through the puzzle contract (`HarmonicArchipelagoPuzzle.apply`), which has no
+  budget. They must reach the target in exactly the tune distance.
+  - The **play** check uses the **sets**: one `setMode` or `setPhase` per changed control, in variable order, on ticks
+    1, 2, …, then a commit. It requires `solved` exactly when the fewest moves are within the budget and the level is
+    not `certifiedImpossible`.
+  - FR-R03G0402-004 and FR-R03G0402-009 are worded this way.
+  - Rejected: sending the tunes through the play, which fails on any witness longer than the budget.
+- Q: What is the contrast's reason, and how is it checked when the budget is short? → A: The contrast is
+  `ArchipelagoContrast(move: HarmonicArchipelagoPuzzle.Move, reason: ArchipelagoReason)`. The reason is
+  `HarmonicArchipelagoField.judge(level, settings: next).reason` for the first move of `moves(in: target)` whose
+  `apply` result does not solve. `blocked(reason)` carries the judge's reason directly, so this is the reason a commit
+  gives while moves remain.
+  - The play-level test (sets, the contrast tune, then a commit, giving `blocked(reason)`) runs on the fixtures where
+    fewest moves + 1 ≤ budget and the level is not `certifiedImpossible`.
+  - Everywhere else the reason is checked against the judge.
+  - Rejected: a separate block type. Prism needed one; here the play reuses `ArchipelagoReason`.
+- Q: What shape does the shared ring-turn piece have, and what adopts it? → A: The piece is `public enum RingTurns` in
+  VisualCoreMath, with two members:
+  - `static func distance(from:to:count:) -> Int`, giving min(d, n − d) for d = (to − from) mod n with a
+    non-negative remainder;
+  - `static func plan(from:to:count:) -> (delta: Int, count: Int)`, which is +1 when d ≤ n − d and −1 otherwise,
+    with count min(d, n − d) and (+1, 0) for d = 0.
+  - Each precondition is count ≥ 1.
+  - Helix's `turnsBetween` and `circularDistance`, Ripple's dial loop in `movesBetween` and `cost`, and Prism's
+    `turnDistance` and `turnsBetween` forward to it. Their signatures, outputs and pins stay unchanged. Ripple's ratio
+    part is linear, not a ring, and stays as it is.
+  - Rejected: a generic over move types, which adds API without a second use.
+- Q: From which start does the witness checker verify, and what are the public names? → A: Verification starts from
+  the **level's start settings**, like `PrismSymphonyReplay.verify`. A solve with another `start` serves queries only.
+  - The names mirror R03-G03-02:
+    - `HarmonicArchipelagoSolver.solve(_:start:budget:) throws(ArchipelagoSolverError) -> ArchipelagoSolverResult`,
+      with `defaultBudget` 1,000,000, `maxBudget` 100,000,000 and `certificateLimit` 65,536;
+    - `ArchipelagoSolverError.budget(Int)` and `.start(String)` ("count", or "island <i>"), with reason code
+      `r3-g04.solver`;
+    - `ArchipelagoWitness` (`target`, `tunes`, `fewestMoves`, `solvingSettings`, `work`, `contrast`, `certificate`,
+      plus the computed `tuneCount` and `isUnique`).
+  - `HarmonicArchipelagoReplay` offers `digest(_:actions:)`, `tuneActions(for:)`, `setActions(_:witness:)`,
+    `verify(_:witness:)`, `verifyCertificate(_:certificate:)` and `pipelineParts(_:)`.
+  - The field's evaluators are `HarmonicArchipelagoField.bridgeHolds(_:bridge:settings:) -> Bool` and
+    `clearanceHolds(_:first:second:settings:) -> Bool`. Each evaluates all 7 ticks through the same per-tick code as
+    the judge.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,7 +177,8 @@ A checker replays the tunes through the rules, commits, and confirms `solved` wi
 
 1. **Given** a solvable level, **When** the solver runs, **Then**:
    - the witness tunes, applied through the puzzle contract, reach the target;
-   - the target's sets, played through `HarmonicArchipelagoPlay` and committed, end in `solved`;
+   - the target's sets, played through `HarmonicArchipelagoPlay` and committed, end in `solved` when the fewest moves
+     are within the budget;
    - no solving setting has a smaller tune distance.
 2. **Given** a level with no solving setting, **Then** the solver returns `unsolvable` with the work spent and a
    certificate, never a wrong witness.
@@ -151,8 +216,9 @@ works, but…".
 
 **Independent Test**:
 
-- For each solvable fixture, play the witness, then the contrast as one action, then commit. The result is exactly the
-  reported `blocked` reason.
+- For each solvable fixture with fewest moves + 1 ≤ budget that is not `certifiedImpossible`, play the witness's sets,
+  then the contrast as one tune, then commit. The result is exactly `blocked(reason)` with the reported reason. On
+  every other fixture the reason equals the judge's reason for the contrast setting.
 - A level where every single tune from the witness still solves reports `noContrast`.
 
 ### User Story 5 - Replays hash identically across launches and platforms (Priority: P2)
@@ -207,8 +273,9 @@ unchanged.
 - **FR-R03G0402-003**: The witness MUST minimise the tune distance from the start, with the tie-break of clarification
   3, and the result MUST report the fewest moves.
 - **FR-R03G0402-004**: The witness MUST list single ±1 tunes in variable order, each the shorter way round, as
-  `tuneMode` or `tunePhase` actions carrying ticks 0, 1, 2, …, so that `HarmonicArchipelagoPlay` accepts them. As
-  puzzle moves, the puzzle contract must accept them too.
+  `HarmonicArchipelagoPuzzle.Move`s that the puzzle contract accepts. `tuneActions(for:)` turns them into
+  `tuneMode`/`tunePhase` actions on ticks 1, 2, …, which the play accepts while the budget lasts (second-pass
+  clarification 2).
 - **FR-R03G0402-005**: The solver MUST be bounded by a work budget counted in visited search nodes: the root and every
   single control assignment. Exceeding it MUST give `undecided(work:)`, never a verdict.
 - **FR-R03G0402-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:, certificate:)` or
@@ -219,7 +286,8 @@ unchanged.
   R03-G04-01 pin MUST stay unchanged.
 - **FR-R03G0402-008**: For a solved or trivial witness, the solver MUST report the contrast of clarification 5, or
   `noContrast`.
-- **FR-R03G0402-009**: A witness checker MUST re-verify a witness using only the public rules:
+- **FR-R03G0402-009**: A witness checker MUST re-verify a witness from the level's start settings, using only the
+  public rules:
   - the tunes, applied by the puzzle contract, reach the target with a count equal to the tune distance;
   - the sets of the changed controls, played and committed, give `solved`, one move each and within the budget.
   A certificate checker MUST verify a certificate through `RefutationChecker` with the game's public judgements.
