@@ -117,7 +117,7 @@
 
 ## D6 Controls, hint ladder and refusals
 
-- **Decision:** 14 controls:
+- **Decision:** 13 controls:
   - `prism.turn [prism 0…23, by −1…1]` and `prism.set [prism 0…23, index 0…10]` (the level format's maxima, so any
     valid level is reachable; the play refuses values its level lacks);
   - `play.undo`, `play.redo`, `play.restart`, `play.commit`;
@@ -180,3 +180,6 @@
   `badSolution(level)`; the reconciling form hands the valid, non-repeated entries to `reconcile`.
 - I3: `PuzzleWatching` also has `solution`, `text`, `stepped(apply:)` (nil past the end, never changes `self`) and a
   conditional `Equatable`; `PrismSolutions.verifies` also requires at least one action and a matching level id.
+- I4: research D6's list holds 13 controls (Ripple's 14th, `selector.shift`, has no Prism counterpart); the count
+  was corrected in the plan, the contract and T-016. A canonical-looking but unknown status string is `invalidPlay`
+  (data-model), a non-string status is `damaged`; settings are read before kept screening (Ripple's error order).

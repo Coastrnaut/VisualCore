@@ -74,7 +74,7 @@ public typealias PrismWatching = PuzzleWatching<PrismSymphonyAction, PrismSympho
 public struct PrismSymphonyExperienceCore: ExperienceCore {
     public static let digestDomain: String               // "r03-g03.prism-symphony.v2"
     public static var migrations: MigrationChain          // currentVersion 2, step 1
-    public static var controls: [ExperienceControl]       // research D6 (14)
+    public static var controls: [ExperienceControl]       // research D6 (13)
     public var save: PrismSymphonySave { get }; public var hintLevel: Int { get }; public var aided: Bool { get }
     public var watchPosition: (step: Int, count: Int)? { get }; public var watchText: String? { get }
     public var dropped: Int { get }

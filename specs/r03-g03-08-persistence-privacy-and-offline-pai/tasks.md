@@ -107,7 +107,7 @@
   `r03-g03.locked`, 2.5 gives `r03-g03.not-whole`, digest unchanged (FR-008); a fixed prism's set gives
   `r03-g03.fixedPrism`; hint level 3, snapshot, restore, solve → the level is not unaided (clarification 5);
   `hint.next` at level 3 accepted and capped.
-- [ ] T-R03G0308-016 [US1] (agent G) `Scene/PrismSymphonyExperienceCore.swift` per contract and research D6, D7: the 14
+- [ ] T-R03G0308-016 [US1] (agent G) `Scene/PrismSymphonyExperienceCore.swift` per contract and research D6, D7: the 13
   controls (`prism.turn [0…23, −1…1]`, `prism.set [0…23, 0…10]`, `play.undo|redo|restart|commit`, `level.open
   [1…100]`, `hint.next`, `watch.start [1…100]`, `watch.step`, `watch.stop`, `settings.tutorial [0…1]`,
   `settings.clues [0…2]`), digest domain `r03-g03.prism-symphony.v2` (level id, play fingerprint, aided flag, progress

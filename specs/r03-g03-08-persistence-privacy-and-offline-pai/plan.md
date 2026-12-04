@@ -38,7 +38,7 @@ restores. The work has four parts.
     canonical status text with its exact parser.
 - Scene:
   - `PrismSymphonySave.swift`: schema 2 and the migration 1 → 2.
-  - `PrismSymphonyExperienceCore.swift`: the 14 controls, the digest `r03-g03.prism-symphony.v2`, the core-owned
+  - `PrismSymphonyExperienceCore.swift`: the 13 controls, the digest `r03-g03.prism-symphony.v2`, the core-owned
     hint ladder and aided flag, watching and the outcome.
 - Host and simulator tests, and the persistence stills.
 
