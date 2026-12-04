@@ -1,0 +1,542 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-gl-golden --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-golden-27.log",
+      "log_sha256": "58744e4af3d72d35bbb7dd8ebdfc642c0975e6b8bbb41788405c2867c90583fc",
+      "name": "glsl-literal-golden-27",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-2.log",
+      "log_sha256": "31f4c5d72ec40537f17c471170b709ce90bb243281dd8cd6813caafe113ede4b",
+      "name": "host-look-2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-r2.log",
+      "log_sha256": "d6d977c62da8ae1ce1b8884d2bd4a13f228fcbefdfab8bc18affec8aafca9f5f",
+      "name": "host-look-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-r3.log",
+      "log_sha256": "b3a2f7ddb772c4d5d0d7498dd28dd13b0bf53e19f9c29db40d38a77c92a0225e",
+      "name": "host-look-r3",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look.log",
+      "log_sha256": "b013faba68496d0b65af10fb1a7c8a0612d9f3a309b0623e7ddc192a8a8a3bd7",
+      "name": "host-look",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-lit-27-r2 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-05.lit-27-r2.log",
+      "log_sha256": "94be10a95bc5cd5325daf7f40a55d0c1a821551527394e6bf4fb0765d15f28f6",
+      "name": "lit-27-r2",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-lit-27-r3 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-05.lit-27-r3.log",
+      "log_sha256": "1e7e0e5a87947077a69c5a531f2dee0402f8c57979d92dcd8213426d6137ec5f",
+      "name": "lit-27-r3",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-lit-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-05.lit-27.log",
+      "log_sha256": "e230e6c984ef11ff99a1396199f7c11e325ededd4803f1d90b39f5f58529b07d",
+      "name": "lit-27",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-set-if-present-games-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkLookParityTests RippleClockworkExperienceTests/RippleClockworkLitStillTests HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests HarmonicHelixExperienceTests/HarmonicHelixLitStillTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-05.set-if-present-games-27.log",
+      "log_sha256": "3085a4543fddb7c5b2a0851f9b2628f8c594b4deea7edb88882386bc290d5a99",
+      "name": "set-if-present-games-27",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter 'LitShadingTests|TravellingWaveTests|fitted|reducedBeat'",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-beat.log",
+      "log_sha256": "f996e03a926c86b7590ed0695d83b4814d4b3d474688cd5c295770b3ca753c97",
+      "name": "shared-fit-beat",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "git diff --exit-code --stat 3cbc7a1ba HEAD -- Packages/ExperiencesRound03 Packages/VisualCore Packages/VisualCoreRendering",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:39:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.baseline.log",
+      "log_sha256": "843b82685b8fe8d4a4958e242dc8f86d1908d3144cdc512530b26db3a80d3943",
+      "name": "baseline"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:53:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.build-tests.log",
+      "log_sha256": "f8c0cb5918df256b4b8e9e3c89becdc8da6f66b088ea378c71143e7aa682c309",
+      "name": "build-tests"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T18:01:33+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.ci-local-a-r2.log",
+      "log_sha256": "7f5399db4571b1629c3007d42b591cf6d7d94c2f84abe11591796c243e05b45f",
+      "name": "ci-local-a-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:10:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.ci-local-a.log",
+      "log_sha256": "16967a72e3df3bf2e539b05e871ae34b2c76d261438f3a2a5d0eaacee5fbc7ee",
+      "name": "ci-local-a"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+      "exit_code": 0,
+      "finished": "2026-12-04T18:08:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.ci-local-b-r2.log",
+      "log_sha256": "8de3e7c6b7e3612bde897aab475ec4d8aff0d83e183652d67c17b249f3d3b2f6",
+      "name": "ci-local-b-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:18:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.ci-local-b.log",
+      "log_sha256": "05951edcee382d03753c804f9a57ba8716da35c0332a511dc462ce907a98b3ba",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T18:08:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.docs-r2.log",
+      "log_sha256": "17dac1bf900cdd103de3e73aae0585cc4e93c36f91bac1681781cfaa30caa853",
+      "name": "docs-r2"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:19:32+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.docs.log",
+      "log_sha256": "683179ab8a2e8e740b9c6876f5c5d20e5581a8bf75d4e40e2f6fcdda01f08962",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:53:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.documented-api.log",
+      "log_sha256": "9fa8e61613070a2e4229acf5badc36326e9dafe706e8330f5fc9723f74f715af",
+      "name": "documented-api"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-field-range-frames-27 --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkLitStillTests RippleClockworkExperienceTests/RippleClockworkLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:58:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.field-range-frames-27.log",
+      "log_sha256": "bc7c8404b8d29283e75317dba02a3f628a95a383e5dfb0fe99b25dd9a322a75e",
+      "name": "field-range-frames-27"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelagoLookTests|PrismSymphonyLookTests|RippleClockworkLookTests|HarmonicHelixLookTests'",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:56:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.field-range-looks-host.log",
+      "log_sha256": "182bac03d17563f9e45786ac73e31c5a06e41972b04de7c69c300aed5b7b72d1",
+      "name": "field-range-looks-host"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:55:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.field-range-visualcore.log",
+      "log_sha256": "49bcbfecc798f97ce43e9f50f6315c28fb366b295fd8ee7a44500cb665c8de86",
+      "name": "field-range-visualcore"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:28:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-api.log",
+      "log_sha256": "e3ab2be3175ecd1dc5e87496150080a1a3d27347e4638fb561457d577be9be67",
+      "name": "glsl-literal-api"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-gl-golden2 --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:27:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-golden-27-r2.log",
+      "log_sha256": "4d62342f5976f171970965191e040d12bd994f387d257be0f446048928f3b1da",
+      "name": "glsl-literal-golden-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-gl-parity --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGuideTests RippleClockworkExperienceTests/RippleClockworkLookParityTests RippleClockworkExperienceTests/RippleClockworkInputTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:28:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-parity-27.log",
+      "log_sha256": "54811ec265e6e76def891bc9dc703b12a70ab33b3e7e091eeb8005508920994c",
+      "name": "glsl-literal-parity-27"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter GLSLLiteralTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:26:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal.log",
+      "log_sha256": "a5d21d666f5ad62894022ecac17a73c3cc0812ef227d7a7b0a0de2dd8696e5e3",
+      "name": "glsl-literal"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:52:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-3.log",
+      "log_sha256": "7947b243ec03fb1817f8b14020a8d0a80b89178eae11b0d17b769fa0ffcbbbcd",
+      "name": "host-look-3"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:07:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-pin-2.log",
+      "log_sha256": "340ff3bf61ab0a21c22413d2a3044a2adaa047c9489783f82d73c8a6aa8466d5",
+      "name": "host-look-pin-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:53:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.host-look-pin.log",
+      "log_sha256": "a12c765cb1324b2436f663b2a3c817eb3a55f83364ab03589dd8ea760e44cd95",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0405-lit-26 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:08:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.lit-26.log",
+      "log_sha256": "1446e22c4bface05ad9cf352038ece2df77b2f3fcdf02f4fa2d04af8ab912edb",
+      "name": "lit-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-lit-27-r4 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:06:56+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.lit-27-r4.log",
+      "log_sha256": "8191b6eca667443bd751ccc3434e3277cb6d17c86cd9ea97c2a4e9cb4cb23134",
+      "name": "lit-27-r4"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0405-look-26-r2 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:07:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.look-26-r2.log",
+      "log_sha256": "426ab82a0550e25acfbeeaec4d6bc9ed6c90104935cea96025c59ec9a213b962",
+      "name": "look-26-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0405-look-26 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:54:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.look-26.log",
+      "log_sha256": "4f7346aece72cfa4a34cb6a16e304c5fb5112512803a2bfd4cf2739495e4eec7",
+      "name": "look-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-look-27-r2 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:07:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.look-27-r2.log",
+      "log_sha256": "dd1e5dc106e5d7dd0d4bc52c022af69a3ec274445bc20301eed66d6a74facad6",
+      "name": "look-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-look-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:54:28+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.look-27.log",
+      "log_sha256": "e4afc4e8526f35f53060c2968147f2557fcff1f8c6c4a5cf34ec504dbe5e894f",
+      "name": "look-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-memory-observer-games-a-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoStillTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests PrismSymphonyExperienceTests/PrismSymphonyFaultTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:50:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.memory-observer-games-a-27.log",
+      "log_sha256": "a71c4864e720b5a3596ea2fd3480679b78c156f406e1d4232d951fea442be29c",
+      "name": "memory-observer-games-a-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-memory-observer-games-b-27 --only-testing RippleClockworkExperienceTests/RippleClockworkMemoryTests RippleClockworkExperienceTests/RippleClockworkFaultTests RippleClockworkExperienceTests/RippleClockworkLitStillTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixMemoryTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests HarmonicHelixExperienceTests/HarmonicHelixLitStillTests HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:51:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.memory-observer-games-b-27.log",
+      "log_sha256": "a8a51c3f6d69c164637229736936cb12d6f446143e1de17df23379fab9d19196",
+      "name": "memory-observer-games-b-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0405-memory-observer-vc-27 --only-testing VisualCoreRenderingTests/MemoryWarningObserverTests VisualCoreRenderingTests/RenderMemoryCycleTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:48:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.memory-observer-vc-27.log",
+      "log_sha256": "6bd3bff42c7bb39ac253e591d87ffea1805886336e42795d8430b956942818c6",
+      "name": "memory-observer-vc-27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:29:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1-r2.log",
+      "log_sha256": "aea4eede83df1ce66ba6e1b25d4de24952fafb1ce40e82b292837413aaaee4e1",
+      "name": "reference-1-r2"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:36:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1-r3.log",
+      "log_sha256": "0c861d6f0fe5655de9d94a3852b451c067df8fbc0735c86c56e80a18a588dbed",
+      "name": "reference-1-r3"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:45:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1-r4.log",
+      "log_sha256": "dc91349ca96cc1776f2228336ae7f5f90b0b330aab96536205ea16c8f6a7f83f",
+      "name": "reference-1-r4"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:52:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1-r5.log",
+      "log_sha256": "bef237f80451f9313cb5b7a57dd4b07772a39c95957019cca9266bdc44592fff",
+      "name": "reference-1-r5"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:59:34+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1-r6.log",
+      "log_sha256": "89ad085a97ec0fc0539ad404407c506308918bd379e665f3100436f47e6d8fc8",
+      "name": "reference-1-r6"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:18:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-1.log",
+      "log_sha256": "3755e4d601328c272be5ede0cac1b903a1444cd66dc961ed2113c60fd6a5b26a",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:29:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2-r2.log",
+      "log_sha256": "6673bfac4910e8d1e51a1c3981de8a21e9a045c149a150e9468495ec07095347",
+      "name": "reference-2-r2"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:37:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2-r3.log",
+      "log_sha256": "b7a95bce5de0a2ba765e02153e4a215f07240df2fa0862ac2614f6a9091c3468",
+      "name": "reference-2-r3"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:45:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2-r4.log",
+      "log_sha256": "7a429720f62f91460edc34b588181123ff373257714f0d44fc648ab94960517d",
+      "name": "reference-2-r4"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:52:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2-r5.log",
+      "log_sha256": "20ec2f10c818797a0ad99875db2281039036708c08f9f60d677866117ce657c2",
+      "name": "reference-2-r5"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T18:00:00+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2-r6.log",
+      "log_sha256": "85165e9c6a1d7fe242415d658bcedf10c673a44e782342bfc3681b928db9ee8f",
+      "name": "reference-2-r6"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:19:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.reference-2.log",
+      "log_sha256": "08114d4f38de39349f371391680ee766769f1fad47b3311d72bf0c670c9af966",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T18:14:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.script-tests-r2.log",
+      "log_sha256": "c4374447e7f0df2ee499f874ac3f4fe88ad44b4506a8e74781724b51e2ee7870",
+      "name": "script-tests-r2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:25:27+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.script-tests.log",
+      "log_sha256": "12ddfb762965fafe61a304fbe55f520d625689c97b4a10cefe24c1cad2da10e1",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-set-if-present-games-27-r2 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkLookParityTests RippleClockworkExperienceTests/RippleClockworkLitStillTests HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests HarmonicHelixExperienceTests/HarmonicHelixLookParityTests HarmonicHelixExperienceTests/HarmonicHelixLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:44:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.set-if-present-games-27-r2.log",
+      "log_sha256": "47a0901058413a7446d83681e67609adb1ce36107b90fe134e5c9a47ef1f62fa",
+      "name": "set-if-present-games-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0405-set-if-present-vc-27 --only-testing VisualCoreRenderingTests/ShaderProgramTests VisualCoreRenderingTests/ShaderBindingTests VisualCoreRenderingTests/FullScreenShaderSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:41:45+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.set-if-present-vc-27.log",
+      "log_sha256": "5592d6ca782ebfed6fcdab81f3b2cd15f9835580a9a7fc80bca764668dec70f4",
+      "name": "set-if-present-vc-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-shared-fit-27 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:35:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-27.log",
+      "log_sha256": "33591194404dae35dc3f9e36ebb7e8b4a1fd76ddc7a03b79b0ab9056d3f8575f",
+      "name": "shared-fit-27"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:35:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-api.log",
+      "log_sha256": "5a50344470642cd88c094610066b925ab9dad194d1813c4b12d8a8d336ec8389",
+      "name": "shared-fit-api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter 'LitShadingTests|TravellingWaveTests|fitted|reducedBeat'",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:31:53+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-beat-r2.log",
+      "log_sha256": "bf814805890efd9cf3f4b9d896f7c00d46f48f8b29fa83a611f66dd6e148a896",
+      "name": "shared-fit-beat-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelagoLookTests|PrismSymphonyLookTests'",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:33:10+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.shared-fit-host.log",
+      "log_sha256": "849eb1267032e0c5e8560049e462c909469b103ad495a175a2bf944d2d47b0cb",
+      "name": "shared-fit-host"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-archipelago/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:08:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.stills-compare.log",
+      "log_sha256": "52142b3a52e17bf791e099da8aa102dbf00d9aa20add33dfdb4162c63eb39fda",
+      "name": "stills-compare"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter LookEncodingTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:42:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.vc-encoding.log",
+      "log_sha256": "2c60ac0342765dc8542cfb73b3462bb8d8197e0687f5086fa8320c730397a7cc",
+      "name": "vc-encoding"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0405-vc-fit-27 --only-testing VisualCoreRenderingTests/FitParityTests VisualCoreRenderingTests/ShaderBundleTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:33:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.vc-fit-27.log",
+      "log_sha256": "bbb5e03b67e0521fb1c2aa5111bf695423cb7329d364d8ec500fc7aaf647cb94",
+      "name": "vc-fit-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/WaveParityTests VisualCoreRenderingTests/ShaderBundleTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:44:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.vc-wave-26.log",
+      "log_sha256": "454579303294e0ef2d2805940eff1ecf35ef538bedfa7e2ae029f77e8509d466",
+      "name": "vc-wave-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/WaveParityTests VisualCoreRenderingTests/ShaderBundleTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:44:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.vc-wave-27.log",
+      "log_sha256": "3ece8ddb8a3320c640a8a6e0e83603afb2c73d2bddbde6277e838ba0fafc674a",
+      "name": "vc-wave-27"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter TravellingWaveTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:43:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.vc-wave.log",
+      "log_sha256": "f308efb6ab56d3383fe39ff38a1b2044b607f37655dc567484285db3a97142c7",
+      "name": "vc-wave"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T17:37:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.visualcore-tests-r2.log",
+      "log_sha256": "8789a1ea154d37ef507d483614beefc13c2ad42230a1b39e66c1ca5ffc830fc2",
+      "name": "visualcore-tests-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:45:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-05.visualcore-tests.log",
+      "log_sha256": "8b21158b2905867b00cd8fa58df3eac72b677bf39b15dde3d3b976d70f88e5d6",
+      "name": "visualcore-tests"
+    }
+  ],
+  "revision": "36c5b733d5ecff0e1c6169ac08d341c33c7661bf",
+  "revision_number": 1,
+  "sealed": "2026-12-04T18:14:51+00:00"
+}
