@@ -181,7 +181,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0404-020 Docs: the VisualCore README names `Mesh.strip`; the README R03-G04 row and package table;
   `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-04: VisualCore README (`Mesh.strip`), README
   R03-G04 and package rows, docs/automatedtesting.md; docs exit 0.
-- [ ] T-R03G0404-021 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0404-021 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run alone.
 - [ ] T-R03G0404-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
   `build_catalog.py --check`, seal and record.
 
