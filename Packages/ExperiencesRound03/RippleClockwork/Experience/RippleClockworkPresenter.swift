@@ -48,6 +48,13 @@
 // `probeValues(_:)` gives the core's state for tests as the pairs `level` → "rc-001", `solved` → "false".
 //
 // No purchase, store, network or clock-driven rule: only presentation reads the event clock (the gesture timeouts).
+//
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts L4 (`TierSnapshotCache` keeps the compiled scene per tier),
+// L5 (`PuzzleCoreParts` outcome, probe values, status line, clue index and adapter refusal words;
+// `PuzzleInputSource`, `PuzzleHintKey`, the `GuideComfort` switches initialiser), L6 (`PuzzleSummaryText`, prefix
+// "Ripple Clockwork."), L7 (`WarmProgramSet`), L8 (`LitEffectSlot`, no lit frame required) and L9/L10 (the mirror
+// holds a `PuzzleStatusMirror`; the panel is a `PuzzlePanelScaffold` around the dial and selector rows). Every
+// identifier, label, button order, summary, probe and GL call stays as it was.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -84,51 +91,25 @@ struct RippleClockworkSelectorRow: Equatable, Identifiable {
     let value: String
 }
 
-/// What the controls show: the latest state the presenter described.
+/// What the controls show: the latest state the presenter described. The shared status (level, moves, status line,
+/// watching position, message, tutorial, clues, hint level, summary) is the shared `PuzzleStatusMirror` (R03-G04-10
+/// L9); the dial and selector rows are Ripple's own.
 @MainActor
 @Observable
 final class RippleClockworkMirror {
-    /// The open level's number, 1 … 100.
-    var levelNumber: Int = 1
-    /// "Level n of 100".
-    var levelText: String = ""
-    /// "Moves m of b".
-    var movesText: String = ""
-    /// The status line of the shown play: "Solved. <sentence>" while solved, the status sentence otherwise, "Playing"
-    /// while it has nothing to report.
-    var statusText: String = ""
-    /// Whether the shown play is solved.
-    var solved: Bool = false
-    /// The last refusal or announcement in words, nil after an accepted action.
-    var message: String?
-    /// "Step p of n" while watching, else nil.
-    var watchText: String?
-    /// Whether the open level has a kept solution to watch.
-    var hasKept: Bool = false
-    /// Whether the tutorial is on.
-    var tutorialOn: Bool = true
-    /// The clue setting: 0 system, 1 on, 2 off.
-    var clues: Int = 0
-    /// The hint ladder's level, 0 … 3.
-    var hintLevel: Int = 0
+    /// The shared status the panel's header and shared rows read.
+    let status: PuzzleStatusMirror = PuzzleStatusMirror()
     /// The dial rows of the shown level.
     var dials: [RippleClockworkDialRow] = []
     /// The selector rows of the shown level.
     var selectors: [RippleClockworkSelectorRow] = []
-    /// The spoken summary.
-    var summary: String = ""
 }
 
-/// Where an interaction output came from.
-enum RippleClockworkInputSource: Equatable {
-    /// A canvas touch (the presenter's interaction).
-    case canvas
-    /// The panel's input view (keys, VoiceOver, Switch Control).
-    case panel
-}
+/// Where an interaction output came from: the shared `PuzzleInputSource` (`.canvas`, `.panel`; R03-G04-10 L5).
+typealias RippleClockworkInputSource = PuzzleInputSource
 
 /// The key of a compiled scene: the shown level, the shown dial steps, the shown selector positions and the tier.
-struct RippleClockworkSnapshotKey: Equatable {
+struct RippleClockworkSnapshotKey: Hashable {
     /// The level id.
     let levelID: String
     /// The dial steps drawn.
@@ -149,13 +130,8 @@ struct RippleClockworkCompiled {
     let sheetReason: String?
 }
 
-/// The play and ladder level a hint sentence belongs to.
-struct RippleClockworkHintKey: Equatable {
-    /// The fingerprint of the play.
-    let fingerprint: String
-    /// The ladder level, 1 … 3.
-    let level: Int
-}
+/// The play and ladder level a hint sentence belongs to: the shared `PuzzleHintKey` (R03-G04-10 L5).
+typealias RippleClockworkHintKey = PuzzleHintKey
 
 /// The presenter of Ripple Clockwork (see the file header).
 @MainActor
@@ -208,26 +184,25 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     private var sceneCache: ClockSceneCache?
     /// The level the scene cache belongs to.
     private var cacheLevelID: String?
-    /// The kept compiled scene per tier with its key.
-    private var compiledScenes: [Int: (key: RippleClockworkSnapshotKey, compiled: RippleClockworkCompiled)] = [:]
+    /// The kept compiled scene per tier with its key (the shared `TierSnapshotCache`, R03-G04-10 L4).
+    private var scenes: TierSnapshotCache<RippleClockworkSnapshotKey, RippleClockworkCompiled> = TierSnapshotCache()
     /// The compiled scene shown now.
     private(set) var currentCompiled: RippleClockworkCompiled?
     /// The key of ``currentCompiled``.
     private(set) var currentKey: RippleClockworkSnapshotKey?
     /// Scene compilations since creation (tests: a frame without a change compiles nothing).
-    private(set) var compileCount: Int = 0
+    var compileCount: Int { scenes.compileCount }
+    /// The effect scene around the lit drawing with the key, tier and orbit it holds (the shared `LitEffectSlot`,
+    /// R03-G04-10 L8; probes need no lit frame drawn first).
+    private let slot: LitEffectSlot<EffectScene, RippleClockworkLitDrawing, RippleClockworkSnapshotKey> =
+        LitEffectSlot(requiresLitFrame: false, lit: { RippleClockworkPresentation.litDrawing(of: $0) })
     /// The effect scene around the lit drawing; nil before setup and after teardown.
-    private(set) var effect: EffectScene?
-    /// The key the drawing holds.
-    private var drawnKey: RippleClockworkSnapshotKey?
-    /// The tier whose look the drawing holds.
-    private var drawnTier: Int?
-    /// The orbit the drawing's camera was made from.
-    private var drawnOrbit: BoundedOrbit?
-    /// The programs compiled in `setup`, released in `teardown`.
-    private var warmPrograms: [ShaderProgram] = []
-    /// Why warming a program failed, if it did (the lit drawing then falls back on the first frame).
-    private(set) var warmFailure: String?
+    var effect: EffectScene? { slot.effect }
+    /// The programs compiled in `setup`, released in `teardown` (the shared `WarmProgramSet`, R03-G04-10 L7).
+    private var warm: WarmProgramSet = WarmProgramSet()
+    /// Why warming a program failed, if it did (the first failure; the lit drawing then falls back on the first
+    /// frame).
+    var warmFailure: String? { warm.failure }
     /// The port of the controls (set by `makeControls`, `send` and `pointer`).
     private weak var port: ExperienceActionPort?
     /// The tutorial step shown (0 turn, 1 check, 2 order, 3 free, 4 done).
@@ -298,16 +273,12 @@ final class RippleClockworkPresenter: ExperiencePresenter {
 
     /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved.
     static func probeValues(_ core: RippleClockworkExperienceCore) -> [String: String] {
-        ["level": core.levelID, "solved": isSolved(core.playState.status) ? "true" : "false"]
+        PuzzleCoreParts.probeValues(levelID: core.levelID, solved: isSolved(core.playState.status))
     }
 
     /// The outcome in words: "solved", "failed" or "not solved yet".
     static func outcomeText(_ core: RippleClockworkExperienceCore) -> String {
-        switch core.outcome?.code {
-        case RippleClockworkExperienceCore.solvedCode?: "solved"
-        case RippleClockworkExperienceCore.failedCode?: "failed"
-        default: "not solved yet"
-        }
+        PuzzleCoreParts.outcomeText(core.outcome)
     }
 
     /// The control and values of a play action of an interaction (the engine supplies the tick).
@@ -349,29 +320,26 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         let key: RippleClockworkSnapshotKey = RippleClockworkSnapshotKey(levelID: level.id,
                                                                          dialSteps: settings.dialSteps,
                                                                          selectors: settings.ratioIndices, tier: tier)
-        if let kept = compiledScenes[tier], kept.key == key { return kept.compiled }
-        var cache: ClockSceneCache = (cacheLevelID == level.id ? sceneCache : nil) ?? ClockSceneCache(level: level)
-        // Released while the local copy mutates, so the cache's dictionaries are not copied.
-        sceneCache = nil
-        defer {
-            sceneCache = cache
-            cacheLevelID = level.id
+        return try scenes.value(key: key, tier: tier) {
+            var cache: ClockSceneCache = (cacheLevelID == level.id ? sceneCache : nil) ?? ClockSceneCache(level: level)
+            // Released while the local copy mutates, so the cache's dictionaries are not copied.
+            sceneCache = nil
+            defer {
+                sceneCache = cache
+                cacheLevelID = level.id
+            }
+            let snapshot: ClockSceneSnapshot = try cache.snapshot(settings: settings, tick: Self.sceneTick, tier: tier)
+            let look: ClockLook = ClockLookTable.standard.tiers[tier]
+            var sheet: ClockRippleSheet?
+            var reason: String?
+            do {
+                sheet = try ClockRippleSheet.build(level: level, settings: settings, tick: snapshot.tick, look: look,
+                                                   snapshot: snapshot)
+            } catch {
+                reason = "sheet: \(error)"
+            }
+            return RippleClockworkCompiled(snapshot: snapshot, sheet: sheet, sheetReason: reason)
         }
-        let snapshot: ClockSceneSnapshot = try cache.snapshot(settings: settings, tick: Self.sceneTick, tier: tier)
-        let look: ClockLook = ClockLookTable.standard.tiers[tier]
-        var sheet: ClockRippleSheet?
-        var reason: String?
-        do {
-            sheet = try ClockRippleSheet.build(level: level, settings: settings, tick: snapshot.tick, look: look,
-                                               snapshot: snapshot)
-        } catch {
-            reason = "sheet: \(error)"
-        }
-        let made: RippleClockworkCompiled = RippleClockworkCompiled(snapshot: snapshot, sheet: sheet,
-                                                                    sheetReason: reason)
-        compileCount += 1
-        compiledScenes[tier] = (key: key, compiled: made)
-        return made
     }
 
     /// The panel's input view shown, nil before the first level.
@@ -402,7 +370,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
             }
             inputHost.install(view, cancel: { (old: UIView) in (old as? RippleClockworkInputView)?.cancelGesture() })
             activeSource = .canvas
-            drawnOrbit = nil
+            slot.drawnOrbit = nil
         }
         let settings: ClockSettings = shown.watching ? shown.state.settings
             : (activeInteraction?.previewSettings(shown.state) ?? shown.state.settings)
@@ -416,8 +384,8 @@ final class RippleClockworkPresenter: ExperiencePresenter {
 
     /// The comfort settings of `settings` under this presenter's switches and the system flags.
     private func comfort(_ settings: GuideSettings) -> GuideComfort {
-        GuideComfort(settings: settings, shellReduceFlashing: reduceFlashing ? .on : .off,
-                     shellReduceMotion: reduceMotion ? .on : .off, system: systemFlags())
+        GuideComfort(settings: settings, reduceMotion: reduceMotion, reduceFlashing: reduceFlashing,
+                     system: systemFlags())
     }
 
     // MARK: ExperiencePresenter: GPU
@@ -425,72 +393,57 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// Compiles the six lit programs through the registry's cache and sets the effect scene up when a scene is already
     /// known. A program that fails is recorded in ``warmFailure``; the lit drawing then takes its unlit fallback.
     func setup(_ context: RenderContext) throws {
-        releaseWarmPrograms(context.resources)
-        warmFailure = nil
-        for partClass in RippleClockworkShaders.classOrder {
-            do {
-                let fragment: String = try RippleClockworkShaders.expandedFragment(partClass: partClass)
-                let program: ShaderProgram = try context.resources.program(
-                    vertex: RippleClockworkShaders.vertex, fragment: fragment,
-                    vertexName: RippleClockworkShaders.vertexName,
-                    fragmentName: RippleClockworkShaders.fragmentName(partClass: partClass))
-                warmPrograms.append(program)
-            } catch {
-                warmFailure = "\(partClass): \(error)"
+        let sources: [(name: String, source: () throws -> LitProgramSource)] =
+            RippleClockworkShaders.classOrder.map { (partClass: ClockPartClass) in
+                (name: "\(partClass)", source: { () throws -> LitProgramSource in
+                    try LitProgramSource(vertex: RippleClockworkShaders.vertex,
+                                         fragment: RippleClockworkShaders.expandedFragment(partClass: partClass),
+                                         vertexName: RippleClockworkShaders.vertexName,
+                                         fragmentName: RippleClockworkShaders.fragmentName(partClass: partClass))
+                })
             }
-        }
-        if let effect {
-            try effect.setup(context)
-        } else if let compiled = currentCompiled, let core = latestCore {
+        warm.warm(sources, registry: context.resources)
+        if try !slot.setUpAgain(context), let compiled = currentCompiled, let core = latestCore {
             _ = try makeEffect(compiled, tier: Self.drawTier(core), context: context)
         }
     }
 
     /// Follows the new drawable size.
     func resize(_ context: RenderContext) {
-        effect?.resize(context)
+        slot.resize(context)
     }
 
     /// The effect scene around a new lit drawing of `compiled` at `tier`'s look, set up on `context`.
     private func makeEffect(_ compiled: RippleClockworkCompiled, tier: Int,
                             context: RenderContext) throws -> EffectScene {
-        let made: EffectScene = try RippleClockworkPresentation.scene(snapshot: compiled.snapshot,
-                                                                      sheet: compiled.sheet, tier: tier,
-                                                                      reduceFlashing: reduceFlashing,
-                                                                      sheetReason: compiled.sheetReason)
-        try made.setup(context)
-        effect = made
-        drawnKey = currentKey
-        drawnTier = tier
-        drawnOrbit = nil
-        return made
+        try slot.install(key: currentKey, tier: tier, context: context) {
+            try RippleClockworkPresentation.scene(snapshot: compiled.snapshot, sheet: compiled.sheet, tier: tier,
+                                                  reduceFlashing: reduceFlashing, sheetReason: compiled.sheetReason)
+        }
     }
 
     /// The lit drawing inside the effect scene, nil without one.
-    var drawing: RippleClockworkLitDrawing? {
-        guard let effect else { return nil }
-        return RippleClockworkPresentation.litDrawing(of: effect)
-    }
+    var drawing: RippleClockworkLitDrawing? { slot.drawing }
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
     func draw(_ core: RippleClockworkExperienceCore, tier: Int, context: RenderContext, frame: FrameInfo) throws {
         follow(core)
         let compiled: RippleClockworkCompiled = try refreshScene(core)
         let drawTier: Int = Self.drawTier(core)
-        let scene: EffectScene = try effect ?? makeEffect(compiled, tier: drawTier, context: context)
+        let scene: EffectScene = try slot.effect ?? makeEffect(compiled, tier: drawTier, context: context)
         guard let lit = RippleClockworkPresentation.litDrawing(of: scene) else { return }
-        if drawnKey != currentKey {
+        if slot.drawnKey != currentKey {
             lit.update(snapshot: compiled.snapshot, sheet: compiled.sheet, sheetReason: compiled.sheetReason)
-            drawnKey = currentKey
+            slot.drawnKey = currentKey
         }
-        if drawnTier != drawTier {
+        if slot.drawnTier != drawTier {
             RippleClockworkPresentation.apply(ClockLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
                                               to: scene)
-            drawnTier = drawTier
+            slot.drawnTier = drawTier
         }
-        if let canvas, drawnOrbit != canvas.orbit {
+        if let canvas, slot.drawnOrbit != canvas.orbit {
             lit.camera = canvas.camera
-            drawnOrbit = canvas.orbit
+            slot.drawnOrbit = canvas.orbit
         }
         let shown = Self.shown(core)
         var gear: Int?
@@ -524,26 +477,15 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// Tears the effect scene and the lit drawing down (every buffer, program and target, the unlit fallback's too),
     /// releases the warmed programs and drops the drawing.
     func teardown(_ context: RenderContext) {
-        effect?.teardown(context)
-        effect = nil
-        drawnKey = nil
-        drawnTier = nil
-        drawnOrbit = nil
-        releaseWarmPrograms(context.resources)
-    }
-
-    /// Releases the warmed programs (a program the drawing already released is skipped by the registry).
-    private func releaseWarmPrograms(_ registry: ResourceRegistry) {
-        for program in warmPrograms { registry.release(program) }
-        warmPrograms = []
+        slot.teardown(context)
+        warm.release(context.resources)
     }
 
     /// Releases the drawing's meshes (rebuilt from the kept scene on the next frame), drops the kept scenes of every
     /// tier but the shown one and the scene cache (made again at the next compile).
     func shedCaches() {
-        drawing?.releaseGPU()
-        let tier: Int? = currentKey?.tier
-        for key in Array(compiledScenes.keys) where key != tier { compiledScenes[key] = nil }
+        slot.shed()
+        scenes.keepOnly(tier: currentKey?.tier)
         sceneCache = nil
         cacheLevelID = nil
     }
@@ -553,7 +495,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// before the effect scene exists (before setup or the first frame) or while the lit drawing falls back to the
     /// unlit picture. They do not depend on pixels read back or on the core.
     func probes(_ core: RippleClockworkExperienceCore) -> [FrameProbe] {
-        guard let lit = drawing, lit.fallbackReason == nil else { return [] }
+        guard slot.probesAllowed else { return [] }
         return RippleClockworkFrameProbes.frameProbes
     }
 
@@ -616,45 +558,41 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         let listed = rows(core)
         let sentence: String? = RippleClockworkCore.ClockFeedback.sentence(for: shown.state.status)
         let solved: Bool = Self.isSolved(shown.state.status)
-        mirror.levelNumber = number
-        mirror.levelText = "Level \(number) of \(Self.levelCount)"
-        mirror.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        mirror.solved = solved
-        mirror.statusText = Self.statusText(sentence: sentence, solved: solved)
-        mirror.message = message
-        mirror.watchText = core.watchText
-        mirror.hasKept = core.keptSolution(level: core.levelID) != nil
-        mirror.tutorialOn = core.settings.tutorial
-        mirror.hintLevel = core.hintLevel
-        switch core.settings.clues {
-        case .on: mirror.clues = 1
-        case .off: mirror.clues = 2
-        default: mirror.clues = 0
-        }
+        let status: PuzzleStatusMirror = mirror.status
+        status.levelNumber = number
+        status.levelText = "Level \(number) of \(Self.levelCount)"
+        status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
+        status.solved = solved
+        status.statusText = PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
+        status.message = message
+        status.watchText = core.watchText
+        status.hasKept = core.keptSolution(level: core.levelID) != nil
+        status.tutorialOn = core.settings.tutorial
+        status.hintLevel = core.hintLevel
+        status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
         if mirror.dials != listed.dials { mirror.dials = listed.dials }
         if mirror.selectors != listed.selectors { mirror.selectors = listed.selectors }
         let instruction: String? = ClockTutorial.instruction(progress: ClockTutorial.restore(step: tutorialStep),
                                                              levelID: core.levelID, enabled: core.settings.tutorial)
-        var text: String = "Ripple Clockwork. Level \(number) of \(Self.levelCount), \(core.levelID). "
-        if let watch = core.watchText, let watching = core.watchState {
-            text += "Watching the kept solution of \(watching.level), \(watch). "
+        let watch: (level: String, step: String)? = core.watchState.flatMap { (watching: ClockWatching) in
+            core.watchText.map { (level: watching.level, step: $0) }
         }
-        for row in listed.dials { text += "\(row.label): \(row.value). " }
-        for row in listed.selectors { text += "\(row.label): \(row.value). " }
-        text += "Moves \(shown.state.movesSpent) of \(shown.level.budget). Outcome: \(Self.outcomeText(core))."
-        if let sentence { text += " " + sentence }
-        if let instruction { text += " Tutorial: " + instruction }
-        if let hintText { text += " Hint: " + hintText }
-        if let message { text += " " + message }
-        mirror.summary = text
+        let readings: [(label: String, value: String)] = listed.dials.map { (label: $0.label, value: $0.value) }
+            + listed.selectors.map { (label: $0.label, value: $0.value) }
+        let text: String = PuzzleSummaryText.compose(
+            prefix: "Ripple Clockwork.", levelNumber: number, levelCount: Self.levelCount, levelID: core.levelID,
+            watch: watch, readings: readings, moves: shown.state.movesSpent, budget: shown.level.budget,
+            outcome: PuzzleCoreParts.outcomeText(core.outcome), sentence: sentence, tutorial: instruction,
+            hint: hintText, message: message)
+        status.summary = text
         showGuide(core)
         return text
     }
 
-    /// The status line: "Solved. <sentence>" while solved, the sentence otherwise, "Playing" without one.
+    /// The status line: "Solved. <sentence>" while solved, the sentence otherwise, "Playing" without one (the shared
+    /// `PuzzleCoreParts.statusText`).
     static func statusText(sentence: String?, solved: Bool) -> String {
-        guard let sentence, !sentence.isEmpty else { return solved ? "Solved" : "Playing" }
-        return solved ? "Solved. " + sentence : sentence
+        PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
     }
 
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
@@ -780,7 +718,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// Shows and announces `text` as the message.
     private func say(_ text: String) {
         message = text
-        mirror.message = text
+        mirror.status.message = text
         if let core = latestCore { showGuide(core) }
         guideView.announce(text)
     }
@@ -793,7 +731,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
         message = nil
-        mirror.message = nil
+        mirror.status.message = nil
         let result: ActionResult = port.send(control, values)
         if result.isAccepted {
             advanceTutorial(after: control)
@@ -811,29 +749,23 @@ final class RippleClockworkPresenter: ExperiencePresenter {
                              explainPlayRefusal: Bool) -> String? {
         guard case .rejected(let rejection) = result else { return nil }
         guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        switch code {
-        case Rule.locked:
-            if let core = latestCore, let value = values.first, value.isFinite,
-               case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) {
-                return refusal.text
-            }
-            return "That level is locked."
-        case Rule.noSolution: return "There is no kept solution to watch."
-        case Rule.watchEnd: return "The kept solution has no more steps."
-        case Rule.watching: return "Stop watching first."
-        case Rule.notWhole: return SceneAnnouncements.notPossible
-        default:
-            // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button
-            // gets the same words here.
-            if control.hasPrefix("dial.") || control.hasPrefix("selector.") || control.hasPrefix("play.") {
-                guard explainPlayRefusal else { return nil }
-                let amount: Double = values.count > 1 ? values[1] : 0
-                return latestCore.map { (core: RippleClockworkExperienceCore) -> String in
-                    Self.playRefusalText(code, status: core.playState.status, shiftBy: amount)
-                }
-            }
-            return SceneAnnouncements.notPossible
+        let adapter: String? = PuzzleCoreParts.refusalText(code: code, codes: ClockCodes.self,
+                                                           notPossible: SceneAnnouncements.notPossible) {
+            guard let core = latestCore, let value = values.first, value.isFinite,
+                  case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) else { return nil }
+            return refusal.text
         }
+        if let adapter { return adapter }
+        // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button gets
+        // the same words here.
+        if control.hasPrefix("dial.") || control.hasPrefix("selector.") || control.hasPrefix("play.") {
+            guard explainPlayRefusal else { return nil }
+            let amount: Double = values.count > 1 ? values[1] : 0
+            return latestCore.map { (core: RippleClockworkExperienceCore) -> String in
+                Self.playRefusalText(code, status: core.playState.status, shiftBy: amount)
+            }
+        }
+        return SceneAnnouncements.notPossible
     }
 
     /// The words of a play rule refusal code `r03-g02.<reason>`; `shiftBy` picks the faster or slower text of a
@@ -928,75 +860,16 @@ struct RippleClockworkControls: View {
     /// Asks the presenter for the next hint.
     let hintAction: () -> Void
 
-    /// The text size: rows become columns at accessibility sizes.
-
-    /// The widest the panel grows.
-    static let readableWidth: CGFloat = 520
-
-    /// The panel.
+    /// The panel: the shared `PuzzlePanelScaffold` (R03-G04-10 L10) with the header, the dial and selector rows, the
+    /// shared rows (Undo … Check; Hint, Previous level, Next level; watching; Tutorial, Clues) and the hosted guide,
+    /// input view and level list, which carry their own identifiers ("rc.guide", "rc.input.host", "rc.levels").
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                header
-                ForEach(mirror.dials) { (row: RippleClockworkDialRow) in dialRow(row) }
-                ForEach(mirror.selectors) { (row: RippleClockworkSelectorRow) in selectorRow(row) }
-                row {
-                    button("Undo", "undo") { sendAction("play.undo", []) }
-                    button("Redo", "redo") { sendAction("play.redo", []) }
-                    button("Restart", "restart") { sendAction("play.restart", []) }
-                    button("Check", "commit") { sendAction("play.commit", []) }
-                }
-                row {
-                    button("Hint", "hint") { hintAction() }
-                    button("Previous level", "previous-level") {
-                        sendAction("level.open", [Double(max(mirror.levelNumber - 1, 1))])
-                    }
-                    button("Next level", "next-level") {
-                        sendAction("level.open", [Double(min(mirror.levelNumber + 1,
-                                                             RippleClockworkPresenter.levelCount))])
-                    }
-                }
-                row {
-                    button("Watch solution", "watch") { sendAction("watch.start", [Double(mirror.levelNumber)]) }
-                    button("Watch step", "watch-step") { sendAction("watch.step", []) }
-                    button("Stop watching", "watch-stop") { sendAction("watch.stop", []) }
-                }
-                row {
-                    button(mirror.tutorialOn ? "Tutorial: on" : "Tutorial: off", "tutorial") {
-                        sendAction("settings.tutorial", [mirror.tutorialOn ? 0 : 1])
-                    }
-                    button(GuideSettings.cluesTitle(mirror.clues), "clues") {
-                        sendAction("settings.clues", [Double((mirror.clues + 1) % 3)])
-                    }
-                }
-                // The hosted views carry their own identifiers ("rc.guide", "rc.input.host", "rc.levels").
-                HostedUIView(guideView)
-                    .frame(minHeight: 120)
-                HostedUIView(inputHost)
-                    .frame(height: 120)
-                HostedUIView(levelListView)
-                    .frame(height: 260)
-            }
-            .padding(12)
-            .frame(maxWidth: Self.readableWidth, alignment: .leading)
-        }
-    }
-
-    /// The level, moves, status, watching and message lines.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(mirror.levelText).font(.headline)
-                .accessibilityIdentifier(RippleClockworkPresenter.identifier("level"))
-            Text(mirror.movesText)
-                .accessibilityIdentifier(RippleClockworkPresenter.identifier("moves"))
-            Text(mirror.statusText)
-                .accessibilityIdentifier(RippleClockworkPresenter.identifier("status"))
-            if let watch = mirror.watchText {
-                Text(watch).accessibilityIdentifier(RippleClockworkPresenter.identifier("watch-position"))
-            }
-            if let message = mirror.message {
-                Text(message).accessibilityIdentifier(RippleClockworkPresenter.identifier("message"))
-            }
+        PuzzlePanelScaffold(mirror: mirror.status, identifier: { RippleClockworkPresenter.identifier($0) },
+                            hasHint: true, tagsHostedViews: false, levelCount: RippleClockworkPresenter.levelCount,
+                            send: sendAction, hint: hintAction, guide: HostedUIView(guideView),
+                            input: HostedUIView(inputHost), levels: HostedUIView(levelListView)) {
+            ForEach(mirror.dials) { (row: RippleClockworkDialRow) in dialRow(row) }
+            ForEach(mirror.selectors) { (row: RippleClockworkSelectorRow) in selectorRow(row) }
         }
     }
 
@@ -1051,4 +924,7 @@ struct RippleClockworkControls: View {
         PuzzlePanelButton(label, identifier: RippleClockworkPresenter.identifier(name), title: title, action: action)
     }
 }
+
+/// The lit drawing reports its fallback and releases its GPU objects for the shared `LitEffectSlot` (R03-G04-10 L8).
+extension RippleClockworkLitDrawing: LitFallbackReporting {}
 #endif

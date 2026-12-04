@@ -73,6 +73,11 @@
 // far under `ScenarioManifest.maxBytes` (4 MiB). The JSON file is written by the scenario tests with
 // UPDATE_SCENARIO_MANIFEST=1. Every loop is bounded (levels ≤ 5, witness ≤ 50 moves, budget ≤ 50, dials ≤ 3,
 // steps ≤ 450 per entry); deterministic; no clock, no random source.
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts L2 and L3: `scenarios()`, `manifest(for:)`, `open`, `reach`,
+// `watch` and the rejection helper `refuse` are the `ArchivedScenarioGame` defaults
+// (ArchivedScenarioGameDefaults.swift, the same entries in the same order; Ripple supplies
+// `keptActionCount(_:level:)`), and the frame probes are a `BackdropFrameProbes` pair (top-left, bottom-left,
+// `dark`); scenario-manifest.json and the probes are unchanged.
 import Foundation
 import RippleClockworkCore
 import VisualCoreExperience
@@ -83,21 +88,20 @@ import VisualCoreExperience
 /// Graphics acceptance scenarios expect exactly ``probes``: the runner compares a manifest probe with the colour class
 /// it reads at the presenter's probe of the same name, so a probe value is always a `FrameColorClass` raw value.
 public enum RippleClockworkFrameProbes {
-    /// The name of the top-left backdrop probe.
-    public static let topLeft: String = "backdrop-top-left"
-    /// The name of the bottom-left backdrop probe.
-    public static let bottomLeft: String = "backdrop-bottom-left"
+    /// The shared pair (L3): top-left (0.02, 0.02) then bottom-left (0.02, 0.98), both `dark`.
+    public static let pair: BackdropFrameProbes = BackdropFrameProbes(.topLeft, .bottomLeft)
+    /// The name of the top-left backdrop probe: "backdrop-top-left".
+    public static let topLeft: String = pair.first.name
+    /// The name of the bottom-left backdrop probe: "backdrop-bottom-left".
+    public static let bottomLeft: String = pair.second.name
     /// The colour class both probes show: `dark`.
-    public static let backdropClass: String = FrameColorClass.dark.rawValue
+    public static let backdropClass: String = pair.expected
 
     /// The probes a scenario expects: probe name → colour class (contracts/api.md). Cost: O(1).
-    public static let probes: [String: String] = [topLeft: backdropClass, bottomLeft: backdropClass]
+    public static let probes: [String: String] = pair.probes
 
     /// The probes the presenter declares: (0.02, 0.02) and (0.02, 0.98), both `dark`. Cost: O(1).
-    public static var frameProbes: [FrameProbe] {
-        [FrameProbe(name: topLeft, x: 0.02, y: 0.02, expected: backdropClass),
-         FrameProbe(name: bottomLeft, x: 0.02, y: 0.98, expected: backdropClass)].compactMap { $0 }
-    }
+    public static var frameProbes: [FrameProbe] { pair.frameProbes }
 }
 
 #if DEBUG || VISUALCORE_AUTOMATION
@@ -152,24 +156,8 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
 
     // MARK: Manifest
 
-    /// The scenarios of the default manifest (experience ``experienceID``), in manifest order; empty when the
-    /// manifest cannot be built (see ``manifest(for:)``). Forwards to `ArchivedScenarioBuilder.scenarios()`.
-    ///
-    /// Cost: as ``manifest(for:)``. Deterministic.
-    public static func scenarios() -> [ScenarioSpec] {
-        ArchivedScenarioBuilder<RippleClockworkScenarios>.scenarios()
-    }
-
-    /// The scenario manifest of the experience `id`: kind `game`, round 3, the 141 scenarios of the file header with
-    /// every expectation derived by play. Nil for another experience's id, when the plan is nil, when the bundled
-    /// catalog does not load, when a digest cannot be written or when an analog's own invariant does not hold (a
-    /// refused witness move, an unsolved win, an accepted injection, …). Forwards to
-    /// `ArchivedScenarioBuilder.manifest(for:)` (R03-G03-10).
-    ///
-    /// Cost: a few thousand actions and digests. Deterministic.
-    public static func manifest(for id: ExperienceID) -> ScenarioManifest? {
-        ArchivedScenarioBuilder<RippleClockworkScenarios>.manifest(for: id)
-    }
+    // `scenarios()` and `manifest(for:)` are the `ArchivedScenarioGame` defaults (R03-G04-10 L2): the 141 scenarios
+    // of the file header for ``experienceID``, nil for another experience's id or a broken scenario.
 
     // MARK: Archived scenario game (R03-G03-10 T-R03G0310-004)
 
@@ -226,20 +214,10 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
         [("dial.set", [3, 0]), ("selector.shift", [2, 1])]
     }
 
-    /// Opens catalog level `number` (`level.open`), which must be accepted.
-    public static func open(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.open(number)
-    }
-
     /// Wins the open level `number` by its certified witness and `play.commit` (the first move after `firstSteps`
     /// steps, the others `gap` steps apart).
     public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
         script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// Wins levels 1 … `number` − 1 from the opening, then opens level `number`.
-    public static func reach(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.reach(number)
     }
 
     /// The input entries of rc-001 (input-response, save-restore and reset).
@@ -257,9 +235,10 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
         script.fail()
     }
 
-    /// Watches the kept solution of level `number` to its end and stops.
-    public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.watch(number)
+    /// The action count of the kept solution of level `id` on `core` (its commit included), or nil when none is
+    /// kept: what the default `watch` steps through (R03-G04-10 L2). Cost: O(kept solutions).
+    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
+        core.keptSolution(level: id)?.actions.count
     }
 
     /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
@@ -301,11 +280,6 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
         return nil
     }
 
-    /// Opens catalog level `number` (`level.open`), which must be accepted.
-    mutating func open(_ number: Int) {
-        send("level.open", [Double(number)], expect: .accepted)
-    }
-
     /// Wins the open level `number` by its certified witness (the first move after `firstSteps` steps, the others
     /// `gap` steps apart) and `play.commit`, which must solve it.
     mutating func win(_ number: Int, firstSteps: Int = 1, gap: Int = 1) {
@@ -320,20 +294,6 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
         }
         send("play.commit", steps: entry.moves.isEmpty ? firstSteps : 1, expect: .accepted)
         require(core.outcome?.code == RippleClockworkExperienceCore.solvedCode)
-    }
-
-    /// From the opening, wins levels 1 … `number` − 1 by their witnesses (with `level.open` between them), then
-    /// opens level `number` with `level.open`.
-    mutating func reach(_ number: Int) {
-        guard (1...ArchivedScenarioPlan.reachableLevels).contains(number) else {
-            require(false)
-            return
-        }
-        for previous in 1..<number {
-            if previous > 1 { open(previous) }
-            win(previous)
-        }
-        open(number)
     }
 
     /// The input entries of rc-001: its witness's first two moves (the first twice when it has one) and an undo,
@@ -440,11 +400,6 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
         refuse("settings.clues", [1, 1])
     }
 
-    /// One rejection entry: `control` with `values` at 0 steps, which must be refused.
-    private mutating func refuse(_ control: String, _ values: [Double] = []) {
-        send(control, values, steps: 0, expect: .refused)
-    }
-
     /// Spends the open level's whole budget off its witness with ±1 turns of dial 0, then commits, which must fail
     /// the level. The first of four patterns (+1/−1 alternating, −1/+1 alternating, all +1, all −1) whose commit fails
     /// is played; it is chosen by playing each on a copy.
@@ -463,19 +418,6 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
             }
         }
         require(false)
-    }
-
-    /// Watches the kept solution of level `number`: `watch.start [number]`, `watch.step` once per action of the kept
-    /// solution, one more `watch.step` refused (the end), then `watch.stop`.
-    mutating func watch(_ number: Int) {
-        guard let solution = core.keptSolution(level: ClockCatalogCache.id(number: number)) else {
-            require(false)
-            return
-        }
-        send("watch.start", [Double(number)], expect: .accepted)
-        for _ in 0..<solution.actions.count { send("watch.step", expect: .accepted) }
-        send("watch.step", expect: .refused)
-        send("watch.stop", expect: .accepted)
     }
 
     /// The longest legal sweep of the open level: `dial.set` of every dial to its last step and back to the step it
