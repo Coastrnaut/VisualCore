@@ -1,7 +1,7 @@
 // HarmonicHelixReplay — feature R03-G01-02 T-R03G0102-006 (agent B) (FR-R03G0102-008, 009; SC-R03G0102-005;
 // clarification 4; research D3; contracts/solver.md). The replay of a Harmonic Helix play and the public check of a
 // solver witness. `digest` plays a list of actions on a fresh `HarmonicHelixPlay` and hashes, with SHA-256
-// (`StableHash`), the UTF-8 text made of the initial state fingerprint and then the fingerprint after every action,
+// (`FingerprintChain`), the UTF-8 text of the initial state fingerprint and then the fingerprint after every action,
 // accepted or refused, each as 64 lowercase hex characters followed by LF; a refused action changes nothing, so its
 // line repeats the one before it. `actions(for:)` turns a witness into its turns at ticks 0, 1, 2, … followed by one
 // commit, and `verify` plays those actions: the witness holds exactly when its move count equals its turn count, the
@@ -9,6 +9,7 @@
 // commit leaves the status solved. Only the public play rules are used. Integers only; no clock, no random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Replay digests and witness checks for Harmonic Helix, built only on ``HarmonicHelixPlay``.
 public enum HarmonicHelixReplay {
@@ -18,12 +19,13 @@ public enum HarmonicHelixReplay {
     /// same digest on every platform. Cost O(n) play actions (a commit adds its judgement) plus O(n) hashing.
     public static func digest(_ level: HarmonicHelixLevel, actions: [HarmonicHelixAction]) -> String {
         var play: HarmonicHelixPlay = HarmonicHelixPlay(level: level)
-        var text: String = play.state.fingerprint + "\n"
+        var chain: FingerprintChain = FingerprintChain()
+        chain.append(play.state.fingerprint)
         for action in actions {
             _ = play.apply(action)
-            text += play.state.fingerprint + "\n"
+            chain.append(play.state.fingerprint)
         }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return chain.digest
     }
 
     /// Whether `witness` solves `level` under the public play rules: false when `witness.moves` differs from the

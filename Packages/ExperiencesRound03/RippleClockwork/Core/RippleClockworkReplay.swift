@@ -1,7 +1,7 @@
 // RippleClockworkReplay — feature R03-G02-02 T-R03G0202-005 (agent B) (FR-R03G0202-008, 009; SC-R03G0202-004 … 006;
 // clarifications 3 and 5; contracts/ripple-clockwork-solver.md). The replay of a Ripple Clockwork play and the public
 // check of a solver witness. `digest` plays a list of actions on a fresh `RippleClockworkPlay` and hashes, with SHA-256
-// (`StableHash`), the UTF-8 text made of the initial state fingerprint and then the fingerprint after every action,
+// (`FingerprintChain`), the UTF-8 text of the initial state fingerprint and then the fingerprint after every action,
 // accepted or refused, each as 64 lowercase hex characters followed by LF; a refused action changes nothing, so its
 // line repeats the one before it, and the fingerprint excludes the last tick, so the ticks of accepted actions do not
 // change the digest. `actions(for:in:)` turns a witness into play actions: move i at tick i, a dial move (control
@@ -13,6 +13,7 @@
 // random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Replay digests and witness checks for Ripple Clockwork, built only on ``RippleClockworkPlay``.
 public enum RippleClockworkReplay {
@@ -22,12 +23,13 @@ public enum RippleClockworkReplay {
     /// same digest on every platform. Cost O(n) play actions (a commit adds its judgement) plus O(n) hashing.
     public static func digest(_ level: RippleClockworkLevel, actions: [RippleClockworkAction]) -> String {
         var play: RippleClockworkPlay = RippleClockworkPlay(level: level)
-        var text: String = play.state.fingerprint + "\n"
+        var chain: FingerprintChain = FingerprintChain()
+        chain.append(play.state.fingerprint)
         for action in actions {
             _ = play.apply(action)
-            text += play.state.fingerprint + "\n"
+            chain.append(play.state.fingerprint)
         }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return chain.digest
     }
 
     /// The witness moves as play actions: move i (witness order) at tick i, a move of a control below

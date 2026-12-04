@@ -47,11 +47,11 @@
 - [X] T-R03G0302-005 (lead) Update the API baseline (`check_public_api.py --update`, then `--name api`) and add rows
   for `ProductSearch`, `ProductRefutation`, `RefutationChecker` and `FingerprintChain` to
   `Packages/VisualCore/README.md`. — Verified 2026-12-03: api exit 0 (4859 declarations, undocumented 0); VisualCore README row and section
-- [ ] T-R03G0302-006 (lead) Adopt the chain in
+- [X] T-R03G0302-006 (lead) Adopt the chain in
   `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixReplay.swift` and `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkReplay.swift` (`digest` builds a
   `FingerprintChain`), then `--name host-adopt -- swift test --package-path Packages/ExperiencesRound03 --filter
   "HarmonicHelixCoreTests|RippleClockworkCoreTests"` with every pinned replay digest unchanged; write both package
-  manifests with `check_package_manifest.py --write` if their hashed files changed.
+  manifests with `check_package_manifest.py --write` if their hashed files changed. — Verified 2026-12-03: host-adopt exit 0 (Helix 156, Ripple 122 tests; pinned replay digests unchanged); both package manifests written
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, propagation and budget (P1) 🎯
 
