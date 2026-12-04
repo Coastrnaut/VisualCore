@@ -205,6 +205,16 @@ still tests unchanged.
   against the lifts' contract while A and B write them.
 - The lead runs the host passes while the simulator code is installed.
 
+## Phase 9: Convergence
+
+- [ ] T-R03G0304-026 Correct `quickstart.md` steps 3–5 per plan amendment I4 and T-019 (contradicts): the Prism
+  targets alone per runtime, Ripple and Helix through `ripple_clockwork_regression.py` and
+  `harmonic_helix_regression.py`, `VisualCoreRenderingTests/PartMeshDrawingTests` as the test id, and
+  `TEST_RUNNER_VC_WRITE_STILLS` for the PNGs.
+- [ ] T-R03G0304-027 Align `contracts/scene.md` with the shipped shared API per FR-R03G0304-012 and research D8
+  (partial): `subscript(x x: Int, y y: Int)`, and `PartMeshDrawing`'s `retiredCount`, `needsSync`,
+  `markNeedsSync()` and `PartMeshInjectedFailure`.
+
 ## Implementation strategy
 
 The MVP is the two lifts and US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism, and US5
