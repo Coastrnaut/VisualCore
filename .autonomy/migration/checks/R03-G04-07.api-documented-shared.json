@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py"
+  ],
+  "command": "python3 scripts/check_documented_api.py",
+  "elapsed_seconds": 0.028,
+  "exit_code": 2,
+  "finished": "2026-12-04T19:31:17+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.api-documented-shared.log",
+  "log_sha256": "2ec11dcd0b9c6d320f44ebf394d21cbd52d8439c0f7229cc1db56f695ea1189e",
+  "name": "api-documented-shared",
+  "started": "2026-12-04T19:31:17+00:00",
+  "timed_out": false
+}

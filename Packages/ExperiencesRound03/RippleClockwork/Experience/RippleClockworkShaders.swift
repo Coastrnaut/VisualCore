@@ -390,11 +390,8 @@ enum RippleClockworkShaders {
     /// draw and on the sheet draw. Cost: O(1).
     @MainActor
     static func setClue(_ program: ShaderProgram, clue: ClockClue?, cell: Double) {
-        let active: ClockClue? = (cell.isFinite && cell > 0) ? clue : nil
-        program.setIfPresent(clueOnUniform, Float(active == nil ? 0 : 1))
-        program.setIfPresent(clueShapeUniform, int: active?.shape.rawValue ?? 0)
-        program.setIfPresent(cluePatternUniform, int: active?.pattern.rawValue ?? 0)
-        program.setIfPresent(clueCellUniform, Float(active == nil ? 0 : cell))
+        // R03-G04-07 (research D2): the shared writer, the same four writes in the same order.
+        SurfaceClueUniforms.write(program, shape: clue?.shape, pattern: clue?.pattern ?? .solid, cell: cell)
     }
 }
 #endif

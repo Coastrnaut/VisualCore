@@ -68,11 +68,11 @@
 - [X] T-R03G0407-004 (lead) `SphereFraming.swift`: `authoredDistance(radius:aspect:)`,
   `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` per research D1, with `///` docs
   (range, cost, determinism); the two-argument functions are unchanged. — Verified 2026-12-04: checks/R03-G04-07.shared-host.json (exit 0): authoredDistance, authoredCamera and orbitLimits with aspect, adaptedAspect, maximumAuthoredDistance 550,000; SphereFramingTests unchanged
-- [ ] T-R03G0407-005 [P] (agent B) `SurfaceClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
+- [X] T-R03G0407-005 [P] (agent B) `SurfaceClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
   body of Helix's `setClue`), and `SurfaceClueUniformsTests.swift`: on an offscreen program with the four uniforms, a
   clue with cell 0.3 writes on 1, shape, pattern and 0.3; a nil shape, cell 0, a negative and a NaN cell write 0, 0,
-  0, 0; a program without the uniforms is unaffected (no GL error).
-- [ ] T-R03G0407-006 (lead) Install A and B; Helix's and Ripple's `setClue` delegate to `SurfaceClueUniforms.write`.
+  0, 0; a program without the uniforms is unaffected (no GL error). — Verified 2026-12-04: checks/R03-G04-07.shared-27.json, shared-26.json (exit 0): SurfaceClueUniformsTests 4 tests on both runtimes
+- [X] T-R03G0407-006 (lead) Install A and B; Helix's and Ripple's `setClue` delegate to `SurfaceClueUniforms.write`.
   Then run:
   - `--name shared-host -- swift test --package-path Packages/VisualCore --filter SphereFraming`;
   - `--name shared-27` and `--name shared-26` with `scripts/xcodebuild_package.py --package
@@ -80,7 +80,7 @@
     --only-testing VisualCoreRenderingTests/SurfaceClueUniformsTests`;
   - `--name adopters-27`: the Helix and Ripple look parity and lit still suites on sim-27.2, unchanged;
   - update the API baselines with `scripts/check_public_api.py --update` and run `scripts/check_documented_api.py`
-    (`--name api-baseline`).
+    (`--name api-baseline`). — Verified 2026-12-04: shared-host, shared-27, shared-26, adopters-27 (Helix 18 and Ripple 20 look parity, lit still and guide tests unchanged), api-baseline (12 new lines), api-documented-shared (exit 0)
 
 ## Phase 3: US1 — Learn by playing (P1)
 

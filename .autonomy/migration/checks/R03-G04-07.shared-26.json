@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r0407-shared-26",
+    "--only-testing",
+    "VisualCoreRenderingTests/SurfaceClueUniformsTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r0407-shared-26 --only-testing VisualCoreRenderingTests/SurfaceClueUniformsTests",
+  "elapsed_seconds": 11.441,
+  "exit_code": 0,
+  "finished": "2026-12-04T19:29:49+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.shared-26.log",
+  "log_sha256": "2b57c9c84541aa93adfefc1c33871c863c24ec0780f094517f609113c8e42e79",
+  "name": "shared-26",
+  "started": "2026-12-04T19:29:37+00:00",
+  "timed_out": false
+}

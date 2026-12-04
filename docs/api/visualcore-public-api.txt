@@ -2422,6 +2422,7 @@ VisualCoreRendering | enum | public enum ShaderMeshBlend: Sendable, Equatable
 VisualCoreRendering | enum | public enum State: Equatable, Sendable
 VisualCoreRendering | enum | public enum StillImageEncoder
 VisualCoreRendering | enum | public enum StillImageFormat: String, CaseIterable, Sendable
+VisualCoreRendering | enum | public enum SurfaceClueUniforms
 VisualCoreRendering | enum | public enum TextureFormat: Sendable, Equatable
 VisualCoreRendering | enum | public enum UnlitFallback
 VisualCoreRendering | func | public func acquireTarget(width: Int, height: Int, format: TextureFormat = .rgba8, depth: Bool = false) throws -> RenderTarget
@@ -2545,6 +2546,7 @@ VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unli
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
 VisualCoreRendering | func | public static func worldPoint(_ viewPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
+VisualCoreRendering | func | public static func write(_ program: ShaderProgram, shape: ClueShape?, pattern: CluePattern, cell: Double)
 VisualCoreRendering | func | public static func writePNG(_ image: StillImage, name: String, folder: String) throws
 VisualCoreRendering | init | public convenience init(bundle: Bundle, subdirectory: String? = "Shaders")
 VisualCoreRendering | init | public convenience init(fragmentName: String, bundle: ShaderBundle)
@@ -2651,6 +2653,7 @@ VisualCoreRendering | let | public let vertex: String
 VisualCoreRendering | let | public let vertexName: String
 VisualCoreRendering | let | public let width: Int
 VisualCoreRendering | let | public let width: Int, height: Int
+VisualCoreRendering | let | public static let cell: String
 VisualCoreRendering | let | public static let extensionName
 VisualCoreRendering | let | public static let extensions: Set<String>
 VisualCoreRendering | let | public static let maxBeams
@@ -2662,7 +2665,10 @@ VisualCoreRendering | let | public static let maxInstances
 VisualCoreRendering | let | public static let maxOffscreenPixels
 VisualCoreRendering | let | public static let maxPaletteStops
 VisualCoreRendering | let | public static let minCircleSegments
+VisualCoreRendering | let | public static let on: String
+VisualCoreRendering | let | public static let pattern: String
 VisualCoreRendering | let | public static let ringSize
+VisualCoreRendering | let | public static let shape: String
 VisualCoreRendering | let | public static let version
 VisualCoreRendering | let | public static let vertexSource
 VisualCoreRendering | let | public static let visualCoreIncludes: ShaderLibrary
@@ -3002,9 +3008,12 @@ VisualCoreScenes | func | public mutating func undo() -> Value?
 VisualCoreScenes | func | public mutating func update(ray: Ray3) -> Vec3
 VisualCoreScenes | func | public mutating func vertex(_ position: Vec3, normal: Vec3, uv: Vec2) throws(MeshError) -> UInt32
 VisualCoreScenes | func | public static func == (a: PlantRule, b: PlantRule) -> Bool
+VisualCoreScenes | func | public static func adaptedAspect(_ aspect: Double) -> Double?
 VisualCoreScenes | func | public static func area(_ polygon: [Vec2]) -> Double
 VisualCoreScenes | func | public static func areaVector(_ corners: [Vec3]) -> Vec3
 VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double) -> OrbitCamera
+VisualCoreScenes | func | public static func authoredCamera(centre: Vec3, radius: Double, aspect: Double) -> OrbitCamera
+VisualCoreScenes | func | public static func authoredDistance(radius: Double, aspect: Double) -> Double
 VisualCoreScenes | func | public static func backToFront(depths: [Double]) throws(MeshError) -> [Int]
 VisualCoreScenes | func | public static func bevelledBox(size: Vec3, radius: Double, segments: Int,
 VisualCoreScenes | func | public static func bounded(by planes: [ClipPlane], min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
@@ -3050,6 +3059,7 @@ VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> 
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
 VisualCoreScenes | func | public static func nearestProjectedMesh(touch: Vec2, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits
+VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double, aspect: Double) -> OrbitLimits
 VisualCoreScenes | func | public static func orthonormalFrame(_ direction: Vec3) -> (e1: Vec3, e2: Vec3)
 VisualCoreScenes | func | public static func outline(of solid: ConvexSolid, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [Vec2]
 VisualCoreScenes | func | public static func parallelTransport(_ samples: CurveSamples,
@@ -3411,7 +3421,9 @@ VisualCoreScenes | let | public static let maxTriangles
 VisualCoreScenes | let | public static let maxVertices
 VisualCoreScenes | let | public static let maxWord
 VisualCoreScenes | let | public static let maxWordLength
+VisualCoreScenes | let | public static let maximumAuthoredDistance: Double
 VisualCoreScenes | let | public static let maximumRadius: Double
+VisualCoreScenes | let | public static let minimumAspect: Double
 VisualCoreScenes | let | public static let minimumInterval
 VisualCoreScenes | let | public static let minimumRadius: Double
 VisualCoreScenes | let | public static let minimumTouchRadius
