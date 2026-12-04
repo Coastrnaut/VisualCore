@@ -109,9 +109,10 @@ time, following R03-G02-10 and the owner's reuse ruling of 2026-12-03.
   VoiceOver and Dynamic Type, manual and non-gating (T-R03G0307-024, T-R03G0306-026); PS-D6 progress across a real
   termination and offline play (T-R03G0308-026); PS-D7 the playthrough of levels 1–3 and watching a kept solution
   (T-R03G0308-026); PS-D8 Reduce Motion, Reduce Flashing and Differentiate Without Color (T-R03G0307-024). The
-  package-manifest and device-row scripts learn Prism by one more row in their experience tables (the six target
-  folders and the scenario manifest, the bundled curriculum digest, the five shader pins of
-  `PrismSymphonyGoldenFrameTests`, output under `docs/apps/prism-symphony/`). Impact: FR-R03G0310-007 … 010;
+  package-manifest script learns Prism by one more row in its experience table (the six target folders and the
+  scenario manifest, the bundled curriculum digest, the five shader pins of `PrismSymphonyGoldenFrameTests`, output
+  under `docs/apps/prism-symphony/`); the device-row script finds every input from the experience id and needs no
+  change. Impact: FR-R03G0310-007 … 010;
   SC-R03G0310-004, 005.
 
 ## User Scenarios & Testing *(mandatory)*
