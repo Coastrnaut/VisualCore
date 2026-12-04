@@ -367,7 +367,8 @@ Impossible states, each refused:
 - **UI behaviour:** none in this feature. Voices, prisms, junctions and status are presented in R03-G03-04 and later.
 - **Limits:** 24 prisms, 12 prisms per path, 6 junctions, 32 neighbour pairs; one judgement computes at most 3 · 13
   hues, 6 chord tests of 12 roots and 32 + 3 · 12 neighbour tests, integer work far under a millisecond. This is
-  measured, not asserted.
+  measured, not asserted. The judgement digest of FR-R03G0301-011 enumerates every setting and is defined only for
+  levels of at most 4,096 settings (none for larger ones), so its work is bounded too.
 
 ## Counterexamples (real cases the rules must catch)
 
