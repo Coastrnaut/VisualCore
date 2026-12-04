@@ -6083,9 +6083,9 @@ class RippleClockworkRegressionTests(unittest.TestCase):
 
 class PrismSymphonyRegressionTests(unittest.TestCase):
     """The local Prism Symphony regression command (feature R03-G03-09, T-R03G0309-023/024, User Story 5;
-    FR-R03G0309-011): the planned commands of each part (no package part until R03-G03-10), `--only` and
-    `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and
-    the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
+    FR-R03G0309-011; the presenter run and the package part: R03-G03-10, T-R03G0310-020): the planned commands of each
+    part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported
+    as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
 
     PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
            "ExperiencesRound03-Package --destination ")
@@ -6097,6 +6097,8 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
               "PrismSymphonyExperienceTests/PrismSymphonyPersistenceStillTests "
               "PrismSymphonyExperienceTests/PrismSymphonyStillTests "
               "PrismSymphonyExperienceTests/PrismSymphonySessionTests")
+    PRESENTER = ("PrismSymphonyExperienceTests/PrismSymphonyPresenterTests "
+                 "PrismSymphonyExperienceTests/PrismSymphonyFaultTests")
 
     @classmethod
     def setUpClass(cls):
@@ -6135,18 +6137,22 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
             "# sim27",
             f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
             f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
             "# sim26",
             f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
             f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
             "# memory",
             f"$ env TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+            "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests "
+            "PrismSymphonyExperienceTests/PrismSymphonyPresenterMemoryTests",
             "# stills",
             "$ python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden",
+            "# package",
+            "$ python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony",
         ])
         self.assertNotIn("PrismSymphonyMemoryTests", self.SUITES, "the memory suite runs only in its own part")
         self.assertNotIn("PrismSymphonyGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
-        self.assertNotIn("check_package_manifest", out, "no package part until R03-G03-10")
 
     def test_only_and_skip_simulator_select_parts(self):
         code, out, _ = self.run_main("--dry-run", "--only", "memory")
@@ -6155,7 +6161,7 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
         code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
         code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
         self.assertNotIn("xcodebuild_package.py", out)
         code, out, calls = self.run_main("--only", "host")
         self.assertEqual(code, 0)
@@ -6165,18 +6171,15 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
                                                   "prism-symphony-regression: PASS"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_main("--only", "memory", "--skip-simulator")
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "package")
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 7)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills"):
+        self.assertEqual(len(calls), 10)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
             self.assertIn(f"prism-symphony-regression {part}: PASS", out)
-        self.assertNotIn("prism-symphony-regression package", out)
         self.assertTrue(out.rstrip().endswith("prism-symphony-regression: PASS"))
 
     def test_a_failing_part_is_named_and_the_others_still_run(self):
@@ -6185,7 +6188,8 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
             "✘ Test pinnedDigestMatches() failed\n",
             "Test Case '-[PrismSymphonyExperienceTests.PrismSymphonyGoldenFrameTests testFrames]' failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
+                                        "still run")
         self.assertIn("prism-symphony-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
         self.assertIn("prism-symphony-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
         self.assertIn("prism-symphony-regression sim26: PASS", out)
