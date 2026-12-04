@@ -204,9 +204,9 @@
 - [X] T-R03G0305-029 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-04: reference-1 and reference-2 exit 0 (engine xcframework, projectM sim build, clean; ANGLE rendering and projectM reference on iOS 27.2 and 26.5)
 - [X] T-R03G0305-030 Docs: README R03-G03 row, `docs/automatedtesting.md` (shared hue parity, lit part drawing, a
   hue carried in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G03 row and date, docs/automatedtesting.md entry and date; docs exit 0 (505 dossiers, 0 problems)
-- [ ] T-R03G0305-031 Run the script tests on their own: `--name script-tests`.
-- [ ] T-R03G0305-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
-  `build_catalog.py --check`, record.
+- [X] T-R03G0305-031 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run alone
+- [X] T-R03G0305-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record. — Verified 2026-12-04: converge round 1 appended T-033 (done: lit-27-r2, lit-26-r2); converge round 2 appended nothing; sealed, catalog check, record
 
 ## Phase 9: Convergence
 
