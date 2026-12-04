@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0309-golden-27",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0309-golden-27 --only-testing PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyLookParityTests",
+  "elapsed_seconds": 22.353,
+  "exit_code": 0,
+  "finished": "2026-12-04T10:00:37+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.sim27-golden.log",
+  "log_sha256": "2219322bffb4a9cb40aa4d210287cc5a482f66bdc13a163c30eedd2e9760d789",
+  "name": "sim27-golden",
+  "started": "2026-12-04T10:00:15+00:00",
+  "timed_out": false
+}

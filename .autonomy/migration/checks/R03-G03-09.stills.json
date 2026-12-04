@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/prism-symphony/stills-golden"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden",
+  "elapsed_seconds": 0.705,
+  "exit_code": 0,
+  "finished": "2026-12-04T10:00:45+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.stills.log",
+  "log_sha256": "734ba0f1088a2426a9fbebcfe30630af3b713f047df943aeb8aea73efa3b240b",
+  "name": "stills",
+  "started": "2026-12-04T10:00:44+00:00",
+  "timed_out": false
+}

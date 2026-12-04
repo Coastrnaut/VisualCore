@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0309-prism-write",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+    "PrismSymphonyExperienceTests/PrismSymphonySessionTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0309-prism-write --only-testing PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonySessionTests",
+  "elapsed_seconds": 30.182,
+  "exit_code": 65,
+  "finished": "2026-12-04T09:59:45+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.prism-write-goldens.log",
+  "log_sha256": "fc1595ccdffe17ebb67f2f339c531652db280a58d23ff09203deafd4f09904f8",
+  "name": "prism-write-goldens",
+  "started": "2026-12-04T09:59:14+00:00",
+  "timed_out": false
+}

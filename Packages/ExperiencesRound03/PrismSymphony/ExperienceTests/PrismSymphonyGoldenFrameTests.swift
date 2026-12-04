@@ -46,14 +46,14 @@ import VisualCoreTestSupport
     static let vertexPinName: String = "vertex"
     /// The pin name of the edited source of the alteration test (counterexample 1).
     static let editedPinName: String = "fragment-prism"
-    /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved); "RECORD" until the
-    /// lead fills them from the iOS 27.2 run (T-R03G0309-017).
+    /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved), recorded from the
+    /// iOS 27.2 run of 2026-12-04 (T-R03G0309-017).
     static let pinnedShaderDigests: [String: String] = [
-        "vertex": ShaderSourcePins.record,
-        "fragment-voice": ShaderSourcePins.record,
-        "fragment-prism": ShaderSourcePins.record,
-        "fragment-ring": ShaderSourcePins.record,
-        "fragment-link": ShaderSourcePins.record,
+        "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
+        "fragment-voice": "73ebbcd23faaac6e82170bc229308bbdccfc06df440e6029700a52a3d3f156b8",
+        "fragment-prism": "3c4763cf4799820d7c404fda0e6198eb733ff7fd906c55f1ea8323cc7926ced3",
+        "fragment-ring": "461e3818eb44b555eeb62745ba909157682c74aa9142f3a602ccfcf49ed5a1d0",
+        "fragment-link": "7ab421d6471e8463713823a081fd63551e10aa9c94269f821134bb0b4fe832d0",
     ]
 
     // MARK: - Helpers

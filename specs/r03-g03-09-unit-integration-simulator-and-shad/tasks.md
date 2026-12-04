@@ -105,21 +105,21 @@
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
-- [ ] T-R03G0309-015 [P] [US2] (agent H) `ExperienceTests/PrismSymphonyGoldenFrameTests.swift`: the manifest names
+- [X] T-R03G0309-015 [P] [US2] (agent H) `ExperienceTests/PrismSymphonyGoldenFrameTests.swift`: the manifest names
   every frame (`GoldenManifest.problems`); the 21 frames drawn by `PrismSymphonyLitDrawing` without the glow pass at
   the target settings, beat 0, their tier's look and the R03-G03-05 framing, 256 × 256, through `GoldenFrameRender`
   equal their pins (`VC_WRITE_GOLDENS` writes, `VC_WRITE_STILLS` writes PNGs); the 5 expanded shader sources
   (`vertex`, `fragment-voice`, `fragment-prism`, `fragment-ring`, `fragment-link`) equal their pins (`RECORD` prints a
   probe); alterations named on in-memory copies (missing, extra, malformed entry; `hero`; `shader fragment-prism`,
-  counterexample 1).
-- [ ] T-R03G0309-016 [P] [US2] (agent H) `ExperienceTests/PrismSymphonyLookParityTests.swift`: 16 parity grids (voice,
+  counterexample 1). — Verified 2026-12-04: PrismSymphonyGoldenFrameTests (manifest, 21 frames, 5 shader pins fail-closed on RECORD, alterations named) pass on sim27-golden and sim26-golden exit=0 (.autonomy/migration/checks/R03-G03-09.sim{27,26}-golden.json)
+- [X] T-R03G0309-016 [P] [US2] (agent H) `ExperienceTests/PrismSymphonyLookParityTests.swift`: 16 parity grids (voice,
   prism, ring sounded, link × tiers 0 … 3, 64 × 64 cells, every cell compared, `ParityGrid.worstError`) within 2/255;
-  the existing cases unchanged.
-- [ ] T-R03G0309-017 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
+  the existing cases unchanged. — Verified 2026-12-04: 16 parity grids (voice, prism, ring sounded, link × 4 tiers, 64 × 64) within 2/255 (worst 1/255) on both runtimes; sim27-golden and sim26-golden exit=0
+- [X] T-R03G0309-017 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
   shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
-  `--name sim26-golden`).
-- [ ] T-R03G0309-018 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden`
-  (`--name stills`): worst difference at most 2/255.
+  `--name sim26-golden`). — Verified 2026-12-04: manifest (21 digests) and transcript generated with TEST_RUNNER_VC_WRITE_GOLDENS=1 (prism-write-goldens exit=65 on purpose: the write notes and 5 RECORD pins); pins filled; sim27-golden and sim26-golden exit=0
+- [X] T-R03G0309-018 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden`
+  (`--name stills`): worst difference at most 2/255. — Verified 2026-12-04: compare_stills.py: worst 0/255 limit 2/255 over 21 stills, both SHA256SUMS ok; stills exit=0 (.autonomy/migration/checks/R03-G03-09.stills.json)
 
 ## Phase 5: US3 — A real session works end to end (P1)
 

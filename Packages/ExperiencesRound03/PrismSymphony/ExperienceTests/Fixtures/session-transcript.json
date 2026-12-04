@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Prism 1: transfer +3, place 1 of 4, voice A to hue 8 (square, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "7a5fcb0a49bffbde7d5f4c4bf51b22fa4651ac384ccf776da6377bc912783e05",
+      "frame" : "64e70da2a8b12f4f63f252148b2cab779535df273e910a8a9487e79bf103666e",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Drag around a prism to turn it; the voices passing through change hue. | Prism 1: transfer +3, place 1 of 4, voice A to hue 8 (square, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "7a5fcb0a49bffbde7d5f4c4bf51b22fa4651ac384ccf776da6377bc912783e05",
+      "frame" : "64e70da2a8b12f4f63f252148b2cab779535df273e910a8a9487e79bf103666e",
+      "name" : "tutorial-1"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Prism 1: transfer +3, place 1 of 4, voice A to hue 8 (square, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "7a5fcb0a49bffbde7d5f4c4bf51b22fa4651ac384ccf776da6377bc912783e05",
+      "frame" : "64e70da2a8b12f4f63f252148b2cab779535df273e910a8a9487e79bf103666e",
+      "name" : "stale-tick"
+    },
+    {
+      "accessibility" : "status: Make the three voices sound the ring's chord, then press Check. | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "9dbbed31b306692cdab22a94bd07e8877e991fd08b6dabee8a64271e47309230",
+      "frame" : "89349f5f7a2908bc654acc402fa30b4aae8f07eb4a2ebabdc088907202340679",
+      "name" : "touch-turn"
+    },
+    {
+      "accessibility" : "status: Make the three voices sound the ring's chord, then press Check. | Prism 1: transfer +9, place 4 of 4, voice A to hue 2 (circle, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "9b2ed64043e52f05b40bbae5c10684e7bd02d0ee1d7e890d78cbeb2052dcb315",
+      "frame" : "7b0aa8ab5f7cc6afa1d04313491308e5bd4a0f147242869eb0e5d00b1887d05f",
+      "name" : "voiceover-set"
+    },
+    {
+      "accessibility" : "status: Ring 1 does not sound its major chord. | Prism 1: transfer +9, place 4 of 4, voice A to hue 2 (circle, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "3af2483932fb78d9e9482ede9077d974086a7e4908d7df8cbc62bb13d2416159",
+      "frame" : "7b0aa8ab5f7cc6afa1d04313491308e5bd4a0f147242869eb0e5d00b1887d05f",
+      "name" : "blocked-commit"
+    },
+    {
+      "accessibility" : "status: Make the three voices sound the ring's chord, then press Check. | Prism 1: transfer +9, place 4 of 4, voice A to hue 2 (circle, three marks) | Prism 2: transfer +9, place 3 of 4, voice B to hue 1 (circle, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "9b2ed64043e52f05b40bbae5c10684e7bd02d0ee1d7e890d78cbeb2052dcb315",
+      "frame" : "7b0aa8ab5f7cc6afa1d04313491308e5bd4a0f147242869eb0e5d00b1887d05f",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every ring sounds its chord: solved. | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +3, place 1 of 4, voice B to hue 7 (square, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "e9b8a3bd48a18da929f577d738c887bd3e4ebf08d880b26a358bff186e41e13f",
+      "frame" : "e46cae2eaf47a892fefd32a73d0873c476508b0f22c88305730b5f7bd2a0606a",
+      "name" : "solving-commit"
+    },
+    {
+      "accessibility" : "status: Every ring sounds its chord: solved. | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +3, place 1 of 4, voice B to hue 7 (square, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "e9b8a3bd48a18da929f577d738c887bd3e4ebf08d880b26a358bff186e41e13f",
+      "frame" : "e46cae2eaf47a892fefd32a73d0873c476508b0f22c88305730b5f7bd2a0606a",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every ring sounds its chord: solved. | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +3, place 1 of 4, voice B to hue 7 (square, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "e9b8a3bd48a18da929f577d738c887bd3e4ebf08d880b26a358bff186e41e13f",
+      "frame" : "d6d602daa43033e1555a2e5eaf292c540e19ac23924653ce6b238be2c689d687",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 4 | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +3, place 1 of 4, voice B to hue 7 (square, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "e9b8a3bd48a18da929f577d738c887bd3e4ebf08d880b26a358bff186e41e13f",
+      "frame" : "64e70da2a8b12f4f63f252148b2cab779535df273e910a8a9487e79bf103666e",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every ring sounds its chord: solved. | Prism 1: transfer +6, place 2 of 4, voice A to hue 11 (diamond, three marks) | Prism 2: transfer +3, place 1 of 4, voice B to hue 7 (square, two marks) | Prism 3, fixed: transfer +2, voice C to hue 2 (circle, three marks)",
+      "core" : "e9b8a3bd48a18da929f577d738c887bd3e4ebf08d880b26a358bff186e41e13f",
+      "frame" : "d6d602daa43033e1555a2e5eaf292c540e19ac23924653ce6b238be2c689d687",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }
