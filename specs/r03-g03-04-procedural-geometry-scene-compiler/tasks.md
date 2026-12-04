@@ -176,7 +176,7 @@ still tests unchanged.
 - [X] T-R03G0304-023 Docs: the VisualCore and VisualCoreRendering READMEs name `ProjectedCoverage` and
   `PartMeshDrawing`; the README R03-G03 row and `docs/automatedtesting.md`; the Helix and Ripple package manifests
   rewritten (`check_package_manifest.py --write`) for their edited files; then `--name docs`. — Verified 2026-12-03: VisualCore README §Projected coverage, VisualCoreRendering README §Part mesh drawing, README R03-G03 row and date, docs/automatedtesting.md entry; Helix and Ripple manifests written in c450c5c29 (both PASS); docs exit 0 (504 dossiers, 0 problems)
-- [ ] T-R03G0304-024 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0304-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0, run alone (ledger tree unchanged)
 - [ ] T-R03G0304-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record.
 
