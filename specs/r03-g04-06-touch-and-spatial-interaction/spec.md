@@ -114,8 +114,8 @@ gives the same play state whatever the input method.
   tuneMode/tunePhase and `.set` to setMode/setPhase. Rejected: a per-game copy (owner reuse ruling 2026-12-03); a
   generic action closure (the outcome is clearer to test).
 - Q: What are the caps and fallbacks on the smallest device (D3)? → A:
-  - **Picking cap:** one pick per touch-down over at most 8 island parts, 8 membranes, 24 stones and 16 storm volumes:
-    at most 56 pickables (the R03-G04-01 level limits), within the shared picker's 4,096.
+  - **Picking cap:** one pick per touch-down over the scene parts: at most 8 island parts, 8 membranes, 8 stone parts
+    (one per bridge with stones) and 1 storm part, so at most 25 pickables, within the shared picker's 4,096.
   - **Rebuild cap:** a pending change rebuilds at most 1 island part and the membranes of its bridges (at most 7),
     coalesced to one rebuild per frame, within the R03-G04-04 per-tier budgets.
   - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn; the
@@ -400,9 +400,9 @@ map's π/600 rad per point), the pending clamps ±(S − 1) and ±(n − 1), the
 - **Memory.** The interaction keeps one snapshot reference, one arbiter and one orbit (under 1 MB). A pending-count
   change rebuilds at most the touched island's part and the membranes of its bridges (at most 7), coalesced to one
   rebuild per frame, within the R03-G04-04 per-tier budgets.
-- **Performance.** At most one pick per touch-down (at most 8 islands, 8 membranes, 24 stones and 16 storms: 56
-  pickables, within the shared picker's limit) and O(1) work per moved event. Latency and feel are measured only on
-  devices after ImplementationLock-100; no simulator timing is claimed.
+- **Performance.** At most one pick per touch-down (at most 8 island parts, 8 membranes, 8 stone parts and 1 storm
+  part: 25 pickables, within the shared picker's limit) and O(1) work per moved event. Latency and feel are
+  measured only on devices after ImplementationLock-100; no simulator timing is claimed.
 - **Originality and licensing.** The code and shader change are written for this app. There are no third-party
   gesture libraries, assets or textures.
 - **Paid content, privacy, no ads.** Entitlement is untouched. No input is recorded, logged or sent anywhere. There are
