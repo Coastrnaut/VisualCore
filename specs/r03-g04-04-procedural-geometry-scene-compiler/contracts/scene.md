@@ -65,6 +65,7 @@ Rules:
   island's mode index in 0 ..< modes.count and step in 0 ..< steps). The first bad value throws.
 - **Parts:** islands, membranes, stone parts (bridges with stones, by bridge), the storm part (when volumes exist).
 - **Closure:** each part must validate closed, or the compiler throws `.mesh(part: "<kind> <index>", reason:)`.
+  Two equal stones or volumes of one part are refused first, with reason "duplicate shape" (research D2).
 - **Budget:** `BatchPlanner.plan` with one `DrawItem` per part (identity model, opaque) against the tier budget.
 - **Equality:** a cache snapshot equals `compile` for the same inputs.
 

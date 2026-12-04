@@ -209,6 +209,8 @@ Symphony Scene and Experience targets, VisualCoreScenes (`MeshShapes`, `MeshPlac
 - **A3** (research D2 → tasks): the "duplicate shape" refusal had no task; T-009 and T-010 now carry it.
 - **A4** (contract → tasks T-015): `PartMeshDrawing` is generic over a `Hashable & Sendable` key; the drawing uses an
   internal `ArchipelagoPartKey` of kind and index.
+- **A5** (second pass): the spec's clarification 2 said "tuned island" for the key; it now says "an island of more
+  than one step", and the contract names the "duplicate shape" refusal. No blocker remains.
 - **Facts confirmed:** `ArchipelagoSettings(modes:steps:)` holds mode indices; mode numbers are 1 … 8, so crowns
   have 3 … 10 lobes (the pre-mortem's bound); step counts are 1, 4, 8 or 16; `HarmonicArchipelagoField.samples(_:
   bridge:settings:tick:)` returns M + 1 `GridPoint`s with both anchors exact; `HarmonicArchipelagoLevel.hold` is 7;

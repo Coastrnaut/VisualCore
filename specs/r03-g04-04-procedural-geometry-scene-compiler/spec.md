@@ -72,8 +72,8 @@ facts were checked read-only:
   - a rock, the revolution of the profile (0, 0) → (0.55, −0.10) → (0.62, −0.30) → (0.35, −0.75) → (0, −1.05)
     (radius, height below the anchor);
   - a crown, a keyed star extruded 0.08 deep, standing on the anchor 0.04 above it. The star has L = mode + 2 lobes:
-    2L vertices alternating radius 0.42 (outer) and 0.30 (inner), the first outer vertex at 0.52 (the key) on a tuned
-    island. All vertices are turned by 2π · step ÷ steps, and the outline is extruded and its axes mapped
+    2L vertices alternating radius 0.42 (outer) and 0.30 (inner), the first outer vertex at 0.52 (the key) on an
+    island of more than one step. All vertices are turned by 2π · step ÷ steps, and the outline is extruded and its axes mapped
     (a, b, c) → (a, c, −b), a proper rotation, to lie flat. A fixed island (one step) has no key vertex, all outer
     vertices at 0.42.
   Flat side normals show the lobes. Outlines are never reduced: the lobe count is the mode, part of the truth.
