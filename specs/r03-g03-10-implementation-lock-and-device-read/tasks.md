@@ -237,3 +237,20 @@ and polish seal the gate. The package manifests are written last, after every so
   compiled once per process, and the three sweep tests (`everyCurriculumLevelCompiles` too) are serialized
   parameterized tests over the slices, so each case waits on one slice (host: at most 57 s). The same 800 scenes are
   checked; Ripple's package manifest is rewritten for the changed test file.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0310-029 Lift the panel row (accessibility-size vertical stack, otherwise horizontal, spacing 6), the
+  bordered panel button (44-point minimum, label, identifier) and the clue setting's title ("Clues: system/on/off")
+  that Harmonic Helix's, Ripple Clockwork's and Prism Symphony's presenters each hold word for word into VisualCoreUI,
+  with `///` docs and host tests, and adopt them in the three presenters with every accessibility identifier and app UI
+  test unchanged per FR-R03G0310-012 (plan A4, CLAUDE.md rule 13) (partial). Acceptance: `shared-host-r2`,
+  `api-baseline-r2`, presenter runs of the three games on sim-27.2 and sim-26.5, the three package manifests rewritten
+  and their deltas limited to the adopting files.
+- [ ] T-R03G0310-030 Lift the solve celebration tracker (the solved state's fingerprint and start time, then
+  `GuideCelebration.glowFactor` with the reduced ramp) that the three presenters repeat into VisualCoreExperience, with
+  host tests, and adopt it in the three presenters with their stills and probes unchanged per FR-R03G0310-012 (plan
+  A4) (partial). Acceptance: as T-029.
+- [ ] T-R03G0310-031 Rerun Ripple Clockwork's package delta allowing the adopted scenario source and the I3 scene test
+  file, and record in the implement amendment log that SC-R03G0310-006's "only the adopted scenario source" gained the
+  I3 test file per SC-R03G0310-006 (partial). Acceptance: `ripple-package-delta-r2`.
