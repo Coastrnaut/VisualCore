@@ -189,8 +189,8 @@ content shortfall.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0210-026 Lead runs `scripts/test_scripts.py` alone and both regression commands; run-checks
-  `script-tests`, `ripple-regression`, `helix-regression`.
+- [X] T-R03G0210-026 Lead runs `scripts/test_scripts.py` alone and both regression commands; run-checks
+  `script-tests`, `ripple-regression`, `helix-regression`. — Verified 2026-12-03: script-tests-r2 exit=0 (1075 tests, alone); ripple-regression exit=0 (host, sim27, sim26, memory, stills, package PASS); helix-regression exit=0 (all six parts PASS)
 - [ ] T-R03G0210-027 Lead runs the CI local mirror (`ci-local`, SC-R03G0210-007) and the reference regression in two
   chunks (`reference-1`, `reference-2`).
 - [ ] T-R03G0210-028 Lead updates `README.md` (R03-G02 row, date), `Packages/VisualCore/README.md` and
