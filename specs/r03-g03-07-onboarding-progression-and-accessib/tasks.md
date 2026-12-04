@@ -217,13 +217,13 @@ greyscale stills.
   unchanged.
 - [ ] T-R03G0307-026 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
   VisualCore and VisualCoreRendering changed.
-- [ ] T-R03G0307-027 Docs:
+- [X] T-R03G0307-027 Docs:
   - the README R03-G03 row;
   - `Packages/VisualCore/README.md` (HueGlyphClue) and `Packages/VisualCoreRendering/README.md` (`vc/hueclue.glsl`,
     the panel note);
   - `docs/automatedtesting.md`;
   - the Prism package manifest with `scripts/check_package_manifest.py --experience R03-G03 --write`;
-  - then run `--name docs` (`validate_docs.py`, `validate_autocreator.py`).
+  - then run `--name docs` (`validate_docs.py`, `validate_autocreator.py`). — Verified 2026-12-04: checks/R03-G03-07.docs.json, docs-steering.json (exit 0): README R03-G03 row, VisualCore and VisualCoreRendering READMEs, automatedtesting.md; no package manifest yet (check_package_manifest knows only the packaged Helix and Ripple; Prism is packaged at its X gate)
 - [ ] T-R03G0307-028 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0307-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check` as the last step (`--name catalog`), and record.
