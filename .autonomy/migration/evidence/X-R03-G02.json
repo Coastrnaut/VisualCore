@@ -1,0 +1,102 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/X-R03-G02.regression.log",
+      "log_sha256": "9d139709ee6050400d8ac161f185f3dcc080fdacc254940d9875d6e4b4c62d73",
+      "name": "regression",
+      "timed_out": false
+    }
+  ],
+  "gate": "X-R03-G02",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:39:07+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.audits.log",
+      "log_sha256": "fe5a3139064c7db15a698b9cbef4a526235d7fa49111383099ac13b0cf1b4387",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter RippleClockwork",
+      "exit_code": 0,
+      "finished": "2026-12-04T00:45:47+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.host.log",
+      "log_sha256": "107bfa0beff42ffdc1b6390fb7c2067be4ab85c0dc7683d94350cf5cbcfb7a31",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:38:12+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.reference-1.log",
+      "log_sha256": "94a7a09a345c47a73e10780b418b77135979bce966af186570e9cf7c007fcdf0",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:39:16+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.reference-2.log",
+      "log_sha256": "0ab94560788ada1f84d1cf4708176f2a1252009f06fc13d22763604614d65e43",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:37:32+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.regression-2.log",
+      "log_sha256": "46b4f95f3aca93b84d8d0d7f60bb64d589e0304b8298236af9e7d089ce1d48c2",
+      "name": "regression-2"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g02.ripple-clockwork --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-04T00:49:43+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.sim26.log",
+      "log_sha256": "0b8010caf8bf817a1930d7e9daea56c22ad40704b181cbe2410c17a0293cbbf0",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g02.ripple-clockwork --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-04T00:48:08+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.sim27.log",
+      "log_sha256": "c7694c2de47772cd2cb2de3ddf8d6f9150aa76ef652944bc302684bf9585d3d4",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-l4",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:40:56+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.ui-l4.log",
+      "log_sha256": "b44e702cb670d8ef2291b1d848e3069e5a3b57580c11e137ecbcaa81c7f91bc4",
+      "name": "ui-l4"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T00:49:52+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.visualcore-host.log",
+      "log_sha256": "1acea419e763793785fadc0bac665b1b44daa9956d303a6ff9c2fc895ad7bbb3",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g02-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-04T01:38:40+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G02.visualcore-rendering.log",
+      "log_sha256": "643c868fc1332a496a26071de773d3e17c51ad437bed23c45e928e90e9541646",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "b2a7ade60cef43d2a7a5d42668b9beb503a1b3a7",
+  "revision_number": 1,
+  "sealed": "2026-12-04T01:41:13+00:00"
+}

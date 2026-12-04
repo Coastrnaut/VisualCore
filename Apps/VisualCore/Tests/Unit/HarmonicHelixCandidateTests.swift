@@ -2,10 +2,10 @@
 // R1, R7), updated at X-R03-G01's follow-through (2026-12-03). Harmonic Helix (R03-G01) was a candidate from
 // R03-G01-10 until X-R03-G01 and is now integrated: it is listed once in `ExperienceRegistry.all` with its scenario
 // manifest (141 scenarios), its schema-1 snapshot example (the migration check finds nothing missing) and opening seed
-// 0, and no longer in `ExperienceRegistry.candidates`; the bundled catalog makes it available, so 51 experiences are
-// available without `-vcCandidates`. As a premium experience it is refused without the entitlement (the paywall when
-// chosen, nothing built; the session itself answers `.refused(.notEntitled)` as the purchase scenario
-// `locked-without-entitlement` expects) and opens with it.
+// 0, and no longer in `ExperienceRegistry.candidates`; the bundled catalog makes it available, so every integrated
+// experience (51 at X-R03-G01) is available without `-vcCandidates`. As a premium experience it is refused without
+// the entitlement (the paywall when chosen, nothing built; the session itself answers `.refused(.notEntitled)` as the
+// purchase scenario `locked-without-entitlement` expects) and opens with it.
 // Modelled on `AppModelTests.testTheCandidatesArgumentMakesTheCandidatesAvailableAndRegistersThem`,
 // `EntitlementGateTests` and `ScenarioLaunch.purchase`. Bounded waits only (2 s in 10 ms steps).
 import Foundation
@@ -20,8 +20,9 @@ import XCTest
 final class HarmonicHelixCandidateTests: XCTestCase {
     /// The catalog id of Harmonic Helix.
     private static let rawID = "r03-g01.harmonic-helix"
-    /// The available experiences of the bundled catalog since X-R03-G01: A01–A25, R02-G01 … R02-G25 and R03-G01.
-    private static let available = 51
+    /// The available experiences of the bundled catalog: every integrated one (51 at X-R03-G01, 52 at X-R03-G02,
+    /// when this fixed count broke; `AppModelTests` pins the number).
+    private static var available: Int { ExperienceRegistry.all.count }
     /// The scenarios of the candidate's manifest: 9 standard, `full-playthrough`, `hero`, 80 acceptance, 50 fault.
     private static let scenarioCount = 141
 
@@ -98,9 +99,9 @@ final class HarmonicHelixCandidateTests: XCTestCase {
 
     // MARK: Catalog
 
-    /// X-R03-G01: the bundled catalog makes Harmonic Helix available; without `-vcCandidates` 51 experiences are
-    /// available, the registry is `all` and the launcher shows the Harmonic Helix tile.
-    func testWithoutTheCandidatesArgumentFiftyOneAreAvailableWithHarmonicHelix() throws {
+    /// X-R03-G01: the bundled catalog makes Harmonic Helix available; without `-vcCandidates` every integrated
+    /// experience is available, the registry is `all` and the launcher shows the Harmonic Helix tile.
+    func testWithoutTheCandidatesArgumentTheIntegratedAreAvailableWithHarmonicHelix() throws {
         let id = try id()
         let storage = try TestStorage(self)
         let environment = try environment(storage, arguments: [], store: FakeStoreClient())

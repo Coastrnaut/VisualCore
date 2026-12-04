@@ -421,9 +421,17 @@
       "name": "Harmonic Helix",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G02",
+      "id": "r03-g02.ripple-clockwork",
+      "name": "Ripple Clockwork",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "90a37cb9fa793051ff274cf2faecd16d38ca9e9f200f2237fbbd7ce6c5dc397d",
+  "ledger_sha256": "9597ea35986ba3f99d760dddc1259ec9057c123e9d5e4f4dfcf0a6870edbdfae",
   "privacy_answers": "unproven",
   "schema": 1
 }

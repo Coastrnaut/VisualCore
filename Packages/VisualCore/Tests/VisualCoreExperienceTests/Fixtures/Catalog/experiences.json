@@ -1935,7 +1935,7 @@
         "catalog_sha256": "e32f845485b4b54cb8f809625c7e437440819cd273508c84ed0051c454ed5d91",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g03.prism-symphony",

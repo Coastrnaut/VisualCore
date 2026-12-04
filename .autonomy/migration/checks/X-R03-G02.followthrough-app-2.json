@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "app-build-for-testing-ios27",
+    "app-unit-ios27",
+    "app-ui-ios27-l4"
+  ],
+  "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-unit-ios27 app-ui-ios27-l4",
+  "elapsed_seconds": 170.883,
+  "exit_code": 0,
+  "finished": "2026-12-04T01:48:34+00:00",
+  "gate": "X-R03-G02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G02.followthrough-app-2.log",
+  "log_sha256": "ebe40df3b98d939f99e5dc5ca007345cc8f4b0516d2f06230c2738a96f600844",
+  "name": "followthrough-app-2",
+  "started": "2026-12-04T01:45:44+00:00",
+  "timed_out": false
+}
