@@ -21,15 +21,16 @@ these entries settle the remaining design choices.
 
 ## D2. Pick targets and ids
 
-- **Decision:** pickables are the snapshot parts as `.mesh(part.mesh)`: island i → id i (0 … 7), membrane b →
-  100 + b, stone part of bridge b → 200 + b, storm → 300. A hit on island i is split by height (clarification 2):
-  crown → `.control(ArchipelagoControl(island: i, kind: .phase), twist: crown ring, limit: S − 1)`, rock →
-  `.control(…kind: .mode…, twist: nil, limit: n − 1)`. An island with one control gives that control from either
-  half; an island fixed in both gives `.selectable` (a tap selects and reads, a drag orbits). A membrane is
-  `.selectable`; stones and the storm are `.blocker`; nothing is `.empty`. A control of limit 0 on an island whose
-  other control is adjustable is still sent as `.control(limit: 0)` so the shared flow reports `.blocked` (cue
-  `lockIsland`). The screen fallback is the shared `ScenePicker.nearestProjectedMesh` over island and membrane ids
-  with radius ≥ 22; a fallback hit on an island counts as the crown when the crown is adjustable, else the rock.
+- **Decision:** pickables are the snapshot parts as `.mesh(part.mesh)`: island i → id i (0 … 7), membrane b → 100 + b,
+  stone part of bridge b → 200 + b, storm → 300. A hit on island i is split by height (clarification 2): crown →
+  `.control(ArchipelagoControl(island: i, kind: .phase), twist: crown ring, limit: S − 1)`, rock → `.control(…kind:
+  .mode…, twist: nil, limit: n − 1)`. On an island with one adjustable control a crown hit gives the phase control, or
+  the mode control when S = 1, and a rock hit gives the mode control, or `.fixedControl` (`.blocked`, cue `lockIsland`)
+  when the mode is fixed; an island fixed in both gives `.selectable` (a tap selects and reads, a drag orbits). A
+  membrane is `.selectable`; stones and the storm are `.blocker`; nothing is `.empty`. A control of limit 0 on an island
+  whose other control is adjustable is still sent as `.control(limit: 0)` so the shared flow reports `.blocked` (cue
+  `lockIsland`). The screen fallback is the shared `ScenePicker.nearestProjectedMesh` over island and membrane ids with
+  radius ≥ 22; a fallback hit on an island counts as the crown when the crown is adjustable, else the rock.
 - **Rationale:** each island part holds rock and crown in one mesh (R03-G04-04), so one pickable per island; the
   split keeps the merged mesh.
 - **Alternatives:** separate crown pickables (rejected in clarification 2); per-stone spheres (rejected: the stone

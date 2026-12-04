@@ -107,12 +107,12 @@ gives the same play state whatever the input method.
   constant is added apart from the crown split height. Rejected: a long-press to explain (not in the shared
   declarations); a separate mode drag threshold.
 - Q: What does the shared applied-count mapping (`SteppedCommit`) look like, and who adopts it? → A: a pure enum in
-  `VisualCoreScenes`: `SteppedCommit.resolve(current: Int, count: Int, places: Int) -> SteppedCommit.Outcome` with
-  outcomes `.none` (k = 0), `.step(k)` (k = ±1) and `.set(index:)` ((current + k) wrapped into 0 ..< places), k
-  clamped to ±(places − 1) first; documented, in the API baseline, with host tests. Prism Symphony's
-  `commitAction` adopts it with its pinned transcript digest unchanged; Harmonic Archipelago maps `.step` to
-  tuneMode/tunePhase and `.set` to setMode/setPhase. Rejected: a per-game copy (owner reuse ruling 2026-12-03); a
-  generic action closure (the outcome is clearer to test).
+  `VisualCoreScenes`: `SteppedCommit.resolve(current: Int, count: Int, places: Int) -> SteppedCommit.Outcome?`, nil for
+  k = 0, places < 2 or current outside 0 ..< places (implemented as research D1), outcomes `.step(k)` (k = ±1) and
+  `.set(index:)` ((current + k) wrapped into 0 ..< places), k clamped to ±(places − 1) first; documented, in the API
+  baseline, with host tests. Prism Symphony's `commitAction` adopts it with its pinned transcript digest unchanged;
+  Harmonic Archipelago maps `.step` to tuneMode/tunePhase and `.set` to setMode/setPhase. Rejected: a per-game copy
+  (owner reuse ruling 2026-12-03); a generic action closure (the outcome is clearer to test).
 - Q: What are the caps and fallbacks on the smallest device (D3)? → A:
   - **Picking cap:** one pick per touch-down over the scene parts: at most 8 island parts, 8 membranes, 8 stone parts
     (one per bridge with stones) and 1 storm part, so at most 25 pickables, within the shared picker's 4,096.
@@ -234,8 +234,8 @@ When an action is refused, the player sees why, and nothing changes.
 
 1. **Given** no moves left, **When** a twist is applied, **Then** it is refused with `budgetExhausted`, the cue is
    `flashBudget`, the refusal is announced, and the fingerprint is unchanged.
-2. **Given** an island fixed in both controls, **When** the player taps it, **Then** "Island i is fixed: mode m,
-   phase step s of S" is announced; a keyboard direct set naming a fixed control is refused with `fixedIsland` and the
+2. **Given** an island fixed in both controls, **When** the player taps it, **Then** "Island i is fixed: mode m, step s
+   + 1" is announced (research D7); a keyboard direct set naming a fixed control is refused with `fixedIsland` and the
    cue `lockIsland`.
 3. **Given** a solved or failed level, **When** the player twists a crown or drags a rock, **Then** no preview starts,
    and the explanation for the ended level ("Solved — undo or restart to keep playing", or the failure text) is
@@ -250,14 +250,17 @@ When an action is refused, the player sees why, and nothing changes.
 - **Touch cancelled by the system.** The preview ends and no action is sent.
 - **Very large gesture.** The pending count is clamped to ±(S − 1) for a phase and ±(n − 1) for a mode; a full turn
   back to the same place is never sent.
-- **Crown seen edge-on.** The crown lies flat in the xz plane; at low pitch its projection is thin. When the crown's
-  projected radius is under the touch radius (22 points) or the finger went down within it of the centre, screen +x
-  travel is used instead of the twist (the shared fallback).
+- **Crown seen edge-on.** The crown lies flat in the xz plane; at low pitch its projection is thin. When the crown is
+  seen exactly edge-on (the shared `RingTwist.edgeOnCosine` bound), its projected rim extent is under the touch
+  radius (22 points), or the finger went down within it of the centre, screen +x travel is used instead of the twist
+  (the shared fallback). The extent is the farthest projected rim point, so a thin but wide crown still twists.
 - **Crown seen from below.** If an orbit brings the eye below the crown plane, the twist sign follows +y's sense as
   seen from the camera, so the key always moves with the finger.
 - **Crown or rock.** The island part is one mesh; the hit's height decides: a hit at or above the crown's lower face
-  (anchor height + 0.04 world units) is the crown, below it the rock. An island with one control takes that control
-  from either.
+  (anchor height + 0.04 world units) is the crown, below it the rock. On an island with one adjustable
+  control, a crown hit gives the phase control, or the mode control when the phase is fixed (S = 1); a rock hit
+  gives the mode control, or `.blocked` with cue `lockIsland` when the mode is fixed (implemented rule, plan
+  §Implementation decisions; no curriculum island has exactly one control, a hand-built level tests it).
 - **Pending on one control, input on the other.** A mode key while a phase count is pending (or the reverse) discards
   the pending count without a move and starts the other.
 - **A blocked play.** A commit that did not solve leaves the play `blocked`; tunes, sets and checks stay allowed.

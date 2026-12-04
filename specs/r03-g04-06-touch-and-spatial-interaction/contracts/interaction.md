@@ -37,6 +37,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     public init(level: HarmonicArchipelagoLevel, snapshot: ArchipelagoSceneSnapshot,
                 settings: ArchipelagoInputSettings = .standard)
     public var camera: OrbitCamera { get }
+    public var orbit: BoundedOrbit { get }
     public internal(set) var selection: ArchipelagoSelection?
     public internal(set) var pending: ArchipelagoPendingStep?
     public func previewSettings(_ state: HarmonicArchipelagoState) -> ArchipelagoSettings
@@ -44,6 +45,10 @@ public struct HarmonicArchipelagoInteraction: Sendable {
                                 state: HarmonicArchipelagoState, tick: Int) -> ArchipelagoInteractionOutput
     public mutating func command(_ command: ArchipelagoKeyCommand, state: HarmonicArchipelagoState,
                                  tick: Int) -> ArchipelagoInteractionOutput
+    public mutating func accessibility(_ action: ControlAction, control id: Int, state: HarmonicArchipelagoState,
+                                       tick: Int) -> ArchipelagoInteractionOutput   // HarmonicArchipelagoInputMap.swift
+    public mutating func select(island: Int?, state: HarmonicArchipelagoState) -> ArchipelagoInteractionOutput
+    public mutating func select(bridge: Int?, state: HarmonicArchipelagoState) -> ArchipelagoInteractionOutput
     public mutating func time(now: Double) -> ArchipelagoInteractionOutput
     public mutating func cancel() -> ArchipelagoInteractionOutput
     public func rejected(_ rejection: ActionRejected, action: HarmonicArchipelagoAction,

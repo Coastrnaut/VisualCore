@@ -89,11 +89,17 @@ select:)` (default 0, bit-equal output); GLSL `uniform float u_select` in the is
 
 ## Transcript fixture (schema 1)
 
+`SceneTests/Fixtures/interaction-transcripts.json`, in Prism's kind-based form (research D8): 40 transcripts at a
+landscape 844 × 390 viewport (the authored framing fits both ways there; plan §Implementation decisions).
+
 ```json
-{"schema":1,"transcripts":[{"name":"ha-001-twist-forward","level":"ha-001","viewport":[390,844],
- "events":[{"pointer":{"id":1,"phase":"began","island":0,"part":"crown","dx":0,"dy":0,"t":0},"tick":1}],
- "expect":{"actions":["tunePhase 0 1"],"fingerprint":"<hex>","replayDigest":"<hex>"}}]}
+{"schema":1,"stepTravel":24,"viewport":[844,390],"transcripts":[{"name":"ha-001-twist-one","kind":"twist",
+ "level":"ha-001","island":0,"arc":30,"substeps":8,"finish":"ended","parity":true,"tick":1,
+ "expect":{"actions":["tunePhase 0 1 1"],"pending":1,"moves":1,"fingerprint":"<hex>","replayDigest":"<hex>"}}]}
 ```
 
-`part` is `crown`, `rock` or `membrane` (with `bridge`); offsets are points from the projected centre; key and
-accessibility events are `{"key":"phaseUp"}` and `{"access":{"element":"island 0 phase","op":"increment"}}`.
+Kinds: `twist`, `rock`, `below`, `edgeOn`, `steepRock`, `secondFinger`, `viewportChange`, `otherLevel`,
+`otherControl`, `surfaceDrag`, `cameraDrag`, `pinch`, `doubleTapReset`. The test finds each start point from the
+projected crown, rock or surface and drives the arc in `substeps`; 16 transcripts marked `parity` are replayed through
+keys and accessibility. All 40 hash into `PROBE interaction-digest`, pinned
+`6c8c95e145d77199a200ae269e1d9e0f6e963d2f45f80f95bb071d6523926d89`.

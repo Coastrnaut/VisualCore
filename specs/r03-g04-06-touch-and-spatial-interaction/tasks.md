@@ -191,8 +191,8 @@
 - [X] T-R03G0406-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
   exported to `docs/apps/harmonic-archipelago/stills-input/<runtime>` (outside run-check), with `SHA256SUMS` beside
   each set; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: 12 stills per runtime written to docs/apps/harmonic-archipelago/stills-input/ios27 and ios26 with SHA256SUMS, byte-identical; compare_stills.py worst 0/255 over 12
-- [ ] T-R03G0406-024 (lead) Docs: README (R03-G04 row, date), `Packages/VisualCore/README.md` section for
-  `SteppedCommit`, `docs/automatedtesting.md` entry and date.
+- [X] T-R03G0406-024 (lead) Docs: README (R03-G04 row, date), `Packages/VisualCore/README.md` section for
+  `SteppedCommit`, `docs/automatedtesting.md` entry and date. — Verified 2026-12-04: README R03-G04 row (R03-G04-06 entry), Packages/VisualCore/README.md 'Applied count' section, docs/automatedtesting.md entry and date; validate_docs.py pass
 - [ ] T-R03G0406-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
   `check_public_api.py`, `check_documented_api.py`; the Prism, Ripple and Helix package manifests (`--write` if a
   packaged file changed); the reference regression in two chunks; `validate_docs.py`; script tests (alone);
