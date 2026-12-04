@@ -53,27 +53,27 @@
 
 ## Phase 2: Foundational — lifts L1 … L11 and the three adoptions (blocks US1 and US2)
 
-- [ ] T-R03G0410-002 [P] Agent A drafts tests first, then L1 `SchemaOneExample.migrationExample`, L2 the
+- [X] T-R03G0410-002 [P] Agent A drafts tests first, then L1 `SchemaOneExample.migrationExample`, L2 the
   `ArchivedScenarioGame` defaults (`scenarios()`, `manifest(for:)`, `open`, `reach`, `watch`, requirements
   `levelID(number:)`, `keptActionCount(level:)`) and `ScenarioScript.refuse`, L3 `BackdropFrameProbes`, per
   contracts/api.md; a test-only counter game (seed 0) proves the defaults give the same 141 scenarios as the
   builder's explicit members, nil on another id, the schema example restoring to the fresh digest
-  (FR-R03G0410-012). Acceptance: T-006 `shared-host`.
-- [ ] T-R03G0410-003 [P] Agent B drafts tests first, then L4 `TierSnapshotCache` (one compile per key and tier,
+  (FR-R03G0410-012). Acceptance: T-006 `shared-host`. — Verified 2026-12-04: shared-host exit 0 (ArchivedScenarioGameDefaultsTests, SchemaOneExampleTests, BackdropFrameProbesTests); contract differences in the implement amendment log
+- [X] T-R03G0410-003 [P] Agent B drafts tests first, then L4 `TierSnapshotCache` (one compile per key and tier,
   `keepOnly` drops other tiers), L5 the `PuzzleCoreParts` helpers, `PuzzleInputSource`, `PuzzleHintKey`,
   `GuideComfort.init(settings:reduceMotion:reduceFlashing:system:)`, L6 `PuzzleSummaryText.compose` (each earlier
-  game's exact sentence reproduced from its inputs) (FR-R03G0410-012). Acceptance: T-006 `shared-host`.
-- [ ] T-R03G0410-004 [P] Agent C drafts tests first, then L7 `WarmProgramSet` (first failure by name, release twice
+  game's exact sentence reproduced from its inputs) (FR-R03G0410-012). Acceptance: T-006 `shared-host`. — Verified 2026-12-04: shared-host exit 0 (TierSnapshotCacheTests, PuzzlePresenterPartsTests, PuzzleSummaryTextTests)
+- [X] T-R03G0410-004 [P] Agent C drafts tests first, then L7 `WarmProgramSet` (first failure by name, release twice
   safe) and L8 `LitFallbackReporting` and `LitEffectSlot` (probes gate with `requiresLitFrame`, teardown leaves zero
-  live objects in a recording registry) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0410-005 [P] Agent D drafts tests first, then L9 `PuzzleStatusMirror` and L10 `PuzzlePanelScaffold`
+  live objects in a recording registry) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`. — Verified 2026-12-04: shared-rendering exit 0 on sim-27.2 (WarmProgramSetTests, LitEffectSlotTests in the full VisualCoreRendering run)
+- [X] T-R03G0410-005 [P] Agent D drafts tests first, then L9 `PuzzleStatusMirror` and L10 `PuzzlePanelScaffold`
   (identifiers through the caller's function, `hasHint`, `tagsHostedViews`; the three earlier panels' identifiers,
-  labels and order reproducible) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0410-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`);
+  labels and order reproducible) (FR-R03G0410-012). Acceptance: T-006 `shared-rendering`. — Verified 2026-12-04: shared-rendering exit 0 (PuzzlePanelScaffoldTests, 8 passed)
+- [X] T-R03G0410-006 Lead installs T-002 … T-005; `swift test --package-path Packages/VisualCore` (`shared-host`);
   the VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
   (`api-baseline`); `check_documented_api.py --sources Packages/VisualCore/Sources` and the rendering sources
   (`api-documented`); adds L11 `RoundThreePackagingChecks` to `scripts/test_scripts.py` with Helix's, Ripple's and
-  Prism's package-manifest and device-row classes inheriting it, every method name kept.
+  Prism's package-manifest and device-row classes inheriting it, every method name kept. — Verified 2026-12-04: shared-host, shared-rendering, api-baseline (5,359 declarations), api-documented, api-documented-rendering, api-documented-rendering-ui all exit 0; L11 mixins in 8cc40806f
 - [ ] T-R03G0410-007 [P] Agents E, F, G draft the Helix (L1, L2, L3, L7, L10, and L4/L8 where its types fit), Ripple
   and Prism (all lifts) adoptions; every public name kept (FR-R03G0410-012; SC-R03G0410-006). Acceptance: T-008.
 - [ ] T-R03G0410-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
@@ -244,3 +244,16 @@ final.
   FR-006 T-015; FR-007, 008 T-021, T-022; FR-009, 010 T-023, T-024; FR-011 T-016, T-017; FR-012 T-002 … T-008,
   T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; no
   constitution conflict; no critical finding.
+
+## Implement amendment log (2026-12-04)
+
+- I1 (contract, L1–L3): `keptActionCount(_ core:level:)` takes the core and the level id (the count is read from the
+  restored core); `SchemaOneExample.migrationExample(_:experienceID:payload:seed:)` takes `Core.Type` and the encoded
+  payload `Data`; `BackdropFrameProbes(_:_:colorClass:)` takes two corners (inset 0.02, far edge 0.98).
+- I2 (contract, L5–L6): `PuzzleInputSource` has the cases `canvas` and `panel`; `PuzzleHintKey` is a struct
+  (`fingerprint`, `level`); `PuzzleSummaryText.compose` also takes `levelNumber` and `levelCount`.
+- I3 (contract, L7–L8): `LitEffectSlot` is generic over `Scene`, `Lit` and `Key`; `WarmProgramSet.warm` keeps the
+  first failure by name where the games kept the last (the games only test that some failure is reported).
+- I4 (evidence): the documented-API check also runs on the two rendering modules this feature touched
+  (`api-documented-rendering`, `api-documented-rendering-ui`); `VisualCoreExperienceHost/ScenarioRunner.swift`'s six
+  undocumented names predate the feature and are not in its scope.

@@ -7,6 +7,9 @@
 // steps, the `require` checks, where digests start to be recorded and where nil is returned are reproduced exactly, so
 // both games' committed `scenario-manifest.json` files regenerate byte-identical. A game supplies only its values and
 // its moves (``ArchivedScenarioGame``). Compiles only under DEBUG or VISUALCORE_AUTOMATION, as the manifest types do.
+// R03-G04-10 (T-R03G0410-002, research R2 L2) adds the requirements `levelID(number:)` and
+// `keptActionCount(_:level:)`; their defaults and those of `open`, `reach`, `watch`, `scenarios()` and `manifest(for:)`
+// are in ArchivedScenarioGameDefaults.swift.
 #if DEBUG || VISUALCORE_AUTOMATION
 import Foundation
 
@@ -83,6 +86,14 @@ public protocol ArchivedScenarioGame {
     static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int)
     /// Sets the open level `number` straight to its certified target and commits, which must solve it.
     static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int)
+
+    /// The catalog id of level `number`, for example "rc-001" (R03-G04-10, research R2 L2). The default
+    /// (ArchivedScenarioGameDefaults.swift) is the plan's ``ArchivedScenarioPlan/levelID(_:)``.
+    static func levelID(number: Int) -> String
+    /// The action count of the kept solution of the level whose catalog id is `id` on `core` (its commit included),
+    /// or nil when none is kept (R03-G04-10, research R2 L2). The default ``watch(_:_:)`` plays it; the default of
+    /// this member is nil, so a game that keeps the default watch must implement it.
+    static func keptActionCount(_ core: Core, level id: String) -> Int?
 }
 
 /// The scenario manifest of an ``ArchivedScenarioGame``: kind `game`, the game's round and 141 scenarios in this order:
