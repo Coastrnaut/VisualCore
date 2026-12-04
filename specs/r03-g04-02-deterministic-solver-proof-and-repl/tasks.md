@@ -87,7 +87,8 @@
     control that is not 0 or a value out of range;
   - the R03-G04-01 tests pass unchanged.
 - [ ] T-R03G0402-009 [US1] [US2] Write
-  `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolver.swift` (agent C) per the contract and research D1, D2 and D4 over `ProductSearch`:
+  `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolver.swift` (agent C) per the contract
+  and research D1, D2 and D4 over `ProductSearch`:
   - controls in `moves(in:)` order;
   - "certificate ≤ 65,536 entries";
   - "counts saturate at 2⁶²";
