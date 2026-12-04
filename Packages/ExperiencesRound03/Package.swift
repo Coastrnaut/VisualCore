@@ -43,7 +43,10 @@ let package = Package(
         .testTarget(name: "PrismSymphonyCoreTests",
                     dependencies: ["PrismSymphonyCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G03-08: the shared privacy audit and the save form's settings.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "PrismSymphony/CoreTests",
                     // R03-G03-07: the progress fixtures.
                     resources: [.copy("Fixtures")]),
@@ -58,7 +61,9 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G03-07: the shell's accessibility choice and the guide comfort.
-                               .product(name: "VisualCoreExperience", package: visualCore)],
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               // R03-G03-08: the strict JSON of the schema 2 save and the migration chain.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "PrismSymphony/Scene"),
         .testTarget(name: "PrismSymphonySceneTests",
                     dependencies: ["PrismSymphonyScene", "PrismSymphonyCore",
@@ -68,7 +73,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G03-08: the save tests' strict JSON and the shared state store.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "PrismSymphony/SceneTests",
                     // R03-G03-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),

@@ -35,13 +35,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0308-001 Baseline: ExperiencesRound03 and VisualCore at R03-G03-07's recorded tests (ci-local and vc-host
-  exit 0 at its record commit); do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0308-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PrismSymphonyScene` +
+- [X] T-R03G0308-001 Baseline: ExperiencesRound03 and VisualCore at R03-G03-07's recorded tests (ci-local and vc-host
+  exit 0 at its record commit); do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-04: baseline reused: R03-G03-07 ci-local and vc-host exit 0 at record commit 09831a7af; research §0 re-read
+- [X] T-R03G0308-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `PrismSymphonyScene` +
   `VisualCorePersistence`; `PrismSymphonyCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
   `PrismSymphonySceneTests` + `VisualCorePersistence`. `Packages/VisualCore/Package.swift`: unchanged (both test
   targets exist). Expected: `--name host-build` (`swift build --build-tests --package-path
-  Packages/ExperiencesRound03`) exit 0.
+  Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-04: host-build exit 0 (.autonomy/migration/checks/R03-G03-08.host-build.json)
 
 ## Phase 2: Foundational (shared VisualCore lift; blocks every story)
 
