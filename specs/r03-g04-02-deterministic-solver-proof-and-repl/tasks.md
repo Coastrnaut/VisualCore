@@ -47,7 +47,8 @@
   - `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift`: the dial loops of `cost` and
     `movesBetween`, leaving the ratio loops unchanged;
   - `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonySolver.swift`: `turnDistance` and `turnsBetween`.
-  The lead writes the three package manifests (`python3 scripts/check_package_manifest.py --write`). Evidence:
+  The lead writes the three package manifests (`python3 scripts/check_package_manifest.py --experience <id>
+  --write` for `r03-g01.harmonic-helix`, `r03-g02.ripple-clockwork` and `r03-g03.prism-symphony`). Evidence:
   `--name host-adopt -- swift test --package-path Packages/ExperiencesRound03 --filter
   "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"`, with every pin unchanged.
 - [ ] T-R03G0402-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
@@ -136,8 +137,8 @@
 - [ ] T-R03G0402-014 (lead) Run the CI commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`.
 - [ ] T-R03G0402-015 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/HarmonicArchipelago`, and `--name manifests` for the package-manifest check of the
-  three adopters.
+  Packages/ExperiencesRound03/HarmonicArchipelago`, and `--name manifest-helix`, `manifest-ripple` and
+  `manifest-prism` (`python3 scripts/check_package_manifest.py --experience <id>`, check mode) for the three adopters.
 - [ ] T-R03G0402-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G0402-017 Docs: add the ring piece and the solver commands to `docs/automatedtesting.md` and the R03-G04
   row to `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.

@@ -215,3 +215,29 @@ the judge's bytes (the R03-G04-01 judgement digests).
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- **A1 (MEDIUM, tasks T-R03G0402-004 and 015).** `check_package_manifest.py` needs `--experience <id>`, so the
+  tasks now name `r03-g01.harmonic-helix`, `r03-g02.ripple-clockwork` and `r03-g03.prism-symphony`. The single
+  `manifests` check became `manifest-helix`, `manifest-ripple` and `manifest-prism`. Harmonic Archipelago has no
+  manifest yet (its packaging gate is R03-G04-10), so the field edit needs none.
+- **A2 (LOW, SC-R03G0402-008).** `check_public_api.py` skips the `Experiences*` packages. The game's new public names
+  (evaluators, solver, replay) are therefore outside the baseline, and the baseline changes only by `RingTurns`, as
+  SC-008 says. They are covered by `check_documented_api.py` (T-015) and the `///` rule instead.
+- **A3 (LOW, contract).** `RippleClockworkSolver.cost` is public. Its signature is kept, and only its dial loop
+  forwards to `RingTurns`. The others are internal.
+- No CRITICAL or HIGH finding. All 12 requirements and all 8 success criteria have tasks, and every task maps to a
+  story or a requirement. The CI job `ExperiencesRound03 host tests` runs the whole package, so the new test files
+  join it without a filter change.
+- Not applicable: bundles, schemes, the GLES shader version, texture and mesh memory, thread affinity and device
+  identity. These are pure values with non-escaping closures. The game identity and its unique mechanic (standing-wave
+  bridges held over seven membrane ticks) are R03-G04-01's. The shader signature belongs to the renderer feature
+  R03-G04-04.
+
+Stale assumptions to verify before execution:
+
+- no `RingTurns` exists in `Packages` (checked 2026-12-04);
+- `ProductSearch.run` and `RefutationChecker.verify` keep the signatures quoted in research §0;
+- `HarmonicArchipelagoField.judgeTick` is still the only per-tick rule;
+- `PuzzleValidator.certify(_:rules:)` keeps its signature.
