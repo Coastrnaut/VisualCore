@@ -68,13 +68,13 @@
   `SteppedDrag.steps(travel:stepTravel:limit:)`. Expected: T-003 passes (`--name host-flow`);
   `check_documented_api.py --sources Packages/VisualCore/Sources` passes; the lead updates the API baseline
   (`check_public_api.py --update`, then a clean check). — Verified 2026-12-04: host-flow exit 0; check_documented_api PASS; check_public_api PASS after --update (15 declarations added; makeInert added to the contract for Ripple's foreign-snapshot branch)
-- [ ] T-R03G0306-005 (agent B, after T-004) `RippleClockworkInteraction.swift` holds a `TwistControlGesture<Int>`
+- [X] T-R03G0306-005 (agent B, after T-004) `RippleClockworkInteraction.swift` holds a `TwistControlGesture<Int>`
   (dial id) and maps `.commit(dial, k)` to `.turn(dial:by: k, tick:)`; a dial gear is `.control(dial, twist:, limit:
   steps − 1)`, a selector-only gear `.selectable`, nodes, volumes, path and particle `.blocker`; its public API is
   unchanged. Expected:
   `RippleClockworkInteractionTests` with `pinnedInteractionDigest` `354cec8a…b06b` and all 13 tests unchanged
   (`--name host-ripple`), and `RippleClockworkSceneTests/RippleClockworkInteractionTests` plus
-  `RippleClockworkExperienceTests/RippleClockworkInputTests` on both runtimes (`--name ripple-27`, `--name ripple-26`).
+  `RippleClockworkExperienceTests/RippleClockworkInputTests` on both runtimes (`--name ripple-27`, `--name ripple-26`). — Verified 2026-12-04: host-ripple-2 exit 0 (32 tests; PROBE interaction-digest 354cec8a… and look digest 9322dbc8… unchanged); ripple-27 and ripple-26 exit 0 (same digest, PROBE input-view unchanged); the flow now restates the pending count on every twisting outcome (host-flow-3 exit 0) so a command mid-twist is overwritten as before; Ripple's orbit is read-only through the flow and Reset view calls flow.resetView()
 - [X] T-R03G0306-006 (lead) `Scene/PrismShading.swift`, `Scene/PrismSymphonyLook.swift`: `highlight:` (default 0,
   bit-equal output) adding highlight · role emission and the cap `PrismLook.highlightLuminanceCap` = 0.40 (research
   D5). `SceneTests/PrismSymphonyLookTests.swift`: the look digest `68acff7e…4da5` unchanged; a new test asserts the

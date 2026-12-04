@@ -107,7 +107,11 @@ import VisualCoreMath
         var flow: Flow = try makeFlow()
         let events: [Event] = drag(&flow, target: screenControl(limit: 3), offset: Vec2(48, 0), moves: 8)
         #expect(events.first == .select(0))
-        #expect(pendings(events) == [1, 2])
+        // Every twisting move restates the count; collapsed, the counts rise 1 then 2.
+        var collapsed: [Int] = []
+        for k in pendings(events) where collapsed.last != k { collapsed.append(k) }
+        #expect(collapsed == [1, 2])
+        #expect(pendings(events).count > collapsed.count, "the count is restated on every move")
         #expect(commits(events) == [.commit(0, 2)])
         #expect(events.last == .commit(0, 2))
         #expect(!flow.orbit.isMoved)

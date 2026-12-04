@@ -180,7 +180,7 @@ extension RippleClockworkInteraction {
             return output(actions: [.commit(tick: tick)])
         case .resetView:
             let moved: Bool = orbit.isMoved
-            orbit.reset()
+            flow.resetView()
             return output(cameraChanged: moved)
         }
     }

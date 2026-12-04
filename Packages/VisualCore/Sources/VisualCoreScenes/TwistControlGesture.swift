@@ -44,7 +44,8 @@ public enum TwistTarget<Control: Hashable & Sendable>: Sendable, Equatable {
 public enum TwistGestureEvent<Control: Hashable & Sendable>: Sendable, Equatable {
     /// Select the control (a tap on it, or the start of its twist).
     case select(Control)
-    /// The pending step count of the control's twist: at twist start and whenever it changes; 0 means nothing pending.
+    /// The pending step count of the control's twist: at twist start and on every later twisting outcome (a drag move
+    /// or a release at 0 steps); 0 means nothing pending.
     case pending(Control, Int)
     /// Apply the twist's final step count (≠ 0) once; nothing is pending afterwards.
     case commit(Control, Int)
@@ -297,21 +298,23 @@ public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable {
             phase = .twisting(control: control, limit: limit, down: down, twist: twist, travel: moved.travel,
                               last: moved.last, steps: steps)
             events.append(.pending(control, steps))
-        case .twisting(let control, let limit, let down, let twist, let travel, let last, let previous):
+        case .twisting(let control, let limit, let down, let twist, let travel, let last, _):
             switch outcome.phase {
             case .began, .changed, .ended:
                 let moved: (travel: Double, last: Vec2) = advance(outcome, event: event, down: down, twist: twist,
                                                                   travel: travel, last: last)
                 let steps: Int = pendingSteps(travel: moved.travel, limit: limit)
                 if outcome.phase == .ended {
+                    // Every twisting outcome restates the count, so a pending step a command set meanwhile is
+                    // replaced exactly as the per-game controllers did before the lift.
                     if steps != 0 {
                         events.append(.commit(control, steps))
-                    } else if steps != previous {
+                    } else {
                         events.append(.pending(control, 0))
                     }
                     phase = .inert
                 } else {
-                    if steps != previous { events.append(.pending(control, steps)) }
+                    events.append(.pending(control, steps))
                     phase = .twisting(control: control, limit: limit, down: down, twist: twist,
                                       travel: moved.travel, last: moved.last, steps: steps)
                 }

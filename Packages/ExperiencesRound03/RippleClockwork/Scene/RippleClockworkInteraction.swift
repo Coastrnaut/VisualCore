@@ -1,13 +1,15 @@
 // RippleClockworkInteraction — feature R03-G02-06 T-R03G0206-010, T-R03G0206-012, T-R03G0206-015 (agent C)
 // (FR-R03G0206-001 … 006, 010, 011; SC-R03G0206-001, 003; clarifications 1, 4, 5; research D2, D3, D5, D6;
 // data-model.md §RippleClockworkInputSettings, §Interaction phase, §ClockPendingTurn, §ClockInteractionOutput,
-// §ClockFeedback; contract specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md). The pure gesture
+// §ClockFeedback; contract specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md); the touch phases
+// moved into the shared `TwistControlGesture` by R03-G03-06 (agent B; FR-R03G0306-012, research D1). The pure gesture
 // controller of Ripple Clockwork: pointer events in, normalized actions, selection, a pending turn, camera changes and
 // feedback out. Modelled on Harmonic Helix (R03-G01-06).
 //
-// Every pointer event goes to one shared `GestureArbiter` with four declarations: pinch (priority 4, two pointers),
-// double tap (3), tap (2), drag (1). The first `began` of a touch picks once, on the touch-down snapshot and camera
-// (`RippleClockworkPicking`), and that pick decides the whole gesture:
+// Every pointer event goes to the shared `TwistControlGesture<Int>` (control = gear index), whose `GestureArbiter`
+// has four declarations: pinch (priority 4, two pointers), double tap (3), tap (2), drag (1). The first `began` of a
+// touch picks once, on the touch-down snapshot and camera (`RippleClockworkPicking`), and reports the pick as a
+// `TwistTarget`, which decides the whole gesture:
 //   - a controllable gear g (one with a phase dial, a ratio selector or both): a tap selects g; a drag on a gear with a
 //     dial twists it: the twist travel is the sum over the drag's moves of the shared `RingTwist.travel(at:delta:)`
 //     around the ring's projected centre (research D3; screen +x travel of the total offset when the twist is nil or
@@ -20,6 +22,11 @@
 //     through `CameraGestureMap` at π/600 rad per point;
 //   - a pinch sets the distance within the limits; a double tap on empty space resets the authored view;
 //   - a tap on empty space clears the selection and the pending turn; a tap on a blocker changes nothing.
+// Pick to target: a controllable gear with a dial on a usable snapshot and state is `.control(g, twist:, limit:
+// steps − 1)`, a selector-only one `.selectable(g)`; any other gear (or any gear of an unusable snapshot or state) and
+// every blocker are `.blocker`; nothing is `.empty`. The flow's events map back: `.select` chooses the gear,
+// `.pending` sets or clears the pending turn, `.commit` sends the turn, `.discardPending` and `.clearSelection` clear,
+// `.explain` announces the level-ended text (`.blocked` cannot occur: every dial has at least 4 steps).
 // Choosing another gear discards the pending turn without spending a move (research D5); Faster and Slower keep it.
 // A snapshot of another level clears the selection and the pending turn, and its gears turn nothing. Non-finite
 // locations and timestamps are ignored. The camera never touches `RippleClockworkState`; the controller never applies
@@ -145,37 +152,13 @@ public struct ClockInteractionOutput: Sendable, Equatable {
     }
 }
 
+
 /// The pure touch, keyboard and accessibility controller of one Ripple Clockwork level (see the file header).
 ///
 /// Range: one level; snapshots of that level; 1 … 2 pointers (more are ignored). Cost: a touch-down pays one pick
 /// (≤ 38 pickables; the path tube costs 512 kernel positions) and one twist; every other event O(1) besides the
 /// arbiter. Deterministic: equal input sequences give equal outputs on every platform.
 public struct RippleClockworkInteraction: Sendable {
-    /// The phase of the current touch (data-model.md §Interaction phase).
-    enum Phase: Sendable, Equatable {
-        /// No pointer down.
-        case idle
-        /// Down on controllable gear `gear`; `dial` is its dial (nil for a selector-only gear, whose drag orbits),
-        /// `down` the touch-down point and `twist` the ring twist (nil: screen +x travel).
-        case gearPress(gear: Int, dial: Int?, down: Vec2, twist: RingTwist?)
-        /// A twist in progress on `dial`: `travel` so far, `last` the drag translation already counted.
-        case twisting(dial: Int, down: Vec2, twist: RingTwist?, travel: Double, last: Vec2)
-        /// Down on a gear without controls, a blocker or empty space; a drag orbits.
-        case press
-        /// A camera drag in progress.
-        case cameraDrag
-        /// Two pointers: the pinch owns the camera; nothing turns until every pointer lifts.
-        case pinch
-        /// A dial-gear drag while the level is not playing: the level-ended text was announced; nothing turns.
-        case explaining
-        /// A finished or cancelled twist, or a gear press whose snapshot was replaced by another level's: nothing more
-        /// turns or orbits until every pointer lifts.
-        case inert
-    }
-
-    /// The arbiter declarations: pinch 4 (two pointers), double tap 3, tap 2, drag 1.
-    static let declarations: [GestureDeclaration] = GestureDeclaration.sceneDefaults
-
     /// The level played; gear indices, the controls and the pick ids refer to it. Never changes.
     ///
     /// Range: a validated level. Cost: O(1) to read. Deterministic.
@@ -195,26 +178,17 @@ public struct RippleClockworkInteraction: Sendable {
     public internal(set) var selection: Int?
     /// The pending turn, or nil.
     public internal(set) var pending: ClockPendingTurn?
-    /// The bounded camera orbit (`ClockSceneFraming.orbitLimits(_:)` of the first snapshot).
-    public internal(set) var orbit: BoundedOrbit
-
-    /// The phase of the current touch.
-    var phase: Phase = .idle
-    /// What the first `began` of the current touch picked.
-    var downTarget: ClockPickTarget = .empty
-    /// The snapshot shown at touch-down, kept for the whole gesture.
-    var downSnapshot: ClockSceneSnapshot?
-    /// The pointers down, in touch-down order (finite locations only).
-    var pointers: [Int] = []
     /// The status of the last state seen, so `rejected(_:action:state:)` can name a solved or failed level.
     var lastStatus: ClockStatus = .playing
-    /// The shared arbiter that gives each touch one owner.
-    var arbiter: GestureArbiter = GestureArbiter(RippleClockworkInteraction.declarations)
-    /// The shared camera map at π/600 rad per point (drag, pinch, double tap).
-    var cameraMap: CameraGestureMap = RippleClockworkInteraction.defaultCameraMap
+    /// The shared touch-phase machine (control = gear index); it owns the arbiter, the camera map and the orbit.
+    var flow: TwistControlGesture<Int>
 
-    /// The default map (the shared `CameraGestureMap.standard`).
-    static let defaultCameraMap: CameraGestureMap = CameraGestureMap.standard
+    /// The bounded camera orbit (`ClockSceneFraming.orbitLimits(_:)` of the first snapshot), read through the shared
+    /// flow, which alone moves it.
+    /// The "Reset view" command resets it through `TwistControlGesture.resetView()`.
+    ///
+    /// Range: always inside its limits. Cost: O(1). Deterministic.
+    public var orbit: BoundedOrbit { flow.orbit }
 
     /// A controller at the authored view with nothing selected and nothing pending (clarification 4: nothing is
     /// restored).
@@ -227,7 +201,8 @@ public struct RippleClockworkInteraction: Sendable {
         self.levelFingerprint = level.fingerprint
         self.settings = settings
         self.framing = snapshot
-        self.orbit = BoundedOrbit(limits: ClockSceneFraming.orbitLimits(snapshot))
+        self.flow = TwistControlGesture<Int>(orbit: BoundedOrbit(limits: ClockSceneFraming.orbitLimits(snapshot)),
+                                             stepTravel: settings.stepTravel)
         var dials: [Int?] = Array(repeating: nil, count: level.gears.count)
         for (index, dial) in level.dials.enumerated() where dial.gear >= 0 && dial.gear < dials.count {
             dials[dial.gear] = index
@@ -276,37 +251,25 @@ public struct RippleClockworkInteraction: Sendable {
                                 state: RippleClockworkState, tick: Int) -> ClockInteractionOutput {
         lastStatus = state.status
         guard event.location.isFinite, event.timestamp.isFinite else { return output() }
-        var feedback: [ClockFeedback] = []
         let foreign: Bool = !RippleClockworkPicking.belongs(snapshot, to: level, fingerprint: levelFingerprint)
         if foreign {
             selection = nil
             pending = nil
-            switch phase {
-            case .gearPress, .twisting: phase = .inert
-            default: break
-            }
+            flow.makeInert()
         }
-        if event.phase == .began {
-            if pointers.isEmpty {
-                touchDown(event, viewport: viewport, snapshot: snapshot, usable: !foreign && consistent(state))
-            } else if pointers.count < 2, !pointers.contains(event.id) {
-                // A second pointer cancels a twist (no action) and hands the camera to the pinch.
-                if case .twisting = phase { pending = nil }
-                phase = .pinch
-            }
-            if pointers.count < 2, !pointers.contains(event.id) { pointers.append(event.id) }
-        }
-        let before: BoundedOrbit = orbit
+        // The picker is a copy taken before the flow runs, so the target closure never overlaps the flow's access.
+        let picker: RippleClockworkInteraction = self
+        let result: TwistGestureOutput<Int> = flow.handle(
+            event, viewport: viewport,
+            target: { () -> TwistTarget<Int> in
+                picker.touchTarget(at: event.location, viewport: viewport, snapshot: snapshot,
+                                   usable: !foreign && picker.consistent(state))
+            },
+            ended: Self.hasEnded(state.status))
         var actions: [RippleClockworkAction] = []
-        for outcome in arbiter.handle(event) {
-            process(outcome, event: event, state: state, tick: tick, actions: &actions, feedback: &feedback)
-        }
-        if event.phase == .ended || event.phase == .cancelled {
-            if event.phase == .cancelled, case .twisting = phase { pending = nil }
-            pointers.removeAll { (id: Int) -> Bool in id == event.id }
-            if pointers.isEmpty { endTouch() }
-        }
-        return output(actions: actions, cameraChanged: orbit != before, feedback: feedback)
+        var feedback: [ClockFeedback] = []
+        apply(result.events, status: state.status, tick: tick, actions: &actions, feedback: &feedback)
+        return output(actions: actions, cameraChanged: result.cameraChanged, feedback: feedback)
     }
 
     /// Selects `gear` for accessibility focus (nil: focus left the gears). Choosing another gear, or none, discards
@@ -327,13 +290,11 @@ public struct RippleClockworkInteraction: Sendable {
     /// Range: any time. Cost: O(1) plus the arbiter. Deterministic.
     public mutating func time(now: Double) -> ClockInteractionOutput {
         guard now.isFinite else { return output() }
-        let before: BoundedOrbit = orbit
+        let result: TwistGestureOutput<Int> = flow.time(now: now)
         var actions: [RippleClockworkAction] = []
         var feedback: [ClockFeedback] = []
-        for outcome in arbiter.tick(now: now) {
-            process(outcome, event: nil, state: nil, tick: 0, actions: &actions, feedback: &feedback)
-        }
-        return output(actions: actions, cameraChanged: orbit != before, feedback: feedback)
+        apply(result.events, status: nil, tick: 0, actions: &actions, feedback: &feedback)
+        return output(actions: actions, cameraChanged: result.cameraChanged, feedback: feedback)
     }
 
     /// A system cancel (incoming call, Control Centre, teardown): every pointer is forgotten, a twist ends with no
@@ -341,162 +302,70 @@ public struct RippleClockworkInteraction: Sendable {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public mutating func cancel() -> ClockInteractionOutput {
-        let before: BoundedOrbit = orbit
-        for outcome in arbiter.cancelAll() {
-            if let kind = CameraGestureMap.kind(ofDeclaration: outcome.gesture) {
-                cameraMap.apply(outcome, kind: kind, to: &orbit)
-            }
-        }
-        if case .twisting = phase { pending = nil }
-        pointers = []
-        endTouch()
-        return output(cameraChanged: orbit != before)
+        let result: TwistGestureOutput<Int> = flow.cancel()
+        var actions: [RippleClockworkAction] = []
+        var feedback: [ClockFeedback] = []
+        apply(result.events, status: nil, tick: 0, actions: &actions, feedback: &feedback)
+        return output(actions: actions, cameraChanged: result.cameraChanged, feedback: feedback)
     }
 
-    // MARK: - Touch phases
+    // MARK: - Touch target and flow events
 
-    /// Picks once at the first `began` of a touch and enters the matching phase.
-    private mutating func touchDown(_ event: PointerEvent, viewport: Vec2, snapshot: ClockSceneSnapshot,
-                                    usable: Bool) {
+    /// Picks at the first `began` of a touch and reports what it landed on (see the file header): a usable
+    /// controllable gear with a dial is a twistable control (no twist when the finger is down within the touch radius
+    /// of the ring's centre, research D3), a usable selector-only gear is selectable, any other gear and every blocker
+    /// block, nothing is empty.
+    func touchTarget(at location: Vec2, viewport: Vec2, snapshot: ClockSceneSnapshot,
+                     usable: Bool) -> TwistTarget<Int> {
         let view: OrbitCamera = camera
         let pickables: [Pickable] = RippleClockworkPicking.pickables(level: level, fingerprint: levelFingerprint,
                                                                      snapshot: snapshot)
         let pick: (target: ClockPickTarget, point: Vec3?) = RippleClockworkPicking.target(
-            at: event.location, viewport: viewport, camera: view, pickables: pickables,
+            at: location, viewport: viewport, camera: view, pickables: pickables,
             touchRadius: settings.touchRadius)
-        downSnapshot = snapshot
-        downTarget = pick.target
-        phase = .press
-        guard usable, case .gear(let gear) = pick.target, isControllable(gear) else { return }
-        let dial: Int? = gearDials[gear]
-        var twist: RingTwist? = nil
-        if dial != nil {
-            twist = RippleClockworkPicking.twist(gear: gear, level: level, fingerprint: levelFingerprint,
-                                                 snapshot: snapshot, viewport: viewport, camera: view,
-                                                 minimumExtent: settings.touchRadius)
+        switch pick.target {
+        case .empty:
+            return .empty
+        case .blocker:
+            return .blocker
+        case .gear(let gear):
+            guard usable, isControllable(gear) else { return .blocker }
+            guard let turned = dial(ofGear: gear) else { return .selectable(gear) }
+            var twist: RingTwist? = RippleClockworkPicking.twist(gear: gear, level: level,
+                                                                 fingerprint: levelFingerprint, snapshot: snapshot,
+                                                                 viewport: viewport, camera: view,
+                                                                 minimumExtent: settings.touchRadius)
             // Research D3: a finger down within the touch radius of the centre cannot read a twist.
-            if let ring = twist, (event.location - ring.centre).length < settings.touchRadius { twist = nil }
+            if let ring = twist, (location - ring.centre).length < settings.touchRadius { twist = nil }
+            return .control(gear, twist: twist, limit: level.dials[turned].steps - 1)
         }
-        phase = .gearPress(gear: gear, dial: dial, down: event.location, twist: twist)
     }
 
-    /// Applies one arbiter outcome to the phase, the pending turn, the selection and the camera.
-    private mutating func process(_ outcome: GestureOutcome, event: PointerEvent?, state: RippleClockworkState?,
-                                  tick: Int, actions: inout [RippleClockworkAction],
-                                  feedback: inout [ClockFeedback]) {
-        switch outcome.gesture {
-        case "drag":
-            processDrag(outcome, event: event, state: state, tick: tick, actions: &actions, feedback: &feedback)
-        case "pinch":
-            if case .twisting = phase { pending = nil }
-            if outcome.phase == .began || outcome.phase == .changed { phase = .pinch }
-            cameraMap.apply(outcome, kind: .pinch, to: &orbit)
-        case "double":
-            guard outcome.phase == .recognized, case .empty = downTarget else { return }
-            cameraMap.apply(outcome, kind: .doubleTap, to: &orbit)
-        case "tap":
-            guard outcome.phase == .recognized else { return }
-            switch downTarget {
-            case .gear(let gear):
-                guard case .gearPress = phase else { return }
+    /// Applies the flow's events in order to the selection and the pending turn, appending the turn of a commit (at
+    /// `tick`) and the level-ended text of an explanation (only when `status` is given).
+    private mutating func apply(_ events: [TwistGestureEvent<Int>], status: ClockStatus?, tick: Int,
+                                actions: inout [RippleClockworkAction], feedback: inout [ClockFeedback]) {
+        for event in events {
+            switch event {
+            case .select(let gear):
                 choose(gear)
-            case .empty:
+            case .pending(let gear, let steps):
+                guard let turned = dial(ofGear: gear) else { continue }
+                pending = steps == 0 ? nil : ClockPendingTurn(dial: turned, steps: steps)
+            case .commit(let gear, let steps):
+                if let turned = dial(ofGear: gear) { actions.append(.turn(dial: turned, by: steps, tick: tick)) }
+                pending = nil
+            case .discardPending:
+                pending = nil
+            case .clearSelection:
                 selection = nil
-                pending = nil
-            case .blocker:
+            case .explain:
+                if let status { feedback.append(.announce(Self.levelEndedText(status))) }
+            case .blocked:
+                // Every dial has at least 4 steps, so no gear is a fixed control: a block cannot occur.
                 break
             }
-        default:
-            break
         }
-    }
-
-    /// The drag outcomes: a twist (pending turn, one turn on release), an explanation, or a camera drag.
-    private mutating func processDrag(_ outcome: GestureOutcome, event: PointerEvent?, state: RippleClockworkState?,
-                                      tick: Int, actions: inout [RippleClockworkAction],
-                                      feedback: inout [ClockFeedback]) {
-        switch phase {
-        case .gearPress(let gear, let dial, let down, let twist):
-            guard outcome.phase == .began else { return }
-            guard let turned = dial else {
-                // A selector-only gear has nothing to twist: its drag orbits.
-                phase = .cameraDrag
-                cameraMap.apply(outcome, kind: .drag, to: &orbit)
-                return
-            }
-            if let state, Self.hasEnded(state.status) {
-                phase = .explaining
-                feedback.append(.announce(Self.levelEndedText(state.status)))
-                return
-            }
-            choose(gear)
-            let moved: (travel: Double, last: Vec2) = advance(outcome, event: event, down: down, twist: twist,
-                                                              travel: 0, last: .zero)
-            phase = .twisting(dial: turned, down: down, twist: twist, travel: moved.travel, last: moved.last)
-            pending = pendingTurn(dial: turned, travel: moved.travel)
-        case .twisting(let dial, let down, let twist, let travel, let last):
-            switch outcome.phase {
-            case .began, .changed, .ended:
-                let moved: (travel: Double, last: Vec2) = advance(outcome, event: event, down: down, twist: twist,
-                                                                  travel: travel, last: last)
-                pending = pendingTurn(dial: dial, travel: moved.travel)
-                if outcome.phase == .ended {
-                    if let turn = pending { actions.append(.turn(dial: turn.dial, by: turn.steps, tick: tick)) }
-                    pending = nil
-                    phase = .inert
-                } else {
-                    phase = .twisting(dial: dial, down: down, twist: twist, travel: moved.travel, last: moved.last)
-                }
-            case .cancelled:
-                pending = nil
-                phase = .inert
-            case .recognized:
-                break
-            }
-        case .press, .cameraDrag:
-            if outcome.phase == .began || outcome.phase == .changed { phase = .cameraDrag }
-            cameraMap.apply(outcome, kind: .drag, to: &orbit)
-        case .idle, .pinch, .explaining, .inert:
-            // Only let the camera map forget a drag the pinch took over.
-            if outcome.phase == .cancelled { cameraMap.apply(outcome, kind: .drag, to: &orbit) }
-        }
-    }
-
-    /// The twist travel after one drag outcome: with a ring twist, `travel` plus the tangential travel of the move
-    /// since `last` at the finger (research D3); without one, the x component of the total offset. Returns the new
-    /// travel and the translation now counted.
-    private func advance(_ outcome: GestureOutcome, event: PointerEvent?, down: Vec2, twist: RingTwist?,
-                         travel: Double, last: Vec2) -> (travel: Double, last: Vec2) {
-        let finger: Vec2
-        let translation: Vec2
-        if outcome.values.count >= 4 {
-            finger = Vec2(outcome.values[0], outcome.values[1])
-            translation = Vec2(outcome.values[2], outcome.values[3])
-        } else if let event {
-            finger = event.location
-            translation = event.location - down
-        } else {
-            return (travel, last)
-        }
-        guard finger.isFinite, translation.isFinite else { return (travel, last) }
-        guard let twist else { return (translation.x, translation) }
-        let step: Double = twist.travel(at: finger, delta: translation - last)
-        return (step.isFinite ? travel + step : travel, translation)
-    }
-
-    /// The pending turn of a twist travel: `SteppedDrag.steps` at the step travel, clamped to ±(steps − 1); nil for 0.
-    private func pendingTurn(dial: Int, travel: Double) -> ClockPendingTurn? {
-        guard dial >= 0, dial < level.dials.count else { return nil }
-        let steps: Int = SteppedDrag.steps(travel: travel, stepTravel: settings.stepTravel,
-                                           limit: level.dials[dial].steps - 1)
-        return steps == 0 ? nil : ClockPendingTurn(dial: dial, steps: steps)
-    }
-
-    /// Forgets the touch: back to idle with no touch-down snapshot.
-    private mutating func endTouch() {
-        phase = .idle
-        downTarget = .empty
-        downSnapshot = nil
     }
 
     // MARK: - Gears and selection
