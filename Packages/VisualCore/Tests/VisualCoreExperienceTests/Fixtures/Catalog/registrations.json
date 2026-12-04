@@ -1393,6 +1393,35 @@
       "manifest": "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn glass prisms in whole hue steps on a twelve-step colour wheel, so that three colour voices travel the spectral grid and meet the target chord without breaking the neighbour rules, then commit within the move budget; watch kept solutions step by step."
+    },
+    "r03-g04.harmonic-archipelago": {
+      "capabilities": [
+        "Tune island modes and phases in steps",
+        "Wave membranes form temporary bridges",
+        "Exact standing-wave arithmetic",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#FFED95",
+        "#A0EDFF",
+        "#E7F3FF",
+        "#DAA0F3"
+      ],
+      "content": {
+        "catalog_sha256": "552e690df96243839420938270695ffc18610afce1f349d764dd2628af5c80b2",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Tune the modes and phases of floating islands in whole steps so that every bridge's interference membrane holds and carries its stepping stones in order while avoiding the storms, then commit within the move budget; watch kept solutions step by step."
     }
   }
 }
