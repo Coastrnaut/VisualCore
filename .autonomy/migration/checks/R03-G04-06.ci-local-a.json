@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+  "elapsed_seconds": 56.158,
+  "exit_code": 0,
+  "finished": "2026-12-04T18:55:51+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.ci-local-a.log",
+  "log_sha256": "0de566f11ee8b88150b29ef5bed832156c96439803714ffe2845b5196399db28",
+  "name": "ci-local-a",
+  "started": "2026-12-04T18:54:55+00:00",
+  "timed_out": false
+}

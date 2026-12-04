@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g02.ripple-clockwork"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
+  "elapsed_seconds": 0.085,
+  "exit_code": 0,
+  "finished": "2026-12-04T18:56:02+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.manifest-r03-g02.log",
+  "log_sha256": "26871c67354369582060765a653cbaf678b09a6b5ed011a2b2b1fe72833a0d61",
+  "name": "manifest-r03-g02",
+  "started": "2026-12-04T18:56:02+00:00",
+  "timed_out": false
+}
