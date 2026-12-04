@@ -223,7 +223,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - A shader compile failure on a runtime: the drawing falls back to the unlit `PrismSymphonyGeometryDrawing` of
   R03-G03-04 and records the reason; nothing crashes.
 - The hue colouring cannot be built for a voice (a part missing or a vertex outside the layout's span): that tube is
-  drawn in its R03-G03-04 role colour, the reason is recorded, and every other part still draws lit.
+  drawn lit at its constant source hue h(v, 0) (analysis F1), the reason is recorded, and every other part still
+  draws lit.
 
 ## Requirements *(mandatory)*
 
@@ -270,7 +271,7 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 
 `PrismLook` per tier: `tier` (0 … 3), the shared `LitLight` (key direction, intensity, sky and ground ambient,
 specular power and intensity), `rimPower` (0.5 … 16) and `rimIntensity` (0 … 4) (shared ranges), `voiceCore` and
-`ringCore` (emissive gains 0 … 4), `iridescence` (on/off), `filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0),
+`ringCore` (emissive gains 0 … 4), `prismRim` (0 … 1, the glass rim light, analysis F2), `iridescence` (on/off), `filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0),
 `waveLength` (0.5 … 8 world units), `waveAmplitude` (0 … 0.5 of the core gain), `rhythmAmplitude` (0 … 0.3 of the
 core gain), `beatPeriod` (60 … 600 frames), `crossOver` (0.1 … 0.6 world units), and the shared glow setting (nil for
 none, else threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1; exposure 0 and tone map 0

@@ -50,9 +50,9 @@
   value: 0.25)`); `graph(reduceFlashing: false)` is one `emissive` pass "glow" (input "input" ← scene, output "out",
   scale 1, params threshold, knee, intensity, radius, quality, exposure 0, tonemap 0); with Reduce Flashing the
   intensity is halved and pass "flashLimit" (limit `FlashLimiterModel().limitPerSecond`, linear 1) writes "limited";
-  both graphs pass `EffectGraphValidator.validate` at 1,290 × 2,796 and 2,048 × 2,732; the graph equals, field for
-  field, the one Ripple's `ClockLookTable.standard.glowGraph(tier: 0, …)` builds for the same values (equality of
-  the descriptions, compiled in the test only through literals, no dependency on Ripple).
+  both graphs pass `EffectGraphValidator.validate` at 1,290 × 2,796 and 2,048 × 2,732; the pass list, ids, inputs,
+  outputs and params equal, as literals in the test, the documented R03-G02-05 glow graph for the same values (no
+  dependency on Ripple's targets).
 - [ ] T-R03G0305-003 (agent A) `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` per
   data-model.md §GlowSetting ("threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1,
   `threshold · (1 − knee)` > softStartAbove") and contracts/look.md, `///` docs. Expected: T-002 passes
@@ -164,7 +164,7 @@
   states and beat as uniforms (`setBeat(_:)`; Reduce Motion is the caller's beat 0); `EffectScene` with the tier's
   graph, `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(snapshot:level:settings:)`
   rebuilds only changed parts; `fallbackReason` with the unlit `PrismSymphonyGeometryDrawing` on a build or draw
-  failure; `coloringReason` when a voice cannot be coloured (that voice drawn at its section-0 hue); seams
+  failure; `coloringReason` when a voice cannot be coloured (that voice drawn lit at its constant source hue h(v, 0)); seams
   `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
 - [ ] T-R03G0305-022 [US4] (agent G) `ExperienceTests/PrismSymphonyLitStillTests.swift`, glow and flash: at 1,290 ×
   1,290 px the 4-px band outside the voice silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the glow and the far

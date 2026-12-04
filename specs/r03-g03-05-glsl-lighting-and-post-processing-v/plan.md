@@ -125,7 +125,7 @@ VisualCoreParameters keeps no dependency (clarification 5).
   `u_filmIndex`, `u_wheel` (steps, L, C, start rad), `u_wave` (length, amplitude, rhythm, period), `u_beat`,
   `u_sounded`, `u_chord`, `u_cap` (0.25).
 - Fail-closed paths: invalid look → `PrismLookError` at table build; colouring failure for a voice → that voice draws
-  with uv.x of its role hue (constant) and `coloringReason` set; shader build or draw error → unlit fallback with
+  with the constant uv.x of its source hue h(v, 0) and `coloringReason` set; shader build or draw error → unlit fallback with
   `fallbackReason`; effect graph over quota → `EffectScene` passes through with `lastError`.
 
 ## Context lifecycle
@@ -182,6 +182,15 @@ accessibility features. Early warning: ps-081 stills (the most prisms) and the s
 Agents A–C start together (contract fixed); D–G draft against the contract at the same time and are installed after
 A–C. Agents draft in isolated scratchpad copies, never build, commit or push; the lead installs, builds, retests,
 ticks and commits.
+
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-04 found three issues; each was resolved in place:
+
+- **F1 (medium):** the fallback for a voice that cannot be coloured was given three different ways. It is now one
+  rule everywhere (spec Edge Cases, §Boundary APIs, T-021): the voice is drawn lit at its constant source hue h(v, 0).
+- **F2 (medium):** `prismRim` (0 … 1) was missing from the spec's input schema; it has been added.
+- **F3 (low):** T-002's comparison with the Ripple glow graph now names the literal fields it asserts.
 
 ## Complexity Tracking
 
