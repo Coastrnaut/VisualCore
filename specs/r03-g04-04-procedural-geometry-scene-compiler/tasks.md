@@ -29,8 +29,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0404-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
-  R03-G04-03 record (d4cc51f93) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0.
+- [X] T-R03G0404-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+  R03-G04-03 record (d4cc51f93) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. — Verified
+  2026-12-04: `git diff --stat d4cc51f93 HEAD -- Packages` is empty at 496183766.
 - [ ] T-R03G0404-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `HarmonicArchipelagoScene` (path `HarmonicArchipelago/Scene`; deps HarmonicArchipelagoCore, VisualCoreScenes,
   VisualCoreMath) and `HarmonicArchipelagoExperience` (path `HarmonicArchipelago/Experience`; deps
