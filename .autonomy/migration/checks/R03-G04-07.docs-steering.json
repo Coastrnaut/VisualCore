@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/validate_autocreator.py"
+  ],
+  "command": "python3 scripts/validate_autocreator.py",
+  "elapsed_seconds": 1.778,
+  "exit_code": 0,
+  "finished": "2026-12-04T19:58:45+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.docs-steering.log",
+  "log_sha256": "204fe84140d4ff18990632fc407f0be52f51704b2697114321d6b8857e1a7063",
+  "name": "docs-steering",
+  "started": "2026-12-04T19:58:43+00:00",
+  "timed_out": false
+}

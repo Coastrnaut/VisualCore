@@ -239,22 +239,27 @@ the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0407-026 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
-  HarmonicArchipelago`, `--name ci-local-b` with `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"` and
-  `--name vc-host -- swift test --package-path Packages/VisualCore`. The Helix, Ripple and Prism progress digests and
-  framing pins must be unchanged.
-- [ ] T-R03G0407-027 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py
-  --sources Packages/ExperiencesRound03/HarmonicArchipelago` (`--name api-documented`).
-- [ ] T-R03G0407-028 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore and VisualCoreRendering changed.
-- [ ] T-R03G0407-029 Docs:
+- [X] T-R03G0407-026 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+  HarmonicArchipelago`, `--name ci-local-b` with `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"` and `--name
+  vc-host -- swift test --package-path Packages/VisualCore`. The Helix, Ripple and Prism progress digests and framing
+  pins must be unchanged. — Verified 2026-12-04: ci-local-a exit 0 (153 tests), ci-local-b exit 0 (122 tests, the Helix,
+  Ripple and Prism pinned digests and framing tests unchanged), vc-host exit 0.
+- [X] T-R03G0407-027 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py
+  --sources Packages/ExperiencesRound03/HarmonicArchipelago` (`--name api-documented`). — Verified 2026-12-04: api-check
+  exit 0; api-documented exit 0 (with --sources).
+- [X] T-R03G0407-028 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore and VisualCoreRendering changed. — Verified 2026-12-04: reference-1 exit 0, reference-2 exit 0.
+- [X] T-R03G0407-029 Docs:
   - the README R03-G04 row;
   - `Packages/VisualCore/README.md` (the aspect-aware framing) and `Packages/VisualCoreRendering/README.md`
     (`SurfaceClueUniforms`);
   - `docs/automatedtesting.md`;
   - the package manifests with `scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago --write`
     (and r03-g01, r03-g02 for the delegating shaders);
-  - then run `--name docs` (`validate_docs.py`, `validate_autocreator.py`).
+  - then run `--name docs` (`validate_docs.py`, `validate_autocreator.py`). — Verified 2026-12-04: VisualCore and
+    VisualCoreRendering READMEs and docs/automatedtesting.md updated; Helix and Ripple manifests rewritten (PASS, Prism
+    PASS; g04 has no package manifest yet: the script knows only g01-g03); docs and docs-steering exit 0; the README
+    R03-G04 row states the pass in the record commit, as at R03-G04-06.
 - [ ] T-R03G0407-030 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0407-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check` as the last step (`--name catalog`), and record.
