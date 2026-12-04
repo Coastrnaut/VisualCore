@@ -39,9 +39,93 @@ Canonical overrides:
   0 … 3); the shared `ProjectedCoverage` (VisualCoreScenes) and `PartMeshDrawing` (VisualCoreRendering) lifted by
   R03-G03-04; the scene and still patterns of Prism Symphony (R03-G03-04).
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
-  to VisualCore with tests and an API baseline update. The candidate named by this spec (a proposal, settled in
-  clarify) is a closed membrane strip along a sampled path, since the shared ribbon is open and no shared helper makes
-  a closed thin strip.
+  to VisualCore with tests and an API baseline update. This feature lifts one: a closed membrane strip along a
+  sampled path (clarification 3), since the shared ribbon is open and no shared helper makes a closed thin strip.
+
+## Clarifications
+
+### Session 2026-12-04
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `MeshShapes.revolution(profile:segments:)` turns a (radius, height) profile about +y.
+- `MeshShapes.extrusion(outline:depth:caps:)` extrudes an XY outline along z, with one flat outward normal per side
+  and ±z caps.
+- `MeshShapes.tube(path:radius:sides:caps:closed:)` has a circular cross-section on rotation-minimizing frames and
+  drops repeated points.
+- `CurveMeshes.ribbon` is an open surface.
+- `Mesh.sphere(centre:radius:segments:)` and `Mesh.capsule(from:to:radius:segments:)` are closed and take
+  hemisphere arc steps.
+- `OrbitCamera` is right-handed and y-up, and `SphereFraming.authoredCamera(centre:radius:)` frames a bounding sphere.
+- The "Wave mathematics" budgets are (instances, draw calls, vertices) tier 0: 4,096, 48, 262,144; tier 1: 2,457,
+  48, 157,286; tier 2: 1,433, 48, 91,750; tier 3: 819, 48, 52,428.
+- `HarmonicArchipelagoField.samples` returns M + 1 exact grid points with samples 0 and M on the anchors.
+- A level holds 2 … 8 islands, 1 … 8 bridges, ≤ 24 stones and ≤ 16 volumes.
+- Curriculum anchors lie on a 4u lattice (u = 16,384) at heights u … 6u.
+
+- Q: How do grid units become world space, given that the level's z is height and the shared camera and revolution
+  are y-up? → A: world = (x, z, −y) ÷ u with u = 16,384. This is a proper rotation (it keeps the winding and outward
+  normals) followed by an exact scale, so one lattice step is 4 world units and heights run up world +y. Rejected:
+  keeping z up (every shared shape and camera would need turning); a per-level fit to a unit box (the scale would
+  depend on the level, so equal walkways would differ between levels).
+- Q: Which meshes make an island, and how do they show mode and phase? → A: one merged part per island:
+  - a rock, the revolution of the profile (0, 0) → (0.55, −0.10) → (0.62, −0.30) → (0.35, −0.75) → (0, −1.05)
+    (radius, height below the anchor);
+  - a crown, a keyed star extruded 0.08 deep, standing on the anchor 0.04 above it. The star has L = mode + 2 lobes:
+    2L vertices alternating radius 0.42 (outer) and 0.30 (inner), the first outer vertex at 0.52 (the key) on a tuned
+    island. All vertices are turned by 2π · step ÷ steps, and the outline is extruded and its axes mapped
+    (a, b, c) → (a, c, −b), a proper rotation, to lie flat. A fixed island (one step) has no key vertex, all outer
+    vertices at 0.42.
+  Flat side normals show the lobes. Outlines are never reduced: the lobe count is the mode, part of the truth.
+  Rejected: a regular polygon per mode (counterexample 2); a mode shown by size alone (sizes cannot be read at a
+  glance).
+- Q: What is a membrane strip, and is it a new shared piece? → A: a new shared helper in VisualCoreScenes,
+  `MeshShapes.strip(path:width:thickness:up:sides:caps:)`:
+  - a closed capped tube whose cross-section is an ellipse of half-width `width ÷ 2` across and half-thickness
+    `thickness ÷ 2`, along `sides` points;
+  - the frame at each point keeps the flat side facing `up`: side = normalize(T × up), normal = side × T, with T the
+    centred tangent;
+  - the centre line is the path's points exactly;
+  - it refuses a path whose tangent is parallel to `up` (`.invalidInput`).
+  The membrane uses width 0.30, thickness 0.05 and up +y, and passes through the bridge's M + 1 samples in world space.
+  A walkway never runs vertical, because its two anchors lie on different lattice cells. Rejected: the open ribbon
+  (counterexample 3); a circular tube (no membrane); a spline through the samples (counterexample 1); a private
+  strip in the game (the owner's reuse rule: any game that draws a flat band along a curve would copy it).
+- Q: What detail does each tier use, and what are the stones and storms? → A:
+  - Each stone is `Mesh.sphere` at centre ÷ u (mapped) with radius ÷ u. Each storm is `Mesh.capsule` (a sphere when
+    a = b) with radius ÷ u. Both are merged per part.
+  - Detail rows, as (rock segments, strip sides, sphere and capsule arc steps):
+    - tier 0: 32, 12, 6;
+    - tier 1: 24, 10, 5;
+    - tier 2: 20, 8, 4;
+    - tier 3: 16, 6, 3.
+  - Crowns and walkway samples are never reduced. An over-budget scene steps down a row and records it; past row 3 it
+    is refused with `.budget`.
+  - Estimate for the largest level shape (8 islands, 8 bridges of 33 samples, 24 stones, 16 capsules) at tier 0:
+    about 14,000 vertices, below tier 3's 52,428.
+- Q: Where do the pieces live, how are stills captured, and what is versioned or out of scope? → A:
+  - A new pure target `HarmonicArchipelagoScene` (host-testable; it depends on HarmonicArchipelagoCore,
+    VisualCoreScenes and VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `HarmonicArchipelagoExperience` holds the drawing on the shared `PartMeshDrawing`, with test
+    targets `HarmonicArchipelagoSceneTests` (host and simulators) and `HarmonicArchipelagoExperienceTests`
+    (simulators).
+  - Stills: ha-001, ha-021, ha-041, ha-061 and ha-081 at their target setting, tick 0, tier 0, drawn off screen at
+    256 × 256 with `SphereFraming.authoredCamera` of the scene's bounding sphere (centre the midpoint of the parts'
+    axis-aligned box, radius the largest distance from it).
+    - The test prints `PROBE still <id> <runtime> sha256=<hex>`.
+    - With `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+      `docs/apps/harmonic-archipelago/stills/<runtime>/`.
+    - Coverage uses the shared `ProjectedCoverage` with the bounds of SC-006.
+    - Colour roles (linear RGBA, shared Lambert `MeshRenderer`, clear black): rock (0.55, 0.50, 0.45, 1), crown (1.00,
+      0.85, 0.30, 1), membrane (0.35, 0.85, 1.00, 1), stone (0.80, 0.90, 1.00, 1), storm (0.70, 0.35, 0.90, 1).
+  - The scene is never stored; the digest header carries the schema `ha-scene 1`.
+  - The level catalog is the R03-G04-03 curriculum, unchanged. A mesh failure is refused as `.mesh(part:reason:)`. D3
+    caps are the tier table's, with no device claim.
+  - Out of scope here: glow, emissive colour, interference shading and animation (R03-G04-05); input, picking and
+    gesture timing (R03-G04-06); persistence (R03-G04-08). This feature takes no input and has no clock: the tick
+    is an argument.
+  Rejected: the compiler in `HarmonicArchipelagoCore` (the rule kernel would gain a geometry dependency); pixel-exact
+  golden images (rasterization differs between runtimes).
 
 ## Product meaning
 
@@ -178,9 +262,9 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage with the
   radii (world units); a bridge without stones has no stone part.
 - **FR-R03G0404-006**: The storm volumes MUST become one part of closed capsules (a sphere when a = b) with their
   radii; a level without volumes has no storm part.
-- **FR-R03G0404-007**: Each tier 0 … 3 MUST have a detail row (fixed in clarify) and the scene MUST fit that tier's
+- **FR-R03G0404-007**: Each tier 0 … 3 MUST have the detail row of clarification 4 and the scene MUST fit that tier's
   "Wave mathematics" budget as planned by the shared batch planner. When it does not, the compiler MUST step down to
-  the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Walkway samples are never reduced.
+  the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Walkway samples and crown outlines are never reduced.
 - **FR-R03G0404-008**: Every part MUST pass the shared mesh validation with closure required.
 - **FR-R03G0404-009**: Meshes that depend only on the level and detail row (the rocks, the stone parts, the storm
   part) MUST be built once and reused; a setting change MUST rebuild only the changed islands' crowns and the
@@ -208,11 +292,11 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage with the
 
 - **Scene part**: kind (island, membrane, stones, storm), index, mesh, colour role.
 - **Scene snapshot**: the parts in order, the tier, the detail row, the tick, the bounding sphere and the digest.
-- **Detail table**: per tier, the island revolution segments, crown detail, membrane cross-section points, stone and
-  capsule segments.
+- **Detail table**: per tier, the rock revolution segments, the strip sides and the sphere and capsule arc steps
+  (clarification 4).
 - **Level mesh cache**: the meshes that depend on the level only, keyed by level fingerprint and detail row.
-- **Membrane strip (shared, proposal)**: a closed thin strip of given width and thickness along a list of sampled
-  points.
+- **Membrane strip (shared)**: `MeshShapes.strip` (clarification 3), a closed capped tube of elliptical section whose
+  flat side faces a given up direction, along a list of points.
 
 ## Success Criteria *(mandatory)*
 
@@ -290,7 +374,8 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift` — host tests.
 - `Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoStillTests.swift` — stills.
-- If lifted: the closed membrane strip in VisualCoreScenes with its tests and the API baseline.
+- `Packages/VisualCore/Sources/VisualCoreScenes/MeshShapes+Strip.swift` and its tests in `VisualCoreScenesTests`,
+  with the API baseline (clarification 3).
 - Edits: `Package.swift` (the new targets).
 
 ## Assumptions
