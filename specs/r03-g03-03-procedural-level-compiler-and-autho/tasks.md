@@ -147,3 +147,10 @@ Coverage:
   docs, tests in `SimTests/StoredJSONValueTests.swift` and the API baseline; all three curricula use it; Helix's and
   Ripple's per-band byte-equality and pinned digests unchanged; their package manifests rewritten. Evidence:
   `--name host-sim-r2`, `--name host-adopt` (plan §Analysis amendments). — Verified 2026-12-03: host-sim-r2 exit 0 (494 tests incl. StoredJSONValueTests 4); host-adopt exit 0 (Ripple 156, Helix 122: per-band byte equality and pinned digests unchanged); API baseline +1 line; package manifests rewritten
+
+## Phase 8: Convergence
+
+- [ ] T-R03G0303-020 In `Tests/PrismSymphonyCurriculumTests.swift`, prove the cross-band duplicate refusal of
+  `PrismSymphonyCompiler.compile` with a cheap test manifest (five copies of the band-1 shape; authored recipe 2 a
+  copy of recipe 0): `compile` throws `.exhausted(band: 1, level: 20, rejections: ["duplicate": 1])` per
+  FR-R03G0303-007 and the contract's compile rule (partial)
