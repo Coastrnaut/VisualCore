@@ -147,8 +147,9 @@ luminance of the crest and trough thirds of each membrane.
    lift scale and clamped to −1 … 1, read from the field's samples only.
 2. **Given** two rings of one membrane with lifts a > b, **When** they are shaded with the same normal and view,
    **Then** the ring with lift a is at least as bright as the ring with lift b (monotone in the lift).
-3. **Given** a lit tier-0 still, **When** a held membrane's masked pixels are split by the lift of the nearest ring,
-   **Then** the mean luminance of its highest-lift third exceeds that of its lowest-lift third.
+3. **Given** a lit tier-0 still, **When** each of a held membrane's masked pixels takes the lift of the ring whose
+   projected centre is nearest and the pixels are split into thirds by that lift, **Then** the mean luminance of the
+   highest-lift third exceeds that of the lowest-lift third.
 
 ### User Story 3 - Held walkways glow, unsafe ones are ghosts (Priority: P1)
 
@@ -189,7 +190,7 @@ silhouettes; animate the beat over one period and measure frame-to-frame luminan
    least 0.02 mean linear luminance over the same frame without glow, and background pixels farther than 16 px from
    every part stay below 5 % luminance.
 2. **Given** the beat animation, **When** one full beat period of frames is drawn, **Then** no 8 × 8 pixel region
-   flashes more than 3 times (a flash: opposing luminance changes of at least 0.1 each, darker state below 0.8).
+   flashes more than 3 times in any 60-frame (one-second) window (a flash: opposing luminance changes of at least 0.1 each, darker state below 0.8).
 3. **Given** Reduce Motion, **When** frames are drawn, **Then** the beat is held at 0, the membranes stay at tick 0 and
    two frames are identical; **given** Reduce Flashing, **Then** the glow intensity is halved and the shared flash
    limit pass runs.
@@ -337,8 +338,8 @@ P per frame.
 - **SC-R03G0405-005**: In 5 of 5 tier-0 stills the glow raises the mean linear luminance of the 4-px band outside the
   held membranes' silhouettes by at least 0.02 over the same still without glow; background pixels farther than 16 px
   from every part stay below 5 % luminance; at tier 3 the band is unchanged.
-- **SC-R03G0405-006**: Over one beat period of animated frames, no 8 × 8 region shows more than 3 flashes (WCAG 2.x
-  general flash threshold); with Reduce Flashing the glow intensity is half and the shared flash limit pass runs; with
+- **SC-R03G0405-006**: Over one beat period (420 frames at 128 × 128 px), no 8 × 8 region shows more than 3 flashes
+  in any 60-frame window (WCAG 2.x general flash threshold, 3 per second); with Reduce Flashing the glow intensity is half and the shared flash limit pass runs; with
   Reduce Motion two frames at different frame indices are byte-equal.
 - **SC-R03G0405-007**: The look-table digest is equal on 3 of 3 platforms (host, iOS 27.2, iOS 26.5); at least 6
   invalid look settings are refused with `r3-g04.look`; a forced shader failure draws the unlit fallback; 0 leaked GPU
