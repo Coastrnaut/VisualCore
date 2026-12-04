@@ -123,21 +123,21 @@
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
-- [ ] T-R03G0309-019 [P] [US3] (agent I) `ExperienceTests/PrismSymphonySessionTests.swift`: one host of the input view,
+- [X] T-R03G0309-019 [P] [US3] (agent I) `ExperienceTests/PrismSymphonySessionTests.swift`: one host of the input view,
   the experience core (seed 0, ps-001), the guide panel and the lit drawing (tier 0, beat 0, 128 × 128) through the 12
   checkpoints of clarification 3; records with `SessionCheckpoint`, compares with `SessionTranscript.differences`,
-  writes through `RegressionFixtures` under the switch; refusals leave the digest unchanged and are announced.
-- [ ] T-R03G0309-020 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
-  sim-26.5 (`--name sim27-session`, `--name sim26-session`).
+  writes through `RegressionFixtures` under the switch; refusals leave the digest unchanged and are announced. — Verified 2026-12-04: PrismSymphonySessionTests: 12 checkpoints equal the pinned transcript; sim27-session and sim26-session exit=0 (.autonomy/migration/checks/R03-G03-09.sim{27,26}-session.json)
+- [X] T-R03G0309-020 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`). — Verified 2026-12-04: transcript generated on sim-27.2 with the switch (prism-write-goldens), committed; sim27-session and sim26-session exit=0
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
-- [ ] T-R03G0309-021 [P] [US4] (agent J) `ExperienceTests/PrismSymphonyMemoryTests.swift`: 12 cycles of the lit and
+- [X] T-R03G0309-021 [P] [US4] (agent J) `ExperienceTests/PrismSymphonyMemoryTests.swift`: 12 cycles of the lit and
   geometry drawings through `RenderMemoryCycle.run` inside `FootprintCycles.run` (3 frames at tier 0, warning, 1
   frame, close; 0 `gpuParts` after each warning and close; no leak); bound 16 × 1,048,576 bytes applied only with
-  `PRISM_SYMPHONY_MEMORY_ISOLATED=1`.
-- [ ] T-R03G0309-022 [US4] (lead) Run the suite alone on sim-27.2 with `TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1`
-  (`--name memory`).
+  `PRISM_SYMPHONY_MEMORY_ISOLATED=1`. — Verified 2026-12-04: PrismSymphonyMemoryTests: 12 cycles, 0 gpuParts after each warning and close, footprint 28.71 → 28.89 MB (growth 0.18 MB, bound 16 MB, isolated); memory exit=0
+- [X] T-R03G0309-022 [US4] (lead) Run the suite alone on sim-27.2 with `TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1`
+  (`--name memory`). — Verified 2026-12-04: run alone on sim-27.2 with TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1; memory exit=0 (.autonomy/migration/checks/R03-G03-09.memory.json)
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0309-memory",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0309-memory --only-testing PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+  "elapsed_seconds": 16.646,
+  "exit_code": 0,
+  "finished": "2026-12-04T10:01:35+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.memory.log",
+  "log_sha256": "4fd40426195c655c7d25928d4ec3dc4a86a3987bb94f10207f556ec63393c7f0",
+  "name": "memory",
+  "started": "2026-12-04T10:01:18+00:00",
+  "timed_out": false
+}

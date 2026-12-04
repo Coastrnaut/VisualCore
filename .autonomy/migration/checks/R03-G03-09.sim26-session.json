@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0309-session-26",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonySessionTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0309-session-26 --only-testing PrismSymphonyExperienceTests/PrismSymphonySessionTests",
+  "elapsed_seconds": 6.316,
+  "exit_code": 0,
+  "finished": "2026-12-04T10:01:12+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.sim26-session.log",
+  "log_sha256": "760a463ef792a20724dcffbb6fb1fdacf7eea1bfafc3d96e2a8804f0bc08f641",
+  "name": "sim26-session",
+  "started": "2026-12-04T10:01:05+00:00",
+  "timed_out": false
+}
