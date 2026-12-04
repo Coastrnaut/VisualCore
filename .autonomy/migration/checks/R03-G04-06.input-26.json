@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0406-input-26",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0406-input-26 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests",
+  "elapsed_seconds": 24.331,
+  "exit_code": 0,
+  "finished": "2026-12-04T18:47:20+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.input-26.log",
+  "log_sha256": "2ddad62bc6d4afa915d4017df023c89fad528f7b490b54f8a4c88a5d38b5caf6",
+  "name": "input-26",
+  "started": "2026-12-04T18:46:56+00:00",
+  "timed_out": false
+}

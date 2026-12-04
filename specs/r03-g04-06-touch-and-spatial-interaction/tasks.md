@@ -165,15 +165,15 @@
   applied action lists feed the R03-G04-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
   fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
-- [ ] T-R03G0406-020 [P] [US4] (agent E) `Experience/HarmonicArchipelagoInputView.swift` over the shared bridge:
+- [X] T-R03G0406-020 [P] [US4] (agent E) `Experience/HarmonicArchipelagoInputView.swift` over the shared bridge:
   `ScenePointerIDs`, `SceneKeyCommands` from the `ArchipelagoKeyCommand` table, accessibility elements with
   `SceneElement.grown(minimum: 44, …)`, reset view while the orbit has moved; internal test entry points `send(_:)`,
-  `perform(_:)`, `performAccessibility(id:action:)`.
-- [ ] T-R03G0406-021 [P] [US1] (agent E) Selection: `uniform float u_select` in `HarmonicArchipelagoShaders` (island,
+  `perform(_:)`, `performAccessibility(id:action:)`. — Verified 2026-12-04: run-checks input-27b and input-26 exit 0 (sim-27.2, sim-26.5): view vs pure controller parity for keys, pointer taps, twist and rock drags, elements; PROBE input-view ha-001 keys=23 elements=4, ha-041 elements=9
+- [X] T-R03G0406-021 [P] [US1] (agent E) Selection: `uniform float u_select` in `HarmonicArchipelagoShaders` (island,
   membrane and stone classes add `u_select * role`, cap 0.40 when > 0; default 0.0; storm unchanged) and
   `HarmonicArchipelagoLitDrawing.setSelection(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback; the
-  five R03-G04-05 lit stills (`docs/apps/harmonic-archipelago/stills-lit/`) stay byte-identical at select 0 (SC-007).
-- [ ] T-R03G0406-022 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoInputTests.swift` and the parity cases:
+  five R03-G04-05 lit stills (`docs/apps/harmonic-archipelago/stills-lit/`) stay byte-identical at select 0 (SC-007). — Verified 2026-12-04: input-27b/input-26: select-0 stills equal the R03-G04-05 lit stills (f42ffef4…, b75dfdd4…, faafb31f…); fallback selection equal=true; lit run of a41cdaf06 byte-identical
+- [X] T-R03G0406-022 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoInputTests.swift` and the parity cases:
   - input view: the key commands with the table's inputs and modifiers; one element per adjustable control, fixed
     island and bridge plus reset view after a camera drag; synthetic pointer events and element activation give the
     pure controller's outputs; print `PROBE input-view`;
@@ -184,7 +184,7 @@
     still (the first island with S > 1 at pending +2), each printed `PROBE input-still <id>-<kind> sha256=<hex>`,
     written under `VC_WRITE_STILLS`.
 
-  Expected: `--name interaction-27` and `--name interaction-26` exit 0.
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-04: input-27b and input-26 exit 0 (named input-* for interaction-27/-26); 6 selected parity grids 0/255; 12 input stills identical across runtimes; island rise 0.167–0.19, hue ≤ 0.73°
 
 ## Phase 9: Polish and evidence
 

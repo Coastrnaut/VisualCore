@@ -218,6 +218,27 @@ Re-run after the edits: no CRITICAL or HIGH finding remains. Second pass (2026-1
 spec, research, data-model, contract, quickstart, checklist and tasks; one LOW drift (the summary still named
 `ArchipelagoLook` for the selection terms) corrected.
 
+## Implementation decisions (2026-12-04, /speckit-implement)
+
+- The lead wrote `SteppedCommit` and its tests and the Prism adoption (agents A and B folded into the lead's first
+  commit); Prism's interaction digest `7c525741…` is unchanged on the host and on iOS 27.
+- Crown and rock (agent C): a crown hit gives the phase control when the island has S ≥ 2 steps, otherwise its
+  mode control; a rock hit always gives the mode control, and a fixed one gives `.blocked` (cue `lockIsland`). A key
+  or accessibility command on a fixed control gives the same cue and the fixed text and sends no action.
+- Element ids: mode element i, phase element 400 + i (`HarmonicArchipelagoPicking.phaseElementBase`), bridge
+  100 + b. `elementPickables` frames both elements of an island by its part and is never handed to the picker.
+- The gesture flow is `TwistControlGesture<ArchipelagoGestureID>` inside `HarmonicArchipelagoInteraction`;
+  `HarmonicArchipelagoLook.swift` needed no change (the selection terms live in `ArchipelagoShading`).
+- The input view delivers a `time(now:)` output only when it carries an action, a camera change or feedback, or
+  changes the selection or pending step (as Prism's view); the parity test applies the same rule to the pure path.
+- Finding: the shared authored framing (`SphereFraming.authoredCamera`, 2.2 radii, vertical field of view π/3) fits
+  the bounding sphere vertically only; at the 390 × 844 portrait phone viewport the horizontal half-angle is about
+  15°, so side islands project outside the view (ha-041 island 0 at NDC x −1.8 … −1.1). The orbit and zoom reach
+  them, every accessibility element stays reachable, and the drag test takes the first adjustable island the
+  authored view shows. Changing the framing would change the pinned R03-G04-05 look digest and lit stills, which
+  this gate keeps unchanged; an aspect-aware framing in `SphereFraming` (shared by every round-three game) is
+  carried to R03-G04-07 (onboarding and accessibility), where the first view of a level is specified.
+
 ## Complexity Tracking
 
 None.

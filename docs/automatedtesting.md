@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
+Last updated: 2026-12-04 (R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
+framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
 before the glow, a lift-spread rule for thirds; R03-G04-04: shared membrane strip, seam-duplicated rings, the sweep checks every stored
 level; R03-G04-03: shared curriculum text, a solve probe before the shapes, a screened brute
 force and certify for the class limit; R03-G04-02: shared ring turns, solver constraints from the judge's tick code, the set
@@ -198,6 +199,18 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Measure a class order on the lit frame before the glow: a glow spills onto small parts next to an emitter (a
     19-px storm read 0.134 beside a membrane). A crest/trough comparison needs a visible lift spread: a membrane whose
     visible pixels span under a tenth of the scale has no crest to find and is skipped and counted (implement-log I7).
+- **A shared applied count, a selection uniform and a portrait-framing probe** (R03-G04-06, 2026-12-04).
+  - `VisualCoreScenes/SteppedCommit.swift` (`SteppedCommitTests`, host) maps a pending count to a ±1 step or a
+    wrapped set; Prism's pinned interaction digest proves its adoption on the host and on iOS 27.
+  - `HarmonicArchipelagoInputTests` (simulator) drives the input view through `send(_:)`, `perform(_:)` and
+    `performAccessibility(id:action:)` against the pure controller; `HarmonicArchipelagoLookParityTests` adds six
+    selected grids (worst 0/255); the input stills at select 0 equal the R03-G04-05 lit stills byte for byte.
+  - A view drops a quiet `time(now:)` output (no action, camera change or feedback, selection and pending step
+    unchanged); a parity test must apply the same rule to the pure path, or it counts one output too many.
+  - Before blaming the picker for "no point picks island i", project the part's vertices: at the 390 × 844 portrait
+    viewport the shared authored framing (vertical field of view π/3 at 2.2 radii) shows only about 15° each side,
+    so side islands lie outside the view. Tests take the first control the authored view shows (plan §Implementation
+    decisions).
     Tune the look from the first stills: three constants moved before the order held (implement-log I6).
   - A shared lift that other, sealed games adopt is proven by their own pins: rerun each adopter's golden-frame,
     parity, lit-still, memory and fault suites in one chunked simulator pass (`--only-testing` per class), rewrite
