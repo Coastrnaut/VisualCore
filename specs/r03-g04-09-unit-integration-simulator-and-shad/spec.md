@@ -78,7 +78,7 @@ its golden, parity, session and memory tests on `RegressionFixtures`, `GoldenFra
   Impact: FR-003; SC-002; counterexamples 1 and 2.
 - Q: What does the integration session do? → A: Prism's 12 checkpoints in Archipelago's terms on one simulator host:
   fresh prepare (ha-001); tutorial step 1; a refused stale tick; a phase tune by a touch twist through the input view;
-  a mode tune by VoiceOver increment; a commit that does not solve (the status names the missed stone); undo; the
+  a mode tune by VoiceOver increment; a commit that does not solve (the status names the first failure); undo; the
   solving tunes and commit of ha-001; save; restore into a new core and view; watch start; watch to the end and stop.
   Each checkpoint records its name, the core digest, the SHA-256 of a 128 × 128 lit frame (beat 0) and the
   accessibility value of the status element in `session-transcript.json` (schema 1), written only with

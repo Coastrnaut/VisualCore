@@ -192,6 +192,31 @@
 - [ ] T-R03G0409-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
 
+## Analysis amendment log (2026-12-04, speckit-analyze)
+
+- A1 (T-021, FR-007; MEDIUM, underspecified): `HarmonicArchipelagoPlay` refuses a stale tick (tick below `lastTick`)
+  with cue `none`, silently by design (R03-G04-01), so the `stale` checkpoint also opens the locked ha-002, refused
+  `r03-g04.locked` with its text announced; the stale action uses tick `lastTick − 1`; with no presenter before
+  X-R03-G04 the recorded accessibility value is the guide label plus each island element's label and value (the
+  input view's elements, `HarmonicArchipelagoInputView`).
+- A2 (T-021, spec clarification 3; LOW): ha-001's witness is mode +1 then phase +1 twice on island 0 (3 tunes, budget
+  7). The `twist` checkpoint is one phase +1, `voiceover` the mode +1, `check` a commit that does not solve: the play
+  ends `failed` and the status names its first failure (the judge's reason order, not necessarily a missed stone);
+  `undo` returns to playing; `solve` is the second phase +1 and a commit. The spec's "(the status names the missed
+  stone)" is read as "names the first failure".
+- A3 (T-012; LOW): the level-geometry alteration is taken from a fixed list (remove one cutting stone or storm volume,
+  then move one stone) on band levels in index order; the test uses the first alteration whose failures are non-empty
+  and all on that level (`unique`, `fewest`, `tunes`, `target` or `witness`), and prints `PROBE geometry-alteration
+  <level> <kind>` so the choice is pinned by the run, not guessed.
+- A4 (T-004; LOW): `CoreDriver` is generic over the shared `ExperienceCore` protocol (`apply(_:) -> ActionResult`)
+  and builds digests with the shared `DigestBuilder`; the games' local `act`, `must` and `digest` helpers (Prism
+  SaveTests 53-60, 187) have exactly these shapes.
+- A5 (T-027; LOW, as R03-G03-09 A5): CI's round-three host job runs `swift test --package-path
+  Packages/ExperiencesRound03` unfiltered, so the new Archipelago host suites run on every push without a workflow
+  edit.
+
+No CRITICAL or HIGH finding; coverage of FR-001 … 012 and SC-001 … 008 is 100 % (SC-008 by the [device] T-031).
+
 ## Dependencies
 
 T-001 → T-002 → wave 1 (T-003 … T-006 in parallel) → T-007 → wave 2 (T-008 … T-010 and T-012 … T-015, T-017, T-018,
