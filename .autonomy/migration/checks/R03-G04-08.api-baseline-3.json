@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py"
+  ],
+  "command": "python3 scripts/check_public_api.py",
+  "elapsed_seconds": 0.339,
+  "exit_code": 0,
+  "finished": "2026-12-04T21:14:28+00:00",
+  "gate": "R03-G04-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-08.api-baseline-3.log",
+  "log_sha256": "3821a185697a6e5d5000782860dcf19be9b789135b8359198ec5e854052a622f",
+  "name": "api-baseline-3",
+  "started": "2026-12-04T21:14:28+00:00",
+  "timed_out": false
+}

@@ -174,12 +174,7 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     // MARK: Contract
 
     /// The migration chain: version 2, step 1 → 2 ``PrismSymphonySave/migrateOneToTwo(_:)``.
-    public static var migrations: MigrationChain {
-        MigrationChain(currentVersion: schemaVersion,
-                       steps: [1: { (payload: [String: Any]) throws -> [String: Any] in
-                                   try PrismSymphonySave.migrateOneToTwo(payload)
-                               }])
-    }
+    public static var migrations: MigrationChain { PrismSymphonySave.migrations }
 
     private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
         Double(range.lowerBound)...Double(range.upperBound)
@@ -225,18 +220,10 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     /// Applies one action (see the file header): the declared-control check, the whole-number check, then the shared
     /// session (`PuzzleSession.apply`). Cost: O(prisms) except a solving commit and a level lookup.
     public mutating func apply(_ action: ExperienceAction) -> ActionResult {
-        if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
-                                                  controls: Self.declaredControls) {
-            return .rejected(refusal)
-        }
-        var values: [Int] = []
-        for value in action.values {
-            guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
-            values.append(whole)
-        }
-        let move: PrismSymphonyAction? = Self.playAction(action.control, values, tick: action.step)
-        return session.apply(control: action.control, values: values, move: move)
-            ?? .rejected(.unknownControl(action.control))
+        session.apply(action, controls: Self.declaredControls,
+                      playAction: { (control: String, values: [Int], tick: Int) -> PrismSymphonyAction? in
+                          Self.playAction(control, values, tick: tick)
+                      })
     }
 
     /// Returns to the preparation: ps-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,

@@ -237,5 +237,5 @@ never against a copy.
   one-step migration chain as `PuzzleSave.migrations`; Prism Symphony, Ripple Clockwork and Harmonic Archipelago
   use them with every refusal code and pin unchanged (session-* reruns), tests, docs and API baseline per
   FR-R03G0408-012 (partial)
-- [ ] T-R03G0408-034 Remove `ArchipelagoCatalogCache.id(number:)`, which has no caller after the lift, per plan I3
-  (unrequested)
+- [X] T-R03G0408-034 Remove `ArchipelagoCatalogCache.id(number:)`, which has no caller after the lift, per plan I3
+  (unrequested) — Verified 2026-12-04: ArchipelagoCatalogCache.id(number:) removed; build exit 0, ci-local-a-2 to follow

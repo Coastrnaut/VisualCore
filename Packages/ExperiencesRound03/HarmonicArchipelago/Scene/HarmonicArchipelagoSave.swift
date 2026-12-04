@@ -91,12 +91,6 @@ enum ArchipelagoCatalogCache {
         }
     }
 
-    /// The level id of catalog number `number`: "ha-" and the number in at least three digits (1 → "ha-001"), the
-    /// shared progress rule. Cost: O(1).
-    static func id(number: Int) -> String {
-        ArchipelagoProgress.id(of: number)
-    }
-
     /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
     static func level(_ id: String, in catalog: ArchipelagoCurriculum) -> HarmonicArchipelagoLevel? {
         for entry in catalog.entries where entry.level.id == id { return entry.level }

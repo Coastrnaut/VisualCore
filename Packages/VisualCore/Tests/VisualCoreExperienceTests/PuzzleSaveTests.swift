@@ -555,6 +555,22 @@ enum AdderFixture {
         #expect(save.settings == GuideSettings.standard)
     }
 
+    @Test func theMigrationChainIsSchemaTwoWithTheOneStep() throws {
+        let chain: MigrationChain = Save.migrations
+        #expect(chain.currentVersion == Save.schema)
+        let progress: Progress = AdderFixture.firstSolved()
+        let migrated: [String: Any] = try chain.migrate(PuzzleSaveParts.progressObject(progress), from: 1)
+        let direct: [String: Any] = try Save.migrateOneToTwo(PuzzleSaveParts.progressObject(progress))
+        #expect(StrictJSON.canonical(migrated) == StrictJSON.canonical(direct))
+        var refusal: MigrationError? = nil
+        do {
+            _ = try chain.migrate(direct, from: 3)
+        } catch {
+            refusal = error as? MigrationError
+        }
+        #expect(refusal == .newerVersion(3))
+    }
+
     @Test func migrationRefusesADamagedProgress() {
         let empty: [String: Any] = [:]
         #expect(throws: (any Error).self) {

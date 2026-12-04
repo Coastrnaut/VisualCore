@@ -27,7 +27,7 @@ import VisualCoreSimulation
 /// codes, progress rules, actions, levels, catalog, play and play state, and how its play object is written and read.
 ///
 /// Every member is pure and deterministic. Conforming types are caseless enums.
-public protocol PuzzleGame {
+public protocol PuzzleGame: SendableMetatype {
     /// The code prefix of the game's refusals ("r03-g04" gives "r03-g04.save.damaged").
     associatedtype Codes: PuzzleCodePrefix
     /// The level progression rules of the game's progress value.
@@ -197,6 +197,15 @@ public struct PuzzleSave<Game: PuzzleGame>: Sendable, Equatable {
     }
 
     // MARK: Migration
+
+    /// The migration chain of the save: current version ``schema`` (2) with the one step 1 → 2,
+    /// ``migrateOneToTwo(_:)``; a newer schema is refused by the shared chain. Cost: O(1).
+    public static var migrations: MigrationChain {
+        MigrationChain(currentVersion: schema,
+                       steps: [1: { (payload: [String: Any]) throws -> [String: Any] in
+                                   try migrateOneToTwo(payload)
+                               }])
+    }
 
     /// Migration step 1 → 2: the schema 1 progress object becomes a schema 2 save with that progress unchanged, the
     /// level `last` (or level 1) at its start, not aided, the standard settings and no kept solutions.

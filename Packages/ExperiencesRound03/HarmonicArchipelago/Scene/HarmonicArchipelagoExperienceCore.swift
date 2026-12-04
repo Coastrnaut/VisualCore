@@ -186,12 +186,7 @@ public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
     // MARK: Contract
 
     /// The migration chain: version 2, step 1 → 2 ``HarmonicArchipelagoSave/migrateOneToTwo(_:)``. Cost: O(1).
-    public static var migrations: MigrationChain {
-        MigrationChain(currentVersion: schemaVersion,
-                       steps: [1: { (payload: [String: Any]) throws -> [String: Any] in
-                                   try HarmonicArchipelagoSave.migrateOneToTwo(payload)
-                               }])
-    }
+    public static var migrations: MigrationChain { HarmonicArchipelagoSave.migrations }
 
     /// `range` as the declared value range of a control. Cost: O(1).
     private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
@@ -243,18 +238,10 @@ public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
     /// is ``PuzzleSession/apply(control:values:move:)``. Cost: O(islands) except a commit's judgement, a solving
     /// commit's replay and a level lookup.
     public mutating func apply(_ action: ExperienceAction) -> ActionResult {
-        if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
-                                                  controls: Self.declaredControls) {
-            return .rejected(refusal)
-        }
-        var values: [Int] = []
-        for value in action.values {
-            guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
-            values.append(whole)
-        }
-        let move: HarmonicArchipelagoAction? = Self.playAction(action.control, values, tick: action.step)
-        return session.apply(control: action.control, values: values, move: move)
-            ?? .rejected(.unknownControl(action.control))
+        session.apply(action, controls: Self.declaredControls,
+                      playAction: { (control: String, values: [Int], tick: Int) -> HarmonicArchipelagoAction? in
+                          Self.playAction(control, values, tick: tick)
+                      })
     }
 
     /// Returns to the preparation: ha-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,

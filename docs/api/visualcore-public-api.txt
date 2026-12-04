@@ -751,6 +751,7 @@ VisualCoreExperience | func | public mutating func add(_ value: UInt64)
 VisualCoreExperience | func | public mutating func add(count: Int)
 VisualCoreExperience | func | public mutating func addKept<A: TraceableAction>(_ kept: [KeptSolution<A>])
 VisualCoreExperience | func | public mutating func advance(frame delta: Double) throws(ExperienceError) -> Int
+VisualCoreExperience | func | public mutating func apply(_ action: ExperienceAction, controls: [ExperienceControl],
 VisualCoreExperience | func | public mutating func apply(control: String, values: [Int], move: Game.Action?) -> ActionResult?
 VisualCoreExperience | func | public mutating func beginDeactivation() throws(ExperienceError)
 VisualCoreExperience | func | public mutating func beginPreparation(seed: UInt64) throws(ExperienceError) -> PreparationTicket
@@ -1223,7 +1224,7 @@ VisualCoreExperience | protocol | public protocol ArchivedScenarioGame
 VisualCoreExperience | protocol | public protocol ClockSource: Sendable
 VisualCoreExperience | protocol | public protocol ExperienceCore: Sendable
 VisualCoreExperience | protocol | public protocol PuzzleCodePrefix
-VisualCoreExperience | protocol | public protocol PuzzleGame
+VisualCoreExperience | protocol | public protocol PuzzleGame: SendableMetatype
 VisualCoreExperience | protocol | public protocol PuzzleSessionGame: PuzzleGame
 VisualCoreExperience | struct | public struct ArchivedScenarioPlan: Sendable, Equatable
 VisualCoreExperience | struct | public struct Artifacts: Sendable, Equatable, Codable

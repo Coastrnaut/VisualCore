@@ -189,6 +189,26 @@ public struct PuzzleSession<Game: PuzzleSessionGame>: Sendable {
 
     // MARK: Actions
 
+    /// Carries out one experience action: refused as the input check refuses it when it does not match `controls`
+    /// (the core's declared controls), `<prefix>.not-whole` when a value is not a whole number
+    /// (`PuzzleCoreParts.whole`), else ``apply(control:values:move:)`` with the play action `playAction` reads from
+    /// the control, its whole values and the action's step (nil for a control that is not a play control), and an
+    /// unknown control when the session does not know the control. Every refusal leaves the session unchanged.
+    /// Cost: O(values) plus ``apply(control:values:move:)``.
+    public mutating func apply(_ action: ExperienceAction, controls: [ExperienceControl],
+                               playAction: (String, [Int], Int) -> Game.Action?) -> ActionResult {
+        if let refusal = ExperienceInput.validate(control: action.control, values: action.values, controls: controls) {
+            return .rejected(refusal)
+        }
+        var values: [Int] = []
+        for value in action.values {
+            guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
+            values.append(whole)
+        }
+        let move: Game.Action? = playAction(action.control, values, action.step)
+        return apply(control: action.control, values: values, move: move) ?? .rejected(.unknownControl(action.control))
+    }
+
     /// Carries out one action of the tail controls (see the file header). `values` are the action's whole-number
     /// values, already checked against the declared controls; `move` is the play action the game reads from the
     /// control, or nil when the control is not a play control. Returns nil for a control the session does not know

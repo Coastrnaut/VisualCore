@@ -416,4 +416,56 @@ import VisualCoreSimulation
             _ = try Session.restore(payload: Data("[]".utf8))
         }
     }
+
+    // MARK: The apply prelude (T-R03G0408-033)
+
+    /// The declared controls of the prelude tests: one play control and the tail controls of levels 1 … 3.
+    fileprivate static let declared: [ExperienceControl] =
+        [ExperienceControl(id: "play.add", ranges: [-9.0...9.0]), ExperienceControl(id: "play.commit")]
+        + PuzzleCoreParts.tailControls(levelNumbers: 1...3, hints: true)
+
+    /// Applies `action` through the prelude with the adder's play controls.
+    fileprivate static func prelude(_ session: inout Session, _ action: ExperienceAction) -> ActionResult {
+        session.apply(action, controls: declared,
+                      playAction: { (control: String, values: [Int], tick: Int) -> AdderAction? in
+                          switch control {
+                          case "play.add": return .add(amount: values[0], tick: tick)
+                          case "play.commit": return .commit(tick: tick)
+                          default: return nil
+                          }
+                      })
+    }
+
+    @Test func thePreludeRefusesAnUndeclaredControlAsTheInputCheckDoes() throws {
+        var session: Session = try Self.opening()
+        let before: StateDigest = Self.digest(session)
+        let action: ExperienceAction = ExperienceAction(control: "play.nope", values: [], step: 1)
+        let expected: ActionRejection = try #require(ExperienceInput.validate(control: action.control,
+                                                                            values: action.values,
+                                                                            controls: Self.declared))
+        let result: ActionResult = Self.prelude(&session, action)
+        #expect(result == .rejected(expected))
+        #expect(Self.digest(session) == before)
+    }
+
+    @Test func thePreludeRefusesAValueThatIsNotWhole() throws {
+        var session: Session = try Self.opening()
+        let before: StateDigest = Self.digest(session)
+        let result: ActionResult = Self.prelude(&session, ExperienceAction(control: "play.add", values: [1.5], step: 1))
+        #expect(result == Self.refused("tt-g08.not-whole"))
+        #expect(Self.digest(session) == before)
+        #expect(session.trace == ActionTrace<AdderAction>())
+    }
+
+    @Test func thePreludePassesWholeValuesAndTheStepToThePlay() throws {
+        var session: Session = try Self.opening()
+        let added: ActionResult = Self.prelude(&session, ExperienceAction(control: "play.add", values: [3], step: 1))
+        #expect(added == .accepted)
+        #expect(session.playState.value == 3)
+        let stale: ActionResult = Self.prelude(&session, ExperienceAction(control: "play.add", values: [1], step: 0))
+        #expect(stale == Self.refused("tt-g08.staleTick"))
+        let hinted: ActionResult = Self.prelude(&session, ExperienceAction(control: "hint.next", values: [], step: 2))
+        #expect(hinted == .accepted)
+        #expect(session.hintLevel == 1)
+    }
 }
