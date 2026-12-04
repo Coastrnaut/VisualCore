@@ -35,8 +35,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0304-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
-  R03-G03-03 record (9043ad692) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0.
+- [X] T-R03G0304-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+  R03-G03-03 record (9043ad692) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: git diff 9043ad692..HEAD touches only specs/r03-g03-04-*; VisualCore, VisualCoreRendering and ExperiencesRound03 unchanged; no baseline rerun
 - [ ] T-R03G0304-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `PrismSymphonyScene` (path `PrismSymphony/Scene`; deps PrismSymphonyCore, VisualCoreScenes, VisualCoreMath) and
   `PrismSymphonyExperience` (path `PrismSymphony/Experience`; deps PrismSymphonyScene, PrismSymphonyCore,
