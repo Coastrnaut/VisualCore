@@ -153,7 +153,7 @@
 ## Phase 8: Polish and cross-cutting
 
 - [X] T-R03G0309-026 (lead) Every Prism suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). — Verified 2026-12-04: every Prism suite on sim-27.2 and sim-26.5 through the command's sim27 and sim26 parts (Core 107, Scene 171, Experience 35 + 4 golden tests per runtime, 0 failures) and the isolated memory part; prism-regression exit=0 on this commit (no duplicate run)
-- [ ] T-R03G0309-027 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`).
+- [X] T-R03G0309-027 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`). — Verified 2026-12-04: reference-1 and reference-2 exit=0 (7/7 steps), 2026-12-04, .autonomy/migration/checks/R03-G03-09.reference-{1,2}.json
 - [X] T-R03G0309-028 (lead) README R03-G03 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
   (the six lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`). — Verified 2026-12-04: README R03-G03 row (R03-G03-09 pass), Packages/VisualCore/README.md and Packages/VisualCoreRendering/README.md rows, docs/automatedtesting.md lesson and Last-updated line; validate_docs PASS; docs exit=0 (.autonomy/migration/checks/R03-G03-09.docs.json)
 - [ ] T-R03G0309-029 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
