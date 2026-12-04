@@ -86,9 +86,10 @@ uv.x = around-ring fraction, uv.y = arc-length fraction, two cap rings at the en
   as `%.17g` in the C locale, `line(_:)` joining fields with one space and an LF, `digest(_:)` =
   `StableHash.sha256Hex` of the joined lines) in VisualCoreMath beside `StableHash`; the travelling-wave gain
   (`TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`, the formula of Prism Symphony's `voiceGain`
-  with b = beat mod P) with its GLSL twin source `vc/wave.glsl` (`vc_travellingGain`) in VisualCoreParameters beside
-  `HueWheel`. Prism Symphony and Ripple Clockwork keep their private copies (completed work stays completed); their
-  pinned look digests must stay unchanged. Rejected: a game copy (owner ruling 2026-12-03) and rewriting the two
+  with b = beat mod P) in VisualCoreParameters beside `HueWheel`, and its GLSL twin `vc/wave.glsl`
+  (`vc_travellingGain`) in VisualCoreRendering's `GLSL/vc/` beside `vc/hue.glsl`, with a simulator parity test.
+  Prism Symphony and Ripple Clockwork keep their private copies (completed work stays completed); their pinned look
+  digests must stay unchanged. Rejected: a game copy (owner ruling 2026-12-03) and rewriting the two
   finished games.
 
 ## Product meaning
