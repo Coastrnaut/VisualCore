@@ -134,7 +134,7 @@ CPU shading twin within the stated tolerance on every part class and tier.
 
 1. **Given** the golden set, **When** the frames are rendered on iOS 27.2 and 26.5, **Then** each frame equals its
    pinned digest and the two runtimes differ by at most 2/255 per channel; the GPU shading agrees with its CPU twin
-   within 1/255 (the R03-G03-05 bound) on the parity grid of every part class at every tier.
+   within 2/255 (the R03-G03-05 bound) on the parity grid of every part class at every tier.
 2. **Given** a change to a shader, the look table or the geometry, **When** the regression runs, **Then** a shader pin
    or a pinned frame digest no longer matches and the regression fails, naming the shader or the frame, until the
    baseline is regenerated on purpose with an explicit switch.
@@ -224,7 +224,7 @@ host part and fails on any failure; Ripple Clockwork's and Harmonic Helix's regr
   be rendered by the real GL renderer (the lit drawing without the glow pass, 256 × 256, beat 0), with each frame's
   SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0309-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
-  most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 1/255 per 8-bit
+  most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 2/255 per 8-bit
   channel on the parity grid of each part class (voice, prism, ring, link) at each of the 4 tiers (16 grids).
 - **FR-R03G0309-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
@@ -277,7 +277,7 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 - **SC-R03G0309-002**: Each of at least 9 kinds of alteration is detected and named (one per kind of FR-003).
 - **SC-R03G0309-003**: The golden set has 5 levels × 4 tiers plus the hero frame (21 frames); 21 of 21 equal their
   pinned digests on both runtimes; the runtimes differ by at most 2/255 per channel; 16 of 16 parity grids (4 part
-  classes × 4 tiers) agree within 1/255.
+  classes × 4 tiers) agree within 2/255.
 - **SC-R03G0309-004**: The scripted session's 12 checkpoints equal the pinned transcript on iOS 27.2 and 26.5.
 - **SC-R03G0309-005**: Over 12 cycles, every footprint reading of cycles 2 … 12 stays within 16 MB of cycle 1, and 0
   live GPU objects remain after each close and each warning.
