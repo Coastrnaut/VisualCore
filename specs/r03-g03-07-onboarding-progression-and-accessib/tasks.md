@@ -255,9 +255,9 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0307-030 (lead) Add `settingsLeavePlayAndProgressUnchanged` to
+- [X] T-R03G0307-030 (lead) Add `settingsLeavePlayAndProgressUnchanged` to
   `SceneTests/PrismSymphonyCluesTests.swift`: on ps-001, ps-041 and ps-061 at a played state, resolve every
   `GuideSettings` (tutorial on/off × clues on/off/system) with every system flag, build the clue set, comfort and
   tutorial view for each, and check that the play fingerprint, move count, status and the progress's canonical bytes
   are unchanged; acceptance `--name scene-host-3 -- swift test --package-path Packages/ExperiencesRound03 --filter
-  PrismSymphonyCluesTests` per FR-R03G0307-012 (partial)
+  PrismSymphonyCluesTests` per FR-R03G0307-012 (partial) — Verified 2026-12-04: checks/R03-G03-07.scene-host-3.json (exit 0): settingsLeavePlayAndProgressUnchanged, 216 reads, play state and progress bytes unchanged

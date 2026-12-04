@@ -399,4 +399,63 @@ import PrismSymphonyCore
         print("PROBE ps-flash-trace normal frames=121 maxDifference=\(clipped)")
         #expect(clipped > 1e-3, "the normal pulse would be clipped")
     }
+
+    // MARK: Settings sweep (T-R03G0307-030, FR-R03G0307-012)
+
+    /// Every guide setting (tutorial on/off × clues on/off/system) under every system flag set and shell choice is
+    /// read on ps-001, ps-041 and ps-061 at a played state: the clue rows, the comfort mapping, the notice and the
+    /// tutorial texts are built for each, and none of them changes the play state (fingerprint, move count, status)
+    /// or the progress's canonical bytes (FR-R03G0307-012).
+    @Test func settingsLeavePlayAndProgressUnchanged() throws {
+        let bools: [Bool] = [false, true]
+        let choices: [Choice] = [.system, .on, .off]
+        var progress: PrismProgress = PrismProgress.fresh.recordSolve("ps-001", unaided: true)
+        progress = progress.markCardSeen("ps-021")
+        let bytes: Data = progress.encoded()
+        var reads: Int = 0
+        for id in ["ps-001", "ps-041", "ps-061"] {
+            let level: PrismSymphonyLevel = try Self.entry(id).level
+            var play: PrismSymphonyPlay = PrismSymphonyPlay(level: level)
+            let prism: Int = level.adjustablePrisms.first ?? 0
+            let count: Int = level.prisms[prism].allowed.count
+            let next: Int = (play.state.settings.indices[prism] + 1) % max(count, 1)
+            _ = play.apply(.set(prism: prism, index: next, tick: 1))
+            let before: PrismSymphonyState = play.state
+            for tutorial in bools {
+                for clues in choices {
+                    for differentiate in bools {
+                        for systemMotion in bools {
+                            for shell in choices {
+                                let system: GuideSystemFlags = GuideSystemFlags(
+                                    differentiateWithoutColor: differentiate, reduceMotion: systemMotion,
+                                    reduceFlashing: systemMotion, colorVisionStandard: true)
+                                let comfort: GuideComfort = GuideComfort(
+                                    settings: GuideSettings(tutorial: tutorial, clues: clues),
+                                    shellReduceFlashing: shell, shellReduceMotion: shell, system: system)
+                                let rows: [[HueStep]] = PrismClueSet.segments(level: play.level,
+                                                                              settings: play.state.settings)
+                                #expect(rows.count == play.level.voices.count, "\(id) clue rows")
+                                for cue in Self.rejectCues {
+                                    _ = PrismComfortMapping.cue(cue, comfort: comfort)
+                                }
+                                _ = PrismComfortMapping.beat(1.5, comfort: comfort)
+                                _ = PrismComfortMapping.notice(comfort: comfort, fallbackActive: differentiate)
+                                _ = PrismTutorial.instruction(progress: PrismTutorial.restore(step: 1), levelID: id,
+                                                              enabled: comfort.tutorial)
+                                _ = PrismTutorial.ideaCard(levelID: id, progress: progress, enabled: comfort.tutorial)
+                                #expect(play.state == before, "\(id) state unchanged")
+                                reads += 1
+                            }
+                        }
+                    }
+                }
+            }
+            #expect(play.state.fingerprint == before.fingerprint, "\(id) fingerprint")
+            #expect(play.state.movesSpent == before.movesSpent, "\(id) move count")
+            #expect(play.state.status == before.status, "\(id) status")
+        }
+        #expect(progress.encoded() == bytes, "the progress bytes are unchanged")
+        #expect(reads == 3 * 2 * 3 * 2 * 2 * 3)
+        print("PROBE settings-sweep reads=\(reads)")
+    }
 }
