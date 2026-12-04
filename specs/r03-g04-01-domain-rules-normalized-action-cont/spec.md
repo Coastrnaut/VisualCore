@@ -126,6 +126,39 @@ R03-G01-01 … R03-G03-01. Facts checked read-only in committed code: `HarmonicK
   JSON). The rest belongs to later R03-G04 features (levels 02–03, renderer 04–05, controls 06, persistence 08,
   packaging 10).
 
+Second pass (`/speckit-clarify`, 2026-12-04), after reading the public signatures: `HarmonicKernel.sum(_:tick:)`
+(throws `HarmonicError`; frequency 0 … 1,024, phase 0 … 65,535, at most 8 terms, Q30 result), `Segment3.init(_:_:)`
+(throws beyond ±1,000,000), `SegmentDistance.squared(point:segment:)`, `squared(_:_:)`, `bound(_:...)` and
+`verdict(distanceSquared:radius:bound:) -> ContactVerdict`, `HarmonicHelixField.judge(_:steps:)` with its private
+ring-entry and capsule-contact helpers, and `PuzzleRules` (`rulesID`, `moves(in:)`, `apply(_:to:) -> State?`,
+`isSolved(_:)`).
+
+- Q: What shape does the shared course judgement take? → A: A pure value-level judge in `VisualCoreMath` over an
+  integer polyline (its whole-number points as `Segment3`s): for ordered spheres it gives each sphere's first entry
+  segment (inside only) and whether the entries strictly increase; for capsules it gives the first contact (segment,
+  then capsule, inside or uncertain); for two polylines and a clearance it gives the first close segment pair (inside
+  or uncertain), with a number of exempt segments at either end of each. Inputs are checked on load, so the judge never
+  throws. It is exactly Harmonic Helix's rule, which adopts it unchanged.
+  - Rejected: a general collision world with broad phases (more than any catalogue game needs); keeping the rule in
+    each game (Helix and this game would hold the same lines).
+- Q: How is an island's oscillator oriented on each of its bridges? → A: From that island's own end: on a bridge from
+  island i to island j, i's mode uses position k and j's mode uses M − k. An island therefore drives each of its
+  bridges the same way whichever direction the bridge is stored in. Fixed modes of a bridge use k.
+  - Rejected: always measuring from `from` (reversing a stored bridge would change the puzzle).
+- Q: Which point type do samples, anchors and stones use? → A: The grid point of Harmonic Helix and Ripple Clockwork,
+  which both declare word for word (integer x, y, z in grid units), lifted once into `VisualCoreMath` as `GridPoint`.
+  Both games drop their copies and use it with every stored byte, fingerprint and digest unchanged (same coding keys).
+  - Rejected: a third copy in this game (the owner's reuse ruling).
+- Q: How exactly is the clearance test done, and which pair is reported? → A: For every pair of bridges i < j in level
+  order, every segment of i against every segment of j in segment order, with the segment-to-segment verdict at the
+  clearance radius; the first inside or uncertain pair is reported as `crossing(i, j)`. A clearance of 0 skips the
+  test. When the two bridges share an island, the two segments at that island's end of each are exempt.
+  - Rejected: sample-to-sample distance (misses crossings between samples).
+- Q: How do the clock, the phase and a mode's amplitude combine at tick t? → A: A mode of number n, amplitude A and
+  phase θ (for an island: phase + step · 65,536 / steps) at tick t has θ_t = (θ + n · Ω · t) mod 65,536, and enters
+  the kernel as two terms of frequency n and amplitude A / 2 at phases θ_t and (65,536 − θ_t) mod 65,536. The
+  judgement runs t = 0 … 6 and stops at the first unsatisfied tick; that tick is reported with its reason.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned state that loads the same everywhere (Priority: P1)
@@ -246,6 +279,8 @@ with shortest length 3.
   the renderer's (R03-G04-04), so a flat or cusped walkway cannot fail the judgement.
 - **Two bridges on one island:** their first or last two segments at that island are exempt from the clearance test,
   so the shared anchor itself is never a crossing.
+- **Reversed bridge:** storing a bridge from j to i instead of i to j gives the same samples in reverse order, because
+  each island's mode is measured from its own end; the fixed modes are then stored mirrored by the level's author.
 - **Too many elements:** more than 8 islands, 8 bridges, 6 stones on one bridge, 24 stones in all or 16 volumes is
   refused on load.
 - **Stale actions:** an action whose tick is older than the last applied action is rejected (`staleTick`). Equal ticks
@@ -272,11 +307,14 @@ with shortest length 3.
   an API baseline update and its own tests.
 - **FR-R03G0401-005**: A shared, game-free course judgement in `VisualCoreMath` MUST judge an integer polyline against
   ordered spheres (first entry segment per sphere, strictly increasing, "uncertain" not passing) and capsules (first
-  contact, "uncertain" touching) with the existing `SegmentDistance` verdicts. Harmonic Helix MUST adopt it with its
-  judgement, trace hash, digests and every pin unchanged.
+  contact, "uncertain" touching), and two polylines against a clearance with exempt end segments (first close pair),
+  with the existing `SegmentDistance` verdicts. The grid point that Harmonic Helix and Ripple Clockwork each declare
+  MUST move into `VisualCoreMath` as `GridPoint`. Harmonic Helix MUST adopt the course judgement, and both games the
+  grid point, with every stored byte, judgement, trace hash, digest and pin unchanged (second pass, clarifications
+  1 and 3).
 - **FR-R03G0401-006**: The samples of each bridge at each tick MUST be computed as in clarification 1: the rounded base
-  line plus the sum of its modes (its two islands' oscillators and its fixed modes), rounded half away from zero from
-  Q30 to grid units.
+  line plus the sum of its modes (its two islands' oscillators, each measured from its own island's end, and its fixed
+  modes), rounded half away from zero from Q30 to grid units (second pass, clarifications 2 and 5).
 - **FR-R03G0401-007**: The win predicate MUST hold when, at every tick 0 … 6, every bridge passes its stones in order,
   touches no volume and keeps the clearance from every other bridge (shared-island end segments exempt). It depends
   only on the island settings and the level, never on the commit tick. A non-solving judgement names one reason, in
@@ -361,8 +399,9 @@ Impossible states, each refused:
   and the judgement digest of the small level are equal on 3 of 3 platforms.
 - **SC-R03G0401-008**:
   - The new target's host tests run in CI.
-  - Harmonic Helix's tests pass unchanged on the shared course judgement (every pin, digest and trace hash equal).
-  - The VisualCore API baseline changes only by the new standing-mode and course declarations.
+  - Harmonic Helix's tests pass unchanged on the shared course judgement and grid point, and Ripple Clockwork's on the
+    shared grid point (every pin, digest and trace hash equal).
+  - The VisualCore API baseline changes only by the new standing-mode, course and grid-point declarations.
   - The reference regression passes 7 of 7.
 
 ## Replay, invalid actions, UI and limits
@@ -414,7 +453,7 @@ distinct from:
 - Specify, clarify, plan, checklist, tasks, analyze, implement and converge run with their skills.
 - The host tests pass, and so do the simulator package tests of the Core and of the shared pieces (fingerprints,
   trace hash and judgement digest on both runtimes), each with run-check evidence.
-- Harmonic Helix's host and simulator tests pass on the shared course judgement with every pin unchanged.
+- Harmonic Helix's and Ripple Clockwork's host and simulator tests pass on the shared pieces with every pin unchanged.
 - CI runs the new target.
 - The VisualCore API baseline and documented-API checks pass.
 - The reference regression in two chunks passes.
@@ -426,6 +465,9 @@ distinct from:
   rows (names chosen by the plan).
 - `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift`: its ring and capsule rules replaced by the
   shared course judgement (adoption; no change of behaviour).
+- `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift` and
+  `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift`: their `GridPoint` copies removed in
+  favour of the shared one (adoption; same coding keys).
 - `Packages/ExperiencesRound03/Package.swift`: targets `HarmonicArchipelagoCore` and `HarmonicArchipelagoCoreTests`
   added.
 - `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoLevel.swift`: the level, its encoding,
