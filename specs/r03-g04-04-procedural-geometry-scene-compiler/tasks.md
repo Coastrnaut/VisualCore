@@ -67,11 +67,12 @@ counts, and membranes pass through every walkway sample.
     levels, each membrane ring centre equals the field's walkway sample in world units within 1e-9 (SC-004);
   - `worldMappingIsExact`: `world((4u, 0, 0)) == (4, 0, 0)`, `world((0, 0, u)) == (0, 1, 0)`,
     `world((0, u, 0)) == (0, 0, −1)` (FR-002);
-  - `crownShowsModeAndStep`: a fixed island with mode m has 2 (m + 2) outline vertices (plus the key); turning the
-    step by one changes only that island's part and the membranes of its bridges (US1 AC3, FR-003).
+  - `crownShowsModeAndStep`: an island of mode number m has a crown of 2 (m + 2) outline vertices, vertex 0 at
+    radius 0.52 when steps > 1 and 0.42 otherwise (analyze A1, A2); turning the step by one changes only that
+    island's part and the membranes of its bridges (US1 AC3, FR-003).
 - [ ] T-R03G0404-006 [US1] (agent B) `Scene/HarmonicArchipelagoSceneCompiler.swift` `compile` per research D1, D2:
   validation order tier, tick, settings; islands as the revolution rock merged with the extruded star crown
-  (L = mode + 2 lobes, outer 0.42, inner 0.30, key 0.52 on a tuned island, turned 2π · step ÷ steps, extruded 0.08,
+  (L = mode + 2 lobes, outer 0.42, inner 0.30, key 0.52 when steps > 1, turned 2π · step ÷ steps, extruded 0.08,
   (a, b, c) → (a, c, −b), placed 0.04 above the rock's top so no point is shared); membranes as
   `MeshShapes.strip(width: 0.30, thickness: 0.05, up: +y, caps: true)` through the M + 1 world samples; stones as
   `Mesh.sphere` merged per bridge; volumes as `Mesh.capsule` (a sphere when a = b) merged into one part. Expected:
@@ -99,9 +100,11 @@ Independent test: every part of the 800 scenes and of the edge-case levels valid
 - [ ] T-R03G0404-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
   `edgeCaseLevelsAreClosed` with the hand-built fixtures (no stones and no volumes give no stone or storm part;
   a = b gives a sphere and a ≠ b a capsule; a one-step island has no key; a large negative lift grows the bounds;
-  crossing bridges; the largest shape within tier 3's budget).
+  crossing bridges; the largest shape within tier 3's budget; two equal stones of one bridge refused as
+  "duplicate shape").
 - [ ] T-R03G0404-010 [US3] (agent B) In the compiler: validate each part with `requireClosed: true` and throw
-  `.mesh(part: "<kind> <index>", reason:)` on a problem.
+  `.mesh(part: "<kind> <index>", reason:)` on a problem, and refuse two equal stones or volumes of one part as
+  `.mesh(part:reason: "duplicate shape")` (research D2; analyze A3).
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
@@ -137,7 +140,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`); `updateRebuildsOnlyChangedParts`
   (one island's step); `failureDrawsNothingPartial`.
 - [ ] T-R03G0404-015 [US5] (agent D) `Experience/HarmonicArchipelagoGeometryDrawing.swift`, a `RenderScene` per the
-  contract over `PartMeshDrawing` with the colour roles of clarification 5; clear black; the failure seams
+  contract over `PartMeshDrawing<ArchipelagoPartKey>` (an internal key of part kind and index; analyze A4) with
+  the colour roles of clarification 5; clear black; the failure seams
   (internal); memory warning observed from `setup` to `teardown`.
 - [ ] T-R03G0404-016 (lead) Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test

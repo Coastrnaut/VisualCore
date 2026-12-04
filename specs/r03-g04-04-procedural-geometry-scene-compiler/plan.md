@@ -196,6 +196,34 @@ commits. Lessons applied from R03-G03-04:
   0.04 above the rock's top pole, and stones and capsules are separate closed solids (implement amendment I3 there);
 - the experience tests run in their own process (amendment I4 there).
 
+## Analysis amendments (2026-12-04, `/speckit-analyze`)
+
+Checked read-only against `Packages/ExperiencesRound03/Package.swift`, the HarmonicArchipelago Core sources, the Prism
+Symphony Scene and Experience targets, VisualCoreScenes (`MeshShapes`, `MeshPlacement`, `MeshDigest`, `SphereFraming`,
+`BatchPlanner`) and VisualCoreRendering (`PartMeshDrawing`, `RenderHost`).
+
+- **A1** (tasks T-005): the key is vertex 0 of the 2L outline vertices, not an extra one; the test now says so.
+- **A2** (research D2 against FR-R03G0404-003): research put a key on any tuned island (more than one mode), the spec
+  only on islands with more than one phase step. The key shows the phase step, so the spec wins: a key iff
+  steps > 1. Research D2 and T-005 were corrected.
+- **A3** (research D2 → tasks): the "duplicate shape" refusal had no task; T-009 and T-010 now carry it.
+- **A4** (contract → tasks T-015): `PartMeshDrawing` is generic over a `Hashable & Sendable` key; the drawing uses an
+  internal `ArchipelagoPartKey` of kind and index.
+- **Facts confirmed:** `ArchipelagoSettings(modes:steps:)` holds mode indices; mode numbers are 1 … 8, so crowns
+  have 3 … 10 lobes (the pre-mortem's bound); step counts are 1, 4, 8 or 16; `HarmonicArchipelagoField.samples(_:
+  bridge:settings:tick:)` returns M + 1 `GridPoint`s with both anchors exact; `HarmonicArchipelagoLevel.hold` is 7;
+  `Mesh.capsule(from:to:radius:segments:)` returns a sphere when a = b; `MeshShapes.extrusion` spans −depth/2 …
+  +depth/2, so the crown at anchor + 0.08 starts 0.04 above the rock's pole; (a, b, c) → (a, c, −b) has
+  determinant +1 and keeps the winding; `RenderFamily.waveMathematics` and `FamilyBudget.round3(_:tier:)` exist;
+  `RenderHost.renderOffscreen(width:height:time:)` and `recreateContext()` exist.
+- **Game identity and shader signature:** the unique mechanic is tuning standing waves so walkways clear storms
+  (R03-G04-01, -02); this gate adds no GLSL. The shader signature (emissive membranes, interference shading) is
+  R03-G04-05's and is demanded there. GLSL ES 3.00 of the shared mesh program is unchanged; the drawing is
+  `@MainActor`, the compiler pure and `Sendable`; no texture is added.
+- **Stale assumptions to verify before execution:** ExperiencesRound03 and VisualCore unchanged since d4cc51f93 apart
+  from spec documents (T-001); the scheme name `ExperiencesRound03-Package` and the `sim-27.2` and `sim-26.5`
+  destinations resolve (T-016); no curriculum level has two equal stones or volumes (the sweep, T-009).
+
 ## Complexity Tracking
 
 None.

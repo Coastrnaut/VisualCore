@@ -33,8 +33,9 @@
 - **Rock:** revolution of (0, 0), (0.55, −0.10), (0.62, −0.30), (0.35, −0.75), (0, −1.05) with the row's segments,
   translated to the anchor. Both ends are poles on the axis, so the solid is closed.
 - **Crown:** a star of L = mode + 2 lobes. Vertex m (0 … 2L − 1) lies at angle 2π m ÷ 2L + 2π · step ÷ steps and
-  radius 0.42 for even m and 0.30 for odd m. The key vertex m = 0 lies at radius 0.52 on a tuned island (steps > 1,
-  or more than one mode). The star is extruded with depth 0.08 and caps; each point and normal (a, b, c) maps to
+  radius 0.42 for even m and 0.30 for odd m. The key vertex m = 0 lies at radius 0.52 on an island with more
+  than one phase step (steps > 1; analyze A2), and at 0.42 on a one-step island, which has no key.
+  The star is extruded with depth 0.08 and caps; each point and normal (a, b, c) maps to
   (a, c, −b), and the crown is moved to the anchor + (0, 0.08, 0), so its lower face is 0.04 above the rock's top
   pole. The crown is merged with its rock, and the two share no position.
 - **Membrane:** `MeshShapes.strip(path: samples ÷ u mapped, width: 0.30, thickness: 0.05, up: +y, sides: row,
