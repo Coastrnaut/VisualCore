@@ -188,9 +188,9 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0406-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
+- [X] T-R03G0406-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
   exported to `docs/apps/harmonic-archipelago/stills-input/<runtime>` (outside run-check), with `SHA256SUMS` beside
-  each set; compare with `scripts/compare_stills.py` (2/255).
+  each set; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: 12 stills per runtime written to docs/apps/harmonic-archipelago/stills-input/ios27 and ios26 with SHA256SUMS, byte-identical; compare_stills.py worst 0/255 over 12
 - [ ] T-R03G0406-024 (lead) Docs: README (R03-G04 row, date), `Packages/VisualCore/README.md` section for
   `SteppedCommit`, `docs/automatedtesting.md` entry and date.
 - [ ] T-R03G0406-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
