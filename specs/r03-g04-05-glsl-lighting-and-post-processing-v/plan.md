@@ -215,6 +215,14 @@ caps, research D5); the crown's lowest vertex 0.04 above the rock's top pole (D6
 membrane core reaching ≥ 0.6 sRGB luminance (D4, tuned in T-011); 420 frames at 128 px staying a short simulator test
 (T-020).
 
+## Implementation decisions
+
+Constants of `ArchipelagoShading` as installed (T-011): rockShade 0.30, islandCap 0.26, membraneAlbedo 0.25,
+stoneAlbedo 0.18, stormAlbedo 0.12, stormCap 0.20, ghost (0.32, 0.36, 0.40), ghostCap 0.25, ghostFloor 0.6,
+stormRimColor (0.5, 0.6, 1.0). The island cap applies to the crown and the rock is rockShade of it (implement-log
+I2). The GLSL reads every constant from `ArchipelagoShading` (no second copy). Membrane strip layout and the
+mesh-with-bridge overload: implement-log I3; the constants line of the encoding: I4; tolerances: I5.
+
 ## Complexity Tracking
 
 None.

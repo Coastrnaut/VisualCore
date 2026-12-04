@@ -64,14 +64,14 @@
   beat) through `FullScreenShaderScene` (gain ÷ 4 written to a channel) equals `TravellingWave.gain` ÷ 4 within
   2/255, 0 leaked objects, prints `PROBE wave-parity <maxError>`; the lead adds `vc/wave.glsl` to the
   `ShaderBundleTests` list. Runs `--name vc-wave-27`, `--name vc-wave-26`. — Verified 2026-12-04: vc-wave-27 and vc-wave-26 exit 0 (WaveParityTests 2/2, ShaderBundleTests 4/4 with vc/wave.glsl listed)
-- [ ] T-R03G0405-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
+- [X] T-R03G0405-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Look encoding, §Travelling wave) and VisualCoreRendering README (`vc/wave.glsl`),
-  `check_documented_api.py` on the new sources after C–F install; `--name visualcore-tests` (whole VisualCore suite).
-- [ ] T-R03G0405-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
+  `check_documented_api.py` on the new sources after C–F install; `--name visualcore-tests` (whole VisualCore suite). — Verified 2026-12-04: check_public_api PASS (5114 declarations), READMEs updated, run-check documented-api exit 0, visualcore-tests exit 0
+- [X] T-R03G0405-008 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `HarmonicArchipelagoScene` (and its
   tests); VisualCoreEffects (iOS only) to `HarmonicArchipelagoExperience` and its tests. Expected:
-  `swift build --build-tests`.
-- [ ] T-R03G0405-009 [P] (agent C) `Scene/HarmonicArchipelagoLook.swift`: `ArchipelagoLookError` (reason code
+  `swift build --build-tests`. — Verified 2026-12-04: run-check build-tests exit 0 (swift build --build-tests, ExperiencesRound03)
+- [X] T-R03G0405-009 [P] (agent C) `Scene/HarmonicArchipelagoLook.swift`: `ArchipelagoLookError` (reason code
   "r3-g04.look": `.tier`, `.range(field:value:)` with glow fields prefixed "glow.", `.beatPeriod`,
   `.light(LitShadingError)`, `.interference(bridge:)`), `ArchipelagoLook` (fields and ranges of data-model.md
   §ArchipelagoLook: rimPower 0.5 … 16, rimIntensity 0 … 4, membraneCore 0 … 4, interference 0 … 1, stormRim 0 … 1,
@@ -81,20 +81,20 @@
   `encoded()` ("ha-look 1", the constants line: caps 0.26 / 0.25 / 0.20, ghost colour, albedos, rock shade, storm rim
   colour, then one line per tier, all through `LookEncoding`), `digest`, `glowGraph(tier:reduceFlashing:)` (nil at
   tier 3), `governor(level:budget:)`, `ArchipelagoPartClass` (island 0, membrane 1, stone 2, storm 3; `init(kind:)`)
-  and `extension ArchipelagoColorRole { public var linear: SIMD3<Double> }` with the R03-G04-04 values.
+  and `extension ArchipelagoColorRole { public var linear: SIMD3<Double> }` with the R03-G04-04 values. — Verified 2026-12-04: host-look-3 exit 0 (24/24 HarmonicArchipelagoLookTests), constants line recorded as implement-log I4
 
 ## Phase 3: US1 — Lit islands and luminous membranes (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0405-010 [P] [US1] (agent D) `SceneTests/HarmonicArchipelagoLookTests.swift`, twin tests: no NaN for
+- [X] T-R03G0405-010 [P] [US1] (agent D) `SceneTests/HarmonicArchipelagoLookTests.swift`, twin tests: no NaN for
   zero vectors; ghost membrane and stone linear luminance ≤ 0.25, island ≤ 0.26, storm ≤ 0.20 over a 32 × 32 angle
   grid on every tier (specular included); held membrane peak sRGB luminance at tier 0 ≥ 0.6 at a shimmer crest with
   v = 1; storm rim (normal ⟂ view) brighter than its face-on centre; crown brighter than rock under the same normal;
-  back-facing light still gives ambient > 0; outputs in 0 … 1; `ArchipelagoColorRole.linear` values pinned.
-- [ ] T-R03G0405-011 [US1] (agent C) `Scene/ArchipelagoShading.swift` per research D4 and data-model.md
+  back-facing light still gives ambient > 0; outputs in 0 … 1; `ArchipelagoColorRole.linear` values pinned. — Verified 2026-12-04: host-look-3 exit 0 (twin caps, crest, rim, crown-over-rock, ambient, roles; PROBE look-monotone runs=864)
+- [X] T-R03G0405-011 [US1] (agent C) `Scene/ArchipelagoShading.swift` per research D4 and data-model.md
   §ArchipelagoShading on `LitShading`, `SurfaceShading` and `TravellingWave`; constants tuned so T-010 holds and
-  recorded in plan §Implementation decisions. Expected: T-010 passes (`--name host-look`).
+  recorded in plan §Implementation decisions. Expected: T-010 passes (`--name host-look`). — Verified 2026-12-04: host-look-3 exit 0; constants in plan §Implementation decisions, island formula implement-log I2
 - [ ] T-R03G0405-012 [US1] (agent E) `Experience/HarmonicArchipelagoShaders.swift`: shared vertex stage (world
   position, normal, uv), `ha_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
   `vc/wave.glsl`, `vc/color.glsl`), `fragment(partClass:)` with `HA_CLASS` 0 … 3, fragments pre-expanded against
@@ -109,7 +109,7 @@
 
 **Independent test:** interference values against the field on the host; crest and trough thirds in the stills.
 
-- [ ] T-R03G0405-014 [P] [US2] (agent D) Interference tests: over the 200 curriculum scenes (100 levels × start and
+- [X] T-R03G0405-014 [P] [US2] (agent D) Interference tests: over the 200 curriculum scenes (100 levels × start and
   target, tick 0) and all 7 ticks of the 20 band-5 levels, `lifts` equals samples[k].z − the field's rounded chord z
   exactly, is 0 at both anchors, and `values` equals lift ÷ scale clamped within 1e-12; `scale` ≥ 4,096 and equals
   the maximum |lift| over bridges and ticks when that is larger; every coloured membrane vertex has uv.x = (value +
@@ -117,25 +117,25 @@
   indices; a membrane mesh with a wrong vertex count throws `.interference(bridge:)`; island copies flag exactly
   the vertices above anchor y + 0.02 (their count equals the island mesh's vertex count minus the
   rock revolution's, A2); the twin
-  is monotone in v for fixed normal, view and beat.
-- [ ] T-R03G0405-015 [US2] (agent C) `Scene/ArchipelagoInterference.swift`: `lifts`, `scale`, `values`, `membrane`,
+  is monotone in v for fixed normal, view and beat. — Verified 2026-12-04: host-look-3 exit 0 (PROBE interference-sweep scenes=200 lifts=19400 vertices=213200 crowns=99324)
+- [X] T-R03G0405-015 [US2] (agent C) `Scene/ArchipelagoInterference.swift`: `lifts`, `scale`, `values`, `membrane`,
   `island`, `colored` per research D5, D6 ("lift_k = samples[k].z − roundedQuotient(p.z · (M − k) + q.z · k, M)",
-  "at least 4,096"). Expected: T-014 passes (`--name host-look`).
+  "at least 4,096"). Expected: T-014 passes (`--name host-look`). — Verified 2026-12-04: host-look-3 exit 0; strip layout and mesh+bridge overload implement-log I3
 
 ## Phase 5: US3 — Held walkways glow, unsafe ones are ghosts (P1)
 
-- [ ] T-R03G0405-016 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
+- [X] T-R03G0405-016 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
   `bridgeHolds(b)` ∧ every `clearanceHolds` pair containing b; `allHeld` at every target setting; at least one
-  ghost at the start setting of some level (counted); a level with one bridge needs no pair.
-- [ ] T-R03G0405-017 [US3] (agent C) `ArchipelagoMembraneStates` in `Scene/ArchipelagoInterference.swift` per
-  research D7. Expected: T-016 passes (`--name host-look`).
+  ghost at the start setting of some level (counted); a level with one bridge needs no pair. — Verified 2026-12-04: host-look-3 exit 0 (PROBE states scenes=200 ghosts=276 single-bridge-scenes=40)
+- [X] T-R03G0405-017 [US3] (agent C) `ArchipelagoMembraneStates` in `Scene/ArchipelagoInterference.swift` per
+  research D7. Expected: T-016 passes (`--name host-look`). — Verified 2026-12-04: host-look-3 exit 0 (ArchipelagoMembraneStates per research D7)
 
 ## Phase 6: US4 — Swaying membranes and a breathing glow, safely (P1)
 
-- [ ] T-R03G0405-018 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G0405-018 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; `tick(beat:)` steps 0 … 6 once every 60 beats at P = 420 and is 0 at beat 0 and 419 →
-  6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame.
+  6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame. — Verified 2026-12-04: host-look-3 exit 0 (glow graphs validated, flash limit, tick steps, maxStep bound)
 - [ ] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `ArchipelagoLitKey`; class order island, stone, storm, membrane; snapshots from an
   `ArchipelagoSceneCache` at `look.tick(beat:)` and the look's quality tier (the cache picks the detail tier, A1);
@@ -155,11 +155,11 @@
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
-- [ ] T-R03G0405-021 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
+- [X] T-R03G0405-021 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, rim power 17, glow intensity 1.6, glow soft start ≤ 0.26, beat period 421, shimmer + rhythm 0.85,
   interference 1.1); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0 reaches
-  tier 1 at frame 30.
+  tier 1 at frame 30. — Verified 2026-12-04: host-look-pin exit 0 (digest pinned, refusals, governor)
 - [ ] T-R03G0405-022 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
   printed equal in look-27 and look-26.
 - [ ] T-R03G0405-023 [US5] (agent F) In the lit still tests: ha-081 at tiers 0 … 3 keeps SC-002's class order; tier 3

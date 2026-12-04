@@ -46,7 +46,8 @@ ranges in field order, the cross-field rule, beat period, then the glow (its err
 ### ArchipelagoLookTable
 
 `tiers: [ArchipelagoLook]` (4, tier order), `standard` (the values above), `look(tier:)`, `encoded() -> String`
-("ha-look 1" line then one line per tier through `LookEncoding.line`), `digest` (`LookEncoding.digest`).
+("ha-look 1" line, the shading-constants line, then one line per tier through `LookEncoding.line`), `digest`
+(`LookEncoding.digest`).
 
 ### ArchipelagoPartClass
 

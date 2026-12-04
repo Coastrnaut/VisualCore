@@ -68,8 +68,8 @@ Let base = `LitShading.base`, spec = `LitShading.specular`, rim(p, i) = `Surface
 R03-G04-04 role colour, v the interference value (−1 … 1), s the arc fraction (uv.y), g = `TravellingWave.gain(core:
 membraneCore, wave: shimmerAmplitude, length: shimmerLength, rhythm: rhythmAmplitude, position: s, beat, period)`.
 
-- island: crown (uv.x = 1) role · base + specI · spec; rock (uv.x = 0) role · rockShade (0.30) · base + specI ·
-  spec; whole colour capped at `islandCap` 0.26.
+- island: capLuminance(role · base + specI · spec, `islandCap` 0.26) · (rockShade (0.30) + (1 − rockShade) · uv.x):
+  the crown (uv.x = 1) reaches the cap, the rock (uv.x = 0) is 0.30 of it (implement-log I2).
 - membrane held: role · 0.25 · base + role · g · (1 − interference + interference · (v + 1) ÷ 2) + role · rim(rimPower,
   rimIntensity); no cap (the glow takes it).
 - membrane ghost: ghost (0.32, 0.36, 0.40) · base · (0.6 + 0.4 · (v + 1) ÷ 2) + specI · spec; whole colour capped at
