@@ -1,0 +1,65 @@
+{
+  "bundle": null,
+  "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+  "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+  "experience": "r03-g02.ripple-clockwork",
+  "results": [
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "38e5079c4c836617cfb60ea823bd119dbd09a0b9d446c5e2575ea8f7726bbd44",
+      "result": "pass",
+      "scenario": "launch-first-frame"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "6733b103e7827afb6e80d656066c165dfd1611a04f3746f6e73d60020ca9fc95",
+      "result": "pass",
+      "scenario": "input-response"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "96071d08849dc8d37c29ddff9516b3421785bea00862f454dd6930677c560222",
+      "result": "pass",
+      "scenario": "completion"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "5c99d10a760c034b71906bad3e30d5af38c2ab540f5a6657ce1da8480e7a09e8",
+      "result": "pass",
+      "scenario": "rejection"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "99eb0db47fc597124b396858f73e138103ae6a15a7ec7fe737996c7f40b72a92",
+      "result": "pass",
+      "scenario": "save-restore"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "89139114e81f254e82bd87292db8112c9b0da816183e4e5f0a8035b1865bdce7",
+      "result": "pass",
+      "scenario": "reset"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "839cf572726ea7f2a1a7d129e53999bfc8b6910cabfa66da53385a41790da865",
+      "result": "pass",
+      "scenario": "suspend-resume"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "7a9267a48f95c28a3a451aed0373c9eb0c88d77d7d0a91628dc2616e4f971ff1",
+      "result": "pass",
+      "scenario": "teardown-reentry"
+    },
+    {
+      "commit": "7ad2670b26a9b5769e78d9887d9616c1a88c8dc4",
+      "record_sha256": "3f4eaac0233034f2fee880e549a7cae8810a98154660944ff85630e23f4cf175",
+      "result": "pass",
+      "scenario": "cancel-prepare"
+    }
+  ],
+  "runtime": "27.2",
+  "runtime_build": "24B8117",
+  "schema": 1
+}

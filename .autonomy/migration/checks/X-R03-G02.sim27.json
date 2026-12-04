@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g02.ripple-clockwork",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g02.ripple-clockwork --runtime 27",
+  "elapsed_seconds": 141.152,
+  "exit_code": 0,
+  "finished": "2026-12-04T00:48:08+00:00",
+  "gate": "X-R03-G02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G02.sim27.log",
+  "log_sha256": "c7694c2de47772cd2cb2de3ddf8d6f9150aa76ef652944bc302684bf9585d3d4",
+  "name": "sim27",
+  "started": "2026-12-04T00:45:47+00:00",
+  "timed_out": false
+}
