@@ -225,7 +225,8 @@ host part and fails on any failure; Ripple Clockwork's and Harmonic Helix's regr
   SHA-256 pinned in a manifest in the repository.
 - **FR-R03G0309-005**: Golden frames rendered on iOS 27.2 and 26.5 MUST equal their pinned digests and differ by at
   most 2/255 per channel between runtimes. The GPU shading MUST agree with the CPU shading twin within 2/255 per 8-bit
-  channel on the parity grid of each part class (voice, prism, ring, link) at each of the 4 tiers (16 grids).
+  channel on the 64 × 64-cell parity grid of each part class (voice, prism, ring sounded, link) at each of the 4
+  tiers (16 grids, every cell compared).
 - **FR-R03G0309-006**: Regenerating a golden baseline or a session transcript MUST need an explicit environment
   switch; a run without it never writes a manifest or transcript.
 - **FR-R03G0309-007**: A scripted session MUST drive input, core, drawing and save together through 12 checkpoints and
@@ -239,7 +240,8 @@ host part and fails on any failure; Ripple Clockwork's and Harmonic Helix's regr
   macOS host (host-testable targets).
 - **FR-R03G0309-011**: One documented local command MUST run the host, both simulator, memory and stills parts with one
   summary, and CI MUST run the host part on every push.
-- **FR-R03G0309-012**: The regression MUST use the shared regression pieces unchanged; any game-independent piece it
+- **FR-R03G0309-012**: The regression MUST use the shared regression pieces unchanged (additions only: no shared
+  signature or output changes); any game-independent piece it
   needs that Ripple Clockwork or Harmonic Helix holds as game code MUST be lifted into the shared packages or scripts
   with both games' pinned results unchanged. The regression MUST be deterministic (fixed seeds, no clock, no random
   source), short (each test under 10 seconds on the host) and MUST NOT change the game's rules, levels, saves or look.
