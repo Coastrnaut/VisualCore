@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "build",
+    "--package-path",
+    "Packages/VisualCore"
+  ],
+  "command": "swift build --package-path Packages/VisualCore",
+  "elapsed_seconds": 2.539,
+  "exit_code": 0,
+  "finished": "2026-12-04T08:11:46+00:00",
+  "gate": "R03-G03-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-07.build-vc-a.log",
+  "log_sha256": "eaec5a6b94f8634b6c2849e3d8bcfc3d54f8ead80977188230567990c91a1a2f",
+  "name": "build-vc-a",
+  "started": "2026-12-04T08:11:44+00:00",
+  "timed_out": false
+}

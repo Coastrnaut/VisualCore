@@ -20,6 +20,11 @@
 // - Identifiers: the prefix is the init argument: the panel "<prefix>.guide", the label "<prefix>.guide.text", the
 //   buttons "<prefix>.guide.acknowledge" and "<prefix>.guide.hint".
 //
+// - Note (R03-G03-07 T-R03G0307-007; research D3 of that feature): an optional second wrapping line beneath the
+//   sentence, `note`, for a fixed notice such as "Hue marks need the full renderer." It is independent of `show`, which
+//   never changes it; a new non-nil note (different from the one shown) is announced once; nil hides it. Identifier
+//   "<prefix>.guide.note". While the note stays nil the panel is exactly as before.
+//
 // Contract additions (kept from R03-G01-07): `announcer`, `hintLevel` and the read-only `shownText`; the contract's
 // members are unchanged. `acknowledge()` and `requestHint()` let simulator tests press the buttons without touches.
 #if os(iOS)
@@ -67,6 +72,27 @@ public final class GuidePanelView: UIView {
 
     /// The sentence label (read by tests).
     public let label: UILabel = UILabel()
+    /// The note label beneath the sentence (read by tests); hidden while ``note`` is nil.
+    public let noteLabel: UILabel = UILabel()
+
+    /// A fixed notice shown beneath the sentence, nil for none (hidden). Setting a non-empty value different from the
+    /// current one shows and announces it once; "" counts as nil. `show(instruction:card:feedback:)` never changes it.
+    /// Cost: O(text length). Deterministic.
+    public var note: String? {
+        get { shownNote }
+        set {
+            let text: String? = (newValue?.isEmpty ?? true) ? nil : newValue
+            let changed: Bool = text != shownNote
+            shownNote = text
+            noteLabel.text = text
+            noteLabel.isHidden = text == nil
+            if changed, let text {
+                announce(text)
+            }
+        }
+    }
+
+    private var shownNote: String?
     /// The acknowledge button (read by tests).
     public let acknowledgeButton: UIButton = UIButton(type: .system)
     /// The hint button (read by tests).
@@ -91,6 +117,12 @@ public final class GuidePanelView: UIView {
         label.textColor = .label
         label.isHidden = true
         label.accessibilityIdentifier = identifierPrefix + ".guide.text"
+        noteLabel.numberOfLines = 0
+        noteLabel.font = UIFont.preferredFont(forTextStyle: .footnote)
+        noteLabel.adjustsFontForContentSizeCategory = true
+        noteLabel.textColor = .secondaryLabel
+        noteLabel.isHidden = true
+        noteLabel.accessibilityIdentifier = identifierPrefix + ".guide.note"
         configure(acknowledgeButton, title: Self.acknowledgeTitle, identifier: identifierPrefix + ".guide.acknowledge",
                   action: #selector(acknowledgeTapped))
         configure(hintButton, title: Self.hintTitle, identifier: identifierPrefix + ".guide.hint",
@@ -106,6 +138,7 @@ public final class GuidePanelView: UIView {
         stack.spacing = 8
         stack.alignment = .leading
         stack.addArrangedSubview(label)
+        stack.addArrangedSubview(noteLabel)
         stack.addArrangedSubview(buttons)
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
@@ -115,6 +148,7 @@ public final class GuidePanelView: UIView {
             stack.topAnchor.constraint(equalTo: layoutMarginsGuide.topAnchor),
             stack.bottomAnchor.constraint(equalTo: layoutMarginsGuide.bottomAnchor),
             label.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            noteLabel.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
         updateTargetSize()
         let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]

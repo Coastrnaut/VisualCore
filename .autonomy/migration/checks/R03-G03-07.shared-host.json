@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HueGlyphClueTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter HueGlyphClueTests",
+  "elapsed_seconds": 5.476,
+  "exit_code": 0,
+  "finished": "2026-12-04T08:12:26+00:00",
+  "gate": "R03-G03-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-07.shared-host.log",
+  "log_sha256": "8e94da70df8ac81bd2a5c1dbe33ca36492a29ae7dc85f40454495d0154b36f6d",
+  "name": "shared-host",
+  "started": "2026-12-04T08:12:21+00:00",
+  "timed_out": false
+}

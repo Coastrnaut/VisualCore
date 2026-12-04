@@ -45,10 +45,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0307-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G03-06's record
+- [X] T-R03G0307-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G03-06's record
   (7b9b2d7e3; interaction-27, interaction-26 and ci-local-2 exit 0). There is no rerun on an unchanged commit. Re-read
   the Ripple -07 lessons (implement amendment 1: the shared views; the per-part VoiceOver elements). Expected: `git
-  diff 7b9b2d7e3..HEAD -- Packages` is empty.
+  diff 7b9b2d7e3..HEAD -- Packages` is empty. — Verified 2026-12-04: git diff 7b9b2d7e3..HEAD -- Packages empty (R03-G03-06 record 7b9b2d7e3; interaction-27, interaction-26, ci-local-2 exit 0); Ripple -07 lessons re-read
 - [ ] T-R03G0307-002 (lead) Package edits:
   - `Packages/VisualCore/Package.swift`: `VisualCoreParameters` gains `dependencies: ["VisualCoreMath"]`, and
     `VisualCoreParametersTests` gains `VisualCoreMath`.
@@ -59,24 +59,24 @@
 
 ## Phase 2: Foundational (shared VisualCore)
 
-- [ ] T-R03G0307-003 [P] (agent B) `HueGlyphClueTests.swift` (write first):
+- [X] T-R03G0307-003 [P] (agent B) `HueGlyphClueTests.swift` (write first):
   - the mapping for all 12 steps: shape 0 … 3 → circle, triangle, square, diamond; marks 1 … 3 → solid, stripes,
     dots; the 12 pairs are distinct and none is crosshatch;
   - `root` keeps the shape and is crosshatch, and never equals a voice clue;
   - `step(wheelStep:)`: 3.49 → 3, 3.5 → 4, 11.6 → 0, −0.4 → 0, NaN and ±∞ → nil;
-  - `coverage` equals `SurfaceClue.coverage` with the step's clue, and is 0 for a non-finite step.
-- [ ] T-R03G0307-004 [P] (agent A) `HueGlyphClue.swift` per contract §VisualCoreParameters and research D1, with
-  `///` docs on every public declaration (range, cost, determinism).
-- [ ] T-R03G0307-005 [P] (agent C) `vc/hueclue.glsl` per contract §VisualCoreRendering (an include guard and
+  - `coverage` equals `SurfaceClue.coverage` with the step's clue, and is 0 for a non-finite step. — Verified 2026-12-04: checks/R03-G03-07.shared-host.json (exit 0): 7 HueGlyphClueTests pass
+- [X] T-R03G0307-004 [P] (agent A) `HueGlyphClue.swift` per contract §VisualCoreParameters and research D1, with
+  `///` docs on every public declaration (range, cost, determinism). — Verified 2026-12-04: checks/R03-G03-07.shared-host.json, build-vc-a.json (exit 0)
+- [X] T-R03G0307-005 [P] (agent C) `vc/hueclue.glsl` per contract §VisualCoreRendering (an include guard and
   `#include "vc/clue3d.glsl"`), and `HueClueParityTests.swift`. The parity test renders an offscreen quad sweeping
   wheel steps 0 … 12 on the three dominant axes and compares the result with `HueGlyphClue.coverage` within 2/255 (the
-  shape of the existing `HueParityTests`).
-- [ ] T-R03G0307-006 [P] (agent B) `GuidePanelNoteTests.swift`:
+  shape of the existing `HueParityTests`). — Verified 2026-12-04: checks/R03-G03-07.shared-27.json, shared-26.json (exit 0): 3 HueClueParityTests, max error 0/255 on both runtimes
+- [X] T-R03G0307-006 [P] (agent B) `GuidePanelNoteTests.swift`:
   - the note label exists with identifier "ps.guide.note" and is hidden while `note` is nil;
   - a non-nil note shows, wraps and is announced once; setting the same note again announces nothing;
   - `show(instruction:card:feedback:)` leaves the note in place;
-  - with a nil note, the shown text and the announcements are unchanged.
-- [ ] T-R03G0307-007 (lead) Install A, B and C, add the `note` line to `GuidePanelView.swift` per contract
+  - with a nil note, the shown text and the announcements are unchanged. — Verified 2026-12-04: checks/R03-G03-07.shared-27.json, shared-26.json (exit 0): 5 GuidePanelNoteTests
+- [X] T-R03G0307-007 (lead) Install A, B and C, add the `note` line to `GuidePanelView.swift` per contract
   §VisualCoreUI, and list `vc/hueclue.glsl` in `ShaderBundleTests.swift`. Then run:
   - `--name shared-host -- swift test --package-path Packages/VisualCore --filter HueGlyphClueTests`;
   - `--name shared-27` and `--name shared-26` with `scripts/xcodebuild_package.py --package
@@ -84,7 +84,7 @@
     --only-testing VisualCoreRenderingTests/HueClueParityTests VisualCoreRenderingTests/ShaderBundleTests
     VisualCoreUITests/GuidePanelNoteTests`;
   - update the API baselines with `scripts/check_public_api.py --update` and run `scripts/check_documented_api.py`
-    (`--name api-baseline`).
+    (`--name api-baseline`). — Verified 2026-12-04: shared-host, shared-27, shared-26, api-baseline, api-documented (exit 0); baseline 4973 lines
 
 ## Phase 3: US1 — Learn by playing (P1)
 

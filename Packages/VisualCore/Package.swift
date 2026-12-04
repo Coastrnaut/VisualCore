@@ -23,7 +23,7 @@ let package = Package(
         .target(name: "VisualCoreAudioDSP"),
         .target(name: "VisualCorePersistence"),
         // Parameter schemas, palettes, presets and stable hashes (feature 012 A01-P01; Foundation only, rule R2).
-        .target(name: "VisualCoreParameters"),
+        .target(name: "VisualCoreParameters", dependencies: ["VisualCoreMath"]),  // R03-G03-07 HueGlyphClue
         // Experience identity, the validated runtime catalog and the experience contract of the unified app (features
         // 187 to 192; Foundation only, rule R2). It builds on four pure modules; the diagnostics module was added by
         // UA-F06 so that an experience can declare its quality profile.
@@ -44,7 +44,7 @@ let package = Package(
         .testTarget(name: "VisualCoreDiagnosticsTests", dependencies: ["VisualCoreDiagnostics"]),
         // Feature 047 (A06-P01) T-A06-102: ring buffer, demo signal and spectrum analyser.
         .testTarget(name: "VisualCoreAudioDSPTests", dependencies: ["VisualCoreAudioDSP"]),
-        .testTarget(name: "VisualCoreParametersTests", dependencies: ["VisualCoreParameters"]),
+        .testTarget(name: "VisualCoreParametersTests", dependencies: ["VisualCoreParameters", "VisualCoreMath"]),
         .testTarget(name: "VisualCoreTestSupportTests", dependencies: ["VisualCoreTestSupport"]),
         .testTarget(name: "VisualCorePersistenceTests", dependencies: ["VisualCorePersistence"]),
         .testTarget(name: "VisualCoreExperienceTests",
