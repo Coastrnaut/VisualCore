@@ -192,10 +192,10 @@
   `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: stills-input/ios27 and ios26 written (9 each, PrismSymphonyInputTests exit 0 on both); stills-compare-2 exit 0, worst 0/255
 - [X] T-R03G0306-024 (lead) Docs: README (R03-G03 row, date), `Packages/VisualCore/README.md` section for the twist
   flow, `docs/automatedtesting.md` entry and date. — Verified 2026-12-04: README R03-G03 row and date 2026-12-04; Packages/VisualCore/README.md twist flow and mesh fallback; docs/automatedtesting.md lesson and date; docs exit 0
-- [ ] T-R03G0306-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
+- [X] T-R03G0306-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
   `check_public_api.py`, `check_documented_api.py`; the Ripple and Helix package manifests (`--write` if a packaged
   file changed); the reference regression in two chunks; `validate_docs.py`; script tests (alone);
-  `build_catalog.py --check` last before record.
+  `build_catalog.py --check` last before record. — Verified 2026-12-04: ci-local-vc-2 (2,230 tests) and ci-local-2 exit 0; api-baseline-2, documented-api-vc-2, documented-api-2, docs-2, manifest-ripple-2, manifest-helix-2 exit 0; reference-1b and reference-2b exit 0; script-tests-2 exit 0; catalog (build_catalog.py --check) exit 0 last
 - [ ] T-R03G0306-026 [device] Touch latency, twist feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids D1-R03G0306-01 … D3-R03G0306-01). Not before the lock.
 

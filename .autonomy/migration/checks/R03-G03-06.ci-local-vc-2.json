@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore"
+  ],
+  "command": "swift test --package-path Packages/VisualCore",
+  "elapsed_seconds": 40.315,
+  "exit_code": 0,
+  "finished": "2026-12-04T07:46:04+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.ci-local-vc-2.log",
+  "log_sha256": "511481b456d548dc7eee33dd307166e59a533d79ce0e62c272145b7c4f50fdb2",
+  "name": "ci-local-vc-2",
+  "started": "2026-12-04T07:45:24+00:00",
+  "timed_out": false
+}
