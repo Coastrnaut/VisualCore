@@ -24,7 +24,7 @@
   notes.
 - **PrismHint**: prism, direction, target (prism, place 1 … n, count n, turns, forward), ready, notEnoughMoves,
   noAnswer, notFound, solvedAlready, failed, none.
-- **PrismFeedback**: the status sentence table, and hints from the witness solved from the current settings.
+- **PrismGuideFeedback**: the status sentence table, and hints from the witness solved from the current settings.
   - Cost of a hint = the number of prisms whose target differs from the current setting.
   - Place = the target's index + 1 in the prism's allowed list.
   - Turns = the witness's turns of that prism.

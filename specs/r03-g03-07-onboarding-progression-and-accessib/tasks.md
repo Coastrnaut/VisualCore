@@ -140,7 +140,7 @@ ps-002 drives the instruction sequence.
 **Goal**: clues in the lit path, the fallback notice and the spoken hues. **Independent test**: the CPU twin and the
 greyscale stills.
 
-- [ ] T-R03G0307-015 [P] [US4] (agent F) `SceneTests/PrismSymphonyCluesTests.swift` (write first) and
+- [X] T-R03G0307-015 [P] [US4] (agent F) `SceneTests/PrismSymphonyCluesTests.swift` (write first) and
   `Scene/PrismSymphonyClues.swift` per contract §Scene and research D5, D9:
   - `voice(step:)` equals `HueGlyphClue(step:)`, and `ring(root:)` is crosshatch or nil;
   - `segments` of ps-022, ps-041 and ps-061 give each voice's carried steps from source to end, and two segments
@@ -148,12 +148,12 @@ greyscale stills.
   - the cell is 0.12, the darkening 0.45 and the antialias 0.08;
   - `PrismComfortMapping.cue` maps shakePrism → shake, lockPrism → lock, flashBudget → flashBudget and none → none;
   - `beat` is 0 under Reduce Motion and the identity otherwise;
-  - `notice` is the fixed line only when clues are on and the fallback is active.
-- [ ] T-R03G0307-016 (lead) `Scene/PrismShading.swift`: a clue overload darkening the linear colour by
+  - `notice` is the fixed line only when clues are on and the fallback is active. — Verified 2026-12-04: checks/R03-G03-07.scene-host-2.json (exit 0): 12 PrismSymphonyCluesTests pass
+- [X] T-R03G0307-016 (lead) `Scene/PrismShading.swift`: a clue overload darkening the linear colour by
   1 − 0.45 · `HueGlyphClue.coverage(…)` for voices, or by the root clue's `SurfaceClue.coverage` for rings, before the
   clamp and encode. Clues off equals the existing overload bit for bit, and the look digest is unchanged
-  (`--name host-shading`, the Prism look tests).
-- [ ] T-R03G0307-017 [US4] (lead) `Scene/PrismSymphonyInputMap.swift`, the values of clarification 4 for the current
+  (`--name host-shading`, the Prism look tests). — Verified 2026-12-04: checks/R03-G03-07.scene-host-2.json (exit 0): look tests and pinned look digest unchanged; clue overload equals the plain one at coverage 0 by construction (factor exactly 1)
+- [X] T-R03G0307-017 [US4] (lead) `Scene/PrismSymphonyInputMap.swift`, the values of clarification 4 for the current
   settings:
   - a ring adds ", hues 0 (circle, one mark), 4 (triangle, two marks), 7 (square, two marks)";
   - a prism adds ", voice A to hue 4 (triangle, two marks)" for each voice, in voice order.
@@ -162,7 +162,7 @@ greyscale stills.
   and before any pending clause (analyze A1). The labels, actions, pending clause and key table are unchanged. The
   lead also updates the value expectations in `SceneTests/PrismSymphonyInteractionTests.swift` and
   `ExperienceTests/PrismSymphonyInputTests.swift` (analyze A2). The pinned interaction digest covers fingerprints and
-  replay digests only, so it stays 7c525741….
+  replay digests only, so it stays 7c525741…. — Verified 2026-12-04: checks/R03-G03-07.scene-host-2.json (exit 0): accessibilityControls and ring-value transcripts with hue clauses; interaction digest 7c525741 unchanged
 - [ ] T-R03G0307-018 [P] [US4] (agent G) `Experience/PrismSymphonyShaders.swift` and
   `Experience/PrismSymphonyLitDrawing.swift`:
   - `#include "vc/hueclue.glsl"`, the uniforms `u_clues`, `u_clueCell`, `u_clueAA`, `u_clueDark`, `u_clueShape` and
@@ -175,13 +175,13 @@ greyscale stills.
 
 ## Phase 7: US5 — Calm visuals (P2)
 
-- [ ] T-R03G0307-019 [US5] (agent F, in `SceneTests/PrismSymphonyCluesTests.swift`):
+- [X] T-R03G0307-019 [US5] (agent F, in `SceneTests/PrismSymphonyCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut` and the beat is held at 0;
   - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)`, and the look's `GlowSetting.graph(reduceFlashing:
     true)` holds the flash-limit pass (the iOS graph `PrismSymphonyLitDrawing.graph(look:reduceFlashing:)` is checked
     by agent H in T-021, analyze A3);
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006).
+    (≤ 1e-9, SC-006). — Verified 2026-12-04: checks/R03-G03-07.scene-host-2.json (exit 0): Reduce Motion, Reduce Flashing and the unclipped reduced trace (121 frames, ≤ 1e-9)
 
 ## Phase 8: Views and simulator evidence
 

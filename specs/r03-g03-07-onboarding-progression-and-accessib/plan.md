@@ -23,7 +23,7 @@ R03-G02-07, and those are used unchanged. Three new game-independent pieces go t
 - **Prism Core (pure):**
   - `PrismLevelRules` and the typealiases `PrismProgress` and `PrismLevelList`.
   - `PrismTutorial` (`prism-symphony-basics`, texts, idea cards, restore by replay).
-  - `PrismFeedback` (status sentences, and the three hint levels from `PrismSymphonySolver`).
+  - `PrismGuideFeedback` (status sentences, and the three hint levels from `PrismSymphonySolver`).
 - **Prism Scene (pure):**
   - `PrismClueSet`: the voice clue per hue step, the root clue per fixed-root ring, cell, darkening and antialias.
   - `PrismComfortMapping`: `RejectCue` to `GuideRefusalCue`, the beat held at 0 under Reduce Motion, and the fallback
@@ -108,7 +108,7 @@ Packages/ExperiencesRound03/
   Package.swift                                                    (lead) Scene dep; Core test resources
   PrismSymphony/Core/PrismSymphonyProgress.swift                   (agent D) PrismLevelRules + typealiases
   PrismSymphony/Core/PrismSymphonyTutorial.swift                   (agent D) PrismTutorial
-  PrismSymphony/Core/PrismSymphonyFeedback.swift                   (agent D) PrismFeedback, PrismHint
+  PrismSymphony/Core/PrismSymphonyFeedback.swift                   (agent D) PrismGuideFeedback, PrismHint
   PrismSymphony/CoreTests/PrismSymphonyProgressTests.swift         (agent E) rules, fixtures, refusals, digests
   PrismSymphony/CoreTests/PrismSymphonyTutorialTests.swift         (agent E) transcripts, cards, restore
   PrismSymphony/CoreTests/PrismSymphonyFeedbackTests.swift         (agent E) 5 sentences, 100-level hints
@@ -134,8 +134,8 @@ docs/apps/prism-symphony/package-manifest.json                     (lead) refres
                                  ▼                                            │ #include
   PrismSymphonyPlay.state ─▶ PrismClueSet (cell 0.12, dark 0.45, aa 0.08) ─▶ LitDrawing.setClues ─▶ ps_* programs
                      │                          PrismShading (clue overload, CPU twin)
-                     ├─▶ PrismFeedback.sentence(status) ────────────┐
-                     └─▶ PrismFeedback.hint(level, play, ladder) ───┼─▶ PrismSymphonyGuideView (GuidePanelView "ps")
+                     ├─▶ PrismGuideFeedback.sentence(status) ────────────┐
+                     └─▶ PrismGuideFeedback.hint(level, play, ladder) ───┼─▶ PrismSymphonyGuideView (GuidePanelView "ps")
   PrismTutorial (TutorialContract) ─ instruction / idea card ───────┘        └─ note: fallback notice
   PrismLevelRules ─▶ PrismProgress / PrismLevelList ─▶ PrismSymphonyLevelListView ─▶ open(id)
   GuideSettings + GuideSystemFlags + shell ─▶ GuideComfort ─▶ GuideCelebration, PrismComfortMapping (cue, beat)
@@ -144,7 +144,7 @@ docs/apps/prism-symphony/package-manifest.json                     (lead) refres
 **Call order on a check** (the caller, later the presenter):
 
 1. `play.apply(.commit)`
-2. `PrismFeedback.sentence`
+2. `PrismGuideFeedback.sentence`
 3. On a solve: `progress.recordSolve(id, unaided: !ladder.aided)` and `tutorial.apply(.solved(id))`
 4. `GuideCelebration`
 5. List refresh

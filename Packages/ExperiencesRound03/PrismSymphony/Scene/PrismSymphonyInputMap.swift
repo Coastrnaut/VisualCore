@@ -132,6 +132,11 @@ public enum PrismSymphonyInputMap {
     ///     sounding|silent" while a count is pending, kind `.staticElement`, no action (activating it reads
     ///     it).
     /// A state of another level gives the values of the level's start settings.
+    /// R03-G03-07 (T-R03G0307-017; FR-R03G0307-009; clarification 4; analyze A1): after the current-state words and
+    /// before any pending clause, a prism adds ", voice X to <HueStep.name>" for each voice through it in voice order
+    /// (the hue that voice carries after this prism), and a ring adds ", hues a (glyph), b (glyph), c (glyph)" (the
+    /// three arriving hues in voice order A, B, C), all for the current settings (``hueClause(prism:level:judgement:)``,
+    /// ``hueClause(ring:level:judgement:)``).
     ///
     /// Range: prisms + rings controls (≤ 30). Cost: O(prisms) plus two judgements. Deterministic.
     public static func controls(level: PrismSymphonyLevel, state: PrismSymphonyState,
@@ -145,13 +150,14 @@ public enum PrismSymphonyInputMap {
             preview = shifted
         }
         let transfers: [Int] = PrismSymphonyField.transfers(level, shown)
+        let judged: PrismJudgement = PrismSymphonyField.judge(level, shown)
         let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
         var list: [ObjectControl] = []
         for (prism, spec) in level.prisms.enumerated() {
             let control: ObjectControl?
             if spec.isAdjustable {
                 var value: String = "transfer +\(transfers[prism]), place \(shown.indices[prism] + 1) of "
-                    + "\(spec.allowed.count)"
+                    + "\(spec.allowed.count)" + hueClause(prism: prism, level: level, judgement: judged)
                 if let pending, pending.prism == prism, let preview {
                     value += ", pending " + signed(pending.steps)
                         + ", transfer +\(spec.allowed[preview.indices[prism]])"
@@ -160,16 +166,17 @@ public enum PrismSymphonyInputMap {
                                              kind: .adjustable, actions: shared)
             } else {
                 control = try? ObjectControl(id: prism, label: prismLabel(prism, level: level),
-                                             value: "transfer +\(transfers[prism])", kind: .staticElement)
+                                             value: "transfer +\(transfers[prism])"
+                                                + hueClause(prism: prism, level: level, judgement: judged),
+                                             kind: .staticElement)
             }
             if let control { list.append(control) }
         }
-        let judged: PrismJudgement = PrismSymphonyField.judge(level, shown)
         let previewJudged: PrismJudgement? = preview.map { (settings: PrismSettings) -> PrismJudgement in
             PrismSymphonyField.judge(level, settings)
         }
         for ring in level.junctions.indices {
-            var value: String = soundWord(judged, ring)
+            var value: String = soundWord(judged, ring) + hueClause(ring: ring, level: level, judgement: judged)
             if let previewJudged { value += ", at pending setting " + soundWord(previewJudged, ring) }
             if let control = try? ObjectControl(id: PrismSymphonyPicking.ringBase + ring,
                                                 label: ringLabel(ring, level: level), value: value,
@@ -285,6 +292,45 @@ public enum PrismSymphonyInputMap {
     static func soundWord(_ judgement: PrismJudgement, _ junction: Int) -> String {
         junction >= 0 && junction < judgement.junctionRoots.count && !judgement.junctionRoots[junction].isEmpty
             ? "sounding" : "silent"
+    }
+
+    /// The hue clause of prism `prism` (R03-G03-07): ", voice X to <HueStep.name>" for each voice whose path passes
+    /// it, in voice order A, B, C, the hue after this prism in `judgement`; "" for a prism no voice passes.
+    ///
+    /// Range: any index (outside the level: ""). Cost: O(path lengths). Deterministic.
+    static func hueClause(prism: Int, level: PrismSymphonyLevel, judgement: PrismJudgement) -> String {
+        var text: String = ""
+        for (voice, spec) in level.voices.enumerated() {
+            guard let index = spec.path.firstIndex(of: prism), voice < judgement.hues.count,
+                  index + 1 < judgement.hues[voice].count else { continue }
+            text += ", voice \(voiceName(voice)) to " + judgement.hues[voice][index + 1].name
+        }
+        return text
+    }
+
+    /// The hue clause of ring `ring` (R03-G03-07): ", hues a (glyph), b (glyph), c (glyph)", the hues arriving at the
+    /// junction in voice order A, B, C in `judgement`; "" for an index outside the level.
+    ///
+    /// Range: any index. Cost: O(1). Deterministic.
+    static func hueClause(ring: Int, level: PrismSymphonyLevel, judgement: PrismJudgement) -> String {
+        guard ring >= 0, ring < level.junctions.count else { return "" }
+        var parts: [String] = []
+        for (voice, k) in level.junctions[ring].at.enumerated() {
+            guard voice < judgement.hues.count, k >= 0, k < judgement.hues[voice].count else { return "" }
+            let hue: HueStep = judgement.hues[voice][k]
+            parts.append("\(hue.rawValue) (\(hue.glyph.text))")
+        }
+        return ", hues " + parts.joined(separator: ", ")
+    }
+
+    /// The spoken voice name of voice index `voice`: "A", "B", "C" (any other index: its number + 1). Cost: O(1).
+    static func voiceName(_ voice: Int) -> String {
+        switch voice {
+        case 0: "A"
+        case 1: "B"
+        case 2: "C"
+        default: "\(voice + 1)"
+        }
     }
 
     /// "+k" or "−k" (U+2212). Cost: O(1).

@@ -1583,7 +1583,8 @@ import PrismSymphonyCore
             let judged: PrismJudgement = PrismSymphonyField.judge(level, rig.play.state.settings)
             for ring in 0..<level.junctions.count {
                 let word: String = judged.junctionRoots[ring].isEmpty ? "silent" : "sounding"
-                #expect(end[ring] == word, "\(id) ring \(ring): value \(end[ring]) follows the judgement")
+                let expected: String = word + Self.ringHues(level, ring: ring, judged)
+                #expect(end[ring] == expected, "\(id) ring \(ring): value \(end[ring]) follows the judgement")
                 if start[ring] != end[ring] { changedRings += 1 }
             }
         }
@@ -1965,6 +1966,7 @@ import PrismSymphonyCore
             let rig: Rig = try Rig(level: try Self.entry(id).level)
             let level: Level = rig.level
             let settings: PrismSettings = rig.play.state.settings
+            let judged: PrismJudgement = PrismSymphonyField.judge(level, settings)
             let controls: [ObjectControl] = PrismSymphonyInputMap.controls(level: level, state: rig.play.state,
                                                                            pending: nil)
             #expect(controls.count == level.prisms.count + level.junctions.count, "\(id): one per prism and ring")
@@ -1976,23 +1978,23 @@ import PrismSymphonyCore
                 #expect(control.id == prism, "\(id) prism \(prism): id")
                 if allowed.count >= 2 {
                     #expect(control.label == "Prism \(prism + 1)", "\(id): \(control.label)")
-                    #expect(control.value == "transfer +\(allowed[index]), place \(index + 1) of \(allowed.count)",
-                            "\(id): \(control.value)")
+                    #expect(control.value == "transfer +\(allowed[index]), place \(index + 1) of \(allowed.count)"
+                            + Self.prismHues(level, prism: prism, judged), "\(id): \(control.value)")
                     #expect(control.kind == .adjustable && control.actions == Self.commonActions, "\(id): kind")
                 } else {
                     #expect(control.label == "Prism \(prism + 1), fixed", "\(id): \(control.label)")
-                    #expect(control.value == "transfer +\(allowed[0])", "\(id): \(control.value)")
+                    #expect(control.value == "transfer +\(allowed[0])" + Self.prismHues(level, prism: prism, judged),
+                            "\(id): \(control.value)")
                     #expect(control.kind == .staticElement && control.actions.isEmpty,
                             "\(id): a fixed prism is static")
                 }
             }
-            let judged: PrismJudgement = PrismSymphonyField.judge(level, settings)
             for ring in 0..<level.junctions.count {
                 let control: ObjectControl = controls[level.prisms.count + ring]
                 #expect(control.id == 100 + ring, "\(id) ring \(ring): id")
                 #expect(control.label == "Ring \(ring + 1), " + Self.chord(level, ring: ring), "\(control.label)")
-                #expect(control.value == (judged.junctionRoots[ring].isEmpty ? "silent" : "sounding"),
-                        "\(id) ring \(ring): \(control.value) equals the judgement")
+                #expect(control.value == (judged.junctionRoots[ring].isEmpty ? "silent" : "sounding")
+                        + Self.ringHues(level, ring: ring, judged), "\(id) ring \(ring): \(control.value)")
                 #expect(control.kind == .staticElement && control.actions.isEmpty, "\(id): a ring is static")
             }
             // A pending count reads in the prism's value (U+2212 for minus) and in every ring's value.
@@ -2005,18 +2007,45 @@ import PrismSymphonyCore
                                                                            pending: pending)
                 let sign: String = steps > 0 ? "+\(steps)" : "\u{2212}\(-steps)"
                 let index: Int = settings.indices[prism]
-                let value: String = "transfer +\(allowed[index]), place \(index + 1) of \(allowed.count), pending "
-                    + sign + ", transfer +\(allowed[preview.indices[prism]])"
+                let value: String = "transfer +\(allowed[index]), place \(index + 1) of \(allowed.count)"
+                    + Self.prismHues(level, prism: prism, judged) + ", pending " + sign + ", transfer +\(allowed[preview.indices[prism]])"
                 #expect(list[prism].value == value, "\(id): \(list[prism].value)")
                 let previewJudged: PrismJudgement = PrismSymphonyField.judge(level, preview)
                 for ring in 0..<level.junctions.count {
                     let now: String = judged.junctionRoots[ring].isEmpty ? "silent" : "sounding"
                     let then: String = previewJudged.junctionRoots[ring].isEmpty ? "silent" : "sounding"
-                    #expect(list[level.prisms.count + ring].value == now + ", at pending setting " + then,
+                    #expect(list[level.prisms.count + ring].value
+                            == now + Self.ringHues(level, ring: ring, judged) + ", at pending setting " + then,
                             "\(id) ring \(ring): \(list[level.prisms.count + ring].value)")
                 }
             }
         }
+    }
+
+    /// The expected hue clause of a prism value (R03-G03-07 T-R03G0307-017, clarification 4): ", voice X to hue h
+    /// (glyph)" per voice through the prism, in voice order, the hue after it.
+    static func prismHues(_ level: Level, prism: Int, _ judged: PrismJudgement) -> String {
+        let names: [String] = ["A", "B", "C"]
+        var text: String = ""
+        for voice in 0..<level.voices.count {
+            let path: [Int] = level.voices[voice].path
+            for position in 0..<path.count where path[position] == prism {
+                let hue: HueStep = judged.hues[voice][position + 1]
+                text += ", voice " + names[voice] + " to hue \(hue.rawValue) (" + hue.glyph.text + ")"
+            }
+        }
+        return text
+    }
+
+    /// The expected hue clause of a ring value (R03-G03-07): ", hues a (glyph), b (glyph), c (glyph)" in voice order.
+    static func ringHues(_ level: Level, ring: Int, _ judged: PrismJudgement) -> String {
+        var parts: [String] = []
+        let at: [Int] = level.junctions[ring].at
+        for voice in 0..<at.count {
+            let hue: HueStep = judged.hues[voice][at[voice]]
+            parts.append("\(hue.rawValue) (" + hue.glyph.text + ")")
+        }
+        return ", hues " + parts.joined(separator: ", ")
     }
 
     // MARK: T-R03G0306-017 — clear answers to impossible moves (US5)

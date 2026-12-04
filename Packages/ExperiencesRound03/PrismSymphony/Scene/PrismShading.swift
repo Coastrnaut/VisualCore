@@ -22,6 +22,11 @@
 // h · chord to a sounded ring and h · unsoundedGrey to an unsounded ring before its cap, and raises those caps from
 // `PrismLook.partLuminanceCap` (0.25) to `PrismLook.highlightLuminanceCap` (0.40) while h > 0; voices and links take
 // no highlight, and h = 0 gives bit-equal output.
+// R03-G03-07 (T-R03G0307-016; FR-R03G0307-008; research D5): the hue clue darkens the linear colour by
+// 1 − `PrismClueSet.darkening` · coverage before the fit and encode; coverage is `HueGlyphClue.coverage` of the voice's
+// carried step (uvx · 12) at the world point, or the fixed-root ring's crosshatched root clue (`SurfaceClue`), cell
+// `PrismClueSet.cell`, antialias `PrismClueSet.antialias`; prisms and links carry none. Coverage 0 (clues off) gives
+// bit-equal output.
 // Nothing here allocates on the heap or reads time, randomness or global state.
 import Foundation
 import VisualCoreParameters
@@ -71,6 +76,45 @@ public enum PrismShading {
                                            uvx: uvx, x: x, beat: beat, sounded: sounded, chord: chord,
                                            highlight: highlight)
         return LitShading.encode(fitted(c))
+    }
+
+    /// The clue overload of ``shade(_:role:normal:toViewer:look:uvx:x:beat:sounded:chord:highlight:)``: the linear
+    /// colour times 1 − `PrismClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite counts as 0), then
+    /// fitted and encoded. Coverage 0 gives output bit-equal to the plain overload.
+    ///
+    /// Range: as the plain overload. Cost: O(1) plus the plain shading. Deterministic.
+    public static func shade(_ partClass: PrismPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                             toViewer: SIMD3<Double>, look: PrismLook, uvx: Double = 0, x: Double = 0, beat: Int = 0,
+                             sounded: Bool = false,
+                             chord: SIMD3<Double> = PrismLook.unsoundedGrey,
+                             highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
+                                           uvx: uvx, x: x, beat: beat, sounded: sounded, chord: chord,
+                                           highlight: highlight)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        let factor: Double = 1 - PrismClueSet.darkening * coverage
+        return LitShading.encode(fitted(c * factor))
+    }
+
+    /// The hue-clue coverage 0 … 1 of a part class at world point `position` with normal `normal` (see the file
+    /// header): a voice's clue from its carried step `uvx` · 12, a ring's root clue `ringClue` (nil: none); prisms
+    /// and links 0.
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(_ partClass: PrismPartClass, position: SIMD3<Double>, normal: SIMD3<Double>,
+                                    uvx: Double = 0, ringClue: HueGlyphClue? = nil) -> Double {
+        switch partClass {
+        case .voice:
+            return HueGlyphClue.coverage(position: position, normal: normal, cell: PrismClueSet.cell,
+                                         wheelStep: uvx * 12, antialias: PrismClueSet.antialias)
+        case .ring:
+            guard let ringClue else { return 0 }
+            return SurfaceClue.coverage(position: position, normal: normal, cell: PrismClueSet.cell,
+                                        shape: ringClue.shape, pattern: ringClue.pattern,
+                                        antialias: PrismClueSet.antialias)
+        default:
+            return 0
+        }
     }
 
     /// `c` with negative channels raised to 0 and, when a channel exceeds 1, moved towards its own grey Y (Rec. 709

@@ -72,7 +72,7 @@ public enum PrismHint: Sendable, Equatable {
     case ready, notEnoughMoves, noAnswer, notFound, solvedAlready, failed(PrismFailure), none
     public var text: String
 }
-public enum PrismFeedback {
+public enum PrismGuideFeedback {
     public static let outOfMovesSentence: String           // SceneAnnouncements.outOfMoves
     public static let nothingToAcknowledge: String         // "Nothing to acknowledge."
     public static func sentence(for status: PrismStatus, level: PrismSymphonyLevel,

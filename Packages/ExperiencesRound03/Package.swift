@@ -44,7 +44,9 @@ let package = Package(
                     dependencies: ["PrismSymphonyCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PrismSymphony/CoreTests"),
+                    path: "PrismSymphony/CoreTests",
+                    // R03-G03-07: the progress fixtures.
+                    resources: [.copy("Fixtures")]),
         // R03-G03-04: world-space meshes of a level at a prism setting and tier (pure, host-testable).
         .target(name: "PrismSymphonyScene",
                 dependencies: ["PrismSymphonyCore",
@@ -54,7 +56,9 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G03-07: the shell's accessibility choice and the guide comfort.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "PrismSymphony/Scene"),
         .testTarget(name: "PrismSymphonySceneTests",
                     dependencies: ["PrismSymphonyScene", "PrismSymphonyCore",
@@ -63,7 +67,8 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "PrismSymphony/SceneTests",
                     // R03-G03-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
@@ -82,7 +87,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
-                               .product(name: "VisualCoreParameters", package: visualCore)],
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               // R03-G03-07: the guide comfort and the shared progression.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "PrismSymphony/Experience"),
         .testTarget(name: "PrismSymphonyExperienceTests",
                     dependencies: ["PrismSymphonyExperience", "PrismSymphonyScene", "PrismSymphonyCore",
@@ -97,7 +105,9 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "PrismSymphony/ExperienceTests"),
         // R03-G02-01: Ripple Clockwork's pure rule kernel (levels, clock field, play, puzzle contract).
         .target(name: "RippleClockworkCore",

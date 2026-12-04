@@ -538,7 +538,9 @@ import VisualCoreUI
             if want.id >= Self.ringBase {
                 let ring: Int = want.id - Self.ringBase
                 #expect(label == PrismSymphonyInputMap.ringLabel(ring, level: level), "ring \(ring): label \(label)")
-                #expect(value == "sounding" || value == "silent", "ring \(ring): value \(value)")
+                // R03-G03-07 T-R03G0307-017: the sound word, then the three arriving hues.
+                #expect(value.hasPrefix("sounding, hues ") || value.hasPrefix("silent, hues "),
+                        "ring \(ring): value \(value)")
                 #expect(traits.contains(.staticText) && !traits.contains(.button),
                         "ring \(ring): a static element, not a button")
             } else {
