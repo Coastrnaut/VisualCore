@@ -165,14 +165,14 @@
   applied action lists feed the R03-G03-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
   fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
-- [ ] T-R03G0306-020 [P] [US4] (agent E) `Experience/PrismSymphonyInputView.swift` over the shared bridge:
+- [X] T-R03G0306-020 [P] [US4] (agent E) `Experience/PrismSymphonyInputView.swift` over the shared bridge:
   `ScenePointerIDs`, `SceneKeyCommands` from the `PrismKeyCommand` table, accessibility elements with
   `SceneElement.grown(minimum: 44, …)`, reset view while the orbit has moved; internal test entry points `send(_:)`,
-  `perform(_:)`, `performAccessibility(id:action:)`.
-- [ ] T-R03G0306-021 [P] [US1] (agent E) Highlight: `uniform float u_highlight` in `PrismSymphonyShaders` (prism and
+  `perform(_:)`, `performAccessibility(id:action:)`. — Verified 2026-12-04: input-27b and input-26 exit 0 (PROBE input-view keys=22 elements=7 prisms=5 rings=2; parity through send/perform/performAccessibility)
+- [X] T-R03G0306-021 [P] [US1] (agent E) Highlight: `uniform float u_highlight` in `PrismSymphonyShaders` (prism and
   ring classes add `u_highlight * role`, cap 0.40 when > 0; default 0.0) and
-  `PrismSymphonyLitDrawing.setHighlight(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback.
-- [ ] T-R03G0306-022 [US4] (agent F) `ExperienceTests/PrismSymphonyInputTests.swift` and the parity cases:
+  `PrismSymphonyLitDrawing.setHighlight(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback. — Verified 2026-12-04: input-27b and input-26 exit 0 (four highlight parity cases within 2/255 of PrismShading; fallback unchanged)
+- [X] T-R03G0306-022 [US4] (agent F) `ExperienceTests/PrismSymphonyInputTests.swift` and the parity cases:
   - input view: the key commands with the table's inputs and modifiers; one element per prism and ring plus reset
     view after a camera drag; synthetic pointer events and element activation give the pure controller's outputs;
     print `PROBE input-view`;
@@ -183,7 +183,7 @@
     first adjustable prism at pending +2), each printed `PROBE input-still <id>-<kind> sha256=<hex>`, written under
     `VC_WRITE_STILLS`.
 
-  Expected: `--name interaction-27` and `--name interaction-26` exit 0.
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-04: input-27b and input-26 exit 0 (stills ps-001/041/081: prism rise >= 0.05, lift hue 4.2-7.9 deg, ring hue 3-4 deg)
 
 ## Phase 9: Polish and evidence
 
