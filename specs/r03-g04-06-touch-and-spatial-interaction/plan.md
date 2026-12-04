@@ -38,8 +38,9 @@ The feature has three parts and adds no target.
   `HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests`,
   `HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLookParityTests`,
   `PrismSymphonySceneTests/PrismSymphonyInteractionTests` and `PrismSymphonyExperienceTests/PrismSymphonyInputTests`.
-  This gate's interface evidence is one pass on sim-27.2 plus the stills on both runtimes (FR-R03G0406-012); the
-  seven-step reference regression runs in two chunks because a shared VisualCore file changes (rule 13).
+  The interaction and input classes run on both runtimes because SC-R03G0406-001, 006 and 008 name them (the
+  stills need the iOS 26 pass anyway; checklist CHK017); the seven-step reference regression runs in two chunks
+  because a shared VisualCore file changes (rule 13).
 - **Target platforms:** iOS 26+; macOS host for the pure layers (the iOS view compiles to nothing there).
 - **Performance goals:** one pick per touch-down over ≤ 25 pickables (clarification 6); O(1) per moved event; a
   pending change hands the pending settings to the drawing's `update(settings:)`, which rebuilds at most the touched

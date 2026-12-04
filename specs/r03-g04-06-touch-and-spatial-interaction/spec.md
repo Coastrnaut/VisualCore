@@ -438,7 +438,7 @@ map's π/600 rad per point), the pending clamps ±(S − 1) and ±(n − 1), the
 
 - An action sent while no island is selected; an action naming a fixed control from a gesture.
 - Two actions from one gesture or one key press.
-- A bridge reading that sends an action or disagrees with the judgement.
+- A bridge reading that sends an action or disagrees with the drawn membrane state or the judgement.
 - A camera change that alters the fingerprint.
 - A pending count outside its clamp, or pending counts on two controls at once.
 - An accessibility element for a part the level does not have.

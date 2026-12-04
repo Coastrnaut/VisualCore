@@ -20,7 +20,7 @@
    Expected: touch, keyboard and accessibility transcripts with equal action lists and fingerprints; the pick points
    of SC-R03G0406-002 at 100 %; camera limits held; refusals keep the fingerprint; `PROBE interaction-digest <hex>`
    pinned; the Archipelago look digest unchanged at select 0; the Prism interaction digest unchanged.
-3. **Simulator** (`sim-27.2` as `--name interaction-27`):
+3. **Simulators** (`sim-27.2` as `--name interaction-27`, then `sim-26.5` as `--name interaction-26`):
 
    ```bash
    python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 \
@@ -38,4 +38,4 @@
    with `scripts/compare_stills.py`.
 5. **Closing checks.** ci-local on the touched packages, the reference regression in two chunks (a shared
    VisualCore file changes, rule 13), docs, API baseline, Prism's package manifest and script tests (run alone).
-   iOS 26 app runs come at X-R03-G04.
+   The app-level iOS 26 runs come at X-R03-G04.
