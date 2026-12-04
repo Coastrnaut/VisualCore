@@ -1,0 +1,133 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "R03-G03-01",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:07:59+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.api.log",
+      "log_sha256": "b61f857adde5deaaa68a82cdee0a5795c83fc19d12387dc05909e89fdef924ed",
+      "name": "api"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:32:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.baseline-host.log",
+      "log_sha256": "9ddbc61708e4b106162b660304b2783c51404be3254160f87dfb218663e7f3f7",
+      "name": "baseline-host"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:31:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.ci-local.log",
+      "log_sha256": "659da210fdbcaebd0180ea43d1dafbeaf588016e462cec470ae774195de2f51a",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:24:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.core-26.log",
+      "log_sha256": "c71555d2c3d921b29ee614640842bd7c5822235ec707cf24f29690d24904a442",
+      "name": "core-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:24:42+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.core-27.log",
+      "log_sha256": "7ddf66e0771351a889af2aabc065efec2d56e2ae4397ef1e984a57e4ea325f75",
+      "name": "core-27"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:33:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.docs.log",
+      "log_sha256": "dd49027111015528114616d195d33ff06d62b8dec09355aebe684d7e4ebcfe00",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:24:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.documented-api.log",
+      "log_sha256": "fc6a9e8cad9520989e88d996158fa55cb1f6668480532e65cc28e27871831479",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:24:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.host-core-r2.log",
+      "log_sha256": "d3faa8109eb22b88c0ca2a7a8cef67e396c9f37bf1f06bd612afca0950c7a143",
+      "name": "host-core-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyCoreTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:23:46+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.host-core.log",
+      "log_sha256": "44493014a0748dd2905cdec9ceb41034579ac76e6a3848010faee147c981fc91",
+      "name": "host-core"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:07:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.host-math.log",
+      "log_sha256": "1b8f539412ae05e88c8d19336239d725cf0f0d798191cf15a043e68e96b53aa8",
+      "name": "host-math"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:25:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.math-26.log",
+      "log_sha256": "90084081cd0367f6a6e66a42d187d89bb6fb91b94fb57ad0aa4aed394ab4d58f",
+      "name": "math-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreMathTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:25:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.math-27.log",
+      "log_sha256": "b8df806d83e8c51e9966176eb7011fe96bba541f2a3b0feac6bd8441c07addcb",
+      "name": "math-27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:33:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.reference-1.log",
+      "log_sha256": "80f408a175c6409fe9cd0c33c9c261b8b8e9902e9d0b2b6e8b9d08ca674ac5a4",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:33:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.reference-2.log",
+      "log_sha256": "2ca2d16a299bb472d4e425a52ddfa53db2017d9bda29adaaa1811dcc22d0bddb",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T02:39:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-01.script-tests.log",
+      "log_sha256": "71647ec37fad0feb6110e4c42e992fe91d5b0952b34e537ea31958c7ef3e03b0",
+      "name": "script-tests"
+    }
+  ],
+  "revision": "16a83528dc187875e7905b71764561482766eaeb",
+  "revision_number": 1,
+  "sealed": "2026-12-04T02:39:43+00:00"
+}
