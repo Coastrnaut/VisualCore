@@ -1,6 +1,7 @@
 # Quickstart: validating R03-G04-10
 
-1. Shared host: `swift test --package-path Packages/VisualCore --filter "<lift suites of plan.md>"` and the
+1. Shared host: `swift test --package-path Packages/VisualCore --filter
+   "SchemaOneExample|BackdropFrameProbes|ArchivedScenarioBuilder|TierSnapshotCache|PuzzleCoreParts|PuzzleSummaryText"` and the
    VisualCoreRendering / VisualCoreUI host or simulator runs of the lifted presenter pieces → pass.
 2. Earlier games unchanged: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03
    --filter "HarmonicHelixScenario|RippleClockworkScenario|PrismSymphonyScenario"`, then `git diff --exit-code` on

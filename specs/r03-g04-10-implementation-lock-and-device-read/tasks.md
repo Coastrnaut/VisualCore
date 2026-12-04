@@ -129,7 +129,8 @@ rendered first frame and solves ha-001; without the entitlement it is refused; w
   solved text, attach a screenshot) (FR-R03G0410-011).
 - [ ] T-R03G0410-017 [US1] Lead installs T-016, adds the UI chunk `"n4": ["HarmonicArchipelagoUITests"]` (key checked
   unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
-  `HarmonicArchipelagoCandidateTests`, the three earlier `*CandidateTests` or integration tests, `AppModelTests`,
+  `HarmonicArchipelagoCandidateTests`, `HarmonicHelixCandidateTests`, `RippleClockworkCandidateTests`,
+  `PrismSymphonyCandidateTests`, `AppModelTests`,
   `CatalogSearchTests`, `HarmonicArchipelagoUITests`, `PrismSymphonyUITests`; run-checks `app-unit`, `app-ui`
   (SC-R03G0410-001).
 
@@ -220,3 +221,26 @@ The shared pieces and the three earlier games' unchanged output come first, so A
 code. MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the
 packaging; US5 and polish seal the gate. The package manifests are written last, after every source of the gate is
 final.
+
+## Analysis amendment log (2026-12-04)
+
+- A1 (medium, ambiguity): quickstart step 1 named "<lift suites of plan.md>"; it now lists the suites' filter
+  (`SchemaOneExample|BackdropFrameProbes|ArchivedScenarioBuilder|TierSnapshotCache|PuzzleCoreParts|PuzzleSummaryText`).
+- A2 (low, underspecified): T-017's "the three earlier `*CandidateTests` or integration tests" now names the three
+  files that exist (`HarmonicHelixCandidateTests`, `RippleClockworkCandidateTests`, `PrismSymphonyCandidateTests`).
+- A3 (low, code check): `GuideComfort` already has `init(settings:shellReduceFlashing:shellReduceMotion:system:)`;
+  each presenter maps its Bool flags to `.on`/`.off` before calling it. L5's
+  `init(settings:reduceMotion:reduceFlashing:system:)` is a forwarding convenience over that initializer, not a second
+  resolution path; its test asserts both give equal values.
+- A4 (checked, no change): every name the tasks use exists: `HarmonicArchipelagoExperienceCore.solvedCode`,
+  `failedCode`, `prepare(seed:)`, `migrations` with `HarmonicArchipelagoSave.migrateOneToTwo`,
+  `HarmonicArchipelagoReplay.tuneActions(for:)` and `setActions`, `HarmonicArchipelagoGuideView` (`GuidePanelView`) and
+  `HarmonicArchipelagoLevelListView` (`LevelListView<ArchipelagoLevelRules>`), `MigrationExample(version:snapshot:
+  expectedDigest:)`, `ArchivedScenarioGame`'s `open`/`reach`/`watch` requirements (L2 turns them into defaults), the
+  catalog id `r03-g05.color-alchemy-spires` for the synthetic candidate, the UI chunk key `n4` unused.
+- A5 (low, ordering): T-018 (US2) uses T-009's schema example (US1) and agent H drafts T-019 against L2's defaults
+  before T-006 installs them; both are drafts, installed only after T-006 and T-008 (Dependencies).
+- Coverage: FR-001 T-014; FR-002 T-012; FR-003 T-009, T-014; FR-004 T-010, T-012; FR-005 T-011, T-018, T-019;
+  FR-006 T-015; FR-007, 008 T-021, T-022; FR-009, 010 T-023, T-024; FR-011 T-016, T-017; FR-012 T-002 … T-008,
+  T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; no
+  constitution conflict; no critical finding.
