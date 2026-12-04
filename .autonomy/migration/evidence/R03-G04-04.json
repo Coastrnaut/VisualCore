@@ -1,0 +1,182 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G04-04.host-scene.log",
+      "log_sha256": "d97379db269cb809dbebd0cbcc85e15fcddd20de8d371eedd9ca10d174ff7704",
+      "name": "host-scene",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G04-04",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:20:47+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.baseline-host.log",
+      "log_sha256": "e6b2064fb1c8cacdfae39c5c8be16511de23f14a40ac9986e79d371b9baba8d3",
+      "name": "baseline-host"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:18:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.ci-local.log",
+      "log_sha256": "43dc3ed109568fb86419bfbd83ecf6f8f33274697f78b390e7de0f36ea8ed26f",
+      "name": "ci-local"
+    },
+    {
+      "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests.probeCompileTimeOfTheLargestLevel",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:19:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.compile-time.log",
+      "log_sha256": "17e48819cfefbe3f78cf7635e5a05a1cc4bf3fe18ab25f4b9e3a1e649fc455e8",
+      "name": "compile-time"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:20:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.docs.log",
+      "log_sha256": "419bd3c10a76a084781de8843bef8b8c1d102a61ff459fa5baebe9c23e4285fe",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources/VisualCoreScenes",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:10:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.documented-api-scenes.log",
+      "log_sha256": "850f8f5e506eee3c06d31e5569c03efbaa255536071b68f1b9b941293219cf86",
+      "name": "documented-api-scenes"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:10:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.documented-api.log",
+      "log_sha256": "90714bb0e839a906f3415492d895f205838028c155bb382094b917049db890cd",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:07:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.host-scene-2.log",
+      "log_sha256": "1659471e4e1418172a542e6da3026714c62e14a88de16038cf6501784eb10a96",
+      "name": "host-scene-2"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:07:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.host-scene-r3.log",
+      "log_sha256": "a5f044ccc20616e1633b5dd0ba51efa0d019e81b36ef0a0a27a04a6ca496ed78",
+      "name": "host-scene-r3"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter MeshShapesStripTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:01:09+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.host-strip.log",
+      "log_sha256": "12f7a81ac0748778076bd4d4bf0baeff3a47260e5b5257bc2cd073de66e1b375",
+      "name": "host-strip"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:10:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.public-api.log",
+      "log_sha256": "1c854cd9233dc935d6294159a35f528358fbbb6cc5213aaa5981453ecf1a5c10",
+      "name": "public-api"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:19:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.reference-1.log",
+      "log_sha256": "08a69a4674db078dd53818444256168dd8bebdbb7fafe17c7119ec01ff012162",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:20:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.reference-2.log",
+      "log_sha256": "4e3cb4d185e767d97d3a250e49505d22c95bf7ee4efa2cb2025c387c23f93db2",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-26.5 --action test --only-testing VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:09:30+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.scenes-26.log",
+      "log_sha256": "4c5a43b3e92f9b50fa96193075da06302409f54b6e8843c84147378931581160",
+      "name": "scenes-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCore --scheme VisualCore-Package --destination sim-27.2 --action test --only-testing VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:09:07+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.scenes-27.log",
+      "log_sha256": "8fc071e70b3885078c7b6dad7f991e448c0e691034ad0537b6f45fbf1339c4af",
+      "name": "scenes-27"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:26:49+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.script-tests.log",
+      "log_sha256": "180bf5085acc1218f6344f8c430859eff9ca682c9209efc0588c0a262ea36c73",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicArchipelagoSceneTests HarmonicArchipelagoExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:09:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.sim-26.log",
+      "log_sha256": "938d559957802ea506a396e042c3b34b8af334b55a70254ffa18dcc7a4b28364",
+      "name": "sim-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicArchipelagoSceneTests HarmonicArchipelagoExperienceTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:08:36+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.sim-27.log",
+      "log_sha256": "9034a02b2942de931eda5baf900c84148b223a1ffa2de61aa6653609cc62136c",
+      "name": "sim-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:09:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.stills-26.log",
+      "log_sha256": "2a2ab5f999aba97f132e88f57e5e7d9978dc0c62d03e3f6ccb0538b9618e5904",
+      "name": "stills-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:09:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.stills-27.log",
+      "log_sha256": "7a406a27093f11f60dce1f66e72a847228652da0412c768b7c9603eb828b18de",
+      "name": "stills-27"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter VisualCoreScenesTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T16:20:04+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-04.visualcore-tests.log",
+      "log_sha256": "a9ae9c7914652e2aa419774f72fc42d381e4b4b3c0068bcdd90c4d25a4490ed6",
+      "name": "visualcore-tests"
+    }
+  ],
+  "revision": "f02d13cc6ab8dec57266fc3efe57254df359f8ad",
+  "revision_number": 1,
+  "sealed": "2026-12-04T16:27:30+00:00"
+}
