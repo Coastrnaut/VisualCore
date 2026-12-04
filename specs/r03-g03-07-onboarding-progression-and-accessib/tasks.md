@@ -224,7 +224,7 @@ greyscale stills.
   - `docs/automatedtesting.md`;
   - the Prism package manifest with `scripts/check_package_manifest.py --experience R03-G03 --write`;
   - then run `--name docs` (`validate_docs.py`, `validate_autocreator.py`). — Verified 2026-12-04: checks/R03-G03-07.docs.json, docs-steering.json (exit 0): README R03-G03 row, VisualCore and VisualCoreRendering READMEs, automatedtesting.md; no package manifest yet (check_package_manifest knows only the packaged Helix and Ripple; Prism is packaged at its X gate)
-- [ ] T-R03G0307-028 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0307-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: checks/R03-G03-07.script-tests.json (exit 0), run alone; ledger tree unchanged
 - [ ] T-R03G0307-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `build_catalog.py --check` as the last step (`--name catalog`), and record.
 
