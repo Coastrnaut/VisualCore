@@ -80,17 +80,17 @@
   D5). `SceneTests/PrismSymphonyLookTests.swift`: the look digest `68acff7e…4da5` unchanged; a new test asserts the
   prism and ring classes at highlight 0.5 are brighter, hue within 15° of the role, luminance ≤ 0.40
   (`--name host-look`). — Verified 2026-12-04: host-look exit 0 (25 tests; PROBE look-digest 68acff7e… unchanged; highlight 0.5 lifts glass 0.30 and sounded ring 0.20 linear luminance, mean hue gap 6.9° and 0.5°, caps 0.40; voices and links untouched)
-- [ ] T-R03G0306-007 [P] (agent C) `Scene/PrismSymphonyPicking.swift` per research D2 and D3: pickables
+- [X] T-R03G0306-007 [P] (agent C) `Scene/PrismSymphonyPicking.swift` per research D2 and D3: pickables
   `.mesh(part.mesh)` with ids prism p → p, ring j → 100 + j, voice v → 200 + v, links → 300; `target(at:…)` through
   `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(prism:near:…)` builds `RingTwist` about (1, 0, 0) at
   the nearest occurrence centre of `PrismSceneLayout.centres`, radius the prism's circumradius, `minimumExtent` the
-  touch radius.
+  touch radius. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); picking through ScenePicker and the shared nearestProjectedMesh fallback (PROBE picking-fallback ps-001 prism(0))
 
 ## Phase 3: US1 — Twist a prism to change its transfer (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0306-008 [P] [US1] (agent D) `SceneTests/PrismSymphonyInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0306-008 [P] [US1] (agent D) `SceneTests/PrismSymphonyInteractionTests.swift` and the fixtures: for
   ps-001, ps-021, ps-041 and ps-081, twist forward one place, twist back two or more places and cancelled-twist
   transcripts (12). The harness applies each action to `PrismSymphonyPlay` and reports refusals back.
   - Assert: `.turn(prism:by: ±1)` for one place, `.set(prism:index: (i + k) mod n)` for more, one per gesture; no
@@ -100,71 +100,71 @@
     with the finger; a shared prism twisted at its second occurrence twists the same prism; a viewport change
     mid-twist loses or doubles nothing; a snapshot of another level clears the selection and pending count;
     `previewSettings` gives the pending index for the touched prism only.
-  - Print `PROBE interaction-transcript <name> <fingerprint>`.
-- [ ] T-R03G0306-009 [US1] (agent C) `Scene/PrismSymphonyInteraction.swift` per contract and data-model.md over
+  - Print `PROBE interaction-transcript <name> <fingerprint>`. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); touchTranscripts: 23 touch transcripts, fingerprints equal to the fixture
+- [X] T-R03G0306-009 [US1] (agent C) `Scene/PrismSymphonyInteraction.swift` per contract and data-model.md over
   `TwistControlGesture<Int>`: one pick on the first `began`; commit mapping per clarification 1;
   `PrismSymphonyInputSettings` ranges stepTravel 8 … 64, touchRadius 22 … 44, highlightGain 0.0 … 1.0, else
   `.setting(name:value:)` with `r3-g03.input`; `previewSettings(_:)`. Expected: T-008 passes
-  (`--name host-interaction`).
+  (`--name host-interaction`). — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); the controller over TwistControlGesture drives every transcript
 
 ## Phase 4: US2 — Read a chord ring (P1)
 
 **Independent test:** ring taps give the fixed readings and send nothing.
 
-- [ ] T-R03G0306-010 [P] [US2] (agent D) Ring tests on ps-021 and ps-081: a tap on each ring selects it and
+- [X] T-R03G0306-010 [P] [US2] (agent D) Ring tests on ps-021 and ps-081: a tap on each ring selects it and
   announces "Ring j: wants <kind>[ on <HueStep.name>], sounding|silent" equal to `PrismSymphonyField.judge`; no
   action; fingerprint unchanged; a ring tap discards a pending count without a move; after an action that changes a
-  ring's state, its accessibility value follows; a drag from a ring orbits.
-- [ ] T-R03G0306-011 [US2] (agent C) Ring selection and `PrismSymphonyInputMap.ringReading` per clarification 8.
-  Expected: T-010 passes.
+  ring's state, its accessibility value follows; a drag from a ring orbits. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); ringTapsReadTheJudgement on ps-021 and ps-081 (ps-081 ring 3 after a pinch out)
+- [X] T-R03G0306-011 [US2] (agent C) Ring selection and `PrismSymphonyInputMap.ringReading` per clarification 8.
+  Expected: T-010 passes. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); ringReading equals the spoken ring text (PROBE ring-reading, 7 rings)
 
 ## Phase 5: US3 — Pick in depth and look around (P1)
 
 **Independent test:** picking fixtures name the part the CPU ray test names; camera transcripts stay in limits.
 
-- [ ] T-R03G0306-012 [P] [US3] (agent D) Picking tests for ps-021, ps-041 and ps-081 at the authored camera: 64 screen
+- [X] T-R03G0306-012 [P] [US3] (agent D) Picking tests for ps-021, ps-041 and ps-081 at the authored camera: 64 screen
   points each on a fixed 8 × 8 lattice over the projected bounds; expected target from an independent brute force
   (ray against every part's triangles, nearest in depth); assert 100 % agreement; a drag from a voice, the links, a
   fixed prism or empty space never gives an action; the ring-in-front-of-prism point of ps-041 picks the ring
   (counterexample 1); the 22-pt fallback selects a prism from 15 pt off its silhouette. Print
-  `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0306-013 [P] [US3] (agent D) Camera tests: ±2,000-pt drags and pinches of 0.2 and 5.0 stay within the
+  `PROBE picking <level> <agree>/64`. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); PROBE picking ps-021/041/081 64/64; ring in front of prism and 15-pt fallback found
+- [X] T-R03G0306-013 [P] [US3] (agent D) Camera tests: ±2,000-pt drags and pinches of 0.2 and 5.0 stay within the
   orbit limits at every event; a double tap on empty space resets exactly to `PrismSymphonySceneCompiler.camera(_:)`;
-  the fingerprint is unchanged.
-- [ ] T-R03G0306-014 [US3] (agent C) Picking edge cases and camera paths; a throwing pick gives `.empty` and no
-  action. Expected: T-012 and T-013 pass.
+  the fingerprint is unchanged. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); cameraTranscripts: +-2000-pt drags and pinches 0.2/5.0 within limits, double tap resets to the authored camera
+- [X] T-R03G0306-014 [US3] (agent C) Picking edge cases and camera paths; a throwing pick gives `.empty` and no
+  action. Expected: T-012 and T-013 pass. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); edge cases (behind, end-on, second finger, viewport change, other level) in touchTranscripts
 
 ## Phase 6: US4 — Play without touch (P1)
 
 **Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
 
-- [ ] T-R03G0306-015 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-008, keyboard transcripts (Tab to
+- [X] T-R03G0306-015 [P] [US4] (agent D) Parity tests: for the 12 touch intents of T-008, keyboard transcripts (Tab to
   the prism, →/← k times or digit d, Return) and accessibility transcripts (`select(prism:)`, increment or decrement,
   activate) give identical action lists and move counts (12 of 12 each); R/⇧R cycle the rings; ⌘Z, ⇧⌘Z, ⌘R, Space
   and 0 send undo, redo, restart, commit and reset view; a digit d > n does nothing; `controls(…)` gives one
   adjustable element per adjustable prism ("Prism p", "transfer +δ, place i + 1 of n" plus ", pending ±k, transfer
-  +δ′"), one static per fixed prism ("Prism p, fixed") and per ring, and the actions Undo, Redo, Restart, Check.
-- [ ] T-R03G0306-016 [US4] (agent C) `Scene/PrismSymphonyInputMap.swift`: `PrismKeyCommand` (14 kinds, 22 bindings) with its
+  +δ′"), one static per fixed prism ("Prism p, fixed") and per ring, and the actions Undo, Redo, Restart, Check. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); keyboardAndAccessibilityMatchTouch: the 12 intents by arrows, digits and accessibility
+- [X] T-R03G0306-016 [US4] (agent C) `Scene/PrismSymphonyInputMap.swift`: `PrismKeyCommand` (14 kinds, 22 bindings) with its
   `SceneKeyBinding` table, `controls(level:state:pending:)`, command handling in the controller. Expected: T-015
-  passes.
+  passes. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); keyTableAndCommands: 22 bindings of 14 kinds; accessibilityControls
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
 **Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
 
-- [ ] T-R03G0306-017 [P] [US5] (agent D) Refusal tests, one per `RejectReason` (9): `unknownControl`,
+- [X] T-R03G0306-017 [P] [US5] (agent D) Refusal tests, one per `RejectReason` (9): `unknownControl`,
   `indexOutOfRange` and `invalidAmount` from forged actions; `fixedPrism` (keyboard set on a fixed prism, cue
   `lockPrism`, "Prism p is fixed: transfer +δ"); `budgetExhausted` (`flashBudget`); `levelEnded` (a twist explains
   once, solved or failed text); `staleTick` (cue `none`, no text); `nothingToUndo`; `nothingToRedo`; each with its
-  cue, its text from research D7, unchanged fingerprint and no retry.
-- [ ] T-R03G0306-018 [US5] (agent C) `rejected(_:action:state:)` and `refusalText`. Expected: T-017 passes.
+  cue, its text from research D7, unchanged fingerprint and no retry. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); refusalsAnnounceAndKeepTheState: 9 reasons, fingerprint unchanged
+- [X] T-R03G0306-018 [US5] (agent C) `rejected(_:action:state:)` and `refusalText`. Expected: T-017 passes. — Verified 2026-12-04: host-interaction-pin exit 0 (PrismSymphonyInteractionTests 15 tests, PrismSymphonySceneTests, Ripple 156 tests); rejected and refusalText give the research D7 texts
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0306-019 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0306-019 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   applied action lists feed the R03-G03-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
-  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`). — Verified 2026-12-04: host-interaction-pin-a and -b agree on 7c52574152606742d43407dddfeeec35140de1860ed71b92c6bafae31eb1344d; pinned; host-interaction-pin exit 0
 - [X] T-R03G0306-020 [P] [US4] (agent E) `Experience/PrismSymphonyInputView.swift` over the shared bridge:
   `ScenePointerIDs`, `SceneKeyCommands` from the `PrismKeyCommand` table, accessibility elements with
   `SceneElement.grown(minimum: 44, …)`, reset view while the orbit has moved; internal test entry points `send(_:)`,
