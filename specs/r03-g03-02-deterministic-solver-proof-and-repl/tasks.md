@@ -106,7 +106,7 @@
 - [X] T-R03G0302-016 Docs: `docs/automatedtesting.md` (the shared search, certificate and chain, their commands) and
   the README rows at record; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: testing doc entry and README R03-G03 row; docs exit 0 (502 dossiers, 0 problems)
 - [X] T-R03G0302-017 Script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (ledger tree unchanged)
-- [ ] T-R03G0302-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record.
+- [X] T-R03G0302-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then seal and record. — Verified 2026-12-03: converge round 1 appended T-019 (done, host-core-r4); round 2 converged with nothing appended; core-27-r2 exit 0 (81 tests)
 
 No `[device]` or `[owner]` task applies: this feature is pure logic.
 
