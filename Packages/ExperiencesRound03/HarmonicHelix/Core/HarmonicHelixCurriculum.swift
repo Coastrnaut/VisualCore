@@ -230,15 +230,7 @@ public struct HelixCurriculumManifest: Sendable, Equatable {
 
     /// Whether `id` is 1 … 64 characters of [a-z0-9-].
     static func isSlug(_ id: String) -> Bool {
-        let scalars: String.UnicodeScalarView = id.unicodeScalars
-        guard scalars.count >= 1, scalars.count <= HarmonicHelixLevel.maxIDLength else { return false }
-        for scalar in scalars {
-            let v: UInt32 = scalar.value
-            let lower: Bool = v >= 0x61 && v <= 0x7A
-            let digit: Bool = v >= 0x30 && v <= 0x39
-            guard lower || digit || v == 0x2D else { return false }
-        }
-        return true
+        CurriculumText.isSlug(id, maxLength: HarmonicHelixLevel.maxIDLength)
     }
 
     /// Whether `range` lies within `bounds`.
@@ -490,16 +482,12 @@ public struct HelixCurriculum: Sendable, Equatable {
     ///
     /// Deterministic on every platform. Cost: O(entries · level size).
     public var digest: String {
-        var text: String = id + "\n"
+        var lines: [String] = []
         for entry in entries {
-            var steps: String = ""
-            for index in 0..<entry.target.count {
-                if index > 0 { steps += "," }
-                steps += String(entry.target[index])
-            }
-            text += entry.level.fingerprint + " " + String(entry.moves) + " " + steps + "\n"
+            lines.append(entry.level.fingerprint + " " + String(entry.moves) + " "
+                + CurriculumText.joined(entry.target))
         }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return CurriculumText.catalogDigest(id: id, lines: lines)
     }
 
     /// The stored form: JSON with sorted keys and no whitespace, then one LF (see the file header).
@@ -534,7 +522,7 @@ public struct HelixCurriculum: Sendable, Equatable {
         guard probe.schema == schema else { throw .schema(probe.schema) }
         let document: StoredCurriculum
         do { document = try JSONDecoder().decode(StoredCurriculum.self, from: data) } catch { throw .resource }
-        guard document.seed.utf8.count == 16, let seed = UInt64(document.seed, radix: 16),
+        guard let seed = CurriculumText.seed(hex: document.seed),
               hex(seed) == document.seed else { throw .resource }
         var entries: [HelixCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
@@ -561,8 +549,7 @@ public struct HelixCurriculum: Sendable, Equatable {
 
     /// `value` as 16 lowercase hex digits.
     static func hex(_ value: UInt64) -> String {
-        let digits: String = String(value, radix: 16)
-        return String(repeating: "0", count: 16 - digits.count) + digits
+        CurriculumText.seedHex(value)
     }
 
     // MARK: Stored form

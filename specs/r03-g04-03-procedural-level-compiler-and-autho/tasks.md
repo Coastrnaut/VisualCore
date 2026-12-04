@@ -54,12 +54,14 @@
 - [X] T-R03G0403-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
   VisualCore README VisualCoreSimulation row and a paragraph on the curriculum text; `check_documented_api.py` on `Sim`. — Verified 2026-12-04: api exit 0: baseline +6 lines, only CurriculumText's declarations; VisualCore README row and
   paragraph; check_documented_api on VisualCoreSimulation PASS
-- [ ] T-R03G0403-006 (lead) [US5] Adoptions: `HarmonicHelixCurriculum`, `RippleClockworkCurriculum` and
+- [X] T-R03G0403-006 (lead) [US5] Adoptions: `HarmonicHelixCurriculum`, `RippleClockworkCurriculum` and
   `PrismSymphonyCurriculum` forward `isSlug`, `hex`, `joined` (where present), seed parsing and the digest text to
   `CurriculumText`; public API, resources and pins unchanged; `check_package_manifest.py --experience <id> --write` for
   r03-g01.harmonic-helix, r03-g02.ripple-clockwork and r03-g03.prism-symphony. Evidence: `--name host-adopt`
   (`--filter "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"`; the per-band byte-equality and
-  pinned digest tests pass unchanged).
+  pinned digest tests pass unchanged). — Verified 2026-12-04: host-adopt exit 0: Helix 122, Prism 171 and Ripple 156 tests pass with their per-band byte
+  equality and pinned digests unchanged after forwarding isSlug, hex, joined, seed parsing and the digest text to
+  CurriculumText; three package manifests rewritten (PASS)
 - [ ] T-R03G0403-007 (lead) `Package.swift`: `HarmonicArchipelagoCore` gains
   `resources: [.copy("Resources/HarmonicArchipelagoCurriculum.json")]`. Until the first compile the file holds `{}` in
   the working tree only; this task is committed and ticked together with T-R03G0403-013, which replaces the file.

@@ -251,15 +251,7 @@ public struct ClockCurriculumManifest: Sendable, Equatable {
 
     /// Whether `id` is 1 … 64 characters of [a-z0-9-].
     static func isSlug(_ id: String) -> Bool {
-        let scalars: String.UnicodeScalarView = id.unicodeScalars
-        guard scalars.count >= 1, scalars.count <= RippleClockworkLevel.maxIDLength else { return false }
-        for scalar in scalars {
-            let v: UInt32 = scalar.value
-            let lower: Bool = v >= 0x61 && v <= 0x7A
-            let digit: Bool = v >= 0x30 && v <= 0x39
-            guard lower || digit || v == 0x2D else { return false }
-        }
-        return true
+        CurriculumText.isSlug(id, maxLength: RippleClockworkLevel.maxIDLength)
     }
 
     /// Whether `range` lies within `bounds`.
@@ -638,13 +630,13 @@ public struct ClockCurriculum: Sendable, Equatable {
     ///
     /// Deterministic on every platform. Cost: O(entries · level size).
     public var digest: String {
-        var text: String = id + "\n"
+        var lines: [String] = []
         for entry in entries {
             let ratios: String = entry.target.ratioIndices.isEmpty ? "-" : Self.joined(entry.target.ratioIndices)
-            text += entry.level.fingerprint + " " + String(entry.moveCount) + " "
-                + Self.joined(entry.target.dialSteps) + " " + ratios + "\n"
+            lines.append(entry.level.fingerprint + " " + String(entry.moveCount) + " "
+                + Self.joined(entry.target.dialSteps) + " " + ratios)
         }
-        return StableHash.sha256Hex(Array(text.utf8))
+        return CurriculumText.catalogDigest(id: id, lines: lines)
     }
 
     /// The stored form: JSON with sorted keys and no whitespace, then one LF (see the file header).
@@ -679,7 +671,7 @@ public struct ClockCurriculum: Sendable, Equatable {
         guard probe.schema == schema else { throw .schema(probe.schema) }
         let document: StoredCurriculum
         do { document = try JSONDecoder().decode(StoredCurriculum.self, from: data) } catch { throw .resource }
-        guard document.seed.utf8.count == 16, let seed = UInt64(document.seed, radix: 16),
+        guard let seed = CurriculumText.seed(hex: document.seed),
               hex(seed) == document.seed else { throw .resource }
         var entries: [ClockCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
@@ -706,18 +698,12 @@ public struct ClockCurriculum: Sendable, Equatable {
 
     /// `value` as 16 lowercase hex digits.
     static func hex(_ value: UInt64) -> String {
-        let digits: String = String(value, radix: 16)
-        return String(repeating: "0", count: 16 - digits.count) + digits
+        CurriculumText.seedHex(value)
     }
 
     /// `values` in decimal joined by ",".
     static func joined(_ values: [Int]) -> String {
-        var text: String = ""
-        for index in 0..<values.count {
-            if index > 0 { text += "," }
-            text += String(values[index])
-        }
-        return text
+        CurriculumText.joined(values)
     }
 
     // MARK: Stored form
