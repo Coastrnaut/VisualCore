@@ -42,14 +42,15 @@
 
 ## Phase 2: Foundational (shared lift and types)
 
-- [ ] T-R03G0404-003 [P] (agent A) `MeshShapes+Strip.swift` per research D8 and the contract: consecutive repeats
+- [X] T-R03G0404-003 [P] (agent A) `MeshShapes+Strip.swift` per research D8 and the contract: consecutive repeats
   dropped; central-difference tangents; side = normalize(T × up), normal = side × T; `sides` clamped to 4 … 256;
   elliptical section of `width` and `thickness`; fans at both ends with `caps`; `.invalidInput` for fewer than 2
   distinct points, a non-finite point, width or thickness ≤ 0, a zero `up` or |T × up| < 1e-9; `.budget` past
   `budget`. Tests in `MeshShapesStripTests.swift`: a 3-point path with caps validates closed; every ring's centroid
   equals its path point within 1e-9; the section's widest axis is perpendicular to `up` and its normal at θ = π ÷ 2
   points along +up for a level path; vertex count (points × sides + caps); each refusal; two builds are equal.
-  `///` on every public declaration.
+  `///` on every public declaration. — Verified 2026-12-04:
+  host-strip exit 0, 9 tests (`Mesh.strip`, implement-log I2–I4); both runtimes in T-016.
 - [ ] T-R03G0404-004 [P] (agent B) `Scene/HarmonicArchipelagoScene.swift`: `ArchipelagoPartKind`,
   `ArchipelagoColorRole`, `ArchipelagoScenePart`, `ArchipelagoSceneDetail` (`table` rows of research D3: tier 0
   (32, 12, 6), tier 1 (24, 10, 5), tier 2 (20, 8, 4), tier 3 (16, 6, 3)), `HarmonicArchipelagoSceneError`
@@ -75,7 +76,7 @@ counts, and membranes pass through every walkway sample.
   validation order tier, tick, settings; islands as the revolution rock merged with the extruded star crown
   (L = mode + 2 lobes, outer 0.42, inner 0.30, key 0.52 when steps > 1, turned 2π · step ÷ steps, extruded 0.08,
   (a, b, c) → (a, c, −b), placed 0.04 above the rock's top so no point is shared); membranes as
-  `MeshShapes.strip(width: 0.30, thickness: 0.05, up: +y, caps: true)` through the M + 1 world samples; stones as
+  `Mesh.strip(width: 0.30, thickness: 0.05, up: +y, caps: true)` through the M + 1 world samples; stones as
   `Mesh.sphere` merged per bridge; volumes as `Mesh.capsule` (a sphere when a = b) merged into one part. Expected:
   T-005 passes.
 
@@ -162,7 +163,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   --filter VisualCoreScenesTests`), `check_public_api.py --update` then a passing `--name public-api`,
   `check_documented_api.py` for the new sources, and the reference regression in two chunks: `--name reference-1`
   and `--name reference-2`.
-- [ ] T-R03G0404-020 Docs: the VisualCore README names `MeshShapes.strip`; the README R03-G04 row and package table;
+- [ ] T-R03G0404-020 Docs: the VisualCore README names `Mesh.strip`; the README R03-G04 row and package table;
   `docs/automatedtesting.md`; then `--name docs`.
 - [ ] T-R03G0404-021 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0404-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then

@@ -33,7 +33,7 @@ Canonical overrides:
   - Earlier: R03-G04-01 `HarmonicArchipelagoLevel` (islands with anchors in grid units, oscillators, bridges of 8, 16
     or 32 segments, stepping stones, storm volumes, clearance, drift) and `HarmonicArchipelagoField` (`samples`,
     `judge`, the 7-tick hold).
-- **Shared features reused (never forked):** R03-F04 geometry in VisualCoreScenes (`MeshShapes.revolution`,
+- **Shared features reused (never forked):** R03-F04 geometry in VisualCoreScenes (`Mesh.revolution`,
   `extrusion`, `tube`, `Mesh.sphere`, `Mesh.capsule`, `Mesh.merged`, `MeshValidation`, `Mesh.digest`,
   `SphereFraming`); R03-F06 `BatchPlanner` and the Round 3 `FamilyBudget` table (family "Wave mathematics", tiers
   0 … 3); the shared `ProjectedCoverage` (VisualCoreScenes) and `PartMeshDrawing` (VisualCoreRendering) lifted by
@@ -48,10 +48,10 @@ Canonical overrides:
 
 These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
 facts were checked read-only:
-- `MeshShapes.revolution(profile:segments:)` turns a (radius, height) profile about +y.
-- `MeshShapes.extrusion(outline:depth:caps:)` extrudes an XY outline along z, with one flat outward normal per side
+- `Mesh.revolution(profile:segments:)` turns a (radius, height) profile about +y.
+- `Mesh.extrusion(outline:depth:caps:)` extrudes an XY outline along z, with one flat outward normal per side
   and ±z caps.
-- `MeshShapes.tube(path:radius:sides:caps:closed:)` has a circular cross-section on rotation-minimizing frames and
+- `Mesh.tube(path:radius:sides:caps:closed:)` has a circular cross-section on rotation-minimizing frames and
   drops repeated points.
 - `CurveMeshes.ribbon` is an open surface.
 - `Mesh.sphere(centre:radius:segments:)` and `Mesh.capsule(from:to:radius:segments:)` are closed and take
@@ -80,7 +80,7 @@ facts were checked read-only:
   Rejected: a regular polygon per mode (counterexample 2); a mode shown by size alone (sizes cannot be read at a
   glance).
 - Q: What is a membrane strip, and is it a new shared piece? → A: a new shared helper in VisualCoreScenes,
-  `MeshShapes.strip(path:width:thickness:up:sides:caps:)`:
+  `Mesh.strip(path:width:thickness:up:sides:caps:)`:
   - a closed capped tube whose cross-section is an ellipse of half-width `width ÷ 2` across and half-thickness
     `thickness ÷ 2`, along `sides` points;
   - the frame at each point keeps the flat side facing `up`: side = normalize(T × up), normal = side × T, with T the
@@ -296,7 +296,7 @@ a fixed size; save each frame as a PNG with its SHA-256; check coverage with the
 - **Detail table**: per tier, the rock revolution segments, the strip sides and the sphere and capsule arc steps
   (clarification 4).
 - **Level mesh cache**: the meshes that depend on the level only, keyed by level fingerprint and detail row.
-- **Membrane strip (shared)**: `MeshShapes.strip` (clarification 3), a closed capped tube of elliptical section whose
+- **Membrane strip (shared)**: `Mesh.strip` (clarification 3), a closed capped tube of elliptical section whose
   flat side faces a given up direction, along a list of points.
 
 ## Success Criteria *(mandatory)*

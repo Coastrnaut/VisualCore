@@ -466,7 +466,7 @@ private struct ShapeDraft {
 
 extension Mesh {
     /// Throws `.budget` when `vertices` or `indices` exceed `budget`.
-    fileprivate static func checkBudget(vertices: Int, indices: Int, budget: MeshBudget) throws(MeshError) {
+    static func checkBudget(vertices: Int, indices: Int, budget: MeshBudget) throws(MeshError) {
         if vertices > budget.maxVertices || indices > budget.maxIndices {
             throw .budget(vertices: vertices, indices: indices, budget: budget)
         }
@@ -479,7 +479,7 @@ extension Mesh {
     }
 
     /// (sin, cos) of 2πk/n for k in 0…n, with entry n equal to entry 0 so seams match exactly.
-    fileprivate static func angleTable(_ n: Int) -> [(Double, Double)] {
+    static func angleTable(_ n: Int) -> [(Double, Double)] {
         var table = (0..<n).map { k -> (Double, Double) in
             let angle = 2 * Double.pi * Double(k) / Double(n)
             return (sin(angle), cos(angle))
@@ -503,7 +503,7 @@ extension Mesh {
         points.reduce(0) { max($0, abs($1.x), abs($1.y)) }
     }
 
-    fileprivate static func scale(_ points: [Vec3]) -> Double {
+    static func scale(_ points: [Vec3]) -> Double {
         points.reduce(0) { max($0, abs($1.x), abs($1.y), abs($1.z)) }
     }
 
@@ -513,7 +513,7 @@ extension Mesh {
         return abs(a.x - b.x) <= t && abs(a.y - b.y) <= t
     }
 
-    fileprivate static func nearlyEqual(_ a: Vec3, _ b: Vec3, scale: Double) -> Bool {
+    static func nearlyEqual(_ a: Vec3, _ b: Vec3, scale: Double) -> Bool {
         let t = 1e-9 * (1 + scale)
         return abs(a.x - b.x) <= t && abs(a.y - b.y) <= t && abs(a.z - b.z) <= t
     }
@@ -529,7 +529,7 @@ extension Mesh {
         return result
     }
 
-    fileprivate static func distinct(_ points: [Vec3]) -> [Vec3] {
+    static func distinct(_ points: [Vec3]) -> [Vec3] {
         let s = scale(points)
         var result: [Vec3] = []
         for p in points {

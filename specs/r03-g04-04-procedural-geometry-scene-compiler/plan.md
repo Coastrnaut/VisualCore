@@ -8,7 +8,7 @@
 The feature adds two targets to `Packages/ExperiencesRound03` in the shape that Prism Symphony settled on (R03-G03-04),
 and lifts one helper into VisualCoreScenes (owner ruling 2026-12-03):
 
-- **`MeshShapes.strip`** (VisualCoreScenes, pure). A closed, capped tube of elliptical cross-section along a list of
+- **`Mesh.strip`** (VisualCoreScenes, pure). A closed, capped tube of elliptical cross-section along a list of
   points, whose flat side faces a given up direction and whose centre line is the points exactly (spec clarification
   3). It is the membrane of every bridge; any later game that draws a flat band along a path uses it.
 - **`HarmonicArchipelagoScene`** (pure, host-testable).
@@ -29,12 +29,12 @@ mask are the shared ones (research §0).
 - **Dependencies:**
   - `HarmonicArchipelagoScene`: HarmonicArchipelagoCore (`HarmonicArchipelagoLevel`, `ArchipelagoSettings`,
     `HarmonicArchipelagoField.samples`, `HarmonicArchipelagoLevel.hold`), VisualCoreScenes (`Mesh`,
-    `MeshShapes.revolution`/`extrusion`/`strip`, `Mesh.sphere`, `Mesh.capsule`, `Mesh.merged`, `validate`, `digest`,
+    `Mesh.revolution`/`extrusion`/`strip`, `Mesh.sphere`, `Mesh.capsule`, `Mesh.merged`, `validate`, `digest`,
     `BatchPlanner`, `FamilyBudget`, `SphereFraming`) and VisualCoreMath (`Vec2`, `Vec3`, `OrbitCamera`,
     `StableHash`, `GridPoint`).
   - `HarmonicArchipelagoExperience`: the scene target plus VisualCoreRendering on iOS only (`RenderScene`,
     `PartMeshDrawing`, `RenderHost`, `StillImage`, `StillImageEncoder`).
-  - `MeshShapes.strip`: VisualCoreMath and the shape draft of `MeshShapes` only.
+  - `Mesh.strip`: VisualCoreMath and the shape draft of `MeshShapes` only.
 - **Storage:** none. Snapshots are not persisted; stills are written only under `VC_WRITE_STILLS`.
 - **Host testing:** `swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests`;
   `swift test --package-path Packages/VisualCore --filter MeshShapesStripTests`.
@@ -94,9 +94,9 @@ HarmonicArchipelagoLevel + ArchipelagoSettings + tick + tier
       │  (read only; tier, tick and settings validated before use)
       ▼
 HarmonicArchipelagoSceneCompiler
-      │── anchor ÷ u, (x, z, −y) ──▶ MeshShapes.revolution (rock) ┐
+      │── anchor ÷ u, (x, z, −y) ──▶ Mesh.revolution (rock) ┐
       │── keyed star outline turned by the step ──▶ extrusion ──▶ (a, c, −b) ──▶ translate (crown) ┴▶ Mesh.merged
-      │── HarmonicArchipelagoField.samples(level, bridge, settings, tick) ──▶ world points ──▶ MeshShapes.strip
+      │── HarmonicArchipelagoField.samples(level, bridge, settings, tick) ──▶ world points ──▶ Mesh.strip
       │── stone centres and radii ──▶ Mesh.sphere ──▶ Mesh.merged (one part per bridge with stones)
       │── volume axes and radii ──▶ Mesh.capsule ──▶ Mesh.merged (the storm part)
       │── validate(requireClosed) ──▶ BatchPlanner.plan(budget tier k) ──▶ step down a row or refuse
@@ -112,7 +112,7 @@ Stills test ── ProjectedCoverage (VisualCoreScenes)
 
 ```text
 HarmonicArchipelagoCore ◀── HarmonicArchipelagoScene ◀── HarmonicArchipelagoExperience (iOS: + VisualCoreRendering)
-VisualCoreMath ◀── VisualCoreScenes (MeshShapes.strip, ProjectedCoverage) ◀── HarmonicArchipelagoScene
+VisualCoreMath ◀── VisualCoreScenes (Mesh.strip, ProjectedCoverage) ◀── HarmonicArchipelagoScene
 VisualCoreScenes ◀── VisualCoreRendering (PartMeshDrawing) ◀── HarmonicArchipelagoExperience
 ```
 
@@ -214,7 +214,7 @@ Symphony Scene and Experience targets, VisualCoreScenes (`MeshShapes`, `MeshPlac
 - **Facts confirmed:** `ArchipelagoSettings(modes:steps:)` holds mode indices; mode numbers are 1 … 8, so crowns
   have 3 … 10 lobes (the pre-mortem's bound); step counts are 1, 4, 8 or 16; `HarmonicArchipelagoField.samples(_:
   bridge:settings:tick:)` returns M + 1 `GridPoint`s with both anchors exact; `HarmonicArchipelagoLevel.hold` is 7;
-  `Mesh.capsule(from:to:radius:segments:)` returns a sphere when a = b; `MeshShapes.extrusion` spans −depth/2 …
+  `Mesh.capsule(from:to:radius:segments:)` returns a sphere when a = b; `Mesh.extrusion` spans −depth/2 …
   +depth/2, so the crown at anchor + 0.08 starts 0.04 above the rock's pole; (a, b, c) → (a, c, −b) has
   determinant +1 and keeps the winding; `RenderFamily.waveMathematics` and `FamilyBudget.round3(_:tier:)` exist;
   `RenderHost.renderOffscreen(width:height:time:)` and `recreateContext()` exist.

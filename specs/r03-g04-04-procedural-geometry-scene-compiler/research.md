@@ -11,7 +11,7 @@
 - `HarmonicArchipelagoField.samples(_:bridge:settings:tick:)` returns the M + 1 exact walkway points (samples 0 and M
   are the anchors).
 - VisualCoreScenes:
-  - `MeshShapes.revolution(profile:segments:)` turns the profile about +y. `extrusion(outline:depth:caps:)` extrudes
+  - `Mesh.revolution(profile:segments:)` turns the profile about +y. `extrusion(outline:depth:caps:)` extrudes
     along z with flat side normals. `tube(path:radius:sides:caps:closed:)` has a circular section;
   - `CurveMeshes.ribbon` is open;
   - `Mesh.sphere(centre:radius:segments:)` and `Mesh.capsule(from:to:radius:segments:)` are closed, and
@@ -38,7 +38,7 @@
   The star is extruded with depth 0.08 and caps; each point and normal (a, b, c) maps to
   (a, c, −b), and the crown is moved to the anchor + (0, 0.08, 0), so its lower face is 0.04 above the rock's top
   pole. The crown is merged with its rock, and the two share no position.
-- **Membrane:** `MeshShapes.strip(path: samples ÷ u mapped, width: 0.30, thickness: 0.05, up: +y, sides: row,
+- **Membrane:** `Mesh.strip(path: samples ÷ u mapped, width: 0.30, thickness: 0.05, up: +y, sides: row,
   caps: true)`.
 - **Stones:** `Mesh.sphere(centre: c ÷ u mapped, radius: r ÷ u, segments: row)`, merged per bridge in stone order.
 - **Storms:** `Mesh.capsule(from: a, to: b, radius: r ÷ u, segments: row)` (a sphere when a = b), merged in volume
@@ -95,7 +95,7 @@
 
 ## D8 Shared lift
 
-- **`MeshShapes.strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool, budget:
+- **`Mesh.strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool, budget:
   MeshBudget = .default) throws(MeshError) -> Mesh`.**
   - Repeated consecutive points are dropped, as in `tube`.
   - The tangent at point i is `(p[i+1] − p[i−1])` normalized, one-sided at the ends; side = normalize(T × up);

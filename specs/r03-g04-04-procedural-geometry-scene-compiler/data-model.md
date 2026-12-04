@@ -17,7 +17,7 @@
   membraneBuilds. It holds one level.
 - **`HarmonicArchipelagoSceneError`**: `tier(Int)`, `tick(Int)`, `settings(String)`, `budget(tier:vertices:)` and
   `mesh(part:reason:)`. Its `reasonCode` is `"r3-g04.scene"`.
-- **`MeshShapes.strip`** (shared): a function, no state.
+- **`Mesh.strip`** (shared): a function, no state.
 
 **State.** Snapshots are immutable values. The drawing holds GPU copies keyed by part (kind, index) and mesh:
 `empty` → `built` (first render) → `released` (memory warning, context loss, teardown) → `built` on the next render.

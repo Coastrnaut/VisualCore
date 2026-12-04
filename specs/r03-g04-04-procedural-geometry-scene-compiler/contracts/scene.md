@@ -5,7 +5,7 @@ Every public declaration has `///` documentation giving its range, cost and dete
 ## VisualCoreScenes/MeshShapes+Strip.swift
 
 ```swift
-extension MeshShapes {
+extension Mesh {
     public static func strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool,
                              budget: MeshBudget = .default) throws(MeshError) -> Mesh
 }

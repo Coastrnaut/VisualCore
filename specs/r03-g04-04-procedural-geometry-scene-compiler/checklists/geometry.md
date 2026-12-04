@@ -80,7 +80,7 @@ quickstart.md and its run-check record.
 
 ## Shared reuse
 
-- [x] CHK032 Is the lifted helper (`MeshShapes.strip`) named with its package, shape and parameters? [Clarification
+- [x] CHK032 Is the lifted helper (`Mesh.strip`) named with its package, shape and parameters? [Clarification
   3; Spec §Key Entities]
 - [x] CHK033 Are the reused shared pieces named (`PartMeshDrawing`, `ProjectedCoverage`, the batch planner, the
   mesh validation)? [Spec §FR-R03G0404-007, 008, 011]
