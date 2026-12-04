@@ -81,85 +81,85 @@
 
 **Goal**: save and restore give the same digest. **Independent test**: 12 states round-trip.
 
-- [ ] T-R03G0308-011 [P] [US1] (agent H) `CoreTests/PrismSymphonySolutionsTests.swift` (write first): the play
+- [X] T-R03G0308-011 [P] [US1] (agent H) `CoreTests/PrismSymphonySolutionsTests.swift` (write first): the play
   restore accepts the 12 play states and refuses counterexamples 1 and 2 (ps-002 status mismatch; 15 moves on
   ps-082, budget 14), an index out of range, a fixed prism at index 1, a wrong fingerprint, a negative tick and an
   unknown status text; accepts an index at the end of its allowed list; `PrismStatus(text:)` inverts `text` for
   every status case; a restored play's next action at a lower tick is refused `staleTick`; undo right after a restore
-  is refused.
-- [ ] T-R03G0308-012 [P] [US1] (agent F) `Core/PrismSymphonyPlay.swift`: `public init?(level:restoring:)` and
+  is refused. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-012 [P] [US1] (agent F) `Core/PrismSymphonyPlay.swift`: `public init?(level:restoring:)` and
   `restoreCheck` per research D3 (fingerprint equal; one index per prism in 0 … allowed − 1, a fixed prism at 0;
   0 ≤ movesSpent ≤ budget; lastTick ≥ 0; status `playing`, or exactly what the internal commit judgement gives at
-  those settings and moves; empty undo and redo); internal `PrismStatus(text:)`, the exact inverse of `text`.
-- [ ] T-R03G0308-013 [P] [US1] (agent I) `SceneTests/PrismSymphonySaveTests.swift` and
+  those settings and moves; empty undo and redo); internal `PrismStatus(text:)`, the exact inverse of `text`. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-013 [P] [US1] (agent I) `SceneTests/PrismSymphonySaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level ps-023 with 3 moves; a
   turned prism; a set prism; out of moves; blocked chord; blocked conflict; solved; all 100 solved; aided by hint
   level 3; tutorial off; clues changed) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`,
   `settings`; `play` exactly `aided`, `indices`, `lastTick`, `movesSpent`, `status`), decode equal, re-encode byte for
-  byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs.
-- [ ] T-R03G0308-014 [P] [US1] (agent G) `Scene/PrismSymphonySave.swift` per contract and data-model: `schema` 2,
+  byte; digests printed `PROBE save-digest <name> <hex>` and pinned after two agreeing runs. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-014 [P] [US1] (agent G) `Scene/PrismSymphonySave.swift` per contract and data-model: `schema` 2,
   `maxBytes` 65_536 checked on raw bytes before parsing, `StrictJSON.canonical`, `PuzzleSaveParts`, decode in the order
   size, object, keys, level, progress, open, play, kept, settings with `PuzzleSaveRefusal<PrismCodes>`
-  (`r03-g03.save.<case>`); strict and reconciling decodes.
-- [ ] T-R03G0308-015 [P] [US1] (agent I) `SceneTests/PrismSymphonyExperienceCoreTests.swift` (write first):
+  (`r03-g03.save.<case>`); strict and reconciling decodes. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-015 [P] [US1] (agent I) `SceneTests/PrismSymphonyExperienceCoreTests.swift` (write first):
   `ExperienceConformance.run` on seeds 1 … 3; 12 snapshot → restore → same digest; restore twice → same digest; reset
   equals a fresh prepare; settings changes leave the digest unchanged (FR-004); `level.open` of a locked level gives
   `r03-g03.locked`, 2.5 gives `r03-g03.not-whole`, digest unchanged (FR-008); a fixed prism's set gives
   `r03-g03.fixedPrism`; hint level 3, snapshot, restore, solve → the level is not unaided (clarification 5);
-  `hint.next` at level 3 accepted and capped.
-- [ ] T-R03G0308-016 [US1] (agent G) `Scene/PrismSymphonyExperienceCore.swift` per contract and research D6, D7: the 13
+  `hint.next` at level 3 accepted and capped. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-016 [US1] (agent G) `Scene/PrismSymphonyExperienceCore.swift` per contract and research D6, D7: the 13
   controls (`prism.turn [0…23, −1…1]`, `prism.set [0…23, 0…10]`, `play.undo|redo|restart|commit`, `level.open
   [1…100]`, `hint.next`, `watch.start [1…100]`, `watch.step`, `watch.stop`, `settings.tutorial [0…1]`,
   `settings.clues [0…2]`), digest domain `r03-g03.prism-symphony.v2` (level id, play fingerprint, aided flag, progress
   digest, `addKept`), snapshot = save bytes, restore = reconciling decode, the core-owned `HintLadder` and `aided`
-  flag, outcome `level-solved` / `level-failed`, `watchText`, refusals through `PuzzleRuleCode<PrismCodes>`.
+  flag, outcome `level-solved` / `level-failed`, `watchText`, refusals through `PuzzleRuleCode<PrismCodes>`. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
 
 ## Phase 4: US2 — Old saves still open (P1)
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0308-017 [P] [US2] (agent I, in `SceneTests/PrismSymphonySaveTests.swift`): the 6 R03-G03-07 progress
+- [X] T-R03G0308-017 [P] [US2] (agent I, in `SceneTests/PrismSymphonySaveTests.swift`): the 6 R03-G03-07 progress
   fixtures migrate to schema 2 with every solved, unaided, card and tutorial fact kept, level = `last` or ps-001 at its
   start, unaided, default settings, no kept solutions; a damaged progress fails the step; a schema 3 save is refused as
   newer; ≥ 10 malformed saves (one per refusal case, plus 65,537 bytes, extra key, missing key, locked level, bad
-  settings, unknown status text) give their refusals.
-- [ ] T-R03G0308-018 [US2] (agent G, in `Scene/PrismSymphonySave.swift`) `migrateOneToTwo` per research D5.
+  settings, unknown status text) give their refusals. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-018 [US2] (agent G, in `Scene/PrismSymphonySave.swift`) `migrateOneToTwo` per research D5. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
 
 ## Phase 5: US4 — Complete the game offline (P1)
 
 **Goal**: 100 of 100 levels solve through the core with bundled data. **Independent test**: the witness run.
 
-- [ ] T-R03G0308-019 [US4] (agent I, in `SceneTests/PrismSymphonyExperienceCoreTests.swift`): play the 100 catalog
+- [X] T-R03G0308-019 [US4] (agent I, in `SceneTests/PrismSymphonyExperienceCoreTests.swift`): play the 100 catalog
   witnesses through the core (`level.open`, then the sets and the commit of the committed
   `PrismSymphonyReplay.setActions`, sent as `prism.set` and `play.commit`); 100 solved, 100 kept, reconcile drops
   0, the final save ≤ 65,536 bytes and round-trips; the honest worst case of research D10 (each level's whole
   budget spent, budget + 1 actions kept, a long blocked status) fits; print `PROBE offline-completion 100/100
-  bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted on CI).
+  bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted on CI). — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
 **Goal**: the save holds game facts only; the sources use no forbidden interface. **Independent test**: the audit.
 
-- [ ] T-R03G0308-020 [P] [US5] (agent H) `CoreTests/PrismSymphonyPrivacyAuditTests.swift`: every `.swift` file under
+- [X] T-R03G0308-020 [P] [US5] (agent H) `CoreTests/PrismSymphonyPrivacyAuditTests.swift`: every `.swift` file under
   `Core`, `Scene`, `Experience` (from `#filePath`) gives 0 findings through `SourcePrivacyAudit`; a seeded string built
   by concatenation gives its findings; the save fixtures' keys are exactly the save form's (no time, identifier or
-  locale).
+  locale). — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
 
 ## Phase 7: US3 — Kept solutions and watching (P2)
 
 **Goal**: best solutions kept and watchable. **Independent test**: keep rule, reconciliation, watching.
 
-- [ ] T-R03G0308-021 [P] [US3] (agent H, in `CoreTests/PrismSymphonySolutionsTests.swift`): Prism's trace (undo,
+- [X] T-R03G0308-021 [P] [US3] (agent H, in `CoreTests/PrismSymphonySolutionsTests.swift`): Prism's trace (undo,
   redo, restart, blocked-commit cases, turn and set) replays to a solve; the keep rule (fewer keeps, tie keeps old);
   counterexample 3 (ps-006's witness kept for ps-005) dropped with count 1, the level stays solved; > 64 actions
-  dropped; kept actions encode as the action's own JSON.
-- [ ] T-R03G0308-022 [P] [US3] (agent F) `Core/PrismSymphonySolutions.swift` per contract and research D2:
+  dropped; kept actions encode as the action's own JSON. — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-022 [P] [US3] (agent F) `Core/PrismSymphonySolutions.swift` per contract and research D2:
   `PrismSymphonyAction: TraceableAction`, `PrismKeptSolution`, `PrismTrace`, `PrismSolutions` (`verifies` on a fresh
-  play: ≤ 64 actions, every one accepted, ends solved, moves equal; `reconcile`).
-- [ ] T-R03G0308-023 [US3] (agent I, in `SceneTests/PrismSymphonyExperienceCoreTests.swift`): watching ps-001,
+  play: ≤ 64 actions, every one accepted, ends solved, moves equal; `reconcile`). — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
+- [X] T-R03G0308-023 [US3] (agent I, in `SceneTests/PrismSymphonyExperienceCoreTests.swift`): watching ps-001,
   ps-041, ps-081: the core's `watchText` "Step p of n" each step, ends solved, `r03-g03.watch-end` past the end,
   `r03-g03.watching` for a play action and for `hint.next`, `r03-g03.no-solution` without one; stop restores the
-  digest exactly (SC-007).
+  digest exactly (SC-007). — Verified 2026-12-04: prism-host, prism-host-2 (12 save digests agree, pinned) and prism-host-pinned exit 0: Solutions 17, PrivacyAudit 4 (29 files, 0 findings), Save and ExperienceCore suites; offline 100/100 bytes=21935, worst case 40816
 
 ## Phase 8: Simulator evidence and stills
 

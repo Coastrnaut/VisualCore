@@ -1,0 +1,611 @@
+{
+  "format": "states: the names of the 12 saved states of US1, built in code by PrismSaveStates (their bytes are not stored; their SHA-256 is printed as PROBE save-digest and pinned in the test). schema1Progress: the 6 R03-G03-07 progress fixtures (name, schema 1 canonical bytes and pinned digest, copied verbatim from CoreTests/Fixtures/progress-fixtures.json, which SceneTests cannot read) that migrate to save schema 2. malformed: saves that PrismSymphonySave.decode refuses; either raw bytes, or a base state built by the test (one of the 12, or ps-002-start and ps-082-start, those levels opened at their start along the witness run) whose encoded save is parsed and edited (set: path -> value, remove: path; an array index is written as a decimal string) and re-serialized with sorted keys; refusal is the PrismSaveRefusal case and value its associated id (empty for none). The size limit and the cases that need level facts are generated in code.",
+  "malformed": [
+    {
+      "name": "not-json",
+      "raw": "not a save",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "name": "top-level-array",
+      "raw": "[1,2,3]",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "name": "empty-object",
+      "raw": "{}",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "extra"
+          ],
+          "value": 1
+        }
+      ],
+      "name": "extra-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "remove",
+          "path": [
+            "settings"
+          ]
+        }
+      ],
+      "name": "missing-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "remove",
+          "path": [
+            "play",
+            "aided"
+          ]
+        }
+      ],
+      "name": "play-missing-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "steps"
+          ],
+          "value": [
+            0
+          ]
+        }
+      ],
+      "name": "play-extra-key",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "aided"
+          ],
+          "value": 1
+        }
+      ],
+      "name": "aided-not-boolean",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": 0
+        }
+      ],
+      "name": "status-not-a-string",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "progress",
+            "schema"
+          ],
+          "value": 2
+        }
+      ],
+      "name": "progress-damaged",
+      "refusal": "damaged",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "level"
+          ],
+          "value": "ps-101"
+        }
+      ],
+      "name": "unknown-level",
+      "refusal": "unknownLevel",
+      "value": "ps-101"
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "level"
+          ],
+          "value": "ps-005"
+        }
+      ],
+      "name": "locked-level",
+      "refusal": "lockedLevel",
+      "value": "ps-005"
+    },
+    {
+      "base": "ps-002-start",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "solved"
+        }
+      ],
+      "name": "counterexample-1-ps-002-solved",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "ps-082-start",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "movesSpent"
+          ],
+          "value": 15
+        }
+      ],
+      "name": "counterexample-2-ps-082-over-budget",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "solved"
+        }
+      ],
+      "name": "status-mismatch-solved",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "failed noMovesLeft"
+        }
+      ],
+      "name": "status-mismatch-failed-with-moves",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "failed impossible"
+        }
+      ],
+      "name": "status-mismatch-impossible",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "out-of-moves",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "blocked chord 0"
+        }
+      ],
+      "name": "status-mismatch-blocked-no-moves",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "blocked-chord",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "blocked conflict 0 0 1 0"
+        }
+      ],
+      "name": "status-mismatch-wrong-block",
+      "refusal": "statusMismatch",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "won"
+        }
+      ],
+      "name": "unknown-status-text",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "Playing"
+        }
+      ],
+      "name": "status-wrong-case",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "blocked-chord",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "blocked chord 00"
+        }
+      ],
+      "name": "status-leading-zero",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "status"
+          ],
+          "value": "playing "
+        }
+      ],
+      "name": "status-trailing-space",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "movesSpent"
+          ],
+          "value": 51
+        }
+      ],
+      "name": "over-budget",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "movesSpent"
+          ],
+          "value": -1
+        }
+      ],
+      "name": "negative-moves",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "indices",
+            "0"
+          ],
+          "value": 11
+        }
+      ],
+      "name": "index-out-of-range",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "indices",
+            "0"
+          ],
+          "value": -1
+        }
+      ],
+      "name": "negative-index",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "remove",
+          "path": [
+            "play",
+            "indices",
+            "0"
+          ]
+        }
+      ],
+      "name": "wrong-index-count",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "play",
+            "lastTick"
+          ],
+          "value": -1
+        }
+      ],
+      "name": "negative-tick",
+      "refusal": "invalidPlay",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "settings",
+            "clues"
+          ],
+          "value": "maybe"
+        }
+      ],
+      "name": "bad-settings",
+      "refusal": "badSettings",
+      "value": ""
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "settings",
+            "clues"
+          ],
+          "value": ""
+        }
+      ],
+      "name": "bad-settings-empty-clues",
+      "refusal": "badSettings",
+      "value": ""
+    },
+    {
+      "base": "solved",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "kept",
+            "0",
+            "actions"
+          ],
+          "value": [
+            {
+              "commit": {
+                "tick": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "kept",
+            "0",
+            "moves"
+          ],
+          "value": 0
+        }
+      ],
+      "name": "bad-solution",
+      "refusal": "badSolution",
+      "value": "ps-001"
+    },
+    {
+      "base": "fresh",
+      "edits": [
+        {
+          "op": "set",
+          "path": [
+            "kept"
+          ],
+          "value": [
+            {
+              "actions": [
+                {
+                  "commit": {
+                    "tick": 1
+                  }
+                }
+              ],
+              "level": "ps-001",
+              "moves": 0
+            }
+          ]
+        }
+      ],
+      "name": "kept-unsolved-level",
+      "refusal": "badSolution",
+      "value": "ps-001"
+    }
+  ],
+  "schema": 1,
+  "schema1Progress": [
+    {
+      "canonical": "{\"cards\":[],\"last\":null,\"schema\":1,\"solved\":[],\"tutorialStep\":0,\"unaided\":[]}",
+      "digest": "5db5054222568b026fafe7002ea250243f3af546c8285abec0f9d9651e095455",
+      "name": "fresh"
+    },
+    {
+      "canonical": "{\"cards\":[],\"last\":\"ps-001\",\"schema\":1,\"solved\":[\"ps-001\"],\"tutorialStep\":2,\"unaided\":[\"ps-001\"]}",
+      "digest": "a33b8d91b2ded3321aee39f0301be5354806a6f1a43ba8d7d63ad4983f87c50c",
+      "name": "first-solve"
+    },
+    {
+      "canonical": "{\"cards\":[],\"last\":\"ps-006\",\"schema\":1,\"solved\":[\"ps-001\",\"ps-002\",\"ps-003\",\"ps-004\",\"ps-005\"],\"tutorialStep\":4,\"unaided\":[\"ps-002\",\"ps-004\"]}",
+      "digest": "f311810fcdc11174934ef213959f55ebd815ab89c4de64094551f533759b884b",
+      "name": "chain-1-5"
+    },
+    {
+      "canonical": "{\"cards\":[\"ps-021\"],\"last\":\"ps-021\",\"schema\":1,\"solved\":[\"ps-001\",\"ps-002\",\"ps-003\",\"ps-004\",\"ps-005\",\"ps-006\",\"ps-007\",\"ps-008\",\"ps-009\",\"ps-010\",\"ps-021\"],\"tutorialStep\":4,\"unaided\":[\"ps-021\"]}",
+      "digest": "f14d4f2ad53edc7ccfda4e85e9513f86e1c19d83d8bf2209d8befd9561dfcaa3",
+      "name": "band1-skip-card"
+    },
+    {
+      "canonical": "{\"cards\":[\"ps-021\",\"ps-041\",\"ps-061\",\"ps-081\"],\"last\":\"ps-081\",\"schema\":1,\"solved\":[\"ps-001\",\"ps-002\",\"ps-003\",\"ps-004\",\"ps-005\",\"ps-006\",\"ps-007\",\"ps-008\",\"ps-009\",\"ps-010\",\"ps-021\",\"ps-022\",\"ps-023\",\"ps-024\",\"ps-025\",\"ps-026\",\"ps-027\",\"ps-028\",\"ps-029\",\"ps-030\",\"ps-041\",\"ps-042\",\"ps-043\",\"ps-044\",\"ps-045\",\"ps-046\",\"ps-047\",\"ps-048\",\"ps-049\",\"ps-050\",\"ps-061\",\"ps-062\",\"ps-063\",\"ps-064\",\"ps-065\",\"ps-066\",\"ps-067\",\"ps-068\",\"ps-069\",\"ps-070\",\"ps-081\"],\"tutorialStep\":4,\"unaided\":[\"ps-061\",\"ps-081\"]}",
+      "digest": "565c377fb245e3b8007fd1e2539fcc1da1097fea7e302ccbe2c95b4d8815f8eb",
+      "name": "band4-skip"
+    },
+    {
+      "canonical": "{\"cards\":[\"ps-021\",\"ps-022\",\"ps-041\",\"ps-042\",\"ps-061\",\"ps-062\",\"ps-081\",\"ps-082\"],\"last\":\"ps-100\",\"schema\":1,\"solved\":[\"ps-001\",\"ps-002\",\"ps-003\",\"ps-004\",\"ps-005\",\"ps-006\",\"ps-007\",\"ps-008\",\"ps-009\",\"ps-010\",\"ps-011\",\"ps-012\",\"ps-013\",\"ps-014\",\"ps-015\",\"ps-016\",\"ps-017\",\"ps-018\",\"ps-019\",\"ps-020\",\"ps-021\",\"ps-022\",\"ps-023\",\"ps-024\",\"ps-025\",\"ps-026\",\"ps-027\",\"ps-028\",\"ps-029\",\"ps-030\",\"ps-031\",\"ps-032\",\"ps-033\",\"ps-034\",\"ps-035\",\"ps-036\",\"ps-037\",\"ps-038\",\"ps-039\",\"ps-040\",\"ps-041\",\"ps-042\",\"ps-043\",\"ps-044\",\"ps-045\",\"ps-046\",\"ps-047\",\"ps-048\",\"ps-049\",\"ps-050\",\"ps-051\",\"ps-052\",\"ps-053\",\"ps-054\",\"ps-055\",\"ps-056\",\"ps-057\",\"ps-058\",\"ps-059\",\"ps-060\",\"ps-061\",\"ps-062\",\"ps-063\",\"ps-064\",\"ps-065\",\"ps-066\",\"ps-067\",\"ps-068\",\"ps-069\",\"ps-070\",\"ps-071\",\"ps-072\",\"ps-073\",\"ps-074\",\"ps-075\",\"ps-076\",\"ps-077\",\"ps-078\",\"ps-079\",\"ps-080\",\"ps-081\",\"ps-082\",\"ps-083\",\"ps-084\",\"ps-085\",\"ps-086\",\"ps-087\",\"ps-088\",\"ps-089\",\"ps-090\",\"ps-091\",\"ps-092\",\"ps-093\",\"ps-094\",\"ps-095\",\"ps-096\",\"ps-097\",\"ps-098\",\"ps-099\",\"ps-100\"],\"tutorialStep\":4,\"unaided\":[\"ps-001\",\"ps-002\",\"ps-004\",\"ps-005\",\"ps-007\",\"ps-008\",\"ps-010\",\"ps-011\",\"ps-013\",\"ps-014\",\"ps-016\",\"ps-017\",\"ps-019\",\"ps-020\",\"ps-022\",\"ps-023\",\"ps-025\",\"ps-026\",\"ps-028\",\"ps-029\",\"ps-031\",\"ps-032\",\"ps-034\",\"ps-035\",\"ps-037\",\"ps-038\",\"ps-040\",\"ps-041\",\"ps-043\",\"ps-044\",\"ps-046\",\"ps-047\",\"ps-049\",\"ps-050\",\"ps-052\",\"ps-053\",\"ps-055\",\"ps-056\",\"ps-058\",\"ps-059\",\"ps-061\",\"ps-062\",\"ps-064\",\"ps-065\",\"ps-067\",\"ps-068\",\"ps-070\",\"ps-071\",\"ps-073\",\"ps-074\",\"ps-076\",\"ps-077\",\"ps-079\",\"ps-080\",\"ps-082\",\"ps-083\",\"ps-085\",\"ps-086\",\"ps-088\",\"ps-089\",\"ps-091\",\"ps-092\",\"ps-094\",\"ps-095\",\"ps-097\",\"ps-098\",\"ps-100\"]}",
+      "digest": "697c789e29807e704a1e9e73e79607c48a2a5d678e8812437e5fbe9c43788503",
+      "name": "all-100"
+    }
+  ],
+  "states": [
+    {
+      "description": "prepare(seed: 0): ps-001 at its start, nothing solved, standard settings",
+      "name": "fresh"
+    },
+    {
+      "description": "along the witness run, ps-023 opened and three turns of its adjustable prisms (3 moves, playing)",
+      "name": "mid-ps-023"
+    },
+    {
+      "description": "fresh, then prism.turn of ps-001's first adjustable prism by +1",
+      "name": "turned-prism"
+    },
+    {
+      "description": "fresh, then prism.set of ps-001's first adjustable prism to the last index of its allowed list",
+      "name": "set-prism"
+    },
+    {
+      "description": "fresh, then the whole budget of sets to the current index and a commit (failed noMovesLeft)",
+      "name": "out-of-moves"
+    },
+    {
+      "description": "the first level whose start or fewest sets give blocked chord, committed along the run",
+      "name": "blocked-chord"
+    },
+    {
+      "description": "the first level whose fewest sets give blocked conflict, committed along the run",
+      "name": "blocked-conflict"
+    },
+    {
+      "description": "ps-001 solved by its witness sets (PrismSymphonyReplay.setActions) and a commit",
+      "name": "solved"
+    },
+    {
+      "description": "the 100 witnesses solved in order",
+      "name": "all-100"
+    },
+    {
+      "description": "fresh, then hint.next three times (hint level 3, aided)",
+      "name": "aided"
+    },
+    {
+      "description": "fresh, then settings.tutorial 0",
+      "name": "tutorial-off"
+    },
+    {
+      "description": "fresh, then settings.clues 2",
+      "name": "clues-off"
+    }
+  ]
+}

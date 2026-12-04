@@ -335,3 +335,137 @@ extension PrismStatus {
         }
     }
 }
+
+// MARK: - Canonical text, public (R03-G03-08)
+
+// Feature R03-G03-08 T-R03G0308-012 (agent F) (research D3, D4; contracts/persistence.md). The save form stores the
+// status as its canonical text, so the text is public and has an exact inverse: `PrismStatus(canonicalText:)` gives
+// the status whose `canonicalText` is exactly the given string and nil for any other string (an unknown word, a
+// missing or extra field, a sign, a leading zero, a non-decimal digit, an integer beyond `Int`).
+
+extension PrismBlock {
+    /// The block of a canonical text (`chord <junction>` or `conflict <voice> <k> <voice> <k>`), or nil unless
+    /// `text` is exactly the text of a block. Integers are decimal with no sign and no leading zero. Exact; cost
+    /// O(text length).
+    init?(text: String) {
+        let parts: [Substring] = text.split(separator: " ", omittingEmptySubsequences: false)
+        guard let kind = parts.first else { return nil }
+        var numbers: [Int] = []
+        for part in parts.dropFirst() {
+            guard let number = PrismStatus.canonicalInteger(part) else { return nil }
+            numbers.append(number)
+        }
+        switch (kind, numbers.count) {
+        case ("chord", 1):
+            self = .unsoundedChord(junction: numbers[0])
+        case ("conflict", 4):
+            self = .conflict(NeighbourPair(a: VoicePosition(voice: numbers[0], k: numbers[1]),
+                                           b: VoicePosition(voice: numbers[2], k: numbers[3])))
+        default:
+            return nil
+        }
+    }
+}
+
+extension PrismStatus {
+    /// The status's canonical text, as stored by a save and covered by the state fingerprint: `playing`, `solved`,
+    /// `blocked chord <junction>`, `blocked conflict <voice> <k> <voice> <k>`, `failed noMovesLeft` or
+    /// `failed impossible`. The same string as the internal `text`. Exact; cost O(1).
+    public var canonicalText: String { text }
+
+    /// The status whose ``canonicalText`` is exactly `canonicalText`, or nil for any other string: integers decimal,
+    /// no sign, no leading zero, single spaces, no leading or trailing space. Exact inverse of ``canonicalText``;
+    /// cost O(text length).
+    public init?(canonicalText: String) {
+        switch canonicalText {
+        case "playing":
+            self = .playing
+            return
+        case "solved":
+            self = .solved
+            return
+        default:
+            break
+        }
+        if canonicalText.hasPrefix("blocked ") {
+            guard let block = PrismBlock(text: String(canonicalText.dropFirst("blocked ".count))) else { return nil }
+            self = .blocked(block)
+        } else if canonicalText.hasPrefix("failed ") {
+            guard let failure = PrismFailure(rawValue: String(canonicalText.dropFirst("failed ".count))) else {
+                return nil
+            }
+            self = .failed(failure)
+        } else {
+            return nil
+        }
+        guard text == canonicalText else { return nil }
+    }
+
+    /// The status of an internal canonical text; the same as ``init(canonicalText:)``. Exact; cost O(text length).
+    init?(text: String) {
+        self.init(canonicalText: text)
+    }
+
+    /// The integer of `part` when it is a canonical decimal: ASCII digits only, no sign, no leading zero (except
+    /// "0" itself) and within `Int`; nil otherwise. Exact; cost O(part length).
+    static func canonicalInteger(_ part: Substring) -> Int? {
+        guard !part.isEmpty, part.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
+        if part.count > 1 && part.first == "0" { return nil }
+        return Int(part)
+    }
+}
+
+// MARK: - Restore (R03-G03-08)
+
+// Feature R03-G03-08 T-R03G0308-012 (agent F) (research D3; clarification 2; contracts/persistence.md). A play is
+// restored from a stored state only when the state is a valid play of the level: the level fingerprint matches, one
+// index per prism in 0 … allowed count − 1 (a fixed prism, one transfer, is at 0), 0 ≤ moves spent ≤ budget, the last
+// tick ≥ 0 (each failure: `invalidPlay`); and the status is `playing` or exactly the status the play's own commit
+// judgement (`committedStatus`, reused, not copied) gives at those settings and moves spent (else `statusMismatch`).
+// The restored play's undo and redo stacks start empty; its history before the save is not kept.
+
+/// The verdict of ``PrismSymphonyPlay/restoreCheck(level:state:)`` on a stored state (R03-G03-08 research D3).
+public enum PrismRestoreCheck: Sendable, Equatable {
+    /// The state is a valid play of the level; ``PrismSymphonyPlay/init(level:restoring:)`` accepts it.
+    case valid
+    /// A value is out of range: the level fingerprint differs, the index count is not the prism count, an index is
+    /// outside 0 … allowed count − 1, the moves spent are outside 0 … budget, or the last tick is negative.
+    case invalidPlay
+    /// The values are in range but the status is neither `playing` nor exactly what a commit at those settings and
+    /// moves spent gives.
+    case statusMismatch
+}
+
+extension PrismSymphonyPlay {
+    /// Checks whether `state` can be restored as a play of `level`. Range checks first
+    /// (``PrismRestoreCheck/invalidPlay``): the level fingerprint equals `level.fingerprint`; one index per prism,
+    /// each in 0 … allowed count − 1 (so a fixed prism is at 0); 0 ≤ moves spent ≤ budget; last tick ≥ 0. Then the
+    /// status (``PrismRestoreCheck/statusMismatch`` otherwise): `playing` is always valid; any other status must equal
+    /// the status the play's own commit rule gives at those settings and moves spent — `failed impossible` on a
+    /// certified-impossible level, else `solved` when the judge solves, else `failed noMovesLeft` with every move
+    /// spent, else `blocked` with exactly the judge's first reason. Deterministic; cost O(prisms) plus the level
+    /// fingerprint, plus one judgement for a status other than `playing`.
+    public static func restoreCheck(level: PrismSymphonyLevel, state: PrismSymphonyState) -> PrismRestoreCheck {
+        guard state.levelFingerprint == level.fingerprint,
+              state.settings.indices.count == level.prisms.count,
+              state.movesSpent >= 0, state.movesSpent <= level.budget, state.lastTick >= 0 else { return .invalidPlay }
+        for (index, prism) in level.prisms.enumerated() {
+            let value: Int = state.settings.indices[index]
+            if value < 0 || value >= prism.allowed.count { return .invalidPlay }
+        }
+        if state.status == .playing { return .valid }
+        var probe: PrismSymphonyPlay = PrismSymphonyPlay(level: level)
+        probe.state = state
+        return state.status == probe.committedStatus() ? .valid : .statusMismatch
+    }
+
+    /// A play restored at the stored `state` of `level`, or nil unless ``restoreCheck(level:state:)`` gives
+    /// ``PrismRestoreCheck/valid``. The undo and redo stacks start empty (the history before the save is not kept), so
+    /// an undo or redo right after a restore is refused, and an action with a tick below `state.lastTick` is refused
+    /// as a stale tick, as in any play. Deterministic; cost as ``restoreCheck(level:state:)``.
+    public init?(level: PrismSymphonyLevel, restoring state: PrismSymphonyState) {
+        guard Self.restoreCheck(level: level, state: state) == .valid else { return nil }
+        self.init(level: level)
+        self.state = state
+    }
+}
