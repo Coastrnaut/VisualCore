@@ -394,12 +394,16 @@ enum ClockSaveStates {
 
     // MARK: - US1: the 12 states (T-013)
 
-    @Test func twelveStatesEncodeCanonicallyAndRoundTrip() async throws {
+    /// One case per state (X-R03-G02, 2026-12-03): a case's restore and decode checks cost up to about 2 s in a debug
+    /// build, and the time allowance applies to each case, so one loop over all twelve no longer meets it under the
+    /// load of a full parallel simulator run.
+    @Test(arguments: ClockSaveStates.names)
+    func twelveStatesEncodeCanonicallyAndRoundTrip(_ name: String) async throws {
         let catalog: ClockCurriculum = try ClockSaveStates.catalog()
-        let states: [ClockNamedState] = try await ClockSaveStates.states()
-        #expect(states.count == 12)
+        #expect(try await ClockSaveStates.states().count == 12)
         #expect(RippleClockworkSave.schema == 2 && RippleClockworkSave.maxBytes == 65_536)
-        for named in states {
+        do {
+            let named: ClockNamedState = try await ClockSaveStates.state(name)
             let save: RippleClockworkSave = named.driver.core.save
             let data: Data = save.encoded()
             #expect(data.count <= RippleClockworkSave.maxBytes, "\(named.name) size \(data.count)")

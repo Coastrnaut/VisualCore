@@ -131,10 +131,14 @@ import VisualCoreDiagnostics
 
     // MARK: - Save and restore (T-015)
 
-    @Test func snapshotThenRestoreKeepsTheDigestForTheTwelveStates() async throws {
-        let states: [ClockNamedState] = try await ClockSaveStates.states()
-        #expect(states.count == 12)
-        for named in states {
+    /// One case per state (X-R03-G02, 2026-12-03): two restores of a deep state cost up to about 4 s in a debug build,
+    /// and the time allowance applies to each case, so one loop over all twelve no longer meets it under the load of
+    /// a full parallel simulator run.
+    @Test(arguments: ClockSaveStates.names)
+    func snapshotThenRestoreKeepsTheDigestForTheTwelveStates(_ name: String) async throws {
+        #expect(try await ClockSaveStates.states().count == 12)
+        do {
+            let named: ClockNamedState = try await ClockSaveStates.state(name)
             let core: Core = named.driver.core
             let payload: Data = try core.snapshotPayload()
             #expect(payload == core.save.encoded(), "\(named.name): the snapshot is the save")
