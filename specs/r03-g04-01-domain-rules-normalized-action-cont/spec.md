@@ -273,6 +273,9 @@ with shortest length 3.
 - **Grazing contact (source numeric risk "aliased camera under grazing views"):** an uncertain verdict counts as
   touching a volume and as not passing a stone, so a near miss is always decided against the player and never by a
   frame.
+- **Two stones on one segment:** when the first entry segments of consecutive stones are equal, the entries do not
+  strictly increase and the bridge misses the later stone in order (`missedStone(bridge, later stone)`), so a single
+  straight step can never claim two stepping stones at once.
 - **Tunnelling between samples:** contact is tested on segments, not samples, so a thin volume between two samples is
   still found.
 - **Singular derivative (source numeric risk):** the truth never differentiates the curve; tangents and ribbons are
