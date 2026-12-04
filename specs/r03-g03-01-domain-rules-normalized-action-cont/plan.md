@@ -170,3 +170,17 @@ the glyphs; that is checked there.
 ## Complexity Tracking
 
 None: a new target in an existing package and one shared kernel file, no constitution deviation.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-03)
+
+- A1 (MEDIUM, tasks T-R03G0301-016): the documented-API check named only the game sources; it now also names
+  `VisualCoreMath/HueRing.swift`, so FR-R03G0301-004's `///` requirement on the shared kernel is checked.
+- A2 (LOW, tasks T-R03G0301-015): the CI job `round03-host-tests` runs the whole package without a filter, so the new
+  target is covered without a workflow change; the task now states it.
+- No CRITICAL or HIGH finding. 12 of 12 requirements and 8 of 8 success criteria have tasks. The solver and
+  uniqueness proof of the source prompt belong to R03-G03-02, the shader signature to R03-G03-05; this feature has
+  no shader, bundle, scheme, texture or mesh memory, and no thread affinity (pure value types).
+
+Stale assumptions to verify before execution: no type named `HueStep`, `HueGlyph` or `ChordKind` exists in
+`Packages` (checked 2026-12-03); `PuzzleRules`, `PuzzleValidator.certify` and `StableHash` keep the signatures read
+at clarify; `Packages/VisualCore` sources are unchanged since R03-G02-10 (b03bca034) when T-R03G0301-001 runs.

@@ -117,12 +117,12 @@
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   PrismSymphonyCoreTests`, and `--name math-27`, `--name math-26` with `--package Packages/VisualCore --scheme
   VisualCore-Package --only-testing VisualCoreMathTests` (SC-R03G0301-001, 007).
-- [ ] T-R03G0301-015 (lead) Confirm which `round03-host-tests` half's filter covers `PrismSymphony` and that the
-  VisualCore host job runs `VisualCoreMathTests`; change a filter only if neither covers the new tests. Run the
-  covering command locally: `--name ci-local`.
+- [ ] T-R03G0301-015 (lead) Confirm that the `round03-host-tests` job (`swift test --package-path
+  Packages/ExperiencesRound03`, no filter, analysis 2026-12-03) covers `PrismSymphonyCoreTests` and that the VisualCore
+  host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name ci-local`.
 - [ ] T-R03G0301-016 (lead) Documented-API check for the game sources: `--name documented-api -- python3
-  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` (the contract names
-  `HueStep`, `HueGlyph`, `ChordKind`).
+  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony
+  Packages/VisualCore/Sources/VisualCoreMath/HueRing.swift` (game sources and the shared kernel).
 - [ ] T-R03G0301-017 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).
