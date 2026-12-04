@@ -104,11 +104,8 @@ public struct ArchipelagoLook: Sendable, Equatable {
             ("stormRim", stormRim, 0...1), ("shimmerLength", shimmerLength, 0.05...1),
             ("shimmerAmplitude", shimmerAmplitude, 0...0.5), ("rhythmAmplitude", rhythmAmplitude, 0...0.3),
         ]
-        for (name, value, _) in ranges where !value.isFinite {
-            throw .range(field: name, value: value)
-        }
-        for (name, value, range) in ranges where !range.contains(value) {
-            throw .range(field: name, value: value)
+        if let refusal = FieldRangeCheck.firstRefusal(ranges) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         let sum: Double = shimmerAmplitude + rhythmAmplitude
         guard sum <= ArchipelagoLook.amplitudeSumCap else {

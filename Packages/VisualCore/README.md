@@ -664,6 +664,11 @@ wheel; `angle(step:)`, `linear(step:)` and `uniforms` for the shader, `HueWheelE
 
 ## Look encoding and travelling wave (R03-G04-05)
 
+VisualCoreMath's `FieldRangeCheck` (`firstNonFinite`, `firstOutOfRange`, `firstRefusal`) finds the first refused
+named value in list order, a non-finite value before any out-of-range one. The four round-three looks and `GlowSetting`
+use it, so VisualCoreEffectsGraph now depends on VisualCoreMath (pure and acyclic). Ripple Clockwork's `ClockGlow` is
+checked by `GlowSetting` and draws its graph.
+
 VisualCoreMath's `LookEncoding` is the canonical text of a look table: `number(_:)` writes a Double as `%.17g` (C
 locale; "nan", "inf", "-inf" for non-finite values), `vector(_:)` three numbers, `line(_:)` fields joined by one space
 and an LF, and `digest(_:)` the SHA-256 (`StableHash.sha256Hex`) of the joined lines. VisualCoreParameters'

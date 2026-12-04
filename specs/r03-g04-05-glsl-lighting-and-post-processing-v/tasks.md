@@ -300,14 +300,19 @@
 
 ## Phase 13: Convergence
 
-- [ ] T-R03G0405-038 CRITICAL: lift the "first non-finite, then first out of range, in declaration order" field check
+- [X] T-R03G0405-038 CRITICAL: lift the "first non-finite, then first out of range, in declaration order" field check
   written out in the Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix looks and in
   `GlowSetting` into a shared `FieldRangeCheck` (VisualCoreMath: `firstNonFinite` and `firstRefusal`, `///` docs,
   tests for order and both refusals, API baseline, README) and adopt it in all five; refusal fields and values,
   look digests and look tests unchanged, package manifests rewritten, per Constitution II and CLAUDE.md rule 13
-  (contradicts)
-- [ ] T-R03G0405-039 CRITICAL: make Ripple Clockwork's `ClockGlow` check through the shared `GlowSetting`
+  (contradicts) —
+  Verified 2026-12-04: field-range-visualcore exit 0 (FieldRangeCheckTests, GlowSetting tests),
+  field-range-looks-host exit 0 (four look suites, digests and refusals), field-range-frames-27 exit 0,
+  reference-1-r6 and reference-2-r6 exit 0, check_public_api PASS
+- [X] T-R03G0405-039 CRITICAL: make Ripple Clockwork's `ClockGlow` check through the shared `GlowSetting`
   (`softStartAbove: ClockLook.partLuminanceCap`, refusals prefixed "glow.") and build its glow graph with
   `GlowSetting.graph(reduceFlashing:)` instead of its own copies, when the graph is byte-equal; look digest, golden
   frames, look and glow tests unchanged, package manifest rewritten, per Constitution II and CLAUDE.md rule 13
-  (contradicts)
+  (contradicts) —
+  Verified 2026-12-04: field-range-looks-host exit 0 (RippleClockworkLookTests glow refusals and graph),
+  field-range-frames-27 exit 0 (Ripple golden frames, lit stills and parity unchanged)

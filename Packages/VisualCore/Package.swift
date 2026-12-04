@@ -18,7 +18,7 @@ let package = Package(
         // Scenes → Simulation (feature 023 T-A02-501; research R1): SyntheticGestureScript uses SeededRandom. Pure and acyclic (R2, R3).
         .target(name: "VisualCoreScenes", dependencies: ["VisualCoreMath", "VisualCoreSimulation"]),
         .target(name: "VisualCoreShaderSource", dependencies: ["VisualCoreMath"]),
-        .target(name: "VisualCoreEffectsGraph"),
+        .target(name: "VisualCoreEffectsGraph", dependencies: ["VisualCoreMath"]),  // R03-G04-05 FieldRangeCheck
         .target(name: "VisualCoreDiagnostics"),
         .target(name: "VisualCoreAudioDSP"),
         .target(name: "VisualCorePersistence"),

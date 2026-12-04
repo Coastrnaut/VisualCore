@@ -55,6 +55,10 @@ public struct ClockGlow: Sendable, Equatable {
     /// The `emissive` quality: 0 for half-size blur targets, 1 for quarter size.
     public let quality: Int
 
+    /// The same glow as the shared `GlowSetting` (soft start above `ClockLook.partLuminanceCap`), which checked it
+    /// and whose graph the look draws.
+    let setting: GlowSetting
+
     /// A checked glow. Order: non-finite, threshold, knee, intensity, radius, quality, then the cap rule.
     ///
     /// - Throws: `.range(field: "glow.<field>", value:)` for the first non-finite or out-of-range value, and
@@ -62,22 +66,14 @@ public struct ClockGlow: Sendable, Equatable {
     /// - Complexity: O(1). Deterministic.
     public init(threshold: Double, knee: Double, intensity: Double, radius: Int,
                 quality: Int) throws(ClockLookError) {
-        let finite: [(String, Double)] = [
-            ("glow.threshold", threshold), ("glow.knee", knee), ("glow.intensity", intensity),
-        ]
-        for (name, value) in finite where !value.isFinite {
-            throw .range(field: name, value: value)
-        }
-        guard threshold >= 0, threshold <= 16 else { throw .range(field: "glow.threshold", value: threshold) }
-        guard knee >= 0, knee <= 1 else { throw .range(field: "glow.knee", value: knee) }
-        guard intensity >= 0, intensity <= ClockLook.glowCap else {
-            throw .range(field: "glow.intensity", value: intensity)
-        }
-        guard radius >= 1, radius <= 16 else { throw .range(field: "glow.radius", value: Double(radius)) }
-        guard quality == 0 || quality == 1 else { throw .range(field: "glow.quality", value: Double(quality)) }
-        let softStart: Double = threshold * (1 - knee)
-        guard softStart > ClockLook.partLuminanceCap else {
-            throw .range(field: "glow.softStart", value: softStart)
+        do throws(GlowSettingError) {
+            setting = try GlowSetting(threshold: threshold, knee: knee, intensity: intensity, radius: radius,
+                                      quality: quality, softStartAbove: ClockLook.partLuminanceCap)
+        } catch {
+            switch error {
+            case let .range(field, value):
+                throw .range(field: "glow." + field, value: value)
+            }
         }
         self.threshold = threshold
         self.knee = knee
@@ -151,11 +147,8 @@ public struct ClockLook: Sendable, Equatable {
             ("filmThicknessNm", filmThicknessNm, 100...1_000), ("filmIndex", filmIndex, 1.2...2.0),
             ("rippleGrid", Double(rippleGrid), 32...96), ("rippleAmplitude", rippleAmplitude, 0...0.1),
         ]
-        for (name, value, _) in ranges where !value.isFinite {
-            throw .range(field: name, value: value)
-        }
-        for (name, value, range) in ranges where !range.contains(value) {
-            throw .range(field: name, value: value)
+        if let refusal = FieldRangeCheck.firstRefusal(ranges) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         self.tier = tier
         self.light = light
@@ -209,24 +202,7 @@ public struct ClockLook: Sendable, Equatable {
     ///
     /// Cost: O(1). Deterministic.
     func glowGraph(reduceFlashing: Bool) -> EffectGraphDescription? {
-        guard let glow else { return nil }
-        let intensity: Double = reduceFlashing ? glow.intensity * 0.5 : glow.intensity
-        let emissive: EffectPassDescription = EffectPassDescription(
-            id: ClockLookTable.glowPassID, type: "emissive", inputs: ["input": effectSceneSource],
-            output: ClockLookTable.glowOutput, scale: 1,
-            params: [
-                "threshold": [glow.threshold], "knee": [glow.knee], "intensity": [intensity],
-                "radius": [Double(glow.radius)], "quality": [Double(glow.quality)], "exposure": [0], "tonemap": [0],
-            ])
-        guard reduceFlashing else {
-            return EffectGraphDescription(passes: [emissive], output: ClockLookTable.glowOutput)
-        }
-        // The shared limiter at its default rate, measuring linear light behind the emissive pass (feature 207).
-        let limiter: EffectPassDescription = EffectPassDescription(
-            id: ClockLookTable.flashLimitPassID, type: "flashLimit", inputs: ["input": ClockLookTable.glowOutput],
-            output: ClockLookTable.flashLimitOutput, scale: 1,
-            params: ["limit": [FlashLimiterModel().limitPerSecond], "linear": [1]])
-        return EffectGraphDescription(passes: [emissive, limiter], output: ClockLookTable.flashLimitOutput)
+        glow?.setting.graph(reduceFlashing: reduceFlashing)
     }
 }
 

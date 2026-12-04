@@ -159,8 +159,8 @@ public struct HelixLook: Sendable, Equatable, Codable {
             ("rimIntensity", rimIntensity), ("spiralCore", spiralCore), ("filmThicknessNm", filmThicknessNm),
             ("filmIndex", filmIndex),
         ]
-        for (name, value) in finite where !value.isFinite {
-            throw .nonFinite(name)
+        if let refusal = FieldRangeCheck.firstNonFinite(finite) {
+            throw .nonFinite(refusal.field)
         }
         let length: Double = (keyLight * keyLight).sum().squareRoot()
         guard abs(length - 1) <= Self.unitTolerance else { throw .range(field: "keyLight", value: length) }
@@ -174,8 +174,8 @@ public struct HelixLook: Sendable, Equatable, Codable {
             ("rimPower", rimPower, 0.5...16), ("rimIntensity", rimIntensity, 0...4), ("spiralCore", spiralCore, 0...4),
             ("filmThicknessNm", filmThicknessNm, 100...1_000), ("filmIndex", filmIndex, 1.2...2.0),
         ]
-        for (name, value, range) in ranges where !range.contains(value) {
-            throw .range(field: name, value: value)
+        if let refusal = FieldRangeCheck.firstOutOfRange(ranges) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         self.tier = tier
         self.keyLight = keyLight

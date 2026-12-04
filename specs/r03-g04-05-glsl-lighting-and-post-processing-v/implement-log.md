@@ -67,3 +67,9 @@ Amendments found while implementing, each applied to the documents named.
   throws the unlit setup error to the host, which their fault suites pin. It is not the copied shape, so those two
   keep it. Memory, fault, golden-frame and lit-still suites of all four games pass unchanged
   (memory-observer-games-a-27, memory-observer-games-b-27).
+- **I12 (2026-12-04, T-038 and T-039, converge round 5):** `FieldRangeCheck` (VisualCoreMath) replaces the
+  finite-then-range loops of the four round-three looks and the finite loop of `GlowSetting`. VisualCoreEffectsGraph
+  gains its first dependency, VisualCoreMath, which is pure and creates no cycle. Ripple Clockwork's `ClockGlow` keeps
+  its public fields and `glow.` refusals but is checked by and keeps a `GlowSetting`, whose `graph(reduceFlashing:)`
+  it draws: same pass ids, outputs and parameters. Look digests, refusal tests (field-range-looks-host) and golden
+  frames (field-range-frames-27) are unchanged.

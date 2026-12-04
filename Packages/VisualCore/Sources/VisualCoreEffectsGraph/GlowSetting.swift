@@ -7,6 +7,7 @@
 // (threshold, knee, intensity, radius, quality, softStartAbove ≥ 0), then the cap rule
 // `threshold · (1 − knee)` > softStartAbove ("softStart"). The first failure throws; a non-finite value is reported
 // as `.range(field:value:)` with the value found. Nothing here reads time, randomness, GPU state or UIKit.
+import VisualCoreMath
 
 /// Why a glow setting was refused.
 ///
@@ -72,8 +73,8 @@ public struct GlowSetting: Sendable, Equatable {
         let finite: [(String, Double)] = [
             ("threshold", threshold), ("knee", knee), ("intensity", intensity), ("softStartAbove", softStartAbove),
         ]
-        for (name, value) in finite where !value.isFinite {
-            throw .range(field: name, value: value)
+        if let refusal = FieldRangeCheck.firstNonFinite(finite) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         guard threshold >= 0, threshold <= 16 else { throw .range(field: "threshold", value: threshold) }
         guard knee >= 0, knee <= 1 else { throw .range(field: "knee", value: knee) }

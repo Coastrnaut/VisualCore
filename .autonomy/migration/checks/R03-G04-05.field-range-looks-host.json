@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoLookTests|PrismSymphonyLookTests|RippleClockworkLookTests|HarmonicHelixLookTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelagoLookTests|PrismSymphonyLookTests|RippleClockworkLookTests|HarmonicHelixLookTests'",
+  "elapsed_seconds": 51.429,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:56:54+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.field-range-looks-host.log",
+  "log_sha256": "182bac03d17563f9e45786ac73e31c5a06e41972b04de7c69c300aed5b7b72d1",
+  "name": "field-range-looks-host",
+  "started": "2026-12-04T17:56:02+00:00",
+  "timed_out": false
+}

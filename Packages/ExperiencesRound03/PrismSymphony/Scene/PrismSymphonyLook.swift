@@ -116,11 +116,8 @@ public struct PrismLook: Sendable, Equatable {
             ("rhythmAmplitude", rhythmAmplitude, 0...0.3), ("beatPeriod", Double(beatPeriod), 60...600),
             ("crossOver", crossOver, 0.1...0.6),
         ]
-        for (name, value, _) in ranges where !value.isFinite {
-            throw .range(field: name, value: value)
-        }
-        for (name, value, range) in ranges where !range.contains(value) {
-            throw .range(field: name, value: value)
+        if let refusal = FieldRangeCheck.firstRefusal(ranges) {
+            throw .range(field: refusal.field, value: refusal.value)
         }
         let sum: Double = waveAmplitude + rhythmAmplitude
         guard sum <= PrismLook.amplitudeSumCap else {

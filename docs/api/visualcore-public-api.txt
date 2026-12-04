@@ -1642,6 +1642,7 @@ VisualCoreMath | enum | public enum EasingCurve: String, CaseIterable, Sendable,
 VisualCoreMath | enum | public enum EasingMode: String, CaseIterable, Sendable, Codable
 VisualCoreMath | enum | public enum EclipseClass: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum EclipseGeometry
+VisualCoreMath | enum | public enum FieldRangeCheck
 VisualCoreMath | enum | public enum HarmonicError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum KeplerSolver
@@ -1786,6 +1787,9 @@ VisualCoreMath | func | public static func errorBound(_ harmonics: [Harmonic]) -
 VisualCoreMath | func | public static func finite(_ x: Double, or fallback: Double) -> Double
 VisualCoreMath | func | public static func firstClose(_ a: [Segment3], _ b: [Segment3], clearance: Int,
 VisualCoreMath | func | public static func firstContact(_ capsules: [CourseCapsule], segments: [Segment3]) -> CourseContact?
+VisualCoreMath | func | public static func firstNonFinite(_ fields: [(String, Double)]) -> (field: String, value: Double)?
+VisualCoreMath | func | public static func firstOutOfRange(_ fields: [(String, Double, ClosedRange<Double>)])
+VisualCoreMath | func | public static func firstRefusal(_ fields: [(String, Double, ClosedRange<Double>)])
 VisualCoreMath | func | public static func framing(width: Double, center: Vec2, size: Vec2) -> PlaneViewport
 VisualCoreMath | func | public static func hash11(_ p: Float) -> Float
 VisualCoreMath | func | public static func hash21(_ x: Float, _ y: Float) -> Float
