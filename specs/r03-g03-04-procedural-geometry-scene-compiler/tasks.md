@@ -47,12 +47,12 @@
 
 ## Phase 2: Foundational (shared lifts and types)
 
-- [ ] T-R03G0304-003 [P] (agent A) `ProjectedCoverage.swift` per contracts/scene.md: `mask(_:viewProjection:size:)`
+- [X] T-R03G0304-003 [P] (agent A) `ProjectedCoverage.swift` per contracts/scene.md: `mask(_:viewProjection:size:)`
   with exactly the earlier tests' rule (pixel centres, edges included, either winding, rows top down, clip w ≤ 1e-9
   or doubled area ≤ 1e-12 skipped), `dilated(radius:)`, `eroded(radius:)`, `count`, `subscript`, and
   `ratios(lit:)`. Tests in `ProjectedCoverageTests.swift`: a hand-computed 8 × 8 triangle mask; both windings equal; a
   triangle behind the eye skipped; dilation and erosion of a single cell and of the border; ratios on hand masks
-  (drawn 1 with an empty mask, stray 0 with no outside cells). `///` on every public declaration.
+  (drawn 1 with an empty mask, stray 0 with no outside cells). `///` on every public declaration. — Verified 2026-12-03: ProjectedCoverage.swift and 9 host tests installed (subscript labels made explicit by the lead); host-coverage-r2 exit 0
 - [ ] T-R03G0304-004 [P] (agent B) `PartMeshDrawing.swift` per contracts/scene.md: renderers by key, `update`,
   `sync(_:)` (generation change forgets, more than 16 retired releases everything, new or changed mesh builds and
   retires the old one, vanished keys retired, a thrown build leaves built renderers held for the caller's release),

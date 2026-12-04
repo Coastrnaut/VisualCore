@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ProjectedCoverageTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter ProjectedCoverageTests",
+  "elapsed_seconds": 3.62,
+  "exit_code": 1,
+  "finished": "2026-12-04T04:28:04+00:00",
+  "gate": "R03-G03-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-04.host-coverage.log",
+  "log_sha256": "ec44cd004192024773f3e217c15519c00facdc3f7400600a7732fb2b7ce74b83",
+  "name": "host-coverage",
+  "started": "2026-12-04T04:28:00+00:00",
+  "timed_out": false
+}
