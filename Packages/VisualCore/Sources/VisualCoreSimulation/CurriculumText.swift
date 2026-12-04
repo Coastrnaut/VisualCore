@@ -24,6 +24,18 @@ public enum CurriculumText {
         return true
     }
 
+    /// The integer of `part` when it is a canonical decimal: ASCII digits only, no sign, no leading zero (except "0"
+    /// itself) and within `Int`; nil otherwise. Lifted at R03-G04-08 from Prism Symphony's status parser so Harmonic
+    /// Archipelago's parser forwards here instead of copying it. Deterministic. Cost: O(length of `part`).
+    public static func canonicalInteger(_ part: Substring) -> Int? {
+        guard !part.isEmpty else { return nil }
+        for byte in part.utf8 where byte < 0x30 || byte > 0x39 {
+            return nil
+        }
+        if part.utf8.count > 1 && part.first == "0" { return nil }
+        return Int(part)
+    }
+
     /// `value` as exactly 16 lowercase hex digits, with leading zeros (any `UInt64`; "0000000000000000" …
     /// "ffffffffffffffff"). Deterministic. Cost: O(1).
     public static func seedHex(_ value: UInt64) -> String {

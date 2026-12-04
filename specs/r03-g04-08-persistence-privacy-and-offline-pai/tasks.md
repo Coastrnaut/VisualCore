@@ -44,21 +44,21 @@
 
 ## Phase 2: Foundational (shared VisualCore lift; blocks every story)
 
-- [ ] T-R03G0408-003 [P] (agent B) `Tests/VisualCoreExperienceTests/PuzzleCorePartsTests.swift` (write first), over a
+- [X] T-R03G0408-003 [P] (agent B) `Tests/VisualCoreExperienceTests/PuzzleCorePartsTests.swift` (write first), over a
   test-only action, progress rules and codes type: `whole` accepts −2³¹, 0 and 2³¹ and refuses 2³¹ + 1, 1.5, NaN and
   ∞; `refuse("x")` is `.rejected(.rule(code: "x"))`; `solvedCode`/`failedCode` are "level-solved"/"level-failed";
   `tailControls(levelNumbers: 1...100, hints: true)` lists the eleven ids in order with their ranges and `hints: false`
   the ten without `hint.next`; `applyGuideSetting` maps tutorial 0/1 and clues 0/1/2 and returns false for another
   control; `progressObject` → `progressValue` round-trips a progress byte for byte, and a non-object, a non-JSON value
   and a progress failing its decode are `damaged`; `keptIsValid` refuses an unsolved level, an unknown level, 0 and 65
-  actions and negative moves, and accepts 1 and 64.
-- [ ] T-R03G0408-004 [P] (agent A) `Sources/VisualCoreExperience/PuzzleSaveParts.swift` (additions:
+  actions and negative moves, and accepts 1 and 64. — Verified 2026-12-04: shared-host-2 exit 0 (57 tests: PuzzleCorePartsTests 21, PuzzleSavePartsTests 25, CurriculumTextTests 11 with canonicalInteger); api-baseline and api-documented exit 0
+- [X] T-R03G0408-004 [P] (agent A) `Sources/VisualCoreExperience/PuzzleSaveParts.swift` (additions:
   `progressObject`, `progressValue(_:codes:)`, `keptIsValid(_:progress:known:)`) and
   `Sources/VisualCoreExperience/PuzzleCoreParts.swift` (new) per contract and research D1; behaviour identical to
-  Prism's and Ripple's current private copies; `///` docs.
-- [ ] T-R03G0408-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
+  Prism's and Ripple's current private copies; `///` docs. — Verified 2026-12-04: shared-host-2 exit 0 (57 tests: PuzzleCorePartsTests 21, PuzzleSavePartsTests 25, CurriculumTextTests 11 with canonicalInteger); api-baseline and api-documented exit 0
+- [X] T-R03G0408-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'PuzzleCorePartsTests|PuzzleSavePartsTests'`); `check_public_api.py --update`, then `--name api-baseline`
-  and `--name api-documented` (with `--sources Packages/VisualCore/Sources`).
+  and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-04: shared-host-2 exit 0 (57 tests: PuzzleCorePartsTests 21, PuzzleSavePartsTests 25, CurriculumTextTests 11 with canonicalInteger); api-baseline and api-documented exit 0
 - [ ] T-R03G0408-006 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Scene/
   PrismSymphonySave.swift`, `PrismSymphony/Scene/PrismSymphonyExperienceCore.swift`, `RippleClockwork/Scene/
   RippleClockworkSave.swift` and `RippleClockwork/Scene/RippleClockworkExperienceCore.swift`: every lifted piece;

@@ -98,4 +98,16 @@ struct CurriculumTextTests {
         #expect(digest == "f814bf346080404435c46bcb6f6ac03149e80b6c502342ff2ff097b1297c9a48")
         #expect(digest.utf8.count == 64)
     }
+
+    @Test("canonicalInteger reads canonical decimals only (R03-G04-08)")
+    func canonicalInteger() {
+        let accepted: [(String, Int)] = [("0", 0), ("7", 7), ("10", 10), ("123456", 123_456)]
+        for (text, value) in accepted {
+            #expect(CurriculumText.canonicalInteger(Substring(text)) == value)
+        }
+        let refused: [String] = ["", "01", "00", "-1", "+1", "1 ", " 1", "1a", "\u{0661}", "99999999999999999999"]
+        for text in refused {
+            #expect(CurriculumText.canonicalInteger(Substring(text)) == nil)
+        }
+    }
 }

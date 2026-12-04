@@ -20,6 +20,15 @@
 // A refusal's game appears only in the thrown type, which Swift cannot infer from the caller's `throws` clause, so the
 // throwing members take the game's code type as a `codes:` argument (for example `codes: ClockCodes.self`).
 //
+// Feature R03-G04-08 T-R03G0408-004 (agent A) (research D1; contract
+// specs/r03-g04-08-persistence-privacy-and-offline-pai/contracts/persistence.md) adds the progress object, the progress
+// value and the kept entry's structural check, lifted from Ripple Clockwork's and Prism Symphony's identical copies:
+//
+//   progress        the object parsed from the progress's canonical bytes; read back as an object through
+//                   `StrictJSON.canonical` and `LevelProgress.decode`, damaged on any failure;
+//   kept validity   the level solved in the progress and known to the game, 1 … `KeptSolutions.maxActions` actions,
+//                   moves not negative.
+//
 // `[String: Any]` is not `Sendable`, so nothing here is stored: every member is a plain function. Integers, booleans
 // and fixed strings only; no clock, no random source, no file.
 import Foundation
@@ -182,6 +191,48 @@ public enum PuzzleSaveParts {
         case .failure(.shape): throw .damaged
         case .failure(.value): throw .badSettings
         }
+    }
+
+    /// The progress as a plain JSON object: the object parsed from `progress.encoded()` (its canonical bytes), or an
+    /// empty object if that ever failed (never the case for an encoded progress).
+    ///
+    /// Lifted in feature R03-G04-08 (research D1) from Ripple Clockwork's, Harmonic Helix's and Prism Symphony's
+    /// identical private copies.
+    ///
+    /// Cost: O(progress size). Deterministic.
+    public static func progressObject<R: LevelProgressRules>(_ progress: LevelProgress<R>) -> [String: Any] {
+        (try? JSONSerialization.jsonObject(with: progress.encoded(), options: [])) as? [String: Any] ?? [:]
+    }
+
+    /// The progress stored as an object: `value` must be a JSON object, which is written back as
+    /// ``StrictJSON/canonical(_:)`` bytes and decoded through `LevelProgress<R>.decode`.
+    ///
+    /// Lifted in feature R03-G04-08 (research D1) from Ripple Clockwork's and Prism Symphony's identical private
+    /// copies.
+    ///
+    /// Cost: O(progress size). Deterministic.
+    /// - Parameter codes: the game's code type, which names the refusal type.
+    /// - Throws: `PuzzleSaveRefusal<G>.damaged` when `value` is not an object, does not serialise, or does not decode.
+    public static func progressValue<R: LevelProgressRules, G: PuzzleCodePrefix>(_ value: Any?, codes: G.Type)
+        throws(PuzzleSaveRefusal<G>) -> LevelProgress<R> {
+        guard let object = value as? [String: Any] else { throw .damaged }
+        let data: Data = StrictJSON.canonical(object)
+        guard !data.isEmpty, let progress = try? LevelProgress<R>.decode(data) else { throw .damaged }
+        return progress
+    }
+
+    /// Whether a kept solution passes the structural checks: its level is solved in `progress` and `known` (for
+    /// example a catalog level), it has 1 … ``KeptSolutions/maxActions`` actions and its moves are not negative.
+    ///
+    /// Lifted in feature R03-G04-08 (research D1) from Ripple Clockwork's and Prism Symphony's identical private
+    /// copies.
+    ///
+    /// Cost: O(solved levels) plus one `known` call. Deterministic when `known` is.
+    public static func keptIsValid<A: TraceableAction, R: LevelProgressRules>(
+        _ solution: KeptSolution<A>, progress: LevelProgress<R>, known: (String) -> Bool) -> Bool {
+        guard progress.solved.contains(solution.level), known(solution.level) else { return false }
+        guard (1...KeptSolutions.maxActions).contains(solution.actions.count) else { return false }
+        return solution.moves >= 0
     }
 
     /// The encoder of the JSON forms of actions: sorted keys, unescaped slashes.

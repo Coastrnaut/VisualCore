@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PuzzleCorePartsTests|PuzzleSavePartsTests|CurriculumTextTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'PuzzleCorePartsTests|PuzzleSavePartsTests|CurriculumTextTests'",
+  "elapsed_seconds": 7.586,
+  "exit_code": 0,
+  "finished": "2026-12-04T20:23:51+00:00",
+  "gate": "R03-G04-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-08.shared-host.log",
+  "log_sha256": "f0ae1ce6fffb7d1ebe619557396a797a0a26ff89c14bea5876127d809025f5b6",
+  "name": "shared-host",
+  "started": "2026-12-04T20:23:43+00:00",
+  "timed_out": false
+}
