@@ -80,7 +80,7 @@
     --only-testing VisualCoreRenderingTests/SurfaceClueUniformsTests`;
   - `--name adopters-27`: the Helix and Ripple look parity and lit still suites on sim-27.2, unchanged;
   - update the API baselines with `scripts/check_public_api.py --update` and run `scripts/check_documented_api.py`
-    (`--name api-baseline`). — Verified 2026-12-04: shared-host, shared-27, shared-26, adopters-27 (Helix 18 and Ripple 20 look parity, lit still and guide tests unchanged), api-baseline (12 new lines), api-documented-shared (exit 0)
+    (`--name api-baseline`). — Verified 2026-12-04: shared-host, shared-27, shared-26, adopters-27 (Helix 18 and Ripple 20 look parity, lit still and guide tests unchanged), api-baseline (12 new lines); api-documented-scenes and api-documented-rendering (exit 0; the first try api-documented-shared exited 2 for a missing --sources argument and is not evidence)
 
 ## Phase 3: US1 — Learn by playing (P1)
 
