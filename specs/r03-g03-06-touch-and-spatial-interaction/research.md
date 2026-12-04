@@ -68,8 +68,8 @@ these entries settle the remaining design choices.
 
 ## D7. Refusal texts
 
-- **Decision:** a fixed table: fixedPrism "Prism p is fixed: transfer +δ" (US5 AC2); budgetExhausted `SceneAnnouncements.noMovesLeft`;
-  levelEnded `solved` / `outOfMoves`; nothingToUndo / nothingToRedo the shared texts; unknownControl,
+- **Decision:** a fixed table: fixedPrism "Prism p is fixed: transfer +δ" (US5 AC2); budgetExhausted
+  `SceneAnnouncements.noMovesLeft`; levelEnded `solved` / `outOfMoves`; nothingToUndo / nothingToRedo the shared texts; unknownControl,
   indexOutOfRange, invalidAmount `notPossible`; staleTick silent with cue none. Cues from R03-G03-01's `RejectCue`.
 
 ## D8. Transcript fixtures

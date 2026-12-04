@@ -37,7 +37,8 @@ The feature has three parts. It adds no target.
   Packages/ExperiencesRound03`: `PrismSymphonySceneTests/PrismSymphonyInteractionTests`,
   `PrismSymphonyExperienceTests/PrismSymphonyInputTests`,
   `PrismSymphonyExperienceTests/PrismSymphonyLookParityTests`,
-  `RippleClockworkSceneTests/RippleClockworkInteractionTests` and `RippleClockworkExperienceTests/RippleClockworkInputTests`.
+  `RippleClockworkSceneTests/RippleClockworkInteractionTests` and
+  `RippleClockworkExperienceTests/RippleClockworkInputTests`.
 - **Target platforms:** iOS 26+; macOS host for the pure layers (the iOS view compiles to nothing there).
 - **Performance goals:** one pick per touch-down over ≤ 34 pickables (clarification 5); O(1) per moved event; a
   pending change rebuilds at most the touched prism's part through `PrismSceneCache` (coalesced per frame); latency
