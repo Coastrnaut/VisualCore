@@ -13,10 +13,15 @@
 // most 125 settings). Cost: each alteration test checks the whole catalog (100 replays and 100 solves within the
 // solver's default budget; the shipped levels hold at most 22,500 settings). Explicit types, plain loops; no clock,
 // no random source.
+//
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L3): the expected failures come from the shared
+// `RegressionExpect.expected` and each shipped band is checked through `RegressionExpect.band` (Prism prints no band
+// probe); the witness test keeps its own replay loop as an oracle independent of the checker's shared replay.
 import Testing
 import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreSimulation
+import VisualCoreTestSupport
 @testable import PrismSymphonyCore
 
 @Suite struct PrismSymphonyRegressionTests {
@@ -63,13 +68,6 @@ import VisualCoreSimulation
         return PrismRegression.check(catalog: copy, digest: copy.digest)
     }
 
-    /// The failures of `parts` for `level`, in the checker's order (sorted by part).
-    static func expected(_ level: String, _ parts: [String]) -> [RegressionFailure] {
-        var result: [RegressionFailure] = []
-        for part in parts.sorted() { result.append(RegressionFailure(level: level, part: part)) }
-        return result
-    }
-
     // MARK: Pins and names
 
     @Test func pinEqualsTheCurriculumPin() throws {
@@ -91,13 +89,18 @@ import VisualCoreSimulation
         let catalog: Curriculum = try Self.catalog()
         try #require(catalog.entries.count == 100)
         for index in (band * 20)..<(band * 20 + 20) {
-            let entry: Entry = catalog.entries[index]
-            #expect(entry.index == index)
-            #expect(entry.band == band)
-            #expect(entry.level.id == PrismProgress.id(of: index + 1))
-            let failures: [RegressionFailure] = PrismRegression.check(entry: entry)
-            #expect(failures.isEmpty, "\(entry.level.id): \(failures.map(\.text))")
+            #expect(catalog.entries[index].index == index)
         }
+        let checked: RegressionBand = RegressionExpect.band(
+            entries: catalog.entries, band: band, index: { (entry: Entry) -> Int in entry.index }, printsProbe: false,
+            check: { (entry: Entry) -> [RegressionFailure] in
+                #expect(entry.band == band)
+                #expect(entry.level.id == PrismProgress.id(of: entry.index + 1))
+                let failures: [RegressionFailure] = PrismRegression.check(entry: entry)
+                #expect(failures.isEmpty, "\(entry.level.id): \(failures.map(\.text))")
+                return failures
+            })
+        #expect(checked.levels == 20)
     }
 
     /// Every witness solves on a fresh play in exactly its fewest sets (one `set` per changed prism, then commit).
@@ -137,7 +140,7 @@ import VisualCoreSimulation
         try #require(entry.level.neighbours.count == 1)
         let level: Level = try Self.rebuilt(entry.level, neighbours: [])
         let failures: [RegressionFailure] = Self.failures(catalog, at: 40, with: Self.altered(entry, level: level))
-        #expect(failures == Self.expected("ps-041", ["fewest", "target", "turns", "unique"]),
+        #expect(failures == RegressionExpect.expected(level: "ps-041", parts: ["fewest", "target", "turns", "unique"]),
                 "\(failures.map(\.text))")
     }
 
@@ -150,7 +153,8 @@ import VisualCoreSimulation
         try #require(entry.fewestSets == 3)
         let level: Level = try Self.rebuilt(entry.level, budget: 2)
         let failures: [RegressionFailure] = Self.failures(catalog, at: 36, with: Self.altered(entry, level: level))
-        #expect(failures == Self.expected("ps-037", ["budget", "witness"]), "\(failures.map(\.text))")
+        #expect(failures == RegressionExpect.expected(level: "ps-037", parts: ["budget", "witness"]),
+                "\(failures.map(\.text))")
         #expect(failures.map(\.text).contains("level ps-037 budget"))
     }
 
@@ -163,7 +167,8 @@ import VisualCoreSimulation
         indices[0] = 4
         let changed: Entry = Self.altered(entry, target: PrismSettings(indices: indices))
         let failures: [RegressionFailure] = Self.failures(catalog, at: 36, with: changed)
-        #expect(failures == Self.expected("ps-037", ["target", "witness"]), "\(failures.map(\.text))")
+        #expect(failures == RegressionExpect.expected(level: "ps-037", parts: ["target", "witness"]),
+                "\(failures.map(\.text))")
     }
 
     /// Junction chord: ps-037's junction 0 diminished → major; no setting solves, so the re-solve fails closed.
@@ -176,7 +181,8 @@ import VisualCoreSimulation
         junctions[0] = ChordJunction(at: junctions[0].at, kind: .major, root: junctions[0].root)
         let level: Level = try Self.rebuilt(entry.level, junctions: junctions)
         let failures: [RegressionFailure] = Self.failures(catalog, at: 36, with: Self.altered(entry, level: level))
-        #expect(failures == Self.expected("ps-037", ["fewest", "witness"]), "\(failures.map(\.text))")
+        #expect(failures == RegressionExpect.expected(level: "ps-037", parts: ["fewest", "witness"]),
+                "\(failures.map(\.text))")
     }
 
     /// Curriculum digest: a copy with another catalog id checked against the pin fails only as `level catalog digest`.

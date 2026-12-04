@@ -21,6 +21,8 @@
 // skeleton (digest part, every entry, sorted) and the per-entry part list (each part at most once, sorted) are its
 // `catalog(_:digest:pinned:check:)` and `entry(level:failing:)`; the Helix replay and solve bodies stay here. Names,
 // parts, texts and ordering are unchanged.
+// R03-G04-09 T-R03G0409-010 (agent G): the witness replay is the shared `RegressionCheck.replay` (lift L2); the count
+// guard and the final-dials read stay here. Failures, texts and ordering are unchanged.
 
 import VisualCoreExperience
 
@@ -84,18 +86,21 @@ public enum HelixRegression {
 
     /// The final dials of the entry's witness played as a player would (a fresh play, each turn at ticks 0, 1, 2, …,
     /// then one commit), or nil when the turn count differs from the move count, an action is refused or the commit
-    /// does not solve. Cost: O(turns) plus one judgement.
+    /// does not solve. Built on ``RegressionCheck/replay(from:moves:action:commit:apply:solved:movesSpent:expected:)``.
+    /// Cost: O(turns) plus one judgement.
     static func replay(_ entry: HelixCurriculumEntry) -> [Int]? {
         guard entry.turns.count == entry.moves else { return nil }
-        var play: HarmonicHelixPlay = HarmonicHelixPlay(level: entry.level)
-        var tick: Int = 0
-        for move in entry.turns {
-            if case .failure = play.apply(.turn(dial: move.dial, by: move.delta, tick: tick)) { return nil }
-            tick += 1
-        }
-        if case .failure = play.apply(.commit(tick: tick)) { return nil }
-        guard play.state.status == .solved, play.state.movesSpent == entry.moves else { return nil }
-        return play.state.steps
+        let played: HarmonicHelixPlay? = RegressionCheck.replay(
+            from: HarmonicHelixPlay(level: entry.level), moves: entry.turns,
+            action: { (move: HelixMove, tick: Int) -> HarmonicHelixAction in
+                .turn(dial: move.dial, by: move.delta, tick: tick)
+            },
+            commit: { (tick: Int) -> HarmonicHelixAction in .commit(tick: tick) },
+            apply: { (play: inout HarmonicHelixPlay, action: HarmonicHelixAction) in play.apply(action) },
+            solved: { (play: HarmonicHelixPlay) -> Bool in play.state.status == .solved },
+            movesSpent: { (play: HarmonicHelixPlay) -> Int in play.state.movesSpent },
+            expected: entry.moves)
+        return played?.state.steps
     }
 
     /// The fewest moves and target the solver finds from the level's start within its default budget, or nil when the

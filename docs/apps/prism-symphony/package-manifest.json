@@ -36,7 +36,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyRegression.swift",
-      "sha256": "1c06ea8ac90f872f69f4e3eec049600f6cc3f5ffce24fae5035b16fe566c3334"
+      "sha256": "2274b772e6f7617d2a0a0251ea740dabe56229302ec4f5d536d7c9c67739b06b"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyReplay.swift",
@@ -100,7 +100,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyRegressionTests.swift",
-      "sha256": "a35dae3af178965392ea0565690c7f1f9cbbbf41e171323a24ceedca827a7dda"
+      "sha256": "27a4ec813ef7ab99ac7725175f4dc01d5f61f1f86cb6c047a520566ef382132d"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGoldenFrameTests.swift",
-      "sha256": "efea4751b25258e114df9a25924814b4db8374214a0fa7cf19c84ff881a701d5"
+      "sha256": "304f52463cf3b9bc3487365fe37583de1feb599c71ff703ad2874c4289b80cca"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGuideTests.swift",
@@ -176,11 +176,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyLookParityTests.swift",
-      "sha256": "1b07de28db0c0e4798cc3239d9a994b1df828904d02778c67a23dbf02dd6d22d"
+      "sha256": "2b08fbad9eb2573665ad04cf01982d8775bedbc2a3950ffc1d9b6a8f330f6ea9"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyMemoryTests.swift",
-      "sha256": "04aed8314098a6ef40d1ddccabd67c169adeb8cf5af96420ba3a58f41f44f936"
+      "sha256": "c389ce8f03bd609d263c3054d9cfd90c64a54ceb42c4b4c94969e0b5db8ae1f5"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPersistenceStillTests.swift",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",
-      "sha256": "64e9428fcce7048aaa5665d8fe1febb91261013d51465fa7d50c0a2e53506d93"
+      "sha256": "7e4988d71f4cbff2e2969c97ebfe49f312de4faa7237282cd25ec49ca7c6acf5"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyStillTests.swift",
@@ -276,7 +276,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyGoldenTests.swift",
-      "sha256": "65370647291b0fea677dea0aeb20b9cd997cafe948ad92a2699895a67a233189"
+      "sha256": "9cb9e55927310920eada2aba9609a8005e3df9bac66da6ff3e9fdf23dfaeb552"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyInteractionTests.swift",
@@ -288,7 +288,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonySaveTests.swift",
-      "sha256": "429947713939d0e1db3b30ebf958b98c8856f8ba2fcc7e23230192f79b759aa7"
+      "sha256": "548b01a68bd78ef0f6a830b7da247cada304d172c41f1a0ac4845209aa5a9f6b"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyScenarioTests.swift",

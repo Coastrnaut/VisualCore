@@ -104,29 +104,29 @@
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0409-012 [P] [US1] (agent H) `CoreTests/HarmonicArchipelagoRegressionTests.swift` (write first): the
+- [X] T-R03G0409-012 [P] [US1] (agent H) `CoreTests/HarmonicArchipelagoRegressionTests.swift` (write first): the
   shipped catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under
   10 s); 100 of 100 witnesses solve through `HarmonicArchipelagoPlay` in exactly their `tuneCount` tunes; each of the
   five catalog kinds (level geometry: a stepping stone removed; budget; witness target; witness tunes; curriculum
   digest) on an in-memory copy gives its named failure and no other level fails (counterexample 2: ha-037's budget
-  7 → 3 gives `level ha-037 budget`); the regression pin equals the R03-G04-03 curriculum pin.
-- [ ] T-R03G0409-013 [P] [US1] (agent H) `Core/HarmonicArchipelagoRegression.swift`: `ArchipelagoRegression`
+  7 → 3 gives `level ha-037 budget`); the regression pin equals the R03-G04-03 curriculum pin. — Verified 2026-12-04: HarmonicArchipelagoRegressionTests: 5 bands PROBE failures=0; 100/100 witnesses; geometry alteration PROBE ha-001 remove-stone-0; ha-037 budget 3 gives exactly budget + witness (a budget below the tunes refuses the last tune); run-check host-regression exit 0.
+- [X] T-R03G0409-013 [P] [US1] (agent H) `Core/HarmonicArchipelagoRegression.swift`: `ArchipelagoRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, tunes, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`, re-solving at
   `HarmonicArchipelagoSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays the
   stored tunes as `.tuneMode` / `.tunePhase(island:by:tick:)` at ticks 0, 1, 2, …, then `.commit`. `///` on every
-  public declaration.
-- [ ] T-R03G0409-014 [P] [US1] (agent I) `SceneTests/HarmonicArchipelagoGoldenTests.swift` (write first): the golden
+  public declaration. — Verified 2026-12-04: ArchipelagoRegression on RegressionCheck and RegressionCheck.replay, parts witness, budget, fewest, tunes, unique, target, digest; host-regression exit 0.
+- [X] T-R03G0409-014 [P] [US1] (agent I) `SceneTests/HarmonicArchipelagoGoldenTests.swift` (write first): the golden
   set (`GoldenFrameSet.problems` empty: 21 frames, keys `ha-001-t0` … `ha-081-t3` then `hero`, tick 0, size 256, hero
   ha-100); a changed save byte and an altered kept solution are refused by name (R03-G04-08 codes,
   `RegressionFixtures.flipped`); the 100 witnesses solve through `HarmonicArchipelagoExperienceCore` (`CoreDriver`)
   with the tunes spent exact; `TierChecks.problems` empty for tiers 0 … 3 (FR-008); `SaveTests` use `CoreDriver`
-  instead of its local driver and digest helper, its 12 pinned save digests unchanged.
-- [ ] T-R03G0409-015 [P] [US1] (agent I) `Scene/HarmonicArchipelagoGolden.swift`: `ArchipelagoGolden` (`levels`
+  instead of its local driver and digest helper, its 12 pinned save digests unchanged. — Verified 2026-12-04: HarmonicArchipelagoGoldenTests (6 tests: golden set, flipped save byte damaged, reversed kept tune badSolution, PROBE core-witness solved=100/100, 4 tiers, TierChecks empty); SaveTests on CoreDriver with its pins unchanged; host-regression exit 0.
+- [X] T-R03G0409-015 [P] [US1] (agent I) `Scene/HarmonicArchipelagoGolden.swift`: `ArchipelagoGolden` (`levels`
   ha-001, ha-021, ha-041, ha-061, ha-081; `heroLevel` ha-100; `tiers` 4; `beat` 0; `size` 256; `frames` from
-  `GoldenFrameSet.frames`).
-- [ ] T-R03G0409-016 [US1] (lead) Install T-012 … T-015; host `swift test --package-path Packages/ExperiencesRound03
-  --filter HarmonicArchipelago` (`--name host-regression`).
+  `GoldenFrameSet.frames`). — Verified 2026-12-04: ArchipelagoGolden (levels ha-001/021/041/061/081, hero ha-100, 4 tiers, beat 0, size 256, 21 GoldenFrameSet frames); host-regression exit 0.
+- [X] T-R03G0409-016 [US1] (lead) Install T-012 … T-015; host `swift test --package-path Packages/ExperiencesRound03
+  --filter HarmonicArchipelago` (`--name host-regression`). — Verified 2026-12-04: run-check host-regression exit 0 (swift test --filter HarmonicArchipelago: 296 tests in 24 suites on the first compile).
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
@@ -169,12 +169,12 @@
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
-- [ ] T-R03G0409-025 [P] [US5] (agent L) `scripts/harmonic_archipelago_regression.py`: `Settings.for_game` settings
+- [X] T-R03G0409-025 [P] [US5] (agent L) `scripts/harmonic_archipelago_regression.py`: `Settings.for_game` settings
   (parts host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory;
-  the memory suite alone) and a snippet of its script test class.
-- [ ] T-R03G0409-026 [US5] (lead) `scripts/test_scripts.py`: the Archipelago class (dry-run plan, `--only`,
+  the memory suite alone) and a snippet of its script test class. — Verified 2026-12-04: written by the lead (not agent L) at 9fb1c4f80: Settings.for_game with parts host, sim27, sim26, memory, stills; the golden suite alone with stills, the other suites, the memory suite alone; run-check script-tests-scripts exit 0.
+- [X] T-R03G0409-026 [US5] (lead) `scripts/test_scripts.py`: the Archipelago class (dry-run plan, `--only`,
   `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime) and a `Settings.for_game` test; the
-  earlier classes unchanged; script tests alone (`--name script-tests`).
+  earlier classes unchanged; script tests alone (`--name script-tests`). — Verified 2026-12-04: HarmonicArchipelagoRegressionTests (7 tests: dry-run plan, --only, for_game reproducing the three earlier games' Settings) in scripts/test_scripts.py; run-check script-tests-scripts exit 0 (whole script suite, ledger tree unchanged).
 - [ ] T-R03G0409-027 [US5] (lead) Run the four commands (`--name archipelago-regression`, `--name prism-regression`,
   `--name ripple-regression`, `--name helix-regression`; the earlier three with `--only host`); CI's round-three host
   jobs run the new host suites.
@@ -201,9 +201,10 @@
   input view's elements, `HarmonicArchipelagoInputView`).
 - A2 (T-021, spec clarification 3; LOW): ha-001's witness is mode +1 then phase +1 twice on island 0 (3 tunes, budget
   7). The `twist` checkpoint is one phase +1, `voiceover` the mode +1, `check` a commit that does not solve: the play
-  ends `failed` and the status names its first failure (the judge's reason order, not necessarily a missed stone);
-  `undo` returns to playing; `solve` is the second phase +1 and a commit. The spec's "(the status names the missed
-  stone)" is read as "names the first failure".
+  is `blocked` (corrected at implement: it ends `failed` only when the moves reach the budget, 2 of 7 here) and the
+  status names its first failure (the judge's reason order, not necessarily a missed stone); `undo` returns to
+  playing; `solve` is the second phase +1 and a commit. The spec's "(the status names the missed stone)" is read as
+  "names the first failure".
 - A3 (T-012; LOW): the level-geometry alteration is taken from a fixed list (remove one cutting stone or storm volume,
   then move one stone) on band levels in index order; the test uses the first alteration whose failures are non-empty
   and all on that level (`unique`, `fewest`, `tunes`, `target` or `witness`), and prints `PROBE geometry-alteration

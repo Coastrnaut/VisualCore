@@ -21,6 +21,9 @@
 // Explicit types, plain loops; no clock, no random source.
 // R03-G03-09 T-R03G0309-007 (agent D): adopts the shared save-byte helpers `RegressionFixtures.flipped(_:at:)` and
 // `RegressionFixtures.firstQuote(_:)` (VisualCoreTestSupport) in place of this suite's copies.
+// R03-G04-09 T-R03G0409-009 (agent F): the tier checks are the shared `TierChecks` and the golden-set shape check is
+// `GoldenFrameSet.problems` (its pinned count and keys kept as plain expectations); the issue texts of the tier
+// checks are the shared ones ("<level> tier <t>: digest", "… save", "reset keeps the tier").
 import Foundation
 import Testing
 import VisualCoreMath
@@ -152,33 +155,23 @@ import VisualCoreTestSupport
     }
 
     @Test func tierIsClamped() async throws {
-        var core: Core = try await Core.prepare(seed: 0)
-        #expect(core.qualityTier == 0)
-        core.setQualityTier(-1)
-        #expect(core.qualityTier == 0)
-        core.setQualityTier(9)
-        #expect(core.qualityTier == 3)
-        core.setQualityTier(2)
-        #expect(core.qualityTier == 2)
-        core.reset()
-        #expect(core.qualityTier == 2, "reset keeps the tier")
+        let core: Core = try await Core.prepare(seed: 0)
+        #expect(Core.qualityTiers - 1 == 3)
+        let problems: [String] = TierChecks.clampProblems(core, kept: 2,
+                                                          tier: { (core: Core) -> Int in core.qualityTier })
+        #expect(problems.isEmpty, "\(problems)")
     }
 
     @Test func digestAndSaveAreEqualAtEveryTier() async throws {
         let fresh: Core = try await Core.prepare(seed: 0)
         let mid: ClockNamedState = try await ClockSaveStates.state("mid-rc-081")
-        let cores: [Core] = [fresh, mid.driver.core]
-        for base in cores {
-            let digest: String = try ClockSaveStates.digest(base)
-            let bytes: Data = base.save.encoded()
-            for tier in 0..<Core.qualityTiers {
-                var core: Core = base
-                core.setQualityTier(tier)
-                #expect(core.qualityTier == tier)
-                #expect(try ClockSaveStates.digest(core) == digest, "\(base.save.level) tier \(tier): digest")
-                #expect(core.save.encoded() == bytes, "\(base.save.level) tier \(tier): save")
-            }
-        }
+        let cores: [(name: String, core: Core)] = [(name: fresh.save.level, core: fresh),
+                                                   (name: mid.driver.core.save.level, core: mid.driver.core)]
+        let problems: [String] = try TierChecks.equalityProblems(
+            cores: cores, tier: { (core: Core) -> Int in core.qualityTier },
+            digest: { (core: Core) throws -> String in try ClockSaveStates.digest(core) },
+            save: { (core: Core) -> Data in core.save.encoded() })
+        #expect(problems.isEmpty, "\(problems)")
     }
 
     // MARK: Golden set (FR-004, SC-003)
@@ -189,49 +182,30 @@ import VisualCoreTestSupport
         #expect(frames.count == 21)
         #expect(ClockGolden.heroLevel == Self.heroLevel)
         #expect(ClockGolden.tick == 0 && ClockGolden.size == Self.frameSize && ClockGolden.tiers == Self.tierCount)
-        var expectedKeys: [String] = []
-        var expectedLevels: [String] = []
-        var expectedTiers: [Int] = []
-        for number in Self.goldenLevels {
-            let level: String = ClockSaveStates.id(number)
-            for tier in 0..<Self.tierCount {
-                expectedKeys.append(level + "-t" + String(tier))
-                expectedLevels.append(level)
-                expectedTiers.append(tier)
-            }
-        }
-        expectedKeys.append(GoldenFrameSet.heroKey)
-        expectedLevels.append(Self.heroLevel)
-        expectedTiers.append(0)
-        #expect(GoldenFrameSet.heroKey == "hero")
-        #expect(expectedKeys.first == "rc-001-t0")
-        #expect(expectedKeys[19] == "rc-081-t3")
-        #expect(ClockGolden.levels == ["rc-001", "rc-021", "rc-041", "rc-061", "rc-081"])
-        var keys: [String] = []
         var levels: [String] = []
-        var tiers: [Int] = []
-        for frame in frames {
-            keys.append(frame.key)
-            levels.append(frame.level)
-            tiers.append(frame.tier)
-            #expect(frame.tick == 0, "\(frame.key): tick")
-            #expect(frame.size == Self.frameSize, "\(frame.key): size")
-            #expect((0..<Self.tierCount).contains(frame.tier), "\(frame.key): tier")
-        }
-        #expect(keys == expectedKeys)
-        #expect(levels == expectedLevels)
-        #expect(tiers == expectedTiers)
-        #expect(Set(keys).count == keys.count, "unique keys")
-        #expect(frames.last?.key == GoldenFrameSet.heroKey, "the hero frame is last")
+        for number in Self.goldenLevels { levels.append(ClockSaveStates.id(number)) }
+        let expected: [GoldenFrame] = GoldenFrameSet.frames(levels: levels, tiers: Self.tierCount,
+                                                            heroLevel: Self.heroLevel, tick: 0, size: Self.frameSize)
+        #expect(GoldenFrameSet.heroKey == "hero")
+        #expect(expected.first?.key == "rc-001-t0")
+        #expect(expected[19].key == "rc-081-t3")
+        #expect(ClockGolden.levels == ["rc-001", "rc-021", "rc-041", "rc-061", "rc-081"])
+        // The catalog membership is goldenLevelsAreCatalogLevels's; here the golden levels stand for the catalog.
+        let problems: [String] = GoldenFrameSet.problems(frames, levels: levels, tiers: Self.tierCount,
+                                                         heroLevel: Self.heroLevel, tick: 0, size: Self.frameSize,
+                                                         catalogIDs: Set(levels + [Self.heroLevel]))
+        #expect(problems.isEmpty, "\(problems)")
     }
 
     @Test func goldenLevelsAreCatalogLevels() throws {
         let catalog: ClockCurriculum = try ClockSaveStates.catalog()
         var ids: Set<String> = []
         for entry in catalog.entries { ids.insert(entry.level.id) }
-        for frame in ClockGolden.frames {
-            #expect(ids.contains(frame.level), "\(frame.key): \(frame.level) is a catalog level")
-        }
+        let problems: [String] = GoldenFrameSet.problems(ClockGolden.frames, levels: ClockGolden.levels,
+                                                         tiers: ClockGolden.tiers, heroLevel: ClockGolden.heroLevel,
+                                                         tick: ClockGolden.tick, size: ClockGolden.size,
+                                                         catalogIDs: ids)
+        #expect(problems.isEmpty, "\(problems)")
     }
 
     // MARK: Witnesses through the experience core (FR-001, SC-001)

@@ -29,6 +29,12 @@
 // switch, the source fixture path, the pinned transcript lookup and the transcript write); Helix still builds the
 // transcript with its schema, records the missing-fixture issue itself and returns after writing. Checkpoints,
 // fixture bytes, issue texts and PROBE lines are unchanged.
+// R03-G04-09 T-R03G0409-010 (agent G): the core digest is the shared `CoreDriver.digest(_:domain:)`, the checkpoint
+// line is `SessionCheckpoint.probe(code:)`, the watch-to-end loop is `WatchRun.watchToEnd(limit:step:)` and the
+// transcript tail (write, or load and compare) is `SessionTranscript.checkOrWrite` with Helix's choices: the full
+// path in the written line, no failure after writing (the test returns), a missing fixture recorded and thrown.
+// The local `pinnedTranscript`, `write` and `compare` are gone. Checkpoints, fixture bytes, issue texts and PROBE
+// lines are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -233,9 +239,7 @@ typealias HelixSessionTranscript = SessionTranscript
 
     /// The state digest of the core as the engine computes it (domain the experience id).
     func coreDigest() throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: HarmonicHelixSessionTests.experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try CoreDriver<HarmonicHelixExperienceCore>.digest(core, domain: HarmonicHelixSessionTests.experienceID)
     }
 
     /// The SHA-256 hex of the RGBA bytes of the 128 × 128 lit frame of what the player sees now.
@@ -285,8 +289,7 @@ typealias HelixSessionTranscript = SessionTranscript
         let frame: String = try frameDigest(name)
         let checkpoint: HelixSessionCheckpoint = HelixSessionCheckpoint(name: name, core: core, frame: frame,
                                                                          accessibility: accessibility)
-        print("PROBE session \(name) core=\(checkpoint.core.prefix(12)) frame=\(checkpoint.frame.prefix(12)) "
-              + "code=\(lastCode) a11y=\"\(checkpoint.accessibility)\"")
+        print(checkpoint.probe(code: lastCode))
         return checkpoint
     }
 
@@ -321,34 +324,6 @@ typealias HelixSessionTranscript = SessionTranscript
     /// The code of a rule refusal as `ActionResult.code` gives it.
     static func rule(_ code: String) -> String {
         "action.rule." + code
-    }
-
-    /// The pinned transcript from the test bundle. A missing fixture records "Fixtures/session-transcript.json is
-    /// not in the test bundle" and throws `CocoaError(.fileNoSuchFile)`, as before the shared lookup.
-    static func pinnedTranscript() throws -> HelixSessionTranscript {
-        do {
-            return try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
-        } catch {
-            if let missing = error as? RegressionFixtureError {
-                Issue.record(Comment(rawValue: missing.description))
-                throw CocoaError(.fileNoSuchFile)
-            }
-            throw error
-        }
-    }
-
-    /// Writes `checkpoints` to the source fixture: sorted keys, schema 1, a final newline.
-    static func write(_ checkpoints: [HelixSessionCheckpoint]) throws {
-        let transcript: HelixSessionTranscript = HelixSessionTranscript(checkpoints: checkpoints, schema: schema)
-        try RegressionFixtures.write(transcript, to: fixtureSource)
-        print("PROBE session-transcript written=\(fixtureSource.path) checkpoints=\(checkpoints.count)")
-    }
-
-    /// Compares the session with the pinned transcript, checkpoint by checkpoint, naming the checkpoint.
-    static func compare(_ session: [HelixSessionCheckpoint], with pinned: HelixSessionTranscript) {
-        for message in SessionTranscript.differences(session, pinned: pinned, names: names) {
-            Issue.record(Comment(rawValue: message))
-        }
     }
 
     // MARK: - T-R03G0109-012 (FR-007; SC-004)
@@ -511,19 +486,13 @@ typealias HelixSessionTranscript = SessionTranscript
         session.append(try host.checkpoint("watch-start"))
 
         // 12. watch-end: step to the end (the next step is refused watch-end), then stop.
-        var steps: Int = 0
-        var ended: Bool = false
-        while steps < Self.maxWatchSteps {
-            let stepped: ActionResult = try host.act("watch.step")
-            if stepped.isAccepted {
-                steps += 1
-                continue
-            }
+        let watchRun: WatchRun = try WatchRun.watchToEnd(
+            limit: Self.maxWatchSteps, step: { () throws -> ActionResult in try host.act("watch.step") })
+        let steps: Int = watchRun.steps
+        if let stepped = watchRun.end {
             #expect(stepped.code == Self.rule("r03-g01.watch-end"), "watch-end: step \(steps + 1): \(stepped.code)")
-            ended = true
-            break
         }
-        #expect(ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
+        #expect(watchRun.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
         #expect(steps == count, "watch-end: \(steps) steps of \(count)")
         #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
         let watched: HarmonicHelixState? = host.core.watchState?.play.state
@@ -543,11 +512,13 @@ typealias HelixSessionTranscript = SessionTranscript
         var names: [String] = []
         for checkpoint in session { names.append(checkpoint.name) }
         #expect(names == Self.names, "the session ran \(names)")
-        if RegressionFixtures.writingGoldens {
-            try Self.write(session)
-            return
-        }
-        Self.compare(session, with: try Self.pinnedTranscript())
+        try SessionTranscript.checkOrWrite(
+            session, names: Self.names, fixture: Self.fixtureSource, writtenName: .path, failAfterWriting: false,
+            loadFailure: .recordMissingAndThrow,
+            pinned: { () throws -> SessionTranscript in
+                try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
+            },
+            record: { (text: String) in Issue.record(Comment(rawValue: text)) })
     }
 }
 #endif

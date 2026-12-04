@@ -15,6 +15,9 @@
 // R03-G03-09 T-R03G0309-007 (agent D): adopts the shared cycle loop `FootprintCycles.run` (VisualCoreTestSupport):
 // the footprint read, the `PROBE memory` line, the unreadable note and the isolated drift notes are the shared ones;
 // each cycle's body (core, both drawings, `RenderMemoryCycle.run`) stays here and records its issues as it runs.
+// R03-G04-09 T-R03G0409-009 (agent F): the frame around the loop (isolated switch, summary line, not-isolated line,
+// which messages are recorded after an early stop) is the shared `FootprintCycles.recordRun` (default
+// `.recordAndReturn`); the printed lines and recorded texts are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -42,8 +45,10 @@ import VisualCoreTestSupport
     static let framesBeforeWarning: Int = 3
     /// The frame edge in pixels.
     static let size: Int = 128
-    /// Whether the footprint bound applies (the suite runs alone).
-    static var isolated: Bool { ProcessInfo.processInfo.environment["RIPPLE_CLOCKWORK_MEMORY_ISOLATED"] == "1" }
+    /// The environment switch that applies the footprint bound (the suite runs alone) when it is "1".
+    static let isolatedKey: String = "RIPPLE_CLOCKWORK_MEMORY_ISOLATED"
+    /// The game name of the memory lines ("ripple-clockwork memory: …").
+    static let memoryName: String = "ripple-clockwork"
 
     /// Records every message of one shared memory cycle as an issue.
     static func record(_ messages: [String]) {
@@ -56,27 +61,16 @@ import VisualCoreTestSupport
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
         let look: ClockLook = try ClockLookTable.standard.tier(Self.tier)
-        let isolated: Bool = Self.isolated
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.run(
-            cycles: Self.cycles, bound: Self.bound, isolated: isolated,
+        // An early stop (no footprint) returns the loop's note alone; not isolated returns nothing after the
+        // not-isolated line; isolated returns the drift notes.
+        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
+            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.memoryName,
+            earlyStop: .recordAndReturn,
             footprint: { () -> Int? in ProcessMemory.footprint() },
             body: { (cycle: Int) async throws -> [String] in
                 try await Self.cycle(cycle, look: look)
                 return []
             })
-        let readings: [Int] = run.readings
-        guard readings.count == Self.cycles else {
-            // The footprint could not be read: the shared loop stopped with its note, as the cycle loop returned.
-            Self.record(run.messages)
-            return
-        }
-        print("ripple-clockwork memory: \(FootprintCycles.describe(readings))")
-        #expect(readings.count == Self.cycles, "\(readings.count) readings: \(FootprintCycles.describe(readings))")
-        guard isolated else {
-            print("ripple-clockwork memory: footprint bound not applied (not isolated; run "
-                  + "scripts/ripple_clockwork_regression.py --only memory)")
-            return
-        }
         Self.record(run.messages)
     }
 

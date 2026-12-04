@@ -19,50 +19,32 @@
 //   parsing); an index at the end of its allowed list is accepted.
 // The shared builder of the states (`PrismSaveStates`, `PrismCoreDriver`) is used by
 // `PrismSymphonyExperienceCoreTests` too. Explicit types, plain loops; no clock, no random source.
+//
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L1): `PrismCoreDriver` is the shared `CoreDriver` of
+// `PrismSymphonyExperienceCore` (ticks, `act`, `must` and the digest are the shared ones); the Prism steps (`send`,
+// `playWitness`, `solve`, `apply`) stay here in an extension, and `PrismSaveStates.digest` reads the shared digest.
 import Foundation
 import Testing
 import VisualCoreMath
 import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import PrismSymphonyCore
 @testable import PrismSymphonyScene
 
 /// Why building or reading a test state failed.
 enum PrismStateError: Error, Sendable {
     case missing(String)
-    case refused(String)
     case unexpected(String)
 }
 
 /// A core and the tick of the next action: every action carries a tick one above the one before, so the play never
-/// refuses it as stale.
-struct PrismCoreDriver: Sendable {
-    /// The core being driven.
-    var core: PrismSymphonyExperienceCore
-    /// The tick of the last action sent.
-    var tick: Int
+/// refuses it as stale (the shared `CoreDriver`; a refused `must` throws `CoreDriverError.refused`).
+typealias PrismCoreDriver = CoreDriver<PrismSymphonyExperienceCore>
 
-    /// A driver of `core` whose next action is at `tick` + 1.
-    init(core: PrismSymphonyExperienceCore, tick: Int = 0) {
-        self.core = core
-        self.tick = tick
-    }
-
-    /// Sends `control` with `values` at the next tick.
-    mutating func act(_ control: String, _ values: [Double] = []) -> ActionResult {
-        tick += 1
-        return core.apply(ExperienceAction(control: control, values: values, step: tick))
-    }
-
-    /// Sends `control` with `values`; throws when it is refused.
-    mutating func must(_ control: String, _ values: [Double] = []) throws {
-        let result: ActionResult = act(control, values)
-        guard result == .accepted else {
-            throw PrismStateError.refused("\(control) \(values): \(result.code)")
-        }
-    }
-
+/// The Prism steps of the shared driver.
+extension CoreDriver where Core == PrismSymphonyExperienceCore {
     /// Sends one play action as its core control (`prism.turn`, `prism.set` or `play.*`); the action's own tick is
     /// replaced by the driver's next tick.
     mutating func send(_ action: PrismSymphonyAction) throws {
@@ -185,9 +167,7 @@ enum PrismSaveStates {
 
     /// The state digest of `core` as the engine computes it (domain the experience id).
     static func digest(_ core: PrismSymphonyExperienceCore) throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try PrismCoreDriver.digest(core, domain: experienceID)
     }
 
     /// The first adjustable prism of `level`.

@@ -16,18 +16,21 @@
 //     every case. Each grid prints `PROBE look-parity <name> <maxError>`. The eleven R03-G03-05 cases are unchanged:
 //     they still call the nine-argument `ps_shade` (h = 0.0) and compare with the twin at its default highlight 0.
 // `FullScreenShaderScene` binds only float `u_<name>` parameters, and the look uniforms are vec3, so the grid is drawn
-// by a small full-screen scene of this file that compiles the same way (FullScreenShaderScene.vertexSource, the
-// VisualCore include library) and binds the look with `PrismSymphonyShaders.setLookUniforms` (the pattern of Ripple
-// Clockwork's parity test, R03-G02-05). The beat, sounded flag and chord colour are literals of the test fragment, so
-// the per-draw uniforms of the lit drawing are not needed here.
+// by a small full-screen scene (since R03-G04-09 the shared `ParityScene`) that compiles the same way
+// (FullScreenShaderScene.vertexSource, the VisualCore include library) and binds the look with
+// `PrismSymphonyShaders.setLookUniforms` (the pattern of Ripple Clockwork's parity test, R03-G02-05). The beat,
+// sounded flag and chord colour are literals of the test fragment, so the per-draw uniforms of the lit drawing are not
+// needed here.
 //   - parityGridsMatchTheTwinAtEveryTier (R03-G03-09 T-R03G0309-016, agent H; FR-R03G0309-005; SC-R03G0309-003;
 //     analysis amendment A4): 16 grids, the voice (uv.x = 3.5 ÷ 12), the prism, the sounded ring (chord `chord`) and
 //     the link, each at beat 0 and at the tier-0 … 3 looks of `PrismLookTable.standard`, 64 × 64 cells; every cell is
 //     compared with the shared `ParityGrid.worstError` and stays within `toleranceBytes` (2/255). One host draws all
 //     16 grids (each scene replaces the previous one), then is destroyed with no leaked GPU object. Each grid prints
 //     `PROBE parity-grid <class> t<tier> <worst>`. The unsounded ring stays in the R03-G03-05 cases above (A4).
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L7): the full-screen scene is the shared `ParityScene` (the
+// look bound in its `setUniforms`), the cell geometry is `ParityGrid.normal` / `toViewer` and every grid is compared
+// with the shared `ParityGrid.covers` and `worstError`; the printed PROBE lines are unchanged.
 #if os(iOS)
-import CVisualCoreGL
 import Foundation
 import PrismSymphonyScene
 import Testing
@@ -39,60 +42,9 @@ import VisualCoreShaderSource
 import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
-/// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
-@MainActor final class PrismSymphonyLookParityScene: RenderScene {
-    let fragment: String
-    let name: String
-    let look: PrismLook
-    let partClass: PrismPartClass
-    private(set) var errorMessage: String?
-    private var program: ShaderProgram?
-    private var size: SIMD2<Float> = SIMD2<Float>(1, 1)
-
-    init(fragment: String, name: String, look: PrismLook, partClass: PrismPartClass) {
-        self.fragment = fragment
-        self.name = name
-        self.look = look
-        self.partClass = partClass
-    }
-
-    func setup(_ context: RenderContext) throws {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-        do {
-            program = try context.resources.program(vertex: FullScreenShaderScene.vertexSource, fragment: fragment,
-                                                    library: ShaderBundle.visualCoreIncludes,
-                                                    vertexName: "fullscreen.vert", fragmentName: name)
-            errorMessage = nil
-        } catch {
-            errorMessage = "\(name): \(error)"
-        }
-    }
-
-    func resize(_ context: RenderContext) {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-    }
-
-    func render(_ context: RenderContext, frame: FrameInfo) throws {
-        guard let program else {
-            vcglClearColor(0, 0, 0, 1)
-            vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT))
-            return
-        }
-        program.use()
-        program.set("u_resolution", size)
-        PrismSymphonyShaders.setLookUniforms(program, look: look, partClass: partClass)
-        vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
-    }
-
-    func teardown(_ context: RenderContext) {
-        if let program { context.resources.release(program) }
-        program = nil
-    }
-}
-
 @Suite(.serialized) @MainActor struct PrismSymphonyLookParityTests {
-    /// Cells per side.
-    static let grid: Int = 64
+    /// Cells per side (the shared `ParityGrid.side`, 64).
+    static let grid: Int = ParityGrid.side
     /// The largest allowed difference between a GPU byte and round(twin × 255).
     static let toleranceBytes: Int = 2
     /// The world x of cell (x, y) is `xStep` · (x + y).
@@ -174,18 +126,6 @@ import VisualCoreTestSupport
         }
     }
 
-    /// The normal of grid column `x`: angle π/2 · x/63 about the y axis.
-    static func normal(_ x: Int) -> SIMD3<Double> {
-        let a: Double = Double.pi / 2 * Double(x) / 63
-        return SIMD3<Double>(sin(a), 0, cos(a))
-    }
-
-    /// The direction to the viewer of grid row `y`: angle π/2 · y/63 about the x axis.
-    static func toViewer(_ y: Int) -> SIMD3<Double> {
-        let b: Double = Double.pi / 2 * Double(y) / 63
-        return SIMD3<Double>(0, sin(b), cos(b))
-    }
-
     /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
     /// cell from `gl_FragCoord` and writes `ps_shade` of the class, role, the cell's normal, view and world x, the
     /// case's uv.x, beat, sounded flag and chord colour, plus the highlight as a tenth argument when it is not 0.
@@ -214,7 +154,7 @@ import VisualCoreTestSupport
 
     /// Draws `scene` into a 64 × 64 point view; returns the RGBA8 pixels (bottom row first) and the pixel size,
     /// after checking for no host error and no leaked GPU object.
-    static func render(_ scene: PrismSymphonyLookParityScene,
+    static func render(_ scene: ParityScene,
                        name: String) throws -> (pixels: [UInt8], width: Int, height: Int) {
         let host: RenderHost = try RenderHost(scene: scene)
         host.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
@@ -229,15 +169,22 @@ import VisualCoreTestSupport
         return (pixels, size.width, size.height)
     }
 
+    /// The shared full-screen scene drawing `fragment` (named `name`) with the look uniforms of `partClass` bound.
+    static func scene(fragment: String, name: String, look: PrismLook, partClass: PrismPartClass) -> ParityScene {
+        ParityScene(fragment: fragment, name: name, setUniforms: { (program: ShaderProgram) -> Void in
+            PrismSymphonyShaders.setLookUniforms(program, look: look, partClass: partClass)
+        })
+    }
+
     /// The expected bytes of every cell, row-major from cell row 0 (the bottom row, as `gl_FragCoord`).
     static func expectedTable(_ parityCase: ParityCase, look: PrismLook) -> [SIMD3<Int>] {
         var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
         for cy in 0..<grid {
-            let v: SIMD3<Double> = toViewer(cy)
+            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
             for cx in 0..<grid {
                 let x: Double = xStep * Double(cx + cy)
                 let shaded: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
-                                                               normal: normal(cx), toViewer: v, look: look,
+                                                               normal: ParityGrid.normal(cx), toViewer: v, look: look,
                                                                uvx: parityCase.uvx, x: x, beat: parityCase.beat,
                                                                sounded: parityCase.sounded,
                                                                chord: parityCase.chord,
@@ -254,46 +201,34 @@ import VisualCoreTestSupport
     /// <maxError>` and expects at most `toleranceBytes`.
     static func compare(_ parityCase: ParityCase) throws {
         let look: PrismLook = try PrismLookTable.standard.tier(parityCase.tier)
-        let scene: PrismSymphonyLookParityScene = PrismSymphonyLookParityScene(
-            fragment: fragment(parityCase), name: "ps-parity-\(parityCase.name).frag", look: look,
-            partClass: parityCase.partClass)
+        let scene: ParityScene = Self.scene(fragment: fragment(parityCase), name: "ps-parity-\(parityCase.name).frag",
+                                            look: look, partClass: parityCase.partClass)
         let (pixels, w, h) = try render(scene, name: parityCase.name)
-        let covered: Bool = w * h >= grid * grid && pixels.count == w * h * 4
+        let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
         #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
         guard covered else { return }
         let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
-        var worst: Int = 0
-        var cellsSeen: Set<Int> = []
-        for y in 0..<h {
-            let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-            for x in 0..<w {
-                let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                let cell: Int = cy * grid + cx
-                cellsSeen.insert(cell)
-                let want: SIMD3<Int> = table[cell]
-                let i: Int = (y * w + x) * 4
-                for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-            }
-        }
-        print("PROBE look-parity \(parityCase.name) \(worst)")
-        #expect(cellsSeen.count == grid * grid, "\(parityCase.name): every cell is compared")
-        #expect(worst <= toleranceBytes, "\(parityCase.name): max error \(worst)/255")
+        let result: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h, grid: grid,
+                                                                     expected: table)
+        print("PROBE look-parity \(parityCase.name) \(result.worst)")
+        #expect(result.cells == grid * grid, "\(parityCase.name): every cell is compared")
+        #expect(result.worst <= toleranceBytes, "\(parityCase.name): max error \(result.worst)/255")
     }
 
     /// The cells of `parityCase` whose twin output differs from the same case without a highlight.
     static func raisedCells(_ parityCase: ParityCase, look: PrismLook) -> Int {
         var raised: Int = 0
         for cy in 0..<grid {
-            let v: SIMD3<Double> = toViewer(cy)
+            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
             for cx in 0..<grid {
                 let x: Double = xStep * Double(cx + cy)
                 let lit: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
-                                                            normal: normal(cx), toViewer: v, look: look,
+                                                            normal: ParityGrid.normal(cx), toViewer: v, look: look,
                                                             uvx: parityCase.uvx, x: x, beat: parityCase.beat,
                                                             sounded: parityCase.sounded, chord: parityCase.chord,
                                                             highlight: parityCase.highlight)
                 let plain: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
-                                                              normal: normal(cx), toViewer: v, look: look,
+                                                              normal: ParityGrid.normal(cx), toViewer: v, look: look,
                                                               uvx: parityCase.uvx, x: x, beat: parityCase.beat,
                                                               sounded: parityCase.sounded, chord: parityCase.chord)
                 if lit != plain { raised += 1 }
@@ -382,7 +317,7 @@ import VisualCoreTestSupport
                         continue
                     }
                     let name: String = parityCase.name
-                    let scene: PrismSymphonyLookParityScene = PrismSymphonyLookParityScene(
+                    let scene: ParityScene = Self.scene(
                         fragment: Self.fragment(parityCase), name: "ps-parity-grid-\(className)-t\(tier).frag",
                         look: look, partClass: parityCase.partClass)
                     if let live = host {

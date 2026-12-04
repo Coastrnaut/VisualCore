@@ -19,6 +19,9 @@
 //   recorded moves and ends on its target (`PROBE core-witness solved=<n>/100`).
 // R03-G03-09 T-R03G0309-008 (agent E): adopts the shared save-byte helpers `RegressionFixtures.flipped(_:at:)` and
 // `RegressionFixtures.firstQuote(_:)` of VisualCoreTestSupport; the positions, refusals and texts are unchanged.
+// R03-G04-09 T-R03G0409-010 (agent G): the tier checks are the shared `TierChecks` (clamp, reset keeps the tier,
+// digest and save equal at every tier) and the golden-set shape is the shared `GoldenFrameSet.problems` (each
+// `HelixGoldenFrame` mapped to a `GoldenFrame` with its spin as the tick); test names and pinned values are unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -143,80 +146,66 @@ import VisualCoreTestSupport
     }
 
     @Test func tierIsClamped() async throws {
-        var core: Core = try await Core.prepare(seed: 0)
-        #expect(core.qualityTier == 0)
-        core.setQualityTier(-1)
-        #expect(core.qualityTier == 0)
-        core.setQualityTier(9)
-        #expect(core.qualityTier == 3)
-        core.setQualityTier(2)
-        #expect(core.qualityTier == 2)
-        core.reset()
-        #expect(core.qualityTier == 2, "reset keeps the tier")
+        let core: Core = try await Core.prepare(seed: 0)
+        #expect(Core.qualityTiers - 1 == 3)
+        let problems: [String] = TierChecks.clampProblems(core, kept: 2,
+                                                          tier: { (core: Core) -> Int in core.qualityTier })
+        for problem in problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     @Test func digestAndSaveAreEqualAtEveryTier() async throws {
         let fresh: Core = try await Core.prepare(seed: 0)
         let mid: HelixNamedState = try await HelixSaveStates.state("mid-hh-023")
-        let cores: [Core] = [fresh, mid.driver.core]
-        for base in cores {
-            let digest: String = try HelixSaveStates.digest(base)
-            let bytes: Data = base.save.encoded()
-            for tier in 0..<Core.qualityTiers {
-                var core: Core = base
-                core.setQualityTier(tier)
-                #expect(core.qualityTier == tier)
-                #expect(try HelixSaveStates.digest(core) == digest, "\(base.levelID) tier \(tier): digest")
-                #expect(core.save.encoded() == bytes, "\(base.levelID) tier \(tier): save")
-            }
-        }
+        var cores: [(name: String, core: Core)] = []
+        for base in [fresh, mid.driver.core] { cores.append((name: base.levelID, core: base)) }
+        let problems: [String] = try TierChecks.equalityProblems(
+            cores: cores, tier: { (core: Core) -> Int in core.qualityTier },
+            digest: { (core: Core) throws -> String in try HelixSaveStates.digest(core) },
+            save: { (core: Core) -> Data in core.save.encoded() })
+        for problem in problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     // MARK: Golden set (FR-004, SC-003)
 
-    @Test func goldenSetHasTwentyOneFramesInOrder() {
+    /// The golden frames as shared `GoldenFrame`s, the spin read as the tick.
+    static func sharedFrames() -> [GoldenFrame] {
+        var result: [GoldenFrame] = []
+        for frame in HelixGolden.frames {
+            result.append(GoldenFrame(key: frame.key, level: frame.level, tier: frame.tier, tick: frame.spin,
+                                      size: frame.size))
+        }
+        return result
+    }
+
+    /// The catalog ids of the bundled curriculum.
+    static func catalogIDs() throws -> Set<String> {
+        var ids: Set<String> = []
+        for entry in try HelixSaveStates.catalog().entries { ids.insert(entry.level.id) }
+        return ids
+    }
+
+    /// The ids of the golden levels, in order.
+    static func goldenLevelIDs() -> [String] {
+        var result: [String] = []
+        for number in Self.goldenLevels { result.append(HelixSaveStates.id(number)) }
+        return result
+    }
+
+    @Test func goldenSetHasTwentyOneFramesInOrder() throws {
         let frames: [HelixGoldenFrame] = HelixGolden.frames
         #expect(frames.count == Self.goldenLevels.count * Self.tierCount + 1)
         #expect(frames.count == 21)
-        var expectedKeys: [String] = []
-        var expectedLevels: [String] = []
-        var expectedTiers: [Int] = []
-        for number in Self.goldenLevels {
-            let level: String = HelixSaveStates.id(number)
-            for tier in 0..<Self.tierCount {
-                expectedKeys.append(level + "-t" + String(tier))
-                expectedLevels.append(level)
-                expectedTiers.append(tier)
-            }
-        }
-        expectedKeys.append(HelixGolden.heroKey)
-        expectedLevels.append(Self.heroLevel)
-        expectedTiers.append(0)
         #expect(HelixGolden.heroKey == "hero")
-        #expect(expectedKeys.first == "hh-001-t0")
-        #expect(expectedKeys[19] == "hh-081-t3")
-        var keys: [String] = []
-        var levels: [String] = []
-        var tiers: [Int] = []
-        for frame in frames {
-            keys.append(frame.key)
-            levels.append(frame.level)
-            tiers.append(frame.tier)
-            #expect(frame.spin == 0, "\(frame.key): spin")
-            #expect(frame.size == Self.frameSize, "\(frame.key): size")
-            #expect((0..<Self.tierCount).contains(frame.tier), "\(frame.key): tier")
-        }
-        #expect(keys == expectedKeys)
-        #expect(levels == expectedLevels)
-        #expect(tiers == expectedTiers)
-        #expect(Set(keys).count == keys.count, "unique keys")
-        #expect(frames.last?.key == HelixGolden.heroKey, "the hero frame is last")
+        #expect(frames.first?.key == "hh-001-t0")
+        if frames.count > 19 { #expect(frames[19].key == "hh-081-t3") }
+        let problems: [String] = GoldenFrameSet.problems(
+            Self.sharedFrames(), levels: Self.goldenLevelIDs(), tiers: Self.tierCount, heroLevel: Self.heroLevel,
+            tick: 0, size: Self.frameSize, catalogIDs: try Self.catalogIDs())
+        for problem in problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     @Test func goldenLevelsAreCatalogLevels() throws {
-        let catalog: HelixCurriculum = try HelixSaveStates.catalog()
-        var ids: Set<String> = []
-        for entry in catalog.entries { ids.insert(entry.level.id) }
+        let ids: Set<String> = try Self.catalogIDs()
         for frame in HelixGolden.frames {
             #expect(ids.contains(frame.level), "\(frame.key): \(frame.level) is a catalog level")
         }

@@ -14,6 +14,9 @@
 // is process-wide, so other suites in the same process move it; the regression command runs this suite alone with the
 // switch); the GPU object checks always apply. Small 128 × 128 frames keep the run short. No sleep, no clock, no
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L8): the frame around the cycles is the shared
+// `FootprintCycles.recordRun` (early stop `.summarize`: the summary line, the readings-count note and the
+// not-isolated line as before).
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -41,8 +44,10 @@ import VisualCoreTestSupport
     static let framesBeforeWarning: Int = 3
     /// The frame edge in pixels.
     static let size: Int = 128
-    /// Whether the footprint bound applies (the suite runs alone).
-    static var isolated: Bool { ProcessInfo.processInfo.environment["PRISM_SYMPHONY_MEMORY_ISOLATED"] == "1" }
+    /// The switch that applies the footprint bound when "1" (the suite runs alone).
+    static let isolatedKey: String = "PRISM_SYMPHONY_MEMORY_ISOLATED"
+    /// The name in the printed memory lines and the regression script.
+    static let name: String = "prism-symphony"
 
     /// Records every message of the shared memory cycles as an issue.
     static func record(_ messages: [String]) {
@@ -89,18 +94,12 @@ import VisualCoreTestSupport
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
         let look: PrismLook = try PrismLookTable.standard.tier(Self.tier)
-        let result: (messages: [String], readings: [Int]) = try await FootprintCycles.run(
-            cycles: Self.cycles, bound: Self.bound, isolated: Self.isolated,
+        let result: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
+            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.name,
+            earlyStop: .summarize,
             footprint: { ProcessMemory.footprint() },
             body: { (cycle: Int) async throws -> [String] in try await Self.cycle(cycle, look: look) })
         Self.record(result.messages)
-        print("prism-symphony memory: \(FootprintCycles.describe(result.readings))")
-        #expect(result.readings.count == Self.cycles,
-                "\(result.readings.count) readings: \(FootprintCycles.describe(result.readings))")
-        if !Self.isolated {
-            print("prism-symphony memory: footprint bound not applied (not isolated; run "
-                  + "scripts/prism_symphony_regression.py --only memory)")
-        }
     }
 }
 #endif

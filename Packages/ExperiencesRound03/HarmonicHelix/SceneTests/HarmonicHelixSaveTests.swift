@@ -15,12 +15,16 @@
 //   limit is checked on the raw bytes (65,536 accepted, 65,537 refused as too large before parsing).
 // The shared builder of the 12 states (`HelixSaveStates`, `HelixCoreDriver`) is used by
 // `HarmonicHelixExperienceCoreTests` too. Explicit types, plain loops; no clock, no random source.
+// R03-G04-09 T-R03G0409-010 (agent G): `HelixCoreDriver` is the shared `CoreDriver` of VisualCoreTestSupport (lift
+// L1; ticks, refusal texts and digests unchanged) with the Helix `solve` step kept here as an extension, and
+// `HelixSaveStates.digest` reads the shared `CoreDriver.digest(_:domain:)`. States, pins and PROBE lines are unchanged.
 import Foundation
 import Testing
 import VisualCoreMath
 import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import HarmonicHelixCore
 @testable import HarmonicHelixScene
 
@@ -32,33 +36,10 @@ enum HelixStateError: Error, Sendable {
 }
 
 /// A core and the tick of the next action: every action carries a tick one above the one before, so the play never
-/// refuses it as stale.
-struct HelixCoreDriver: Sendable {
-    /// The core being driven.
-    var core: HarmonicHelixExperienceCore
-    /// The tick of the last action sent.
-    var tick: Int
+/// refuses it as stale (the shared `CoreDriver`; `act`, `must` and `digest` are its own).
+typealias HelixCoreDriver = CoreDriver<HarmonicHelixExperienceCore>
 
-    /// A driver of `core` whose next action is at `tick` + 1.
-    init(core: HarmonicHelixExperienceCore, tick: Int = 0) {
-        self.core = core
-        self.tick = tick
-    }
-
-    /// Sends `control` with `values` at the next tick.
-    mutating func act(_ control: String, _ values: [Double] = []) -> ActionResult {
-        tick += 1
-        return core.apply(ExperienceAction(control: control, values: values, step: tick))
-    }
-
-    /// Sends `control` with `values`; throws when it is refused.
-    mutating func must(_ control: String, _ values: [Double] = []) throws {
-        let result: ActionResult = act(control, values)
-        guard result == .accepted else {
-            throw HelixStateError.refused("\(control) \(values): \(result.code)")
-        }
-    }
-
+extension CoreDriver where Core == HarmonicHelixExperienceCore {
     /// Opens the level of `entry`, sets every dial whose target differs from its start and commits; throws unless
     /// the play ends solved.
     mutating func solve(_ entry: HelixCurriculumEntry) throws {
@@ -130,9 +111,7 @@ enum HelixSaveStates {
 
     /// The state digest of `core` as the engine computes it (domain the experience id).
     static func digest(_ core: HarmonicHelixExperienceCore) throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try HelixCoreDriver.digest(core, domain: experienceID)
     }
 
     /// The id of level `number`: "hh-" and three digits.

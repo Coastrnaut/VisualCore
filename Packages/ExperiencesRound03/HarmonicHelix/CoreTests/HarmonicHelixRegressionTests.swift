@@ -19,11 +19,15 @@
 // R03-G03-09 T-R03G0309-008 (agent E): adopts the shared `RegressionCheck` (VisualCoreExperience) that
 // `HelixRegression.check` is now built on; the digest alteration also proves the shared item and part names. Test
 // names, alterations, texts and PROBE lines are unchanged.
+// R03-G04-09 T-R03G0409-010 (agent G): the failure texts, the well-formed shape, the band loop with its PROBE line
+// and the one-hex-digit digest flip are the shared `RegressionExpect` (VisualCoreTestSupport, lift L3). Test names,
+// alterations, texts and PROBE lines are unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
 import VisualCoreExperience
 import VisualCoreMath
+import VisualCoreTestSupport
 @testable import HarmonicHelixCore
 
 @Suite struct HarmonicHelixRegressionTests {
@@ -96,20 +100,16 @@ import VisualCoreMath
         return result
     }
 
-    /// The texts of `failures`, in order.
+    /// The texts of `failures`, in order (the shared `RegressionExpect.texts`).
     static func texts(_ failures: [Failure]) -> [String] {
-        var result: [String] = []
-        for failure in failures { result.append(failure.text) }
-        return result
+        RegressionExpect.texts(failures)
     }
 
-    /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known.
+    /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known (the
+    /// shared `RegressionExpect.wellFormed`; each problem is recorded as an issue).
     static func expectWellFormed(_ failures: [Failure]) {
-        let known: Set<String> = Set(HelixRegression.parts)
-        #expect(failures == failures.sorted(), "failures are sorted by level, then part")
-        for failure in failures {
-            #expect(failure.text == "level \(failure.level) \(failure.part)")
-            #expect(known.contains(failure.part), "unknown part \(failure.part)")
+        for problem in RegressionExpect.wellFormed(failures, parts: HelixRegression.parts) {
+            Issue.record(Comment(rawValue: problem))
         }
     }
 
@@ -121,15 +121,11 @@ import VisualCoreMath
     @Test(arguments: bands) func shippedBandHasNoFailures(band: Int) throws {
         let catalog: Curriculum = try Self.catalog()
         #expect(catalog.entries.count == Self.levelCount)
-        var failures: [Failure] = []
-        var levels: Int = 0
-        for entry in catalog.entries where entry.index / 20 == band {
-            failures += HelixRegression.check(entry: entry)
-            levels += 1
-        }
-        print("PROBE regression band=\(band) levels=\(levels) failures=\(failures.count)")
-        #expect(levels == 20)
-        #expect(failures.isEmpty, "failures: \(Self.texts(failures))")
+        let checked: RegressionBand = RegressionExpect.band(
+            entries: catalog.entries, band: band, size: 20, index: { (entry: Entry) -> Int in entry.index },
+            check: { (entry: Entry) -> [Failure] in HelixRegression.check(entry: entry) })
+        #expect(checked.levels == 20)
+        #expect(checked.failures.isEmpty, "failures: \(Self.texts(checked.failures))")
     }
 
     @Test func shippedCatalogDigestIsPinned() throws {
@@ -233,8 +229,7 @@ import VisualCoreMath
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("hh-001"), try Self.entry("hh-002"))
         let digest: String = copy.digest
-        let last: Character = digest[digest.index(before: digest.endIndex)]
-        let wrong: String = String(digest.dropLast()) + (last == "0" ? "1" : "0")
+        let wrong: String = RegressionExpect.flippedDigest(digest)
         #expect(wrong != digest)
         let failures: [Failure] = HelixRegression.check(catalog: copy, digest: wrong)
         Self.expectWellFormed(failures)

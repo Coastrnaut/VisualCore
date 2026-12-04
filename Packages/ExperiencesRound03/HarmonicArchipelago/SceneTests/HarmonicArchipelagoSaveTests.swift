@@ -22,6 +22,10 @@
 //   parsing); a mode index and a phase step at the end of their ranges are accepted.
 // The shared builder of the states (`ArchipelagoSaveStates`, `ArchipelagoCoreDriver`) is used by
 // `HarmonicArchipelagoExperienceCoreTests` too. Explicit types, plain loops; no clock, no random source.
+// R03-G04-09 T-R03G0409-014 (agent I): `ArchipelagoCoreDriver` is the shared `CoreDriver` of VisualCoreTestSupport
+// (its tick, `act`, `must` and the digest, byte-equal to the local copy they replace) with the game's own steps
+// (`send`, `playWitness`, `solve`, `set`) in an extension; `ArchipelagoSaveStates.digest` reads the shared digest.
+// The states, the pinned save digests, the probes and the test names are unchanged.
 import Foundation
 import Testing
 import VisualCoreMath
@@ -29,44 +33,22 @@ import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreSimulation
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import HarmonicArchipelagoCore
 @testable import HarmonicArchipelagoScene
 
-/// Why building or reading a test state failed.
+/// Why building or reading a test state failed (a refused action is the shared `CoreDriverError.refused`).
 enum ArchipelagoStateError: Error, Sendable {
     case missing(String)
-    case refused(String)
     case unexpected(String)
 }
 
-/// A core and the tick of the next action: every action carries a tick one above the one before, so the play never
-/// refuses it as stale.
-struct ArchipelagoCoreDriver: Sendable {
-    /// The core being driven.
-    var core: HarmonicArchipelagoExperienceCore
-    /// The tick of the last action sent.
-    var tick: Int
+/// A core and the tick of the next action (the shared `CoreDriver`): every action carries a tick one above the one
+/// before, so the play never refuses it as stale.
+typealias ArchipelagoCoreDriver = CoreDriver<HarmonicArchipelagoExperienceCore>
 
-    /// A driver of `core` whose next action is at `tick` + 1.
-    init(core: HarmonicArchipelagoExperienceCore, tick: Int = 0) {
-        self.core = core
-        self.tick = tick
-    }
-
-    /// Sends `control` with `values` at the next tick.
-    mutating func act(_ control: String, _ values: [Double] = []) -> ActionResult {
-        tick += 1
-        return core.apply(ExperienceAction(control: control, values: values, step: tick))
-    }
-
-    /// Sends `control` with `values`; throws when it is refused.
-    mutating func must(_ control: String, _ values: [Double] = []) throws {
-        let result: ActionResult = act(control, values)
-        guard result == .accepted else {
-            throw ArchipelagoStateError.refused("\(control) \(values): \(result.code)")
-        }
-    }
-
+/// The game's own steps on the shared driver: play actions, witnesses, solves and settings sent as core controls.
+extension CoreDriver where Core == HarmonicArchipelagoExperienceCore {
     /// Sends one play action as its core control (`island.*` or `play.*`); the action's own tick is replaced by the
     /// driver's next tick.
     mutating func send(_ action: HarmonicArchipelagoAction) throws {
@@ -208,11 +190,10 @@ enum ArchipelagoSaveStates {
         HarmonicArchipelagoReplay.tuneActions(for: witness(entry))
     }
 
-    /// The state digest of `core` as the engine computes it (domain the experience id).
+    /// The state digest of `core` as the engine computes it (domain the experience id): the shared
+    /// `CoreDriver.digest(_:domain:)`.
     static func digest(_ core: HarmonicArchipelagoExperienceCore) throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try ArchipelagoCoreDriver.digest(core, domain: experienceID)
     }
 
     /// The first adjustable island of `level`.

@@ -33,6 +33,10 @@
 // #filePath) and the test then fails on purpose, so a written run is never a pass. Refused actions (a stale tick, a
 // locked level, a step past the end of watching) leave the digest unchanged. Every host is destroyed with no leaked
 // GPU object and no lit part left. No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lifts L1, L9): the core digest is the shared `CoreDriver` digest,
+// the watch-to-end loop the shared `WatchRun.watchToEnd`, each checkpoint prints `SessionCheckpoint.probe(code:)` and
+// the compare-or-write tail is the shared `SessionTranscript.checkOrWrite` (file name, failure after writing, a load
+// error recorded); every PROBE line and recorded text is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -247,9 +251,7 @@ import VisualCoreTestSupport
 
     /// The state digest of the core as the engine computes it (domain the experience id).
     func coreDigest() throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: PrismSymphonySessionTests.experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try CoreDriver<PrismSymphonyExperienceCore>.digest(core, domain: PrismSymphonySessionTests.experienceID)
     }
 
     /// The SHA-256 hex of the RGBA bytes of the 128 × 128 lit frame of what the player sees now.
@@ -306,8 +308,7 @@ import VisualCoreTestSupport
         let checkpoint: SessionCheckpoint = SessionCheckpoint(name: name, core: try coreDigest(),
                                                               frame: try frameDigest(name),
                                                               accessibility: accessibilityValue())
-        print("PROBE session \(name) core=\(checkpoint.core.prefix(12)) frame=\(checkpoint.frame.prefix(12)) "
-              + "code=\(lastCode) a11y=\"\(checkpoint.accessibility)\"")
+        print(checkpoint.probe(code: lastCode))
         return checkpoint
     }
 
@@ -587,21 +588,15 @@ import VisualCoreTestSupport
         session.append(try host.checkpoint("watch-start"))
 
         // 12. watch-end: step to the end (the next step is refused watch-end, digest unchanged), then stop.
-        var steps: Int = 0
-        var ended: Bool = false
-        while steps < Self.maxWatchSteps {
-            let before: String = try host.coreDigest()
-            let stepped: ActionResult = try host.act("watch.step")
-            if stepped.isAccepted {
-                steps += 1
-                continue
-            }
+        let run: WatchRun = try WatchRun.watchToEnd(
+            limit: Self.maxWatchSteps, step: { () throws -> ActionResult in try host.act("watch.step") },
+            digest: { () throws -> String in try host.coreDigest() })
+        let steps: Int = run.steps
+        if let stepped = run.end {
             #expect(stepped.code == Self.rule("r03-g03.watch-end"), "watch-end: step \(steps + 1): \(stepped.code)")
-            #expect(try host.coreDigest() == before, "watch-end: the refused step changed the digest")
-            ended = true
-            break
+            #expect(!run.refusalChangedDigest, "watch-end: the refused step changed the digest")
         }
-        #expect(ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
+        #expect(run.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
         #expect(steps == count, "watch-end: \(steps) steps of \(count)")
         #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
         let watched: PrismSymphonyState? = host.core.watchState?.play.state
@@ -621,25 +616,13 @@ import VisualCoreTestSupport
         var names: [String] = []
         for checkpoint in session { names.append(checkpoint.name) }
         #expect(names == Self.names, "the session ran \(names)")
-        if RegressionFixtures.writingGoldens {
-            let url: URL = RegressionFixtures.sourceURL(testFile: #filePath,
-                                                        name: RegressionFixtures.sessionTranscriptName)
-            try RegressionFixtures.write(SessionTranscript(checkpoints: session), to: url)
-            print("PROBE session-transcript written=\(url.lastPathComponent) checkpoints=\(session.count)")
-            Issue.record("session-transcript.json was written (VC_WRITE_GOLDENS=1); run again without it to compare")
-            return
-        }
-        let pinned: SessionTranscript
-        do {
-            pinned = try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
-        } catch {
-            Issue.record(Comment(rawValue: "\(error)"))
-            return
-        }
-        let differences: [String] = SessionTranscript.differences(session, pinned: pinned, names: Self.names)
-        for difference in differences {
-            Issue.record(Comment(rawValue: difference))
-        }
+        let url: URL = RegressionFixtures.sourceURL(testFile: #filePath,
+                                                    name: RegressionFixtures.sessionTranscriptName)
+        try SessionTranscript.checkOrWrite(
+            session, names: Self.names, fixture: url, writtenName: .fileName, failAfterWriting: true,
+            loadFailure: .recordAndReturn,
+            pinned: { () throws -> SessionTranscript in try RegressionFixtures.pinnedTranscript(bundle: Bundle.module) },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) })
     }
 }
 #endif

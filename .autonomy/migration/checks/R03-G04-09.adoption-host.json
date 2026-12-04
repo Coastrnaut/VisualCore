@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphony|RippleClockwork|HarmonicHelix"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicHelix'",
+  "elapsed_seconds": 451.262,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:12:39+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-host.log",
+  "log_sha256": "7a2bad0c7e83d4eda077586df5caa09b33955f23e4d49c8dd511341d9ce4ff95",
+  "name": "adoption-host",
+  "started": "2026-12-04T22:05:07+00:00",
+  "timed_out": false
+}

@@ -32,6 +32,11 @@
 // assertion. Explicit types, plain loops.
 // R03-G03-09 T-R03G0309-007 (agent D): adopts the shared fixture helpers `RegressionFixtures` (VisualCoreTestSupport):
 // the write switch, the source path, the bundle lookup and decode of the pinned transcript and its atomic write.
+// R03-G04-09 T-R03G0409-009 (agent F): the core digest is `CoreDriver.digest(_:domain:)`, the checkpoint line is
+// `SessionCheckpoint.probe(code:)`, the watch-to-end loop is `WatchRun.watchToEnd(limit:step:digest:)` and the
+// compare-or-write tail is `SessionTranscript.checkOrWrite` (file name in the written line, a recorded failure after
+// writing, a missing fixture recorded and thrown); the local `pinnedTranscript` and `write` wrappers are gone. The
+// PROBE lines, the transcript and every issue text are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -240,9 +245,7 @@ import VisualCoreTestSupport
 
     /// The state digest of the core as the engine computes it (domain the experience id).
     func coreDigest() throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: RippleClockworkSessionTests.experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try CoreDriver<RippleClockworkExperienceCore>.digest(core, domain: RippleClockworkSessionTests.experienceID)
     }
 
     /// The SHA-256 hex of the RGBA bytes of the 128 × 128 lit frame of what the player sees now.
@@ -293,8 +296,7 @@ import VisualCoreTestSupport
         let checkpoint: SessionCheckpoint = SessionCheckpoint(name: name, core: try coreDigest(),
                                                               frame: try frameDigest(name),
                                                               accessibility: accessibilityValue())
-        print("PROBE session \(name) core=\(checkpoint.core.prefix(12)) frame=\(checkpoint.frame.prefix(12)) "
-              + "code=\(lastCode) a11y=\"\(checkpoint.accessibility)\"")
+        print(checkpoint.probe(code: lastCode))
         return checkpoint
     }
 
@@ -334,24 +336,6 @@ import VisualCoreTestSupport
     /// The code of a rule refusal as `ActionResult.code` gives it.
     static func rule(_ code: String) -> String {
         "action.rule." + code
-    }
-
-    /// The pinned transcript from the test bundle.
-    /// A missing fixture records "Fixtures/session-transcript.json is not in the test bundle" and throws
-    /// `CocoaError(.fileNoSuchFile)`, as before the shared helper.
-    static func pinnedTranscript() throws -> SessionTranscript {
-        do {
-            return try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
-        } catch let missing as RegressionFixtureError {
-            Issue.record(Comment(rawValue: missing.description))
-            throw CocoaError(.fileNoSuchFile)
-        }
-    }
-
-    /// Writes `checkpoints` to the source fixture with the shared encoder (sorted keys, schema 1, a final newline).
-    static func write(_ checkpoints: [SessionCheckpoint]) throws {
-        try RegressionFixtures.write(SessionTranscript(checkpoints: checkpoints), to: fixtureSource)
-        print("PROBE session-transcript written=\(fixtureSource.lastPathComponent) checkpoints=\(checkpoints.count)")
     }
 
     /// Selects gear `gear` with Tab (at most one press per gear, so a gear that cannot be chosen stops the loop).
@@ -570,21 +554,17 @@ import VisualCoreTestSupport
         session.append(try host.checkpoint("watch-start"))
 
         // 12. watch-end: step to the end (the next step is refused watch-end, digest unchanged), then stop.
-        var steps: Int = 0
-        var ended: Bool = false
-        while steps < Self.maxWatchSteps {
-            let before: String = try host.coreDigest()
-            let stepped: ActionResult = try host.act("watch.step")
-            if stepped.isAccepted {
-                steps += 1
-                continue
-            }
+        let watching: RippleClockworkSessionHost = host
+        let run: WatchRun = try WatchRun.watchToEnd(
+            limit: Self.maxWatchSteps,
+            step: { () throws -> ActionResult in try watching.act("watch.step") },
+            digest: { () throws -> String in try watching.coreDigest() })
+        let steps: Int = run.steps
+        if let stepped = run.end {
             #expect(stepped.code == Self.rule("r03-g02.watch-end"), "watch-end: step \(steps + 1): \(stepped.code)")
-            #expect(try host.coreDigest() == before, "watch-end: the refused step changed the digest")
-            ended = true
-            break
+            #expect(!run.refusalChangedDigest, "watch-end: the refused step changed the digest")
         }
-        #expect(ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
+        #expect(run.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
         #expect(steps == count, "watch-end: \(steps) steps of \(count)")
         #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
         let watched: RippleClockworkState? = host.core.watchState?.play.state
@@ -604,16 +584,13 @@ import VisualCoreTestSupport
         var names: [String] = []
         for checkpoint in session { names.append(checkpoint.name) }
         #expect(names == Self.names, "the session ran \(names)")
-        if RegressionFixtures.writingGoldens {
-            try Self.write(session)
-            Issue.record("session-transcript.json was written (VC_WRITE_GOLDENS=1); run again without it to compare")
-            return
-        }
-        let pinned: SessionTranscript = try Self.pinnedTranscript()
-        let differences: [String] = SessionTranscript.differences(session, pinned: pinned, names: Self.names)
-        for difference in differences {
-            Issue.record(Comment(rawValue: difference))
-        }
+        try SessionTranscript.checkOrWrite(
+            session, names: Self.names, fixture: Self.fixtureSource, writtenName: .fileName, failAfterWriting: true,
+            loadFailure: .recordMissingAndThrow,
+            pinned: { () throws -> SessionTranscript in
+                try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
+            },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) })
     }
 }
 #endif

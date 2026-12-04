@@ -23,12 +23,15 @@
 // R03-G03-09 T-R03G0309-007 (agent D): adopts the shared `RegressionCheck` (VisualCoreExperience) under
 // `RippleRegression`; every case and expectation is unchanged, and `namesAndPartsAreFixed` also proves the game's
 // catalog item and digest part are the shared ones.
+// R03-G04-09 T-R03G0409-009 (agent F): the texts, expected texts, well-formedness check, digest flip and band loop
+// are the shared `RegressionExpect` (VisualCoreTestSupport); every case, expectation and PROBE line is unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
 import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreSimulation
+import VisualCoreTestSupport
 @testable import RippleClockworkCore
 
 @Suite struct RippleClockworkRegressionTests {
@@ -95,27 +98,22 @@ import VisualCoreSimulation
         RippleRegression.check(catalog: copy, digest: copy.digest)
     }
 
-    /// The texts of `failures`, in order.
+    /// The texts of `failures`, in order (`RegressionExpect.texts`).
     static func texts(_ failures: [Failure]) -> [String] {
-        var result: [String] = []
-        for failure in failures { result.append(failure.text) }
-        return result
+        RegressionExpect.texts(failures)
     }
 
-    /// The texts "level <id> <part>" of `parts`, sorted by part (the order `check` returns them in).
+    /// The texts "level <id> <part>" of `parts`, sorted by part (the order `check` returns them in;
+    /// `RegressionExpect.expectedTexts`).
     static func expected(_ id: String, _ parts: [String]) -> [String] {
-        var result: [String] = []
-        for part in parts.sorted() { result.append("level " + id + " " + part) }
-        return result
+        RegressionExpect.expectedTexts(level: id, parts: parts)
     }
 
-    /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known.
+    /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known
+    /// (`RegressionExpect.wellFormed`; one issue per problem, with the problem's text).
     static func expectWellFormed(_ failures: [Failure]) {
-        let known: Set<String> = Set(RippleRegression.parts)
-        #expect(failures == failures.sorted(), "failures are sorted by level, then part")
-        for failure in failures {
-            #expect(failure.text == "level \(failure.level) \(failure.part)")
-            #expect(known.contains(failure.part), "unknown part \(failure.part)")
+        for problem in RegressionExpect.wellFormed(failures, parts: RippleRegression.parts) {
+            Issue.record("\(problem)")
         }
     }
 
@@ -133,15 +131,11 @@ import VisualCoreSimulation
     @Test(arguments: bands) func shippedBandHasNoFailures(band: Int) throws {
         let catalog: Curriculum = try Self.catalog()
         #expect(catalog.entries.count == Self.levelCount)
-        var failures: [Failure] = []
-        var levels: Int = 0
-        for entry in catalog.entries where entry.index / 20 == band {
-            failures += RippleRegression.check(entry: entry)
-            levels += 1
-        }
-        print("PROBE regression band=\(band) levels=\(levels) failures=\(failures.count)")
-        #expect(levels == 20)
-        #expect(failures.isEmpty, "failures: \(Self.texts(failures))")
+        let checked: RegressionBand = RegressionExpect.band(
+            entries: catalog.entries, band: band, size: 20, index: { (entry: Entry) -> Int in entry.index },
+            check: { (entry: Entry) -> [Failure] in RippleRegression.check(entry: entry) })
+        #expect(checked.levels == 20)
+        #expect(checked.failures.isEmpty, "failures: \(Self.texts(checked.failures))")
     }
 
     @Test func shippedCatalogDigestIsPinned() throws {
@@ -265,8 +259,7 @@ import VisualCoreSimulation
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("rc-001"), try Self.entry("rc-002"))
         let digest: String = copy.digest
-        let last: Character = digest[digest.index(before: digest.endIndex)]
-        let wrong: String = String(digest.dropLast()) + (last == "0" ? "1" : "0")
+        let wrong: String = RegressionExpect.flippedDigest(digest)
         #expect(wrong != digest)
         let failures: [Failure] = RippleRegression.check(catalog: copy, digest: wrong)
         Self.expectWellFormed(failures)

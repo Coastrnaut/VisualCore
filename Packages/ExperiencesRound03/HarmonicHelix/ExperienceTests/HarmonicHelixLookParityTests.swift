@@ -10,70 +10,23 @@
 // `FullScreenShaderScene` binds only float `u_<name>` parameters, and the look uniforms are vec2/vec3, so the grid is
 // drawn by a small full-screen scene of this file that compiles the same way (FullScreenShaderScene.vertexSource,
 // the VisualCore include library) and binds the look with `HarmonicHelixShaders.setLookUniforms`.
+// R03-G04-09 T-R03G0409-010 (agent G): that scene is the shared `ParityScene` of VisualCoreRendering (its
+// `setUniforms` closure binds the look), the grid geometry is the shared `ParityGrid.side`, `normal` and `toViewer`
+// (kept here as forwarders for the input tests) and the per-cell comparison is `ParityGrid.covers` and
+// `ParityGrid.worstError` of VisualCoreTestSupport (lift L7). Test names, tolerances and PROBE lines are unchanged.
 #if os(iOS)
-import CVisualCoreGL
 import Foundation
 import HarmonicHelixScene
 import Testing
 import UIKit
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 
-/// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
-@MainActor final class HarmonicHelixLookParityScene: RenderScene {
-    let fragment: String
-    let name: String
-    let look: HelixLook
-    private(set) var errorMessage: String?
-    private var program: ShaderProgram?
-    private var size: SIMD2<Float> = SIMD2<Float>(1, 1)
-
-    init(fragment: String, name: String, look: HelixLook) {
-        self.fragment = fragment
-        self.name = name
-        self.look = look
-    }
-
-    func setup(_ context: RenderContext) throws {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-        do {
-            program = try context.resources.program(vertex: FullScreenShaderScene.vertexSource, fragment: fragment,
-                                                    library: ShaderBundle.visualCoreIncludes,
-                                                    vertexName: "fullscreen.vert", fragmentName: name)
-            errorMessage = nil
-        } catch let ShaderError.compile(diagnostics) {
-            errorMessage = diagnostics.first.map { "\($0.file):\($0.line): \($0.message)" } ?? "\(name): compile"
-        } catch {
-            errorMessage = "\(name): \(error)"
-        }
-    }
-
-    func resize(_ context: RenderContext) {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-    }
-
-    func render(_ context: RenderContext, frame: FrameInfo) throws {
-        guard let program else {
-            vcglClearColor(0, 0, 0, 1)
-            vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT))
-            return
-        }
-        program.use()
-        program.set("u_resolution", size)
-        HarmonicHelixShaders.setLookUniforms(program, look: look)
-        vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
-    }
-
-    func teardown(_ context: RenderContext) {
-        if let program { context.resources.release(program) }
-        program = nil
-    }
-}
-
 @Suite(.serialized) @MainActor struct HarmonicHelixLookParityTests {
-    /// Cells per side.
-    static let grid: Int = 64
+    /// Cells per side (the shared `ParityGrid.side`).
+    static let grid: Int = ParityGrid.side
     /// The largest allowed difference between a GPU byte and round(twin × 255).
     static let toleranceBytes: Int = 2
 
@@ -93,16 +46,22 @@ import VisualCoreRendering
         ParityCase(name: "ring-tier3", partClass: .ring, role: HelixColorRole.ring.linear, tier: 3),
     ]
 
-    /// The normal of grid column `x`: angle π/2 · x/63 about the y axis.
+    /// The normal of grid column `x`: angle π/2 · x/63 about the y axis (the shared `ParityGrid.normal`).
     static func normal(_ x: Int) -> SIMD3<Double> {
-        let a: Double = Double.pi / 2 * Double(x) / 63
-        return SIMD3<Double>(sin(a), 0, cos(a))
+        ParityGrid.normal(x)
     }
 
-    /// The direction to the viewer of grid row `y`: angle π/2 · y/63 about the x axis.
+    /// The direction to the viewer of grid row `y`: angle π/2 · y/63 about the x axis (the shared
+    /// `ParityGrid.toViewer`).
     static func toViewer(_ y: Int) -> SIMD3<Double> {
-        let b: Double = Double.pi / 2 * Double(y) / 63
-        return SIMD3<Double>(0, sin(b), cos(b))
+        ParityGrid.toViewer(y)
+    }
+
+    /// The shared parity scene drawing `fragment` (named `name`) with the uniforms of `look` bound.
+    static func scene(fragment: String, name: String, look: HelixLook) -> ParityScene {
+        ParityScene(fragment: fragment, name: name, setUniforms: { (program: ShaderProgram) in
+            HarmonicHelixShaders.setLookUniforms(program, look: look)
+        })
     }
 
     /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
@@ -129,7 +88,7 @@ import VisualCoreRendering
 
     /// Draws `scene` into a 64 × 64 point view; returns the RGBA8 pixels (bottom row first) and the pixel size,
     /// after checking for no host error and no leaked GPU object.
-    static func render(_ scene: HarmonicHelixLookParityScene,
+    static func render(_ scene: ParityScene,
                        name: String) throws -> (pixels: [UInt8], width: Int, height: Int) {
         let host: RenderHost = try RenderHost(scene: scene)
         host.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
@@ -165,28 +124,17 @@ import VisualCoreRendering
     @Test func shadingMatchesTheTwinOnEveryCell() throws {
         for parityCase in Self.cases {
             let look: HelixLook = try HelixLookTable.standard.look(tier: parityCase.tier)
-            let scene: HarmonicHelixLookParityScene = HarmonicHelixLookParityScene(
-                fragment: Self.fragment(parityCase), name: "hh-parity-\(parityCase.name).frag", look: look)
+            let scene: ParityScene = Self.scene(fragment: Self.fragment(parityCase),
+                                                name: "hh-parity-\(parityCase.name).frag", look: look)
             let (pixels, w, h) = try Self.render(scene, name: parityCase.name)
-            let covered: Bool = w * h >= Self.grid * Self.grid && pixels.count == w * h * 4
+            let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: Self.grid)
             #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
             guard covered else { continue }
             let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-            var worst: Int = 0
-            var cellsSeen: Set<Int> = []
-            for y in 0..<h {
-                let cy: Int = Int(((Double(y) + 0.5) * Double(Self.grid) / Double(h)).rounded(.down))
-                for x in 0..<w {
-                    let cx: Int = Int(((Double(x) + 0.5) * Double(Self.grid) / Double(w)).rounded(.down))
-                    let cell: Int = cy * Self.grid + cx
-                    cellsSeen.insert(cell)
-                    let want: SIMD3<Int> = table[cell]
-                    let i: Int = (y * w + x) * 4
-                    for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-                }
-            }
+            let (worst, cells): (worst: Int, cells: Int) = ParityGrid.worstError(
+                pixels: pixels, width: w, height: h, grid: Self.grid, expected: table)
             print("PROBE look-parity \(parityCase.name) \(worst)")
-            #expect(cellsSeen.count == Self.grid * Self.grid, "\(parityCase.name): every cell is compared")
+            #expect(cells == Self.grid * Self.grid, "\(parityCase.name): every cell is compared")
             #expect(worst <= Self.toleranceBytes, "\(parityCase.name): max error \(worst)/255")
         }
     }

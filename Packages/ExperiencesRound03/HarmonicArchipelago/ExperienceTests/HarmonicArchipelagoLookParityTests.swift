@@ -23,14 +23,20 @@
 //   - `ArchipelagoColorRole.linear` equals `HarmonicArchipelagoGeometryDrawing.color(_:)` for every role (1e-12).
 //   - the look-table digest is 64 lowercase hex digits, stable across reads, printed as `PROBE look-digest <hex>`
 //     (the lead pins it, T-R03G0405-022; look-27 and look-26 must print the same value).
+//   - parityGridsMatchTheTwinAtEveryTier (R03-G04-09 T-R03G0409-018; FR-R03G0409-005; SC-R03G0409-003): 16 grids, the
+//     island rock (uv.x = 0), the held membrane at v = 1 (uv.x = 1, beat 0), the stone and the storm at each look tier
+//     0 … 3 of `ArchipelagoLookTable.standard`, every cell compared within 2/255 (`toleranceBytes`); each grid prints
+//     `PROBE look-parity <class>-t<tier> <maxError>`; one host per tier, destroyed with 0 leaked GPU objects.
 // `FullScreenShaderScene` binds only float `u_<name>` parameters, and the look uniforms are vec3, so the grid is drawn
-// by a small full-screen scene of this file that compiles the same way (FullScreenShaderScene.vertexSource, the
-// VisualCore include library) and binds the look with `HarmonicArchipelagoShaders.setLookUniforms` (the pattern of
-// Prism Symphony's and Harmonic Helix's parity tests). The class, role, uv, beat, held flag and selection are
-// literals of the test fragment, so the per-draw uniforms of the lit drawing (`u_select` included) are not needed
-// here; the declared but unused `u_select` keeps its default 0.
+// by the shared `ParityScene` of VisualCoreRendering (R03-G04-09 lift L7; it compiles the same way, with
+// FullScreenShaderScene.vertexSource and the VisualCore include library), whose `setUniforms` binds the look with
+// `HarmonicArchipelagoShaders.setLookUniforms`. The grid geometry (`ParityGrid.normal`, `toViewer`), the coverage
+// check (`ParityGrid.covers`) and the cell comparison (`ParityGrid.worstError`) are the shared ones of
+// VisualCoreTestSupport, bit-identical to this file's former copies, so every case keeps its name, tolerance and
+// result. The class, role, uv, beat, held flag and selection are literals of the test fragment, so the per-draw
+// uniforms of the lit drawing (`u_select` included) are not needed here; the declared but unused `u_select` keeps its
+// default 0.
 #if os(iOS)
-import CVisualCoreGL
 import Foundation
 import HarmonicArchipelagoScene
 import Testing
@@ -38,62 +44,12 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreShaderSource
+import VisualCoreTestSupport
 @testable import HarmonicArchipelagoExperience
 
-/// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
-@MainActor final class HarmonicArchipelagoLookParityScene: RenderScene {
-    let fragment: String
-    let name: String
-    let look: ArchipelagoLook
-    let partClass: ArchipelagoPartClass
-    private(set) var errorMessage: String?
-    private var program: ShaderProgram?
-    private var size: SIMD2<Float> = SIMD2<Float>(1, 1)
-
-    init(fragment: String, name: String, look: ArchipelagoLook, partClass: ArchipelagoPartClass) {
-        self.fragment = fragment
-        self.name = name
-        self.look = look
-        self.partClass = partClass
-    }
-
-    func setup(_ context: RenderContext) throws {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-        do {
-            program = try context.resources.program(vertex: FullScreenShaderScene.vertexSource, fragment: fragment,
-                                                    library: ShaderBundle.visualCoreIncludes,
-                                                    vertexName: "fullscreen.vert", fragmentName: name)
-            errorMessage = nil
-        } catch {
-            errorMessage = "\(name): \(error)"
-        }
-    }
-
-    func resize(_ context: RenderContext) {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-    }
-
-    func render(_ context: RenderContext, frame: FrameInfo) throws {
-        guard let program else {
-            vcglClearColor(0, 0, 0, 1)
-            vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT))
-            return
-        }
-        program.use()
-        program.set("u_resolution", size)
-        HarmonicArchipelagoShaders.setLookUniforms(program, look: look, partClass: partClass)
-        vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
-    }
-
-    func teardown(_ context: RenderContext) {
-        if let program { context.resources.release(program) }
-        program = nil
-    }
-}
-
 @Suite(.serialized) @MainActor struct HarmonicArchipelagoLookParityTests {
-    /// Cells per side.
-    static let grid: Int = 64
+    /// Cells per side (the shared `ParityGrid.side`, 64).
+    static let grid: Int = ParityGrid.side
     /// The largest allowed difference between a GPU byte and round(twin × 255).
     static let toleranceBytes: Int = 2
     /// The arc fraction of cell (x, y) is (x + y) ÷ `uvyDivisor` (0 … 1).
@@ -161,16 +117,22 @@ import VisualCoreShaderSource
         return out
     }()
 
-    /// The normal of grid column `x`: angle π/2 · x/63 about the y axis.
-    static func normal(_ x: Int) -> SIMD3<Double> {
-        let a: Double = Double.pi / 2 * Double(x) / 63
-        return SIMD3<Double>(sin(a), 0, cos(a))
-    }
+    /// The number of look tiers the tier grids cover (`ArchipelagoLookTable.standard.tiers.count`).
+    static let tierCount: Int = 4
 
-    /// The direction to the viewer of grid row `y`: angle π/2 · y/63 about the x axis.
-    static func toViewer(_ y: Int) -> SIMD3<Double> {
-        let b: Double = Double.pi / 2 * Double(y) / 63
-        return SIMD3<Double>(0, sin(b), cos(b))
+    /// The four grids of one look tier (R03-G04-09 T-R03G0409-018, see the file header): island rock, held membrane
+    /// at v = 1 and beat 0, stone and storm, unselected, named "<class>-t<tier>".
+    static func tierCases(_ tier: Int) -> [ParityCase] {
+        var out: [ParityCase] = []
+        out.append(ParityCase(name: "island-t\(tier)", partClass: .island, role: ArchipelagoColorRole.island.linear,
+                              uvx: 0, beat: 0, held: false))
+        out.append(ParityCase(name: "membrane-held-t\(tier)", partClass: .membrane,
+                              role: ArchipelagoColorRole.membrane.linear, uvx: 1, beat: 0, held: true))
+        out.append(ParityCase(name: "stone-t\(tier)", partClass: .stone, role: ArchipelagoColorRole.stone.linear,
+                              uvx: 0, beat: 0, held: false))
+        out.append(ParityCase(name: "storm-t\(tier)", partClass: .storm, role: ArchipelagoColorRole.storm.linear,
+                              uvx: 0, beat: 0, held: false))
+        return out
     }
 
     /// The `ha_shade` call of `parityCase` (the only place that spells the GLSL signature): class, role, n, v, the
@@ -209,8 +171,8 @@ import VisualCoreShaderSource
     static func twin(_ parityCase: ParityCase, cx: Int, cy: Int, look: ArchipelagoLook,
                      selected: Bool = true) -> SIMD3<Double> {
         let s: Double = Double(cx + cy) / uvyDivisor
-        return ArchipelagoShading.color(parityCase.partClass, role: parityCase.role, normal: normal(cx),
-                                        toViewer: toViewer(cy), look: look, uvx: parityCase.uvx, uvy: s,
+        return ArchipelagoShading.color(parityCase.partClass, role: parityCase.role, normal: ParityGrid.normal(cx),
+                                        toViewer: ParityGrid.toViewer(cy), look: look, uvx: parityCase.uvx, uvy: s,
                                         beat: parityCase.beat, held: parityCase.held,
                                         select: selected ? parityCase.select : 0)
     }
@@ -229,29 +191,9 @@ import VisualCoreShaderSource
         return table
     }
 
-    /// The largest byte difference of `pixels` from `table` and the number of distinct cells compared (pixel
-    /// (x, y) falls in cell ⌊(y + 0.5) · grid / h⌋ · grid + ⌊(x + 0.5) · grid / w⌋).
-    static func worstError(_ pixels: [UInt8], width w: Int, height h: Int,
-                           table: [SIMD3<Int>]) -> (worst: Int, cells: Int) {
-        var worst: Int = 0
-        var cellsSeen: Set<Int> = []
-        for y in 0..<h {
-            let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-            for x in 0..<w {
-                let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                let cell: Int = cy * grid + cx
-                let i: Int = (y * w + x) * 4
-                guard cell >= 0, cell < table.count, i + 2 < pixels.count else { continue }
-                cellsSeen.insert(cell)
-                let want: SIMD3<Int> = table[cell]
-                for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-            }
-        }
-        return (worst, cellsSeen.count)
-    }
-
-    /// Draws the grid of every case of `list` on one host and compares each with its twin table; returns the number
-    /// of grids compared and the part classes seen. The host is destroyed with no leaked GPU object.
+    /// Draws the grid of every case of `list` on one host through the shared `ParityScene` and compares each with its
+    /// twin table by `ParityGrid.worstError`; returns the number of grids compared and the part classes seen. The
+    /// host is destroyed with no leaked GPU object.
     static func compareGrids(_ list: [ParityCase], look: ArchipelagoLook,
                              label: String) throws -> (grids: Int, classes: Set<Int>) {
         var host: RenderHost?
@@ -260,9 +202,12 @@ import VisualCoreShaderSource
         do {
             for parityCase in list {
                 let name: String = parityCase.name
-                let scene: HarmonicArchipelagoLookParityScene = HarmonicArchipelagoLookParityScene(
-                    fragment: fragment(parityCase), name: "ha-parity-\(name).frag", look: look,
-                    partClass: parityCase.partClass)
+                let partClass: ArchipelagoPartClass = parityCase.partClass
+                let scene: ParityScene = ParityScene(
+                    fragment: fragment(parityCase), name: "ha-parity-\(name).frag",
+                    setUniforms: { (program: ShaderProgram) -> Void in
+                        HarmonicArchipelagoShaders.setLookUniforms(program, look: look, partClass: partClass)
+                    })
                 if let live = host {
                     live.replaceScene(scene)
                 } else {
@@ -278,13 +223,13 @@ import VisualCoreShaderSource
                 #expect(live.lastError == nil, "\(name): \(String(describing: live.lastError))")
                 let pixels: [UInt8] = live.readPixels()
                 let size: (width: Int, height: Int) = live.pixelSize
-                let covered: Bool = size.width * size.height >= grid * grid
-                    && pixels.count == size.width * size.height * 4
+                let covered: Bool = ParityGrid.covers(pixels: pixels, width: size.width, height: size.height,
+                                                      grid: grid)
                 #expect(covered, "\(name): \(size.width) × \(size.height) pixels, \(pixels.count) bytes")
                 guard covered else { continue }
                 let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
-                let result: (worst: Int, cells: Int) = worstError(pixels, width: size.width, height: size.height,
-                                                                  table: table)
+                let result: (worst: Int, cells: Int) = ParityGrid.worstError(
+                    pixels: pixels, width: size.width, height: size.height, grid: grid, expected: table)
                 grids += 1
                 seenClasses.insert(parityCase.partClass.rawValue)
                 print("PROBE look-parity \(name) \(result.worst)")
@@ -320,15 +265,16 @@ import VisualCoreShaderSource
     static func meanLift(_ parityCase: ParityCase, look: ArchipelagoLook) -> SIMD3<Double> {
         var sum: SIMD3<Double> = .zero
         for cy in 0..<grid {
-            let v: SIMD3<Double> = toViewer(cy)
+            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
             for cx in 0..<grid {
                 let s: Double = Double(cx + cy) / uvyDivisor
+                let n: SIMD3<Double> = ParityGrid.normal(cx)
                 let on: SIMD3<Double> = ArchipelagoShading.linear(parityCase.partClass, role: parityCase.role,
-                                                                  normal: normal(cx), toViewer: v, look: look,
+                                                                  normal: n, toViewer: v, look: look,
                                                                   uvx: parityCase.uvx, uvy: s, beat: parityCase.beat,
                                                                   held: parityCase.held, select: parityCase.select)
                 let off: SIMD3<Double> = ArchipelagoShading.linear(parityCase.partClass, role: parityCase.role,
-                                                                   normal: normal(cx), toViewer: v, look: look,
+                                                                   normal: n, toViewer: v, look: look,
                                                                    uvx: parityCase.uvx, uvy: s,
                                                                    beat: parityCase.beat, held: parityCase.held)
                 sum += on - off
@@ -413,6 +359,26 @@ import VisualCoreShaderSource
             #expect(measured != nil && wanted != nil, "\(parityCase.name): the lift \(lift) has a hue")
             #expect(distance <= Self.hueTolerance, "\(parityCase.name): the lift is \(distance)° from the role hue")
         }
+    }
+
+    // MARK: - T-R03G0409-018 the 16 tier grids (FR-R03G0409-005, SC-R03G0409-003)
+
+    @Test func parityGridsMatchTheTwinAtEveryTier() throws {
+        let tiers: Int = ArchipelagoLookTable.standard.tiers.count
+        #expect(tiers == Self.tierCount, "the standard look table has \(tiers) tiers, not \(Self.tierCount)")
+        var grids: Int = 0
+        for tier in 0..<Self.tierCount {
+            let look: ArchipelagoLook = try ArchipelagoLookTable.standard.look(tier: tier)
+            #expect(look.tier == tier, "the look of tier \(tier) says tier \(look.tier)")
+            let list: [ParityCase] = Self.tierCases(tier)
+            let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(list, look: look,
+                                                                                 label: "tier \(tier) grids")
+            grids += result.grids
+            #expect(result.classes == [0, 1, 2, 3], "tier \(tier): every part class has a grid: "
+                        + "\(result.classes.sorted())")
+        }
+        let wanted: Int = Self.tierCount * ArchipelagoPartClass.allCases.count
+        #expect(grids == wanted, "\(grids) tier grids compared, not \(wanted)")
     }
 
     @Test func colourRolesEqualTheUnlitDrawing() {

@@ -18,6 +18,9 @@
 // compared through its witness (0 turns, 0 sets, the start as target). Each part is reported at most once per level.
 // Catalog part: `digest` (level "catalog") when the catalog's recomputed digest differs from the expected digest.
 // Failures are sorted by level, then part. Integers and fixed strings only; no clock, no random source.
+//
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L2): the witness replay runs through the shared
+// `RegressionCheck.replay`; the sets already carry their ticks 0, 1, 2, …, so each is passed as it is.
 import VisualCoreExperience
 import VisualCoreSimulation
 
@@ -98,13 +101,14 @@ public enum PrismRegression {
     /// fewest sets. Cost: O(prisms) plus one judgement.
     static func replay(_ entry: PrismCurriculumEntry) -> PrismSettings? {
         guard let actions = witnessActions(entry) else { return nil }
-        var play: PrismSymphonyPlay = PrismSymphonyPlay(level: entry.level)
-        for action in actions {
-            if case .failure = play.apply(action) { return nil }
-        }
-        if case .failure = play.apply(.commit(tick: actions.count)) { return nil }
-        guard play.state.status == .solved, play.state.movesSpent == entry.fewestSets else { return nil }
-        return play.state.settings
+        let played: PrismSymphonyPlay? = RegressionCheck.replay(
+            from: PrismSymphonyPlay(level: entry.level), moves: actions,
+            action: { (action: PrismSymphonyAction, _: Int) -> PrismSymphonyAction in action },
+            commit: { (tick: Int) -> PrismSymphonyAction in .commit(tick: tick) },
+            apply: { (play: inout PrismSymphonyPlay, action: PrismSymphonyAction) in play.apply(action) },
+            solved: { (play: PrismSymphonyPlay) -> Bool in play.state.status == .solved },
+            movesSpent: { (play: PrismSymphonyPlay) -> Int in play.state.movesSpent }, expected: entry.fewestSets)
+        return played?.state.settings
     }
 
     /// The solver's witness from the level's start within `PrismSymphonySolver.defaultBudget` (a trivial result's

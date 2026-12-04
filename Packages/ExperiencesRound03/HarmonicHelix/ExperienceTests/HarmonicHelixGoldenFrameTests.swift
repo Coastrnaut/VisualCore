@@ -31,6 +31,13 @@
 // one-host render loop) of VisualCoreRendering; Helix keeps its drawing (a missing look tier skips the frame), its
 // probe line and `digestMismatches`. Fixtures, pins, PROBE lines and issue texts are unchanged; the render loop's
 // issues are now recorded before the pin mismatches.
+// R03-G04-09 T-R03G0409-010 (agent G): the manifest naming check, the compare-or-write tail, the shader pin loop and
+// the alteration body are the shared `GoldenManifest.namingProblems`, `GoldenManifest.checkOrWrite`,
+// `ShaderSourcePins.check` (default `shader-digest` probe) and `GoldenManifest.alterationProblems` (Helix keeps its
+// `pins()` guard and passes no record task) of VisualCoreTestSupport; the local wrappers (`isDigest`, `loadManifest`,
+// `manifestText`, `manifestProblems`, `digestMismatches`, `shaderMismatches`) are gone, and the parity grids use the
+// shared `ParityScene`. Fixtures, pins, PROBE lines and issue texts are unchanged; the alteration body also checks
+// the vertex edit against an in-memory pin, and every unpinned shader's PROBE line is printed before its issues.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -81,19 +88,6 @@ import VisualCoreTestSupport
         RegressionFixtures.sourceURL(testFile: file, name: manifestName, folder: manifestFolder)
     }
 
-    /// Whether `text` is 64 lowercase hexadecimal digits.
-    static func isDigest(_ text: String) -> Bool {
-        GoldenManifest.isDigest(text)
-    }
-
-    /// The manifest's frames as raw JSON values from the test bundle, or a named reason.
-    static func loadManifest() -> Result<[String: Any], ManifestError> {
-        RegressionFixtures.manifest(bundle: Bundle.module, name: manifestName, folder: manifestFolder)
-    }
-
-    /// A manifest that cannot be read (the shared reason).
-    typealias ManifestError = GoldenManifestError
-
     /// The pinned digests by key, or nil after recording why the manifest is unusable.
     static func pins() -> [String: String]? {
         switch RegressionFixtures.manifestPins(bundle: Bundle.module, name: manifestName, folder: manifestFolder) {
@@ -105,9 +99,12 @@ import VisualCoreTestSupport
         }
     }
 
-    /// The manifest text: schema 1 and the digests by key, keys sorted, one LF at the end.
-    static func manifestText(_ digests: [String: String]) -> String {
-        GoldenManifest.text(digests)
+    /// The key and tier of each frame of `frames`, in order (the shared manifest bodies' frame shape).
+    static func keyed(_ frames: [HelixGoldenFrame]) -> [(key: String, tier: Int)] {
+        var result: [(key: String, tier: Int)] = []
+        result.reserveCapacity(frames.count)
+        for frame in frames { result.append((key: frame.key, tier: frame.tier)) }
+        return result
     }
 
     /// The curriculum entry with level id `id`.
@@ -146,24 +143,15 @@ import VisualCoreTestSupport
     @Test func goldenManifestNamesEveryFrame() {
         let frames: [HelixGoldenFrame] = HelixGolden.frames
         #expect(frames.count == 21, "the golden set has \(frames.count) frames, not 21")
-        if Self.writingGoldens {
-            print("PROBE golden-manifest check skipped (\(Self.writeGoldensKey)=1 writes it)")
-            return
-        }
-        let raw: [String: Any]
-        switch Self.loadManifest() {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return
-        case .success(let value):
-            raw = value
-        }
         var wanted: Set<String> = []
         for frame in frames { wanted.insert(frame.key) }
-        for problem in Self.manifestProblems(raw, wanted: wanted) {
-            Issue.record(Comment(rawValue: "golden manifest: " + problem))
-        }
-        print("PROBE golden-manifest keys=\(raw.count) wanted=\(wanted.count)")
+        let issues: [String] = GoldenManifest.namingProblems(
+            wanted: wanted, writing: Self.writingGoldens,
+            manifest: { () -> Result<[String: Any], GoldenManifestError> in
+                RegressionFixtures.manifest(bundle: Bundle.module, name: Self.manifestName,
+                                            folder: Self.manifestFolder)
+            })
+        for issue in issues { Issue.record(Comment(rawValue: issue)) }
     }
 
     // MARK: - T-R03G0109-009: the 21 frames (counterexample 1)
@@ -187,21 +175,10 @@ import VisualCoreTestSupport
             })
         let digests: [String: String] = result.digests
         for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
-        if !writing {
-            for mismatch in Self.digestMismatches(frames: frames, digests: digests, pins: pinned) {
-                Issue.record(Comment(rawValue: mismatch))
-            }
-        }
-
-        if writing {
-            let url: URL = Self.sourceManifestURL()
-            let text: String = Self.manifestText(digests)
-            try Data(text.utf8).write(to: url, options: .atomic)
-            print("PROBE golden-manifest written frames=\(digests.count) path=\(url.path)")
-            let note: String = "golden manifest regenerated (\(Self.writeGoldensKey)=1); commit it and rerun "
-                + "without the switch"
-            Issue.record(Comment(rawValue: note))
-        }
+        let tail: [String] = try GoldenManifest.checkOrWrite(digests: digests, frames: Self.keyed(frames),
+                                                             pins: pinned, fixture: Self.sourceManifestURL(),
+                                                             writing: writing)
+        for issue in tail { Issue.record(Comment(rawValue: issue)) }
     }
 
     // MARK: - T-R03G0109-009: the 12 parity grids (A5)
@@ -216,7 +193,7 @@ import VisualCoreTestSupport
                 let name: String = "\(parityClass.name) t\(tier)"
                 let parityCase: HarmonicHelixLookParityTests.ParityCase = HarmonicHelixLookParityTests.ParityCase(
                     name: name, partClass: parityClass.partClass, role: parityClass.role, tier: tier)
-                let scene: HarmonicHelixLookParityScene = HarmonicHelixLookParityScene(
+                let scene: ParityScene = HarmonicHelixLookParityTests.scene(
                     fragment: HarmonicHelixLookParityTests.fragment(parityCase),
                     name: "hh-golden-parity-\(parityClass.name)-t\(tier).frag", look: look)
                 let (pixels, w, h) = try HarmonicHelixLookParityTests.render(scene, name: name)
@@ -249,75 +226,26 @@ import VisualCoreTestSupport
             }
         }
         #expect(sources.count == Self.pinnedShaderDigests.count, "\(sources.count) shader sources")
-        for unpinned in ShaderSourcePins.unrecorded(sources, pins: Self.pinnedShaderDigests) {
-            print("PROBE shader-digest \(unpinned.name) \(unpinned.digest)")
-            Issue.record("shader \(unpinned.name) not pinned yet; record this value: \(unpinned.digest)")
-        }
-        for mismatch in Self.shaderMismatches(sources, pins: Self.pinnedShaderDigests) {
-            Issue.record(Comment(rawValue: mismatch))
+        for issue in ShaderSourcePins.check(sources, pins: Self.pinnedShaderDigests,
+                                            probe: ShaderSourcePins.digestProbe) {
+            Issue.record(Comment(rawValue: issue))
         }
     }
 
     // MARK: - T-R03G0109-023: the golden-frame, shader and manifest alteration kinds (FR-003, SC-002)
-
-    /// The problems of a manifest's frames object against the wanted keys, sorted: "missing key <k>", "extra key <k>",
-    /// "malformed key <k> (…)" (a value that is not 64 lowercase hex characters).
-    static func manifestProblems(_ raw: [String: Any], wanted: Set<String>) -> [String] {
-        GoldenManifest.problems(raw, wanted: wanted)
-    }
-
-    /// Each frame whose drawn digest differs from its pin, or has no pin, named "<key> tier <t>: …", in frame order.
-    static func digestMismatches(frames: [HelixGoldenFrame], digests: [String: String],
-                                 pins: [String: String]) -> [String] {
-        var keyed: [(key: String, tier: Int)] = []
-        keyed.reserveCapacity(frames.count)
-        for frame in frames { keyed.append((key: frame.key, tier: frame.tier)) }
-        return GoldenManifest.mismatches(frames: keyed, digests: digests, pins: pins)
-    }
-
-    /// Each pinned shader source whose SHA-256 differs from its pin, named "shader <name>: …" ("RECORD" pins skipped).
-    static func shaderMismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String] {
-        ShaderSourcePins.mismatches(sources, pins: pins)
-    }
 
     @Test func goldenAlterationsAreNamed() throws {
         guard let pins = Self.pins() else {
             Issue.record("golden manifest unreadable")
             return
         }
-        let frames: [HelixGoldenFrame] = HelixGolden.frames
-        var wanted: Set<String> = []
-        for frame in frames { wanted.insert(frame.key) }
-        var raw: [String: Any] = [:]
-        for (key, value) in pins { raw[key] = value }
-        #expect(Self.manifestProblems(raw, wanted: wanted).isEmpty)
-        #expect(Self.digestMismatches(frames: frames, digests: pins, pins: pins).isEmpty)
-
-        var missing: [String: Any] = raw
-        missing["hh-001-t0"] = nil
-        #expect(Self.manifestProblems(missing, wanted: wanted) == ["missing key hh-001-t0"])
-        var extra: [String: Any] = raw
-        extra["hh-099-t0"] = pins["hero"] ?? ""
-        #expect(Self.manifestProblems(extra, wanted: wanted) == ["extra key hh-099-t0"])
-        var malformed: [String: Any] = raw
-        malformed["hero"] = "not-a-digest"
-        let malformedProblems: [String] = Self.manifestProblems(malformed, wanted: wanted)
-        #expect(malformedProblems.count == 1 && (malformedProblems.first ?? "").hasPrefix("malformed key hero"))
-
-        // Counterexample 1: an altered hero digest names `hero tier 0` and nothing else.
-        var drawn: [String: String] = pins
-        let hero: String = pins[HelixGolden.heroKey] ?? ""
-        drawn[HelixGolden.heroKey] = String(hero.reversed())
-        let mismatches: [String] = Self.digestMismatches(frames: frames, digests: drawn, pins: pins)
-        #expect(mismatches.count == 1 && (mismatches.first ?? "").hasPrefix("hero tier 0:"), "\(mismatches)")
-
-        // A shader edit names the shader before any frame is compared.
-        let vertex: String = HarmonicHelixShaders.vertex
-        #expect(Self.shaderMismatches([("vertex", vertex)], pins: Self.pinnedShaderDigests).isEmpty)
-        let edited: [String] = Self.shaderMismatches([("vertex", vertex + "\n// edited\n")],
-                                                     pins: Self.pinnedShaderDigests)
-        #expect(edited.count == 1 && (edited.first ?? "").hasPrefix("shader vertex:"), "\(edited)")
-        print("PROBE golden-alterations missing extra malformed frame shader: named")
+        // The missing key is the first frame's (hh-001-t0); counterexample 1: an altered hero digest names
+        // `hero tier 0` and nothing else; a vertex edit names the shader before any frame is compared.
+        let failures: [String] = GoldenManifest.alterationProblems(
+            frames: Self.keyed(HelixGolden.frames), pins: pins, extraKey: "hh-099-t0", heroKey: HelixGolden.heroKey,
+            shader: (name: "vertex", text: HarmonicHelixShaders.vertex), shaderPins: Self.pinnedShaderDigests,
+            recordTask: nil)
+        for failure in failures { Issue.record(Comment(rawValue: failure)) }
     }
 }
 #endif

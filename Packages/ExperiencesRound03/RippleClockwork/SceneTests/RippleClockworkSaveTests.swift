@@ -16,50 +16,31 @@
 //   limit is checked on the raw bytes (65,536 accepted, 65,537 refused as too large before parsing).
 // The shared builder of the 12 states (`ClockSaveStates`, `ClockCoreDriver`) is used by
 // `RippleClockworkExperienceCoreTests` too. Explicit types, plain loops; no clock, no random source.
+// R03-G04-09 T-R03G0409-009 (agent F): `ClockCoreDriver` is the shared `CoreDriver` (VisualCoreTestSupport) of the
+// Ripple core, with the witness steps kept here as its extension, and `ClockSaveStates.digest` is
+// `CoreDriver.digest(_:domain:)`; ticks, refusal texts, states and digests are unchanged.
 import Foundation
 import Testing
 import VisualCoreMath
 import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import RippleClockworkCore
 @testable import RippleClockworkScene
 
-/// Why building or reading a test state failed.
+/// Why building or reading a test state failed (a refused action throws the shared `CoreDriverError.refused`).
 enum ClockStateError: Error, Sendable {
     case missing(String)
-    case refused(String)
     case unexpected(String)
 }
 
 /// A core and the tick of the next action: every action carries a tick one above the one before, so the play never
-/// refuses it as stale.
-struct ClockCoreDriver: Sendable {
-    /// The core being driven.
-    var core: RippleClockworkExperienceCore
-    /// The tick of the last action sent.
-    var tick: Int
+/// refuses it as stale (the shared `CoreDriver` of the Ripple core).
+typealias ClockCoreDriver = CoreDriver<RippleClockworkExperienceCore>
 
-    /// A driver of `core` whose next action is at `tick` + 1.
-    init(core: RippleClockworkExperienceCore, tick: Int = 0) {
-        self.core = core
-        self.tick = tick
-    }
-
-    /// Sends `control` with `values` at the next tick.
-    mutating func act(_ control: String, _ values: [Double] = []) -> ActionResult {
-        tick += 1
-        return core.apply(ExperienceAction(control: control, values: values, step: tick))
-    }
-
-    /// Sends `control` with `values`; throws when it is refused.
-    mutating func must(_ control: String, _ values: [Double] = []) throws {
-        let result: ActionResult = act(control, values)
-        guard result == .accepted else {
-            throw ClockStateError.refused("\(control) \(values): \(result.code)")
-        }
-    }
-
+/// The Ripple steps of the shared driver: play a catalog witness, solve a level.
+extension CoreDriver where Core == RippleClockworkExperienceCore {
     /// Plays the catalog witness of `entry` on the open level: each `[control, delta]` move is a `dial.turn` of a
     /// dial (control below the dial count) or a `selector.shift` of selector `control − dials` (research D10).
     mutating func playWitness(_ entry: ClockCurriculumEntry) throws {
@@ -149,11 +130,9 @@ enum ClockSaveStates {
         throw ClockStateError.missing("state \(name)")
     }
 
-    /// The state digest of `core` as the engine computes it (domain the experience id).
+    /// The state digest of `core` as the engine computes it (domain the experience id; `CoreDriver.digest`).
     static func digest(_ core: RippleClockworkExperienceCore) throws -> String {
-        var builder: DigestBuilder = DigestBuilder(domain: experienceID)
-        try core.writeDigest(into: &builder)
-        return builder.finish().hex
+        try ClockCoreDriver.digest(core, domain: experienceID)
     }
 
     /// The id of level `number`: "rc-" and three digits.

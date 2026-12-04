@@ -18,6 +18,8 @@
 // digest. Failures are sorted by level, then part. Integers and fixed strings only; no clock, no random source.
 // R03-G03-09 T-R03G0309-007 (agent D): adopts the shared `RegressionCheck` (VisualCoreExperience) for the digest
 // part, the per-entry part list and the sort; the replay and solve bodies stay here.
+// R03-G04-09 T-R03G0409-009 (agent F): the witness replay runs through the shared `RegressionCheck.replay`; the
+// move-to-action mapping and the count guard stay here.
 import VisualCoreExperience
 import VisualCoreSimulation
 
@@ -80,16 +82,18 @@ public enum RippleRegression {
     /// from the move count. Cost: O(moves) plus one judgement.
     static func replay(_ entry: ClockCurriculumEntry) -> ClockSettings? {
         guard entry.moves.count == entry.moveCount else { return nil }
-        var play: RippleClockworkPlay = RippleClockworkPlay(level: entry.level)
-        var tick: Int = 0
-        for move in entry.moves {
-            let action: RippleClockworkAction = RippleClockworkReplay.action(for: move, in: entry.level, tick: tick)
-            if case .failure = play.apply(action) { return nil }
-            tick += 1
-        }
-        if case .failure = play.apply(.commit(tick: tick)) { return nil }
-        guard play.state.status == .solved, play.state.movesSpent == entry.moveCount else { return nil }
-        return play.state.settings
+        return RegressionCheck.replay(
+            from: RippleClockworkPlay(level: entry.level), moves: entry.moves,
+            action: { (move: ClockMove, tick: Int) -> RippleClockworkAction in
+                RippleClockworkReplay.action(for: move, in: entry.level, tick: tick)
+            },
+            commit: { (tick: Int) -> RippleClockworkAction in .commit(tick: tick) },
+            apply: { (play: inout RippleClockworkPlay, action: RippleClockworkAction)
+                -> Result<RippleClockworkState, ActionRejected> in play.apply(action) },
+            solved: { (play: RippleClockworkPlay) -> Bool in play.state.status == .solved },
+            movesSpent: { (play: RippleClockworkPlay) -> Int in play.state.movesSpent },
+            expected: entry.moveCount
+        )?.state.settings
     }
 
     /// The fewest moves and target the solver finds from the level's start within its default budget, or nil when

@@ -22,6 +22,10 @@
 //     (`hero tier 0:`) and an edited prism fragment (`shader fragment-prism:`, counterexample 1) each give exactly the
 //     named failure.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L6): the manifest naming, compare-or-write, shader pin and
+// alteration bodies are the shared `GoldenManifest.namingProblems`, `checkOrWrite`, `alterationPins`,
+// `alterationProblems` and `ShaderSourcePins.check` (probe `shader-pin`); the local `loadManifest` and `pins` are gone.
+// Every printed PROBE line and recorded issue text is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -57,23 +61,6 @@ import VisualCoreTestSupport
     ]
 
     // MARK: - Helpers
-
-    /// The manifest's frames as raw JSON values from the test bundle, or a named reason.
-    static func loadManifest() -> Result<[String: Any], GoldenManifestError> {
-        RegressionFixtures.manifest(bundle: Bundle.module, name: RegressionFixtures.goldenManifestName,
-                                    folder: RegressionFixtures.fixturesFolder)
-    }
-
-    /// The pinned digests by key, or nil after recording why the manifest is unusable.
-    static func pins() -> [String: String]? {
-        switch loadManifest() {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return nil
-        case .success(let frames):
-            return GoldenManifest.pins(frames)
-        }
-    }
 
     /// The keys of the golden set.
     static func wantedKeys() -> Set<String> {
@@ -130,34 +117,19 @@ import VisualCoreTestSupport
         return sources
     }
 
-    /// Whether every shader pin is still "RECORD".
-    static var shaderPinsUnrecorded: Bool {
-        for value in pinnedShaderDigests.values where value != ShaderSourcePins.record { return false }
-        return true
-    }
-
     // MARK: - T-R03G0309-015: the manifest
 
     @Test func goldenManifestNamesEveryFrame() {
         let frames: [GoldenFrame] = PrismGolden.frames
         #expect(frames.count == Self.frameCount, "the golden set has \(frames.count) frames, not \(Self.frameCount)")
-        if RegressionFixtures.writingGoldens {
-            print("PROBE golden-manifest check skipped (\(RegressionFixtures.writeGoldensKey)=1 writes it)")
-            return
+        let issues: [String] = GoldenManifest.namingProblems(
+            wanted: Self.wantedKeys(),
+            manifest: { () -> Result<[String: Any], GoldenManifestError> in
+                RegressionFixtures.manifest(bundle: Bundle.module)
+            })
+        for issue in issues {
+            Issue.record(Comment(rawValue: issue))
         }
-        let raw: [String: Any]
-        switch Self.loadManifest() {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return
-        case .success(let value):
-            raw = value
-        }
-        let wanted: Set<String> = Self.wantedKeys()
-        for problem in GoldenManifest.problems(raw, wanted: wanted) {
-            Issue.record(Comment(rawValue: "golden manifest: " + problem))
-        }
-        print("PROBE golden-manifest keys=\(raw.count) wanted=\(wanted.count)")
     }
 
     // MARK: - T-R03G0309-015: the 21 frames
@@ -167,8 +139,16 @@ import VisualCoreTestSupport
         let frames: [GoldenFrame] = PrismGolden.frames
         #expect(frames.count == Self.frameCount, "the golden set has \(frames.count) frames, not \(Self.frameCount)")
         let writing: Bool = RegressionFixtures.writingGoldens
-        let pinned: [String: String]? = writing ? [:] : Self.pins()
-        guard let pinned else { return }
+        var pinned: [String: String] = [:]
+        if !writing {
+            switch RegressionFixtures.manifestPins(bundle: Bundle.module) {
+            case .failure(let error):
+                Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
+                return
+            case .success(let pins):
+                pinned = pins
+            }
+        }
 
         let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
             frames: frames, shot: { (frame: GoldenFrame) -> GoldenFrameShot in Self.shot(frame) },
@@ -193,22 +173,12 @@ import VisualCoreTestSupport
         for problem in result.problems {
             Issue.record(Comment(rawValue: problem))
         }
-        if !writing {
-            for mismatch in GoldenManifest.mismatches(frames: Self.keyTiers(), digests: result.digests,
-                                                      pins: pinned) {
-                Issue.record(Comment(rawValue: mismatch))
-            }
-        }
-
-        if writing {
-            let url: URL = RegressionFixtures.sourceURL(testFile: #filePath,
+        let fixture: URL = RegressionFixtures.sourceURL(testFile: #filePath,
                                                         name: RegressionFixtures.goldenManifestName)
-            let text: String = GoldenManifest.text(result.digests)
-            try Data(text.utf8).write(to: url, options: .atomic)
-            print("PROBE golden-manifest written frames=\(result.digests.count) path=\(url.path)")
-            let note: String = "golden manifest regenerated (\(RegressionFixtures.writeGoldensKey)=1); commit it "
-                + "and rerun without the switch"
-            Issue.record(Comment(rawValue: note))
+        let tail: [String] = try GoldenManifest.checkOrWrite(digests: result.digests, frames: Self.keyTiers(),
+                                                             pins: pinned, fixture: fixture, writing: writing)
+        for issue in tail {
+            Issue.record(Comment(rawValue: issue))
         }
     }
 
@@ -221,88 +191,36 @@ import VisualCoreTestSupport
         for source in sources {
             #expect(!source.text.contains("#include"), "shader \(source.name): an include is left unresolved")
         }
-        for item in ShaderSourcePins.unrecorded(sources, pins: Self.pinnedShaderDigests) {
-            print("PROBE shader-pin \(item.name) \(item.digest)")
-            Issue.record("shader \(item.name) not pinned yet; record this value: \(item.digest)")
-        }
-        for mismatch in ShaderSourcePins.mismatches(sources, pins: Self.pinnedShaderDigests) {
-            Issue.record(Comment(rawValue: mismatch))
+        let issues: [String] = ShaderSourcePins.check(sources, pins: Self.pinnedShaderDigests,
+                                                      probe: ShaderSourcePins.pinProbe)
+        for issue in issues {
+            Issue.record(Comment(rawValue: issue))
         }
     }
 
     // MARK: - T-R03G0309-015: the manifest, frame and shader alteration kinds
 
     @Test func goldenAlterationsAreNamed() throws {
-        let frames: [GoldenFrame] = PrismGolden.frames
-        let wanted: Set<String> = Self.wantedKeys()
         // The in-memory copy: the committed pins when they name every frame, otherwise (before the lead generates
         // the manifest, or under the write switch) a well-formed stand-in digest per key.
-        var pins: [String: String] = [:]
-        let committed: [String: String]
-        if RegressionFixtures.writingGoldens {
-            committed = [:]
-        } else {
-            switch Self.loadManifest() {
-            case .failure:
-                committed = [:]
-            case .success(let raw):
-                committed = GoldenManifest.pins(raw)
-            }
+        var committed: [String: String] = [:]
+        if !RegressionFixtures.writingGoldens, case .success(let loaded) = RegressionFixtures.manifestPins(
+            bundle: Bundle.module) {
+            committed = loaded
         }
-        var complete: Bool = true
-        for key in wanted where !GoldenManifest.isDigest(committed[key] ?? "") { complete = false }
-        if complete {
-            pins = committed
-        } else {
-            print("PROBE golden-alterations stand-in digests (the manifest does not name every frame yet)")
-            for key in wanted { pins[key] = ShaderSourcePins.digest("golden-stand-in-" + key) }
-        }
-        var raw: [String: Any] = [:]
-        for (key, value) in pins { raw[key] = value }
-        #expect(GoldenManifest.problems(raw, wanted: wanted).isEmpty)
-        #expect(GoldenManifest.mismatches(frames: Self.keyTiers(), digests: pins, pins: pins).isEmpty)
+        let pins: [String: String] = GoldenManifest.alterationPins(committed: committed, wanted: Self.wantedKeys())
 
-        let firstKey: String = frames.first?.key ?? GoldenFrameSet.key(level: "ps-001", tier: 0)
-        var missing: [String: Any] = raw
-        missing[firstKey] = nil
-        #expect(GoldenManifest.problems(missing, wanted: wanted) == ["missing key \(firstKey)"])
-        let extraKey: String = GoldenFrameSet.key(level: "ps-099", tier: 0)
-        var extra: [String: Any] = raw
-        extra[extraKey] = pins[GoldenFrameSet.heroKey] ?? ""
-        #expect(GoldenManifest.problems(extra, wanted: wanted) == ["extra key \(extraKey)"])
-        var malformed: [String: Any] = raw
-        malformed[GoldenFrameSet.heroKey] = "not-a-digest"
-        let malformedProblems: [String] = GoldenManifest.problems(malformed, wanted: wanted)
-        #expect(malformedProblems.count == 1
-                    && (malformedProblems.first ?? "").hasPrefix("malformed key \(GoldenFrameSet.heroKey)"),
-                "\(malformedProblems)")
-
-        // An altered hero digest names `hero tier 0` and nothing else.
-        var drawn: [String: String] = pins
-        let hero: String = pins[GoldenFrameSet.heroKey] ?? ""
-        drawn[GoldenFrameSet.heroKey] = String(hero.reversed())
-        let mismatches: [String] = GoldenManifest.mismatches(frames: Self.keyTiers(), digests: drawn, pins: pins)
-        #expect(mismatches.count == 1 && (mismatches.first ?? "").hasPrefix("hero tier 0:"), "\(mismatches)")
-
-        // An edit of the prism fragment names `shader fragment-prism` (counterexample 1). The pinned table is used
-        // once it is recorded; while every pin is still "RECORD" (before T-R03G0309-017) that part is skipped and an
-        // in-memory pin of the current expanded prism fragment proves the naming instead.
+        // A missing, extra and malformed entry and an altered hero digest (`hero tier 0`) are named; an edit of the
+        // prism fragment names `shader fragment-prism` (counterexample 1): against the pinned table once it is
+        // recorded (skipped while every pin is still "RECORD", before T-R03G0309-017), and against an in-memory pin.
         let prism: String = try PrismSymphonyShaders.expandedFragment(partClass: .prism)
-        let name: String = Self.editedPinName
-        let editedSource: [(name: String, text: String)] = [(name, prism + "\n// edited\n")]
-        if Self.shaderPinsUnrecorded {
-            print("PROBE golden-alterations shader pinned part skipped: the shader pins are RECORD (T-R03G0309-017)")
-        } else {
-            #expect(ShaderSourcePins.mismatches([(name, prism)], pins: Self.pinnedShaderDigests).isEmpty)
-            let edited: [String] = ShaderSourcePins.mismatches(editedSource, pins: Self.pinnedShaderDigests)
-            #expect(edited.count == 1 && (edited.first ?? "").hasPrefix("shader \(name):"), "\(edited)")
+        let failures: [String] = GoldenManifest.alterationProblems(
+            frames: Self.keyTiers(), pins: pins, extraKey: GoldenFrameSet.key(level: "ps-099", tier: 0),
+            heroKey: GoldenFrameSet.heroKey, shader: (name: Self.editedPinName, text: prism),
+            shaderPins: Self.pinnedShaderDigests, recordTask: "T-R03G0309-017")
+        for failure in failures {
+            Issue.record(Comment(rawValue: failure))
         }
-        let memoryPins: [String: String] = [name: ShaderSourcePins.digest(prism)]
-        #expect(ShaderSourcePins.mismatches([(name, prism)], pins: memoryPins).isEmpty)
-        let editedInMemory: [String] = ShaderSourcePins.mismatches(editedSource, pins: memoryPins)
-        #expect(editedInMemory.count == 1 && (editedInMemory.first ?? "").hasPrefix("shader \(name):"),
-                "\(editedInMemory)")
-        print("PROBE golden-alterations missing extra malformed frame shader: named")
     }
 }
 #endif
