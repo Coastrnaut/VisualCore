@@ -268,10 +268,15 @@ drawing, `LevelProgression.swift`, `TutorialContract.swift` and Prism's -07 file
 - **A4 (identity):** the one unique mechanic is tuning island waves (phase crown, mode rock) so that membranes pass
   their stones; the shader signature is the membrane's verdict pattern (solid or stripes) over the R03-G04-05
   travelling-wave membrane. Neither is shared with another game; only the clue SDFs and the uniform writer are.
-- **Stale assumptions to verify before execution:** `setReduceMotion(true)` already holds the membrane tick as well
-  as the beat (read the lit drawing; if it holds only the beat, agent G adds the tick); `GlowSetting.graph(
-  reduceFlashing:)` is the name Archipelago's look uses; `LevelListView` and `GuidePanelView` keep the generic shapes
-  Prism uses; the 22-point margin holds for all 100 levels at 4.27 r (the first-view test decides, not the plan).
+- **A5 (part indices, second pass):** the scene compiles stone parts only for bridges with stones (bridge order) and
+  one storm part for all volumes. `ArchipelagoClueSet.clue(kind:index:…)` therefore maps a stone part index to its
+  bridge through the snapshot's part list (not index = bridge), and the storm clue is index 0 only. Tasks T-014 and
+  T-017 carry this.
+- **Stale assumptions, resolved in source (second pass):** `setReduceMotion(true)` already draws beat and tick 0
+  (`HarmonicArchipelagoLitDrawing`), so agent G adds nothing for it; `GlowSetting` is the look's glow type
+  (`HarmonicArchipelagoLook.glow`). **Still to verify at execution:** `LevelListView` and `GuidePanelView` keep the
+  generic shapes Prism uses (agent G reads `PrismSymphonyGuideViews.swift`); the 22-point margin at 4.27 r on all 100
+  levels (the first-view test decides).
 
 ## Complexity Tracking
 

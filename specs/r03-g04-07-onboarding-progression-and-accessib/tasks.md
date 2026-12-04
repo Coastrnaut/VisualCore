@@ -140,7 +140,8 @@ the greyscale stills.
 - [ ] T-R03G0407-014 [P] [US4] (agent E) `SceneTests/HarmonicArchipelagoCluesTests.swift` (write first) and
   `Scene/HarmonicArchipelagoClues.swift` per contract §Scene and research D4, D8:
   - membrane b has shape [circle, triangle, square, diamond, star][b], solid when held and stripes when unsafe in the
-    given setting; stones dots; storms plus crosshatched; islands nil;
+    given setting; stones dots, with the stone part index mapped to its bridge (only bridges with stones have a
+    stone part, plan A5); the one storm part (index 0) plus crosshatched; islands nil;
   - on ha-021, ha-041 and ha-081, two membranes have equal clues exactly when they are the same bridge in the same
     verdict; no membrane or stone is crosshatched;
   - cells: membrane 0.30; stones 0.5 × the smallest stone radius of the bridge; storms 0.5 × the smallest capsule

@@ -105,4 +105,5 @@ Clockwork, R03-G03-07 Prism Symphony). Public APIs were read in code on 2026-12-
 
 - D5: the sentence reads the failing tick from `HarmonicArchipelagoField.judge(_:settings:)` (plan A2); the hold
   length gives the "of 7".
+- D4: stone parts exist only for bridges with stones and the storm is one part (plan A5).
 - D9 and the contract: names aligned to the source (plan A1); package edges corrected (plan A3).
