@@ -144,9 +144,9 @@
 - [ ] T-R03G0309-023 [P] [US5] (agent J) `scripts/prism_symphony_regression.py`: settings for the shared runner (parts
   host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory; the
   memory suite alone) and a snippet of its script test class.
-- [ ] T-R03G0309-024 [US5] (lead) `scripts/test_scripts.py`: the Prism class (dry-run plan, `--only`,
+- [X] T-R03G0309-024 [US5] (lead) `scripts/test_scripts.py`: the Prism class (dry-run plan, `--only`,
   `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); script tests alone
-  (`--name script-tests`).
+  (`--name script-tests`). — Verified 2026-12-04: PrismSymphonyRegressionTests class (7 tests) in scripts/test_scripts.py; script-tests exit=0, run alone (.autonomy/migration/checks/R03-G03-09.script-tests.json)
 - [ ] T-R03G0309-025 [US5] (lead) Run the three commands (`--name prism-regression`, `--name ripple-regression`,
   `--name helix-regression`); CI's round-three host job runs the new host suites unfiltered.
 
