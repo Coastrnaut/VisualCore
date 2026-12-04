@@ -187,9 +187,9 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0306-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
+- [X] T-R03G0306-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
   exported to `docs/apps/prism-symphony/stills-input/<runtime>` (outside run-check); compare with
-  `scripts/compare_stills.py` (2/255).
+  `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: stills-input/ios27 and ios26 written (9 each, PrismSymphonyInputTests exit 0 on both); stills-compare-2 exit 0, worst 0/255
 - [ ] T-R03G0306-024 (lead) Docs: README (R03-G03 row, date), `Packages/VisualCore/README.md` section for the twist
   flow, `docs/automatedtesting.md` entry and date.
 - [ ] T-R03G0306-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;

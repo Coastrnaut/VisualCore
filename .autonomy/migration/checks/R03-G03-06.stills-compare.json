@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/prism-symphony/stills-input",
+    "--a",
+    "ios27",
+    "--b",
+    "ios26"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-input --a ios27 --b ios26",
+  "elapsed_seconds": 0.033,
+  "exit_code": 1,
+  "finished": "2026-12-04T07:06:35+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.stills-compare.log",
+  "log_sha256": "8ce3761f67b2881eecbefdd4a739a5db5ca35374ed5ffeedbfe8f65ff3f60d09",
+  "name": "stills-compare",
+  "started": "2026-12-04T07:06:35+00:00",
+  "timed_out": false
+}
