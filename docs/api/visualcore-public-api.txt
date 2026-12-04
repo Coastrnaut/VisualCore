@@ -2932,6 +2932,7 @@ VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto pla
 VisualCoreScenes | func | public static func merged(_ meshes: [Mesh], budget: MeshBudget = .default) throws(MeshError) -> Mesh
 VisualCoreScenes | func | public static func mesh(_ polytope: ExactPolytope) -> Mesh
 VisualCoreScenes | func | public static func mesh(for piece: TerrainPiece,
+VisualCoreScenes | func | public static func nearestProjectedMesh(touch: Vec2, viewport: Vec2, viewProjection: Mat4,
 VisualCoreScenes | func | public static func orbitLimits(centre: Vec3, radius: Double) -> OrbitLimits
 VisualCoreScenes | func | public static func orthonormalFrame(_ direction: Vec3) -> (e1: Vec3, e2: Vec3)
 VisualCoreScenes | func | public static func outline(of solid: ConvexSolid, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [Vec2]
@@ -2989,6 +2990,7 @@ VisualCoreScenes | init | public init(id: Int, label: String, value: String = ""
 VisualCoreScenes | init | public init(id: Int, label: String, value: String, kind: ControlKind, actions: [String], hint: String?,
 VisualCoreScenes | init | public init(id: Int, phase: PointerPhase, location: Vec2, timestamp: Double)
 VisualCoreScenes | init | public init(id: Int, position: Vec3, kind: HandleKind = .point, hitRadius: Double = 0) throws(SpatialControlError)
+VisualCoreScenes | init | public init(id: Int, screenDistance: Double, point: Vec3)
 VisualCoreScenes | init | public init(id: Int, shape: PickShape)
 VisualCoreScenes | init | public init(id: String = "", position: Vec2 = .zero, rotation: Double = 0, scale: Vec2 = Vec2(1, 1), z: Int = 0,
 VisualCoreScenes | init | public init(id: String, kind: GestureKind, priority: Int, pointers: Int)
@@ -3187,6 +3189,7 @@ VisualCoreScenes | let | public let row: Int
 VisualCoreScenes | let | public let rows: Int
 VisualCoreScenes | let | public let rules: [PlantRule]
 VisualCoreScenes | let | public let scale: Double
+VisualCoreScenes | let | public let screenDistance: Double
 VisualCoreScenes | let | public let seed: UInt64
 VisualCoreScenes | let | public let segments: Int
 VisualCoreScenes | let | public let sense: Double
@@ -3363,6 +3366,7 @@ VisualCoreScenes | struct | public struct MeshBudget: Sendable, Equatable
 VisualCoreScenes | struct | public struct MeshBuilder: Sendable
 VisualCoreScenes | struct | public struct MeshProblem: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct MeshReport: Sendable, Equatable, Codable, CustomStringConvertible
+VisualCoreScenes | struct | public struct MeshScreenHit: Sendable, Equatable
 VisualCoreScenes | struct | public struct MeshSummary: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct ObjectControl: Sendable, Equatable
 VisualCoreScenes | struct | public struct OrbitLimits: Sendable, Equatable

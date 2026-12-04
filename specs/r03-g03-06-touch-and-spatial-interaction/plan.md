@@ -221,8 +221,9 @@ Re-run after the edits: no CRITICAL or HIGH finding remains.
   and the rest of that drag orbits the camera.
 - The key table has 22 bindings of 14 kinds; spoken prism and ring numbers are 1-based. Fixed prisms and rings are
   buttons with no adjustable actions.
-- The screen fallback for mesh pickables lives in `PrismSymphonyPicking.swift` until a second game needs it; it is
-  the first candidate to lift into `ScenePicker`.
+- The screen fallback for mesh pickables (agent C drafted it in `PrismSymphonyPicking.swift`) is lifted into the
+  shared `ScenePicker.nearestProjectedMesh` (`ScenePicker+MeshFallback.swift`, owner ruling 2026-12-03); Prism
+  passes its prism and ring ids as the eligible set.
 - The highlighted prism's still hue is measured on the lift (mean linear colour with the highlight minus without),
   not on the lit pixel: the glass pixel also holds the thin film and the specular (still hue 21–27°, lift hue
   4–8° on iOS 27 and 26, limit 15°). The ring keeps the lit-pixel check (3–4°).

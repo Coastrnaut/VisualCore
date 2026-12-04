@@ -8,9 +8,10 @@
 //   - the nearest surface hit in depth wins (`ScenePicker.pick(touch:…)`); voices and links only block what lies
 //     behind them;
 //   - with no surface hit, the screen fallback of FR-R03G0306-002: the shared picker's own fallback covers only
-//     capsules, tubes and ribbons, never meshes, so this file measures the screen distance from the touch to the
-//     projected triangles of every prism and ring part and takes the nearest within the touch radius (≥ 22 points;
-//     equal distances within 1e-9 · max(1, d): the lower id); voices and links take no part in the fallback;
+//     capsules, tubes and ribbons, never meshes, so the shared `ScenePicker.nearestProjectedMesh` measures the screen
+//     distance from the touch to the projected triangles of every prism and ring part and takes the nearest within
+//     the touch radius (≥ 22 points; equal distances within 1e-9 · max(1, d): the lower id); voices and links take no
+//     part in the fallback;
 //   - a pick refused by the picker (it throws) gives `.empty` and no point.
 // The twist of prism p (research D3) is the shared `RingTwist` about the world x axis (the extrusion axis of the
 // prism's n-gon, about which a setting turns it) at the occurrence centre of `PrismSceneLayout.centres` nearest the
@@ -53,9 +54,6 @@ public enum PrismSymphonyPicking {
     static let linksID: Int = 300
     /// The world axis a prism turns about: +x, the extrusion axis of its n-gon.
     static let prismAxis: Vec3 = Vec3(1, 0, 0)
-    /// Two screen distances within this factor times max(1, d) count as equal in the fallback (the shared picker's
-    /// tie rule).
-    static let tieTolerance: Double = 1e-9
 
     /// The part meshes of `snapshot` as `.mesh` pickables: prism p → p, ring j → 100 + j, voice v → 200 + v, the link
     /// part → 300, in the snapshot's part order. A part whose index does not fit its id block (100 per kind) is left
@@ -192,78 +190,16 @@ public enum PrismSymphonyPicking {
     }
 
     /// The screen fallback for mesh pickables (the file header): the prism or ring mesh (ids below 200) whose
-    /// projected triangles come nearest `touch` within `radius`, with the world point of the nearest triangle point;
-    /// nil when none is within reach. A triangle with a vertex behind the camera is skipped.
+    /// projected triangles come nearest `touch` within `radius`, with the world point of the nearest triangle point,
+    /// through the shared `ScenePicker.nearestProjectedMesh`; nil when none is within reach.
     ///
     /// Cost: one projection per vertex plus O(triangles) per mesh. Deterministic.
     static func fallback(touch: Vec2, viewport: Vec2, viewProjection: Mat4, pickables: [Pickable],
                          radius: Double) -> (id: Int, point: Vec3)? {
-        var best: (id: Int, screen: Double, point: Vec3)?
-        for pickable in pickables where pickable.id >= 0 && pickable.id < voiceBase {
-            guard case .mesh(let mesh) = pickable.shape else { continue }
-            var screens: [Vec2?] = []
-            screens.reserveCapacity(mesh.positions.count)
-            for position in mesh.positions {
-                screens.append(ScreenProjection.project(position, viewProjection: viewProjection,
-                                                        viewport: viewport)?.point)
-            }
-            var own: (screen: Double, point: Vec3)?
-            var corner: Int = 0
-            while corner + 2 < mesh.indices.count {
-                let i0: Int = Int(mesh.indices[corner])
-                let i1: Int = Int(mesh.indices[corner + 1])
-                let i2: Int = Int(mesh.indices[corner + 2])
-                corner += 3
-                guard i0 < screens.count, i1 < screens.count, i2 < screens.count,
-                      let a = screens[i0], let b = screens[i1], let c = screens[i2] else { continue }
-                let near: (distance: Double, weights: Vec3) = closest(touch, a, b, c)
-                guard near.distance.isFinite, near.distance <= radius else { continue }
-                if let current = own, near.distance >= current.screen { continue }
-                let point: Vec3 = mesh.positions[i0] * near.weights.x + mesh.positions[i1] * near.weights.y
-                    + mesh.positions[i2] * near.weights.z
-                own = (near.distance, point)
-            }
-            guard let found = own else { continue }
-            if let current = best {
-                let scale: Double = max(1, max(found.screen, current.screen))
-                if abs(found.screen - current.screen) <= tieTolerance * scale {
-                    if pickable.id >= current.id { continue }
-                } else if found.screen > current.screen {
-                    continue
-                }
-            }
-            best = (pickable.id, found.screen, found.point)
-        }
-        guard let winner = best else { return nil }
-        return (winner.id, winner.point)
-    }
-
-    /// The screen distance from `p` to the triangle `a`, `b`, `c` and the barycentric weights of its nearest point
-    /// (0 and the point's own weights inside; else the nearest point of the nearest edge). A degenerate triangle is
-    /// measured by its edges. Cost: O(1). Deterministic.
-    static func closest(_ p: Vec2, _ a: Vec2, _ b: Vec2, _ c: Vec2) -> (distance: Double, weights: Vec3) {
-        let area: Double = (b - a).cross(c - a)
-        if area != 0, area.isFinite {
-            let wa: Double = (b - p).cross(c - p) / area
-            let wb: Double = (c - p).cross(a - p) / area
-            let wc: Double = 1 - wa - wb
-            if wa >= 0, wb >= 0, wc >= 0 { return (0, Vec3(wa, wb, wc)) }
-        }
-        let ab: (distance: Double, u: Double) = segment(p, a, b)
-        let bc: (distance: Double, u: Double) = segment(p, b, c)
-        let ca: (distance: Double, u: Double) = segment(p, c, a)
-        var result: (distance: Double, weights: Vec3) = (ab.distance, Vec3(1 - ab.u, ab.u, 0))
-        if bc.distance < result.distance { result = (bc.distance, Vec3(0, 1 - bc.u, bc.u)) }
-        if ca.distance < result.distance { result = (ca.distance, Vec3(ca.u, 0, 1 - ca.u)) }
-        return result
-    }
-
-    /// The screen distance from `p` to the segment `a`–`b` and the parameter u ∈ [0, 1] of its nearest point
-    /// a + u (b − a). Cost: O(1). Deterministic.
-    static func segment(_ p: Vec2, _ a: Vec2, _ b: Vec2) -> (distance: Double, u: Double) {
-        let span: Vec2 = b - a
-        let length2: Double = span.dot(span)
-        let u: Double = length2 > 0 ? min(1, max(0, (p - a).dot(span) / length2)) : 0
-        return ((p - (a + span * u)).length, u)
+        let eligible: (Int) -> Bool = { (id: Int) -> Bool in id >= 0 && id < voiceBase }
+        guard let near = ScenePicker.nearestProjectedMesh(touch: touch, viewport: viewport,
+                                                          viewProjection: viewProjection, among: pickables,
+                                                          radius: radius, eligible: eligible) else { return nil }
+        return (near.id, near.point)
     }
 }

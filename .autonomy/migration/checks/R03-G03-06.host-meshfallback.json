@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "MeshScreenFallbackTests|ScenePickerTests|TwistControlGestureTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'MeshScreenFallbackTests|ScenePickerTests|TwistControlGestureTests'",
+  "elapsed_seconds": 6.248,
+  "exit_code": 0,
+  "finished": "2026-12-04T07:09:43+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.host-meshfallback.log",
+  "log_sha256": "7128b87a8c40a16f6a59585d2fb0ddd96f87d4713698295dd0ade35533d05a2d",
+  "name": "host-meshfallback",
+  "started": "2026-12-04T07:09:37+00:00",
+  "timed_out": false
+}
