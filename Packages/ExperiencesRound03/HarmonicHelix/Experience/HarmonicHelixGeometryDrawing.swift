@@ -84,7 +84,7 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
     private var registry: ResourceRegistry?
     private var builtGeneration: Int?
     private var needsSync: Bool = true
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A drawing of `snapshot`; no GPU work happens before the host's `setup` and first frame. Cost: O(1).
@@ -182,7 +182,7 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
         registry = context.resources
         failureReason = nil
         needsSync = true
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             fail("setup: forced failure (test seam)")
         }
@@ -228,10 +228,7 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
     public func teardown(_ context: RenderContext) {
         registry = context.resources
         releaseGPU()
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -240,17 +237,6 @@ public final class HarmonicHelixGeometryDrawing: RenderScene {
     private func fail(_ reason: String) {
         failureReason = reason
         releaseGPU()
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
     }
 
     /// Brings the renderers in line with the snapshot for `registry`'s generation: objects of an ended generation are

@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0405-memory-observer-vc-27",
+    "--only-testing",
+    "VisualCoreRenderingTests/MemoryWarningObserverTests",
+    "VisualCoreRenderingTests/RenderMemoryCycleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0405-memory-observer-vc-27 --only-testing VisualCoreRenderingTests/MemoryWarningObserverTests VisualCoreRenderingTests/RenderMemoryCycleTests",
+  "elapsed_seconds": 6.516,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:48:12+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.memory-observer-vc-27.log",
+  "log_sha256": "6bd3bff42c7bb39ac253e591d87ffea1805886336e42795d8430b956942818c6",
+  "name": "memory-observer-vc-27",
+  "started": "2026-12-04T17:48:06+00:00",
+  "timed_out": false
+}

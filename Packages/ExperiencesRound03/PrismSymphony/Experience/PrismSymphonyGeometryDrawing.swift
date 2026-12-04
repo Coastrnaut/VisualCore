@@ -60,7 +60,7 @@ public final class PrismSymphonyGeometryDrawing: RenderScene {
     private var snapshot: PrismSceneSnapshot
     private var colors: [PrismPartKey: Vec4] = [:]
     private let parts: PartMeshDrawing<PrismPartKey> = PartMeshDrawing<PrismPartKey>()
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A drawing of `snapshot`; no GPU work happens before the host's `setup` and first frame. Cost: O(parts).
@@ -117,7 +117,7 @@ public final class PrismSymphonyGeometryDrawing: RenderScene {
     /// built on the first frame. Never throws: a failure is recorded in `failureReason`.
     public func setup(_ context: RenderContext) throws {
         failureReason = nil
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             fail("setup: forced failure (test seam)")
         }
@@ -153,10 +153,7 @@ public final class PrismSymphonyGeometryDrawing: RenderScene {
     /// Releases every GPU object with the context current and stops observing the memory warning.
     public func teardown(_ context: RenderContext) {
         releaseGPU()
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -181,15 +178,5 @@ public final class PrismSymphonyGeometryDrawing: RenderScene {
         releaseGPU()
     }
 
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
-    }
 }
 #endif

@@ -60,3 +60,10 @@ Amendments found while implementing, each applied to the documents named.
   literal can never pick it over a float uniform; call sites pass `1.0 : 0.0`. Copies in earlier features (Field
   `appendLittleEndian`, Curriculum `resourceData`, SceneCompiler `describe`/`bounds`, Compiler `squaredDistance`)
   are outside this gate's files and stay for their own features' next change.
+- **I11 (2026-12-04, T-036 and T-037, converge round 4):** `MemoryWarningObserver` (VisualCoreRendering) replaces
+  the eight identical `observeMemoryWarnings` copies of the round-three lit and geometry drawings. `UnlitFallback`
+  replaces the catching `startFallback` of Harmonic Archipelago and Prism Symphony with the same reason texts.
+  Ripple Clockwork's and Harmonic Helix's `startFallback` is a different contract: it sets the clue lightness and
+  throws the unlit setup error to the host, which their fault suites pin. It is not the copied shape, so those two
+  keep it. Memory, fault, golden-frame and lit-still suites of all four games pass unchanged
+  (memory-observer-games-a-27, memory-observer-games-b-27).

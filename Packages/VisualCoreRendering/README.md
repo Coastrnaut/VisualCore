@@ -167,6 +167,9 @@ Compile errors do not throw. `errorMessage` becomes `file:line: message`, and th
 `ShaderProgram.setIfPresent(_:_:)` (Float, Double, `SIMD2/3/4`, `SIMD3<Double>`, `int:`, `matrix4:`; R03-G04-05)
 writes a uniform only when the program keeps it, so a part-class program whose compiler removed it records no
 warning. `set` on a removed uniform still warns once.
+`MemoryWarningObserver` (R03-G04-05) runs an action once per system memory warning between `start(_:)` and
+`stop()`; drawings start it in `setup` to release their GPU objects. `UnlitFallback.start(_:reason:context:)` sets up
+the unlit scene of a failed lit path and returns it with the reason, or nil with "<reason>; unlit: <error>".
 
 `RenderSurface(host:accessibilityLabel:accessibilityHint:)` (VisualCoreUI) shows a host's view in SwiftUI as one
 accessible image element. The screen that created the host destroys it.

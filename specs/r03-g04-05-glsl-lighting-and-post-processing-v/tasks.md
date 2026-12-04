@@ -280,14 +280,20 @@
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G0405-036 CRITICAL: lift the memory-warning observer copied in the eight round-three drawings
+- [X] T-R03G0405-036 CRITICAL: lift the memory-warning observer copied in the eight round-three drawings
   (`observeMemoryWarnings` and its token removal in the lit and geometry drawings of Harmonic Archipelago, Prism
   Symphony, Ripple Clockwork and Harmonic Helix) into a shared `MemoryWarningObserver` (VisualCoreRendering, `///`
   docs, a test that a posted warning runs the action once and a stopped observer never runs it, API baseline,
   README) and adopt it in all eight; memory suites, golden frames, shader pins and stills unchanged, package manifests
-  rewritten, per Constitution II and CLAUDE.md rule 13 (contradicts)
-- [ ] T-R03G0405-037 CRITICAL: lift the lit-to-unlit fallback copied in the four round-three lit drawings
+  rewritten, per Constitution II and CLAUDE.md rule 13 (contradicts) —
+  Verified 2026-12-04: memory-observer-vc-27 exit 0 (MemoryWarningObserverTests), memory-observer-games-a-27 and
+  memory-observer-games-b-27 exit 0 (memory, fault, golden-frame and lit-still suites of the four games),
+  reference-1-r5 and reference-2-r5 exit 0, check_public_api PASS
+- [X] T-R03G0405-037 CRITICAL: lift the lit-to-unlit fallback copied in the four round-three lit drawings
   (`startFallback`: record the reason, release the lit parts, set up the unlit drawing, append "; unlit: <error>" on
   failure) into a shared VisualCoreRendering helper (`///` docs, a test for the success and failure reasons, API
   baseline, README) and adopt it in all four; fault suites keep their messages byte for byte, per Constitution II and
-  CLAUDE.md rule 13 (contradicts)
+  CLAUDE.md rule 13 (contradicts) —
+  Verified 2026-12-04: memory-observer-vc-27 exit 0 (testUnlitFallbackReasons), the two games fault suites
+  unchanged in memory-observer-games-a-27; Ripple Clockwork and Harmonic Helix keep their throwing fallback, a
+  different contract pinned by their fault suites (implement-log I11)

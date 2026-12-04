@@ -163,7 +163,7 @@ public final class RippleClockworkLitDrawing: RenderScene {
     private var registry: ResourceRegistry?
     private var builtGeneration: Int?
     private var needsSync: Bool = true
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A lit drawing of `snapshot` with `sheet` (nil: no sheet; `sheetReason` says why, when the caller's build was
@@ -307,7 +307,7 @@ public final class RippleClockworkLitDrawing: RenderScene {
         }
         fallbackReason = nil
         needsSync = true
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             try startFallback("setup: forced failure (test seam)", context: context)
         }
@@ -350,10 +350,7 @@ public final class RippleClockworkLitDrawing: RenderScene {
         registry = context.resources
         releaseLit()
         fallback?.teardown(context)
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -390,17 +387,6 @@ public final class RippleClockworkLitDrawing: RenderScene {
         target = nil
         builtGeneration = nil
         needsSync = true
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
     }
 
     /// A renderer of `mesh` with `partClass`'s program; counts a program build the first time a class is requested

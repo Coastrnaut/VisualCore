@@ -116,7 +116,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
     private var registry: ResourceRegistry?
     private var builtGeneration: Int?
     private var needsSync: Bool = true
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// The draw order of the part classes: matte (volumes, markers), spirals, rings.
@@ -233,7 +233,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         }
         fallbackReason = nil
         needsSync = true
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
     }
 
     /// Nothing depends on the size: the aspect is read every frame and the depth target follows the context's size.
@@ -273,10 +273,7 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         registry = context.resources
         releaseLit()
         fallback?.teardown(context)
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -305,17 +302,6 @@ public final class HarmonicHelixLitDrawing: RenderScene {
         target = nil
         builtGeneration = nil
         needsSync = true
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
     }
 
     /// Brings the renderers in line with the snapshot for `registry`'s generation: objects of an ended generation are

@@ -153,7 +153,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     private var cache: ArchipelagoSceneCache
     private var roles: [ArchipelagoLitKey: SIMD3<Double>] = [:]
     private let parts: LitPartDrawing<ArchipelagoLitKey>
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A lit drawing of `level` at `settings` with `look`; `reduceFlashing` is recorded for the presentation. The
@@ -310,7 +310,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         }
         fallbackReason = nil
         parts.markNeedsSync()
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             startFallback("setup: forced failure (test seam)", context: context)
         }
@@ -355,10 +355,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     public func teardown(_ context: RenderContext) {
         parts.release()
         fallback?.teardown(context)
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Snapshots and colour
@@ -429,31 +426,9 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// Records `reason`, releases every lit GPU object and sets up the owned unlit drawing on `context`; when its
     /// setup throws or there is no snapshot, no fallback is kept and `render` draws the black clear.
     private func startFallback(_ reason: String, context: RenderContext) {
-        fallbackReason = reason
         parts.release()
-        guard let snapshot else {
-            fallback = nil
-            return
-        }
-        let unlit: HarmonicArchipelagoGeometryDrawing = HarmonicArchipelagoGeometryDrawing(snapshot: snapshot)
-        do {
-            try unlit.setup(context)
-            fallback = unlit
-        } catch {
-            fallbackReason = reason + "; unlit: \(error)"
-            fallback = nil
-        }
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
+        (fallback, fallbackReason) = UnlitFallback.start(snapshot.map { HarmonicArchipelagoGeometryDrawing(snapshot: $0) }, reason: reason,
+                                                         context: context)
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,

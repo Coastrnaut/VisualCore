@@ -124,7 +124,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyGeometryDrawing.swift",
-      "sha256": "901519f6a37d6917bd7ba5cf290e33fe9923486b9df85f72afff6e349fdf7380"
+      "sha256": "fae7a3251a13ed48f4db039ef789c4e911a277ebd37c88ca9b0df10e90723f3e"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyGuideViews.swift",
@@ -136,7 +136,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyLitDrawing.swift",
-      "sha256": "a766a8f4c5a0ba544da6979114f001cdfb2933e2a04f24b778edf7d4683a9239"
+      "sha256": "7c68b9742885249a93eae889dd98c971228b44713ad2912f04d88744cc881c98"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",

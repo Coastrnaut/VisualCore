@@ -2379,6 +2379,7 @@ VisualCoreRendering | class | public final class GPUFrameTimer
 VisualCoreRendering | class | public final class GradientQuadScene: RenderScene
 VisualCoreRendering | class | public final class InstancedMeshRenderer
 VisualCoreRendering | class | public final class LitPartDrawing<Key: Hashable & Sendable>
+VisualCoreRendering | class | public final class MemoryWarningObserver
 VisualCoreRendering | class | public final class MeshRenderer
 VisualCoreRendering | class | public final class PartMeshDrawing<Key: Hashable & Sendable>
 VisualCoreRendering | class | public final class ParticleLayerScene: RenderScene
@@ -2418,6 +2419,7 @@ VisualCoreRendering | enum | public enum State: Equatable, Sendable
 VisualCoreRendering | enum | public enum StillImageEncoder
 VisualCoreRendering | enum | public enum StillImageFormat: String, CaseIterable, Sendable
 VisualCoreRendering | enum | public enum TextureFormat: Sendable, Equatable
+VisualCoreRendering | enum | public enum UnlitFallback
 VisualCoreRendering | func | public func acquireTarget(width: Int, height: Int, format: TextureFormat = .rgba8, depth: Bool = false) throws -> RenderTarget
 VisualCoreRendering | func | public func addErrorObserver(_ observer: @escaping @MainActor (RenderHostError) -> Void)
 VisualCoreRendering | func | public func addObserver(_ observer: @escaping @MainActor (RenderLifecycleEvent) -> Void)
@@ -2503,6 +2505,8 @@ VisualCoreRendering | func | public func setIfPresent(_ name: String, int v: Int
 VisualCoreRendering | func | public func setIfPresent(_ name: String, matrix4 m: [Float])
 VisualCoreRendering | func | public func setup(_ context: RenderContext) throws
 VisualCoreRendering | func | public func source(_ name: String) -> String?
+VisualCoreRendering | func | public func start(_ action: @escaping @MainActor () -> Void)
+VisualCoreRendering | func | public func stop()
 VisualCoreRendering | func | public func storageFormat(forceFallback: Bool = false) -> TextureFormat
 VisualCoreRendering | func | public func swap()
 VisualCoreRendering | func | public func sync(_ registry: ResourceRegistry) throws
@@ -2533,6 +2537,7 @@ VisualCoreRendering | func | public static func resetForVisualCore(framebuffer: 
 VisualCoreRendering | func | public static func run(scene: RenderScene, gpuParts: () -> Int, framesBeforeWarning: Int, size: Int,
 VisualCoreRendering | func | public static func run<Frame, Scene: RenderScene>(
 VisualCoreRendering | func | public static func square(halfExtent: Double) -> WorldRect
+VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unlit: Scene?, reason: String,
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
 VisualCoreRendering | func | public static func worldPoint(_ viewPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
@@ -2760,6 +2765,7 @@ VisualCoreRendering | var | public var glslVersion
 VisualCoreRendering | var | public var gpuParts: Int
 VisualCoreRendering | var | public var height: Int
 VisualCoreRendering | var | public var image: RenderTarget?
+VisualCoreRendering | var | public var isObserving: Bool
 VisualCoreRendering | var | public var isSupported: Bool
 VisualCoreRendering | var | public var isValid: Bool
 VisualCoreRendering | var | public var key: Int

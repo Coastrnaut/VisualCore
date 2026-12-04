@@ -148,7 +148,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     private var settings: PrismSettings
     private var roles: [PrismPartKey: SIMD3<Double>] = [:]
     private let parts: LitPartDrawing<PrismPartKey>
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A lit drawing of `snapshot` (compiled from `level` at `settings`) with `look`; `reduceFlashing` is recorded for
@@ -340,7 +340,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
         }
         fallbackReason = nil
         parts.markNeedsSync()
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             startFallback("setup: forced failure (test seam)", context: context)
         }
@@ -385,10 +385,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     public func teardown(_ context: RenderContext) {
         parts.release()
         fallback?.teardown(context)
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Colouring
@@ -452,27 +449,9 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     /// Records `reason`, releases every lit GPU object and sets up the owned unlit drawing on `context`; when its
     /// setup throws, no fallback is kept and `render` draws the black clear.
     private func startFallback(_ reason: String, context: RenderContext) {
-        fallbackReason = reason
         parts.release()
-        let unlit: PrismSymphonyGeometryDrawing = PrismSymphonyGeometryDrawing(snapshot: snapshot)
-        do {
-            try unlit.setup(context)
-            fallback = unlit
-        } catch {
-            fallbackReason = reason + "; unlit: \(error)"
-            fallback = nil
-        }
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
+        (fallback, fallbackReason) = UnlitFallback.start(PrismSymphonyGeometryDrawing(snapshot: snapshot), reason: reason,
+                                                         context: context)
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,

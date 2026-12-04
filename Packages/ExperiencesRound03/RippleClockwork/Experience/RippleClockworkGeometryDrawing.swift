@@ -92,7 +92,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// Whether the part table still has to receive the snapshot's parts (`update`, `setup`, a release); handed over at
     /// the next frame, so `update(_:)` stays O(1) and an unchanged frame compares no mesh.
     private var needsSync: Bool = true
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A drawing of `snapshot`; no GPU work happens before the host's `setup` and first frame. Cost: O(1).
@@ -182,7 +182,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     public func setup(_ context: RenderContext) throws {
         failureReason = nil
         needsSync = true
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             fail("setup: forced failure (test seam)")
         }
@@ -224,10 +224,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// Releases every GPU object with the context current and stops observing the memory warning.
     public func teardown(_ context: RenderContext) {
         releaseGPU()
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -236,17 +233,6 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     private func fail(_ reason: String) {
         failureReason = reason
         releaseGPU()
-    }
-
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
     }
 
     /// Hands the snapshot's parts, keyed by (kind, index) in snapshot order, to the shared part table when they may

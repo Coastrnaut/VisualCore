@@ -63,7 +63,7 @@ public final class HarmonicArchipelagoGeometryDrawing: RenderScene {
     private var snapshot: ArchipelagoSceneSnapshot
     private var colors: [ArchipelagoPartKey: Vec4] = [:]
     private let parts: PartMeshDrawing<ArchipelagoPartKey> = PartMeshDrawing<ArchipelagoPartKey>()
-    private var memoryWarningToken: (any NSObjectProtocol)?
+    private let memoryWarnings: MemoryWarningObserver = MemoryWarningObserver()
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
 
     /// A drawing of `snapshot`; no GPU work happens before the host's `setup` and first frame. Cost: O(parts).
@@ -116,7 +116,7 @@ public final class HarmonicArchipelagoGeometryDrawing: RenderScene {
     /// built on the first frame. Never throws: a failure is recorded in `failureReason`.
     public func setup(_ context: RenderContext) throws {
         failureReason = nil
-        observeMemoryWarnings()
+        memoryWarnings.start { [weak self] in self?.releaseGPU() }
         if failSetupForTesting {
             fail("setup: forced failure (test seam)")
         }
@@ -152,10 +152,7 @@ public final class HarmonicArchipelagoGeometryDrawing: RenderScene {
     /// Releases every GPU object with the context current and stops observing the memory warning.
     public func teardown(_ context: RenderContext) {
         releaseGPU()
-        if let memoryWarningToken {
-            NotificationCenter.default.removeObserver(memoryWarningToken)
-        }
-        memoryWarningToken = nil
+        memoryWarnings.stop()
     }
 
     // MARK: Private
@@ -180,15 +177,5 @@ public final class HarmonicArchipelagoGeometryDrawing: RenderScene {
         releaseGPU()
     }
 
-    private func observeMemoryWarnings() {
-        guard memoryWarningToken == nil else { return }
-        memoryWarningToken = NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.releaseGPU()
-            }
-        }
-    }
 }
 #endif
