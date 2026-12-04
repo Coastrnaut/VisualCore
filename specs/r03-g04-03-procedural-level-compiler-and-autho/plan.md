@@ -108,6 +108,7 @@ Packages/ExperiencesRound03/HarmonicArchipelago/Core/Resources/HarmonicArchipela
                                                                                                new (lead, generated)
 Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoCompilerTests.swift new (agent B)
 Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoCurriculumTests.swift new (agent C)
+Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoProbeTests.swift    new (lead)
 docs/api/visualcore-public-api.txt, Packages/VisualCore/README.md, README.md, docs/automatedtesting.md,
 docs/apps/{harmonic-helix,ripple-clockwork,prism-symphony}/package-manifest.json                lead
 ```
@@ -180,3 +181,22 @@ Prism Symphony compiler and curriculum of R03-G03-03.
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- **A1 (MEDIUM, tasks T-R03G0403-002).** The lead-owned probe file `HarmonicArchipelagoProbeTests.swift` was missing
+  from §Project Structure; it is listed now.
+- **A2 (MEDIUM, stale assumption, SC-R03G0403-008).** `round03-host-tests` in `ci.yml` runs the whole
+  `ExperiencesRound03` package without a filter, so the new suites join CI with no workflow change. Its last
+  successful run took 16 minutes of the 45-minute limit; the curriculum adds an estimated 6 minutes at CI's speed (3 ×
+  the host). To verify after the first push of the resource: the job's duration with `gh run view`. If it nears the
+  limit, the job is split by test target, as round02-host-tests was.
+- **A3 (LOW, contract).** `ArchipelagoRecipe.islands` uses `ArchipelagoIsland(anchor:amplitude:modes:startMode:steps:
+  startStep:phase:)`; stones are `ArchipelagoStone(bridge:order:centre:radius:)` with orders by sample index;
+  generated volumes are spheres `ArchipelagoVolume(a: c, b: c, radius:)`.
+- **A4 (LOW, prompt items).** This feature has no shader, GLES version, texture or mesh memory, thread affinity or
+  device identity. Game identity: experience `r03-g04.harmonic-archipelago` in the single app. Its one gameplay
+  mechanic is tuning the islands' standing-wave modes and phases so that every membrane bridge passes its stones in
+  order. The shader signature (glowing membranes) belongs to R03-G04-04.
+- **Re-run:** no CRITICAL or HIGH finding remains; 12 of 12 functional requirements and 8 of 8 success criteria map to
+  tasks.
