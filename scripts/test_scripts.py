@@ -10725,6 +10725,40 @@ class PrismSymphonyDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.Tes
     STEP = "device-rows-r03-g03"
 
 
+class HarmonicArchipelagoPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Harmonic Archipelago (feature R03-G04-10, T-R03G0410-021, T-R03G0410-022,
+    FR-R03G0410-007, 008): five shader pins; a Prism pin name in Archipelago's table is refused."""
+
+    GAME = "r03-g04.harmonic-archipelago"
+    PACKAGE = "Packages/ExperiencesRound03/HarmonicArchipelago"
+    OUTPUT = "docs/apps/harmonic-archipelago/package-manifest.json"
+    PINS = "ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift"
+    STEM = "HarmonicArchipelago"
+    STEP = "package-manifest-r03-g04"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_five_names(self):
+        self.check_real_pins()
+
+    def test_ripple_pin_name_is_refused(self):
+        # Archipelago's row expects its own five names: a Ripple-only name in the table is not accepted.
+        self.check_foreign_pin_refused("fragment-sheet")
+
+
+class HarmonicArchipelagoDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G04-10 (T-R03G0410-023, T-R03G0410-024, FR-R03G0410-009, 010, SC-R03G0410-005, 008): Harmonic
+    Archipelago's rows HA-D1 ... HA-D8."""
+
+    GAME = "r03-g04.harmonic-archipelago"
+    FOLDER = "harmonic-archipelago"
+    STEM = "HarmonicArchipelago"
+    CODE = "R03-G04"
+    ROW = "HA"
+    DEVICE_TASKS = ["T-R03G0404-017", "T-R03G0405-025", "T-R03G0406-026", "T-R03G0407-025", "T-R03G0408-024",
+                    "T-R03G0409-031"]
+    STEP = "device-rows-r03-g04"
+
+
 if __name__ == "__main__":
     tree_before = ledger_tree_hash()
     program = unittest.main(verbosity=2, exit=False)

@@ -3,24 +3,27 @@
 research R5, data-model "Package manifest", specs/r03-g01-10-implementation-lock-and-device-read/contracts/api.md;
 second experience and per-row shader names: feature R03-G02-10, task T-R03G0210-020, FR-R03G0210-007, FR-R03G0210-008,
 specs/r03-g02-10-implementation-lock-and-device-read/research.md R5; third experience: feature R03-G03-10, task
-T-R03G0310-019, FR-R03G0310-007, FR-R03G0310-008, specs/r03-g03-10-implementation-lock-and-device-read/research.md R5).
+T-R03G0310-019, FR-R03G0310-007, FR-R03G0310-008, specs/r03-g03-10-implementation-lock-and-device-read/research.md R5;
+fourth experience: feature R03-G04-10, task T-R03G0410-021, FR-R03G0410-007, FR-R03G0410-008,
+specs/r03-g04-10-implementation-lock-and-device-read/research.md R5).
 
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix            (check)
   python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork          (check)
   python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony            (check)
+  python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago      (check)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --write    (record)
   python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --root <fixture root>
 
 Inputs, found from the experience id through the constant table EXPERIENCES (one row per experience; <P> is the row's
-package, e.g. Packages/ExperiencesRound03/HarmonicHelix, Packages/ExperiencesRound03/RippleClockwork or
-Packages/ExperiencesRound03/PrismSymphony):
+package, e.g. Packages/ExperiencesRound03/HarmonicHelix, Packages/ExperiencesRound03/RippleClockwork,
+Packages/ExperiencesRound03/PrismSymphony or Packages/ExperiencesRound03/HarmonicArchipelago):
 
   package     <P>, its six target folders Core, CoreTests, Scene, SceneTests, Experience, ExperienceTests (the files
               git knows there: tracked, plus untracked files that are not ignored, so that a new source file is
               reported before it is committed) and <P>/scenario-manifest.json
   curriculum  the top-level "digest" of the row's curriculum resource (64 lowercase hex):
               Core/Resources/HarmonicHelixCurriculum.json, Core/Resources/RippleClockworkCurriculum.json,
-              Core/Resources/PrismSymphonyCurriculum.json
+              Core/Resources/PrismSymphonyCurriculum.json, Core/Resources/HarmonicArchipelagoCurriculum.json
   pins        exactly the row's `shader_names` in the Swift table `pinnedShaderDigests` of the row's golden-frame test
               (64 lowercase hex each; "RECORD" is refused):
                 r03-g01.harmonic-helix    vertex, fragment-spiral, fragment-ring, fragment-matte
@@ -30,8 +33,11 @@ Packages/ExperiencesRound03/PrismSymphony):
                                           (ExperienceTests/RippleClockworkGoldenFrameTests.swift)
                 r03-g03.prism-symphony    vertex, fragment-voice, fragment-prism, fragment-ring, fragment-link
                                           (ExperienceTests/PrismSymphonyGoldenFrameTests.swift)
+                r03-g04.harmonic-archipelago  vertex, fragment-island, fragment-membrane, fragment-stone,
+                                          fragment-storm
+                                          (ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift)
   output      docs/apps/harmonic-helix/package-manifest.json, docs/apps/ripple-clockwork/package-manifest.json,
-              docs/apps/prism-symphony/package-manifest.json
+              docs/apps/prism-symphony/package-manifest.json, docs/apps/harmonic-archipelago/package-manifest.json
 
 Manifest (schema 1; sorted keys, 2-space indent, LF at the end):
   {"curriculum_digest", "experience", "files": [{"path", "sha256"}] sorted by path, "schema": 1,
@@ -45,7 +51,7 @@ Check (default): the stored manifest is compared with the recomputed one. Exit 1
   FAIL: shader pin <name> changed|missing|unlisted …
   FAIL: <reason>              unreadable or malformed stored manifest, unknown experience, unreadable input
 Exit 0: "PASS: package manifest <id>: <n> files, curriculum <12 hex>, <k> shader pins" (k = 4 for Harmonic Helix,
-7 for Ripple Clockwork, 5 for Prism Symphony).
+7 for Ripple Clockwork, 5 for Prism Symphony, 5 for Harmonic Archipelago).
 Write (--write): records the recomputed manifest and prints "WROTE: package manifest <id>: <path> (<n> files)".
 
 Delta (--since REV [--allow PATH ...], feature R03-G02-10, task T-R03G0210-030): compares the manifest recorded at the
@@ -105,6 +111,17 @@ EXPERIENCES = {
         "shader_table": "pinnedShaderDigests",
         "shader_names": ("vertex", "fragment-voice", "fragment-prism", "fragment-ring", "fragment-link"),
         "output": "docs/apps/prism-symphony/package-manifest.json",
+    },
+    "r03-g04.harmonic-archipelago": {
+        "package": "Packages/ExperiencesRound03/HarmonicArchipelago",
+        "scenario_manifest": "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+        "curriculum": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/Resources/"
+                      "HarmonicArchipelagoCurriculum.json",
+        "shader_source": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/"
+                         "HarmonicArchipelagoGoldenFrameTests.swift",
+        "shader_table": "pinnedShaderDigests",
+        "shader_names": ("vertex", "fragment-island", "fragment-membrane", "fragment-stone", "fragment-storm"),
+        "output": "docs/apps/harmonic-archipelago/package-manifest.json",
     },
 }
 HEX64 = re.compile(r"^[0-9a-f]{64}$")

@@ -172,11 +172,11 @@ no content shortfall.
 
 **Independent test**: `check_device_rows.py --experience r03-g04.harmonic-archipelago` passes with 8 rows.
 
-- [ ] T-R03G0410-023 [P] [US4] Agent M drafts `docs/apps/harmonic-archipelago/device-rows.json` (HA-D1 … HA-D8 of the
+- [X] T-R03G0410-023 [P] [US4] Agent M drafts `docs/apps/harmonic-archipelago/device-rows.json` (HA-D1 … HA-D8 of the
   Clarifications, devices DEV1/2/3-R03-G04, 11 device scenarios, status "pending device campaign", the 30-minute
-  stress on D3 only, D3 never updated from iPadOS 26.5) and `device-campaign.md` (FR-R03G0410-009, 010).
-- [ ] T-R03G0410-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g04`, adds the
-  `HarmonicArchipelagoDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0410-005).
+  stress on D3 only, D3 never updated from iPadOS 26.5) and `device-campaign.md` (FR-R03G0410-009, 010). — Verified 2026-12-04: device-rows.json HA-D1…HA-D8 and device-campaign.md installed; check_device_rows PASS (8 rows, 11 scenarios); no device claim
+- [X] T-R03G0410-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g04`, adds the
+  `HarmonicArchipelagoDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0410-005). — Verified 2026-12-04: release-check step device-rows-r03-g04, HarmonicArchipelagoDeviceRowsCheckTests 21 OK; run-check device-rows exit 0
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
