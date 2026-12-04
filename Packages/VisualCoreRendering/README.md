@@ -484,6 +484,17 @@ everything at the next sync, so long sessions stay bounded); `draw(colors:view:p
 unlit geometry drawing and Prism Symphony's drawing use it. Contract:
 [scene.md](../../specs/r03-g03-04-procedural-geometry-scene-compiler/contracts/scene.md).
 
+## Lit part drawing and the hue include (R03-G03-05)
+
+`LitPartDrawing<Key>` (iOS) draws keyed `LitPart`s, each with a mesh and a program class, through one program per
+class built from `LitProgramSource`: `update(_:)` takes the parts without a GL call, `sync(_:)` rebuilds only a new or
+changed part (`partBuilds`) and builds each program once (`programBuilds`), `draw(context:order:uniforms:)` draws the
+classes in the given order and hands each part's program to the uniforms closure, and `release()`, `markNeedsSync()`
+and `failAfterBuildsForTesting` cover lifecycle and failure the same way as `PartMeshDrawing`. The bundled
+`vc/hue.glsl` (`vc_hueWheel`) matches `HueWheel` within 1/255 on both runtimes (`HueParityTests`). Prism Symphony's
+lit drawing uses both. Contract:
+[look.md](../../specs/r03-g03-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Premium purchase (feature 194, UA-F08)
 
 `PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the

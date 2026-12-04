@@ -556,8 +556,10 @@ VisualCoreEffectsGraph | enum | public enum EffectGraphError: Error, Equatable, 
 VisualCoreEffectsGraph | enum | public enum EffectGraphValidator
 VisualCoreEffectsGraph | enum | public enum EffectsGraphInfo
 VisualCoreEffectsGraph | enum | public enum EmissiveReference
+VisualCoreEffectsGraph | enum | public enum GlowSettingError: Error, Sendable, Equatable
 VisualCoreEffectsGraph | enum | public enum PassSchemas
 VisualCoreEffectsGraph | enum | public enum ToneMapOperator: Int, Sendable, CaseIterable
+VisualCoreEffectsGraph | func | public func graph(reduceFlashing: Bool) -> EffectGraphDescription
 VisualCoreEffectsGraph | func | public mutating func reset()
 VisualCoreEffectsGraph | func | public mutating func step(measured: Double, dt: Double) -> (displayed: Double, gain: Double, bias: Double)
 VisualCoreEffectsGraph | func | public static func composite(base: SIMD3<Double>, glow: SIMD3<Double>, intensity: Double, exposure: Double,
@@ -573,29 +575,41 @@ VisualCoreEffectsGraph | init | public init(_ defaultValue: [Double], _ range: C
 VisualCoreEffectsGraph | init | public init(from decoder: Decoder) throws
 VisualCoreEffectsGraph | init | public init(id: String, type: String, inputs: [String: String], output: String, scale: Double = 1,
 VisualCoreEffectsGraph | init | public init(limitPerSecond: Double = 0.3)
+VisualCoreEffectsGraph | init | public init(threshold: Double, knee: Double, intensity: Double, radius: Int, quality: Int,
 VisualCoreEffectsGraph | init | public init(version: Int = EffectGraphDescription.currentVersion, passes: [EffectPassDescription], output: String)
 VisualCoreEffectsGraph | let | public let defaultValue: [Double]
 VisualCoreEffectsGraph | let | public let effectSceneSource
 VisualCoreEffectsGraph | let | public let estimatedBytes: Int
 VisualCoreEffectsGraph | let | public let inputs: [String]
+VisualCoreEffectsGraph | let | public let intensity: Double
+VisualCoreEffectsGraph | let | public let knee: Double
 VisualCoreEffectsGraph | let | public let limitPerSecond: Double
 VisualCoreEffectsGraph | let | public let order: [String]
 VisualCoreEffectsGraph | let | public let parameters: [String: ParameterSpec]
 VisualCoreEffectsGraph | let | public let parameters: [String: [String: [Double]]]
+VisualCoreEffectsGraph | let | public let quality: Int
+VisualCoreEffectsGraph | let | public let radius: Int
 VisualCoreEffectsGraph | let | public let range: ClosedRange<Double>
 VisualCoreEffectsGraph | let | public let refusesOutOfRange: Bool
+VisualCoreEffectsGraph | let | public let threshold: Double
 VisualCoreEffectsGraph | let | public let type: String
 VisualCoreEffectsGraph | let | public let warnings: [String]
 VisualCoreEffectsGraph | let | public static let all: [String: PassSchema]
 VisualCoreEffectsGraph | let | public static let currentVersion
 VisualCoreEffectsGraph | let | public static let defaultQuota
+VisualCoreEffectsGraph | let | public static let flashLimitOutput: String
+VisualCoreEffectsGraph | let | public static let flashLimitPassID: String
+VisualCoreEffectsGraph | let | public static let intensityCap: Double
 VisualCoreEffectsGraph | let | public static let maxDelta
 VisualCoreEffectsGraph | let | public static let maxPasses
+VisualCoreEffectsGraph | let | public static let output: String
+VisualCoreEffectsGraph | let | public static let passID: String
 VisualCoreEffectsGraph | let | public static let passThrough: EffectGraphDescription
 VisualCoreEffectsGraph | let | public static let version
 VisualCoreEffectsGraph | struct | public struct EffectGraphDescription: Codable, Equatable, Sendable
 VisualCoreEffectsGraph | struct | public struct EffectPassDescription: Codable, Equatable, Sendable
 VisualCoreEffectsGraph | struct | public struct FlashLimiterModel: Sendable, Equatable
+VisualCoreEffectsGraph | struct | public struct GlowSetting: Sendable, Equatable
 VisualCoreEffectsGraph | struct | public struct ParameterSpec: Sendable, Equatable
 VisualCoreEffectsGraph | struct | public struct PassSchema: Sendable, Equatable
 VisualCoreEffectsGraph | struct | public struct ValidatedGraph: Sendable, Equatable
@@ -606,6 +620,7 @@ VisualCoreEffectsGraph | var | public var output: String
 VisualCoreEffectsGraph | var | public var params: [String: [Double]]
 VisualCoreEffectsGraph | var | public var passes: [EffectPassDescription]
 VisualCoreEffectsGraph | var | public var scale: Double
+VisualCoreEffectsGraph | var | public var softStart: Double
 VisualCoreEffectsGraph | var | public var type: String
 VisualCoreEffectsGraph | var | public var version: Int
 VisualCoreExperience | class | public final class FixedClock: ClockSource
@@ -2076,6 +2091,7 @@ VisualCoreParameters | enum | public enum ClueShape: Int, CaseIterable, Sendable
 VisualCoreParameters | enum | public enum ColorAccessError: Error, Equatable, Sendable
 VisualCoreParameters | enum | public enum ColorVisionCondition: String, CaseIterable, Sendable, Codable
 VisualCoreParameters | enum | public enum ColorVisionPresets
+VisualCoreParameters | enum | public enum HueWheelError: Error, Sendable, Equatable
 VisualCoreParameters | enum | public enum PaletteSeparation
 VisualCoreParameters | enum | public enum ParameterError: Error, Equatable, Sendable
 VisualCoreParameters | enum | public enum ParameterHash
@@ -2083,11 +2099,13 @@ VisualCoreParameters | enum | public enum ParameterTransform: String, Codable, S
 VisualCoreParameters | enum | public enum ParametersInfo
 VisualCoreParameters | enum | public enum PerceptualColor
 VisualCoreParameters | enum | public enum SurfaceClue
+VisualCoreParameters | func | public func angle(step: Double) -> Double
 VisualCoreParameters | func | public func clamped(_ value: Double) -> Double
 VisualCoreParameters | func | public func definition(_ name: String) -> ParameterDefinition?
 VisualCoreParameters | func | public func encode(to encoder: Encoder) throws
 VisualCoreParameters | func | public func formatted(_ name: String) -> String
 VisualCoreParameters | func | public func isModified(_ name: String) -> Bool
+VisualCoreParameters | func | public func linear(step: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func normalized(_ name: String) -> Double
 VisualCoreParameters | func | public func normalized(_ value: Double) -> Double
 VisualCoreParameters | func | public func resolve(_ supplied: [String: Double]) throws(ParameterError) -> ResolvedParameters
@@ -2135,12 +2153,15 @@ VisualCoreParameters | init | public init(id: String, name: String, stops: [SIMD
 VisualCoreParameters | init | public init(id: String, title: String, seed: UInt64, paletteID: String, values: [String: Double])
 VisualCoreParameters | init | public init(name: String, title: String, unit: String = "", range: ClosedRange<Double>, defaultValue: Double,
 VisualCoreParameters | init | public init(schema: ParameterSchema, values: [String: Double] = [:]) throws(ParameterError)
+VisualCoreParameters | init | public init(steps: Int = 12, lightness: Double = 0.72, chroma: Double = 0.13,
+VisualCoreParameters | let | public let chroma: Double
 VisualCoreParameters | let | public let condition: ColorVisionCondition
 VisualCoreParameters | let | public let defaultValue: Double
 VisualCoreParameters | let | public let definitions: [ParameterDefinition]
 VisualCoreParameters | let | public let distance: Double
 VisualCoreParameters | let | public let first: Int
 VisualCoreParameters | let | public let id: String
+VisualCoreParameters | let | public let lightness: Double
 VisualCoreParameters | let | public let maximum: Double
 VisualCoreParameters | let | public let minimum: Double
 VisualCoreParameters | let | public let name: String
@@ -2148,7 +2169,9 @@ VisualCoreParameters | let | public let paletteID: String
 VisualCoreParameters | let | public let schema: ParameterSchema
 VisualCoreParameters | let | public let second: Int
 VisualCoreParameters | let | public let seed: UInt64
+VisualCoreParameters | let | public let startDegrees: Double
 VisualCoreParameters | let | public let states: [CodedState]
+VisualCoreParameters | let | public let steps: Int
 VisualCoreParameters | let | public let stops: [SIMD3<Double>]
 VisualCoreParameters | let | public let title: String
 VisualCoreParameters | let | public let transform: ParameterTransform
@@ -2165,8 +2188,10 @@ VisualCoreParameters | let | public static let redCyan: Palette
 VisualCoreParameters | let | public static let threshold
 VisualCoreParameters | let | public static let version
 VisualCoreParameters | let | public static let warmCool: Palette
+VisualCoreParameters | let | public static let z12: HueWheel
 VisualCoreParameters | struct | public struct CodedState: Sendable, Equatable, Codable
 VisualCoreParameters | struct | public struct CodedStateSet: Sendable, Equatable
+VisualCoreParameters | struct | public struct HueWheel: Sendable, Equatable
 VisualCoreParameters | struct | public struct Palette: Codable, Equatable, Sendable, Identifiable
 VisualCoreParameters | struct | public struct PaletteSeparationIssue: Sendable, Equatable
 VisualCoreParameters | struct | public struct ParameterDefinition: Codable, Equatable, Sendable
@@ -2188,6 +2213,7 @@ VisualCoreParameters | var | public var range: ClosedRange<Double>
 VisualCoreParameters | var | public var reasonCode: String
 VisualCoreParameters | var | public var separationIssues: [PaletteSeparationIssue]
 VisualCoreParameters | var | public var shape: ClueShape
+VisualCoreParameters | var | public var uniforms: SIMD4<Float>
 VisualCorePersistence | enum | public enum MigrationError: Error, Equatable, Sendable
 VisualCorePersistence | enum | public enum PersistenceInfo
 VisualCorePersistence | enum | public enum StoreProblem: Error, Equatable, Sendable
@@ -2267,6 +2293,7 @@ VisualCoreRendering | class | public final class GPUBuffer: GPUResource
 VisualCoreRendering | class | public final class GPUFrameTimer
 VisualCoreRendering | class | public final class GradientQuadScene: RenderScene
 VisualCoreRendering | class | public final class InstancedMeshRenderer
+VisualCoreRendering | class | public final class LitPartDrawing<Key: Hashable & Sendable>
 VisualCoreRendering | class | public final class MeshRenderer
 VisualCoreRendering | class | public final class PartMeshDrawing<Key: Hashable & Sendable>
 VisualCoreRendering | class | public final class ParticleLayerScene: RenderScene
@@ -2331,6 +2358,7 @@ VisualCoreRendering | func | public func draw(_ particles: [ParticleInstance], c
 VisualCoreRendering | func | public func draw(_ root: SceneNode, camera: Camera2D, metrics: ViewMetrics) throws
 VisualCoreRendering | func | public func draw(blend: ShaderMeshBlend = .opaque, cullBackFaces: Bool = false, depthTest: Bool = false,
 VisualCoreRendering | func | public func draw(colors: (Key) -> Vec4, view: Mat4, projection: Mat4, fog: MeshFog?,
+VisualCoreRendering | func | public func draw(context: RenderContext, order: [Int], uniforms: (Key, Int, ShaderProgram) -> Void) throws
 VisualCoreRendering | func | public func draw(inverseViewProjection: Mat4, sun: Vec3, parameters: SkyParameters) throws
 VisualCoreRendering | func | public func draw(model: Mat4 = .identity, camera: OrbitCamera, aspect: Double, color: Vec4) throws
 VisualCoreRendering | func | public func draw(model: Mat4, light: ShadowLight, plane: ProjectionPlane, view: Mat4, projection: Mat4,
@@ -2351,6 +2379,7 @@ VisualCoreRendering | func | public func poll() -> [GPUFrameTime]
 VisualCoreRendering | func | public func prewarm(_ set: ShaderVariantSet, vertex: String, fragment: String,
 VisualCoreRendering | func | public func program(vertex: String, fragment: String, defines: DefineSet, precision: PrecisionPolicy?,
 VisualCoreRendering | func | public func program(vertex: String, fragment: String, defines: [String: String] = [:],
+VisualCoreRendering | func | public func programClass(for key: Key) -> Int?
 VisualCoreRendering | func | public func readFloatPixels() -> [Float]
 VisualCoreRendering | func | public func readPixels() -> [UInt8]
 VisualCoreRendering | func | public func recreateContext()
@@ -2364,6 +2393,7 @@ VisualCoreRendering | func | public func render(_ context: RenderContext, frame:
 VisualCoreRendering | func | public func renderOffscreen(width: Int, height: Int, time: Double) throws(OffscreenRenderError) -> StillImage
 VisualCoreRendering | func | public func renderOneFrame(present: Bool = true) -> Bool
 VisualCoreRendering | func | public func renderer(for key: Key) -> MeshRenderer?
+VisualCoreRendering | func | public func renderer(for key: Key) -> ShaderMeshRenderer?
 VisualCoreRendering | func | public func replaceIncoming(_ scene: any RenderScene, context: RenderContext) throws
 VisualCoreRendering | func | public func replaceScene(_ newScene: RenderScene)
 VisualCoreRendering | func | public func resize(_ context: RenderContext)
@@ -2385,6 +2415,7 @@ VisualCoreRendering | func | public func sync(_ registry: ResourceRegistry) thro
 VisualCoreRendering | func | public func teardown(_ context: RenderContext)
 VisualCoreRendering | func | public func trimPools()
 VisualCoreRendering | func | public func update(_ parts: [(key: Key, mesh: Mesh)])
+VisualCoreRendering | func | public func update(_ parts: [LitPart<Key>])
 VisualCoreRendering | func | public func upload(_ values: [Float], target: Int32 = GL_ARRAY_BUFFER)
 VisualCoreRendering | func | public func upload(indices: [UInt32], target: Int32 = GL_ELEMENT_ARRAY_BUFFER)
 VisualCoreRendering | func | public func upload(rgba pixels: [UInt8]) -> Bool
@@ -2428,7 +2459,9 @@ VisualCoreRendering | init | public init(fragment: String, fragmentName: String,
 VisualCoreRendering | init | public init(frame: Int, milliseconds: Double)
 VisualCoreRendering | init | public init(from: any RenderScene, to: any RenderScene)
 VisualCoreRendering | init | public init(index: Int, time: Double, targetTime: Double)
+VisualCoreRendering | init | public init(key: Key, mesh: Mesh, programClass: Int)
 VisualCoreRendering | init | public init(key: String, outcome: Outcome, reasonCode: ShaderReasonCode? = nil)
+VisualCoreRendering | init | public init(label: String, programs: @escaping (Int) -> LitProgramSource)
 VisualCoreRendering | init | public init(mesh: Mesh, registry: ResourceRegistry) throws
 VisualCoreRendering | init | public init(mesh: Mesh, vertex: String, fragment: String, registry: ResourceRegistry,
 VisualCoreRendering | init | public init(model: Mat4, color: Vec4)
@@ -2444,6 +2477,7 @@ VisualCoreRendering | init | public init(registry: ResourceRegistry, width: Int,
 VisualCoreRendering | init | public init(renderer: MeshRenderer, model: Mat4 = .identity, color: Vec4, center: Vec3 = .zero)
 VisualCoreRendering | init | public init(scene: RenderScene, maxFramesPerSecond: Int = 60, budget: ResourceBudget = ResourceBudget()) throws
 VisualCoreRendering | init | public init(schema: ParameterSchema, program: ShaderProgram)
+VisualCoreRendering | init | public init(vertex: String, fragment: String, vertexName: String = "vertex", fragmentName: String = "fragment")
 VisualCoreRendering | init | public init(world: WorldRect, background: Vec4 = Vec4(0, 0, 0, 1), source: @escaping @MainActor (FrameInfo) -> [ParticleInstance])
 VisualCoreRendering | init | public init?(context: RenderContext)
 VisualCoreRendering | init | public init?(start: Double, end: Double, color: Vec4)
@@ -2462,6 +2496,8 @@ VisualCoreRendering | let | public let entries: [Entry]
 VisualCoreRendering | let | public let extensionReported: Bool
 VisualCoreRendering | let | public let folder: TemporaryFolder
 VisualCoreRendering | let | public let format: TextureFormat
+VisualCoreRendering | let | public let fragment: String
+VisualCoreRendering | let | public let fragmentName: String
 VisualCoreRendering | let | public let frame: Int
 VisualCoreRendering | let | public let framebuffer: UInt32
 VisualCoreRendering | let | public let generation: Int
@@ -2470,6 +2506,7 @@ VisualCoreRendering | let | public let height: Int
 VisualCoreRendering | let | public let index: Int
 VisualCoreRendering | let | public let inputs: [String: UInt32]
 VisualCoreRendering | let | public let inputs: [String]
+VisualCoreRendering | let | public let key: Key
 VisualCoreRendering | let | public let key: String
 VisualCoreRendering | let | public let kind: ResourceKind
 VisualCoreRendering | let | public let label: String
@@ -2486,6 +2523,7 @@ VisualCoreRendering | let | public let pixelHeight: Int
 VisualCoreRendering | let | public let pixelWidth: Int
 VisualCoreRendering | let | public let probeComplete: Bool
 VisualCoreRendering | let | public let program: ShaderProgram
+VisualCoreRendering | let | public let programClass: Int
 VisualCoreRendering | let | public let reasonCode: ShaderReasonCode?
 VisualCoreRendering | let | public let resources: ResourceRegistry
 VisualCoreRendering | let | public let rgba: [UInt8]
@@ -2499,6 +2537,8 @@ VisualCoreRendering | let | public let time: Double
 VisualCoreRendering | let | public let type: GLenum
 VisualCoreRendering | let | public let uniforms: [String: Uniform]
 VisualCoreRendering | let | public let unused: [String]
+VisualCoreRendering | let | public let vertex: String
+VisualCoreRendering | let | public let vertexName: String
 VisualCoreRendering | let | public let width: Int
 VisualCoreRendering | let | public let width: Int, height: Int
 VisualCoreRendering | let | public static let extensionName
@@ -2527,6 +2567,8 @@ VisualCoreRendering | struct | public struct FrameInfo: Sendable, Equatable
 VisualCoreRendering | struct | public struct GPUFrameTime: Sendable, Equatable
 VisualCoreRendering | struct | public struct GPUHandle: Sendable, Equatable
 VisualCoreRendering | struct | public struct Item
+VisualCoreRendering | struct | public struct LitPart<Key: Hashable & Sendable>: Sendable
+VisualCoreRendering | struct | public struct LitProgramSource: Sendable, Equatable
 VisualCoreRendering | struct | public struct MeshFog: Sendable, Equatable
 VisualCoreRendering | struct | public struct MeshInstance: Sendable, Equatable
 VisualCoreRendering | struct | public struct ParameterUniformBinding
@@ -2566,6 +2608,7 @@ VisualCoreRendering | var | public private(set) var needsSync: Bool
 VisualCoreRendering | var | public private(set) var partBuilds: Int
 VisualCoreRendering | var | public private(set) var pixelSize: (width: Int, height: Int)
 VisualCoreRendering | var | public private(set) var presentedFrameCount
+VisualCoreRendering | var | public private(set) var programBuilds: Int
 VisualCoreRendering | var | public private(set) var read: RenderTarget
 VisualCoreRendering | var | public private(set) var resources: ResourceRegistry
 VisualCoreRendering | var | public private(set) var state

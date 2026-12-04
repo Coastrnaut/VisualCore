@@ -623,6 +623,16 @@ and prove GPU parity within 2/255. VisualCoreEffectsGraph's `EffectGraphDescript
 graph an `EffectScene` holds while its effects are bypassed. Contract:
 [look.md](../../specs/r03-g02-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+## Glow setting and hue wheel (R03-G03-05)
+
+VisualCoreEffectsGraph's `GlowSetting` validates one glow look (threshold, knee, intensity up to `intensityCap` 1.5,
+radius, quality, `softStartAbove`; `GlowSettingError.range(field:value:)` names the first bad field) and builds its
+emissive graph with `graph(reduceFlashing:)`: Reduce Flashing halves the intensity and appends the `flashLimit` pass.
+VisualCoreParameters' `HueWheel` places a cyclic hue scale on the perceptual colour wheel (`z12` is the twelve-step
+wheel; `angle(step:)`, `linear(step:)` and `uniforms` for the shader, `HueWheelError` for bad steps or ranges);
+`vc/hue.glsl`'s `vc_hueWheel` is its GPU twin. Prism Symphony colours its voices with both. Contract:
+[look.md](../../specs/r03-g03-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`
