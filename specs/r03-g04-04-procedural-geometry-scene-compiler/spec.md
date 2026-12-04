@@ -383,5 +383,6 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 
 - The curriculum unit u = 16,384 grid units maps to 1 world unit; all curriculum anchors then lie within ±12.3 world
   units, and heights within 6 world units of the lowest island.
-- The shared unlit mesh drawing is enough to prove geometry; glow and emissive colour are R03-G04-05.
+- The shared Lambert mesh drawing (clarification 5) is enough to prove geometry; glow and emissive colour are
+  R03-G04-05.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.
