@@ -233,8 +233,8 @@ unchanged.
   the stored ±1 mode and phase tunes at ticks 0, 1, 2, …, then a commit) to a solve in exactly its recorded tune
   count, within the level's tune budget.
 - **FR-R03G0409-002**: The regression MUST re-solve each of the 100 levels and require exactly one solving setting
-  equal to the stored target, the certified fewest moves and the certified tunes, within the solver's default work
-  budget (1,000,000 visited search nodes); an undecided result fails by level.
+  equal to the stored target, the certified fewest moves and a tune list equal to the stored tunes, within the
+  solver's default work budget (1,000,000 visited search nodes); an undecided result fails by level.
 - **FR-R03G0409-003**: Each kind of alteration (level geometry, budget, witness target, witness tunes, curriculum
   digest, save byte, kept solution, golden frame, shader source) MUST make the regression fail and name the item and
   the part: the named failure is present and no other item fails. The five catalog kinds are checked on the host
@@ -294,7 +294,8 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 ### Measurable Outcomes
 
 - **SC-R03G0409-001**: 100 of 100 witnesses solve in exactly their recorded tune count through the experience core,
-  and 100 of 100 levels re-solve to one solving setting, their certified fewest moves and tunes within the work budget.
+  and 100 of 100 levels re-solve to one solving setting, their certified fewest moves and their stored tunes
+  within the work budget.
 - **SC-R03G0409-002**: Each of at least 9 kinds of alteration is detected and named (one per kind of FR-003).
 - **SC-R03G0409-003**: The golden set has 5 levels × 4 tiers plus the hero frame (21 frames); 21 of 21 equal their
   pinned digests on both runtimes; the runtimes differ by at most 2/255 per channel; 16 of 16 parity grids (4 part
