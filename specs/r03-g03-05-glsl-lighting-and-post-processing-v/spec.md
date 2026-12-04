@@ -315,7 +315,9 @@ rhythmAmplitude) ÷ P per frame.
 - **SC-R03G0305-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each part
   class on 2 of 2 simulator runtimes.
 - **SC-R03G0305-002**: In 5 of 5 tier-0 stills the mean luminance decreases in the order voice tube, sounded ring,
-  prism, link, background, and every voice section's mean hue is within 15° of its hue-wheel colour's hue.
+  prism, link, background, and every voice section's mean hue (HSV hue of the mean sRGB-encoded colour of the
+  voice's masked pixels whose world x lies inside the section and at least one cross-over length from its ends) is
+  within 15° of its hue-wheel colour's hue; sections with fewer than 20 such pixels are skipped and counted.
 - **SC-R03G0305-003**: Hue colours equal the field's hues at 100 % of section vertices outside cross-overs, and every
   cross-over is monotone and short-way, over the 200 scenes of the curriculum (100 levels × start and target).
 - **SC-R03G0305-004**: Ring states equal the judgement's sounded junctions in 100 % of the 200 curriculum scenes; every
