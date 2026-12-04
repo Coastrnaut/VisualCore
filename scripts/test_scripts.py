@@ -10147,6 +10147,31 @@ class RippleClockworkPackageManifestCheckTests(unittest.TestCase):
         self.assertEqual(paths, sorted(paths))
         self.assertNotIn(f"{self.PACKAGE}/Package.swift", paths)
 
+    def test_since_allows_only_the_named_changes(self):
+        # R03-G02-10 T-R03G0210-030: --since REV --allow PATH passes only for allowed `changed` paths.
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "recorded"]
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run(git, cwd=self.root, check=True)
+        scene = f"{self.PACKAGE}/Scene/RippleClockworkScene.swift"
+        code, out = self.run_main("--since", "HEAD")
+        self.assertEqual((code, out.strip()), (0, f"PASS: package manifest {self.GAME} since HEAD: 0 allowed changes, "
+                                                  "curriculum and shader pins unchanged"))
+        self.put(scene, "struct RippleClockworkScene { }\n")
+        code, out = self.run_main("--since", "HEAD")
+        self.assertEqual((code, out.splitlines()), (1, [f"FAIL: not allowed: changed {scene}"]))
+        code, out = self.run_main("--since", "HEAD", "--allow", scene)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.splitlines()[0], f"DELTA: changed {scene}")
+        self.put(f"{self.PACKAGE}/Experience/RippleClockworkExtra.swift", "struct RippleClockworkExtra {}\n")
+        code, out = self.run_main("--since", "HEAD", "--allow", scene)
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"FAIL: not allowed: unlisted {self.PACKAGE}/Experience/RippleClockworkExtra.swift",
+                      out.splitlines())
+        code, out = self.run_main("--since", "no-such-revision")
+        self.assertEqual((code, out.strip()), (1, f"FAIL: no manifest {self.OUTPUT} at no-such-revision"))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--allow", scene)
+
     def test_changed_byte_fails(self):
         self.put(f"{self.PACKAGE}/Scene/RippleClockworkScene.swift", "struct RippleClockworkScene { }\n")
         self.assert_fails(f"FAIL: changed {self.PACKAGE}/Scene/RippleClockworkScene.swift")

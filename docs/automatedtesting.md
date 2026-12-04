@@ -206,11 +206,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   and 80 seeds. `ScenarioScript<Core>` plays and records a scenario on any `ExperienceCore`; a game adds its helpers
   in a constrained extension and marks a contradiction with `require(false)`. When a shared piece replaces a game's
   own, rerun the game's scenario tests against the committed manifest, then with `UPDATE_SCENARIO_MANIFEST=1` and
-  `git diff --exit-code` on the file: both must leave it byte-identical. Choose frame probes from a drawn frame, not
-  from the camera framing: Ripple's ripple sheet covers the right of rc-001's frame, so its probes sit on the left
-  edge (a 7 × 7 grid of colour classes printed once in a presenter test found the backdrop). A new app product joins
-  the pinned list of `UnifiedAppTargetTests.test_the_app_links_no_unused_framework_product`, and a new registration
-  the `RealCatalogTests` list of registered ids.
+  `git diff --exit-code` on the file: both must leave it byte-identical, and `check_package_manifest.py --since <rev>
+  --allow <paths>` proves that its package changed only in the adopting files. Choose frame probes from a drawn
+  frame, not from the camera framing: Ripple's ripple sheet covers the right of rc-001's frame, so its probes sit on
+  the left edge (a 7 × 7 grid of colour classes printed once in a presenter test found the backdrop). A new app
+  product joins the pinned list of `UnifiedAppTargetTests.test_the_app_links_no_unused_framework_product`, and a new
+  registration the `RealCatalogTests` list of registered ids.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

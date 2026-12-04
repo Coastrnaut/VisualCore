@@ -41,8 +41,15 @@ Exit 0: "PASS: package manifest <id>: <n> files, curriculum <12 hex>, <k> shader
 7 for Ripple Clockwork).
 Write (--write): records the recomputed manifest and prints "WROTE: package manifest <id>: <path> (<n> files)".
 
+Delta (--since REV [--allow PATH ...], feature R03-G02-10, task T-R03G0210-030): compares the manifest recorded at the
+git revision REV with the recomputed one, prints one "DELTA: <difference>" line per difference (the forms above), and
+passes only when every difference is `changed <path>` of an allowed path: "PASS: package manifest <id> since <REV>:
+<d> allowed changes, curriculum and shader pins unchanged". Any other difference prints "FAIL: not allowed:
+<difference>". Used when a shared lift must leave a game's package unchanged except for the files that adopt it.
+
 Pure functions for tests: compute(root, experience) -> dict (ValueError naming the problem), compare(stored,
-computed) -> list[str] (the problems without the "FAIL: " prefix, [] when equal), render(manifest) -> str.
+computed) -> list[str] (the problems without the "FAIL: " prefix, [] when equal), delta(recorded, computed,
+allowed) -> (allowed, other), render(manifest) -> str.
 Never contacts a device. Standard library only.
 """
 from __future__ import annotations
@@ -254,12 +261,50 @@ def write(manifest: dict, path: Path) -> None:
     os.replace(temporary, path)
 
 
+def delta(recorded: object, computed: dict, allowed: list[str]) -> tuple[list[str], list[str]]:
+    """The differences of the manifest `recorded` at an earlier revision from `computed`, split into the allowed ones
+    (`changed <path>` with the path in `allowed`) and the rest, each without a prefix, in `compare` order."""
+    differences = compare(recorded, computed)
+    allowed_changes = {f"changed {path}" for path in allowed}
+    return ([d for d in differences if d in allowed_changes], [d for d in differences if d not in allowed_changes])
+
+
+def since(base: Path, experience: str, rel: str, revision: str, allowed: list[str], computed: dict) -> int:
+    """--since: the manifest stored at `revision` (git show) against `computed`; exit 0 only when every difference is
+    an allowed `changed <path>`."""
+    shown = subprocess.run(["git", "show", f"{revision}:{rel}"], cwd=base, capture_output=True, text=True)
+    if shown.returncode != 0:
+        print(f"FAIL: no manifest {rel} at {revision}")
+        return 1
+    try:
+        recorded = json.loads(shown.stdout)
+    except ValueError as error:
+        print(f"FAIL: manifest {rel} at {revision} unreadable: {error.__class__.__name__}")
+        return 1
+    ok, bad = delta(recorded, computed, allowed)
+    for difference in ok:
+        print(f"DELTA: {difference}")
+    for difference in bad:
+        print(f"FAIL: not allowed: {difference}")
+    if bad:
+        return 1
+    print(f"PASS: package manifest {experience} since {revision}: {len(ok)} allowed changes, curriculum and shader "
+          "pins unchanged")
+    return 0
+
+
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--experience", required=True, help="experience id, e.g. r03-g01.harmonic-helix")
     ap.add_argument("--write", action="store_true", help="record the recomputed manifest instead of checking")
     ap.add_argument("--root", type=Path, default=None, help="repository root (default: this repository)")
+    ap.add_argument("--since", default=None, help="compare with the manifest recorded at this git revision")
+    ap.add_argument("--allow", nargs="*", default=[], help="with --since: paths that may have changed")
     args = ap.parse_args(argv)
+    if args.allow and not args.since:
+        ap.error("--allow needs --since")
+    if args.since and args.write:
+        ap.error("--since and --write exclude each other")
     base = (args.root or root).resolve()
     try:
         computed = compute(base, args.experience)
@@ -273,6 +318,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
               f"({len(computed['files'])} files)")
         return 0
     rel = output.relative_to(base).as_posix()
+    if args.since:
+        return since(base, args.experience, rel, args.since, args.allow, computed)
     try:
         stored = json.loads(output.read_text(encoding="utf-8"))
     except FileNotFoundError:
