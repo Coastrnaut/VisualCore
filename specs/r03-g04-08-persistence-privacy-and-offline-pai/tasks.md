@@ -232,10 +232,10 @@ never against a copy.
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0408-033 Lift the apply prelude (declared-control check, then whole numbers refused `<prefix>.not-whole`,
+- [X] T-R03G0408-033 Lift the apply prelude (declared-control check, then whole numbers refused `<prefix>.not-whole`,
   then the session's tail controls, else unknown control) as `PuzzleSession.apply(_:controls:playAction:)` and the
   one-step migration chain as `PuzzleSave.migrations`; Prism Symphony, Ripple Clockwork and Harmonic Archipelago
   use them with every refusal code and pin unchanged (session-* reruns), tests, docs and API baseline per
-  FR-R03G0408-012 (partial)
+  FR-R03G0408-012 (partial) — Verified 2026-12-04: shared-session-2 exit 0 (47 tests); ci-local-a-3 (278) and ci-local-b-3 (761) exit 0 with every pin unchanged; vc-host-3, reference-5, reference-6, manifest checks, api-baseline-3, api-documented-4 exit 0
 - [X] T-R03G0408-034 Remove `ArchipelagoCatalogCache.id(number:)`, which has no caller after the lift, per plan I3
   (unrequested) — Verified 2026-12-04: ArchipelagoCatalogCache.id(number:) removed; build exit 0, ci-local-a-2 to follow
