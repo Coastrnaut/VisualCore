@@ -189,8 +189,8 @@
 - [X] T-R03G0409-030 (lead) README R03-G04 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
   (the ten lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`). — Verified 2026-12-04: README R03-G04 row (R03-G04-09), VisualCore and VisualCoreRendering README rows (CoreDriver … ParityScene), docs/automatedtesting.md lessons (ten lifts, rethrows default closure, palindrome digest, memory beside presenter .readback); run-check docs (validate_docs) exit 0 and autocreator (validate_autocreator) exit 0.
 - [ ] T-R03G0409-031 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
-- [ ] T-R03G0409-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`--name catalog`) as the last closing step before seal and record.
+- [X] T-R03G0409-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`--name catalog`) as the last closing step before seal and record. — Verified 2026-12-04: speckit-converge round 1 appended nothing (FR-001…012, SC-001…007 met; T-031 device stays open); run-check catalog exit 0 as the last closing step.
 
 ## Analysis amendment log (2026-12-04, speckit-analyze)
 
