@@ -237,6 +237,9 @@ and polish seal the gate. The package manifests are written last, after every so
   compiled once per process, and the three sweep tests (`everyCurriculumLevelCompiles` too) are serialized
   parameterized tests over the slices, so each case waits on one slice (host: at most 57 s). The same 800 scenes are
   checked; Ripple's package manifest is rewritten for the changed test file.
+- I4 (SC-006, 2026-12-04): Ripple Clockwork's package manifest now differs from the base in two hashes, the adopted
+  scenario source and the I3 scene test file; its curriculum digest, shader pins and scenario-manifest hash are
+  unchanged (`ripple-package-delta-r2`, `--since 9a8956a52 --allow` both files).
 
 ## Phase 9: Convergence
 
@@ -251,6 +254,6 @@ and polish seal the gate. The package manifests are written last, after every so
   `GuideCelebration.glowFactor` with the reduced ramp) that the three presenters repeat into VisualCoreExperience, with
   host tests, and adopt it in the three presenters with their stills and probes unchanged per FR-R03G0310-012 (plan
   A4) (partial). Acceptance: as T-029.
-- [ ] T-R03G0310-031 Rerun Ripple Clockwork's package delta allowing the adopted scenario source and the I3 scene test
+- [X] T-R03G0310-031 Rerun Ripple Clockwork's package delta allowing the adopted scenario source and the I3 scene test
   file, and record in the implement amendment log that SC-R03G0310-006's "only the adopted scenario source" gained the
-  I3 test file per SC-R03G0310-006 (partial). Acceptance: `ripple-package-delta-r2`.
+  I3 test file per SC-R03G0310-006 (partial). Acceptance: `ripple-package-delta-r2`. — Verified 2026-12-04: ripple-package-delta-r2 exit=0 (both files allowed); amendment I4.
