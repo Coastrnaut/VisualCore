@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/prism-symphony/stills-lit"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-lit",
+  "elapsed_seconds": 0.721,
+  "exit_code": 0,
+  "finished": "2026-12-04T06:12:37+00:00",
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-05.stills-compare.log",
+  "log_sha256": "1519bb84fd37b29f28b6de7b6d11be30c796c83237f48225a8fc94d883a2c408",
+  "name": "stills-compare",
+  "started": "2026-12-04T06:12:37+00:00",
+  "timed_out": false
+}

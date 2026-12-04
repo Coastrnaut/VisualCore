@@ -118,15 +118,15 @@
 - [X] T-R03G0305-013 [US1] (agent D) `Scene/PrismShading.swift` per data-model.md §PrismShading on `LitShading`,
   `SurfaceShading` and `HueWheel`; core gains in the table tuned so T-012's peaks hold. Expected: T-012 passes
   (`--name host-look`). — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
-- [ ] T-R03G0305-014 [US1] (agent F) `Experience/PrismSymphonyShaders.swift`: shared vertex stage (world position,
+- [X] T-R03G0305-014 [US1] (agent F) `Experience/PrismSymphonyShaders.swift`: shared vertex stage (world position,
   normal, uv), `ps_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`, `vc/hue.glsl`,
   `vc/color.glsl`), `fragment(partClass:)` with `PS_CLASS` 0 … 3, fragments pre-expanded against
-  `ShaderBundle.visualCoreIncludes`; caps and wheel constants read from `PrismLook` (no second copy).
-- [ ] T-R03G0305-015 [US1] (agent G) `ExperienceTests/PrismSymphonyLookParityTests.swift`: per class a 64 × 64 grid
+  `ShaderBundle.visualCoreIncludes`; caps and wheel constants read from `PrismLook` (no second copy). — Verified 2026-12-04: look-27 and look-26 exit 0: GLSL ps_shade matches the twin, max 1/255 over 11 cases; reconciled to D's twin (glass constants, matte link, luminance-preserving fit)
+- [X] T-R03G0305-015 [US1] (agent G) `ExperienceTests/PrismSymphonyLookParityTests.swift`: per class a 64 × 64 grid
   through `FullScreenShaderScene` (voice at hue steps 0, 3.5, 7 and beats 0, 30; prism glass; ring sounded with a
   chord colour and unsounded; link grey) equals `PrismShading.shade` within 2/255, 0 leaks,
   `PROBE look-parity <class> <maxError>`; also `PrismColorRole.linear` equals `PrismSymphonyGeometryDrawing.color(_:)`
-  for every role. Runs `--name look-27`, `--name look-26`.
+  for every role. Runs `--name look-27`, `--name look-26`. — Verified 2026-12-04: look-27 and look-26 exit 0, PrismSymphonyLookParityTests 2/2, look-parity max 1/255, digest 68acff7e…4da5 printed on both runtimes
 
 ## Phase 4: US2 — Hue on the tubes (P1)
 
@@ -158,7 +158,7 @@
   limit; tier 3 has no graph; the twin's voice gain over one beat period changes by at most voiceCore · 2π ·
   (waveAmplitude + rhythmAmplitude) ÷ beatPeriod per frame (spec §Wave and rhythm) and equals the formula at beat 0,
   30, 60, 90. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
-- [ ] T-R03G0305-021 [US4] (agent F) `Experience/PrismSymphonyLitDrawing.swift` and
+- [X] T-R03G0305-021 [US4] (agent F) `Experience/PrismSymphonyLitDrawing.swift` and
   `PrismSymphonyPresentation.scene(snapshot:level:settings:tier:reduceFlashing:)`: on the shared `LitPartDrawing`
   keyed by `PrismPartKey`; class order link, prism, ring, voice; coloured voice meshes from `PrismHueColoring`; ring
   states and beat as uniforms (`setBeat(_:)`; Reduce Motion is the caller's beat 0); `EffectScene` with the tier's
@@ -166,13 +166,13 @@
   rebuilds only changed parts; `fallbackReason` with the unlit `PrismSymphonyGeometryDrawing` on a build or draw
   failure; `coloringReason` when a voice cannot be coloured (that voice drawn lit at its constant source hue h(v, 0));
   seams
-  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
-- [ ] T-R03G0305-022 [US4] (agent G) `ExperienceTests/PrismSymphonyLitStillTests.swift`, glow and flash: at 1,290 ×
+  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release. — Verified 2026-12-04: lit-27 and lit-26 exit 0, PrismSymphonyLitStillTests 11/11 on iOS 27.2 and 26.5
+- [X] T-R03G0305-022 [US4] (agent G) `ExperienceTests/PrismSymphonyLitStillTests.swift`, glow and flash: at 1,290 ×
   1,290 px the 4-px band outside the voice silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the glow and the far
   background (> 16 px from every part) stays < 0.05 on all 5 levels; over 120 beats at 128 × 128 px every 8 × 8
   region shows ≤ 3 flashes; ps-081 through the presentation with Reduce Flashing has no `lastError`, runs the limiter
   and gains 0.3 … 0.7 of the normal band; two frames at beats 0 and 37 with the beat held at 0 are byte-equal; probes
-  `glow-band`, `flashes`, `reduce-flashing`, `held-beat`.
+  `glow-band`, `flashes`, `reduce-flashing`, `held-beat`. — Verified 2026-12-04: lit-27 and lit-26 exit 0: glow-band gain ≥ 0.023 on 5 levels, background 0.000, flashes max 0, reduce-flashing ratio 0.500, held-beat equal
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
@@ -183,16 +183,16 @@
   tier 1 at frame 30. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 - [X] T-R03G0305-024 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
   printed equal in look-27 and look-26. — Verified 2026-12-04: two host runs agree on look-digest 68acff7e…4da5; pinned; host-look-pin exit 0
-- [ ] T-R03G0305-025 [US5] (agent G) In the lit still tests: ps-081 at tiers 0 … 3 keeps every section hue within 15°;
+- [X] T-R03G0305-025 [US5] (agent G) In the lit still tests: ps-081 at tiers 0 … 3 keeps every section hue within 15°;
   tier 3 band change < 0.005; presentation tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and
   keep `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
   `fallbackReason` and a non-empty unlit frame; `releaseGPU`, a context recreation, a resize to 128 px and back, and
   the memory warning each redraw the first frame; 0 leaked GPU objects; `update` with one prism's setting changed
-  rebuilds only that prism and the voices whose hues changed; a ring state change rebuilds nothing.
-- [ ] T-R03G0305-026 [US5] (agent G, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `ps-0X1.png` for
+  rebuilds only that prism and the voices whose hues changed; a ring state change rebuilds nothing. — Verified 2026-12-04: lit-27 and lit-26 exit 0: section hues worst 4.7°, tier steps rebuild only changed parts (the shared retire bound releases once, asserted exactly), fallback, lifecycle and setting update checks pass
+- [X] T-R03G0305-026 [US5] (agent G, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `ps-0X1.png` for
   the 5 levels (tier 0, target setting, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
   SC-002's order and section hues; the lead stores them in `docs/apps/prism-symphony/stills-lit/ios27/` and
-  `.../ios26/` and runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
+  `.../ios26/` and runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel). — Verified 2026-12-04: stills written for ios27 and ios26 under TEST_RUNNER_VC_WRITE_STILLS; stills-compare exit 0, worst 0/255 over 5 stills (identical sha256)
 
 ## Phase 8: Polish and evidence
 
