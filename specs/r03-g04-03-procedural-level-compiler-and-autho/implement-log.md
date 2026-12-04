@@ -14,3 +14,16 @@ proves each one. Agents A–C drafted their files outside the working tree; the 
 - **I1, seed check (agent A's finding):** the three earlier decoders also require `hex(seed) == document.seed` after
   parsing, which refuses uppercase digits and a leading "+". `CurriculumText.seed(hex:)` keeps exactly the shared
   parse; each decoder keeps its comparison (`CurriculumText.seedHex(seed) == document.seed`).
+- **T-R03G0403-007 … 011 install:** agents B and C delivered the compiler, the curriculum and their tests. The
+  installed drafts compiled at once. One fixture was wrong: the compiler test's `tuneBack` recipe gave both stones
+  of bridge 0 the order 0 (`stone.order` refusal), so the crest stone there is now order 1. Agent B's choices,
+  accepted:
+  - a repair adds volumes only below min(16, the shape's volume maximum), so band 1 never gets a storm before
+    `storm` is taught (SC-R03G0403-005);
+  - a repair stone's order is its rank along the bridge.
+  Agent C's choices, accepted: a stored contrast's `phase` is a Bool; a shape with modeCount · stepCount < 2 is
+  refused with reason `stepCount`.
+- **T-R03G0403-012 tuning:** no manifest change; the brute force and certify were made cheaper, as research
+  §Tuning records (121 s → 25–30 s).
+- **T-R03G0403-013 resource:** two `VC_WRITE_CURRICULUM` runs wrote byte-identical files (192,339 bytes). The digest
+  552e690df96243839420938270695ffc18610afce1f349d764dd2628af5c80b2 is pinned. `host-core-r2` passes 128 tests.

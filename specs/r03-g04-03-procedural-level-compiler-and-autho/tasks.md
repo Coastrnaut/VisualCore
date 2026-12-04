@@ -62,13 +62,13 @@
   pinned digest tests pass unchanged). — Verified 2026-12-04: host-adopt exit 0: Helix 122, Prism 171 and Ripple 156 tests pass with their per-band byte
   equality and pinned digests unchanged after forwarding isSlug, hex, joined, seed parsing and the digest text to
   CurriculumText; three package manifests rewritten (PASS)
-- [ ] T-R03G0403-007 (lead) `Package.swift`: `HarmonicArchipelagoCore` gains
+- [X] T-R03G0403-007 (lead) `Package.swift`: `HarmonicArchipelagoCore` gains
   `resources: [.copy("Resources/HarmonicArchipelagoCurriculum.json")]`. Until the first compile the file holds `{}` in
-  the working tree only; this task is committed and ticked together with T-R03G0403-013, which replaces the file.
+  the working tree only; this task is committed and ticked together with T-R03G0403-013, which replaces the file. — Verified 2026-12-04: Package.swift copies Resources/HarmonicArchipelagoCurriculum.json; the resource holds the compiled catalog (host-core-r2 exit 0)
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
-- [ ] T-R03G0403-008 [P] [US1] [US3] Write tests first in `Tests/HarmonicArchipelagoCompilerTests.swift` (agent B):
+- [X] T-R03G0403-008 [P] [US1] [US3] Write tests first in `Tests/HarmonicArchipelagoCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` gives the recipe's islands, bridges,
     stones, volumes, clearance and drift exactly, and the target setting is judged solved.
   - **Generation.** For each of the 5 standard shapes, 20 seeded `generate` draws give recipes inside the shape
@@ -83,17 +83,17 @@
     `overBudget`, `noContrast`, and an accepted one whose certificate re-checks to 1; on accepted levels with at most
     4,096 settings an in-test brute force with the public judge agrees.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and starts and different when a
-    stone moves; `ideas(_:witness:)` follows the data model's idea-use rules.
-- [ ] T-R03G0403-009 [US1] [US3] Write `Core/HarmonicArchipelagoCompiler.swift` (agent B) per the contract and research
+    stone moves; `ideas(_:witness:)` follows the data model's idea-use rules. — Verified 2026-12-04: host-core and host-core-r2 exit 0: HarmonicArchipelagoCompilerTests 14 tests pass (tuneBack fixture stone order corrected)
+- [X] T-R03G0403-009 [US1] [US3] Write `Core/HarmonicArchipelagoCompiler.swift` (agent B) per the contract and research
   D2, D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`,
   `undecided`, `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`;
   generated levels through `CurriculumBandFiller.fill`; `compileBand` uses global level indices so `compile` equals
   its 5 bands; a geometry key repeated across bands throws `exhausted` with `["duplicate": 1]`. Evidence:
-  `--name host-core`.
+  `--name host-core`. — Verified 2026-12-04: host-core exit 0: compiler with the 13 rejection keys, CurriculumBandFiller fill, global indices; host-core-r2 exit 0
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0403-010 [P] [US2] [US4] [US5] Write tests first in `Tests/HarmonicArchipelagoCurriculumTests.swift`
+- [X] T-R03G0403-010 [P] [US2] [US4] [US5] Write tests first in `Tests/HarmonicArchipelagoCurriculumTests.swift`
   (agent C), compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0403-001, 003).** 100 entries, 20 per band in band order, ids `ha-001` … `ha-100`; every
@@ -114,21 +114,21 @@
     seeds.
   - **Refusals (SC-R03G0403-007).** At least 6 with `r3-g04.curriculum`: shape ranges, failing authored recipes, an
     id that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
-    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0403-011 [US2] [US4] [US5] Write `Core/HarmonicArchipelagoCurriculum.swift` (agent C): the types of the
+    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. — Verified 2026-12-04: host-core-r2 exit 0: HarmonicArchipelagoCurriculumTests 24 tests (100 certified levels, 80 brute force plus certify) pass
+- [X] T-R03G0403-011 [US2] [US4] [US5] Write `Core/HarmonicArchipelagoCurriculum.swift` (agent C): the types of the
   data model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; tunes within 1 … 30;
   slack 0 … 10"), `ArchipelagoCurriculumManifest.standard` (id `harmonic-archipelago`, a fixed 64-bit seed, the band
   table of clarification 2, 10 authored recipes per clarification 3), JSON per research D5, the digest of
   clarification 4 through `CurriculumText.catalogDigest`, `decode` with schema and digest checks, `load()` from
-  `Bundle.module`.
+  `Bundle.module`. — Verified 2026-12-04: host-core-r2 exit 0: curriculum types, standard manifest (seed 4841524d41524348, 10 authored recipes), load() from Bundle.module
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0403-012 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
+- [X] T-R03G0403-012 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
   do not rise, tune only the standard manifest's numbers or authored recipes (never the checks), recording each change
-  in research.md §Tuning and the spec table. Evidence: the rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0403-013 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
-  and run `--name host-core-r2` (all pass, byte equality holds).
+  in research.md §Tuning and the spec table. Evidence: the rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-04: no manifest change (162 rejections, medians 2, 3, 5, 6, 7); brute force and certify made cheaper, class 121 s to 25-30 s (research Tuning)
+- [X] T-R03G0403-013 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-04: two VC_WRITE_CURRICULUM runs byte-identical (192,339 bytes); digest 552e690d...80b2 pinned; host-core-r2 exit 0, 128 tests
 
 ## Phase 6: Platforms, CI, regression and close
 

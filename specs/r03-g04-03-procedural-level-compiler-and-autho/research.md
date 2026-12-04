@@ -105,3 +105,19 @@ All draws come from the given `SeededRandom` in this fixed order. Unit u = 16,38
 - **Decision:** `VarietySpec(scope: "r03-g04", palettes: ["lagoon", "aurora", "ember", "tidal", "dusk"], ranges: glow
   0.6 … 1.0, hueShift −0.08 … 0.08, membraneScale 0.8 … 1.2)`; `LevelVarietyPlanner.plan` gets the level seeds
   `derive(seed, index: i)` for i in 0 ..< 100 and the bands `i / 20`. An internal static of the compiler.
+
+## Tuning (T-R03G0403-012, 2026-12-04)
+
+- **Manifest:** unchanged. The first full compile fills every band (`R03-G04-03.host-core`): 162 rejections in all
+  (78 `ambiguous`, 82 `noCandidate`, 2 `targetFails`), generated band medians 2, 3, 5, 6, 7 tunes (strictly rising),
+  about 25 s for all five bands on one thread.
+- **Test time:** the curriculum class first took 121 s on the host. Run serially, the brute force used 315 of 371
+  CPU seconds: one band-4 judgement costs about 1.9 ms, and both the full-space brute force and
+  `PuzzleValidator.certify` (whose goal test is that judgement) judged all 4,096 settings of each level (about 7.5 s
+  each per level). Two test-side changes, no check removed:
+  - the brute force tabulates the public `bridgeHolds` once per pair of local settings (a bridge reads only its two
+    islands) and judges in full only the settings that pass every bridge;
+  - `certify` runs on the puzzle's own moves with the goal test answered from that solved set
+    (`ScreenedArchipelagoRules`), the same predicate on every setting `apply` can reach.
+  The class now takes 25 to 30 s (`R03-G04-03.host-core-r2`, 128 tests), and the first run's full-space brute force
+  agreed with the stored catalog on all 80 levels.
