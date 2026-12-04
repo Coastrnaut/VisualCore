@@ -131,8 +131,8 @@ Coverage:
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0302-019 In `PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift`, prove the solver's 22 small levels
+- [X] T-R03G0302-019 In `PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift`, prove the solver's 22 small levels
   (`PrismSymphonySolverTests.smallLevels()`) the same way as the replay set: every witness passes `verify` and its
   `turnActions` replay to `solved`, every certificate is accepted by `verifyCertificate` with the brute-force count,
   and every contrast gives exactly its block on commit after the set actions; evidence `--name host-core-r4` per
-  SC-R03G0302-001, 004, 005 (partial)
+  SC-R03G0302-001, 004, 005 (partial) — Verified 2026-12-03: host-core-r4 exit 0 (81 tests; 22 certificates proven, witnesses verified and replayed, contrasts blocked)

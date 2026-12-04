@@ -728,3 +728,57 @@ import VisualCoreSimulation
         #expect(checked >= 9)
     }
 }
+
+// MARK: - The solver's small levels through the same proofs (T-R03G0302-019; SC-R03G0302-001, 004, 005)
+
+extension PrismSymphonyReplayTests {
+    /// Every one of the solver tests' 22 small levels: the certificate proves the brute-force count from the level
+    /// alone, every witness verifies and its turns replay to solved, and every contrast blocks on commit.
+    @Test func solverSmallLevelsPassEveryProof() throws {
+        var certified: Int = 0
+        var verified: Int = 0
+        var blocked: Int = 0
+        for level in try PrismSymphonySolverTests.smallLevels() {
+            let expected: Int = Self.bruteForceCount(level)
+            if let certificate = try Self.certificate(level) {
+                let proven: Int = try Replay.verifyCertificate(level, certificate)
+                #expect(proven == expected, "\(level.id): proven count")
+                certified += 1
+            } else {
+                Issue.record("\(level.id): no certificate")
+            }
+            guard let found = try Self.witness(level) else {
+                #expect(expected == 0, "\(level.id): no witness only when nothing solves")
+                continue
+            }
+            #expect(found.solvingSettings == expected, "\(level.id): solving settings")
+            if level.certifiedImpossible { continue }
+            #expect(Replay.verify(level, witness: found), "\(level.id): verify")
+            var play: Play = Play(level: level)
+            var refused: Int = 0
+            for action in Replay.turnActions(for: found) {
+                if case .failure = play.apply(action) { refused += 1 }
+            }
+            #expect(refused == 0, "\(level.id): turns accepted")
+            #expect(play.state.status == .solved, "\(level.id): turns solve")
+            verified += 1
+            guard let contrast = found.contrast else { continue }
+            var actions: [Action] = Replay.setActions(level, witness: found)
+            actions.removeLast()
+            let n: Int = actions.count
+            actions.append(.turn(prism: contrast.move.prism, by: contrast.move.delta, tick: n))
+            actions.append(.commit(tick: n + 1))
+            var contrasted: Play = Play(level: level)
+            var contrastRefused: Int = 0
+            for action in actions {
+                if case .failure = contrasted.apply(action) { contrastRefused += 1 }
+            }
+            #expect(contrastRefused == 0, "\(level.id): contrast actions accepted")
+            #expect(contrasted.state.status == .blocked(contrast.block), "\(level.id): blocked by the contrast")
+            blocked += 1
+        }
+        #expect(certified == 22)
+        #expect(verified >= 15)
+        #expect(blocked >= 10)
+    }
+}
