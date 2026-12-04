@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicArchipelagoCoreTests/HarmonicArchipelagoSolutionsTests",
+    "HarmonicArchipelagoCoreTests/HarmonicArchipelagoPrivacyAuditTests",
+    "HarmonicArchipelagoSceneTests/HarmonicArchipelagoSaveTests",
+    "HarmonicArchipelagoSceneTests/HarmonicArchipelagoExperienceCoreTests",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPersistenceStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicArchipelagoCoreTests/HarmonicArchipelagoSolutionsTests HarmonicArchipelagoCoreTests/HarmonicArchipelagoPrivacyAuditTests HarmonicArchipelagoSceneTests/HarmonicArchipelagoSaveTests HarmonicArchipelagoSceneTests/HarmonicArchipelagoExperienceCoreTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPersistenceStillTests",
+  "elapsed_seconds": 31.3,
+  "exit_code": 0,
+  "finished": "2026-12-04T20:38:10+00:00",
+  "gate": "R03-G04-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-08.persist-26.log",
+  "log_sha256": "5081761ad2f351588fe8abfbc5ecbade924078bbc8ffae5d95c5a319c017e147",
+  "name": "persist-26",
+  "started": "2026-12-04T20:37:38+00:00",
+  "timed_out": false
+}

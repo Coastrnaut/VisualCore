@@ -166,17 +166,17 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0408-022 (agent I) `ExperienceTests/HarmonicArchipelagoPersistenceStillTests.swift` per research D9:
+- [X] T-R03G0408-022 (agent I) `ExperienceTests/HarmonicArchipelagoPersistenceStillTests.swift` per research D9:
   ha-081 mid-level (its first two witness tunes) before save and after restore equal byte for byte (fingerprints
   equal first); ha-041 watching last step equals the solved witness frame; tier 0, the framing camera, membrane tick
   0, no selection, clues off, 256 × 256 px; stills written when `VC_WRITE_STILLS` is set
   (persist-ha081-before.png, persist-ha081-after.png, persist-ha041-witness.png, persist-ha041-watch-last.png),
-  SHA-256 printed; every host destroyed with no leaked GPU object.
-- [ ] T-R03G0408-023 (lead) Archipelago host run (`--name archipelago-host`, twice for the pins, filter
+  SHA-256 printed; every host destroyed with no leaked GPU object. — Verified 2026-12-04: persist-27 and persist-26 exit 0; ha081 before = after (0890451a…), ha041 watch-last = witness (97288b70…) on both runtimes
+- [X] T-R03G0408-023 (lead) Archipelago host run (`--name archipelago-host`, twice for the pins, filter
   `'HarmonicArchipelago(Solutions|PrivacyAudit|Save|ExperienceCore)Tests'`); simulator runs of the Archipelago suites
   plus the still test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save digests equal the
   host's; stills into `docs/apps/harmonic-archipelago/stills-persistence/<runtime>/` with SHA256SUMS;
-  `--name stills-compare` (SC-008).
+  `--name stills-compare` (SC-008). — Verified 2026-12-04: archipelago-host, -2, -3 exit 0; persist-27 and persist-26 exit 0 (52 tests each), 12 save digests equal the host's; stills-compare exit 0 (worst 0/255)
 - [ ] T-R03G0408-024 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100 (evidence ids D1-R03G0408-relaunch, D2-…, D3-…). Do not update D3 from iPadOS 26.5.
 

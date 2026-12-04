@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/harmonic-archipelago/stills-persistence"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-archipelago/stills-persistence",
+  "elapsed_seconds": 0.139,
+  "exit_code": 0,
+  "finished": "2026-12-04T20:38:22+00:00",
+  "gate": "R03-G04-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-08.stills-compare.log",
+  "log_sha256": "e138ecd5013d6d6344b30c1ca34eea8ddf6e58e6358a4ff694c7d7f9d9ba1751",
+  "name": "stills-compare",
+  "started": "2026-12-04T20:38:22+00:00",
+  "timed_out": false
+}

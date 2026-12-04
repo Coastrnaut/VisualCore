@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
+Last updated: 2026-12-04 (R03-G04-08: shared core parts lifted before the fourth save, blocked save states
+found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
 pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
 before the glow, a lift-spread rule for thirds; R03-G04-04: shared membrane strip, seam-duplicated rings, the sweep checks every stored
@@ -356,6 +357,15 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   are pinned after two agreeing host runs and must agree on both simulators; `PROBE worst-case-save` proves the
   full-budget save of 100 levels fits 64 KiB. A generic parameter used only in a typed-throws clause cannot be
   inferred, so the shared readers take an explicit `codes:` type argument.
+- **The experience-core parts are lifted before a fourth game copies them** (R03-G04-08). `PuzzleCorePartsTests`
+  (VisualCore) prove the whole-number check, rule refusals, outcome codes, tail controls and guide-setting writer
+  once, and Prism Symphony, Ripple Clockwork and Harmonic Helix adopt them with every save digest and refusal code
+  unchanged (`adopt-host`, 385 tests). Harmonic Archipelago's blocked save states are not hard-coded: the tests
+  search the catalog for the first setting the judge blocks with a missed stone, a touched storm or a crossing and
+  print it (`PROBE blocked-states`; ha-001, ha-022 and ha-041), so a catalog change moves the state, not the test.
+  Its twelve save digests are pinned after two agreeing host runs, and once pinned the "TO-PIN" escape is removed
+  so a missing pin fails. A test helper must not reuse a public type name of the target it imports (the scene's
+  `ArchipelagoControl`); the clash surfaces in an unrelated older test file.
 - **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
   (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
   frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with
