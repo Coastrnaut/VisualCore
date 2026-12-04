@@ -88,7 +88,7 @@ in every process and on every platform.
   a dead end covers the product of the remaining domain sizes, a solution covers 1; the blocks end at the space's
   end) and calls a caller-supplied judgement for each entry: "does this prefix violate constraint c?" and "is this
   setting solved?". The game supplies those from its public rules only. The checker refuses a malformed certificate
-  with a typed reason (gap, overlap, size, notViolated, notSolved).
+  with a typed reason (size, gap, overlap, incomplete, notViolated, notSolved).
 - Q: Must the fingerprint chain reproduce today's Helix and Ripple digests byte for byte? → A: Yes. Both compute the
   SHA-256 hex of the UTF-8 text of the initial fingerprint and each later fingerprint, each followed by LF; the shared
   chain computes exactly that from a list of fingerprint strings, so adoption leaves every pinned digest unchanged
@@ -207,8 +207,9 @@ it. The chain is shared, and Harmonic Helix and Ripple Clockwork adopt it with t
   certificate (or nil past 65,536 entries).
 - **FR-R03G0302-007**: A shared, game-free product-space refutation certificate and checker MUST be provided in
   VisualCoreSimulation (clarifications 3 and 8: game-free entries, caller-supplied judgements, typed refusals
-  gap, overlap, size, notViolated and notSolved), with `///` docs, API baseline and tests, and Prism Symphony MUST
-  use it with ascending indices and the constraint numbering of clarification 7.
+  `vc.refutation.size|gap|overlap|incomplete|notViolated|notSolved`; invalid search inputs refused with
+  `vc.search.*`), with `///` docs, API baseline and tests, and Prism Symphony MUST use it with ascending indices and
+  the constraint numbering of clarification 7.
 - **FR-R03G0302-008**: For a solved or trivial witness, the solver MUST report the contrast of clarification 5 or
   `noContrast`.
 - **FR-R03G0302-009**: A witness checker MUST re-verify a witness using only the public rules: the turns, applied by
