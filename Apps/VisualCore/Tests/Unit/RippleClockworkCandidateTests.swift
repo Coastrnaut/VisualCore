@@ -3,10 +3,11 @@
 // until X-R03-G02 and is now integrated: it is listed once in `ExperienceRegistry.all` with its scenario manifest (141
 // scenarios: 9 standard, `full-playthrough`, `hero`, 80 acceptance, 50 fault), its schema-1 snapshot example (the
 // migration check finds nothing missing for the schema-2 core) and opening seed 0 (rc-001), and no longer in
-// `ExperienceRegistry.candidates` (now empty). The bundled catalog makes it available, so without `-vcCandidates` 52
-// experiences are available (A01–A25, R02-G01 … R02-G25, R03-G01 and R03-G02). As a premium experience it is refused
-// without the entitlement (the paywall when chosen, nothing built; the session itself answers
-// `.refused(.notEntitled)` as the purchase scenario `locked-without-entitlement` expects) and opens with it.
+// `ExperienceRegistry.candidates` (Prism Symphony since R03-G03-10). The bundled catalog makes it available, so
+// without `-vcCandidates` 52 experiences are available (A01–A25, R02-G01 … R02-G25, R03-G01 and R03-G02). As a
+// premium experience it is refused without the entitlement (the paywall when chosen, nothing built; the session
+// itself answers `.refused(.notEntitled)` as the purchase scenario `locked-without-entitlement` expects) and opens
+// with it.
 // Modelled on `HarmonicHelixCandidateTests` as written at R03-G01-10 (T-R03G0110-013), `AppModelTests`,
 // `EntitlementGateTests` and `ScenarioLaunch.purchase`. Bounded waits only (2 s in 10 ms steps).
 import Foundation
@@ -128,7 +129,7 @@ final class RippleClockworkCandidateTests: XCTestCase {
         XCTAssertEqual(model.shown.count, Self.available)
     }
 
-    /// With `-vcCandidates` (no candidates left) Ripple Clockwork stays available and registered once.
+    /// With `-vcCandidates` (only later candidates added) Ripple Clockwork stays available and registered once.
     func testTheCandidatesArgumentKeepsRippleClockworkAvailableAndRegistered() throws {
         let id = try id()
         let storage = try TestStorage(self)

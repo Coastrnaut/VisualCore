@@ -1800,7 +1800,9 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     # Feature R03-G01-10: Harmonic Helix, a candidate until X-R03-G01.
                                     "HarmonicHelixCore", "HarmonicHelixScene", "HarmonicHelixExperience",
                                     # Feature R03-G02-10: Ripple Clockwork, a candidate until X-R03-G02.
-                                    "RippleClockworkCore", "RippleClockworkScene", "RippleClockworkExperience"])
+                                    "RippleClockworkCore", "RippleClockworkScene", "RippleClockworkExperience",
+                                    # Feature R03-G03-10: Prism Symphony, a candidate until X-R03-G03.
+                                    "PrismSymphonyCore", "PrismSymphonyScene", "PrismSymphonyExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],

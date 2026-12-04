@@ -103,24 +103,24 @@ rendered first frame and solves ps-001; without the entitlement it is refused; w
   `PrismSymphonyExperience` and `PrismSymphonyExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift`
   (`package-deps`), installs T-006 … T-010 and runs the presenter and fault tests on sim-27.2 and sim-26.5;
   run-checks `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-04: package-deps exit=0; sim27-presenter 26/26 exit=0; sim26-presenter 26/26 exit=0.
-- [ ] T-R03G0310-012 [US1] Lead links and registers the candidate: `project.yml` (products PrismSymphonyCore,
+- [X] T-R03G0310-012 [US1] Lead links and registers the candidate: `project.yml` (products PrismSymphonyCore,
   PrismSymphonyScene, PrismSymphonyExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var prismSymphony`, `candidates = [prismSymphony]` with the schema-1 example, opening seed 0
   and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the synthetic candidate id
-  moves from `r03-g03.prism-symphony` to `r03-g04.harmonic-archipelago`) (FR-R03G0310-001, 003).
-- [ ] T-R03G0310-013 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  moves from `r03-g03.prism-symphony` to `r03-g04.harmonic-archipelago`) (FR-R03G0310-001, 003). — Verified 2026-12-04: project.yml products, xcodegen, registry candidate, AppModelTests synthetic id r03-g04; app-build-for-testing exit=0, app-unit 168 tests exit=0.
+- [X] T-R03G0310-013 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
   palette from the look table, content {curriculum digest, 100}, manifest path, permissions [], summary ≤ 300
   characters), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available` stays
-  false (FR-R03G0310-006).
-- [ ] T-R03G0310-014 [P] [US1] Agent J drafts `PrismSymphonyCandidateTests.swift` (not in `all`; in `candidates` with
+  false (FR-R03G0310-006). — Verified 2026-12-04: registrations entry; build_catalog --check (catalog exit=0), real-catalog exit=0, CatalogSearchTests in app-unit exit=0; available stays 52.
+- [X] T-R03G0310-014 [P] [US1] Agent J drafts `PrismSymphonyCandidateTests.swift` (not in `all`; in `candidates` with
   a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available count unchanged
   without `-vcCandidates`) and `PrismSymphonyUITests.swift` (launch `-vcCandidates -uitestEntitlement premium`, open
   Prism Symphony, first frame, solve ps-001 with panel buttons, read the solved text, attach a screenshot)
-  (FR-R03G0310-011).
-- [ ] T-R03G0310-015 [US1] Lead installs T-014, adds the UI chunk `"m4": ["PrismSymphonyUITests"]` (key checked
+  (FR-R03G0310-011). — Verified 2026-12-04: PrismSymphonyCandidateTests in app-unit exit=0; PrismSymphonyUITests in app-ui exit=0.
+- [X] T-R03G0310-015 [US1] Lead installs T-014, adds the UI chunk `"m4": ["PrismSymphonyUITests"]` (key checked
   unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
   `PrismSymphonyCandidateTests`, `RippleClockworkCandidateTests`, `HarmonicHelixCandidateTests`, `AppModelTests`,
-  `CatalogSearchTests`, `PrismSymphonyUITests`; run-checks `app-unit`, `app-ui` (SC-R03G0310-001).
+  `CatalogSearchTests`, `PrismSymphonyUITests`; run-checks `app-unit`, `app-ui` (SC-R03G0310-001). — Verified 2026-12-04: UI chunk m4 in release_check and SERIAL_CHUNKS; app-unit (168 tests) and app-ui (solves ps-001) exit=0.
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 
