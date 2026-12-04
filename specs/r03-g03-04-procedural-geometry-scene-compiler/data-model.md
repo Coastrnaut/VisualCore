@@ -10,8 +10,8 @@
 - **`PrismSceneLayout`**: lanes [1, 0, −1], junction columns (J values, strictly increasing), per voice the occurrence
   centres in path order, the start and end x, and per voice the segment (x0, x1) of every position 0 … L. A function
   of the level only.
-- **`PrismSceneSnapshot`**: levelFingerprint, settings, tier, detailTier, parts, vertexCount, drawCalls, bounds
-  (centre, radius) and digest.
+- **`PrismSceneSnapshot`**: levelFingerprint, settings, tier, detailTier, parts, vertexCount, drawCalls,
+  boundsCentre, boundsRadius and digest.
   - Parts are ordered voices A, B, C, prisms by level index, rings by junction, then the link part when present.
   - detailTier is at least tier.
 - **`PrismSceneCache`**: the level, its layout, the level parts per row, the prism parts per (row, index, setting

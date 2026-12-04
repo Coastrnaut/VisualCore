@@ -60,7 +60,7 @@ public struct PrismSceneSnapshot: Sendable, Equatable {
     public let levelFingerprint: String; public let settings: PrismSettings
     public let tier: Int; public let detailTier: Int
     public let parts: [PrismScenePart]; public let vertexCount: Int; public let drawCalls: Int
-    public let bounds: (centre: Vec3, radius: Double)      // stored as two fields for Equatable
+    public let boundsCentre: Vec3; public let boundsRadius: Double   // the bounding sphere (box midpoint)
     public var digest: String                              // computed on read (research D4)
 }
 ```
@@ -102,7 +102,7 @@ Rules:
 - **Validation order:** tier (0 … 3), then settings (count equal to the prism count, then each index 0 … allowed
   count − 1). The first bad value throws.
 - **Parts:** voices, prisms, rings, links; within a kind, by index.
-- **Closure:** each part must validate closed, or the compiler throws `.mesh`.
+- **Closure:** each part must validate closed, or the compiler throws `.mesh(part: "<kind> <index>", reason:)`.
 - **Budget:** `BatchPlanner.plan` with one `DrawItem` per part (identity model, opaque) against the tier budget.
 - **Equality:** a cache snapshot equals `compile` for the same inputs.
 

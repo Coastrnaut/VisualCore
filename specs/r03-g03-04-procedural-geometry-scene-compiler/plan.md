@@ -175,6 +175,16 @@ positions a link joins.
 Agents draft in isolated scratchpad copies against the contracts. The lead installs, builds, retests, ticks and
 commits.
 
+## Analysis amendments (2026-12-03, `/speckit-analyze`)
+
+- F1: the snapshot's bounding sphere is two stored fields, `boundsCentre` and `boundsRadius` (a tuple is not
+  `Equatable`); contract and data model corrected.
+- F2: the cache keys a prism part by (detail row, prism, setting index) in research D5 and the data model alike.
+- B1: the wave sign is +0.3 on even spans and −0.3 on odd spans, counted from the start (research D2).
+- C1: a mesh refusal names its part as `"<kind> <index>"` (contract rules).
+- C2: SC-002's 60 % bound holds although prism outlines never shrink: research D3 estimates 33 % (smallest shape) and
+  44 % (largest); the sweep test measures it on all 100 levels.
+
 ## Complexity Tracking
 
 None.
