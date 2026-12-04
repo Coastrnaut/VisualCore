@@ -44,7 +44,7 @@
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the Prism look)
 
-- [ ] T-R03G0305-002 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/
+- [X] T-R03G0305-002 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreEffectsGraphTests/
   GlowSettingTests.swift` — refusals in check order (NaN threshold, threshold 16.1, knee −0.1, intensity 1.6, radius
   0 and 17, quality 2, softStartAbove NaN, soft start 0.25 with softStartAbove 0.25 → `.range(field: "softStart",
   value: 0.25)`); `graph(reduceFlashing: false)` is one `emissive` pass "glow" (input "input" ← scene, output "out",
@@ -52,11 +52,11 @@
   intensity is halved and pass "flashLimit" (limit `FlashLimiterModel().limitPerSecond`, linear 1) writes "limited";
   both graphs pass `EffectGraphValidator.validate` at 1,290 × 2,796 and 2,048 × 2,732; the pass list, ids, inputs,
   outputs and params equal, as literals in the test, the documented R03-G02-05 glow graph for the same values (no
-  dependency on Ripple's targets).
-- [ ] T-R03G0305-003 (agent A) `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` per
+  dependency on Ripple's targets). — Verified 2026-12-04: GlowSettingTests pass (run-check vc-glow exit 0)
+- [X] T-R03G0305-003 (agent A) `Packages/VisualCore/Sources/VisualCoreEffectsGraph/GlowSetting.swift` per
   data-model.md §GlowSetting ("threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1,
   `threshold · (1 − knee)` > softStartAbove") and contracts/look.md, `///` docs. Expected: T-002 passes
-  (`--name vc-glow`).
+  (`--name vc-glow`). — Verified 2026-12-04: run-check vc-glow exit 0
 - [ ] T-R03G0305-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
   HueWheelTests.swift` — refusals (steps 1 and 361, lightness 0.04 and 0.96, chroma −0.01 and 0.38, start NaN);
   `z12` fields; `angle(step:)` = start + 2π · step ÷ steps reduced to 0 … 2π (step 12 equals step 0, step −1 equals
