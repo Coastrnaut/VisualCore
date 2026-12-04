@@ -88,3 +88,14 @@
   `derive(seed, index: i)` for i in 0 ..< 100 and the bands `i / 20`. It is held as an internal static of
   `PrismSymphonyCompiler`.
 - **Rationale:** R03-F07 variety is reused unchanged, as in R03-G02-03 D5. The palette names belong to the game.
+
+## Tuning (T-R03G0303-011, 2026-12-03)
+
+- **First full compile (standard manifest as planned):** no band exhausted, 336 rejections, band medians 2.5, 4.0,
+  5.0, 6.5, 8.0 (strictly rising). Band 5 (lists of 5 or 6, up to 46,656 settings) took 49.6 s to compile on the
+  host, above the 30 s class limit of D6.
+- **Change:** band 5 draws lists of 5 only (at most 15,625 settings) and its turn range becomes 6 … 12 (the largest
+  fewest-turn distance of six lists of 5). The checks are unchanged; the authored recipes are unchanged (recipe 9 keeps
+  its 22,500 settings, within the certificate limit).
+- **Result:** no band exhausted, 275 rejections, medians 2.5, 4.0, 5.0, 6.5, 9.0; band 5 compiles in 24.9 s and the
+  whole Prism core suite in 26.8 s; resource 87,564 bytes; digest d6850559… equal on two host runs.

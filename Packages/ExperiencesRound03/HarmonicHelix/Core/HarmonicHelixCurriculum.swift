@@ -27,6 +27,7 @@
 
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// A teaching idea of the curriculum (spec FR-R03G0103-008), introduced in this order: band 1 `oneDial`,
 /// `ringOrder`; band 2 `twoDials`, `volume`; band 3 `twoSpirals`; band 4 `threeSpirals`; band 5 `spin`.
@@ -592,7 +593,7 @@ public struct HelixCurriculum: Sendable, Equatable {
     private struct StoredEntry: Codable {
         let index: Int
         let band: Int
-        let level: JSONValue
+        let level: StoredJSONValue
         let target: [Int]
         let turns: [[Int]]
         let moves: Int
@@ -607,7 +608,7 @@ public struct HelixCurriculum: Sendable, Equatable {
             index = entry.index
             band = entry.band
             do {
-                level = try JSONDecoder().decode(JSONValue.self, from: entry.level.encoded())
+                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.encoded())
             } catch {
                 preconditionFailure("a level's own JSON always reads back: \(error)")
             }
@@ -654,44 +655,6 @@ public struct HelixCurriculum: Sendable, Equatable {
             return HelixCurriculumEntry(index: index, band: band, level: decoded, target: target, turns: moveList,
                                         moves: moves, solvingSettings: solvingSettings, contrast: breaking,
                                         idea: tag, note: note, palette: palette, variety: variety)
-        }
-    }
-}
-
-/// A JSON value of a level's stored form (objects, arrays, integers, booleans and strings), so a level can be
-/// embedded as its own canonical object and re-encoded byte for byte with the same encoder.
-private indirect enum JSONValue: Codable, Equatable {
-    case bool(Bool)
-    case int(Int)
-    case string(String)
-    case array([JSONValue])
-    case object([String: JSONValue])
-
-    init(from decoder: any Decoder) throws {
-        let container: any SingleValueDecodingContainer = try decoder.singleValueContainer()
-        if let value = try? container.decode(Bool.self) {
-            self = .bool(value)
-        } else if let value = try? container.decode(Int.self) {
-            self = .int(value)
-        } else if let value = try? container.decode(String.self) {
-            self = .string(value)
-        } else if let value = try? container.decode([JSONValue].self) {
-            self = .array(value)
-        } else if let value = try? container.decode([String: JSONValue].self) {
-            self = .object(value)
-        } else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "not a level JSON value")
-        }
-    }
-
-    func encode(to encoder: any Encoder) throws {
-        var container: any SingleValueEncodingContainer = encoder.singleValueContainer()
-        switch self {
-        case .bool(let value): try container.encode(value)
-        case .int(let value): try container.encode(value)
-        case .string(let value): try container.encode(value)
-        case .array(let value): try container.encode(value)
-        case .object(let value): try container.encode(value)
         }
     }
 }

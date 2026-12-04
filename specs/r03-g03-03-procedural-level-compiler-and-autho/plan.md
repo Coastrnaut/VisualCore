@@ -38,8 +38,8 @@ change to the R03-G03-01/02 files.
 - **XcodeGen target links:** none; the app links `PrismSymphonyCore` at the integration gate X-R03-G03.
 - **Target platforms:** iOS 26+, macOS 15 host.
 - **Performance goals:** measured, not asserted on CI. R03-G03-02's 81 Prism core tests (32 brute-forced levels)
-  run in 0.25 s on the host, so one judge costs microseconds; a band-5 level has at most 46,656 settings and the
-  solver at most about 56,000 nodes, inside the 1,000,000 budget. A full compile is expected under 60 s; each test
+  run in 0.25 s on the host, so one judge costs microseconds; a band-5 level has at most 15,625 settings (tuned,
+  research §Tuning), inside the 1,000,000 solver budget. A full compile is expected under 60 s; each test
   class stays under 30 s; loading the resource well under 1 s.
 - **Memory budget:** the resource under 1 MB (100 levels of at most about 1.5 KB each plus witnesses); one decoded
   catalog in memory. Certificates are not stored in the resource (they are recomputed by the tests).
@@ -161,7 +161,7 @@ the judge in the scratchpad (as in R03-G03-02).
 |---|---|
 | Random hues rarely form a chord, so acceptance collapses | Constructive sources and free transfers make every junction sound by construction (research D2); rejection counts reported |
 | Many settings sound the same chords, so levels are ambiguous | The repair step adds a neighbour pair or a fixed root that the target satisfies and another solution breaks (research D3); `ambiguous` otherwise |
-| Certificates exceed the limit in band 5 | Setting counts ≤ 46,656 < 65,536, so every certificate fits (entries tile the space) |
+| Certificates exceed the limit in band 5 | Setting counts ≤ 15,625 < 65,536 (authored at most 22,500), so every certificate fits (entries tile the space) |
 | Hue-only distinctions are hard to see later | Each hue carries its glyph (R03-G03-01 `HueGlyph`); the renderer features prove it; not in scope here |
 | The lifted filler changes Ripple's catalog | Ripple's byte-equality and pinned digest tests run after adoption (`host-ripple`) |
 
@@ -175,3 +175,7 @@ None.
   internal static, as Ripple Clockwork does; the curriculum file does not repeat it.
 - **2026-12-03, I1 (architecture text):** `repair(_:shape:)` and `accept` take the arguments of the contract. The
   duplicate check runs in the filler's candidate closure against `seen`.
+- **2026-12-03, implementation (constitution XIII):** the private JSON value that embeds a level's stored form in a
+  catalog entry existed in Harmonic Helix and Ripple Clockwork and would have been copied a third time. It is lifted
+  into VisualCoreSimulation as `StoredJSONValue` (adding `null` for Prism's any-root junctions) and used by all three
+  curricula; Helix's and Ripple's stored curricula stay byte-identical (T-R03G0303-019).

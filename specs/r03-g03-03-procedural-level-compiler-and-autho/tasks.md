@@ -45,13 +45,13 @@
   `ClockCurriculumError.exhausted`; public API, resource and pins unchanged; `check_package_manifest.py --experience
   r03-g02.ripple-clockwork --write`. Evidence: `--name host-ripple` (`--filter RippleClockworkCoreTests`, the
   per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-03: host-ripple exit 0: RippleClockworkCompiler.compileDetailed fills its generated levels through CurriculumBandFiller (order = moves); 156 Ripple tests pass, per-band byte equality and pinned digest e32f8454 unchanged; package manifest rewritten (PASS)
-- [ ] T-R03G0303-006 (lead) `Package.swift`: `PrismSymphonyCore` gains
+- [X] T-R03G0303-006 (lead) `Package.swift`: `PrismSymphonyCore` gains
   `resources: [.copy("Resources/PrismSymphonyCurriculum.json")]`. Until the first compile the file holds `{}` in the
-  working tree only; this task is committed and ticked together with T-R03G0303-012, which replaces the file.
+  working tree only; this task is committed and ticked together with T-R03G0303-012, which replaces the file. — Verified 2026-12-03: Package.swift gives PrismSymphonyCore resources .copy(Resources/PrismSymphonyCurriculum.json); committed with the generated resource (T-012); host-core loads it via Bundle.module
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
-- [ ] T-R03G0303-007 [P] [US1] [US3] Write tests first in `Tests/PrismSymphonyCompilerTests.swift` (agent B):
+- [X] T-R03G0303-007 [P] [US1] [US3] Write tests first in `Tests/PrismSymphonyCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` gives the recipe's prisms, voices,
     junctions and pairs exactly, and the target setting is judged solved.
   - **Generation.** For each of the 5 standard shapes, 40 seeded `generate` draws give recipes inside the shape
@@ -63,16 +63,16 @@
     `overBudget`, `noContrast`, and an accepted one whose certificate re-checks to 1; on accepted levels with at most
     4,096 settings an in-test brute force with the public judge agrees.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and starts and different when a
-    junction changes; `ideas(_:witness:)` follows the data model's idea-use rules.
-- [ ] T-R03G0303-008 [US1] [US3] Write `Core/PrismSymphonyCompiler.swift` (agent B) per the contract and research D2,
+    junction changes; `ideas(_:witness:)` follows the data model's idea-use rules. — Verified 2026-12-03: host-core exit 0: PrismSymphonyCompilerTests (7 constructed recipes and refusals, 5 shapes x 40 draws inside the shape, determinism, repair 4 to 1 solutions and shape limits, each rejection reason, certificate re-check and brute force, duplicates, geometry key, ideas, unfillable band); fingerprint expectation fixed by the lead to the ps-key level
+- [X] T-R03G0303-008 [US1] [US3] Write `Core/PrismSymphonyCompiler.swift` (agent B) per the contract and research D2,
   D3: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`, `undecided`,
   `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`; generated levels
   through `CurriculumBandFiller.fill`; `compileBand` uses global level indices so `compile` equals its 5 bands; a
-  geometry key repeated across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`.
+  geometry key repeated across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`. — Verified 2026-12-03: host-core exit 0: PrismSymphonyCompiler.swift (constructive generation D2, repair D3, acceptance order, 13 rejection keys, CurriculumBandFiller for generated levels, per-band compile with global seeds, variety D8)
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0303-009 [P] [US2] [US4] [US5] Write tests first in `Tests/PrismSymphonyCurriculumTests.swift` (agent C),
+- [X] T-R03G0303-009 [P] [US2] [US4] [US5] Write tests first in `Tests/PrismSymphonyCurriculumTests.swift` (agent C),
   compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-001, 003).** 100 entries, 20 per band in band order, ids `ps-001` … `ps-100`; every witness
@@ -91,20 +91,20 @@
   - **Variety (FR-011).** Every entry's palette and variety equal `LevelVarietyPlanner.plan` for the level seeds.
   - **Refusals (SC-007).** At least 6 with `r3-g03.curriculum`: shape ranges, failing authored recipes, an id that is
     not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band has 1
-    attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0303-010 [US2] [US4] [US5] Write `Core/PrismSymphonyCurriculum.swift` (agent C): the types of the data
+    attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. — Verified 2026-12-03: host-core exit 0: PrismSymphonyCurriculumTests (catalog, certificate re-check on 100, brute force and certify on 80, per-band byte equality, digest pinned, rejection totals, seed change, teaching, progression, variety, 12 refusals, exhaustion, seed edges); suite 26.2 s
+- [X] T-R03G0303-010 [US2] [US4] [US5] Write `Core/PrismSymphonyCurriculum.swift` (agent C): the types of the data
   model ("5 shapes, 10 recipes, slug id", "note ≤ 80 characters", "attempts 1 … 10,000; turns within 1 … 30; slack
   0 … 10"), `PrismCurriculumManifest.standard` (id `prism-symphony`, a fixed 64-bit seed, the band table of
   clarification 2, 10 authored recipes per clarification 3), JSON with sorted keys and LF, the digest of
-  clarification 4, `decode` with schema and digest checks, `load()` from `Bundle.module`.
+  clarification 4, `decode` with schema and digest checks, `load()` from `Bundle.module`. — Verified 2026-12-03: host-core exit 0: PrismSymphonyCurriculum.swift (types, standard manifest with 10 authored recipes verified unique, sorted-key JSON, digest, decode, load from Bundle.module)
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0303-011 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only the
+- [X] T-R03G0303-011 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only the
   standard manifest's numbers or authored recipes (never the checks), recording each change in research.md §Tuning.
-  Evidence: the rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0303-012 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
-  and run `--name host-core-r2` (all pass, byte equality holds).
+  Evidence: the rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-03: first compile: no band exhausted, 336 rejections, medians rising, but band 5 took 49.6 s; band 5 tuned to lists of 5 and turns 6...12 (research Tuning): 275 rejections, medians 2.5/4.0/5.0/6.5/9.0, band 5 24.9 s
+- [X] T-R03G0303-012 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-03: resource 87,564 bytes written by VC_WRITE_CURRICULUM; digest d6850559... equal on the write run and a second host run, pinned; host-core exit 0 with the pin asserted and byte equality on all 5 bands
 
 ## Phase 6: Platforms, CI, regression and close
 
@@ -139,3 +139,11 @@ Coverage:
 | FR-R03G0303-012 | 002, 003, 004, 005, 009, 014 |
 | SC-R03G0303-001 … 007 | 007, 009 |
 | SC-R03G0303-008 | 005, 013, 014, 015 |
+
+## Phase 7: Implementation amendment
+
+- [X] T-R03G0303-019 (lead) Lift the private level JSON value of `HarmonicHelixCurriculum.swift` and
+  `RippleClockworkCurriculum.swift` (and agent C's third copy) into `Sim/StoredJSONValue.swift` with `null`, `///`
+  docs, tests in `SimTests/StoredJSONValueTests.swift` and the API baseline; all three curricula use it; Helix's and
+  Ripple's per-band byte-equality and pinned digests unchanged; their package manifests rewritten. Evidence:
+  `--name host-sim-r2`, `--name host-adopt` (plan §Analysis amendments). — Verified 2026-12-03: host-sim-r2 exit 0 (494 tests incl. StoredJSONValueTests 4); host-adopt exit 0 (Ripple 156, Helix 122: per-band byte equality and pinned digests unchanged); API baseline +1 line; package manifests rewritten

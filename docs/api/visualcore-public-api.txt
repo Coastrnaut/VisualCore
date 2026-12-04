@@ -3699,6 +3699,7 @@ VisualCoreSimulation | enum | public enum TraceKind: Sendable, Equatable
 VisualCoreSimulation | enum | public enum TrailDecay
 VisualCoreSimulation | enum | public enum TutorialCondition: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum TutorialEvent: Sendable, Equatable
+VisualCoreSimulation | enum | public indirect enum StoredJSONValue: Codable, Sendable, Equatable
 VisualCoreSimulation | func | public func acceleration(at position: Vec2, velocity: Vec2) -> Vec2
 VisualCoreSimulation | func | public func adjacent(_ a: Int, _ b: Int) -> Bool
 VisualCoreSimulation | func | public func advanced() -> HintLadder

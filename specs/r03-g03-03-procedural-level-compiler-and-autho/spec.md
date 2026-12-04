@@ -66,10 +66,10 @@ geometry, normal and shading choices do not arise in a data-only feature; they b
   | 2 | 3 (5) | 0–2 | 0–1 | 2 | + diminished | 0 | 0 | 3–6 | 3 |
   | 3 | 4 (5) | 1–2 | 1 | 2–3 | as band 2 | 0 | 0–2 | 4–8 | 3 |
   | 4 | 5 (5) | 1–3 | 1–2 | 3 | + suspended | 1 | 1–3 | 5–10 | 2 |
-  | 5 | 6 (5 or 6) | 2–3 | 1–2 | 3–4 | + augmented, quartal | 1–2 | 2–4 | 6–13 | 2 |
+  | 5 | 6 (5) | 2–3 | 1–2 | 3–4 | + augmented, quartal | 1–2 | 2–4 | 6–12 | 2 |
 
-  - Setting counts are at most 16, 125, 625, 3,125 and 46,656, all within the 65,536 certificate limit, and the
-    largest fewest-turn distances are 4, 6, 8, 10 and 18, so every turn range is reachable. Bands 1–4 (80 levels) have
+  - Setting counts are at most 16, 125, 625, 3,125 and 15,625, all within the 65,536 certificate limit, and the
+    largest fewest-turn distances are 4, 6, 8, 10 and 12, so every turn range is reachable. Bands 1–4 (80 levels) have
     at most 4,096 settings and are checked by brute force.
   - **Rejected:** lists of 7 or more in band 5 (setting counts above the certificate limit); a fixed root before band
     4 (roots are taught with the suspended chord, whose root is ambiguous otherwise).
@@ -324,7 +324,8 @@ Impossible states, each refused or never produced:
 - **SC-R03G0303-007**: At least 6 invalid inputs are refused with `r3-g03.curriculum`, and 1 unfillable band fails
   with its index and rejection counts.
 - **SC-R03G0303-008**: The host and simulator tests pass; the CI job runs them; Ripple Clockwork's stored curriculum
-  and digest are byte-identical through the shared filler; the API baseline changes only by the shared filler; the
+  and digest are byte-identical through the shared filler; the API baseline changes only by the shared filler and
+  the shared stored JSON value (plan §Analysis amendments); the
   reference regression passes 7 of 7.
 
 ## Replay, invalid actions, UI and limits
