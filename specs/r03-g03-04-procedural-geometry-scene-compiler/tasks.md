@@ -169,10 +169,10 @@ still tests unchanged.
 - [X] T-R03G0304-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
   PrismSymphonySceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build). — Verified 2026-12-03: ci-local exit 0 (every ExperiencesRound03 host suite); compile-time exit 0: PROBE scene-compile-ms ps-095 9.262 (7,317 vertices) in a release build, under 50 ms (SC-008)
-- [ ] T-R03G0304-022 VisualCore and VisualCoreRendering changed: `--name visualcore-tests` (`swift test
+- [X] T-R03G0304-022 VisualCore and VisualCoreRendering changed: `--name visualcore-tests` (`swift test
   --package-path Packages/VisualCore --filter VisualCoreScenesTests`), `check_public_api.py --update` then a passing
   `--name public-api`, `check_documented_api.py` for the new sources, and the reference regression in two chunks:
-  `--name reference-1` and `--name reference-2`.
+  `--name reference-1` and `--name reference-2`. — Verified 2026-12-03: visualcore-tests exit 0 (VisualCoreScenesTests, 514 tests); check_public_api.py --update then public-api exit 0 (26 added); documented-api exit 0; reference-1 exit 0 (3/3) and reference-2 exit 0 (4/4)
 - [X] T-R03G0304-023 Docs: the VisualCore and VisualCoreRendering READMEs name `ProjectedCoverage` and
   `PartMeshDrawing`; the README R03-G03 row and `docs/automatedtesting.md`; the Helix and Ripple package manifests
   rewritten (`check_package_manifest.py --write`) for their edited files; then `--name docs`. — Verified 2026-12-03: VisualCore README §Projected coverage, VisualCoreRendering README §Part mesh drawing, README R03-G03 row and date, docs/automatedtesting.md entry; Helix and Ripple manifests written in c450c5c29 (both PASS); docs exit 0 (504 dossiers, 0 problems)
