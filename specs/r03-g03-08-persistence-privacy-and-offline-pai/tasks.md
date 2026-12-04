@@ -184,8 +184,8 @@
   `docs/automatedtesting.md` (Prism persistence suites, the lift's unchanged-bytes proof); render, then `--name docs`
   (`validate_docs.py`, `validate_autocreator.py`). — Verified 2026-12-04: VisualCore README and automatedtesting updated; docs exit 0 (README R03-G03 row with the record)
 - [X] T-R03G0308-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run alone
-- [ ] T-R03G0308-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check` last, record and `next`.
+- [X] T-R03G0308-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check` last, record and `next`. — Verified 2026-12-04: converge rounds 1 (1 task, T-032) and 2 (nothing appended); checks/R03-G03-08.catalog.json (exit 0) last before seal and record
 
 ## Dependencies
 
