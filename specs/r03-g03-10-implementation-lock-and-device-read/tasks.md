@@ -176,8 +176,8 @@ content shortfall.
 
 - [X] T-R03G0310-025 Lead runs `scripts/test_scripts.py` alone and the three regression commands; run-checks
   `script-tests`, `prism-regression`, `ripple-regression`, `helix-regression`. — Verified 2026-12-04: script-tests-r2 (1119 tests) exit=0; prism-regression exit=0; ripple-regression-r2 exit=0 after I3 (attempt 1 exit=1, two sweep tests over the 180 s allowance); helix-regression exit=0.
-- [ ] T-R03G0310-026 Lead runs the CI local mirror (`ci-local`, SC-R03G0310-007) and the reference regression in two
-  chunks (`reference-1`, `reference-2`).
+- [X] T-R03G0310-026 Lead runs the CI local mirror (`ci-local`, SC-R03G0310-007) and the reference regression in two
+  chunks (`reference-1`, `reference-2`). — Verified 2026-12-04: ci-local (swift test ExperiencesRound03) exit=0; reference-1 exit=0; reference-2 exit=0.
 - [X] T-R03G0310-027 Lead updates `README.md` (R03-G03 row, date), `Packages/VisualCore/README.md` row,
   `docs/automatedtesting.md` (shared scenario builder lesson); runs `validate_autocreator.py`; run-check `docs`
   (FR-R03G0310-012). — Verified 2026-12-04: README R03-G03 row and date, Packages/VisualCore/README.md row, docs/automatedtesting.md builder lesson; docs (validate_autocreator) exit=0.
