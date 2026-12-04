@@ -29,7 +29,8 @@
 //   - drawingLeavesThePlayUntouched, fallbackDrawsTheUnlitScene, lifecycleRedrawsTheFirstFrame,
 //     settingUpdateRebuildsOnlyThePrismAndItsVoices (T-025; SC-007; FR-004, FR-010, FR-011): the last one turns one
 //     prism so that a ring's sounded state changes; only that prism and the voices whose hues changed are rebuilt
-//     (the ring change is uniforms only, US3 AC3).
+//     (the ring change is uniforms only, US3 AC3); colouringRefusalDrawsConstantSourceHues (T-033) forces the
+//     colouring to refuse and checks the constant source hue h(v, 0) with a lit frame.
 //   - litStillsShowTheLook (T-026; SC-002, SC-008): the five levels at tier 0, target setting, beat 0, 512 × 512 px;
 //     mean luminance voice > sounded ring > prism > link > background (absent classes skipped) and every measured
 //     section hue within 15° of its hue-wheel colour's hue; each still prints `PROBE lit-still <id> sha256=<hex>` of
@@ -825,6 +826,53 @@ import VisualCoreScenes
         }
     }
 
+    /// T-R03G0305-033 (spec Edge Cases, T-021): a snapshot of another setting makes `PrismHueColoring.voices` refuse;
+    /// the drawing stays lit (no `fallbackReason`), records `coloringReason` and draws every voice at its constant
+    /// source hue h(v, 0) (uv.x = h(v, 0) ÷ 12 on every vertex).
+    @Test func colouringRefusalDrawsConstantSourceHues() throws {
+        let curriculum: PrismCurriculum = try PrismCurriculum.load()
+        let entry: PrismCurriculumEntry = try Self.entry("ps-021", in: curriculum)
+        let other: PrismSnapshotPair = try Self.mismatchedSnapshot(entry)
+        let look: PrismLook = try PrismLookTable.standard.tier(0)
+        let drawing: PrismSymphonyLitDrawing = PrismSymphonyLitDrawing(snapshot: other.snapshot, level: entry.level,
+                                                                       settings: other.settings, look: look,
+                                                                       reduceFlashing: false)
+        let hues: [[HueStep]] = PrismSymphonyField.hues(entry.level, other.settings)
+        var voices: Int = 0
+        for part in other.snapshot.parts where part.kind == .voice {
+            voices += 1
+            guard let mesh = drawing.voiceMeshes[part.index] else {
+                Issue.record("voice \(part.index) has no drawn mesh")
+                continue
+            }
+            let expected: Double = Double(hues[part.index][0].rawValue) / Double(HueStep.count)
+            var worst: Double = 0
+            for uv in mesh.uvs { worst = max(worst, abs(uv.x - expected)) }
+            #expect(worst <= 1e-12, "voice \(part.index): uv.x off h(v, 0) ÷ 12 by \(worst)")
+            #expect(mesh.positions == part.mesh.positions, "voice \(part.index): positions unchanged")
+        }
+        #expect(voices > 0, "the snapshot holds voice parts")
+        #expect(drawing.coloringReason != nil, "the refusal is recorded")
+        let host: RenderHost = try RenderHost(scene: drawing)
+        let image: StillImage = try host.renderOffscreen(width: Self.workSize, height: Self.workSize, time: 0)
+        let count: Int = Self.litPixels(image)
+        print("PROBE lit-coloring \(entry.level.id) voices=\(voices) lit=\(count) "
+              + "reason=\(drawing.coloringReason ?? "nil")")
+        #expect(drawing.fallbackReason == nil, "\(drawing.fallbackReason ?? "")")
+        #expect(host.lastError == nil, "the host keeps presenting")
+        #expect(count > 0, "the voices are still drawn lit")
+        Self.finish(host, "coloring")
+    }
+
+    /// A snapshot compiled at the level's start setting with the target setting as the drawing's setting (so the
+    /// colouring refuses it as a snapshot of another setting); falls back to swapping them if start equals target.
+    static func mismatchedSnapshot(_ entry: PrismCurriculumEntry) throws -> PrismSnapshotPair {
+        let start: PrismSettings = entry.level.startSettings
+        #expect(start != entry.target, "\(entry.level.id): start and target differ")
+        let snapshot: PrismSceneSnapshot = try Self.scene(entry, settings: start)
+        return PrismSnapshotPair(snapshot: snapshot, settings: entry.target)
+    }
+
     @Test func lifecycleRedrawsTheFirstFrame() throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
         let entry: PrismCurriculumEntry = try Self.entry("ps-001", in: curriculum)
@@ -949,5 +997,12 @@ import VisualCoreScenes
             }
         }
     }
+}
+/// A snapshot and the (different) setting a test hands the drawing with it.
+struct PrismSnapshotPair {
+    /// The compiled snapshot.
+    let snapshot: PrismSceneSnapshot
+    /// The setting handed to the drawing.
+    let settings: PrismSettings
 }
 #endif

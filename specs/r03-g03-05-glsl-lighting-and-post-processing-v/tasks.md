@@ -201,7 +201,7 @@
 - [X] T-R03G0305-028 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` (split by
   `--filter` if near the limit) and `check_package_manifest.py --experience r03-g03.prism-symphony --write` then
   without `--write` (`--name manifest`). — Verified 2026-12-04: ci-local exit 0 (whole ExperiencesRound03 host suite); Prism has no package manifest before its G-10 gate (as Ripple's came at R03-G02-10), so manifest and manifest-helix check the Ripple and Helix manifests unchanged, both exit 0
-- [ ] T-R03G0305-029 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+- [X] T-R03G0305-029 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified 2026-12-04: reference-1 and reference-2 exit 0 (engine xcframework, projectM sim build, clean; ANGLE rendering and projectM reference on iOS 27.2 and 26.5)
 - [X] T-R03G0305-030 Docs: README R03-G03 row, `docs/automatedtesting.md` (shared hue parity, lit part drawing, a
   hue carried in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G03 row and date, docs/automatedtesting.md entry and date; docs exit 0 (505 dossiers, 0 problems)
 - [ ] T-R03G0305-031 Run the script tests on their own: `--name script-tests`.
@@ -210,10 +210,10 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0305-033 Add a lit-still test that builds `PrismSymphonyLitDrawing` with a snapshot of another setting
+- [X] T-R03G0305-033 Add a lit-still test that builds `PrismSymphonyLitDrawing` with a snapshot of another setting
   (so `PrismHueColoring.voices` refuses), draws a non-empty frame with no `fallbackReason`, sets `coloringReason`
   and draws every voice at its constant source hue h(v, 0) (uv.x = h(v, 0) ÷ 12 on every vertex), on iOS 27.2 and
-  26.5, per T-021 and spec Edge Cases (partial)
+  26.5, per T-021 and spec Edge Cases (partial) — Verified 2026-12-04: lit-27-r2 and lit-26-r2 exit 0, PrismSymphonyLitStillTests 12/12; lit-coloring ps-021: 3 voices at h(v, 0), lit frame, coloringReason set, fallbackReason nil
 
 ## Traceability
 
