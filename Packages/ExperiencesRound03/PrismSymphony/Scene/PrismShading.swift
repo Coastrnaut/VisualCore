@@ -18,6 +18,10 @@
 // - ring, unsounded: base(`PrismLook.unsoundedGrey`) capped at 0.25; no emission;
 // - link: matte, linkAlbedo · role · lit (no specular), capped at 0.25 (dim grey, darker than the glass);
 // then fitted to 0 … 1 by the luminance-preserving desaturation (`fitted`) and sRGB-encoded (`LitShading.encode`).
+// R03-G03-06 (research D5): a selection highlight h (0 … 1, 0 by default) adds h · role to a prism before its cap,
+// h · chord to a sounded ring and h · unsoundedGrey to an unsounded ring before its cap, and raises those caps from
+// `PrismLook.partLuminanceCap` (0.25) to `PrismLook.highlightLuminanceCap` (0.40) while h > 0; voices and links take
+// no highlight, and h = 0 gives bit-equal output.
 // Nothing here allocates on the heap or reads time, randomness or global state.
 import Foundation
 import VisualCoreParameters
@@ -53,15 +57,19 @@ public enum PrismShading {
     ///   - beat: The integer beat, reduced mod `look.beatPeriod` (voice only; 0 by default).
     ///   - sounded: True when the ring's junction sounds (ring only; false by default).
     ///   - chord: The sounded ring's chord colour in linear RGB (`PrismRingStates.chord`; ring only).
+    ///   - highlight: The selection highlight h, 0 … 1 (prism and ring only; 0 by default, bit-equal output). A
+    ///     non-finite or negative value counts as 0 and a value above 1 as 1.
     /// - Returns: `LitShading.encode(fitted(c))` (the luminance-preserving desaturation); each channel in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most three `pow` calls, two sines (voice), three cosines (prism) and
     ///   one hue-wheel lookup (voice). Deterministic.
     public static func shade(_ partClass: PrismPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                              toViewer: SIMD3<Double>, look: PrismLook, uvx: Double = 0, x: Double = 0, beat: Int = 0,
                              sounded: Bool = false,
-                             chord: SIMD3<Double> = PrismLook.unsoundedGrey) -> SIMD3<Double> {
+                             chord: SIMD3<Double> = PrismLook.unsoundedGrey,
+                             highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linearColor(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
-                                           uvx: uvx, x: x, beat: beat, sounded: sounded, chord: chord)
+                                           uvx: uvx, x: x, beat: beat, sounded: sounded, chord: chord,
+                                           highlight: highlight)
         return LitShading.encode(fitted(c))
     }
 
@@ -105,7 +113,9 @@ public enum PrismShading {
     /// Cost: O(1). Deterministic.
     static func linearColor(_ partClass: PrismPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                             toViewer: SIMD3<Double>, look: PrismLook, uvx: Double, x: Double, beat: Int,
-                            sounded: Bool, chord: SIMD3<Double>) -> SIMD3<Double> {
+                            sounded: Bool, chord: SIMD3<Double>, highlight h: Double = 0) -> SIMD3<Double> {
+        let gain: Double = h.isFinite ? min(max(h, 0), 1) : 0
+        let cap: Double = gain > 0 ? PrismLook.highlightLuminanceCap : PrismLook.partLuminanceCap
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let highlight: Double = LitShading.specular(normal: normal, toViewer: toViewer, light: look.light)
         switch partClass {
@@ -122,13 +132,16 @@ public enum PrismShading {
                 c += film(normal: normal, toViewer: toViewer, look: look) * filmWeight
             }
             c += SIMD3<Double>(repeating: look.prismRim * pow(1 - facing(normal, toViewer), look.rimPower))
-            return LitShading.capLuminance(c, cap: PrismLook.partLuminanceCap)
+            if gain > 0 { c += role * gain }
+            return LitShading.capLuminance(c, cap: cap)
         case .ring:
             guard sounded else {
-                let grey: SIMD3<Double> = PrismLook.unsoundedGrey * lit + SIMD3<Double>(repeating: highlight)
-                return LitShading.capLuminance(grey, cap: PrismLook.partLuminanceCap)
+                var grey: SIMD3<Double> = PrismLook.unsoundedGrey * lit + SIMD3<Double>(repeating: highlight)
+                if gain > 0 { grey += PrismLook.unsoundedGrey * gain }
+                return LitShading.capLuminance(grey, cap: cap)
             }
-            return chord * lit + SIMD3<Double>(repeating: highlight) + chord * look.ringCore
+            let ring: SIMD3<Double> = chord * lit + SIMD3<Double>(repeating: highlight) + chord * look.ringCore
+            return gain > 0 ? ring + chord * gain : ring
         case .link:
             let c: SIMD3<Double> = role * linkAlbedo * lit
             return LitShading.capLuminance(c, cap: PrismLook.partLuminanceCap)

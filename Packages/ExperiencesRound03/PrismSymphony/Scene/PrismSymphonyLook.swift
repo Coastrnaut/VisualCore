@@ -52,6 +52,9 @@ public struct PrismLook: Sendable, Equatable {
     /// The linear luminance cap of prisms (rim light included), links and unsounded rings (research D5): 0.25; a
     /// glow's soft start must lie above it.
     public static let partLuminanceCap: Double = 0.25
+    /// The luminance cap of a selected prism or unsounded ring while the selection highlight is on: 0.40 (R03-G03-06
+    /// clarification 3). Cost: O(1). Deterministic.
+    public static let highlightLuminanceCap: Double = 0.40
     /// The linear colour of an unsounded chord ring: the neutral grey (0.18, 0.18, 0.20).
     public static let unsoundedGrey: SIMD3<Double> = SIMD3<Double>(0.18, 0.18, 0.20)
     /// The hue wheel every voice section and chord colour is taken from: the shared `HueWheel.z12` (steps 12,

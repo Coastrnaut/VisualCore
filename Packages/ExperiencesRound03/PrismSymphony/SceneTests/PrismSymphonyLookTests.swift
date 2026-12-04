@@ -1194,4 +1194,108 @@ import PrismSymphonyCore
         #expect(slow.level == 3, "tier 3 is the floor")
         #expect(throws: FrameTimeGovernorError.level(4)) { _ = try table.governor(level: 4, budget: 1.0 / 60.0) }
     }
+
+    // MARK: R03-G03-06 — selection highlight (T-R03G0306-006, research D5, SC-R03G0306-007)
+
+    /// The hue angle of a linear colour in degrees 0 ..< 360 (HSV), or nil for a grey.
+    static func hueDegrees(_ c: SIMD3<Double>) -> Double? {
+        let peak: Double = max(c.x, c.y, c.z)
+        let low: Double = min(c.x, c.y, c.z)
+        let chroma: Double = peak - low
+        guard chroma > 1e-9 else { return nil }
+        var h: Double
+        if peak == c.x {
+            h = (c.y - c.z) / chroma
+        } else if peak == c.y {
+            h = (c.z - c.x) / chroma + 2
+        } else {
+            h = (c.x - c.y) / chroma + 4
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    /// The smaller angle between two hues in degrees.
+    static func hueGap(_ a: Double, _ b: Double) -> Double {
+        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    /// Unit normals of a fixed 8 × 8 grid over the hemisphere facing +z (the viewer side).
+    static func facingNormals() -> [SIMD3<Double>] {
+        var normals: [SIMD3<Double>] = []
+        for i in 0..<8 {
+            for j in 0..<8 {
+                let x: Double = (Double(i) + 0.5) / 8 * 1.6 - 0.8
+                let y: Double = (Double(j) + 0.5) / 8 * 1.6 - 0.8
+                let z: Double = (1 - min(x * x + y * y, 0.96)).squareRoot()
+                let n: SIMD3<Double> = SIMD3<Double>(x, y, z)
+                normals.append(n / (n * n).sum().squareRoot())
+            }
+        }
+        return normals
+    }
+
+    @Test func highlightLiftsSelectedGlassAndRingWithinTheirHueAndCap() throws {
+        let toViewer: SIMD3<Double> = SIMD3<Double>(0, 0, 1)
+        let chord: SIMD3<Double> = PrismLook.wheel.linear(step: 4)
+        for tier in 0..<4 {
+            let look: PrismLook = try Self.look(tier)
+            var risePrism: Double = 0
+            var riseRing: Double = 0
+            var hueGapPrism: Double = 0
+            var hueGapRing: Double = 0
+            let normals: [SIMD3<Double>] = Self.facingNormals()
+            let rolePrism: SIMD3<Double> = Self.role(of: .prism)
+            for n in normals {
+                for gain in [0.0, 0.5, 1.0] {
+                    let plain: SIMD3<Double> = PrismShading.linearColor(
+                        .prism, role: rolePrism, normal: n, toViewer: toViewer, look: look, uvx: 0, x: 0, beat: 0,
+                        sounded: false, chord: chord)
+                    let lit: SIMD3<Double> = PrismShading.linearColor(
+                        .prism, role: rolePrism, normal: n, toViewer: toViewer, look: look, uvx: 0, x: 0, beat: 0,
+                        sounded: false, chord: chord, highlight: gain)
+                    #expect(Self.luminance(lit) <= PrismLook.highlightLuminanceCap + 1e-12, "prism cap 0.40")
+                    if gain == 0 { #expect(lit == plain, "highlight 0 is bit-equal") }
+                    if gain == 0.5 {
+                        risePrism += Self.luminance(lit) - Self.luminance(plain)
+                        if let a = Self.hueDegrees(lit - plain), let b = Self.hueDegrees(rolePrism) {
+                            hueGapPrism += Self.hueGap(a, b)
+                        }
+                    }
+                    let ringPlain: SIMD3<Double> = PrismShading.linearColor(
+                        .ring, role: Self.role(of: .ring), normal: n, toViewer: toViewer, look: look, uvx: 0, x: 0,
+                        beat: 0, sounded: true, chord: chord)
+                    let ringLit: SIMD3<Double> = PrismShading.linearColor(
+                        .ring, role: Self.role(of: .ring), normal: n, toViewer: toViewer, look: look, uvx: 0, x: 0,
+                        beat: 0, sounded: true, chord: chord, highlight: gain)
+                    if gain == 0 { #expect(ringLit == ringPlain, "ring highlight 0 is bit-equal") }
+                    if gain == 0.5 {
+                        riseRing += Self.luminance(ringLit) - Self.luminance(ringPlain)
+                        if let a = Self.hueDegrees(ringLit), let b = Self.hueDegrees(chord) {
+                            hueGapRing += Self.hueGap(a, b)
+                        }
+                    }
+                    let grey: SIMD3<Double> = PrismShading.linearColor(
+                        .ring, role: Self.role(of: .ring), normal: n, toViewer: toViewer, look: look, uvx: 0, x: 0,
+                        beat: 0, sounded: false, chord: chord, highlight: gain)
+                    #expect(Self.luminance(grey) <= PrismLook.highlightLuminanceCap + 1e-12, "unsounded cap 0.40")
+                    for partClass in [PrismPartClass.voice, .link] {
+                        let a: SIMD3<Double> = Self.linear(partClass, normal: n, toViewer: toViewer, look: look)
+                        let b: SIMD3<Double> = PrismShading.linearColor(
+                            partClass, role: Self.role(of: partClass), normal: n, toViewer: toViewer, look: look,
+                            uvx: 0, x: 0, beat: 0, sounded: false, chord: SIMD3<Double>(0, 0, 0), highlight: gain)
+                        #expect(a == b, "voices and links take no highlight")
+                    }
+                }
+            }
+            let count: Double = Double(normals.count)
+            print("PROBE highlight tier=\(tier) prismRise=\(risePrism / count) ringRise=\(riseRing / count) "
+                  + "prismHue=\(hueGapPrism / count) ringHue=\(hueGapRing / count)")
+            #expect(risePrism / count > 0.01, "the selected glass is brighter")
+            #expect(riseRing / count > 0.01, "the selected ring is brighter")
+            #expect(hueGapPrism / count <= 15, "the glass lift keeps the role hue")
+            #expect(hueGapRing / count <= 15, "the ring keeps its chord hue")
+        }
+    }
 }

@@ -75,11 +75,11 @@
   `RippleClockworkInteractionTests` with `pinnedInteractionDigest` `354cec8a…b06b` and all 13 tests unchanged
   (`--name host-ripple`), and `RippleClockworkSceneTests/RippleClockworkInteractionTests` plus
   `RippleClockworkExperienceTests/RippleClockworkInputTests` on both runtimes (`--name ripple-27`, `--name ripple-26`).
-- [ ] T-R03G0306-006 (lead) `Scene/PrismShading.swift`, `Scene/PrismSymphonyLook.swift`: `highlight:` (default 0,
+- [X] T-R03G0306-006 (lead) `Scene/PrismShading.swift`, `Scene/PrismSymphonyLook.swift`: `highlight:` (default 0,
   bit-equal output) adding highlight · role emission and the cap `PrismLook.highlightLuminanceCap` = 0.40 (research
   D5). `SceneTests/PrismSymphonyLookTests.swift`: the look digest `68acff7e…4da5` unchanged; a new test asserts the
   prism and ring classes at highlight 0.5 are brighter, hue within 15° of the role, luminance ≤ 0.40
-  (`--name host-look`).
+  (`--name host-look`). — Verified 2026-12-04: host-look exit 0 (25 tests; PROBE look-digest 68acff7e… unchanged; highlight 0.5 lifts glass 0.30 and sounded ring 0.20 linear luminance, mean hue gap 6.9° and 0.5°, caps 0.40; voices and links untouched)
 - [ ] T-R03G0306-007 [P] (agent C) `Scene/PrismSymphonyPicking.swift` per research D2 and D3: pickables
   `.mesh(part.mesh)` with ids prism p → p, ring j → 100 + j, voice v → 200 + v, links → 300; `target(at:…)` through
   `ScenePicker.pick(touch:…)` with `touchRadius` ≥ 22; `twist(prism:near:…)` builds `RingTwist` about (1, 0, 0) at
