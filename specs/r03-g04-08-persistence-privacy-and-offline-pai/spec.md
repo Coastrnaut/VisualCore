@@ -376,9 +376,9 @@ tunes and sets, undo, redo, restart, commit) are R03-G04-01's.
   Helix's audits still find 0.
 - **SC-R03G0408-006**: The largest save (all 100 solved with full-budget solutions) is at most 64 KiB, and save plus
   restore of it takes under 1 second on the host (measured; not asserted on CI).
-- **SC-R03G0408-007**: Watching a kept solution for each of 3 levels (ha-001, ha-041 with crossing bridges and ha-081
-  with drift) shows "Step p of n" for every step, ends solved, and leaves the game's digest equal to its value before
-  watching.
+- **SC-R03G0408-007**: Watching a kept solution for each of 3 levels (ha-001, ha-041 with three bridges and a clearance,
+  and ha-081 with drift) shows "Step p of n" for every step, ends solved, and leaves the game's digest equal to its
+  value before watching.
 - **SC-R03G0408-008**: GL stills captured from the real renderer equal their references byte for byte on both runtimes:
   a restored mid-level state of ha-081 equals the same state before saving, and the last step of watching ha-041's
   kept solution equals the solved witness state of ha-041; the stills of the two runtimes differ by at most 2/255 per

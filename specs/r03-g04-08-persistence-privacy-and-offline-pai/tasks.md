@@ -91,7 +91,7 @@
   `statusMismatch`; empty undo and redo); `public init?(canonicalText:)` on `ArchipelagoStatus`, the exact inverse.
 - [ ] T-R03G0408-011 [P] [US1] (agent H) `SceneTests/HarmonicArchipelagoSaveTests.swift` and
   `SceneTests/Fixtures/save-fixtures.json` (write first): 12 saved states (fresh; mid-level ha-023 with 2 moves; a
-  tuned mode; a set phase; out of moves; blocked missedStone; blocked touchedVolume; blocked crossing (each from the
+  tuned phase; a set mode; out of moves; blocked missedStone; blocked touchedVolume; blocked crossing (each from the
   first catalog level and setting whose commit gives it); solved; all 100 solved; aided by hint level 3; settings
   changed) encode canonically (sorted keys, exactly `kept`, `level`, `play`, `progress`, `settings`; `play` exactly
   `aided`, `lastTick`, `modes`, `movesSpent`, `status`, `steps`), decode equal, re-encode byte for byte; digests
@@ -118,12 +118,13 @@
 
 **Goal**: schema 1 progress migrates; newer and damaged saves are refused. **Independent test**: 6 migrations.
 
-- [ ] T-R03G0408-015 [P] [US2] (agent H, in `SceneTests/HarmonicArchipelagoSaveTests.swift`): the 6 R03-G04-07
-  progress fixtures (`CoreTests/Fixtures/progress-fixtures.json`, copied as test data) migrate to schema 2 with every
+- [ ] T-R03G0408-015 [P] [US2] (agent H, in `SceneTests/HarmonicArchipelagoSaveTests.swift`): the 6 R03-G04-07 progress
+  fixtures (the six objects of `CoreTests/Fixtures/progress-fixtures.json`, copied into the `migrations` section of
+  `save-fixtures.json`, since the scene test bundle cannot read the core test bundle) migrate to schema 2 with every
   solved, unaided, card and tutorial fact kept, level = `last` or ha-001 at its start, unaided, default settings, no
-  kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one
-  per refusal case, plus 65,537 bytes, extra key, missing key, locked level, bad settings, unknown status text, a
-  non-string status) give their refusals.
+  kept solutions; a damaged progress fails the step; a schema 3 save is refused as newer; ≥ 10 malformed saves (one per
+  refusal case, plus 65,537 bytes, extra key, missing key, locked level, bad settings, unknown status text, a non-string
+  status) give their refusals.
 - [ ] T-R03G0408-016 [US2] (agent F, in `Scene/HarmonicArchipelagoSave.swift`) `migrateOneToTwo` per research D5.
 
 ## Phase 5: US4 — Complete the game offline (P1)

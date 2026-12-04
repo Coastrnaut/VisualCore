@@ -235,6 +235,14 @@ objects). The core never touches a context. Truth (play, progress, kept solution
 **Second risk:** a bridge's emissive glow follows its verdict, so one wrong phase step can darken a whole membrane.
 The equal-fingerprint check catches this before the pixels are compared.
 
+## Analysis amendments (2026-12-04)
+
+- A1: SC-007 named ha-041 "with crossing bridges"; its bridges (0–1, 0–2, 2–3) teach clearance, so the spec now says
+  "with three bridges and a clearance" (catalog checked, research §0).
+- A2: T-011's state list now follows US1's independent test (a tuned phase, a set mode).
+- A3: T-015 reads the six R03-G04-07 progress objects from the `migrations` section of `save-fixtures.json`; the
+  scene test bundle cannot read the core test bundle's fixture.
+
 ## Complexity tracking
 
 None.
