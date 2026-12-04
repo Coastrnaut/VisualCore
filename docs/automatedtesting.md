@@ -366,6 +366,12 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   Its twelve save digests are pinned after two agreeing host runs, and once pinned the "TO-PIN" escape is removed
   so a missing pin fails. A test helper must not reuse a public type name of the target it imports (the scene's
   `ArchipelagoControl`); the clash surfaces in an unrelated older test file.
+  Convergence then lifted the whole save and session (`PuzzleSave`, `PuzzleSession`): `PuzzleSaveTests` and
+  `PuzzleSessionTests` (VisualCore, over a test-only adder game) prove the refusal order and the session rules once,
+  and the three adopting games must pass every suite with their pinned save digests unchanged (`session-prism`,
+  `session-ripple`, `session-archipelago`). A fit check reads the candidate game line by line first: Helix has no
+  aided flag in its play object or digest, so adopting it would change its bytes. A release build measures the
+  full-budget save at 24 ms where the debug run printed 3,462 ms.
 - **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
   (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
   frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with

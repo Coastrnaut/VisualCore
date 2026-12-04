@@ -11,6 +11,9 @@
 // Adoption — feature R03-G04-08 T-R03G0408-006 (agent C): the whole-number check, the rule refusal, the outcome codes,
 // the controls after the dial and selector controls and the two guide settings are the shared `PuzzleCoreParts`, with
 // the same codes, control list and order, and the same settings.
+// Adoption — feature R03-G04-08 T-R03G0408-031 (agent N): the state and the rules after the whole-number check are
+// the shared `PuzzleSession` over ``ClockGame`` (`session`); the core forwards its views, with the same codes, refusal
+// order, control list and order, digest and snapshot bytes.
 //
 // Preparation: the bundled catalog (once per process, `ClockCatalogCache`), level rc-001 fresh, `ClockProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -108,88 +111,71 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     /// The rule refusal codes of the game (`r03-g02.<code>`).
     typealias Rule = PuzzleRuleCode<ClockCodes>
 
-    /// The bundled catalog (shared per process).
-    let catalog: ClockCurriculum
-    /// The open level id.
-    public private(set) var levelID: String
-    /// The play of the open level.
-    public private(set) var play: RippleClockworkPlay
-    /// The progress (R03-G02-07).
-    public private(set) var progress: ClockProgress
-    /// The kept solutions, sorted by level id.
-    public private(set) var kept: [ClockKeptSolution]
-    /// The tutorial and clue settings.
-    public private(set) var settings: GuideSettings
-    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
-    /// only by `level.open` (clarification 9). Saved as `play.aided` and digested.
-    public private(set) var aided: Bool
-    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
-    public private(set) var ladder: HintLadder
-    /// The watching mode, or nil in play mode.
-    public private(set) var watchState: ClockWatching?
-    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
-    public private(set) var dropped: Int
-    /// The effective actions of the current play since its opening or restore (not saved).
-    var trace: ClockTrace
+    /// The shared state and rules: open level, play, progress, kept solutions, settings, aided flag, hint ladder,
+    /// watching, dropped count and trace.
+    var session: PuzzleSession<ClockGame>
     /// The quality tier, 0 … 3 (0 is the richest look); set by the shell through `setQualityTier(_:)`. Presentation
     /// only: not digested, not saved, kept by `reset()`.
     public private(set) var qualityTier: Int = 0
 
-    init(catalog: ClockCurriculum, levelID: String, play: RippleClockworkPlay, aided: Bool, progress: ClockProgress,
-         kept: [ClockKeptSolution], settings: GuideSettings, dropped: Int) {
-        self.catalog = catalog
-        self.levelID = levelID
-        self.play = play
-        self.progress = progress
-        self.kept = kept
-        self.settings = settings
-        self.aided = aided
-        self.ladder = HintLadder()
-        self.watchState = nil
-        self.dropped = dropped
-        self.trace = ClockTrace()
+    /// A core over `session` at quality tier 0. Cost: O(1).
+    init(session: PuzzleSession<ClockGame>) {
+        self.session = session
     }
 
     /// The opening of every preparation and reset: rc-001 fresh, fresh progress, standard settings, not aided; nil
     /// only when the catalog has no rc-001 (a damaged catalog, refused by its own decode first).
     static func opening(catalog: ClockCurriculum) -> RippleClockworkExperienceCore? {
-        let id: String = ClockCatalogCache.id(number: 1)
-        guard let level = ClockCatalogCache.level(id, in: catalog) else { return nil }
-        return RippleClockworkExperienceCore(catalog: catalog, levelID: id, play: RippleClockworkPlay(level: level),
-                                             aided: false, progress: ClockProgress.fresh, kept: [],
-                                             settings: GuideSettings.standard, dropped: 0)
+        guard let session = PuzzleSession<ClockGame>.opening(catalog: catalog) else { return nil }
+        return RippleClockworkExperienceCore(session: session)
     }
 
     // MARK: Read-only views
 
+    /// The bundled catalog (shared per process).
+    var catalog: ClockCurriculum { session.catalog }
+    /// The open level id.
+    public var levelID: String { session.levelID }
+    /// The play of the open level.
+    public var play: RippleClockworkPlay { session.play }
+    /// The progress (R03-G02-07).
+    public var progress: ClockProgress { session.progress }
+    /// The kept solutions, sorted by level id.
+    public var kept: [ClockKeptSolution] { session.kept }
+    /// The tutorial and clue settings.
+    public var settings: GuideSettings { session.settings }
+    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
+    /// only by `level.open` (clarification 9). Saved as `play.aided` and digested.
+    public var aided: Bool { session.aided }
+    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
+    public var ladder: HintLadder { session.ladder }
+    /// The watching mode, or nil in play mode.
+    public var watchState: ClockWatching? { session.watchState }
+    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
+    public var dropped: Int { session.dropped }
+    /// The effective actions of the current play since its opening or restore (not saved).
+    var trace: ClockTrace { session.trace }
+
     /// The saved state of this core: the play left when watching, never the watching position or the ladder level.
-    public var save: RippleClockworkSave {
-        RippleClockworkSave(level: levelID, play: play.state, aided: aided, progress: progress, kept: kept,
-                            settings: settings)
-    }
+    public var save: RippleClockworkSave { session.save }
 
     /// The current play state.
-    public var playState: RippleClockworkState { play.state }
+    public var playState: RippleClockworkState { session.playState }
 
     /// The hint ladder's level, 0 … 3 (0 after an opening, a restore and every accepted turn, set, shift, undo, redo
     /// or restart).
-    public var hintLevel: Int { ladder.level }
+    public var hintLevel: Int { session.hintLevel }
 
     /// The watching position: actions applied and the solution's action count ("Step p of n"), or nil.
-    public var watchPosition: (step: Int, count: Int)? {
-        guard let watching = watchState else { return nil }
-        return (step: watching.index, count: watching.count)
-    }
+    public var watchPosition: (step: Int, count: Int)? { session.watchPosition }
 
     /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
     /// nil when not watching (SC-R03G0208-007).
-    public var watchText: String? {
-        watchState?.watch.text
-    }
+    public var watchText: String? { session.watchText }
 
     /// The kept solution of level `id`, or nil. Cost: O(kept).
     public func keptSolution(level id: String) -> ClockKeptSolution? {
-        kept.first { (solution: ClockKeptSolution) -> Bool in solution.level == id }
+        session.keptSolution(level: id)
     }
 
     // MARK: Contract
@@ -244,7 +230,8 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Applies one action (see the file header). Cost: O(1) except a solving commit and a level lookup.
+    /// Applies one action (see the file header): the declared-control check, the whole-number check, then the shared
+    /// session. Cost: O(1) except a solving commit and a level lookup.
     public mutating func apply(_ action: ExperienceAction) -> ActionResult {
         if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
                                                   controls: Self.declaredControls) {
@@ -255,33 +242,9 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
             guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
             values.append(whole)
         }
-        if let move = Self.playAction(action.control, values, tick: action.step) {
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            return applyPlay(move)
-        }
-        switch action.control {
-        case "level.open":
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            return openLevel(number: values[0])
-        case "hint.next":
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            ladder = ladder.advanced()
-            aided = aided || ladder.aided
-            return .accepted
-        case "watch.start":
-            return startWatching(number: values[0])
-        case "watch.step":
-            return stepWatching()
-        case "watch.stop":
-            guard watchState != nil else { return PuzzleCoreParts.refuse(Rule.noSolution) }
-            watchState = nil
-            return .accepted
-        case "settings.tutorial", "settings.clues":
-            PuzzleCoreParts.applyGuideSetting(control: action.control, value: values[0], to: &settings)
-            return .accepted
-        default:
-            return .rejected(.unknownControl(action.control))
-        }
+        let move: RippleClockworkAction? = Self.playAction(action.control, values, tick: action.step)
+        return session.apply(control: action.control, values: values, move: move)
+            ?? .rejected(.unknownControl(action.control))
     }
 
     /// Returns to the preparation: rc-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,
@@ -293,24 +256,13 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     }
 
     /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil.
-    public var outcome: ExperienceOutcome? {
-        switch play.state.status {
-        case .solved: ExperienceOutcome(code: Self.solvedCode)
-        case .failed: ExperienceOutcome(code: Self.failedCode)
-        case .playing, .blocked: nil
-        }
-    }
+    public var outcome: ExperienceOutcome? { session.outcome }
 
     /// Writes the digest fields (research D8): the domain, the level id, the play fingerprint, the aided flag, the
     /// progress digest and the kept solutions (count, then per solution its level, moves, action count and each
     /// action's JSON).
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
-        builder.add(Self.digestDomain)
-        builder.add(levelID)
-        builder.add(play.state.fingerprint)
-        builder.add(aided)
-        builder.add(progress.digest)
-        builder.addKept(kept)
+        session.writeDigest(domain: Self.digestDomain, into: &builder)
     }
 
     /// The canonical save bytes, ``RippleClockworkSave/encoded()`` (the play left when watching).
@@ -318,25 +270,13 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         save.encoded()
     }
 
-    /// Restores a schema 2 payload through ``RippleClockworkSave/decodeReconciling(_:catalog:)``; kept solutions
-    /// that fail their checks are dropped and counted in ``dropped``. The undo history and the trace start empty, the
-    /// ladder at level 0 with the saved aided flag kept by the core, and watching is off.
+    /// Restores a schema 2 payload through the shared session (``RippleClockworkSave/decodeReconciling(_:catalog:)``);
+    /// kept solutions that fail their checks are dropped and counted in ``dropped``. The undo history and the trace
+    /// start empty, the ladder at level 0 with the saved aided flag, and watching is off.
     ///
     /// - Throws: `ClockSaveRefusal` for a refused save, or the catalog's `ClockCurriculumError`.
     public static func restore(payload: Data, seed: UInt64) throws -> RippleClockworkExperienceCore {
-        let catalog: ClockCurriculum = try ClockCatalogCache.catalog()
-        let decoded: (save: RippleClockworkSave, dropped: Int) =
-            try RippleClockworkSave.decodeReconciling(payload, catalog: catalog)
-        let save: RippleClockworkSave = decoded.save
-        guard let level = ClockCatalogCache.level(save.level, in: catalog) else {
-            throw ClockSaveRefusal.unknownLevel(save.level)
-        }
-        guard let play = RippleClockworkPlay(level: level, restoring: save.play) else {
-            throw ClockSaveRefusal.invalidPlay
-        }
-        return RippleClockworkExperienceCore(catalog: catalog, levelID: save.level, play: play, aided: save.aided,
-                                             progress: save.progress, kept: save.kept, settings: save.settings,
-                                             dropped: decoded.dropped)
+        try RippleClockworkExperienceCore(session: PuzzleSession<ClockGame>.restore(payload: payload))
     }
 
     // MARK: Actions
@@ -352,74 +292,6 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         case "play.restart": .restart(tick: tick)
         case "play.commit": .commit(tick: tick)
         default: nil
-        }
-    }
-
-    /// Applies a play action; an accepted action other than a commit resets the ladder's level, and a solving commit
-    /// records the solve and may keep its solution.
-    private mutating func applyPlay(_ move: RippleClockworkAction) -> ActionResult {
-        switch play.apply(move) {
-        case .failure(let rejected):
-            return PuzzleCoreParts.refuse(Rule.play(rejected.reason.rawValue))
-        case .success(let state):
-            trace.record(move)
-            if case .commit = move {
-                if state.status == .solved { recordSolve(state) }
-            } else {
-                ladder = ladder.reset()
-            }
-            return .accepted
-        }
-    }
-
-    /// Records the solve of the open level (unaided only when the play is not aided) and keeps the trace's solution
-    /// when it verifies and is better.
-    private mutating func recordSolve(_ state: RippleClockworkState) {
-        progress = progress.recordSolve(levelID, unaided: !aided)
-        guard let solution = trace.solution(level: levelID, movesSpent: state.movesSpent),
-              ClockSolutions.verifies(solution, level: play.level) else { return }
-        KeptSolutions.merge(solution, into: &kept)
-    }
-
-    /// Opens catalog level `number` with a fresh, unaided play (new trace and ladder) when the progress opens it.
-    private mutating func openLevel(number: Int) -> ActionResult {
-        let id: String = ClockCatalogCache.id(number: number)
-        guard let level = ClockCatalogCache.level(id, in: catalog),
-              case .success(let opened) = progress.open(id) else {
-            return PuzzleCoreParts.refuse(Rule.locked)
-        }
-        progress = opened
-        levelID = id
-        play = RippleClockworkPlay(level: level)
-        trace = ClockTrace()
-        ladder = HintLadder()
-        aided = false
-        return .accepted
-    }
-
-    /// Starts (or restarts) watching the kept solution of catalog level `number` on a fresh copy of the level.
-    private mutating func startWatching(number: Int) -> ActionResult {
-        let id: String = ClockCatalogCache.id(number: number)
-        guard let solution = keptSolution(level: id), let level = ClockCatalogCache.level(id, in: catalog) else {
-            return PuzzleCoreParts.refuse(Rule.noSolution)
-        }
-        watchState = ClockWatching(watch: SolutionWatch(solution: solution), play: RippleClockworkPlay(level: level))
-        return .accepted
-    }
-
-    /// Applies the next action of the watched solution to the copy.
-    private mutating func stepWatching() -> ActionResult {
-        guard var watching = watchState else { return PuzzleCoreParts.refuse(Rule.noSolution) }
-        guard let next = watching.watch.next, let advanced = watching.watch.advanced() else {
-            return PuzzleCoreParts.refuse(Rule.watchEnd)
-        }
-        switch watching.play.apply(next) {
-        case .failure(let rejected):
-            return PuzzleCoreParts.refuse(Rule.play(rejected.reason.rawValue))
-        case .success:
-            watching.watch = advanced
-            watchState = watching
-            return .accepted
         }
     }
 }

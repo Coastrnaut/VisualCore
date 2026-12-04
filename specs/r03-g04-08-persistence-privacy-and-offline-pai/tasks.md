@@ -214,18 +214,18 @@ never against a copy.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0408-030 Lift the save flow Prism Symphony and Harmonic Archipelago share (encoded, decode,
+- [X] T-R03G0408-030 Lift the save flow Prism Symphony and Harmonic Archipelago share (encoded, decode,
   decodeReconciling, parse with strict and reconciling screening, migrateOneToTwo, the catalog cache) into a generic
   `PuzzleSave` in `Packages/VisualCore/Sources/VisualCoreExperience/` over a game protocol that supplies the play
   object's keys, writer and reader, the level lookup and the opening play; `PrismSymphonySave` and
   `HarmonicArchipelagoSave` become thin conformances with every save byte, digest and refusal code unchanged
-  (`adopt-host`, Archipelago pins); tests, `///` docs and API baseline per FR-R03G0408-012 (partial)
-- [ ] T-R03G0408-031 Lift the experience-core session Prism Symphony and Harmonic Archipelago share (action dispatch
+  (`adopt-host`, Archipelago pins); tests, `///` docs and API baseline per FR-R03G0408-012 (partial) — Verified 2026-12-04: PuzzleSave lifted; shared-session exit 0 (43 tests); session-prism, session-ripple, session-archipelago exit 0 with all pinned save digests unchanged; api-baseline-2, api-documented-3 exit 0
+- [X] T-R03G0408-031 Lift the experience-core session Prism Symphony and Harmonic Archipelago share (action dispatch
   of the tail controls, watching start/step/stop, recordSolve with the kept merge, openLevel, snapshot and restore,
   reset, outcome, digest tail) into a generic `PuzzleSession` in `VisualCoreExperience`; Prism's and Archipelago's
   cores keep only their island or prism controls and play actions; Ripple Clockwork and Harmonic Helix adopt the
   pieces that match their shape with pins unchanged, the rest recorded in plan §Implement amendments per
-  FR-R03G0408-012 (partial)
+  FR-R03G0408-012 (partial) — Verified 2026-12-04: PuzzleSession lifted; Prism, Ripple and Archipelago adopt (session-* exit 0, 825 tests); Helix does not fit (no aided flag), recorded as plan I3; manifests refreshed, manifest-prism-2 and manifest-ripple-2 exit 0
 - [X] T-R03G0408-032 Measure save plus restore of the full-budget save in a release build (`swift test -c release
   -Xswiftc -enable-testing`, scratch build path outside the session folder, `--name worst-case-release`) and record
   the value; under 1 s per SC-R03G0408-006 (partial) — Verified 2026-12-04: worst-case-release exit 0: save plus restore of the 41,748-byte full-budget save 23.9 ms in release (debug 3,462 ms); 100-level save 23.2 ms

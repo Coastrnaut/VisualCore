@@ -9,6 +9,9 @@
 // Adoption — feature R03-G04-08 T-R03G0408-006 (agent C): the whole-number check, the rule refusal, the outcome codes,
 // the controls after the two prism controls and the two guide settings are the shared `PuzzleCoreParts`, with the
 // same codes, control list and order, and the same settings.
+// Adoption — feature R03-G04-08 T-R03G0408-031 (agent J): the state and the rules after the whole-number check are
+// VisualCore's `PuzzleSession` over `PrismSymphonyGame` (lifted from this core), with the same refusal order, codes,
+// digest fields and save bytes; this core keeps the controls, the input checks, the quality tier and the forwarding.
 //
 // Preparation: the bundled catalog (once per process, `PrismCatalogCache`), level ps-001 fresh, `PrismProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -60,8 +63,8 @@ import VisualCorePersistence
 import VisualCoreSimulation
 
 /// The watching mode of Prism Symphony: a kept solution played action by action on a fresh copy of its level (the
-/// shared `PuzzleWatching`).
-public typealias PrismWatching = PuzzleWatching<PrismSymphonyAction, PrismSymphonyPlay>
+/// shared `PuzzleWatching`, as `PuzzleSession` holds it).
+public typealias PrismWatching = PuzzleSession<PrismSymphonyGame>.Watching
 
 /// Prism Symphony's experience core: play, hints, progress, kept solutions, watching and settings over the bundled
 /// catalog (see the file header for the actions, the digest and the snapshot).
@@ -99,88 +102,73 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     /// The rule refusal codes of the game (`r03-g03.<code>`).
     typealias Rule = PuzzleRuleCode<PrismCodes>
 
-    /// The bundled catalog (shared per process).
-    let catalog: PrismCurriculum
-    /// The open level id.
-    public private(set) var levelID: String
-    /// The play of the open level.
-    public private(set) var play: PrismSymphonyPlay
-    /// The progress (R03-G03-07).
-    public private(set) var progress: PrismProgress
-    /// The kept solutions, sorted by level id.
-    public private(set) var kept: [PrismKeptSolution]
-    /// The tutorial and clue settings.
-    public private(set) var settings: GuideSettings
-    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
-    /// only by `level.open` (clarification 5). Saved as `play.aided` and digested.
-    public private(set) var aided: Bool
-    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
-    public private(set) var ladder: HintLadder
-    /// The watching mode, or nil in play mode.
-    public private(set) var watchState: PrismWatching?
-    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
-    public private(set) var dropped: Int
-    /// The effective actions of the current play since its opening or restore (not saved).
-    var trace: PrismTrace
+    /// The shared session: level, play, progress, kept solutions, settings, aided flag, hint ladder, watching state,
+    /// dropped count and trace.
+    var session: PuzzleSession<PrismSymphonyGame>
     /// The quality tier, 0 … 3 (0 is the richest look); set by the shell through `setQualityTier(_:)`. Presentation
     /// only: not digested, not saved, kept by `reset()`.
     public private(set) var qualityTier: Int = 0
 
-    init(catalog: PrismCurriculum, levelID: String, play: PrismSymphonyPlay, aided: Bool, progress: PrismProgress,
-         kept: [PrismKeptSolution], settings: GuideSettings, dropped: Int) {
-        self.catalog = catalog
-        self.levelID = levelID
-        self.play = play
-        self.progress = progress
-        self.kept = kept
-        self.settings = settings
-        self.aided = aided
-        self.ladder = HintLadder()
-        self.watchState = nil
-        self.dropped = dropped
-        self.trace = PrismTrace()
+    /// A core over `session` at quality tier 0. Cost: O(1).
+    init(session: PuzzleSession<PrismSymphonyGame>) {
+        self.session = session
     }
 
     /// The opening of every preparation and reset: ps-001 fresh, fresh progress, standard settings, not aided; nil
     /// only when the catalog has no ps-001 (a damaged catalog, refused by its own decode first).
     static func opening(catalog: PrismCurriculum) -> PrismSymphonyExperienceCore? {
-        let id: String = PrismCatalogCache.id(number: 1)
-        guard let level = PrismCatalogCache.level(id, in: catalog) else { return nil }
-        return PrismSymphonyExperienceCore(catalog: catalog, levelID: id, play: PrismSymphonyPlay(level: level),
-                                           aided: false, progress: PrismProgress.fresh, kept: [],
-                                           settings: GuideSettings.standard, dropped: 0)
+        PuzzleSession<PrismSymphonyGame>.opening(catalog: catalog).map {
+            (session: PuzzleSession<PrismSymphonyGame>) -> PrismSymphonyExperienceCore in
+            PrismSymphonyExperienceCore(session: session)
+        }
     }
 
     // MARK: Read-only views
 
+    /// The bundled catalog (shared per process).
+    var catalog: PrismCurriculum { session.catalog }
+    /// The open level id.
+    public var levelID: String { session.levelID }
+    /// The play of the open level.
+    public var play: PrismSymphonyPlay { session.play }
+    /// The progress (R03-G03-07).
+    public var progress: PrismProgress { session.progress }
+    /// The kept solutions, sorted by level id.
+    public var kept: [PrismKeptSolution] { session.kept }
+    /// The tutorial and clue settings.
+    public var settings: GuideSettings { session.settings }
+    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
+    /// only by `level.open` (clarification 5). Saved as `play.aided` and digested.
+    public var aided: Bool { session.aided }
+    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
+    public var ladder: HintLadder { session.ladder }
+    /// The watching mode, or nil in play mode.
+    public var watchState: PrismWatching? { session.watchState }
+    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
+    public var dropped: Int { session.dropped }
+    /// The effective actions of the current play since its opening or restore (not saved).
+    var trace: PrismTrace { session.trace }
+
     /// The saved state of this core: the play left when watching, never the watching position or the ladder level.
-    public var save: PrismSymphonySave {
-        PrismSymphonySave(level: levelID, play: play.state, aided: aided, progress: progress, kept: kept,
-                          settings: settings)
-    }
+    public var save: PrismSymphonySave { session.save }
 
     /// The current play state.
-    public var playState: PrismSymphonyState { play.state }
+    public var playState: PrismSymphonyState { session.playState }
 
     /// The hint ladder's level, 0 … 3 (0 after an opening, a restore and every accepted turn, set, undo, redo or
     /// restart).
-    public var hintLevel: Int { ladder.level }
+    public var hintLevel: Int { session.hintLevel }
 
     /// The watching position: actions applied and the solution's action count ("Step p of n"), or nil.
-    public var watchPosition: (step: Int, count: Int)? {
-        guard let watching = watchState else { return nil }
-        return (step: watching.index, count: watching.count)
-    }
+    public var watchPosition: (step: Int, count: Int)? { session.watchPosition }
 
     /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
     /// nil when not watching.
-    public var watchText: String? {
-        watchState?.text
-    }
+    public var watchText: String? { session.watchText }
 
     /// The kept solution of level `id`, or nil. Cost: O(kept).
     public func keptSolution(level id: String) -> PrismKeptSolution? {
-        kept.first { (solution: PrismKeptSolution) -> Bool in solution.level == id }
+        session.keptSolution(level: id)
     }
 
     // MARK: Contract
@@ -234,7 +222,8 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Applies one action (see the file header). Cost: O(prisms) except a solving commit and a level lookup.
+    /// Applies one action (see the file header): the declared-control check, the whole-number check, then the shared
+    /// session (`PuzzleSession.apply`). Cost: O(prisms) except a solving commit and a level lookup.
     public mutating func apply(_ action: ExperienceAction) -> ActionResult {
         if let refusal = ExperienceInput.validate(control: action.control, values: action.values,
                                                   controls: Self.declaredControls) {
@@ -245,33 +234,9 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
             guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
             values.append(whole)
         }
-        if let move = Self.playAction(action.control, values, tick: action.step) {
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            return applyPlay(move)
-        }
-        switch action.control {
-        case "level.open":
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            return openLevel(number: values[0])
-        case "hint.next":
-            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
-            ladder = ladder.advanced()
-            aided = aided || ladder.aided
-            return .accepted
-        case "watch.start":
-            return startWatching(number: values[0])
-        case "watch.step":
-            return stepWatching()
-        case "watch.stop":
-            guard watchState != nil else { return PuzzleCoreParts.refuse(Rule.noSolution) }
-            watchState = nil
-            return .accepted
-        case "settings.tutorial", "settings.clues":
-            PuzzleCoreParts.applyGuideSetting(control: action.control, value: values[0], to: &settings)
-            return .accepted
-        default:
-            return .rejected(.unknownControl(action.control))
-        }
+        let move: PrismSymphonyAction? = Self.playAction(action.control, values, tick: action.step)
+        return session.apply(control: action.control, values: values, move: move)
+            ?? .rejected(.unknownControl(action.control))
     }
 
     /// Returns to the preparation: ps-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,
@@ -283,24 +248,13 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     }
 
     /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil.
-    public var outcome: ExperienceOutcome? {
-        switch play.state.status {
-        case .solved: ExperienceOutcome(code: Self.solvedCode)
-        case .failed: ExperienceOutcome(code: Self.failedCode)
-        case .playing, .blocked: nil
-        }
-    }
+    public var outcome: ExperienceOutcome? { session.outcome }
 
     /// Writes the digest fields (research D7): the domain, the level id, the play fingerprint, the aided flag, the
     /// progress digest and the kept solutions (`addKept`: count, then per solution its level, moves, action count and
     /// each action's JSON).
     public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
-        builder.add(Self.digestDomain)
-        builder.add(levelID)
-        builder.add(play.state.fingerprint)
-        builder.add(aided)
-        builder.add(progress.digest)
-        builder.addKept(kept)
+        session.writeDigest(domain: Self.digestDomain, into: &builder)
     }
 
     /// The canonical save bytes, ``PrismSymphonySave/encoded()`` (the play left when watching).
@@ -314,19 +268,8 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     ///
     /// - Throws: `PrismSaveRefusal` for a refused save, or the catalog's `PrismCurriculumError`.
     public static func restore(payload: Data, seed: UInt64) throws -> PrismSymphonyExperienceCore {
-        let catalog: PrismCurriculum = try PrismCatalogCache.catalog()
-        let decoded: (save: PrismSymphonySave, dropped: Int) =
-            try PrismSymphonySave.decodeReconciling(payload, catalog: catalog)
-        let save: PrismSymphonySave = decoded.save
-        guard let level = PrismCatalogCache.level(save.level, in: catalog) else {
-            throw PrismSaveRefusal.unknownLevel(save.level)
-        }
-        guard let play = PrismSymphonyPlay(level: level, restoring: save.play) else {
-            throw PrismSaveRefusal.invalidPlay
-        }
-        return PrismSymphonyExperienceCore(catalog: catalog, levelID: save.level, play: play, aided: save.aided,
-                                           progress: save.progress, kept: save.kept, settings: save.settings,
-                                           dropped: decoded.dropped)
+        let session: PuzzleSession<PrismSymphonyGame> = try PuzzleSession<PrismSymphonyGame>.restore(payload: payload)
+        return PrismSymphonyExperienceCore(session: session)
     }
 
     // MARK: Actions
@@ -341,74 +284,6 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
         case "play.restart": .restart(tick: tick)
         case "play.commit": .commit(tick: tick)
         default: nil
-        }
-    }
-
-    /// Applies a play action; an accepted action other than a commit resets the ladder's level, and a solving commit
-    /// records the solve and may keep its solution.
-    private mutating func applyPlay(_ move: PrismSymphonyAction) -> ActionResult {
-        switch play.apply(move) {
-        case .failure(let rejected):
-            return PuzzleCoreParts.refuse(Rule.play(rejected.reason.rawValue))
-        case .success(let state):
-            trace.record(move)
-            if case .commit = move {
-                if state.status == .solved { recordSolve(state) }
-            } else {
-                ladder = ladder.reset()
-            }
-            return .accepted
-        }
-    }
-
-    /// Records the solve of the open level (unaided only when the play is not aided) and keeps the trace's solution
-    /// when it verifies and is better.
-    private mutating func recordSolve(_ state: PrismSymphonyState) {
-        progress = progress.recordSolve(levelID, unaided: !aided)
-        guard let solution = trace.solution(level: levelID, movesSpent: state.movesSpent),
-              PrismSolutions.verifies(solution, level: play.level) else { return }
-        KeptSolutions.merge(solution, into: &kept)
-    }
-
-    /// Opens catalog level `number` with a fresh, unaided play (new trace and ladder) when the progress opens it.
-    private mutating func openLevel(number: Int) -> ActionResult {
-        let id: String = PrismCatalogCache.id(number: number)
-        guard let level = PrismCatalogCache.level(id, in: catalog),
-              case .success(let opened) = progress.open(id) else {
-            return PuzzleCoreParts.refuse(Rule.locked)
-        }
-        progress = opened
-        levelID = id
-        play = PrismSymphonyPlay(level: level)
-        trace = PrismTrace()
-        ladder = HintLadder()
-        aided = false
-        return .accepted
-    }
-
-    /// Starts (or restarts) watching the kept solution of catalog level `number` on a fresh copy of the level.
-    private mutating func startWatching(number: Int) -> ActionResult {
-        let id: String = PrismCatalogCache.id(number: number)
-        guard let solution = keptSolution(level: id), let level = PrismCatalogCache.level(id, in: catalog) else {
-            return PuzzleCoreParts.refuse(Rule.noSolution)
-        }
-        watchState = PrismWatching(watch: SolutionWatch(solution: solution), play: PrismSymphonyPlay(level: level))
-        return .accepted
-    }
-
-    /// Applies the next action of the watched solution to the copy (`PuzzleWatching.stepped`).
-    private mutating func stepWatching() -> ActionResult {
-        guard let watching = watchState else { return PuzzleCoreParts.refuse(Rule.noSolution) }
-        do throws(ActionRejected) {
-            let stepped: PrismWatching? = try watching.stepped {
-                (copy: inout PrismSymphonyPlay, next: PrismSymphonyAction) throws(ActionRejected) -> Void in
-                if case .failure(let rejected) = copy.apply(next) { throw rejected }
-            }
-            guard let stepped else { return PuzzleCoreParts.refuse(Rule.watchEnd) }
-            watchState = stepped
-            return .accepted
-        } catch {
-            return PuzzleCoreParts.refuse(Rule.play(error.reason.rawValue))
         }
     }
 }

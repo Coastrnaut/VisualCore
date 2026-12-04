@@ -7,6 +7,10 @@
 // Adoption — feature R03-G04-08 T-R03G0408-006 (agent C): the progress object, the progress value and the kept
 // solutions' structural check are the shared `PuzzleSaveParts.progressObject`, `progressValue(_:codes:)` and
 // `keptIsValid(_:progress:known:)`, with the same bytes and refusals.
+// Adoption — feature R03-G04-08 T-R03G0408-030 (agent J): the generic save (encoding, both decodes, the migration)
+// was lifted into VisualCore's `PuzzleSave`; `PrismSymphonySave` is now `PuzzleSave<PrismSymphonyGame>`, and
+// `PrismSymphonyGame` supplies the Prism parts (the play object, its reader, the catalog, the play and the kept
+// solutions' replay), with the same bytes, digests and refusals.
 //
 // Form (clarification 1): one JSON object, keys sorted, no whitespace, written by `StrictJSON.canonical` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"ps-…","moves":n},…],"level":"ps-…","play":{"aided":false,
@@ -18,7 +22,8 @@
 // embedded as the object parsed from its own canonical bytes. Neither the undo history, the trace, the hint ladder's
 // level nor the watching position is saved; no time, identifier or device field exists.
 //
-// Decode order (`decode(_:catalog:)`, strict): more than 65,536 raw bytes → `tooLarge` (before any parsing); not a
+// Decode order (`decode(_:catalog:)`, strict; the shared `PuzzleSave.parse` with the Prism reader
+// `PrismSymphonyGame.state(from:level:)`): more than 65,536 raw bytes → `tooLarge` (before any parsing); not a
 // JSON object, keys other than exactly the five → `damaged` (both through `PuzzleSaveParts.object`); `level` not a
 // string → `damaged`, not a catalog id → `unknownLevel(id)`; a progress that fails `PrismProgress.decode` → `damaged`;
 // a level the progress does not open → `lockedLevel(id)`; a play object whose keys are not exactly the five or whose
@@ -56,7 +61,7 @@ public enum PrismCodes: PuzzleCodePrefix {
 public typealias PrismSaveRefusal = PuzzleSaveRefusal<PrismCodes>
 
 /// The bundled 100-level catalog, loaded and checked once per process, and its id lookups. Internal to the scene
-/// target: only the save and the experience core use it.
+/// target: only the save, the experience core and the scenarios use it.
 ///
 /// Cost: the first call loads and checks the bundled resource; later calls are O(1). Thread-safe (a `static let`).
 enum PrismCatalogCache {
@@ -93,129 +98,57 @@ enum PrismCatalogCache {
     }
 }
 
-/// The saved state of Prism Symphony, payload schema 2 (clarification 1; see the file header for its exact form).
+/// Prism Symphony as a shared round-three level puzzle: the parts ``PrismSymphonySave`` (VisualCore's `PuzzleSave`)
+/// and the experience core's `PuzzleSession` need — the code prefix, the progress rules, the bundled catalog, the
+/// play object and its checked reader, the play, its actions and the kept solutions' replay.
 ///
-/// Cost: O(save size) to encode or decode. Deterministic.
-public struct PrismSymphonySave: Sendable, Equatable {
-    /// The payload schema: 2 (schema 1 is the R03-G03-07 progress value alone).
-    public static let schema: Int = 2
-    /// The largest accepted payload in bytes: 65,536, checked on the raw bytes before parsing.
-    public static let maxBytes: Int = 65_536
-    /// The keys of the save object, exactly.
-    public static let keys: Set<String> = ["kept", "level", "play", "progress", "settings"]
-    /// The keys of the play object, exactly.
-    static let playKeys: Set<String> = ["aided", "indices", "lastTick", "movesSpent", "status"]
+/// Every member is pure and deterministic. Caseless.
+public enum PrismSymphonyGame: PuzzleSessionGame {
+    /// The code prefix: ``PrismCodes`` ("r03-g03").
+    public typealias Codes = PrismCodes
+    /// The R03-G03-07 progression rules.
+    public typealias Rules = PrismLevelRules
+    /// One normalized play action.
+    public typealias Action = PrismSymphonyAction
+    /// One catalog level.
+    public typealias Level = PrismSymphonyLevel
+    /// The bundled 100-level catalog.
+    public typealias Catalog = PrismCurriculum
+    /// A play of one level.
+    public typealias Play = PrismSymphonyPlay
+    /// The saved part of a play: prism indices, moves spent, last tick, status and the level fingerprint.
+    public typealias State = PrismSymphonyState
 
-    /// The open level id ("ps-001" … "ps-100").
-    public let level: String
-    /// The current play of the open level (prism indices, moves spent, last tick, status).
-    public let play: PrismSymphonyState
-    /// Whether the current play is aided (hint level 3 was reached in it; clarification 5). Saved as `play.aided`.
-    public let aided: Bool
-    /// The R03-G03-07 progress value.
-    public let progress: PrismProgress
-    /// The kept solutions, sorted by level id.
-    public let kept: [PrismKeptSolution]
-    /// The tutorial and clue settings.
-    public let settings: GuideSettings
+    /// The keys of the play object, exactly: "aided", "indices", "lastTick", "movesSpent", "status".
+    public static var playKeys: Set<String> { ["aided", "indices", "lastTick", "movesSpent", "status"] }
 
-    /// A save of the given values; `kept` is sorted by level id. Values are not checked here (``decode(_:catalog:)``
-    /// checks a stored form). Cost: O(k log k) for k kept solutions.
-    public init(level: String, play: PrismSymphonyState, aided: Bool, progress: PrismProgress,
-                kept: [PrismKeptSolution], settings: GuideSettings) {
-        self.level = level
-        self.play = play
-        self.aided = aided
-        self.progress = progress
-        self.kept = kept.sorted { (lhs: PrismKeptSolution, rhs: PrismKeptSolution) -> Bool in lhs.level < rhs.level }
-        self.settings = settings
+    /// The bundled catalog, loaded and checked once per process (`PrismCatalogCache`).
+    /// - Throws: the load's `PrismCurriculumError` (a damaged bundle).
+    public static func loadCatalog() throws -> PrismCurriculum {
+        try PrismCatalogCache.catalog()
     }
 
-    // MARK: Encoding
-
-    /// The canonical bytes: the save object serialised with sorted keys and no whitespace (clarification 1).
-    ///
-    /// Deterministic and identical on every platform. Cost: O(save size).
-    public func encoded() -> Data {
-        StrictJSON.canonical(jsonObject())
-    }
-
-    /// The save as a JSON object of plain values (the shape `encoded()` serialises and a migration step returns).
-    func jsonObject() -> [String: Any] {
-        ["kept": PuzzleSaveParts.keptList(kept), "level": level, "play": Self.playObject(play, aided: aided),
-         "progress": PuzzleSaveParts.progressObject(progress), "settings": settings.jsonObject]
+    /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
+    public static func level(_ id: String, in catalog: PrismCurriculum) -> PrismSymphonyLevel? {
+        PrismCatalogCache.level(id, in: catalog)
     }
 
     /// The play object: the aided flag, the prism indices, the last tick, the moves spent and the canonical status
-    /// text (the level fingerprint is not stored: the level id names it).
-    static func playObject(_ state: PrismSymphonyState, aided: Bool) -> [String: Any] {
+    /// text (the level fingerprint is not stored: the level id names it). Cost: O(prisms).
+    public static func playObject(_ state: PrismSymphonyState, aided: Bool) -> [String: Any] {
         ["aided": aided, "indices": state.settings.indices, "lastTick": state.lastTick,
          "movesSpent": state.movesSpent, "status": state.status.canonicalText]
     }
 
-    // MARK: Decoding
-
-    /// Decodes and checks a stored save strictly (see the file header for the order of the checks).
-    ///
-    /// Cost: O(save size) plus one catalog lookup per level id, one play check and one replay of at most 64 actions
-    /// per kept solution. Deterministic.
-    /// - Throws: `PrismSaveRefusal`; a kept solution that fails its checks refuses the whole save (`badSolution`).
-    public static func decode(_ data: Data, catalog: PrismCurriculum)
-        throws(PrismSaveRefusal) -> PrismSymphonySave {
-        try parse(data, catalog: catalog, strict: true).save
-    }
-
-    /// Decodes and checks a stored save like ``decode(_:catalog:)``, except that kept solutions failing their checks
-    /// are dropped and counted, and the survivors are replayed through `PrismSolutions.reconcile`. The experience
-    /// core's restore uses this decode.
-    ///
-    /// Cost: as ``decode(_:catalog:)``. Deterministic.
-    /// - Returns: the save and the number of kept solutions dropped.
-    /// - Throws: `PrismSaveRefusal` for every refusal but `badSolution`.
-    public static func decodeReconciling(_ data: Data, catalog: PrismCurriculum)
-        throws(PrismSaveRefusal) -> (save: PrismSymphonySave, dropped: Int) {
-        try parse(data, catalog: catalog, strict: false)
-    }
-
-    /// The shared decode of both modes.
-    static func parse(_ data: Data, catalog: PrismCurriculum, strict: Bool)
-        throws(PrismSaveRefusal) -> (save: PrismSymphonySave, dropped: Int) {
-        let object: [String: Any] = try PuzzleSaveParts.object(data, maxBytes: maxBytes, keys: keys,
-                                                               codes: PrismCodes.self)
-        guard let id = object["level"] as? String else { throw .damaged }
-        guard let level = PrismCatalogCache.level(id, in: catalog) else { throw .unknownLevel(id) }
-        let progress: PrismProgress = try PuzzleSaveParts.progressValue(object["progress"], codes: PrismCodes.self)
-        if case .failure = progress.open(id) { throw .lockedLevel(id) }
-        let played: (state: PrismSymphonyState, aided: Bool) = try playState(object["play"], level: level)
-        let entries: [PrismKeptSolution] = try PuzzleSaveParts.keptEntries(object["kept"], codes: PrismCodes.self)
-        let settings: GuideSettings = try PuzzleSaveParts.settings(object["settings"], codes: PrismCodes.self)
-        let screened: (kept: [PrismKeptSolution], dropped: Int) = try PuzzleSaveParts.screenKept(
-            entries, strict: strict, codes: PrismCodes.self,
-            isValid: { (solution: PrismKeptSolution) -> Bool in
-                PuzzleSaveParts.keptIsValid(solution, progress: progress, known: { (level: String) -> Bool in
-                    PrismCatalogCache.level(level, in: catalog) != nil
-                })
-            },
-            verifies: { (solution: PrismKeptSolution) -> Bool in
-                PrismCatalogCache.level(solution.level, in: catalog).map { (level: PrismSymphonyLevel) -> Bool in
-                    PrismSolutions.verifies(solution, level: level)
-                } ?? false
-            },
-            reconcile: { (list: [PrismKeptSolution]) -> (kept: [PrismKeptSolution], dropped: Int) in
-                PrismSolutions.reconcile(list, catalog: catalog)
-            })
-        let save: PrismSymphonySave = PrismSymphonySave(level: id, play: played.state, aided: played.aided,
-                                                        progress: progress, kept: screened.kept, settings: settings)
-        return (save: save, dropped: screened.dropped)
-    }
-
-    /// The play object, rebuilt and checked through `PrismSymphonyPlay.restoreCheck` (research D3, D4). A status
-    /// string that is not a canonical status text is `invalidPlay` (data-model.md §Play status text).
-    static func playState(_ value: Any?, level: PrismSymphonyLevel)
-        throws(PrismSaveRefusal) -> (state: PrismSymphonyState, aided: Bool) {
-        guard let object = StrictJSON.object(value, keys: playKeys),
-              let aided = StrictJSON.boolean(object["aided"]),
-              let indices = PuzzleSaveParts.integers(object["indices"]),
+    /// The state stored in `object` (keys exactly ``playKeys``, a boolean "aided", both checked by the shared
+    /// parse), rebuilt and checked through `PrismSymphonyPlay.restoreCheck` (research D3, D4). Cost: O(prisms) plus
+    /// one judgement.
+    /// - Throws: `damaged` for mistyped indices, tick, moves or status; `invalidPlay` for a status string that is not a
+    ///   canonical status text (data-model.md §Play status text) or a play out of range; `statusMismatch` for a status
+    ///   a commit there does not give.
+    public static func state(from object: [String: Any], level: PrismSymphonyLevel)
+        throws(PrismSaveRefusal) -> PrismSymphonyState {
+        guard let indices = PuzzleSaveParts.integers(object["indices"]),
               let lastTick = StrictJSON.integer(object["lastTick"]),
               let movesSpent = StrictJSON.integer(object["movesSpent"]),
               let text = object["status"] as? String else {
@@ -226,31 +159,83 @@ public struct PrismSymphonySave: Sendable, Equatable {
             levelFingerprint: level.fingerprint, settings: PrismSettings(indices: indices),
             movesSpent: movesSpent, lastTick: lastTick, status: status)
         switch PrismSymphonyPlay.restoreCheck(level: level, state: state) {
-        case .valid: return (state: state, aided: aided)
+        case .valid: return state
         case .invalidPlay: throw .invalidPlay
         case .statusMismatch: throw .statusMismatch
         }
     }
 
-    // MARK: Migration
+    /// A fresh play of `level` at its start settings (0 moves, tick 0, `playing`). Cost: O(prisms).
+    public static func freshPlay(_ level: PrismSymphonyLevel) -> PrismSymphonyPlay {
+        PrismSymphonyPlay(level: level)
+    }
 
-    /// Migration step 1 → 2 (research D5, clarification 3): the R03-G03-07 progress object becomes a schema 2 save
-    /// with that progress unchanged, the level `last` (or "ps-001") at its start (start settings, 0 moves, tick 0,
-    /// `playing`), not aided, the standard settings (clues system, tutorial on) and no kept solutions.
-    ///
-    /// Cost: one progress decode and one catalog lookup (the per-process cache). Deterministic.
-    /// - Throws: `PrismSaveRefusal.damaged` for an object that is not JSON, the progress's own `LevelProgressError`
-    ///   when it fails `PrismProgress.decode`, the catalog's `PrismCurriculumError`, or
-    ///   `PrismSaveRefusal.unknownLevel` when the level is not in the catalog.
-    public static func migrateOneToTwo(_ object: [String: Any]) throws -> [String: Any] {
-        guard JSONSerialization.isValidJSONObject(object) else { throw PrismSaveRefusal.damaged }
-        let progress: PrismProgress = try PrismProgress.decode(StrictJSON.canonical(object))
-        let catalog: PrismCurriculum = try PrismCatalogCache.catalog()
-        let id: String = progress.last ?? PrismCatalogCache.id(number: 1)
-        guard let level = PrismCatalogCache.level(id, in: catalog) else { throw PrismSaveRefusal.unknownLevel(id) }
-        let save: PrismSymphonySave = PrismSymphonySave(level: id, play: PrismSymphonyPlay(level: level).state,
-                                                        aided: false, progress: progress, kept: [],
-                                                        settings: GuideSettings.standard)
-        return save.jsonObject()
+    /// A play of `level` continuing at `state` with empty undo and redo, or nil when
+    /// `PrismSymphonyPlay.restoreCheck` refuses `state`. Cost: O(prisms) plus one judgement.
+    public static func restoredPlay(_ level: PrismSymphonyLevel, _ state: PrismSymphonyState) -> PrismSymphonyPlay? {
+        PrismSymphonyPlay(level: level, restoring: state)
+    }
+
+    /// The current state of `play`. Cost: O(1).
+    public static func state(of play: PrismSymphonyPlay) -> PrismSymphonyState {
+        play.state
+    }
+
+    /// The level `play` plays. Cost: O(1).
+    public static func level(of play: PrismSymphonyPlay) -> PrismSymphonyLevel {
+        play.level
+    }
+
+    /// Whether `solution` replays on a fresh play of `level` to a solve with its stated moves
+    /// (`PrismSolutions.verifies`). Cost: O(actions × prisms) plus the commits' judgements.
+    public static func verifies(_ solution: PrismKeptSolution, level: PrismSymphonyLevel) -> Bool {
+        PrismSolutions.verifies(solution, level: level)
+    }
+
+    /// `kept` with every solution that does not verify against `catalog` removed, and the count removed
+    /// (`PrismSolutions.reconcile`). Cost: O(catalog entries + Σ verification + k log k).
+    public static func reconcile(_ kept: [PrismKeptSolution], catalog: PrismCurriculum)
+        -> (kept: [PrismKeptSolution], dropped: Int) {
+        PrismSolutions.reconcile(kept, catalog: catalog)
+    }
+
+    /// Carries out `action` on `play`: the play's refusal as its `RejectReason` raw value (nothing changed), an
+    /// accepted commit as `committed` (solved when the new status is `solved`), any other accepted action as `moved`.
+    /// Cost: O(prisms), plus one judgement for a commit.
+    public static func perform(_ action: PrismSymphonyAction, on play: inout PrismSymphonyPlay) -> PuzzleMoveResult {
+        switch play.apply(action) {
+        case .failure(let rejected):
+            return .rejected(rejected.reason.rawValue)
+        case .success(let state):
+            if case .commit = action { return .committed(solved: state.status == .solved) }
+            return .moved
+        }
+    }
+
+    /// `solved` for a solved status, `failed` for a failed one, nil while playing or blocked. Cost: O(1).
+    public static func end(of state: PrismSymphonyState) -> PuzzleEnd? {
+        switch state.status {
+        case .solved: .solved
+        case .failed: .failed
+        case .playing, .blocked: nil
+        }
+    }
+
+    /// The moves `state` has spent. Cost: O(1).
+    public static func movesSpent(_ state: PrismSymphonyState) -> Int {
+        state.movesSpent
+    }
+
+    /// The play fingerprint of `state` (not the last tick, not the undo history). Cost: O(prisms).
+    public static func fingerprint(_ state: PrismSymphonyState) -> String {
+        state.fingerprint
     }
 }
+
+/// The saved state of Prism Symphony, payload schema 2 (clarification 1; see the file header for its exact form):
+/// the shared `PuzzleSave` over ``PrismSymphonyGame`` (schema 2, at most 65,536 bytes, the five keys, the memberwise
+/// `init(level:play:aided:progress:kept:settings:)`, `encoded()`, `jsonObject()`, `decode(_:catalog:)`,
+/// `decodeReconciling(_:catalog:)` and `migrateOneToTwo(_:)`).
+///
+/// Cost: O(save size) to encode or decode. Deterministic.
+public typealias PrismSymphonySave = PuzzleSave<PrismSymphonyGame>

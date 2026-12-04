@@ -250,6 +250,12 @@ The equal-fingerprint check catches this before the pixels are compared.
   forwards to it (owner reuse rule of 2026-12-03; Prism's tests unchanged, adopt-host exit 0).
 - I2: the scene save tests' setting search names its helper `ArchipelagoSearchControl`; `ArchipelagoControl` is
   already the scene's public picking type.
+- I3 (convergence round 1): the save flow and the experience-core session are lifted as `PuzzleSave<Game>` and
+  `PuzzleSession<Game>` (VisualCoreExperience, over `PuzzleGame` and `PuzzleSessionGame`); Prism Symphony, Ripple
+  Clockwork and Harmonic Archipelago become thin conformances with every save byte, digest and refusal code
+  unchanged. Harmonic Helix keeps its own: its play object and digest have no aided flag and its progress is
+  re-serialised with sorted keys only, so adoption would change its bytes and digests. Each game keeps its small
+  catalog cache, because a generic type cannot hold a per-game stored static.
 
 ## Complexity tracking
 

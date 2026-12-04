@@ -10,6 +10,10 @@
 // solutions' structural check are the shared `PuzzleSaveParts.progressObject`, `progressValue(_:codes:)` and
 // `keptIsValid(_:progress:known:)`, with the same bytes and refusals.
 //
+// Adoption — feature R03-G04-08 T-R03G0408-030 (agent N): the save is the shared `PuzzleSave` over ``ClockGame``
+// (`RippleClockworkSave` is `PuzzleSave<ClockGame>`), which is also the game of the shared `PuzzleSession` that holds
+// the experience core's state; the same bytes, digests, refusals and refusal order.
+//
 // Form (clarification 2): one JSON object, keys sorted, no whitespace, written by `StrictJSON.canonical` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"rc-…","moves":n},…],"level":"rc-…","play":{"aided":false,
 // "lastTick":n,"movesSpent":n,"ratioIndices":[…],"status":"<canonical status text>","steps":[…]},"progress":
@@ -22,18 +26,18 @@
 // the hint ladder's level nor the watching position is saved (clarifications 1, 3 and 9); no time, identifier or
 // device field exists.
 //
-// Decode order (`decode(_:catalog:)`, strict): more than 65,536 raw bytes → `tooLarge` (before any parsing); not a
-// JSON object, keys other than exactly the five → `damaged`; `level` not a string → `damaged`, not a catalog id →
-// `unknownLevel(id)`; a progress that fails `ClockProgress.decode` → `damaged`; a level that the progress does not
-// open → `lockedLevel(id)`; a play object whose keys are not exactly the six or whose values are mistyped, or a status
-// text that is not canonical → `damaged`; a play that `RippleClockworkPlay.restoreCheck` refuses → `invalidPlay` for
-// a value out of range, `statusMismatch` for a status a commit there does not give (clarification 6); a kept list or
-// entry of the wrong shape (keys exactly `actions`, `level`, `moves`; actions decodable) → `damaged`; a kept entry out
-// of order or repeated, for a level not solved in the progress or outside the catalog, with 0 or more than 64
-// actions, negative moves or a replay that does not solve → `badSolution(id)`; settings not an object with exactly
-// `clues` and `tutorial` → `damaged`, a clue choice other than system, on or off or a tutorial value that is not a
-// JSON boolean → `badSettings`. A save of a newer schema never reaches this decode: the shared migration chain refuses
-// it.
+// Decode order (`PuzzleSave.decode(_:catalog:)`, strict): more than 65,536 raw bytes → `tooLarge` (before any parsing);
+// not a JSON object, keys other than exactly the five → `damaged`; `level` not a string → `damaged`, not a catalog id →
+// `unknownLevel(id)`; a progress that fails `ClockProgress.decode` → `damaged`; a level that the progress does not open
+// → `lockedLevel(id)`; a play object whose keys are not exactly the six or whose `aided` is not a boolean (the shared
+// check), or whose other values are mistyped or status text is not canonical (`ClockGame.state(from:level:)`) →
+// `damaged`; a play that `RippleClockworkPlay.restoreCheck` refuses → `invalidPlay` for a value out of range,
+// `statusMismatch` for a status a commit there does not give (clarification 6); a kept list or entry of the wrong shape
+// (keys exactly `actions`, `level`, `moves`; actions decodable) → `damaged`; a kept entry out of order or repeated, for
+// a level not solved in the progress or outside the catalog, with 0 or more than 64 actions, negative moves or a replay
+// that does not solve → `badSolution(id)`; settings not an object with exactly `clues` and `tutorial` → `damaged`, a
+// clue choice other than system, on or off or a tutorial value that is not a JSON boolean → `badSettings`. A save of a
+// newer schema never reaches this decode: the shared migration chain refuses it.
 //
 // Reconciling decode (`decodeReconciling(_:catalog:)`, used by the experience core's restore, FR-R03G0208-006): the
 // same checks, except that a well-formed kept entry that fails a `badSolution` check is dropped and counted instead of
@@ -98,57 +102,70 @@ enum ClockCatalogCache {
     }
 }
 
-/// The saved state of Ripple Clockwork, payload schema 2 (FR-R03G0208-001; see the file header for its exact form).
+/// Ripple Clockwork as a shared round-three level puzzle: its codes, progress rules, actions, levels, catalog and play,
+/// how its play object is written and read, and how a play action is carried out (``PuzzleSave`` and
+/// ``PuzzleSession`` are generic over it).
 ///
-/// Cost: O(save size) to encode or decode. Deterministic.
-public struct RippleClockworkSave: Sendable, Equatable {
-    /// The payload schema: 2 (schema 1 is the R03-G02-07 progress value alone).
-    public static let schema: Int = 2
-    /// The largest accepted payload in bytes: 65,536 (FR-R03G0208-011), checked on the raw bytes before parsing.
-    public static let maxBytes: Int = 65_536
-    /// The keys of the save object, exactly.
-    public static let keys: Set<String> = ["kept", "level", "play", "progress", "settings"]
+/// Every member is pure and deterministic. Cost: as each member states.
+public enum ClockGame: PuzzleSessionGame {
+    /// The code prefix, "r03-g02".
+    public typealias Codes = ClockCodes
+    /// The R03-G02-07 progress rules.
+    public typealias Rules = ClockLevelRules
+    /// A normalized play action.
+    public typealias Action = RippleClockworkAction
+    /// One catalog level.
+    public typealias Level = RippleClockworkLevel
+    /// The bundled 100-level catalog.
+    public typealias Catalog = ClockCurriculum
+    /// A play of one level.
+    public typealias Play = RippleClockworkPlay
+    /// The saved part of a play.
+    public typealias State = RippleClockworkState
+
     /// The keys of the play object, exactly.
-    static let playKeys: Set<String> = ["aided", "lastTick", "movesSpent", "ratioIndices", "status", "steps"]
+    public static var playKeys: Set<String> { ["aided", "lastTick", "movesSpent", "ratioIndices", "status", "steps"] }
 
-    /// The open level id ("rc-001" … "rc-100").
-    public let level: String
-    /// The current play of the open level (dial steps, ratio indices, moves spent, last tick, status).
-    public let play: RippleClockworkState
-    /// Whether the current play is aided (hint level 3 was reached in it; clarification 9). Saved as `play.aided`.
-    public let aided: Bool
-    /// The R03-G02-07 progress value.
-    public let progress: ClockProgress
-    /// The kept solutions, sorted by level id.
-    public let kept: [ClockKeptSolution]
-    /// The tutorial and clue settings.
-    public let settings: GuideSettings
-
-    /// A save of the given values; `kept` is sorted by level id. Values are not checked here (``decode(_:catalog:)``
-    /// checks a stored form). Cost: O(k log k) for k kept solutions.
-    public init(level: String, play: RippleClockworkState, aided: Bool, progress: ClockProgress,
-                kept: [ClockKeptSolution], settings: GuideSettings) {
-        self.level = level
-        self.play = play
-        self.aided = aided
-        self.progress = progress
-        self.kept = kept.sorted { (lhs: ClockKeptSolution, rhs: ClockKeptSolution) -> Bool in lhs.level < rhs.level }
-        self.settings = settings
+    /// The bundled catalog of this process (``ClockCatalogCache``).
+    /// - Throws: the load's `ClockCurriculumError`, the same error on every call.
+    public static func loadCatalog() throws -> ClockCurriculum {
+        try ClockCatalogCache.catalog()
     }
 
-    // MARK: Encoding
-
-    /// The canonical bytes: the save object serialised with sorted keys and no whitespace (clarification 2).
-    ///
-    /// Deterministic and identical on every platform. Cost: O(save size).
-    public func encoded() -> Data {
-        StrictJSON.canonical(jsonObject())
+    /// The level of `catalog` whose id is `id`, or nil. Cost: O(levels).
+    public static func level(_ id: String, in catalog: ClockCurriculum) -> RippleClockworkLevel? {
+        ClockCatalogCache.level(id, in: catalog)
     }
 
-    /// The save as a JSON object of plain values (the shape `encoded()` serialises and a migration step returns).
-    func jsonObject() -> [String: Any] {
-        ["kept": PuzzleSaveParts.keptList(kept), "level": level, "play": Self.playObject(play, aided: aided),
-         "progress": PuzzleSaveParts.progressObject(progress), "settings": settings.jsonObject]
+    /// The play object: the dial steps, the ratio indices, the moves spent, the last tick, the canonical status text
+    /// and the aided flag (the level fingerprint is not stored: the level id names it). Cost: O(controls).
+    public static func playObject(_ state: RippleClockworkState, aided: Bool) -> [String: Any] {
+        ["aided": aided, "lastTick": state.lastTick, "movesSpent": state.movesSpent,
+         "ratioIndices": state.settings.ratioIndices, "status": statusText(state.status),
+         "steps": state.settings.dialSteps]
+    }
+
+    /// The play stored in `object` (keys exactly ``playKeys``, `aided` a boolean: the shared checks), rebuilt and
+    /// checked through `RippleClockworkPlay.restoreCheck` (research D4). Cost: O(controls).
+    /// - Throws: `damaged` for a mistyped value or a status text that is not canonical, `invalidPlay` for a value out
+    ///   of range, `statusMismatch` for a status a commit there does not give.
+    public static func state(from object: [String: Any], level: RippleClockworkLevel)
+        throws(ClockSaveRefusal) -> RippleClockworkState {
+        guard let lastTick = StrictJSON.integer(object["lastTick"]),
+              let movesSpent = StrictJSON.integer(object["movesSpent"]),
+              let ratioIndices = PuzzleSaveParts.integers(object["ratioIndices"]),
+              let steps = PuzzleSaveParts.integers(object["steps"]),
+              let text = object["status"] as? String, let status = parsedStatus(text) else {
+            throw .damaged
+        }
+        let state: RippleClockworkState = RippleClockworkState(
+            levelFingerprint: level.fingerprint, settings: ClockSettings(dialSteps: steps, ratioIndices: ratioIndices),
+            movesSpent: movesSpent, lastTick: lastTick, status: status)
+        switch RippleClockworkPlay.restoreCheck(level: level, state: state) {
+        case .valid: return state
+        case .invalidPlay: throw .invalidPlay
+        case .statusMismatch: throw .statusMismatch
+        }
     }
 
     /// The encoder of the JSON forms of statuses: sorted keys, unescaped slashes (actions go through the shared
@@ -176,113 +193,70 @@ public struct RippleClockworkSave: Sendable, Equatable {
         return parsed
     }
 
-    /// The play object: the dial steps, the ratio indices, the moves spent, the last tick, the canonical status text
-    /// and the aided flag (the level fingerprint is not stored: the level id names it).
-    static func playObject(_ state: RippleClockworkState, aided: Bool) -> [String: Any] {
-        ["aided": aided, "lastTick": state.lastTick, "movesSpent": state.movesSpent,
-         "ratioIndices": state.settings.ratioIndices, "status": statusText(state.status),
-         "steps": state.settings.dialSteps]
+    /// A play of `level` at its start (start settings, 0 moves, tick 0, `playing`). Cost: O(controls).
+    public static func freshPlay(_ level: RippleClockworkLevel) -> RippleClockworkPlay {
+        RippleClockworkPlay(level: level)
     }
 
-    // MARK: Decoding
-
-    /// Decodes and checks a stored save strictly (see the file header for the order of the checks).
-    ///
-    /// Cost: O(save size) plus one catalog lookup per level id, one play check and one replay of at most 64 actions
-    /// per kept solution. Deterministic.
-    /// - Throws: `ClockSaveRefusal`; a kept solution that fails its checks refuses the whole save (`badSolution`).
-    public static func decode(_ data: Data, catalog: ClockCurriculum)
-        throws(ClockSaveRefusal) -> RippleClockworkSave {
-        try parse(data, catalog: catalog, strict: true).save
+    /// A play of `level` continuing at `state` with empty undo and redo, or nil when `state` is not a valid play of
+    /// it. Cost: O(controls).
+    public static func restoredPlay(_ level: RippleClockworkLevel, _ state: RippleClockworkState)
+        -> RippleClockworkPlay? {
+        RippleClockworkPlay(level: level, restoring: state)
     }
 
-    /// Decodes and checks a stored save like ``decode(_:catalog:)``, except that kept solutions failing their checks
-    /// are dropped and counted, and the survivors are replayed through `ClockSolutions.reconcile` (FR-R03G0208-006).
-    /// The experience core's restore uses this decode.
-    ///
-    /// Cost: as ``decode(_:catalog:)``. Deterministic.
-    /// - Returns: the save and the number of kept solutions dropped.
-    /// - Throws: `ClockSaveRefusal` for every refusal but `badSolution`.
-    public static func decodeReconciling(_ data: Data, catalog: ClockCurriculum)
-        throws(ClockSaveRefusal) -> (save: RippleClockworkSave, dropped: Int) {
-        try parse(data, catalog: catalog, strict: false)
+    /// The current state of `play`. Cost: O(1).
+    public static func state(of play: RippleClockworkPlay) -> RippleClockworkState { play.state }
+
+    /// The level `play` plays. Cost: O(1).
+    public static func level(of play: RippleClockworkPlay) -> RippleClockworkLevel { play.level }
+
+    /// Whether `solution` replays on a fresh play of `level` to a solve (``ClockSolutions/verifies(_:level:)``).
+    public static func verifies(_ solution: ClockKeptSolution, level: RippleClockworkLevel) -> Bool {
+        ClockSolutions.verifies(solution, level: level)
     }
 
-    /// The shared decode of both modes.
-    static func parse(_ data: Data, catalog: ClockCurriculum, strict: Bool)
-        throws(ClockSaveRefusal) -> (save: RippleClockworkSave, dropped: Int) {
-        let object: [String: Any] = try PuzzleSaveParts.object(data, maxBytes: maxBytes, keys: keys,
-                                                               codes: ClockCodes.self)
-        guard let id = object["level"] as? String else { throw .damaged }
-        guard let level = ClockCatalogCache.level(id, in: catalog) else { throw .unknownLevel(id) }
-        let progress: ClockProgress = try PuzzleSaveParts.progressValue(object["progress"], codes: ClockCodes.self)
-        if case .failure = progress.open(id) { throw .lockedLevel(id) }
-        let played: (state: RippleClockworkState, aided: Bool) = try playState(object["play"], level: level)
-        let entries: [ClockKeptSolution] = try PuzzleSaveParts.keptEntries(object["kept"], codes: ClockCodes.self)
-        let settings: GuideSettings = try PuzzleSaveParts.settings(object["settings"], codes: ClockCodes.self)
-        // Strict decode replays each kept solution too (data model: badSolution comes from strict decode).
-        let screened: (kept: [ClockKeptSolution], dropped: Int) = try PuzzleSaveParts.screenKept(
-            entries, strict: strict, codes: ClockCodes.self,
-            isValid: { (solution: ClockKeptSolution) -> Bool in
-                PuzzleSaveParts.keptIsValid(solution, progress: progress, known: { (level: String) -> Bool in
-                    ClockCatalogCache.level(level, in: catalog) != nil
-                })
-            },
-            verifies: { (solution: ClockKeptSolution) -> Bool in
-                ClockCatalogCache.level(solution.level, in: catalog).map { (kept: RippleClockworkLevel) -> Bool in
-                    ClockSolutions.verifies(solution, level: kept)
-                } ?? false
-            },
-            reconcile: { (accepted: [ClockKeptSolution]) -> (kept: [ClockKeptSolution], dropped: Int) in
-                ClockSolutions.reconcile(accepted, catalog: catalog)
-            })
-        let save: RippleClockworkSave = RippleClockworkSave(level: id, play: played.state, aided: played.aided,
-                                                            progress: progress, kept: screened.kept,
-                                                            settings: settings)
-        return (save: save, dropped: screened.dropped)
+    /// `kept` with every solution that does not verify against `catalog` removed, and the count removed
+    /// (``ClockSolutions/reconcile(_:catalog:)``).
+    public static func reconcile(_ kept: [ClockKeptSolution], catalog: ClockCurriculum)
+        -> (kept: [ClockKeptSolution], dropped: Int) {
+        ClockSolutions.reconcile(kept, catalog: catalog)
     }
 
-    /// The play object, rebuilt and checked through `RippleClockworkPlay.restoreCheck` (research D4).
-    static func playState(_ value: Any?, level: RippleClockworkLevel)
-        throws(ClockSaveRefusal) -> (state: RippleClockworkState, aided: Bool) {
-        guard let object = StrictJSON.object(value, keys: playKeys),
-              let aided = StrictJSON.boolean(object["aided"]),
-              let lastTick = StrictJSON.integer(object["lastTick"]),
-              let movesSpent = StrictJSON.integer(object["movesSpent"]),
-              let ratioIndices = PuzzleSaveParts.integers(object["ratioIndices"]),
-              let steps = PuzzleSaveParts.integers(object["steps"]),
-              let text = object["status"] as? String, let status = parsedStatus(text) else {
-            throw .damaged
-        }
-        let state: RippleClockworkState = RippleClockworkState(
-            levelFingerprint: level.fingerprint, settings: ClockSettings(dialSteps: steps, ratioIndices: ratioIndices),
-            movesSpent: movesSpent, lastTick: lastTick, status: status)
-        switch RippleClockworkPlay.restoreCheck(level: level, state: state) {
-        case .valid: return (state: state, aided: aided)
-        case .invalidPlay: throw .invalidPlay
-        case .statusMismatch: throw .statusMismatch
+    /// Applies `action` to `play`: the play's refusal as its `RejectReason` raw value (nothing changed), an accepted
+    /// commit as `committed` (solved when the play's status is `solved`), any other accepted action as `moved`.
+    /// Cost: O(controls), plus one judgement for a commit.
+    public static func perform(_ action: RippleClockworkAction, on play: inout RippleClockworkPlay)
+        -> PuzzleMoveResult {
+        switch play.apply(action) {
+        case .failure(let rejected):
+            return .rejected(rejected.reason.rawValue)
+        case .success(let state):
+            if case .commit = action { return .committed(solved: state.status == .solved) }
+            return .moved
         }
     }
 
-    // MARK: Migration
-
-    /// Migration step 1 → 2 (research D6): the R03-G02-07 progress object becomes a schema 2 save with that progress
-    /// unchanged, the level `last` (or "rc-001") at its start (start settings, 0 moves, tick 0, `playing`), not aided,
-    /// the standard settings and no kept solutions.
-    ///
-    /// Cost: one progress decode and one catalog lookup (the per-process cache). Deterministic.
-    /// - Throws: `ClockSaveRefusal.damaged` for an object that is not JSON, the progress's own `LevelProgressError`
-    ///   when it fails `ClockProgress.decode`, the catalog's `ClockCurriculumError`, or `ClockSaveRefusal.unknownLevel`
-    ///   when the level is not in the catalog.
-    public static func migrateOneToTwo(_ object: [String: Any]) throws -> [String: Any] {
-        guard JSONSerialization.isValidJSONObject(object) else { throw ClockSaveRefusal.damaged }
-        let progress: ClockProgress = try ClockProgress.decode(StrictJSON.canonical(object))
-        let catalog: ClockCurriculum = try ClockCatalogCache.catalog()
-        let id: String = progress.last ?? ClockCatalogCache.id(number: 1)
-        guard let level = ClockCatalogCache.level(id, in: catalog) else { throw ClockSaveRefusal.unknownLevel(id) }
-        let save: RippleClockworkSave = RippleClockworkSave(level: id, play: RippleClockworkPlay(level: level).state,
-                                                            aided: false, progress: progress, kept: [],
-                                                            settings: GuideSettings.standard)
-        return save.jsonObject()
+    /// `solved` for a solved play, `failed` for a failed one, nil while playing or blocked. Cost: O(1).
+    public static func end(of state: RippleClockworkState) -> PuzzleEnd? {
+        switch state.status {
+        case .solved: .solved
+        case .failed: .failed
+        case .playing, .blocked: nil
+        }
     }
+
+    /// The moves `state` has spent. Cost: O(1).
+    public static func movesSpent(_ state: RippleClockworkState) -> Int { state.movesSpent }
+
+    /// The play fingerprint (level, settings, moves and status; not the last tick). Cost: O(controls).
+    public static func fingerprint(_ state: RippleClockworkState) -> String { state.fingerprint }
 }
+
+/// The saved state of Ripple Clockwork, payload schema 2 (FR-R03G0208-001; see the file header for its exact form):
+/// the shared ``PuzzleSave`` over ``ClockGame``, with `schema` 2, `maxBytes` 65,536, `keys`, the values `level`,
+/// `play`, `aided`, `progress`, `kept` and `settings`, `encoded()`, `jsonObject()`, `decode(_:catalog:)`,
+/// `decodeReconciling(_:catalog:)` and `migrateOneToTwo(_:)` (research D6).
+///
+/// Cost: O(save size) to encode or decode. Deterministic.
+public typealias RippleClockworkSave = PuzzleSave<ClockGame>
