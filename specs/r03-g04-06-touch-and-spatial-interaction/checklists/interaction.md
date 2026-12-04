@@ -31,7 +31,7 @@ run-check record.
   - drag from an adjustable crown or rock, a fixed control, a membrane, a blocker and empty space;
   - pinch;
   - cancel.
-- [x] CHK002 Is the full keyboard map given, with keys and commands (17 kinds in 24 bindings)? [Spec §FR-007;
+- [x] CHK002 Is the full keyboard map given, with keys and commands (16 kinds in 23 bindings)? [Spec §FR-007;
   data-model.md §ArchipelagoKeyCommand]
 - [x] CHK003 Is every accessibility element specified with its label, value, adjust, activate and custom actions,
   for mode and phase controls, islands fixed in both and bridges? [Spec §FR-008; data-model.md §Accessibility

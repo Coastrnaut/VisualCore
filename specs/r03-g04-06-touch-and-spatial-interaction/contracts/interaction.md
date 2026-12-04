@@ -58,8 +58,10 @@ public enum HarmonicArchipelagoInputMap {
     public static func refusalText(_ reason: ArchipelagoRejection, island: Int?, level: HarmonicArchipelagoLevel,
                                    state: HarmonicArchipelagoState) -> String?
 }
-extension ArchipelagoLook { public static let selectionLuminanceCap: Double }   // 0.40
-extension ArchipelagoShading { /* linear(…, select: Double = 0) and color(…, select:) */ }
+extension ArchipelagoShading {
+    public static let selectionCap: Double                // 0.40
+    /* linear(…, select: Double = 0) and color(…, select:) */
+}
 ```
 
 `handle` asks the picker only at the first `began` of a touch (one pick per touch-down). Fail-closed: see plan.md.
@@ -78,7 +80,8 @@ extension HarmonicArchipelagoLitDrawing {
 ```
 
 GLSL: `uniform float u_select;` in the island, membrane and stone lit fragments (0 when nothing is selected); the
-shader pins are re-pinned, the look digest and R03-G04-05 golden frames are unchanged at select 0.
+look digest and the five R03-G04-05 lit stills are unchanged at select 0 (Harmonic Archipelago has no shader pins
+or golden frames before R03-G04-09).
 
 ## Prism Symphony
 

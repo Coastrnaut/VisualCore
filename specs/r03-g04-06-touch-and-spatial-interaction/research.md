@@ -60,7 +60,7 @@ these entries settle the remaining design choices.
   pending place; the caller hands it to the drawing's `update(settings:)` (membrane states recomputed at the pending
   setting; only changed parts rebuilt through the drawing's `ArchipelagoSceneCache`). The selection is a uniform
   `u_select` (0 or `highlightGain`) per part draw; `ArchipelagoShading.linear(…, select:)` adds select · role and
-  raises the island, ghost-membrane and stone caps to `ArchipelagoLook.selectionLuminanceCap` = 0.40; a held
+  raises the island, ghost-membrane and stone caps to `ArchipelagoShading.selectionCap` = 0.40; a held
   membrane adds select · role to its uncapped emission. Select 0 is bit-equal to today's output, so the R03-G04-05
   look digest and stills stay as pinned. The name `select` avoids the existing local `highlight` (the specular).
 - **Glow note:** the standard glow's soft start is 0.275 (threshold 0.55, knee 0.5), so a selected island at the
@@ -72,8 +72,8 @@ these entries settle the remaining design choices.
 
 - **Decision:** `ArchipelagoKeyCommand` through `SceneKeyBinding`: nextIsland/previousIsland (Tab/⇧Tab),
   nextBridge/previousBridge (B/⇧B), phaseUp/phaseDown (→/←), modeUp/modeDown (↑/↓), modePlace(d) (1 … 8), apply
-  (Return), clearPending (Escape), undo (⌘Z), redo (⇧⌘Z), restart (⌘R), check (Space), resetView (0): 17 kinds in
-  24 bindings. Accessibility controls through `ObjectControl`/`SceneControls` with `ControlKind.staticElement` for
+  (Return), clearPending (Escape), undo (⌘Z), redo (⇧⌘Z), restart (⌘R), check (Space), resetView (0): 16 kinds in
+  23 bindings. Accessibility controls through `ObjectControl`/`SceneControls` with `ControlKind.staticElement` for
   fixed islands and bridges; frames from the part bounds, grown to 44 points. Every path ends in the same commit of
   the flow or the same action builder.
 - **Alternatives:** separate per-input builders (rejected: FR-R03G0406-010 parity).

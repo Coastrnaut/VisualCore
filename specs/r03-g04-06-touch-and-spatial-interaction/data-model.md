@@ -52,7 +52,7 @@ ArchipelagoPendingStep?`, `cameraChanged: Bool`, `feedback: [ArchipelagoFeedback
 
 `.cue(ArchipelagoCue, island: Int?)`, `.announce(String)`.
 
-### ArchipelagoKeyCommand (17 kinds, 24 bindings)
+### ArchipelagoKeyCommand (16 kinds, 23 bindings)
 
 | Key | Command |
 |---|---|
@@ -82,7 +82,7 @@ Spoken island and bridge numbers are 1-based.
 
 ### Look additions
 
-`ArchipelagoLook.selectionLuminanceCap` = 0.40; `ArchipelagoShading.linear(…, select:)` (default 0, bit-equal
+`ArchipelagoShading.selectionCap` = 0.40 (the shading constants' one owner); `ArchipelagoShading.linear(…, select:)` (default 0, bit-equal
 output); GLSL `uniform float u_select` in the island, membrane and stone fragments;
 `HarmonicArchipelagoLitDrawing.setSelection(_ selection: ArchipelagoSelection?, gain: Double)`.
 

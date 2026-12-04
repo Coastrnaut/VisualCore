@@ -68,7 +68,7 @@
   r03-g03.prism-symphony --write`).
 - [ ] T-R03G0406-006 (lead) `Scene/ArchipelagoShading.swift`, `Scene/HarmonicArchipelagoLook.swift`: `select:`
   (default 0, bit-equal output) adding select · role to the island, membrane (held and ghost) and stone classes and
-  raising their caps to `ArchipelagoLook.selectionLuminanceCap` = 0.40 (research D5); storms unchanged.
+  raising their caps to `ArchipelagoShading.selectionCap` = 0.40 (research D5); storms unchanged.
   `SceneTests/HarmonicArchipelagoLookTests.swift`: the look digest unchanged; a new test asserts the island, held
   membrane, ghost membrane and stone at select 0.5 are brighter, hue within 15° of the role, capped classes ≤ 0.40
   (`--name host-look`).
@@ -144,8 +144,8 @@
   `controls(…)` gives one adjustable element per adjustable mode and phase ("Island i mode", "mode m, place a + 1 of
   n" plus ", pending ±k, mode m′"; "Island i phase", "step s + 1 of S" plus ", pending ±k, step s′ + 1"), one static
   element per island fixed in both ("Island i, fixed") and per bridge, and the actions Undo, Redo, Restart, Check.
-- [ ] T-R03G0406-016 [US4] (agent C) `Scene/HarmonicArchipelagoInputMap.swift`: `ArchipelagoKeyCommand` (17 kinds,
-  24 bindings) with its `SceneKeyBinding` table, `controls(level:state:pending:)` with `ControlKind.staticElement`
+- [ ] T-R03G0406-016 [US4] (agent C) `Scene/HarmonicArchipelagoInputMap.swift`: `ArchipelagoKeyCommand` (16 kinds,
+  23 bindings) with its `SceneKeyBinding` table, `controls(level:state:pending:)` with `ControlKind.staticElement`
   for fixed islands and bridges, command handling in the controller. Expected: T-015 passes.
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
@@ -171,8 +171,8 @@
   `perform(_:)`, `performAccessibility(id:action:)`.
 - [ ] T-R03G0406-021 [P] [US1] (agent E) Selection: `uniform float u_select` in `HarmonicArchipelagoShaders` (island,
   membrane and stone classes add `u_select * role`, cap 0.40 when > 0; default 0.0; storm unchanged) and
-  `HarmonicArchipelagoLitDrawing.setSelection(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback; the
-  lead re-pins the shader source pins and the R03-G04-05 golden frames stay byte-identical at select 0.
+  `HarmonicArchipelagoLitDrawing.setSelection(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback; the five
+  R03-G04-05 lit stills (`docs/apps/harmonic-archipelago/stills-lit/`) stay byte-identical at select 0 (SC-007).
 - [ ] T-R03G0406-022 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoInputTests.swift` and the parity cases:
   - input view: the key commands with the table's inputs and modifiers; one element per adjustable control, fixed
     island and bridge plus reset view after a camera drag; synthetic pointer events and element activation give the

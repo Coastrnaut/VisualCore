@@ -200,6 +200,22 @@ SC-R03G0406-002, and the edge-on transcript.
 
 Agents draft in isolated scratchpad copies. The lead installs, builds, retests, ticks and commits.
 
+## Analysis amendments (2026-12-04, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (TwistControlGesture, SceneControls, SteppedControls, ScenePicker),
+`PrismSymphonyInteraction`, `HarmonicArchipelagoPlay`, the scene compiler, `ArchipelagoShading`, the lit drawing,
+its shaders and the parity test.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | MEDIUM | the key table was counted as 17 kinds in 24 bindings; the listed commands are 16 kinds in 23 bindings (8 digits) | data-model.md, research D6, T-016 and CHK002 corrected |
+| A2 | MEDIUM | T-021 and the contract named shader source pins and golden frames, which Harmonic Archipelago does not have before R03-G04-09 | both now name the five R03-G04-05 lit stills, byte-identical at select 0 (SC-007) |
+| A3 | LOW | the cap 0.40 was placed in `ArchipelagoLook`, but the shader header makes `ArchipelagoShading` the one owner of shading constants | renamed `ArchipelagoShading.selectionCap` in research, data-model, contract and T-006 |
+| A4 | LOW | the lit fragments are one program per class (`HA_CLASS`), and the parity test draws its own fragment from `ha_shadeLinear` | `u_select` goes in the shared look header; agent F passes `select` through the parity fragment (T-022) |
+| A5 | LOW | `TwistControlGesture.handle(_:viewport:target:ended:)` takes a non-escaping target closure; `ControlKind.staticElement` exists | as the contract assumes; no change |
+
+Re-run after the edits: no CRITICAL or HIGH finding remains.
+
 ## Complexity Tracking
 
 None.
