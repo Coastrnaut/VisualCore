@@ -44,8 +44,8 @@ The feature has three parts. It adds no target.
   is device-only.
 - **Constraints:** one action per gesture or press; deterministic transcripts; no clock reads in pure layers; one
   writer per file; shared pieces with `///` docs and an API baseline update.
-- **Memory budget:** one snapshot reference, one flow (arbiter, orbit, phase) and the pickables (≤ 24 prism meshes as
-  references, ≤ 6 ring sample sets of ≤ 96 points, ≤ 3 voice samples, 1 link mesh): well under 1 MB. The preview
+- **Memory budget:** one snapshot reference, one flow (arbiter, orbit, phase) and the pickables (≤ 34 references to
+  the snapshot's part meshes, research D2; no copies): well under 1 MB. The preview
   reuses `PrismSceneCache` (≤ 4 level part sets, 4 · Σ allowed counts prism parts).
 - **XcodeGen:** unchanged. The app links the experience only at X-R03-G03.
 - **Device automation:** prepared but disabled (`VC_RUN_AUDITS` stays off). Touch latency, VoiceOver and hardware
