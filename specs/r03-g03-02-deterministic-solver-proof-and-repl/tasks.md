@@ -18,9 +18,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0302-001 Baseline: record that `Packages/VisualCore` and `PrismSymphonyCore` are unchanged since
+- [X] T-R03G0302-001 Baseline: record that `Packages/VisualCore` and `PrismSymphonyCore` are unchanged since
   R03-G03-01's record (`git log`), whose `baseline-host`, `host-core-r2` and `ci-local` passed on them; no rerun on an
-  unchanged commit.
+  unchanged commit. — Verified 2026-12-03: git log 0d2219e7b..HEAD shows no change to Packages/VisualCore or PrismSymphony; R03-G03-01 baseline-host, host-core-r2, ci-local stand
 
 ## Phase 2: Foundational — the shared search, certificate and chain (blocks every story)
 
