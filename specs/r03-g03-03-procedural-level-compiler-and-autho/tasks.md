@@ -110,9 +110,9 @@
 
 - [X] T-R03G0303-013 Run `--name core-27` and `--name core-26` (Prism core on iOS 27.2 and 26.5; the loaded digest
   equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-004, 008). — Verified 2026-12-03: core-27 and core-26 exit 0 (Prism core 116 tests each; the loaded resource's digest equals the pin d6850559... on iOS 27.2 and 26.5); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests 494 each)
-- [ ] T-R03G0303-014 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+- [X] T-R03G0303-014 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
-  `--name documented-api` over `Core` and `Sim`.
+  `--name documented-api` over `Core` and `Sim`. — Verified 2026-12-03: ci-local exit 0 (whole ExperiencesRound03: 156, 116, 92, 122 tests, 0 failures); baseline-host exit 0 (whole VisualCore, 0 failures); documented-api exit 0 (Prism) and documented-api-r3 exit 0 (whole round-three package, after naming LevelListCell in the VisualCoreRendering README, a gap left by R03-G02-07)
 - [ ] T-R03G0303-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [X] T-R03G0303-016 Docs: `docs/automatedtesting.md` (the shared band filler, the Prism curriculum resource) and the
   README R03-G03 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md entry (shared band filler and stored JSON value, write-then-pin resource, manifest tuning for the class limit, zsh loop lesson) and Last-updated line; README R03-G03 row (R03-G03-03); validate_docs.py passes
