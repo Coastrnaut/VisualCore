@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "Catalog"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter Catalog",
+  "elapsed_seconds": 7.121,
+  "exit_code": 0,
+  "finished": "2026-12-04T23:28:46+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.real-catalog.log",
+  "log_sha256": "45e0a6da64df7c43b0ab54df9dae7a98edc61041019239dcc636f5a441028a33",
+  "name": "real-catalog",
+  "started": "2026-12-04T23:28:38+00:00",
+  "timed_out": false
+}

@@ -214,7 +214,9 @@ enum CatalogFixture {
                                // R03-G02-10: integrated at X-R03-G02.
                                "r03-g02.ripple-clockwork",
                                // R03-G03-10: integrated at X-R03-G03.
-                               "r03-g03.prism-symphony"],
+                               "r03-g03.prism-symphony",
+                               // R03-G04-10: a registered candidate until X-R03-G04.
+                               "r03-g04.harmonic-archipelago"],
                 "the registrations of Catalog/registrations.json")
     }
 
