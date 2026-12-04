@@ -27,7 +27,8 @@
   - Agent C drafts `Core/HarmonicArchipelagoProgress.swift`, `Core/HarmonicArchipelagoTutorial.swift` and
     `Core/HarmonicArchipelagoFeedback.swift`.
   - Agent D drafts `CoreTests/HarmonicArchipelagoProgressTests.swift`,
-    `CoreTests/HarmonicArchipelagoTutorialTests.swift`, `CoreTests/HarmonicArchipelagoFeedbackTests.swift` and `CoreTests/Fixtures/progress-fixtures.json`.
+    `CoreTests/HarmonicArchipelagoTutorialTests.swift`, `CoreTests/HarmonicArchipelagoFeedbackTests.swift` and
+    `CoreTests/Fixtures/progress-fixtures.json`.
   - Agent E drafts `Scene/HarmonicArchipelagoClues.swift` and `SceneTests/HarmonicArchipelagoCluesTests.swift`.
   - Agent F drafts `SceneTests/HarmonicArchipelagoFirstViewTests.swift`.
   - Agent G drafts `Experience/HarmonicArchipelagoShaders.swift`, `Experience/HarmonicArchipelagoLitDrawing.swift` and
