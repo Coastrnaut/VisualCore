@@ -78,8 +78,8 @@ geometry, normal and shading choices do not arise in a data-only feature; they b
     `fixedRoot`, `practice`; band 5 `newChords`, `practice`. A `practice` level repeats its band's idea with a harder
     start.
   - Idea use: `oneChord` by every level; `turnBack` by a witness with a −1 turn; `twoChords` by 2 or more junctions
-    (and the diminished kind); `sharedPrism` by a prism on 2 or more voices; `neighbours` by a listed pair; `fixedRoot`
-    by a junction with a root (and the suspended kind); `newChords` by the augmented or quartal kind.
+    or a diminished junction; `sharedPrism` by a prism on 2 or more voices; `neighbours` by a listed pair; `fixedRoot`
+    by a junction with a root or a suspended junction; `newChords` by the augmented or quartal kind.
   - An authored level is a fixed recipe (prisms, voices, junctions, pairs, target and start settings). Authored levels
     pass every check; a failing one refuses the whole compilation.
 - Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
@@ -221,7 +221,8 @@ the rejection counts; recompile Ripple Clockwork's curriculum through the shared
   neighbour pairs or fix a junction's root to cut extra solutions; a candidate still ambiguous after that is rejected).
 - **A candidate whose certificate would exceed 65,536 entries:** rejected as `uncertified`; uniqueness is never
   accepted without a certificate.
-- **A candidate whose turn count is outside the band's range or above its budget:** rejected as `outOfBand`.
+- **A candidate whose turn count is outside the band's range:** rejected as `outOfBand`; one whose turns plus the
+  band's slack exceed 50: rejected as `overBudget`.
 - **A candidate equal to an earlier level (fingerprint or geometry key):** rejected as `duplicate`.
 - **A candidate with no contrast:** rejected as `noContrast` (every single turn from the target still solves).
 - **A candidate the level refuses or whose hidden target does not solve:** rejected as `invalidLevel` or
@@ -274,7 +275,7 @@ the rejection counts; recompile Ripple Clockwork's curriculum through the shared
 
 - **Manifest:** `id` (lowercase slug), `seed` (UInt64), `bands` (5 entries).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), adjustable prisms, fixed prisms,
-  allowed-list lengths, shared prisms, junctions and their chord kinds, fixed-root share, listed pairs, `turns` (a
+  allowed-list lengths, shared prisms, junctions and their chord kinds, fixed-root count, listed pairs, `turns` (a
   range within 1 … 30) and `slack` (0 … 10); the values are the table of clarification 2.
 - **Authored level:** a fixed recipe (prisms, voices, junctions with kinds and roots, listed pairs, target and start
   settings), an `idea` tag (`oneChord`, `turnBack`, `twoChords`, `sharedPrism`, `neighbours`, `fixedRoot`,
