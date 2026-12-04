@@ -72,6 +72,33 @@ in every process and on every platform.
   before +1) from the witness target that does not solve, with the block reason a commit gives (`unsoundedChord(j)` or
   `conflict(pair)`); `noContrast` when every single move still solves.
 
+### Session 2026-12-03 (`/speckit-clarify`; signatures read: `PuzzleValidator.certify(_:rules:)`, `LevelWitness`,
+`ReplayHash`, `HarmonicHelixReplay.digest` and `RippleClockworkReplay.digest`)
+
+- Q: What exactly counts as one unit of work against the budget? → A: One **visited node**: the root (no prism set)
+  counts 1, and every assignment of one index to one adjustable prism counts 1, whether it ends in a dead end, goes
+  deeper or completes a setting. The search stops with `undecided(work: budget)` when it would visit node budget + 1.
+- Q: In which order are a prism's indices tried, and how are constraints numbered? → A: Indices ascend from 0, so the
+  search visits settings in odometer order (the last adjustable prism fastest) and the certificate tiles in that
+  order. Constraints are numbered junctions first (level order), then listed neighbour pairs, then implied pairs
+  (R03-G03-01 order); at one depth they are checked in that order and the first violated one names the dead end.
+- Q: What exactly does the shared certificate store and check, being game-free? → A: It stores the domain sizes, and
+  entries in search order: `deadEnd(prefix: [Int], constraint: Int)` (the prefix assigns the first prefix-count
+  variables) or `solution([Int])`. Its checker confirms the tiling (each entry starts where the previous block ended;
+  a dead end covers the product of the remaining domain sizes, a solution covers 1; the blocks end at the space's
+  end) and calls a caller-supplied judgement for each entry: "does this prefix violate constraint c?" and "is this
+  setting solved?". The game supplies those from its public rules only. The checker refuses a malformed certificate
+  with a typed reason (gap, overlap, size, notViolated, notSolved).
+- Q: Must the fingerprint chain reproduce today's Helix and Ripple digests byte for byte? → A: Yes. Both compute the
+  SHA-256 hex of the UTF-8 text of the initial fingerprint and each later fingerprint, each followed by LF; the shared
+  chain computes exactly that from a list of fingerprint strings, so adoption leaves every pinned digest unchanged
+  (their pin tests prove it). `ReplayHash` (UInt64 checksums per step) is left as it is.
+- Q: How does the R03-F07 conversion and `PuzzleValidator` agreement work given its shortest length counts ±1 moves?
+  → A: The witness turns are puzzle moves (`PrismMove`, ±1 on an adjustable prism), so `PuzzleValidator.certify` with
+  the turns as the stated solution reports `valid` with shortest equal to the turn count (clarification 1's metric).
+  The R03-F07 shape takes the turns as `solution`, the turn count as `shortest` and the work as `explored`; R03-G03-03
+  builds the stored `LevelWitness` from it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -172,20 +199,23 @@ it. The chain is shared, and Harmonic Helix and Ripple Clockwork adopt it with t
   clarification 1, and the result MUST report fewest sets.
 - **FR-R03G0302-004**: The witness MUST list single ±1 turns in prism order, each in its shorter direction, carrying
   ticks 0, 1, 2, …, so `PrismSymphonyPlay` and the puzzle contract accept them.
-- **FR-R03G0302-005**: The solver MUST be bounded by a work budget counted in visited search nodes. Exceeding it MUST
-  give `undecided(work:)`, never a verdict.
+- **FR-R03G0302-005**: The solver MUST be bounded by a work budget counted in visited search nodes (the root and
+  every single prism assignment; clarification 6). Exceeding it MUST give `undecided(work:)`, never a verdict.
 - **FR-R03G0302-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:, certificate:)` or
   `undecided(work:)`, each deterministic; solved and trivial carry the solving count, the uniqueness flag and the
   certificate (or nil past 65,536 entries).
 - **FR-R03G0302-007**: A shared, game-free product-space refutation certificate and checker MUST be provided in
-  VisualCoreSimulation (clarification 3), with `///` docs, API baseline and tests, and Prism Symphony MUST use it.
+  VisualCoreSimulation (clarifications 3 and 8: game-free entries, caller-supplied judgements, typed refusals
+  gap, overlap, size, notViolated and notSolved), with `///` docs, API baseline and tests, and Prism Symphony MUST
+  use it with ascending indices and the constraint numbering of clarification 7.
 - **FR-R03G0302-008**: For a solved or trivial witness, the solver MUST report the contrast of clarification 5 or
   `noContrast`.
 - **FR-R03G0302-009**: A witness checker MUST re-verify a witness using only the public rules: play the turns, commit,
   expect `solved`, and confirm the turn count equals the turn distance from the start to the target.
 - **FR-R03G0302-010**: A replay digest MUST hash the state fingerprint before the first action and after each
-  accepted or rejected action through a shared fingerprint chain in VisualCoreSimulation, which Harmonic Helix and
-  Ripple Clockwork adopt with their pinned digests unchanged.
+  accepted or rejected action through a shared fingerprint chain in VisualCoreSimulation (clarification 9: the
+  SHA-256 hex of the fingerprint lines, each with LF), which Harmonic Helix and Ripple Clockwork adopt with their
+  pinned digests unchanged.
 - **FR-R03G0302-011**: Every input MUST be validated: a work budget outside 1 … 100,000,000, or start settings of the
   wrong count or out of range, is refused with a typed error (`r3-g03.solver`) before any work.
 - **FR-R03G0302-012**: The witness MUST convert to the R03-F07 shape, `PuzzleValidator.certify` MUST agree on small

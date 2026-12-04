@@ -35,3 +35,6 @@
   vocabulary.
 - Validated 2026-12-03 at specify: no [NEEDS CLARIFICATION] markers; the cost metric, propagation rule, uniqueness
   proof, certificate limit and contrast rule were decided at specify (clarifications 1–5) and recorded in the spec.
+- Clarifications 6–10 of 2026-12-03 (`/speckit-clarify`) fixed the work unit, the index order and constraint
+  numbering, the shared certificate's entries and checks, the fingerprint chain's exact bytes and the R03-F07 and
+  `PuzzleValidator` agreement (16/16 → 16/16).
