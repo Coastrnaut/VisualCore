@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "-Xswiftc",
+    "-enable-testing",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--scratch-path",
+    "/private/tmp/vc-release-build",
+    "--filter",
+    "HarmonicArchipelagoExperienceCoreTests/(theHonestWorstCaseSaveFits|theHundredWitnessesCompleteTheGameOffline)"
+  ],
+  "command": "swift test -c release -Xswiftc -enable-testing --package-path Packages/ExperiencesRound03 --scratch-path /private/tmp/vc-release-build --filter 'HarmonicArchipelagoExperienceCoreTests/(theHonestWorstCaseSaveFits|theHundredWitnessesCompleteTheGameOffline)'",
+  "elapsed_seconds": 49.887,
+  "exit_code": 0,
+  "finished": "2026-12-04T20:57:31+00:00",
+  "gate": "R03-G04-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-08.worst-case-release.log",
+  "log_sha256": "05085f09b3325b5e3af7e23134e6628c82fd228240feb1a9ed1c6191decabdf8",
+  "name": "worst-case-release",
+  "started": "2026-12-04T20:56:41+00:00",
+  "timed_out": false
+}

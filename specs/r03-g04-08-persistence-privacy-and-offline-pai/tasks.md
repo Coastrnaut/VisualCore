@@ -226,6 +226,6 @@ never against a copy.
   cores keep only their island or prism controls and play actions; Ripple Clockwork and Harmonic Helix adopt the
   pieces that match their shape with pins unchanged, the rest recorded in plan §Implement amendments per
   FR-R03G0408-012 (partial)
-- [ ] T-R03G0408-032 Measure save plus restore of the full-budget save in a release build (`swift test -c release
+- [X] T-R03G0408-032 Measure save plus restore of the full-budget save in a release build (`swift test -c release
   -Xswiftc -enable-testing`, scratch build path outside the session folder, `--name worst-case-release`) and record
-  the value; under 1 s per SC-R03G0408-006 (partial)
+  the value; under 1 s per SC-R03G0408-006 (partial) — Verified 2026-12-04: worst-case-release exit 0: save plus restore of the 41,748-byte full-budget save 23.9 ms in release (debug 3,462 ms); 100-level save 23.2 ms
