@@ -120,9 +120,9 @@
 - [ ] T-R03G0301-015 (lead) Confirm that the `round03-host-tests` job (`swift test --package-path
   Packages/ExperiencesRound03`, no filter, analysis 2026-12-03) covers `PrismSymphonyCoreTests` and that the VisualCore
   host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name ci-local`.
-- [ ] T-R03G0301-016 (lead) Documented-API check for the game sources: `--name documented-api -- python3
-  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony
-  Packages/VisualCore/Sources/VisualCoreMath/HueRing.swift` (game sources and the shared kernel).
+- [X] T-R03G0301-016 (lead) Documented-API check for the game sources: `--name documented-api -- python3
+  scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` (the tool takes one consumer
+  directory; the kernel's own `///` docs are proven by `check_public_api.py`, "undocumented: 0"). — Verified 2026-12-03: R03-G03-01.documented-api exit 0; R03-G03-01.api reports 0 undocumented
 - [ ] T-R03G0301-017 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
   reference-2`).

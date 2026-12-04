@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-03 (R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -69,6 +69,14 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   checked against a dense brute force written in the test (1/8-tick samples, exact `Int64` distances); a chord
   soundness test samples the curve at 1/64 tick and must ask for the next sub-tick at depth 0 (tick + 1), since a
   depth-0 tick has no sub-tick 1.
+- **A third core target and a shared hue kernel** (R03-G03-01, 2026-12-03). Prism Symphony's rules are the target
+  `PrismSymphonyCore` (tests `PrismSymphonyCoreTests`), run like Ripple Clockwork's with the filter
+  `PrismSymphonyCoreTests`; the shared hue ring and chord kinds are `VisualCoreMath/HueRing.swift` with the suites
+  `HueStepTests` and `ChordKindTests` (`swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`,
+  simulators with `--only-testing VisualCoreMathTests`). Pinned values start as "RECORD": the test prints the value
+  and records an issue, and the lead pins it after two agreeing host runs. Swift Testing's `#expect` on an array
+  literal compared with `==` can be ambiguous with Foundation imported (IndexPath); bind the array to a typed `let`
+  first.
 - **A brute force with the public judge is slow in debug builds** (R03-G02-02, 2026-12-03). One Ripple Clockwork
   `judge` takes about 10 ms in a debug build (512 kernel positions plus chord tests), so a brute-force test level is
   kept to at most 4,096 settings (the generated levels to 128) and the whole solver class to about 17 s. Probe
