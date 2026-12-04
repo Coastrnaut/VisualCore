@@ -1,0 +1,293 @@
+// LitPartDrawing — feature R03-G03-05 T-R03G0305-008 (agent C) (research D3; data-model §LitPart; contracts/look.md
+// §Shared VisualCore API). The keyed lit part table that Harmonic Helix (R03-G01-05) and Ripple Clockwork (R03-G02-05)
+// each held privately, lifted so Prism Symphony and later lit games share one copy: one `ShaderMeshRenderer` per key
+// with the program of its class (`programs(class)`), rebuilt only for a new key, a changed mesh or a changed class,
+// and one depth-tested opaque draw of the parts, class by class in the caller's order (part order within a class),
+// into an owned RGBA8 render target with a 24-bit depth buffer (the window surface and the effect scene target carry
+// none), cleared to `clearColor` with depth 1 and depth test LESS; the colour is then blitted (nearest) to
+// `context.framebuffer`, as `DepthMeshPass` does. The caller sets every uniform per draw through a closure that
+// receives the key, the class and the bound program. No new GLSL.
+//
+// GPU ownership mirrors `PartMeshDrawing`: the renderers and the target belong to the context generation that made
+// them. `update(_:)` only keeps the parts (no GL call); the next `sync(_:)` (also run by `draw`) forgets objects of an
+// ended generation (they died with their context), releases everything once more than `retiredLimit` superseded
+// renderers are held (bounded memory), then builds a renderer for every key that is new, whose uploaded mesh differs
+// or whose class differs, retiring the old one, and retires renderers of vanished keys.
+//
+// Shared programs: the registry caches programs by source, so every renderer of a class holds the same program and
+// `ShaderMeshRenderer.release()` deletes it for all of them. A superseded renderer is therefore retired, not released,
+// so the renderers still drawing keep a live program; retired renderers are released together with all others at the
+// next `release()`. `programBuilds` counts the first request of each class since the last release (at most one per
+// class between two releases).
+//
+// Fail closed is the caller's: a build or a draw that throws leaves the renderers already built held and draws
+// nothing partial into `context.framebuffer` (the blit is the last step); the caller's `release()` frees every object
+// and the caller chooses its fallback. The semantics are those of the R03-G02-05 lit table, unchanged.
+import CVisualCoreGL
+import VisualCoreMath
+import VisualCoreScenes
+
+/// The GLSL ES 3.00 sources of one lit program class: the vertex and fragment stage sources (expanded by the
+/// registry, `#include` allowed) and the names under which compile errors are reported.
+///
+/// Cost: O(1). Deterministic: equal sources give the same cached program.
+public struct LitProgramSource: Sendable, Equatable {
+    /// The vertex stage source.
+    public let vertex: String
+    /// The fragment stage source.
+    public let fragment: String
+    /// The vertex stage name in error messages (default "vertex").
+    public let vertexName: String
+    /// The fragment stage name in error messages (default "fragment").
+    public let fragmentName: String
+
+    /// A program source of `vertex` and `fragment` reported as `vertexName` and `fragmentName`. Cost: O(1).
+    public init(vertex: String, fragment: String, vertexName: String = "vertex", fragmentName: String = "fragment") {
+        self.vertex = vertex
+        self.fragment = fragment
+        self.vertexName = vertexName
+        self.fragmentName = fragmentName
+    }
+}
+
+/// One keyed part of a `LitPartDrawing`: its mesh and the program class that shades it.
+///
+/// Range: `programClass` is the caller's class number (the game uses 0 … 63); it is passed to the drawing's
+/// `programs` closure and to the uniforms closure unchanged. Cost: O(1).
+public struct LitPart<Key: Hashable & Sendable>: Sendable {
+    /// The part's key; a key rebuilds only when its mesh or class changes.
+    public let key: Key
+    /// The mesh drawn (positions, normals, uvs).
+    public let mesh: Mesh
+    /// The program class whose program shades the part.
+    public let programClass: Int
+
+    /// A part `key` of `mesh` shaded by class `programClass`. Cost: O(1).
+    public init(key: Key, mesh: Mesh, programClass: Int) {
+        self.key = key
+        self.mesh = mesh
+        self.programClass = programClass
+    }
+}
+
+/// The GPU copies of keyed lit parts and their depth-tested draw with one program per class, on the main thread.
+///
+/// One `ShaderMeshRenderer` per key, built lazily on the next `sync(_:)` or `draw` for a new key, a changed mesh or a
+/// changed class only; superseded renderers are retired and released together. Cost: `update` O(1); `sync` O(parts)
+/// plus O(vertices) for each mesh compared and each renderer built; `draw` O(classes in the order × parts) to select,
+/// one draw call per part, one clear and one blit. Deterministic: the same parts, order, uniforms and context give the
+/// same pixels.
+@MainActor
+public final class LitPartDrawing<Key: Hashable & Sendable> {
+    /// The most superseded renderers held before the next sync releases everything and rebuilds every part: 16 (the
+    /// same limit as `PartMeshDrawing`).
+    public static var retiredLimit: Int { 16 }
+
+    /// The clear colour of the owned target (linear RGBA, 0 … 1); default opaque black (0, 0, 0, 1). Read every draw.
+    public var clearColor: Vec4 = Vec4(0, 0, 0, 1)
+
+    /// Part renderers built since creation (0 …; never reset). Lets tests prove that an update rebuilds only the
+    /// changed parts. Cost: O(1).
+    public private(set) var partBuilds: Int = 0
+
+    /// Program requests that found no live program of their class since the last release (0 …; never reset): at most
+    /// one per class between two releases, so an update that keeps the classes never adds one. Cost: O(1).
+    public private(set) var programBuilds: Int = 0
+
+    /// Whether the next `sync(_:)` compares the parts with the built renderers (true after creation, `update`,
+    /// `markNeedsSync()`, `release()`, a generation change or a thrown build). Cost: O(1).
+    public private(set) var needsSync: Bool = true
+
+    /// The number of part renderers currently built (0 … the part count); 0 before the first sync and after
+    /// `release()` or a generation change. Cost: O(1).
+    public var gpuParts: Int { renderers.count }
+
+    /// The number of superseded renderers held until the next release (0 … `retiredLimit` + the parts of one sync).
+    /// Cost: O(1).
+    public var retiredCount: Int { retired.count }
+
+    /// Test seam: when set, building a part renderer once `partBuilds` has reached this count throws
+    /// `PartMeshInjectedFailure` ("renderer build <n> refused by the test seam"; nil, the default, never refuses).
+    /// Cost: O(1).
+    public var failAfterBuildsForTesting: Int?
+
+    private let label: String
+    private let programs: (Int) -> LitProgramSource
+    private var parts: [LitPart<Key>] = []
+    private var renderers: [Key: (renderer: ShaderMeshRenderer, programClass: Int)] = [:]
+    private var retired: [ShaderMeshRenderer] = []
+    private var builtClasses: Set<Int> = []
+    private var target: RenderTarget?
+    private var registry: ResourceRegistry?
+    private var builtGeneration: Int?
+
+    /// An empty drawing whose owned target is labelled `label` and whose class programs come from `programs` (called
+    /// on the main thread for every renderer build; it should return the same source for the same class). No GPU
+    /// object is made here. Cost: O(1).
+    public init(label: String, programs: @escaping (Int) -> LitProgramSource) {
+        self.label = label
+        self.programs = programs
+    }
+
+    /// Replaces the parts; their order is the draw order within a class. The next sync rebuilds only the keys whose
+    /// mesh or class changed and retires the keys that vanished. A repeated key is built and drawn once per
+    /// occurrence (the last renderer is kept). No GL call is made here, so it may be called outside a host callback.
+    /// Cost: O(1) now.
+    public func update(_ parts: [LitPart<Key>]) {
+        self.parts = parts
+        needsSync = true
+    }
+
+    /// Makes the next sync compare the parts with the built renderers again (e.g. on a new context's setup). No GL
+    /// call. Cost: O(1).
+    public func markNeedsSync() {
+        needsSync = true
+    }
+
+    /// Brings the renderers in line with the parts for `registry`'s generation, with its context current: objects of
+    /// an ended generation are forgotten; more than `retiredLimit` retired renderers release everything; then every
+    /// part without a renderer, or whose renderer holds a different mesh or class, gets a new one with its class's
+    /// program (the old one is retired), and renderers of vanished keys are retired. Without a pending sync only the
+    /// first two steps run.
+    ///
+    /// - Throws: a `ShaderError` (expansion, compile, link) or `ResourceError` (a buffer) from a renderer build, or
+    ///   `PartMeshInjectedFailure` from the test seam. The renderers built before the throw stay held, so the caller's
+    ///   `release()` frees them. Cost: O(parts) plus O(vertices) per compared mesh and per build.
+    public func sync(_ registry: ResourceRegistry) throws {
+        self.registry = registry
+        if let builtGeneration, builtGeneration != registry.generation {
+            forget()
+        }
+        if retired.count > Self.retiredLimit {
+            release()
+        }
+        guard needsSync else { return }
+        builtGeneration = registry.generation
+        var present: Set<Key> = []
+        for part in parts {
+            present.insert(part.key)
+            if let built = renderers[part.key], built.programClass == part.programClass,
+               built.renderer.mesh == part.mesh { continue }
+            if let limit = failAfterBuildsForTesting, partBuilds >= limit {
+                throw PartMeshInjectedFailure(description: "renderer build \(partBuilds + 1) refused by the test seam")
+            }
+            let made: ShaderMeshRenderer = try makeRenderer(part, registry: registry)
+            partBuilds += 1
+            if let old = renderers[part.key] { retired.append(old.renderer) }
+            renderers[part.key] = (renderer: made, programClass: part.programClass)
+        }
+        for key in Array(renderers.keys) where !present.contains(key) {
+            if let old = renderers.removeValue(forKey: key) { retired.append(old.renderer) }
+        }
+        needsSync = false
+    }
+
+    /// The renderer currently built for `key`, or nil (none yet, vanished, released). Cost: O(1).
+    public func renderer(for key: Key) -> ShaderMeshRenderer? {
+        renderers[key]?.renderer
+    }
+
+    /// The program class of the renderer currently built for `key`, or nil (none built). Cost: O(1).
+    public func programClass(for key: Key) -> Int? {
+        renderers[key]?.programClass
+    }
+
+    /// Syncs with `context.resources`, then clears the owned RGBA8 + depth target (sized to the context, labelled with
+    /// the init label) to `clearColor` and depth 1 and draws, for each class in `order` and within it in part order,
+    /// every part of that class that has a renderer: opaque, no culling, depth test LESS with depth writes, calling
+    /// `uniforms(key, class, program)` on the bound program once per draw. A class absent from `order` is not drawn;
+    /// a class repeated in `order` is drawn again. Finally the colour is blitted (nearest) to `context.framebuffer`.
+    /// Depth test (off), depth mask (on), the framebuffer binding and the viewport are restored also on a throw. A
+    /// zero-sized context syncs and draws nothing. With its context current.
+    ///
+    /// - Throws: what `sync`, the target allocation (`ResourceError`) or a renderer draw throws; nothing is blitted
+    ///   then and the caller releases (fail closed is the caller's). Cost: see the type.
+    public func draw(context: RenderContext, order: [Int], uniforms: (Key, Int, ShaderProgram) -> Void) throws {
+        try sync(context.resources)
+        let width: Int = context.pixelWidth, height: Int = context.pixelHeight
+        guard width > 0, height > 0 else { return }
+        let target: RenderTarget = try ensureTarget(context.resources, width: width, height: height)
+        defer {
+            vcglDisable(GLenum(GL_DEPTH_TEST))
+            vcglDepthMask(GLboolean(GL_TRUE))
+            vcglBindFramebuffer(GLenum(GL_FRAMEBUFFER), context.framebuffer)
+            vcglViewport(0, 0, GLsizei(width), GLsizei(height))
+        }
+        target.bind()
+        vcglViewport(0, 0, GLsizei(width), GLsizei(height))
+        vcglDisable(GLenum(GL_BLEND))
+        vcglDisable(GLenum(GL_SCISSOR_TEST))
+        vcglDepthMask(GLboolean(GL_TRUE))
+        vcglClearColor(GLfloat(clearColor.x), GLfloat(clearColor.y), GLfloat(clearColor.z), GLfloat(clearColor.w))
+        vcglClearDepthf(1)
+        vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT))
+        vcglDepthFunc(GLenum(GL_LESS))
+        for partClass in order {
+            for part in parts where part.programClass == partClass {
+                guard let built = renderers[part.key], built.programClass == partClass else { continue }
+                let key: Key = part.key
+                try built.renderer.draw(blend: .opaque, cullBackFaces: false, depthTest: true) { (p: ShaderProgram) in
+                    uniforms(key, partClass, p)
+                }
+            }
+        }
+        vcglDisable(GLenum(GL_DEPTH_TEST))
+        vcglBindFramebuffer(GLenum(GL_READ_FRAMEBUFFER), target.handle.name)
+        vcglBindFramebuffer(GLenum(GL_DRAW_FRAMEBUFFER), context.framebuffer)
+        vcglBlitFramebuffer(0, 0, GLint(width), GLint(height), 0, 0, GLint(width), GLint(height),
+                            GLbitfield(GL_COLOR_BUFFER_BIT), GLenum(GL_NEAREST))
+    }
+
+    /// Releases every GPU object held (part renderers with their programs, retired renderers, the owned target) when
+    /// their generation is the registry's current one, with that context current; objects of an ended generation are
+    /// only forgotten (no GL call). The parts are kept, so the next sync or draw rebuilds them, and the next request
+    /// of each class counts a program build again. Idempotent. Cost: O(parts + retired).
+    public func release() {
+        if let registry, let builtGeneration, registry.generation == builtGeneration {
+            for built in renderers.values { built.renderer.release() }
+            for renderer in retired { renderer.release() }
+        }
+        if let registry, let target, target.handle.generation == registry.generation {
+            registry.release(target)
+        }
+        forget()
+    }
+
+    // MARK: Private
+
+    /// A renderer of `part.mesh` with its class's program; counts a program build the first time a class is
+    /// requested since the last release.
+    private func makeRenderer(_ part: LitPart<Key>, registry: ResourceRegistry) throws -> ShaderMeshRenderer {
+        let source: LitProgramSource = programs(part.programClass)
+        let made: ShaderMeshRenderer = try ShaderMeshRenderer(
+            mesh: part.mesh, vertex: source.vertex, fragment: source.fragment, registry: registry,
+            vertexName: source.vertexName, fragmentName: source.fragmentName)
+        if builtClasses.insert(part.programClass).inserted { programBuilds += 1 }
+        return made
+    }
+
+    /// The owned target at `width` × `height` with depth, rebuilt when missing, resized or from another generation
+    /// (an old-generation target died with its context and is only forgotten).
+    private func ensureTarget(_ registry: ResourceRegistry, width: Int, height: Int) throws -> RenderTarget {
+        if let target, target.width == width, target.height == height,
+           target.handle.generation == registry.generation {
+            return target
+        }
+        if let target, target.handle.generation == registry.generation { registry.release(target) }
+        target = nil
+        let made: RenderTarget = try registry.makeRenderTarget(width: width, height: height, format: .rgba8,
+                                                               depth: true, label: label)
+        target = made
+        return made
+    }
+
+    /// Drops every GPU reference without a GL call and marks a sync pending.
+    private func forget() {
+        renderers = [:]
+        retired = []
+        builtClasses = []
+        target = nil
+        builtGeneration = nil
+        needsSync = true
+    }
+}

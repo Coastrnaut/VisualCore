@@ -24,6 +24,7 @@ public struct HueWheel: Sendable, Equatable {
                 startDegrees: Double = 29) throws(HueWheelError)
     public func angle(step: Double) -> Double
     public func linear(step: Double) -> SIMD3<Double>
+    public var uniforms: SIMD4<Float> { get }                   // (steps, L, C, start radians)
 }
 // VisualCoreRendering (iOS and macOS GL path)
 public struct LitProgramSource: Sendable, Equatable { public let vertex, fragment, vertexName, fragmentName: String }
@@ -39,6 +40,8 @@ public struct LitPart<Key: Hashable & Sendable>: Sendable { public let key: Key;
     public func update(_ parts: [LitPart<Key>])
     public func sync(_ registry: ResourceRegistry) throws
     public func renderer(for key: Key) -> ShaderMeshRenderer?
+    public func programClass(for key: Key) -> Int?
+    public func markNeedsSync()
     public func draw(context: RenderContext, order: [Int],
                      uniforms: (Key, Int, ShaderProgram) -> Void) throws
     public func release()

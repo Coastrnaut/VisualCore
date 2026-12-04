@@ -67,13 +67,13 @@
   §HueWheel ("steps 2 … 360, lightness 0.05 … 0.95, chroma 0 … 0.37, startDegrees finite") on `PerceptualColor`
   (`oklab(fromOklch:)`, `intoGamut(oklch:)`, `linear(fromOklab:)`), no new dependency, `///` docs. Expected: T-004
   passes (`--name vc-hue`). — Verified 2026-12-04: run-check vc-hue exit 0
-- [ ] T-R03G0305-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/hue.glsl`
+- [X] T-R03G0305-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/hue.glsl`
   (`vc_hueWheel`, guard `VC_HUE_GLSL`, `#include "vc/spectral.glsl"`, 24-step bisection on `vc_spectralInGamut`) and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/HueParityTests.swift`: 12 × 64 fractional steps (step
   = 12 · x ÷ 63 + y ÷ 64 … per the test's cell formula) through `FullScreenShaderScene` equal `HueWheel.z12.linear`
   (sRGB-encoded) within 2/255, 0 leaked objects, prints `PROBE hue-parity <maxError>`; the lead adds
-  `vc/hue.glsl` to the `ShaderBundleTests` list. Runs `--name vc-hue-27`, `--name vc-hue-26`.
-- [ ] T-R03G0305-007 [P] (agent C) Tests first: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/
+  `vc/hue.glsl` to the `ShaderBundleTests` list. Runs `--name vc-hue-27`, `--name vc-hue-26`. — Verified 2026-12-04: vc-hue-27 and vc-shared-26-r2 exit 0 (PROBE hue-parity 1 on both; ShaderBundleTests list vc/hue.glsl)
+- [X] T-R03G0305-007 [P] (agent C) Tests first: `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/
   LitPartDrawingTests.swift` (iOS simulator, a 64 × 64 offscreen context like `PartMeshDrawingTests`): two classes
   with a solid-colour fragment each; two parts drawn into a target show their colours and depth order (near hides
   far); `update` with one changed mesh rebuilds exactly one renderer (`partBuilds` + 1) and a changed class rebuilds
@@ -81,12 +81,12 @@
   `programBuilds` counts one per class between releases; `failAfterBuildsForTesting` throws
   `PartMeshInjectedFailure`-style error and leaves built renderers releasable; `release()` leaves 0 GPU objects
   (registry live count back to its start); a context generation change forgets without GL calls; uniforms closure
-  called once per drawn part with its key and class.
-- [ ] T-R03G0305-008 (agent C) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift` per
+  called once per drawn part with its key and class. — Verified 2026-12-04: LitPartDrawingTests 9/9 pass on iOS 27.2 (vc-litparts-27-r2) and 26.5 (vc-shared-26-r2)
+- [X] T-R03G0305-008 (agent C) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/LitPartDrawing.swift` per
   research D3 and contracts/look.md (`LitProgramSource`, `LitPart`, `LitPartDrawing`: owned RGBA8 + depth target
   labelled with the init label, clear `clearColor` and depth 1, opaque, depth LESS, classes in `order`, part order
   within a class, nearest blit to `context.framebuffer`, state restored on throw; `retiredLimit` 16), `///` docs.
-  Expected: T-007 passes (`--name vc-litparts-27`, `--name vc-litparts-26`).
+  Expected: T-007 passes (`--name vc-litparts-27`, `--name vc-litparts-26`). — Verified 2026-12-04: vc-litparts-27-r2 and vc-shared-26-r2 exit 0
 - [ ] T-R03G0305-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Glow setting, §Hue wheel) and VisualCoreRendering README (§Lit part drawing, `vc/hue.glsl`),
   `check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` after D–G install;
