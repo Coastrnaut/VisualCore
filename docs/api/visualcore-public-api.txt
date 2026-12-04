@@ -1657,6 +1657,7 @@ VisualCoreMath | enum | public enum PointGroup: Sendable, Equatable, Hashable, C
 VisualCoreMath | enum | public enum PolylineCourse
 VisualCoreMath | enum | public enum PolytopeError: Error, Sendable, Equatable
 VisualCoreMath | enum | public enum PrecisionAdvisor
+VisualCoreMath | enum | public enum RingTurns
 VisualCoreMath | enum | public enum ScreenProjection
 VisualCoreMath | enum | public enum SegmentDistance
 VisualCoreMath | enum | public enum SegmentError: Error, Sendable, Equatable
@@ -1775,6 +1776,7 @@ VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
+VisualCoreMath | func | public static func distance(from: Int, to: Int, count: Int) -> Int
 VisualCoreMath | func | public static func eccentricAnomaly(meanAnomaly: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func entries(_ spheres: [CourseSphere],
 VisualCoreMath | func | public static func entry(_ sphere: CourseSphere, segments: [Segment3]) -> Int?
@@ -1800,6 +1802,7 @@ VisualCoreMath | func | public static func pcg(_ v: UInt32) -> UInt32
 VisualCoreMath | func | public static func perspective(fovY: Double, aspect: Double, near: Double, far: Double) -> Mat4
 VisualCoreMath | func | public static func phase(of orbit: ConicOrbit, at time: Double) -> Double?
 VisualCoreMath | func | public static func place(_ candidates: [Candidate], camera: OrbitCamera, aspect: Double, canvas: Vec2,
+VisualCoreMath | func | public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int)
 VisualCoreMath | func | public static func project(_ world: Vec3, viewProjection: Mat4, viewport: Vec2) -> (point: Vec2, depth: Double)?
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?

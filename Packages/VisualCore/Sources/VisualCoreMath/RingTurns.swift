@@ -1,0 +1,43 @@
+// RingTurns — feature R03-G04-02 T-R03G0402-003 (FR-R03G0402-011; second-pass clarification Q4; contract
+// specs/r03-g04-02-deterministic-solver-proof-and-repl/contracts/harmonic-archipelago-solver.md). The ring arithmetic
+// that Harmonic Helix, Ripple Clockwork and Prism Symphony each wrote in their solvers, shared and game-free (owner
+// reuse ruling 2026-12-03): on a ring of `count` positions, the circular distance min(d, count − d) for
+// d = (to − from) mod count with a non-negative remainder, and the shorter-way plan of single ±1 turns, + on an exact
+// half and (+1, 0) when nothing moves. Exact integer arithmetic only; standard library only (no Foundation).
+
+/// Shortest-way arithmetic on a ring of `count` positions 0 … count − 1, where a ±1 turn wraps modulo `count`.
+///
+/// Positions may be any `Int` (taken modulo `count`, with a non-negative remainder); `count` ≥ 1 is a precondition.
+/// Every member is pure and deterministic, with no allocation. Cost: O(1).
+public enum RingTurns {
+    /// The circular distance from `from` to `to` on a ring of `count` positions: min(d, count − d), where
+    /// d = ((to − from) mod count + count) mod count lies in 0 … count − 1.
+    ///
+    /// Range: `count` ≥ 1 (a precondition); any `from` and `to` whose difference fits an `Int` (a larger difference
+    /// traps, as the integer subtraction does). The result lies in 0 … count / 2 (rounded down); it is 0 exactly when
+    /// `from` and `to` agree modulo `count`, and always 0 when `count` is 1. Symmetric in `from` and `to`. Exact and
+    /// deterministic; cost O(1).
+    public static func distance(from: Int, to: Int, count: Int) -> Int {
+        precondition(count >= 1, "a ring has at least one position")
+        let forward: Int = ((to - from) % count + count) % count
+        return min(forward, count - forward)
+    }
+
+    /// The shorter-way plan of single turns from `from` to `to` on a ring of `count` positions: `count` turns of
+    /// `delta` each, which together wrap `from` onto `to` modulo the ring size.
+    ///
+    /// With d = ((to − from) mod count + count) mod count, `delta` is +1 when d ≤ count − d (so a tie at exactly half
+    /// the ring and d = 0 both give +1) and −1 otherwise; the returned `count` is min(d, count − d), equal to
+    /// ``distance(from:to:count:)``. Hence d = 0 gives (+1, 0), a ring of 2 always turns +1 and a ring of 1 always
+    /// gives (+1, 0).
+    ///
+    /// Range: `count` ≥ 1 (a precondition); any `from` and `to` whose difference fits an `Int`. `delta` is +1 or −1;
+    /// the returned `count` lies in 0 … count / 2 (rounded down). Exact and deterministic; cost O(1).
+    public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int) {
+        precondition(count >= 1, "a ring has at least one position")
+        let forward: Int = ((to - from) % count + count) % count
+        let backward: Int = count - forward
+        if forward <= backward { return (delta: 1, count: forward) }
+        return (delta: -1, count: backward)
+    }
+}

@@ -148,7 +148,7 @@ public enum RippleClockworkSolver {
     }
 
     /// The move cost from `start` to `target`: Σ dial circular distance min(d, steps − d), d = (target − start) mod
-    /// steps, plus Σ selector |index difference|.
+    /// steps (``RingTurns/distance(from:to:count:)``), plus Σ selector |index difference|.
     ///
     /// Range: both settings one value per dial and per selector (checked by precondition); dial steps may be any
     /// integer (taken modulo the dial's steps). Exact; cost O(controls).
@@ -160,8 +160,7 @@ public enum RippleClockworkSolver {
         var total: Int = 0
         for d in 0..<level.dials.count {
             let steps: Int = level.dials[d].steps
-            let forward: Int = ((target.dialSteps[d] - start.dialSteps[d]) % steps + steps) % steps
-            total += min(forward, steps - forward)
+            total += RingTurns.distance(from: start.dialSteps[d], to: target.dialSteps[d], count: steps)
         }
         for s in 0..<level.ratios.count {
             total += abs(target.ratioIndices[s] - start.ratioIndices[s])
@@ -171,20 +170,17 @@ public enum RippleClockworkSolver {
 
     // MARK: - Witness parts
 
-    /// The single ±1 moves from `origin` to `target`: dials in dial order the shorter way round (+ on an exact half),
-    /// then selectors in selector order by the sign of the difference. Range: both settings in range. Exact; cost
-    /// O(controls + moves).
+    /// The single ±1 moves from `origin` to `target`: dials in dial order the shorter way round (+ on an exact half,
+    /// each dial's ``RingTurns/plan(from:to:count:)``), then selectors in selector order by the sign of the
+    /// difference. Range: both settings in range. Exact; cost O(controls + moves).
     static func movesBetween(_ level: RippleClockworkLevel, from origin: ClockSettings,
                              to target: ClockSettings) -> [ClockMove] {
         var moves: [ClockMove] = []
         for d in 0..<level.dials.count {
             let steps: Int = level.dials[d].steps
-            let forward: Int = ((target.dialSteps[d] - origin.dialSteps[d]) % steps + steps) % steps
-            if forward == 0 { continue }
-            let backward: Int = steps - forward
-            let delta: Int = forward <= backward ? 1 : -1
-            let count: Int = forward <= backward ? forward : backward
-            for _ in 0..<count { moves.append(ClockMove(control: d, delta: delta)) }
+            let plan: (delta: Int, count: Int) = RingTurns.plan(from: origin.dialSteps[d], to: target.dialSteps[d],
+                                                                count: steps)
+            for _ in 0..<plan.count { moves.append(ClockMove(control: d, delta: plan.delta)) }
         }
         for s in 0..<level.ratios.count {
             let difference: Int = target.ratioIndices[s] - origin.ratioIndices[s]

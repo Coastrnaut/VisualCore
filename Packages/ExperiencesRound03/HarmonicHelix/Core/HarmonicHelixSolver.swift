@@ -23,6 +23,7 @@
 // not solve is the contrast, its reason `HarmonicHelixPlay`'s block rule applied to that judgement. Neither the
 // re-check nor the contrast judgements count as work: work counts exactly the judged spiral settings of the search.
 // Integers only; no clock, no random source.
+import VisualCoreMath
 
 /// A refused solve request. The state of everything is unchanged.
 public enum HarmonicHelixSolverError: Error, Sendable, Equatable {
@@ -180,25 +181,22 @@ public enum HarmonicHelixSolver {
     }
 
     /// The single ±1 turns from `origin` to `target` in dial order, each dial the shorter way round, + on an exact
-    /// half. Range: both one entry per dial in range. Exact; cost O(Σ steps / 2).
+    /// half (each dial's ``RingTurns/plan(from:to:count:)``). Range: both one entry per dial in range. Exact; cost
+    /// O(Σ steps / 2).
     static func turnsBetween(_ level: HarmonicHelixLevel, from origin: [Int], to target: [Int]) -> [HelixMove] {
         var turns: [HelixMove] = []
         for dial in 0..<level.dials.count {
             let steps: Int = level.dials[dial].steps
-            let forward: Int = ((target[dial] - origin[dial]) % steps + steps) % steps
-            if forward == 0 { continue }
-            let backward: Int = steps - forward
-            let delta: Int = forward <= backward ? 1 : -1
-            let count: Int = forward <= backward ? forward : backward
-            for _ in 0..<count { turns.append(HelixMove(dial: dial, delta: delta)) }
+            let plan: (delta: Int, count: Int) = RingTurns.plan(from: origin[dial], to: target[dial], count: steps)
+            for _ in 0..<plan.count { turns.append(HelixMove(dial: dial, delta: plan.delta)) }
         }
         return turns
     }
 
-    /// The circular distance between two steps of a dial with `steps` steps: min(d, steps − d). Exact; O(1).
+    /// The circular distance between two steps of a dial with `steps` steps: min(d, steps − d), forwarded to
+    /// ``RingTurns/distance(from:to:count:)``. Exact; O(1).
     static func circularDistance(_ a: Int, _ b: Int, steps: Int) -> Int {
-        let forward: Int = ((b - a) % steps + steps) % steps
-        return min(forward, steps - forward)
+        RingTurns.distance(from: a, to: b, count: steps)
     }
 
     // MARK: - Search

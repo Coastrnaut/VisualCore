@@ -32,17 +32,17 @@
 
 ## Phase 2: Foundational — the shared ring piece and the constraint evaluators (blocks every story)
 
-- [ ] T-R03G0402-002 [P] Write the tests first (agent A) in
+- [X] T-R03G0402-002 [P] Write the tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreMathTests/RingTurnsTests.swift`:
   - for every n = 1 … 16 and every from, to in −2n … 2n, `RingTurns.distance` equals the length of the shortest walk
     found by brute force;
   - `plan` gives that count, with delta +1 when d ≤ n − d and −1 otherwise;
   - exact cases: n = 4, from 0, to 2 gives (+1, 2); n = 2 gives +1 always; d = 0 gives (+1, 0); n = 1 always gives 0;
-  - applying the plan's turns wraps to `to` (mod n).
-- [ ] T-R03G0402-003 Write `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (agent A) per the contract,
+  - applying the plan's turns wraps to `to` (mod n). — Verified 2026-12-04: host-math exit 0 (RingTurnsTests 6 passed; 262 tests in 29 suites)
+- [X] T-R03G0402-003 Write `Packages/VisualCore/Sources/VisualCoreMath/RingTurns.swift` (agent A) per the contract,
   with `///` docs, precondition count ≥ 1 and O(1) cost. Evidence: `--name host-math -- swift test --package-path
-  Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0402-004 Adopt `RingTurns` (agent A), keeping every signature:
+  Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-04: host-math exit 0, attestation R03-G04-02.host-math
+- [X] T-R03G0402-004 Adopt `RingTurns` (agent A), keeping every signature:
   - `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixSolver.swift`: `turnsBetween` and
     `circularDistance`;
   - `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift`: the dial loops of `cost` and
@@ -51,10 +51,10 @@
   The lead writes the three package manifests (`python3 scripts/check_package_manifest.py --experience <id>
   --write` for `r03-g01.harmonic-helix`, `r03-g02.ripple-clockwork` and `r03-g03.prism-symphony`). Evidence:
   `--name host-adopt -- swift test --package-path Packages/ExperiencesRound03 --filter
-  "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"`, with every pin unchanged.
-- [ ] T-R03G0402-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
+  "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"`, with every pin unchanged. — Verified 2026-12-04: host-adopt exit 0 (Helix 156, Prism 171, Ripple 122 tests; pins unchanged); three package manifests written
+- [X] T-R03G0402-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
   api`), add a `RingTurns` paragraph to `Packages/VisualCore/README.md`, and record that the baseline changed only by
-  `RingTurns` (SC-R03G0402-008).
+  `RingTurns` (SC-R03G0402-008). — Verified 2026-12-04: api exit 0 (5,099 declarations, undocumented 0; +3 lines, RingTurns only); VisualCore README paragraph
 - [ ] T-R03G0402-006 [P] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoConstraintTests.swift`:
   - on every setting of every fixture with at most 4,096 settings and of at least 6 small levels,

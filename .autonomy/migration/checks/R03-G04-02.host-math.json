@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VisualCoreMathTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VisualCoreMathTests",
+  "elapsed_seconds": 14.074,
+  "exit_code": 0,
+  "finished": "2026-12-04T13:59:29+00:00",
+  "gate": "R03-G04-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-02.host-math.log",
+  "log_sha256": "d41a934cfaf41d9bd5e8acbae73a27fc7db4a1b15fd1c43c20670774d6587c94",
+  "name": "host-math",
+  "started": "2026-12-04T13:59:15+00:00",
+  "timed_out": false
+}

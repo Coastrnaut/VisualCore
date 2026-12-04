@@ -293,29 +293,28 @@ public enum PrismSymphonySolver {
     // MARK: - Witness parts
 
     /// The turn distance from `start` to `target`: Σ over adjustable prisms of min(d, n − d), d = (target − start)
-    /// mod n. Range: both settings one in-range index per prism. Exact; cost O(prisms).
+    /// mod n (``RingTurns/distance(from:to:count:)``). Range: both settings one in-range index per prism. Exact; cost
+    /// O(prisms).
     static func turnDistance(_ level: PrismSymphonyLevel, from start: PrismSettings, to target: PrismSettings) -> Int {
         var total: Int = 0
         for prism in level.adjustablePrisms {
             let count: Int = level.prisms[prism].allowed.count
-            let forward: Int = ((target.indices[prism] - start.indices[prism]) % count + count) % count
-            total += min(forward, count - forward)
+            total += RingTurns.distance(from: start.indices[prism], to: target.indices[prism], count: count)
         }
         return total
     }
 
     /// The single ±1 turns from `start` to `target`: adjustable prisms in level order, d turns of +1 when d ≤ n − d,
-    /// else n − d turns of −1. Range: both settings in range. Exact; cost O(prisms + turns).
+    /// else n − d turns of −1 (``RingTurns/plan(from:to:count:)``). Range: both settings in range. Exact; cost
+    /// O(prisms + turns).
     static func turnsBetween(_ level: PrismSymphonyLevel, from start: PrismSettings,
                              to target: PrismSettings) -> [PrismMove] {
         var turns: [PrismMove] = []
         for prism in level.adjustablePrisms {
             let count: Int = level.prisms[prism].allowed.count
-            let forward: Int = ((target.indices[prism] - start.indices[prism]) % count + count) % count
-            if forward == 0 { continue }
-            let backward: Int = count - forward
-            let delta: Int = forward <= backward ? 1 : -1
-            for _ in 0..<min(forward, backward) { turns.append(PrismMove(prism: prism, delta: delta)) }
+            let plan: (delta: Int, count: Int) = RingTurns.plan(from: start.indices[prism], to: target.indices[prism],
+                                                                count: count)
+            for _ in 0..<plan.count { turns.append(PrismMove(prism: prism, delta: plan.delta)) }
         }
         return turns
     }
