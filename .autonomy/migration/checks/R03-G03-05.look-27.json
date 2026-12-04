@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests",
+    "PrismSymphonySceneTests/PrismSymphonyLookTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonySceneTests/PrismSymphonyLookTests",
+  "elapsed_seconds": 17.259,
+  "exit_code": 0,
+  "finished": "2026-12-04T06:07:51+00:00",
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-05.look-27.log",
+  "log_sha256": "294cc928efbc312dc09df87991e299ec956541f5d65256d17b87849c1785bb10",
+  "name": "look-27",
+  "started": "2026-12-04T06:07:33+00:00",
+  "timed_out": false
+}
