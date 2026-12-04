@@ -193,10 +193,10 @@
   each set; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: 12 stills per runtime written to docs/apps/harmonic-archipelago/stills-input/ios27 and ios26 with SHA256SUMS, byte-identical; compare_stills.py worst 0/255 over 12
 - [X] T-R03G0406-024 (lead) Docs: README (R03-G04 row, date), `Packages/VisualCore/README.md` section for
   `SteppedCommit`, `docs/automatedtesting.md` entry and date. — Verified 2026-12-04: README R03-G04 row (R03-G04-06 entry), Packages/VisualCore/README.md 'Applied count' section, docs/automatedtesting.md entry and date; validate_docs.py pass
-- [ ] T-R03G0406-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
+- [X] T-R03G0406-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
   `check_public_api.py`, `check_documented_api.py`; the Prism, Ripple and Helix package manifests (`--write` if a
   packaged file changed); the reference regression in two chunks; `validate_docs.py`; script tests (alone);
-  `build_catalog.py --check` last before record.
+  `build_catalog.py --check` last before record. — Verified 2026-12-04: run-checks visualcore-tests, ci-local-a, ci-local-b, public-api, documented-api, manifest-r03-g01/02/03, reference-1, reference-2, docs, script-tests exit 0; build_catalog.py --check PASS
 - [ ] T-R03G0406-026 [device] Touch latency, twist feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids D1-R03G0406-01 … D3-R03G0406-01). Not before the lock.
 
