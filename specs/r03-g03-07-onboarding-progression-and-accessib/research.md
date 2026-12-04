@@ -125,3 +125,28 @@ decision, the rationale and the alternatives rejected.
   root.
 - **Rejected:** stills of every band. That would be longer than the short-test rule allows, and three levels cover
   every clue kind.
+
+## Amendment log (analyze, 2026-12-04)
+
+The analysis checked the spec, plan and tasks against the code (read-only) on 2026-12-04. Findings were resolved in
+place:
+
+- **A1 (MEDIUM, underspecified):** the position of the hue clause in a value relative to the R03-G03-06 pending
+  clause was not stated. **Resolution:** after the current-state words, before the pending clause (contract
+  §Accessibility values; T-017). Current-state facts stay together, and the pending preview stays last as in
+  R03-G03-06.
+- **A2 (HIGH, coverage):** `PrismSymphonyInteractionTests` and `PrismSymphonyInputTests` assert today's values
+  exactly (12 assertion lines), and no task owned their update. **Resolution:** the lead owns those expectations
+  with T-017. The pinned interaction digest hashes fingerprints and replay digests only, so it does not change.
+- **A3 (MEDIUM, inconsistency):** T-019 put the glow-graph check in a Scene test, but the iOS graph
+  (`PrismSymphonyLitDrawing.graph(look:reduceFlashing:)`) is not visible there. **Resolution:** the Scene test checks
+  the look's `GlowSetting.graph(reduceFlashing: true)`, and agent H checks the iOS graph in T-021.
+- **Checked, no change:**
+  - `PrismSymphonyScene` lacks `VisualCoreExperience` today, so T-002 adds it.
+  - `TutorialEvent` has `moved`, `solved(_)` and `acknowledged`.
+  - `SceneAnnouncements.outOfMoves` exists.
+  - `ChordKind` raw names are lower-case (`major`, `minor`, …).
+  - `PrismSymphonyLitDrawing.fallbackReason` exists for the notice.
+  - The level's `root` is 0 … 11 or nil.
+- **Coverage:** FR-001 … FR-012 and SC-001 … SC-008 each map to at least one task, and no task is unmapped. No
+  constitution conflict was found.

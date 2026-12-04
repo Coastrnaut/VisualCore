@@ -16,7 +16,8 @@
     - `Packages/VisualCore/Package.swift`, `Packages/ExperiencesRound03/Package.swift`,
       `Packages/VisualCoreRendering/Sources/VisualCoreUI/GuidePanelView.swift` and
       `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/ShaderBundleTests.swift`;
-    - `Scene/PrismShading.swift` and `Scene/PrismSymphonyInputMap.swift`;
+    - `Scene/PrismShading.swift`, `Scene/PrismSymphonyInputMap.swift`, and the value expectations in
+      `SceneTests/PrismSymphonyInteractionTests.swift` and `ExperienceTests/PrismSymphonyInputTests.swift`;
     - the API baselines under `docs/api/`, the Prism package manifest, the stills under
       `docs/apps/prism-symphony/stills-guide/`, and the pinned digests (set after two agreeing host runs);
     - the documents, every run and every commit.
@@ -157,8 +158,11 @@ greyscale stills.
   - a ring adds ", hues 0 (circle, one mark), 4 (triangle, two marks), 7 (square, two marks)";
   - a prism adds ", voice A to hue 4 (triangle, two marks)" for each voice, in voice order.
 
-  The labels, actions, pending clause and key table are unchanged. The R03-G03-06 transcripts keep their action lists;
-  the pinned interaction digest is re-pinned only if it covers the values, with the reason recorded in the plan.
+  The hue clause goes after the current-state words ("sounding" or "silent"; "place i of n" or "transfer +δ")
+  and before any pending clause (analyze A1). The labels, actions, pending clause and key table are unchanged. The
+  lead also updates the value expectations in `SceneTests/PrismSymphonyInteractionTests.swift` and
+  `ExperienceTests/PrismSymphonyInputTests.swift` (analyze A2). The pinned interaction digest covers fingerprints and
+  replay digests only, so it stays 7c525741….
 - [ ] T-R03G0307-018 [P] [US4] (agent G) `Experience/PrismSymphonyShaders.swift` and
   `Experience/PrismSymphonyLitDrawing.swift`:
   - `#include "vc/hueclue.glsl"`, the uniforms `u_clues`, `u_clueCell`, `u_clueAA`, `u_clueDark`, `u_clueShape` and
@@ -173,8 +177,9 @@ greyscale stills.
 
 - [ ] T-R03G0307-019 [US5] (agent F, in `SceneTests/PrismSymphonyCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut` and the beat is held at 0;
-  - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)` and the glow graph is
-    `GlowSetting.graph(reduceFlashing: true)`;
+  - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)`, and the look's `GlowSetting.graph(reduceFlashing:
+    true)` holds the flash-limit pass (the iOS graph `PrismSymphonyLitDrawing.graph(look:reduceFlashing:)` is checked
+    by agent H in T-021, analyze A3);
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
     (≤ 1e-9, SC-006).
 
@@ -187,7 +192,8 @@ greyscale stills.
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements
     replace each other; the fallback note shows under the unlit fallback with clues on;
   - clues: lit clue parity against `PrismShading` within 2/255 on ps-061; clues off byte-identical; Reduce Motion
-    frames 0.5 s apart identical (SC-006);
+    frames 0.5 s apart identical (SC-006); `PrismSymphonyLitDrawing.graph(look:reduceFlashing: true)` equals the
+    shared reduced graph (analyze A3);
   - stills (with `VC_WRITE_STILLS`): the clue frames of ps-022, ps-041 and ps-061, a close-up of one voice segment of
     ps-061 (at least a tenth of the lit tube darkened) and the reduced celebration end frame, with SHA-256 in the log.
 - [ ] T-R03G0307-022 (lead) Simulator runs of the Prism host suites, `PrismSymphonyGuideTests`,

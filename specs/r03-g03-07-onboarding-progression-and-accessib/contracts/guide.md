@@ -132,8 +132,10 @@ the R03-G03-05 result with clues off.
 
 **Accessibility values** (`PrismSymphonyInputMap`, clarification 4):
 
-- A ring appends ", hues a (…), b (…), c (…)" for the current settings.
-- A prism appends ", voice X to <HueStep.name>" for each voice through it, in voice order.
+- A ring adds ", hues a (…), b (…), c (…)" for the current settings.
+- A prism adds ", voice X to <HueStep.name>" for each voice through it, in voice order.
+- The hue clause follows the current-state words and precedes any pending clause, for example "silent, hues 0
+  (circle, one mark), 4 (triangle, two marks), 7 (square, two marks), at pending setting sounding" (analyze A1).
 
 ## iOS (Prism)
 
