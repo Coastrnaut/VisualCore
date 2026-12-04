@@ -297,3 +297,17 @@
   Verified 2026-12-04: memory-observer-vc-27 exit 0 (testUnlitFallbackReasons), the two games fault suites
   unchanged in memory-observer-games-a-27; Ripple Clockwork and Harmonic Helix keep their throwing fallback, a
   different contract pinned by their fault suites (implement-log I11)
+
+## Phase 13: Convergence
+
+- [ ] T-R03G0405-038 CRITICAL: lift the "first non-finite, then first out of range, in declaration order" field check
+  written out in the Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix looks and in
+  `GlowSetting` into a shared `FieldRangeCheck` (VisualCoreMath: `firstNonFinite` and `firstRefusal`, `///` docs,
+  tests for order and both refusals, API baseline, README) and adopt it in all five; refusal fields and values,
+  look digests and look tests unchanged, package manifests rewritten, per Constitution II and CLAUDE.md rule 13
+  (contradicts)
+- [ ] T-R03G0405-039 CRITICAL: make Ripple Clockwork's `ClockGlow` check through the shared `GlowSetting`
+  (`softStartAbove: ClockLook.partLuminanceCap`, refusals prefixed "glow.") and build its glow graph with
+  `GlowSetting.graph(reduceFlashing:)` instead of its own copies, when the graph is byte-equal; look digest, golden
+  frames, look and glow tests unchanged, package manifest rewritten, per Constitution II and CLAUDE.md rule 13
+  (contradicts)
