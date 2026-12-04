@@ -312,7 +312,8 @@ with shortest length 3.
   ordered spheres (first entry segment per sphere, strictly increasing, "uncertain" not passing) and capsules (first
   contact, "uncertain" touching), and two polylines against a clearance with exempt end segments (first close pair),
   with the existing `SegmentDistance` verdicts. The grid point that Harmonic Helix and Ripple Clockwork each declare
-  MUST move into `VisualCoreMath` as `GridPoint`. Harmonic Helix MUST adopt the course judgement, and both games the
+  MUST move into `VisualCoreMath` as `GridPoint`, with the integer division rounded half away from zero that Helix
+  uses for Q30 sums and means (analysis A1). Harmonic Helix MUST adopt the course judgement, and both games the
   grid point, with every stored byte, judgement, trace hash, digest and pin unchanged (second pass, clarifications
   1 and 3).
 - **FR-R03G0401-006**: The samples of each bridge at each tick MUST be computed as in clarification 1: the rounded base

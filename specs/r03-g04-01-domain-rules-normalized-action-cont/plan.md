@@ -11,12 +11,15 @@ clarifications 1 and 3).
 
 1. **Shared pieces in `VisualCoreMath`**, each with `///` docs, an API-baseline update, README rows and its own
    `VisualCoreMathTests`:
-   - `GridPoint`: the integer grid point that Harmonic Helix and Ripple Clockwork each declare word for word.
+   - `GridPoint`: the integer grid point that Harmonic Helix and Ripple Clockwork each declare word for word, with
+     `GridPoint.roundedQuotient(_:_:)`, the division rounded half away from zero that Helix's Field (Q30 sums) and
+     Compiler (means) each hold (analysis A1).
    - `StandingMode`: A · sin(π n k / M) · cos(θ + n · Ω · t) as two `Harmonic` terms of the existing `HarmonicKernel`.
    - `PolylineCourse`: the ordered-sphere entries, the first capsule contact and the first close pair of two
      polylines, on the `SegmentDistance` verdicts. "Uncertain" never passes a sphere and always touches.
 2. **Adoption, with every pin unchanged:** Harmonic Helix replaces its ring-entry and capsule-contact helpers with
-   `PolylineCourse`, and drops its `GridPoint`; Ripple Clockwork drops its `GridPoint`.
+   `PolylineCourse`, its two rounding helpers with `GridPoint.roundedQuotient`, and drops its `GridPoint`; Ripple
+   Clockwork drops its `GridPoint`.
 3. **Harmonic Archipelago's pure kernel `HarmonicArchipelagoCore`** in `Packages/ExperiencesRound03`, modelled on
    `PrismSymphonyCore`:
    - a versioned integer level (islands, bridges, stones, volumes, clearance, drift) with canonical encoding and
@@ -127,6 +130,7 @@ Packages/VisualCore/Tests/VisualCoreMathTests/StandingModeTests.swift           
 Packages/VisualCore/Tests/VisualCoreMathTests/PolylineCourseTests.swift                     new (agent A)
 Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift                     modify (agent D)
 Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift                     modify (agent D)
+Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixCompiler.swift                  modify (agent D)
 Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift                 modify (agent D)
 docs/api/visualcore-public-api.txt                                                          update (lead, --update)
 Packages/VisualCore/README.md                                                               modify (lead)
@@ -168,7 +172,7 @@ Interfaces: [contracts/harmonic-archipelago-core.md](contracts/harmonic-archipel
 | `adopters-27`, `adopters-26` | The Helix and Ripple Core simulator runs (every pin unchanged) |
 | `math-27`, `math-26` | The VisualCore package simulator run of the three shared suites |
 | `api` | `python3 scripts/check_public_api.py` (after `--update`) |
-| `documented-api` | `check_documented_api.py` over the game sources and the three shared files |
+| `documented-api` | `check_documented_api.py --sources` the game directory (shared docs: `api`) |
 | `package-delta` | `check_package_manifest.py` for Helix and Ripple, the adopted files allowed |
 | `baseline-host` | VisualCore host tests |
 | `reference-1`, `reference-2` | The reference regression in two chunks |
@@ -191,7 +195,7 @@ reverting them restores the game-local copies.
 - **Agent A:** the three shared sources and their three test files.
 - **Agent B:** Level, Field and their tests, coded against A's contract.
 - **Agent C:** Play, Puzzle and their tests, coded against A's and B's contract.
-- **Agent D:** the Helix and Ripple adoptions (three files), coded against A's contract; no test edits.
+- **Agent D:** the Helix and Ripple adoptions (four files), coded against A's contract; no test edits.
 - **The lead:** Package.swift, API baseline, READMEs, documents, installation, runs, ticks and commits. Agents draft
   in a scratchpad copy and never build or commit. Nothing is installed while an evidence chain runs.
 
@@ -211,3 +215,40 @@ radius. That is checked there with CPU coverage masks.
 
 None: a new target in an existing package and three shared files, no constitution deviation. The adoptions change no
 behaviour.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- A1 (MEDIUM, spec FR-R03G0401-005, plan §Summary and §Project structure, contract, tasks T-R03G0401-003 … 005):
+  - *Finding.* Helix rounds half away from zero in two internal helpers: `HarmonicHelixField.rounded` for Q30
+    sums, and `HarmonicHelixCompiler.roundedQuotient` for means. Archipelago needs the same rule twice, for its Q30
+    samples and for its base line.
+  - *Fix.* `GridPoint.roundedQuotient(_:_:)` (Int64, divisor > 0) is added beside the shared grid point. Helix's two
+    helpers forward to it, with every pin unchanged, and agent D owns the Compiler file too.
+- A2 (LOW, plan §Tests): `check_documented_api.py` takes one `--sources` consumer directory. The plan row now names
+  the game directory only, and the shared docs are proven by `check_public_api.py` ("undocumented: 0"), as T-017
+  says.
+- Checked and consistent:
+  - **Paths:** `Packages/ExperiencesRound03/Package.swift` declares one library per Core
+    (`HarmonicHelixCore`, `RippleClockworkCore`, `PrismSymphonyCore`); the new target follows the same layout.
+  - **CI:** `.github/workflows/ci.yml` line 307 runs `swift test --package-path Packages/ExperiencesRound03` with no
+    filter.
+  - **Signatures:** `PuzzleValidator.certify(_:rules:)` and `PuzzleRules` match the contract; `HarmonicKernel.sinCos`
+    is public, so the independent evaluation can use it; `check_package_manifest.py` takes `--since` and `--allow`,
+    as T-005 uses them.
+- Not applicable to this feature (pure logic): GLES shader version, texture and mesh memory, thread affinity, bundle
+  and device identity. The game identity is the catalogue's `r03-g04.harmonic-archipelago`, premium.
+- **Unique gameplay mechanic:** standing-wave bridges pinned between islands, retuned together through shared island
+  oscillators (mode number and phase), under a 7-tick hold with drift and bridge clearance. No other catalogue game
+  couples a graph of curves through shared oscillators (spec §Rejection as a duplicate).
+- **Shader signature:** the program `HarmonicArchipelagoScene` with `uTime`, `uSeed`, `uCamera`, `uQuality`,
+  `uReduceMotion` and `uPaletteMode` (source §5.4.4). It is fixed in R03-G04-05; this feature has no GLSL.
+- No CRITICAL or HIGH finding: 12 of 12 requirements and 8 of 8 success criteria have tasks.
+
+Stale assumptions to verify before execution:
+- No type named `GridPoint`, `StandingMode`, `PolylineCourse`, `CourseSphere`, `CourseCapsule`, `CourseContact` or
+  `CourseClosePair` exists in `Packages/VisualCore` (checked 2026-12-04).
+- The two `GridPoint` copies are still identical.
+- `HarmonicHelixField.spiralTick`, `rounded` and `HarmonicHelixCompiler.roundedQuotient` keep the bodies read
+  today.
+- `Packages/VisualCore` is unchanged since 5abe0bf89 when T-R03G0401-001 runs.
+- Ripple Clockwork's compiler mean is not adopted here; whether it repeats the rule is checked at converge.

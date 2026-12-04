@@ -13,7 +13,7 @@
   - Agent B: the Level and Field files and their tests, against the contract.
   - Agent C: the Play and Puzzle files and their tests, against the contract.
   - Agent D: the Helix and Ripple adoptions (`HarmonicHelixField.swift`, `HarmonicHelixLevel.swift`,
-    `RippleClockworkLevel.swift`), with no test edits.
+    `HarmonicHelixCompiler.swift`, `RippleClockworkLevel.swift`), with no test edits.
   - The lead: Package.swift, the API baseline, the READMEs, the documents, installation, every run, every pin, every
     tick and every commit.
 - **Fixtures:** fixed levels written in Swift; no random source (every test is deterministic by construction; the
@@ -34,7 +34,8 @@
 - [ ] T-R03G0401-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/GridPointTests.swift`,
   `StandingModeTests.swift` and `PolylineCourseTests.swift` (agent A, Swift Testing):
   - **GridPoint:** encodes as `{"x":…,"y":…,"z":…}` with sorted keys, byte-equal to the bytes Helix and Ripple encode
-    today for the same point (fixture literals); `vector` is exact.
+    today for the same point (fixture literals); `vector` is exact; `roundedQuotient` rounds ±0.5 away from zero and
+    equals Helix's two helpers on ±(0 … 2⁴⁸) samples at divisors 2³⁰, 3 and 7 (analysis A1).
   - **StandingMode:** `init?` refuses mode 0 and 9, an odd amplitude, amplitude 0 and 32,770, and phase 65,536.
     `terms(tick:drift:)` gives 2 terms of frequency n and amplitude A/2, with phases θ_t and (65,536 − θ_t) mod
     65,536, where θ_t = (θ + n · Ω · t) mod 65,536. Their kernel sum at `kernelTick(sample: k, segments: M)` equals an
@@ -59,14 +60,15 @@
   `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift`. Replace `entrySegment` and
   `firstContact` in `HarmonicHelixField.swift` (`spiralTick`) with `PolylineCourse.entries` and `firstContact`, with
   rings as `CourseSphere`s and volumes as `CourseCapsule`s in their stored order. `HelixContact` and `HelixJudgement`
-  are unchanged. No test file is edited. Evidence:
+  are unchanged. `HarmonicHelixField.rounded` and `HarmonicHelixCompiler.roundedQuotient` forward to
+  `GridPoint.roundedQuotient` (analysis A1). No test file is edited. Evidence:
   - `--name host-adopters` runs the round-three host tests filtered to `HarmonicHelix`, then to `RippleClockwork`;
     every pin, trace hash, digest and curriculum must be unchanged.
   - `--name package-delta` runs `check_package_manifest.py` for both games with `--since` the base revision,
     allowing only the adopted files.
 - [ ] T-R03G0401-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
-  -- python3 scripts/check_public_api.py`; the diff names only `GridPoint`, `StandingMode`, `CourseSphere`,
-  `CourseCapsule`, `CourseContact`, `CourseClosePair` and `PolylineCourse`) and add their rows to
+  -- python3 scripts/check_public_api.py`; the diff names only `GridPoint` (with `roundedQuotient`), `StandingMode`,
+  `CourseSphere`, `CourseCapsule`, `CourseContact`, `CourseClosePair` and `PolylineCourse`) and add their rows to
   `Packages/VisualCore/README.md`; rewrite the Helix and Ripple package manifests (`check_package_manifest.py
   --experience … --write`) in the same commit.
 
@@ -137,8 +139,8 @@
       `failed(.noMovesLeft)`, plus `failed(.impossible)` on a `certifiedImpossible` level.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints. They include undo from `failed`, undo
     from `solved`, an undone restart, and redo cleared by a new tune.
-- [ ] T-R03G0401-012 [US2] [US4] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift`
-  (agent C) following the contract's action rules and the validation order of FR-R03G0401-008; the state fingerprint
+- [ ] T-R03G0401-012 [US2] [US4] Write
+  `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift` (agent C) following the contract's action rules and the validation order of FR-R03G0401-008; the state fingerprint
   excludes `lastTick`. Evidence: `--name host-core-r3`.
 
 ## Phase 6: User Story 5 — puzzle contract (P2)

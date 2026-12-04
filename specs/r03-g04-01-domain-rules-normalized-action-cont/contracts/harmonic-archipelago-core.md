@@ -10,6 +10,8 @@ public struct GridPoint: Sendable, Hashable, Codable {
     public let x: Int, y: Int, z: Int
     public init(x: Int, y: Int, z: Int)
     public var vector: Vec3 { get }                       // exact for |coordinate| ≤ 2⁵³
+    public static func roundedQuotient(_ value: Int64, _ divisor: Int64) -> Int64   // divisor > 0; half away
+                                                                                     // from zero (analysis A1)
 }
 
 // StandingMode.swift — A · sin(π n k / M) · cos(θ + n · Ω · t) as two HarmonicKernel terms
