@@ -59,19 +59,19 @@
 - [X] T-R03G0408-005 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'PuzzleCorePartsTests|PuzzleSavePartsTests'`); `check_public_api.py --update`, then `--name api-baseline`
   and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-04: shared-host-2 exit 0 (57 tests: PuzzleCorePartsTests 21, PuzzleSavePartsTests 25, CurriculumTextTests 11 with canonicalInteger); api-baseline and api-documented exit 0
-- [ ] T-R03G0408-006 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Scene/
+- [X] T-R03G0408-006 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Scene/
   PrismSymphonySave.swift`, `PrismSymphony/Scene/PrismSymphonyExperienceCore.swift`, `RippleClockwork/Scene/
   RippleClockworkSave.swift` and `RippleClockwork/Scene/RippleClockworkExperienceCore.swift`: every lifted piece;
   public `wholeLimit`, `solvedCode` and `failedCode` stay as aliases; control lists unchanged (Ripple keeps
-  `selector.shift` in third place). No test file changes.
-- [ ] T-R03G0408-007 [P] (agent D) Helix adoption per research D1 in `HarmonicHelix/Scene/HarmonicHelixSave.swift` and
+  `selector.shift` in third place). No test file changes. — Verified 2026-12-04: adopt-host exit 0 (Prism 171, Ripple 92 tests), manifests refreshed, manifest-prism/manifest-ripple exit 0
+- [X] T-R03G0408-007 [P] (agent D) Helix adoption per research D1 in `HarmonicHelix/Scene/HarmonicHelixSave.swift` and
   `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift`: `progressObject`, `refuse`, the outcome codes,
   `tailControls(…, hints: false)`, `applyGuideSetting`; its 9e15 whole limit, its sorted-keys progress value and its
-  kept check stay. No Helix test file changes.
-- [ ] T-R03G0408-008 (lead) Prism, Ripple and Helix unchanged: `--name adopt-host` (`swift test --package-path
+  kept check stay. No Helix test file changes. — Verified 2026-12-04: adopt-host exit 0 (Helix 122 tests), manifest-helix exit 0
+- [X] T-R03G0408-008 (lead) Prism, Ripple and Helix unchanged: `--name adopt-host` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicHelix'`: save fixtures, pinned
   digests, codes, control lists); `check_package_manifest.py --experience <id> --write` for r03-g01.harmonic-helix,
-  r03-g02.ripple-clockwork and r03-g03.prism-symphony in the same commit, then the three checks without `--write`.
+  r03-g02.ripple-clockwork and r03-g03.prism-symphony in the same commit, then the three checks without `--write`. — Verified 2026-12-04: R03-G04-08.adopt-host exit 0, 385 tests, digests and refusal codes unchanged
 
 ## Phase 3: US1 — Come back to the same islands (P1) 🎯 MVP
 

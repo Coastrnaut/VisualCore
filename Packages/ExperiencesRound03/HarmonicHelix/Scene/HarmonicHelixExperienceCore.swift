@@ -46,6 +46,9 @@
 // Since R03-G03-08 T-R03G0308-009 (agent E) (research D1) the digest's kept tail is the shared
 // `DigestBuilder.addKept` and the keep-and-merge of a solve is the shared `KeptSolutions.merge`; every digest is
 // unchanged.
+// Since R03-G04-08 T-R03G0408-007 (agent D) (research D1) the rule refusal, the outcome codes, the control tail
+// (`play.undo` … `settings.clues`, no `hint.next`) and the settings update are the shared `PuzzleCoreParts`; the
+// whole-number check (|v| < 9·10¹⁵) stays Helix's own. Every code, control, range and digest is unchanged.
 import Foundation
 import HarmonicHelixCore
 import VisualCoreDiagnostics
@@ -123,10 +126,10 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     public static let tutorialRange: ClosedRange<Int> = 0...1
     /// The values of `settings.clues`: 0 system, 1 on, 2 off.
     public static let cluesRange: ClosedRange<Int> = 0...2
-    /// The outcome code of a solved play.
-    public static let solvedCode: String = "level-solved"
-    /// The outcome code of a failed play.
-    public static let failedCode: String = "level-failed"
+    /// The outcome code of a solved play: ``PuzzleCoreParts/solvedCode`` ("level-solved").
+    public static let solvedCode: String = PuzzleCoreParts.solvedCode
+    /// The outcome code of a failed play: ``PuzzleCoreParts/failedCode`` ("level-failed").
+    public static let failedCode: String = PuzzleCoreParts.failedCode
     /// The control ids, in declaration order.
     public static let actionIDs: [String] = ["dial.turn", "dial.set", "play.undo", "play.redo", "play.restart",
                                              "play.commit", "level.open", "watch.start", "watch.step", "watch.stop",
@@ -219,20 +222,14 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
+    /// The two dial controls, then the shared tail without `hint.next`
+    /// (``PuzzleCoreParts/tailControls(levelNumbers:hints:)``): `play.undo` … `play.commit`, `level.open` and
+    /// `watch.start` over ``levelNumbers``, `watch.step`, `watch.stop`, `settings.tutorial` over ``tutorialRange`` and
+    /// `settings.clues` over ``cluesRange``.
     private static let declaredControls: [ExperienceControl] = [
         ExperienceControl(id: "dial.turn", ranges: [declared(dialRange), declared(turnRange)]),
         ExperienceControl(id: "dial.set", ranges: [declared(dialRange), declared(setRange)]),
-        ExperienceControl(id: "play.undo"),
-        ExperienceControl(id: "play.redo"),
-        ExperienceControl(id: "play.restart"),
-        ExperienceControl(id: "play.commit"),
-        ExperienceControl(id: "level.open", ranges: [declared(levelNumbers)]),
-        ExperienceControl(id: "watch.start", ranges: [declared(levelNumbers)]),
-        ExperienceControl(id: "watch.step"),
-        ExperienceControl(id: "watch.stop"),
-        ExperienceControl(id: "settings.tutorial", ranges: [declared(tutorialRange)]),
-        ExperienceControl(id: "settings.clues", ranges: [declared(cluesRange)]),
-    ]
+    ] + PuzzleCoreParts.tailControls(levelNumbers: levelNumbers, hints: false)
 
     /// The 12 controls (research D6), in ``actionIDs`` order.
     public static var controls: [ExperienceControl] { declaredControls }
@@ -273,34 +270,29 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         }
         var values: [Int] = []
         for value in action.values {
-            guard let whole = Self.whole(value) else { return Self.refuse(HarmonicHelixExperienceRule.notWhole) }
+            guard let whole = Self.whole(value) else {
+                return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.notWhole)
+            }
             values.append(whole)
         }
         if let move = Self.playAction(action.control, values, tick: action.step) {
-            guard watchState == nil else { return Self.refuse(HarmonicHelixExperienceRule.watching) }
+            guard watchState == nil else { return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.watching) }
             return applyPlay(move)
         }
         switch action.control {
         case "level.open":
-            guard watchState == nil else { return Self.refuse(HarmonicHelixExperienceRule.watching) }
+            guard watchState == nil else { return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.watching) }
             return openLevel(number: values[0])
         case "watch.start":
             return startWatching(number: values[0])
         case "watch.step":
             return stepWatching()
         case "watch.stop":
-            guard watchState != nil else { return Self.refuse(HarmonicHelixExperienceRule.noSolution) }
+            guard watchState != nil else { return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.noSolution) }
             watchState = nil
             return .accepted
-        case "settings.tutorial":
-            settings.tutorial = values[0] == 1
-            return .accepted
-        case "settings.clues":
-            switch values[0] {
-            case 1: settings.clues = .on
-            case 2: settings.clues = .off
-            default: settings.clues = .system
-            }
+        case "settings.tutorial", "settings.clues":
+            PuzzleCoreParts.applyGuideSetting(control: action.control, value: values[0], to: &settings)
             return .accepted
         default:
             return .rejected(.unknownControl(action.control))
@@ -365,11 +357,6 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         return Int(value)
     }
 
-    /// A rule refusal with `code`.
-    static func refuse(_ code: String) -> ActionResult {
-        .rejected(.rule(code: code))
-    }
-
     /// The play action of a dial or play control at `tick`, or nil for another control.
     static func playAction(_ control: String, _ values: [Int], tick: Int) -> HarmonicHelixAction? {
         switch control {
@@ -387,7 +374,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     private mutating func applyPlay(_ move: HarmonicHelixAction) -> ActionResult {
         switch play.apply(move) {
         case .failure(let rejected):
-            return Self.refuse(HarmonicHelixExperienceRule.play(rejected.reason))
+            return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.play(rejected.reason))
         case .success(let state):
             recorder.record(move, accepted: state)
             if case .commit = move, state.status == .solved { recordSolve(state) }
@@ -408,7 +395,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         let id: String = HelixCatalogCache.id(number: number)
         guard let level = HelixCatalogCache.level(id, in: catalog),
               case .success(let opened) = progress.open(id) else {
-            return Self.refuse(HarmonicHelixExperienceRule.locked)
+            return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.locked)
         }
         progress = opened
         levelID = id
@@ -421,7 +408,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
     private mutating func startWatching(number: Int) -> ActionResult {
         let id: String = HelixCatalogCache.id(number: number)
         guard let solution = keptSolution(level: id), let level = HelixCatalogCache.level(id, in: catalog) else {
-            return Self.refuse(HarmonicHelixExperienceRule.noSolution)
+            return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.noSolution)
         }
         watchState = HelixWatching(solution: solution, play: HarmonicHelixPlay(level: level))
         return .accepted
@@ -429,13 +416,13 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
 
     /// Applies the next action of the watched solution to the copy.
     private mutating func stepWatching() -> ActionResult {
-        guard var watching = watchState else { return Self.refuse(HarmonicHelixExperienceRule.noSolution) }
+        guard var watching = watchState else { return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.noSolution) }
         guard let next = watching.watch.next, let advanced = watching.watch.advanced() else {
-            return Self.refuse(HarmonicHelixExperienceRule.watchEnd)
+            return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.watchEnd)
         }
         switch watching.play.apply(next) {
         case .failure(let rejected):
-            return Self.refuse(HarmonicHelixExperienceRule.play(rejected.reason))
+            return PuzzleCoreParts.refuse(HarmonicHelixExperienceRule.play(rejected.reason))
         case .success:
             watching.watch = advanced
             watchState = watching

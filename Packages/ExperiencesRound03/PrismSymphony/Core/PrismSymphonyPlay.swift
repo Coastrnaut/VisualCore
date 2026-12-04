@@ -19,6 +19,7 @@
 // no clock, no random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Why a commit did not solve while moves remain: exactly one reason, chosen deterministically.
 public enum PrismBlock: Sendable, Equatable {
@@ -409,9 +410,7 @@ extension PrismStatus {
     /// The integer of `part` when it is a canonical decimal: ASCII digits only, no sign, no leading zero (except
     /// "0" itself) and within `Int`; nil otherwise. Exact; cost O(part length).
     static func canonicalInteger(_ part: Substring) -> Int? {
-        guard !part.isEmpty, part.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) else { return nil }
-        if part.count > 1 && part.first == "0" { return nil }
-        return Int(part)
+        CurriculumText.canonicalInteger(part)
     }
 }
 

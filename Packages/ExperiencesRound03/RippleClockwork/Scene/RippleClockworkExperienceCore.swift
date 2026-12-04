@@ -8,6 +8,9 @@
 // nothing. The Ripple twin of Harmonic Helix's experience core.
 // Adoption — feature R03-G03-08 T-R03G0308-008 (agent D): the watching mode is the shared `PuzzleWatching`, the kept
 // digest tail `DigestBuilder.addKept` and the keep-and-merge `KeptSolutions.merge`, with the same digest and kept list.
+// Adoption — feature R03-G04-08 T-R03G0408-006 (agent C): the whole-number check, the rule refusal, the outcome codes,
+// the controls after the dial and selector controls and the two guide settings are the shared `PuzzleCoreParts`, with
+// the same codes, control list and order, and the same settings.
 //
 // Preparation: the bundled catalog (once per process, `ClockCatalogCache`), level rc-001 fresh, `ClockProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -91,12 +94,12 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     public static let tutorialRange: ClosedRange<Int> = 0...1
     /// The values of `settings.clues`: 0 system, 1 on, 2 off.
     public static let cluesRange: ClosedRange<Int> = 0...2
-    /// The largest magnitude of a whole action value: 2³¹.
-    public static let wholeLimit: Double = 2_147_483_648
-    /// The outcome code of a solved play.
-    public static let solvedCode: String = "level-solved"
-    /// The outcome code of a failed play.
-    public static let failedCode: String = "level-failed"
+    /// The largest magnitude of a whole action value: 2³¹ (the shared ``PuzzleCoreParts/wholeLimit``).
+    public static let wholeLimit: Double = PuzzleCoreParts.wholeLimit
+    /// The outcome code of a solved play: "level-solved" (the shared ``PuzzleCoreParts/solvedCode``).
+    public static let solvedCode: String = PuzzleCoreParts.solvedCode
+    /// The outcome code of a failed play: "level-failed" (the shared ``PuzzleCoreParts/failedCode``).
+    public static let failedCode: String = PuzzleCoreParts.failedCode
     /// The control ids, in declaration order.
     public static let actionIDs: [String] = ["dial.turn", "dial.set", "selector.shift", "play.undo", "play.redo",
                                              "play.restart", "play.commit", "level.open", "hint.next", "watch.start",
@@ -203,22 +206,12 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
+    /// The dial and selector controls, then the shared tail (`PuzzleCoreParts.tailControls`, with `hint.next`).
     private static let declaredControls: [ExperienceControl] = [
         ExperienceControl(id: "dial.turn", ranges: [declared(dialRange), declared(turnRange)]),
         ExperienceControl(id: "dial.set", ranges: [declared(dialRange), declared(setRange)]),
         ExperienceControl(id: "selector.shift", ranges: [declared(selectorRange), declared(shiftRange)]),
-        ExperienceControl(id: "play.undo"),
-        ExperienceControl(id: "play.redo"),
-        ExperienceControl(id: "play.restart"),
-        ExperienceControl(id: "play.commit"),
-        ExperienceControl(id: "level.open", ranges: [declared(levelNumbers)]),
-        ExperienceControl(id: "hint.next"),
-        ExperienceControl(id: "watch.start", ranges: [declared(levelNumbers)]),
-        ExperienceControl(id: "watch.step"),
-        ExperienceControl(id: "watch.stop"),
-        ExperienceControl(id: "settings.tutorial", ranges: [declared(tutorialRange)]),
-        ExperienceControl(id: "settings.clues", ranges: [declared(cluesRange)]),
-    ]
+    ] + PuzzleCoreParts.tailControls(levelNumbers: levelNumbers, hints: true)
 
     /// The 14 controls (research D7), in ``actionIDs`` order.
     public static var controls: [ExperienceControl] { declaredControls }
@@ -259,19 +252,19 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         }
         var values: [Int] = []
         for value in action.values {
-            guard let whole = Self.whole(value) else { return Self.refuse(Rule.notWhole) }
+            guard let whole = PuzzleCoreParts.whole(value) else { return PuzzleCoreParts.refuse(Rule.notWhole) }
             values.append(whole)
         }
         if let move = Self.playAction(action.control, values, tick: action.step) {
-            guard watchState == nil else { return Self.refuse(Rule.watching) }
+            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
             return applyPlay(move)
         }
         switch action.control {
         case "level.open":
-            guard watchState == nil else { return Self.refuse(Rule.watching) }
+            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
             return openLevel(number: values[0])
         case "hint.next":
-            guard watchState == nil else { return Self.refuse(Rule.watching) }
+            guard watchState == nil else { return PuzzleCoreParts.refuse(Rule.watching) }
             ladder = ladder.advanced()
             aided = aided || ladder.aided
             return .accepted
@@ -280,18 +273,11 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         case "watch.step":
             return stepWatching()
         case "watch.stop":
-            guard watchState != nil else { return Self.refuse(Rule.noSolution) }
+            guard watchState != nil else { return PuzzleCoreParts.refuse(Rule.noSolution) }
             watchState = nil
             return .accepted
-        case "settings.tutorial":
-            settings.tutorial = values[0] == 1
-            return .accepted
-        case "settings.clues":
-            switch values[0] {
-            case 1: settings.clues = .on
-            case 2: settings.clues = .off
-            default: settings.clues = .system
-            }
+        case "settings.tutorial", "settings.clues":
+            PuzzleCoreParts.applyGuideSetting(control: action.control, value: values[0], to: &settings)
             return .accepted
         default:
             return .rejected(.unknownControl(action.control))
@@ -355,17 +341,6 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
 
     // MARK: Actions
 
-    /// `value` as an integer when it is a whole finite number of magnitude at most 2³¹, else nil.
-    static func whole(_ value: Double) -> Int? {
-        guard value.isFinite, abs(value) <= wholeLimit, value == value.rounded() else { return nil }
-        return Int(value)
-    }
-
-    /// A rule refusal with `code`.
-    static func refuse(_ code: String) -> ActionResult {
-        .rejected(.rule(code: code))
-    }
-
     /// The play action of a dial, selector or play control at `tick`, or nil for another control.
     static func playAction(_ control: String, _ values: [Int], tick: Int) -> RippleClockworkAction? {
         switch control {
@@ -385,7 +360,7 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     private mutating func applyPlay(_ move: RippleClockworkAction) -> ActionResult {
         switch play.apply(move) {
         case .failure(let rejected):
-            return Self.refuse(Rule.play(rejected.reason.rawValue))
+            return PuzzleCoreParts.refuse(Rule.play(rejected.reason.rawValue))
         case .success(let state):
             trace.record(move)
             if case .commit = move {
@@ -411,7 +386,7 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         let id: String = ClockCatalogCache.id(number: number)
         guard let level = ClockCatalogCache.level(id, in: catalog),
               case .success(let opened) = progress.open(id) else {
-            return Self.refuse(Rule.locked)
+            return PuzzleCoreParts.refuse(Rule.locked)
         }
         progress = opened
         levelID = id
@@ -426,7 +401,7 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     private mutating func startWatching(number: Int) -> ActionResult {
         let id: String = ClockCatalogCache.id(number: number)
         guard let solution = keptSolution(level: id), let level = ClockCatalogCache.level(id, in: catalog) else {
-            return Self.refuse(Rule.noSolution)
+            return PuzzleCoreParts.refuse(Rule.noSolution)
         }
         watchState = ClockWatching(watch: SolutionWatch(solution: solution), play: RippleClockworkPlay(level: level))
         return .accepted
@@ -434,13 +409,13 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
 
     /// Applies the next action of the watched solution to the copy.
     private mutating func stepWatching() -> ActionResult {
-        guard var watching = watchState else { return Self.refuse(Rule.noSolution) }
+        guard var watching = watchState else { return PuzzleCoreParts.refuse(Rule.noSolution) }
         guard let next = watching.watch.next, let advanced = watching.watch.advanced() else {
-            return Self.refuse(Rule.watchEnd)
+            return PuzzleCoreParts.refuse(Rule.watchEnd)
         }
         switch watching.play.apply(next) {
         case .failure(let rejected):
-            return Self.refuse(Rule.play(rejected.reason.rawValue))
+            return PuzzleCoreParts.refuse(Rule.play(rejected.reason.rawValue))
         case .success:
             watching.watch = advanced
             watchState = watching

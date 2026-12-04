@@ -7,6 +7,9 @@
 // is unchanged.
 // Since R03-G03-08 T-R03G0308-009 (agent E) (research D1) the kept list's decode, an action's text and the settings
 // read are the shared `PuzzleSaveParts`; every byte, digest and code is unchanged.
+// Since R03-G04-08 T-R03G0408-007 (agent D) (research D1) the embedded progress object is the shared
+// `PuzzleSaveParts.progressObject`; the whole-number limit, the progress read (sorted keys only) and the kept entry's
+// structural check stay Helix's own. Every byte and code is unchanged.
 //
 // Form (clarification 2): one JSON object, keys sorted, no whitespace, written by `JSONSerialization` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"hh-…","moves":n},…],"level":"hh-…","play":{"lastTick":n,
@@ -149,7 +152,7 @@ public struct HelixSave: Sendable, Equatable {
             keptList.append(entry)
         }
         return ["kept": keptList, "level": level, "play": Self.playObject(play),
-                "progress": Self.progressObject(progress), "settings": settings.jsonObject]
+                "progress": PuzzleSaveParts.progressObject(progress), "settings": settings.jsonObject]
     }
 
     /// The encoder of the JSON forms of actions and play states: sorted keys, unescaped slashes.
@@ -173,11 +176,6 @@ public struct HelixSave: Sendable, Equatable {
             return [:]
         }
         return object.filter { playKeys.contains($0.key) }
-    }
-
-    /// The progress object parsed from the progress's own canonical bytes.
-    static func progressObject(_ progress: HelixProgress) -> [String: Any] {
-        (try? JSONSerialization.jsonObject(with: progress.encoded(), options: [])) as? [String: Any] ?? [:]
     }
 
     // MARK: Decoding

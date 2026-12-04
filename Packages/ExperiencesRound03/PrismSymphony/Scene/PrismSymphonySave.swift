@@ -4,6 +4,9 @@
 // canonical bytes, its checked decode, the migration from schema 1, the game's code prefix and the per-process cache
 // of the bundled catalog. The Prism twin of Ripple Clockwork's save, built on the shared `PuzzleSaveParts`,
 // `StrictJSON`, `PuzzleSaveRefusal`, `KeptSolution` and guide settings form instead of a copy of Ripple's helpers.
+// Adoption — feature R03-G04-08 T-R03G0408-006 (agent C): the progress object, the progress value and the kept
+// solutions' structural check are the shared `PuzzleSaveParts.progressObject`, `progressValue(_:codes:)` and
+// `keptIsValid(_:progress:known:)`, with the same bytes and refusals.
 //
 // Form (clarification 1): one JSON object, keys sorted, no whitespace, written by `StrictJSON.canonical` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"ps-…","moves":n},…],"level":"ps-…","play":{"aided":false,
@@ -140,7 +143,7 @@ public struct PrismSymphonySave: Sendable, Equatable {
     /// The save as a JSON object of plain values (the shape `encoded()` serialises and a migration step returns).
     func jsonObject() -> [String: Any] {
         ["kept": PuzzleSaveParts.keptList(kept), "level": level, "play": Self.playObject(play, aided: aided),
-         "progress": Self.progressObject(progress), "settings": settings.jsonObject]
+         "progress": PuzzleSaveParts.progressObject(progress), "settings": settings.jsonObject]
     }
 
     /// The play object: the aided flag, the prism indices, the last tick, the moves spent and the canonical status
@@ -148,11 +151,6 @@ public struct PrismSymphonySave: Sendable, Equatable {
     static func playObject(_ state: PrismSymphonyState, aided: Bool) -> [String: Any] {
         ["aided": aided, "indices": state.settings.indices, "lastTick": state.lastTick,
          "movesSpent": state.movesSpent, "status": state.status.canonicalText]
-    }
-
-    /// The progress object parsed from the progress's own canonical bytes.
-    static func progressObject(_ progress: PrismProgress) -> [String: Any] {
-        (try? JSONSerialization.jsonObject(with: progress.encoded(), options: [])) as? [String: Any] ?? [:]
     }
 
     // MARK: Decoding
@@ -186,7 +184,7 @@ public struct PrismSymphonySave: Sendable, Equatable {
                                                                codes: PrismCodes.self)
         guard let id = object["level"] as? String else { throw .damaged }
         guard let level = PrismCatalogCache.level(id, in: catalog) else { throw .unknownLevel(id) }
-        let progress: PrismProgress = try progressValue(object["progress"])
+        let progress: PrismProgress = try PuzzleSaveParts.progressValue(object["progress"], codes: PrismCodes.self)
         if case .failure = progress.open(id) { throw .lockedLevel(id) }
         let played: (state: PrismSymphonyState, aided: Bool) = try playState(object["play"], level: level)
         let entries: [PrismKeptSolution] = try PuzzleSaveParts.keptEntries(object["kept"], codes: PrismCodes.self)
@@ -194,7 +192,9 @@ public struct PrismSymphonySave: Sendable, Equatable {
         let screened: (kept: [PrismKeptSolution], dropped: Int) = try PuzzleSaveParts.screenKept(
             entries, strict: strict, codes: PrismCodes.self,
             isValid: { (solution: PrismKeptSolution) -> Bool in
-                isValid(solution, progress: progress, catalog: catalog)
+                PuzzleSaveParts.keptIsValid(solution, progress: progress, known: { (level: String) -> Bool in
+                    PrismCatalogCache.level(level, in: catalog) != nil
+                })
             },
             verifies: { (solution: PrismKeptSolution) -> Bool in
                 PrismCatalogCache.level(solution.level, in: catalog).map { (level: PrismSymphonyLevel) -> Bool in
@@ -207,23 +207,6 @@ public struct PrismSymphonySave: Sendable, Equatable {
         let save: PrismSymphonySave = PrismSymphonySave(level: id, play: played.state, aided: played.aided,
                                                         progress: progress, kept: screened.kept, settings: settings)
         return (save: save, dropped: screened.dropped)
-    }
-
-    /// Whether a kept solution passes the structural checks: a catalog level solved in `progress`, 1 … 64 actions,
-    /// moves not negative.
-    static func isValid(_ solution: PrismKeptSolution, progress: PrismProgress, catalog: PrismCurriculum) -> Bool {
-        guard progress.solved.contains(solution.level),
-              PrismCatalogCache.level(solution.level, in: catalog) != nil else { return false }
-        guard (1...KeptSolutions.maxActions).contains(solution.actions.count) else { return false }
-        return solution.moves >= 0
-    }
-
-    /// The progress embedded as an object, through `PrismProgress.decode`.
-    static func progressValue(_ value: Any?) throws(PrismSaveRefusal) -> PrismProgress {
-        guard let object = value as? [String: Any] else { throw .damaged }
-        let data: Data = StrictJSON.canonical(object)
-        guard !data.isEmpty, let progress = try? PrismProgress.decode(data) else { throw .damaged }
-        return progress
     }
 
     /// The play object, rebuilt and checked through `PrismSymphonyPlay.restoreCheck` (research D3, D4). A status
