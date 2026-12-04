@@ -47,6 +47,42 @@ Canonical overrides:
   `vc/spectral.glsl` (OKLCh hue rotation); R02-F07 emissive pass and `flashLimit`; `ShaderMeshRenderer`;
   `StillCapture`; `ProjectedCoverage`; the core's `PrismSymphonyField.judge` (hues and sounded junctions).
 
+## Clarifications
+
+### Session 2026-12-04
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared API: `Mesh` (positions, normals, uvs, indices; no colour stream),
+`ShaderMeshRenderer` (streams `a_position`, `a_normal`, `a_uv`), `PerceptualColor.intoGamut(oklch:)` and
+`rotateHue(sRGB:by:)` with `vc/spectral.glsl` (`vc_hueRotate`) in VisualCoreParameters (a target with no
+dependencies, so it cannot name `HueStep` of VisualCoreMath), `EffectGraphDescription` in VisualCoreEffectsGraph,
+`PartMeshDrawing` in VisualCoreRendering, and Ripple Clockwork's `ClockRippleSheet` (a colour parameter carried in
+uv.x, evaluated in the shader).
+
+- Q: How does a voice tube vertex carry its hue to the shader? → A: on the CPU, as uv.x = fractional hue step ÷ 12
+  (0 … 1) written into a copy of the voice tube mesh, as Ripple's sheet carries its height; the shader turns it into
+  the hue-wheel colour with the shared GLSL twin, and the host twin reads the same uv. A setting change therefore
+  changes the voice meshes' uvs and rebuilds only the voice parts whose hues changed. Rejected: uniform arrays of
+  section break points (up to 24 prisms per voice, a variable uniform count) and a new per-vertex colour stream (a
+  change to the shared `ShaderMeshRenderer` and `Mesh`).
+- Q: Does the travelling wave shift the hue or only the brightness? → A: brightness only: the wave and the rhythm
+  modulate the voice core gain; the hue a section shows is always the field's hue. Rejected: a hue-rotating wave
+  (would show hues the rules do not give, an impossible state of this spec).
+- Q: Is the glass of the prisms transparent? → A: no; opaque, drawn with depth like every part, its glass read from a
+  Fresnel rim light and thin-film iridescence. Rejected: premultiplied transparency (needs back-to-front sorting of
+  overlapping prisms and voices every frame and breaks the single depth-tested pass).
+- Q: Must the lit stills be byte-identical across iOS 27.2 and 26.5? → A: no; each runtime's PNGs and SHA-256 are
+  stored and every pixel may differ by at most 2/255 per channel between the runtimes' images of the same level (the
+  blur's float rounding is not guaranteed equal; Ripple Clockwork's and Harmonic Helix's lit stills used the same
+  rule). The look-table digest must be equal everywhere. Rejected: byte equality.
+- Q: Where do the three shared lifts live and what do they take? → A: the glow setting (`GlowSetting`) beside the
+  effect graph in VisualCoreEffectsGraph, building the `emissive` graph with the Reduce Flashing rule; the hue wheel
+  (`HueWheel`) in VisualCoreParameters beside `PerceptualColor`, taking a fractional step and a step count (12 for
+  Z₁₂) as numbers so the target keeps no dependency, with its GLSL twin `vc/hue.glsl` (built on `vc/spectral.glsl`);
+  the keyed lit part drawing (`LitPartDrawing`) beside `PartMeshDrawing` in VisualCoreRendering. Rejected: a
+  `HueStep` parameter (adds a dependency from VisualCoreParameters to VisualCoreMath) and keeping game copies (owner
+  ruling).
+
 ## Product meaning
 
 The look is what makes Prism Symphony recognisable: three luminous light tubes, one per voice, run through floating
@@ -198,16 +234,18 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
 - **FR-R03G0305-002**: Voice tubes MUST add the shared rim emission and an emissive core so their peak luminance
   exceeds the glow threshold; sounded rings MUST add an emissive core that reaches the glow; prisms MUST add the shared
-  thin-film iridescence and rim light and stay at luminance at most 0.25 apart from a rim highlight that stays below
-  the glow's soft start; links and unsounded rings MUST NOT emit and are capped at luminance 0.25.
+  thin-film iridescence and rim light (opaque glass, clarification 3) and stay at luminance at most 0.25 apart from
+  a rim highlight that stays below the glow's soft start; links and unsounded rings MUST NOT emit and are capped at luminance 0.25.
 - **FR-R03G0305-003**: Every voice tube vertex MUST carry the hue-wheel colour of its section's hue h(v, k) from the
-  core's field, with a monotone short-way cross-over inside each prism (User Story 2); the hue-wheel colour of a
-  `HueStep` MUST come from a shared VisualCore function with a GLSL twin (proposal), not a game table.
+  core's field, with a monotone short-way cross-over inside each prism (User Story 2), carried as uv.x = fractional
+  step ÷ 12 (clarification 1); the hue-wheel colour MUST come from the shared `HueWheel` with its GLSL twin
+  (proposal), not a game table.
 - **FR-R03G0305-004**: Chord ring state (sounded or not) and its colour MUST be derived from
   `PrismSymphonyField.judge` only, and MUST be passed as uniforms (no mesh rebuild on a state change).
 - **FR-R03G0305-005**: A travelling spectral wave MUST modulate each voice tube's emission along the tube with a
   bounded amplitude, and a rhythmic glow MUST modulate the tubes' core gain, both from an integer beat (frame index
-  modulo the beat period) and never from wall-clock time; Reduce Motion holds the beat at 0.
+  modulo the beat period) and never from wall-clock time; neither changes a hue (clarification 2); Reduce Motion
+  holds the beat at 0.
 - **FR-R03G0305-006**: The shading MUST have a CPU twin evaluated from the same look settings; GPU and twin MUST agree
   within 2/255 per 8-bit channel on a parity grid for every part class on both simulator runtimes.
 - **FR-R03G0305-007**: The frame MUST pass through the shared emissive pass configured from the tier's glow; no other
@@ -347,8 +385,8 @@ reference regression in two chunks (VisualCore changes); docs check; script test
 
 ## Proposed files (not yet built)
 
-- VisualCore (shared): a glow setting with its emissive graph in VisualCoreEffectsGraph; a hue wheel in
-  VisualCoreParameters with its GLSL twin `GLSL/vc/hue.glsl` in VisualCoreRendering; a keyed lit part drawing in
+- VisualCore (shared, clarification 5): `GlowSetting` with its emissive graph in VisualCoreEffectsGraph; `HueWheel`
+  in VisualCoreParameters with its GLSL twin `GLSL/vc/hue.glsl` in VisualCoreRendering; `LitPartDrawing` in
   VisualCoreRendering; tests and README entries for each.
 - `Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyLook.swift` — look settings, table, digest, refusals.
 - `Packages/ExperiencesRound03/PrismSymphony/Scene/PrismShading.swift` — the CPU twin of the Prism part classes.
