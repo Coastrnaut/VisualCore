@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-04: shared membrane strip, seam-duplicated rings, the sweep checks every stored
+Last updated: 2026-12-04 (R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
+before the glow, a lift-spread rule for thirds; R03-G04-04: shared membrane strip, seam-duplicated rings, the sweep checks every stored
 level; R03-G04-03: shared curriculum text, a solve probe before the shapes, a screened brute
 force and certify for the class limit; R03-G04-02: shared ring turns, solver constraints from the judge's tick code, the set
 count behind the play check; R03-G04-01: a fourth core target, the shared standing mode and course judgement adopted with pins unchanged; R03-G03-10: shared scenario builder, script-read nudges, pinned products and registered ids before the app run; R03-G03-09: six regression lifts, serial timing of the 10 s bound, RECORD fails closed; R03-G03-08: lifted save parts, merge and watching; R03-G03-07: shared hue clue and its GLSL twin, stills env outside argv, celebration writer; R03-G03-06: shared twist flow, highlight hue read on the lift; R03-G03-05: shared hue parity and lit part drawing, hue in uv.x, the retire bound in a rebuild count, fit before the encoding; R03-G03-04: shared coverage mask and part drawing, welded tubes, keyed turn; R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
@@ -184,6 +185,20 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A sweep over every stored level is the place where a "the curriculum has none" assumption gets checked. The
     first run refused ha-078 and ha-086, which each list one storm volume twice; the scene now draws an equal repeat
     once instead of refusing a level the judge accepts (implement-log I5).
+- **Shared look encoding and travelling wave, interference carried in uv.x** (R03-G04-05, 2026-12-04).
+  - `VisualCoreMath/LookEncoding.swift` (`LookEncodingTests`) is the one `%.17g` text and SHA-256 digest a look table
+    is pinned by; `VisualCoreParameters/TravellingWave.swift` (`TravellingWaveTests`) and its GLSL twin `vc/wave.glsl`
+    (`--only-testing VisualCoreRenderingTests/WaveParityTests`, simulator, worst 0/255) give the membrane's sway and
+    its per-frame bound `maxStep` = |core| · 2π (|wave| + |rhythm|) ÷ P (at a fixed position the length drops out).
+  - Harmonic Archipelago carries each membrane ring's interference value (its exact lift above the anchors' chord ÷
+    the level's scale) in uv.x of a mesh copy and the crown flag in an island copy's uv.x;
+    `HarmonicArchipelagoLookTests` (host, 24 tests, 200-scene sweep) proves the lifts, states, twin caps and the look
+    digest, and
+    `HarmonicArchipelagoLookParityTests` (11 cases) the GLSL twin on both runtimes.
+  - Measure a class order on the lit frame before the glow: a glow spills onto small parts next to an emitter (a
+    19-px storm read 0.134 beside a membrane). A crest/trough comparison needs a visible lift spread: a membrane whose
+    visible pixels span under a tenth of the scale has no crest to find and is skipped and counted (implement-log I7).
+    Tune the look from the first stills: three constants moved before the order held (implement-log I6).
 - **A third core target and a shared hue kernel** (R03-G03-01, 2026-12-03). Prism Symphony's rules are the target
   `PrismSymphonyCore` (tests `PrismSymphonyCoreTests`), run like Ripple Clockwork's with the filter
   `PrismSymphonyCoreTests`; the shared hue ring and chord kinds are `VisualCoreMath/HueRing.swift` with the suites
