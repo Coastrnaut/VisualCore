@@ -117,8 +117,9 @@ commits and confirms `solved` without using the solver.
 
 **Acceptance Scenarios**:
 
-1. **Given** a solvable level, **When** the solver runs, **Then** the witness turns, applied through
-   `PrismSymphonyPlay` and committed, end in `solved`, and no solving setting has a smaller turn distance.
+1. **Given** a solvable level, **When** the solver runs, **Then** the witness turns, applied through the puzzle
+   contract, reach the target; the target's sets, played through `PrismSymphonyPlay` and committed, end in `solved`;
+   and no solving setting has a smaller turn distance.
 2. **Given** a level with no solving setting, **Then** the solver returns `unsolvable` with the work spent and a
    certificate, never a wrong witness.
 
@@ -210,8 +211,9 @@ it. The chain is shared, and Harmonic Helix and Ripple Clockwork adopt it with t
   use it with ascending indices and the constraint numbering of clarification 7.
 - **FR-R03G0302-008**: For a solved or trivial witness, the solver MUST report the contrast of clarification 5 or
   `noContrast`.
-- **FR-R03G0302-009**: A witness checker MUST re-verify a witness using only the public rules: play the turns, commit,
-  expect `solved`, and confirm the turn count equals the turn distance from the start to the target.
+- **FR-R03G0302-009**: A witness checker MUST re-verify a witness using only the public rules: the turns, applied by
+  the puzzle contract, reach the target with a count equal to the turn distance; the sets of the changed prisms,
+  played and committed (one move each, within the budget), give `solved`.
 - **FR-R03G0302-010**: A replay digest MUST hash the state fingerprint before the first action and after each
   accepted or rejected action through a shared fingerprint chain in VisualCoreSimulation (clarification 9: the
   SHA-256 hex of the fingerprint lines, each with LF), which Harmonic Helix and Ripple Clockwork adopt with their
