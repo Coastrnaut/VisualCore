@@ -53,3 +53,10 @@ Amendments found while implementing, each applied to the documents named.
   stays, with the GLSL comment naming the old `PrismShading.fitted`, because its expanded source is one of the five
   shader pins sealed by R03-G03-09; it moves to `vc_fitLuminance` at Prism's next shader change. Look digests
   (68acff7e… and 59fa8eed…), Prism's golden frames and the five Harmonic Archipelago stills are unchanged.
+- **I10 (2026-12-04, T-035, converge round 3):** `ShaderProgram.setIfPresent` (VisualCoreRendering) replaces the
+  private optional-write wrappers and inline `uniforms[name] != nil` checks of the four round-three shaders. Each
+  call issues the same GL write with the same Float conversion, so golden frames, shader pins, look digests and lit
+  stills are unchanged (set-if-present-games-27-r2, 11 suites). The int overload is labelled `int:` so an integer
+  literal can never pick it over a float uniform; call sites pass `1.0 : 0.0`. Copies in earlier features (Field
+  `appendLittleEndian`, Curriculum `resourceData`, SceneCompiler `describe`/`bounds`, Compiler `squaredDistance`)
+  are outside this gate's files and stay for their own features' next change.

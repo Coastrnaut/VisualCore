@@ -341,31 +341,25 @@ enum RippleClockworkShaders {
     /// matte program) is skipped rather than set, so no warning is recorded. Cost: O(1).
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: ClockLook, partClass: ClockPartClass) {
-        func set(_ name: String, _ value: Double) {
-            if program.uniforms[name] != nil { program.set(name, Float(value)) }
-        }
-        func set(_ name: String, _ value: SIMD3<Double>) {
-            if program.uniforms[name] != nil { program.set(name, SIMD3<Float>(value)) }
-        }
         let light: LitLight = look.light
-        set(keyUniform, light.keyLight)
-        set(keyIntensityUniform, light.keyIntensity)
-        set(skyUniform, light.ambientSky)
-        set(groundUniform, light.ambientGround)
-        set(specularPowerUniform, light.specularPower)
-        set(specularIntensityUniform, light.specularIntensity)
-        set(rimPowerUniform, look.rimPower)
-        set(rimIntensityUniform, look.rimIntensity)
-        set(coreUniform, core(partClass, look: look))
-        set(filmUniform, look.iridescence ? 1 : 0)
-        set(filmThicknessUniform, look.filmThicknessNm)
-        set(filmIndexUniform, look.filmIndex)
+        program.setIfPresent(keyUniform, light.keyLight)
+        program.setIfPresent(keyIntensityUniform, light.keyIntensity)
+        program.setIfPresent(skyUniform, light.ambientSky)
+        program.setIfPresent(groundUniform, light.ambientGround)
+        program.setIfPresent(specularPowerUniform, light.specularPower)
+        program.setIfPresent(specularIntensityUniform, light.specularIntensity)
+        program.setIfPresent(rimPowerUniform, look.rimPower)
+        program.setIfPresent(rimIntensityUniform, look.rimIntensity)
+        program.setIfPresent(coreUniform, core(partClass, look: look))
+        program.setIfPresent(filmUniform, look.iridescence ? 1.0 : 0.0)
+        program.setIfPresent(filmThicknessUniform, look.filmThicknessNm)
+        program.setIfPresent(filmIndexUniform, look.filmIndex)
     }
 
     /// Writes `u_role` (when active; the sheet program drops it) from a linear role colour. Cost: O(1).
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
-        if program.uniforms[roleUniform] != nil { program.set(roleUniform, SIMD3<Float>(role)) }
+        program.setIfPresent(roleUniform, role)
     }
 
     /// Writes `u_highlight` (when active: the ring program; the other programs drop it) as `gain` (R03-G02-06).
@@ -374,7 +368,7 @@ enum RippleClockworkShaders {
     @MainActor
     static func setHighlight(_ program: ShaderProgram, gain: Double) {
         let value: Double = gain.isFinite ? max(gain, 0) : 0
-        if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(value)) }
+        program.setIfPresent(highlightUniform, value)
     }
 
     /// Writes the core gain `u_core` of a node part draw scaled by the celebration `factor` (R03-G02-07; research
@@ -384,9 +378,9 @@ enum RippleClockworkShaders {
     /// The node luminance cap (`ClockLook.nodeLuminanceCap`) still applies after the core term. Cost: O(1).
     @MainActor
     static func setCelebration(_ program: ShaderProgram, look: ClockLook, partClass: ClockPartClass, factor: Double) {
-        guard partClass == .node, program.uniforms[coreUniform] != nil else { return }
+        guard partClass == .node else { return }
         let value: Double = factor.isFinite ? factor : 1
-        program.set(coreUniform, Float(core(.node, look: look) * value))
+        program.setIfPresent(coreUniform, core(.node, look: look) * value)
     }
 
     /// Writes the clue uniforms of a part draw (R03-G02-07; research D5), each only when active: with a `clue` and a
@@ -397,16 +391,10 @@ enum RippleClockworkShaders {
     @MainActor
     static func setClue(_ program: ShaderProgram, clue: ClockClue?, cell: Double) {
         let active: ClockClue? = (cell.isFinite && cell > 0) ? clue : nil
-        if program.uniforms[clueOnUniform] != nil { program.set(clueOnUniform, Float(active == nil ? 0 : 1)) }
-        if program.uniforms[clueShapeUniform] != nil {
-            program.set(clueShapeUniform, Int32(active?.shape.rawValue ?? 0))
-        }
-        if program.uniforms[cluePatternUniform] != nil {
-            program.set(cluePatternUniform, Int32(active?.pattern.rawValue ?? 0))
-        }
-        if program.uniforms[clueCellUniform] != nil {
-            program.set(clueCellUniform, Float(active == nil ? 0 : cell))
-        }
+        program.setIfPresent(clueOnUniform, Float(active == nil ? 0 : 1))
+        program.setIfPresent(clueShapeUniform, int: active?.shape.rawValue ?? 0)
+        program.setIfPresent(cluePatternUniform, int: active?.pattern.rawValue ?? 0)
+        program.setIfPresent(clueCellUniform, Float(active == nil ? 0 : cell))
     }
 }
 #endif

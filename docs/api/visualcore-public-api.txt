@@ -2493,6 +2493,14 @@ VisualCoreRendering | func | public func set(_ name: String, _ v: SIMD3<Float>)
 VisualCoreRendering | func | public func set(_ name: String, _ v: SIMD4<Float>)
 VisualCoreRendering | func | public func set(_ name: String, matrix4 m: [Float])
 VisualCoreRendering | func | public func set(_ name: String, vec3Array values: [SIMD3<Float>])
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: Double)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: Float)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD2<Float>)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD3<Double>)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD3<Float>)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, _ v: SIMD4<Float>)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, int v: Int)
+VisualCoreRendering | func | public func setIfPresent(_ name: String, matrix4 m: [Float])
 VisualCoreRendering | func | public func setup(_ context: RenderContext) throws
 VisualCoreRendering | func | public func source(_ name: String) -> String?
 VisualCoreRendering | func | public func storageFormat(forceFallback: Bool = false) -> TextureFormat

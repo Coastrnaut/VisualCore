@@ -439,25 +439,23 @@ enum PrismSymphonyShaders {
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: PrismLook, partClass: PrismPartClass) {
         let light: LitLight = look.light
-        set(program, keyUniform, light.keyLight)
-        set(program, keyIntensityUniform, light.keyIntensity)
-        set(program, skyUniform, light.ambientSky)
-        set(program, groundUniform, light.ambientGround)
-        set(program, specularPowerUniform, light.specularPower)
-        set(program, specularIntensityUniform, light.specularIntensity)
-        set(program, rimPowerUniform, look.rimPower)
-        set(program, rimIntensityUniform, look.rimIntensity)
-        set(program, coreUniform, core(partClass, look: look))
-        set(program, prismRimUniform, look.prismRim)
-        set(program, filmUniform, look.iridescence ? 1 : 0)
-        set(program, filmThicknessUniform, look.filmThicknessNm)
-        set(program, filmIndexUniform, look.filmIndex)
-        if program.uniforms[wheelUniform] != nil { program.set(wheelUniform, PrismLook.wheel.uniforms) }
-        if program.uniforms[waveUniform] != nil {
-            program.set(waveUniform, SIMD4<Float>(Float(look.waveLength), Float(look.waveAmplitude),
-                                                  Float(look.rhythmAmplitude), Float(look.beatPeriod)))
-        }
-        set(program, capUniform, luminanceCap)
+        program.setIfPresent(keyUniform, light.keyLight)
+        program.setIfPresent(keyIntensityUniform, light.keyIntensity)
+        program.setIfPresent(skyUniform, light.ambientSky)
+        program.setIfPresent(groundUniform, light.ambientGround)
+        program.setIfPresent(specularPowerUniform, light.specularPower)
+        program.setIfPresent(specularIntensityUniform, light.specularIntensity)
+        program.setIfPresent(rimPowerUniform, look.rimPower)
+        program.setIfPresent(rimIntensityUniform, look.rimIntensity)
+        program.setIfPresent(coreUniform, core(partClass, look: look))
+        program.setIfPresent(prismRimUniform, look.prismRim)
+        program.setIfPresent(filmUniform, look.iridescence ? 1.0 : 0.0)
+        program.setIfPresent(filmThicknessUniform, look.filmThicknessNm)
+        program.setIfPresent(filmIndexUniform, look.filmIndex)
+        program.setIfPresent(wheelUniform, PrismLook.wheel.uniforms)
+        program.setIfPresent(waveUniform, SIMD4<Float>(Float(look.waveLength), Float(look.waveAmplitude),
+                                                      Float(look.rhythmAmplitude), Float(look.beatPeriod)))
+        program.setIfPresent(capUniform, luminanceCap)
     }
 
     /// Writes the core gain `u_core` of a voice or ring part draw scaled by the solve celebration `factor`
@@ -467,13 +465,13 @@ enum PrismSymphonyShaders {
     @MainActor
     static func setCelebration(_ program: ShaderProgram, look: PrismLook, partClass: PrismPartClass, factor: Double) {
         guard factor != 1, partClass == .voice || partClass == .ring else { return }
-        set(program, coreUniform, core(partClass, look: look) * factor)
+        program.setIfPresent(coreUniform, core(partClass, look: look) * factor)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).
     @MainActor
     static func setBeat(_ program: ShaderProgram, beat: Int, look: PrismLook) {
-        set(program, beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
+        program.setIfPresent(beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
     }
 
     /// Writes the ring state: `u_sounded` 1 or 0 and `u_chord` (a non-finite chord is written as black). Every ring
@@ -482,8 +480,8 @@ enum PrismSymphonyShaders {
     @MainActor
     static func setRing(_ program: ShaderProgram, sounded: Bool, chord: SIMD3<Double>) {
         let finite: Bool = chord.x.isFinite && chord.y.isFinite && chord.z.isFinite
-        set(program, soundedUniform, sounded ? 1 : 0)
-        set(program, chordUniform, finite ? chord : .zero)
+        program.setIfPresent(soundedUniform, sounded ? 1.0 : 0.0)
+        program.setIfPresent(chordUniform, finite ? chord : .zero)
     }
 
     /// Writes `u_highlight` (when active: the prism and ring programs; the voice and link programs drop it) as `gain`
@@ -492,7 +490,7 @@ enum PrismSymphonyShaders {
     /// gain above 1 as 1. Cost: O(1).
     @MainActor
     static func setHighlight(_ program: ShaderProgram, gain: Double) {
-        set(program, highlightUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
+        program.setIfPresent(highlightUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
     }
 
     /// Writes the clue uniforms of a part draw (R03-G03-07; research D5), each only when active: `u_clues` 1 when
@@ -503,44 +501,28 @@ enum PrismSymphonyShaders {
     /// Cost: O(1). Deterministic.
     @MainActor
     static func setClue(_ program: ShaderProgram, on: Bool, root: HueGlyphClue?) {
-        set(program, cluesUniform, on ? 1 : 0)
-        set(program, clueCellUniform, PrismClueSet.cell)
-        set(program, clueAntialiasUniform, PrismClueSet.antialias)
-        set(program, clueDarkeningUniform, PrismClueSet.darkening)
-        setInt(program, clueShapeUniform, root.map { $0.shape.rawValue } ?? -1)
-        setInt(program, cluePatternUniform, root.map { $0.pattern.rawValue } ?? -1)
+        program.setIfPresent(cluesUniform, on ? 1.0 : 0.0)
+        program.setIfPresent(clueCellUniform, PrismClueSet.cell)
+        program.setIfPresent(clueAntialiasUniform, PrismClueSet.antialias)
+        program.setIfPresent(clueDarkeningUniform, PrismClueSet.darkening)
+        program.setIfPresent(clueShapeUniform, int: root.map { $0.shape.rawValue } ?? -1)
+        program.setIfPresent(cluePatternUniform, int: root.map { $0.pattern.rawValue } ?? -1)
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
-        set(program, roleUniform, role)
+        program.setIfPresent(roleUniform, role)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).
     @MainActor
     static func setCamera(_ program: ShaderProgram, mvp: [Float], eye: SIMD3<Float>) {
-        if program.uniforms[mvpUniform] != nil { program.set(mvpUniform, matrix4: mvp) }
-        if program.uniforms[eyeUniform] != nil { program.set(eyeUniform, eye) }
+        program.setIfPresent(mvpUniform, matrix4: mvp)
+        program.setIfPresent(eyeUniform, eye)
     }
 
-    /// Writes a float uniform when the program keeps it.
-    @MainActor
-    private static func set(_ program: ShaderProgram, _ name: String, _ value: Double) {
-        if program.uniforms[name] != nil { program.set(name, Float(value)) }
-    }
 
-    /// Writes an int uniform when the program keeps it (named apart from the float `set`, so an integer literal
-    /// such as `on ? 1 : 0` still writes a float uniform).
-    @MainActor
-    private static func setInt(_ program: ShaderProgram, _ name: String, _ value: Int) {
-        if program.uniforms[name] != nil { program.set(name, Int32(clamping: value)) }
-    }
 
-    /// Writes a vec3 uniform when the program keeps it.
-    @MainActor
-    private static func set(_ program: ShaderProgram, _ name: String, _ value: SIMD3<Double>) {
-        if program.uniforms[name] != nil { program.set(name, SIMD3<Float>(value)) }
-    }
 }
 #endif

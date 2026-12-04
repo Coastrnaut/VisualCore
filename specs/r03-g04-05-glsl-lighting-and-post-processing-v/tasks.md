@@ -269,8 +269,11 @@
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0405-035 lift the optional uniform write into `ShaderProgram.setIfPresent(_:_:)` overloads (Float, Double,
+- [X] T-R03G0405-035 lift the optional uniform write into `ShaderProgram.setIfPresent(_:_:)` overloads (Float, Double,
   SIMD3<Float>, SIMD3<Double>, matrix4; VisualCoreRendering, `///` docs, a `ShaderProgram` test, API baseline, README)
   and adopt them in the Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix shaders, removing
   their private `set` wrappers and inline checks; golden frames, shader pins, stills and digests unchanged per
-  Constitution II and CLAUDE.md rule 13 (contradicts)
+  Constitution II and CLAUDE.md rule 13 (contradicts) —
+  Verified 2026-12-04: set-if-present-vc-27 exit 0 (testSetIfPresentSkipsARemovedUniformWithoutAWarning),
+  set-if-present-games-27-r2 exit 0 (11 golden-frame, parity and lit-still suites of the four games unchanged),
+  reference-1-r4 and reference-2-r4 exit 0, check_public_api PASS

@@ -296,7 +296,6 @@ enum HarmonicArchipelagoShaders {
         partClass == .membrane ? look.membraneCore : 0
     }
 
-
     // MARK: Uniform upload
 
     /// Writes the look uniforms of `look` for a draw of `partClass` into the bound `program` (call after `use()`):
@@ -307,62 +306,48 @@ enum HarmonicArchipelagoShaders {
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: ArchipelagoLook, partClass: ArchipelagoPartClass) {
         let light: LitLight = look.light
-        set(program, keyUniform, light.keyLight)
-        set(program, keyIntensityUniform, light.keyIntensity)
-        set(program, skyUniform, light.ambientSky)
-        set(program, groundUniform, light.ambientGround)
-        set(program, specularPowerUniform, light.specularPower)
-        set(program, specularIntensityUniform, light.specularIntensity)
-        set(program, rimPowerUniform, look.rimPower)
-        set(program, rimIntensityUniform, look.rimIntensity)
-        set(program, coreUniform, core(partClass, look: look))
-        set(program, interferenceUniform, look.interference)
-        set(program, stormRimUniform, look.stormRim)
-        if program.uniforms[waveUniform] != nil {
-            program.set(waveUniform, SIMD4<Float>(Float(look.shimmerLength), Float(look.shimmerAmplitude),
-                                                  Float(look.rhythmAmplitude), Float(look.beatPeriod)))
-        }
-        set(program, ghostUniform, ArchipelagoShading.ghost)
-        set(program, capUniform, ArchipelagoShading.ghostCap)
-        set(program, rockShadeUniform, ArchipelagoShading.rockShade)
+        program.setIfPresent(keyUniform, light.keyLight)
+        program.setIfPresent(keyIntensityUniform, light.keyIntensity)
+        program.setIfPresent(skyUniform, light.ambientSky)
+        program.setIfPresent(groundUniform, light.ambientGround)
+        program.setIfPresent(specularPowerUniform, light.specularPower)
+        program.setIfPresent(specularIntensityUniform, light.specularIntensity)
+        program.setIfPresent(rimPowerUniform, look.rimPower)
+        program.setIfPresent(rimIntensityUniform, look.rimIntensity)
+        program.setIfPresent(coreUniform, core(partClass, look: look))
+        program.setIfPresent(interferenceUniform, look.interference)
+        program.setIfPresent(stormRimUniform, look.stormRim)
+        program.setIfPresent(waveUniform, SIMD4<Float>(Float(look.shimmerLength), Float(look.shimmerAmplitude),
+                                                      Float(look.rhythmAmplitude), Float(look.beatPeriod)))
+        program.setIfPresent(ghostUniform, ArchipelagoShading.ghost)
+        program.setIfPresent(capUniform, ArchipelagoShading.ghostCap)
+        program.setIfPresent(rockShadeUniform, ArchipelagoShading.rockShade)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).
     @MainActor
     static func setBeat(_ program: ShaderProgram, beat: Int, look: ArchipelagoLook) {
-        set(program, beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
+        program.setIfPresent(beatUniform, Double(TravellingWave.reducedBeat(beat, period: look.beatPeriod)))
     }
 
     /// Writes the membrane state `u_held` (1 held, 0 ghost). Every membrane shares one program, so the drawing calls
     /// this on every part draw (0 for the other classes, whose programs drop the uniform). Cost: O(1).
     @MainActor
     static func setHeld(_ program: ShaderProgram, held: Bool) {
-        set(program, heldUniform, held ? 1 : 0)
+        program.setIfPresent(heldUniform, held ? 1.0 : 0.0)
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
-        set(program, roleUniform, role)
+        program.setIfPresent(roleUniform, role)
     }
 
     /// Writes `u_mvp` and `u_eye`. Cost: O(1).
     @MainActor
     static func setCamera(_ program: ShaderProgram, mvp: [Float], eye: SIMD3<Float>) {
-        if program.uniforms[mvpUniform] != nil { program.set(mvpUniform, matrix4: mvp) }
-        if program.uniforms[eyeUniform] != nil { program.set(eyeUniform, eye) }
-    }
-
-    /// Writes a float uniform when the program keeps it.
-    @MainActor
-    private static func set(_ program: ShaderProgram, _ name: String, _ value: Double) {
-        if program.uniforms[name] != nil { program.set(name, Float(value)) }
-    }
-
-    /// Writes a vec3 uniform when the program keeps it.
-    @MainActor
-    private static func set(_ program: ShaderProgram, _ name: String, _ value: SIMD3<Double>) {
-        if program.uniforms[name] != nil { program.set(name, SIMD3<Float>(value)) }
+        program.setIfPresent(mvpUniform, matrix4: mvp)
+        program.setIfPresent(eyeUniform, eye)
     }
 }
 #endif

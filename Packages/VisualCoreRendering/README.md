@@ -164,6 +164,9 @@ Every library file has an include guard, so a file may be included more than onc
 
 Compile errors do not throw. `errorMessage` becomes `file:line: message`, and the view clears to dark gray.
 `ShaderProgram.set(_:vec3Array:)` writes `vec3` array uniforms up to their declared size.
+`ShaderProgram.setIfPresent(_:_:)` (Float, Double, `SIMD2/3/4`, `SIMD3<Double>`, `int:`, `matrix4:`; R03-G04-05)
+writes a uniform only when the program keeps it, so a part-class program whose compiler removed it records no
+warning. `set` on a removed uniform still warns once.
 
 `RenderSurface(host:accessibilityLabel:accessibilityHint:)` (VisualCoreUI) shows a host's view in SwiftUI as one
 accessible image element. The screen that created the host destroys it.

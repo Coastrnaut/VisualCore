@@ -135,6 +135,32 @@ public final class ShaderProgram {
         apply(name, [GL_FLOAT_MAT4]) { location in m.withUnsafeBufferPointer { vcglUniformMatrix4fv(location, 1, GLboolean(GL_FALSE), $0.baseAddress) } }
     }
 
+    // MARK: Optional uniforms (R03-G04-05). For programs built per part class whose compiler may drop a uniform.
+
+    /// Sets a float uniform only when `name` is an active uniform of this program; a uniform the compiler removed is
+    /// skipped without a warning. Same GL call as `set(_:_:)`. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: Float) { if uniforms[name] != nil { set(name, v) } }
+    /// Sets a float uniform from a Double (converted with `Float(v)`) only when `name` is active; otherwise skipped
+    /// without a warning. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: Double) { if uniforms[name] != nil { set(name, Float(v)) } }
+    /// Sets a vec2 uniform only when `name` is active; otherwise skipped without a warning. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: SIMD2<Float>) { if uniforms[name] != nil { set(name, v) } }
+    /// Sets a vec3 uniform only when `name` is active; otherwise skipped without a warning. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: SIMD3<Float>) { if uniforms[name] != nil { set(name, v) } }
+    /// Sets a vec3 uniform from Doubles (converted with `SIMD3<Float>(v)`) only when `name` is active; otherwise
+    /// skipped without a warning. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: SIMD3<Double>) {
+        if uniforms[name] != nil { set(name, SIMD3<Float>(v)) }
+    }
+    /// Sets a vec4 uniform only when `name` is active; otherwise skipped without a warning. Cost: O(1).
+    public func setIfPresent(_ name: String, _ v: SIMD4<Float>) { if uniforms[name] != nil { set(name, v) } }
+    /// Sets an int (or bool, or sampler) uniform, clamped into Int32, only when `name` is active; otherwise skipped
+    /// without a warning. Labelled so an integer literal never selects it over the float overloads. Cost: O(1).
+    public func setIfPresent(_ name: String, int v: Int) { if uniforms[name] != nil { set(name, Int32(clamping: v)) } }
+    /// Sets a column-major 4×4 matrix uniform only when `name` is active; otherwise skipped without a warning
+    /// (a matrix of other than 16 floats is still warned by `set(_:matrix4:)`). Cost: O(1).
+    public func setIfPresent(_ name: String, matrix4 m: [Float]) { if uniforms[name] != nil { set(name, matrix4: m) } }
+
     private func apply(_ name: String, _ accepted: [Int32], _ write: (GLint) -> Void) {
         guard !released, let registry, registry.accept(generation: generation) else { return }
         guard let uniform = uniforms[name] else {

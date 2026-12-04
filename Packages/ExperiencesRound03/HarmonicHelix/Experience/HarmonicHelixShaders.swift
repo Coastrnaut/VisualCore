@@ -274,28 +274,21 @@ enum HarmonicHelixShaders {
     /// rather than set, so no warning is recorded. Cost: O(1).
     @MainActor
     static func setLookUniforms(_ program: ShaderProgram, look: HelixLook) {
-        func active(_ name: String) -> Bool { program.uniforms[name] != nil }
-        if active(keyLightUniform) { program.set(keyLightUniform, SIMD3<Float>(look.keyLight)) }
-        if active(keyIntensityUniform) { program.set(keyIntensityUniform, Float(look.keyIntensity)) }
-        if active(ambientSkyUniform) { program.set(ambientSkyUniform, SIMD3<Float>(look.ambientSky)) }
-        if active(ambientGroundUniform) { program.set(ambientGroundUniform, SIMD3<Float>(look.ambientGround)) }
-        if active(specularUniform) {
-            program.set(specularUniform, SIMD2<Float>(Float(look.specularPower), Float(look.specularIntensity)))
-        }
-        if active(rimUniform) {
-            program.set(rimUniform, SIMD2<Float>(Float(look.rimPower), Float(look.rimIntensity)))
-        }
-        if active(spiralCoreUniform) { program.set(spiralCoreUniform, Float(look.spiralCore)) }
-        if active(iridescenceUniform) { program.set(iridescenceUniform, Float(look.iridescence ? 1 : 0)) }
-        if active(filmUniform) {
-            program.set(filmUniform, SIMD2<Float>(Float(look.filmThicknessNm), Float(look.filmIndex)))
-        }
+        program.setIfPresent(keyLightUniform, look.keyLight)
+        program.setIfPresent(keyIntensityUniform, look.keyIntensity)
+        program.setIfPresent(ambientSkyUniform, look.ambientSky)
+        program.setIfPresent(ambientGroundUniform, look.ambientGround)
+        program.setIfPresent(specularUniform, SIMD2<Float>(Float(look.specularPower), Float(look.specularIntensity)))
+        program.setIfPresent(rimUniform, SIMD2<Float>(Float(look.rimPower), Float(look.rimIntensity)))
+        program.setIfPresent(spiralCoreUniform, look.spiralCore)
+        program.setIfPresent(iridescenceUniform, Float(look.iridescence ? 1 : 0))
+        program.setIfPresent(filmUniform, SIMD2<Float>(Float(look.filmThicknessNm), Float(look.filmIndex)))
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
-        if program.uniforms[roleUniform] != nil { program.set(roleUniform, SIMD3<Float>(role)) }
+        program.setIfPresent(roleUniform, role)
     }
 
     /// Writes `u_highlight` (when active: the spiral program; the ring and matte programs drop it) as `factor`.
@@ -303,7 +296,7 @@ enum HarmonicHelixShaders {
     /// GL default 0. Cost: O(1).
     @MainActor
     static func setHighlight(_ program: ShaderProgram, factor: Double) {
-        if program.uniforms[highlightUniform] != nil { program.set(highlightUniform, Float(factor)) }
+        program.setIfPresent(highlightUniform, factor)
     }
 
     /// Writes the clue uniforms of a part draw (R03-G01-07; research D2), each only when active: with a `clue` and a
@@ -314,16 +307,10 @@ enum HarmonicHelixShaders {
     @MainActor
     static func setClue(_ program: ShaderProgram, clue: HelixClue?, cell: Double) {
         let active: HelixClue? = (cell.isFinite && cell > 0) ? clue : nil
-        if program.uniforms[clueOnUniform] != nil { program.set(clueOnUniform, Float(active == nil ? 0 : 1)) }
-        if program.uniforms[clueShapeUniform] != nil {
-            program.set(clueShapeUniform, Int32(active?.shape.rawValue ?? 0))
-        }
-        if program.uniforms[cluePatternUniform] != nil {
-            program.set(cluePatternUniform, Int32(active?.pattern.rawValue ?? 0))
-        }
-        if program.uniforms[clueCellUniform] != nil {
-            program.set(clueCellUniform, Float(active == nil ? 0 : cell))
-        }
+        program.setIfPresent(clueOnUniform, Float(active == nil ? 0 : 1))
+        program.setIfPresent(clueShapeUniform, int: active?.shape.rawValue ?? 0)
+        program.setIfPresent(cluePatternUniform, int: active?.pattern.rawValue ?? 0)
+        program.setIfPresent(clueCellUniform, Float(active == nil ? 0 : cell))
     }
 }
 #endif

@@ -116,4 +116,31 @@ final class ShaderProgramTests: XCTestCase {
         XCTAssertEqual(u["uColor"]?.type, GLenum(GL_FLOAT_VEC3))
         XCTAssertEqual(u["uTime"]?.type, GLenum(GL_FLOAT))
     }
+
+    /// R03-G04-05 T-035: `setIfPresent` writes active uniforms through `set` and skips a uniform the
+    /// compiler removed without recording a warning, while `set` on the removed uniform warns once.
+    func testSetIfPresentSkipsARemovedUniformWithoutAWarning() throws {
+        var dropped = false, quiet: [String] = ["unset"], warnedOnce = 0
+        let scene = ProbeScene(setup: { ctx in
+            let p = try ctx.resources.program(vertex: Self.vertex,
+                fragment: "precision mediump float;\nuniform vec3 uColor;\nuniform float uGain;\nuniform float uDead;\n"
+                    + "out vec4 c;\nvoid main() { c = vec4(uColor * uGain, 1.0); }")
+            dropped = p.uniforms["uDead"] == nil && p.uniforms["uGain"] != nil
+            p.use()
+            p.setIfPresent("uColor", SIMD3<Double>(1, 0.5, 0))
+            p.setIfPresent("uGain", 1.0)
+            p.setIfPresent("uDead", 2.0)
+            p.setIfPresent("uDead", int: 3)
+            p.setIfPresent("uDead", matrix4: [Float](repeating: 0, count: 16))
+            quiet = ctx.resources.stats.warnings
+            p.set("uDead", Float(2))
+            p.set("uDead", Float(2))
+            warnedOnce = ctx.resources.stats.warnings.filter { $0.contains("uDead") }.count
+            ctx.resources.release(p)
+        })
+        _ = try host(scene)
+        XCTAssertTrue(dropped, "the compiler drops the unused uniform and keeps the used ones")
+        XCTAssertEqual(quiet, [], "setIfPresent writes active uniforms and never warns for a removed one")
+        XCTAssertEqual(warnedOnce, 1, "set on the removed uniform warns once")
+    }
 }
