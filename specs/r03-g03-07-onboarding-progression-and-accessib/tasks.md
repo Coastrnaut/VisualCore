@@ -75,8 +75,8 @@
   - a non-nil note shows, wraps and is announced once; setting the same note again announces nothing;
   - `show(instruction:card:feedback:)` leaves the note in place;
   - with a nil note, the shown text and the announcements are unchanged.
-- [ ] T-R03G0307-007 (lead) Install A, B and C, add the `note` line to `GuidePanelView.swift` per contract §VisualCoreUI,
-  and list `vc/hueclue.glsl` in `ShaderBundleTests.swift`. Then run:
+- [ ] T-R03G0307-007 (lead) Install A, B and C, add the `note` line to `GuidePanelView.swift` per contract
+  §VisualCoreUI, and list `vc/hueclue.glsl` in `ShaderBundleTests.swift`. Then run:
   - `--name shared-host -- swift test --package-path Packages/VisualCore --filter HueGlyphClueTests`;
   - `--name shared-27` and `--name shared-26` with `scripts/xcodebuild_package.py --package
     Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action test
