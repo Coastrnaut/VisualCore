@@ -51,9 +51,9 @@ Clockwork, R03-G03-07 Prism Symphony). Public APIs were read in code on 2026-12-
 
 ## D5 — Status sentences
 
-- **Decision:** a fixed table keyed by status kind: missed stone ("Bridge b misses stone s."), touched storm ("Bridge
-  b touches storm v."), crossing ("Bridges b and c cross."), out of moves, impossible, solved; numbers 1-based. On a
-  level with drift above 0 the three block sentences add " at tick t + 1 of 7". One sentence per status.
+- **Decision:** a fixed table keyed by status kind with the exact texts of US3 scenarios 1 … 4 (missed stone, touched
+  storm, crossing, solved, out of moves, impossible); numbers 1-based. On a level with drift above 0 the three block
+  sentences add " at tick t + 1 of 7" before the full stop. One sentence per status.
 - **Rationale:** the status already carries the bridge, stone, volume and tick; a table keeps the sentence testable
   (SC-003).
 - **Alternatives rejected:** free composition from parts (untestable wording).
