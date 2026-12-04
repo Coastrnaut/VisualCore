@@ -81,27 +81,27 @@
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0309-010 [P] [US1] (agent F) `CoreTests/PrismSymphonyRegressionTests.swift` (write first): the shipped
+- [X] T-R03G0309-010 [P] [US1] (agent F) `CoreTests/PrismSymphonyRegressionTests.swift` (write first): the shipped
   catalog gives 0 failures, split by band (5 tests of 20 levels, each under 10 s); 100 of 100 witnesses solve through
   `PrismSymphonyPlay` in exactly their fewest sets; each of the five catalog kinds (level geometry, budget, witness
   target, junction chord, curriculum digest) on an in-memory copy gives its named failure and no other level fails
   (counterexample 2: ps-037's budget 8 → 2 gives `level ps-037 budget`); the regression pin equals the R03-G03-03
-  curriculum pin.
-- [ ] T-R03G0309-011 [P] [US1] (agent F) `Core/PrismSymphonyRegression.swift`: `PrismRegression`
+  curriculum pin. — Verified 2026-12-04: PrismSymphonyRegressionTests (9 tests: 5 bands, 5 alteration kinds named exactly, no other level) pass; host-wave2 exit=0 (6 runs, 751 tests across Prism, Ripple, Helix; .autonomy/migration/checks/R03-G03-09.host-wave2.json); host-regression-serial exit=0 (17 tests, slowest 2.3 s)
+- [X] T-R03G0309-011 [P] [US1] (agent F) `Core/PrismSymphonyRegression.swift`: `PrismRegression`
   (`pinnedCurriculumDigest`, `parts` witness, budget, fewest, turns, unique, target, digest, `check(catalog:digest:)`,
   `check(entry:)`) on `RegressionCheck`, re-solving at `PrismSymphonySolver.defaultBudget` (undecided or thrown is
   `fewest`); the witness replays as one `.set(prism:index:tick:)` per prism whose target differs from its start, at
-  ticks 0, 1, 2, …, then `.commit`. `///` on every public declaration.
-- [ ] T-R03G0309-012 [P] [US1] (agent G) `SceneTests/PrismSymphonyGoldenTests.swift` (write first): the golden set (21
+  ticks 0, 1, 2, …, then `.commit`. `///` on every public declaration. — Verified 2026-12-04: PrismRegression on RegressionCheck (pin d6850559…, parts witness, budget, fewest, turns, unique, target, digest) passes its tests; host-wave2 exit=0 (6 runs, 751 tests across Prism, Ripple, Helix; .autonomy/migration/checks/R03-G03-09.host-wave2.json); host-regression-serial exit=0 (17 tests, slowest 2.3 s)
+- [X] T-R03G0309-012 [P] [US1] (agent G) `SceneTests/PrismSymphonyGoldenTests.swift` (write first): the golden set (21
   frames, keys `ps-001-t0` … `ps-081-t3` then `hero`, tick 0, size 256, hero ps-100); a changed save byte and an
   altered kept solution are refused by name (R03-G03-08 codes, `RegressionFixtures.flipped`); the 100 witnesses solve
   through `PrismSymphonyExperienceCore` with the sets spent exact; the core digest is equal at tiers 0 … 3 and the
-  tier setter clamps (FR-008).
-- [ ] T-R03G0309-013 [P] [US1] (agent G) `Scene/PrismSymphonyGolden.swift`: `PrismGolden` (`levels` ps-001, ps-021,
+  tier setter clamps (FR-008). — Verified 2026-12-04: PrismSymphonyGoldenTests (8 tests: golden set, save byte r03-g03.save.damaged, kept solution r03-g03.save.badSolution, 100 witnesses through the core, tiers) pass; host-wave2 exit=0 (6 runs, 751 tests across Prism, Ripple, Helix; .autonomy/migration/checks/R03-G03-09.host-wave2.json); host-regression-serial exit=0 (17 tests, slowest 2.3 s)
+- [X] T-R03G0309-013 [P] [US1] (agent G) `Scene/PrismSymphonyGolden.swift`: `PrismGolden` (`levels` ps-001, ps-021,
   ps-041, ps-061, ps-081; `heroLevel` ps-100; `tiers` 4; `beat` 0; `size` 256; `frames` from
-  `GoldenFrameSet.frames`).
-- [ ] T-R03G0309-014 [US1] (lead) Install T-010 … T-013; host `swift test --package-path Packages/ExperiencesRound03
-  --filter PrismSymphony` (`--name host-regression`).
+  `GoldenFrameSet.frames`). — Verified 2026-12-04: PrismGolden (5 band levels × 4 tiers + hero ps-100, beat 0, 256) passes its golden-set tests; host-wave2 exit=0 (6 runs, 751 tests across Prism, Ripple, Helix; .autonomy/migration/checks/R03-G03-09.host-wave2.json); host-regression-serial exit=0 (17 tests, slowest 2.3 s)
+- [X] T-R03G0309-014 [US1] (lead) Install T-010 … T-013; host `swift test --package-path Packages/ExperiencesRound03
+  --filter PrismSymphony` (`--name host-regression`). — Verified 2026-12-04: T-010 … T-013 installed; host-wave2 exit=0 (6 runs, 751 tests across Prism, Ripple, Helix; .autonomy/migration/checks/R03-G03-09.host-wave2.json); host-regression-serial exit=0 (17 tests, slowest 2.3 s)
 
 ## Phase 4: US2 — The picture does not drift (P1)
 

@@ -20,6 +20,9 @@
 // target one step off differs from both the replay's and the solver's target (`target`) while the replay still solves
 // in its moves. A stored move count one above the moves fails the count check (`witness`) and the re-solve count
 // (`fewest`).
+// R03-G03-09 T-R03G0309-007 (agent D): adopts the shared `RegressionCheck` (VisualCoreExperience) under
+// `RippleRegression`; every case and expectation is unchanged, and `namesAndPartsAreFixed` also proves the game's
+// catalog item and digest part are the shared ones.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -157,6 +160,8 @@ import VisualCoreSimulation
     @Test func namesAndPartsAreFixed() {
         #expect(RippleRegression.catalogItem == "catalog")
         #expect(RippleRegression.parts == ["witness", "budget", "fewest", "target", "digest"])
+        #expect(RippleRegression.catalogItem == RegressionCheck.catalogItem)
+        #expect(RippleRegression.parts.last == RegressionCheck.digestPart)
     }
 
     @Test func everyWitnessReplaysInExactlyItsMoves() throws {

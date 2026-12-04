@@ -30,6 +30,8 @@
 // Refused actions (a stale tick, a locked level, a step past the end of watching) leave the digest unchanged. Every
 // host is destroyed with no leaked GPU object and no lit part or sheet left. No clock, no random source, no wall-clock
 // assertion. Explicit types, plain loops.
+// R03-G03-09 T-R03G0309-007 (agent D): adopts the shared fixture helpers `RegressionFixtures` (VisualCoreTestSupport):
+// the write switch, the source path, the bundle lookup and decode of the pinned transcript and its atomic write.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -324,8 +326,8 @@ import VisualCoreTestSupport
     /// The tangential arc of one twist move, in step travels.
     static let twistArc: Double = 0.375
     /// The source fixture written with `VC_WRITE_GOLDENS=1`.
-    static let fixtureSource: URL = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("Fixtures").appendingPathComponent("session-transcript.json")
+    static let fixtureSource: URL = RegressionFixtures.sourceURL(testFile: #filePath,
+                                                                 name: RegressionFixtures.sessionTranscriptName)
 
     // MARK: - Helpers
 
@@ -335,20 +337,20 @@ import VisualCoreTestSupport
     }
 
     /// The pinned transcript from the test bundle.
+    /// A missing fixture records "Fixtures/session-transcript.json is not in the test bundle" and throws
+    /// `CocoaError(.fileNoSuchFile)`, as before the shared helper.
     static func pinnedTranscript() throws -> SessionTranscript {
-        guard let url = Bundle.module.url(forResource: "session-transcript", withExtension: "json",
-                                          subdirectory: "Fixtures") else {
-            Issue.record("Fixtures/session-transcript.json is not in the test bundle")
+        do {
+            return try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
+        } catch let missing as RegressionFixtureError {
+            Issue.record(Comment(rawValue: missing.description))
             throw CocoaError(.fileNoSuchFile)
         }
-        let data: Data = try Data(contentsOf: url)
-        return try SessionTranscript.decode(data)
     }
 
     /// Writes `checkpoints` to the source fixture with the shared encoder (sorted keys, schema 1, a final newline).
     static func write(_ checkpoints: [SessionCheckpoint]) throws {
-        let data: Data = try SessionTranscript(checkpoints: checkpoints).encoded()
-        try data.write(to: fixtureSource, options: .atomic)
+        try RegressionFixtures.write(SessionTranscript(checkpoints: checkpoints), to: fixtureSource)
         print("PROBE session-transcript written=\(fixtureSource.lastPathComponent) checkpoints=\(checkpoints.count)")
     }
 
@@ -602,7 +604,7 @@ import VisualCoreTestSupport
         var names: [String] = []
         for checkpoint in session { names.append(checkpoint.name) }
         #expect(names == Self.names, "the session ran \(names)")
-        if ProcessInfo.processInfo.environment["VC_WRITE_GOLDENS"] == "1" {
+        if RegressionFixtures.writingGoldens {
             try Self.write(session)
             Issue.record("session-transcript.json was written (VC_WRITE_GOLDENS=1); run again without it to compare")
             return

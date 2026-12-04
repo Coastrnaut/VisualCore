@@ -17,6 +17,8 @@
 // - Witnesses through the experience core (T-R03G0109-022; FR-001, SC-001): each of the 100 witnesses, sent as the
 //   player would (`level.open`, one `dial.turn` per witness turn, `play.commit`), solves its level with exactly its
 //   recorded moves and ends on its target (`PROBE core-witness solved=<n>/100`).
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared save-byte helpers `RegressionFixtures.flipped(_:at:)` and
+// `RegressionFixtures.firstQuote(_:)` of VisualCoreTestSupport; the positions, refusals and texts are unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -24,6 +26,7 @@ import VisualCoreMath
 import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import HarmonicHelixCore
 @testable import HarmonicHelixScene
 
@@ -51,20 +54,6 @@ import VisualCoreDiagnostics
         }
     }
 
-    /// `data` with bit 0 of the byte at `index` flipped.
-    static func flipped(_ data: Data, at index: Int) -> Data {
-        var bytes: [UInt8] = Array(data)
-        bytes[index] ^= 0x01
-        return Data(bytes)
-    }
-
-    /// The index of the first `"` in `data` (the first key's opening quote), or nil.
-    static func firstQuote(_ data: Data) -> Int? {
-        let bytes: [UInt8] = Array(data)
-        for index in 0..<bytes.count where bytes[index] == 0x22 { return index }
-        return nil
-    }
-
     /// `action` with its step (set) or amount (turn) moved by `delta` (a set wraps within `steps`); nil for any other
     /// action or another dial.
     static func moved(_ action: HarmonicHelixAction, dial: Int, delta: Int, steps: Int) -> HarmonicHelixAction? {
@@ -88,13 +77,13 @@ import VisualCoreDiagnostics
             let data: Data = state.driver.core.save.encoded()
             #expect(data.count > 2, "\(state.name): a save")
             #expect(Self.refusal(data, catalog: catalog) == nil, "\(state.name): decodes as built")
-            guard let quote = Self.firstQuote(data) else {
+            guard let quote = RegressionFixtures.firstQuote(data) else {
                 Issue.record("\(state.name): no key in the save")
                 continue
             }
             let positions: [Int] = [0, quote, data.count - 1]
             for position in positions {
-                let damaged: Data = Self.flipped(data, at: position)
+                let damaged: Data = RegressionFixtures.flipped(data, at: position)
                 #expect(damaged != data)
                 let refused: HelixSaveRefusal? = Self.refusal(damaged, catalog: catalog)
                 #expect(refused == .damaged, "\(state.name) byte \(position): \(String(describing: refused))")

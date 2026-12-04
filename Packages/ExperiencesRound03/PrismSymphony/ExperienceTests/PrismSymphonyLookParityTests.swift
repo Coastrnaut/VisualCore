@@ -20,6 +20,12 @@
 // VisualCore include library) and binds the look with `PrismSymphonyShaders.setLookUniforms` (the pattern of Ripple
 // Clockwork's parity test, R03-G02-05). The beat, sounded flag and chord colour are literals of the test fragment, so
 // the per-draw uniforms of the lit drawing are not needed here.
+//   - parityGridsMatchTheTwinAtEveryTier (R03-G03-09 T-R03G0309-016, agent H; FR-R03G0309-005; SC-R03G0309-003;
+//     analysis amendment A4): 16 grids, the voice (uv.x = 3.5 ÷ 12), the prism, the sounded ring (chord `chord`) and
+//     the link, each at beat 0 and at the tier-0 … 3 looks of `PrismLookTable.standard`, 64 × 64 cells; every cell is
+//     compared with the shared `ParityGrid.worstError` and stays within `toleranceBytes` (2/255). One host draws all
+//     16 grids (each scene replaces the previous one), then is destroyed with no leaked GPU object. Each grid prints
+//     `PROBE parity-grid <class> t<tier> <worst>`. The unsounded ring stays in the R03-G03-05 cases above (A4).
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -29,6 +35,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
+import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
 /// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
@@ -342,6 +349,89 @@ import VisualCoreRendering
             let delta: Double = max(abs(linear.x - drawn.x), max(abs(linear.y - drawn.y), abs(linear.z - drawn.z)))
             #expect(delta <= 1e-12, "\(role): linear \(linear) vs drawing (\(drawn.x), \(drawn.y), \(drawn.z))")
         }
+    }
+
+    // MARK: - T-R03G0309-016 the 16 parity grids (FR-R03G0309-005; A4)
+
+    /// The parity classes of the 16 grids: printed name and the case at a tier (beat 0; the ring sounded, A4).
+    static let gridClasses: [String] = ["voice", "prism", "ring-sounded", "link"]
+
+    /// The grid case of class `name` at `tier`: the voice at hue step 3.5, the prism glass, the sounded ring with the
+    /// chord colour and the link, every one at beat 0 and without a highlight.
+    static func gridCase(_ name: String, tier: Int) -> ParityCase? {
+        let label: String = "\(name) t\(tier)"
+        switch name {
+        case "voice":
+            return ParityCase(name: label, partClass: .voice, role: PrismColorRole.voiceA.linear, uvx: 3.5 / 12,
+                              beat: 0, sounded: false, chord: .zero, tier: tier)
+        case "prism":
+            return ParityCase(name: label, partClass: .prism, role: PrismColorRole.prism.linear, uvx: 0, beat: 0,
+                              sounded: false, chord: .zero, tier: tier)
+        case "ring-sounded":
+            return ParityCase(name: label, partClass: .ring, role: PrismColorRole.ring.linear, uvx: 0, beat: 0,
+                              sounded: true, chord: chord, tier: tier)
+        case "link":
+            return ParityCase(name: label, partClass: .link, role: PrismColorRole.link.linear, uvx: 0, beat: 0,
+                              sounded: false, chord: .zero, tier: tier)
+        default:
+            return nil
+        }
+    }
+
+    @Test func parityGridsMatchTheTwinAtEveryTier() throws {
+        let tiers: Int = PrismLookTable.standard.tiers.count
+        #expect(tiers == 4, "the standard look table has \(tiers) tiers, not 4")
+        var host: RenderHost?
+        var grids: Int = 0
+        do {
+            for tier in 0..<tiers {
+                let look: PrismLook = try PrismLookTable.standard.tier(tier)
+                for className in Self.gridClasses {
+                    guard let parityCase = Self.gridCase(className, tier: tier) else {
+                        Issue.record("\(className): no parity case")
+                        continue
+                    }
+                    let name: String = parityCase.name
+                    let scene: PrismSymphonyLookParityScene = PrismSymphonyLookParityScene(
+                        fragment: Self.fragment(parityCase), name: "ps-parity-grid-\(className)-t\(tier).frag",
+                        look: look, partClass: parityCase.partClass)
+                    if let live = host {
+                        live.replaceScene(scene)
+                    } else {
+                        let created: RenderHost = try RenderHost(scene: scene)
+                        created.view.frame = CGRect(x: 0, y: 0, width: Self.grid, height: Self.grid)
+                        created.view.layoutIfNeeded()
+                        host = created
+                    }
+                    guard let live = host else { continue }
+                    let drawn: Bool = live.renderOneFrame(present: false)
+                    #expect(drawn, "\(name): frame drawn")
+                    #expect(scene.errorMessage == nil, "\(name): \(scene.errorMessage ?? "")")
+                    #expect(live.lastError == nil, "\(name): \(String(describing: live.lastError))")
+                    let pixels: [UInt8] = live.readPixels()
+                    let size: (width: Int, height: Int) = live.pixelSize
+                    let covered: Bool = ParityGrid.covers(pixels: pixels, width: size.width, height: size.height,
+                                                          grid: Self.grid)
+                    #expect(covered, "\(name): \(size.width) × \(size.height) pixels, \(pixels.count) bytes")
+                    guard covered else { continue }
+                    let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
+                    let result: (worst: Int, cells: Int) = ParityGrid.worstError(
+                        pixels: pixels, width: size.width, height: size.height, grid: Self.grid, expected: table)
+                    grids += 1
+                    print("PROBE parity-grid \(className) t\(tier) \(result.worst)")
+                    #expect(result.cells == Self.grid * Self.grid, "\(name): every cell is compared")
+                    #expect(result.worst <= Self.toleranceBytes, "\(name): max error \(result.worst)/255")
+                }
+            }
+        } catch {
+            host?.destroy()
+            throw error
+        }
+        if let host {
+            host.destroy()
+            #expect(host.resources.stats.leaked == 0, "parity grids: leaked GPU objects")
+        }
+        #expect(grids == 16, "\(grids) parity grids compared, not 16")
     }
 }
 #endif

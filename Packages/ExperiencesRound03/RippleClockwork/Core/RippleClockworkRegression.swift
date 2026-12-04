@@ -16,6 +16,8 @@
 // the witness replay solved but its final settings differ from the stored target. Each part is reported at most once
 // per level. Catalog part: `digest` (level "catalog") when the catalog's recomputed digest differs from the expected
 // digest. Failures are sorted by level, then part. Integers and fixed strings only; no clock, no random source.
+// R03-G03-09 T-R03G0309-007 (agent D): adopts the shared `RegressionCheck` (VisualCoreExperience) for the digest
+// part, the per-entry part list and the sort; the replay and solve bodies stay here.
 import VisualCoreExperience
 import VisualCoreSimulation
 
@@ -28,8 +30,8 @@ public enum RippleRegression {
     /// curriculum digest, equal to the value the R03-G02-03 curriculum tests pin. Cost: O(1).
     public static let pinnedCurriculumDigest: String =
         "e32f845485b4b54cb8f809625c7e437440819cd273508c84ed0051c454ed5d91"
-    /// The catalog-wide item name of a digest failure: "catalog". Cost: O(1).
-    public static let catalogItem: String = "catalog"
+    /// The catalog-wide item name of a digest failure: "catalog" (`RegressionCheck.catalogItem`). Cost: O(1).
+    public static let catalogItem: String = RegressionCheck.catalogItem
     /// The part names in the order they are checked per level, then the catalog part. Cost: O(1).
     public static let parts: [String] = ["witness", "budget", "fewest", "target", "digest"]
 
@@ -40,15 +42,8 @@ public enum RippleRegression {
     /// Cost: one digest, plus per entry one replay of its moves and one solve within
     /// `RippleClockworkSolver.defaultBudget` work. Deterministic.
     public static func check(catalog: ClockCurriculum, digest: String) -> [RegressionFailure] {
-        var failures: [RegressionFailure] = []
-        if catalog.digest != digest {
-            failures.append(RegressionFailure(level: catalogItem, part: "digest"))
-        }
-        for entry in catalog.entries {
-            failures.append(contentsOf: check(entry: entry))
-        }
-        failures.sort()
-        return failures
+        RegressionCheck.catalog(catalog.entries, digest: catalog.digest, pinned: digest,
+                                check: { (entry: ClockCurriculumEntry) -> [RegressionFailure] in check(entry: entry) })
     }
 
     /// The failures of one catalog entry (parts witness, budget, fewest and target), sorted by part; empty when the
@@ -58,24 +53,23 @@ public enum RippleRegression {
     /// Deterministic.
     public static func check(entry: ClockCurriculumEntry) -> [RegressionFailure] {
         let id: String = ClockProgress.id(of: entry.index + 1)
-        var parts: [String] = []
         let replayed: ClockSettings? = replay(entry)
-        if replayed == nil { parts.append("witness") }
-        if entry.level.budget < entry.moveCount { parts.append("budget") }
         var targetDiffers: Bool = false
         if let settings = replayed, settings != entry.target { targetDiffers = true }
+        var fewestDiffers: Bool = false
         switch solved(entry.level) {
         case .some(let answer):
-            if answer.moves != entry.moveCount { parts.append("fewest") }
+            if answer.moves != entry.moveCount { fewestDiffers = true }
             if answer.target != entry.target { targetDiffers = true }
         case .none:
-            parts.append("fewest")
+            fewestDiffers = true
         }
-        if targetDiffers { parts.append("target") }
-        var failures: [RegressionFailure] = []
-        for part in parts { failures.append(RegressionFailure(level: id, part: part)) }
-        failures.sort()
-        return failures
+        return RegressionCheck.entry(level: id, failing: [
+            (part: "witness", failed: replayed == nil),
+            (part: "budget", failed: entry.level.budget < entry.moveCount),
+            (part: "fewest", failed: fewestDiffers),
+            (part: "target", failed: targetDiffers),
+        ])
     }
 
     // MARK: Internals

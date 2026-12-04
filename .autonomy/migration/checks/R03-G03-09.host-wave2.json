@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphony|RippleClockwork|HarmonicHelix"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicHelix'",
+  "elapsed_seconds": 453.345,
+  "exit_code": 0,
+  "finished": "2026-12-04T09:56:43+00:00",
+  "gate": "R03-G03-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-09.host-wave2.log",
+  "log_sha256": "2b4e27622ebaa7dbfa6bfd833076d78164ee07be24e58512a6c766232c9b9c55",
+  "name": "host-wave2",
+  "started": "2026-12-04T09:49:10+00:00",
+  "timed_out": false
+}

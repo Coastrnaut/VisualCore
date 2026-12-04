@@ -25,6 +25,10 @@
 // R03-G02-09 T-R03G0209-007: the checkpoint and transcript types, the fixture decoding and encoding and the
 // comparison messages are the shared `SessionCheckpoint` / `SessionTranscript` of VisualCoreTestSupport; the
 // checkpoints, the fixture bytes, the issue texts and the PROBE lines are unchanged.
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared `RegressionFixtures` of VisualCoreTestSupport (the write
+// switch, the source fixture path, the pinned transcript lookup and the transcript write); Helix still builds the
+// transcript with its schema, records the missing-fixture issue itself and returns after writing. Checkpoints,
+// fixture bytes, issue texts and PROBE lines are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -309,8 +313,8 @@ typealias HelixSessionTranscript = SessionTranscript
     /// The most `watch.step` actions tried (a kept solution holds at most 64 actions).
     static let maxWatchSteps: Int = 80
     /// The source fixture written with `VC_WRITE_GOLDENS=1`.
-    static let fixtureSource: URL = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-        .appendingPathComponent("Fixtures").appendingPathComponent("session-transcript.json")
+    static let fixtureSource: URL = RegressionFixtures.sourceURL(testFile: #filePath,
+                                                                  name: RegressionFixtures.sessionTranscriptName)
 
     // MARK: - Helpers
 
@@ -319,21 +323,24 @@ typealias HelixSessionTranscript = SessionTranscript
         "action.rule." + code
     }
 
-    /// The pinned transcript from the test bundle.
+    /// The pinned transcript from the test bundle. A missing fixture records "Fixtures/session-transcript.json is
+    /// not in the test bundle" and throws `CocoaError(.fileNoSuchFile)`, as before the shared lookup.
     static func pinnedTranscript() throws -> HelixSessionTranscript {
-        guard let url = Bundle.module.url(forResource: "session-transcript", withExtension: "json",
-                                          subdirectory: "Fixtures") else {
-            Issue.record("Fixtures/session-transcript.json is not in the test bundle")
-            throw CocoaError(.fileNoSuchFile)
+        do {
+            return try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
+        } catch {
+            if let missing = error as? RegressionFixtureError {
+                Issue.record(Comment(rawValue: missing.description))
+                throw CocoaError(.fileNoSuchFile)
+            }
+            throw error
         }
-        let data: Data = try Data(contentsOf: url)
-        return try SessionTranscript.decode(data)
     }
 
     /// Writes `checkpoints` to the source fixture: sorted keys, schema 1, a final newline.
     static func write(_ checkpoints: [HelixSessionCheckpoint]) throws {
-        let data: Data = try HelixSessionTranscript(checkpoints: checkpoints, schema: schema).encoded()
-        try data.write(to: fixtureSource, options: .atomic)
+        let transcript: HelixSessionTranscript = HelixSessionTranscript(checkpoints: checkpoints, schema: schema)
+        try RegressionFixtures.write(transcript, to: fixtureSource)
         print("PROBE session-transcript written=\(fixtureSource.path) checkpoints=\(checkpoints.count)")
     }
 
@@ -536,7 +543,7 @@ typealias HelixSessionTranscript = SessionTranscript
         var names: [String] = []
         for checkpoint in session { names.append(checkpoint.name) }
         #expect(names == Self.names, "the session ran \(names)")
-        if ProcessInfo.processInfo.environment["VC_WRITE_GOLDENS"] == "1" {
+        if RegressionFixtures.writingGoldens {
             try Self.write(session)
             return
         }

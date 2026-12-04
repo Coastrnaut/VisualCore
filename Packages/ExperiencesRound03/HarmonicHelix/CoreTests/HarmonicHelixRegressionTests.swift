@@ -16,9 +16,13 @@
 // the start, closer than the certified fewest, so it cannot solve; a ring moved 400,000 grid units aside is threaded
 // by no setting, so the witness misses it and the re-solve is not `moves`; a target one step off differs from the
 // solver's unique minimal target; a budget below the fewest moves refuses the witness's last turn.
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared `RegressionCheck` (VisualCoreExperience) that
+// `HelixRegression.check` is now built on; the digest alteration also proves the shared item and part names. Test
+// names, alterations, texts and PROBE lines are unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
+import VisualCoreExperience
 import VisualCoreMath
 @testable import HarmonicHelixCore
 
@@ -238,6 +242,10 @@ import VisualCoreMath
         #expect(failures.first?.level == HelixRegression.catalogItem)
         #expect(failures.first?.part == "digest")
         #expect(failures.first == HelixRegressionFailure(level: HelixRegression.catalogItem, part: "digest"))
+        #expect(HelixRegression.catalogItem == RegressionCheck.catalogItem)
+        let shared: RegressionFailure = RegressionFailure(level: RegressionCheck.catalogItem,
+                                                          part: RegressionCheck.digestPart)
+        #expect(failures.first == shared)
     }
 
     // MARK: Counterexample 2

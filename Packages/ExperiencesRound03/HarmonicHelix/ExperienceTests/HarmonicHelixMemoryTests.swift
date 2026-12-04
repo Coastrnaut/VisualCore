@@ -15,6 +15,9 @@
 // returned message recorded as an issue), and the readings text and the drift notes are the shared
 // `FootprintCycles` of VisualCoreTestSupport; the cycles, the bound, the issue texts and the PROBE lines are
 // unchanged.
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared cycle loop `FootprintCycles.run` of VisualCoreTestSupport
+// (the footprint read, the `PROBE memory` line, the unreadable note and, with `HARMONIC_HELIX_MEMORY_ISOLATED`, the
+// drift notes); the cycle body, the summary lines and every issue text are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -62,14 +65,16 @@ import VisualCoreTestSupport
     // MARK: - T-R03G0109-014 (US4)
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
-        var readings: [Int] = []
         let looks: [HelixLook] = HelixLookTable.standard.tiers
         guard Self.tier < looks.count else {
             Issue.record("the standard look table has no tier \(Self.tier)")
             return
         }
         let look: HelixLook = looks[Self.tier]
-        for cycle in 1...Self.cycles {
+        let isolated: Bool = Self.isolated
+        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.run(
+            cycles: Self.cycles, bound: Self.bound, isolated: isolated,
+            footprint: { ProcessMemory.footprint() }) { (cycle: Int) async throws -> [String] in
             var core: HarmonicHelixExperienceCore = try await HarmonicHelixExperienceCore.prepare(seed: Self.seed)
             core.setQualityTier(Self.tier)
             #expect(core.levelID == "hh-001", "cycle \(cycle): opened \(core.levelID)")
@@ -85,25 +90,23 @@ import VisualCoreTestSupport
             let geometry: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
             try Self.cycle(geometry, gpuParts: { geometry.gpuParts }, label: "cycle \(cycle) geometry")
             #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
-
-            guard let footprint: Int = ProcessMemory.footprint() else {
-                let message: String = "cycle \(cycle): ProcessMemory.footprint() gave no reading (task_info refused); "
-                    + "readings so far: \(Self.describe(readings))"
-                Issue.record(Comment(rawValue: message))
-                return
-            }
-            print("PROBE memory cycle=\(cycle) footprint=\(footprint)")
-            readings.append(footprint)
+            return []
+        }
+        let readings: [Int] = run.readings
+        // The loop stops early only when a footprint could not be read: record that note and stop, as before.
+        guard readings.count == Self.cycles else {
+            for message in run.messages { Issue.record(Comment(rawValue: message)) }
+            return
         }
         print("harmonic-helix memory: \(Self.describe(readings))")
         #expect(readings.count == Self.cycles, "\(readings.count) readings: \(Self.describe(readings))")
         guard !readings.isEmpty else { return }
-        guard Self.isolated else {
+        guard isolated else {
             print("harmonic-helix memory: footprint bound not applied (not isolated; run "
                   + "scripts/harmonic_helix_regression.py --only memory)")
             return
         }
-        for note in FootprintCycles.drifts(readings, bound: Self.bound) {
+        for note in run.messages {
             Issue.record(Comment(rawValue: note))
         }
     }

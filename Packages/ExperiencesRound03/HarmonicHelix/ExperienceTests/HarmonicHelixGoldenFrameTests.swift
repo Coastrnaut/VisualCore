@@ -26,6 +26,11 @@
 // R03-G02-09 T-R03G0209-007: the manifest, frame-pin, shader-pin and PNG helpers call the shared pieces
 // (`GoldenManifest`, `ShaderSourcePins` of VisualCoreTestSupport, `StillImageEncoder.writePNG` of VisualCoreRendering);
 // the tests, their issue texts and their PROBE lines are unchanged.
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared `RegressionFixtures` (write switches, manifest load and
+// pins), `ParityGrid` (coverage and worst error per cell) of VisualCoreTestSupport and `GoldenFrameRender.run` (the
+// one-host render loop) of VisualCoreRendering; Helix keeps its drawing (a missing look tier skips the frame), its
+// probe line and `digestMismatches`. Fixtures, pins, PROBE lines and issue texts are unchanged; the render loop's
+// issues are now recorded before the pin mismatches.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -42,13 +47,11 @@ import VisualCoreTestSupport
 @Suite(.serialized) @MainActor struct HarmonicHelixGoldenFrameTests {
     /// The manifest's schema.
     static let schema: Int = GoldenManifest.schema
-    /// The manifest's resource name and folder in the test bundle.
-    static let manifestName: String = "golden-frames"
-    static let manifestFolder: String = "Fixtures"
+    /// The manifest's resource name and folder in the test bundle (the shared names).
+    static let manifestName: String = RegressionFixtures.goldenManifestName
+    static let manifestFolder: String = RegressionFixtures.fixturesFolder
     /// The switch that writes the manifest instead of comparing.
-    static let writeGoldensKey: String = "VC_WRITE_GOLDENS"
-    /// The folder switch of the PNG stills.
-    static let writeStillsKey: String = "VC_WRITE_STILLS"
+    static let writeGoldensKey: String = RegressionFixtures.writeGoldensKey
     /// The parity tolerance per channel, bytes (2/255).
     static let parityTolerance: Int = 2
     /// The parity classes: printed name, part class and role colour.
@@ -68,17 +71,14 @@ import VisualCoreTestSupport
     // MARK: - Helpers
 
     /// Whether the manifest is written instead of compared.
-    static var writingGoldens: Bool { ProcessInfo.processInfo.environment[writeGoldensKey] == "1" }
+    static var writingGoldens: Bool { RegressionFixtures.writingGoldens }
 
     /// The PNG folder, or nil.
-    static var stillsFolder: String? {
-        guard let folder = ProcessInfo.processInfo.environment[writeStillsKey], !folder.isEmpty else { return nil }
-        return folder
-    }
+    static var stillsFolder: String? { RegressionFixtures.stillsFolder }
 
     /// The source path of the manifest (next to this file), for the write switch.
     static func sourceManifestURL(_ file: String = #filePath) -> URL {
-        GoldenManifest.sourceURL(testFile: file, folder: manifestFolder, name: manifestName)
+        RegressionFixtures.sourceURL(testFile: file, name: manifestName, folder: manifestFolder)
     }
 
     /// Whether `text` is 64 lowercase hexadecimal digits.
@@ -88,17 +88,7 @@ import VisualCoreTestSupport
 
     /// The manifest's frames as raw JSON values from the test bundle, or a named reason.
     static func loadManifest() -> Result<[String: Any], ManifestError> {
-        guard let url = Bundle.module.url(forResource: manifestName, withExtension: "json",
-                                          subdirectory: manifestFolder) else {
-            return .failure(.unreadable("\(manifestFolder)/\(manifestName).json is not in the test bundle"))
-        }
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            return .failure(.unreadable("unreadable manifest: \(error)"))
-        }
-        return GoldenManifest.parse(data)
+        RegressionFixtures.manifest(bundle: Bundle.module, name: manifestName, folder: manifestFolder)
     }
 
     /// A manifest that cannot be read (the shared reason).
@@ -106,12 +96,12 @@ import VisualCoreTestSupport
 
     /// The pinned digests by key, or nil after recording why the manifest is unusable.
     static func pins() -> [String: String]? {
-        switch loadManifest() {
+        switch RegressionFixtures.manifestPins(bundle: Bundle.module, name: manifestName, folder: manifestFolder) {
         case .failure(let error):
-            Issue.record("golden manifest: \(error)")
+            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
             return nil
-        case .success(let frames):
-            return GoldenManifest.pins(frames)
+        case .success(let pins):
+            return pins
         }
     }
 
@@ -163,7 +153,7 @@ import VisualCoreTestSupport
         let raw: [String: Any]
         switch Self.loadManifest() {
         case .failure(let error):
-            Issue.record("golden manifest: \(error)")
+            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
             return
         case .success(let value):
             raw = value
@@ -186,46 +176,22 @@ import VisualCoreTestSupport
         let pinned: [String: String]? = writing ? [:] : Self.pins()
         guard let pinned else { return }
 
-        var digests: [String: String] = [:]
-        var host: RenderHost?
-        var current: HarmonicHelixLitDrawing?
-        for frame in frames {
-            let label: String = "\(frame.key) tier \(frame.tier)"
-            guard let drawing = try Self.drawing(frame, curriculum: curriculum) else { continue }
-            if let host {
-                host.replaceScene(drawing)
-                if let previous = current {
-                    #expect(previous.gpuParts == 0, "\(label): the replaced drawing holds \(previous.gpuParts) parts")
-                }
-            } else {
-                host = try RenderHost(scene: drawing)
-            }
-            current = drawing
-            guard let live = host else { continue }
-            let image: StillImage = try live.renderOffscreen(width: frame.size, height: frame.size, time: 0)
-            #expect(drawing.fallbackReason == nil, "\(label): \(drawing.fallbackReason ?? "")")
-            #expect(drawing.gpuParts > 0, "\(label): no lit part was built")
-            #expect(live.lastError == nil, "\(label): \(String(describing: live.lastError))")
-            #expect(image.width == frame.size && image.height == frame.size,
-                    "\(label): \(image.width) × \(image.height)")
-            let digest: String = StableHash.sha256Hex(image.rgba)
-            digests[frame.key] = digest
-            print("PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) sha256=\(digest)")
-            if let folder { try StillImageEncoder.writePNG(image, name: "golden-\(frame.key).png", folder: folder) }
-        }
+        let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
+            frames: frames, shot: { GoldenFrameShot(key: $0.key, tier: $0.tier, size: $0.size) }, stills: folder,
+            scene: { (frame: HelixGoldenFrame) throws -> HarmonicHelixLitDrawing? in
+                try Self.drawing(frame, curriculum: curriculum)
+            },
+            gpuParts: { $0.gpuParts }, fallbackReason: { $0.fallbackReason },
+            probe: { frame, _, digest in
+                "PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) sha256=\(digest)"
+            })
+        let digests: [String: String] = result.digests
+        for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
         if !writing {
             for mismatch in Self.digestMismatches(frames: frames, digests: digests, pins: pinned) {
                 Issue.record(Comment(rawValue: mismatch))
             }
         }
-        if let host {
-            host.destroy()
-            #expect(host.resources.stats.leaked == 0, "golden frames: leaked GPU objects")
-        }
-        if let current {
-            #expect(current.gpuParts == 0, "golden frames: \(current.gpuParts) parts after teardown")
-        }
-        #expect(digests.count == frames.count, "\(digests.count) of \(frames.count) frames drawn")
 
         if writing {
             let url: URL = Self.sourceManifestURL()
@@ -254,25 +220,14 @@ import VisualCoreTestSupport
                     fragment: HarmonicHelixLookParityTests.fragment(parityCase),
                     name: "hh-golden-parity-\(parityClass.name)-t\(tier).frag", look: look)
                 let (pixels, w, h) = try HarmonicHelixLookParityTests.render(scene, name: name)
-                let covered: Bool = w * h >= grid * grid && pixels.count == w * h * 4
+                let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
                 #expect(covered, "\(name): \(w) × \(h) pixels, \(pixels.count) bytes")
                 guard covered else { continue }
                 let table: [SIMD3<Int>] = HarmonicHelixLookParityTests.expectedTable(parityCase, look: look)
-                var worst: Int = 0
-                var cellsSeen: Set<Int> = []
-                for y in 0..<h {
-                    let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-                    for x in 0..<w {
-                        let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                        let cell: Int = cy * grid + cx
-                        cellsSeen.insert(cell)
-                        let want: SIMD3<Int> = table[cell]
-                        let i: Int = (y * w + x) * 4
-                        for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-                    }
-                }
+                let (worst, cells): (worst: Int, cells: Int) = ParityGrid.worstError(
+                    pixels: pixels, width: w, height: h, grid: grid, expected: table)
                 print("PROBE golden-parity \(parityClass.name) t\(tier) \(worst)")
-                #expect(cellsSeen.count == grid * grid, "\(name): every cell is compared")
+                #expect(cells == grid * grid, "\(name): every cell is compared")
                 #expect(worst <= Self.parityTolerance, "\(name): max error \(worst)/255")
             }
         }

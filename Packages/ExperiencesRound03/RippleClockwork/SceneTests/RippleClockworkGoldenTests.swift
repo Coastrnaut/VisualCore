@@ -19,12 +19,15 @@
 //   level with exactly its recorded moves and ends on its target (`PROBE core-witness solved=<n>/100`). One run in
 //   catalog order: a level opens only after the one before it is solved, so bands cannot start cold.
 // Explicit types, plain loops; no clock, no random source.
+// R03-G03-09 T-R03G0309-007 (agent D): adopts the shared save-byte helpers `RegressionFixtures.flipped(_:at:)` and
+// `RegressionFixtures.firstQuote(_:)` (VisualCoreTestSupport) in place of this suite's copies.
 import Foundation
 import Testing
 import VisualCoreMath
 import VisualCoreExperience
 import VisualCorePersistence
 import VisualCoreDiagnostics
+import VisualCoreTestSupport
 @testable import RippleClockworkCore
 @testable import RippleClockworkScene
 
@@ -52,20 +55,6 @@ import VisualCoreDiagnostics
         }
     }
 
-    /// `data` with bit 0 of the byte at `index` flipped.
-    static func flipped(_ data: Data, at index: Int) -> Data {
-        var bytes: [UInt8] = Array(data)
-        bytes[index] ^= 0x01
-        return Data(bytes)
-    }
-
-    /// The index of the first `"` in `data` (the first key's opening quote), or nil.
-    static func firstQuote(_ data: Data) -> Int? {
-        let bytes: [UInt8] = Array(data)
-        for index in 0..<bytes.count where bytes[index] == 0x22 { return index }
-        return nil
-    }
-
     /// `action` with its step (set) or amount (turn) moved by `delta` on dial `dial` (a set wraps within `steps`; a
     /// turn whose amount would become 0 becomes a whole turn of `steps`, a no-op that keeps its move); nil for any
     /// other action or another dial.
@@ -91,13 +80,13 @@ import VisualCoreDiagnostics
             let data: Data = state.driver.core.save.encoded()
             #expect(data.count > 2, "\(state.name): a save")
             #expect(Self.refusal(data, catalog: catalog) == nil, "\(state.name): decodes as built")
-            guard let quote = Self.firstQuote(data) else {
+            guard let quote = RegressionFixtures.firstQuote(data) else {
                 Issue.record("\(state.name): no key in the save")
                 continue
             }
             let positions: [Int] = [0, quote, data.count - 1]
             for position in positions {
-                let damaged: Data = Self.flipped(data, at: position)
+                let damaged: Data = RegressionFixtures.flipped(data, at: position)
                 #expect(damaged != data)
                 let refused: ClockSaveRefusal? = Self.refusal(damaged, catalog: catalog)
                 #expect(refused == .damaged, "\(state.name) byte \(position): \(String(describing: refused))")

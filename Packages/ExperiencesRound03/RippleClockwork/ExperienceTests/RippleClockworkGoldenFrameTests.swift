@@ -22,6 +22,9 @@
 //   - goldenAlterationsAreNamed: on in-memory copies a missing, extra and malformed entry, an altered hero digest
 //     (`hero tier 0:`) and an edited vertex source (`shader vertex:`) each give exactly the named failure.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G03-09 T-R03G0309-007 (agent D): adopts the shared `RegressionFixtures` (write switches, stills folder, manifest
+// load and pins), `GoldenFrameRender.run` (VisualCoreRendering: the one-host render loop, the sheet check through
+// `checks` and the PROBE line with sheet= through `probe`) and `ParityGrid` (coverage and worst error per cell).
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -36,13 +39,6 @@ import VisualCoreTestSupport
 @testable import RippleClockworkExperience
 
 @Suite(.serialized) @MainActor struct RippleClockworkGoldenFrameTests {
-    /// The manifest's resource name and folder in the test bundle.
-    static let manifestName: String = "golden-frames"
-    static let manifestFolder: String = "Fixtures"
-    /// The switch that writes the manifest instead of comparing.
-    static let writeGoldensKey: String = "VC_WRITE_GOLDENS"
-    /// The folder switch of the PNG stills.
-    static let writeStillsKey: String = "VC_WRITE_STILLS"
     /// The number of golden frames: five levels at four tiers, then the hero.
     static let frameCount: Int = 21
     /// The parity tolerance per channel, bytes (2/255, A1): the parity suite's own bound.
@@ -78,38 +74,14 @@ import VisualCoreTestSupport
 
     // MARK: - Helpers
 
-    /// Whether the manifest is written instead of compared.
-    static var writingGoldens: Bool { ProcessInfo.processInfo.environment[writeGoldensKey] == "1" }
-
-    /// The PNG folder, or nil.
-    static var stillsFolder: String? {
-        guard let folder = ProcessInfo.processInfo.environment[writeStillsKey], !folder.isEmpty else { return nil }
-        return folder
-    }
-
-    /// The manifest's frames as raw JSON values from the test bundle, or a named reason.
-    static func loadManifest() -> Result<[String: Any], GoldenManifestError> {
-        guard let url = Bundle.module.url(forResource: manifestName, withExtension: "json",
-                                          subdirectory: manifestFolder) else {
-            return .failure(.unreadable("\(manifestFolder)/\(manifestName).json is not in the test bundle"))
-        }
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            return .failure(.unreadable("unreadable manifest: \(error)"))
-        }
-        return GoldenManifest.parse(data)
-    }
-
     /// The pinned digests by key, or nil after recording why the manifest is unusable.
     static func pins() -> [String: String]? {
-        switch loadManifest() {
+        switch RegressionFixtures.manifestPins(bundle: Bundle.module) {
         case .failure(let error):
-            Issue.record("golden manifest: \(error)")
+            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
             return nil
-        case .success(let frames):
-            return GoldenManifest.pins(frames)
+        case .success(let pins):
+            return pins
         }
     }
 
@@ -163,14 +135,14 @@ import VisualCoreTestSupport
     @Test func goldenManifestNamesEveryFrame() {
         let frames: [GoldenFrame] = ClockGolden.frames
         #expect(frames.count == Self.frameCount, "the golden set has \(frames.count) frames, not \(Self.frameCount)")
-        if Self.writingGoldens {
-            print("PROBE golden-manifest check skipped (\(Self.writeGoldensKey)=1 writes it)")
+        if RegressionFixtures.writingGoldens {
+            print("PROBE golden-manifest check skipped (\(RegressionFixtures.writeGoldensKey)=1 writes it)")
             return
         }
         let raw: [String: Any]
-        switch Self.loadManifest() {
+        switch RegressionFixtures.manifest(bundle: Bundle.module) {
         case .failure(let error):
-            Issue.record("golden manifest: \(error)")
+            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
             return
         case .success(let value):
             raw = value
@@ -187,64 +159,43 @@ import VisualCoreTestSupport
     @Test func goldenFramesMatchTheirPins() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
         let frames: [GoldenFrame] = ClockGolden.frames
-        let writing: Bool = Self.writingGoldens
-        let folder: String? = Self.stillsFolder
+        let writing: Bool = RegressionFixtures.writingGoldens
+        let folder: String? = RegressionFixtures.stillsFolder
         let pinned: [String: String]? = writing ? [:] : Self.pins()
         guard let pinned else { return }
 
-        var digests: [String: String] = [:]
-        var host: RenderHost?
-        var current: RippleClockworkLitDrawing?
-        for frame in frames {
-            let label: String = "\(frame.key) tier \(frame.tier)"
-            let drawing: RippleClockworkLitDrawing = try Self.drawing(frame, curriculum: curriculum)
-            if let host {
-                host.replaceScene(drawing)
-                if let previous = current {
-                    #expect(previous.gpuParts == 0, "\(label): the replaced drawing holds \(previous.gpuParts) parts")
-                }
-            } else {
-                host = try RenderHost(scene: drawing)
-            }
-            current = drawing
-            guard let live = host else { continue }
-            let image: StillImage = try live.renderOffscreen(width: frame.size, height: frame.size, time: 0)
-            #expect(drawing.fallbackReason == nil, "\(label): \(drawing.fallbackReason ?? "")")
-            #expect(drawing.sheetReason == nil, "\(label): sheet \(drawing.sheetReason ?? "")")
-            #expect(drawing.gpuParts > 0, "\(label): no lit part was built")
-            #expect(live.lastError == nil, "\(label): \(String(describing: live.lastError))")
-            #expect(image.width == frame.size && image.height == frame.size,
-                    "\(label): \(image.width) × \(image.height)")
-            let digest: String = StableHash.sha256Hex(image.rgba)
-            digests[frame.key] = digest
-            print("PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) "
-                + "sheet=\(drawing.gpuSheet) sha256=\(digest)")
-            if let folder {
-                try StillImageEncoder.writePNG(image, name: "golden-\(frame.key).png", folder: folder)
-            }
+        let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
+            frames: frames, shot: { GoldenFrameShot(key: $0.key, tier: $0.tier, size: $0.size) }, stills: folder,
+            scene: { (frame: GoldenFrame) throws -> RippleClockworkLitDrawing? in
+                try Self.drawing(frame, curriculum: curriculum)
+            },
+            gpuParts: { $0.gpuParts }, fallbackReason: { $0.fallbackReason },
+            checks: { (frame: GoldenFrame, drawing: RippleClockworkLitDrawing) -> [String] in
+                guard let reason = drawing.sheetReason else { return [] }
+                return ["\(frame.key) tier \(frame.tier): sheet \(reason)"]
+            },
+            probe: { (frame: GoldenFrame, drawing: RippleClockworkLitDrawing, digest: String) -> String in
+                "PROBE golden-frame \(frame.key) level=\(frame.level) tier=\(frame.tier) "
+                    + "sheet=\(drawing.gpuSheet) sha256=\(digest)"
+            })
+        let digests: [String: String] = result.digests
+        for problem in result.problems {
+            Issue.record(Comment(rawValue: problem))
         }
         if !writing {
             for mismatch in GoldenManifest.mismatches(frames: Self.keyTiers(), digests: digests, pins: pinned) {
                 Issue.record(Comment(rawValue: mismatch))
             }
         }
-        if let host {
-            host.destroy()
-            #expect(host.resources.stats.leaked == 0, "golden frames: leaked GPU objects")
-        }
-        if let current {
-            #expect(current.gpuParts == 0, "golden frames: \(current.gpuParts) parts after teardown")
-        }
-        #expect(digests.count == frames.count, "\(digests.count) of \(frames.count) frames drawn")
 
         if writing {
-            let url: URL = GoldenManifest.sourceURL(testFile: #filePath, folder: Self.manifestFolder,
-                                                    name: Self.manifestName)
+            let url: URL = RegressionFixtures.sourceURL(testFile: #filePath,
+                                                        name: RegressionFixtures.goldenManifestName)
             let text: String = GoldenManifest.text(digests)
             try Data(text.utf8).write(to: url, options: .atomic)
             print("PROBE golden-manifest written frames=\(digests.count) path=\(url.path)")
-            let note: String = "golden manifest regenerated (\(Self.writeGoldensKey)=1); commit it and rerun "
-                + "without the switch"
+            let note: String = "golden manifest regenerated (\(RegressionFixtures.writeGoldensKey)=1); commit it "
+                + "and rerun without the switch"
             Issue.record(Comment(rawValue: note))
         }
     }
@@ -268,26 +219,16 @@ import VisualCoreTestSupport
                     name: "rc-golden-parity-\(parityClass.name)-t\(tier).frag", look: look,
                     partClass: parityClass.partClass)
                 let (pixels, w, h) = try RippleClockworkLookParityTests.render(scene, name: name)
-                let covered: Bool = w * h >= grid * grid && pixels.count == w * h * 4
+                let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
                 #expect(covered, "\(name): \(w) × \(h) pixels, \(pixels.count) bytes")
                 guard covered else { continue }
                 let table: [SIMD3<Int>] = RippleClockworkLookParityTests.expectedTable(parityCase, look: look)
-                var worst: Int = 0
-                var cellsSeen: Set<Int> = []
-                for y in 0..<h {
-                    let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-                    for x in 0..<w {
-                        let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                        let cell: Int = cy * grid + cx
-                        cellsSeen.insert(cell)
-                        let want: SIMD3<Int> = table[cell]
-                        let i: Int = (y * w + x) * 4
-                        for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-                    }
-                }
+                let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
+                                                                               grid: grid, expected: table)
+                let worst: Int = compared.worst
                 grids += 1
                 print("PROBE golden-parity \(parityClass.name) t\(tier) \(worst)")
-                #expect(cellsSeen.count == grid * grid, "\(name): every cell is compared")
+                #expect(compared.cells == grid * grid, "\(name): every cell is compared")
                 #expect(worst <= Self.parityTolerance, "\(name): max error \(worst)/255")
             }
         }
@@ -318,7 +259,7 @@ import VisualCoreTestSupport
         // The in-memory copy: the committed pins when they name every frame, otherwise (before the lead generates
         // the manifest, or under the write switch) a well-formed stand-in digest per key.
         var pins: [String: String] = [:]
-        let committed: [String: String] = Self.writingGoldens ? [:] : (Self.pins() ?? [:])
+        let committed: [String: String] = RegressionFixtures.writingGoldens ? [:] : (Self.pins() ?? [:])
         var complete: Bool = true
         for key in wanted where !GoldenManifest.isDigest(committed[key] ?? "") { complete = false }
         if complete {

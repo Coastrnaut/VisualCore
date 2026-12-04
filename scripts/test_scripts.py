@@ -6079,6 +6079,140 @@ class RippleClockworkRegressionTests(unittest.TestCase):
         self.assertIn("ripple-clockwork-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
 
 
+class PrismSymphonyRegressionTests(unittest.TestCase):
+    """The local Prism Symphony regression command (feature R03-G03-09, T-R03G0309-023/024, User Story 5;
+    FR-R03G0309-011): the planned commands of each part (no package part until R03-G03-10), `--only` and
+    `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and
+    the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
+
+    PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
+           "ExperiencesRound03-Package --destination ")
+    SUITES = ("PrismSymphonyCoreTests PrismSymphonySceneTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyGuideTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyInputTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyPersistenceStillTests "
+              "PrismSymphonyExperienceTests/PrismSymphonyStillTests "
+              "PrismSymphonyExperienceTests/PrismSymphonySessionTests")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load("prism_symphony_regression")
+
+    def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
+        calls = []
+
+        def run(cmd, cwd, max_seconds=None):
+            calls.append((list(cmd), cwd, max_seconds))
+            i = len(calls) - 1
+            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.tool.main(list(argv), root=root, run=run)
+        return code, out.getvalue(), calls
+
+    def stills_root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for runtime in ("ios27", "ios26"):
+            (root / "docs/apps/prism-symphony/stills-golden" / runtime).mkdir(parents=True)
+        return root
+
+    def test_dry_run_prints_the_plan_of_every_part(self):
+        code, out, calls = self.run_main("--dry-run")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [])
+        stills = "TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/prism-symphony/stills-golden/"
+        golden = "--action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests"
+        self.assertEqual(out.splitlines(), [
+            "# host",
+            "$ swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphony",
+            "# sim27",
+            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            "# sim26",
+            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            "# memory",
+            f"$ env TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
+            "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+            "# stills",
+            "$ python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden",
+        ])
+        self.assertNotIn("PrismSymphonyMemoryTests", self.SUITES, "the memory suite runs only in its own part")
+        self.assertNotIn("PrismSymphonyGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
+        self.assertNotIn("check_package_manifest", out, "no package part until R03-G03-10")
+
+    def test_only_and_skip_simulator_select_parts(self):
+        code, out, _ = self.run_main("--dry-run", "--only", "memory")
+        self.assertEqual(code, 0)
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
+        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        self.assertNotIn("xcodebuild_package.py", out)
+        code, out, calls = self.run_main("--only", "host")
+        self.assertEqual(code, 0)
+        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
+        self.assertEqual(calls[0][1:], (Path("/repo"), None), "the host part runs from the root without a limit")
+        self.assertEqual(out.splitlines()[-2:], ["prism-symphony-regression host: PASS",
+                                                  "prism-symphony-regression: PASS"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--only", "memory", "--skip-simulator")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.run_main("--only", "package")
+
+    def test_all_parts_pass_and_simulator_runs_are_limited(self):
+        root = self.stills_root()
+        code, out, calls = self.run_main(root=root)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(calls), 7)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills"):
+            self.assertIn(f"prism-symphony-regression {part}: PASS", out)
+        self.assertNotIn("prism-symphony-regression package", out)
+        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: PASS"))
+
+    def test_a_failing_part_is_named_and_the_others_still_run(self):
+        root = self.stills_root()
+        code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
+            "✘ Test pinnedDigestMatches() failed\n",
+            "Test Case '-[PrismSymphonyExperienceTests.PrismSymphonyGoldenFrameTests testFrames]' failed (2 s)."))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertIn("prism-symphony-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
+        self.assertIn("prism-symphony-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
+        self.assertIn("prism-symphony-regression sim26: PASS", out)
+        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: FAIL"))
+
+    def test_a_missing_runtime_is_not_run_and_fails(self):
+        code, out, calls = self.run_main("--only", "sim26", codes=(1,),
+                                         outputs=("no available iPhone simulator for iOS 26.5\n",))
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
+        self.assertIn("prism-symphony-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
+        self.assertNotIn("sim26: PASS", out)
+        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: FAIL"))
+
+    def test_a_missing_stills_folder_is_not_run(self):
+        code, out, calls = self.run_main("--only", "stills")
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+        self.assertIn("prism-symphony-regression stills: NOT RUN (missing "
+                      "docs/apps/prism-symphony/stills-golden/ios27, "
+                      "docs/apps/prism-symphony/stills-golden/ios26)", out)
+
+    def test_a_run_over_the_limit_names_the_running_test(self):
+        code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
+            "Test Case '-[PrismSymphonyExperienceTests.PrismSymphonyMemoryTests testCycles]' started.\n",))
+        self.assertEqual(code, 1)
+        self.assertIn("prism-symphony-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+
+
 class LissajousLabyrinthRegressionTests(unittest.TestCase):
     """The local Lissajous Labyrinth regression command (feature 318, T-R02G0208-006, FR-R02G0208-006, Clarification
     Q5): the commands in order (the simulator part with its memory isolation variable), the first-failing-name parser

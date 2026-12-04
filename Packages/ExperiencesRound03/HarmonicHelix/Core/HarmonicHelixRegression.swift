@@ -17,6 +17,10 @@
 // R03-G02-09 T-R03G0209-007: the failure shape is the shared `RegressionFailure` of VisualCoreExperience (same
 // fields, text and ordering); `HelixRegressionFailure` stays as its name here, so the API and the behaviour are
 // unchanged.
+// R03-G03-09 T-R03G0309-008 (agent E): adopts the shared `RegressionCheck` of VisualCoreExperience: the catalog
+// skeleton (digest part, every entry, sorted) and the per-entry part list (each part at most once, sorted) are its
+// `catalog(_:digest:pinned:check:)` and `entry(level:failing:)`; the Helix replay and solve bodies stay here. Names,
+// parts, texts and ordering are unchanged.
 
 import VisualCoreExperience
 
@@ -34,54 +38,46 @@ public enum HelixRegression {
     /// curriculum digest, equal to the value the R03-G01-03 curriculum tests pin.
     public static let pinnedCurriculumDigest: String =
         "de1d4917ebed5c00ca88b9e3dabc335819b8df9a095376cd6a7cdedc48b80cb2"
-    /// The catalog-wide item name of a digest failure: "catalog".
-    public static let catalogItem: String = "catalog"
+    /// The catalog-wide item name of a digest failure: "catalog" (the shared ``RegressionCheck/catalogItem``).
+    public static let catalogItem: String = RegressionCheck.catalogItem
     /// The part names in the order they are checked per level.
-    public static let parts: [String] = ["witness", "budget", "fewest", "target", "digest"]
+    public static let parts: [String] = ["witness", "budget", "fewest", "target", RegressionCheck.digestPart]
 
     /// The failures of `catalog` against the expected curriculum `digest`, sorted by level then part; empty when the
     /// catalog passes. An in-memory copy built with ``HelixCurriculum/init(id:seed:entries:rejections:)`` may be
-    /// checked; pass its own `digest` to check only the per-level parts.
+    /// checked; pass its own `digest` to check only the per-level parts. Built on
+    /// ``RegressionCheck/catalog(_:digest:pinned:check:)`` (recomputed digest, then the expected one).
     ///
     /// Cost: one digest, plus per entry one replay of its turns and one solve within
     /// `HarmonicHelixSolver.defaultBudget` work. Deterministic.
     public static func check(catalog: HelixCurriculum, digest: String) -> [HelixRegressionFailure] {
-        var failures: [HelixRegressionFailure] = []
-        if catalog.digest != digest {
-            failures.append(HelixRegressionFailure(level: catalogItem, part: "digest"))
-        }
-        for entry in catalog.entries {
-            failures.append(contentsOf: check(entry: entry))
-        }
-        failures.sort()
-        return failures
+        RegressionCheck.catalog(catalog.entries, digest: catalog.digest, pinned: digest, check: check(entry:))
     }
 
     /// The failures of one catalog entry (parts witness, budget, fewest and target), sorted by part. The level name
-    /// is the catalog id of `entry.index`.
+    /// is the catalog id of `entry.index`. Built on ``RegressionCheck/entry(level:failing:)``.
     ///
     /// Cost: one replay of the entry's turns plus one solve within `HarmonicHelixSolver.defaultBudget`.
     /// Deterministic.
     public static func check(entry: HelixCurriculumEntry) -> [HelixRegressionFailure] {
         let id: String = HelixProgress.id(of: entry.index + 1)
-        var parts: [String] = []
         let replayed: [Int]? = replay(entry)
-        if replayed == nil { parts.append("witness") }
-        if entry.level.budget < entry.moves { parts.append("budget") }
+        var fewestDiffers: Bool = false
         var targetDiffers: Bool = false
         if let steps = replayed, steps != entry.target { targetDiffers = true }
         switch solved(entry.level) {
         case .some(let answer):
-            if answer.moves != entry.moves { parts.append("fewest") }
+            if answer.moves != entry.moves { fewestDiffers = true }
             if answer.target != entry.target { targetDiffers = true }
         case .none:
-            parts.append("fewest")
+            fewestDiffers = true
         }
-        if targetDiffers { parts.append("target") }
-        var failures: [HelixRegressionFailure] = []
-        for part in parts { failures.append(HelixRegressionFailure(level: id, part: part)) }
-        failures.sort()
-        return failures
+        return RegressionCheck.entry(level: id, failing: [
+            (part: "witness", failed: replayed == nil),
+            (part: "budget", failed: entry.level.budget < entry.moves),
+            (part: "fewest", failed: fewestDiffers),
+            (part: "target", failed: targetDiffers),
+        ])
     }
 
     // MARK: Internals
