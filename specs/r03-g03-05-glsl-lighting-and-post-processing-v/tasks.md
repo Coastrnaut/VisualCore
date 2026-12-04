@@ -164,7 +164,8 @@
   states and beat as uniforms (`setBeat(_:)`; Reduce Motion is the caller's beat 0); `EffectScene` with the tier's
   graph, `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(snapshot:level:settings:)`
   rebuilds only changed parts; `fallbackReason` with the unlit `PrismSymphonyGeometryDrawing` on a build or draw
-  failure; `coloringReason` when a voice cannot be coloured (that voice drawn lit at its constant source hue h(v, 0)); seams
+  failure; `coloringReason` when a voice cannot be coloured (that voice drawn lit at its constant source hue h(v, 0));
+  seams
   `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
 - [ ] T-R03G0305-022 [US4] (agent G) `ExperienceTests/PrismSymphonyLitStillTests.swift`, glow and flash: at 1,290 ×
   1,290 px the 4-px band outside the voice silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the glow and the far

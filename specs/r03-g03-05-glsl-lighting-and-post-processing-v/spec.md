@@ -271,7 +271,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 
 `PrismLook` per tier: `tier` (0 … 3), the shared `LitLight` (key direction, intensity, sky and ground ambient,
 specular power and intensity), `rimPower` (0.5 … 16) and `rimIntensity` (0 … 4) (shared ranges), `voiceCore` and
-`ringCore` (emissive gains 0 … 4), `prismRim` (0 … 1, the glass rim light, analysis F2), `iridescence` (on/off), `filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0),
+`ringCore` (emissive gains 0 … 4), `prismRim` (0 … 1, the glass rim light, analysis F2), `iridescence` (on/off),
+`filmThicknessNm` (100 … 1,000), `filmIndex` (1.2 … 2.0),
 `waveLength` (0.5 … 8 world units), `waveAmplitude` (0 … 0.5 of the core gain), `rhythmAmplitude` (0 … 0.3 of the
 core gain), `beatPeriod` (60 … 600 frames), `crossOver` (0.1 … 0.6 world units), and the shared glow setting (nil for
 none, else threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1; exposure 0 and tone map 0

@@ -125,7 +125,8 @@ VisualCoreParameters keeps no dependency (clarification 5).
   `u_filmIndex`, `u_wheel` (steps, L, C, start rad), `u_wave` (length, amplitude, rhythm, period), `u_beat`,
   `u_sounded`, `u_chord`, `u_cap` (0.25).
 - Fail-closed paths: invalid look → `PrismLookError` at table build; colouring failure for a voice → that voice draws
-  with the constant uv.x of its source hue h(v, 0) and `coloringReason` set; shader build or draw error → unlit fallback with
+  with the constant uv.x of its source hue h(v, 0) and `coloringReason` set; shader build or draw error → unlit fallback
+  with
   `fallbackReason`; effect graph over quota → `EffectScene` passes through with `lastError`.
 
 ## Context lifecycle
