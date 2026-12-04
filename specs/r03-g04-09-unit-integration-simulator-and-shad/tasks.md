@@ -86,19 +86,19 @@
   arguments); install T-003 … T-006; `check_public_api.py --update` then check (`--name api`),
   `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), the shared host tests
   (`--name shared-host`), VisualCoreRendering iOS build (`--name rendering-build`). — Verified 2026-12-04: Settings.for_game (commit 9fb1c4f80); VisualCoreTestSupportTests gains VisualCoreExperience and VisualCorePersistence; api-lifts exit 0 after --update (5,268 declarations), documented-api-lifts exit 0, shared-host-lifts exit 0, rendering-build-ios27-b exit 0 (the first rendering-build-ios27 run exit 2: --max-seconds is no longer an option).
-- [ ] T-R03G0409-008 [P] (agent E) Prism adoption: `PrismRegression` replays through `RegressionCheck.replay`; its
+- [X] T-R03G0409-008 [P] (agent E) Prism adoption: `PrismRegression` replays through `RegressionCheck.replay`; its
   regression, golden, save, golden-frame, parity, session and memory tests call L1, L3–L9 instead of their local
   copies (the local `LookParityScene`, `loadManifest`, `pins` and inline grid loops go); its script uses
-  `Settings.for_game`. No fixture, pin, printed probe or script output changes.
-- [ ] T-R03G0409-009 [P] (agent F) Ripple adoption, as T-008 for Ripple's files (the session finish keeps recording a
-  failure after writing).
-- [ ] T-R03G0409-010 [P] (agent G) Helix adoption, as T-008 for Helix's files (the session finish keeps returning
-  after writing; the local wrappers at GoldenFrameTests 84-111 and 265-281 go).
-- [ ] T-R03G0409-011 (lead) Install T-008 … T-010; host `swift test --package-path Packages/ExperiencesRound03 --filter
+  `Settings.for_game`. No fixture, pin, printed probe or script output changes. — Verified 2026-12-04: Prism regression, golden, save, golden-frame, parity, session and memory code on the lifts; adoption-host exit 0; adoption-sim27-prism-script and adoption-sim26-prism-script exit 0, adoption-memory-prism exit 0; no Prism fixture, pin or still changed (git status).
+- [X] T-R03G0409-009 [P] (agent F) Ripple adoption, as T-008 for Ripple's files (the session finish keeps recording a
+  failure after writing). — Verified 2026-12-04: Ripple as T-008 (parity forwarders normal/toViewer kept for the input tests); adoption-host exit 0; adoption-sim27-ripple-script, adoption-sim26-ripple-script, adoption-memory-ripple exit 0; no fixture changed.
+- [X] T-R03G0409-010 [P] (agent G) Helix adoption, as T-008 for Helix's files (the session finish keeps returning
+  after writing; the local wrappers at GoldenFrameTests 84-111 and 265-281 go). — Verified 2026-12-04: Helix as T-008 (local wrappers gone, pins() guard kept); adoption-host exit 0; adoption-sim27-helix-script, adoption-sim26-helix-script, adoption-memory-helix exit 0; no fixture changed.
+- [X] T-R03G0409-011 (lead) Install T-008 … T-010; host `swift test --package-path Packages/ExperiencesRound03 --filter
   "PrismSymphony|RippleClockwork|HarmonicHelix"` (`--name adoption-host`); the three games' golden, golden-frame,
   parity, session and memory suites on sim-27.2 and sim-26.5 (`--name adoption-sim27`, `--name adoption-sim26`);
   `check_package_manifest.py --write` for the three experiences, then each check (`--name prism-package`,
-  `--name ripple-package`, `--name helix-package`); `git diff --stat` shows no fixture of any of them.
+  `--name ripple-package`, `--name helix-package`); `git diff --stat` shows no fixture of any of them. — Verified 2026-12-04: adoption-host exit 0 (761 tests); manifests written, prism-package, ripple-package-b, helix-package exit 0; the first combined runs (adoption-sim27/26-prism, -b) exit 65 with .readback because the memory suite ran beside the presenter and still suites (each passes alone); rerun per game script with memory alone: all exit 0.
 
 ## Phase 3: US1 — Every archipelago stays solvable as certified (P1) 🎯 MVP
 

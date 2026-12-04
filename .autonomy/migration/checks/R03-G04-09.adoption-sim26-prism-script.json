@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prism_symphony_regression.py",
+    "--only",
+    "sim26"
+  ],
+  "command": "python3 scripts/prism_symphony_regression.py --only sim26",
+  "elapsed_seconds": 170.535,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:27:20+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-prism-script.log",
+  "log_sha256": "d06ed6dda33cbe0934ac96c7f4ce0593dbaa6def4f00a25e0e01a55f8cf2c6e7",
+  "name": "adoption-sim26-prism-script",
+  "started": "2026-12-04T22:24:30+00:00",
+  "timed_out": false
+}

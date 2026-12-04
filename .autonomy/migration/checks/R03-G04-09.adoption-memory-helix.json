@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_helix_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/harmonic_helix_regression.py --only memory",
+  "elapsed_seconds": 7.536,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:38:43+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-memory-helix.log",
+  "log_sha256": "9fe035f2154a593702cd578c02ca5531acf8498a556122d16bcc2d8f8467283a",
+  "name": "adoption-memory-helix",
+  "started": "2026-12-04T22:38:35+00:00",
+  "timed_out": false
+}

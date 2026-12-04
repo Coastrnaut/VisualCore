@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/ripple_clockwork_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/ripple_clockwork_regression.py --only sim27",
+  "elapsed_seconds": 428.79,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:34:24+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-ripple-script.log",
+  "log_sha256": "46a6b966869d85f817bb3f4d4dbdb8bd4b7d2c60f860fbf40e2cf43d4130beea",
+  "name": "adoption-sim27-ripple-script",
+  "started": "2026-12-04T22:27:15+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyPresenterTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyStillTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyStillTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+  "elapsed_seconds": 15.09,
+  "exit_code": 65,
+  "finished": "2026-12-04T22:23:33+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-prism-b.log",
+  "log_sha256": "b89fffddb1c45f37d4fee47b07431c9397d8e1cf91d3092037d8c3a07fbda3ce",
+  "name": "adoption-sim26-prism-b",
+  "started": "2026-12-04T22:23:18+00:00",
+  "timed_out": false
+}

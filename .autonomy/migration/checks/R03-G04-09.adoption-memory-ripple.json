@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/ripple_clockwork_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/ripple_clockwork_regression.py --only memory",
+  "elapsed_seconds": 12.698,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:38:35+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-memory-ripple.log",
+  "log_sha256": "49920f171b09381f1c7aae8717a024c1674e3168b613f73d7d3e6c28bae9a348",
+  "name": "adoption-memory-ripple",
+  "started": "2026-12-04T22:38:22+00:00",
+  "timed_out": false
+}

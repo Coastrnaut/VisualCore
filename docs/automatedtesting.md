@@ -412,7 +412,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   `Settings.for_game` (`scripts/experience_regression.py`). Every printing body takes `log:` (default `print`) so its
   tests compare the printed `PROBE` lines with the games' literals. A `rethrows` function with a default throwing
   closure argument makes every call `try`: give the closure-free form its own overload instead. A synthetic digest of
-  64 equal characters is a palindrome, so an "altered = reversed digest" test needs a fixture that is not one.
+  64 equal characters is a palindrome, so an "altered = reversed digest" test needs a fixture that is not one. A
+  simulator run that names a game's memory suite next to its presenter or still suites fails with `.readback` (the
+  suites run in parallel on the main actor and switch the GL context at each await); each passes alone, so the
+  memory suites always run alone (`--only memory`), and an adoption is checked with the game's own script.
 - **A candidate is packaged with a scenario manifest, a package hash list and device rows** (R03-G01-10). Harmonic
   Helix's 141 scenarios are built by `HarmonicHelixScenarios` from the core itself and written to
   `scenario-manifest.json` only with `UPDATE_SCENARIO_MANIFEST=1`; the scenario tests replay every one twice in 8

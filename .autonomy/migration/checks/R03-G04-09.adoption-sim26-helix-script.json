@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_helix_regression.py",
+    "--only",
+    "sim26"
+  ],
+  "command": "python3 scripts/harmonic_helix_regression.py --only sim26",
+  "elapsed_seconds": 232.177,
+  "exit_code": 0,
+  "finished": "2026-12-04T22:38:18+00:00",
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-helix-script.log",
+  "log_sha256": "48f2ee788925a0724c7df83f2b6c3a4c01d891a3d142a8ecc4a2a77849f8175c",
+  "name": "adoption-sim26-helix-script",
+  "started": "2026-12-04T22:34:25+00:00",
+  "timed_out": false
+}
