@@ -36,8 +36,8 @@
 ## D2 Part meshes
 
 - **Voice:** control points start, prism centres, end; between consecutive control points a wave point at their
-  midpoint with z = +0.3 for an even span s and −0.3 for an odd one (s = 0 first); spline through all; samples per span from the detail
-  row; capped tube radius 0.06.
+  midpoint with z = +0.3 for an even span s and −0.3 for an odd one (s = 0 first); spline through all; samples per
+  span from the detail row; capped tube radius 0.06.
 - **Prism:** outline (0.28 cos(2π(m + i) ÷ n), 0.28 sin(2π(m + i) ÷ n)), extrusion depth 0.3 with caps, (a, b, c) →
   (c, a, b) on positions and normals, translate to the occurrence; bridges: for each pair of voices v < w through the
   prism, a capped two-point tube of radius 0.03 between the two centres; merge in order (occurrences by voice, then
@@ -63,8 +63,8 @@
 ## D5 Cache
 
 - **Decision:** `PrismSceneCache`, a value type for one level, keyed by detail row: the layout once; voices, rings and
-  links once per row; each prism's part per (row, prism, setting index) so a setting change rebuilds only the prisms whose index
-  changed. Counters `levelBuilds` and `prismBuilds`. A cache snapshot equals `compile` for the same inputs.
+  links once per row; each prism's part per (row, prism, setting index) so a setting change rebuilds only the prisms
+  whose index changed. Counters `levelBuilds` and `prismBuilds`. A cache snapshot equals `compile` for the same inputs.
 
 ## D6 Stills and coverage
 

@@ -13,7 +13,8 @@
     commit.
   - Agent A drafts `VisualCoreScenes/ProjectedCoverage.swift` and
     `VisualCoreScenesTests/ProjectedCoverageTests.swift`.
-  - Agent B drafts `VisualCoreRendering/PartMeshDrawing.swift` and `VisualCoreRenderingTests/PartMeshDrawingTests.swift`.
+  - Agent B drafts `VisualCoreRendering/PartMeshDrawing.swift` and
+    `VisualCoreRenderingTests/PartMeshDrawingTests.swift`.
   - Agent C drafts `Scene/PrismSymphonyScene.swift`, `Scene/PrismSceneLayout.swift` and
     `Scene/PrismSymphonySceneCompiler.swift`.
   - Agent D drafts `SceneTests/PrismSymphonySceneTests.swift`.
