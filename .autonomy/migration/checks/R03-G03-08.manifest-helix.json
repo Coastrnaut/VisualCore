@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g01.harmonic-helix"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+  "elapsed_seconds": 0.042,
+  "exit_code": 0,
+  "finished": "2026-12-04T09:06:51+00:00",
+  "gate": "R03-G03-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-08.manifest-helix.log",
+  "log_sha256": "c2135b270fd666c5d80f20130c4be9e29469efbdda219bc9f8fa167207eed64d",
+  "name": "manifest-helix",
+  "started": "2026-12-04T09:06:51+00:00",
+  "timed_out": false
+}
