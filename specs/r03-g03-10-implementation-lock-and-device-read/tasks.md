@@ -231,3 +231,9 @@ and polish seal the gate. The package manifests are written last, after every so
   former constants, so their manifests are unaffected.
 - I2 (builder): an empty injection list marks the script broken, so that a fault case can never inject nothing;
   no current game returns an empty list.
+- I3 (test time, 2026-12-04): `ripple-regression`'s iOS 27.2 run exceeded the 180 s per-test allowance in
+  `RippleClockworkSceneTests.everySceneFitsItsTier` and `everyMeshIsClosed` (attempt 1: exit 1). Both waited on one
+  800-scene sweep that had taken 118–197 s in every earlier run. The sweep is now four level slices of 200 scenes, each
+  compiled once per process, and the three sweep tests (`everyCurriculumLevelCompiles` too) are serialized
+  parameterized tests over the slices, so each case waits on one slice (host: at most 57 s). The same 800 scenes are
+  checked; Ripple's package manifest is rewritten for the changed test file.

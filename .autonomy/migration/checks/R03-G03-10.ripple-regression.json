@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/ripple_clockwork_regression.py"
+  ],
+  "command": "python3 scripts/ripple_clockwork_regression.py",
+  "elapsed_seconds": 984.954,
+  "exit_code": 1,
+  "finished": "2026-12-04T11:45:14+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.ripple-regression.log",
+  "log_sha256": "41271f01764f72eeb03d7e099f31d87de349bd3da215e8409f854814d21d110a",
+  "name": "ripple-regression",
+  "started": "2026-12-04T11:28:49+00:00",
+  "timed_out": false
+}

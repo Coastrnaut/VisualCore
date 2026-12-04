@@ -114,17 +114,36 @@ import RippleClockworkCore
     }
 
     /// The 800 scenes, compiled once per process (catalog order; start then witness; tiers 0 … 3).
-    static let sweep: [SceneRecord] = buildSweep()
+    /// The level slices of the sweep (R03-G03-10: four slices of 25 levels, so that no test waits on more than a
+    /// quarter of the 800 compilations; one sweep took 140–190 s on the simulators against the 180 s allowance).
+    static let sweepSlices: Int = 4
+    static let sweep0: [SceneRecord] = buildSweep(slice: 0)
+    static let sweep1: [SceneRecord] = buildSweep(slice: 1)
+    static let sweep2: [SceneRecord] = buildSweep(slice: 2)
+    static let sweep3: [SceneRecord] = buildSweep(slice: 3)
 
-    /// Compiles the 800 scenes into records, one job per level spread over the cores. Each job uses one
+    /// The records of slice `slice` (levels 25 · slice ..< 25 · (slice + 1)), each slice compiled once per process.
+    static func sweep(slice: Int) -> [SceneRecord] {
+        switch slice {
+        case 0: return sweep0
+        case 1: return sweep1
+        case 2: return sweep2
+        default: return sweep3
+        }
+    }
+
+    /// Compiles the 200 scenes of one level slice into records, one job per level spread over the cores. Each job uses one
     /// `ClockSceneCache` for its 8 scenes (`cacheEqualsCompileAndReuses` proves a cache snapshot equals `compile`), so
     /// the level-only meshes are built and checked once per detail row; the records keep the input order. Empty when
     /// the catalog does not load.
-    static func buildSweep() -> [SceneRecord] {
+    static func buildSweep(slice: Int) -> [SceneRecord] {
         guard let curriculum = try? loaded.get() else { return [] }
         let clock: ContinuousClock = ContinuousClock()
         let started: ContinuousClock.Instant = clock.now
-        let entries: [ClockCurriculumEntry] = curriculum.entries
+        let size: Int = (curriculum.entries.count + sweepSlices - 1) / sweepSlices
+        let lower: Int = min(slice * size, curriculum.entries.count)
+        let upper: Int = min(lower + size, curriculum.entries.count)
+        let entries: [ClockCurriculumEntry] = Array(curriculum.entries[lower..<upper])
         let box: RecordBox = RecordBox(count: entries.count * 8)
         DispatchQueue.concurrentPerform(iterations: entries.count) { (index: Int) in
             let level: Level = entries[index].level
@@ -142,7 +161,7 @@ import RippleClockworkCore
             }
         }
         let records: [SceneRecord] = box.all()
-        print("PROBE scene-sweep-seconds \(seconds(clock.now - started)) scenes \(records.count)")
+        print("PROBE scene-sweep-seconds slice \(slice) \(seconds(clock.now - started)) scenes \(records.count)")
         return records
     }
 
@@ -562,11 +581,11 @@ import RippleClockworkCore
 
     // MARK: T-R03G0204-004 — every level becomes a scene (US1)
 
-    @Test func everyCurriculumLevelCompiles() throws {
+    @Test(.serialized, arguments: 0..<4) func everyCurriculumLevelCompiles(slice: Int) throws {
         let curriculum: ClockCurriculum = try Self.catalog()
         #expect(curriculum.entries.count == 100)
-        let records: [SceneRecord] = Self.sweep
-        #expect(records.count == 800, "100 levels × 2 settings × 4 tiers")
+        let records: [SceneRecord] = Self.sweep(slice: slice)
+        #expect(records.count == 200, "25 levels × 2 settings × 4 tiers in each of the 4 slices")
         for record in records {
             #expect(record.failure == nil, "\(record.label): \(record.failure ?? "")")
             if record.failure != nil { continue }
@@ -690,11 +709,11 @@ import RippleClockworkCore
 
     // MARK: T-R03G0204-006 — bounded geometry on every tier (US2)
 
-    @Test func everySceneFitsItsTier() throws {
+    @Test(.serialized, arguments: 0..<4) func everySceneFitsItsTier(slice: Int) throws {
         var budgets: [FamilyBudget] = []
         for tier in 0...3 { budgets.append(try FamilyBudget.round3(.waveMathematics, tier: tier)) }
-        let records: [SceneRecord] = Self.sweep
-        #expect(records.count == 800)
+        let records: [SceneRecord] = Self.sweep(slice: slice)
+        #expect(records.count == 200)
         for record in records where record.failure == nil {
             let budget: FamilyBudget = budgets[record.tier]
             #expect(record.vertexCount <= budget.maxVertices, "\(record.label): \(record.vertexCount) vertices")
@@ -715,7 +734,7 @@ import RippleClockworkCore
             #expect(ratio <= 0.6, "\(tier3.label): \(tier3.vertexCount) vs \(tier0.vertexCount) at tier 0")
             #expect(tier3.kinds == tier0.kinds && tier3.indices == tier0.indices, "\(tier3.label): same parts")
         }
-        print("PROBE tier3-ratio \(String(format: "%.3f", largestRatio))")
+        print("PROBE tier3-ratio slice \(slice) \(String(format: "%.3f", largestRatio))")
     }
 
     @Test func overBudgetStepsDown() throws {
@@ -758,9 +777,9 @@ import RippleClockworkCore
 
     // MARK: T-R03G0204-008 — well-formed meshes (US3)
 
-    @Test func everyMeshIsClosed() {
-        let records: [SceneRecord] = Self.sweep
-        #expect(records.count == 800)
+    @Test(.serialized, arguments: 0..<4) func everyMeshIsClosed(slice: Int) {
+        let records: [SceneRecord] = Self.sweep(slice: slice)
+        #expect(records.count == 200)
         var open: [String] = []
         var parts: Int = 0
         for record in records {
@@ -768,7 +787,7 @@ import RippleClockworkCore
             for line in record.openParts { open.append("\(record.label) \(line)") }
         }
         #expect(open.isEmpty, "\(open.count) open meshes: \(open.prefix(5))")
-        print("PROBE scene-closed-parts \(parts)")
+        print("PROBE scene-closed-parts slice \(slice) \(parts)")
     }
 
     @Test func edgeCaseLevelsAreClosed() throws {
