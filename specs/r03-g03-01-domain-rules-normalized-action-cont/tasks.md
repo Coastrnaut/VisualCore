@@ -128,7 +128,7 @@
   reference-2`). — Verified 2026-12-03: R03-G03-01.baseline-host exit 0 (swift test Packages/VisualCore); reference-1 and reference-2 exit 0 (7 of 7)
 - [X] T-R03G0301-018 Docs: update `docs/automatedtesting.md` (the new target, the shared kernel and their commands)
   and the README (the R03-G03 row and the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs/automatedtesting.md entry and date; README path map (R03-G03 row at record); R03-G03-01.docs exit 0
-- [ ] T-R03G0301-019 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0301-019 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: R03-G03-01.script-tests exit 0 (run alone)
 - [ ] T-R03G0301-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
