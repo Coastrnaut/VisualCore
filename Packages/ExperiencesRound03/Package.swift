@@ -37,7 +37,9 @@ let package = Package(
         // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
         .target(name: "PrismSymphonyCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G03-09: the shared regression failure and checker.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "PrismSymphony/Core",
                 resources: [.copy("Resources/PrismSymphonyCurriculum.json")]),
         .testTarget(name: "PrismSymphonyCoreTests",
@@ -75,7 +77,9 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    // R03-G03-08: the save tests' strict JSON and the shared state store.
-                                   .product(name: "VisualCorePersistence", package: visualCore)],
+                                   .product(name: "VisualCorePersistence", package: visualCore),
+                                   // R03-G03-09: the shared regression fixtures.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "PrismSymphony/SceneTests",
                     // R03-G03-06: the interaction transcripts.
                     resources: [.copy("Fixtures")]),
@@ -114,8 +118,12 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "PrismSymphony/ExperienceTests"),
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G03-09: the shared golden manifest, pins, transcript and cycles.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "PrismSymphony/ExperienceTests",
+                    // R03-G03-09: the golden manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G02-01: Ripple Clockwork's pure rule kernel (levels, clock field, play, puzzle contract).
         .target(name: "RippleClockworkCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
