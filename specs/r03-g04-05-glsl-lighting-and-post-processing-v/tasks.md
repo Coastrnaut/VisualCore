@@ -43,13 +43,13 @@
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the look)
 
-- [ ] T-R03G0405-002 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreMathTests/LookEncodingTests.swift`
+- [X] T-R03G0405-002 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreMathTests/LookEncodingTests.swift`
   — `number` equals `String(format: "%.17g")` on a fixed set (0, −0, 1, 0.1, 1e-300, 1e300, π, −2.5, 0.55); "nan",
   "inf", "-inf" for non-finite values; every finite output parses back to the same Double; `vector` joins three
   numbers by one space; `line(["a", "b"])` is "a b\n"; `digest([])` is the SHA-256 of the empty string; `digest` of
-  two lines equals `StableHash.sha256Hex` of their concatenated UTF-8; 64 lowercase hex characters.
-- [ ] T-R03G0405-003 (agent A) `Packages/VisualCore/Sources/VisualCoreMath/LookEncoding.swift` per research D1 and
-  contracts/look.md, `///` docs. Expected: T-002 passes (`--name vc-encoding`).
+  two lines equals `StableHash.sha256Hex` of their concatenated UTF-8; 64 lowercase hex characters. — Verified 2026-12-04: run-check vc-encoding exit 0, LookEncodingTests 8/8 (Swift Testing, as the target's other suites)
+- [X] T-R03G0405-003 (agent A) `Packages/VisualCore/Sources/VisualCoreMath/LookEncoding.swift` per research D1 and
+  contracts/look.md, `///` docs. Expected: T-002 passes (`--name vc-encoding`). — Verified 2026-12-04: run-check vc-encoding exit 0
 - [ ] T-R03G0405-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
   TravellingWaveTests.swift` — `gain` equals the formula (core · (1 + wave · sin(2π fract(x ÷ length − b ÷ P)) +
   rhythm · sin(2π b ÷ P))) on a 16 × 16 grid of (position, beat) within 1e-12; beat −1 equals beat P − 1; beat P

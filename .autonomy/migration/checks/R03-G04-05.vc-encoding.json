@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "LookEncodingTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter LookEncodingTests",
+  "elapsed_seconds": 13.25,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:42:36+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.vc-encoding.log",
+  "log_sha256": "2c60ac0342765dc8542cfb73b3462bb8d8197e0687f5086fa8320c730397a7cc",
+  "name": "vc-encoding",
+  "started": "2026-12-04T16:42:23+00:00",
+  "timed_out": false
+}
