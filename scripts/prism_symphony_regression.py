@@ -52,52 +52,14 @@ from experience_regression import (  # noqa: E402,F401  (re-exported for the scr
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PACKAGE = "Packages/ExperiencesRound03"
-SCHEME = "ExperiencesRound03-Package"
-HOST_FILTER = "PrismSymphony"
-PARTS = ("host", "sim27", "sim26", "memory", "stills", "package")
-SIMULATOR_PARTS = ("sim27", "sim26", "memory")
-RUNTIMES = {"sim27": ("sim-27.2", "ios27"), "sim26": ("sim-26.5", "ios26")}
-MEMORY_DESTINATION = "sim-27.2"
-MAX_SECONDS = 540
-STILLS = "docs/apps/prism-symphony/stills-golden"
-EXPERIENCE = "r03-g03.prism-symphony"
-GOLDEN_TESTS = ("PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",)
-SUITE_TESTS = (
-    "PrismSymphonyCoreTests",
-    "PrismSymphonySceneTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyGuideTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyInputTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyPersistenceStillTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyStillTests",
-    "PrismSymphonyExperienceTests/PrismSymphonySessionTests",
-)
-# R03-G03-10: the presenter of the one app and the simulator side of the fault cases, in a process of their own.
-PRESENTER_TESTS = (
-    "PrismSymphonyExperienceTests/PrismSymphonyPresenterTests",
-    "PrismSymphonyExperienceTests/PrismSymphonyFaultTests",
-)
-MEMORY_TESTS = ("PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
-                # R03-G03-10 SC-003: the presenter's 12 open/close cycles, bounded only in the isolated process.
-                "PrismSymphonyExperienceTests/PrismSymphonyPresenterMemoryTests")
-MEMORY_ISOLATION = "TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1"
-
-SETTINGS = Settings(
-    name="prism-symphony",
-    package=PACKAGE,
-    scheme=SCHEME,
-    host_filter=HOST_FILTER,
-    runtimes=RUNTIMES,
-    simulator_runs=(SimulatorRun(GOLDEN_TESTS, stills=True), SimulatorRun(SUITE_TESTS), SimulatorRun(PRESENTER_TESTS)),
-    memory_tests=MEMORY_TESTS,
-    memory_env=MEMORY_ISOLATION,
-    memory_destination=MEMORY_DESTINATION,
-    stills=STILLS,
-    experience=EXPERIENCE,
-    parts=PARTS,
-    max_seconds=MAX_SECONDS,
+# The settings (lift L10, feature R03-G04-09): `Settings.for_game` derives the package, scheme, runtimes, suite paths,
+# memory switch and stills folder from the module prefix; only the suite lists below are this game's own.
+COMMON = ("Guide", "Input", "LitStill", "LookParity", "PersistenceStill", "Still")
+SETTINGS = Settings.for_game(
+    "PrismSymphony", "prism-symphony", COMMON + ("Session",),
+    extra_runs=(("Presenter", "Fault"),),
+    memory_suites=("Memory", "PresenterMemory"),
+    experience="r03-g03.prism-symphony",
     description=__doc__,
 )
 

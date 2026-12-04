@@ -53,77 +53,21 @@ from experience_regression import (  # noqa: E402,F401  (re-exported: the script
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PACKAGE = "Packages/ExperiencesRound03"
-SCHEME = "ExperiencesRound03-Package"
-HOST_FILTER = "HarmonicHelix"
-PARTS = ("host", "sim27", "sim26", "memory", "stills", "package")
-SIMULATOR_PARTS = ("sim27", "sim26", "memory")
-RUNTIMES = {"sim27": ("sim-27.2", "ios27"), "sim26": ("sim-26.5", "ios26")}
-MEMORY_DESTINATION = "sim-27.2"
-MAX_SECONDS = 540
-STILLS = "docs/apps/harmonic-helix/stills-golden"
-EXPERIENCE = "r03-g01.harmonic-helix"
-GOLDEN_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",)
-SUITE_TESTS = (
-    "HarmonicHelixCoreTests",
-    "HarmonicHelixSceneTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixSessionTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixGuideTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixInputTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixStillTests",
-)
-# R03-G01-10: the presenter of the one app and the simulator side of the fault cases, in a process of their own (their
-# async tests suspend on the main actor, and a still suite run in between lost its GL readback).
-PRESENTER_TESTS = (
-    "HarmonicHelixExperienceTests/HarmonicHelixPresenterTests",
-    "HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
-)
-MEMORY_TESTS = ("HarmonicHelixExperienceTests/HarmonicHelixMemoryTests",
-                # R03-G01-10 SC-003: the presenter's 12 open/close cycles, bounded only in the isolated process.
-                "HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests")
-MEMORY_ISOLATION = "TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1"
-
-
-SETTINGS = Settings(
-    name="harmonic-helix",
-    package=PACKAGE,
-    scheme=SCHEME,
-    host_filter=HOST_FILTER,
-    runtimes=RUNTIMES,
-    simulator_runs=(SimulatorRun(GOLDEN_TESTS, stills=True), SimulatorRun(SUITE_TESTS), SimulatorRun(PRESENTER_TESTS)),
-    memory_tests=MEMORY_TESTS,
-    memory_env=MEMORY_ISOLATION,
-    memory_destination=MEMORY_DESTINATION,
-    stills=STILLS,
-    experience=EXPERIENCE,
-    parts=PARTS,
-    max_seconds=MAX_SECONDS,
+# The settings (lift L10, feature R03-G04-09): `Settings.for_game` derives the package, scheme, runtimes, suite paths,
+# memory switch and stills folder from the module prefix; only the suite lists below are this game's own.
+COMMON = ("Guide", "Input", "LitStill", "LookParity", "PersistenceStill", "Still")
+SETTINGS = Settings.for_game(
+    "HarmonicHelix", "harmonic-helix", ("Session",) + COMMON,
+    extra_runs=(("Presenter", "Fault"),),
+    memory_suites=("Memory", "PresenterMemory"),
+    experience="r03-g01.harmonic-helix",
     description=__doc__,
 )
-assert SETTINGS.simulator_parts == SIMULATOR_PARTS
-
-
-def package_test(destination: str, tests: tuple[str, ...], env: list[str] | None = None) -> list[str]:
-    """One `xcodebuild_package.py --action test` run of `tests` on `destination`, with `env` assignments in front."""
-    return shared.package_test(SETTINGS, destination, tests, env)
 
 
 def commands(root: Path = ROOT) -> list[tuple[str, list[list[str]]]]:
     """The parts in run order, each as (name, [argv, ...]); every argv runs from the repository root."""
     return shared.commands(SETTINGS, root)
-
-
-def summary(part: str, status: str) -> str:
-    """One summary line for a part."""
-    return shared.summary(SETTINGS, part, status)
-
-
-def run_part(part: str, cmds: list[list[str]], root: Path, run) -> str:
-    """Runs the commands of one part in order, stopping at the first that does not pass; returns its status."""
-    return shared.run_part(SETTINGS, part, cmds, root, run)
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT, run=tee_run) -> int:

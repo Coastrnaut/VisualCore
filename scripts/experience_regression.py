@@ -45,6 +45,13 @@ SWIFT_TESTING_STARTED = re.compile(r"◇ Test ([^\s(]+)\(\) started")
 XCTEST_STARTED = re.compile(r"Test Case '-\[[^\]]*?(\w+)\]' started")
 MISSING_RUNTIME = re.compile(r"no available iPhone simulator for iOS (\S+)")
 
+# The defaults every game regression shares (lift L10, feature R03-G04-09; `Settings.for_game`).
+ROUND_THREE_PACKAGE = "Packages/ExperiencesRound03"
+ROUND_THREE_SCHEME = "ExperiencesRound03-Package"
+DEFAULT_RUNTIMES = {"sim27": ("sim-27.2", "ios27"), "sim26": ("sim-26.5", "ios26")}
+DEFAULT_MEMORY_DESTINATION = "sim-27.2"
+GAME_PARTS = ("host", "sim27", "sim26", "memory", "stills", "package")
+
 
 @dataclass(frozen=True)
 class SimulatorRun:
@@ -78,6 +85,44 @@ class Settings:
     def simulator_parts(self) -> tuple[str, ...]:
         """The parts that need a simulator (every runtime part and memory), in `parts` order."""
         return tuple(p for p in self.parts if p in self.runtimes or p == "memory")
+
+    @classmethod
+    def for_game(cls, module: str, name: str, suites: tuple[str, ...], *,
+                 extra_runs: tuple[tuple[str, ...], ...] = (), memory_suites: tuple[str, ...] = ("Memory",),
+                 experience: str | None = None, parts: tuple[str, ...] = GAME_PARTS,
+                 package: str = ROUND_THREE_PACKAGE, scheme: str = ROUND_THREE_SCHEME,
+                 description: str = "") -> "Settings":
+        """The settings of one game's regression from its module prefix (feature R03-G04-09, lift L10).
+
+        `module` is the target prefix (e.g. "PrismSymphony"), `name` the summary and stills slug (e.g.
+        "prism-symphony"). The runs, in order: `<module>ExperienceTests/<module>GoldenFrameTests` alone with stills;
+        `<module>CoreTests`, `<module>SceneTests` and `<module>ExperienceTests/<module><suite>Tests` for each of
+        `suites` in the given order; then each of `extra_runs` (suite names, same form) in a run of its own. Memory:
+        `<module>ExperienceTests/<module><suite>Tests` for each of `memory_suites` with
+        `TEST_RUNNER_<NAME>_MEMORY_ISOLATED=1` (NAME: `name` upper-cased, "-" → "_"). Stills:
+        `docs/apps/<name>/stills-golden`. Runtimes, memory destination and time limit are the shared defaults.
+        Deterministic; pure."""
+        def suite(short: str) -> str:
+            return f"{module}ExperienceTests/{module}{short}Tests"
+        runs = [SimulatorRun((suite("GoldenFrame"),), stills=True),
+                SimulatorRun((f"{module}CoreTests", f"{module}SceneTests") + tuple(suite(s) for s in suites))]
+        runs.extend(SimulatorRun(tuple(suite(s) for s in run)) for run in extra_runs)
+        return cls(
+            name=name,
+            package=package,
+            scheme=scheme,
+            host_filter=module,
+            runtimes=dict(DEFAULT_RUNTIMES),
+            simulator_runs=tuple(runs),
+            memory_tests=tuple(suite(s) for s in memory_suites),
+            memory_env=f"TEST_RUNNER_{name.upper().replace('-', '_')}_MEMORY_ISOLATED=1",
+            memory_destination=DEFAULT_MEMORY_DESTINATION,
+            stills=f"docs/apps/{name}/stills-golden",
+            experience=experience,
+            parts=parts,
+            max_seconds=MAX_SECONDS,
+            description=description,
+        )
 
 
 def package_test(settings: Settings, destination: str, tests: tuple[str, ...],
