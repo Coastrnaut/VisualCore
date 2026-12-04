@@ -216,3 +216,13 @@ contract; once the flow is installed, agents B, E and F work in parallel on disj
 
 MVP: the shared flow plus US1 (twist a prism). Then US2 (rings), US3 (picking and camera), US4 (keyboard and
 VoiceOver), US5 (refusals), the iOS view and highlight, and Ripple's adoption, each proven by its own run-check.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0306-027 Add a shared static accessibility kind (`ControlKind.staticElement`, trait `.staticText`, no
+  activation or adjustment) to `Packages/VisualCore/Sources/VisualCoreScenes/SceneControls.swift` and its UIKit
+  bridge, with `///` docs, tests and the API baseline; expose fixed prisms and chord rings in
+  `PrismSymphonyInputMap` with it, so VoiceOver no longer calls them buttons; Prism input tests assert the kind per
+  FR-R03G0306-008 (partial)
+- [ ] T-R03G0306-028 Store `SHA256SUMS` beside `docs/apps/prism-symphony/stills-input/ios27` and `ios26` (one line
+  per PNG, checked against the files) per SC-R03G0306-008 (partial)
