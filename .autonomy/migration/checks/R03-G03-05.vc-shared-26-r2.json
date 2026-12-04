@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-26.5",
+    "--only-testing",
+    "VisualCoreRenderingTests/HueParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests",
+    "VisualCoreRenderingTests/LitPartDrawingTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test --destination sim-26.5 --only-testing VisualCoreRenderingTests/HueParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitPartDrawingTests",
+  "elapsed_seconds": 9.681,
+  "exit_code": 0,
+  "finished": "2026-12-04T05:53:54+00:00",
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-05.vc-shared-26-r2.log",
+  "log_sha256": "64a5257e1bfdce6ba8cff4da25d30933bc43d6921831a0dd717dc55018d92a8f",
+  "name": "vc-shared-26-r2",
+  "started": "2026-12-04T05:53:44+00:00",
+  "timed_out": false
+}

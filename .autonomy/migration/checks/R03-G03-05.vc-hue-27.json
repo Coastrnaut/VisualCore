@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/HueParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/HueParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 16.24,
+  "exit_code": 0,
+  "finished": "2026-12-04T05:52:50+00:00",
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-05.vc-hue-27.log",
+  "log_sha256": "af8d4222310407a0485834012a5223a12ca664557a9185360d213dd2312708f1",
+  "name": "vc-hue-27",
+  "started": "2026-12-04T05:52:34+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GlowSettingTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter GlowSettingTests",
+  "elapsed_seconds": 5.355,
+  "exit_code": 0,
+  "finished": "2026-12-04T05:50:41+00:00",
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-05.vc-glow.log",
+  "log_sha256": "97da26e871185a66b85605a2f05e13b5356e12dac5bb9aa532287996c4029808",
+  "name": "vc-glow",
+  "started": "2026-12-04T05:50:35+00:00",
+  "timed_out": false
+}
