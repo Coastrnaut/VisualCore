@@ -353,8 +353,9 @@ Impossible states, each refused or never produced:
   - 1 unsolvable level gives `unsolvable`.
 - **SC-R03G0402-004**: Every certificate of the small levels is accepted and proves the brute-force count. 3 tampered
   certificates are refused. At least 1 unique and 1 multi-solution level are proven as such.
-- **SC-R03G0402-005**: Every reported contrast gives exactly its reason on commit, and `noContrast` is proven on 1
-  level.
+- **SC-R03G0402-005**: Every reported contrast's reason equals the judge's reason for the contrast setting. On every
+  fixture with fewest moves + 1 ≤ budget that is not `certifiedImpossible`, a commit gives exactly `blocked(reason)`.
+  `noContrast` is proven on 1 level.
 - **SC-R03G0402-006**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms (host and
   the iOS 27.2 and 26.5 simulators), and 1 changed action changes it.
 - **SC-R03G0402-007**: `PuzzleValidator.certify` agrees with the solver (valid, with shortest equal to the tune count)
