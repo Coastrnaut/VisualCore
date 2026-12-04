@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g03.prism-symphony",
+    "--runtime",
+    "26"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g03.prism-symphony --runtime 26",
+  "elapsed_seconds": 48.058,
+  "exit_code": 0,
+  "finished": "2026-12-04T12:48:02+00:00",
+  "gate": "X-R03-G03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G03.sim26.log",
+  "log_sha256": "a25ade3a18b7fcd87fdaff428638b69806b62357420f8dd3ff3879a6ae415ed2",
+  "name": "sim26",
+  "started": "2026-12-04T12:47:14+00:00",
+  "timed_out": false
+}
