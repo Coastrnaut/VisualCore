@@ -213,6 +213,22 @@ a new index of one prism; `SceneControls.elements` accepts mesh pickables for fr
 
 Re-run after the edits: no CRITICAL or HIGH finding remains.
 
+## Implementation decisions (2026-12-04, /speckit-implement)
+
+- The shared flow restates `.pending(control, steps)` on every began or changed outcome of a twist and sends
+  `.pending(control, 0)` on a release at zero, so an observer never holds a stale preview count.
+- `TwistControlGesture.makeInert()` ends a gesture without an event; a fixed control (limit 0) sends `.blocked` once
+  and the rest of that drag orbits the camera.
+- The key table has 22 bindings of 14 kinds; spoken prism and ring numbers are 1-based. Fixed prisms and rings are
+  buttons with no adjustable actions.
+- The screen fallback for mesh pickables lives in `PrismSymphonyPicking.swift` until a second game needs it; it is
+  the first candidate to lift into `ScenePicker`.
+- The highlighted prism's still hue is measured on the lift (mean linear colour with the highlight minus without),
+  not on the lit pixel: the glass pixel also holds the thin film and the specular (still hue 21–27°, lift hue
+  4–8° on iOS 27 and 26, limit 15°). The ring keeps the lit-pixel check (3–4°).
+- With the highlight the glass may reach the 0.40 luminance cap (`PrismLook.highlightLuminanceCap`), above the plain
+  part cap; the cap is outside the look digest.
+
 ## Complexity Tracking
 
 None.

@@ -8,9 +8,9 @@
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
 //   smallest id ≥ 1 not held by another live touch (`ScenePointerIDs`), stable for the touch's life; a cancelled
 //   touch is sent as `cancelled`. Leaving the window or the app resigning active cancels the whole gesture.
-// - `keyCommands` are the 16 kinds of `PrismSymphonyInputMap.bindings` (data-model.md §PrismKeyCommand): Tab / ⇧Tab,
-//   R / ⇧R, → / ←, 1 … 9, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0, built by `SceneKeyCommands.make`. Arrows are
-//   never mirrored for right-to-left layouts.
+// - `keyCommands` are the 22 rows (14 kinds) of `PrismSymphonyInputMap.bindings` (data-model.md §PrismKeyCommand):
+//   Tab / ⇧Tab, R / ⇧R, → / ←, 1 … 9, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0, built by
+//   `SceneKeyCommands.make`. Arrows are never mirrored for right-to-left layouts.
 // - Accessibility: one element per entry of `PrismSymphonyInputMap.controls(level:state:pending:)` (adjustable
 //   prisms, fixed prisms, chord rings; control id = pickable id: prism p is p, ring j is 100 + j), framed by the
 //   shared projection (`SceneControls.elements`) of the snapshot's pickables (`PrismSymphonyPicking.pickables`)
@@ -83,7 +83,7 @@ public final class PrismSymphonyInputView: UIView {
     private var resignToken: (any NSObjectProtocol)?
 
     /// The control id of ring j is `ringIDBase` + j, as `PrismSymphonyPicking` numbers the ring pickables.
-    static let ringIDBase: Int = 100
+    static let ringIDBase: Int = PrismSymphonyPicking.ringBase
     /// The first id past the rings (voices start at 200).
     static let ringIDEnd: Int = 200
 
@@ -155,35 +155,17 @@ public final class PrismSymphonyInputView: UIView {
     }
 
     /// Routes one accessibility action of control `id` (or "Reset view", id −1) exactly as VoiceOver and Switch
-    /// Control do (research D6): on an adjustable prism, increment and decrement select it first when it is not
-    /// selected, then send pending up or pending down, and activate selects it and sends apply; activating a ring
-    /// selects it; Undo, Redo, Restart and Check send their commands; reset view sends `resetView`. A fixed prism
-    /// and an unknown id send nothing but the named actions.
+    /// Control do (research D6) through the pure controller's `accessibility(_:control:state:tick:)`, so the view
+    /// and a host transcript give the same output; reset view on the container sends `resetView`.
     func performAccessibility(id: Int, action: ControlAction) {
-        guard interaction != nil, state != nil else { return }
+        guard var current = interaction, let state else { return }
         if id == SceneAccessibility.resetViewID {
             if action == .resetView || action == .activate { perform(.resetView) }
             return
         }
-        switch action {
-        case .resetView:
-            perform(.resetView)
-        case .named(let name):
-            guard let command = Self.namedCommand(name) else { return }
-            perform(command)
-        case .increment, .decrement, .activate:
-            if let ring = Self.ring(ofID: id) {
-                if action == .activate { selectRing(ring) }
-                return
-            }
-            guard isAdjustablePrism(id) else { return }
-            selectPrism(id)
-            switch action {
-            case .increment: perform(.pendingUp)
-            case .decrement: perform(.pendingDown)
-            default: perform(.apply)
-            }
-        }
+        let output: PrismInteractionOutput = current.accessibility(action, control: id, state: state, tick: tick)
+        interaction = current
+        deliver(output)
     }
 
     /// Accessibility focus moved onto control `id` (nil: off the controls): an adjustable prism or a ring that is not
@@ -264,18 +246,6 @@ public final class PrismSymphonyInputView: UIView {
     private func isAdjustablePrism(_ id: Int) -> Bool {
         guard id >= 0, id < Self.ringIDBase else { return false }
         return accessibilityModel.contains { $0.id == id && $0.kind == .adjustable }
-    }
-
-    /// The command of a named custom action ("Undo", "Redo", "Restart", "Check"), nil for any other name.
-    /// Cost: O(1). Deterministic.
-    nonisolated static func namedCommand(_ name: String) -> PrismKeyCommand? {
-        switch name {
-        case "Undo": return .undo
-        case "Redo": return .redo
-        case "Restart": return .restart
-        case "Check": return .check
-        default: return nil
-        }
     }
 
     // MARK: Touches

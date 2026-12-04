@@ -9,6 +9,12 @@
 //     Every cell is compared; each grid prints `PROBE look-parity <class> <maxError>` and leaves 0 leaked GPU objects
 //     after destroy.
 //   - `PrismColorRole.linear` equals `PrismSymphonyGeometryDrawing.color(_:)` for every role (within 1e-12).
+//   - highlightMatchesTheTwinOnEveryCell (R03-G03-06 T-R03G0306-022, agent F; FR-R03G0306-006; SC-R03G0306-007;
+//     research D5): the same grid for the highlighted prism (tiers 0 and 3) and the highlighted ring, sounded and
+//     unsounded, with h = `PrismSymphonyInputSettings.standard.highlightGain` (0.5) passed as the tenth argument of
+//     `ps_shade`, within 2/255 of `PrismShading.shade(…, highlight: 0.5)`; the twin's highlight changes some cells of
+//     every case. Each grid prints `PROBE look-parity <name> <maxError>`. The eleven R03-G03-05 cases are unchanged:
+//     they still call the nine-argument `ps_shade` (h = 0.0) and compare with the twin at its default highlight 0.
 // `FullScreenShaderScene` binds only float `u_<name>` parameters, and the look uniforms are vec3, so the grid is drawn
 // by a small full-screen scene of this file that compiles the same way (FullScreenShaderScene.vertexSource, the
 // VisualCore include library) and binds the look with `PrismSymphonyShaders.setLookUniforms` (the pattern of Ripple
@@ -85,7 +91,8 @@ import VisualCoreRendering
     static let xStep: Double = 0.075
 
     /// One parity case: a printed name, the part class, its role colour (linear RGB), the voice's uv.x (fractional
-    /// hue step ÷ 12), the beat, the ring's sounded flag and chord colour (linear RGB), and the look tier.
+    /// hue step ÷ 12), the beat, the ring's sounded flag and chord colour (linear RGB), the look tier and the selection
+    /// highlight h (R03-G03-06; 0 for the R03-G03-05 cases, whose fragment then calls the nine-argument `ps_shade`).
     struct ParityCase: Sendable {
         let name: String
         let partClass: PrismPartClass
@@ -95,6 +102,7 @@ import VisualCoreRendering
         let sounded: Bool
         let chord: SIMD3<Double>
         let tier: Int
+        var highlight: Double = 0
     }
 
     /// The sounded ring's chord colour: the OKLab mean of the hue-wheel colours of steps 0, 4 and 7 (a major triad),
@@ -129,6 +137,23 @@ import VisualCoreRendering
         out.append(ParityCase(name: "prism-tier3", partClass: .prism, role: PrismColorRole.prism.linear, uvx: 0,
                               beat: 0, sounded: false, chord: .zero, tier: 3))
         return out
+    }()
+
+    /// The highlighted grids of R03-G03-06 (see the file header): h = the standard highlight gain.
+    static let highlightCases: [ParityCase] = {
+        let h: Double = PrismSymphonyInputSettings.standard.highlightGain
+        let glass: SIMD3<Double> = PrismColorRole.prism.linear
+        let ring: SIMD3<Double> = PrismColorRole.ring.linear
+        return [
+            ParityCase(name: "prism-highlight", partClass: .prism, role: glass, uvx: 0, beat: 0, sounded: false,
+                       chord: .zero, tier: 0, highlight: h),
+            ParityCase(name: "prism-highlight-tier3", partClass: .prism, role: glass, uvx: 0, beat: 0,
+                       sounded: false, chord: .zero, tier: 3, highlight: h),
+            ParityCase(name: "ring-sounded-highlight", partClass: .ring, role: ring, uvx: 0, beat: 30, sounded: true,
+                       chord: chord, tier: 0, highlight: h),
+            ParityCase(name: "ring-unsounded-highlight", partClass: .ring, role: ring, uvx: 0, beat: 30,
+                       sounded: false, chord: chord, tier: 0, highlight: h),
+        ]
     }()
 
     /// The `PS_CLASS` code of `partClass` (research D4): 0 voice, 1 prism, 2 ring, 3 link.
@@ -166,12 +191,13 @@ import VisualCoreRendering
 
     /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
     /// cell from `gl_FragCoord` and writes `ps_shade` of the class, role, the cell's normal, view and world x, the
-    /// case's uv.x, beat, sounded flag and chord colour.
+    /// case's uv.x, beat, sounded flag and chord colour, plus the highlight as a tenth argument when it is not 0.
     static func fragment(_ parityCase: ParityCase) -> String {
         let halfPi: String = literal(Double.pi / 2)
-        let arguments: String = "\(classCode(parityCase.partClass)), \(vec3Literal(parityCase.role)), n, v, "
+        var arguments: String = "\(classCode(parityCase.partClass)), \(vec3Literal(parityCase.role)), n, v, "
             + "\(literal(parityCase.uvx)), x, \(literal(Double(parityCase.beat))), "
             + "\(parityCase.sounded ? "1.0" : "0.0"), \(vec3Literal(parityCase.chord))"
+        if parityCase.highlight != 0 { arguments += ", \(literal(parityCase.highlight))" }
         let main: String = """
         uniform vec2 u_resolution;
         out vec4 color;
@@ -217,7 +243,8 @@ import VisualCoreRendering
                                                                normal: normal(cx), toViewer: v, look: look,
                                                                uvx: parityCase.uvx, x: x, beat: parityCase.beat,
                                                                sounded: parityCase.sounded,
-                                                               chord: parityCase.chord)
+                                                               chord: parityCase.chord,
+                                                               highlight: parityCase.highlight)
                 var bytes: SIMD3<Int> = .zero
                 for c in 0..<3 { bytes[c] = Int((min(max(shaded[c], 0), 1) * 255).rounded()) }
                 table[cy * grid + cx] = bytes
@@ -226,35 +253,85 @@ import VisualCoreRendering
         return table
     }
 
+    /// Draws the grid of `parityCase` and compares every cell with the twin: prints `PROBE look-parity <name>
+    /// <maxError>` and expects at most `toleranceBytes`.
+    static func compare(_ parityCase: ParityCase) throws {
+        let look: PrismLook = try PrismLookTable.standard.tier(parityCase.tier)
+        let scene: PrismSymphonyLookParityScene = PrismSymphonyLookParityScene(
+            fragment: fragment(parityCase), name: "ps-parity-\(parityCase.name).frag", look: look,
+            partClass: parityCase.partClass)
+        let (pixels, w, h) = try render(scene, name: parityCase.name)
+        let covered: Bool = w * h >= grid * grid && pixels.count == w * h * 4
+        #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
+        guard covered else { return }
+        let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
+        var worst: Int = 0
+        var cellsSeen: Set<Int> = []
+        for y in 0..<h {
+            let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
+            for x in 0..<w {
+                let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
+                let cell: Int = cy * grid + cx
+                cellsSeen.insert(cell)
+                let want: SIMD3<Int> = table[cell]
+                let i: Int = (y * w + x) * 4
+                for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
+            }
+        }
+        print("PROBE look-parity \(parityCase.name) \(worst)")
+        #expect(cellsSeen.count == grid * grid, "\(parityCase.name): every cell is compared")
+        #expect(worst <= toleranceBytes, "\(parityCase.name): max error \(worst)/255")
+    }
+
+    /// The cells of `parityCase` whose twin output differs from the same case without a highlight.
+    static func raisedCells(_ parityCase: ParityCase, look: PrismLook) -> Int {
+        var raised: Int = 0
+        for cy in 0..<grid {
+            let v: SIMD3<Double> = toViewer(cy)
+            for cx in 0..<grid {
+                let x: Double = xStep * Double(cx + cy)
+                let lit: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
+                                                            normal: normal(cx), toViewer: v, look: look,
+                                                            uvx: parityCase.uvx, x: x, beat: parityCase.beat,
+                                                            sounded: parityCase.sounded, chord: parityCase.chord,
+                                                            highlight: parityCase.highlight)
+                let plain: SIMD3<Double> = PrismShading.shade(parityCase.partClass, role: parityCase.role,
+                                                              normal: normal(cx), toViewer: v, look: look,
+                                                              uvx: parityCase.uvx, x: x, beat: parityCase.beat,
+                                                              sounded: parityCase.sounded, chord: parityCase.chord)
+                if lit != plain { raised += 1 }
+            }
+        }
+        return raised
+    }
+
     // MARK: - T-R03G0305-015
 
     @Test func shadingMatchesTheTwinOnEveryCell() throws {
         for parityCase in Self.cases {
+            #expect(parityCase.highlight == 0, "\(parityCase.name): the R03-G03-05 cases carry no highlight")
+            try Self.compare(parityCase)
+        }
+    }
+
+    // MARK: - T-R03G0306-022 highlight parity (SC-R03G0306-007)
+
+    @Test func highlightMatchesTheTwinOnEveryCell() throws {
+        let gain: Double = PrismSymphonyInputSettings.standard.highlightGain
+        #expect(gain == 0.5, "the standard highlight gain is 0.5: \(gain)")
+        let uniform: String = PrismSymphonyShaders.highlightUniform
+        #expect(PrismSymphonyShaders.shadingFunction.contains("uniform float \(uniform);"),
+                "the shading function declares \(uniform)")
+        for partClass in [PrismPartClass.prism, PrismPartClass.ring] {
+            #expect(PrismSymphonyShaders.fragment(partClass: partClass).contains(uniform),
+                    "the \(partClass) program passes \(uniform)")
+        }
+        for parityCase in Self.highlightCases {
             let look: PrismLook = try PrismLookTable.standard.tier(parityCase.tier)
-            let scene: PrismSymphonyLookParityScene = PrismSymphonyLookParityScene(
-                fragment: Self.fragment(parityCase), name: "ps-parity-\(parityCase.name).frag", look: look,
-                partClass: parityCase.partClass)
-            let (pixels, w, h) = try Self.render(scene, name: parityCase.name)
-            let covered: Bool = w * h >= Self.grid * Self.grid && pixels.count == w * h * 4
-            #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
-            guard covered else { continue }
-            let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-            var worst: Int = 0
-            var cellsSeen: Set<Int> = []
-            for y in 0..<h {
-                let cy: Int = Int(((Double(y) + 0.5) * Double(Self.grid) / Double(h)).rounded(.down))
-                for x in 0..<w {
-                    let cx: Int = Int(((Double(x) + 0.5) * Double(Self.grid) / Double(w)).rounded(.down))
-                    let cell: Int = cy * Self.grid + cx
-                    cellsSeen.insert(cell)
-                    let want: SIMD3<Int> = table[cell]
-                    let i: Int = (y * w + x) * 4
-                    for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - want[c])) }
-                }
-            }
-            print("PROBE look-parity \(parityCase.name) \(worst)")
-            #expect(cellsSeen.count == Self.grid * Self.grid, "\(parityCase.name): every cell is compared")
-            #expect(worst <= Self.toleranceBytes, "\(parityCase.name): max error \(worst)/255")
+            let raised: Int = Self.raisedCells(parityCase, look: look)
+            print("PROBE look-parity-raised \(parityCase.name) \(raised)")
+            #expect(raised > 0, "\(parityCase.name): the twin's highlight changes some cells")
+            try Self.compare(parityCase)
         }
     }
 

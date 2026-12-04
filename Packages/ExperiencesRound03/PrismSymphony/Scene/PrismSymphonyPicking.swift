@@ -45,8 +45,8 @@ public enum PrismPickTarget: Sendable, Equatable {
 /// Pure and deterministic: equal inputs give equal results on every platform. Nothing here reads a clock, a random
 /// source or GPU state.
 public enum PrismSymphonyPicking {
-    /// The first ring id: 100 (ring j has id 100 + j).
-    static let ringBase: Int = 100
+    /// The first ring id: 100 (ring j has id 100 + j). Range: fixed. Cost: O(1). Deterministic.
+    public static let ringBase: Int = 100
     /// The first voice id: 200 (voice v has id 200 + v).
     static let voiceBase: Int = 200
     /// The id of the link part: 300.
