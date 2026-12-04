@@ -662,6 +662,17 @@ wheel; `angle(step:)`, `linear(step:)` and `uniforms` for the shader, `HueWheelE
 `vc/hue.glsl`'s `vc_hueWheel` is its GPU twin. Prism Symphony colours its voices with both. Contract:
 [look.md](../../specs/r03-g03-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+## Look encoding and travelling wave (R03-G04-05)
+
+VisualCoreMath's `LookEncoding` is the canonical text of a look table: `number(_:)` writes a Double as `%.17g` (C
+locale; "nan", "inf", "-inf" for non-finite values), `vector(_:)` three numbers, `line(_:)` fields joined by one space
+and an LF, and `digest(_:)` the SHA-256 (`StableHash.sha256Hex`) of the joined lines. VisualCoreParameters'
+`TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)` is the beat-driven gain core · (1 + wave ·
+sin(2π fract(position ÷ length − b ÷ P)) + rhythm · sin(2π b ÷ P)), b = beat mod P, with `maxStep` its per-beat bound
+at a fixed position; `vc/wave.glsl`'s `vc_travellingGain` is its GPU twin. No clock, no randomness. Harmonic
+Archipelago's look uses both. Contract:
+[look.md](../../specs/r03-g04-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

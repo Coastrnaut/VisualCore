@@ -495,6 +495,10 @@ and `failAfterBuildsForTesting` cover lifecycle and failure the same way as `Par
 lit drawing uses both. Contract:
 [look.md](../../specs/r03-g03-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+The bundled `vc/wave.glsl` (`vc_travellingGain`, R03-G04-05) matches `TravellingWave.gain` within 1/255 on both
+runtimes (`WaveParityTests`); Harmonic Archipelago's membranes shimmer with it. Contract:
+[look.md](../../specs/r03-g04-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Premium purchase (feature 194, UA-F08)
 
 `PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the

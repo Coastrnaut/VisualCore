@@ -1647,6 +1647,7 @@ VisualCoreMath | enum | public enum HarmonicKernel
 VisualCoreMath | enum | public enum KeplerSolver
 VisualCoreMath | enum | public enum Kind: String, Sendable
 VisualCoreMath | enum | public enum Level: String, Sendable, Equatable
+VisualCoreMath | enum | public enum LookEncoding
 VisualCoreMath | enum | public enum LoopPeriod
 VisualCoreMath | enum | public enum MathInfo
 VisualCoreMath | enum | public enum NumericError: Error, Equatable, Sendable
@@ -1776,6 +1777,7 @@ VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
+VisualCoreMath | func | public static func digest(_ lines: [String]) -> String
 VisualCoreMath | func | public static func distance(from: Int, to: Int, count: Int) -> Int
 VisualCoreMath | func | public static func eccentricAnomaly(meanAnomaly: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func entries(_ spheres: [CourseSphere],
@@ -1790,11 +1792,13 @@ VisualCoreMath | func | public static func hash21(_ x: Float, _ y: Float) -> Flo
 VisualCoreMath | func | public static func hash22(_ x: Float, _ y: Float) -> (Float, Float)
 VisualCoreMath | func | public static func hyperbolicAnomaly(meanAnomaly m: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func kernelTick(sample k: Int, segments m: Int) -> Int64
+VisualCoreMath | func | public static func line(_ fields: [String]) -> String
 VisualCoreMath | func | public static func lookAt(eye: Vec3, target: Vec3, up: Vec3) -> Mat4
 VisualCoreMath | func | public static func minimal<Sample: Equatable>(_ samples: [Sample]) -> Int
 VisualCoreMath | func | public static func minimumPixelStep(mantissaBits: Int, magnitude: Double) -> Double
 VisualCoreMath | func | public static func nearest(_ hits: [RayHit3?]) -> RayHit3?
 VisualCoreMath | func | public static func normalizedAngle(_ radians: Double) -> Double
+VisualCoreMath | func | public static func number(_ value: Double) -> String
 VisualCoreMath | func | public static func overlaps(_ a: Placement, _ b: Placement) -> Bool
 VisualCoreMath | func | public static func parabolicTrueAnomaly(barkerParameter w: Double) -> Double
 VisualCoreMath | func | public static func passages(of orbit: ConicOrbit, from: Double, to: Double) throws(OrbitError) -> [Passage]
@@ -1824,6 +1828,7 @@ VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4
 VisualCoreMath | func | public static func trs(_ t: Vec2, _ r: Double, _ s: Vec2) -> Mat3
 VisualCoreMath | func | public static func trueAnomaly(eccentricAnomaly bigE: Double, eccentricity e: Double) -> Double
 VisualCoreMath | func | public static func trueAnomaly(hyperbolicAnomaly h: Double, eccentricity e: Double) -> Double
+VisualCoreMath | func | public static func vector(_ value: SIMD3<Double>) -> String
 VisualCoreMath | func | public static func verdict(distanceSquared: Double, radius: Double,
 VisualCoreMath | func | public static func wrapped(_ x: Double, modulus: Double) throws(NumericError) -> Double
 VisualCoreMath | init | public init(_ a: Vec2, _ b: Vec2)
@@ -2167,6 +2172,7 @@ VisualCoreParameters | enum | public enum ParameterTransform: String, Codable, S
 VisualCoreParameters | enum | public enum ParametersInfo
 VisualCoreParameters | enum | public enum PerceptualColor
 VisualCoreParameters | enum | public enum SurfaceClue
+VisualCoreParameters | enum | public enum TravellingWave
 VisualCoreParameters | func | public func angle(step: Double) -> Double
 VisualCoreParameters | func | public func clamped(_ value: Double) -> Double
 VisualCoreParameters | func | public func definition(_ name: String) -> ParameterDefinition?
@@ -2194,12 +2200,14 @@ VisualCoreParameters | func | public static func coverage(position: SIMD3<Double
 VisualCoreParameters | func | public static func coverage(shape: ClueShape, pattern: CluePattern, at p: SIMD2<Double>, antialias: Double) -> Double
 VisualCoreParameters | func | public static func difference(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> Double
 VisualCoreParameters | func | public static func distance(shape: ClueShape, at p: SIMD2<Double>) -> Double
+VisualCoreParameters | func | public static func gain(core: Double, wave: Double, length: Double, rhythm: Double, position: Double,
 VisualCoreParameters | func | public static func intoGamut(oklch c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public static func issues(_ colors: [SIMD3<Double>]) -> [PaletteSeparationIssue]
 VisualCoreParameters | func | public static func lightness(sRGB c: SIMD3<Double>) -> Double
 VisualCoreParameters | func | public static func linear(fromOklab c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public static func linear(fromSRGB c: Double) -> Double
 VisualCoreParameters | func | public static func linear(fromSRGB c: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreParameters | func | public static func maxStep(core: Double, wave: Double, length: Double, rhythm: Double, period: Int) -> Double
 VisualCoreParameters | func | public static func of(scope: String, seed: UInt64, paletteID: String, values: [String: Double]) -> String
 VisualCoreParameters | func | public static func oklab(fromLinear c: SIMD3<Double>) -> SIMD3<Double>
 VisualCoreParameters | func | public static func oklab(fromOklch c: SIMD3<Double>) -> SIMD3<Double>
