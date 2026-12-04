@@ -655,7 +655,10 @@ once and then orbits; other drags orbit at π/600 rad per point, a pinch zooms w
 empty space resets the view. `time(now:)` advances the tap timeouts, `cancel()` discards a pending step, `resetView()`
 restores the authored camera and `makeInert()` quiets a press or twist until every pointer lifts. No clock, no
 randomness, no UIKit. Ripple Clockwork and Prism Symphony both run on it (Ripple's interaction digest unchanged).
-Contract: [interaction.md](../../specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md).
+`ScenePicker.nearestProjectedMesh(touch:viewport:viewProjection:among:radius:eligible:)` is the screen fallback for mesh
+pickables (the projected triangle nearest a touch within the radius, ties to the lower id, with its world point); Prism
+Symphony picks its glass and rings through it. Contract:
+[interaction.md](../../specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md).
 
 **Hue ring and chord kinds** (`VisualCoreMath`, R03-G03-01, 2026-12-03): `HueStep` is a hue index of Z_12
 (`init?(_:)` refuses values outside 0 … 11, `init(wrapping:)` reduces any integer, `adding(_:)`, `difference(to:)` in
