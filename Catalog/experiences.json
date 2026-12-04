@@ -1941,7 +1941,7 @@
       "id": "r03-g03.prism-symphony",
       "code": "R03-G03",
       "title": "Prism Symphony",
-      "summary": "Combine three color waveforms into a target spatial chord",
+      "summary": "Turn glass prisms in whole hue steps on a twelve-step colour wheel, so that three colour voices travel the spectral grid and meet the target chord without breaking the neighbour rules, then commit within the move budget; watch kept solutions step by step.",
       "kind": "game",
       "tier": "premium",
       "category": "puzzle",
@@ -1950,11 +1950,31 @@
         "chromatic-logic"
       ],
       "order": 53,
-      "palette": [],
+      "palette": [
+        "#000000",
+        "#EB8375",
+        "#65BB77",
+        "#83A0F6",
+        "#F9F9F9"
+      ],
       "tile_seed": 360492566,
-      "capabilities": [],
-      "quality_tiers": [],
-      "content": null,
+      "capabilities": [
+        "Turn glass prisms in whole hue steps",
+        "Three voices meet a target chord",
+        "Exact hue arithmetic on Z12",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "content": {
+        "catalog_sha256": "d6850559af3f60a1156144d097dfcab0b3f381e57b011cea1baedb11cc456f65",
+        "levels": 100
+      },
       "available": false
     },
     {

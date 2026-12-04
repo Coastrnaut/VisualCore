@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "UPDATE_SCENARIO_MANIFEST=1",
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphonyScenario"
+  ],
+  "command": "env UPDATE_SCENARIO_MANIFEST=1 swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyScenario",
+  "elapsed_seconds": 3.738,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:01:58+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.prism-manifest-write.log",
+  "log_sha256": "bd50d3eea43dc6a98ec7932f6f8ec8b8694123afc178efb27925f4dc6012ee6c",
+  "name": "prism-manifest-write",
+  "started": "2026-12-04T11:01:54+00:00",
+  "timed_out": false
+}

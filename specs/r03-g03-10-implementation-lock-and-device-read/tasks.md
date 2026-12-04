@@ -127,19 +127,19 @@ rendered first frame and solves ps-001; without the entitlement it is refused; w
 **Independent test**: `verify_experiences.py --only r03-g03.prism-symphony --dry-run` plans the scenarios with no
 content shortfall.
 
-- [ ] T-R03G0310-016 [P] [US2] Agent E drafts `PrismSymphonyScenarioTests.swift` (first): 141 scenarios with unique
+- [X] T-R03G0310-016 [P] [US2] Agent E drafts `PrismSymphonyScenarioTests.swift` (first): 141 scenarios with unique
   names in order, counts 80 and 50, titles from `PrismSymphonyScenarios.plan`, every entry's control declared, every
   scenario replayed twice to its expected digests and outcome, `completion` and `full-playthrough` `level-solved`,
   `rejection` all refused, manifest < 4 MiB, the committed file equal to a regeneration and rewritten only with
-  `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-006 (SC-R03G0310-002). Acceptance: T-018.
-- [ ] T-R03G0310-017 [P] [US2] Agent D drafts `PrismSymphonyScenarios.swift` per contracts/api.md and research
+  `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-006 (SC-R03G0310-002). Acceptance: T-018. — Verified 2026-12-04: PrismSymphonyScenarioTests 10/10 (host-scenarios exit=0).
+- [X] T-R03G0310-017 [P] [US2] Agent D drafts `PrismSymphonyScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G03, "ps", the 80 archived seeds), `PrismSymphonyFrameProbes`, the conformance's moves on
   `ScenarioScript<PrismSymphonyExperienceCore>` (witness turns through `PrismSymphonyReplay.turnActions(for:)`, the
   target sets, the rejection set with `fixedPrism` and `indexOutOfRange`, the injections), `manifest(for:)` and
-  `scenarios()` through `ArchivedScenarioBuilder` (FR-R03G0310-005). Acceptance: T-018.
-- [ ] T-R03G0310-018 [US2] Lead installs T-016 and T-017, generates `PrismSymphony/scenario-manifest.json` with
+  `scenarios()` through `ArchivedScenarioBuilder` (FR-R03G0310-005). Acceptance: T-018. — Verified 2026-12-04: Manifest generated through ArchivedScenarioBuilder (prism-manifest-write exit=0), 141 scenarios replayed (host-scenarios exit=0).
+- [X] T-R03G0310-018 [US2] Lead installs T-016 and T-017, generates `PrismSymphony/scenario-manifest.json` with
   `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch (`host-scenarios`), then the runner's dry run and content
-  audit for the id (`runner-plan`, `content-audit`) (US2; SC-R03G0310-002).
+  audit for the id (`runner-plan`, `content-audit`) (US2; SC-R03G0310-002). — Verified 2026-12-04: prism-manifest-write, host-scenarios (10 tests), runner-plan (dry run plans the scenarios, no shortfall), content-audit (53 registered) all exit=0.
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphonyScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyScenario",
+  "elapsed_seconds": 2.898,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:02:08+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.host-scenarios.log",
+  "log_sha256": "f8b3b4127463f04239c8e19b9e8e88a4639e6c1d0d8b1f648c31da2410785da3",
+  "name": "host-scenarios",
+  "started": "2026-12-04T11:02:05+00:00",
+  "timed_out": false
+}

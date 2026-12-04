@@ -1364,6 +1364,35 @@
       "manifest": "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
       "permissions": [],
       "summary": "Turn the harmonic dials of nested clockwork ripples in whole steps, so that the wave point visits every target node in order and holds there while missing the forbidden volumes, then commit within the move budget; watch kept solutions step by step."
+    },
+    "r03-g03.prism-symphony": {
+      "capabilities": [
+        "Turn glass prisms in whole hue steps",
+        "Three voices meet a target chord",
+        "Exact hue arithmetic on Z12",
+        "100 solver-certified levels",
+        "Four quality levels, same rules"
+      ],
+      "quality_tiers": [
+        "level-0",
+        "level-1",
+        "level-2",
+        "level-3"
+      ],
+      "palette": [
+        "#000000",
+        "#EB8375",
+        "#65BB77",
+        "#83A0F6",
+        "#F9F9F9"
+      ],
+      "content": {
+        "catalog_sha256": "d6850559af3f60a1156144d097dfcab0b3f381e57b011cea1baedb11cc456f65",
+        "levels": 100
+      },
+      "manifest": "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
+      "permissions": [],
+      "summary": "Turn glass prisms in whole hue steps on a twelve-step colour wheel, so that three colour voices travel the spectral grid and meet the target chord without breaking the neighbour rules, then commit within the move budget; watch kept solutions step by step."
     }
   }
 }

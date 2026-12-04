@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--audits"
+  ],
+  "command": "python3 scripts/verify_experiences.py --audits",
+  "elapsed_seconds": 6.371,
+  "exit_code": 0,
+  "finished": "2026-12-04T11:02:52+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.content-audit.log",
+  "log_sha256": "a9782d4c75287fcff26078c2503ee4c4ed38709d69ba28467f52a2049baf5f64",
+  "name": "content-audit",
+  "started": "2026-12-04T11:02:46+00:00",
+  "timed_out": false
+}
