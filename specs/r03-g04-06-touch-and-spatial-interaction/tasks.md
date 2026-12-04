@@ -59,13 +59,13 @@
 - [X] T-R03G0406-004 (agent A) `SteppedCommit.swift` per contract and research D1. Expected: T-003 passes
   (`--name host-commit`); `check_documented_api.py --sources Packages/VisualCore/Sources` passes; the lead updates the
   API baseline (`check_public_api.py --update`, then a clean check). — Verified 2026-12-04: host-commit exit 0; check_documented_api PASS; check_public_api PASS after --update (5,140 declarations); written by the lead (small, single file)
-- [ ] T-R03G0406-005 (agent B, after T-004) `PrismSymphonyInteraction.swift`: `commitAction` calls
+- [X] T-R03G0406-005 (agent B, after T-004) `PrismSymphonyInteraction.swift`: `commitAction` calls
   `SteppedCommit.resolve(current:count:places:)` and maps `.step(k)` to `.turn(prism:by: k, tick:)`, `.set(index: j)`
   to `.set(prism:index: j, tick:)`; `shifted` is removed if unused; the public API is unchanged. Expected:
   `PrismSymphonyInteractionTests` with `pinnedInteractionDigest` `7c525741…1344d` unchanged (`--name host-prism`);
   `PrismSymphonySceneTests/PrismSymphonyInteractionTests` and `PrismSymphonyExperienceTests/PrismSymphonyInputTests`
   on sim-27.2 (`--name prism-27`); the lead rewrites Prism's manifest (`check_package_manifest.py --experience
-  r03-g03.prism-symphony --write`).
+  r03-g03.prism-symphony --write`). — Verified 2026-12-04: host-look-prism exit 0 (PrismSymphonyInteractionTests 15 tests, PROBE interaction-digest 7c525741… unchanged); prism-27 exit 0 (15 + 3 tests, same digest); Prism manifest rewritten; done by the lead (one function)
 - [X] T-R03G0406-006 (lead) `Scene/ArchipelagoShading.swift`, `Scene/HarmonicArchipelagoLook.swift`: `select:`
   (default 0, bit-equal output) adding select · role to the island, membrane (held and ghost) and stone classes and
   raising their caps to `ArchipelagoShading.selectionCap` = 0.40 (research D5); storms unchanged.

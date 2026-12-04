@@ -715,6 +715,14 @@ pickables (the projected triangle nearest a touch within the radius, ties to the
 Symphony picks its glass and rings through it. Contract:
 [interaction.md](../../specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Applied count** (`VisualCoreScenes`, R03-G04-06, 2026-12-04): `SteppedCommit.resolve(current:count:places:)` turns
+a pending count of places on a control with `places` values into the one action it costs: `.step(±1)` for one place,
+`.set(index:)` to the wrapped place ((current + k) mod places) otherwise, the count clamped to ±(places − 1) first;
+nil for 0, fewer than two places or a current place outside the range. Pure Int arithmetic. Prism Symphony (turn or
+set a prism, interaction digest unchanged) and Harmonic Archipelago (tune or set a mode or phase) apply their
+gestures, keys and accessibility adjustments through it. Contract:
+[interaction.md](../../specs/r03-g04-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Hue ring and chord kinds** (`VisualCoreMath`, R03-G03-01, 2026-12-03): `HueStep` is a hue index of Z_12
 (`init?(_:)` refuses values outside 0 … 11, `init(wrapping:)` reduces any integer, `adding(_:)`, `difference(to:)` in
 −5 … 6 and `distance(to:)` in 0 … 6, all constant-time integer arithmetic). Each step has an injective
