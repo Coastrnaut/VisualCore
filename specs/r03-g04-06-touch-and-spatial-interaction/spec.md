@@ -71,6 +71,56 @@ adjustable mode and phase, every bridge, undo, redo, restart, check and reset vi
 The interaction never decides the rules. It only produces the normalized actions of R03-G04-01. The same action list
 gives the same play state whatever the input method.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Where does a bridge reading take its state word, given that the drawing and the judgement are two sources? → A:
+  the state word is what the drawing shows, `ArchipelagoMembraneStates(level:settings:).held[b]` at the shown setting:
+  "holds" or "unsafe". When the judgement's first failure (`HarmonicArchipelagoField.judge`, its `reason`) names
+  bridge b, its detail follows: "misses stone s", "touches storm v" or "crosses bridge c". The two agree by
+  construction (the membrane states are computed from the same judgement); a test checks the agreement on every
+  bridge of ha-001, ha-021, ha-041 and ha-081. Rejected: the judgement alone (a reading could differ from the glow the
+  player sees); the first failing tick's text for every bridge (it names only one bridge).
+- Q: How are the crown, the rock, the twist ring and the preview defined? → A:
+  - **Split:** the hit's world point (`PickResult.point`) at or above world(anchor).y + 0.04 is the crown, below it
+    the rock (the crown sits at world(anchor) + (0, 0.08, 0) with depth 0.08, so its faces are at + 0.04 and
+    + 0.12). Rejected: a separate crown pickable (two pickables per island, and a crown hit through the rock).
+  - **Twist:** `RingTwist(centre: world(anchor) + (0, 0.08, 0), axis: +y, radius: 0.42 …)` (0.42 is the crown's
+    outer vertex radius, `crownOuter`); nil when the ring is edge-on, which falls back to screen +x travel (the
+    shared fallback). The rock uses `twist: nil` (screen +x). The control id is the proposal
+    `ArchipelagoControl(island:kind:)`, kind `.mode` or `.phase`,
+    passed as `TwistTarget.control(_, twist:, limit:)` with limit S − 1 or n − 1; a membrane is `.selectable`, a
+    stone or storm `.blocker`, nothing `.empty`.
+  - **Sense:** a phase step turns the crown's vertices counter-clockwise in the outline plane; after the outline map
+    (a, b, c) → (a, c, −b) that is a positive right-handed turn about world +y. `RingTwist` derives the sign from
+    axis +y and the eye, so from the authored camera (pitch 0.35, above) a counter-clockwise finger twist gives
+    k > 0 and the crown follows the finger; a host test checks it from above and from below.
+  - **Preview:** the pending setting is compiled through `ArchipelagoSceneCache` (only the touched island part and
+    the membranes of its bridges change) with membrane states at the pending setting, handed to the drawing's
+    existing update. Rejected: a ghost crown (blending order and doubled glow); an outline pass.
+- Q: Is any interaction state persisted? → A: no. Selection, the pending count and the camera live only for the
+  session; a resumed level opens at the authored view with nothing selected. Persistence of play is R03-G04-08's.
+- Q: Which gesture timings and thresholds apply? → A: exactly the shared ones: `GestureDeclaration.sceneDefaults`
+  through `TwistControlGesture`, the camera map's π/600 rad per point, the input settings' step travel and touch
+  radius; time reaches the flow only through `time(now:)`, so transcripts are clock-free. No Archipelago-only
+  constant is added apart from the crown split height. Rejected: a long-press to explain (not in the shared
+  declarations); a separate mode drag threshold.
+- Q: What does the shared applied-count mapping (`SteppedCommit`) look like, and who adopts it? → A: a pure enum in
+  `VisualCoreScenes`: `SteppedCommit.resolve(current: Int, count: Int, places: Int) -> SteppedCommit.Outcome` with
+  outcomes `.none` (k = 0), `.step(k)` (k = ±1) and `.set(index:)` ((current + k) wrapped into 0 ..< places), k
+  clamped to ±(places − 1) first; documented, in the API baseline, with host tests. Prism Symphony's
+  `commitAction` adopts it with its pinned transcript digest unchanged; Harmonic Archipelago maps `.step` to
+  tuneMode/tunePhase and `.set` to setMode/setPhase. Rejected: a per-game copy (owner reuse ruling 2026-12-03); a
+  generic action closure (the outcome is clearer to test).
+- Q: What are the caps and fallbacks on the smallest device (D3)? → A:
+  - **Picking cap:** one pick per touch-down over at most 8 island parts, 8 membranes, 24 stones and 16 storm volumes:
+    at most 56 pickables (the R03-G04-01 level limits), within the shared picker's 4,096.
+  - **Rebuild cap:** a pending change rebuilds at most 1 island part and the membranes of its bridges (at most 7),
+    coalesced to one rebuild per frame, within the R03-G04-04 per-tier budgets.
+  - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn; the
+    selection is still shown by the accessibility value and announced, and play continues.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Twist a crown to change an island's phase (Priority: P1)
@@ -238,8 +288,9 @@ When an action is refused, the player sees why, and nothing changes.
   sent when the count k is not 0 — a tune by k for k = ±1, a set to the wrapped place otherwise — and nothing
   otherwise. The end-on fallback is screen +x travel.
 - **FR-R03G0406-004**: A tap on a membrane MUST select its bridge and announce its number, its two islands and its
-  state at the current setting (from `HarmonicArchipelagoField.judge` only): "holds", or the first reason that names
-  this bridge ("misses stone s", "touches storm v", "crosses bridge c"), else "unsafe". It MUST send no action.
+  state at the shown setting: "holds" or "unsafe" from the membrane states the drawing uses, followed by the
+  judgement's first reason when it names this bridge ("misses stone s", "touches storm v", "crosses bridge c"). It
+  MUST send no action.
 - **FR-R03G0406-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
