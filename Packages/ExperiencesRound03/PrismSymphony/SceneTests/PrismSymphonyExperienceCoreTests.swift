@@ -417,6 +417,21 @@ import VisualCoreDiagnostics
         #expect(payload.count <= PrismSymphonySave.maxBytes, "the honest worst case fits: \(payload.count) bytes")
         #expect(restored.save == save && restored.dropped == 0)
         #expect(try Self.digest(restored) == Self.digest(driver.core))
+        // T-R03G0308-032 (research D10): the core has no card action, so the 8 seen idea cards and the finished
+        // tutorial are added through the public progress API; that save is the true worst case and must fit too.
+        var progress: PrismProgress = save.progress
+        for card in PrismLevelRules.cardIDs { progress = progress.markCardSeen(card) }
+        progress = progress.setTutorialStep(PrismLevelRules.finishedStep)
+        #expect(progress.cards == PrismLevelRules.cardIDs, "all 8 idea cards seen")
+        let full: PrismSymphonySave = PrismSymphonySave(level: save.level, play: save.play, aided: save.aided,
+                                                        progress: progress, kept: save.kept,
+                                                        settings: save.settings)
+        let fullBytes: Data = full.encoded()
+        print("PROBE worst-case-save-cards bytes=\(fullBytes.count) cards=\(progress.cards.count)")
+        #expect(fullBytes.count <= PrismSymphonySave.maxBytes, "the worst case with cards fits: \(fullBytes.count)")
+        #expect(fullBytes.count > payload.count, "the seen cards add bytes")
+        let decoded: PrismSymphonySave = try PrismSymphonySave.decode(fullBytes, catalog: catalog)
+        #expect(decoded == full && decoded.encoded() == fullBytes, "the worst case with cards round-trips")
     }
 
     // MARK: - Watching (T-023)

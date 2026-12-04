@@ -206,8 +206,8 @@ against a copy.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0308-032 Include the 8 seen idea cards in `theHonestWorstCaseSaveFits`
+- [X] T-R03G0308-032 Include the 8 seen idea cards in `theHonestWorstCaseSaveFits`
   (`SceneTests/PrismSymphonyExperienceCoreTests.swift`): mark every card seen in the worst-case progress through the
   public `PrismProgress` API (the core has no card action), then encode, assert ≤ 65,536 bytes and a round trip, and
   print `PROBE worst-case-save` (research D10: all ids solved and unaided, all 8 cards seen) per SC-R03G0308-006 and
-  FR-R03G0308-011 (partial).
+  FR-R03G0308-011 (partial). — Verified 2026-12-04: worst-case-cards exit 0: PROBE worst-case-save-cards bytes=40887 cards=8 (≤ 65,536; round-trips; D10 estimate 40,896)

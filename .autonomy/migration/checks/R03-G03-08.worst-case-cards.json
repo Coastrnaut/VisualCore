@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphonyExperienceCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyExperienceCoreTests",
+  "elapsed_seconds": 5.208,
+  "exit_code": 0,
+  "finished": "2026-12-04T09:25:06+00:00",
+  "gate": "R03-G03-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-08.worst-case-cards.log",
+  "log_sha256": "23f5c7d2dab5702b8da01756ea2e7cdda9c5603bf70023724aef5b3207df23fa",
+  "name": "worst-case-cards",
+  "started": "2026-12-04T09:25:01+00:00",
+  "timed_out": false
+}
