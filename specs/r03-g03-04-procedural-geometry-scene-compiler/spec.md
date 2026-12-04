@@ -352,7 +352,8 @@ Ripple Clockwork still tests on the shared helpers.
 ### Key Entities
 
 - **Scene part**: kind (voice, prism, ring, links), index, mesh, colour role.
-- **Scene snapshot**: the parts in order, the tier, the detail row and the digest.
+- **Scene snapshot**: the parts in order, the tier, the detail row, the bounding sphere (second pass Q3) and the
+  digest.
 - **Scene layout**: lane heights, junction columns, the centre of every prism occurrence, the segment of every
   position; a function of the level only.
 - **Detail table**: per tier, curve samples per span, voice tube sides, ring segments and sides, bridge and link
