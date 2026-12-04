@@ -4,8 +4,9 @@
 
 | Entity | Fields | Rules |
 |---|---|---|
-| `SteppedCommit` | `static func resolve(current: Int, count: Int, places: Int) -> Outcome?` | nil for count 0, places < 2 or current outside 0 ..< places; count clamped to ±(places − 1) |
-| `SteppedCommit.Outcome` | `.step(Int)` (±1), `.set(index: Int)` | `.set` index = ((current + k) mod places + places) mod places, in 0 ..< places |
+| `SteppedCommit` | `static func resolve(current: Int, count: Int, places: Int) -> Outcome?` | nil for count 0, places <
+2 or current outside 0 ..< places; count clamped to ±(places − 1) | | `SteppedCommit.Outcome` | `.step(Int)` (±1),
+`.set(index: Int)` | `.set` index = ((current + k) mod places + places) mod places, in 0 ..< places |
 
 Reused unchanged: `TwistControlGesture<Control>`, `TwistTarget<Control>`, `TwistGestureEvent<Control>`,
 `TwistGestureOutput<Control>`, `RingTwist`, `SteppedDrag`, `ScenePicker` (+ `nearestProjectedMesh`), `BoundedOrbit`,
@@ -82,8 +83,8 @@ Spoken island and bridge numbers are 1-based.
 
 ### Look additions
 
-`ArchipelagoShading.selectionCap` = 0.40 (the shading constants' one owner); `ArchipelagoShading.linear(…, select:)` (default 0, bit-equal
-output); GLSL `uniform float u_select` in the island, membrane and stone fragments;
+`ArchipelagoShading.selectionCap` = 0.40 (the shading constants' one owner); `ArchipelagoShading.linear(…,
+select:)` (default 0, bit-equal output); GLSL `uniform float u_select` in the island, membrane and stone fragments;
 `HarmonicArchipelagoLitDrawing.setSelection(_ selection: ArchipelagoSelection?, gain: Double)`.
 
 ## Transcript fixture (schema 1)

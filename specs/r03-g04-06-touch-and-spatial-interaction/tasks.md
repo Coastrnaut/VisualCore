@@ -171,8 +171,8 @@
   `perform(_:)`, `performAccessibility(id:action:)`.
 - [ ] T-R03G0406-021 [P] [US1] (agent E) Selection: `uniform float u_select` in `HarmonicArchipelagoShaders` (island,
   membrane and stone classes add `u_select * role`, cap 0.40 when > 0; default 0.0; storm unchanged) and
-  `HarmonicArchipelagoLitDrawing.setSelection(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback; the five
-  R03-G04-05 lit stills (`docs/apps/harmonic-archipelago/stills-lit/`) stay byte-identical at select 0 (SC-007).
+  `HarmonicArchipelagoLitDrawing.setSelection(_:gain:)`, uniform only, no rebuild; skipped in the unlit fallback; the
+  five R03-G04-05 lit stills (`docs/apps/harmonic-archipelago/stills-lit/`) stay byte-identical at select 0 (SC-007).
 - [ ] T-R03G0406-022 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoInputTests.swift` and the parity cases:
   - input view: the key commands with the table's inputs and modifiers; one element per adjustable control, fixed
     island and bridge plus reset view after a camera drag; synthetic pointer events and element activation give the

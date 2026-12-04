@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Shared and file names (`TwistControlGesture`, `RingTwist`, `ArchipelagoSceneCache`, the proposed `SteppedCommit` and files) are named as
-  in the model gate R03-G03-06, because the canonical override requires source provenance, every new necessary file
-  and the reuse of named shared pieces; they are marked as proposals, final cut at plan.
+- Shared and file names (`TwistControlGesture`, `RingTwist`, `ArchipelagoSceneCache`, the proposed `SteppedCommit` and
+  files) are named as in the model gate R03-G03-06, because the canonical override requires source provenance, every new
+  necessary file and the reuse of named shared pieces; they are marked as proposals, final cut at plan.
 - Validation passed on the first iteration (2026-12-04).
