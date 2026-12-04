@@ -136,6 +136,60 @@ facts were checked read-only:
 
   Rejected: the compiler in `PrismSymphonyCore` (the rule kernel would gain a geometry dependency).
 
+### Session 2026-12-03 (second pass, `/speckit-clarify`)
+
+The archived clarify prompt asks for every open choice in input model, camera and gesture timing, geometry
+representation, normals, shading, versioned persistence, level catalog, fallback paths and D3 resource caps. The
+first pass settled representation, detail rows, the stills' shading and packaging; these five close the rest. Checked
+read-only: `MeshShapes.extrusion` extrudes an XY outline along z with one flat outward normal per side (vertices split
+per edge) and ±z caps; `MeshShapes.tube` drops repeated points and caps an open tube with end fans;
+`CatmullRomSpline(points:closed:)` passes through its points and exposes `position(segment:t:)` per segment;
+`Mesh` has `translated(by:)` and no rotation; `SphereFraming.authoredCamera(centre:radius:)` frames a bounding sphere
+(yaw 0.6, pitch 0.35, 2.2 radii, field of view π/3); the coverage code of the earlier still tests projects every
+triangle with `projection(aspect: 1) · view()`, fills pixel centres inside either winding (edges included, rows top
+down) and dilates or erodes with a 3 × 3 square.
+
+- Q: How are a prism's polygons turned and given normals, given that a mesh has no rotation? → A: the compiler turns
+  the 2D outline itself: the regular n-gon's vertices are (0.28 cos(θ_m + 2π i ÷ n), 0.28 sin(θ_m + 2π i ÷ n)),
+  θ_m = 2π m ÷ n for m = 0 … n − 1; it is extruded along z with caps, and every position and normal (a, b, c) is
+  mapped to (c, a, b), a cyclic axis permutation (a proper rotation, so winding and outward normals survive exactly),
+  then translated to the occurrence centre. Flat side normals show the facets (glass); tubes and rings keep their
+  smooth rotation-minimizing normals; nothing else is shaded here. Rejected: a new `Mesh.rotated` helper (the
+  permutation needs none, and a matrix rotation would add rounding to every vertex); smooth prism normals (the facet
+  count is the setting's meaning and must stay visible).
+- Q: How is a voice's spline turned into tube points so the centre line hits every prism exactly? → A: fixed sampling
+  per span: for each segment s of the spline, the points `position(segment: s, t: q ÷ samples)` for
+  q = 0 … samples − 1, then the last control point; the detail row gives `samples`. Every control point (start, each
+  prism centre, end) is then a tube centre point, equal to the control point within 1e-9 world units. Rejected:
+  `CurveSampler.sample` by tolerance (its point count depends on the curve and would break the tier bound); a
+  polyline without a spline (the hero art asks for spline light tubes).
+- Q: What camera do the stills use, and what of input and gesture timing? → A: the bounding sphere of all part
+  positions (centre the midpoint of their axis-aligned box, radius the largest distance from it) framed with
+  `SphereFraming.authoredCamera(centre:radius:)` at aspect 1; the scene exposes the sphere so later features frame it
+  the same way. Input, picking and gesture timing are R03-G03-06; this feature takes no input and has no clock.
+  Rejected: a per-game framing file (Ripple Clockwork's was lifted to `SphereFraming` already).
+- Q: What are the shapes of the two lifted shared pieces? → A:
+  - `ProjectedCoverage` (VisualCoreScenes, pure): the mask of a list of meshes under a view-projection at size × size,
+    rows top down, exactly the rule of the earlier tests; `dilated(radius:)` (a (2r + 1)-pixel square) and
+    `eroded(radius:)`; and the two still ratios, `drawn` (covered pixels with a lit pixel within 1 px ÷ covered pixels)
+    and `stray` (lit pixels outside the 1-px dilation ÷ pixels outside it), taking the lit pixels as a Boolean mask so
+    the type needs no image type. Its tests are host tests with hand-computed masks.
+  - `PartMeshDrawing<Key: Hashable>` (VisualCoreRendering, iOS): holds one `MeshRenderer` per key; `sync` takes the
+    keyed meshes in draw order and builds a renderer only for a key that is new or whose mesh digest changed,
+    retiring the rest; `release` drops every GPU copy (memory warning, context loss); a build failure releases
+    everything and reports the reason, so nothing partial is drawn. Game colours, clue lightness and lighting stay in
+    the games. Its tests are simulator tests with two small meshes.
+
+  Rejected: lifting only for Prism Symphony (a third private copy is what the owner ruling forbids); moving Harmonic
+  Helix's drawing too (its drawing carries per-step helix logic; it adopts only the coverage helper, recorded so).
+- Q: What is versioned, what falls back, and which resource caps apply? → A: the scene is never stored: it is
+  recompiled from the level and setting, so there is no persistence here (R03-G03-08 stores the setting); the digest
+  header carries the scene schema `ps-scene 1` so a layout change shows as a schema change. The level catalog is the
+  R03-G03-03 curriculum, unchanged. Fallbacks: an over-budget scene steps down detail rows (clarification 3); a mesh
+  build or validation failure is refused as `.mesh(part:reason:)` and the drawing shows nothing for that frame with
+  the reason kept; a GL failure fails closed (FR-011). Resource caps on D3 are the tier table's (tier chosen by the
+  shared quality governor); no device claim is made here.
+
 ## Product meaning
 
 The player sees each level as three ribbons of light, one per voice, flowing left to right through floating glass
@@ -261,10 +315,11 @@ Ripple Clockwork still tests on the shared helpers.
   of X_j and the others right of it.
 - **FR-R03G0304-003**: Each voice MUST become one capped spline tube (clarification 2) whose centre line passes through
   every prism centre of its path in order (within 1e-9 world units) and stays inside the ring radius minus the ring's
-  tube radius at every junction column.
+  tube radius at every junction column; its points are the fixed per-span samples of second pass Q2.
 - **FR-R03G0304-004**: Each prism MUST become one part: a closed regular n-gon extrusion (n = max(3, allowed count),
   circumradius 0.28, depth 0.3) per voice occurrence, turned about x by 2π · i ÷ n for its setting index i, and one
-  bridge tube between each two occurrences of a shared prism, merged into one mesh.
+  bridge tube between each two occurrences of a shared prism, merged into one mesh; the polygon is turned by
+  turning its outline and mapping axes (second pass, Q1).
 - **FR-R03G0304-005**: Each junction MUST become a closed ring tube of radius 1.4 at its column around the three lanes.
 - **FR-R03G0304-006**: The listed neighbour pairs MUST become one part of capped link tubes between the midpoints of
   the two positions' lane segments; a level with no listed pairs has no link part.
