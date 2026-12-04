@@ -460,6 +460,9 @@ progress, list, hint or comfort code, or if it adds a second solver or a second 
 - `PrismSymphony/ExperienceTests/PrismSymphonyGuideTests.swift`: simulator view tests and stills.
 - Edits: `PrismSymphonyShaders.swift` and `PrismSymphonyLitDrawing.swift` (clues, Reduce Motion), the R03-G03-06
   input map values, `Package.swift` if needed, README files; any lifted shared piece with its tests and API baseline.
+- Lifted shared pieces (plan research D1 … D3): `VisualCoreParameters/HueGlyphClue.swift` (hue glyph → clue, CPU
+  twin), `VisualCoreRendering/GLSL/vc/hueclue.glsl` (GPU twin) and the `note` line of the shared `GuidePanelView`
+  (the fallback notice of clarification 5), each with its tests and API baseline.
 
 ## Assumptions
 
