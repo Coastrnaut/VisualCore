@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GLSLLiteralTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter GLSLLiteralTests",
+  "elapsed_seconds": 4.881,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:26:31+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal.log",
+  "log_sha256": "a5d21d666f5ad62894022ecac17a73c3cc0812ef227d7a7b0a0de2dd8696e5e3",
+  "name": "glsl-literal",
+  "started": "2026-12-04T17:26:26+00:00",
+  "timed_out": false
+}

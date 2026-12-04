@@ -39,6 +39,7 @@ import UIKit
 import VisualCoreEffects
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreShaderSource
 import VisualCoreScenes
 import VisualCoreUI
 @testable import RippleClockworkExperience
@@ -604,7 +605,7 @@ import VisualCoreUI
         #expect(shading.contains(Self.highlightUniform), "the shading function reads \(Self.highlightUniform)")
         #expect(RippleClockworkShaders.fragment(partClass: .ring).contains(Self.highlightUniform),
                 "the ring program reads \(Self.highlightUniform)")
-        let literal: (Double) -> String = RippleClockworkLookParityTests.literal
+        let literal: (Double) -> String = GLSLLiteral.float
         let roleLiteral: String = "vec3(\(literal(role.x)), \(literal(role.y)), \(literal(role.z)))"
         let halfPi: String = literal(Double.pi / 2)
         let ring: Int = RippleClockworkLookParityTests.classCode(.ring)

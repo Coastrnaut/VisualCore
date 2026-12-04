@@ -47,6 +47,7 @@ import Testing
 import UIKit
 import VisualCoreEffects
 import VisualCoreEffectsGraph
+import VisualCoreShaderSource
 import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreParameters
@@ -98,7 +99,7 @@ import VisualCoreUI
 
     /// The vertex stage: one full-screen triangle whose varyings are linear in s.
     var vertex: String {
-        let f: (Double) -> String = PrismSymphonyShaders.glslFloat
+        let f: (Double) -> String = GLSLLiteral.float
         return """
         precision highp float;
         out vec3 v_normal;

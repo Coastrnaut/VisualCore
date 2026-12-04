@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_public_api.py"
+  ],
+  "command": "python3 scripts/check_public_api.py",
+  "elapsed_seconds": 0.353,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:28:25+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-api.log",
+  "log_sha256": "e3ab2be3175ecd1dc5e87496150080a1a3d27347e4638fb561457d577be9be67",
+  "name": "glsl-literal-api",
+  "started": "2026-12-04T17:28:25+00:00",
+  "timed_out": false
+}

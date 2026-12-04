@@ -230,18 +230,10 @@ enum HarmonicHelixShaders {
     }
 
     /// `HelixClueSet.darkening` as a GLSL float literal (0.45; research D2).
-    static var clueDarkening: String { glslFloat(HelixClueSet.darkening) }
+    static var clueDarkening: String { GLSLLiteral.float(HelixClueSet.darkening) }
 
     /// `HelixClueSet.antialias` as a GLSL float literal (0.08 cell units; research D2).
-    static var clueAntialias: String { glslFloat(HelixClueSet.antialias) }
-
-    /// A finite `value` as a GLSL float literal with a decimal point (Swift's shortest round-trip form, which never
-    /// uses an exponent for 1e-4 ≤ |value| < 2^53); a non-finite value gives "0.0", which turns the term off.
-    static func glslFloat(_ value: Double) -> String {
-        guard value.isFinite else { return "0.0" }
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
+    static var clueAntialias: String { GLSLLiteral.float(HelixClueSet.antialias) }
 
     /// `fragment(partClass:)` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`.
     /// `ShaderMeshRenderer` expands with an empty library, so the lit drawing hands it this pre-expanded text; the

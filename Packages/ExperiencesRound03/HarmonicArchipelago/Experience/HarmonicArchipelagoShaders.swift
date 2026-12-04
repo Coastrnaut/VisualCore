@@ -179,24 +179,24 @@ enum HarmonicArchipelagoShaders {
             float spec = vc_litSpecular(n, v, u_key, u_specPow, u_specI);
             vec3 c;
             if (cls == 0) {
-                c = vc_capLuminance(role * base + vec3(spec), \(glslFloat(ArchipelagoShading.islandCap)))
+                c = vc_capLuminance(role * base + vec3(spec), \(GLSLLiteral.float(ArchipelagoShading.islandCap)))
                     * mix(u_rockShade, 1.0, clamp(uvx, 0.0, 1.0));
             } else if (cls == 1) {
                 if (held > 0.5) {
                     float g = ha_membraneGain(uvy, b);
-                    c = role * \(glslFloat(ArchipelagoShading.membraneAlbedo)) * base
+                    c = role * \(GLSLLiteral.float(ArchipelagoShading.membraneAlbedo)) * base
                         + role * (g * (1.0 - u_interf + u_interf * clamp(uvx, 0.0, 1.0)))
                         + role * vc_rimEmission(n, v, u_rimPow, u_rimI);
                 } else {
-                    c = vc_capLuminance(u_ghost * base * (\(glslFloat(ArchipelagoShading.ghostFloor))
-                        + \(glslFloat(1 - ArchipelagoShading.ghostFloor)) * clamp(uvx, 0.0, 1.0)) + vec3(spec), u_cap);
+                    c = vc_capLuminance(u_ghost * base * (\(GLSLLiteral.float(ArchipelagoShading.ghostFloor))
+                        + \(GLSLLiteral.float(1 - ArchipelagoShading.ghostFloor)) * clamp(uvx, 0.0, 1.0)) + vec3(spec), u_cap);
                 }
             } else if (cls == 2) {
-                c = vc_capLuminance(role * \(glslFloat(ArchipelagoShading.stoneAlbedo)) * base + vec3(spec), u_cap);
+                c = vc_capLuminance(role * \(GLSLLiteral.float(ArchipelagoShading.stoneAlbedo)) * base + vec3(spec), u_cap);
             } else {
-                vec3 storm = role * \(glslFloat(ArchipelagoShading.stormAlbedo)) * base
-                    + \(glslVec3(ArchipelagoShading.stormRimColor)) * vc_rimEmission(n, v, u_rimPow, u_stormRim);
-                c = vc_capLuminance(storm, \(glslFloat(ArchipelagoShading.stormCap)));
+                vec3 storm = role * \(GLSLLiteral.float(ArchipelagoShading.stormAlbedo)) * base
+                    + \(GLSLLiteral.vec3(ArchipelagoShading.stormRimColor)) * vc_rimEmission(n, v, u_rimPow, u_stormRim);
+                c = vc_capLuminance(storm, \(GLSLLiteral.float(ArchipelagoShading.stormCap)));
             }
             return c;
         }
@@ -299,19 +299,6 @@ enum HarmonicArchipelagoShaders {
     /// programs drop `u_core`). Cost: O(1).
     static func core(_ partClass: ArchipelagoPartClass, look: ArchipelagoLook) -> Double {
         partClass == .membrane ? look.membraneCore : 0
-    }
-
-    /// A finite `value` as a GLSL float literal with a decimal point (Swift's shortest round-trip form); a non-finite
-    /// value gives "0.0".
-    static func glslFloat(_ value: Double) -> String {
-        guard value.isFinite else { return "0.0" }
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
-
-    /// `vec3(x, y, z)` of `value` with `glslFloat` components.
-    static func glslVec3(_ value: SIMD3<Double>) -> String {
-        "vec3(\(glslFloat(value.x)), \(glslFloat(value.y)), \(glslFloat(value.z)))"
     }
 
     /// `beat` reduced into 0 … period − 1 (a non-positive period gives 0). Cost: O(1). Deterministic.

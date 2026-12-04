@@ -673,6 +673,11 @@ at a fixed position; `vc/wave.glsl`'s `vc_travellingGain` is its GPU twin. No cl
 Archipelago's look uses both. Contract:
 [look.md](../../specs/r03-g04-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+VisualCoreShaderSource's `GLSLLiteral` writes the numbers a shader source interpolates from Swift constants:
+`float(_:)` is Swift's shortest round-trip text with ".0" added when it has no point or exponent ("0.0" for a
+non-finite value), `vec3(_:)` three of them in `vec3(…)`. Harmonic Archipelago, Prism Symphony, Ripple Clockwork and
+Harmonic Helix build their shaders with it (their copies removed, every shader pin and golden frame unchanged).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

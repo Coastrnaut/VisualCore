@@ -38,3 +38,9 @@ Amendments found while implementing, each applied to the documents named.
   … −11,726 of a scale of 30,164 (a v spread of 0.07), so its crest and trough thirds differ by noise. A membrane is
   checked only when its visible lifts span at least a tenth of the scale (v spread 0.2), else skipped and counted like
   one under 60 pixels (lit-27-r4: ha-021 checked 1, skipped 1); spec SC-002 updated.
+- **I8 (2026-12-04, T-031, converge round 1):** the GLSL float and vec3 literal helper was copied in four game shader
+  files and three parity tests. It is now `GLSLLiteral` in VisualCoreShaderSource (`GLSLLiteralTests`, 4 tests) and
+  every copy is gone; Harmonic Helix's guide test keeps its own fixed-point `%.9f` form, which is a different
+  literal. Golden frames and shader pins of the three earlier games and the Harmonic Archipelago look digest are
+  unchanged (glsl-literal-golden-27-r2, glsl-literal-parity-27); the three package manifests were rewritten for the
+  changed file hashes, with their shader pins unchanged.

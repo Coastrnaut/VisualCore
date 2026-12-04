@@ -148,7 +148,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkShaders.swift",
-      "sha256": "a9dd9e6222ba3262d716343229962722e8941aef12d9bac38e5e76c65959ce67"
+      "sha256": "305ba31b8a88c1719b87a0d17e40625075fdc6f400b0e85867f8c3f7dcd08037"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/Fixtures/golden-frames.json",
@@ -172,7 +172,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkInputTests.swift",
-      "sha256": "98f7aab5dd30a19310a093fc09da70c4a751bdc45288feda554739d27cbc12c0"
+      "sha256": "f8762aa9ef6d199166302f2d834ae6fba31f4f980f19f633362552d6cf9eb8a0"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLitStillTests.swift",
@@ -180,7 +180,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLookParityTests.swift",
-      "sha256": "42d8ac13ccd6631cbca5c40051e7aa4335d6510f13d79e9dc38210c98e7685fe"
+      "sha256": "9edb9eebe7bf5591adda3f7df2301051798dccf599ba23949f7c2f1f44ee8888"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkMemoryTests.swift",

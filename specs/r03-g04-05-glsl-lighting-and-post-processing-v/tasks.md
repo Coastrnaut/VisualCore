@@ -236,9 +236,12 @@
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0405-031 CRITICAL: lift the GLSL literal helper into
+- [X] T-R03G0405-031 CRITICAL: lift the GLSL literal helper into
   `Packages/VisualCore/Sources/VisualCoreShaderSource/GLSLLiteral.swift` (`public enum GLSLLiteral { float(_:), vec3(_:)
   }`, Swift's shortest round-trip form with a decimal point, non-finite → "0.0", `///` docs, tests `GLSLLiteralTests`,
   API baseline, README) and adopt it in Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix
   shaders and their parity tests, removing every copy; every expanded shader source, shader pin and look digest
-  unchanged (`--name glsl-literal`, ci-local, reference) per Constitution II and CLAUDE.md rule 13 (contradicts)
+  unchanged (`--name glsl-literal`, ci-local, reference) per Constitution II and CLAUDE.md rule 13 (contradicts) —
+  Verified 2026-12-04: glsl-literal exit 0 (4/4), glsl-literal-golden-27-r2 exit 0 (golden frames and shader pins of
+  three games unchanged), glsl-literal-parity-27 exit 0 (look digest 59fa8eed… unchanged), glsl-literal-api exit 0,
+  reference-1-r2 and reference-2-r2 exit 0, package manifests rewritten with pins unchanged (implement-log I8)

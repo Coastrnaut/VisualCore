@@ -242,8 +242,8 @@ enum PrismSymphonyShaders {
             float period = max(u_wave.w, 1.0);
             float beatPhase = fract(b / period);
             float wavePhase = fract(x / max(u_wave.x, 1e-6) - beatPhase);
-            return u_core * (1.0 + u_wave.y * sin(\(glslFloat(2 * Double.pi)) * wavePhase)
-                + u_wave.z * sin(\(glslFloat(2 * Double.pi)) * beatPhase));
+            return u_core * (1.0 + u_wave.y * sin(\(GLSLLiteral.float(2 * Double.pi)) * wavePhase)
+                + u_wave.z * sin(\(GLSLLiteral.float(2 * Double.pi)) * beatPhase));
         }
         // The linear colour of class cls before the clamp (`PrismShading.linearColor`, term by term).
         vec3 ps_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded,
@@ -259,25 +259,25 @@ enum PrismSymphonyShaders {
                 float rim = vc_rimEmission(n, v, u_rimPow, u_rimI);
                 c = colour * lit + vec3(highlight) + colour * (rim + ps_voiceGain(x, b));
             } else if (cls == 1) {
-                c = role * \(glslFloat(PrismShading.glassAlbedo)) * lit
-                    + vec3(\(glslFloat(PrismShading.glassSpecular)) * highlight);
+                c = role * \(GLSLLiteral.float(PrismShading.glassAlbedo)) * lit
+                    + vec3(\(GLSLLiteral.float(PrismShading.glassSpecular)) * highlight);
                 if (u_film > 0.5) {
-                    c = c + \(glslFloat(PrismShading.filmWeight))
+                    c = c + \(GLSLLiteral.float(PrismShading.filmWeight))
                         * vc_thinFilm(clamp(cosine, 0.0, 1.0), u_filmNm, u_filmIndex);
                 }
                 vec3 faced = cosine < 0.0 ? -nh : nh;
                 c = c + vec3(vc_rimEmission(faced, vh, u_rimPow, u_prismRim));
                 c = c + h * role;
-                c = vc_capLuminance(c, h > 0.0 ? \(glslFloat(highlightLuminanceCap)) : u_cap);
+                c = vc_capLuminance(c, h > 0.0 ? \(GLSLLiteral.float(highlightLuminanceCap)) : u_cap);
             } else if (cls == 2) {
                 if (sounded > 0.5) {
                     c = chord * lit + vec3(highlight) + chord * u_core + chord * h;
                 } else {
-                    vec3 grey = \(glslVec3(unsoundedGrey)) * lit + vec3(highlight) + \(glslVec3(unsoundedGrey)) * h;
-                    c = vc_capLuminance(grey, h > 0.0 ? \(glslFloat(highlightLuminanceCap)) : u_cap);
+                    vec3 grey = \(GLSLLiteral.vec3(unsoundedGrey)) * lit + vec3(highlight) + \(GLSLLiteral.vec3(unsoundedGrey)) * h;
+                    c = vc_capLuminance(grey, h > 0.0 ? \(GLSLLiteral.float(highlightLuminanceCap)) : u_cap);
                 }
             } else {
-                c = vc_capLuminance(role * \(glslFloat(PrismShading.linkAlbedo)) * lit, u_cap);
+                c = vc_capLuminance(role * \(GLSLLiteral.float(PrismShading.linkAlbedo)) * lit, u_cap);
             }
             return c;
         }
@@ -297,7 +297,7 @@ enum PrismSymphonyShaders {
         // (shape, pattern), none for shape < 0; prism and link: 0.
         float ps_clueCoverage(int cls, vec3 p, vec3 n, float uvx, float cell, int shape, int pattern, float aa) {
             if (cls == 0) {
-                return vc_hueClueSurface(p, n, cell, uvx * \(glslFloat(Double(HueStep.count))), aa);
+                return vc_hueClueSurface(p, n, cell, uvx * \(GLSLLiteral.float(Double(HueStep.count))), aa);
             } else if (cls == 2 && shape >= 0) {
                 return vc_clueSurface(p, n, cell, shape, pattern, aa);
             }
@@ -427,19 +427,6 @@ enum PrismSymphonyShaders {
 
     /// The linear grey of an unsounded ring: `PrismLook.unsoundedGrey` (one owner).
     static var unsoundedGrey: SIMD3<Double> { PrismLook.unsoundedGrey }
-
-    /// A finite `value` as a GLSL float literal with a decimal point (Swift's shortest round-trip form); a non-finite
-    /// value gives "0.0".
-    static func glslFloat(_ value: Double) -> String {
-        guard value.isFinite else { return "0.0" }
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
-
-    /// `vec3(x, y, z)` of `value` with `glslFloat` components.
-    static func glslVec3(_ value: SIMD3<Double>) -> String {
-        "vec3(\(glslFloat(value.x)), \(glslFloat(value.y)), \(glslFloat(value.z)))"
-    }
 
     /// `beat` reduced into 0 … period − 1 (a non-positive period gives 0). Cost: O(1). Deterministic.
     static func reducedBeat(_ beat: Int, period: Int) -> Int {

@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0405-gl-golden2",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+    "RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0405-gl-golden2 --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests",
+  "elapsed_seconds": 19.542,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:27:44+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.glsl-literal-golden-27-r2.log",
+  "log_sha256": "4d62342f5976f171970965191e040d12bd994f387d257be0f446048928f3b1da",
+  "name": "glsl-literal-golden-27-r2",
+  "started": "2026-12-04T17:27:25+00:00",
+  "timed_out": false
+}

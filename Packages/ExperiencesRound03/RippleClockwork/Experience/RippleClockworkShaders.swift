@@ -191,8 +191,8 @@ enum RippleClockworkShaders {
         // The ripple sheet's spectrum colour at normalised height s: OKLab lerp deep blue → violet, linear RGB.
         vec3 rc_sheetColor(float s) {
             float t = clamp(0.5 * (s + 1.0), 0.0, 1.0);
-            vec3 deep = vc_linearToOklab(\(glslVec3(sheetDeep)));
-            vec3 violet = vc_linearToOklab(\(glslVec3(sheetViolet)));
+            vec3 deep = vc_linearToOklab(\(GLSLLiteral.vec3(sheetDeep)));
+            vec3 violet = vc_linearToOklab(\(GLSLLiteral.vec3(sheetViolet)));
             return vc_oklabToLinear(mix(deep, violet, t));
         }
         // The linear colour of class cls before the clamp.
@@ -206,7 +206,7 @@ enum RippleClockworkShaders {
                 float rim = vc_rimEmission(nh, vh, u_rimPow, u_rimI);
                 c = c + rim * role + u_core * mix(role, vec3(1.0), 0.5);
                 if (cls == 2) {
-                    c = vc_capLuminance(c, \(glslFloat(ClockLook.nodeLuminanceCap)));
+                    c = vc_capLuminance(c, \(GLSLLiteral.float(ClockLook.nodeLuminanceCap)));
                 }
             } else if (cls == 3) {
                 if (u_film > 0.5) {
@@ -214,12 +214,12 @@ enum RippleClockworkShaders {
                 }
                 if (u_highlight > 0.0) {
                     c = c + u_highlight * role;
-                    c = vc_capLuminance(c, \(glslFloat(highlightLuminanceCap)));
+                    c = vc_capLuminance(c, \(GLSLLiteral.float(highlightLuminanceCap)));
                 } else {
-                    c = vc_capLuminance(c, \(glslFloat(luminanceCap)));
+                    c = vc_capLuminance(c, \(GLSLLiteral.float(luminanceCap)));
                 }
             } else {
-                c = vc_capLuminance(c, \(glslFloat(luminanceCap)));
+                c = vc_capLuminance(c, \(GLSLLiteral.float(luminanceCap)));
             }
             return c;
         }
@@ -269,10 +269,10 @@ enum RippleClockworkShaders {
     }
 
     /// `ClockClueSet.darkening` as a GLSL float literal (0.45; research D5).
-    static var clueDarkening: String { glslFloat(ClockClueSet.darkening) }
+    static var clueDarkening: String { GLSLLiteral.float(ClockClueSet.darkening) }
 
     /// `ClockClueSet.antialias` as a GLSL float literal (0.08 cell units; research D5).
-    static var clueAntialias: String { glslFloat(ClockClueSet.antialias) }
+    static var clueAntialias: String { GLSLLiteral.float(ClockClueSet.antialias) }
 
     /// `fragment(partClass:)` with its `#include "vc/…"` lines resolved against `ShaderBundle.visualCoreIncludes`.
     /// `ShaderMeshRenderer` expands with an empty library, so the lit drawing hands it this pre-expanded text; the
@@ -331,19 +331,6 @@ enum RippleClockworkShaders {
         case .node: return look.nodeCore
         case .ring, .matte, .sheet: return 0
         }
-    }
-
-    /// A finite `value` as a GLSL float literal with a decimal point (Swift's shortest round-trip form); a non-finite
-    /// value gives "0.0".
-    static func glslFloat(_ value: Double) -> String {
-        guard value.isFinite else { return "0.0" }
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
-
-    /// `vec3(x, y, z)` of `value` with `glslFloat` components.
-    static func glslVec3(_ value: SIMD3<Double>) -> String {
-        "vec3(\(glslFloat(value.x)), \(glslFloat(value.y)), \(glslFloat(value.z)))"
     }
 
     // MARK: Uniform upload

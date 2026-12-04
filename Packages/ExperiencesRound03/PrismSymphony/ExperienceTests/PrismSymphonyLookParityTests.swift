@@ -35,6 +35,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
+import VisualCoreShaderSource
 import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
@@ -185,36 +186,25 @@ import VisualCoreTestSupport
         return SIMD3<Double>(0, sin(b), cos(b))
     }
 
-    /// A finite `value` as a GLSL float literal with a decimal point.
-    static func literal(_ value: Double) -> String {
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
-
-    /// `value` as a GLSL vec3 literal.
-    static func vec3Literal(_ value: SIMD3<Double>) -> String {
-        "vec3(\(literal(value.x)), \(literal(value.y)), \(literal(value.z)))"
-    }
-
     /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
     /// cell from `gl_FragCoord` and writes `ps_shade` of the class, role, the cell's normal, view and world x, the
     /// case's uv.x, beat, sounded flag and chord colour, plus the highlight as a tenth argument when it is not 0.
     static func fragment(_ parityCase: ParityCase) -> String {
-        let halfPi: String = literal(Double.pi / 2)
-        var arguments: String = "\(classCode(parityCase.partClass)), \(vec3Literal(parityCase.role)), n, v, "
-            + "\(literal(parityCase.uvx)), x, \(literal(Double(parityCase.beat))), "
-            + "\(parityCase.sounded ? "1.0" : "0.0"), \(vec3Literal(parityCase.chord))"
-        if parityCase.highlight != 0 { arguments += ", \(literal(parityCase.highlight))" }
+        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
+        var arguments: String = "\(classCode(parityCase.partClass)), \(GLSLLiteral.vec3(parityCase.role)), n, v, "
+            + "\(GLSLLiteral.float(parityCase.uvx)), x, \(GLSLLiteral.float(Double(parityCase.beat))), "
+            + "\(parityCase.sounded ? "1.0" : "0.0"), \(GLSLLiteral.vec3(parityCase.chord))"
+        if parityCase.highlight != 0 { arguments += ", \(GLSLLiteral.float(parityCase.highlight))" }
         let main: String = """
         uniform vec2 u_resolution;
         out vec4 color;
         void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(literal(Double(grid))) / u_resolution);
+            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
             float a = \(halfPi) * cell.x / 63.0;
             float b = \(halfPi) * cell.y / 63.0;
             vec3 n = vec3(sin(a), 0.0, cos(a));
             vec3 v = vec3(0.0, sin(b), cos(b));
-            float x = \(literal(xStep)) * (cell.x + cell.y);
+            float x = \(GLSLLiteral.float(xStep)) * (cell.x + cell.y);
             vec3 o = ps_shade(\(arguments));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }

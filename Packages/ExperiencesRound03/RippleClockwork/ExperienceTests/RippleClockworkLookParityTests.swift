@@ -20,6 +20,7 @@ import Testing
 import UIKit
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreShaderSource
 @testable import RippleClockworkExperience
 
 /// A full-screen pass of one fragment with the look uniforms and `u_resolution` bound (test only).
@@ -127,28 +128,22 @@ import VisualCoreRendering
         return SIMD3<Double>(0, sin(b), cos(b))
     }
 
-    /// A finite `value` as a GLSL float literal with a decimal point.
-    static func literal(_ value: Double) -> String {
-        let text: String = "\(value)"
-        return text.contains(".") || text.contains("e") ? text : text + ".0"
-    }
-
     /// The parity fragment of `parityCase`: the shared header and shading function, then a main that derives the
     /// cell from `gl_FragCoord` and writes `rc_shade` of the class, role, the cell's normal and view, and s.
     static func fragment(_ parityCase: ParityCase) -> String {
         let role: SIMD3<Double> = parityCase.role
-        let roleLiteral: String = "vec3(\(literal(role.x)), \(literal(role.y)), \(literal(role.z)))"
-        let halfPi: String = literal(Double.pi / 2)
+        let roleLiteral: String = "vec3(\(GLSLLiteral.float(role.x)), \(GLSLLiteral.float(role.y)), \(GLSLLiteral.float(role.z)))"
+        let halfPi: String = GLSLLiteral.float(Double.pi / 2)
         let main: String = """
         uniform vec2 u_resolution;
         out vec4 color;
         void main() {
-            vec2 cell = floor(gl_FragCoord.xy * \(literal(Double(grid))) / u_resolution);
+            vec2 cell = floor(gl_FragCoord.xy * \(GLSLLiteral.float(Double(grid))) / u_resolution);
             float a = \(halfPi) * cell.x / 63.0;
             float b = \(halfPi) * cell.y / 63.0;
             vec3 n = vec3(sin(a), 0.0, cos(a));
             vec3 v = vec3(0.0, sin(b), cos(b));
-            vec3 o = rc_shade(\(classCode(parityCase.partClass)), \(roleLiteral), n, v, \(literal(parityCase.sheet)));
+            vec3 o = rc_shade(\(classCode(parityCase.partClass)), \(roleLiteral), n, v, \(GLSLLiteral.float(parityCase.sheet)));
             color = vec4(clamp(o, 0.0, 1.0), 1.0);
         }
         """

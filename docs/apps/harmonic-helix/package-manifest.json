@@ -152,7 +152,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixShaders.swift",
-      "sha256": "0822b6c003467e5904a09532235cd425dff37c352ae88353bfdbc4111d8b7964"
+      "sha256": "5d74ae5cf0a7ca23238959e30598b0f5f54356c4c0db2bb0c0b61da7920a19b5"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/Fixtures/golden-frames.json",

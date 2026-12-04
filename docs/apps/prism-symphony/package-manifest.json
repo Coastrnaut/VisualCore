@@ -144,7 +144,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyShaders.swift",
-      "sha256": "482417b70a49b730a9faec15907d105f9b9258b647f15fc7666042f16f9d5d99"
+      "sha256": "0cd7ff1de9d54c3738cf481b4c7afd1c29d31e97e3412876daceb9467e340e46"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/Fixtures/golden-frames.json",
@@ -164,7 +164,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGuideTests.swift",
-      "sha256": "88630242a13d2dca4d0c5a15552f5507ea4d646c775b66fce1df3f84eb2e134c"
+      "sha256": "e01f1868f91e9a80ede7e7e44549beb2f7277031b477fcffee9b1ce4a5bf7d62"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyInputTests.swift",
@@ -176,7 +176,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyLookParityTests.swift",
-      "sha256": "da5ddb78b253845e4b6f1fdd38ead4d3c183c509e9b62b42b4dda960c7a264c3"
+      "sha256": "1b07de28db0c0e4798cc3239d9a994b1df828904d02778c67a23dbf02dd6d22d"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyMemoryTests.swift",
