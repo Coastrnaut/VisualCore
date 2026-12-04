@@ -73,7 +73,7 @@
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0302-009 [P] [US3] [US4] Write tests first (agent C) in
+- [X] T-R03G0302-009 [P] [US3] [US4] Write tests first (agent C) in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyReplayTests.swift`:
   - every certificate of the small levels is accepted by `verifyCertificate`, which returns the brute-force count; a
     unique level and a multi-solution level are proven; tampered certificates are refused (a dead end whose constraint
@@ -81,17 +81,17 @@
   - every contrast, played after the witness sets and committed, gives exactly its block; one level reports
     `noContrast` (every single turn from the target still solves);
   - `verify` is true for every witness and false for a witness with a wrong turn count, a target off by one and a
-    target needing more sets than the budget.
-- [ ] T-R03G0302-010 [US3] [US4] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyReplay.swift`
-  (agent C) per the contract and research D5, D9 (its own dependency computation). Evidence: `--name host-core-r2`.
+    target needing more sets than the budget. — Verified 2026-12-03: host-core-r2: 22 of 23 replay tests passed, the one issue the RECORD pin print by rule; host-core-r3 exit 0 (80 tests)
+- [X] T-R03G0302-010 [US3] [US4] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyReplay.swift`
+  (agent C) per the contract and research D5, D9 (its own dependency computation). Evidence: `--name host-core-r2`. — Verified 2026-12-03: host-core-r3 exit 0 after the pin (host-core-r2 recorded only the RECORD issue)
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0302-011 [US5] In `PrismSymphonyReplayTests.swift` (agent C): the digest of a fixed 20-action list on a
+- [X] T-R03G0302-011 [US5] In `PrismSymphonyReplayTests.swift` (agent C): the digest of a fixed 20-action list on a
   fixed level is pinned ("RECORD" rule); one changed action changes it; the digest equals
   `FingerprintChain.digest` of the fingerprints collected by hand; `PuzzleValidator.certify` with the start and the
   witness turns reports `valid` with shortest equal to the turn count on at least 5 small levels; `pipelineParts`
-  gives (turns, turn count, work). Evidence: `--name host-core-r3`.
+  gives (turns, turn count, work). Evidence: `--name host-core-r3`. — Verified 2026-12-03: digest pinned d510a65c… after two agreeing host runs; host-core-r3 exit 0 (80 tests in 6 suites)
 
 ## Phase 6: Platforms, CI, regression and close
 
