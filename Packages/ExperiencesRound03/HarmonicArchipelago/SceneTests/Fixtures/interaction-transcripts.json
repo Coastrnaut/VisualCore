@@ -1,0 +1,781 @@
+{
+  "schema": 1,
+  "stepTravel": 24,
+  "transcripts": [
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [
+          "tunePhase 0 1 1"
+        ],
+        "fingerprint": "eb65beb165c1551c03a395899f891f99ce8218e85ad72c18dc1d41ea86f5a595",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "33b921fa95567ba273450d9d7e9a7a8b6b6b587d5405fdd8f83d34ad86e37c6f"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-001",
+      "name": "ha-001-twist-one",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [
+          "setPhase 0 2 1"
+        ],
+        "fingerprint": "92d17118bf710aa537b79b68f523aa872f6f55a0406c4d94737cb6c31ac95439",
+        "moves": 1,
+        "pending": 2,
+        "replayDigest": "e6b23205e42c0c6423c4da226dd539b57c477cc9db13229963b77abc2c9a619b"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-001",
+      "name": "ha-001-twist-many",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 24,
+      "expect": {
+        "actions": [
+          "tuneMode 0 1 1"
+        ],
+        "fingerprint": "31e2a4ad1ff416f4dd32c6c2c173429c847624652a52f661be2761fd94e2eae8",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "787e5710efd61292d8c451e4088bd1ae37e31866642c8ffae50a052acb231c8f"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "rock",
+      "level": "ha-001",
+      "name": "ha-001-rock",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [],
+        "fingerprint": "64dc72c91ab91fcc58f7d087d39c0cce8e0aabbbc0ae3c5573bca77a0e0566e8",
+        "moves": 0,
+        "pending": 2,
+        "replayDigest": "f3878677c3b542d3869b5b3afc3f398f4c6a85934e770ef262ecc8cb81ec977d"
+      },
+      "finish": "cancelled",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-001",
+      "name": "ha-001-cancelled",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [
+          "tunePhase 1 1 1"
+        ],
+        "fingerprint": "da89e2ee293dbd0b3e4b0b8771af9ca7849a542fc18518cbd8008366c9db4e33",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "4c5952441a4e50a7b5e6b3682998d96b8c376606e152da3da21d9f92e908b6e8"
+      },
+      "finish": "ended",
+      "island": 1,
+      "kind": "twist",
+      "level": "ha-021",
+      "name": "ha-021-twist-one",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -54,
+      "expect": {
+        "actions": [
+          "setPhase 0 2 1"
+        ],
+        "fingerprint": "304f815a42959d80a3e875b227f331b301449aca26db83f92b5e51453ef8d34d",
+        "moves": 1,
+        "pending": -2,
+        "replayDigest": "9589b32b47db15b5de4cb6c9748f5432ef4b9bfa7d1d5651adf5fc204a7dd44c"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-021",
+      "name": "ha-021-twist-many",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 48,
+      "expect": {
+        "actions": [
+          "setMode 0 2 1"
+        ],
+        "fingerprint": "60adcb762f04a28e5aaa0b36a1ed4a8f29fdccd8d6424f6ab525b20fcf27032b",
+        "moves": 1,
+        "pending": 2,
+        "replayDigest": "da37e8f870f1574a4c21c61c82ccbc030a69adb16dcc4fe6571defd558ac4db3"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "rock",
+      "level": "ha-021",
+      "name": "ha-021-rock",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [],
+        "fingerprint": "bd4c189eecff90f8275275d732b76dc76983f228548da7cb934f44e376b72d1c",
+        "moves": 0,
+        "pending": 2,
+        "replayDigest": "153a17bdca3789db5ca1b65ff426086b0ea839925e41a2a91c2fd88b7f7012e1"
+      },
+      "finish": "cancelled",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-021",
+      "name": "ha-021-cancelled",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -30,
+      "expect": {
+        "actions": [
+          "tunePhase 2 -1 1"
+        ],
+        "fingerprint": "6b15a3f6af6b0c6d1e029804f44676fcdb21f5233cb12b7751a8087c14d4bf96",
+        "moves": 1,
+        "pending": -1,
+        "replayDigest": "1be38923968e2b18fc7c2232888a7c2b6f4d8ffc59d6b5297cc836516b23f0f6"
+      },
+      "finish": "ended",
+      "island": 2,
+      "kind": "twist",
+      "level": "ha-041",
+      "name": "ha-041-twist-one",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 78,
+      "expect": {
+        "actions": [
+          "setPhase 0 3 1"
+        ],
+        "fingerprint": "0bdc5cf93f60e5b8bd6b2a31ceb3aea839b8fcd693ab5979b983746bea3c6cc7",
+        "moves": 1,
+        "pending": 3,
+        "replayDigest": "d252a97f28edfa6c165acf9df2efa9565d53505d25e8b9b3f406e3cce46c81d6"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-041",
+      "name": "ha-041-twist-many",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 24,
+      "expect": {
+        "actions": [
+          "tuneMode 2 1 1"
+        ],
+        "fingerprint": "da312f8c80bbc682805ae0d8577bb032e5c0d726de53f91c53ca4a407f049b21",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "c72082f8fb97cdd054c079f56f66728104168e930d2a4b6c86b722bf378b0d5f"
+      },
+      "finish": "ended",
+      "island": 2,
+      "kind": "rock",
+      "level": "ha-041",
+      "name": "ha-041-rock",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -54,
+      "expect": {
+        "actions": [],
+        "fingerprint": "8389ecbe27091f5d0d80aab14872f4024d8a62c2c739f607917e6f5091327bad",
+        "moves": 0,
+        "pending": -2,
+        "replayDigest": "071b6dda1a3ab2712276482d781808df82328307bc5f96eceba59862307f2853"
+      },
+      "finish": "cancelled",
+      "island": 2,
+      "kind": "twist",
+      "level": "ha-041",
+      "name": "ha-041-cancelled",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [
+          "tunePhase 4 1 1"
+        ],
+        "fingerprint": "f9a10c6c7473128a7fa9089098c89ba3a40ed45fcef9790b6fc4214efccdf23e",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "cde869e89b6873bdb35fa18182f1fbb0c9c945b6027f3f35b00ac35a45610666"
+      },
+      "finish": "ended",
+      "island": 4,
+      "kind": "twist",
+      "level": "ha-081",
+      "name": "ha-081-twist-one",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -54,
+      "expect": {
+        "actions": [
+          "setPhase 4 2 1"
+        ],
+        "fingerprint": "e45bc017d7d30b2cb1a44bf410827e6129ecc9fd1219ac52839bc2d47ea50890",
+        "moves": 1,
+        "pending": -2,
+        "replayDigest": "87b5f3f7c18ec6165a8652a9c05d8c41a3fcf5ea9dd6f003620f4976196479b0"
+      },
+      "finish": "ended",
+      "island": 4,
+      "kind": "twist",
+      "level": "ha-081",
+      "name": "ha-081-twist-many",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -48,
+      "expect": {
+        "actions": [
+          "setMode 4 0 1"
+        ],
+        "fingerprint": "39bab1e4925b6f7c3743271da7b6d2a4cf9ab2f7bf80dc55d8d0d9e6f7407900",
+        "moves": 1,
+        "pending": -2,
+        "replayDigest": "6f7bea6c5d0d694fa5bd368e828855b1a0e90e1a50e8d7818e9f29e831af4913"
+      },
+      "finish": "ended",
+      "island": 4,
+      "kind": "rock",
+      "level": "ha-081",
+      "name": "ha-081-rock",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [],
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "pending": 2,
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "finish": "cancelled",
+      "island": 1,
+      "kind": "twist",
+      "level": "ha-081",
+      "name": "ha-081-cancelled",
+      "parity": true,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [],
+        "fingerprint": "64dc72c91ab91fcc58f7d087d39c0cce8e0aabbbc0ae3c5573bca77a0e0566e8",
+        "moves": 0,
+        "pending": 0,
+        "replayDigest": "f3878677c3b542d3869b5b3afc3f398f4c6a85934e770ef262ecc8cb81ec977d"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-001",
+      "name": "ha-001-zero-twist",
+      "returnArc": -24,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [],
+        "fingerprint": "bd4c189eecff90f8275275d732b76dc76983f228548da7cb934f44e376b72d1c",
+        "moves": 0,
+        "pending": 2,
+        "replayDigest": "153a17bdca3789db5ca1b65ff426086b0ea839925e41a2a91c2fd88b7f7012e1"
+      },
+      "finish": "systemCancel",
+      "island": 0,
+      "kind": "twist",
+      "level": "ha-021",
+      "name": "ha-021-system-cancel",
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 5000,
+      "expect": {
+        "actions": [
+          "setPhase 1 3 1"
+        ],
+        "fingerprint": "4c3974508f983003c2d12ef084e2087ad6b1c438af2cb8848cdb64ed83d927d1",
+        "moves": 1,
+        "pending": 3,
+        "replayDigest": "43ee3f8113588cdab95279d2102b52e9d97220f535e1d5f64a2daf7ed12e77dd"
+      },
+      "finish": "ended",
+      "island": 1,
+      "kind": "twist",
+      "level": "ha-021",
+      "name": "ha-021-clamp-forward",
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": -5000,
+      "expect": {
+        "actions": [
+          "setPhase 4 1 1"
+        ],
+        "fingerprint": "f9a10c6c7473128a7fa9089098c89ba3a40ed45fcef9790b6fc4214efccdf23e",
+        "moves": 1,
+        "pending": -3,
+        "replayDigest": "cde869e89b6873bdb35fa18182f1fbb0c9c945b6027f3f35b00ac35a45610666"
+      },
+      "finish": "ended",
+      "island": 4,
+      "kind": "twist",
+      "level": "ha-081",
+      "name": "ha-081-clamp-back",
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 5000,
+      "expect": {
+        "actions": [
+          "setMode 0 2 1"
+        ],
+        "fingerprint": "9bc46c46cec811ab2bf964d1cf9c21b9e589d68654ea41038aa013f082fa8fba",
+        "moves": 1,
+        "pending": 2,
+        "replayDigest": "06892a17f045d743ebe6c999918904220d03943b102ac7e41e0be7e524e03915"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "rock",
+      "level": "ha-041",
+      "name": "ha-041-clamp-rock",
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "bd4c189eecff90f8275275d732b76dc76983f228548da7cb934f44e376b72d1c",
+        "moves": 0,
+        "pending": 2,
+        "replayDigest": "153a17bdca3789db5ca1b65ff426086b0ea839925e41a2a91c2fd88b7f7012e1"
+      },
+      "island": 1,
+      "kind": "secondFinger",
+      "level": "ha-021",
+      "name": "ha-021-second-finger",
+      "pinchScale": 0.5,
+      "secondOffset": [
+        0,
+        120
+      ],
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 54,
+      "expect": {
+        "actions": [
+          "setPhase 0 2 1"
+        ],
+        "fingerprint": "694cdbe426a2af68c521e488bf60ff6f3b89fb9d3fa50d86dbc9ce9a1a5a4e84",
+        "moves": 1,
+        "pending": 2,
+        "replayDigest": "21516146efd877109649e0d8f641a173f7b5f58e95987c6dfc1d990d6e3cc14c"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "viewportChange",
+      "level": "ha-041",
+      "name": "ha-041-viewport-change",
+      "substeps": 8,
+      "tick": 1,
+      "viewport2": [
+        390,
+        844
+      ]
+    },
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [
+          "tunePhase 0 1 1"
+        ],
+        "cameraMoved": true,
+        "fingerprint": "eb65beb165c1551c03a395899f891f99ce8218e85ad72c18dc1d41ea86f5a595",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "33b921fa95567ba273450d9d7e9a7a8b6b6b587d5405fdd8f83d34ad86e37c6f"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "below",
+      "level": "ha-001",
+      "name": "ha-001-below",
+      "pitch": -0.2,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 30,
+      "expect": {
+        "actions": [
+          "tunePhase 0 1 1"
+        ],
+        "cameraMoved": true,
+        "fingerprint": "eb65beb165c1551c03a395899f891f99ce8218e85ad72c18dc1d41ea86f5a595",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "33b921fa95567ba273450d9d7e9a7a8b6b6b587d5405fdd8f83d34ad86e37c6f"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "edgeOn",
+      "level": "ha-001",
+      "name": "ha-001-edge-on",
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "arc": 24,
+      "expect": {
+        "actions": [
+          "tuneMode 0 1 1"
+        ],
+        "cameraMoved": true,
+        "fingerprint": "d37e9af6fb79e4dc0238857de102333fb1b3f0e55072a3298213249c88cd3d4d",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "ba0c9203682c0df38d97fa6453b159ae8d474bb58304fcce36912b7a7bc683b6"
+      },
+      "finish": "ended",
+      "island": 0,
+      "kind": "steepRock",
+      "level": "ha-021",
+      "name": "ha-021-steep-rock",
+      "pitch": 1.2,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [],
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "pending": 0,
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "island": 0,
+      "kind": "otherLevel",
+      "level": "ha-081",
+      "name": "ha-081-other-level",
+      "otherLevel": "ha-001",
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [
+          "tunePhase 2 1 1"
+        ],
+        "fingerprint": "06908d2bbcefcc1e94a1528c2b4b0975e5729a85af102ea1716f0b516a11f361",
+        "moves": 1,
+        "pending": 1,
+        "replayDigest": "be961f482136c76e50259176d33d81772181d1da65121dc29775d98fd4ad63ee"
+      },
+      "island": 2,
+      "kind": "otherControl",
+      "level": "ha-041",
+      "name": "ha-041-other-control",
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "8389ecbe27091f5d0d80aab14872f4024d8a62c2c739f607917e6f5091327bad",
+        "moves": 0,
+        "replayDigest": "071b6dda1a3ab2712276482d781808df82328307bc5f96eceba59862307f2853"
+      },
+      "kind": "surfaceDrag",
+      "level": "ha-041",
+      "name": "ha-041-stones-drag",
+      "substeps": 4,
+      "surface": "stones",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "kind": "surfaceDrag",
+      "level": "ha-081",
+      "name": "ha-081-storm-drag",
+      "substeps": 4,
+      "surface": "storm",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "8389ecbe27091f5d0d80aab14872f4024d8a62c2c739f607917e6f5091327bad",
+        "moves": 0,
+        "replayDigest": "071b6dda1a3ab2712276482d781808df82328307bc5f96eceba59862307f2853"
+      },
+      "kind": "surfaceDrag",
+      "level": "ha-041",
+      "name": "ha-041-fixed-island-drag",
+      "substeps": 4,
+      "surface": "fixedIsland",
+      "surfaceIndex": 1,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "bd4c189eecff90f8275275d732b76dc76983f228548da7cb934f44e376b72d1c",
+        "moves": 0,
+        "replayDigest": "153a17bdca3789db5ca1b65ff426086b0ea839925e41a2a91c2fd88b7f7012e1"
+      },
+      "kind": "surfaceDrag",
+      "level": "ha-021",
+      "name": "ha-021-membrane-drag",
+      "substeps": 4,
+      "surface": "membrane",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        72,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "64dc72c91ab91fcc58f7d087d39c0cce8e0aabbbc0ae3c5573bca77a0e0566e8",
+        "moves": 0,
+        "replayDigest": "f3878677c3b542d3869b5b3afc3f398f4c6a85934e770ef262ecc8cb81ec977d"
+      },
+      "kind": "surfaceDrag",
+      "level": "ha-001",
+      "name": "ha-001-empty-drag",
+      "substeps": 4,
+      "surface": "empty",
+      "surfaceIndex": 0,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        2000,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "orbitEnd": "yawMax",
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "kind": "cameraDrag",
+      "level": "ha-081",
+      "name": "ha-081-camera-right",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        -2000,
+        0
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "orbitEnd": "yawMin",
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "kind": "cameraDrag",
+      "level": "ha-081",
+      "name": "ha-081-camera-left",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        0,
+        2000
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "orbitEnd": "pitchMin",
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "kind": "cameraDrag",
+      "level": "ha-081",
+      "name": "ha-081-camera-down",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        0,
+        -2000
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "e86d2c43deac29fa65ae2690f706231a29f0f890be1e3205957aaf31c8834412",
+        "moves": 0,
+        "orbitEnd": "pitchMax",
+        "replayDigest": "569f012c6477434a7ee34f004fa3595f38de60320da2a2b337dd30d0f033ac08"
+      },
+      "kind": "cameraDrag",
+      "level": "ha-081",
+      "name": "ha-081-camera-up",
+      "substeps": 20,
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "8389ecbe27091f5d0d80aab14872f4024d8a62c2c739f607917e6f5091327bad",
+        "moves": 0,
+        "orbitEnd": "distanceMax",
+        "replayDigest": "071b6dda1a3ab2712276482d781808df82328307bc5f96eceba59862307f2853"
+      },
+      "kind": "pinch",
+      "level": "ha-041",
+      "name": "ha-041-pinch-in",
+      "pinchScale": 0.2,
+      "startSpan": 200,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "fingerprint": "8389ecbe27091f5d0d80aab14872f4024d8a62c2c739f607917e6f5091327bad",
+        "moves": 0,
+        "orbitEnd": "distanceMin",
+        "replayDigest": "071b6dda1a3ab2712276482d781808df82328307bc5f96eceba59862307f2853"
+      },
+      "kind": "pinch",
+      "level": "ha-041",
+      "name": "ha-041-pinch-out",
+      "pinchScale": 5.0,
+      "startSpan": 40,
+      "substeps": 8,
+      "tick": 1
+    },
+    {
+      "deltaPoints": [
+        300,
+        150
+      ],
+      "expect": {
+        "actions": [],
+        "cameraMoved": false,
+        "fingerprint": "bd4c189eecff90f8275275d732b76dc76983f228548da7cb934f44e376b72d1c",
+        "moves": 0,
+        "orbitEnd": "authored",
+        "replayDigest": "153a17bdca3789db5ca1b65ff426086b0ea839925e41a2a91c2fd88b7f7012e1"
+      },
+      "kind": "doubleTapReset",
+      "level": "ha-021",
+      "name": "ha-021-double-tap-reset",
+      "substeps": 6,
+      "tick": 1
+    }
+  ],
+  "viewport": [
+    844,
+    390
+  ]
+}

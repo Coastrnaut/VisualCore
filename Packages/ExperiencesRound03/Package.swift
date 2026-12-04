@@ -69,7 +69,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore)],
-                    path: "HarmonicArchipelago/SceneTests"),
+                    path: "HarmonicArchipelago/SceneTests",
+                    // R03-G04-06: the interaction transcripts (schema 1).
+                    resources: [.copy("Fixtures")]),
         // R03-G04-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "HarmonicArchipelagoExperience",
                 dependencies: ["HarmonicArchipelagoScene", "HarmonicArchipelagoCore",

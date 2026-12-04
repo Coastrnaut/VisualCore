@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoInteractionTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoInteractionTests",
+  "elapsed_seconds": 17.946,
+  "exit_code": 0,
+  "finished": "2026-12-04T18:52:36+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.host-interaction-pin-b.log",
+  "log_sha256": "2131286b73515b2e60d78157a84e875c6b2bb85e36d1ae759a78719f97226f21",
+  "name": "host-interaction-pin-b",
+  "started": "2026-12-04T18:52:18+00:00",
+  "timed_out": false
+}

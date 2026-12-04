@@ -41,11 +41,11 @@
 - [X] T-R03G0406-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G04-05 record (1a3ec6201; `git diff --stat 1a3ec6201 -- Packages` empty). Do not rerun tests on an unchanged
   commit. — Verified 2026-12-04: Packages diff against 1a3ec6201 empty before the first edit
-- [ ] T-R03G0406-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+- [X] T-R03G0406-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `HarmonicArchipelagoSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `HarmonicArchipelagoExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`).
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). — Verified 2026-12-04: Package.swift: VisualCoreUI links and Fixtures resource; host and iOS builds clean; run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 2: Foundational (shared mapping and selection terms, blocks every story)
 
@@ -72,18 +72,18 @@
   `SceneTests/HarmonicArchipelagoLookTests.swift`: the look digest unchanged; a new test asserts the island, held
   membrane, ghost membrane and stone at select 0.5 are brighter, hue within 15° of the role, capped classes ≤ 0.40
   (`--name host-look`). — Verified 2026-12-04: host-look-prism exit 0 (HarmonicArchipelagoLookTests 25 tests; PROBE look-digest 59fa8eed… unchanged; selection rise 0.09-0.38, lift hue <= 2.7 deg, caps 0.40; storms untouched; HarmonicArchipelagoLook.swift needed no change)
-- [ ] T-R03G0406-007 [P] (agent C) `Scene/HarmonicArchipelagoPicking.swift` per research D2 and D3: pickables
+- [X] T-R03G0406-007 [P] (agent C) `Scene/HarmonicArchipelagoPicking.swift` per research D2 and D3: pickables
   `.mesh(part.mesh)` with ids island i → i, membrane b → 100 + b, stone part b → 200 + b, storm → 300; `target(at:…)`
   through `ScenePicker` with the crown split at world(anchor).y + `crownSplit` (0.04) on the hit point, and the
   shared `nearestProjectedMesh` fallback over island and membrane ids with `touchRadius` ≥ 22; `twist(island:…)`
   builds `RingTwist(centre: world(anchor) + (0, 0.08, 0), axis: (0, 1, 0), radius: 0.42, …, minimumExtent:
-  touchRadius)`.
+  touchRadius)`. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 3: US1 — Twist a crown to change an island's phase (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0406-008 [P] [US1] (agent D) `SceneTests/HarmonicArchipelagoInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0406-008 [P] [US1] (agent D) `SceneTests/HarmonicArchipelagoInteractionTests.swift` and the fixtures: for
   ha-001, ha-021, ha-041 and ha-081, crown twist one place, crown twist two or more places and cancelled-gesture
   transcripts (12 of the 16 of SC-001). The harness applies each action to `HarmonicArchipelagoPlay` and reports
   refusals back.
@@ -94,77 +94,77 @@
     the finger (counter-clockwise screen twist from above gives k > 0); a viewport change mid-twist loses or doubles
     nothing; a snapshot of another level clears selection and pending; `previewSettings` changes only the touched
     island's step.
-  - Print `PROBE interaction-transcript <name> <fingerprint>`.
-- [ ] T-R03G0406-009 [US1] (agent C) `Scene/HarmonicArchipelagoInteraction.swift` per contract and data-model.md over
+  - Print `PROBE interaction-transcript <name> <fingerprint>`. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
+- [X] T-R03G0406-009 [US1] (agent C) `Scene/HarmonicArchipelagoInteraction.swift` per contract and data-model.md over
   `TwistControlGesture<ArchipelagoControl>`: one pick on the first `began`; commit through `SteppedCommit` (research
   D4); `ArchipelagoInputSettings` ranges stepTravel 8 … 64, touchRadius 22 … 44, highlightGain 0.0 … 1.0, else
   `.setting(name:value:)` with `r3-g04.input`; `previewSettings(_:)`. Expected: T-008 passes
-  (`--name host-interaction`).
+  (`--name host-interaction`). — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 4: US2 — Drag a rock to change an island's mode (P1)
 
 **Independent test:** rock drags give one mode action per gesture.
 
-- [ ] T-R03G0406-010 [P] [US2] (agent D) Mode transcripts (the remaining 4 of SC-001): a rock drag of +24 pt gives
+- [X] T-R03G0406-010 [P] [US2] (agent D) Mode transcripts (the remaining 4 of SC-001): a rock drag of +24 pt gives
   `.tuneMode(island:by: 1)`, of −48 pt `.setMode(island:index: (a − 2) mod n)`; a level without a multi-mode island
   uses a second phase twist; a hit on the rock of an island whose mode is fixed gives `.blocked` (cue `lockIsland`)
   and no pending count; an island with one adjustable control takes it from crown or rock; a mode count pending and
   a phase input discards the mode count without a move; counterexample 3: with the camera at pitch 1.2 a touch on
-  the rock's upper half below anchor.y + 0.04 picks the rock.
-- [ ] T-R03G0406-011 [US2] (agent C) Rock targets (`twist: nil`), the fixed-control path and the other-control
-  discard. Expected: T-010 passes.
+  the rock's upper half below anchor.y + 0.04 picks the rock. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
+- [X] T-R03G0406-011 [US2] (agent C) Rock targets (`twist: nil`), the fixed-control path and the other-control
+  discard. Expected: T-010 passes. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 5: US3 — Read a bridge, pick in depth and look around (P1)
 
 **Independent test:** picking fixtures name the part the CPU ray test names; bridge taps read; camera stays in limits.
 
-- [ ] T-R03G0406-012 [P] [US3] (agent D) Picking tests for ha-021, ha-041 and ha-081 at the authored camera: 64
+- [X] T-R03G0406-012 [P] [US3] (agent D) Picking tests for ha-021, ha-041 and ha-081 at the authored camera: 64
   screen points each on a fixed 8 × 8 lattice over the projected bounds; expected target (part, and crown or rock)
   from an independent brute force (ray against every part's triangles, nearest in depth, world-height split); assert
   100 % agreement; a touch on a stone, the storm or empty space never gives an action; counterexample 1: a membrane
   in front of a crown picks the membrane; the 22-pt fallback selects an island from 15 pt off its silhouette. Print
-  `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0406-013 [P] [US3] (agent D) Bridge and camera tests: a tap on each membrane of ha-021 and ha-081
+  `PROBE picking <level> <agree>/64`. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b); PROBE picking ha-021/ha-041/ha-081 64/64 at 844 × 390
+- [X] T-R03G0406-013 [P] [US3] (agent D) Bridge and camera tests: a tap on each membrane of ha-021 and ha-081
   selects the bridge and announces "Bridge b, island x to island y: holds|unsafe[, misses stone s|touches storm
   v|crosses bridge c]" with the state word equal to `ArchipelagoMembraneStates.held[b]` and the detail equal to the
   judgement's reason when it names b; no action; fingerprint unchanged; a bridge tap discards a pending count;
   ±2,000-pt drags and pinches of 0.2 and 5.0 stay within the orbit limits at every event; a double tap on empty space
-  resets exactly to `HarmonicArchipelagoSceneCompiler.camera(_:)`; the fingerprint is unchanged.
-- [ ] T-R03G0406-014 [US3] (agent C) `HarmonicArchipelagoInputMap.bridgeReading`, bridge selection, picking edge
-  cases and camera paths; a throwing pick gives `.empty` and no action. Expected: T-012 and T-013 pass.
+  resets exactly to `HarmonicArchipelagoSceneCompiler.camera(_:)`; the fingerprint is unchanged. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
+- [X] T-R03G0406-014 [US3] (agent C) `HarmonicArchipelagoInputMap.bridgeReading`, bridge selection, picking edge
+  cases and camera paths; a throwing pick gives `.empty` and no action. Expected: T-012 and T-013 pass. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 6: US4 — Play without touch (P1)
 
 **Independent test:** keyboard and accessibility transcripts equal the touch transcripts in actions and moves.
 
-- [ ] T-R03G0406-015 [P] [US4] (agent D) Parity tests: for the 16 touch intents of T-008 and T-010, keyboard
+- [X] T-R03G0406-015 [P] [US4] (agent D) Parity tests: for the 16 touch intents of T-008 and T-010, keyboard
   transcripts (Tab to the island, →/← or ↑/↓ k times or digit d, Return) and accessibility transcripts (element,
   increment or decrement, activate) give identical action lists and move counts (16 of 16 each); B/⇧B cycle the
   bridges; ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; a digit d > n does nothing;
   `controls(…)` gives one adjustable element per adjustable mode and phase ("Island i mode", "mode m, place a + 1 of
   n" plus ", pending ±k, mode m′"; "Island i phase", "step s + 1 of S" plus ", pending ±k, step s′ + 1"), one static
-  element per island fixed in both ("Island i, fixed") and per bridge, and the actions Undo, Redo, Restart, Check.
-- [ ] T-R03G0406-016 [US4] (agent C) `Scene/HarmonicArchipelagoInputMap.swift`: `ArchipelagoKeyCommand` (16 kinds,
+  element per island fixed in both ("Island i, fixed") and per bridge, and the actions Undo, Redo, Restart, Check. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
+- [X] T-R03G0406-016 [US4] (agent C) `Scene/HarmonicArchipelagoInputMap.swift`: `ArchipelagoKeyCommand` (16 kinds,
   23 bindings) with its `SceneKeyBinding` table, `controls(level:state:pending:)` with `ControlKind.staticElement`
-  for fixed islands and bridges, command handling in the controller. Expected: T-015 passes.
+  for fixed islands and bridges, command handling in the controller. Expected: T-015 passes. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
 **Independent test:** each refusal yields its cue and announcement and keeps the fingerprint.
 
-- [ ] T-R03G0406-017 [P] [US5] (agent D) Refusal tests, one per `ArchipelagoRejection` (10): `unknownControl`,
+- [X] T-R03G0406-017 [P] [US5] (agent D) Refusal tests, one per `ArchipelagoRejection` (10): `unknownControl`,
   `amount`, `indexOutOfRange` and `stepOutOfRange` from forged actions; `fixedIsland` (keyboard on a fixed control,
   cue `lockIsland`, "Island i is fixed: mode m, step s + 1"); `budgetExhausted` (`flashBudget`); `levelEnded` (a
   twist explains once, solved or failed text); `staleTick` (cue `none`, no text); `nothingToUndo`; `nothingToRedo`;
-  each with its cue, its text from research D7, unchanged fingerprint and no retry.
-- [ ] T-R03G0406-018 [US5] (agent C) `rejected(_:action:state:)` and `refusalText`. Expected: T-017 passes.
+  each with its cue, its text from research D7, unchanged fingerprint and no retry. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
+- [X] T-R03G0406-018 [US5] (agent C) `rejected(_:action:state:)` and `refusalText`. Expected: T-017 passes. — Verified 2026-12-04: run-check host-interaction-pin-b exit 0 (17 host tests, 40 transcripts, digest 6c8c95e1… equal in pin-a and pin-b)
 
 ## Phase 8: Replay, iOS view, selection
 
-- [ ] T-R03G0406-019 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0406-019 [US1] (agent D, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   applied action lists feed the R03-G04-02 replay digest; the SHA-256 of all results (lines "<name> <fingerprint>
   <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE interaction-digest <hex>`; "RECORD"
-  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`).
+  fails until the lead pins it after two agreeing host runs (`--name host-interaction-pin`). — Verified 2026-12-04: transcripts replayed twice equal; PROBE interaction-digest 6c8c95e145d77199… pinned after agreeing runs pin-a (RECORD) and pin-b (exit 0)
 - [X] T-R03G0406-020 [P] [US4] (agent E) `Experience/HarmonicArchipelagoInputView.swift` over the shared bridge:
   `ScenePointerIDs`, `SceneKeyCommands` from the `ArchipelagoKeyCommand` table, accessibility elements with
   `SceneElement.grown(minimum: 44, …)`, reset view while the orbit has moved; internal test entry points `send(_:)`,
