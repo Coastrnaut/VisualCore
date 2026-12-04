@@ -117,7 +117,7 @@
 - [X] T-R03G0303-016 Docs: `docs/automatedtesting.md` (the shared band filler, the Prism curriculum resource) and the
   README R03-G03 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs exit 0: docs/automatedtesting.md entry (shared band filler and stored JSON value, write-then-pin resource, manifest tuning for the class limit, zsh loop lesson) and Last-updated line; README R03-G03 row (R03-G03-03); validate_docs.py passes
 - [X] T-R03G0303-017 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0 (run alone; ledger tree unchanged)
-- [ ] T-R03G0303-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+- [X] T-R03G0303-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record. — Verified 2026-12-03: speckit-converge round 1 appended T-020 (done, host-core-r2 exit 0); round 2 converged, nothing appended; core-27-r2 exit 0 on the final tree (117 tests)
 
 No `[device]` or `[owner]` task applies: the filler, compiler and catalog are pure logic and data.
 
