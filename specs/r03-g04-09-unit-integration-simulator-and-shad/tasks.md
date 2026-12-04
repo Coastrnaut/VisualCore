@@ -47,13 +47,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0409-001 Baseline: R03-G04-08 recorded pass at 47b642e19; ExperiencesRound03 at its recorded tests. Do
-  not rerun on an unchanged commit. Re-read research §0 and §D9.
-- [ ] T-R03G0409-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `HarmonicArchipelagoCore` gains
+- [X] T-R03G0409-001 Baseline: R03-G04-08 recorded pass at 47b642e19; ExperiencesRound03 at its recorded tests. Do
+  not rerun on an unchanged commit. Re-read research §0 and §D9. — Verified 2026-12-04: R03-G04-08 recorded pass at 47b642e19; no rerun on the unchanged commit; research §0 and §D9 re-read
+- [X] T-R03G0409-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `HarmonicArchipelagoCore` gains
   `VisualCoreExperience`; `HarmonicArchipelagoSceneTests` and `HarmonicArchipelagoExperienceTests` gain
   `VisualCoreTestSupport`; `HarmonicArchipelagoExperienceTests` gains `resources: [.copy("Fixtures")]`; seed
   `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty until generated). Expected: `swift build
-  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`).
+  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`). — Verified 2026-12-04: HarmonicArchipelagoCore gains VisualCoreExperience; Scene and Experience test targets gain VisualCoreTestSupport; ExperienceTests gains resources [.copy("Fixtures")]; two schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G04-09.host-build.json)
 
 ## Phase 2: Foundational (shared lifts; block every story)
 

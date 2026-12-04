@@ -42,7 +42,9 @@ let package = Package(
         // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
         .target(name: "HarmonicArchipelagoCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G04-09: the shared regression check (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "HarmonicArchipelago/Core",
                 resources: [.copy("Resources/HarmonicArchipelagoCurriculum.json")]),
         .testTarget(name: "HarmonicArchipelagoCoreTests",
@@ -80,7 +82,9 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
-                                   .product(name: "VisualCorePersistence", package: visualCore)],
+                                   .product(name: "VisualCorePersistence", package: visualCore),
+                                   // R03-G04-09: the shared regression test helpers.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
                     path: "HarmonicArchipelago/SceneTests",
                     // R03-G04-06: the interaction transcripts (schema 1).
                     resources: [.copy("Fixtures")]),
@@ -120,8 +124,12 @@ let package = Package(
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "HarmonicArchipelago/ExperienceTests"),
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G04-09: the shared regression test helpers.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                    path: "HarmonicArchipelago/ExperienceTests",
+                    // R03-G04-09: the golden manifest and the session transcript (schema 1).
+                    resources: [.copy("Fixtures")]),
         // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
         .target(name: "PrismSymphonyCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
