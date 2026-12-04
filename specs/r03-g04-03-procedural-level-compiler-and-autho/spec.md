@@ -43,6 +43,83 @@ Canonical overrides:
   that prove the code-only art of these levels belong to R03-G04-04 (hero renderer), which renders levels of this
   curriculum; no mock-up or screenshot is claimed here.
 
+## Clarifications
+
+### Session 2026-12-04
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only:
+`HarmonicArchipelagoSolver.solve` searches the whole product of the adjustable islands' controls, reports the solving
+count (`ArchipelagoWitness.solvingSettings`) and a certificate of at most 65,536 entries; the play's budget counts
+tunes and sets alike (commit, undo, redo and restart are free); a bridge's walkway at membrane tick t is the sum of
+standing modes A · sin(π n k / M) · cos(θ + n · Ω · t), so at drift 0 every tick has the same walkway and the phase
+step enters only through cos(θ); the judgement digest is defined only for levels of at most 4,096 settings;
+`CurriculumBandFiller.fill(band:perBand:authored:attempts:seed:seen:candidate:)` derives the seeds, tallies rejections,
+throws `vc.curriculum.exhausted` and sorts by (order, fingerprint); and Harmonic Helix, Ripple Clockwork and Prism
+Symphony each define the same `isSlug`, `hex(UInt64)` and seed parsing (16 characters, radix 16), Ripple Clockwork and
+Prism Symphony the same `joined`, and all three a digest of "<id>\n" plus one line per entry. The prompt's input-model,
+camera, gesture, geometry, normal and shading choices do not arise in a data-only feature; they belong to R03-G04-04
+and later.
+
+- Q: Does the app compile the catalog at launch or load a stored one? → A: A stored one.
+  - The compiler runs in the test target; its output is a JSON resource of `HarmonicArchipelagoCore`
+    (`HarmonicArchipelagoCurriculum.json`, schema 1, sorted keys, LF). The app decodes it, checks the schema and the
+    digest, and refuses a mismatch with `r3-g04.curriculum`. A host test recompiles from the manifest, one band per
+    test case, and requires byte equality with the resource.
+  - **Rejected:** compiling at launch (solver work on a phone); levels as Swift literals (slow type checking on CI).
+- Q: What are the band shapes? → A: (overtones are the bridges with fixed modes; every tuned (adjustable) island of a
+  band has a mode list and a phase ring of the stated lengths; fixed islands have one mode and one step; bridges form a
+  spanning tree of the islands, so bridges = islands − 1; tunes are the fewest-tune witness range of generated levels;
+  budget = tunes + slack; 16 segments per bridge throughout)
+
+  | Band | Islands | Tuned (modes, steps) | Stones/bridge | Volumes | Clearance | Overtones | Drift | Tunes | Slack |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 | 2 | 1 (3, 4) | 2–3 | 0 | 0 | 0 | 0 | 1–3 | 4 |
+  | 2 | 3 | 2 (3, 4) | 2–3 | 1–2 | 0 | 0 | 0 | 2–5 | 3 |
+  | 3 | 4 | 2–3 (3, 4) | 2–3 | 1–3 | on | 0 | 0 | 3–7 | 3 |
+  | 4 | 5 | 3 (4, 4) | 2–3 | 2–4 | on | 1–2 | 0 | 4–9 | 2 |
+  | 5 | 6 | 4 (3, 4) | 2–3 | 2–4 | on | 1–2 | 8–32 | 5–11 | 2 |
+
+  - Setting counts are at most 12, 144, 1,728, 4,096 and 20,736; bands 1–4 (80 levels) are within the judgement
+    digest's 4,096 and are checked by brute force. The largest tune distances (Σ over controls of half the ring) are
+    3, 6, 9, 12 and 12, so every tune range is reachable.
+  - A drawn phase offset is never a multiple of 32,768 / steps, so no two phase steps of one island give the same
+    cos(θ) at drift 0 (the mirror pair s and −s of an offset 0 would always tie).
+  - **Rejected:** 32 segments in band 5 (the clearance check of a pair grows with segments², and band 5 has up to 10
+    pairs); phase rings of 8 or 16 before device testing shows the controls are comfortable (setting counts above
+    65,536 in band 5); drift before band 5 (a moving membrane is the hardest idea).
+- Q: Which levels are authored, and what does each idea mean? → A: 10 authored levels, the first 2 of each band.
+  - Ideas: band 1 `oneBridge`, `tuneBack`; band 2 `sharedIsland`, `storm`; band 3 `clearance`, `practice`; band 4
+    `overtone`, `practice`; band 5 `drift`, `practice`. A `practice` level repeats its band's idea with a harder
+    start.
+  - Idea use: `oneBridge` by every level; `tuneBack` by a witness with a −1 tune; `sharedIsland` by an island on 2 or
+    more bridges; `storm` by a volume; `clearance` by a clearance above 0; `overtone` by a bridge with fixed modes;
+    `drift` by a drift above 0.
+  - An authored level is a fixed recipe (islands, bridges, stones, volumes, clearance, drift, target and start
+    settings). Authored levels pass every check; a failing one refuses the whole compilation.
+- Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
+  levels come first in their written order, then the 18 generated levels sorted by tunes, then fingerprint. Level ids
+  are `ha-001` … `ha-100`.
+  - The digest is the SHA-256 hex of `"<catalog id>\n"` followed by one line per level:
+    `<fingerprint> <tunes> <target mode indices joined by ",">|<target phase steps joined by ",">\n`.
+  - The geometry key is the fingerprint of the level with its id set to `ha-key` and every island's start mode index
+    and start step set to 0.
+  - Stones are spheres centred on raised samples of the target's walkway (at drift above 0, on the mean of the 7
+    ticks' positions with a radius covering all 7); a uniqueness repair (at most 3 rounds) adds a stone where the
+    certificate's first competing solution's walkway is farther than twice the radius, or a volume on that solution's
+    walkway clear of the target's at every tick.
+  - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
+    replaced by a partial catalog, and the app only loads the verified resource.
+- Q: What exactly is lifted into VisualCore, and who adopts it? → A: The curriculum text helpers, game-free.
+  - `CurriculumText` (VisualCoreSimulation): `isSlug(_:maxLength:)` (1 … maxLength characters of [a-z0-9-]),
+    `seedHex(_:)` (16 lowercase hex digits), `seed(hex:)` (exactly 16 UTF-8 characters read in radix 16, else nil),
+    `joined(_:)` (decimal integers joined by ",") and `catalogDigest(id:lines:)` (SHA-256 hex of "<id>\n" and each
+    line followed by "\n").
+  - Harmonic Helix, Ripple Clockwork and Prism Symphony forward their private helpers to it; their stored curricula,
+    digests and every pinned test value stay byte-identical. Band filling uses the existing `CurriculumBandFiller`
+    unchanged.
+  - **Rejected:** a generic curriculum type with entries and resource loading (each game's entry fields and errors
+    differ, and that layer would need game types); leaving the helpers copied (a fourth copy).
+
 ## Product meaning
 
 A player of Harmonic Archipelago meets 100 levels in a fixed order. Each island drives a standing wave; a bridge of
@@ -194,7 +271,7 @@ compare bytes and digests.
 - **FR-R03G0403-003**: Each band MUST state its shape: island counts, adjustable islands with their mode-list lengths
   and step counts, bridges and their segment counts, shared islands, stones, storm volumes, clearance, fixed modes,
   drift, tune range and budget slack. The bands grow from one bridge over one tuned island to five bridges over four
-  tuned islands (proposal; the shape table is settled in clarify).
+  tuned islands, as in the table of clarification 2.
 - **FR-R03G0403-004**: A generated level MUST be built from a hidden target setting: the islands, oscillators and
   bridges are drawn, the target's walkways at the ticks 0 … 6 place the stepping stones in order along each bridge,
   the storm volumes and the clearance are drawn clear of the target's walkways, and the start setting is drawn at a
@@ -207,20 +284,20 @@ compare bytes and digests.
   `PuzzleValidator.certify` and a brute force with the public judge MUST agree on the levels small enough for a short
   test (at most 4,096 settings, the judgement digest's limit).
 - **FR-R03G0403-007**: No two catalog levels MAY share a fingerprint or a geometry key (the level with its id and
-  start settings normalized).
+  start settings normalized; clarification 4).
 - **FR-R03G0403-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
   tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it; idea use is
-  defined in clarify.
+  defined in clarification 3.
 - **FR-R03G0403-009**: Each band MUST bound its attempts (at most 10,000 per level). A band that cannot be filled MUST
   fail with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G0403-010**: The catalog MUST have a digest over its catalog id and one line per level (fingerprint, tune
-  count, target settings), pinned in tests. The catalog is stored as a JSON resource (schema 1) that a host test
-  recompiles byte for byte; the app loads only a resource whose schema and digest check.
+  count, target settings; clarification 4), pinned in tests. The catalog is stored as a JSON resource (schema 1)
+  that a host test recompiles byte for byte; the app loads only a resource whose schema and digest check.
 - **FR-R03G0403-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` so the renderer can
   vary its look without changing the rules.
 - **FR-R03G0403-012**: Invalid manifests and authored levels MUST be refused with a typed error (`r3-g04.curriculum`)
   naming the first bad value. Band filling MUST use the shared `CurriculumBandFiller`; the curriculum text helpers of
-  the reuse override MUST live in VisualCoreSimulation with `///` docs, API baseline and tests, and Harmonic Helix,
+  clarification 5 MUST live in VisualCoreSimulation with `///` docs, API baseline and tests, and Harmonic Helix,
   Ripple Clockwork and Prism Symphony MUST adopt them with their stored curricula and digests byte-identical. The
   R03-G04-01 and R03-G04-02 code keeps its behaviour; new game code goes into new files of `HarmonicArchipelagoCore`.
 
@@ -228,10 +305,11 @@ compare bytes and digests.
 
 - **Manifest:** `id` (lowercase slug), `seed` (UInt64), `bands` (5 entries).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), islands, adjustable islands, mode-list
-  lengths, step counts, bridges, segment counts, shared islands, stones, volumes, clearance, fixed modes, drift,
-  `tunes` (a range within 1 … 30) and `slack` (0 … 10).
+  lengths, step counts, stones per bridge, volumes, clearance, fixed-mode bridges, drift, `tunes` (a range within
+  1 … 30) and `slack` (0 … 10); the values are the table of clarification 2.
 - **Authored level:** a fixed recipe (islands, bridges, stones, volumes, clearance, drift, target and start settings),
-  an `idea` tag and a `note`.
+  an `idea` tag (`oneBridge`, `tuneBack`, `sharedIsland`, `storm`, `clearance`, `overtone`, `drift`, `practice`)
+  and a `note`.
 - **Catalog entry:** index, band, level, witness (target, tunes, fewest moves, solving count), contrast, idea tag
   (authored levels) and variety.
 

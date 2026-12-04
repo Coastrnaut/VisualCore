@@ -35,5 +35,5 @@
   pieces and the game's public types it must reuse (`CurriculumBandFiller`, `HarmonicArchipelagoSolver`,
   `HarmonicArchipelagoReplay`); these are reuse constraints of the constitution and the owner ruling of 2026-12-03,
   not implementation choices, and the success criteria stay countable outcomes.
-- The band shape table, the idea list and their use, the ordering, digest and geometry key, and the exact shared
-  helper set are left as proposals for `/speckit-clarify`.
+- Re-validated 2026-12-04 after `/speckit-clarify` (5 clarifications: stored resource, band shapes, ideas, ordering
+  with digest and geometry key, the shared `CurriculumText`): 16/16 → 16/16, no regressions.
