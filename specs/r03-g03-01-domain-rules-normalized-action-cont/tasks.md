@@ -123,11 +123,11 @@
 - [X] T-R03G0301-016 (lead) Documented-API check for the game sources: `--name documented-api -- python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` (the tool takes one consumer
   directory; the kernel's own `///` docs are proven by `check_public_api.py`, "undocumented: 0"). — Verified 2026-12-03: R03-G03-01.documented-api exit 0; R03-G03-01.api reports 0 undocumented
-- [ ] T-R03G0301-017 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+- [X] T-R03G0301-017 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`).
-- [ ] T-R03G0301-018 Docs: update `docs/automatedtesting.md` (the new target, the shared kernel and their commands)
-  and the README (the R03-G03 row and the package rows). Then `--name docs -- python3 scripts/validate_docs.py`.
+  reference-2`). — Verified 2026-12-03: R03-G03-01.baseline-host exit 0 (swift test Packages/VisualCore); reference-1 and reference-2 exit 0 (7 of 7)
+- [X] T-R03G0301-018 Docs: update `docs/automatedtesting.md` (the new target, the shared kernel and their commands)
+  and the README (the R03-G03 row and the package rows). Then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-03: docs/automatedtesting.md entry and date; README path map (R03-G03 row at record); R03-G03-01.docs exit 0
 - [ ] T-R03G0301-019 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0301-020 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
