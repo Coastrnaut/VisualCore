@@ -55,7 +55,7 @@
 - [X] T-R03G0402-005 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
   api`), add a `RingTurns` paragraph to `Packages/VisualCore/README.md`, and record that the baseline changed only by
   `RingTurns` (SC-R03G0402-008). — Verified 2026-12-04: api exit 0 (5,099 declarations, undocumented 0; +3 lines, RingTurns only); VisualCore README paragraph
-- [ ] T-R03G0402-006 [P] Write the tests first (agent B) in
+- [X] T-R03G0402-006 [P] Write the tests first (agent B) in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoConstraintTests.swift`:
   - on every setting of every fixture with at most 4,096 settings and of at least 6 small levels,
     `judge(...).isSolved` holds exactly when every `bridgeHolds` holds and every `clearanceHolds` holds;
@@ -63,12 +63,12 @@
   - a failing judge's reason names a constraint that does not hold: `missedStone` or `touchedVolume` on bridge b
     means `bridgeHolds(b)` is false, and `crossing(i, j)` means `clearanceHolds(i, j)` is false;
   - at clearance 0 every `clearanceHolds` is true;
-  - the ha-07-drift fixture at its start fails at tick 4, and its bridge evaluator is false.
-- [ ] T-R03G0402-007 Write `bridgeHolds` and `clearanceHolds` in
+  - the ha-07-drift fixture at its start fails at tick 4, and its bridge evaluator is false. — Verified 2026-12-04: host-core exit 0 (6 constraint tests: 116 settings, decomposition = judge)
+- [X] T-R03G0402-007 Write `bridgeHolds` and `clearanceHolds` in
   `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoField.swift` (agent B). The private
   per-tick code is shared with the judge (research D3), and the judge's output does not change. Evidence: `--name
   host-core -- swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoCoreTests`. The
-  R03-G04-01 judgement-digest, trace and fingerprint pins pass unchanged.
+  R03-G04-01 judgement-digest, trace and fingerprint pins pass unchanged. — Verified 2026-12-04: host-core exit 0 (52 tests in 5 suites; R03-G04-01 digest, trace and fingerprint pins unchanged)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, early deciding and budget (P1) 🎯
 

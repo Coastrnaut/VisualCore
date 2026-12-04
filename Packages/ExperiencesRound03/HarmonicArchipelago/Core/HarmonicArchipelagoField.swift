@@ -39,6 +39,14 @@
 // none. It is defined only for levels of at most 4,096 settings.
 // Cost of one tick at the limits: 8 · 33 samples of at most 8 kernel terms, 8 · 32 · (6 + 16) course verdicts and
 // 28 · 32 · 32 clearance verdicts; no caches.
+//
+// Constraint evaluators — feature R03-G04-02 T-R03G0402-007 (FR-R03G0402-007; research D3; contract
+// specs/r03-g04-02-deterministic-solver-proof-and-repl/contracts/harmonic-archipelago-solver.md). `bridgeHolds` and
+// `clearanceHolds` decide one bridge constraint or one clearance constraint over the ticks 0 … 6. They run the
+// judge's own per-tick code (`bridgeTick` for one bridge's segments, stone passes and first contact; `closePair` for
+// one pair's first close segment pair with the shared-island exemption), so they cannot drift from it: a setting is
+// solved exactly when every bridge constraint and every clearance constraint holds. The judge's evaluation order and
+// first-found semantics, and so its output, the trace hash and the judgement digest, are unchanged.
 
 import Foundation
 import VisualCoreMath
@@ -249,6 +257,49 @@ public enum HarmonicArchipelagoField {
                                     contact: facts.contact, crossing: facts.crossing, reason: nil)
     }
 
+    /// Whether the bridge constraint of `bridge` holds at `settings`: at every membrane tick 0 … 6 the bridge enters
+    /// all its stones in order (always true for a bridge without stones) and touches no volume (inside or uncertain
+    /// counts as touching).
+    ///
+    /// The per-tick facts come from the judge's own code, so a judgement whose reason is `missedStone(bridge, _)` or
+    /// `touchedVolume(bridge, _)` implies false here. Range: `bridge` an index of `level.bridges` (a precondition);
+    /// the settings as ``judge(_:settings:)``. Deterministic; depends only on the level, the bridge and the settings.
+    /// Cost: at most 7 ticks of one bridge (33 samples of at most 8 kernel terms, 32 · (6 + 16) course verdicts);
+    /// stops at the first tick that fails.
+    public static func bridgeHolds(_ level: HarmonicArchipelagoLevel, bridge: Int,
+                                   settings: ArchipelagoSettings) -> Bool {
+        precondition(bridge >= 0 && bridge < level.bridges.count, "bridge \(bridge) out of range")
+        let capsules: [CourseCapsule] = volumeCapsules(level)
+        for tick in 0..<HarmonicArchipelagoLevel.hold {
+            let facts: BridgeTick = bridgeTick(level, bridge: bridge, settings: settings, tick: tick,
+                                               capsules: capsules, wantsContact: true)
+            if !facts.inOrder || facts.hit != nil { return false }
+        }
+        return true
+    }
+
+    /// Whether the clearance constraint of bridges `first` < `second` holds at `settings`: at every membrane tick
+    /// 0 … 6 no segment pair of the two is within the clearance (inside or uncertain counts as close), the 2 segments
+    /// at the end of each that lies on a shared island being exempt; always true at clearance 0.
+    ///
+    /// The per-tick test is the judge's own, so a judgement whose reason is `crossing(first, second)` implies false
+    /// here. Range: 0 ≤ `first` < `second` < `level.bridges.count` (a precondition); the settings as
+    /// ``judge(_:settings:)``. Deterministic; depends only on the level, the pair and the settings. Cost: at most 7
+    /// ticks of two bridges' samples and 32 · 32 clearance verdicts; O(1) at clearance 0; stops at the first tick
+    /// that fails.
+    public static func clearanceHolds(_ level: HarmonicArchipelagoLevel, first: Int, second: Int,
+                                      settings: ArchipelagoSettings) -> Bool {
+        precondition(first >= 0 && first < second && second < level.bridges.count,
+                     "bridge pair \(first), \(second) out of range")
+        if level.clearance == 0 { return true }
+        for tick in 0..<HarmonicArchipelagoLevel.hold {
+            let a: [Segment3] = course(level, bridge: first, settings: settings, tick: tick)
+            let b: [Segment3] = course(level, bridge: second, settings: settings, tick: tick)
+            if closePair(level, first: first, second: second, a, b) != nil { return false }
+        }
+        return true
+    }
+
     /// The lowercase hex SHA-256 of every sample's little-endian Int64 x, y, z: ticks 0 … 6, then bridges in level
     /// order, then samples in index order.
     ///
@@ -369,32 +420,66 @@ public enum HarmonicArchipelagoField {
         return result
     }
 
+    /// The facts of one bridge at one membrane tick: its segments, its stone entries by order (empty without
+    /// stones), whether they are in order, and its first volume contact (nil when not wanted or none).
+    private struct BridgeTick {
+        let segments: [Segment3]
+        let entries: [Int?]
+        let inOrder: Bool
+        let hit: CourseContact?
+    }
+
+    /// The storm volumes of `level` as course capsules, in level order.
+    private static func volumeCapsules(_ level: HarmonicArchipelagoLevel) -> [CourseCapsule] {
+        var capsules: [CourseCapsule] = []
+        for volume in level.volumes { capsules.append(CourseCapsule(a: volume.a, b: volume.b, radius: volume.radius)) }
+        return capsules
+    }
+
+    /// The segments of `bridge` at `settings` and `tick` (segment j joins samples j and j + 1).
+    private static func course(_ level: HarmonicArchipelagoLevel, bridge: Int, settings: ArchipelagoSettings,
+                               tick: Int) -> [Segment3] {
+        PolylineCourse.segments(samples(level, bridge: bridge, settings: settings, tick: tick))
+    }
+
+    /// The facts of `bridge` at one membrane tick, shared by the judge and ``bridgeHolds(_:bridge:settings:)``:
+    /// `PolylineCourse.entries` over its stones in order and, when `wantsContact`, `PolylineCourse.firstContact` over
+    /// `capsules` (nil without volumes).
+    private static func bridgeTick(_ level: HarmonicArchipelagoLevel, bridge: Int, settings: ArchipelagoSettings,
+                                   tick: Int, capsules: [CourseCapsule], wantsContact: Bool) -> BridgeTick {
+        let segments: [Segment3] = course(level, bridge: bridge, settings: settings, tick: tick)
+        let stones: [CourseSphere] = spheres(level, bridge: bridge)
+        var row: [Int?] = []
+        var good: Bool = true
+        if !stones.isEmpty {
+            let passes: (entries: [Int?], inOrder: Bool) = PolylineCourse.entries(stones, segments: segments)
+            row = passes.entries
+            good = passes.inOrder
+        }
+        var hit: CourseContact? = nil
+        if wantsContact, !capsules.isEmpty { hit = PolylineCourse.firstContact(capsules, segments: segments) }
+        return BridgeTick(segments: segments, entries: row, inOrder: good, hit: hit)
+    }
+
     /// The stone passes, contact, close pair and reason at one membrane tick.
     private static func judgeTick(_ level: HarmonicArchipelagoLevel, settings: ArchipelagoSettings,
                                   tick: Int) -> TickFacts {
-        var capsules: [CourseCapsule] = []
-        for volume in level.volumes { capsules.append(CourseCapsule(a: volume.a, b: volume.b, radius: volume.radius)) }
+        let capsules: [CourseCapsule] = volumeCapsules(level)
         var courses: [[Segment3]] = []
         var entries: [[Int?]] = []
         var ordered: [Bool] = []
         var contact: ArchipelagoContact? = nil
         var missed: ArchipelagoReason? = nil
         for bridge in 0..<level.bridges.count {
-            let segments: [Segment3] = PolylineCourse.segments(samples(level, bridge: bridge, settings: settings,
-                                                                       tick: tick))
-            courses.append(segments)
-            let stones: [CourseSphere] = spheres(level, bridge: bridge)
-            var row: [Int?] = []
-            var good: Bool = true
-            if !stones.isEmpty {
-                let course: (entries: [Int?], inOrder: Bool) = PolylineCourse.entries(stones, segments: segments)
-                row = course.entries
-                good = course.inOrder
+            let facts: BridgeTick = bridgeTick(level, bridge: bridge, settings: settings, tick: tick,
+                                               capsules: capsules, wantsContact: contact == nil)
+            courses.append(facts.segments)
+            entries.append(facts.entries)
+            ordered.append(facts.inOrder)
+            if !facts.inOrder && missed == nil {
+                missed = .missedStone(bridge: bridge, stone: firstMissed(facts.entries))
             }
-            entries.append(row)
-            ordered.append(good)
-            if !good && missed == nil { missed = .missedStone(bridge: bridge, stone: firstMissed(row)) }
-            if contact == nil, !capsules.isEmpty, let hit = PolylineCourse.firstContact(capsules, segments: segments) {
+            if contact == nil, let hit = facts.hit {
                 contact = ArchipelagoContact(bridge: bridge, segment: hit.segment, volume: hit.capsule)
             }
         }
@@ -420,19 +505,26 @@ public enum HarmonicArchipelagoField {
     private static func firstCrossing(_ level: HarmonicArchipelagoLevel,
                                       courses: [[Segment3]]) -> ArchipelagoCrossing? {
         if level.clearance == 0 { return nil }
-        let bridges: [ArchipelagoBridge] = level.bridges
-        for i in 0..<bridges.count {
-            for j in (i + 1)..<bridges.count {
-                let exempt: (a: (start: Int, end: Int), b: (start: Int, end: Int)) = exemption(bridges[i],
-                                                                                                bridges[j])
-                if let pair = PolylineCourse.firstClose(courses[i], courses[j], clearance: level.clearance,
-                                                        exemptA: exempt.a, exemptB: exempt.b) {
+        let count: Int = level.bridges.count
+        for i in 0..<count {
+            for j in (i + 1)..<count {
+                if let pair = closePair(level, first: i, second: j, courses[i], courses[j]) {
                     return ArchipelagoCrossing(first: i, second: j, firstSegment: pair.first,
                                                secondSegment: pair.second)
                 }
             }
         }
         return nil
+    }
+
+    /// The first close segment pair of bridges `first` and `second` (their segments `a` and `b`) at the clearance,
+    /// with the shared-island end segments exempt, or nil (nil at clearance 0); shared by the judge and
+    /// ``clearanceHolds(_:first:second:settings:)``.
+    private static func closePair(_ level: HarmonicArchipelagoLevel, first: Int, second: Int, _ a: [Segment3],
+                                  _ b: [Segment3]) -> CourseClosePair? {
+        let exempt: (a: (start: Int, end: Int), b: (start: Int, end: Int)) = exemption(level.bridges[first],
+                                                                                        level.bridges[second])
+        return PolylineCourse.firstClose(a, b, clearance: level.clearance, exemptA: exempt.a, exemptB: exempt.b)
     }
 
     /// The exempt start and end segment counts of two bridges: 2 at the end of each that lies on a shared island.
