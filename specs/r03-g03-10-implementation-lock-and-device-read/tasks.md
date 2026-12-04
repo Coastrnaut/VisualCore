@@ -181,8 +181,8 @@ content shortfall.
 - [X] T-R03G0310-027 Lead updates `README.md` (R03-G03 row, date), `Packages/VisualCore/README.md` row,
   `docs/automatedtesting.md` (shared scenario builder lesson); runs `validate_autocreator.py`; run-check `docs`
   (FR-R03G0310-012). — Verified 2026-12-04: README R03-G03 row and date, Packages/VisualCore/README.md row, docs/automatedtesting.md builder lesson; docs (validate_autocreator) exit=0.
-- [ ] T-R03G0310-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`catalog`) as the last step before seal and record.
+- [X] T-R03G0310-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record. — Verified 2026-12-04: Verified 2026-12-04: converge round 2 appended nothing; catalog-r2 (build_catalog.py --check) exit=0 as the last step.
 
 ## Dependencies
 
