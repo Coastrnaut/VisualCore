@@ -261,8 +261,8 @@ the greyscale stills.
     PASS; g04 has no package manifest yet: the script knows only g01-g03); docs and docs-steering exit 0; the README
     R03-G04 row states the pass in the record commit, as at R03-G04-06.
 - [X] T-R03G0407-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run alone (ledger tree unchanged).
-- [ ] T-R03G0407-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `build_catalog.py --check` as the last step (`--name catalog`), and record.
+- [X] T-R03G0407-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `build_catalog.py --check` as the last step (`--name catalog`), and record. — Verified 2026-12-04: converge round 1 appended T-032 (implemented, docs-converge-2 exit 0); converge round 2 appended nothing; catalog exit 0 as the last check.
 
 ## Dependencies
 
