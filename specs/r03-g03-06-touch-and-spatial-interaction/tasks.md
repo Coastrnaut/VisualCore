@@ -37,14 +37,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0306-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0306-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G03-05 record (9f154bca0; `git diff --stat 9f154bca0 -- Packages` empty). Do not rerun tests on an unchanged
-  commit.
-- [ ] T-R03G0306-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+  commit. — Verified 2026-12-04: Packages diff against 9f154bca0 empty
+- [X] T-R03G0306-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `PrismSymphonySceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `PrismSymphonyExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`).
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). — Verified 2026-12-04: PrismSymphonySceneTests Fixtures resource and iOS VisualCoreUI on PrismSymphonyExperience and its tests; host-build exit 0
 
 ## Phase 2: Foundational (shared flow, blocks every story)
 

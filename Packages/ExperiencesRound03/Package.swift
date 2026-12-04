@@ -64,7 +64,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore)],
-                    path: "PrismSymphony/SceneTests"),
+                    path: "PrismSymphony/SceneTests",
+                    // R03-G03-06: the interaction transcripts.
+                    resources: [.copy("Fixtures")]),
         // R03-G03-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "PrismSymphonyExperience",
                 dependencies: ["PrismSymphonyScene", "PrismSymphonyCore",
@@ -74,6 +76,9 @@ let package = Package(
                                .product(name: "VisualCoreMath", package: visualCore),
                                // R03-G03-05: the shared emissive glow, the glow graph and the lit shading types.
                                .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G03-06: the shared input bridge and scene accessibility.
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
@@ -86,6 +91,8 @@ let package = Package(
                                    .product(name: "VisualCoreScenes", package: visualCore),
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreEffects", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
                                             condition: .when(platforms: [.iOS])),
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
