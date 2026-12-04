@@ -1,0 +1,238 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G03-05.host-look-r2.log",
+      "log_sha256": "8c8c8115892377c75dc3bf399f3e2483237acff164025d5d4f565b68dc625cb7",
+      "name": "host-look-r2",
+      "timed_out": false
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyLookTests",
+      "exit_code": 1,
+      "log": ".autonomy/logs/migration/R03-G03-05.host-look.log",
+      "log_sha256": "971703768564931bd28da764dc73e2c56c3da2b6e5a8816d771f30acbac2f121",
+      "name": "host-look",
+      "timed_out": false
+    },
+    {
+      "command": "'python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test' --destination sim-27.2 --only-testing VisualCoreRenderingTests/LitPartDrawingTests",
+      "exit_code": 127,
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-litparts-27.log",
+      "log_sha256": "166cd3c2e1279734529ea754156a32b10ec483827e35f01cab6dd5e75d49de6c",
+      "name": "vc-litparts-27",
+      "timed_out": false
+    },
+    {
+      "command": "'python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test' --destination sim-26.5 --only-testing VisualCoreRenderingTests/HueParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitPartDrawingTests",
+      "exit_code": 127,
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-shared-26.log",
+      "log_sha256": "192d4876355f28241b4ff778267955815c5cfae6c9571cffbe6aeb950bd20cdb",
+      "name": "vc-shared-26",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G03-05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:55:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.api-baseline.log",
+      "log_sha256": "5e112da08aa82f14f576c7649bcab4281956501514f91b112a8932c2d6ef04a8",
+      "name": "api-baseline"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:20:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.ci-local.log",
+      "log_sha256": "8adc3aefdebffc90fb76dc78c7d117ef5345bbaec6b8715591de8e0597f10b4a",
+      "name": "ci-local"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:14:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.docs.log",
+      "log_sha256": "4964bd9846bfe61e7d37abf2f6e64acf505cddad901a65d9a8cdcb44cbeec6b4",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:13:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.documented-api.log",
+      "log_sha256": "b496a556e97632fb0d2c23ab082084a28b6e7f0d13d5888d8b3e0f15973f6d73",
+      "name": "documented-api"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:57:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.host-look-pin.log",
+      "log_sha256": "1fa32ad7185dc9d4215f8fcd787a353d880ed7d389d6ae9b14dc40140b96149a",
+      "name": "host-look-pin"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphonyLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:03:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.host-look-r3.log",
+      "log_sha256": "c51d4ef7fc1e467ea9429c9c3a33707f09c84890108771a1682ce8ed54833cf6",
+      "name": "host-look-r3"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:24:19+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.lit-26-r2.log",
+      "log_sha256": "422735f6fda799ab872f494c2cdf97f9e49241b8ce8a81f460b5961ae94857cc",
+      "name": "lit-26-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:10:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.lit-26.log",
+      "log_sha256": "0c3d10fb2604aa0d62c8a49d9d26c14ae96d389a5ff00f6d5a2684378bdb7844",
+      "name": "lit-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:23:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.lit-27-r2.log",
+      "log_sha256": "4599e1cbbce76bd09804fae4bc25446e2bae6738df2334aa70a3c268d96607b2",
+      "name": "lit-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:08:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.lit-27.log",
+      "log_sha256": "1b7a78a028ee6609f339c0efd8bc1a1e33fa825125f22027dc7e08812b89af09",
+      "name": "lit-27"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonySceneTests/PrismSymphonyLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:09:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.look-26.log",
+      "log_sha256": "e85fb727e57728121485f32e548f165448bf23bf3ac0576e74d654c59e7304c9",
+      "name": "look-26"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLookParityTests PrismSymphonySceneTests/PrismSymphonyLookTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:07:51+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.look-27.log",
+      "log_sha256": "294cc928efbc312dc09df87991e299ec956541f5d65256d17b87849c1785bb10",
+      "name": "look-27"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:13:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.manifest-helix.log",
+      "log_sha256": "808bb66cc139f9df5220d91080a9d88f83a254ac57b220261a91d9772aaef93b",
+      "name": "manifest-helix"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:13:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.manifest.log",
+      "log_sha256": "b934fcadccecac4c1ce11c6752e71c913e0a280c87db30780febede59f75ddb2",
+      "name": "manifest"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:21:03+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.reference-1.log",
+      "log_sha256": "608a7543fd10304a91748686135c32f764c1d2710e36082d32ef68707183748f",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:21:58+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.reference-2.log",
+      "log_sha256": "5a9cededd08374712ff5a3ae274bbdc44606c1d90ebd51082c656271e0428064",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:30:11+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.script-tests.log",
+      "log_sha256": "3d600472a81652f1f5046fcbdda879d4bb9dd62b0b69a3e8eefc539a4dcf20f2",
+      "name": "script-tests"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-lit",
+      "exit_code": 0,
+      "finished": "2026-12-04T06:12:37+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.stills-compare.log",
+      "log_sha256": "1519bb84fd37b29f28b6de7b6d11be30c796c83237f48225a8fc94d883a2c408",
+      "name": "stills-compare"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter GlowSettingTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:50:41+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-glow.log",
+      "log_sha256": "97da26e871185a66b85605a2f05e13b5356e12dac5bb9aa532287996c4029808",
+      "name": "vc-glow"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/HueParityTests VisualCoreRenderingTests/ShaderBundleTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:52:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-hue-27.log",
+      "log_sha256": "af8d4222310407a0485834012a5223a12ca664557a9185360d213dd2312708f1",
+      "name": "vc-hue-27"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore --filter HueWheelTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:52:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-hue.log",
+      "log_sha256": "b1f0683777dd98dc54c4c7627b73aafcedc1e7811fe3468d35e9207ce587271e",
+      "name": "vc-hue"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test --destination sim-27.2 --only-testing VisualCoreRenderingTests/LitPartDrawingTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:53:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-litparts-27-r2.log",
+      "log_sha256": "98a9e0b58200bc76c9de0845bf8f21ebccd2f8e9f701924d146e2f621774c662",
+      "name": "vc-litparts-27-r2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --action test --destination sim-26.5 --only-testing VisualCoreRenderingTests/HueParityTests VisualCoreRenderingTests/ShaderBundleTests VisualCoreRenderingTests/LitPartDrawingTests",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:53:54+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.vc-shared-26-r2.log",
+      "log_sha256": "64a5257e1bfdce6ba8cff4da25d30933bc43d6921831a0dd717dc55018d92a8f",
+      "name": "vc-shared-26-r2"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T05:56:26+00:00",
+      "log": ".autonomy/logs/migration/R03-G03-05.visualcore-tests.log",
+      "log_sha256": "a9675ed9a1bc6272cf335b06966b88821d451a1b3d80e687e0ae28e2b1e44a2f",
+      "name": "visualcore-tests"
+    }
+  ],
+  "revision": "6febc81901e9626420d543fa5545fe439d2111db",
+  "revision_number": 1,
+  "sealed": "2026-12-04T06:30:26+00:00"
+}
