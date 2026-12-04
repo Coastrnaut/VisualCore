@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixCompiler.swift",
-      "sha256": "4d4aaa38d47fee2b5b5d7a419eeecaf73ceb3231e5bc249b0699706c5ee1646f"
+      "sha256": "af299f951005a5dbffb3f9ef112bf1376640ba9a8911f222f02913b3303157fa"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixCurriculum.swift",
@@ -16,11 +16,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixField.swift",
-      "sha256": "36e0741c0e92c435b4124a217168713530116049bc8251be43f9b16935c84270"
+      "sha256": "b094310bc1627302a1d5f260aafc970f1f931e0fbb0694d30e2e8177934beab8"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift",
-      "sha256": "89cb54e8c10bbb73180172d2554bee3dbcdf45cf91e5d71a4c7ac7bc90cf9d2f"
+      "sha256": "d1fff15e33f4c0e26fce0eab45963077f9bb7dfd2d6fe9b66034a1c8ce2e0f2a"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixPlay.swift",

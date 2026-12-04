@@ -25,26 +25,6 @@
 import Foundation
 import VisualCoreMath
 
-/// A point in integer grid units (1,024 per world unit).
-///
-/// Levels accept stored coordinates within ±1,000,000 (``RippleClockworkLevel/coordinateRange``), which `Double` and
-/// `Segment3` represent exactly; particle positions stay within ±262,144. Cost: O(1); exact.
-public struct GridPoint: Sendable, Hashable, Codable {
-    /// The x coordinate in grid units.
-    public let x: Int
-    /// The y coordinate in grid units.
-    public let y: Int
-    /// The z coordinate (the lift axis) in grid units.
-    public let z: Int
-
-    /// The point (x, y, z), unchecked (levels check it). Cost: O(1).
-    public init(x: Int, y: Int, z: Int) {
-        self.x = x
-        self.y = y
-        self.z = z
-    }
-}
-
 /// One gear: a circular wave of `radius` in the floor plane, tilted by `lift`, turning `ratio` times per clock cycle
 /// from `phase`.
 ///

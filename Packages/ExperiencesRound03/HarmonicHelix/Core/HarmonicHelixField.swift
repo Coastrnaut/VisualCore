@@ -143,11 +143,9 @@ public enum HarmonicHelixField {
 
     // MARK: Internals
 
-    /// n / 2³⁰ rounded half away from zero.
+    /// n / 2³⁰ rounded half away from zero (`GridPoint.roundedQuotient`).
     static func rounded(_ n: Int64) -> Int64 {
-        let half: Int64 = 1 << 29
-        if n >= 0 { return (n + half) >> 30 }
-        return -((-n + half) >> 30)
+        GridPoint.roundedQuotient(n, 1 << 30)
     }
 
     /// The axis's harmonics with dial phases and the spin added, each phase reduced to 0 … 65,535.
@@ -232,92 +230,41 @@ public enum HarmonicHelixField {
     }
 
     /// The ring passes, order and first contact of one spiral at one spin tick.
+    ///
+    /// The spiral's rings in ring order become `CourseSphere`s and the level's volumes in stored order become
+    /// `CourseCapsule`s; `PolylineCourse.entries` gives the passes and the order (every ring passed with strictly
+    /// increasing entry segments) and `PolylineCourse.firstContact` the first contact, in segment then volume order.
     private static func spiralTick(_ level: HarmonicHelixLevel, spiral: Int, steps: [Int],
                                    spinTick: Int) -> SpiralTick {
         let points: [GridPoint] = samples(level, spiral: spiral, steps: steps, spinTick: spinTick)
-        var segments: [Segment3] = []
-        segments.reserveCapacity(points.count - 1)
-        for j in 0..<(points.count - 1) {
-            segments.append(segment(vector(points[j]), vector(points[j + 1])))
-        }
+        let segments: [Segment3] = PolylineCourse.segments(points)
         var rings: [HelixRing] = []
         for ring in level.rings where ring.spiral == spiral { rings.append(ring) }
         rings.sort { (a: HelixRing, b: HelixRing) -> Bool in a.order < b.order }
+        var spheres: [CourseSphere] = []
+        spheres.reserveCapacity(rings.count)
+        for ring in rings { spheres.append(CourseSphere(centre: ring.centre, radius: ring.radius)) }
+        let course: (entries: [Int?], inOrder: Bool) = PolylineCourse.entries(spheres, segments: segments)
         var spiralPasses: [Bool] = []
-        var allPassed: Bool = true
-        var increasing: Bool = true
-        var previousEntry: Int = -1
-        for ring in rings {
-            let entry: Int? = entrySegment(ring, segments: segments)
-            spiralPasses.append(entry != nil)
-            if let entry {
-                if entry <= previousEntry { increasing = false }
-                previousEntry = entry
-            } else {
-                allPassed = false
-            }
-        }
-        return SpiralTick(passes: spiralPasses, inOrder: allPassed && increasing,
+        spiralPasses.reserveCapacity(course.entries.count)
+        for entry in course.entries { spiralPasses.append(entry != nil) }
+        return SpiralTick(passes: spiralPasses, inOrder: course.inOrder,
                           contact: firstContact(level, spiral: spiral, segments: segments))
-    }
-
-    /// The first segment whose distance to the ring centre is certainly below the radius, or nil.
-    private static func entrySegment(_ ring: HelixRing, segments: [Segment3]) -> Int? {
-        let centre: Vec3 = vector(ring.centre)
-        let centrePoint: Segment3 = segment(centre, centre)
-        for j in 0..<segments.count {
-            let d2: Double = SegmentDistance.squared(point: centre, segment: segments[j])
-            let b: Double = SegmentDistance.bound(segments[j], centrePoint)
-            if verdict(d2, radius: ring.radius, bound: b) == .inside { return j }
-        }
-        return nil
     }
 
     /// The first segment, then volume, of a spiral within a capsule's radius or too close to call, or nil.
     private static func firstContact(_ level: HarmonicHelixLevel, spiral: Int,
                                      segments: [Segment3]) -> HelixContact? {
         if level.volumes.isEmpty { return nil }
-        var axes: [Segment3] = []
-        for volume in level.volumes { axes.append(segment(vector(volume.a), vector(volume.b))) }
-        for j in 0..<segments.count {
-            for v in 0..<level.volumes.count {
-                let volume: HelixVolume = level.volumes[v]
-                let d2: Double
-                if volume.a == volume.b {
-                    d2 = SegmentDistance.squared(point: axes[v].a, segment: segments[j])
-                } else {
-                    d2 = SegmentDistance.squared(segments[j], axes[v])
-                }
-                let b: Double = SegmentDistance.bound(segments[j], axes[v])
-                if verdict(d2, radius: volume.radius, bound: b) != .outside {
-                    return HelixContact(spiral: spiral, segment: j, volume: v)
-                }
-            }
+        var capsules: [CourseCapsule] = []
+        capsules.reserveCapacity(level.volumes.count)
+        for volume in level.volumes {
+            capsules.append(CourseCapsule(a: volume.a, b: volume.b, radius: volume.radius))
         }
-        return nil
-    }
-
-    /// The contact verdict for in-range values, which cannot throw.
-    private static func verdict(_ d2: Double, radius: Int, bound: Double) -> ContactVerdict {
-        do {
-            return try SegmentDistance.verdict(distanceSquared: d2, radius: Double(radius), bound: bound)
-        } catch {
-            preconditionFailure("in-range distances never fail: \(error)")
+        guard let contact: CourseContact = PolylineCourse.firstContact(capsules, segments: segments) else {
+            return nil
         }
-    }
-
-    /// A segment of checked level coordinates (within 1,000,000), which cannot throw.
-    private static func segment(_ a: Vec3, _ b: Vec3) -> Segment3 {
-        do {
-            return try Segment3(a, b)
-        } catch {
-            preconditionFailure("checked coordinates never fail: \(error)")
-        }
-    }
-
-    /// The exact `Double` vector of a grid point.
-    private static func vector(_ point: GridPoint) -> Vec3 {
-        Vec3(Double(point.x), Double(point.y), Double(point.z))
+        return HelixContact(spiral: spiral, segment: contact.segment, volume: contact.capsule)
     }
 
     /// Appends the 8 little-endian bytes of `value`.

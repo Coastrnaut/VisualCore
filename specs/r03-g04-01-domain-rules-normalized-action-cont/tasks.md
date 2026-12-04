@@ -21,7 +21,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0401-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
+- [x] T-R03G0401-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
   (`X-R03-G03.visualcore-host`, 2026-12-04, at `Packages/VisualCore` revision 5abe0bf89) with `git log` on
   `Packages/VisualCore`; no baseline rerun on an unchanged commit.
 - [ ] T-R03G0401-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
@@ -31,7 +31,7 @@
 
 ## Phase 2: Foundational — the shared pieces and both adoptions (blocks every story)
 
-- [ ] T-R03G0401-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/GridPointTests.swift`,
+- [x] T-R03G0401-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/GridPointTests.swift`,
   `StandingModeTests.swift` and `PolylineCourseTests.swift` (agent A, Swift Testing):
   - **GridPoint:** encodes as `{"x":…,"y":…,"z":…}` with sorted keys, byte-equal to the bytes Helix and Ripple encode
     today for the same point (fixture literals); `vector` is exact; `roundedQuotient` rounds ±0.5 away from zero and
@@ -50,12 +50,12 @@
       uncertain case is reported.
     - Every case agrees with a brute-force distance computed at a 64-step subdivision of each segment, except the
       cases built on purpose to sit inside the uncertainty band, which are named as such.
-- [ ] T-R03G0401-004 Write `Packages/VisualCore/Sources/VisualCoreMath/GridPoint.swift`, `StandingMode.swift` and
+- [x] T-R03G0401-004 Write `Packages/VisualCore/Sources/VisualCoreMath/GridPoint.swift`, `StandingMode.swift` and
   `PolylineCourse.swift` (agent A) following the contract ("mode 1 … 8, amplitude even 2 … 32,768, phase
   0 … 65,535; segments 8, 16 or 32"), every declaration with `///` docs giving range, cost and determinism; imports
   only within VisualCoreMath. Evidence: `--name host-math -- swift test --package-path Packages/VisualCore --filter
   VisualCoreMathTests`.
-- [ ] T-R03G0401-005 Adopt the shared pieces (agent D): delete the `GridPoint` struct from
+- [x] T-R03G0401-005 Adopt the shared pieces (agent D): delete the `GridPoint` struct from
   `Packages/ExperiencesRound03/HarmonicHelix/Core/HarmonicHelixLevel.swift` and
   `Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkLevel.swift`. Replace `entrySegment` and
   `firstContact` in `HarmonicHelixField.swift` (`spiralTick`) with `PolylineCourse.entries` and `firstContact`, with
@@ -66,7 +66,7 @@
     every pin, trace hash, digest and curriculum must be unchanged.
   - `--name package-delta` runs `check_package_manifest.py` for both games with `--since` the base revision,
     allowing only the adopted files.
-- [ ] T-R03G0401-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+- [x] T-R03G0401-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `GridPoint` (with `roundedQuotient`), `StandingMode`,
   `CourseSphere`, `CourseCapsule`, `CourseContact`, `CourseClosePair` and `PolylineCourse`) and add their rows to
   `Packages/VisualCore/README.md`; rewrite the Helix and Ripple package manifests (`check_package_manifest.py

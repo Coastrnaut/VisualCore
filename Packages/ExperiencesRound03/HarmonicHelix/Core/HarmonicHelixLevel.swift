@@ -24,26 +24,6 @@
 import Foundation
 import VisualCoreMath
 
-/// A point in integer grid units (1,024 per world unit).
-///
-/// Levels accept coordinates within ±1,000,000 (``HarmonicHelixLevel/coordinateRange``), which `Double` and
-/// `Segment3` represent exactly. Cost: O(1); exact.
-public struct GridPoint: Sendable, Hashable, Codable {
-    /// The x coordinate in grid units.
-    public let x: Int
-    /// The y coordinate in grid units.
-    public let y: Int
-    /// The z coordinate (up the axis) in grid units.
-    public let z: Int
-
-    /// The point (x, y, z), unchecked (levels check it). Cost: O(1).
-    public init(x: Int, y: Int, z: Int) {
-        self.x = x
-        self.y = y
-        self.z = z
-    }
-}
-
 /// One spiral: x and y harmonic sums over the sample index, rising `rise` grid units per sample.
 ///
 /// Ranges (checked by the level): 1 … 8 harmonics per axis with amplitude −32,768 … 32,768 grid units, frequency

@@ -21,6 +21,7 @@
 // this and check it). Explicit types, plain loops; no random source.
 import Testing
 @testable import RippleClockworkCore
+import VisualCoreMath
 
 @Suite struct RippleClockworkSolverTests {
     typealias Level = RippleClockworkLevel

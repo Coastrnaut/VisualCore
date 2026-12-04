@@ -30,6 +30,8 @@
 // that judgement. The contrast judgements are not counted as work. The level's move budget and certificate are ignored.
 // Integers only; no clock, no random source.
 
+import VisualCoreMath
+
 /// A refused solve request; nothing was computed.
 public enum ClockSolverError: Error, Sendable, Equatable {
     /// The work budget is outside 1 … ``RippleClockworkSolver/maxBudget`` (the value found).

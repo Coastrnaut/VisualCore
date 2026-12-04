@@ -6,7 +6,7 @@ iOS 26+ inside apps. The package map and dependency rules R1–R5 are in
 
 | Product | Purpose |
 |---|---|
-| VisualCoreMath | vectors, matrices, quaternions, cameras, double-precision plane viewports (PlaneViewport) and size-independent framings (PlaneFraming), log-scale framing flights and tour timelines (FramingFlight, TourTimeline), precision advice (PrecisionAdvisor), easing, camera rails with comfort limits (CameraRail, RailPose, ComfortLimits, RailFlight) origin rebasing for long journeys (OriginRebase), anchored-label layout (AnchoredLabelLayout) and the hue ring of Z_12 with chord kinds (HueStep, HueGlyph, ChordKind) |
+| VisualCoreMath | vectors, matrices, quaternions, cameras, double-precision plane viewports (PlaneViewport) and size-independent framings (PlaneFraming), log-scale framing flights and tour timelines (FramingFlight, TourTimeline), precision advice (PrecisionAdvisor), easing, camera rails with comfort limits (CameraRail, RailPose, ComfortLimits, RailFlight) origin rebasing for long journeys (OriginRebase), anchored-label layout (AnchoredLabelLayout), the hue ring of Z_12 with chord kinds (HueStep, HueGlyph, ChordKind), integer grid points (GridPoint), standing waves on the harmonic kernel (StandingMode) and polyline course judgements (PolylineCourse, CourseSphere, CourseCapsule, CourseContact, CourseClosePair) |
 | VisualCoreSimulation | fixed-step clock, seeded RNG, timelines, particle pool, NaN guard, CPU field grids, storage precision, time-step policy, bounded steering and neighbour search, 2D overlap and swept collision tests; R03-G02-07: the level progression shared by puzzle games (`LevelProgressRules`, `LevelProgress<Rules>` with one canonical JSON form and SHA-256 digest, the band opening rule, `LevelOpenRefusal`, `LevelProgressError`, `LevelList<Rules>`, `HintLadder`); R03-G02-08: kept solutions (`TraceableAction`, `ActionTrace` of the effective actions since the last restart, `KeptSolution`, `KeptSolutions` with the 64-action bound, keep rule and reconciliation, `SolutionWatch` "Step p of n"); R03-G03-08: the keep-and-merge of a new solution into the sorted kept list (`KeptSolutions.merge`) and the watching value (`PuzzleWatching`: a `SolutionWatch` and the play copy it drives, `stepped(apply:)`); R03-G03-02: the product search with a refutation certificate (`ProductSearch`, `ProductSearchOutcome`, `ProductRefutation`, `RefutationEntry`, `RefutationChecker`) and the replay digest chain (`FingerprintChain`); R03-G03-03: curriculum band filling (`CurriculumBandFiller`, `CurriculumCandidate`, `CurriculumRejection`, `CurriculumBandFill`, `CurriculumFillError`) and the stored JSON value of catalog entries (`StoredJSONValue`) |
 | VisualCoreScenes | input mapping, pointer tracking and velocity, seeded synthetic gesture scripts, mesh generators, export geometry, streaming piece windows (SegmentWindow), fixed-size slot pools (SlotPool) and per-quality-level streaming budgets (StreamingBudget, StreamingLevel); feature 062 (A08-P02): `Primitive.polyline` (a bounded multi-point line of up to 8,192 finite points with a width) |
 | VisualCoreShaderSource | shader library, includes, line maps, diagnostics parsing |
@@ -146,6 +146,23 @@ inside the canvas, or overlapping an already placed box by a positive area (`ove
 overlap), is skipped; at most `budget` boxes are placed, and non-finite anchors or sizes are skipped. Deterministic and
 independent of input order. The generic form of the Solar System Explorer (A14) and Molecular Explorer (A15) label
 layouts; used by Interactive Anatomy (A17).
+
+**Grid points, standing modes and polyline courses** (`VisualCoreMath`, R03-G04-01, 2026-12-04):
+- `GridPoint(x:y:z:)` is a point in integer grid units (keys x, y, z). `vector` is exact for coordinates up to 2⁵³,
+  and `roundedQuotient(_:_:)` divides with rounding half away from zero (divisor > 0). It moved here from Harmonic
+  Helix and Ripple Clockwork, whose encodings and pins are unchanged.
+- `StandingMode(mode:amplitude:phase:)` covers mode 1 … 8, an even amplitude of 2 … 32,768 grid units and a phase of
+  0 … 65,535; it is nil outside those ranges. `terms(tick:drift:)` writes A · sin(πnk/M) · cos(θ + n·Ω·t) as two
+  `Harmonic` terms of amplitude A/2. `HarmonicKernel.sum` evaluates them at `kernelTick(sample:segments:)` = k ·
+  32,768 / M, for M of 8, 16 or 32.
+- `PolylineCourse` judges a polyline of grid points:
+  - `entry` and `entries` find the first segment certainly inside each `CourseSphere`; an uncertain segment never
+    counts. Entries are in order only when every sphere is entered on strictly increasing segments.
+  - `firstContact` finds the first segment, then `CourseCapsule`, that is inside or uncertain.
+  - `firstClose` finds the first segment pair of two polylines closer than a clearance, with exempt end segments; it
+    is nil at clearance 0.
+  - Harmonic Helix's ring and volume rules moved here, and Harmonic Archipelago (R03-G04) uses them.
+- All three are deterministic, use integer and exact `Double` arithmetic only, and cost O(segments × shapes).
 
 **Ray intersection** (`VisualCoreMath`, feature 090): `Ray3(origin:direction:)` (nil for non-finite values or a zero
 direction; the direction is normalised) intersects an axis-aligned box (slab method), a sphere and a triangle

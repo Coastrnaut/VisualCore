@@ -670,10 +670,10 @@ public enum HarmonicHelixCompiler {
         return GridPoint(x: roundedQuotient(sx, n), y: roundedQuotient(sy, n), z: roundedQuotient(sz, n))
     }
 
-    /// value / divisor (divisor > 0) rounded half away from zero.
+    /// value / divisor (divisor > 0) rounded half away from zero: `GridPoint.roundedQuotient` on Int64 (Int is
+    /// 64-bit on every supported platform, so the conversions are exact).
     static func roundedQuotient(_ value: Int, _ divisor: Int) -> Int {
-        let magnitude: Int = (abs(value) * 2 + divisor) / (2 * divisor)
-        return value < 0 ? -magnitude : magnitude
+        Int(GridPoint.roundedQuotient(Int64(value), Int64(divisor)))
     }
 
     /// The exact squared distance between two grid points.
