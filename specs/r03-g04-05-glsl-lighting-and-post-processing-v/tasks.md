@@ -37,9 +37,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0405-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G04-04
+- [X] T-R03G0405-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G04-04
   record (git diff of their sources since 3cbc7a1ba is empty); that gate's host, simulator, ci-local and reference
-  checks passed; no rerun on an unchanged commit. Re-read research §0.
+  checks passed; no rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-04: run-check baseline exit 0 (git diff 3cbc7a1ba..HEAD of the three packages' trees empty); R03-G04-04 record checks reused, no rerun
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the look)
 

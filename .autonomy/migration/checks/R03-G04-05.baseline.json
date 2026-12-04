@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "3cbc7a1ba",
+    "HEAD",
+    "--",
+    "Packages/ExperiencesRound03",
+    "Packages/VisualCore",
+    "Packages/VisualCoreRendering"
+  ],
+  "command": "git diff --exit-code --stat 3cbc7a1ba HEAD -- Packages/ExperiencesRound03 Packages/VisualCore Packages/VisualCoreRendering",
+  "elapsed_seconds": 0.01,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:39:32+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.baseline.log",
+  "log_sha256": "843b82685b8fe8d4a4958e242dc8f86d1908d3144cdc512530b26db3a80d3943",
+  "name": "baseline",
+  "started": "2026-12-04T16:39:32+00:00",
+  "timed_out": false
+}
