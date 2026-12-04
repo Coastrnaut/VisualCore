@@ -245,3 +245,18 @@
   Verified 2026-12-04: glsl-literal exit 0 (4/4), glsl-literal-golden-27-r2 exit 0 (golden frames and shader pins of
   three games unchanged), glsl-literal-parity-27 exit 0 (look digest 59fa8eed… unchanged), glsl-literal-api exit 0,
   reference-1-r2 and reference-2-r2 exit 0, package manifests rewritten with pins unchanged (implement-log I8)
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0405-032 CRITICAL: lift the luminance-preserving fit into `LitShading.fitted(_:)` (VisualCoreShaderSource,
+  `///` docs, `LitShadingTests` cases, API baseline, README) and adopt it in `PrismShading` and `ArchipelagoShading`,
+  removing both copies; Prism Symphony's and Harmonic Archipelago's look digests and parity unchanged per Constitution
+  II and CLAUDE.md rule 13 (contradicts)
+- [ ] T-R03G0405-033 CRITICAL: lift `reducedBeat(_:period:)` into `TravellingWave.reducedBeat(_:period:)`
+  (VisualCoreParameters, docs, `TravellingWaveTests` case, API baseline) and adopt it in Prism Symphony's and Harmonic
+  Archipelago's shaders, removing both copies, pins unchanged per Constitution II and CLAUDE.md rule 13 (contradicts)
+- [ ] T-R03G0405-034 CRITICAL: add `vc_fitLuminance(vec3)` to `GLSL/vc/lighting.glsl` (the GPU twin of
+  `LitShading.fitted`, parity in the shared lighting parity test) and use it in Harmonic Archipelago's `ha_fitEncode`;
+  Prism Symphony's `ps_fitEncode` stays because its expanded source is pinned by the sealed R03-G03-09 shader pins and
+  golden frames (recorded in implement-log, adopted at Prism's next shader change) per Constitution II and CLAUDE.md
+  rule 13 (contradicts)
