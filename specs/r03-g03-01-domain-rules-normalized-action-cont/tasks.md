@@ -112,11 +112,11 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G0301-014 Record the pinned fingerprints and the judgement digest after two agreeing host runs, then run
+- [X] T-R03G0301-014 Record the pinned fingerprints and the judgement digest after two agreeing host runs, then run
   `--name core-27` and `--name core-26` with `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   PrismSymphonyCoreTests`, and `--name math-27`, `--name math-26` with `--package Packages/VisualCore --scheme
-  VisualCore-Package --only-testing VisualCoreMathTests` (SC-R03G0301-001, 007).
+  VisualCore-Package --only-testing VisualCoreMathTests` (SC-R03G0301-001, 007). — Verified 2026-12-03: 10 fingerprints and the judgement digest pinned after two agreeing host runs; core-27 and core-26 40 tests pass with the pins; math-27 and math-26 pass (HueStepTests, ChordKindTests)
 - [ ] T-R03G0301-015 (lead) Confirm that the `round03-host-tests` job (`swift test --package-path
   Packages/ExperiencesRound03`, no filter, analysis 2026-12-03) covers `PrismSymphonyCoreTests` and that the VisualCore
   host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name ci-local`.
