@@ -176,10 +176,10 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0308-027 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
-  vc-host -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03G0308-028 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`).
+- [X] T-R03G0308-027 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
+  vc-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-04: ci-local exit 0 (438 s) and vc-host exit 0
+- [X] T-R03G0308-028 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`). — Verified 2026-12-04: reference-1 and reference-2 exit 0
 - [ ] T-R03G0308-029 Docs: README R03-G03 row, VisualCore README (PuzzleSaveParts, merge, PuzzleWatching),
   `docs/automatedtesting.md` (Prism persistence suites, the lift's unchanged-bytes proof); render, then `--name docs`
   (`validate_docs.py`, `validate_autocreator.py`).
