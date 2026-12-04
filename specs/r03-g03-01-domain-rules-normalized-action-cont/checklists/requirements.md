@@ -38,3 +38,6 @@
   the controls, move costs, commit and failure rules, the stored hold length, the glyph code and the single reason.
 - The shared hue and chord kernel is a requirement (FR-R03G0301-004) by the owner's reuse ruling; the module is the
   plan's choice.
+- Second pass of 2026-12-03 (`/speckit-clarify`, five answers): the shared kernel's shape and module (`VisualCoreMath`),
+  junction and neighbour validity, the conflict order, set-to-current and undo/redo rejections, and replay of
+  rejections and ended levels. All items still pass.

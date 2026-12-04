@@ -113,6 +113,36 @@ R03-G01-01 and R03-G02-01. Facts checked read-only in committed code: VisualCore
   JSON). The rest belongs to later R03-G03 features (levels 02–03, renderer 04–05, controls 06, persistence 08,
   packaging 10).
 
+Second pass (`/speckit-clarify`, 2026-12-03), after reading the public signatures: `PuzzleRules` (associated `State`
+and `Move`, both `Hashable & Codable & Sendable`; `rulesID`, `moves(in:)`, `apply(_:to:) -> State?`,
+`isSolved(_:)`), `PuzzleValidator.certify(_:rules:) -> PuzzleCertificate`, and `StableHash.sha256Hex(_: [UInt8])` in
+`VisualCoreMath`.
+
+- Q: What shape does the shared hue and chord kernel take, and where does it live? → A: Two pure value types in
+  `VisualCoreMath` (beside `StableHash`, no dependencies): a hue step of the fixed ring of 12 (stored 0 … 11; adding a
+  transfer, the signed circular difference in −5 … 6, the circular distance 0 … 6, the glyph code and a short name) and
+  a chord kind (the six shapes, its pitch set at a root, and "the roots at which a set of three steps sounds this
+  kind", empty when none). The ring size is fixed at 12: every chromatic game of the catalogue states Z_12.
+  - Rejected: a generic ring size (test burden for no catalogue game); placing it in the game's Core (ten later games
+    would copy it, against the owner's reuse ruling).
+- Q: When is a junction list or a neighbour list valid? → A: Junctions are listed in play order; each voice's
+  positions never decrease from one junction to the next, no two junctions name the same three positions, and the last
+  names the three path ends. A neighbour pair joins two positions of different voices; a pair that a shared prism
+  already implies, or a pair listed twice in either order, is refused (`r3-g03.neighbour`), so each pair is judged
+  once.
+  - Rejected: allowing pairs within one voice (consecutive hues already differ, because transfers are 1 … 11).
+- Q: In which order are conflicts found, so the reported reason is stable? → A: Listed neighbour pairs in stored order,
+  then implied pairs in prism order, each with the voice pairs (A, B), (A, C), (B, C). The first equal-hue pair is the
+  reason; the judgement lists all of them in that order.
+- Q: Does setting a prism to its current index cost a move, and how do undo and redo fail? → A: A set to the current
+  index is accepted and costs 1 move, like Ripple Clockwork's set (the player chose it; no hidden free move). Undo with
+  nothing to undo and redo with nothing to redo are rejected (`nothingToUndo`, `nothingToRedo`, cue `none`) and change
+  nothing; any accepted turn or set clears the redo stack.
+- Q: Are a stale or ended-level action and its rejection part of the replay? → A: Yes. A replay re-applies the whole
+  action list, rejections included; a rejection changes no state, so replaying it reproduces the same fingerprint and
+  the same reason. After `solved` or `failed`, a turn, set or commit is rejected with `levelEnded`; undo, redo and
+  restart still work, as in Ripple Clockwork (undo from `solved` returns to the setting before the solving commit).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A level is an exact, versioned state that loads the same everywhere (Priority: P1)
@@ -224,7 +254,9 @@ with shortest length 3.
 - **Too many elements:** more than 24 prisms, 12 prisms on one path, 6 junctions or 32 neighbour pairs is refused on
   load.
 - **Stale actions:** an action whose tick is older than the last applied action is rejected (`staleTick`). Equal ticks
-  are allowed.
+  are allowed. Rejections are part of a replay and reproduce the same fingerprint and reason.
+- **Ended level:** after `solved` or `failed` a turn, set or commit is rejected with `levelEnded`; undo, redo and
+  restart still work.
 - **Accessibility:** this kernel has no UI. Its status values (solved, blocked and failed, each with a reason), the hue
   names and the glyph codes are text-describable for later features.
 
@@ -239,9 +271,10 @@ with shortest length 3.
   Its fingerprint is the SHA-256 of that encoding (`StableHash`).
 - **FR-R03G0301-003**: Loading MUST refuse invalid data with a typed error and a reason code (`r3-g03.*`), naming the
   first bad field in a stated order.
-- **FR-R03G0301-004**: A shared, game-free VisualCore kernel MUST provide the hue ring of Z_12 (normalise, add a
-  transfer, circular difference, the glyph code and a hue name) and the six chord kinds with set matching at a fixed
-  root and at any root, with `///` docs, an API baseline update and its own tests.
+- **FR-R03G0301-004**: A shared, game-free kernel in `VisualCoreMath` MUST provide the hue ring of Z_12 (a hue step
+  0 … 11, adding a transfer, the signed circular difference −5 … 6, the circular distance 0 … 6, the glyph code and a
+  hue name) and the six chord kinds (pitch set at a root, and the roots at which three steps sound the kind), with
+  `///` docs, an API baseline update and its own tests (second pass, clarification 1).
 - **FR-R03G0301-005**: The hue of each voice at each position of its path MUST be computed with that kernel as the
   running sum of clarification 1, exact in Z_12.
 - **FR-R03G0301-006**: A junction test MUST decide, by exact set equality, whether the three hues sound the target
@@ -251,7 +284,8 @@ with shortest length 3.
   tick. A non-solving judgement names one reason: the first unsounded junction, otherwise the first conflicting pair.
 - **FR-R03G0301-008**: Actions MUST be normalized into `PrismSymphonyAction` (turn, set, undo, redo, restart, commit,
   with a control id and a tick) and validated in the order: level ended, stale tick, control id, fixed prism, amount,
-  range, budget. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged.
+  range, budget. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged. Undo and redo with
+  nothing to undo or redo are rejected (`nothingToUndo`, `nothingToRedo`); a set to the current index costs 1 move.
 - **FR-R03G0301-009**: Play MUST provide undo and redo by snapshot (moves spent included), restart, and the result
   states `playing`, `solved`, `blocked(reason)` and `failed(reason)`.
 - **FR-R03G0301-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g03-prism-symphony`, moves of ±1
@@ -274,8 +308,9 @@ prisms: [ { allowed: sorted distinct transfers 1…11 (1 entry = fixed, 2…11 =
 voices: [ { source: hue 0…11, path: [prism index] (1…12, each prism at most once per path) } ] (exactly 3: A, B, C)
 junctions: [ { at: [k_A, k_B, k_C] (0…path length), kind: major|minor|diminished|augmented|suspended|quartal,
                root: 0…11 or null (any root) } ]
-           (1…6; positions not decreasing along each voice; the last junction at the three path ends)
-neighbours: [ { a: [voice, k], b: [voice, k] } ] (0…32; distinct positions; no pair twice)
+           (1…6; positions not decreasing along each voice; no two junctions alike; the last at the three path ends)
+neighbours: [ { a: [voice, k], b: [voice, k] } ] (0…32; two different voices; no pair twice in either order; no pair
+            that a shared prism already implies)
 budget: 1…50 moves; hold: 5; certifiedImpossible: false (true only in negative fixtures)
 ```
 
@@ -286,7 +321,8 @@ Impossible states, each refused:
 - a level with no adjustable prism;
 - a junction position past its path's end, positions that decrease along a voice, or a last junction that is not at
   the path ends;
-- a neighbour pair naming one position twice or repeating another pair;
+- a neighbour pair within one voice, repeating another pair (in either order) or repeating a pair implied by a shared
+  prism;
 - an encoding whose fingerprint differs from its content.
 
 ### Key Entities
