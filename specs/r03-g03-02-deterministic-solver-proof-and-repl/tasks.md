@@ -55,7 +55,7 @@
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, propagation and budget (P1) 🎯
 
-- [ ] T-R03G0302-007 [P] [US1] [US2] Write tests first (agent B) in
+- [X] T-R03G0302-007 [P] [US1] [US2] Write tests first (agent B) in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonySolverTests.swift`:
   - every R03-G03-01 fixture with at most 4,096 settings and at least 20 small fixed levels: result kind, target, turn
     count, fewest sets and solving count equal a brute force over all settings judged with
@@ -67,9 +67,9 @@
     that solves `trivial`;
   - at least 4 refusals with `r3-g03.solver` (budget 0, 100,000,001, a start of the wrong count, an index out of
     range);
-  - the R03-G03-01 pins still pass (unchanged tests).
-- [ ] T-R03G0302-008 [US1] [US2] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonySolver.swift`
-  (agent B) per the contract and research D2, D3 over `ProductSearch`. Evidence: `--name host-core`.
+  - the R03-G03-01 pins still pass (unchanged tests). — Verified 2026-12-03: host-core exit 0 (57 tests in 5 suites; 32 small levels equal brute force; propagating = plain)
+- [X] T-R03G0302-008 [US1] [US2] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonySolver.swift`
+  (agent B) per the contract and research D2, D3 over `ProductSearch`. Evidence: `--name host-core`. — Verified 2026-12-03: host-core exit 0, attestation R03-G03-02.host-core
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
