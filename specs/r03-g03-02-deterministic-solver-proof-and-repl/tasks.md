@@ -24,7 +24,7 @@
 
 ## Phase 2: Foundational — the shared search, certificate and chain (blocks every story)
 
-- [ ] T-R03G0302-002 [P] Write tests first (agent A) in
+- [X] T-R03G0302-002 [P] Write tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/ProductRefutationTests.swift`:
   - `ProductSearch.run` over sizes [2, 3, 2] with no constraint visits 1 + 2 + 6 + 12 = 21 nodes, reports the 12
     settings in odometer order and a refutation of 12 solutions;
@@ -35,15 +35,15 @@
   - refusals `vc.search.domain` (a size 0), `variables` (65), `budget` (0), `keepLimit` (−1);
   - `RefutationChecker.verify` accepts every refutation produced above and returns its solution count, and refuses six
     tampered ones with `vc.refutation.size` (wrong domain count), `gap` (a dead end removed), `overlap` (a dead end
-    repeated), `incomplete` (the last entry removed), `notViolated` (the judgement says no) and `notSolved`.
-- [ ] T-R03G0302-003 [P] Write tests first (agent A) in
+    repeated), `incomplete` (the last entry removed), `notViolated` (the judgement says no) and `notSolved`. — Verified 2026-12-03: host-sim exit 0 (12 ProductRefutationTests passed, 481 tests)
+- [X] T-R03G0302-003 [P] Write tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/FingerprintChainTests.swift`: the empty chain's digest is the
   SHA-256 of the empty text; the digest of three fingerprints equals `StableHash.sha256Hex` of "a\nb\nc\n" built by
-  hand; `count` counts appends; the static digest equals the incremental one.
-- [ ] T-R03G0302-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/ProductRefutation.swift` and
+  hand; `count` counts appends; the static digest equals the incremental one. — Verified 2026-12-03: host-sim exit 0 (5 FingerprintChainTests passed)
+- [X] T-R03G0302-004 Write `Packages/VisualCore/Sources/VisualCoreSimulation/ProductRefutation.swift` and
   `Packages/VisualCore/Sources/VisualCoreSimulation/FingerprintChain.swift` (agent A) per the contract and research
   D4 ("sizes ≥ 1, ≤ 64 variables"; "counts saturate at 2⁶²"; no product of domain sizes formed). Evidence: `--name
-  host-sim -- swift test --package-path Packages/VisualCore --filter VisualCoreSimulationTests`.
+  host-sim -- swift test --package-path Packages/VisualCore --filter VisualCoreSimulationTests`. — Verified 2026-12-03: host-sim exit 0, attestation R03-G03-02.host-sim
 - [ ] T-R03G0302-005 (lead) Update the API baseline (`check_public_api.py --update`, then `--name api`) and add rows
   for `ProductSearch`, `ProductRefutation`, `RefutationChecker` and `FingerprintChain` to
   `Packages/VisualCore/README.md`.
