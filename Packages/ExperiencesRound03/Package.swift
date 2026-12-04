@@ -23,12 +23,24 @@ let package = Package(
         // R03-G02-04: the pure scene compiler and the iOS geometry drawing.
         .library(name: "RippleClockworkScene", targets: ["RippleClockworkScene"]),
         .library(name: "RippleClockworkExperience", targets: ["RippleClockworkExperience"]),
+        // R03-G03-01: Prism Symphony's rule kernel (levels, hue field, play, puzzle contract).
+        .library(name: "PrismSymphonyCore", targets: ["PrismSymphonyCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
+        .target(name: "PrismSymphonyCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "PrismSymphony/Core"),
+        .testTarget(name: "PrismSymphonyCoreTests",
+                    dependencies: ["PrismSymphonyCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "PrismSymphony/CoreTests"),
         // R03-G02-01: Ripple Clockwork's pure rule kernel (levels, clock field, play, puzzle contract).
         .target(name: "RippleClockworkCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

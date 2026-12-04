@@ -20,10 +20,10 @@
 - [X] T-R03G0301-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
   (X-R03-G02.visualcore-host and followthrough-catalog, 2026-12-03) with `git log` on `Packages/VisualCore`; no
   baseline rerun on an unchanged commit. research.md §0. — Verified 2026-12-03: VisualCore sources last changed before X-R03-G02 (git log); X-R03-G02.visualcore-host exit 0 on them; no baseline rerun on an unchanged commit
-- [ ] T-R03G0301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PrismSymphonyCore`, the target `PrismSymphonyCore` (path `PrismSymphony/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PrismSymphonyCoreTests` (path `PrismSymphony/CoreTests`), with an
-  "R03-G03-01" comment. Proven by `host-core`.
+  "R03-G03-01" comment. Proven by `host-core`. — Verified 2026-12-03: PrismSymphonyCore and PrismSymphonyCoreTests targets build; R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
 
 ## Phase 2: Foundational — the shared hue and chord kernel (blocks every story)
 
@@ -47,7 +47,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned level (P1) 🎯
 
-- [ ] T-R03G0301-006 [P] [US1] Write tests first in
+- [X] T-R03G0301-006 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyLevelTests.swift` (agent B, Swift Testing):
   - 10 fixed levels round-trip byte for byte (sorted keys, LF) and decode only canonical bytes;
   - their fingerprints equal pinned constants, recorded from the first host run after two runs agree ("RECORD" until
@@ -59,16 +59,16 @@
     junctions alike; a last junction not at the path ends; a neighbour pair within one voice, repeated in either order
     or already implied by a shared prism; 33 neighbour pairs; budget 0 and 51; hold 6;
   - `impliedPairs` lists, for each prism in order, the outgoing positions of the voices through it as (A, B), (A, C),
-    (B, C).
-- [ ] T-R03G0301-007 [US1] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyLevel.swift` (agent B)
+    (B, C). — Verified 2026-12-03: PrismSymphonyLevelTests: 10 round trips, 10 pinned fingerprints, 50+ refusals; R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
+- [X] T-R03G0301-007 [US1] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyLevel.swift` (agent B)
   following the contract and the data model ("allowed sorted distinct 1 … 11; 1 entry fixed, 2 … 11 adjustable; 1 …
   24 prisms, at least one adjustable; exactly 3 voices; source 0 … 11; path 1 … 12, no prism twice; 1 … 6 junctions;
   0 … 32 neighbour pairs; budget 1 … 50; hold 5"). Evidence: `--name host-core -- swift test --package-path
-  Packages/ExperiencesRound03 --filter PrismSymphonyCoreTests`.
+  Packages/ExperiencesRound03 --filter PrismSymphonyCoreTests`. — Verified 2026-12-03: R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0301-008 [P] [US3] Write tests first in
+- [X] T-R03G0301-008 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyFieldTests.swift` (agent B):
   - **Hues:** equal an in-test recomputation by explicit integer sums mod 12 for every position of 3 fixed levels;
     `transfers` equals `allowed[index]` per prism;
@@ -78,13 +78,13 @@
     augmented symmetry; a repeated hue at a junction; a conflict implied by a shared prism. The reported reason
     follows the precedence (first unsounded junction, else first conflict in listed-then-implied order);
   - **Digest:** `judgementDigest` of a small level (≤ 4,096 settings) is pinned with the "RECORD" rule and is nil for
-    a level of more than 4,096 settings.
-- [ ] T-R03G0301-009 [US3] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyField.swift` (agent B)
-  following clarifications 1–3 and the second pass, using `HueStep` and `ChordKind`. Evidence: `--name host-core-r2`.
+    a level of more than 4,096 settings. — Verified 2026-12-03: PrismSymphonyFieldTests: 768 hue checks, 14 judgements vs brute force, digest pinned, nil above 4,096; R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
+- [X] T-R03G0301-009 [US3] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyField.swift` (agent B)
+  following clarifications 1–3 and the second pass, using `HueStep` and `ChordKind`. Evidence: `--name host-core-r2`. — Verified 2026-12-03: R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0301-010 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0301-010 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections; every rejection leaves the fingerprint
     unchanged and carries its reason and cue. Rejections covered: unknown control; fixed prism; turn by 0 and by 2;
@@ -94,21 +94,21 @@
     index costs 1 move; commit gives `solved`, `blocked(.unsoundedChord)`, `blocked(.conflict)`,
     `failed(.noMovesLeft)`, and `failed(.impossible)` on a `certifiedImpossible` level;
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints, including undo from `failed`, undo from
-    `solved`, an undone restart, and redo cleared by a new turn.
-- [ ] T-R03G0301-011 [US2] [US4] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPlay.swift`
+    `solved`, an undone restart, and redo cleared by a new turn. — Verified 2026-12-03: PrismSymphonyPlayTests: 58-action script, 23 rejections (all 9 reasons) with unchanged fingerprints, 15 undo/redo/restart cases; R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
+- [X] T-R03G0301-011 [US2] [US4] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPlay.swift`
   (agent C) following the contract's action rules; the state fingerprint excludes `lastTick`. Evidence:
-  `--name host-core-r3`.
+  `--name host-core-r3`. — Verified 2026-12-03: R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0301-012 [P] [US5] Write tests first in
+- [X] T-R03G0301-012 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/PrismSymphony/CoreTests/PrismSymphonyPuzzleTests.swift` (agent C):
   - moves in fixed order (adjustable prisms in level order; −1 then +1 each); `apply` wraps; `isSolved` equals the
     judgement on every state of a small level;
   - `PuzzleValidator.certify` on a small fixed level (a solution of 3 moves) gives `valid` with shortest 3;
-  - a level whose stated solution does not solve is not valid.
-- [ ] T-R03G0301-013 [US5] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPuzzle.swift` (agent C)
-  following research D8. Evidence: `--name host-core-r4`.
+  - a level whose stated solution does not solve is not valid. — Verified 2026-12-03: PrismSymphonyPuzzleTests: certify valid with shortest 3, unsolving witness refused; R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
+- [X] T-R03G0301-013 [US5] Write `Packages/ExperiencesRound03/PrismSymphony/Core/PrismSymphonyPuzzle.swift` (agent C)
+  following research D8. Evidence: `--name host-core-r4`. — Verified 2026-12-03: R03-G03-01.host-core-r2 exit 0 (40 tests in 4 suites)
 
 ## Phase 7: Platforms, CI, regression and close
 
