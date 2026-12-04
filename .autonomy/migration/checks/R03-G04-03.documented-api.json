@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicArchipelago",
+    "Packages/VisualCore/Sources/VisualCoreSimulation"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago Packages/VisualCore/Sources/VisualCoreSimulation",
+  "elapsed_seconds": 0.044,
+  "exit_code": 2,
+  "finished": "2026-12-04T15:23:00+00:00",
+  "gate": "R03-G04-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-03.documented-api.log",
+  "log_sha256": "5a665e58e290909256144031092b612a7338f9606871fddd39f3f41bf905ee94",
+  "name": "documented-api",
+  "started": "2026-12-04T15:23:00+00:00",
+  "timed_out": false
+}

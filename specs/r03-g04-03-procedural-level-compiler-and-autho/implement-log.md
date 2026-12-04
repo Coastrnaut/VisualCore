@@ -27,3 +27,7 @@ proves each one. Agents A–C drafted their files outside the working tree; the 
   §Tuning records (121 s → 25–30 s).
 - **T-R03G0403-013 resource:** two `VC_WRITE_CURRICULUM` runs wrote byte-identical files (192,339 bytes). The digest
   552e690df96243839420938270695ffc18610afce1f349d764dd2628af5c80b2 is pinned. `host-core-r2` passes 128 tests.
+- **T-R03G0403-014 runs:** `adopt-27` passed but ran only Prism Symphony: `xcodebuild_package.py --only-testing`
+  takes several ids after one flag, and a repeated flag keeps only the last. `adopt-27-r2` passes the ids after one
+  flag and runs all three cores. `documented-api` failed with usage exit 2, because `--sources` takes one directory;
+  `documented-api-2` passes it the game's folder.

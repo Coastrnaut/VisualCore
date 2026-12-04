@@ -132,16 +132,16 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0403-014 Run `--name core-27` and `--name core-26` (Harmonic Archipelago core on iOS 27.2 and 26.5; the
+- [X] T-R03G0403-014 Run `--name core-27` and `--name core-26` (Harmonic Archipelago core on iOS 27.2 and 26.5; the
   loaded digest equals the pin), `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) and `--name adopt-27`
-  (the three earlier cores on iOS 27.2) (SC-R03G0403-004, 008).
-- [ ] T-R03G0403-015 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+  (the three earlier cores on iOS 27.2) (SC-R03G0403-004, 008). — Verified 2026-12-04: core-27 and core-26 exit 0 (Harmonic Archipelago core, 128 tests each, pinned digest test passes on iOS 27.2 and 26.5); sim-27 and sim-26 exit 0 (516 tests each); adopt-27-r2 exit 0 (Helix 122, Ripple 156, Prism 171)
+- [X] T-R03G0403-015 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
   `--name documented-api` over `Core` and `Sim`; `--name manifest-helix`, `manifest-ripple`, `manifest-prism`
-  (`check_package_manifest.py --experience <id>`).
+  (`check_package_manifest.py --experience <id>`). — Verified 2026-12-04: ci-local exit 0 (ExperiencesRound03 host tests, Harmonic Archipelago 128 in 29.6 s); baseline-host exit 0 (VisualCore 521 tests); documented-api-2 exit 0; manifest-helix, manifest-ripple and manifest-prism exit 0
 - [ ] T-R03G0403-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0403-017 Docs: `docs/automatedtesting.md` (the shared curriculum text, the probe, the Harmonic
-  Archipelago curriculum resource) and the README R03-G04 row; then `--name docs -- python3 scripts/validate_docs.py`.
+- [X] T-R03G0403-017 Docs: `docs/automatedtesting.md` (the shared curriculum text, the probe, the Harmonic
+  Archipelago curriculum resource) and the README R03-G04 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: automatedtesting.md R03-G04-03 entry and date, README R03-G04 row and package table; docs exit 0 (513 dossiers, 0 problems)
 - [ ] T-R03G0403-018 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0403-019 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
   check, seal and record.

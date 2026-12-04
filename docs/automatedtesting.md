@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-02: shared ring turns, solver constraints from the judge's tick code, the set
+Last updated: 2026-12-04 (R03-G04-03: shared curriculum text, a solve probe before the shapes, a screened brute
+force and certify for the class limit; R03-G04-02: shared ring turns, solver constraints from the judge's tick code, the set
 count behind the play check; R03-G04-01: a fourth core target, the shared standing mode and course judgement adopted with pins unchanged; R03-G03-10: shared scenario builder, script-read nudges, pinned products and registered ids before the app run; R03-G03-09: six regression lifts, serial timing of the 10 s bound, RECORD fails closed; R03-G03-08: lifted save parts, merge and watching; R03-G03-07: shared hue clue and its GLSL twin, stills env outside argv, celebration writer; R03-G03-06: shared twist flow, highlight hue read on the lift; R03-G03-05: shared hue parity and lit part drawing, hue in uv.x, the retire bound in a rebuild count, fit before the encoding; R03-G03-04: shared coverage mask and part drawing, welded tubes, keyed turn; R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
@@ -150,6 +151,26 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A fixture that only carries `certifiedImpossible` is still judged by its geometry, and the solver exposes a
     solvable one (implement-log I4).
   - zsh does not word-split `set -- $x` either: write repeated run-checks out literally.
+- **Shared curriculum text, a solve probe first, and a fourth stored curriculum** (R03-G04-03, 2026-12-04).
+  - `VisualCoreSimulation/CurriculumText.swift` (suite `CurriculumTextTests`, with a pinned digest literal) holds the
+    slug check, seed hex, joined lines and catalog digest that Helix, Ripple and Prism had each copied. All three
+    forward to it, and their pins stay unchanged (`--filter
+    "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests"`). Each decoder keeps its own
+    `seedHex(seed) == document.seed` comparison, which refuses uppercase digits and a leading "+".
+  - The band shapes were settled by measuring first. `HarmonicArchipelagoProbeTests` solves one hand-built band-5
+    level (20,736 settings) at 16 and 8 segments and prints `PROBE band5-solve-seconds-<n>`. The result (0.57 s and
+    0.33 s) put band 5 on 8 segments before the agents drafted the compiler. `settingsCount` returns nil above 4,096,
+    so a test of a larger product multiplies the counts itself.
+  - `HarmonicArchipelagoCurriculum.json` is written with `VC_WRITE_CURRICULUM=<path>` (two byte-identical runs),
+    then its digest is pinned.
+  - The curriculum class first took 121 s, and serial timing showed why: the brute force used 315 of 371 CPU
+    seconds. A band-4 judgement costs about 1.9 ms, and both the brute force and `PuzzleValidator.certify` judged all
+    4,096 settings. The fix was test-side, with the checks unchanged:
+    - the brute force tabulates `bridgeHolds` per pair of local settings (a bridge reads only its two islands) and
+      judges in full only the settings that pass every bridge;
+    - `certify` runs on rules whose goal test is that solved set (`ScreenedArchipelagoRules`).
+    The class now takes 25–30 s. The first run's full-space brute force agreed on all 80 levels.
+  - Time a slow suite with `--no-parallel` first: in parallel every test seems to end together.
 - **A third core target and a shared hue kernel** (R03-G03-01, 2026-12-03). Prism Symphony's rules are the target
   `PrismSymphonyCore` (tests `PrismSymphonyCoreTests`), run like Ripple Clockwork's with the filter
   `PrismSymphonyCoreTests`; the shared hue ring and chord kinds are `VisualCoreMath/HueRing.swift` with the suites
