@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TravellingWaveTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter TravellingWaveTests",
+  "elapsed_seconds": 6.412,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:43:54+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.vc-wave.log",
+  "log_sha256": "f308efb6ab56d3383fe39ff38a1b2044b607f37655dc567484285db3a97142c7",
+  "name": "vc-wave",
+  "started": "2026-12-04T16:43:48+00:00",
+  "timed_out": false
+}

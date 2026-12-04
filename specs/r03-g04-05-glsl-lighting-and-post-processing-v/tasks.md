@@ -50,20 +50,20 @@
   two lines equals `StableHash.sha256Hex` of their concatenated UTF-8; 64 lowercase hex characters. — Verified 2026-12-04: run-check vc-encoding exit 0, LookEncodingTests 8/8 (Swift Testing, as the target's other suites)
 - [X] T-R03G0405-003 (agent A) `Packages/VisualCore/Sources/VisualCoreMath/LookEncoding.swift` per research D1 and
   contracts/look.md, `///` docs. Expected: T-002 passes (`--name vc-encoding`). — Verified 2026-12-04: run-check vc-encoding exit 0
-- [ ] T-R03G0405-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
+- [X] T-R03G0405-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
   TravellingWaveTests.swift` — `gain` equals the formula (core · (1 + wave · sin(2π fract(x ÷ length − b ÷ P)) +
   rhythm · sin(2π b ÷ P))) on a 16 × 16 grid of (position, beat) within 1e-12; beat −1 equals beat P − 1; beat P
   equals beat 0; non-finite position counts as 0; period 0, length 0 and non-finite inputs return `core`; consecutive
-  beats differ by at most `maxStep` for positions moving at most one length per period; equal to Prism Symphony's
-  documented `voiceGain` values at 4 literal points (literals in the test, no dependency on Prism's targets).
-- [ ] T-R03G0405-005 (agent B) `Packages/VisualCore/Sources/VisualCoreParameters/TravellingWave.swift` per research
-  D2, no new dependency, `///` docs. Expected: T-004 passes (`--name vc-wave`).
-- [ ] T-R03G0405-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/wave.glsl`
+  beats differ by at most `maxStep` at a fixed position (implement-log I1); equal to Prism Symphony's
+  documented `voiceGain` values at 4 literal points (literals in the test, no dependency on Prism's targets). — Verified 2026-12-04: run-check vc-wave exit 0, TravellingWaveTests 6/6
+- [X] T-R03G0405-005 (agent B) `Packages/VisualCore/Sources/VisualCoreParameters/TravellingWave.swift` per research
+  D2, no new dependency, `///` docs. Expected: T-004 passes (`--name vc-wave`). — Verified 2026-12-04: run-check vc-wave exit 0
+- [X] T-R03G0405-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/wave.glsl`
   (`vc_travellingGain`, guard `VC_WAVE_GLSL`, no includes, phase reduced with `fract` before `sin`) and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/WaveParityTests.swift`: a 64 × 64 grid of (position,
   beat) through `FullScreenShaderScene` (gain ÷ 4 written to a channel) equals `TravellingWave.gain` ÷ 4 within
   2/255, 0 leaked objects, prints `PROBE wave-parity <maxError>`; the lead adds `vc/wave.glsl` to the
-  `ShaderBundleTests` list. Runs `--name vc-wave-27`, `--name vc-wave-26`.
+  `ShaderBundleTests` list. Runs `--name vc-wave-27`, `--name vc-wave-26`. — Verified 2026-12-04: vc-wave-27 and vc-wave-26 exit 0 (WaveParityTests 2/2, ShaderBundleTests 4/4 with vc/wave.glsl listed)
 - [ ] T-R03G0405-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Look encoding, §Travelling wave) and VisualCoreRendering README (`vc/wave.glsl`),
   `check_documented_api.py` on the new sources after C–F install; `--name visualcore-tests` (whole VisualCore suite).

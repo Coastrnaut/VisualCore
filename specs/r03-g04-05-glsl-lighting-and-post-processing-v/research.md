@@ -47,8 +47,8 @@ reference regression are required.
 - **Decision:** `public enum TravellingWave` with `gain(core:wave:length:rhythm:position:beat:period:) -> Double` =
   core · (1 + wave · sin(2π fract(position ÷ length − b ÷ P)) + rhythm · sin(2π b ÷ P)), b = beat mod P made
   non-negative; non-finite position counts as 0; `period < 1` or `length ≤ 0` or non-finite returns `core` (documented
-  total function, checked by callers' look validation). `maxStep(core:wave:length:rhythm:period:) -> Double` = core ·
-  2π (wave ÷ length + rhythm) ÷ P, the per-beat bound for a position change of at most one length per period. GLSL:
+  total function, checked by callers' look validation). `maxStep(core:wave:length:rhythm:period:) -> Double` = |core| ·
+  2π (|wave| + |rhythm|) ÷ P, the per-beat bound at a fixed position (implement-log I1). GLSL:
   `highp float vc_travellingGain(highp float core, highp float wave, highp float len, highp float rhythm, highp float
   x, highp float beat, highp float period)` in `vc/wave.glsl`. Parity within 1e-4 relative on a 64 × 64 grid of
   (x, beat).
