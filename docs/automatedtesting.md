@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (R03-G03-04: shared coverage mask and part drawing, welded tubes, keyed turn; R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-04 (R03-G03-05: shared hue parity and lit part drawing, hue in uv.x, the retire bound in a rebuild count, fit before the encoding; R03-G03-04: shared coverage mask and part drawing, welded tubes, keyed turn; R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -69,6 +69,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   checked against a dense brute force written in the test (1/8-tick samples, exact `Int64` distances); a chord
   soundness test samples the curve at 1/64 tick and must ask for the next sub-tick at depth 0 (tick + 1), since a
   depth-0 tick has no sub-tick 1.
+- **Shared hue parity, a shared lit part drawing and a hue carried in uv.x** (R03-G03-05, 2026-12-04).
+  `VisualCoreParameters/HueWheel.swift` (`HueWheelTests`, host) and `vc/hue.glsl` (`HueParityTests`, simulator:
+  `--only-testing VisualCoreRenderingTests/HueParityTests`) prove the wheel and its GLSL twin within 1/255 on both
+  runtimes; `LitPartDrawingTests` covers the keyed lit drawing. Prism Symphony carries each voice vertex's fractional
+  hue step ÷ 12 in uv.x, so the shader colours by the shared wheel and the host twin `PrismShading.shade` is compared
+  cell by cell (`PrismSymphonyLookParityTests`, 11 cases, worst 1/255). A rebuild count after several detail changes
+  must allow for the shared retire bound: more than 16 superseded renderers release everything at the next sync, and
+  the draw syncs once more in the same frame, so the frame that crosses the bound rebuilds the changed parts and then
+  every part and program once. A plain channel clamp of a bright emitter turns its HSV hue (a blue voice read 22° off);
+  fit the colour towards its own grey before the encoding, which keeps hue and luminance. `swift-testing` ids are not
+  accepted by `xcodebuild_package.py --only-testing`; run the whole class.
 - **A shared coverage mask, a shared part drawing and welded tubes** (R03-G03-04, 2026-12-03).
   `VisualCoreScenes/ProjectedCoverage.swift` (`ProjectedCoverageTests`, host) is the CPU still reference that Ripple
   Clockwork, Harmonic Helix and Prism Symphony stills now share; its dilation and erosion are separable, since the lit

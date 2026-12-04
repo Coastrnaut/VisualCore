@@ -202,8 +202,8 @@
   `--filter` if near the limit) and `check_package_manifest.py --experience r03-g03.prism-symphony --write` then
   without `--write` (`--name manifest`).
 - [ ] T-R03G0305-029 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
-- [ ] T-R03G0305-030 Docs: README R03-G03 row, `docs/automatedtesting.md` (shared hue parity, lit part drawing, a
-  hue carried in uv.x), then `--name docs`.
+- [X] T-R03G0305-030 Docs: README R03-G03 row, `docs/automatedtesting.md` (shared hue parity, lit part drawing, a
+  hue carried in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G03 row and date, docs/automatedtesting.md entry and date; docs exit 0 (505 dossiers, 0 problems)
 - [ ] T-R03G0305-031 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0305-032 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record.
