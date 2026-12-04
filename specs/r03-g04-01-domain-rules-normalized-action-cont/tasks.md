@@ -181,7 +181,7 @@
   their commands) and the README (the R03-G04 row, the Helix and Ripple adoption note, the package rows). Then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md and README updated; R03-G04-01.docs-r2 exit 0 (the first docs run failed on ticks without a Verified note, since fixed)
 - [x] T-R03G0401-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: R03-G04-01.script-tests exit 0, run on their own
-- [ ] T-R03G0401-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+- [x] T-R03G0401-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record. — Verified 2026-12-04: converge round 1 appended T-R03G0401-022 (done, implement-log I13); converge round 2 appended nothing; catalog check, seal and record follow
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic, so there are no device assertions to schedule
 after the round lock and no real-world evidence IDs.
