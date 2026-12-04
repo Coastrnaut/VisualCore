@@ -424,8 +424,10 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
 
 ## Proposed files (not yet built)
 
-- Shared (VisualCore), only if the plan finds a piece Ripple and Prism would duplicate: the schema 2 puzzle save
-  envelope and its strict decode, or the experience core's watch and hint routing, with their tests.
+- Shared (VisualCore, plan research D1): `VisualCoreExperience/PuzzleSaveParts.swift` (the size-checked top object,
+  the kept list and entries, their screening, integers, action text, settings and `DigestBuilder.addKept`),
+  `KeptSolutions.merge(_:into:)` and `VisualCoreSimulation/PuzzleWatching.swift`, with their tests; Ripple Clockwork's
+  save and experience core and Harmonic Helix's save and experience core (edits) adopt them.
 - `PrismSymphony/Core/PrismSymphonySolutions.swift`: Prism's kept solution and trace over the shared rules.
 - `PrismSymphony/Core/PrismSymphonyPlay.swift` (edit): a play restored at a checked state.
 - `PrismSymphony/Scene/PrismSymphonySave.swift`: the saved state, its canonical JSON, validation and the 1 → 2 step.
