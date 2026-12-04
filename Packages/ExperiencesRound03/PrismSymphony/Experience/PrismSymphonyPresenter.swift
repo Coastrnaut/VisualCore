@@ -237,8 +237,8 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private var hintKey: PrismSymphonyHintKey?
     /// The hint search under way (off the main actor).
     private(set) var hintTask: Task<Void, Never>?
-    /// The fingerprint of the solved play being celebrated and the frame time its celebration started.
-    private var celebration: (fingerprint: String, start: Double?)?
+    /// The solve celebration's clock (the shared `GuideCelebrationClock`, R03-G03-10).
+    private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
     private(set) var lastCelebration: Double = 1
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
@@ -506,17 +506,10 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,
-    /// `GuideCelebration.glowFactor` (the reduced ramp under Reduce Motion or Reduce Flashing).
+    /// the shared `GuideCelebrationClock` (the reduced ramp under Reduce Motion or Reduce Flashing).
     private func celebrationFactor(_ state: PrismSymphonyState, time: Double) -> Double {
-        guard Self.isSolved(state.status) else {
-            celebration = nil
-            return 1
-        }
-        let now: Double = time.isFinite ? max(0, time) : 0
-        let fingerprint: String = state.fingerprint
-        if celebration?.fingerprint != fingerprint { celebration = (fingerprint: fingerprint, start: now) }
-        let start: Double = celebration?.start ?? now
-        return GuideCelebration.glowFactor(t: now - start, reduced: reduceMotion || reduceFlashing)
+        celebration.factor(solved: Self.isSolved(state.status), fingerprint: state.fingerprint, time: time,
+                           reduced: reduceMotion || reduceFlashing)
     }
 
     /// Advances both interactions' gesture timeouts to the event clock; a canvas output is delivered when it carries
@@ -942,7 +935,6 @@ struct PrismSymphonyControls: View {
     let hintAction: () -> Void
 
     /// The text size: rows become columns at accessibility sizes.
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The widest the panel grows.
     static let readableWidth: CGFloat = 520
@@ -978,7 +970,7 @@ struct PrismSymphonyControls: View {
                     button(mirror.tutorialOn ? "Tutorial: on" : "Tutorial: off", "tutorial") {
                         sendAction("settings.tutorial", [mirror.tutorialOn ? 0 : 1])
                     }
-                    button(Self.cluesTitle(mirror.clues), "clues") {
+                    button(GuideSettings.cluesTitle(mirror.clues), "clues") {
                         sendAction("settings.clues", [Double((mirror.clues + 1) % 3)])
                     }
                 }
@@ -1044,31 +1036,14 @@ struct PrismSymphonyControls: View {
 
     /// A row of buttons, a column at accessibility text sizes.
     private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let layout: AnyLayout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading,
-                                                                                       spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 6))
-        return layout { content() }
+        PuzzlePanelRow(content)
     }
 
-    /// A bordered button with accessibility label `label`, identifier "ps.<name>" and visible `title` (the label when
-    /// nil).
+    /// The shared `PuzzlePanelButton` with accessibility label `label`, identifier "ps.<name>" and visible `title`
+    /// (the label when nil).
     private func button(_ label: String, _ name: String, title: String? = nil,
                         action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title ?? label).frame(minWidth: 44, minHeight: 44)
-        }
-        .buttonStyle(.bordered)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(PrismSymphonyPresenter.identifier(name))
-    }
-
-    /// The clue button's title for setting `clues` (0 system, 1 on, 2 off).
-    static func cluesTitle(_ clues: Int) -> String {
-        switch clues {
-        case 1: "Clues: on"
-        case 2: "Clues: off"
-        default: "Clues: system"
-        }
+        PuzzlePanelButton(label, identifier: PrismSymphonyPresenter.identifier(name), title: title, action: action)
     }
 }
 #endif

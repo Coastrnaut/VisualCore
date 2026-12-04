@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0310-ui-panel",
+    "--only-testing",
+    "VisualCoreUITests/PuzzlePanelControlsTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0310-ui-panel --only-testing VisualCoreUITests/PuzzlePanelControlsTests",
+  "elapsed_seconds": 12.769,
+  "exit_code": 0,
+  "finished": "2026-12-04T12:35:02+00:00",
+  "gate": "R03-G03-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-10.ui-panel-sim27.log",
+  "log_sha256": "c6b587b6b1d2013ccc53846a6f61501e76a394b84077d0484638751d7a9d14e9",
+  "name": "ui-panel-sim27",
+  "started": "2026-12-04T12:34:49+00:00",
+  "timed_out": false
+}

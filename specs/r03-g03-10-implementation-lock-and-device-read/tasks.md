@@ -243,17 +243,17 @@ and polish seal the gate. The package manifests are written last, after every so
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0310-029 Lift the panel row (accessibility-size vertical stack, otherwise horizontal, spacing 6), the
+- [X] T-R03G0310-029 Lift the panel row (accessibility-size vertical stack, otherwise horizontal, spacing 6), the
   bordered panel button (44-point minimum, label, identifier) and the clue setting's title ("Clues: system/on/off")
   that Harmonic Helix's, Ripple Clockwork's and Prism Symphony's presenters each hold word for word into VisualCoreUI,
   with `///` docs and host tests, and adopt them in the three presenters with every accessibility identifier and app UI
   test unchanged per FR-R03G0310-012 (plan A4, CLAUDE.md rule 13) (partial). Acceptance: `shared-host-r2`,
   `api-baseline-r2`, presenter runs of the three games on sim-27.2 and sim-26.5, the three package manifests rewritten
-  and their deltas limited to the adopting files.
-- [ ] T-R03G0310-030 Lift the solve celebration tracker (the solved state's fingerprint and start time, then
+  and their deltas limited to the adopting files. — Verified 2026-12-04: PuzzlePanelRow, PuzzlePanelButton (VisualCoreUI, ui-panel-sim27 4/4) and GuideSettings.cluesTitle adopted by three presenters; shared-host-r2, api-baseline-r2, api-documented-r2/-round03, sim27-presenters-r2 and sim26-presenters-r2 (77 tests each), three panel deltas, app-ui-r2 (3 UI tests) all exit=0.
+- [X] T-R03G0310-030 Lift the solve celebration tracker (the solved state's fingerprint and start time, then
   `GuideCelebration.glowFactor` with the reduced ramp) that the three presenters repeat into VisualCoreExperience, with
   host tests, and adopt it in the three presenters with their stills and probes unchanged per FR-R03G0310-012 (plan
-  A4) (partial). Acceptance: as T-029.
+  A4) (partial). Acceptance: as T-029. — Verified 2026-12-04: GuideCelebrationClock (GuideCelebrationClockTests 5 in shared-host-r2) adopted by three presenters; same presenter runs and app-ui-r2 exit=0.
 - [X] T-R03G0310-031 Rerun Ripple Clockwork's package delta allowing the adopted scenario source and the I3 scene test
   file, and record in the implement amendment log that SC-R03G0310-006's "only the adopted scenario source" gained the
   I3 test file per SC-R03G0310-006 (partial). Acceptance: `ripple-package-delta-r2`. — Verified 2026-12-04: ripple-package-delta-r2 exit=0 (both files allowed); amendment I4.
