@@ -11,3 +11,10 @@
   (`checkBudget`, `angleTable`, `distinct`, `scale`, `nearlyEqual` for `Vec3`), made internal; behaviour unchanged.
 - **I4** (T-003): a path that folds straight back (A, B, A) has a zero central difference and is refused as
   `.invalidInput` ("folds back"), in addition to the refusals of research D8.
+- **I5** (T-009, T-010; analyze A3 reversed): the first host sweep (`host-scene`, exit 1) found two curriculum levels,
+  ha-078 and ha-086, that each list one spherical volume twice; the level validation allows it and the judge treats
+  the copies as one. Refusing them would have refused valid levels, so an equal repeat of a stone or volume is drawn
+  once, and the edge test checks that the part equals the part of the level without the repeat. `host-scene-2`
+  passes.
+- **I6** (T-013): the five digests agreed between `host-scene` and `host-scene-2` (the repeat fix touches no pinned
+  level) and are pinned; `host-scene-r3` passes with them, 15 tests in 12.8 s.

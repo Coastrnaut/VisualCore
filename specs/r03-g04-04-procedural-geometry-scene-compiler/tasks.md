@@ -30,15 +30,17 @@
 ## Phase 1: Setup
 
 - [X] T-R03G0404-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
-  R03-G04-03 record (d4cc51f93) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. — Verified
+  R03-G04-03 record (d4cc51f93) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. —
+  Verified
   2026-12-04: `git diff --stat d4cc51f93 HEAD -- Packages` is empty at 496183766.
-- [ ] T-R03G0404-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
+- [X] T-R03G0404-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `HarmonicArchipelagoScene` (path `HarmonicArchipelago/Scene`; deps HarmonicArchipelagoCore, VisualCoreScenes,
   VisualCoreMath) and `HarmonicArchipelagoExperience` (path `HarmonicArchipelago/Experience`; deps
   HarmonicArchipelagoScene, HarmonicArchipelagoCore, VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS
   only), plus `HarmonicArchipelagoSceneTests` and `HarmonicArchipelagoExperienceTests`, in the shape of the Prism
   Symphony targets. Expected: `swift build --build-tests` succeeds on the host; experience sources are wrapped in
-  `#if os(iOS)`.
+  `#if os(iOS)`. — Verified 2026-12-04: `swift build --build-tests` of ExperiencesRound03 succeeds with the four targets
+  (implement-log I1).
 
 ## Phase 2: Foundational (shared lift and types)
 
@@ -51,18 +53,18 @@
   points along +up for a level path; vertex count (points × sides + caps); each refusal; two builds are equal.
   `///` on every public declaration. — Verified 2026-12-04:
   host-strip exit 0, 9 tests (`Mesh.strip`, implement-log I2–I4); both runtimes in T-016.
-- [ ] T-R03G0404-004 [P] (agent B) `Scene/HarmonicArchipelagoScene.swift`: `ArchipelagoPartKind`,
+- [X] T-R03G0404-004 [P] (agent B) `Scene/HarmonicArchipelagoScene.swift`: `ArchipelagoPartKind`,
   `ArchipelagoColorRole`, `ArchipelagoScenePart`, `ArchipelagoSceneDetail` (`table` rows of research D3: tier 0
   (32, 12, 6), tier 1 (24, 10, 5), tier 2 (20, 8, 4), tier 3 (16, 6, 3)), `HarmonicArchipelagoSceneError`
   (`reasonCode` "r3-g04.scene") and `ArchipelagoSceneSnapshot` (bounds centre and radius; digest computed on read),
-  exactly per the contract.
+  exactly per the contract. — Verified 2026-12-04: the types per the contract; host-scene-r3 exit 0.
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part
 counts, and membranes pass through every walkway sample.
 
-- [ ] T-R03G0404-005 [P] [US1] (agent C) Tests first in `SceneTests/HarmonicArchipelagoSceneTests.swift`:
+- [X] T-R03G0404-005 [P] [US1] (agent C) Tests first in `SceneTests/HarmonicArchipelagoSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes; N island parts, B membranes, one stone part per bridge with stones
     and 1 storm part iff volumes exist, kinds and indices in order (SC-001);
   - `membranesPassEveryWalkwaySample`: at start and target settings of every level, and at ticks 0 … 6 of the band-5
@@ -71,49 +73,53 @@ counts, and membranes pass through every walkway sample.
     `world((0, u, 0)) == (0, 0, −1)` (FR-002);
   - `crownShowsModeAndStep`: an island of mode number m has a crown of 2 (m + 2) outline vertices, vertex 0 at
     radius 0.52 when steps > 1 and 0.42 otherwise (analyze A1, A2); turning the step by one changes only that
-    island's part and the membranes of its bridges (US1 AC3, FR-003).
-- [ ] T-R03G0404-006 [US1] (agent B) `Scene/HarmonicArchipelagoSceneCompiler.swift` `compile` per research D1, D2:
+    island's part and the membranes of its bridges (US1 AC3, FR-003). — Verified 2026-12-04: 15 tests in
+  HarmonicArchipelagoSceneTests; host-scene-2 and host-scene-r3 exit 0 (membrane deviation 3.6e-15).
+- [X] T-R03G0404-006 [US1] (agent B) `Scene/HarmonicArchipelagoSceneCompiler.swift` `compile` per research D1, D2:
   validation order tier, tick, settings; islands as the revolution rock merged with the extruded star crown
   (L = mode + 2 lobes, outer 0.42, inner 0.30, key 0.52 when steps > 1, turned 2π · step ÷ steps, extruded 0.08,
   (a, b, c) → (a, c, −b), placed 0.04 above the rock's top so no point is shared); membranes as
   `Mesh.strip(width: 0.30, thickness: 0.05, up: +y, caps: true)` through the M + 1 world samples; stones as
   `Mesh.sphere` merged per bridge; volumes as `Mesh.capsule` (a sphere when a = b) merged into one part. Expected:
-  T-005 passes.
+  T-005 passes. — Verified 2026-12-04: host-scene-r3 exit 0; 800 scenes compile.
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Wave mathematics" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0404-007 [P] [US2] (agent C) Tests:
+- [X] T-R03G0404-007 [P] [US2] (agent C) Tests:
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.waveMathematics, tier:)`;
     tier-3 vertices ≤ 60 % of tier 0 per level; prints `PROBE tier3-ratio <max>` (SC-002);
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
     and the same walkway samples;
-  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g04.scene".
-- [ ] T-R03G0404-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g04.scene". — Verified
+  2026-12-04: PROBE tier3-ratio 0.536; host-scene-r3 exit 0.
+- [X] T-R03G0404-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
   part; step down the rows until the plan fits; past row 3 throw `.budget(tier:vertices:)`; record `detailTier`,
-  `vertexCount` and `drawCalls`.
+  `vertexCount` and `drawCalls`. — Verified 2026-12-04: host-scene-r3 exit 0.
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge-case levels validates closed.
 
-- [ ] T-R03G0404-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
+- [X] T-R03G0404-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
   `edgeCaseLevelsAreClosed` with the hand-built fixtures (no stones and no volumes give no stone or storm part;
   a = b gives a sphere and a ≠ b a capsule; a one-step island has no key; a large negative lift grows the bounds;
   crossing bridges; the largest shape within tier 3's budget; two equal stones of one bridge refused as
-  "duplicate shape").
-- [ ] T-R03G0404-010 [US3] (agent B) In the compiler: validate each part with `requireClosed: true` and throw
+  "duplicate shape"). — Verified 2026-12-04: 8,376 closed parts and the edge levels; repeats drawn once (implement-log
+  I5); host-scene-r3 exit 0.
+- [X] T-R03G0404-010 [US3] (agent B) In the compiler: validate each part with `requireClosed: true` and throw
   `.mesh(part: "<kind> <index>", reason:)` on a problem, and refuse two equal stones or volumes of one part as
-  `.mesh(part:reason: "duplicate shape")` (research D2; analyze A3).
+  `.mesh(part:reason: "duplicate shape")` (research D2; analyze A3). — Verified 2026-12-04: host-scene-r3 exit 0
+  (implement-log I5).
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile.
 
-- [ ] T-R03G0404-011 [P] [US4] (agent C) Tests:
+- [X] T-R03G0404-011 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: ha-001, ha-021, ha-041, ha-061 and ha-081 at the entry's `target`, tick 0, tier 0; prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: ha-021's tunes applied one by one give an equal digest list on a second compile;
@@ -124,12 +130,15 @@ compile.
   - `refusals`: tier −1, tier 4, tick 7, too few settings, a mode index past its list and a negative step each throw
     with "r3-g04.scene" (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the curriculum level with the most
-    vertices at tier 0 (SC-008; printed only).
-- [ ] T-R03G0404-012 [US4] (agent B) `ArchipelagoSceneCache` (research D5), the digest per research D4, the
+    vertices at tier 0 (SC-008; printed only). — Verified 2026-12-04: digests pinned, replay, fingerprint, cache and 13
+  refusals; host-scene-r3 exit 0; compile 54.7 ms in debug.
+- [X] T-R03G0404-012 [US4] (agent B) `ArchipelagoSceneCache` (research D5), the digest per research D4, the
   snapshot's bounds (box midpoint, largest distance) and `camera(_:)` via `SphereFraming.authoredCamera(centre:
-  radius:)`.
-- [ ] T-R03G0404-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with
-  them pinned; `--name host-strip` for `MeshShapesStripTests`. Expected: all pass, the scene class under 30 s.
+  radius:)`. — Verified 2026-12-04: host-scene-r3 exit 0.
+- [X] T-R03G0404-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with
+  them pinned; `--name host-strip` for `MeshShapesStripTests`. Expected: all pass, the scene class under 30 s. —
+  Verified 2026-12-04: host-scene and host-scene-2 agreed on the 5 digests; pinned; host-scene-r3 exit 0 in 12.8 s;
+  host-strip exit 0.
 
 ## Phase 7: User Story 5 — real stills from the GL renderer (P2)
 

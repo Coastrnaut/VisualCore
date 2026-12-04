@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoSceneTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests",
+  "elapsed_seconds": 16.608,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:07:31+00:00",
+  "gate": "R03-G04-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-04.host-scene-r3.log",
+  "log_sha256": "a5f044ccc20616e1633b5dd0ba51efa0d019e81b36ef0a0a27a04a6ca496ed78",
+  "name": "host-scene-r3",
+  "started": "2026-12-04T16:07:14+00:00",
+  "timed_out": false
+}

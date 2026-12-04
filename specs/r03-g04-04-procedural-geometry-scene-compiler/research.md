@@ -43,9 +43,9 @@
 - **Stones:** `Mesh.sphere(centre: c ÷ u mapped, radius: r ÷ u, segments: row)`, merged per bridge in stone order.
 - **Storms:** `Mesh.capsule(from: a, to: b, radius: r ÷ u, segments: row)` (a sphere when a = b), merged in volume
   order.
-- **Separation:** two stones or two volumes of one part could only share a welded position if they were equal, and
-  the level refuses neither, so the compiler refuses an equal pair as `.mesh(part:reason: "duplicate shape")`.
-  Curriculum levels have none, and the sweep proves it.
+- **Separation:** two stones or two volumes of one part could only share a welded position if they were equal. An
+  equal repeat is the same set of points, so the compiler draws it once (implement-log I5: the curriculum levels
+  ha-078 and ha-086 each repeat one spherical volume, which the first sweep found).
 
 ## D3 Tier detail and fallback
 
