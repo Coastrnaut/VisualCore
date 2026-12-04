@@ -103,6 +103,29 @@ gives the same play state whatever the input method.
     it (at most 3), coalesced to one rebuild per frame, within the R03-G03-04 per-tier budgets.
   - **Fallback:** when the lit drawing has fallen back to the unlit drawing, the highlight is not drawn; the selection
     is still shown by the accessibility value and announced, and play continues.
+- Q: What does the shared twist-control gesture flow of FR-R03G0306-012 cover, and what stays in each game? → A: a
+  pure value type `TwistControlGesture<Control: Hashable & Sendable>` in `VisualCoreScenes` owns the phases (idle,
+  press on a control with its `RingTwist` or nil, twisting with travel and last translation, camera drag, pinch,
+  explaining, inert), the shared `GestureArbiter` over `GestureDeclaration.sceneDefaults`, `CameraGestureMap.standard`
+  on a `BoundedOrbit`, the ring-or-screen-x travel and `SteppedDrag.steps(travel:stepTravel:limit:)`. The game gives a
+  touch-down target (`.control(id, twist, limit)`, `.selectable(id)` for a part a tap selects but a drag orbits past,
+  `.blocker`, `.empty`) and whether the level has ended; the flow returns outputs (select, pending k, commit k,
+  discard pending, clear selection, camera changed, explain). The game maps a commit to its action (Ripple:
+  `.turn(dial:by:)`; Prism: clarification 1) and owns picking, texts and previews. Ripple adopts it with its public
+  API, transcript digest and tests unchanged. Rejected: copying Ripple's state machine into Prism (owner reuse ruling
+  2026-12-03); a protocol the games conform to (state still duplicated per game); moving picking into the flow
+  (pickable kinds differ per game).
+- Q: Which gesture timings and thresholds apply? → A: exactly the shared ones: the arbiter's tap, double-tap and drag
+  thresholds of `GestureDeclaration.sceneDefaults` (pinch 4, double tap 3, tap 2, drag 1), the camera map's π/600 rad
+  per point, the input settings' step travel and touch radius; time reaches the flow only through `time(now:)`, so
+  transcripts are clock-free. No Prism-only constant is added. Rejected: a longer drag slop for small prisms (the
+  touch-radius fallback already covers them); a long-press to explain (not in the shared declarations).
+- Q: What exact words read a ring? → A: the kind is `ChordKind`'s case name ("major", "minor", "diminished",
+  "augmented", "suspended", "quartal"); a fixed root adds "on " + `HueStep.name` of the root (for example "on hue 4
+  (triangle, two marks)"); any root adds nothing. The state word is "sounding" or "silent" from
+  `PrismSymphonyField.judge` at the shown (not pending) setting; while a count is pending the value adds ", at pending
+  setting sounding|silent". The texts are fixed English strings in the game's text table, tested verbatim. Rejected:
+  note names (the hues are not pitches); colour names (colour-vision parity).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -265,7 +288,8 @@ When an action is refused, the player sees why, and nothing changes.
   the count k is not 0 — `.turn(prism:by: k)` for k = ±1, `.set(prism:index: (i + k) mod n)` otherwise — and nothing
   otherwise. The end-on fallback is screen +x travel.
 - **FR-R03G0306-004**: A tap on a chord ring MUST select it and announce its number, its chord kind and fixed root (if
-  any) and whether it sounds at the current setting (from `PrismSymphonyField.judge` only); it MUST send no action.
+  any) and whether it sounds at the current setting (from `PrismSymphonyField.judge` only), in the fixed words of
+  clarification 8; it MUST send no action.
 - **FR-R03G0306-005**: A drag from anything else MUST orbit the bounded camera at π/600 rad per point. A pinch MUST
   change the distance within the limits. A double tap on empty space MUST reset the view. Camera changes MUST never
   change the play state.
@@ -300,9 +324,10 @@ When an action is refused, the player sees why, and nothing changes.
 - **FR-R03G0306-011**: Pointer, keyboard and accessibility transcripts MUST replay deterministically: the same
   transcript on the same level gives the same action list, the same final fingerprint and the same replay digest of
   R03-G03-02, on the host and on both simulator runtimes.
-- **FR-R03G0306-012**: The twist-control gesture flow shared with Ripple Clockwork MUST live in VisualCore
-  (`Packages/VisualCore`, pure), with `///` docs, an API baseline update and tests; Ripple Clockwork MUST adopt it with
-  its pinned transcript digest and tests unchanged; the reference regression MUST pass. Real GL stills of the prism
+- **FR-R03G0306-012**: The twist-control gesture flow shared with Ripple Clockwork (`TwistControlGesture`,
+  clarification 6) MUST live in VisualCore (`Packages/VisualCore`, pure), with `///` docs, an API baseline update and
+  tests; Ripple Clockwork MUST adopt it with its public API, pinned transcript digest and tests unchanged; the
+  reference regression MUST pass. Real GL stills of the prism
   highlight, the ring highlight and a pending-step preview MUST be captured offscreen on both simulator runtimes for
   three levels and stored as PNG evidence with their SHA-256; these are renderer output, not mockups.
 
