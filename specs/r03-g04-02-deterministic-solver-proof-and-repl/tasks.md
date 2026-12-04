@@ -72,7 +72,7 @@
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, early deciding and budget (P1) 🎯
 
-- [ ] T-R03G0402-008 [P] [US1] [US2] Write the tests first (agent C) in
+- [X] T-R03G0402-008 [P] [US1] [US2] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoSolverTests.swift`:
   - on every fixture with at most 4,096 settings and at least 20 small fixed levels, the result kind, target, tune
     count, fewest moves and solving count equal a brute force over all settings judged with
@@ -83,40 +83,41 @@
     between adjustable ones (decided at depth 0);
   - `decisionDepths` equals hand-worked values on 3 levels;
   - budget cases: an over-budget level gives `undecided(work: budget)`, and the same level with an ample budget gives
-    its result. ha-10-impossible gives `unsolvable` with a certificate, and a solving start gives `trivial` with 0
+    its result. ha-10-impossible (the span with the flag) is judged like any level and gives `solved` (amendment I4), a
+    small level no setting solves gives `unsolvable` with a certificate, and a solving start gives `trivial` with 0
     tunes;
   - at least 4 refusals carry `r3-g04.solver`: budget 0, budget 100,000,001, a start of the wrong count, and a fixed
     control that is not 0 or a value out of range;
-  - the R03-G04-01 tests pass unchanged.
-- [ ] T-R03G0402-009 [US1] [US2] Write
+  - the R03-G04-01 tests pass unchanged. — Verified 2026-12-04: host-core-r4 exit 0 (22 small levels and 8 fixtures equal brute force; early = plain)
+- [X] T-R03G0402-009 [US1] [US2] Write
   `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolver.swift` (agent C) per the contract
   and research D1, D2 and D4 over `ProductSearch`:
   - controls in `moves(in:)` order;
   - "certificate ≤ 65,536 entries";
   - "counts saturate at 2⁶²";
   - the contrast per second-pass clarification 3.
-  Evidence: `--name host-core-r2`.
+  Evidence: `--name host-core-r2`. — Verified 2026-12-04: host-core-r4 exit 0 (89 tests in 7 suites); host-core-r2/r3 failed only on the I5 bound and the RECORD pin
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0402-010 [P] [US3] [US4] Write the tests first (agent D) in
+- [X] T-R03G0402-010 [P] [US3] [US4] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoReplayTests.swift`:
   - every certificate of the small levels is accepted by `verifyCertificate`, which returns the brute-force count;
   - a unique level (count 1) and a multi-solution level are proven;
   - tampered certificates are refused: a dead end whose constraint holds (`notViolated`), a gap, an overlap, and a
     listed solution that does not solve (`notSolved`);
-  - every contrast's reason equals the judge's reason for its setting. Where fewest moves + 1 ≤ budget and the level
-    is not `certifiedImpossible`, the set actions, the contrast tune and a commit give exactly `blocked(reason)`;
+  - every contrast's reason equals the judge's reason for its setting. Where the target's changes + 1 < budget and
+    the level is not `certifiedImpossible`, the set actions, the contrast tune and a commit give exactly `blocked(reason)`;
   - one level reports `noContrast`;
   - `verify` is true for every witness, and false for a wrong tune count, a target off by one and a target needing
-    more moves than the budget.
-- [ ] T-R03G0402-011 [US3] [US4] Write
+    more moves than the budget. — Verified 2026-12-04: host-core-r4 exit 0 (certificates proven, tampered refused, contrasts exact, noContrast level)
+- [X] T-R03G0402-011 [US3] [US4] Write
   `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoReplay.swift` (agent D) per the contract
-  and research D5 and D6, with its own dependency computation. Evidence: `--name host-core-r3`.
+  and research D5 and D6, with its own dependency computation. Evidence: `--name host-core-r3`. — Verified 2026-12-04: host-core-r4 exit 0, attestation R03-G04-02.host-core-r4
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0402-012 [US5] Add the replay-digest and pipeline tests to `HarmonicArchipelagoReplayTests.swift` (agent
+- [X] T-R03G0402-012 [US5] Add the replay-digest and pipeline tests to `HarmonicArchipelagoReplayTests.swift` (agent
   D):
   - the digest of a fixed 20-action list on ha-08-wide is pinned by the RECORD rule. The list mixes tunes, sets, a
     rejected action, undo, redo and commit;
@@ -125,7 +126,7 @@
   - `PuzzleValidator.certify`, given the start and the witness tunes, reports `valid` with shortest equal to the tune
     count on at least 5 small levels;
   - `pipelineParts` gives (tunes, tune count, work).
-  The lead pins the digest after two agreeing host runs. Evidence: `--name host-core-r4`.
+  The lead pins the digest after two agreeing host runs. Evidence: `--name host-core-r4`. — Verified 2026-12-04: digest pinned d657eef4… after host-core-r2 and r3 agreed; host-core-r4 exit 0 (certify agrees)
 
 ## Phase 6: Platforms, CI, regression and close
 

@@ -113,8 +113,8 @@ throws(RefutationError) -> Int` in `VisualCoreSimulation/ProductRefutation.swift
   The **tunes** are checked only through the puzzle contract (`HarmonicArchipelagoPuzzle.apply`), which has no
   budget. They must reach the target in exactly the tune distance.
   - The **play** check uses the **sets**: one `setMode` or `setPhase` per changed control, in variable order, on ticks
-    1, 2, …, then a commit. It requires `solved` exactly when the fewest moves are within the budget and the level is
-    not `certifiedImpossible`.
+    1, 2, …, then a commit. It requires `solved` exactly when the target's changed controls are within the budget and
+    the level is not `certifiedImpossible` (implement amendment I3).
   - FR-R03G0402-004 and FR-R03G0402-009 are worded this way.
   - Rejected: sending the tunes through the play, which fails on any witness longer than the budget.
 - Q: What is the contrast's reason, and how is it checked when the budget is short? → A: The contrast is
@@ -123,7 +123,7 @@ throws(RefutationError) -> Int` in `VisualCoreSimulation/ProductRefutation.swift
   `apply` result does not solve. `blocked(reason)` carries the judge's reason directly, so this is the reason a commit
   gives while moves remain.
   - The play-level test (sets, the contrast tune, then a commit, giving `blocked(reason)`) runs on the fixtures where
-    fewest moves + 1 ≤ budget and the level is not `certifiedImpossible`.
+    the target's changed controls + 1 < budget, so that a move remains, and the level is not `certifiedImpossible`.
   - Everywhere else the reason is checked against the judge.
   - Rejected: a separate block type. Prism needed one; here the play reuses `ArchipelagoReason`.
 - Q: What shape does the shared ring-turn piece have, and what adopts it? → A: The piece is `public enum RingTurns` in
@@ -200,7 +200,8 @@ decision depth, and a branch that violates it is abandoned. A level whose search
 
 Every decided level within the certificate limit gets a refutation certificate in its result. The shared checker
 re-verifies it from the level alone and confirms the solution count. For a unique level that count is 1. For an
-unsolvable level, such as the `certifiedImpossible` fixture, it is 0.
+unsolvable level, such as one whose stone no setting reaches, it is 0. The `certifiedImpossible` fixture ha-10 is the
+solvable span with the flag set, so the solver finds its witness and exposes the defect (implement amendment I4).
 
 **Independent Test**:
 
@@ -216,7 +217,7 @@ works, but…".
 
 **Independent Test**:
 
-- For each solvable fixture with fewest moves + 1 ≤ budget that is not `certifiedImpossible`, play the witness's sets,
+- For each solvable fixture with target changes + 1 < budget that is not `certifiedImpossible`, play the witness's sets,
   then the contrast as one tune, then commit. The result is exactly `blocked(reason)` with the reported reason. On
   every other fixture the reason equals the judge's reason for the contrast setting.
 - A level where every single tune from the witness still solves reports `noContrast`.
@@ -354,7 +355,7 @@ Impossible states, each refused or never produced:
 - **SC-R03G0402-004**: Every certificate of the small levels is accepted and proves the brute-force count. 3 tampered
   certificates are refused. At least 1 unique and 1 multi-solution level are proven as such.
 - **SC-R03G0402-005**: Every reported contrast's reason equals the judge's reason for the contrast setting. On every
-  fixture with fewest moves + 1 ≤ budget that is not `certifiedImpossible`, a commit gives exactly `blocked(reason)`.
+  fixture with target changes + 1 < budget that is not `certifiedImpossible`, a commit gives exactly `blocked(reason)`.
   `noContrast` is proven on 1 level.
 - **SC-R03G0402-006**: The replay digest of a fixed 20-action list matches a pinned value on 3 of 3 platforms (host and
   the iOS 27.2 and 26.5 simulators), and 1 changed action changes it.
