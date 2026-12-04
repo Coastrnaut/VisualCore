@@ -30,16 +30,16 @@
 
 ## Phase 2: Foundational — the shared band filler (US5, blocks the compiler)
 
-- [ ] T-R03G0303-002 [P] [US5] Write tests first in `SimTests/CurriculumBandFillerTests.swift` (agent A): seeds equal
+- [X] T-R03G0303-002 [P] [US5] Write tests first in `SimTests/CurriculumBandFillerTests.swift` (agent A): seeds equal
   `SeedDerivation.derive(seed, index: band·perBand+position)` and `derive(levelSeed, index: k)` (a recording closure);
   the first success ends the attempts; rejections counted per level and summed per band; `exhausted` names the band,
   the global level index and that level's counts; accepted keys and fingerprints join `seen` and the closure sees them;
   output sorted by (order, fingerprint); `attempts` ≤ 0 exhausts at once; shape refusals `vc.curriculum.shape` for
-  band < 0, perBand < 1, authored outside 0 … perBand; `authored == perBand` returns an empty fill.
-- [ ] T-R03G0303-003 [US5] Write `Sim/CurriculumBandFiller.swift` (agent A) exactly per the contract and research D1,
-  with `///` docs (range, cost, determinism). Evidence: `--name host-sim`.
-- [ ] T-R03G0303-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
-  VisualCore README VisualCoreSimulation row and a section on the band filler; `check_documented_api.py` on `Sim`.
+  band < 0, perBand < 1, authored outside 0 … perBand; `authored == perBand` returns an empty fill. — Verified 2026-12-03: host-sim exit 0: CurriculumBandFillerTests 9 tests (seeds from global indices, first success, tally, exhausted level counts, seen, ordering, zero attempts, shape refusals, fully authored band); VisualCoreSimulationTests 490 pass
+- [X] T-R03G0303-003 [US5] Write `Sim/CurriculumBandFiller.swift` (agent A) exactly per the contract and research D1,
+  with `///` docs (range, cost, determinism). Evidence: `--name host-sim`. — Verified 2026-12-03: host-sim exit 0: CurriculumBandFiller.swift per contract and research D1, documented (check_documented_api PASS)
+- [X] T-R03G0303-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
+  VisualCore README VisualCoreSimulation row and a section on the band filler; `check_documented_api.py` on `Sim`. — Verified 2026-12-03: api exit 0: baseline +15 lines, only the filler's declarations; VisualCore README row and section 'Curriculum band filling (R03-G03-03)'; check_documented_api PASS
 - [ ] T-R03G0303-005 (lead) [US5] Ripple Clockwork adoption: `RippleClockworkCompiler.compileDetailed` calls
   `CurriculumBandFiller.fill` with its candidate (order = move count) and maps `exhausted` to
   `ClockCurriculumError.exhausted`; public API, resource and pins unchanged; `check_package_manifest.py --experience
