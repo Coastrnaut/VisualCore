@@ -147,8 +147,8 @@
 - [X] T-R03G0309-024 [US5] (lead) `scripts/test_scripts.py`: the Prism class (dry-run plan, `--only`,
   `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); script tests alone
   (`--name script-tests`). — Verified 2026-12-04: PrismSymphonyRegressionTests class (7 tests) in scripts/test_scripts.py; script-tests exit=0, run alone (.autonomy/migration/checks/R03-G03-09.script-tests.json)
-- [ ] T-R03G0309-025 [US5] (lead) Run the three commands (`--name prism-regression`, `--name ripple-regression`,
-  `--name helix-regression`); CI's round-three host job runs the new host suites unfiltered.
+- [X] T-R03G0309-025 [US5] (lead) Run the three commands (`--name prism-regression`, `--name ripple-regression`,
+  `--name helix-regression`); CI's round-three host job runs the new host suites unfiltered. — Verified 2026-12-04: prism-regression, ripple-regression and helix-regression exit=0, every part PASS (Ripple and Helix with their package parts; stills unchanged); CI's round-three host job runs the host suites unfiltered (A5)
 
 ## Phase 8: Polish and cross-cutting
 
