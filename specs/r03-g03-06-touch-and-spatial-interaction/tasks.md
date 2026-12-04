@@ -190,8 +190,8 @@
 - [X] T-R03G0306-023 (lead) Stills: rerun T-022's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
   exported to `docs/apps/prism-symphony/stills-input/<runtime>` (outside run-check); compare with
   `scripts/compare_stills.py` (2/255). — Verified 2026-12-04: stills-input/ios27 and ios26 written (9 each, PrismSymphonyInputTests exit 0 on both); stills-compare-2 exit 0, worst 0/255
-- [ ] T-R03G0306-024 (lead) Docs: README (R03-G03 row, date), `Packages/VisualCore/README.md` section for the twist
-  flow, `docs/automatedtesting.md` entry and date.
+- [X] T-R03G0306-024 (lead) Docs: README (R03-G03 row, date), `Packages/VisualCore/README.md` section for the twist
+  flow, `docs/automatedtesting.md` entry and date. — Verified 2026-12-04: README R03-G03 row and date 2026-12-04; Packages/VisualCore/README.md twist flow and mesh fallback; docs/automatedtesting.md lesson and date; docs exit 0
 - [ ] T-R03G0306-025 (lead) Closing checks: ci-local on VisualCore (host) and ExperiencesRound03;
   `check_public_api.py`, `check_documented_api.py`; the Ripple and Helix package manifests (`--write` if a packaged
   file changed); the reference regression in two chunks; `validate_docs.py`; script tests (alone);
