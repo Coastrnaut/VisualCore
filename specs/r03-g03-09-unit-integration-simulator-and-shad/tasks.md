@@ -154,8 +154,8 @@
 
 - [ ] T-R03G0309-026 (lead) Every Prism suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
 - [ ] T-R03G0309-027 (lead) The reference regression in two chunks (`--name reference-1`, `--name reference-2`).
-- [ ] T-R03G0309-028 (lead) README R03-G03 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
-  (the six lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`).
+- [X] T-R03G0309-028 (lead) README R03-G03 row, `Packages/VisualCore/README.md` rows, `docs/automatedtesting.md`
+  (the six lifts lesson); `validate_docs.py` and `validate_autocreator.py` (`--name docs`). — Verified 2026-12-04: README R03-G03 row (R03-G03-09 pass), Packages/VisualCore/README.md and Packages/VisualCoreRendering/README.md rows, docs/automatedtesting.md lesson and Last-updated line; validate_docs PASS; docs exit=0 (.autonomy/migration/checks/R03-G03-09.docs.json)
 - [ ] T-R03G0309-029 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0309-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
