@@ -188,6 +188,31 @@ end-on transcript.
 
 Agents draft in isolated scratchpad copies. The lead installs, builds, retests, ticks and commits.
 
+## Analysis amendments (2026-12-04, /speckit-analyze)
+
+Checked read-only against `VisualCoreScenes` (GestureArbiter, GestureRecognizers, SteppedControls, ScenePicker,
+SphereFraming), `RippleClockworkInteraction` and its tests, and Prism's Core, Scene and Experience sources.
+
+| ID | Severity | Finding | Resolution |
+|---|---|---|---|
+| A1 | HIGH | spec US4 AC2 said a digit always sends `.set`, contradicting clarification 1 (one place away is a `.turn`) | US4 AC2 rewritten to the clarification-1 mapping |
+| A2 | MEDIUM | research D1 rejected a "closure-based target callback" while the contract's `handle` takes `target: () -> …` | D1 now rejects only a stored callback; the contract's closure is non-escaping and called once per touch-down |
+| A3 | MEDIUM | T-005 did not say how Ripple's gear kinds map to the shared targets | T-005 names dial → `.control(limit: steps − 1)`, selector-only → `.selectable`, other parts → `.blocker` |
+| A4 | LOW | the spec's fixed drag start (10 pt) and double-tap interval (0.3 s) were unverified | confirmed in `GestureRecognizers.swift` (`maxDistance: 10`, `maxDuration: 0.3`, `maxInterval: 0.3`); no change |
+| A5 | LOW | Ripple's tests might read the internals the lift moves (`phase`, `arbiter`, `cameraMap`) | grep: neither Ripple test file reads them; the lift is safe for the pinned tests |
+
+Identity checks: one app, no new target or bundle (the files sit in existing targets); GLSL ES 3.00 with one float
+uniform; iOS 26+ runtimes sim-27.2 and sim-26.5; pure layers `Sendable` with no thread affinity, the input view
+`@MainActor`; mesh memory unchanged (pickables reference the snapshot's meshes). Unique mechanic: twisting a glass
+prism round its own axis turns its hue transfer in Z_12 and is read back by chord rings; unique shader signature:
+the R03-G03-05 spectral glass with the selected-prism emission lift (no other game highlights refracting glass).
+
+Stale assumptions to verify at implement: `PrismSceneLayout.centres` lists every occurrence of a shared prism
+(D3); the prism part mesh includes its bridges (D2); `PrismSceneCache` rebuilds only the touched prism's part for
+a new index of one prism; `SceneControls.elements` accepts mesh pickables for frames.
+
+Re-run after the edits: no CRITICAL or HIGH finding remains.
+
 ## Complexity Tracking
 
 None.

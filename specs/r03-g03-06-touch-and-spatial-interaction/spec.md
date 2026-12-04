@@ -217,7 +217,9 @@ transcripts of story 1.
 1. **Given** a playing level, **When** the player presses Tab (or Shift-Tab) to reach prism p, then →/← k times and
    Return, **Then** the same single action is sent as for a twist of k places.
 2. **Given** prism p selected, **When** the player presses digit d (1 ≤ d ≤ n) and Return, **Then** one
-   `.set(prism: p, index: d − 1)` is sent (or nothing when d − 1 is the current index); a digit above n does nothing.
+   one action is sent for the pending count that reaches place d, per clarification 1 (`.turn(prism: p, by: ±1)`
+   when place d is one place away, otherwise `.set(prism: p, index: d − 1)`), or nothing when d − 1 is the current
+   index; a digit above n does nothing.
 3. **Given** VoiceOver, **When** the player focuses the element of prism p, swipes up k times and activates it,
    **Then** the same single action is sent; the element's value reads "transfer +δ, place i + 1 of n" plus "pending
    +k, transfer +δ′" while a step count is pending.

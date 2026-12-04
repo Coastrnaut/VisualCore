@@ -17,8 +17,9 @@ these entries settle the remaining design choices.
   `handle`, `select`, `time`, `cancel`, `rejected`, `selection`, `pending`, `orbit`); its pinned interaction digest
   `354cec8a26c1629a4d6a01a942921669d3d3e877cdcc5dac8ed5a781ea34b06b` and all its tests must pass unchanged.
 - **Alternatives:** copy the machine (rejected: duplicate logic); a protocol with hooks the game implements
-  (rejected: state and ordering still per game, harder to pin); a closure-based target callback (rejected: closures
-  are not `Equatable`, so outputs would not compare in transcripts).
+  (rejected: state and ordering still per game, harder to pin); a stored target callback (rejected: a stored closure
+  makes the flow non-`Equatable` and non-`Sendable`; the contract's `target` is a non-escaping argument, called once
+  per touch-down and never kept).
 
 ## D2. Pick targets and ids
 

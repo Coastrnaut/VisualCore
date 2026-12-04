@@ -69,7 +69,9 @@
   `check_documented_api.py --sources Packages/VisualCore/Sources` passes; the lead updates the API baseline
   (`check_public_api.py --update`, then a clean check).
 - [ ] T-R03G0306-005 (agent B, after T-004) `RippleClockworkInteraction.swift` holds a `TwistControlGesture<Int>`
-  (dial id) and maps `.commit(dial, k)` to `.turn(dial:by: k, tick:)`; its public API is unchanged. Expected:
+  (dial id) and maps `.commit(dial, k)` to `.turn(dial:by: k, tick:)`; a dial gear is `.control(dial, twist:, limit:
+  steps − 1)`, a selector-only gear `.selectable`, nodes, volumes, path and particle `.blocker`; its public API is
+  unchanged. Expected:
   `RippleClockworkInteractionTests` with `pinnedInteractionDigest` `354cec8a…b06b` and all 13 tests unchanged
   (`--name host-ripple`), and `RippleClockworkSceneTests/RippleClockworkInteractionTests` plus
   `RippleClockworkExperienceTests/RippleClockworkInputTests` on both runtimes (`--name ripple-27`, `--name ripple-26`).
