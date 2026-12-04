@@ -404,6 +404,15 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   measured with `swift test --no-parallel --filter <suite>`, not read off a parallel run. A shader pin still at
   `RECORD` records an issue as well as its `PROBE`, so an unpinned shader can never pass. In a one-row parity image the
   row maps to cell row ⌊0.5 · grid / 1⌋, not row 0.
+- **A fourth game's regression is settings and per-game recipes** (R03-G04-09). A read-only comparison of Prism
+  Symphony's, Ripple Clockwork's and Harmonic Helix's regression code found ten more pieces held three times:
+  `RegressionCheck.replay` and `GoldenFrameSet.problems` (VisualCoreExperience), `CoreDriver`, `RegressionExpect`,
+  `TierChecks`, the `GoldenManifest`, `ShaderSourcePins`, `FootprintCycles` and `SessionTranscript` bodies and
+  `ParityGrid.normal` / `toViewer` (VisualCoreTestSupport), `ParityScene` (VisualCoreRendering) and
+  `Settings.for_game` (`scripts/experience_regression.py`). Every printing body takes `log:` (default `print`) so its
+  tests compare the printed `PROBE` lines with the games' literals. A `rethrows` function with a default throwing
+  closure argument makes every call `try`: give the closure-free form its own overload instead. A synthetic digest of
+  64 equal characters is a palindrome, so an "altered = reversed digest" test needs a fixture that is not one.
 - **A candidate is packaged with a scenario manifest, a package hash list and device rows** (R03-G01-10). Harmonic
   Helix's 141 scenarios are built by `HarmonicHelixScenarios` from the core itself and written to
   `scenario-manifest.json` only with `UPDATE_SCENARIO_MANIFEST=1`; the scenario tests replay every one twice in 8

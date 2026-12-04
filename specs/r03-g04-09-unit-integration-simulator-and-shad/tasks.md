@@ -57,35 +57,35 @@
 
 ## Phase 2: Foundational (shared lifts; block every story)
 
-- [ ] T-R03G0409-003 [P] (agent A) L2 `RegressionCheck.replay` (generic over the game's play: fresh play, the
+- [X] T-R03G0409-003 [P] (agent A) L2 `RegressionCheck.replay` (generic over the game's play: fresh play, the
   actions at ticks 0, 1, 2, …, the commit; true only when every action is accepted, the play is solved and the moves
   spent equal the expected count) and L4 `GoldenFrameSet.problems(frames:levels:tiers:heroLevel:tick:size:catalogIDs:)`
   (named problems for a wrong count, key, order, hero position, tick, size or a level outside the catalog); tests
   reproduce Prism's, Ripple's and Helix's replay results through closures and their golden-set shape checks.
   `///` on every public declaration. Expected: `swift test --package-path Packages/VisualCore --filter
-  "RegressionCheck|GoldenFrameSet"` (`--name shared-host`, with T-004 … T-006).
-- [ ] T-R03G0409-004 [P] (agent B) L1 `CoreDriver<Core: ExperienceCore>` (the tick counter, `act(_:_:)` returning the
+  "RegressionCheck|GoldenFrameSet"` (`--name shared-host`, with T-004 … T-006). — Verified 2026-12-04: RegressionCheck.replay and GoldenFrameSet.problems installed; 66 lift tests pass on the host; run-check shared-host-lifts exit 0 (whole VisualCore host suite, 0 failures).
+- [X] T-R03G0409-004 [P] (agent B) L1 `CoreDriver<Core: ExperienceCore>` (the tick counter, `act(_:_:)` returning the
   core's result, `must(_:_:)` recording a named problem on refusal, `digest(domain:)` over `DigestBuilder`,
   `watchToEnd(limit:)`); L3 `RegressionExpect` (`expected(level:parts:)`, `wellFormed(_:parts:)`,
   `flippedDigest(_:)` (last hex digit changed), `band(entries:band:size:check:)` printing `PROBE regression band=<n>`)
   and L5 `TierChecks.problems(cores:digest:save:)`; tests on a test-only core and on the earlier games' expected texts
-  byte-equal.
-- [ ] T-R03G0409-005 [P] (agent C) L6 `GoldenManifest.checkOrWrite(digests:frames:pins:fixturePath:)` (compare, or
+  byte-equal. — Verified 2026-12-04: CoreDriver (+ WatchRun, a digest-free watchToEnd overload instead of a default throwing closure), RegressionExpect, TierChecks installed; shared-host-lifts exit 0.
+- [X] T-R03G0409-005 [P] (agent C) L6 `GoldenManifest.checkOrWrite(digests:frames:pins:fixturePath:)` (compare, or
   write under `VC_WRITE_GOLDENS` and return the purposeful failure), `GoldenManifest.alterationProblems(frames:pins:)`
   (missing, extra, malformed entry, a changed hero digest named by key) and `ShaderSourcePins.check(sources:pins:)`
   (unrecorded pins as `PROBE shader <name> <sha>` lines, mismatches by name); L8 `FootprintCycles.recordRun(cycles:
   bound:isolatedKey:name:body:)`; L9 `SessionTranscript.checkOrWrite(checkpoints:pinned:fixturePath:)` and
   `SessionCheckpoint.probe`; tests on in-memory values and on the earlier games' committed fixtures (re-encoded
-  byte-equal).
-- [ ] T-R03G0409-006 [P] (agent D) L7 `ParityScene(fragment:name:setUniforms:)` in `VisualCoreRendering` (iOS,
+  byte-equal). — Verified 2026-12-04: RegressionBodies.swift (GoldenManifest, ShaderSourcePins, FootprintCycles, SessionCheckpoint, SessionTranscript bodies, printing through log:) installed; test fixture's hero pin made non-palindromic; shared-host-lifts exit 0.
+- [X] T-R03G0409-006 [P] (agent D) L7 `ParityScene(fragment:name:setUniforms:)` in `VisualCoreRendering` (iOS,
   `@MainActor`; the full-screen quad, compile failure named, `gpuParts`) and `ParityGrid.normal(_:)`,
   `ParityGrid.toViewer(_:)` in `VisualCoreTestSupport` (the 64-cell angle grid of the earlier games, values equal to
-  theirs); host tests for the geometry; the iOS scene through the games' simulator runs.
-- [ ] T-R03G0409-007 (lead) L10 `Settings.for_game(...)` in `scripts/experience_regression.py` (the shared PACKAGE,
+  theirs); host tests for the geometry; the iOS scene through the games' simulator runs. — Verified 2026-12-04: ParityScene (VisualCoreRendering) and ParityGrid.normal/toViewer installed; ParityGeometryTests pass in shared-host-lifts exit 0; rendering-build-ios27-b exit 0 (sim-27.2 build). The scene's simulator use is proven in T-011/T-019.
+- [X] T-R03G0409-007 (lead) L10 `Settings.for_game(...)` in `scripts/experience_regression.py` (the shared PACKAGE,
   SCHEME, PARTS, RUNTIMES, MEMORY_DESTINATION, MAX_SECONDS; suite lists from the module prefix; extras as
   arguments); install T-003 … T-006; `check_public_api.py --update` then check (`--name api`),
   `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), the shared host tests
-  (`--name shared-host`), VisualCoreRendering iOS build (`--name rendering-build`).
+  (`--name shared-host`), VisualCoreRendering iOS build (`--name rendering-build`). — Verified 2026-12-04: Settings.for_game (commit 9fb1c4f80); VisualCoreTestSupportTests gains VisualCoreExperience and VisualCorePersistence; api-lifts exit 0 after --update (5,268 declarations), documented-api-lifts exit 0, shared-host-lifts exit 0, rendering-build-ios27-b exit 0 (the first rendering-build-ios27 run exit 2: --max-seconds is no longer an option).
 - [ ] T-R03G0409-008 [P] (agent E) Prism adoption: `PrismRegression` replays through `RegressionCheck.replay`; its
   regression, golden, save, golden-frame, parity, session and memory tests call L1, L3–L9 instead of their local
   copies (the local `LookParityScene`, `loadManifest`, `pins` and inline grid loops go); its script uses

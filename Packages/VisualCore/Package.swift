@@ -45,7 +45,8 @@ let package = Package(
         // Feature 047 (A06-P01) T-A06-102: ring buffer, demo signal and spectrum analyser.
         .testTarget(name: "VisualCoreAudioDSPTests", dependencies: ["VisualCoreAudioDSP"]),
         .testTarget(name: "VisualCoreParametersTests", dependencies: ["VisualCoreParameters", "VisualCoreMath"]),
-        .testTarget(name: "VisualCoreTestSupportTests", dependencies: ["VisualCoreTestSupport"]),
+        .testTarget(name: "VisualCoreTestSupportTests",
+                    dependencies: ["VisualCoreTestSupport", "VisualCoreExperience", "VisualCorePersistence"]),
         .testTarget(name: "VisualCorePersistenceTests", dependencies: ["VisualCorePersistence"]),
         .testTarget(name: "VisualCoreExperienceTests",
                     dependencies: ["VisualCoreExperience", "VisualCoreTestSupport", "VisualCorePersistence", "VisualCoreSimulation",

@@ -6,6 +6,13 @@
 // fake entries (the replay result and the solve result stand in for the game calls) and compared with the shared
 // skeleton across passing, single-part, multi-part and digest cases. Explicit types, plain loops; no clock, no random
 // source.
+//
+// R03-G04-09 T-R03G0409-003 (agent A) (research D9, lift L2): `RegressionCheck.replay` on a tiny test-only play (a
+// counter tuned by ±n toward a target, refused on a stale tick, a zero step or after the level ended): an accepted
+// witness returns the final play with its ticks 0, 1, 2, … and the commit at the next tick; a refused action, a
+// refused commit, an unsolved commit and a wrong move count give nil; and the replay loops of Prism Symphony (a
+// ready action list), Ripple Clockwork (moves mapped with their tick) and Harmonic Helix (turns at ticks 0, 1, 2, …),
+// copied below as private reference functions over the tiny play, give the same final states through closures.
 import Testing
 import VisualCoreExperience
 
@@ -295,5 +302,218 @@ private func texts(_ failures: [RegressionFailure]) -> [String] {
         #expect(texts(helixShared(cases[6][0])) == [
             "level hh-040 budget", "level hh-040 fewest", "level hh-040 target", "level hh-040 witness"
         ])
+    }
+}
+
+// MARK: Witness replay (R03-G04-09, lift L2)
+
+/// Why the tiny play refuses an action.
+private enum TinyRejection: Error, Equatable {
+    case staleTick
+    case zeroStep
+    case ended
+}
+
+/// The status of the tiny play.
+private enum TinyStatus: Equatable {
+    case playing
+    case solved
+    case failed
+}
+
+/// An action of the tiny play: move the counter by `by` at `tick`, or commit at `tick`.
+private enum TinyAction: Equatable {
+    case step(by: Int, tick: Int)
+    case commit(tick: Int)
+
+    var tick: Int {
+        switch self {
+        case .step(_, let tick), .commit(let tick): tick
+        }
+    }
+}
+
+/// A test-only play: a counter from 0 toward `target`; a step moves it and spends one move, a commit solves when the
+/// counter is on the target (failed otherwise); every accepted action records its tick.
+private struct TinyPlay {
+    let target: Int
+    var value: Int = 0
+    var movesSpent: Int = 0
+    var status: TinyStatus = .playing
+    var ticks: [Int] = []
+
+    init(target: Int) {
+        self.target = target
+    }
+
+    mutating func apply(_ action: TinyAction) -> Result<TinyStatus, TinyRejection> {
+        if status != .playing { return .failure(.ended) }
+        if let last = ticks.last, action.tick < last { return .failure(.staleTick) }
+        switch action {
+        case .step(let by, _):
+            if by == 0 { return .failure(.zeroStep) }
+            value += by
+            movesSpent += 1
+        case .commit:
+            status = value == target ? .solved : .failed
+        }
+        ticks.append(action.tick)
+        return .success(status)
+    }
+}
+
+/// Prism's `replay(_:)` loop (PrismSymphonyRegression.swift 99-108) over the tiny play: ready actions, the commit at
+/// `actions.count`.
+private func prismReferenceReplay(target: Int, actions: [TinyAction], fewest: Int) -> Int? {
+    var play: TinyPlay = TinyPlay(target: target)
+    for action in actions {
+        if case .failure = play.apply(action) { return nil }
+    }
+    if case .failure = play.apply(.commit(tick: actions.count)) { return nil }
+    guard play.status == .solved, play.movesSpent == fewest else { return nil }
+    return play.value
+}
+
+/// Ripple's `replay(_:)` loop (RippleClockworkRegression.swift 81-93) over the tiny play: the count guard, each move
+/// mapped with its tick, the commit at the next tick. Helix's loop (HarmonicHelixRegression.swift 88-99) is the same
+/// with its turn action, so it is checked through this reference too.
+private func rippleReferenceReplay(target: Int, moves: [Int], moveCount: Int) -> Int? {
+    guard moves.count == moveCount else { return nil }
+    var play: TinyPlay = TinyPlay(target: target)
+    var tick: Int = 0
+    for move in moves {
+        if case .failure = play.apply(.step(by: move, tick: tick)) { return nil }
+        tick += 1
+    }
+    if case .failure = play.apply(.commit(tick: tick)) { return nil }
+    guard play.status == .solved, play.movesSpent == moveCount else { return nil }
+    return play.value
+}
+
+/// The shared replay over the tiny play with step moves.
+private func sharedReplay(target: Int, moves: [Int], expected: Int) -> TinyPlay? {
+    RegressionCheck.replay(from: TinyPlay(target: target), moves: moves,
+                           action: { (move: Int, tick: Int) -> TinyAction in .step(by: move, tick: tick) },
+                           commit: { (tick: Int) -> TinyAction in .commit(tick: tick) },
+                           apply: { (play: inout TinyPlay, action: TinyAction) -> Result<TinyStatus, TinyRejection> in
+                               play.apply(action)
+                           },
+                           solved: { (play: TinyPlay) -> Bool in play.status == .solved },
+                           movesSpent: { (play: TinyPlay) -> Int in play.movesSpent }, expected: expected)
+}
+
+/// Ripple's and Helix's replay through the shared one: the count guard kept, the final value read from the play.
+private func rippleSharedReplay(target: Int, moves: [Int], moveCount: Int) -> Int? {
+    guard moves.count == moveCount else { return nil }
+    return sharedReplay(target: target, moves: moves, expected: moveCount)?.value
+}
+
+/// Prism's replay through the shared one: the ready actions passed as moves, each kept as it is.
+private func prismSharedReplay(target: Int, actions: [TinyAction], fewest: Int) -> Int? {
+    let play: TinyPlay? = RegressionCheck.replay(
+        from: TinyPlay(target: target), moves: actions,
+        action: { (action: TinyAction, _: Int) -> TinyAction in action },
+        commit: { (tick: Int) -> TinyAction in .commit(tick: tick) },
+        apply: { (play: inout TinyPlay, action: TinyAction) -> Result<TinyStatus, TinyRejection> in
+            play.apply(action)
+        },
+        solved: { (play: TinyPlay) -> Bool in play.status == .solved },
+        movesSpent: { (play: TinyPlay) -> Int in play.movesSpent }, expected: fewest)
+    return play?.value
+}
+
+@Suite struct RegressionCheckReplayTests {
+    @Test func anAcceptedWitnessGivesTheFinalPlayAtTicksZeroOneTwo() {
+        let play: TinyPlay? = sharedReplay(target: 4, moves: [1, 2, 1], expected: 3)
+        #expect(play?.value == 4)
+        #expect(play?.status == .solved)
+        #expect(play?.movesSpent == 3)
+        #expect(play?.ticks == [0, 1, 2, 3], "moves at 0, 1, 2 and the commit at 3")
+        let empty: TinyPlay? = sharedReplay(target: 0, moves: [], expected: 0)
+        #expect(empty?.ticks == [0], "a trivial witness commits at tick 0")
+        #expect(empty?.status == .solved)
+    }
+
+    @Test func aRefusedActionOrCommitGivesNil() {
+        #expect(sharedReplay(target: 2, moves: [1, 0, 1], expected: 3) == nil, "a zero step is refused")
+        // A refused commit: the commit closure gives an action the play refuses (a zero step stands in).
+        var calls: Int = 0
+        let refusedCommit: TinyPlay? = RegressionCheck.replay(
+            from: TinyPlay(target: 1), moves: [1],
+            action: { (move: Int, tick: Int) -> TinyAction in .step(by: move, tick: tick) },
+            commit: { (_: Int) -> TinyAction in .step(by: 0, tick: 5) },
+            apply: { (play: inout TinyPlay, action: TinyAction) -> Result<TinyStatus, TinyRejection> in
+                calls += 1
+                return play.apply(action)
+            },
+            solved: { (play: TinyPlay) -> Bool in play.status == .solved },
+            movesSpent: { (play: TinyPlay) -> Int in play.movesSpent }, expected: 1)
+        #expect(refusedCommit == nil)
+        #expect(calls == 2)
+        // The remaining actions are not applied after a refusal.
+        var applied: Int = 0
+        let stopped: TinyPlay? = RegressionCheck.replay(
+            from: TinyPlay(target: 3), moves: [0, 1, 1, 1],
+            action: { (move: Int, tick: Int) -> TinyAction in .step(by: move, tick: tick) },
+            commit: { (tick: Int) -> TinyAction in .commit(tick: tick) },
+            apply: { (play: inout TinyPlay, action: TinyAction) -> Result<TinyStatus, TinyRejection> in
+                applied += 1
+                return play.apply(action)
+            },
+            solved: { (play: TinyPlay) -> Bool in play.status == .solved },
+            movesSpent: { (play: TinyPlay) -> Int in play.movesSpent }, expected: 4)
+        #expect(stopped == nil)
+        #expect(applied == 1)
+    }
+
+    @Test func anUnsolvedCommitGivesNil() {
+        #expect(sharedReplay(target: 5, moves: [1, 2], expected: 2) == nil, "the commit fails off the target")
+    }
+
+    @Test func aWrongMoveCountGivesNil() {
+        #expect(sharedReplay(target: 3, moves: [1, 1, 1], expected: 2) == nil)
+        #expect(sharedReplay(target: 3, moves: [1, 1, 1], expected: 4) == nil)
+        #expect(sharedReplay(target: 3, moves: [1, 1, 1], expected: 3)?.value == 3)
+    }
+
+    @Test func rippleAndHelixShapedReplaysMatchTheirCurrentLoops() {
+        let cases: [(target: Int, moves: [Int], moveCount: Int)] = [
+            (target: 4, moves: [1, 2, 1], moveCount: 3),
+            (target: 0, moves: [], moveCount: 0),
+            (target: -2, moves: [-1, -1], moveCount: 2),
+            (target: 4, moves: [1, 2, 1], moveCount: 2),
+            (target: 4, moves: [1, 2, 1], moveCount: 4),
+            (target: 4, moves: [1, 0, 3], moveCount: 3),
+            (target: 5, moves: [1, 2, 1], moveCount: 3),
+            (target: 2, moves: [3, -1], moveCount: 2)
+        ]
+        for item in cases {
+            let expected: Int? = rippleReferenceReplay(target: item.target, moves: item.moves,
+                                                       moveCount: item.moveCount)
+            let shared: Int? = rippleSharedReplay(target: item.target, moves: item.moves, moveCount: item.moveCount)
+            #expect(shared == expected, "target \(item.target) moves \(item.moves) count \(item.moveCount)")
+        }
+        #expect(rippleSharedReplay(target: 4, moves: [1, 2, 1], moveCount: 3) == 4)
+        #expect(rippleSharedReplay(target: 4, moves: [1, 0, 3], moveCount: 3) == nil)
+    }
+
+    @Test func prismShapedReplaysMatchItsCurrentLoop() {
+        let cases: [(target: Int, actions: [TinyAction], fewest: Int)] = [
+            (target: 3, actions: [.step(by: 1, tick: 0), .step(by: 2, tick: 1)], fewest: 2),
+            (target: 0, actions: [], fewest: 0),
+            (target: 3, actions: [.step(by: 1, tick: 0), .step(by: 2, tick: 1)], fewest: 1),
+            (target: 3, actions: [.step(by: 3, tick: 4)], fewest: 1),
+            (target: 3, actions: [.step(by: 1, tick: 1), .step(by: 2, tick: 0)], fewest: 2),
+            (target: 4, actions: [.step(by: 1, tick: 0), .step(by: 2, tick: 1)], fewest: 2),
+            (target: 3, actions: [.step(by: 1, tick: 0), .commit(tick: 1), .step(by: 2, tick: 2)], fewest: 2)
+        ]
+        for item in cases {
+            let expected: Int? = prismReferenceReplay(target: item.target, actions: item.actions, fewest: item.fewest)
+            let shared: Int? = prismSharedReplay(target: item.target, actions: item.actions, fewest: item.fewest)
+            #expect(shared == expected, "target \(item.target) fewest \(item.fewest)")
+        }
+        #expect(prismSharedReplay(target: 3, actions: [.step(by: 1, tick: 0), .step(by: 2, tick: 1)], fewest: 2) == 3)
+        // An action ticked past its place leaves the commit stale: refused.
+        #expect(prismSharedReplay(target: 3, actions: [.step(by: 3, tick: 4)], fewest: 1) == nil)
     }
 }

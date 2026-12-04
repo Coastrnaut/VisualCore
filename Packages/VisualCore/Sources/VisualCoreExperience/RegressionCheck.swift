@@ -6,6 +6,12 @@
 // entry, all sorted by level then part (``RegressionFailure`` ordering). The game keeps its replay and solve bodies
 // and passes them in through the `check` closure and the `failing` list. Fixed strings only; no clock, no random
 // source; no Foundation.
+//
+// R03-G04-09 T-R03G0409-003 (agent A) (research D9, lift L2): `replay(from:moves:action:commit:apply:solved:
+// movesSpent:expected:)`, the pure witness replay Prism Symphony, Ripple Clockwork and Harmonic Helix each held (Core
+// regression P 99-108, R 81-93, H 88-99) and Harmonic Archipelago would have copied: a fresh play, the witness moves
+// as actions at ticks 0, 1, 2, …, one commit at the next tick, then the solved status and the moves spent. The game
+// keeps its count guard and reads its final state from the returned play.
 
 /// The shared skeleton of a curriculum regression check (see the file header).
 ///
@@ -58,5 +64,36 @@ public enum RegressionCheck {
         }
         failures.sort()
         return failures
+    }
+
+    /// The play after a witness played as a player would, or nil when the witness fails: starting from `play` (a
+    /// fresh play of the level), move i of `moves` (0-based) is applied as `action(move, i)` at tick i, then
+    /// `commit(moves.count)` at the next tick. Nil as soon as `apply` refuses an action (`.failure`; the remaining
+    /// actions are not applied), when it refuses the commit, when `solved` is false after the commit or when
+    /// `movesSpent` differs from `expected`; otherwise the final play, from which the game reads its final state.
+    ///
+    /// A game's replay becomes, for example (Harmonic Helix):
+    /// `replay(from: HarmonicHelixPlay(level: entry.level), moves: entry.turns, action: { move, tick in
+    /// .turn(dial: move.dial, by: move.delta, tick: tick) }, commit: { .commit(tick: $0) }, apply: { $0.apply($1) },
+    /// solved: { $0.state.status == .solved }, movesSpent: { $0.state.movesSpent }, expected: entry.moves)?
+    /// .state.steps`, with the game's own count guard kept before it. A game whose witness is already a list of
+    /// actions at ticks 0, 1, 2, … passes it as `moves` with `action: { action, _ in action }`.
+    ///
+    /// Cost: one `action` and one `apply` call per move, one `commit`, `apply`, `solved` and `movesSpent` call, plus
+    /// one copy of `play`. Pure and deterministic when the closures are; nothing is stored, read or written.
+    public static func replay<Play, Move, Action, Outcome, Rejection: Error>(
+        from play: Play, moves: [Move], action: (Move, Int) -> Action, commit: (Int) -> Action,
+        apply: (inout Play, Action) -> Result<Outcome, Rejection>, solved: (Play) -> Bool,
+        movesSpent: (Play) -> Int, expected: Int
+    ) -> Play? {
+        var current: Play = play
+        var tick: Int = 0
+        for move in moves {
+            if case .failure = apply(&current, action(move, tick)) { return nil }
+            tick += 1
+        }
+        if case .failure = apply(&current, commit(tick)) { return nil }
+        guard solved(current), movesSpent(current) == expected else { return nil }
+        return current
     }
 }
