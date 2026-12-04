@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TwistControlGestureTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter TwistControlGestureTests",
+  "elapsed_seconds": 6.45,
+  "exit_code": 0,
+  "finished": "2026-12-04T06:50:13+00:00",
+  "gate": "R03-G03-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-06.host-flow.log",
+  "log_sha256": "7fa23543f0525f85e586a9b544d334b1ad46dcbee4c36849381a76f998fa7410",
+  "name": "host-flow",
+  "started": "2026-12-04T06:50:06+00:00",
+  "timed_out": false
+}

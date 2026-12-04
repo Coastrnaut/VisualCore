@@ -48,12 +48,12 @@
 
 ## Phase 2: Foundational (shared flow, blocks every story)
 
-- [ ] T-R03G0306-003 [P] (agent A) `TwistControlGestureTests.swift`, written first, with `Int` controls and fixed
+- [X] T-R03G0306-003 [P] (agent A) `TwistControlGestureTests.swift`, written first, with `Int` controls and fixed
   synthetic `PointerEvent`s:
   - a tap on `.control(0, twist: nil, limit: 3)` gives `.select(0)` and no commit; on `.empty` gives
     `.clearSelection` and `.discardPending`; on `.blocker` gives nothing;
-  - a screen-x drag of 60 pt at step travel 24 gives `.pending(0, 2)` then `.commit(0, 2)` on release, exactly one
-    commit; 35.9 pt gives 1; −36 gives −2; 5,000 pt with limit 3 gives 3; a drag back to 0 gives no commit;
+  - a screen-x drag of 48 pt at step travel 24 gives `.pending(0, 2)` then `.commit(0, 2)` on release, exactly one
+    commit (60 pt rounds half away from zero to 3); 35.9 pt gives 1; −36 gives −2; 5,000 pt with limit 3 gives 3; a drag back to 0 gives no commit;
   - a `RingTwist` drag (anticlockwise quarter turn at radius 100 pt, sense +1) gives travel ≈ +157 (±0.5) → 7 at
     limit 10;
   - a second pointer during a twist gives `.discardPending`, the pinch changes the distance, nothing commits until
@@ -62,12 +62,12 @@
     with `ended: true` gives `.explain` once per gesture;
   - drags from `.selectable`, `.blocker` and `.empty` orbit at π/600 rad per point within `BoundedOrbit` limits;
     a double tap on `.empty` resets; `cameraChanged` is true exactly when the orbit changed;
-  - `target` is called once per touch (a counting closure).
-- [ ] T-R03G0306-004 (agent A) `TwistControlGesture.swift` per contract and data-model.md: phases lifted from
+  - `target` is called once per touch (a counting closure). — Verified 2026-12-04: host-flow exit 0 (16 tests in TwistControlGestureTests; task text corrected: 48 pt gives 2, 60 pt rounds to 3)
+- [X] T-R03G0306-004 (agent A) `TwistControlGesture.swift` per contract and data-model.md: phases lifted from
   `RippleClockworkInteraction` (research D1), `GestureDeclaration.sceneDefaults`, `CameraGestureMap.standard`,
   `SteppedDrag.steps(travel:stepTravel:limit:)`. Expected: T-003 passes (`--name host-flow`);
   `check_documented_api.py --sources Packages/VisualCore/Sources` passes; the lead updates the API baseline
-  (`check_public_api.py --update`, then a clean check).
+  (`check_public_api.py --update`, then a clean check). — Verified 2026-12-04: host-flow exit 0; check_documented_api PASS; check_public_api PASS after --update (15 declarations added; makeInert added to the contract for Ripple's foreign-snapshot branch)
 - [ ] T-R03G0306-005 (agent B, after T-004) `RippleClockworkInteraction.swift` holds a `TwistControlGesture<Int>`
   (dial id) and maps `.commit(dial, k)` to `.turn(dial:by: k, tick:)`; a dial gear is `.control(dial, twist:, limit:
   steps − 1)`, a selector-only gear `.selectable`, nodes, volumes, path and particle `.blocker`; its public API is

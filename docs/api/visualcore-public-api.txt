@@ -2775,6 +2775,8 @@ VisualCoreScenes | enum | public enum SphereFraming
 VisualCoreScenes | enum | public enum SteppedDrag
 VisualCoreScenes | enum | public enum TerrainError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum TerrainLOD
+VisualCoreScenes | enum | public enum TwistGestureEvent<Control: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | enum | public enum TwistTarget<Control: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | enum | public indirect enum Node: Sendable, Equatable
 VisualCoreScenes | func | public func action(for pick: PickResult?) -> (id: Int, action: ControlAction)?
 VisualCoreScenes | func | public func add(_ child: SceneNode)
@@ -2850,6 +2852,7 @@ VisualCoreScenes | func | public func worldTransform() -> Mat3
 VisualCoreScenes | func | public mutating func acquire() -> Int?
 VisualCoreScenes | func | public mutating func advance(to distance: Double, pieceLength: Double) -> SegmentWindowStep
 VisualCoreScenes | func | public mutating func apply(_ outcome: GestureOutcome, kind: CameraGesture, to orbit: inout BoundedOrbit)
+VisualCoreScenes | func | public mutating func cancel() -> TwistGestureOutput<Control>
 VisualCoreScenes | func | public mutating func cancelAll() -> [GestureOutcome]
 VisualCoreScenes | func | public mutating func cut(by plane: ClipPlane) throws(ConvexSolidError) -> ConvexCutResult
 VisualCoreScenes | func | public mutating func decrement() -> (before: Double, after: Double)?
@@ -2861,18 +2864,22 @@ VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> Bool
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> [Sample]
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent, tracker: PointerTracker)
 VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent) -> [GestureOutcome]
+VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent, viewport: Vec2, target: () -> TwistTarget<Control>,
 VisualCoreScenes | func | public mutating func increment() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func increment() -> Bool
+VisualCoreScenes | func | public mutating func makeInert()
 VisualCoreScenes | func | public mutating func orbit(dYaw: Double, dPitch: Double)
 VisualCoreScenes | func | public mutating func record(_ label: String, before: Value, after: Value, coalescing key: String? = nil)
 VisualCoreScenes | func | public mutating func redo() -> Bool
 VisualCoreScenes | func | public mutating func redo() -> Value?
 VisualCoreScenes | func | public mutating func release(_ slot: Int)
 VisualCoreScenes | func | public mutating func reset()
+VisualCoreScenes | func | public mutating func resetView()
 VisualCoreScenes | func | public mutating func set(index: Int) throws(SceneControlError)
 VisualCoreScenes | func | public mutating func setDistance(_ distance: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double) -> [GestureOutcome]
+VisualCoreScenes | func | public mutating func time(now: Double) -> TwistGestureOutput<Control>
 VisualCoreScenes | func | public mutating func triangle(_ a: UInt32, _ b: UInt32, _ c: UInt32) throws(MeshError)
 VisualCoreScenes | func | public mutating func undo() -> Bool
 VisualCoreScenes | func | public mutating func undo() -> Value?
@@ -2973,6 +2980,7 @@ VisualCoreScenes | init | public init(budget: MeshBudget = .default, weldToleran
 VisualCoreScenes | init | public init(capacity: Int, make: (Int) -> Element)
 VisualCoreScenes | init | public init(columns: Int, rows: Int, cellSize: Double, originX: Double = 0, originZ: Double = 0,
 VisualCoreScenes | init | public init(depth: Int = 100) throws(SpatialControlError)
+VisualCoreScenes | init | public init(events: [TwistGestureEvent<Control>] = [], cameraChanged: Bool = false)
 VisualCoreScenes | init | public init(family: RenderFamily, tier: Int, maxInstances: Int, maxDrawCalls: Int,
 VisualCoreScenes | init | public init(from decoder: Decoder) throws
 VisualCoreScenes | init | public init(from decoder: any Decoder) throws
@@ -3006,6 +3014,7 @@ VisualCoreScenes | init | public init(minDuration: Double = 0.5, maxDistance: Do
 VisualCoreScenes | init | public init(mode: Mode = .conservative, maxSteps: Int = 128, maxDistance: Double = 100,
 VisualCoreScenes | init | public init(name: String, start: Double, step: Double, range: ClosedRange<Double>) throws(SpatialControlError)
 VisualCoreScenes | init | public init(normal: Vec3, offset: Double) throws(ConvexSolidError)
+VisualCoreScenes | init | public init(orbit: BoundedOrbit, stepTravel: Double)
 VisualCoreScenes | init | public init(outcome: Outcome, distance: Double, point: Vec3, normal: Vec3, steps: Int, startedInside: Bool)
 VisualCoreScenes | init | public init(pieces: Int, pieceCells: Int, cellSize: Double, levels: Int, levelDistance: Double,
 VisualCoreScenes | init | public init(plane: ClipPlane)
@@ -3195,6 +3204,7 @@ VisualCoreScenes | let | public let start: String
 VisualCoreScenes | let | public let start: Vec3
 VisualCoreScenes | let | public let startedInside: Bool
 VisualCoreScenes | let | public let step: Double
+VisualCoreScenes | let | public let stepTravel: Double
 VisualCoreScenes | let | public let steps: Int
 VisualCoreScenes | let | public let strokeSamples: Int
 VisualCoreScenes | let | public let successors: [(word: String, weight: Double)]
@@ -3396,11 +3406,14 @@ VisualCoreScenes | struct | public struct SyntheticGestureScript: Sendable, Equa
 VisualCoreScenes | struct | public struct TapRecognizer: GestureRecognizer
 VisualCoreScenes | struct | public struct TerrainPiece: Sendable, Equatable
 VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
+VisualCoreScenes | struct | public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable
+VisualCoreScenes | struct | public struct TwistGestureOutput<Control: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct ViewMetrics: Sendable, Equatable
 VisualCoreScenes | struct | public struct VolumeLedger: Sendable, Equatable, Codable
 VisualCoreScenes | subscript | public subscript(slot: Int) -> Element
 VisualCoreScenes | subscript | public subscript(x x: Int, y y: Int) -> Bool
 VisualCoreScenes | subscript | public subscript(x: Int, y: Int) -> Bool
+VisualCoreScenes | var | public internal(set) var orbit: BoundedOrbit
 VisualCoreScenes | var | public private(set) var active: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var angle
 VisualCoreScenes | var | public private(set) var cappedUpdates
@@ -3451,6 +3464,7 @@ VisualCoreScenes | var | public var boundsMin: Vec3?
 VisualCoreScenes | var | public var byteSize: Int
 VisualCoreScenes | var | public var bytes: Int
 VisualCoreScenes | var | public var camera: OrbitCamera
+VisualCoreScenes | var | public var cameraChanged: Bool
 VisualCoreScenes | var | public var canRedo: Bool
 VisualCoreScenes | var | public var canUndo: Bool
 VisualCoreScenes | var | public var capacity: Int
@@ -3466,6 +3480,7 @@ VisualCoreScenes | var | public var digest: UInt64
 VisualCoreScenes | var | public var dusk
 VisualCoreScenes | var | public var edge: [UInt32]?
 VisualCoreScenes | var | public var effectiveMaxEdge: Int
+VisualCoreScenes | var | public var events: [TwistGestureEvent<Control>]
 VisualCoreScenes | var | public var gesture: String
 VisualCoreScenes | var | public var glowExponent
 VisualCoreScenes | var | public var glowStrength
