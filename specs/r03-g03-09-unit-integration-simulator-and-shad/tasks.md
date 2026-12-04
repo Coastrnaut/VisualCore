@@ -46,25 +46,25 @@
 
 ## Phase 2: Foundational (shared lifts; block every story)
 
-- [ ] T-R03G0309-003 [P] (agent A) `RegressionCheck` in `VisualCoreExperience` (`catalogItem` "catalog",
+- [X] T-R03G0309-003 [P] (agent A) `RegressionCheck` in `VisualCoreExperience` (`catalogItem` "catalog",
   `catalog(_:digest:pinned:check:)`: the digest failure first when `digest != pinned`, then every entry's failures,
   sorted; `entry(level:failing:)`: each failed part at most once, sorted); tests reproduce Ripple's and Helix's
   shipped-catalog results and alteration outputs through closures. `///` on every public declaration. Expected:
-  `swift test --package-path Packages/VisualCore --filter RegressionCheck` (`--name shared-host`, with T-004).
-- [ ] T-R03G0309-004 [P] (agent B) `RegressionFixtures` (`writingGoldens` = `VC_WRITE_GOLDENS == "1"`,
+  `swift test --package-path Packages/VisualCore --filter RegressionCheck` (`--name shared-host`, with T-004). — Verified 2026-12-04: RegressionCheck (catalogItem, digestPart, catalog, entry) and RegressionCheckTests (6 tests, both games' current algorithms reproduced) pass; shared-host exit=0 (.autonomy/migration/checks/R03-G03-09.shared-host.json)
+- [X] T-R03G0309-004 [P] (agent B) `RegressionFixtures` (`writingGoldens` = `VC_WRITE_GOLDENS == "1"`,
   `stillsFolder` from `VC_WRITE_STILLS`, `load(bundle:name:folder:)`, `pins(_:)` splitting `RECORD`, `flipped(_:at:)`,
   `firstQuote(_:)`, transcript `pinned(bundle:name:folder:)` and `write(_:to:)`), `ParityGrid.worstError(pixels:
   width:height:grid:expected:)` (worst byte error and the cells seen) and `FootprintCycles.run(cycles:bound:isolated:
   footprint:body:)` (async; returns the body's messages, the footprint readings' drifts only when isolated) in
   `VisualCoreTestSupport`; the existing members unchanged. Tests on in-memory values and on Ripple's and Helix's
-  committed fixtures (loaded and re-encoded byte-equal).
+  committed fixtures (loaded and re-encoded byte-equal). — Verified 2026-12-04: RegressionFixtures, ParityGrid, FootprintCycles.run and RegressionFixturesTests (15 tests; both games' fixtures re-encode byte-equal; two test expectations corrected by the lead) pass; shared-host exit=0
 - [ ] T-R03G0309-005 [P] (agent C) `GoldenFrameRender` in `VisualCoreRendering` (iOS, `@MainActor`): one
   `RenderHost`, for each frame the scene from a closure, an offscreen frame at `size`, `StableHash.sha256Hex` of the
   RGBA bytes, a PNG through `StillImageEncoder.writePNG` when a stills folder is given, the replaced scene's
   `gpuParts` 0, destroy and leak problems; returns the digests by key and named problems (no Testing import).
-- [ ] T-R03G0309-006 (lead) Install T-003 … T-005; `check_public_api.py --update` then check (`--name api`),
+- [X] T-R03G0309-006 (lead) Install T-003 … T-005; `check_public_api.py --update` then check (`--name api`),
   `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), the shared host tests
-  (`--name shared-host`).
+  (`--name shared-host`). — Verified 2026-12-04: wave 1 installed; check_public_api.py --update (5037 declarations) then api exit=0; documented-api exit=0; shared-host exit=0 (.autonomy/migration/checks/R03-G03-09.{api,documented-api,shared-host}.json)
 - [ ] T-R03G0309-007 [P] (agent D) Ripple adoption: `RippleRegression.check` built on `RegressionCheck`; its
   regression, golden, golden-frame, session and memory tests call `RegressionFixtures`, `ParityGrid`,
   `FootprintCycles.run` and `GoldenFrameRender` (the session finish keeps recording a failure after writing). No

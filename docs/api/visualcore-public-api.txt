@@ -669,6 +669,7 @@ VisualCoreExperience | enum | public enum PurchaseFailure: Sendable, Equatable
 VisualCoreExperience | enum | public enum PuzzleRuleCode<Game: PuzzleCodePrefix>
 VisualCoreExperience | enum | public enum PuzzleSaveParts
 VisualCoreExperience | enum | public enum PuzzleSaveRefusal<Game: PuzzleCodePrefix>: Error, Sendable, Equatable
+VisualCoreExperience | enum | public enum RegressionCheck
 VisualCoreExperience | enum | public enum ResetPlan: Sendable, Equatable
 VisualCoreExperience | enum | public enum SavedStateLoad: Sendable, Equatable
 VisualCoreExperience | enum | public enum ScenarioEvaluator
@@ -777,6 +778,7 @@ VisualCoreExperience | func | public static func acceptanceName(_ row: Int) -> S
 VisualCoreExperience | func | public static func actionText<A: Encodable>(_ action: A) -> String
 VisualCoreExperience | func | public static func analogLevel(_ number: Int) -> Int
 VisualCoreExperience | func | public static func archivedLevel(_ row: Int) -> Int
+VisualCoreExperience | func | public static func catalog<Entry>(_ entries: [Entry], digest: String, pinned: String,
 VisualCoreExperience | func | public static func classify(r: UInt8, g: UInt8, b: UInt8) -> FrameColorClass
 VisualCoreExperience | func | public static func code(of error: CatalogError) -> String
 VisualCoreExperience | func | public static func condition(_ row: Int) -> String
@@ -786,6 +788,7 @@ VisualCoreExperience | func | public static func decode(_ data: Data, apply: @es
 VisualCoreExperience | func | public static func decode(_ data: Data?) -> (preferences: ShellPreferences, note: String?)
 VisualCoreExperience | func | public static func decode(jsonObject: Any?) -> Result<GuideSettings, GuideSettingsFormError>
 VisualCoreExperience | func | public static func defaultsPrefix(for id: ExperienceID) -> String
+VisualCoreExperience | func | public static func entry(level: String, failing parts: [(part: String, failed: Bool)]) -> [RegressionFailure]
 VisualCoreExperience | func | public static func factor(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
 VisualCoreExperience | func | public static func failures(_ spec: ScenarioSpec, _ observation: ScenarioObservation) -> [String]
 VisualCoreExperience | func | public static func faultArchivedLevel(_ number: Int) -> Int
@@ -1100,11 +1103,13 @@ VisualCoreExperience | let | public static let autorunKey
 VisualCoreExperience | let | public static let autorunValue
 VisualCoreExperience | let | public static let blackThreshold: UInt8
 VisualCoreExperience | let | public static let cancelOrder: [SessionCloseStep]
+VisualCoreExperience | let | public static let catalogItem: String
 VisualCoreExperience | let | public static let conditions: [String]
 VisualCoreExperience | let | public static let contextLostCode
 VisualCoreExperience | let | public static let cycleRange
 VisualCoreExperience | let | public static let darkLuma
 VisualCoreExperience | let | public static let defaultMaximum: Double
+VisualCoreExperience | let | public static let digestPart: String
 VisualCoreExperience | let | public static let dominanceMargin
 VisualCoreExperience | let | public static let expectedDigestKey
 VisualCoreExperience | let | public static let experienceKey
@@ -2333,6 +2338,7 @@ VisualCoreRendering | enum | public enum BeamBlend: Sendable
 VisualCoreRendering | enum | public enum FieldPassError: Error, Equatable, Sendable
 VisualCoreRendering | enum | public enum FieldUniform: Sendable, Equatable
 VisualCoreRendering | enum | public enum GLState
+VisualCoreRendering | enum | public enum GoldenFrameRender
 VisualCoreRendering | enum | public enum InstancingError: Error, Equatable, Sendable
 VisualCoreRendering | enum | public enum OffscreenRenderError: Error, Equatable, Sendable
 VisualCoreRendering | enum | public enum Outcome: Equatable, Sendable
@@ -2455,6 +2461,7 @@ VisualCoreRendering | func | public static func isAvailable(_ format: StillImage
 VisualCoreRendering | func | public static func pngData(_ image: StillImage) throws(OffscreenRenderError) -> Data
 VisualCoreRendering | func | public static func resetForVisualCore(framebuffer: UInt32, width: Int, height: Int)
 VisualCoreRendering | func | public static func run(scene: RenderScene, gpuParts: () -> Int, framesBeforeWarning: Int, size: Int,
+VisualCoreRendering | func | public static func run<Frame, Scene: RenderScene>(
 VisualCoreRendering | func | public static func square(halfExtent: Double) -> WorldRect
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
@@ -2469,6 +2476,7 @@ VisualCoreRendering | init | public init(a: Vec3, b: Vec3, width: Double, color:
 VisualCoreRendering | init | public init(center: Vec2, size: Vec2)
 VisualCoreRendering | init | public init(child: any RenderScene)
 VisualCoreRendering | init | public init(description: String)
+VisualCoreRendering | init | public init(digests: [String: String], problems: [String])
 VisualCoreRendering | init | public init(entries: [Entry])
 VisualCoreRendering | init | public init(extensionReported: Bool, probeComplete: Bool)
 VisualCoreRendering | init | public init(files: [String: String])
@@ -2479,6 +2487,7 @@ VisualCoreRendering | init | public init(from: any RenderScene, to: any RenderSc
 VisualCoreRendering | init | public init(index: Int, time: Double, targetTime: Double)
 VisualCoreRendering | init | public init(key: Key, mesh: Mesh, programClass: Int)
 VisualCoreRendering | init | public init(key: String, outcome: Outcome, reasonCode: ShaderReasonCode? = nil)
+VisualCoreRendering | init | public init(key: String, tier: Int, size: Int)
 VisualCoreRendering | init | public init(label: String, programs: @escaping (Int) -> LitProgramSource)
 VisualCoreRendering | init | public init(mesh: Mesh, registry: ResourceRegistry) throws
 VisualCoreRendering | init | public init(mesh: Mesh, vertex: String, fragment: String, registry: ResourceRegistry,
@@ -2509,6 +2518,7 @@ VisualCoreRendering | let | public let colorTexture: GLuint
 VisualCoreRendering | let | public let delta: Double
 VisualCoreRendering | let | public let depthRenderbuffer: GLuint
 VisualCoreRendering | let | public let description: String
+VisualCoreRendering | let | public let digests: [String: String]
 VisualCoreRendering | let | public let end: Double
 VisualCoreRendering | let | public let entries: [Entry]
 VisualCoreRendering | let | public let extensionReported: Bool
@@ -2540,6 +2550,7 @@ VisualCoreRendering | let | public let outputIsFramebuffer: Bool
 VisualCoreRendering | let | public let pixelHeight: Int
 VisualCoreRendering | let | public let pixelWidth: Int
 VisualCoreRendering | let | public let probeComplete: Bool
+VisualCoreRendering | let | public let problems: [String]
 VisualCoreRendering | let | public let program: ShaderProgram
 VisualCoreRendering | let | public let programClass: Int
 VisualCoreRendering | let | public let reasonCode: ShaderReasonCode?
@@ -2547,10 +2558,12 @@ VisualCoreRendering | let | public let resources: ResourceRegistry
 VisualCoreRendering | let | public let rgba: [UInt8]
 VisualCoreRendering | let | public let schema: ParameterSchema
 VisualCoreRendering | let | public let size: GLint
+VisualCoreRendering | let | public let size: Int
 VisualCoreRendering | let | public let start: Double
 VisualCoreRendering | let | public let state: RenderState
 VisualCoreRendering | let | public let targetTime: Double
 VisualCoreRendering | let | public let targetTimestamp: Double
+VisualCoreRendering | let | public let tier: Int
 VisualCoreRendering | let | public let time: Double
 VisualCoreRendering | let | public let type: GLenum
 VisualCoreRendering | let | public let uniforms: [String: Uniform]
@@ -2584,6 +2597,8 @@ VisualCoreRendering | struct | public struct FloorFinding: Sendable, Equatable, 
 VisualCoreRendering | struct | public struct FrameInfo: Sendable, Equatable
 VisualCoreRendering | struct | public struct GPUFrameTime: Sendable, Equatable
 VisualCoreRendering | struct | public struct GPUHandle: Sendable, Equatable
+VisualCoreRendering | struct | public struct GoldenFrameRenderResult: Sendable, Equatable
+VisualCoreRendering | struct | public struct GoldenFrameShot: Sendable, Equatable
 VisualCoreRendering | struct | public struct Item
 VisualCoreRendering | struct | public struct LitPart<Key: Hashable & Sendable>: Sendable
 VisualCoreRendering | struct | public struct LitProgramSource: Sendable, Equatable
@@ -2678,6 +2693,7 @@ VisualCoreRendering | var | public var image: RenderTarget?
 VisualCoreRendering | var | public var isSupported: Bool
 VisualCoreRendering | var | public var isValid: Bool
 VisualCoreRendering | var | public var key: Int
+VisualCoreRendering | var | public var label: String
 VisualCoreRendering | var | public var lifecycleHistory: [RenderLifecycleEvent]
 VisualCoreRendering | var | public var lightDirection
 VisualCoreRendering | var | public var maxColorAttachments: Int?
@@ -4733,6 +4749,9 @@ VisualCoreTestSupport | enum | public enum Kind: String, Sendable
 VisualCoreTestSupport | enum | public enum LossySnapshot: SampleFault
 VisualCoreTestSupport | enum | public enum MutatingRejection: SampleFault
 VisualCoreTestSupport | enum | public enum NoFault: SampleFault
+VisualCoreTestSupport | enum | public enum ParityGrid
+VisualCoreTestSupport | enum | public enum RegressionFixtureError: Error, Equatable, Sendable, CustomStringConvertible
+VisualCoreTestSupport | enum | public enum RegressionFixtures
 VisualCoreTestSupport | enum | public enum SampleExperience
 VisualCoreTestSupport | enum | public enum SampleFaultKind: String, Sendable, CaseIterable
 VisualCoreTestSupport | enum | public enum ShaderSourcePins
@@ -4757,6 +4776,7 @@ VisualCoreTestSupport | func | public mutating func shedCaches()
 VisualCoreTestSupport | func | public mutating func update(step: Int)
 VisualCoreTestSupport | func | public static func check(directory: URL, witnesses: [Data], rewrite: Bool) throws -> [WitnessFileDifference]
 VisualCoreTestSupport | func | public static func compare(_ a: [UInt8], _ b: [UInt8]) -> ImageDifference
+VisualCoreTestSupport | func | public static func covers(pixels: [UInt8], width: Int, height: Int, grid: Int) -> Bool
 VisualCoreTestSupport | func | public static func decode(_ data: Data) throws -> SessionTranscript
 VisualCoreTestSupport | func | public static func describe(_ readings: [Int]) -> String
 VisualCoreTestSupport | func | public static func differences(_ session: [SessionCheckpoint], pinned: SessionTranscript,
@@ -4765,21 +4785,39 @@ VisualCoreTestSupport | func | public static func distinctColors(_ rgba: [UInt8]
 VisualCoreTestSupport | func | public static func drifts(_ readings: [Int], bound: Int) -> [String]
 VisualCoreTestSupport | func | public static func fileName(_ index: Int) -> String
 VisualCoreTestSupport | func | public static func findings(source: String) -> [String]
+VisualCoreTestSupport | func | public static func firstQuote(_ data: Data) -> Int?
+VisualCoreTestSupport | func | public static func flipped(_ data: Data, at index: Int) -> Data
 VisualCoreTestSupport | func | public static func isDigest(_ text: String) -> Bool
+VisualCoreTestSupport | func | public static func isWritingGoldens(in environment: [String: String]) -> Bool
+VisualCoreTestSupport | func | public static func load(bundle: Bundle, name: String, folder: String = fixturesFolder) throws -> Data
+VisualCoreTestSupport | func | public static func manifest(at url: URL?, missing: String) -> Result<[String: Any], GoldenManifestError>
+VisualCoreTestSupport | func | public static func manifest(bundle: Bundle, name: String = goldenManifestName,
+VisualCoreTestSupport | func | public static func manifestIssue(_ error: GoldenManifestError) -> String
+VisualCoreTestSupport | func | public static func manifestPins(bundle: Bundle, name: String = goldenManifestName,
 VisualCoreTestSupport | func | public static func meanLuminance(_ rgba: [UInt8]) -> Double
 VisualCoreTestSupport | func | public static func mismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String]
 VisualCoreTestSupport | func | public static func mismatches(frames: [(key: String, tier: Int)], digests: [String: String],
 VisualCoreTestSupport | func | public static func parse(_ data: Data) -> Result<[String: Any], GoldenManifestError>
 VisualCoreTestSupport | func | public static func payloadV1(seed: UInt64) -> String
+VisualCoreTestSupport | func | public static func pinnedTranscript(bundle: Bundle, name: String = sessionTranscriptName,
+VisualCoreTestSupport | func | public static func pins(_ pins: [String: String]) -> (pinned: [String: String], recording: [String])
 VisualCoreTestSupport | func | public static func pins(_ raw: [String: Any]) -> [String: String]
 VisualCoreTestSupport | func | public static func prepare(seed: UInt64) async throws -> Self
 VisualCoreTestSupport | func | public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
+VisualCoreTestSupport | func | public static func relativePath(name: String, folder: String = fixturesFolder) -> String
 VisualCoreTestSupport | func | public static func restore(payload: Data, seed: UInt64) throws -> Self
+VisualCoreTestSupport | func | public static func run(cycles: Int, bound: Int, isolated: Bool,
 VisualCoreTestSupport | func | public static func scan(directory: URL) throws -> [(file: String, findings: [String])]
 VisualCoreTestSupport | func | public static func snapshotV1(seed: UInt64) -> Data
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, folder: String, name: String) -> URL
+VisualCoreTestSupport | func | public static func sourceURL(testFile: String, name: String, folder: String = fixturesFolder) -> URL
+VisualCoreTestSupport | func | public static func stillsFolderSetting(in environment: [String: String]) -> String?
 VisualCoreTestSupport | func | public static func text(_ digests: [String: String]) -> String
+VisualCoreTestSupport | func | public static func unreadable(cycle: Int, readings: [Int]) -> String
 VisualCoreTestSupport | func | public static func unrecorded(_ sources: [(name: String, text: String)],
+VisualCoreTestSupport | func | public static func url(bundle: Bundle, name: String, folder: String = fixturesFolder) -> URL?
+VisualCoreTestSupport | func | public static func worstError(pixels: [UInt8], width: Int, height: Int, grid: Int,
+VisualCoreTestSupport | func | public static func write(_ transcript: SessionTranscript, to url: URL) throws
 VisualCoreTestSupport | init | public init(checkpoints: [SessionCheckpoint], schema: Int = 1)
 VisualCoreTestSupport | init | public init(from decoder: any Decoder) throws
 VisualCoreTestSupport | init | public init(name: String, core: String, frame: String, accessibility: String)
@@ -4791,9 +4829,11 @@ VisualCoreTestSupport | let | public let name: String
 VisualCoreTestSupport | let | public static let acceptedActions: [ScriptedAction]
 VisualCoreTestSupport | let | public static let currentSchema: Int
 VisualCoreTestSupport | let | public static let digestAfter240Steps
+VisualCoreTestSupport | let | public static let fixturesFolder: String
 VisualCoreTestSupport | let | public static let forbiddenImports: [String]
 VisualCoreTestSupport | let | public static let forbiddenTokens: [String]
 VisualCoreTestSupport | let | public static let goldenDigests: [(seed: UInt64, hex: String)]
+VisualCoreTestSupport | let | public static let goldenManifestName: String
 VisualCoreTestSupport | let | public static let id: ExperienceID
 VisualCoreTestSupport | let | public static let plan
 VisualCoreTestSupport | let | public static let record: String
@@ -4801,9 +4841,12 @@ VisualCoreTestSupport | let | public static let rejectedActions: [ScriptedAction
 VisualCoreTestSupport | let | public static let scenarioDigest
 VisualCoreTestSupport | let | public static let schema: Int
 VisualCoreTestSupport | let | public static let seeds: [UInt64]
+VisualCoreTestSupport | let | public static let sessionTranscriptName: String
 VisualCoreTestSupport | let | public static let snapshotV1Digest
 VisualCoreTestSupport | let | public static let stepsPerSegment
 VisualCoreTestSupport | let | public static let version
+VisualCoreTestSupport | let | public static let writeGoldensKey: String
+VisualCoreTestSupport | let | public static let writeStillsKey: String
 VisualCoreTestSupport | protocol | public protocol SampleFault: Sendable
 VisualCoreTestSupport | struct | public struct ImageDifference: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct SampleExperienceCore<Fault: SampleFault>: ExperienceCore, Codable, Equatable
@@ -4831,6 +4874,8 @@ VisualCoreTestSupport | var | public static var migrations: MigrationChain
 VisualCoreTestSupport | var | public static var qualityProfile: QualityProfile
 VisualCoreTestSupport | var | public static var qualityTiers: Int
 VisualCoreTestSupport | var | public static var stepDuration: Double
+VisualCoreTestSupport | var | public static var stillsFolder: String?
+VisualCoreTestSupport | var | public static var writingGoldens: Bool
 VisualCoreTestSupport | var | public var accessibility: String
 VisualCoreTestSupport | var | public var checkpoints: [SessionCheckpoint]
 VisualCoreTestSupport | var | public var core: String
