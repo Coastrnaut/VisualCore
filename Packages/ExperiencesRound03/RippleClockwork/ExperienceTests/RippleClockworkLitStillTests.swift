@@ -27,6 +27,8 @@
 //     within 15°; each still prints `PROBE lit-still <id> sha256=<hex>` of its PNG bytes and, when `VC_WRITE_STILLS`
 //     names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as <id>.png.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
+// R03-G03-04 T-R03G0304-018 (FR-R03G0304-012; SC-R03G0304-006; D8): the sheet's CPU coverage and the band and far
+// dilations are the shared `ProjectedCoverage` of VisualCoreScenes (contracts/scene.md); probes unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -196,89 +198,6 @@ import VisualCoreScenes
         return codes
     }
 
-    /// The signed doubled area of (a, b, p): positive when p lies left of a → b.
-    static func edge(_ ax: Double, _ ay: Double, _ bx: Double, _ by: Double, _ px: Double, _ py: Double) -> Double {
-        (bx - ax) * (py - ay) - (by - ay) * (px - ax)
-    }
-
-    /// The CPU coverage of `mesh` at `size` × `size`, rows top-down (like `StillImage`): every triangle projected with
-    /// the framing camera of `snapshot` at aspect 1 and filled where a pixel centre lies inside (either winding).
-    static func coverage(_ mesh: Mesh, snapshot: ClockSceneSnapshot, size: Int) -> [Bool] {
-        let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)
-        let matrix: Mat4 = camera.projection(aspect: 1) * camera.view()
-        let scale: Double = Double(size)
-        var mask: [Bool] = [Bool](repeating: false, count: size * size)
-        var xs: [Double] = []
-        var ys: [Double] = []
-        var valid: [Bool] = []
-        xs.reserveCapacity(mesh.positions.count)
-        ys.reserveCapacity(mesh.positions.count)
-        valid.reserveCapacity(mesh.positions.count)
-        for position in mesh.positions {
-            let clip: Vec4 = matrix * Vec4(position, 1)
-            let ok: Bool = clip.w > 1e-9
-            let w: Double = ok ? clip.w : 1
-            xs.append((clip.x / w * 0.5 + 0.5) * scale)
-            ys.append((clip.y / w * 0.5 + 0.5) * scale)
-            valid.append(ok)
-        }
-        var t: Int = 0
-        while t + 2 < mesh.indices.count {
-            let a: Int = Int(mesh.indices[t])
-            let b: Int = Int(mesh.indices[t + 1])
-            let c: Int = Int(mesh.indices[t + 2])
-            t += 3
-            guard valid[a], valid[b], valid[c] else { continue }
-            let area: Double = edge(xs[a], ys[a], xs[b], ys[b], xs[c], ys[c])
-            guard abs(area) > 1e-12 else { continue }
-            let minX: Double = max(0, min(xs[a], min(xs[b], xs[c])).rounded(.down))
-            let maxX: Double = min(scale - 1, max(xs[a], max(xs[b], xs[c])).rounded(.up))
-            let minY: Double = max(0, min(ys[a], min(ys[b], ys[c])).rounded(.down))
-            let maxY: Double = min(scale - 1, max(ys[a], max(ys[b], ys[c])).rounded(.up))
-            guard minX <= maxX, minY <= maxY else { continue }
-            var j: Int = Int(minY)
-            while j <= Int(maxY) {
-                let py: Double = Double(j) + 0.5
-                var i: Int = Int(minX)
-                while i <= Int(maxX) {
-                    let px: Double = Double(i) + 0.5
-                    let w0: Double = edge(xs[b], ys[b], xs[c], ys[c], px, py)
-                    let w1: Double = edge(xs[c], ys[c], xs[a], ys[a], px, py)
-                    let w2: Double = edge(xs[a], ys[a], xs[b], ys[b], px, py)
-                    let inside: Bool = area > 0 ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0)
-                    if inside { mask[(size - 1 - j) * size + i] = true }
-                    i += 1
-                }
-                j += 1
-            }
-        }
-        return mask
-    }
-
-    /// `mask` dilated by a (2 · radius + 1)-pixel square, separably with running counts. Cost: O(size²).
-    static func dilate(_ mask: [Bool], size: Int, radius: Int) -> [Bool] {
-        var rows: [Bool] = [Bool](repeating: false, count: size * size)
-        var prefix: [Int] = [Int](repeating: 0, count: size + 1)
-        for y in 0..<size {
-            for x in 0..<size { prefix[x + 1] = prefix[x] + (mask[y * size + x] ? 1 : 0) }
-            for x in 0..<size {
-                let lo: Int = max(0, x - radius)
-                let hi: Int = min(size - 1, x + radius)
-                rows[y * size + x] = prefix[hi + 1] - prefix[lo] > 0
-            }
-        }
-        var out: [Bool] = [Bool](repeating: false, count: size * size)
-        for x in 0..<size {
-            for y in 0..<size { prefix[y + 1] = prefix[y] + (rows[y * size + x] ? 1 : 0) }
-            for y in 0..<size {
-                let lo: Int = max(0, y - radius)
-                let hi: Int = min(size - 1, y + radius)
-                out[y * size + x] = prefix[hi + 1] - prefix[lo] > 0
-            }
-        }
-        return out
-    }
-
     /// The HSV hue in degrees of `c`, or nil for a grey.
     static func hue(_ c: SIMD3<Double>) -> Double? {
         let high: Double = max(c.x, max(c.y, c.z))
@@ -347,7 +266,12 @@ import VisualCoreScenes
         finish(host, label)
 
         var mask: [Int] = classify(plain)
-        let sheetMask: [Bool] = coverage(ripple.mesh, snapshot: snapshot, size: size)
+        // The sheet's CPU coverage, rows top-down (like `StillImage`), by the shared `ProjectedCoverage.mask`.
+        let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)
+        let viewProjection: Mat4 = camera.projection(aspect: 1) * camera.view()
+        let sheetCoverage: ProjectedCoverage = ProjectedCoverage.mask([ripple.mesh], viewProjection: viewProjection,
+                                                                      size: size)
+        let sheetMask: [Bool] = sheetCoverage.cells
         for p in 0..<mask.count where mask[p] == backgroundCode && sheetMask[p] {
             mask[p] = sheetCode
         }
@@ -424,8 +348,8 @@ import VisualCoreScenes
             path[p] = m.mask[p] == pathCode
             parts[p] = m.mask[p] >= pathCode && m.mask[p] <= volumeCode
         }
-        let near: [Bool] = dilate(path, size: size, radius: bandRadius)
-        let reach: [Bool] = dilate(parts, size: size, radius: farRadius)
+        let near: [Bool] = ProjectedCoverage(size: size, cells: path).dilated(radius: bandRadius).cells
+        let reach: [Bool] = ProjectedCoverage(size: size, cells: parts).dilated(radius: farRadius).cells
         var withSum: Double = 0
         var withoutSum: Double = 0
         var band: Int = 0

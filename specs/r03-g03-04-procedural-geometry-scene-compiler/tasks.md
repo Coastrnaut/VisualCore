@@ -137,30 +137,30 @@ Independent test: 5 pinned digests on the host, equal on both simulators; finger
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths; the adopters'
 still tests unchanged.
 
-- [ ] T-R03G0304-015 [P] [US5] (agent E) `ExperienceTests/PrismSymphonyStillTests.swift` (iOS only):
+- [X] T-R03G0304-015 [P] [US5] (agent E) `ExperienceTests/PrismSymphonyStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the 5 levels at 256 × 256 through `RenderHost.renderOffscreen`; the reference is
   `ProjectedCoverage.mask` of the snapshot's meshes with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95,
   stray ≤ 0.02; `PROBE still <id> <runtime> sha256=<hex>`; PNGs under `VC_WRITE_STILLS`) (SC-006);
   `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`); `updateRebuildsOnlyChangedParts`
-  (one prism's index); `failureDrawsNothingPartial`.
-- [ ] T-R03G0304-016 [US5] (agent E) `Experience/PrismSymphonyGeometryDrawing.swift`, a `RenderScene` per the
+  (one prism's index); `failureDrawsNothingPartial`. — Verified 2026-12-03: PrismSymphonyStillTests (4 tests) pass in sim-27-r3 and sim-26-r3; 5 stills drawn 1.0, stray 0.0, PNG sha256 equal on iOS 27.2 and 26.5
+- [X] T-R03G0304-016 [US5] (agent E) `Experience/PrismSymphonyGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<PrismPartKey>` with the colour roles of clarification 4; clear black; the failure
-  seams (internal); memory warning observed from `setup` to `teardown`.
-- [ ] T-R03G0304-017 [P] [US5] (agent F) Ripple Clockwork adopts `PartMeshDrawing`: `RippleClockworkGeometryDrawing`
+  seams (internal); memory warning observed from `setup` to `teardown`. — Verified 2026-12-03: PrismSymphonyGeometryDrawing over PartMeshDrawing<PrismPartKey>; release/rebuild, update and failure tests pass in sim-27-r3 and sim-26-r3
+- [X] T-R03G0304-017 [P] [US5] (agent F) Ripple Clockwork adopts `PartMeshDrawing`: `RippleClockworkGeometryDrawing`
   and the part table of `RippleClockworkLitDrawing` delegate to it, keeping every public and internal member their
   tests use (`gpuParts`, `partBuilds`, `renderer(_:_:)`, `failSetupForTesting`, `failAfterBuildsForTesting`,
   `rendererBuilds`) and their behaviour. Expected: `RippleClockworkExperienceTests` pass unchanged on both
-  simulators.
-- [ ] T-R03G0304-018 [P] [US5] (agent G) The still tests of Ripple Clockwork (`RippleClockworkStillTests`,
+  simulators. — Verified 2026-12-03: RippleClockworkGeometryDrawing delegates to PartMeshDrawing; the lit table stays local (plan amendment I2); ripple-regression exit 0 (host, sim27, sim26, memory, stills, package PASS; golden stills byte-identical)
+- [X] T-R03G0304-018 [P] [US5] (agent G) The still tests of Ripple Clockwork (`RippleClockworkStillTests`,
   `RippleClockworkLitStillTests`) and Harmonic Helix (`HarmonicHelixStillTests`) replace their private `edge`,
   `coverageMask`/`coverage`, `morph` and `dilate` with `ProjectedCoverage`. Expected: the same classes pass with the
-  same probes on both simulators.
-- [ ] T-R03G0304-019 (lead) Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package
+  same probes on both simulators. — Verified 2026-12-03: Ripple (Still, LitStill, Guide, Input tests) and Helix still tests use ProjectedCoverage; ripple-regression and helix-regression exit 0 with every still unchanged
+- [X] T-R03G0304-019 (lead) Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test
   --only-testing PrismSymphonySceneTests PrismSymphonyExperienceTests RippleClockworkExperienceTests
   HarmonicHelixExperienceTests` (split by class if near 540 s); `--name part-drawing-27` and `part-drawing-26` for
   `PartMeshDrawingTests` in `VisualCoreRendering-Package`. Expected: digests equal to the host, the stills pass. Then
-  write the 10 PNGs with `VC_WRITE_STILLS` and commit them under `docs/apps/prism-symphony/stills/{ios27,ios26}/`.
+  write the 10 PNGs with `VC_WRITE_STILLS` and commit them under `docs/apps/prism-symphony/stills/{ios27,ios26}/`. — Verified 2026-12-03: sim-27-r3 and sim-26-r3 exit 0 (Prism scene 18 + experience 4 tests, digests equal to the host); Ripple and Helix by their regression scripts (plan amendment I4: presenter and memory suites need their own process; sim-27/26 r1-r2 failures recorded); part-drawing-27-r2 and part-drawing-26 exit 0; 10 PNGs under docs/apps/prism-symphony/stills
 - [ ] T-R03G0304-020 [device] After ImplementationLock-100: frame time and memory of a band-5 scene on D1–D3 (device
   campaign evidence id to be assigned then). Not done in this gate.
 

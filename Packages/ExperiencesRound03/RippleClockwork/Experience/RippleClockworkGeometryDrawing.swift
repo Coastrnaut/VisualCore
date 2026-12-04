@@ -30,6 +30,13 @@
 // hazard and dial gears read apart in greyscale; the path, the particle and gears without a clue keep their colours.
 // While off, every colour is exactly `color(_:)` of R03-G02-04. The colour is a per-draw value of the shared mesh
 // program, so switching rebuilds nothing: the next frame uses the new colours, and `partBuilds` does not change.
+//
+// The shared part drawing — feature R03-G03-04 T-R03G0304-017 (agent F) (FR-R03G0304-011; US5; research §0, D8;
+// contracts/scene.md §PartMeshDrawing): the per-part renderer table described above (renderers by (kind, index), the
+// retired list and `retiredLimit`, the built generation, the lazy sync, the release and the build counter and seam)
+// is the shared `PartMeshDrawing<PartKey>` of VisualCoreRendering, which also owns the depth pass. This drawing keeps
+// its snapshot, colours, clue lightness, failure handling and memory warning, and forwards `gpuParts`, `partBuilds`,
+// `renderer(_:_:)` and `failAfterBuildsForTesting`; behaviour and pixels are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -46,18 +53,14 @@ import VisualCoreScenes
 @MainActor
 public final class RippleClockworkGeometryDrawing: RenderScene {
     /// A part's identity across snapshots: its kind and its index within the kind.
-    struct PartKey: Hashable {
+    struct PartKey: Hashable, Sendable {
         let kind: ClockPartKind
         let index: Int
     }
 
-    /// The failure injected by the test seams.
-    struct InjectedFailure: Error, CustomStringConvertible {
-        let description: String
-    }
-
-    /// The most superseded renderers held before the next frame releases everything and rebuilds every part.
-    static let retiredLimit: Int = 16
+    /// The most superseded renderers held before the next frame releases everything and rebuilds every part: the
+    /// shared `PartMeshDrawing.retiredLimit` (16). Cost: O(1).
+    static var retiredLimit: Int { PartMeshDrawing<PartKey>.retiredLimit }
 
     /// Why the drawing shows only the clear colour; nil while it draws the scene. Set by a failed setup, renderer
     /// build or draw; cleared by the next `setup` (a new context).
@@ -65,25 +68,29 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
 
     /// The number of part renderers currently built (0 … the snapshot's part count); 0 after `releaseGPU()`,
     /// `teardown` or a failure and before the first frame. Cost: O(1).
-    public var gpuParts: Int { renderers.count }
+    public var gpuParts: Int { parts.gpuParts }
 
     /// Test seam (internal): when true, `setup` records a failure instead of preparing the drawing.
     var failSetupForTesting: Bool = false
-    /// Test seam (internal): when set, building the part renderer after this many builds in total throws.
-    var failAfterBuildsForTesting: Int?
+    /// Test seam (internal): when set, building the part renderer after this many builds in total throws (forwarded
+    /// to the shared part drawing's seam).
+    var failAfterBuildsForTesting: Int? {
+        get { parts.failAfterBuildsForTesting }
+        set { parts.failAfterBuildsForTesting = newValue }
+    }
     /// Part renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
-    private(set) var partBuilds: Int = 0
+    var partBuilds: Int { parts.partBuilds }
     /// Whether the lightness clue is on (internal; tests); set by `setClueLightness(_:level:)`.
     private(set) var clueLightness: Bool = false
     /// The level whose dial gears the lightness clue scales (internal; tests); set by `setClueLightness(_:level:)`.
     private(set) var clueLevel: RippleClockworkLevel?
 
     private var snapshot: ClockSceneSnapshot
-    private var renderers: [PartKey: MeshRenderer] = [:]
-    private var retired: [MeshRenderer] = []
-    private var depthPass: DepthMeshPass?
-    private var registry: ResourceRegistry?
-    private var builtGeneration: Int?
+    /// The shared part table: renderers by part, retired renderers, the depth pass, the built generation and the
+    /// build counter (T-R03G0304-017).
+    private let parts: PartMeshDrawing<PartKey> = PartMeshDrawing<PartKey>()
+    /// Whether the part table still has to receive the snapshot's parts (`update`, `setup`, a release); handed over at
+    /// the next frame, so `update(_:)` stays O(1) and an unchanged frame compares no mesh.
     private var needsSync: Bool = true
     private var memoryWarningToken: (any NSObjectProtocol)?
     private let clearScene: ClearColorScene = ClearColorScene(red: 0, green: 0, blue: 0)
@@ -91,6 +98,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// A drawing of `snapshot`; no GPU work happens before the host's `setup` and first frame. Cost: O(1).
     public init(snapshot: ClockSceneSnapshot) {
         self.snapshot = snapshot
+        parts.clearColor = Vec4(0, 0, 0, 1)
     }
 
     /// Replaces the snapshot; the next frame rebuilds only the parts whose mesh changed (and drops parts that no longer
@@ -105,15 +113,7 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// frame rebuilds them from the CPU scene. Objects of an ended context generation are only forgotten. Also run on
     /// the system's memory warning between `setup` and `teardown`. Idempotent. Cost: O(parts).
     public func releaseGPU() {
-        if let registry, let builtGeneration, registry.generation == builtGeneration {
-            for renderer in renderers.values { renderer.release() }
-            for renderer in retired { renderer.release() }
-            depthPass?.release()
-        }
-        renderers = [:]
-        retired = []
-        depthPass = nil
-        builtGeneration = nil
+        parts.release()
         needsSync = true
     }
 
@@ -172,15 +172,14 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// The renderer currently built for part (kind, index), or nil (internal; lets the tests prove which renderers an
     /// update keeps). Cost: O(1).
     func renderer(_ kind: ClockPartKind, _ index: Int) -> MeshRenderer? {
-        renderers[PartKey(kind: kind, index: index)]
+        parts.renderer(for: PartKey(kind: kind, index: index))
     }
 
     // MARK: RenderScene
 
-    /// Records the registry, clears an earlier failure (a new context is a new attempt) and observes the memory
-    /// warning. The renderers are built on the first frame. Never throws: a failure is recorded in `failureReason`.
+    /// Clears an earlier failure (a new context is a new attempt) and observes the memory warning. The renderers are
+    /// built on the first frame. Never throws: a failure is recorded in `failureReason`.
     public func setup(_ context: RenderContext) throws {
-        registry = context.resources
         failureReason = nil
         needsSync = true
         observeMemoryWarnings()
@@ -195,7 +194,6 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
     /// Draws the snapshot into `context.framebuffer`: the black clear, then every part with depth testing. After a
     /// failure, or when a build or draw fails now, only the black clear is drawn. Never throws in practice.
     public func render(_ context: RenderContext, frame: FrameInfo) throws {
-        registry = context.resources
         GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
                                    height: context.pixelHeight)
         guard failureReason == nil, context.pixelWidth > 0, context.pixelHeight > 0 else {
@@ -203,20 +201,18 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
             return
         }
         do {
-            try syncRenderers(context.resources)
-            let pass: DepthMeshPass = depthPass ?? DepthMeshPass(registry: context.resources)
-            depthPass = pass
-            pass.clearColor = Vec4(0, 0, 0, 1)
-            var items: [DepthMeshPass.Item] = []
-            items.reserveCapacity(snapshot.parts.count)
+            syncParts()
+            var colors: [PartKey: Vec4] = [:]
+            colors.reserveCapacity(snapshot.parts.count)
             for part in snapshot.parts {
-                guard let renderer = renderers[PartKey(kind: part.kind, index: part.index)] else { continue }
-                items.append(DepthMeshPass.Item(renderer: renderer, model: .identity, color: color(of: part)))
+                colors[PartKey(kind: part.kind, index: part.index)] = color(of: part)
             }
             let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
             let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)
-            try pass.draw(items, view: camera.view(), projection: camera.projection(aspect: aspect), fog: nil,
-                          context: context)
+            let fallbackColor: Vec4 = Vec4(0, 0, 0, 1)
+            let table: [PartKey: Vec4] = colors
+            try parts.draw(colors: { (key: PartKey) -> Vec4 in table[key] ?? fallbackColor }, view: camera.view(),
+                           projection: camera.projection(aspect: aspect), fog: nil, context: context)
         } catch {
             fail("draw: \(error)")
             GLState.resetForVisualCore(framebuffer: context.framebuffer, width: context.pixelWidth,
@@ -227,7 +223,6 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
 
     /// Releases every GPU object with the context current and stops observing the memory warning.
     public func teardown(_ context: RenderContext) {
-        registry = context.resources
         releaseGPU()
         if let memoryWarningToken {
             NotificationCenter.default.removeObserver(memoryWarningToken)
@@ -254,39 +249,19 @@ public final class RippleClockworkGeometryDrawing: RenderScene {
         }
     }
 
-    /// Brings the renderers in line with the snapshot for `registry`'s generation: objects of an ended generation are
-    /// forgotten; too many retired renderers release everything; then every part without a renderer, or whose
-    /// renderer holds a different mesh, gets a new one (the old one is retired), and renderers of vanished parts are
-    /// retired. A build that throws leaves the already built renderers held, so `fail` releases them.
-    private func syncRenderers(_ registry: ResourceRegistry) throws {
-        if let builtGeneration, builtGeneration != registry.generation {
-            renderers = [:]
-            retired = []
-            depthPass = nil
-            self.builtGeneration = nil
-            needsSync = true
-        }
-        if retired.count > Self.retiredLimit {
-            releaseGPU()
-        }
+    /// Hands the snapshot's parts, keyed by (kind, index) in snapshot order, to the shared part table when they may
+    /// have changed. No GL call: the table's `sync` (run by its `draw`) then forgets objects of an ended generation,
+    /// releases everything when more than `retiredLimit` retired renderers are held, builds a renderer for every new
+    /// part or changed mesh (retiring the old one) and retires renderers of vanished parts; a build that throws leaves
+    /// the already built renderers held, so `fail` releases them. Cost: O(parts).
+    private func syncParts() {
         guard needsSync else { return }
-        builtGeneration = registry.generation
-        var present: Set<PartKey> = []
+        var keyed: [(key: PartKey, mesh: Mesh)] = []
+        keyed.reserveCapacity(snapshot.parts.count)
         for part in snapshot.parts {
-            let key: PartKey = PartKey(kind: part.kind, index: part.index)
-            present.insert(key)
-            if let built = renderers[key], built.mesh == part.mesh { continue }
-            if let limit = failAfterBuildsForTesting, partBuilds >= limit {
-                throw InjectedFailure(description: "renderer build \(partBuilds + 1) refused by the test seam")
-            }
-            let made: MeshRenderer = try MeshRenderer(mesh: part.mesh, registry: registry)
-            partBuilds += 1
-            if let old = renderers[key] { retired.append(old) }
-            renderers[key] = made
+            keyed.append((key: PartKey(kind: part.kind, index: part.index), mesh: part.mesh))
         }
-        for key in Array(renderers.keys) where !present.contains(key) {
-            if let old = renderers.removeValue(forKey: key) { retired.append(old) }
-        }
+        parts.update(keyed)
         needsSync = false
     }
 }

@@ -16,6 +16,8 @@
 //   - failureDrawsNothingPartial: a forced setup failure, and a renderer build failing after two parts, each set
 //     `failureReason`, hold 0 renderers and draw only black.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
+// R03-G03-04 T-R03G0304-018 (FR-R03G0304-012; SC-R03G0304-006; D8): the CPU coverage and its 1-px dilations are the
+// shared `ProjectedCoverage` of VisualCoreScenes (contracts/scene.md); probes and bounds are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -73,90 +75,16 @@ import VisualCoreScenes
         #expect(host.resources.stats.leaked == 0, "leaked GPU objects")
     }
 
-    /// The signed doubled area of (a, b, p): positive when p lies left of a → b.
-    static func edge(_ ax: Double, _ ay: Double, _ bx: Double, _ by: Double, _ px: Double, _ py: Double) -> Double {
-        (bx - ax) * (py - ay) - (by - ay) * (px - ax)
-    }
-
     /// The CPU coverage of `snapshot` at `size` × `size`, rows top-down: every triangle of every part projected with
-    /// the framing camera at aspect 1 and filled where a pixel centre lies inside (edges included, either winding).
-    static func coverageMask(_ snapshot: ClockSceneSnapshot, size: Int) -> [Bool] {
+    /// the framing camera at aspect 1 and filled where a pixel centre lies inside (edges included, either winding),
+    /// by the shared `ProjectedCoverage.mask` (R03-G03-04). Cost: O(triangles · bounding-box pixels).
+    static func coverageMask(_ snapshot: ClockSceneSnapshot, size: Int) -> ProjectedCoverage {
         let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)
         let matrix: Mat4 = camera.projection(aspect: 1) * camera.view()
-        let scale: Double = Double(size)
-        var mask: [Bool] = [Bool](repeating: false, count: size * size)
-        for part in snapshot.parts {
-            let mesh: Mesh = part.mesh
-            var xs: [Double] = []
-            var ys: [Double] = []
-            var valid: [Bool] = []
-            xs.reserveCapacity(mesh.positions.count)
-            ys.reserveCapacity(mesh.positions.count)
-            valid.reserveCapacity(mesh.positions.count)
-            for position in mesh.positions {
-                let clip: Vec4 = matrix * Vec4(position, 1)
-                let ok: Bool = clip.w > 1e-9
-                let w: Double = ok ? clip.w : 1
-                xs.append((clip.x / w * 0.5 + 0.5) * scale)
-                ys.append((clip.y / w * 0.5 + 0.5) * scale)
-                valid.append(ok)
-            }
-            var t: Int = 0
-            while t + 2 < mesh.indices.count {
-                let a: Int = Int(mesh.indices[t])
-                let b: Int = Int(mesh.indices[t + 1])
-                let c: Int = Int(mesh.indices[t + 2])
-                t += 3
-                guard valid[a], valid[b], valid[c] else { continue }
-                let area: Double = edge(xs[a], ys[a], xs[b], ys[b], xs[c], ys[c])
-                guard abs(area) > 1e-12 else { continue }
-                let minX: Double = max(0, min(xs[a], min(xs[b], xs[c])).rounded(.down))
-                let maxX: Double = min(scale - 1, max(xs[a], max(xs[b], xs[c])).rounded(.up))
-                let minY: Double = max(0, min(ys[a], min(ys[b], ys[c])).rounded(.down))
-                let maxY: Double = min(scale - 1, max(ys[a], max(ys[b], ys[c])).rounded(.up))
-                guard minX <= maxX, minY <= maxY else { continue }
-                var j: Int = Int(minY)
-                while j <= Int(maxY) {
-                    let py: Double = Double(j) + 0.5
-                    var i: Int = Int(minX)
-                    while i <= Int(maxX) {
-                        let px: Double = Double(i) + 0.5
-                        let w0: Double = edge(xs[b], ys[b], xs[c], ys[c], px, py)
-                        let w1: Double = edge(xs[c], ys[c], xs[a], ys[a], px, py)
-                        let w2: Double = edge(xs[a], ys[a], xs[b], ys[b], px, py)
-                        let inside: Bool = area > 0 ? (w0 >= 0 && w1 >= 0 && w2 >= 0)
-                                                    : (w0 <= 0 && w1 <= 0 && w2 <= 0)
-                        if inside { mask[(size - 1 - j) * size + i] = true }
-                        i += 1
-                    }
-                    j += 1
-                }
-            }
-        }
-        return mask
-    }
-
-    /// `mask` eroded (`all` true: every pixel of the 3 × 3 neighbourhood set, outside counts as unset) or dilated
-    /// (`all` false: any pixel of the neighbourhood set, outside ignored).
-    static func morph(_ mask: [Bool], size: Int, all: Bool) -> [Bool] {
-        var out: [Bool] = [Bool](repeating: false, count: size * size)
-        for y in 0..<size {
-            for x in 0..<size {
-                var result: Bool = all
-                for dy in -1...1 {
-                    for dx in -1...1 {
-                        let nx: Int = x + dx
-                        let ny: Int = y + dy
-                        let inBounds: Bool = nx >= 0 && nx < size && ny >= 0 && ny < size
-                        let set: Bool = inBounds && mask[ny * size + nx]
-                        if all, !set { result = false }
-                        if !all, set { result = true }
-                    }
-                }
-                out[y * size + x] = result
-            }
-        }
-        return out
+        var meshes: [Mesh] = []
+        meshes.reserveCapacity(snapshot.parts.count)
+        for part in snapshot.parts { meshes.append(part.mesh) }
+        return ProjectedCoverage.mask(meshes, viewProjection: matrix, size: size)
     }
 
     /// The parts of two snapshots of one level whose meshes differ, as (kind, index); nil if the part lists disagree.
@@ -193,13 +121,14 @@ import VisualCoreScenes
             Self.finish(host)
             #expect(image.width == size && image.height == size, "\(id)")
 
-            let mask: [Bool] = Self.coverageMask(snapshot, size: size)
-            let dilated: [Bool] = Self.morph(mask, size: size, all: false)
+            let coverage: ProjectedCoverage = Self.coverageMask(snapshot, size: size)
+            let mask: [Bool] = coverage.cells
+            let dilated: [Bool] = coverage.dilated(radius: 1).cells
             var litImage: [Bool] = [Bool](repeating: false, count: size * size)
             for p in 0..<(size * size) { litImage[p] = Self.lit(image.rgba, p * 4) }
             // A covered pixel counts as drawn when a lit pixel lies within 1 px (3 × 3), so thin tubes and rings are
             // judged fairly despite the runtimes' rasterization rules (research D6).
-            let litNear: [Bool] = Self.morph(litImage, size: size, all: false)
+            let litNear: [Bool] = ProjectedCoverage(size: size, cells: litImage).dilated(radius: 1).cells
             var coveredCount: Int = 0
             var coveredLit: Int = 0
             var emptyCount: Int = 0

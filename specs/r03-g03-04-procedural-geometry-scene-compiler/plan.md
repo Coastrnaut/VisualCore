@@ -201,6 +201,12 @@ commits.
   end inset along its own segment), since on aligned lanes it would otherwise start with the same ring as the A–B link
   (the 32-pair edge level). Spec FR-004, FR-006, the part list and edge cases, and research D2 corrected; the tests
   recompute the inset ends.
+- I4: one simulator run of the four test targets fails three suites with `.readback` (Ripple's presenter and memory
+  suites, Helix's presenter suite), with or without this gate's drawing changes: those suites must run in a process
+  of their own, as the experience regression scripts do. T-019's evidence is therefore the Prism targets on both
+  runtimes (`sim-27-r3`, `sim-26-r3`) plus `ripple_clockwork_regression.py` and `harmonic_helix_regression.py`, and
+  the two Ripple test files that still called the removed private helpers (`RippleClockworkGuideTests`,
+  `RippleClockworkInputTests`) use `ProjectedCoverage` too.
 
 ## Complexity Tracking
 

@@ -19,7 +19,7 @@
 // Shared programs (research D2): the registry caches programs by source, so every renderer of a class holds the same
 // program and `ShaderMeshRenderer.release()` deletes it for all of them. A superseded renderer is therefore retired,
 // not released; retired renderers are released together with all others at the next `releaseGPU()` or `teardown`,
-// and once more than `RippleClockworkGeometryDrawing.retiredLimit` (16) are held the next frame releases everything
+// and once more than `PartMeshDrawing.retiredLimit` (16, the shared limit) are held the next frame releases everything
 // and rebuilds every part.
 //
 // Fallback (fail closed): a part renderer build that throws (program expansion, compile or link; a buffer), a draw
@@ -50,6 +50,13 @@
 //   uniform to the node class instead would change the node expression; the core gain keeps it, and at factor 1 the
 //   written value is the R03-G02-06 one exactly.
 // Both are uniforms only: nothing is rebuilt, `partBuilds` does not change and no GL call is made when they are set.
+//
+// The shared part drawing — feature R03-G03-04 T-R03G0304-017 (agent F) (FR-R03G0304-011; US5; contracts/scene.md
+// §PartMeshDrawing): the unlit fallback (`RippleClockworkGeometryDrawing`) now draws through the shared
+// `PartMeshDrawing<PartKey>`, and the retired limit here is that type's `retiredLimit` (16). The lit part table stays
+// in this file: its renderers are `ShaderMeshRenderer`s with one program per part class and uniforms set per draw,
+// while `PartMeshDrawing` holds the fixed-program `MeshRenderer` drawn by `DepthMeshPass`, so it cannot hold them.
+// Every member, counter and seam (`gpuParts`, `partBuilds`, `rendererBuilds`, `programBuilds`, the seams) is unchanged.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -418,7 +425,7 @@ public final class RippleClockworkLitDrawing: RenderScene {
         if let builtGeneration, builtGeneration != registry.generation {
             forgetLit()
         }
-        if retired.count > RippleClockworkGeometryDrawing.retiredLimit {
+        if retired.count > PartMeshDrawing<PartKey>.retiredLimit {
             releaseLit()
         }
         guard needsSync else { return }

@@ -373,8 +373,10 @@ import VisualCoreUI
     static func ringPixels(gear: Int, snapshot: ClockSceneSnapshot, mask: [Int], size: Int) -> [Int] {
         var own: [Bool] = [Bool](repeating: false, count: size * size)
         var others: [Bool] = [Bool](repeating: false, count: size * size)
+        let camera: OrbitCamera = ClockSceneFraming.camera(snapshot)
+        let matrix: Mat4 = camera.projection(aspect: 1) * camera.view()
         for part in snapshot.parts where part.kind == .gear {
-            let cover: [Bool] = RippleClockworkLitStillTests.coverage(part.mesh, snapshot: snapshot, size: size)
+            let cover: [Bool] = ProjectedCoverage.mask([part.mesh], viewProjection: matrix, size: size).cells
             for p in 0..<cover.count where cover[p] {
                 if part.index == gear { own[p] = true } else { others[p] = true }
             }

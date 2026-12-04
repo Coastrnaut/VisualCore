@@ -255,49 +255,11 @@ import VisualCoreUI
     }
 
     /// The CPU coverage of `mesh` through `camera` at `size` × `size` (aspect 1), rows top-down like `StillImage`:
-    /// every triangle filled where a pixel centre lies inside it (either winding); occlusion is ignored.
+    /// every triangle filled where a pixel centre lies inside it (either winding); occlusion is ignored. The shared
+    /// `ProjectedCoverage` rule (R03-G03-04).
     static func coverage(_ mesh: Mesh, camera: OrbitCamera, size: Int) -> [Bool] {
         let matrix: Mat4 = camera.projection(aspect: 1) * camera.view()
-        let scale: Double = Double(size)
-        var mask: [Bool] = [Bool](repeating: false, count: size * size)
-        var xs: [Double] = []
-        var ys: [Double] = []
-        var valid: [Bool] = []
-        for position in mesh.positions {
-            let clip: Vec4 = matrix * Vec4(position, 1)
-            let ok: Bool = clip.w > 1e-9
-            let w: Double = ok ? clip.w : 1
-            xs.append((clip.x / w * 0.5 + 0.5) * scale)
-            ys.append((clip.y / w * 0.5 + 0.5) * scale)
-            valid.append(ok)
-        }
-        var t: Int = 0
-        while t + 2 < mesh.indices.count {
-            let a: Int = Int(mesh.indices[t])
-            let b: Int = Int(mesh.indices[t + 1])
-            let c: Int = Int(mesh.indices[t + 2])
-            t += 3
-            guard valid[a], valid[b], valid[c] else { continue }
-            let area: Double = RippleClockworkLitStillTests.edge(xs[a], ys[a], xs[b], ys[b], xs[c], ys[c])
-            guard abs(area) > 1e-12 else { continue }
-            let minX: Int = Int(max(0, min(xs[a], min(xs[b], xs[c])).rounded(.down)))
-            let maxX: Int = Int(min(scale - 1, max(xs[a], max(xs[b], xs[c])).rounded(.up)))
-            let minY: Int = Int(max(0, min(ys[a], min(ys[b], ys[c])).rounded(.down)))
-            let maxY: Int = Int(min(scale - 1, max(ys[a], max(ys[b], ys[c])).rounded(.up)))
-            guard minX <= maxX, minY <= maxY else { continue }
-            for j in minY...maxY {
-                let py: Double = Double(j) + 0.5
-                for i in minX...maxX {
-                    let px: Double = Double(i) + 0.5
-                    let w0: Double = RippleClockworkLitStillTests.edge(xs[b], ys[b], xs[c], ys[c], px, py)
-                    let w1: Double = RippleClockworkLitStillTests.edge(xs[c], ys[c], xs[a], ys[a], px, py)
-                    let w2: Double = RippleClockworkLitStillTests.edge(xs[a], ys[a], xs[b], ys[b], px, py)
-                    let inside: Bool = area > 0 ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0)
-                    if inside { mask[(size - 1 - j) * size + i] = true }
-                }
-            }
-        }
-        return mask
+        return ProjectedCoverage.mask([mesh], viewProjection: matrix, size: size).cells
     }
 
     // MARK: - Level list (US2)
