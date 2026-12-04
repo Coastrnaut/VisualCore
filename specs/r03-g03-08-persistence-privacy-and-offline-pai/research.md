@@ -170,3 +170,13 @@
 - A2: counterexample 2 is pinned to ps-082 (budget 14); ps-002's budget is 7.
 - A3: the offline run reuses `PrismSymphonyReplay.setActions` (constitution XIII), not a new set derivation.
 - A4: the named levels' facts were checked against the catalog (§0).
+
+## Implement amendments (2026-12-04)
+
+- I1: `PuzzleSaveParts.object`, `keptEntries`, `screenKept` and `settings` take an explicit `codes: G.Type` argument
+  (after `strict:` in `screenKept`): a generic parameter used only in a typed-throws clause cannot be inferred by
+  Swift 6.4. A public `keptKeys` set was added. `DigestBuilder` lives in VisualCoreExperience (`StateDigest.swift`).
+- I2: strict screening follows Ripple's code: `verifies` runs on every entry and the first failing entry gives
+  `badSolution(level)`; the reconciling form hands the valid, non-repeated entries to `reconcile`.
+- I3: `PuzzleWatching` also has `solution`, `text`, `stepped(apply:)` (nil past the end, never changes `self`) and a
+  conditional `Equatable`; `PrismSolutions.verifies` also requires at least one action and a matching level id.
