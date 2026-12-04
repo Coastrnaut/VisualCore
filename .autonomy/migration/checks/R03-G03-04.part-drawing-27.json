@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PartMeshDrawingTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing PartMeshDrawingTests",
+  "elapsed_seconds": 0.981,
+  "exit_code": 70,
+  "finished": "2026-12-04T04:30:02+00:00",
+  "gate": "R03-G03-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-04.part-drawing-27.log",
+  "log_sha256": "30e35f5aedac9d80fd2d37d7c3b3b1c5ae94f296660773187446060e912eb574",
+  "name": "part-drawing-27",
+  "started": "2026-12-04T04:30:01+00:00",
+  "timed_out": false
+}

@@ -53,13 +53,13 @@
   `ratios(lit:)`. Tests in `ProjectedCoverageTests.swift`: a hand-computed 8 × 8 triangle mask; both windings equal; a
   triangle behind the eye skipped; dilation and erosion of a single cell and of the border; ratios on hand masks
   (drawn 1 with an empty mask, stray 0 with no outside cells). `///` on every public declaration. — Verified 2026-12-03: ProjectedCoverage.swift and 9 host tests installed (subscript labels made explicit by the lead); host-coverage-r2 exit 0
-- [ ] T-R03G0304-004 [P] (agent B) `PartMeshDrawing.swift` per contracts/scene.md: renderers by key, `update`,
+- [X] T-R03G0304-004 [P] (agent B) `PartMeshDrawing.swift` per contracts/scene.md: renderers by key, `update`,
   `sync(_:)` (generation change forgets, more than 16 retired releases everything, new or changed mesh builds and
   retires the old one, vanished keys retired, a thrown build leaves built renderers held for the caller's release),
   `draw(colors:view:projection:fog:context:)` through one owned `DepthMeshPass`, `release()`, `renderer(for:)`,
   `gpuParts`, `partBuilds`, `failAfterBuildsForTesting`. Tests in `PartMeshDrawingTests.swift` (iOS, off screen
   through `RenderHost`): two small meshes build 2 renderers; an update of one mesh builds 1 more and keeps the other
-  renderer identical; release gives 0 and the next draw rebuilds; the failure seam throws and `release()` leaves 0.
+  renderer identical; release gives 0 and the next draw rebuilds; the failure seam throws and `release()` leaves 0. — Verified 2026-12-03: PartMeshDrawing.swift and 4 simulator tests installed; part-drawing-27-r2 and part-drawing-26 exit 0 (4 tests each)
 - [ ] T-R03G0304-005 [P] (agent C) `Scene/PrismSymphonyScene.swift`: `PrismPartKind`, `PrismColorRole`,
   `PrismScenePart`, `PrismSceneDetail` (`table` rows of research D3: tier 0 (12, 12, 64, 8, 8), tier 1 (10, 10, 48,
   8, 8), tier 2 (8, 8, 40, 6, 6), tier 3 (6, 6, 32, 6, 6)), `PrismSymphonySceneError` (`reasonCode`
