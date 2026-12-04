@@ -24,7 +24,7 @@
 - [x] T-R03G0401-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
   (`X-R03-G03.visualcore-host`, 2026-12-04, at `Packages/VisualCore` revision 5abe0bf89) with `git log` on
   `Packages/VisualCore`; no baseline rerun on an unchanged commit.
-- [ ] T-R03G0401-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [x] T-R03G0401-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `HarmonicArchipelagoCore`, the target `HarmonicArchipelagoCore` (path `HarmonicArchipelago/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `HarmonicArchipelagoCoreTests` (path
   `HarmonicArchipelago/CoreTests`), with an "R03-G04-01" comment. Proven by `host-core`.
@@ -74,7 +74,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned level (P1) 🎯
 
-- [ ] T-R03G0401-007 [P] [US1] Write tests first in
+- [x] T-R03G0401-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoLevelTests.swift` (agent B):
   - 10 fixed levels (2 … 8 islands, 1 … 8 bridges, all three segment counts, with and without stones, volumes and
     clearance) round-trip byte for byte (sorted keys, LF) and decode only canonical bytes;
@@ -86,7 +86,7 @@
     bridge to itself, to a missing island, or repeating a pair (either direction); segments 12; 3 fixed modes; a
     stone order that skips or repeats, on a missing bridge, radius 0; 7 stones on one bridge and 25 in all; 17
     volumes; a volume radius 0; clearance 100,001; drift 513; budget 0 and 51; hold 6.
-- [ ] T-R03G0401-008 [US1] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoLevel.swift`
+- [x] T-R03G0401-008 [US1] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoLevel.swift`
   (agent B) following the contract and the data model ("islands 2 … 8, at least one adjustable; modes sorted distinct
   1 … 8; steps 1, 4, 8 or 16; amplitude even 2 … 32,768; bridges 1 … 8, segments 8, 16 or 32, fixed 0 … 2; stones
   ≤ 6 per bridge, ≤ 24; volumes ≤ 16; clearance 0 … 100,000; drift 0 … 512; budget 1 … 50; hold 7"). Evidence:
@@ -94,7 +94,7 @@
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0401-009 [P] [US3] Write tests first in
+- [x] T-R03G0401-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoFieldTests.swift` (agent B):
   - **Samples:** samples 0 and M equal the anchors, and every other sample equals an in-test recomputation. The base
     line is rounded half away from zero, the island modes are taken at k and M − k, and the fixed modes at k. The
@@ -114,13 +114,13 @@
     The reported reason follows the precedence: missed stone, else touched volume, else crossing.
   - **Hashes:** `traceHash` of a fixed setting and `judgementDigest` of a small level (≤ 4,096 settings) are pinned
     by the "RECORD" rule. The digest is nil for a level of more than 4,096 settings.
-- [ ] T-R03G0401-010 [US3] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoField.swift`
+- [x] T-R03G0401-010 [US3] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoField.swift`
   (agent B) following clarifications 1–5 and the second pass, using `StandingMode`, `PolylineCourse`, `GridPoint` and
   `HarmonicKernel`. Evidence: `--name host-core-r2`.
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0401-011 [P] [US2] [US4] Write tests first in
+- [x] T-R03G0401-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections. Every rejection leaves the fingerprint
     unchanged and carries its reason and cue. Rejections covered:
@@ -139,13 +139,13 @@
       `failed(.noMovesLeft)`, plus `failed(.impossible)` on a `certifiedImpossible` level.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints. They include undo from `failed`, undo
     from `solved`, an undone restart, and redo cleared by a new tune.
-- [ ] T-R03G0401-012 [US2] [US4] Write
+- [x] T-R03G0401-012 [US2] [US4] Write
   `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift` (agent C) following the
   contract's action rules and the validation order of FR-R03G0401-008; the state fingerprint excludes `lastTick`. Evidence: `--name host-core-r3`.
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0401-013 [P] [US5] Write tests first in
+- [x] T-R03G0401-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPuzzleTests.swift` (agent C):
   - moves in fixed order: adjustable islands in level order, each giving mode −1, mode +1, phase −1, phase +1, but
     only the controls the island has;
@@ -153,7 +153,7 @@
   - `isSolved` equals the judgement on every state of a small level;
   - `PuzzleValidator.certify` on a small fixed level (a solution of 3 moves) gives `valid` with shortest 3;
   - a level whose stated solution does not solve is not valid.
-- [ ] T-R03G0401-014 [US5] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPuzzle.swift`
+- [x] T-R03G0401-014 [US5] Write `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPuzzle.swift`
   (agent C) with rulesID `r03-g04-harmonic-archipelago`. Evidence: `--name host-core-r4`.
 
 ## Phase 7: Platforms, CI, regression and close

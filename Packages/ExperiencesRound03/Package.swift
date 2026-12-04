@@ -28,12 +28,24 @@ let package = Package(
         // R03-G03-04: the pure scene compiler and the iOS geometry drawing.
         .library(name: "PrismSymphonyScene", targets: ["PrismSymphonyScene"]),
         .library(name: "PrismSymphonyExperience", targets: ["PrismSymphonyExperience"]),
+        // R03-G04-01: Harmonic Archipelago's rule kernel (levels, standing-wave bridges, play, puzzle contract).
+        .library(name: "HarmonicArchipelagoCore", targets: ["HarmonicArchipelagoCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
+        .target(name: "HarmonicArchipelagoCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "HarmonicArchipelago/Core"),
+        .testTarget(name: "HarmonicArchipelagoCoreTests",
+                    dependencies: ["HarmonicArchipelagoCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "HarmonicArchipelago/CoreTests"),
         // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
         .target(name: "PrismSymphonyCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoPuzzleTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoPuzzleTests",
+  "elapsed_seconds": 2.262,
+  "exit_code": 0,
+  "finished": "2026-12-04T13:21:28+00:00",
+  "gate": "R03-G04-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-01.host-core-r4.log",
+  "log_sha256": "ffb23df6f185331cbb1edd6cebe25eac85c2afe513c44413a1deac02e83128a0",
+  "name": "host-core-r4",
+  "started": "2026-12-04T13:21:26+00:00",
+  "timed_out": false
+}

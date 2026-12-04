@@ -31,3 +31,21 @@ proves each one. Agents A–D drafted their files outside the working tree; the 
   - `none` for level ended, stale tick and nothing to undo or redo.
 - **I7, commit precedence (agent C):** `certifiedImpossible` gives `failed(.impossible)`. Otherwise a solving setting
   gives `solved`, then no moves left gives `failed(.noMovesLeft)`, and anything else gives `blocked(reason)`.
+- **I8, the judgement's contact and crossing types (agent B).** The contract's tuple `(bridge, volume)?` cannot be
+  Equatable, and `CourseClosePair` holds only segment indices. So the judgement carries two small types instead:
+  - `ArchipelagoContact` holds the bridge, segment and volume.
+  - `ArchipelagoCrossing` holds the two bridges and their two segments.
+- **I9, base-line rounding (agent B).** Each sample's base point is round((P·(M−k) + Q·k) / M), rounded half away from
+  zero per axis, rather than P + round((Q − P)·k / M). Only this form gives a reversed bridge exactly the same samples.
+  - A bridge with even fixed modes is mirror-exact only in real arithmetic, because the kernel's sines at mirrored
+    phases may differ by rounding. The reversal test therefore allows 1 grid unit of z for such bridges.
+- **I10, missed stone (agent B).** The reported stone is the first order that is not passed, or whose entry does not
+  exceed the previous entry. When two stones share a segment, the later one is reported.
+- **I11, install fixes (lead):**
+  - `HarmonicArchipelagoField.joined(_:)` (integers joined with commas), which the digest line used but nobody had
+    written, was added.
+  - The stored-form literal of `HarmonicArchipelagoLevelTests` had `budget` before `bridges`. It now has the sorted
+    order the canonical encoder writes.
+  - Agent C's level helper now uses agent B's initializer (no `schema:` or `hold:` arguments).
+- **I12, pins:** two host runs agreed on 10 level fingerprints, the trace hash of ha-08-wide and the judgement digest of
+  ha-01-span. They were pinned on 2026-12-04, and `host-core` then passed 46 tests in 4 suites.
