@@ -601,6 +601,17 @@ VisualCoreMath's `LoopPeriod.minimal(_:)` gives the shortest period of a cyclic 
 repeats its loop is drawn once and stays manifold. Contract:
 [scene.md](../../specs/r03-g02-04-procedural-geometry-scene-compiler/contracts/scene.md).
 
+## Projected coverage (R03-G03-04)
+
+VisualCoreScenes' `ProjectedCoverage` is the CPU mask of the cells that a list of meshes covers under one
+view-projection (`mask(_:viewProjection:size:)`, 1 … 4,096 cells a side, rows top down like `StillImage`): a cell is
+set when its centre lies inside a projected triangle, edges included, either winding; triangles with a vertex at clip
+w ≤ 1e-9 or a doubled area ≤ 1e-12 are skipped. `dilated(radius:)` and `eroded(radius:)` (cells outside count as
+unset) run separably in O(size²); `ratios(lit:)` gives the still measure (drawn: covered cells with a lit cell within
+1; stray: lit cells outside the mask grown by 1). Ripple Clockwork, Harmonic Helix and Prism Symphony check their
+stills against it. Contract:
+[scene.md](../../specs/r03-g03-04-procedural-geometry-scene-compiler/contracts/scene.md).
+
 ## Frame-time governor and base lighting (R03-G02-05)
 
 VisualCoreDiagnostics' `FrameTimeGovernor` steps a quality level from frame intervals: one level down after 30 frames

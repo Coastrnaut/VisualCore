@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-03 (R03-G03-04: shared coverage mask and part drawing, welded tubes, keyed turn; R03-G03-03: shared band filler and stored JSON value, write-then-pin resource, tune the manifest for the class limit, zsh loops; R03-G03-02: shared product search, certificates and replay chain, one name per run-check; R03-G03-01: shared hue kernel, RECORD pins, typed array before `#expect`; X-R03-G02: one case per shared state; R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -69,6 +69,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   checked against a dense brute force written in the test (1/8-tick samples, exact `Int64` distances); a chord
   soundness test samples the curve at 1/64 tick and must ask for the next sub-tick at depth 0 (tick + 1), since a
   depth-0 tick has no sub-tick 1.
+- **A shared coverage mask, a shared part drawing and welded tubes** (R03-G03-04, 2026-12-03).
+  `VisualCoreScenes/ProjectedCoverage.swift` (`ProjectedCoverageTests`, host) is the CPU still reference that Ripple
+  Clockwork, Harmonic Helix and Prism Symphony stills now share; its dilation and erosion are separable, since the lit
+  stills grow 1,290-cell masks by 16. `VisualCoreRendering/PartMeshDrawing.swift` (`PartMeshDrawingTests`, simulator:
+  `--only-testing VisualCoreRenderingTests/PartMeshDrawingTests`, the target name is required in that package) is
+  proven again through Ripple's geometry drawing. Mesh validation welds equal positions, so capped tubes merged into
+  one part must never share an end point or a start direction: two bridges from one centre, or an A–C link through
+  the middle lane's midpoint, gave non-manifold edges; the 800-scene sweep (100 levels × start and target × 4 tiers,
+  one `PrismSceneCache` per level, about 13 s) and six hand-built edge levels catch it. A regular n-gon turned by
+  2π i ÷ n is identical, so a turn test needs a keyed outline; the tests check the key vertex.
 - **A shared band filler, a shared stored JSON value and a third stored curriculum** (R03-G03-03, 2026-12-03).
   `VisualCoreSimulation/CurriculumBandFiller.swift` and `StoredJSONValue.swift` are tested by
   `CurriculumBandFillerTests` (a recording closure proves the per-level and per-attempt seeds) and

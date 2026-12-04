@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "PrismSymphonySceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter PrismSymphonySceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 37.725,
+  "exit_code": 0,
+  "finished": "2026-12-04T05:26:44+00:00",
+  "gate": "R03-G03-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-04.compile-time.log",
+  "log_sha256": "1374a407aea48e36b6b16a4107a5098bb18c50eeb36e5484abad075df18263be",
+  "name": "compile-time",
+  "started": "2026-12-04T05:26:06+00:00",
+  "timed_out": false
+}

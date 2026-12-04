@@ -2268,6 +2268,7 @@ VisualCoreRendering | class | public final class GPUFrameTimer
 VisualCoreRendering | class | public final class GradientQuadScene: RenderScene
 VisualCoreRendering | class | public final class InstancedMeshRenderer
 VisualCoreRendering | class | public final class MeshRenderer
+VisualCoreRendering | class | public final class PartMeshDrawing<Key: Hashable & Sendable>
 VisualCoreRendering | class | public final class ParticleLayerScene: RenderScene
 VisualCoreRendering | class | public final class ParticleRenderer
 VisualCoreRendering | class | public final class PingPongTarget
@@ -2329,6 +2330,7 @@ VisualCoreRendering | func | public func draw(_ opaque: [Item], translucent: [It
 VisualCoreRendering | func | public func draw(_ particles: [ParticleInstance], camera: Camera2D, metrics: ViewMetrics, blend: ParticleBlend = .normal) throws
 VisualCoreRendering | func | public func draw(_ root: SceneNode, camera: Camera2D, metrics: ViewMetrics) throws
 VisualCoreRendering | func | public func draw(blend: ShaderMeshBlend = .opaque, cullBackFaces: Bool = false, depthTest: Bool = false,
+VisualCoreRendering | func | public func draw(colors: (Key) -> Vec4, view: Mat4, projection: Mat4, fog: MeshFog?,
 VisualCoreRendering | func | public func draw(inverseViewProjection: Mat4, sun: Vec3, parameters: SkyParameters) throws
 VisualCoreRendering | func | public func draw(model: Mat4 = .identity, camera: OrbitCamera, aspect: Double, color: Vec4) throws
 VisualCoreRendering | func | public func draw(model: Mat4, light: ShadowLight, plane: ProjectionPlane, view: Mat4, projection: Mat4,
@@ -2342,6 +2344,7 @@ VisualCoreRendering | func | public func invalidate()
 VisualCoreRendering | func | public func makeBuffer(bytes: Int, label: String) throws -> GPUBuffer
 VisualCoreRendering | func | public func makeRenderTarget(width: Int, height: Int, format: TextureFormat = .rgba8, depth: Bool = false,
 VisualCoreRendering | func | public func makeTexture(width: Int, height: Int, format: TextureFormat = .rgba8, label: String) throws -> Texture
+VisualCoreRendering | func | public func markNeedsSync()
 VisualCoreRendering | func | public func pause()
 VisualCoreRendering | func | public func pixel(x: Int, y: Int) -> SIMD4<UInt8>
 VisualCoreRendering | func | public func poll() -> [GPUFrameTime]
@@ -2360,6 +2363,7 @@ VisualCoreRendering | func | public func removeFile()
 VisualCoreRendering | func | public func render(_ context: RenderContext, frame: FrameInfo) throws
 VisualCoreRendering | func | public func renderOffscreen(width: Int, height: Int, time: Double) throws(OffscreenRenderError) -> StillImage
 VisualCoreRendering | func | public func renderOneFrame(present: Bool = true) -> Bool
+VisualCoreRendering | func | public func renderer(for key: Key) -> MeshRenderer?
 VisualCoreRendering | func | public func replaceIncoming(_ scene: any RenderScene, context: RenderContext) throws
 VisualCoreRendering | func | public func replaceScene(_ newScene: RenderScene)
 VisualCoreRendering | func | public func resize(_ context: RenderContext)
@@ -2377,8 +2381,10 @@ VisualCoreRendering | func | public func setup(_ context: RenderContext) throws
 VisualCoreRendering | func | public func source(_ name: String) -> String?
 VisualCoreRendering | func | public func storageFormat(forceFallback: Bool = false) -> TextureFormat
 VisualCoreRendering | func | public func swap()
+VisualCoreRendering | func | public func sync(_ registry: ResourceRegistry) throws
 VisualCoreRendering | func | public func teardown(_ context: RenderContext)
 VisualCoreRendering | func | public func trimPools()
+VisualCoreRendering | func | public func update(_ parts: [(key: Key, mesh: Mesh)])
 VisualCoreRendering | func | public func upload(_ values: [Float], target: Int32 = GL_ARRAY_BUFFER)
 VisualCoreRendering | func | public func upload(indices: [UInt32], target: Int32 = GL_ELEMENT_ARRAY_BUFFER)
 VisualCoreRendering | func | public func upload(rgba pixels: [UInt8]) -> Bool
@@ -2413,6 +2419,7 @@ VisualCoreRendering | init | public init()
 VisualCoreRendering | init | public init(a: Vec3, b: Vec3, width: Double, color: Vec4)
 VisualCoreRendering | init | public init(center: Vec2, size: Vec2)
 VisualCoreRendering | init | public init(child: any RenderScene)
+VisualCoreRendering | init | public init(description: String)
 VisualCoreRendering | init | public init(entries: [Entry])
 VisualCoreRendering | init | public init(extensionReported: Bool, probeComplete: Bool)
 VisualCoreRendering | init | public init(files: [String: String])
@@ -2449,6 +2456,7 @@ VisualCoreRendering | let | public let color: Vec4
 VisualCoreRendering | let | public let colorTexture: GLuint
 VisualCoreRendering | let | public let delta: Double
 VisualCoreRendering | let | public let depthRenderbuffer: GLuint
+VisualCoreRendering | let | public let description: String
 VisualCoreRendering | let | public let end: Double
 VisualCoreRendering | let | public let entries: [Entry]
 VisualCoreRendering | let | public let extensionReported: Bool
@@ -2522,6 +2530,7 @@ VisualCoreRendering | struct | public struct Item
 VisualCoreRendering | struct | public struct MeshFog: Sendable, Equatable
 VisualCoreRendering | struct | public struct MeshInstance: Sendable, Equatable
 VisualCoreRendering | struct | public struct ParameterUniformBinding
+VisualCoreRendering | struct | public struct PartMeshInjectedFailure: Error, CustomStringConvertible, Sendable, Equatable
 VisualCoreRendering | struct | public struct Pipeline: Hashable
 VisualCoreRendering | struct | public struct PresentedFrame: Sendable, Equatable
 VisualCoreRendering | struct | public struct PrewarmReport: Equatable, Sendable
@@ -2553,6 +2562,8 @@ VisualCoreRendering | var | public private(set) var lastError: String?
 VisualCoreRendering | var | public private(set) var lastImage: StillImage?
 VisualCoreRendering | var | public private(set) var lastInstanceCount
 VisualCoreRendering | var | public private(set) var lastTriangleCount
+VisualCoreRendering | var | public private(set) var needsSync: Bool
+VisualCoreRendering | var | public private(set) var partBuilds: Int
 VisualCoreRendering | var | public private(set) var pixelSize: (width: Int, height: Int)
 VisualCoreRendering | var | public private(set) var presentedFrameCount
 VisualCoreRendering | var | public private(set) var read: RenderTarget
@@ -2563,6 +2574,7 @@ VisualCoreRendering | var | public private(set) var to: any RenderScene
 VisualCoreRendering | var | public private(set) var trailLayer: TrailLayer?
 VisualCoreRendering | var | public private(set) var warnings: [ShaderDiagnostic]
 VisualCoreRendering | var | public private(set) var write: RenderTarget
+VisualCoreRendering | var | public static var retiredLimit: Int
 VisualCoreRendering | var | public var a: Vec3
 VisualCoreRendering | var | public var activeUniformTypes: [String: UniformType]
 VisualCoreRendering | var | public var allSucceeded: Bool
@@ -2580,6 +2592,7 @@ VisualCoreRendering | var | public var cachedProgramCount: Int
 VisualCoreRendering | var | public var center: Vec2
 VisualCoreRendering | var | public var center: Vec3
 VisualCoreRendering | var | public var clearColor
+VisualCoreRendering | var | public var clearColor: Vec4
 VisualCoreRendering | var | public var color: Vec4
 VisualCoreRendering | var | public var compiledCount: Int
 VisualCoreRendering | var | public var darkness: Double
@@ -2587,6 +2600,7 @@ VisualCoreRendering | var | public var eglExtensions: [String]?
 VisualCoreRendering | var | public var eglVendor
 VisualCoreRendering | var | public var eglVersion: String?
 VisualCoreRendering | var | public var extensions: [String]
+VisualCoreRendering | var | public var failAfterBuildsForTesting: Int?
 VisualCoreRendering | var | public var failedCount: Int
 VisualCoreRendering | var | public var fixedTime: Double?
 VisualCoreRendering | var | public var fragmentHighInt: ShaderPrecision?
@@ -2597,6 +2611,7 @@ VisualCoreRendering | var | public var generation: Int
 VisualCoreRendering | var | public var generation: Int?
 VisualCoreRendering | var | public var glVersion
 VisualCoreRendering | var | public var glslVersion
+VisualCoreRendering | var | public var gpuParts: Int
 VisualCoreRendering | var | public var height: Int
 VisualCoreRendering | var | public var image: RenderTarget?
 VisualCoreRendering | var | public var isSupported: Bool
@@ -2636,6 +2651,7 @@ VisualCoreRendering | var | public var renderer
 VisualCoreRendering | var | public var renderer: MeshRenderer
 VisualCoreRendering | var | public var reported: Int
 VisualCoreRendering | var | public var reportsColorBufferHalfFloat: Bool
+VisualCoreRendering | var | public var retiredCount: Int
 VisualCoreRendering | var | public var retiredProgramCount: Int
 VisualCoreRendering | var | public var seedOffsets: SIMD4<Float>
 VisualCoreRendering | var | public var size: Vec2
@@ -2732,6 +2748,7 @@ VisualCoreScenes | func | public func coordinates(of p: Vec3) -> Vec2
 VisualCoreScenes | func | public func coverage(pickables: [Pickable]) -> ControlCoverage
 VisualCoreScenes | func | public func cut(by plane: ClipPlane) throws(ConvexSolidError) -> ConvexCutResult
 VisualCoreScenes | func | public func derivative(segment: Int, t: Double) -> Vec3
+VisualCoreScenes | func | public func dilated(radius: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public func distance(at p: Vec3) -> Double
 VisualCoreScenes | func | public func distance(to p: Vec3) -> Double
 VisualCoreScenes | func | public func drawList(parentTransform: Mat3 = .identity) -> [(node: SceneNode, world: Mat3)]
@@ -2741,6 +2758,7 @@ VisualCoreScenes | func | public func encode(to encoder: any Encoder) throws
 VisualCoreScenes | func | public func encoded() -> Data
 VisualCoreScenes | func | public func encoded() throws -> Data
 VisualCoreScenes | func | public func encoded() throws(SpatialControlError) -> Data
+VisualCoreScenes | func | public func eroded(radius: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public func events(forFrame frame: Int) -> [PointerEvent]
 VisualCoreScenes | func | public func fits(level: Int, perPieceVertices: Int, budget: MeshBudget) -> Bool
 VisualCoreScenes | func | public func fromCamera(_ c: Vec2) -> Vec2?
@@ -2763,6 +2781,7 @@ VisualCoreScenes | func | public func normal(at p: Vec3) -> Vec3
 VisualCoreScenes | func | public func normal(column: Int, row: Int) -> Vec3
 VisualCoreScenes | func | public func point(of q: Vec2) -> Vec3
 VisualCoreScenes | func | public func position(segment: Int, t: Double) -> Vec3
+VisualCoreScenes | func | public func ratios(lit: [Bool]) -> (drawn: Double, stray: Double)
 VisualCoreScenes | func | public func removeAll()
 VisualCoreScenes | func | public func removeFromParent()
 VisualCoreScenes | func | public func resetDuration(_ declared: Double, reduceMotion: Bool) -> Double
@@ -2857,6 +2876,7 @@ VisualCoreScenes | func | public static func interpret(_ word: String, grammar: 
 VisualCoreScenes | func | public static func intersection(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func kind(ofDeclaration id: String) -> CameraGesture?
 VisualCoreScenes | func | public static func march(_ shape: SDFShape, ray: Ray3, options: SDFMarchOptions = .standard) -> SDFMarchResult
+VisualCoreScenes | func | public static func mask(_ meshes: [Mesh], viewProjection: Mat4, size: Int) -> ProjectedCoverage
 VisualCoreScenes | func | public static func masks(of field: HeightField) -> FieldGrid
 VisualCoreScenes | func | public static func matrix(light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Mat4
 VisualCoreScenes | func | public static func merged(_ meshes: [Mesh], budget: MeshBudget = .default) throws(MeshError) -> Mesh
@@ -2956,6 +2976,7 @@ VisualCoreScenes | init | public init(rawValue: Int)
 VisualCoreScenes | init | public init(seed: UInt64)
 VisualCoreScenes | init | public init(seed: UInt64, pointerCount: Int = 1, strokeSamples: Int = 30, speed: Double = 600,
 VisualCoreScenes | init | public init(shape: SDFShape)
+VisualCoreScenes | init | public init(size: Int, cells: [Bool])
 VisualCoreScenes | init | public init(size: Vec2, scale: Double)
 VisualCoreScenes | init | public init(solid: ConvexSolid)
 VisualCoreScenes | init | public init(solid: ConvexSolid, ledger: VolumeLedger? = nil)
@@ -3121,6 +3142,7 @@ VisualCoreScenes | let | public let shape: PickShape
 VisualCoreScenes | let | public let shape: SDFShape
 VisualCoreScenes | let | public let sides: Int
 VisualCoreScenes | let | public let size: Double
+VisualCoreScenes | let | public let size: Int
 VisualCoreScenes | let | public let smoothing: Double
 VisualCoreScenes | let | public let solid: ConvexSolid
 VisualCoreScenes | let | public let spacing: Double
@@ -3235,6 +3257,7 @@ VisualCoreScenes | let | public static let sceneDefaults: [GestureDeclaration]
 VisualCoreScenes | let | public static let schema
 VisualCoreScenes | let | public static let segmentRange
 VisualCoreScenes | let | public static let shift: SceneKeyModifiers
+VisualCoreScenes | let | public static let sizeRange: ClosedRange<Int>
 VisualCoreScenes | let | public static let solved: String
 VisualCoreScenes | let | public static let square
 VisualCoreScenes | let | public static let standard: CameraGestureMap
@@ -3303,6 +3326,7 @@ VisualCoreScenes | struct | public struct PlantSkeleton: Sendable, Equatable
 VisualCoreScenes | struct | public struct PointerEvent: Sendable, Equatable
 VisualCoreScenes | struct | public struct PointerTracker: Sendable
 VisualCoreScenes | struct | public struct PointerVelocityTracker: Sendable
+VisualCoreScenes | struct | public struct ProjectedCoverage: Sendable, Equatable
 VisualCoreScenes | struct | public struct ProjectionPlane: Sendable, Equatable
 VisualCoreScenes | struct | public struct RingTwist: Sendable, Equatable
 VisualCoreScenes | struct | public struct RotateRecognizer: GestureRecognizer
@@ -3332,10 +3356,12 @@ VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
 VisualCoreScenes | struct | public struct ViewMetrics: Sendable, Equatable
 VisualCoreScenes | struct | public struct VolumeLedger: Sendable, Equatable, Codable
 VisualCoreScenes | subscript | public subscript(slot: Int) -> Element
+VisualCoreScenes | subscript | public subscript(x x: Int, y y: Int) -> Bool
 VisualCoreScenes | subscript | public subscript(x: Int, y: Int) -> Bool
 VisualCoreScenes | var | public private(set) var active: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var angle
 VisualCoreScenes | var | public private(set) var cappedUpdates
+VisualCoreScenes | var | public private(set) var cells: [Bool]
 VisualCoreScenes | var | public private(set) var center: Vec2?
 VisualCoreScenes | var | public private(set) var children: [SceneNode]
 VisualCoreScenes | var | public private(set) var current: ConvexSolid?

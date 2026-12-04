@@ -473,6 +473,17 @@ program with a `RenderState`, and `GLState.apply(_:resources:)` sets all of it a
 released or stale program. `makeRenderTarget(...depth: true...)` and `acquireTarget(...depth: true)` give offscreen
 targets a 24-bit depth renderbuffer (`RenderTarget.depthRenderbuffer`), counted, pooled and released with the target.
 
+## Part mesh drawing (R03-G03-04)
+
+`PartMeshDrawing<Key>` (iOS) draws a scene of keyed closed meshes through one owned `DepthMeshPass`: `update(_:)`
+takes the parts in draw order without a GL call; `sync(_:)` builds a `MeshRenderer` only for a part that is new or
+whose mesh changed (`partBuilds`) and retires replaced or vanished renderers (more than `retiredLimit`, 16, release
+everything at the next sync, so long sessions stay bounded); `draw(colors:view:projection:fog:context:)` syncs, then draws every part depth-tested in order with its colour.
+`release()` is idempotent and forgets only an ended context generation; `markNeedsSync()` and the test seam
+`failAfterBuildsForTesting` (`PartMeshInjectedFailure`) cover memory warnings and build failures. Ripple Clockwork's
+unlit geometry drawing and Prism Symphony's drawing use it. Contract:
+[scene.md](../../specs/r03-g03-04-procedural-geometry-scene-compiler/contracts/scene.md).
+
 ## Premium purchase (feature 194, UA-F08)
 
 `PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the

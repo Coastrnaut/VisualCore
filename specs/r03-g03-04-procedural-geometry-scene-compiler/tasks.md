@@ -166,16 +166,16 @@ still tests unchanged.
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0304-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
+- [X] T-R03G0304-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
-  PrismSymphonySceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build).
+  PrismSymphonySceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build). — Verified 2026-12-03: ci-local exit 0 (every ExperiencesRound03 host suite); compile-time exit 0: PROBE scene-compile-ms ps-095 9.262 (7,317 vertices) in a release build, under 50 ms (SC-008)
 - [ ] T-R03G0304-022 VisualCore and VisualCoreRendering changed: `--name visualcore-tests` (`swift test
   --package-path Packages/VisualCore --filter VisualCoreScenesTests`), `check_public_api.py --update` then a passing
   `--name public-api`, `check_documented_api.py` for the new sources, and the reference regression in two chunks:
   `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0304-023 Docs: the VisualCore and VisualCoreRendering READMEs name `ProjectedCoverage` and
+- [X] T-R03G0304-023 Docs: the VisualCore and VisualCoreRendering READMEs name `ProjectedCoverage` and
   `PartMeshDrawing`; the README R03-G03 row and `docs/automatedtesting.md`; the Helix and Ripple package manifests
-  rewritten (`check_package_manifest.py --write`) for their edited files; then `--name docs`.
+  rewritten (`check_package_manifest.py --write`) for their edited files; then `--name docs`. — Verified 2026-12-03: VisualCore README §Projected coverage, VisualCoreRendering README §Part mesh drawing, README R03-G03 row and date, docs/automatedtesting.md entry; Helix and Ripple manifests written in c450c5c29 (both PASS); docs exit 0 (504 dossiers, 0 problems)
 - [ ] T-R03G0304-024 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0304-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
   `build_catalog.py --check`, record.
