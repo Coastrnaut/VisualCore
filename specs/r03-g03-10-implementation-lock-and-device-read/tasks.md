@@ -178,9 +178,9 @@ content shortfall.
   `script-tests`, `prism-regression`, `ripple-regression`, `helix-regression`.
 - [ ] T-R03G0310-026 Lead runs the CI local mirror (`ci-local`, SC-R03G0310-007) and the reference regression in two
   chunks (`reference-1`, `reference-2`).
-- [ ] T-R03G0310-027 Lead updates `README.md` (R03-G03 row, date), `Packages/VisualCore/README.md` row,
+- [X] T-R03G0310-027 Lead updates `README.md` (R03-G03 row, date), `Packages/VisualCore/README.md` row,
   `docs/automatedtesting.md` (shared scenario builder lesson); runs `validate_autocreator.py`; run-check `docs`
-  (FR-R03G0310-012).
+  (FR-R03G0310-012). — Verified 2026-12-04: README R03-G03 row and date, Packages/VisualCore/README.md row, docs/automatedtesting.md builder lesson; docs (validate_autocreator) exit=0.
 - [ ] T-R03G0310-028 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`catalog`) as the last step before seal and record.
 
