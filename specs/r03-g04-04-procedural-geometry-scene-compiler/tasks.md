@@ -168,15 +168,19 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 8: Polish
 
-- [ ] T-R03G0404-018 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
+- [X] T-R03G0404-018 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
-  HarmonicArchipelagoSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build).
-- [ ] T-R03G0404-019 VisualCore changed: `--name visualcore-tests` (`swift test --package-path Packages/VisualCore
+  HarmonicArchipelagoSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build). — Verified
+  2026-12-04: ci-local exit 0 in 487 s (implement-log I7); compile-time exit 0, PROBE scene-compile-ms 6.054 in release
+  (I8).
+- [X] T-R03G0404-019 VisualCore changed: `--name visualcore-tests` (`swift test --package-path Packages/VisualCore
   --filter VisualCoreScenesTests`), `check_public_api.py --update` then a passing `--name public-api`,
   `check_documented_api.py` for the new sources, and the reference regression in two chunks: `--name reference-1`
-  and `--name reference-2`.
-- [ ] T-R03G0404-020 Docs: the VisualCore README names `Mesh.strip`; the README R03-G04 row and package table;
-  `docs/automatedtesting.md`; then `--name docs`.
+  and `--name reference-2`. — Verified 2026-12-04: visualcore-tests exit 0 (543 tests), baseline-host exit 0, public-api
+  exit 0 after the baseline update, documented-api and documented-api-scenes exit 0, reference-1 and reference-2 exit 0.
+- [X] T-R03G0404-020 Docs: the VisualCore README names `Mesh.strip`; the README R03-G04 row and package table;
+  `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-04: VisualCore README (`Mesh.strip`), README
+  R03-G04 and package rows, docs/automatedtesting.md; docs exit 0.
 - [ ] T-R03G0404-021 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0404-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
   `build_catalog.py --check`, seal and record.

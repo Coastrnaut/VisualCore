@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelagoSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelagoSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 43.977,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:19:19+00:00",
+  "gate": "R03-G04-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-04.compile-time.log",
+  "log_sha256": "17e48819cfefbe3f78cf7635e5a05a1cc4bf3fe18ab25f4b9e3a1e649fc455e8",
+  "name": "compile-time",
+  "started": "2026-12-04T16:18:35+00:00",
+  "timed_out": false
+}

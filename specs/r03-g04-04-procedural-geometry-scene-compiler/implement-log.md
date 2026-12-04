@@ -18,3 +18,7 @@
   passes.
 - **I6** (T-013): the five digests agreed between `host-scene` and `host-scene-2` (the repeat fix touches no pinned
   level) and are pinned; `host-scene-r3` passes with them, 15 tests in 12.8 s.
+- **I7** (T-018): `ci-local` (the whole ExperiencesRound03 host run) took 487 s, near the 540 s run limit; the next
+  gate that adds host tests to this package should split it by test target.
+- **I8** (T-018): the largest curriculum scene (ha-092, 4,387 vertices at tier 0) compiles in 6.1 ms in a release
+  build (`compile-time`) and 54.7 ms in debug; SC-R03G0404-008 asks for under 50 ms, measured in release.

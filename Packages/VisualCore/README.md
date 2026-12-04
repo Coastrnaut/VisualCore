@@ -571,6 +571,8 @@ VisualCoreScenes builds curves from code: `CubicBezierChain` and centripetal `Ca
 `Mesh.ribbon` and `Mesh.tube(samples:)` (texture coordinate along the curve in world units, continuous across closed
 seams; tiled values above 1 are reported by the validator's 0…1 rule, which applies to atlased meshes) and
 `Mesh.merged`, so the existing `MeshRenderer` draws many curves in one call.
+`Mesh.strip` (R03-G04-04) is a closed, capped tube of elliptical section whose flat side faces a given up direction,
+with ring i centred exactly on path point i; Harmonic Archipelago's membranes are strips through the walkway samples.
 
 ## Numerical foundations (feature 203, R02-F03)
 

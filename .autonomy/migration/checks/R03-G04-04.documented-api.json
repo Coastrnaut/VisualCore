@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/HarmonicArchipelago"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/HarmonicArchipelago",
+  "elapsed_seconds": 3.312,
+  "exit_code": 0,
+  "finished": "2026-12-04T16:10:22+00:00",
+  "gate": "R03-G04-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-04.documented-api.log",
+  "log_sha256": "90714bb0e839a906f3415492d895f205838028c155bb382094b917049db890cd",
+  "name": "documented-api",
+  "started": "2026-12-04T16:10:19+00:00",
+  "timed_out": false
+}
