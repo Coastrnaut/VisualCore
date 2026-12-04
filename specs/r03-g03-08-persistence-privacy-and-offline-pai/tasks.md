@@ -133,8 +133,8 @@
   witnesses through the core (`level.open`, then the sets and the commit of the committed
   `PrismSymphonyReplay.setActions`, sent as `prism.set` and `play.commit`); 100 solved, 100 kept, reconcile drops
   0, the final save ≤ 65,536 bytes and round-trips; the honest worst case of research D10 (each level's whole
-  budget spent, budget + 1 actions kept, a long blocked status) fits; print `PROBE offline-completion 100/100 bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006:
-  timing printed, never asserted on CI).
+  budget spent, budget + 1 actions kept, a long blocked status) fits; print `PROBE offline-completion 100/100
+  bytes=<n> ms=<m>` and `PROBE worst-case-save bytes=<n>` (SC-006: timing printed, never asserted on CI).
 
 ## Phase 6: US5 — Nothing leaves the device (P1)
 
