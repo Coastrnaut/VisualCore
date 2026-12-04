@@ -98,8 +98,8 @@
 - [X] T-R03G0302-012 Pin the replay digest after two agreeing host runs, then `--name core-27`/`core-26`
   (`--only-testing PrismSymphonyCoreTests`) and `--name sim-27`/`sim-26` (`--package Packages/VisualCore --scheme
   VisualCore-Package --only-testing VisualCoreSimulationTests`) (SC-R03G0302-006). — Verified 2026-12-03: digest pinned; core-27/core-26 exit 0 (80 tests in 6 suites), sim-27/sim-26 exit 0 (481 tests in 48 suites)
-- [ ] T-R03G0302-013 (lead) Run the CI commands locally: `--name ci-local -- swift test --package-path
-  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`.
+- [X] T-R03G0302-013 (lead) Run the CI commands locally: `--name ci-local -- swift test --package-path
+  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-03: ci-local exit 0 (Helix 156, Prism 80, Ripple 122, others 92); baseline-host exit 0
 - [X] T-R03G0302-014 (lead) `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PrismSymphony`. — Verified 2026-12-03: documented-api exit 0 (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G0302-015 Reference regression in two chunks: `--name reference-1`, `--name reference-2`.
