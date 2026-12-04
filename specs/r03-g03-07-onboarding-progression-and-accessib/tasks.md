@@ -215,8 +215,8 @@ greyscale stills.
 - [X] T-R03G0307-025 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name vc-host -- swift test --package-path Packages/VisualCore`. The Helix and Ripple progress digests must be
   unchanged. — Verified 2026-12-04: checks/R03-G03-07.ci-local.json, vc-host.json (exit 0): HarmonicHelixProgressTests and RippleClockworkProgressTests pass with their pinned digests unchanged
-- [ ] T-R03G0307-026 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCore and VisualCoreRendering changed.
+- [X] T-R03G0307-026 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCore and VisualCoreRendering changed. — Verified 2026-12-04: checks/R03-G03-07.reference-1.json, reference-2.json (exit 0): seven reference steps in two chunks
 - [X] T-R03G0307-027 Docs:
   - the README R03-G03 row;
   - `Packages/VisualCore/README.md` (HueGlyphClue) and `Packages/VisualCoreRendering/README.md` (`vc/hueclue.glsl`,
