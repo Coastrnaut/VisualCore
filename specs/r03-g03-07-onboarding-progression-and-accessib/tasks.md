@@ -252,3 +252,12 @@ The lead installs, builds, runs, ticks and commits.
 3. Then US1.
 4. Then the clues, the spoken hues and the comfort (US4, US5).
 5. Finally, the views with the stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0307-030 (lead) Add `settingsLeavePlayAndProgressUnchanged` to
+  `SceneTests/PrismSymphonyCluesTests.swift`: on ps-001, ps-041 and ps-061 at a played state, resolve every
+  `GuideSettings` (tutorial on/off × clues on/off/system) with every system flag, build the clue set, comfort and
+  tutorial view for each, and check that the play fingerprint, move count, status and the progress's canonical bytes
+  are unchanged; acceptance `--name scene-host-3 -- swift test --package-path Packages/ExperiencesRound03 --filter
+  PrismSymphonyCluesTests` per FR-R03G0307-012 (partial)
