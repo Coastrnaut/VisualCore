@@ -14,8 +14,8 @@ The feature has three parts and adds no target.
 - **Archipelago pure layer (`HarmonicArchipelagoScene`).** `HarmonicArchipelagoPicking` (pickables, targets, crown
   split, twist ring), `HarmonicArchipelagoInteraction` (pointer controller over the shared `TwistControlGesture`,
   selection, pending count, preview settings, camera, feedback) and `HarmonicArchipelagoInputMap` (key bindings,
-  accessibility controls, bridge and refusal texts, input settings). `ArchipelagoShading` and `ArchipelagoLook`
-  gain the selection terms (gain · role, cap raised to 0.40).
+  accessibility controls, bridge and refusal texts, input settings). `ArchipelagoShading` gains the
+  selection terms and `selectionCap` (gain · role, cap raised to 0.40; analysis A3).
 - **Archipelago iOS layer (`HarmonicArchipelagoExperience`).** `HarmonicArchipelagoInputView` over the shared
   `SceneInputBridge`, and the lit drawing's `u_select` uniform with `setSelection(_:gain:)`.
 
@@ -214,7 +214,9 @@ its shaders and the parity test.
 | A4 | LOW | the lit fragments are one program per class (`HA_CLASS`), and the parity test draws its own fragment from `ha_shadeLinear` | `u_select` goes in the shared look header; agent F passes `select` through the parity fragment (T-022) |
 | A5 | LOW | `TwistControlGesture.handle(_:viewport:target:ended:)` takes a non-escaping target closure; `ControlKind.staticElement` exists | as the contract assumes; no change |
 
-Re-run after the edits: no CRITICAL or HIGH finding remains.
+Re-run after the edits: no CRITICAL or HIGH finding remains. Second pass (2026-12-04): A1–A5 consistent across
+spec, research, data-model, contract, quickstart, checklist and tasks; one LOW drift (the summary still named
+`ArchipelagoLook` for the selection terms) corrected.
 
 ## Complexity Tracking
 
