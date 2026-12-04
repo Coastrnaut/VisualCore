@@ -235,7 +235,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G0305-002**: Voice tubes MUST add the shared rim emission and an emissive core so their peak luminance
   exceeds the glow threshold; sounded rings MUST add an emissive core that reaches the glow; prisms MUST add the shared
   thin-film iridescence and rim light (opaque glass, clarification 3) and stay at luminance at most 0.25 apart from
-  a rim highlight that stays below the glow's soft start; links and unsounded rings MUST NOT emit and are capped at luminance 0.25.
+  a rim highlight that stays below the glow's soft start; links and unsounded rings MUST NOT emit and are capped at
+  luminance 0.25.
 - **FR-R03G0305-003**: Every voice tube vertex MUST carry the hue-wheel colour of its section's hue h(v, k) from the
   core's field, with a monotone short-way cross-over inside each prism (User Story 2), carried as uv.x = fractional
   step ÷ 12 (clarification 1); the hue-wheel colour MUST come from the shared `HueWheel` with its GLSL twin
