@@ -76,6 +76,8 @@ import VisualCoreScenes
     static let blackThreshold: UInt8 = 8
     /// Membranes with fewer measured pixels are skipped and counted (SC-002).
     static let leastMembranePixels: Int = 60
+    /// A checked membrane's visible lifts must span at least scale ÷ this divisor (10: a v spread of 0.2).
+    static let leastLiftSpreadDivisor: Int = 10
     /// The view edge of the band measurement: the phone width (1,290 px).
     static let bandSize: Int = 1290
     /// The least band gain from the glow at tiers with glow.
@@ -305,9 +307,11 @@ import VisualCoreScenes
                           withoutGlow: withoutGlow, withGlow: withGlow)
     }
 
-    /// SC-002 luminance order on the glowing frame: held membrane > island > stone > storm > background, absent
-    /// classes skipped (membranes, islands and background must be present).
-    static func checkOrder(_ m: LitMeasure) {
+    /// SC-002 luminance order on the lit frame before the glow pass (the glow's spill is SC-005's band; implement-log
+    /// I6): held membrane > island > stone > storm > background, absent classes skipped (membranes, islands and
+    /// background must be present). `glow` measures the glowing frame instead (diagnostics only).
+    static func checkOrder(_ m: LitMeasure, glow: Bool = false) {
+        let frame: StillImage = glow ? m.withGlow : m.withoutGlow
         let count: Int = m.masks.parts.cells.count
         var membraneCells: [Bool] = [Bool](repeating: false, count: count)
         for (b, membrane) in m.masks.membraneOnly.enumerated() where b < m.held.count && m.held[b] {
@@ -316,14 +320,14 @@ import VisualCoreScenes
         let names: [String] = ["membrane", "island", "stone", "storm", "background"]
         let layers: [[Bool]] = [membraneCells, m.masks.islandOnly.cells, m.masks.stoneOnly.cells,
                                 m.masks.stormOnly.cells, m.masks.background.cells]
-        var line: String = "PROBE lit-order \(m.id) tier=\(m.tier)"
+        var line: String = "PROBE lit-order \(m.id) tier=\(m.tier) glow=\(glow)"
         var present: [(String, Double)] = []
         var counts: [Int] = []
         for slot in 0..<layers.count {
             var sum: Double = 0
             var pixels: Int = 0
             for p in 0..<layers[slot].count where layers[slot][p] {
-                sum += luminance(m.withGlow.rgba, p * 4)
+                sum += luminance(frame.rgba, p * 4)
                 pixels += 1
             }
             counts.append(pixels)
@@ -355,17 +359,20 @@ import VisualCoreScenes
         return ((clip.x / clip.w * 0.5 + 0.5) * scale, (clip.y / clip.w * 0.5 + 0.5) * scale)
     }
 
-    /// SC-002 crest and trough thirds (US2 AC3): for every held membrane with at least 60 measured pixels, each pixel
-    /// takes the lift of the ring whose projected centre (the walkway sample) is nearest; the mean luminance of the
-    /// highest-lift third must exceed that of the lowest-lift third. Returns the checked and skipped counts.
+    /// SC-002 crest and trough thirds (US2 AC3): for every held membrane with at least 60 measured pixels whose visible
+    /// lifts span at least a tenth of the scale, each pixel takes the lift of the ring whose projected centre (the
+    /// walkway sample) is nearest; the mean luminance of the highest-lift third must exceed that of the lowest-lift
+    /// third. Returns the checked and skipped counts.
     @discardableResult
-    static func checkThirds(_ m: LitMeasure) -> (checked: Int, skipped: Int) {
+    static func checkThirds(_ m: LitMeasure, glow: Bool = true) -> (checked: Int, skipped: Int) {
+        let frame: StillImage = glow ? m.withGlow : m.withoutGlow
         let level: HarmonicArchipelagoLevel = m.entry.level
         let size: Int = m.withGlow.width
         let matrix: Mat4 = viewProjection(m.snapshot)
         var checked: Int = 0
         var skipped: Int = 0
         var worstMargin: Double = Double.infinity
+        let scale: Int = ArchipelagoInterference.scale(level, settings: m.entry.target)
         for b in 0..<level.bridges.count where b < m.held.count && m.held[b] && b < m.masks.membraneOnly.count {
             let samples: [GridPoint] = HarmonicArchipelagoField.samples(level, bridge: b, settings: m.entry.target,
                                                                         tick: 0)
@@ -393,13 +400,20 @@ import VisualCoreScenes
                         lift = centre.lift
                     }
                 }
-                measured.append((lift, luminance(m.withGlow.rgba, p * 4)))
+                measured.append((lift, luminance(frame.rgba, p * 4)))
             }
             guard measured.count >= leastMembranePixels, !centres.isEmpty else {
                 skipped += 1
                 continue
             }
             let ordered: [(lift: Int, luminance: Double)] = measured.sorted(by: Self.liftOrder)
+            // A membrane whose visible pixels span less than a tenth of the scale (v spread < 0.2, implement-log I7)
+            // has no measurable crest and trough: skipped and counted, like one with too few pixels.
+            guard let lowest = ordered.first, let highest = ordered.last,
+                  (highest.lift - lowest.lift) * leastLiftSpreadDivisor >= scale else {
+                skipped += 1
+                continue
+            }
             let third: Int = ordered.count / 3
             let low: ArraySlice<(lift: Int, luminance: Double)> = ordered.prefix(third)
             let high: ArraySlice<(lift: Int, luminance: Double)> = ordered.suffix(third)
@@ -419,7 +433,8 @@ import VisualCoreScenes
                     "\(m.id): membrane \(b) crest third \(highMean) ≤ trough third \(lowMean) (\(measured.count) px)")
         }
         let margin: String = worstMargin.isFinite ? String(format: "%.5f", worstMargin) : "none"
-        print("PROBE lit-thirds \(m.id) tier=\(m.tier) checked=\(checked) skipped=\(skipped) worst=\(margin)")
+        print("PROBE lit-thirds \(m.id) tier=\(m.tier) glow=\(glow) checked=\(checked) skipped=\(skipped) "
+              + "worst=\(margin)")
         #expect(checked > 0, "\(m.id): no held membrane has \(leastMembranePixels) measured pixels and two lifts")
         return (checked, skipped)
     }
@@ -984,7 +999,7 @@ import VisualCoreScenes
     /// coloured mesh changed with the tick; islands, stones and storm persist.
     @Test func tickStepRebuildsOnlyMembranes() throws {
         let curriculum: ArchipelagoCurriculum = try ArchipelagoCurriculum.load()
-        let entry: ArchipelagoCurriculumEntry = try Self.entry("ha-021", in: curriculum)
+        let entry: ArchipelagoCurriculumEntry = try Self.entry("ha-081", in: curriculum)
         let level: HarmonicArchipelagoLevel = entry.level
         let look: ArchipelagoLook = try Self.look(0)
         let tick: Int = look.tick(beat: Self.tickBeat)

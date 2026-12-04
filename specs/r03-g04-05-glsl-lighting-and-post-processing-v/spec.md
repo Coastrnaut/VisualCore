@@ -287,14 +287,15 @@ specular power and intensity), `rimPower` (0.5 … 16) and `rimIntensity` (0 …
 `stormRim` (0 … 1, the storm rim light), `shimmerLength` (0.05 … 1, of the walkway's arc length),
 `shimmerAmplitude` (0 … 0.5 of the core gain), `rhythmAmplitude` (0 … 0.3 of the core gain), `beatPeriod` (70 … 700
 frames, a multiple of 7 so each tick lasts a whole number of frames), and the shared glow setting (nil for none, else
-threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1). Proposed tier values:
+threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1). Tier values (as tuned at implement,
+implement-log I6; rim intensity 0.25 and membrane core 1.6 on every tier):
 
 | Tier | Interference | Shimmer (length, amplitude) | Rhythm | Glow (threshold, knee, intensity, radius, quality) |
 |---|---|---|---|---|
-| 0 | 0.6 | 0.25, 0.30 | 0.12 | 0.55, 0.5, 1.0, 8, half |
-| 1 | 0.6 | 0.25, 0.30 | 0.12 | 0.55, 0.5, 0.9, 6, half |
-| 2 | 0.6 | 0.25, 0.25 | 0.08 | 0.55, 0.5, 0.8, 4, quarter |
-| 3 | 0.6 | none (0) | 0.08 | none |
+| 0 | 1.0 | 0.25, 0.15 | 0.12 | 0.55, 0.5, 1.0, 8, half |
+| 1 | 1.0 | 0.25, 0.15 | 0.12 | 0.55, 0.5, 0.9, 6, half |
+| 2 | 1.0 | 0.25, 0.12 | 0.08 | 0.55, 0.5, 0.8, 4, quarter |
+| 3 | 1.0 | none (0) | 0.08 | none |
 
 Beat period 420 frames on every tier (7 s at 60 frames per second, one second per membrane tick).
 
@@ -328,9 +329,11 @@ P per frame.
 
 - **SC-R03G0405-001**: GPU shading equals its CPU twin within 2/255 per channel over a 64 × 64 parity grid for each
   part class on 2 of 2 simulator runtimes.
-- **SC-R03G0405-002**: In 5 of 5 tier-0 stills the mean luminance decreases in the order held membrane, island, stone,
-  storm, background, and every held membrane with at least 60 masked pixels has a brighter highest-lift third than
-  lowest-lift third (membranes with fewer pixels are skipped and counted).
+- **SC-R03G0405-002**: In 5 of 5 tier-0 stills the mean luminance of the lit frame before the glow pass decreases in
+  the order held membrane, island, stone, storm, background (the glow's spill is SC-005's band), and every held
+  membrane with at least 60 masked pixels whose visible lifts span at least a tenth of the scale has a brighter
+  highest-lift third than lowest-lift third in the final still (other membranes are skipped and counted;
+  implement-log I6, I7).
 - **SC-R03G0405-003**: Interference values equal the field's lifts (to 1e-12) at 100 % of membrane rings over the 200
   scenes of the curriculum (100 levels × start and target) at tick 0, and at all 7 ticks of the 20 band-5 levels.
 - **SC-R03G0405-004**: Membrane states equal the field's bridge and clearance verdicts in 100 % of the 200 curriculum

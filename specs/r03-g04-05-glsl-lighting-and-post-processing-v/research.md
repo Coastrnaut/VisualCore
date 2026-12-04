@@ -68,14 +68,14 @@ Let base = `LitShading.base`, spec = `LitShading.specular`, rim(p, i) = `Surface
 R03-G04-04 role colour, v the interference value (−1 … 1), s the arc fraction (uv.y), g = `TravellingWave.gain(core:
 membraneCore, wave: shimmerAmplitude, length: shimmerLength, rhythm: rhythmAmplitude, position: s, beat, period)`.
 
-- island: capLuminance(role · base + specI · spec, `islandCap` 0.26) · (rockShade (0.30) + (1 − rockShade) · uv.x):
-  the crown (uv.x = 1) reaches the cap, the rock (uv.x = 0) is 0.30 of it (implement-log I2).
-- membrane held: role · 0.25 · base + role · g · (1 − interference + interference · (v + 1) ÷ 2) + role · rim(rimPower,
-  rimIntensity); no cap (the glow takes it).
+- island: capLuminance(role · base + specI · spec, `islandCap` 0.26) · (rockShade (0.60) + (1 − rockShade) · uv.x):
+  the crown (uv.x = 1) reaches the cap, the rock (uv.x = 0) is 0.60 of it (implement-log I2, I6).
+- membrane held: role · membraneAlbedo (0.12) · base + role · g · (1 − interference + interference · (v + 1) ÷ 2)
+  + role · rim(rimPower, rimIntensity); no cap (the glow takes it).
 - membrane ghost: ghost (0.32, 0.36, 0.40) · base · (0.6 + 0.4 · (v + 1) ÷ 2) + specI · spec; whole colour capped at
   0.25 (clarification 3).
-- stone: role · stoneAlbedo (0.18) · base + specI · spec; capped at 0.25.
-- storm: role · stormAlbedo (0.12) · base + (0.5, 0.6, 1.0) · rim(rimPower, stormRim); capped at `stormCap` 0.20.
+- stone: role · stoneAlbedo (0.12) · base + specI · spec; capped at 0.25.
+- storm: role · stormAlbedo (0.05) · base + (0.5, 0.6, 1.0) · rim(rimPower, stormRim); capped at `stormCap` 0.20.
 - Encode: luminance-preserving fit of Prism (`fitted`: mix towards its own grey until the largest channel is 1), then
   `LitShading.encode`.
 - `softStartAbove` = 0.26 (the island cap, the highest non-emissive cap), so the glow's soft start 0.275 at threshold
@@ -124,6 +124,6 @@ membraneCore, wave: shimmerAmplitude, length: shimmerLength, rhythm: rhythmAmpli
 ### D10 — Look table values
 
 - **Decision:** the spec's input-schema table; light: key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky
-  (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35; rim 2.5 / 0.6; membraneCore 0.9; interference
-  0.6; stormRim 0.5; shimmer length 0.25; beat period 420. Encoded line per tier with `LookEncoding`; header
-  "ha-look 1". Digest pinned by the RECORD rule (two agreeing host runs), then checked on both simulators.
+  (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35; rim 2.5 / 0.25; membraneCore 1.6; interference
+  1.0 (tuned at implement, implement-log I6); stormRim 0.5; shimmer length 0.25; beat period 420. Encoded line per
+  tier with `LookEncoding`; header "ha-look 1". Digest pinned by the RECORD rule (two agreeing host runs), then checked on both simulators.

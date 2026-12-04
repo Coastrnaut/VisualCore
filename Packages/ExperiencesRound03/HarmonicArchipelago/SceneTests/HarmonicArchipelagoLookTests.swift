@@ -74,7 +74,7 @@ import HarmonicArchipelagoCore
     /// The look reason code of every refusal.
     static let reasonCode: String = "r3-g04.look"
     /// The pinned digest of `ArchipelagoLookTable.standard` (T-R03G0405-022 pins it after two agreeing host runs).
-    static let pinnedDigest: String = "5671f2b773a24f08751967f1987ac8e03a5047caa624d9263f9984729c27eb18"
+    static let pinnedDigest: String = "59fa8eed9d77422fd858cf9a5eb3aae7e676097e1a420f676344bfbdf80d60ef"
     /// Grid cells per axis of the twin sweep.
     static let gridSize: Int = 32
     /// Every part class.
@@ -94,7 +94,7 @@ import HarmonicArchipelagoCore
     /// The membrane ticks per setting.
     static let hold: Int = HarmonicArchipelagoLevel.hold
     /// The shimmer and rhythm amplitudes of tiers 0 … 3 (data-model.md).
-    static let shimmerAmplitudes: [Double] = [0.30, 0.30, 0.25, 0]
+    static let shimmerAmplitudes: [Double] = [0.15, 0.15, 0.12, 0]
     static let rhythmAmplitudes: [Double] = [0.12, 0.12, 0.08, 0.08]
     /// The glow intensities, radii and qualities of tiers 0 … 2 (data-model.md).
     static let glowIntensities: [Double] = [1.0, 0.9, 0.8]
@@ -1218,9 +1218,9 @@ import HarmonicArchipelagoCore
             #expect(look.light.specularPower == 48)
             #expect(look.light.specularIntensity == 0.35)
             #expect(look.rimPower == 2.5)
-            #expect(look.rimIntensity == 0.6)
-            #expect(look.membraneCore == 0.9)
-            #expect(look.interference == 0.6)
+            #expect(look.rimIntensity == 0.25)
+            #expect(look.membraneCore == 1.6)
+            #expect(look.interference == 1.0)
             #expect(look.stormRim == 0.5)
             #expect(look.shimmerLength == 0.25)
             #expect(look.shimmerAmplitude == Self.shimmerAmplitudes[tier])

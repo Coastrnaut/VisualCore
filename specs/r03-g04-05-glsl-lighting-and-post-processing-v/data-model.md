@@ -24,12 +24,12 @@ Stateless. `gain(core:wave:length:rhythm:position:beat:period:)` and `maxStep(co
 | tier | Int | 0 … 3 | 0 / 1 / 2 / 3 |
 | light | LitLight | shared | key (0.35, −0.45, 0.82) normalised, intensity 0.9, sky (0.10, 0.11, 0.14), ground (0.03, 0.03, 0.04), specular 48 / 0.35 |
 | rimPower | Double | 0.5 … 16 | 2.5 |
-| rimIntensity | Double | 0 … 4 | 0.6 |
-| membraneCore | Double | 0 … 4 | 0.9 |
-| interference | Double | 0 … 1 | 0.6 |
+| rimIntensity | Double | 0 … 4 | 0.25 |
+| membraneCore | Double | 0 … 4 | 1.6 |
+| interference | Double | 0 … 1 | 1.0 |
 | stormRim | Double | 0 … 1 | 0.5 |
 | shimmerLength | Double | 0.05 … 1 | 0.25 |
-| shimmerAmplitude | Double | 0 … 0.5 | 0.30 / 0.30 / 0.25 / 0 |
+| shimmerAmplitude | Double | 0 … 0.5 | 0.15 / 0.15 / 0.12 / 0 |
 | rhythmAmplitude | Double | 0 … 0.3 | 0.12 / 0.12 / 0.08 / 0.08 |
 | beatPeriod | Int | 70 … 700, multiple of 7 | 420 |
 | glow | GlowSetting? | shared, softStartAbove 0.26 | (0.55, 0.5, 1.0, 8, 0) / (0.55, 0.5, 0.9, 6, 0) / (0.55, 0.5, 0.8, 4, 1) / nil |
@@ -67,8 +67,9 @@ coloured mesh, the scale, and per membrane an optional failure reason).
 ### ArchipelagoShading (twin)
 
 `color(_ class:, role:, normal:, toViewer:, look:, uvx:, uvy:, beat:, held:) -> SIMD3<Double>` (encoded sRGB 0 … 1)
-and `linear(…)` before the fit and encode; constants `rockShade` 0.30, `islandCap` 0.26, `stoneAlbedo` 0.18,
-`stormAlbedo` 0.12, `stormCap` 0.20, `ghost` (0.32, 0.36, 0.40), `ghostCap` 0.25, `stormRimColor` (0.5, 0.6, 1.0).
+and `linear(…)` before the fit and encode; constants `rockShade` 0.60, `islandCap` 0.26, `membraneAlbedo` 0.12,
+`stoneAlbedo` 0.12, `stormAlbedo` 0.05, `stormCap` 0.20, `ghost` (0.32, 0.36, 0.40), `ghostCap` 0.25,
+`stormRimColor` (0.5, 0.6, 1.0).
 
 ## Harmonic Archipelago (experience target, iOS)
 

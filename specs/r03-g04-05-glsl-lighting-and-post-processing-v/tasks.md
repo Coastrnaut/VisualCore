@@ -95,15 +95,15 @@
 - [X] T-R03G0405-011 [US1] (agent C) `Scene/ArchipelagoShading.swift` per research D4 and data-model.md
   §ArchipelagoShading on `LitShading`, `SurfaceShading` and `TravellingWave`; constants tuned so T-010 holds and
   recorded in plan §Implementation decisions. Expected: T-010 passes (`--name host-look`). — Verified 2026-12-04: host-look-3 exit 0; constants in plan §Implementation decisions, island formula implement-log I2
-- [ ] T-R03G0405-012 [US1] (agent E) `Experience/HarmonicArchipelagoShaders.swift`: shared vertex stage (world
+- [X] T-R03G0405-012 [US1] (agent E) `Experience/HarmonicArchipelagoShaders.swift`: shared vertex stage (world
   position, normal, uv), `ha_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
   `vc/wave.glsl`, `vc/color.glsl`), `fragment(partClass:)` with `HA_CLASS` 0 … 3, fragments pre-expanded against
-  `ShaderBundle.visualCoreIncludes`; caps and constants read from `ArchipelagoShading` (no second copy).
-- [ ] T-R03G0405-013 [US1] (agent F) `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`: per class a 64 × 64
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `ArchipelagoShading` (no second copy). — Verified 2026-12-04: look-27-r2 and look-26-r2 exit 0 (every class parity 0/255 against the twin; constants interpolated from ArchipelagoShading)
+- [X] T-R03G0405-013 [US1] (agent F) `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`: per class a 64 × 64
   grid through `FullScreenShaderScene` (island rock and crown; membrane held at v = −1, 0, 1 and beats 0, 60, and
   ghost; stone; storm) equals `ArchipelagoShading.color` within 2/255, 0 leaks, `PROBE look-parity <class>
   <maxError>`; also `ArchipelagoColorRole.linear` equals `HarmonicArchipelagoGeometryDrawing.color(_:)` for every
-  role; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`.
+  role; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`. — Verified 2026-12-04: look-27-r2 and look-26-r2 exit 0 (PROBE look-parity max 0 for all 11 cases, look-digest 59fa8eed…)
 
 ## Phase 4: US2 — The membrane shows its interference (P1)
 
@@ -136,7 +136,7 @@
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; `tick(beat:)` steps 0 … 6 once every 60 beats at P = 420 and is 0 at beat 0 and 419 →
   6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame. — Verified 2026-12-04: host-look-3 exit 0 (glow graphs validated, flash limit, tick steps, maxStep bound)
-- [ ] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
+- [X] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `ArchipelagoLitKey`; class order island, stone, storm, membrane; snapshots from an
   `ArchipelagoSceneCache` at `look.tick(beat:)` and the look's quality tier (the cache picks the detail tier, A1);
   coloured meshes from
@@ -145,13 +145,13 @@
   `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(settings:)` recomputes states and
   scale; `fallbackReason` with the unlit `HarmonicArchipelagoGeometryDrawing` on a build or draw failure;
   `interferenceReason` when a membrane cannot be coloured (that membrane drawn lit with uv.x 0.5); seams
-  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
-- [ ] T-R03G0405-020 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoLitStillTests.swift`, glow and flash: at
+  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release. — Verified 2026-12-04: lit-27-r4 and lit-26 exit 0 (13/13 HarmonicArchipelagoLitStillTests: tier steps, fallback, interference reason, lifecycle, rebuilds)
+- [X] T-R03G0405-020 [US4] (agent F) `ExperienceTests/HarmonicArchipelagoLitStillTests.swift`, glow and flash: at
   1,290 × 1,290 px the 4-px band outside the held membranes' silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the
   glow and the far background (> 16 px from every part) stays < 0.05 on all 5 levels; over 420 frames at 128 × 128 px
   for ha-081 every 8 × 8 region shows ≤ 3 flashes in any 60-frame window; ha-081 with Reduce Flashing has no
   `lastError`, runs the limiter and gains 0.3 … 0.7 of the normal band; with Reduce Motion frames at indices 0 and 137
-  are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`.
+  are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`. — Verified 2026-12-04: lit-27-r4 and lit-26 exit 0 (glow-band gain 0.026–0.086 ≥ 0.02, background 0, flashes max 0, reduce-flashing ratio 0.500, held-beat equal)
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
@@ -160,19 +160,19 @@
   key intensity, rim power 17, glow intensity 1.6, glow soft start ≤ 0.26, beat period 421, shimmer + rhythm 0.85,
   interference 1.1); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0 reaches
   tier 1 at frame 30. — Verified 2026-12-04: host-look-pin exit 0 (digest pinned, refusals, governor)
-- [ ] T-R03G0405-022 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
-  printed equal in look-27 and look-26.
-- [ ] T-R03G0405-023 [US5] (agent F) In the lit still tests: ha-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+- [X] T-R03G0405-022 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26. — Verified 2026-12-04: host-look-r3 and host-look-pin-2 agree on 59fa8eed9d77422fd858cf9a5eb3aae7e676097e1a420f676344bfbdf80d60ef, printed equal in look-27-r2 and look-26-r2 (implement-log I4, I6)
+- [X] T-R03G0405-023 [US5] (agent F) In the lit still tests: ha-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
   band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
   `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
   `fallbackReason` and a non-empty unlit frame; a snapshot whose membrane mesh is replaced by a wrong one sets
   `interferenceReason`, keeps `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context
   recreation, a resize to 128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects;
-  a state change rebuilds nothing; a tick step rebuilds only membranes.
-- [ ] T-R03G0405-024 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `ha-0X1.png` for
+  a state change rebuilds nothing; a tick step rebuilds only membranes. — Verified 2026-12-04: lit-27-r4 and lit-26 exit 0 (class order on tiers 0 … 3, tier steps, play fingerprint, fallback, lifecycle, 0 leaks)
+- [X] T-R03G0405-024 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `ha-0X1.png` for
   the 5 levels (tier 0, target setting, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
   SC-002's order and crest/trough thirds; the lead stores them in `docs/apps/harmonic-archipelago/stills-lit/ios27/`
-  and `.../ios26/` and runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
+  and `.../ios26/` and runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel). — Verified 2026-12-04: lit-27-r4 and lit-26 exit 0, stills in docs/apps/harmonic-archipelago/stills-lit/ios27 and ios26, stills-compare exit 0 (0/255 over 5 stills); amendments implement-log I6, I7
 
 ## Phase 8: Polish and evidence
 

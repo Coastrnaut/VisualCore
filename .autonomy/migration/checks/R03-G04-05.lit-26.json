@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0405-lit-26",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0405-lit-26 --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoLitStillTests",
+  "elapsed_seconds": 60.53,
+  "exit_code": 0,
+  "finished": "2026-12-04T17:08:36+00:00",
+  "gate": "R03-G04-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-05.lit-26.log",
+  "log_sha256": "1446e22c4bface05ad9cf352038ece2df77b2f3fcdf02f4fa2d04af8ab912edb",
+  "name": "lit-26",
+  "started": "2026-12-04T17:07:36+00:00",
+  "timed_out": false
+}

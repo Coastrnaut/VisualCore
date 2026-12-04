@@ -14,7 +14,7 @@
 // - island: crown = capLuminance(role · base + spec, islandCap 0.26); the colour is crown · mix(rockShade, 1, uv.x),
 //   so the rock (uv.x 0) is rockShade (0.30) · (role · base + spec) capped at rockShade · islandCap, which is
 //   strictly darker than the crown under every normal (the cap is homogeneous in its colour and cap);
-// - membrane, held: role · membraneAlbedo (0.25) · base + role · g · (1 − interference + interference · (v + 1) ÷ 2)
+// - membrane, held: role · membraneAlbedo (0.12) · base + role · g · (1 − interference + interference · (v + 1) ÷ 2)
 //   + role · rim(rimPower, rimIntensity); no cap (the glow takes it);
 // - membrane, ghost: ghost (0.32, 0.36, 0.40) · base · (ghostFloor 0.6 + (1 − ghostFloor) · (v + 1) ÷ 2) + spec,
 //   the whole colour capped at ghostCap 0.25 (clarification 3: the specular is under the cap);
@@ -34,17 +34,17 @@ import VisualCoreShaderSource
 /// Range: any role, normal, view vector, uv and beat; the look is a checked `ArchipelagoLook`. Cost: O(1) per call.
 /// Deterministic: pure Double arithmetic.
 public enum ArchipelagoShading {
-    /// The fraction of the island colour kept on the rock (uv.x 0): 0.30 of the crown's lit colour and cap.
-    public static let rockShade: Double = 0.30
+    /// The fraction of the island colour kept on the rock (uv.x 0): 0.60 of the crown's lit colour and cap.
+    public static let rockShade: Double = 0.60
     /// The linear luminance cap of the island part (rock and crown, specular included): 0.26, the highest cap of a
     /// non-emissive part, so a glow's soft start must lie above it.
     public static let islandCap: Double = 0.26
-    /// The albedo factor of a held membrane's lit (non-emissive) term: 0.25.
-    public static let membraneAlbedo: Double = 0.25
-    /// The albedo factor of the stepping stones: 0.18.
-    public static let stoneAlbedo: Double = 0.18
-    /// The albedo factor of the storm volumes: 0.12.
-    public static let stormAlbedo: Double = 0.12
+    /// The albedo factor of a held membrane's lit (non-emissive) term: 0.12.
+    public static let membraneAlbedo: Double = 0.12
+    /// The albedo factor of the stepping stones: 0.12.
+    public static let stoneAlbedo: Double = 0.12
+    /// The albedo factor of the storm volumes: 0.05.
+    public static let stormAlbedo: Double = 0.05
     /// The linear luminance cap of the storm part, rim light included: 0.20.
     public static let stormCap: Double = 0.20
     /// The linear colour of a ghost (unheld) membrane: (0.32, 0.36, 0.40).

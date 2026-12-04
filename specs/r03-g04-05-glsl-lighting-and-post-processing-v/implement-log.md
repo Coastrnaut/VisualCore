@@ -19,9 +19,22 @@ Amendments found while implementing, each applied to the documents named.
   names the bridge; data-model.md updated.
 - **I4 (2026-12-04, T-009/T-021):** the encoding has a shading-constants line between the header and the tier lines
   (the caps, albedos, ghost colour, rock shade and storm rim colour are part of the look), so `encoded()` has 6
-  lines (7 pieces with the final empty one); data-model.md updated. Digest
-  5671f2b773a24f08751967f1987ac8e03a5047caa624d9263f9984729c27eb18, equal in host-look-2, host-look-3 and
-  host-look-pin and in the iOS 27.2 parity run.
+  lines (7 pieces with the final empty one); data-model.md updated. First digest
+  5671f2b773a24f08751967f1987ac8e03a5047caa624d9263f9984729c27eb18 (host-look-2, host-look-3, host-look-pin, look-27,
+  look-26), superseded by the tuning of I6.
 - **I5 (2026-12-04, T-010):** tolerances: luminance caps are asserted within 1e-9 (the fit and encode round); ghost
   monotonicity in v is asserted on luminance only (a channel may fall while the grey mix rises); the twin's sky
   ambient uses the light's +z up while the world is y-up, matching `LitShading`.
+- **I6 (2026-12-04, T-011/T-024):** the first lit stills (lit-27) broke SC-002: the island (0.30 rock) was darker
+  than the stones (0.07 against up to 0.13), the glow spilled onto stones and storms next to held membranes (a 19-px
+  storm at 0.134 in ha-061), and the crest third of some membranes was darker than the trough third because shimmer,
+  rim and albedo outweighed the lift term. Tuned: rockShade 0.60, membraneAlbedo 0.12, stoneAlbedo 0.12,
+  stormAlbedo 0.05; rim intensity 0.25, membrane core 1.6, interference 1.0, shimmer amplitude 0.15 / 0.15 / 0.12 / 0.
+  The class order is measured on the lit frame before the glow pass (the glow's spill is SC-005's band); spec SC-002,
+  research D4, D10, data-model.md and plan §Implementation decisions updated. New digest
+  59fa8eed9d77422fd858cf9a5eb3aae7e676097e1a420f676344bfbdf80d60ef (host-look-r3, host-look-pin-2, look-27-r2,
+  look-26-r2).
+- **I7 (2026-12-04, T-024):** ha-021's short membrane 1 sags behind an island: its visible pixels span lifts −13,881
+  … −11,726 of a scale of 30,164 (a v spread of 0.07), so its crest and trough thirds differ by noise. A membrane is
+  checked only when its visible lifts span at least a tenth of the scale (v spread 0.2), else skipped and counted like
+  one under 60 pixels (lit-27-r4: ha-021 checked 1, skipped 1); spec SC-002 updated.

@@ -347,7 +347,7 @@ public struct ArchipelagoLookTable: Sendable, Equatable {
 
     /// The standard look of `tier` (0 … 3); the values are constant and always valid.
     private static func standardLook(_ tier: Int) -> ArchipelagoLook {
-        let shimmers: [Double] = [0.30, 0.30, 0.25, 0]
+        let shimmers: [Double] = [0.15, 0.15, 0.12, 0]
         let rhythms: [Double] = [0.12, 0.12, 0.08, 0.08]
         let glows: [(intensity: Double, radius: Int, quality: Int)] = [(1.0, 8, 0), (0.9, 6, 0), (0.8, 4, 1)]
         do {
@@ -358,8 +358,8 @@ public struct ArchipelagoLookTable: Sendable, Equatable {
             return try ArchipelagoLook(tier: tier, keyLight: standardKey, keyIntensity: 0.9,
                                        ambientSky: SIMD3<Double>(0.10, 0.11, 0.14),
                                        ambientGround: SIMD3<Double>(0.03, 0.03, 0.04), specularPower: 48,
-                                       specularIntensity: 0.35, rimPower: 2.5, rimIntensity: 0.6, membraneCore: 0.9,
-                                       interference: 0.6, stormRim: 0.5, shimmerLength: 0.25,
+                                       specularIntensity: 0.35, rimPower: 2.5, rimIntensity: 0.25, membraneCore: 1.6,
+                                       interference: 1.0, stormRim: 0.5, shimmerLength: 0.25,
                                        shimmerAmplitude: shimmers[tier], rhythmAmplitude: rhythms[tier],
                                        beatPeriod: 420, glow: glow)
         } catch {

@@ -217,11 +217,13 @@ membrane core reaching ≥ 0.6 sRGB luminance (D4, tuned in T-011); 420 frames a
 
 ## Implementation decisions
 
-Constants of `ArchipelagoShading` as installed (T-011): rockShade 0.30, islandCap 0.26, membraneAlbedo 0.25,
-stoneAlbedo 0.18, stormAlbedo 0.12, stormCap 0.20, ghost (0.32, 0.36, 0.40), ghostCap 0.25, ghostFloor 0.6,
+Constants of `ArchipelagoShading` as tuned (T-011, implement-log I6): rockShade 0.60, islandCap 0.26, membraneAlbedo
+0.12, stoneAlbedo 0.12, stormAlbedo 0.05, stormCap 0.20, ghost (0.32, 0.36, 0.40), ghostCap 0.25, ghostFloor 0.6,
 stormRimColor (0.5, 0.6, 1.0). The island cap applies to the crown and the rock is rockShade of it (implement-log
-I2). The GLSL reads every constant from `ArchipelagoShading` (no second copy). Membrane strip layout and the
-mesh-with-bridge overload: implement-log I3; the constants line of the encoding: I4; tolerances: I5.
+I2). Look table: rim intensity 0.25, membrane core 1.6, interference 1.0, shimmer 0.15 / 0.15 / 0.12 / 0 (I6). The
+GLSL reads every constant from `ArchipelagoShading` (no second copy). Membrane strip layout and the
+mesh-with-bridge overload: implement-log I3; the constants line of the encoding: I4; tolerances: I5; the
+thirds' lift-spread rule: I7.
 
 ## Complexity Tracking
 
