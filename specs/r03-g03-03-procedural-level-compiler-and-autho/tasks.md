@@ -1,0 +1,141 @@
+# Tasks: R03-G03-03 — Prism Symphony: procedural level compiler and authored curriculum
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/curriculum.md](contracts/curriculum.md), [quickstart.md](quickstart.md)
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G03-03 --name <check> -- <command>`.
+- **Commits:** commit after each task with explicit paths and no trailers. Pushes stay held while the pre-push scan
+  reports the 5 known findings (`docs/release/owner-push-blocked-2026-12-03.md`).
+- **Order:** write the tests before the code they prove.
+- **Ownership (no overlaps):**
+  - The lead owns `Package.swift`, `RippleClockworkCompiler.swift` (adoption), the generated resource, tuning of
+    `PrismCurriculumManifest.standard`'s numbers after the first compile, the API baseline, the READMEs, the documents,
+    the Ripple package manifest, every run, pin, tick and commit.
+  - Agent A drafts `CurriculumBandFiller.swift` and `CurriculumBandFillerTests.swift` in a scratchpad copy.
+  - Agent B drafts `PrismSymphonyCompiler.swift` and `PrismSymphonyCompilerTests.swift` in a scratchpad copy.
+  - Agent C drafts `PrismSymphonyCurriculum.swift` (types, standard manifest, 10 authored recipes, encoding, digest,
+    load) and `PrismSymphonyCurriculumTests.swift` in a scratchpad copy, against the compiler contract.
+- **Fixtures:** recipes in code; the standard seed; a small test-only manifest for refusals and exhaustion. Every
+  random draw comes from `SeededRandom` with a derived seed. No placeholder levels. Pins follow the "RECORD" rule.
+- **Paths:** `Sim` is `Packages/VisualCore/Sources/VisualCoreSimulation`; `SimTests` is
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests`; `Core` is `Packages/ExperiencesRound03/PrismSymphony/Core`;
+  `Tests` is `Packages/ExperiencesRound03/PrismSymphony/CoreTests`.
+- **Test time:** each test class under 30 s on the host (measured, not asserted on CI).
+
+## Phase 1: Setup
+
+- [ ] T-R03G0303-001 Baseline: VisualCore, `docs/api` and the R03-G03-01/02 Prism files are unchanged since
+  R03-G03-02's record (`git diff --exit-code --stat 26cb061d9` over `Packages/VisualCore/Sources`, `docs/api` and
+  `Core`); record it as `--name baseline`. Re-read research §0.
+
+## Phase 2: Foundational — the shared band filler (US5, blocks the compiler)
+
+- [ ] T-R03G0303-002 [P] [US5] Write tests first in `SimTests/CurriculumBandFillerTests.swift` (agent A): seeds equal
+  `SeedDerivation.derive(seed, index: band·perBand+position)` and `derive(levelSeed, index: k)` (a recording closure);
+  the first success ends the attempts; rejections counted per level and summed per band; `exhausted` names the band,
+  the global level index and that level's counts; accepted keys and fingerprints join `seen` and the closure sees them;
+  output sorted by (order, fingerprint); `attempts` ≤ 0 exhausts at once; shape refusals `vc.curriculum.shape` for
+  band < 0, perBand < 1, authored outside 0 … perBand; `authored == perBand` returns an empty fill.
+- [ ] T-R03G0303-003 [US5] Write `Sim/CurriculumBandFiller.swift` (agent A) exactly per the contract and research D1,
+  with `///` docs (range, cost, determinism). Evidence: `--name host-sim`.
+- [ ] T-R03G0303-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
+  VisualCore README VisualCoreSimulation row and a section on the band filler; `check_documented_api.py` on `Sim`.
+- [ ] T-R03G0303-005 (lead) [US5] Ripple Clockwork adoption: `RippleClockworkCompiler.compileDetailed` calls
+  `CurriculumBandFiller.fill` with its candidate (order = move count) and maps `exhausted` to
+  `ClockCurriculumError.exhausted`; public API, resource and pins unchanged; `check_package_manifest.py --experience
+  r03-g02.ripple-clockwork --write`. Evidence: `--name host-ripple` (`--filter RippleClockworkCoreTests`, the
+  per-band byte-equality and pinned digest tests pass unchanged).
+- [ ] T-R03G0303-006 (lead) `Package.swift`: `PrismSymphonyCore` gains
+  `resources: [.copy("Resources/PrismSymphonyCurriculum.json")]`. Until the first compile the file holds `{}` in the
+  working tree only; this task is committed and ticked together with T-R03G0303-012, which replaces the file.
+
+## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
+
+- [ ] T-R03G0303-007 [P] [US1] [US3] Write tests first in `Tests/PrismSymphonyCompilerTests.swift` (agent B):
+  - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` gives the recipe's prisms, voices,
+    junctions and pairs exactly, and the target setting is judged solved.
+  - **Generation.** For each of the 5 standard shapes, 40 seeded `generate` draws give recipes inside the shape
+    (adjustable count and list lengths, fixed and shared counts, junctions, taught kinds only, fixed roots, pairs)
+    whose target sounds every junction and whose fewest-turn start distance lies in the shape's turn range.
+  - **Repair.** A fixed ambiguous recipe becomes unique after at most `maxRepairs` added pairs or roots, each within the
+    shape's ranges; one that stays ambiguous is rejected `ambiguous`.
+  - **Acceptance.** Fixed levels give each reason: `targetFails`, `trivial`, `unsolvable`, `ambiguous`, `outOfBand`,
+    `overBudget`, `noContrast`, and an accepted one whose certificate re-checks to 1; on accepted levels with at most
+    4,096 settings an in-test brute force with the public judge agrees.
+  - **Geometry key and ideas.** The key is equal for two levels differing only in id and starts and different when a
+    junction changes; `ideas(_:witness:)` follows the data model's idea-use rules.
+- [ ] T-R03G0303-008 [US1] [US3] Write `Core/PrismSymphonyCompiler.swift` (agent B) per the contract and research D2,
+  D3: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`, `undecided`,
+  `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`; generated levels
+  through `CurriculumBandFiller.fill`; `compileBand` uses global level indices so `compile` equals its 5 bands; a
+  geometry key repeated across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`.
+
+## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
+
+- [ ] T-R03G0303-009 [P] [US2] [US4] [US5] Write tests first in `Tests/PrismSymphonyCurriculumTests.swift` (agent C),
+  compiling each band of the standard manifest once per process (a shared static per band) and printing
+  `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
+  - **Catalog (SC-001, 003).** 100 entries, 20 per band in band order, ids `ps-001` … `ps-100`; every witness
+    verifies with `PrismSymphonyReplay.verify` and turnCount ≤ budget; 0 duplicate fingerprints and geometry keys.
+  - **Uniqueness (SC-002).** On all 100 loaded levels the solver's certificate re-checks to 1 with
+    `PrismSymphonyReplay.verifyCertificate`; on bands 1–4 an in-test brute force with the public judge and
+    `PuzzleValidator.certify` agree.
+  - **Digest and resource (SC-004).** The digest equals a pinned constant ("RECORD" until two host runs agree,
+    printing `PROBE curriculum-digest <value>`); per band (5 test cases) the fresh band's entries encode equal to the
+    resource's; when `VC_WRITE_CURRICULUM` is set, the test writes the fresh full catalog instead of comparing; the
+    stored rejection totals equal the sum of the fresh per-band counts; a changed seed changes a generated level and
+    not the authored ones.
+  - **Teaching (SC-005).** The first 2 entries of each band are the authored recipes in order with their idea and note
+    ("note ≤ 80 characters"); no entry uses an idea before its introduction (data model).
+  - **Progression (SC-006).** Generated turns non-decreasing within each band; band medians strictly rising.
+  - **Variety (FR-011).** Every entry's palette and variety equal `LevelVarietyPlanner.plan` for the level seeds.
+  - **Refusals (SC-007).** At least 6 with `r3-g03.curriculum`: shape ranges, failing authored recipes, an id that is
+    not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band has 1
+    attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
+- [ ] T-R03G0303-010 [US2] [US4] [US5] Write `Core/PrismSymphonyCurriculum.swift` (agent C): the types of the data
+  model ("5 shapes, 10 recipes, slug id", "note ≤ 80 characters", "attempts 1 … 10,000; turns within 1 … 30; slack
+  0 … 10"), `PrismCurriculumManifest.standard` (id `prism-symphony`, a fixed 64-bit seed, the band table of
+  clarification 2, 10 authored recipes per clarification 3), JSON with sorted keys and LF, the digest of
+  clarification 4, `decode` with schema and digest checks, `load()` from `Bundle.module`.
+
+## Phase 5: Tuning, resource, pins
+
+- [ ] T-R03G0303-011 (lead) Run the full compile; where a band is exhausted or its medians do not rise, tune only the
+  standard manifest's numbers or authored recipes (never the checks), recording each change in research.md §Tuning.
+  Evidence: the rejection totals and `PROBE curriculum-compile-seconds`.
+- [ ] T-R03G0303-012 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds).
+
+## Phase 6: Platforms, CI, regression and close
+
+- [ ] T-R03G0303-013 Run `--name core-27` and `--name core-26` (Prism core on iOS 27.2 and 26.5; the loaded digest
+  equals the pin) and `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) (SC-004, 008).
+- [ ] T-R03G0303-014 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
+  `--name documented-api` over `Core` and `Sim`.
+- [ ] T-R03G0303-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [ ] T-R03G0303-016 Docs: `docs/automatedtesting.md` (the shared band filler, the Prism curriculum resource) and the
+  README R03-G03 row; then `--name docs -- python3 scripts/validate_docs.py`.
+- [ ] T-R03G0303-017 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0303-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
+
+No `[device]` or `[owner]` task applies: the filler, compiler and catalog are pure logic and data.
+
+## Dependencies and parallel work
+
+001 → {002 → 003 (A); 007 → 008 (B); 009 → 010 (C)} in parallel against the contract → 004 → 005 → 006 → 011 → 012
+→ 013 … 018. Agents never build or commit. The MVP is User Stories 1 and 3 (a compiled, checked catalog).
+
+Coverage:
+
+| Requirements | Tasks |
+|---|---|
+| FR-R03G0303-001, 009 | 008, 009, 010, 011 |
+| FR-R03G0303-002, 010 | 009, 010, 012, 013 |
+| FR-R03G0303-003, 004 | 007, 008, 011 |
+| FR-R03G0303-005, 006, 007 | 007, 008, 009 |
+| FR-R03G0303-008 | 007, 009, 010 |
+| FR-R03G0303-011 | 009, 010 |
+| FR-R03G0303-012 | 002, 003, 004, 005, 009, 014 |
+| SC-R03G0303-001 … 007 | 007, 009 |
+| SC-R03G0303-008 | 005, 013, 014, 015 |
