@@ -1,0 +1,53 @@
+# Data model: R03-G04-07 — Harmonic Archipelago onboarding, progression and accessibility
+
+## Shared (reused unchanged)
+
+`LevelProgress<Rules>`, `LevelList<Rules>`, `LevelOpenRefusal`, `LevelProgressError`, `HintLadder`,
+`TutorialContract`, `TutorialEvent`, `TutorialContractProgress`, `GuideSettings` (`tutorial`, `clues`),
+`GuideSystemFlags`, `GuideComfort`, `GuideCelebration`, `GuideRefusalCue`, `GuideCuePresentation`, `GuidePanelView`
+(with `note`), `LevelListView`, `SurfaceClue`, `ClueShape`, `CluePattern`.
+
+## Shared (new)
+
+- `SphereFraming.authoredDistance(radius:aspect:)`: 2.2 r for a ≥ 1, or a not finite or ≤ 0; otherwise a is clamped
+  to ≥ 0.25 and the distance is 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)).
+- `SphereFraming.authoredCamera(centre:radius:aspect:)`: equals `authoredCamera(centre:radius:)` for a ≥ 1;
+  otherwise distance d, near 0.5 r and far d + 1.8 r.
+- `SphereFraming.orbitLimits(centre:radius:aspect:)`: equals `orbitLimits(centre:radius:)` for a ≥ 1; otherwise
+  distance 1.2 r … max(4 r, d · 4 ÷ 2.2) and authored distance d.
+- `SurfaceClueUniforms`: the names `u_clueOn`, `u_clueShape`, `u_cluePattern`, `u_clueCell` and `write`; a nil shape
+  or a cell that is not finite and positive writes 0, 0, 0, 0.
+
+## Harmonic Archipelago Core
+
+- `ArchipelagoLevelRules: LevelProgressRules`: ids `ha-001` … `ha-100`, band size 20, the 8 card ids, tutorial
+  length 4, reason code `r3-g04.progress`.
+- `ArchipelagoProgress`, `ArchipelagoLevelList`: typealiases with the shared semantics.
+- `ArchipelagoTutorial`: the contract `harmonic-archipelago-basics` (`tune`, `check`, `back`, `free`); instructions
+  only on ha-001 and ha-002.
+- `ArchipelagoHint`: `.island(Int)`, `.control(island:kind:direction:)`, `.target(island:kind:place:tunes:)` and the
+  special cases; a hint never changes the play.
+- `ArchipelagoGuideFeedback`: `sentence(for:level:)`, `hint(level:play:ladderLevel:)`, `hintSentence(_:)`; one
+  sentence per status.
+
+Idea cards: ha-021 (sharedIsland), ha-022 (storm), ha-041 (clearance), ha-042 (practice), ha-061 (overtone), ha-062
+(practice), ha-081 (drift), ha-082 (practice); the text is the catalog note.
+
+## Harmonic Archipelago Scene
+
+- `ArchipelagoClue`: `shape: ClueShape`, `pattern: CluePattern`, `name: String`; Equatable.
+- `ArchipelagoClueSet`: `darkening` 0.45, `antialias` 0.08, `bridgeShapes` [circle, triangle, square, diamond,
+  star], `membraneCell` 0.30; `clue(kind:index:level:setting:)` returns the clue and its cell, or nil.
+- `ArchipelagoComfortMapping`: `refusalCue(_:)`, `cue(_:comfort:)`, `fallbackNotice`; outlined cues under comfort.
+- Island value clause: "; bridges: b holds; c unsafe, misses stone s", for the bridges touching the island in bridge
+  order.
+
+## Progress fixture (schema 1)
+
+`CoreTests/Fixtures/progress-fixtures.json`, the Prism form, with 6 valid and 5 malformed entries:
+
+```json
+{"schema":1,
+ "valid":[{"name":"<n>","solves":[],"unaided":[],"cards":[],"tutorialStep":0,"sha256":"<hex>"}],
+ "malformed":[{"name":"<n>","json":"<text>","error":"<case>"}]}
+```
