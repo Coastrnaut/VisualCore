@@ -45,27 +45,27 @@
 
 ## Phase 2: Foundational (shared VisualCore lift; blocks every story)
 
-- [ ] T-R03G0308-003 [P] (agent C) `Tests/VisualCoreExperienceTests/PuzzleSavePartsTests.swift` (write first), over a
+- [X] T-R03G0308-003 [P] (agent C) `Tests/VisualCoreExperienceTests/PuzzleSavePartsTests.swift` (write first), over a
   test-only action and codes type: `object(_:maxBytes:keys:)` refuses 65,537 bytes before parsing (`tooLarge`), a
   non-object, an extra key and a missing key (`damaged`) and accepts 65,536 bytes; `keptList` and `keptEntries` round
   trip (`actions`, `level`, `moves`); `screenKept` strict refuses an unsorted list, a duplicate level, a > 64-action
   entry and a non-replaying entry with `badSolution(level)` in that order, and the reconciling form drops and counts
   them; `integers` refuses 1.5 and `true`; `actionText` gives sorted-key JSON (`{"commit":{"tick":5}}`); `settings`
   maps `"clues": "maybe"` to `badSettings`; `DigestBuilder.addKept` writes count, then level, moves, action count and
-  action texts per solution (pinned hex).
-- [ ] T-R03G0308-004 [P] (agent A) `Sources/VisualCoreExperience/PuzzleSaveParts.swift` per contract and research D1:
+  action texts per solution (pinned hex). — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
+- [X] T-R03G0308-004 [P] (agent A) `Sources/VisualCoreExperience/PuzzleSaveParts.swift` per contract and research D1:
   `PuzzleSaveParts` (`object`, `keptList`, `keptEntries`, `screenKept`, `integers`, `actionText`, `settings`) and the
-  `DigestBuilder.addKept(_:)` extension; byte-identical to Ripple's current logic; `///` docs.
-- [ ] T-R03G0308-005 [P] (agent C) `Tests/VisualCoreSimulationTests/PuzzleWatchingTests.swift` (write first):
+  `DigestBuilder.addKept(_:)` extension; byte-identical to Ripple's current logic; `///` docs. — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
+- [X] T-R03G0308-005 [P] (agent C) `Tests/VisualCoreSimulationTests/PuzzleWatchingTests.swift` (write first):
   `KeptSolutions.merge(_:into:)` inserts sorted by level, replaces only when fewer moves, keeps the old on a tie;
   `PuzzleWatching` starts at step 0 on a copy of the play, `step` applies one action and gives "Step p of n", gives
-  nil past the end, and never changes the play it was started from.
-- [ ] T-R03G0308-006 [P] (agent B) `Sources/VisualCoreSimulation/KeptSolutions.swift` (`merge`, addition only) and
+  nil past the end, and never changes the play it was started from. — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
+- [X] T-R03G0308-006 [P] (agent B) `Sources/VisualCoreSimulation/KeptSolutions.swift` (`merge`, addition only) and
   `Sources/VisualCoreSimulation/PuzzleWatching.swift` (`PuzzleWatching<Action, Play>`: a `SolutionWatch` and the play
-  copy it drives, the apply closure supplied by the game); `///` docs.
-- [ ] T-R03G0308-007 (lead) Install A–C; `--name shared-host` (`swift test --package-path Packages/VisualCore
+  copy it drives, the apply closure supplied by the game); `///` docs. — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
+- [X] T-R03G0308-007 (lead) Install A–C; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'PuzzleSavePartsTests|PuzzleWatchingTests|KeptSolutionsTests'`); `check_public_api.py --update`, then
-  `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`).
+  `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
 - [ ] T-R03G0308-008 [P] (agent D) Ripple adoption per research D1 in `RippleClockwork/Scene/RippleClockworkSave.swift`
   and `RippleClockwork/Scene/RippleClockworkExperienceCore.swift`: every lifted piece; `ClockWatching` becomes a
   typealias of `PuzzleWatching`; codes stay `r03-g02.…`. No Ripple test file changes.

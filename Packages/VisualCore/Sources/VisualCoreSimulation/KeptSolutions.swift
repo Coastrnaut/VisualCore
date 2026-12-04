@@ -194,3 +194,27 @@ public struct SolutionWatch<Action: TraceableAction>: Sendable, Equatable {
         "Step \(step) of \(count)"
     }
 }
+
+// Addition — feature R03-G03-08 T-R03G0308-006 (agent B) (research D1; contracts/persistence.md
+// §VisualCoreSimulation): the keep-and-merge Ripple Clockwork and Harmonic Helix each wrote out, lifted unchanged.
+extension KeptSolutions {
+    /// Keeps `new` in `kept` when ``keeps(_:over:)`` prefers it to the solution of the same level already there (or
+    /// when there is none): an old solution is replaced in place, a new level is appended and the list re-sorted by
+    /// level id (ascending `<` on the id). A tie or a longer `new` leaves `kept` unchanged. `kept` is expected to be
+    /// sorted by level id with at most one solution per level, as ``reconcile(_:verifies:)`` returns it; the first
+    /// solution of the level is the one compared and replaced. Returns whether `new` was kept.
+    /// Cost: O(k) to find, O(k log k) when a level is added. Deterministic.
+    @discardableResult
+    public static func merge<A>(_ new: KeptSolution<A>, into kept: inout [KeptSolution<A>]) -> Bool {
+        let index: Int? = kept.firstIndex { (other: KeptSolution<A>) -> Bool in other.level == new.level }
+        let old: KeptSolution<A>? = index.map { (position: Int) -> KeptSolution<A> in kept[position] }
+        guard keeps(new, over: old) else { return false }
+        if let index {
+            kept[index] = new
+        } else {
+            kept.append(new)
+            kept.sort { (lhs: KeptSolution<A>, rhs: KeptSolution<A>) -> Bool in lhs.level < rhs.level }
+        }
+        return true
+    }
+}
