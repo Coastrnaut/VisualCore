@@ -91,40 +91,40 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for ps-001 and
 ps-002 drives the instruction sequence.
 
-- [ ] T-R03G0307-008 [P] [US1] (agent E) `CoreTests/PrismSymphonyTutorialTests.swift` (write first):
+- [X] T-R03G0307-008 [P] [US1] (agent E) `CoreTests/PrismSymphonyTutorialTests.swift` (write first):
   - the contract id is `prism-symphony-basics`, with steps `turn`, `check`, `back` and `free` and the US1 texts;
   - a transcript (accepted turn, refused turn on a fixed prism, undo, commit solving ps-001, a solve of ps-002,
     acknowledge) shows each instruction once and ends finished;
   - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4;
   - instructions appear only on ps-001 and ps-002, and only when enabled;
-  - the 8 card levels give their catalog note once, and the `oneChord` and `turnBack` levels have no card.
-- [ ] T-R03G0307-009 [P] [US1] (agent D) `Core/PrismSymphonyTutorial.swift` per contract and research D8.
+  - the 8 card levels give their catalog note once, and the `oneChord` and `turnBack` levels have no card. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismSymphonyTutorialTests, transcript on ps-001 and ps-002; checks/R03-G03-07.guide-27-r2.json, guide-26.json (exit 0)
+- [X] T-R03G0307-009 [P] [US1] (agent D) `Core/PrismSymphonyTutorial.swift` per contract and research D8. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismTutorial contract, event mapping and restore tests pass
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Prism's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0307-010 [P] [US2] (agent E) `CoreTests/Fixtures/progress-fixtures.json` (schema 1):
+- [X] T-R03G0307-010 [P] [US2] (agent E) `CoreTests/Fixtures/progress-fixtures.json` (schema 1):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping ps-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
   - 5 malformed inputs: `schema(2)`, `unknownLevel("ps-101")`, `duplicate`, `unaidedNotSolved` and
-    `tutorialStep(5)`.
-- [ ] T-R03G0307-011 [P] [US2] (agent E) `CoreTests/PrismSymphonyProgressTests.swift` (write first):
+    `tutorialStep(5)`. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): 6 progress digests pinned after two agreeing host runs; combined f62512a0… equals on sim-27.2 and sim-26.5 (guide-27-r2, guide-26)
+- [X] T-R03G0307-011 [P] [US2] (agent E) `CoreTests/PrismSymphonyProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `PrismLevelRules` values ("ps-", 100, 20, 10, 4, the cards ps-021 ps-022 ps-041 ps-042 ps-061 ps-062 ps-081
     ps-082, "r3-g03.progress", "Every chord in tune"), with the cards checked against the catalog ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels.
-- [ ] T-R03G0307-012 [P] [US2] (agent D) `Core/PrismSymphonyProgress.swift`: `PrismLevelRules`, `PrismProgress` and
-  `PrismLevelList`.
+  - the list labels. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismSymphonyProgressTests 10 tests; RippleClockworkProgressTests unchanged in the same run
+- [X] T-R03G0307-012 [P] [US2] (agent D) `Core/PrismSymphonyProgress.swift`: `PrismLevelRules`, `PrismProgress` and
+  `PrismLevelList`. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismLevelRules, card ids and decode refusals
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
 
-- [ ] T-R03G0307-013 [P] [US3] (agent E) `CoreTests/PrismSymphonyFeedbackTests.swift` (write first):
+- [X] T-R03G0307-013 [P] [US3] (agent E) `CoreTests/PrismSymphonyFeedbackTests.swift` (write first):
   - 5 of 5 sentences from constructed states (SC-003), including the fixed-root form and the ps-041 conflict pair;
     `playing` gives nil;
   - hint levels 1 … 3 on ps-001, ps-041 and ps-081 name the witness's prism, direction and target (place counted from
@@ -132,8 +132,8 @@ ps-002 drives the instruction sequence.
   - on all 100 levels from their start, applying the level-3 hint as one `set` and committing, repeatedly, solves the
     level within its budget (SC-004, `PROBE hint-solves 100/100`);
   - the ready, not-enough-moves, solved and failed sentences;
-  - a hint never names a fixed prism and never changes the fingerprint or the move count.
-- [ ] T-R03G0307-014 [P] [US3] (agent D) `Core/PrismSymphonyFeedback.swift` per contract and research D6, D7.
+  - a hint never names a fixed prism and never changes the fingerprint or the move count. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismSymphonyFeedbackTests, 5 of 5 outcomes; PROBE hint-solves 100/100
+- [X] T-R03G0307-014 [P] [US3] (agent D) `Core/PrismSymphonyFeedback.swift` per contract and research D6, D7. — Verified 2026-12-04: checks/R03-G03-07.core-host.json (exit 0): PrismGuideFeedback sentences and the hint ladder (renamed from PrismFeedback, research Implement amendments)
 
 ## Phase 6: US4 — Play without colour (P1)
 
@@ -163,7 +163,7 @@ greyscale stills.
   lead also updates the value expectations in `SceneTests/PrismSymphonyInteractionTests.swift` and
   `ExperienceTests/PrismSymphonyInputTests.swift` (analyze A2). The pinned interaction digest covers fingerprints and
   replay digests only, so it stays 7c525741…. — Verified 2026-12-04: checks/R03-G03-07.scene-host-2.json (exit 0): accessibilityControls and ring-value transcripts with hue clauses; interaction digest 7c525741 unchanged
-- [ ] T-R03G0307-018 [P] [US4] (agent G) `Experience/PrismSymphonyShaders.swift` and
+- [X] T-R03G0307-018 [P] [US4] (agent G) `Experience/PrismSymphonyShaders.swift` and
   `Experience/PrismSymphonyLitDrawing.swift`:
   - `#include "vc/hueclue.glsl"`, the uniforms `u_clues`, `u_clueCell`, `u_clueAA`, `u_clueDark`, `u_clueShape` and
     `u_cluePattern`;
@@ -171,7 +171,7 @@ greyscale stills.
   - the darkening goes before the clamp and encode;
   - `setClues(_:roots:)` writes the uniforms on every part draw;
   - the beat passes through `PrismComfortMapping.beat`;
-  - `u_clues` = 0 gives frames bit-identical to R03-G03-05's.
+  - `u_clues` = 0 gives frames bit-identical to R03-G03-05's. — Verified 2026-12-04: checks/R03-G03-07.ios-build.json, guide-27.json, guide-27-r2.json, guide-26.json (exit 0): parity max 1/255, clues off byte-identical, lit and input stills unchanged; setCelebration(factor:) added (research Implement amendments)
 
 ## Phase 7: US5 — Calm visuals (P2)
 
@@ -185,23 +185,23 @@ greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0307-020 [P] (agent G) `Experience/PrismSymphonyGuideViews.swift`: `PrismSymphonyLevelListView` =
+- [X] T-R03G0307-020 [P] (agent G) `Experience/PrismSymphonyGuideViews.swift`: `PrismSymphonyLevelListView` =
   `LevelListView<PrismLevelRules>`, and `PrismSymphonyGuideView` = `GuidePanelView` with an internal `init()` using
-  the prefix "ps" (the Ripple file's shape).
-- [ ] T-R03G0307-021 (agent H) `ExperienceTests/PrismSymphonyGuideTests.swift`:
+  the prefix "ps" (the Ripple file's shape). — Verified 2026-12-04: checks/R03-G03-07.ios-build.json, guide-27-r2.json, guide-26.json (exit 0): PROBE guide-view cells=100
+- [X] T-R03G0307-021 (agent H) `ExperienceTests/PrismSymphonyGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements
     replace each other; the fallback note shows under the unlit fallback with clues on;
   - clues: lit clue parity against `PrismShading` within 2/255 on ps-061; clues off byte-identical; Reduce Motion
     frames 0.5 s apart identical (SC-006); `PrismSymphonyLitDrawing.graph(look:reduceFlashing: true)` equals the
     shared reduced graph (analyze A3);
   - stills (with `VC_WRITE_STILLS`): the clue frames of ps-022, ps-041 and ps-061, a close-up of one voice segment of
-    ps-061 (at least a tenth of the lit tube darkened) and the reduced celebration end frame, with SHA-256 in the log.
-- [ ] T-R03G0307-022 (lead) Simulator runs of the Prism host suites, `PrismSymphonyGuideTests`,
+    ps-061 (at least a tenth of the lit tube darkened) and the reduced celebration end frame, with SHA-256 in the log. — Verified 2026-12-04: checks/R03-G03-07.guide-27-r2.json, guide-26.json (exit 0): PrismSymphonyGuideTests 9 tests on both runtimes
+- [X] T-R03G0307-022 (lead) Simulator runs of the Prism host suites, `PrismSymphonyGuideTests`,
   `PrismSymphonyLookParityTests` and `PrismSymphonyLitStillTests` on sim-27.2 (`--name guide-27`) and sim-26.5
-  (`--name guide-26`). The progress digest must equal the host's.
-- [ ] T-R03G0307-023 (lead) Stills into `docs/apps/prism-symphony/stills-guide/<runtime>/` with a SHA256SUMS file.
+  (`--name guide-26`). The progress digest must equal the host's. — Verified 2026-12-04: checks/R03-G03-07.guide-27-r2.json, guide-26.json (exit 0): 78 tests on each runtime; progress digest f62512a0… equals the host's
+- [X] T-R03G0307-023 (lead) Stills into `docs/apps/prism-symphony/stills-guide/<runtime>/` with a SHA256SUMS file.
   Compare them with `scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-04: checks/R03-G03-07.stills-compare.json (exit 0): 5 stills, 0/255, SHA256SUMS ok on both runtimes
 - [ ] T-R03G0307-024 [device] After ImplementationLock-100, on D1–D3, check Prism Symphony:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;

@@ -150,3 +150,17 @@ place:
   - The level's `root` is 0 … 11 or nil.
 - **Coverage:** FR-001 … FR-012 and SC-001 … SC-008 each map to at least one task, and no task is unmapped. No
   constitution conflict was found.
+
+## Implement amendments (2026-12-04)
+
+- **I1 — `PrismGuideFeedback`.** The Scene module already exports R03-G03-06's interaction `PrismFeedback`, so the
+  core sentence type of the contract is named `PrismGuideFeedback`; every document of this feature uses that name.
+- **I2 — `setComfort(_:)`.** The lit drawing takes the whole `GuideComfort?` instead of a `setReduceMotion` flag, so
+  the beat goes through `PrismComfortMapping.beat` with the same comfort as the cues.
+- **I3 — `PrismClueSet.ring(junction:level:)`.** A helper beyond the contract gives a junction's root clue straight
+  from the level (nil for a ring with no fixed root); `ring(root:)` stays the single mapping.
+- **I4 — `refusalCue` is internal.** `PrismComfortMapping.refusalCue` serves the tests and the presenter in the same
+  module; the public surface stays `cue`, `beat`, `fallbackNotice` and `notice`.
+- **I5 — `setCelebration(factor:)`.** FR-010's reduced celebration needs a writer: the lit drawing scales the voice
+  and ring cores (`u_core`) by the factor, as Ripple Clockwork does for its nodes; 1 writes nothing extra, so the
+  R03-G03-06 stills stay byte-identical. The presenter that drives it per frame arrives with Prism's X gate.

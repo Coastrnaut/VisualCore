@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyGuideTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyGuideTests",
+  "elapsed_seconds": 23.677,
+  "exit_code": 0,
+  "finished": "2026-12-04T08:18:40+00:00",
+  "gate": "R03-G03-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-07.guide-27.log",
+  "log_sha256": "9c2701ac9689df6e68e375cfc181caf60b678099716e5851865e4cab99c971e1",
+  "name": "guide-27",
+  "started": "2026-12-04T08:18:16+00:00",
+  "timed_out": false
+}

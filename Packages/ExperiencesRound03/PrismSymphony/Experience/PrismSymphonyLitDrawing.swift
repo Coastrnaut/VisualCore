@@ -38,6 +38,19 @@
 // change and no GL call is made when it is set; with no selection every draw writes 0, which leaves the R03-G03-05
 // picture bit-identical. While falling back to the unlit drawing no highlight is drawn (clarification 5); the
 // selection is kept and draws again after a new `setup` brings the lit path back.
+//
+// Clues and comfort — feature R03-G03-07 T-R03G0307-018 (agent G) (US4, US5; spec clarifications 1 and 2; research
+// D5, D9; contracts/guide.md §iOS (Prism)):
+// - `setClues(_:roots:)` stores the clue switch and the ring roots (`PrismClueSet`'s root clue by junction index).
+//   Every part draw writes the clue uniforms (`PrismSymphonyShaders.setClue`): voices `u_clues` = the switch with no
+//   root (the clue is derived per fragment from uv.x · 12), rings the switch with their root or none (−1), prisms
+//   and links `u_clues` 0. A uniform only: nothing is rebuilt. Off (the default) leaves the R03-G03-06 picture bit
+//   for bit. The unlit fallback draws no clue; the panel's note says so (research D3).
+// - `setComfort(_:)` stores the guide comfort; the drawn beat is the reduced beat passed through
+//   `PrismComfortMapping.beat`, so under Reduce Motion `u_beat` is 0 whatever `setBeat(_:)` was given. nil (the
+//   default) draws the reduced beat unchanged.
+// - `setCelebration(factor:)` stores the solve celebration glow (`GuideCelebration.glowFactor(t:reduced:)`); voice
+//   and ring draws scale their emissive core `u_core` by it. 1 (the default) writes nothing extra.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -45,6 +58,7 @@ import PrismSymphonyScene
 import UIKit
 import VisualCoreEffects
 import VisualCoreEffectsGraph
+import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
@@ -118,6 +132,16 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     private(set) var highlighted: PrismSelection?
     /// The highlight gain of the highlighted part (internal; tests), 0 … 1 (0 while nothing is highlighted).
     private(set) var highlightGain: Double = 0
+    /// Whether voice and ring parts draw their clues (internal; tests); set by `setClues(_:roots:)`.
+    private(set) var cluesOn: Bool = false
+    /// The root clue of each fixed-root ring by junction index (internal; tests); set by `setClues(_:roots:)`.
+    private(set) var clueRoots: [Int: HueGlyphClue] = [:]
+    /// The guide comfort that filters the beat (internal; tests); nil draws the beat unfiltered. Set by
+    /// `setComfort(_:)`.
+    private(set) var comfort: GuideComfort?
+    /// The solve celebration glow factor of every voice and ring part (internal; tests), 1 … 2 (1 while nothing is
+    /// celebrated); set by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
 
     private var snapshot: PrismSceneSnapshot
     private var level: PrismSymphonyLevel
@@ -203,6 +227,65 @@ public final class PrismSymphonyLitDrawing: RenderScene {
         case (.prism(let p)?, .prism) where p == key.index: return gain
         case (.ring(let j)?, .ring) where j == key.index: return gain
         default: return 0
+        }
+    }
+
+    /// Turns the colour-independent clues on or off from the next frame on (R03-G03-07; research D5): each voice
+    /// segment draws the clue of its hue step (`HueGlyphClue`, derived per fragment), each ring whose junction index
+    /// is a key of `roots` draws that root clue (crosshatched, `PrismClueSet`), and prisms, links and rings without
+    /// a root draw none. A uniform only: nothing is rebuilt and no GL call is made here; while the drawing falls back
+    /// to the unlit picture no clue is drawn.
+    ///
+    /// Range: any `roots`; a key that no ring part carries is ignored. `on` false draws no clue on any part and gives
+    /// the R03-G03-06 picture bit for bit. Cost: O(roots) to store. Deterministic.
+    public func setClues(_ on: Bool, roots: [Int: HueGlyphClue]) {
+        cluesOn = on
+        clueRoots = roots
+    }
+
+    /// Sets the guide comfort whose Reduce Motion holds the beat (R03-G03-07; research D9): from the next frame on the
+    /// drawn beat is `PrismComfortMapping.beat` of the reduced beat, 0 under Reduce Motion, so two frames are
+    /// bit-identical whatever beat is set. A uniform only: nothing is rebuilt and no GL call is made here.
+    ///
+    /// Range: nil draws the reduced beat unchanged (the R03-G03-05 behaviour). Cost: O(1). Deterministic.
+    public func setComfort(_ comfort: GuideComfort?) {
+        self.comfort = comfort
+    }
+
+    /// Sets the solve celebration glow of every voice and ring part from the next frame on: each draws its core gain
+    /// `core · factor` (`PrismSymphonyShaders.setCelebration`); `GuideCelebration.glowFactor(t:reduced:)` supplies the
+    /// factor frame by frame, so under Reduce Flashing the curve ends at 1.25. A uniform only: nothing is rebuilt.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2. Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// The beat a frame writes as `u_beat` (internal; tests): `beat` reduced into 0 … `look.beatPeriod` − 1, then
+    /// filtered by `PrismComfortMapping.beat` while a comfort is set; a filtered value that is not a finite beat of
+    /// the period gives 0. Cost: O(1). Deterministic.
+    func drawnBeat() -> Int {
+        let reduced: Int = PrismSymphonyShaders.reducedBeat(beat, period: look.beatPeriod)
+        guard let comfort else { return reduced }
+        let filtered: Double = PrismComfortMapping.beat(Double(reduced), comfort: comfort)
+        guard filtered.isFinite, filtered >= 0, filtered < Double(max(look.beatPeriod, 1)) else { return 0 }
+        return Int(filtered)
+    }
+
+    /// The clue of a part draw (internal; tests): whether `u_clues` is 1 and the ring root, see `clue(on:roots:key:)`.
+    /// Cost: O(1). Deterministic.
+    func clue(kind: PrismPartKind, index: Int) -> (on: Bool, root: HueGlyphClue?) {
+        Self.clue(on: cluesOn, roots: clueRoots, key: PrismPartKey(kind: kind, index: index))
+    }
+
+    /// The clue of part `key` (the draw closure's copy of `clue(kind:index:)`): a voice draws the switch with no root
+    /// (derived per fragment), a ring the switch with `roots[index]` (nil: none), a prism or link no clue.
+    nonisolated static func clue(on: Bool, roots: [Int: HueGlyphClue],
+                                 key: PrismPartKey) -> (on: Bool, root: HueGlyphClue?) {
+        switch key.kind {
+        case .voice: return (on, nil)
+        case .ring: return (on, on ? roots[key.index] : nil)
+        default: return (false, nil)
         }
     }
 
@@ -393,7 +476,8 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
-    /// beat, (for rings) the junction's sounded state and chord colour, and the selection highlight (R03-G03-06).
+    /// beat (filtered by the comfort, R03-G03-07), (for rings) the junction's sounded state and chord colour, the
+    /// selection highlight (R03-G03-06) and the clue (R03-G03-07).
     private func drawLit(_ context: RenderContext) throws {
         let camera: OrbitCamera = self.camera ?? PrismSymphonySceneCompiler.camera(snapshot)
         let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
@@ -401,16 +485,20 @@ public final class PrismSymphonyLitDrawing: RenderScene {
         let eye: Vec3 = camera.eye
         let eyeFloats: SIMD3<Float> = SIMD3<Float>(Float(eye.x), Float(eye.y), Float(eye.z))
         let look: PrismLook = self.look
-        let beat: Int = self.beat
+        let beat: Int = drawnBeat()
         let roles: [PrismPartKey: SIMD3<Double>] = self.roles
         let states: PrismRingStates = ringStates
         let highlighted: PrismSelection? = self.highlighted
         let gain: Double = highlightGain
+        let cluesOn: Bool = self.cluesOn
+        let clueRoots: [Int: HueGlyphClue] = self.clueRoots
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: PrismSymphonyShaders.classOrder) { key, classIndex, program in
             let partClass: PrismPartClass = PrismPartClass(rawValue: classIndex) ?? .link
             PrismSymphonyShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
             PrismSymphonyShaders.setRole(program, role: roles[key] ?? .zero)
             PrismSymphonyShaders.setLookUniforms(program, look: look, partClass: partClass)
+            PrismSymphonyShaders.setCelebration(program, look: look, partClass: partClass, factor: celebration)
             PrismSymphonyShaders.setBeat(program, beat: beat, look: look)
             if key.kind == .ring, states.sounded.indices.contains(key.index) {
                 let chord: SIMD3<Double> = states.chord.indices.contains(key.index) ? states.chord[key.index] : .zero
@@ -419,6 +507,8 @@ public final class PrismSymphonyLitDrawing: RenderScene {
                 PrismSymphonyShaders.setRing(program, sounded: false, chord: .zero)
             }
             PrismSymphonyShaders.setHighlight(program, gain: Self.highlight(highlighted, gain: gain, key: key))
+            let clue: (on: Bool, root: HueGlyphClue?) = Self.clue(on: cluesOn, roots: clueRoots, key: key)
+            PrismSymphonyShaders.setClue(program, on: clue.on, root: clue.root)
         }
     }
 }

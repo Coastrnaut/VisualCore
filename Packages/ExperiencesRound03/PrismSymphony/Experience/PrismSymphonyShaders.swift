@@ -45,8 +45,27 @@
 // 0.40 is `PrismLook.highlightLuminanceCap`, baked as a literal. With h = 0 every added term is an exact +0.0 and the
 // cap stays `u_cap`, so the R03-G03-05 output is bit-identical. The nine-argument `ps_shade` overload (h = 0.0) keeps
 // the R03-G03-05 parity fragment's call unchanged. `PrismShading.shade(…, highlight:)` is the CPU twin.
+//
+// The colour-independent clues — feature R03-G03-07 T-R03G0307-018 (agent G) (US4; spec clarification 1; research
+// D2, D5; plan §Architecture "Per-fragment clue", §Numeric stability; contracts/guide.md §iOS (Prism)): `header`
+// includes the shared `vc/hueclue.glsl` (over `vc/clue3d.glsl`), and `shadingFunction` declares `u_clues` (0 or 1),
+// `u_clueCell`, `u_clueAA`, `u_clueDark` and the ring root `u_clueShape` / `u_cluePattern` (−1 for none), plus
+// `ps_clueCoverage` and `ps_fitEncode`:
+// - voice (0): the clue is derived per fragment from s = uv.x · 12: coverage = vc_hueClueSurface(v_world, n̂,
+//   u_clueCell, s, u_clueAA) (the step is round(s) mod 12, the shape and pattern those of `HueGlyphClue`);
+// - ring (2): coverage = u_clueShape ≥ 0 ? vc_clueSurface(v_world, n̂, u_clueCell, u_clueShape, u_cluePattern,
+//   u_clueAA) : 0 (the root of a fixed-root ring, crosshatched);
+// - prism (1) and link (3): no clue (coverage 0).
+// `main` multiplies the LINEAR colour of `ps_shadeLinear` by 1 − u_clueDark · coverage · u_clues, only while
+// u_clues > 0.5, before the luminance-preserving fit and `vc_srgbEncode` (`ps_fitEncode`), the twin of
+// `PrismShading.shade(…, highlight:, clueCoverage:)`. With u_clues = 0 the branch runs no clue operation and the
+// sequence ps_shadeLinear → ps_fitEncode is the R03-G03-05/06 one, so the output is bit-identical. The values are
+// `PrismClueSet` (cell 0.12, darkening 0.45, antialias 0.08), written per part draw by `setClue`, since every part of
+// a class shares one program. The twelve-argument `ps_shade` (h, coverage, darkening) lets a parity test pass
+// literals; the nine- and ten-argument overloads are unchanged in output.
 #if os(iOS)
 import PrismSymphonyScene
+import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreShaderSource
@@ -102,6 +121,25 @@ enum PrismSymphonyShaders {
     /// `float` the selection highlight gain of the part draw (R03-G03-06): `PrismSymphonyInputSettings.highlightGain`
     /// on the selected prism or ring part, 0 on every other part (the default, which keeps the R03-G03-05 picture).
     static let highlightUniform: String = "u_highlight"
+    /// `float` the clue switch of the part draw (R03-G03-07): 1 on voice and ring draws while clues are on, 0
+    /// otherwise (the default, which keeps the R03-G03-05/06 picture bit for bit).
+    static let cluesUniform: String = "u_clues"
+    /// `float` the clue cell size in world units, `PrismClueSet.cell` (0.12, twice the tube radius).
+    static let clueCellUniform: String = "u_clueCell"
+    /// `float` the clue antialias width in cell units, `PrismClueSet.antialias` (0.08).
+    static let clueAntialiasUniform: String = "u_clueAA"
+    /// `float` the clue darkening, `PrismClueSet.darkening` (0.45; the factor lies in 0.55 … 1).
+    static let clueDarkeningUniform: String = "u_clueDark"
+    /// `int` the `ClueShape` raw value of the drawn ring's root clue, −1 for none (read by the ring program only).
+    static let clueShapeUniform: String = "u_clueShape"
+    /// `int` the `CluePattern` raw value of the drawn ring's root clue, −1 for none (read by the ring program only).
+    static let cluePatternUniform: String = "u_cluePattern"
+
+    /// The clue uniforms `setClue` writes, in declaration order (R03-G03-07).
+    static let clueUniforms: [String] = [
+        cluesUniform, clueCellUniform, clueAntialiasUniform, clueDarkeningUniform, clueShapeUniform,
+        cluePatternUniform,
+    ]
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -122,13 +160,15 @@ enum PrismSymphonyShaders {
     // MARK: Sources
 
     /// The fragment header: the float precision and the shared terms (`vc/lighting.glsl`, `vc/surface.glsl`,
-    /// `vc/hue.glsl` with `vc/spectral.glsl`, `vc/color.glsl`).
+    /// `vc/hue.glsl` with `vc/spectral.glsl`, `vc/color.glsl`, and since R03-G03-07 `vc/hueclue.glsl` with
+    /// `vc/clue3d.glsl`).
     static let header: String = """
     precision highp float;
     #include "vc/lighting.glsl"
     #include "vc/surface.glsl"
     #include "vc/hue.glsl"
     #include "vc/color.glsl"
+    #include "vc/hueclue.glsl"
 
     """
 
@@ -164,7 +204,11 @@ enum PrismSymphonyShaders {
     /// `sounded` (0 or 1), chord colour `chord` and selection highlight `h` (0 … 1; R03-G03-06), term by term as
     /// `PrismShading.shade` (see the file header). The beat, ring state and highlight are arguments, so a parity test
     /// passes literals; the programs pass `u_beat`, `u_sounded`, `u_chord` and `u_highlight`. A nine-argument
-    /// `ps_shade` overload without `h` shades with h = 0.0 (the R03-G03-05 call). Needs `header` before it.
+    /// `ps_shade` overload without `h` shades with h = 0.0 (the R03-G03-05 call). Since R03-G03-07 it also declares
+    /// the clue uniforms and provides `vec3 ps_fitEncode(vec3 linear)` (the fit and encoding of `ps_shade`),
+    /// `float ps_clueCoverage(int cls, vec3 p, vec3 n, float uvx, float cell, int shape, int pattern, float aa)` and a
+    /// twelve-argument `ps_shade(…, h, coverage, dark)` that darkens the linear colour by 1 − dark · coverage before
+    /// the fit (the clue parity call). Needs `header` before it.
     static var shadingFunction: String {
         """
         uniform vec3 u_key;
@@ -187,6 +231,12 @@ enum PrismSymphonyShaders {
         uniform vec3 u_chord;
         uniform float u_cap;
         uniform float u_highlight;
+        uniform float u_clues;
+        uniform float u_clueCell;
+        uniform float u_clueAA;
+        uniform float u_clueDark;
+        uniform int u_clueShape;
+        uniform int u_cluePattern;
         // The voice core gain at world x and beat b (spec §Wave and rhythm): phases reduced mod 1 before the sine.
         float ps_voiceGain(float x, float b) {
             float period = max(u_wave.w, 1.0);
@@ -231,16 +281,39 @@ enum PrismSymphonyShaders {
             }
             return c;
         }
-        // The sRGB-encoded colour 0 … 1 (`PrismShading.shade`).
-        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord,
-                      float h) {
-            vec3 c = max(ps_shadeLinear(cls, role, n, v, uvx, x, b, sounded, chord, h), vec3(0.0));
+        // A linear colour fitted (negative channels to 0, luminance-preserving desaturation above 1) and
+        // sRGB-encoded (`PrismShading.fitted`, then the shared encoding).
+        vec3 ps_fitEncode(vec3 linear) {
+            vec3 c = max(linear, vec3(0.0));
             float peak = max(c.r, max(c.g, c.b));
             if (peak > 1.0) {
                 float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
                 c = y < 1.0 ? min(c + (peak - 1.0) / (peak - y) * (vec3(y) - c), vec3(1.0)) : vec3(1.0);
             }
             return vc_srgbEncode(c);
+        }
+        // The clue coverage 0 … 1 of class cls at world point p with normal n (R03-G03-07; the twin is
+        // `PrismShading.clueCoverage`): voice: the hue-glyph clue of wheel step uvx · 12; ring: the root clue
+        // (shape, pattern), none for shape < 0; prism and link: 0.
+        float ps_clueCoverage(int cls, vec3 p, vec3 n, float uvx, float cell, int shape, int pattern, float aa) {
+            if (cls == 0) {
+                return vc_hueClueSurface(p, n, cell, uvx * \(glslFloat(Double(HueStep.count))), aa);
+            } else if (cls == 2 && shape >= 0) {
+                return vc_clueSurface(p, n, cell, shape, pattern, aa);
+            }
+            return 0.0;
+        }
+        // The sRGB-encoded colour 0 … 1 (`PrismShading.shade`).
+        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord,
+                      float h) {
+            return ps_fitEncode(ps_shadeLinear(cls, role, n, v, uvx, x, b, sounded, chord, h));
+        }
+        // With a clue (R03-G03-07): the linear colour times 1 − dark · coverage before the fit and the encoding
+        // (`PrismShading.shade(…, highlight:, clueCoverage:)` at darkening dark).
+        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord,
+                      float h, float coverage, float dark) {
+            vec3 c = ps_shadeLinear(cls, role, n, v, uvx, x, b, sounded, chord, h);
+            return ps_fitEncode(c * (1.0 - dark * coverage));
         }
         // Without a highlight (h = 0.0): the R03-G03-05 call.
         vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord) {
@@ -251,8 +324,11 @@ enum PrismSymphonyShaders {
     }
 
     /// The fragment program of `partClass`: `header`, `#define PS_CLASS <rawValue>`, `shadingFunction` and a `main`
-    /// that writes `vec4(ps_shade(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
-    /// u_chord, u_highlight), 1)` (opaque).
+    /// that takes `c = ps_shadeLinear(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
+    /// u_chord, u_highlight)`, only while `u_clues > 0.5` multiplies it by `1 − u_clueDark · ps_clueCoverage(PS_CLASS,
+    /// v_world, n̂, v_uv.x, u_clueCell, u_clueShape, u_cluePattern, u_clueAA) · u_clues` (R03-G03-07) and writes
+    /// `vec4(ps_fitEncode(c), 1)` (opaque). With `u_clues = 0` this is `vec4(ps_shade(PS_CLASS, …, u_highlight), 1)`,
+    /// the R03-G03-06 output. The clue uniforms must be written on every draw (see `setClue`).
     static func fragment(partClass: PrismPartClass) -> String {
         header + "#define PS_CLASS \(partClass.rawValue)\n" + shadingFunction + """
         uniform vec3 u_role;
@@ -262,8 +338,14 @@ enum PrismSymphonyShaders {
         in vec3 v_world;
         out vec4 color;
         void main() {
-            color = vec4(ps_shade(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
-                                  u_chord, u_highlight), 1.0);
+            vec3 c = ps_shadeLinear(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
+                                    u_chord, u_highlight);
+            if (u_clues > 0.5) {
+                float coverage = ps_clueCoverage(PS_CLASS, v_world, vc_litNormalize(v_normal), v_uv.x, u_clueCell,
+                                                 u_clueShape, u_cluePattern, u_clueAA);
+                c *= 1.0 - u_clueDark * coverage * u_clues;
+            }
+            color = vec4(ps_fitEncode(c), 1.0);
         }
 
         """
@@ -397,6 +479,16 @@ enum PrismSymphonyShaders {
         set(program, capUniform, luminanceCap)
     }
 
+    /// Writes the core gain `u_core` of a voice or ring part draw scaled by the solve celebration `factor`
+    /// (R03-G03-07; research D9, `GuideCelebration.glowFactor`), after `setLookUniforms`: `core(partClass) · factor`,
+    /// written only for voice and ring parts while `factor` is not 1, so a frame with no celebration is bit-identical
+    /// to the R03-G03-06 picture. Prisms and links have no core and are never touched. Cost: O(1).
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: PrismLook, partClass: PrismPartClass, factor: Double) {
+        guard factor != 1, partClass == .voice || partClass == .ring else { return }
+        set(program, coreUniform, core(partClass, look: look) * factor)
+    }
+
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).
     @MainActor
     static func setBeat(_ program: ShaderProgram, beat: Int, look: PrismLook) {
@@ -422,6 +514,22 @@ enum PrismSymphonyShaders {
         set(program, highlightUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
     }
 
+    /// Writes the clue uniforms of a part draw (R03-G03-07; research D5), each only when active: `u_clues` 1 when
+    /// `on`, else 0; `u_clueCell`, `u_clueAA` and `u_clueDark` from `PrismClueSet` (0.12, 0.08, 0.45); `u_clueShape`
+    /// and `u_cluePattern` the ring root's raw values, −1 for none (a voice derives its clue per fragment and passes
+    /// nil). Every part of a class shares one program, so the drawing calls this on every part draw and no part
+    /// inherits the previous part's clue. With `on` false the fragment runs no clue operation (bit-identical frames).
+    /// Cost: O(1). Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, on: Bool, root: HueGlyphClue?) {
+        set(program, cluesUniform, on ? 1 : 0)
+        set(program, clueCellUniform, PrismClueSet.cell)
+        set(program, clueAntialiasUniform, PrismClueSet.antialias)
+        set(program, clueDarkeningUniform, PrismClueSet.darkening)
+        setInt(program, clueShapeUniform, root.map { $0.shape.rawValue } ?? -1)
+        setInt(program, cluePatternUniform, root.map { $0.pattern.rawValue } ?? -1)
+    }
+
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
     @MainActor
     static func setRole(_ program: ShaderProgram, role: SIMD3<Double>) {
@@ -439,6 +547,13 @@ enum PrismSymphonyShaders {
     @MainActor
     private static func set(_ program: ShaderProgram, _ name: String, _ value: Double) {
         if program.uniforms[name] != nil { program.set(name, Float(value)) }
+    }
+
+    /// Writes an int uniform when the program keeps it (named apart from the float `set`, so an integer literal
+    /// such as `on ? 1 : 0` still writes a float uniform).
+    @MainActor
+    private static func setInt(_ program: ShaderProgram, _ name: String, _ value: Int) {
+        if program.uniforms[name] != nil { program.set(name, Int32(clamping: value)) }
     }
 
     /// Writes a vec3 uniform when the program keeps it.
