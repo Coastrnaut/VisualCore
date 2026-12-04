@@ -140,8 +140,8 @@
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints. They include undo from `failed`, undo
     from `solved`, an undone restart, and redo cleared by a new tune.
 - [ ] T-R03G0401-012 [US2] [US4] Write
-  `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift` (agent C) following the contract's action rules and the validation order of FR-R03G0401-008; the state fingerprint
-  excludes `lastTick`. Evidence: `--name host-core-r3`.
+  `Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift` (agent C) following the
+  contract's action rules and the validation order of FR-R03G0401-008; the state fingerprint excludes `lastTick`. Evidence: `--name host-core-r3`.
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
