@@ -102,7 +102,7 @@
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-03: ci-local exit 0 (Helix 156, Prism 80, Ripple 122, others 92); baseline-host exit 0
 - [X] T-R03G0302-014 (lead) `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/PrismSymphony`. — Verified 2026-12-03: documented-api exit 0 (every VisualCore API the consumer uses is documented)
-- [ ] T-R03G0302-015 Reference regression in two chunks: `--name reference-1`, `--name reference-2`.
+- [X] T-R03G0302-015 Reference regression in two chunks: `--name reference-1`, `--name reference-2`. — Verified 2026-12-03: reference-1 exit 0, reference-2 exit 0
 - [ ] T-R03G0302-016 Docs: `docs/automatedtesting.md` (the shared search, certificate and chain, their commands) and
   the README rows at record; then `--name docs -- python3 scripts/validate_docs.py`.
 - [ ] T-R03G0302-017 Script tests on their own: `--name script-tests`.
