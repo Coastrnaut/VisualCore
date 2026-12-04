@@ -86,19 +86,20 @@ facts were checked read-only:
   - voice v: one spline light tube, a Catmull-Rom curve through the start point (−0.4, lane, 0), every prism centre of
     the voice in path order and the end point (X_{J−1} + 0.4, lane, 0), with a midpoint between each two consecutive
     points lifted to z = ±0.3 alternately (the waveform), tube radius 0.06, capped;
-  - prism p: one glass polygon per voice occurrence, an extrusion along x of the regular n-gon of circumradius 0.28,
-    n = max(3, allowed count), depth 0.3, centred on the occurrence and turned about x by 2π · i ÷ n (i the setting's
-    index, 0 for a fixed prism), so the setting changes the geometry; the occurrences of a shared prism are joined by
-    straight bridge tubes of radius 0.03 between their centres; all of one prism's polygons and bridges are merged into
-    one part;
-  - junction j: one chord ring, a closed tube circle of radius 1.4 in the plane x = X_j around (X_j, 0, 0), tube
-    radius 0.05;
+  - prism p: one glass polygon per voice occurrence, an extrusion along x of the keyed n-gon (circumradius 0.28, the key
+    vertex at 0.36), n = max(3, allowed count), depth 0.3, centred on the occurrence and turned about x by 2π · i ÷ n (i
+    the setting's index, 0 for a fixed prism), so the setting changes the geometry; the occurrences of a shared prism
+    are joined by straight bridge tubes of radius 0.03 between consecutive centres (A–B, B–C), each stopping 0.1 short
+    of both centres; all of one prism's polygons and bridges are merged into one part;
+  - junction j: one chord ring, a closed tube circle of radius 1.4 in the plane x = X_j around (X_j, 0, 0), tube radius
+    0.05;
   - neighbour links: one straight capped tube of radius 0.025 per listed pair between the midpoints of the two
-    positions' lane segments, all merged into one part (absent when the level lists none).
+    positions' lane segments, stopping 0.06 short of both (a link between lanes two apart, A–C, bends through its middle
+    lifted to z + 0.2), all merged into one part (absent when the level lists none).
 
-  At most 3 + 24 + 6 + 1 = 34 parts, so 34 draw calls, within the family's 64. Rejected: one part per occurrence
-  (up to 36 polygons, 72 bridges and 32 links, above 64 draw calls); instancing with model matrices (the digest and
-  the coverage reference would depend on matrices).
+  At most 3 + 24 + 6 + 1 = 34 parts, so 34 draw calls, within the family's 64. Rejected: one part per occurrence (up to
+  36 polygons, 12 chained bridges and 32 links, above 64 draw calls); instancing with model matrices (the digest and the
+  coverage reference would depend on matrices).
 - Q: What detail does each tier use, and how does the compiler fall back? → A:
   - tier detail rows, as (curve samples per span, voice tube sides, ring segments × ring sides, bridge and link
     sides): tier 0: 12, 12, 64 × 8, 8; tier 1: 10, 10, 48 × 8, 8; tier 2: 8, 8, 40 × 6, 6; tier 3: 6, 6, 32 × 6, 6;
@@ -149,12 +150,13 @@ per edge) and ±z caps; `MeshShapes.tube` drops repeated points and caps an open
 triangle with `projection(aspect: 1) · view()`, fills pixel centres inside either winding (edges included, rows top
 down) and dilates or erodes with a 3 × 3 square.
 
-- Q: How are a prism's polygons turned and given normals, given that a mesh has no rotation? → A: the compiler turns
-  the 2D outline itself: the regular n-gon's vertices are (0.28 cos(θ_m + 2π i ÷ n), 0.28 sin(θ_m + 2π i ÷ n)),
-  θ_m = 2π m ÷ n for m = 0 … n − 1; it is extruded along z with caps, and every position and normal (a, b, c) is
-  mapped to (c, a, b), a cyclic axis permutation (a proper rotation, so winding and outward normals survive exactly),
-  then translated to the occurrence centre. Flat side normals show the facets (glass); tubes and rings keep their
-  smooth rotation-minimizing normals; nothing else is shaded here. Rejected: a new `Mesh.rotated` helper (the
+- Q: How are a prism's polygons turned and given normals, given that a mesh has no rotation? → A: the compiler turns the
+  2D outline itself: the keyed n-gon's vertices are (r_m cos(θ_m + 2π i ÷ n), r_m sin(θ_m + 2π i ÷ n)), θ_m = 2π m ÷ n
+  for m = 0 … n − 1, r_0 = 0.36 (the key vertex) and r_m = 0.28 otherwise, since a regular n-gon turned by 2π i ÷ n maps
+  onto itself and would hide the setting (implement amendment); it is extruded along z with caps, and every position and
+  normal (a, b, c) is mapped to (c, a, b), a cyclic axis permutation (a proper rotation, so winding and outward normals
+  survive exactly), then translated to the occurrence centre. Flat side normals show the facets (glass); tubes and rings
+  keep their smooth rotation-minimizing normals; nothing else is shaded here. Rejected: a new `Mesh.rotated` helper (the
   permutation needs none, and a matrix rotation would add rounding to every vertex); smooth prism normals (the facet
   count is the setting's meaning and must stay visible).
 - Q: How is a voice's spline turned into tube points so the centre line hits every prism exactly? → A: fixed sampling
@@ -294,7 +296,7 @@ Ripple Clockwork still tests on the shared helpers.
 ### Edge Cases
 
 - A level whose voices share no prism (no bridges) and one where a prism lies on all three paths (three polygons,
-  three bridges A–B, A–C, B–C).
+  two chained bridges A–B, B–C).
 - A first junction at positions (0, 0, 0): gap 0 holds no prism and keeps width 0.8.
 - Two junctions sharing one voice's position: that voice's segment spans both columns.
 - A level with no listed pairs: no link part; with 32: one part of 32 tubes.
@@ -316,13 +318,14 @@ Ripple Clockwork still tests on the shared helpers.
 - **FR-R03G0304-003**: Each voice MUST become one capped spline tube (clarification 2) whose centre line passes through
   every prism centre of its path in order (within 1e-9 world units) and stays inside the ring radius minus the ring's
   tube radius at every junction column; its points are the fixed per-span samples of second pass Q2.
-- **FR-R03G0304-004**: Each prism MUST become one part: a closed regular n-gon extrusion (n = max(3, allowed count),
-  circumradius 0.28, depth 0.3) per voice occurrence, turned about x by 2π · i ÷ n for its setting index i, and one
-  bridge tube between each two occurrences of a shared prism, merged into one mesh; the polygon is turned by
-  turning its outline and mapping axes (second pass, Q1).
+- **FR-R03G0304-004**: Each prism MUST become one part: a closed keyed n-gon extrusion (n = max(3, allowed count),
+  circumradius 0.28 with the key vertex at 0.36, depth 0.3) per voice occurrence, turned about x by 2π · i ÷ n for its
+  setting index i, and one bridge tube between each two consecutive occurrences of a shared prism (inset 0.1 at both
+  ends), merged into one mesh; the polygon is turned by turning its outline and mapping axes (second pass, Q1).
 - **FR-R03G0304-005**: Each junction MUST become a closed ring tube of radius 1.4 at its column around the three lanes.
-- **FR-R03G0304-006**: The listed neighbour pairs MUST become one part of capped link tubes between the midpoints of
-  the two positions' lane segments; a level with no listed pairs has no link part.
+- **FR-R03G0304-006**: The listed neighbour pairs MUST become one part of capped link tubes between the midpoints of the
+  two positions' lane segments, inset 0.06 at both ends, an A–C link bent through its middle lifted to z + 0.2 (tubes of
+  one part must not touch, plan amendment I3); a level with no listed pairs has no link part.
 - **FR-R03G0304-007**: Each tier 0 … 3 MUST have the detail row of clarification 3 and the scene MUST fit that tier's
   "Chromatic logic" budget as planned by the shared batch planner. When it does not, the compiler MUST step down to
   the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Prism outlines are never reduced.
@@ -450,6 +453,6 @@ still tests on both simulators; the CI command locally; the API baseline; the re
 ## Assumptions
 
 - World units are free of a grid: the level has no coordinates, so the layout's sizes are fixed (lane pitch 1, prism
-  pitch 0.8, prism circumradius 0.28).
+  pitch 0.8, prism circumradius 0.28, key vertex 0.36).
 - The shared unlit mesh drawing is enough to prove geometry; hue colour and glow are R03-G03-05.
 - Stills are simulator evidence only; device appearance and performance wait for the device campaign.

@@ -185,6 +185,23 @@ commits.
 - C2: SC-002's 60 % bound holds although prism outlines never shrink: research D3 estimates 33 % (smallest shape) and
   44 % (largest); the sweep test measures it on all 100 levels.
 
+## Implementation amendments (2026-12-03, `/speckit-implement`)
+
+- I1: a regular n-gon turned by 2π · i ÷ n maps onto itself, so the setting would not change the geometry (found by
+  the scene tests' author). The outline is keyed: vertex m = 0 lies at radius 0.36, the others at 0.28; the outline
+  stays convex and the key moves to a different facet with every index. Spec FR-004, second pass Q1, assumptions and
+  research D2 corrected; the tests check the key vertex and a centroid 0.08 ÷ n towards it.
+- I2: `RippleClockworkLitDrawing` keeps its own renderer table: its parts are `ShaderMeshRenderer`s, which
+  `PartMeshDrawing` (a `MeshRenderer` table) does not hold; it shares only `PartMeshDrawing.retiredLimit`.
+  `RippleClockworkGeometryDrawing` delegates to `PartMeshDrawing<PartKey>`.
+- I3: shape validation welds equal positions, so two capped tubes of one merged part that start at the same point (two
+  bridges or two links from one centre, collinear A–B and A–C bridges) gave non-manifold edges on 196 curriculum scenes
+  in the first host run. Bridges now chain consecutive occurrences (A–B, B–C) and stop 0.1 short of each centre; links
+  stop 0.06 (the voice radius) short of each midpoint, and an A–C link bends through its middle lifted to z + 0.2 (each
+  end inset along its own segment), since on aligned lanes it would otherwise start with the same ring as the A–B link
+  (the 32-pair edge level). Spec FR-004, FR-006, the part list and edge cases, and research D2 corrected; the tests
+  recompute the inset ends.
+
 ## Complexity Tracking
 
 None.

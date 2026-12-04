@@ -38,22 +38,25 @@
 - **Voice:** control points start, prism centres, end; between consecutive control points a wave point at their
   midpoint with z = +0.3 for an even span s and −0.3 for an odd one (s = 0 first); spline through all; samples per
   span from the detail row; capped tube radius 0.06.
-- **Prism:** outline (0.28 cos(2π(m + i) ÷ n), 0.28 sin(2π(m + i) ÷ n)), extrusion depth 0.3 with caps, (a, b, c) →
-  (c, a, b) on positions and normals, translate to the occurrence; bridges: for each pair of voices v < w through the
-  prism, a capped two-point tube of radius 0.03 between the two centres; merge in order (occurrences by voice, then
-  bridges A–B, A–C, B–C).
+- **Prism:** outline (r_m cos(2π(m + i) ÷ n), r_m sin(2π(m + i) ÷ n)) with r_0 = 0.36 (the key vertex) and r_m = 0.28
+  otherwise (a regular n-gon turned by 2πi ÷ n maps onto itself), extrusion depth 0.3 with caps, (a, b, c) → (c, a, b)
+  on positions and normals, translate to the occurrence; bridges: for each two consecutive occurrences (by voice), a
+  capped two-point tube of radius 0.03 from 0.1 past the first centre to 0.1 before the second; merge in order
+  (occurrences by voice, then bridges A–B, B–C).
 - **Ring:** closed tube through (X_j, 1.4 cos θ, 1.4 sin θ), θ = 2πk ÷ segments, tube radius 0.05.
-- **Links:** per listed pair in stored order a capped two-point tube of radius 0.025 between the two segment midpoints;
-  merged; absent with no pairs. A pair whose midpoints coincide cannot occur (different lanes).
+- **Links:** per listed pair in stored order a capped two-point tube of radius 0.025 between the two segment midpoints,
+  inset 0.06 at both ends; a link between lanes two apart (A–C) bends through the midpoint of its ends lifted to z +
+  0.2, each end inset along its own segment; merged; absent with no pairs. A pair whose midpoints coincide cannot occur
+  (different lanes).
 
 ## D3 Tier detail and fallback
 
 - **Decision** (clarification 3): rows (samples, voice sides, ring segments, ring sides, thin sides): tier 0: 12, 12,
   64, 8, 8; tier 1: 10, 10, 48, 8, 8; tier 2: 8, 8, 40, 6, 6; tier 3: 6, 6, 32, 6, 6.
-- **Estimate**, largest shape at tier 0: voices 3 × (26 spans × 12 + 1) × 13 ≈ 12.2 k; 36 polygons × 66 ≈ 2.4 k; 36
-  bridges × 2 × 9 + fans ≈ 0.8 k; 6 rings × 65 × 9 ≈ 3.5 k; 32 links × 22 ≈ 0.7 k; total ≈ 19.6 k ≤ 39,321 even at
-  tier 3. Tier 3 of the same: voices ≈ 3.3 k, rings ≈ 1.4 k, others unchanged ≈ 8.6 k (44 %). The smallest shape
-  (3 voices of 1 prism, 1 junction): tier 0 ≈ 3 × 49 × 13 + 66 · 3 + 585 ≈ 2.7 k, tier 3 ≈ 0.9 k (33 %).
+- **Estimate**, largest shape at tier 0: voices 3 × (26 spans × 12 + 1) × 13 ≈ 12.2 k; 36 polygons × 66 ≈ 2.4 k; at most
+  36 bridges (12 when chained) × 2 × 9 + fans ≈ 0.8 k; 6 rings × 65 × 9 ≈ 3.5 k; 32 links × 22 ≈ 0.7 k; total ≈ 19.6 k ≤
+  39,321 even at tier 3. Tier 3 of the same: voices ≈ 3.3 k, rings ≈ 1.4 k, others unchanged ≈ 8.6 k (44 %). The
+  smallest shape (3 voices of 1 prism, 1 junction): tier 0 ≈ 3 × 49 × 13 + 66 · 3 + 585 ≈ 2.7 k, tier 3 ≈ 0.9 k (33 %).
 
 ## D4 Digest
 

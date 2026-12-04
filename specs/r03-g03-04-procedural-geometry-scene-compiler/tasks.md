@@ -37,13 +37,13 @@
 
 - [X] T-R03G0304-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G03-03 record (9043ad692) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-03: git diff 9043ad692..HEAD touches only specs/r03-g03-04-*; VisualCore, VisualCoreRendering and ExperiencesRound03 unchanged; no baseline rerun
-- [ ] T-R03G0304-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
+- [X] T-R03G0304-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `PrismSymphonyScene` (path `PrismSymphony/Scene`; deps PrismSymphonyCore, VisualCoreScenes, VisualCoreMath) and
   `PrismSymphonyExperience` (path `PrismSymphony/Experience`; deps PrismSymphonyScene, PrismSymphonyCore,
   VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus `PrismSymphonySceneTests` (path
   `PrismSymphony/SceneTests`) and `PrismSymphonyExperienceTests` (path `PrismSymphony/ExperienceTests`), in the shape
   of the Ripple Clockwork targets. Expected: `swift build --build-tests` succeeds on the host. Experience sources are
-  wrapped in `#if os(iOS)`.
+  wrapped in `#if os(iOS)`. — Verified 2026-12-03: Package.swift products and targets PrismSymphonyScene/Experience with their test targets; host build of the tests succeeded in host-scene-r5 (exit 0)
 
 ## Phase 2: Foundational (shared lifts and types)
 
@@ -60,63 +60,63 @@
   `gpuParts`, `partBuilds`, `failAfterBuildsForTesting`. Tests in `PartMeshDrawingTests.swift` (iOS, off screen
   through `RenderHost`): two small meshes build 2 renderers; an update of one mesh builds 1 more and keeps the other
   renderer identical; release gives 0 and the next draw rebuilds; the failure seam throws and `release()` leaves 0. — Verified 2026-12-03: PartMeshDrawing.swift and 4 simulator tests installed; part-drawing-27-r2 and part-drawing-26 exit 0 (4 tests each)
-- [ ] T-R03G0304-005 [P] (agent C) `Scene/PrismSymphonyScene.swift`: `PrismPartKind`, `PrismColorRole`,
+- [X] T-R03G0304-005 [P] (agent C) `Scene/PrismSymphonyScene.swift`: `PrismPartKind`, `PrismColorRole`,
   `PrismScenePart`, `PrismSceneDetail` (`table` rows of research D3: tier 0 (12, 12, 64, 8, 8), tier 1 (10, 10, 48,
   8, 8), tier 2 (8, 8, 40, 6, 6), tier 3 (6, 6, 32, 6, 6)), `PrismSymphonySceneError` (`reasonCode`
   "r3-g03.scene") and `PrismSceneSnapshot` (bounds centre and radius; digest computed on read), exactly per the
-  contract.
+  contract. — Verified 2026-12-03: PrismSymphonyScene.swift types per contract; host-scene-r5 exit 0 (18 tests)
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target settings on tiers 0 … 3 with the right part
 counts and layout.
 
-- [ ] T-R03G0304-006 [P] [US1] (agent D) Tests first in `SceneTests/PrismSymphonySceneTests.swift`:
+- [X] T-R03G0304-006 [P] [US1] (agent D) Tests first in `SceneTests/PrismSymphonySceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes; 3 voices, P prisms, J rings and 1 link part iff the level lists
     pairs, kinds and indices in order (SC-001);
   - `layoutSidesHold`: for every curriculum level, every junction j and voice v, occurrences 1 … k_v lie left of
     X_j and the rest right of it; columns strictly increase (SC-004);
   - `voiceTubesPassEveryPrismCentre`: for the first level of each band, every prism centre of a voice is a tube
     centre point within 1e-9, and every tube point at a junction column lies within 1.35 of (X_j, 0, 0) (SC-004);
-  - `oneIndexChangesOnePrism`: changing one adjustable prism's index changes only that prism's part (US1 AC3).
-- [ ] T-R03G0304-007 [US1] (agent C) `Scene/PrismSceneLayout.swift` per research D1 and
+  - `oneIndexChangesOnePrism`: changing one adjustable prism's index changes only that prism's part (US1 AC3). — Verified 2026-12-03: everyCurriculumLevelCompiles, layoutSidesHold, voiceTubesPassEveryPrismCentre, oneIndexChangesOnePrism pass in host-scene-r5 (800 scenes)
+- [X] T-R03G0304-007 [US1] (agent C) `Scene/PrismSceneLayout.swift` per research D1 and
   `Scene/PrismSymphonySceneCompiler.swift` `compile` per research D2: validation order tier, settings; voices as
   capped tubes through the fixed samples of a `CatmullRomSpline` of the wave control points; prisms as the turned
   outline, `MeshShapes.extrusion(caps: true)`, the (a, b, c) → (c, a, b) permutation of positions and normals, the
   translation, and the bridges, merged with `Mesh.merged`; rings as closed tubes; links as one merged part.
-  Expected: T-006 passes.
+  Expected: T-006 passes. — Verified 2026-12-03: layout and compile per research D1/D2 with plan amendments I1 (keyed outline) and I3 (chained inset bridges, inset links, bent A-C links); host-scene-r5 exit 0
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Chromatic logic" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0304-008 [P] [US2] (agent D) Tests:
+- [X] T-R03G0304-008 [P] [US2] (agent D) Tests:
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.chromaticLogic, tier:)`; tier 3
     ≤ 60 % of tier 0 vertices per level; prints `PROBE tier3-ratio <max>` (SC-002);
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts;
-  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g03.scene".
-- [ ] T-R03G0304-009 [US2] (agent C) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g03.scene". — Verified 2026-12-03: everySceneFitsItsTier (PROBE tier3-ratio 0.359), overBudgetStepsDown, tooSmallBudgetIsRefused pass in host-scene-r5
+- [X] T-R03G0304-009 [US2] (agent C) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
   part; step down the rows until the plan fits; past row 3 throw `.budget(tier:vertices:)`; record `detailTier`,
-  `vertexCount` and `drawCalls`.
+  `vertexCount` and `drawCalls`. — Verified 2026-12-03: BatchPlanner fallback and .budget refusal; host-scene-r5 exit 0
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and the edge-case levels validates closed.
 
-- [ ] T-R03G0304-010 [P] [US3] (agent D) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
+- [X] T-R03G0304-010 [P] [US3] (agent D) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
   `edgeCaseLevelsAreClosed` with the hand-built fixtures (no shared prism; a prism on all three paths giving 3
-  polygons and 3 bridges; first junction at (0, 0, 0); two junctions sharing a voice position; 32 pairs; the largest
+  polygons and 2 chained bridges (plan amendment I3); first junction at (0, 0, 0); two junctions sharing a voice position; 32 pairs; the largest
   shape); `polygonFacetCounts`: a fixed prism gives a triangle prism and an 11-transfer prism an 11-gon prism (US3
-  AC2).
-- [ ] T-R03G0304-011 [US3] (agent C) In the compiler: validate each part with `requireClosed: true` and throw
-  `.mesh(part:reason:)` on a problem.
+  AC2). — Verified 2026-12-03: everyPartIsClosed (9,232 parts), edgeCaseLevelsAreClosed (six levels), polygonFacetCounts pass in host-scene-r5
+- [X] T-R03G0304-011 [US3] (agent C) In the compiler: validate each part with `requireClosed: true` and throw
+  `.mesh(part:reason:)` on a problem. — Verified 2026-12-03: parts validated closed with .mesh(part:reason:); host-scene-r5 exit 0 after the I3 fix (host-scene r1-r4 failures recorded)
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; fingerprints unchanged; cache equals compile.
 
-- [ ] T-R03G0304-012 [P] [US4] (agent D) Tests:
+- [X] T-R03G0304-012 [P] [US4] (agent D) Tests:
   - `digestsArePinned`: ps-001, ps-021, ps-041, ps-061 and ps-081 at the entry's `target`, tier 0; prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: ps-021's turns applied one by one give an equal digest list on a second compile;
@@ -126,11 +126,11 @@ Independent test: 5 pinned digests on the host, equal on both simulators; finger
   - `refusals`: tier −1, tier 4, too few indices, too many indices, an index past its list and a negative index each
     throw with "r3-g03.scene" (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the curriculum level with the most
-    vertices at tier 0 (SC-008; printed only).
-- [ ] T-R03G0304-013 [US4] (agent C) `PrismSceneCache` (research D5), the digest per research D4, the snapshot's
-  bounds (box midpoint, largest distance) and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0304-014 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
-  pinned; `--name host-coverage` for `ProjectedCoverageTests`. Expected: all pass, the scene class under 30 s.
+    vertices at tier 0 (SC-008; printed only). — Verified 2026-12-03: digestsArePinned, replayGivesOneDigestPerStep, compilingLeavesThePlayStateUnchanged, cacheEqualsCompileAndReuses, refusals, probeCompileTimeOfTheLargestLevel pass in host-scene-r5
+- [X] T-R03G0304-013 [US4] (agent C) `PrismSceneCache` (research D5), the digest per research D4, the snapshot's
+  bounds (box midpoint, largest distance) and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-03: PrismSceneCache, digest, bounds and camera; host-scene-r5 exit 0
+- [X] T-R03G0304-014 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
+  pinned; `--name host-coverage` for `ProjectedCoverageTests`. Expected: all pass, the scene class under 30 s. — Verified 2026-12-03: digests printed by host-scene-r4 pinned, host-scene-r5 agrees (exit 0, 18 tests in 16.0 s, sweep 13 s); host-coverage-r2 exit 0 (9 tests)
 
 ## Phase 7: User Story 5 — real stills, with shared helpers (P2)
 
