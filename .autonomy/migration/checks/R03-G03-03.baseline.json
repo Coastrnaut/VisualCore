@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "26cb061d9",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/PrismSymphony/Core"
+  ],
+  "command": "git diff --exit-code --stat 26cb061d9 -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/PrismSymphony/Core",
+  "elapsed_seconds": 0.012,
+  "exit_code": 0,
+  "finished": "2026-12-04T03:23:38+00:00",
+  "gate": "R03-G03-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G03-03.baseline.log",
+  "log_sha256": "6f599cdbc384078d04242a35057a90bb8fc0b896ff096ec0258b34b2fb56b182",
+  "name": "baseline",
+  "started": "2026-12-04T03:23:38+00:00",
+  "timed_out": false
+}

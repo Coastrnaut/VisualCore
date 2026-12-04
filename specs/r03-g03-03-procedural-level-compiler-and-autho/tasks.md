@@ -24,9 +24,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0303-001 Baseline: VisualCore, `docs/api` and the R03-G03-01/02 Prism files are unchanged since
+- [X] T-R03G0303-001 Baseline: VisualCore, `docs/api` and the R03-G03-01/02 Prism files are unchanged since
   R03-G03-02's record (`git diff --exit-code --stat 26cb061d9` over `Packages/VisualCore/Sources`, `docs/api` and
-  `Core`); record it as `--name baseline`. Re-read research §0.
+  `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-03: baseline exit 0: no change since the R03-G03-02 record (26cb061d9) in Packages/VisualCore/Sources, docs/api or PrismSymphony/Core; research §0 re-read
 
 ## Phase 2: Foundational — the shared band filler (US5, blocks the compiler)
 
