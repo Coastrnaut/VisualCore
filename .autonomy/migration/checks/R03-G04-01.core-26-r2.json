@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicArchipelagoCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicArchipelagoCoreTests",
+  "elapsed_seconds": 5.868,
+  "exit_code": 0,
+  "finished": "2026-12-04T13:45:21+00:00",
+  "gate": "R03-G04-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-01.core-26-r2.log",
+  "log_sha256": "74746759b5129eef8ce9317a282dca2385edd8f8eb2423b06e820730c07e9587",
+  "name": "core-26-r2",
+  "started": "2026-12-04T13:45:15+00:00",
+  "timed_out": false
+}

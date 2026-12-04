@@ -121,6 +121,11 @@ enum ArchipelagoPlayFixture {
 }
 
 @Suite struct HarmonicArchipelagoPlayTests {
+    /// The SHA-256 of the fixed script's state fingerprints, each followed by LF (T-R03G0401-022, FR-R03G0401-011):
+    /// one value that the host and both simulators must reproduce. Pinned on 2026-12-04 from two agreeing host runs;
+    /// "RECORD" would print the value and record an issue.
+    static let pinnedScriptChain: String = "9d4998364febe80bfbde12105aa77977164e106e7dd2a9aab6d001d73da9ccb7"
+
     typealias Action = HarmonicArchipelagoAction
     typealias Play = HarmonicArchipelagoPlay
     typealias State = HarmonicArchipelagoState
@@ -344,6 +349,15 @@ enum ArchipelagoPlayFixture {
         }
         #expect(prints.count == script.count)
         #expect(first == second)
+        var chain: String = ""
+        for value in prints { chain += value + "\n" }
+        let digest: String = StableHash.sha256Hex(Array(chain.utf8))
+        if Self.pinnedScriptChain == "RECORD" {
+            print("HarmonicArchipelagoPlayTests script chain: \(digest)")
+            Issue.record("script chain not pinned yet: \(digest)")
+        } else {
+            #expect(digest == Self.pinnedScriptChain, "the replay's fingerprints are those of every platform")
+        }
     }
 
     @Test func tunesWrapBothWays() throws {

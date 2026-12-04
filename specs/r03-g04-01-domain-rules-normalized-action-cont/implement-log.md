@@ -49,3 +49,6 @@ proves each one. Agents A–D drafted their files outside the working tree; the 
   - Agent C's level helper now uses agent B's initializer (no `schema:` or `hold:` arguments).
 - **I12, pins:** two host runs agreed on 10 level fingerprints, the trace hash of ha-08-wide and the judgement digest of
   ha-01-span. They were pinned on 2026-12-04, and `host-core` then passed 46 tests in 4 suites.
+- **I13, convergence round 1:** converge found that FR-R03G0401-011 had no pinned value linking the replay across
+  platforms, and appended T-R03G0401-022. The SHA-256 of the 64-action script's state fingerprints is now pinned, and
+  it holds on the host, iOS 27.2 and iOS 26.5.

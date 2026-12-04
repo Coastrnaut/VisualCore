@@ -180,7 +180,7 @@
 - [x] T-R03G0401-019 Docs: update `docs/automatedtesting.md` (the new target, the shared pieces, the adoptions and
   their commands) and the README (the R03-G04 row, the Helix and Ripple adoption note, the package rows). Then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md and README updated; R03-G04-01.docs-r2 exit 0 (the first docs run failed on ticks without a Verified note, since fixed)
-- [ ] T-R03G0401-020 Run the script tests on their own: `--name script-tests`.
+- [x] T-R03G0401-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: R03-G04-01.script-tests exit 0, run on their own
 - [ ] T-R03G0401-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal and record.
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic, so there are no device assertions to schedule
@@ -209,3 +209,11 @@ Coverage:
 | FR-R03G0401-011 | 009, 011, 015 |
 | FR-R03G0401-012 | 002, 016 |
 | SC-R03G0401-001 … 008 | 003, 005, 007, 009, 011, 013, 015, 016, 018 |
+
+## Phase 8: Convergence
+
+- [x] T-R03G0401-022 Pin the replay per FR-R03G0401-011 (partial). In
+  `Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPlayTests.swift`,
+  `fixedScriptReplaysToTheSameFingerprints` also checks the SHA-256 (`StableHash`) of the script's state fingerprints,
+  each followed by LF, against a pinned constant. The constant is "RECORD" until two host runs agree. Evidence:
+  `--name host-core-r5` on the host, then `--name core-27-r2` and `--name core-26-r2` on the simulators. — Verified 2026-12-04: script chain 9d4998364feb… pinned after two agreeing host runs; host-core-r5, core-27-r2 and core-26-r2 exit 0 (46 tests in 4 suites each)
