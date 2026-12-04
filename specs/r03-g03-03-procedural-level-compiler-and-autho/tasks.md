@@ -40,11 +40,11 @@
   with `///` docs (range, cost, determinism). Evidence: `--name host-sim`. — Verified 2026-12-03: host-sim exit 0: CurriculumBandFiller.swift per contract and research D1, documented (check_documented_api PASS)
 - [X] T-R03G0303-004 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
   VisualCore README VisualCoreSimulation row and a section on the band filler; `check_documented_api.py` on `Sim`. — Verified 2026-12-03: api exit 0: baseline +15 lines, only the filler's declarations; VisualCore README row and section 'Curriculum band filling (R03-G03-03)'; check_documented_api PASS
-- [ ] T-R03G0303-005 (lead) [US5] Ripple Clockwork adoption: `RippleClockworkCompiler.compileDetailed` calls
+- [X] T-R03G0303-005 (lead) [US5] Ripple Clockwork adoption: `RippleClockworkCompiler.compileDetailed` calls
   `CurriculumBandFiller.fill` with its candidate (order = move count) and maps `exhausted` to
   `ClockCurriculumError.exhausted`; public API, resource and pins unchanged; `check_package_manifest.py --experience
   r03-g02.ripple-clockwork --write`. Evidence: `--name host-ripple` (`--filter RippleClockworkCoreTests`, the
-  per-band byte-equality and pinned digest tests pass unchanged).
+  per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-03: host-ripple exit 0: RippleClockworkCompiler.compileDetailed fills its generated levels through CurriculumBandFiller (order = moves); 156 Ripple tests pass, per-band byte equality and pinned digest e32f8454 unchanged; package manifest rewritten (PASS)
 - [ ] T-R03G0303-006 (lead) `Package.swift`: `PrismSymphonyCore` gains
   `resources: [.copy("Resources/PrismSymphonyCurriculum.json")]`. Until the first compile the file holds `{}` in the
   working tree only; this task is committed and ticked together with T-R03G0303-012, which replaces the file.

@@ -35,15 +35,16 @@
 // "unverified". Since the target is judged first, "unsolvable" cannot follow a solving target; it stays as a
 // fail-closed key.
 //
-// Compilation (clarifications 3, 4, 5; research D5): per band the authored recipes first (2 per band, in written
-// order; checked at budget 50 with moves 1 … 50, refused with `recipe(index:reason:)`), then 18 generated levels,
-// attempt k of global level i seeded with derive(levelSeed(i), k) where levelSeed(i) = derive(seed, i) (exactly
-// `LevelManifest.levelSeed`); rejection keys noCandidate, invalidLevel, targetFails, trivial, unsolvable, undecided,
-// ambiguous, outOfBand, overBudget, noContrast, unverified, duplicate (fingerprint or geometry key already seen in the
-// band). Generated levels are sorted by (moves, fingerprint of the "rc-key" level); ids rc-001 … rc-100 from the
-// global index; final budget min(50, moves + slack); variety from `LevelVarietyPlanner` over all levels of the
-// manifest, so `compileBand` depends only on the manifest and the band index and `compile` equals the concatenation
-// of its bands. Integers only in the rules; no clock, no system random source, no file input.
+// Compilation (clarifications 3, 4, 5; research D5): per band the authored recipes first (2 per band, in written order;
+// checked at budget 50 with moves 1 … 50, refused with `recipe(index:reason:)`), then 18 generated levels, filled by
+// the shared `CurriculumBandFiller` (R03-G03-03): attempt k of global level i seeded with derive(levelSeed(i), k) where
+// levelSeed(i) = derive(seed, i) (exactly `LevelManifest.levelSeed`); rejection keys noCandidate, invalidLevel,
+// targetFails, trivial, unsolvable, undecided, ambiguous, outOfBand, overBudget, noContrast, unverified, duplicate
+// (fingerprint or geometry key already seen in the band). Generated levels are sorted by (moves, fingerprint of the
+// "rc-key" level); ids rc-001 … rc-100 from the global index; final budget min(50, moves + slack); variety from
+// `LevelVarietyPlanner` over all levels of the manifest, so `compileBand` depends only on the manifest and the band
+// index and `compile` equals the concatenation of its bands. Integers only in the rules; no clock, no system random
+// source, no file input.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -265,7 +266,7 @@ public enum RippleClockworkCompiler {
     // MARK: Compilation
 
     /// One accepted level before ordering.
-    private struct Accepted {
+    private struct Accepted: Sendable {
         let recipe: ClockRecipe
         let witness: ClockWitness
         /// The fingerprint of the "rc-key" level at budget 50 (the sort key after the moves).
@@ -324,7 +325,6 @@ public enum RippleClockworkCompiler {
         guard manifest.authored.count >= (band + 1) * authoredPerBand else { throw .manifest("authored") }
         let shape: ClockBandShape = manifest.shapes[band]
         var seen: Set<String> = []
-        var totals: [String: Int] = [:]
         var ordered: [(recipe: ClockRecipe, witness: ClockWitness)] = []
         for position in 0..<authoredPerBand {
             let authoredIndex: Int = band * authoredPerBand + position
@@ -332,32 +332,24 @@ public enum RippleClockworkCompiler {
             let witness: ClockWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
             ordered.append((recipe: recipe, witness: witness))
         }
-        var generated: [Accepted] = []
-        for position in authoredPerBand..<max(authoredPerBand, perBand) {
-            let index: Int = band * perBand + position
-            var counts: [String: Int] = [:]
-            let levelSeed: UInt64 = SeedDerivation.derive(manifest.seed, index: UInt64(index))
-            var found: Accepted? = nil
-            for attempt in 0..<max(0, shape.attempts) {
-                var random: SeededRandom = SeededRandom(seed: SeedDerivation.derive(levelSeed,
-                                                                                    index: UInt64(attempt)))
-                switch candidate(shape, random: &random, seen: seen) {
-                case .success(let accepted):
-                    found = accepted
-                case .failure(let rejection):
-                    counts[rejection.reason, default: 0] += 1
-                }
-                if found != nil { break }
+        let fill: CurriculumBandFill<Accepted>
+        do throws(CurriculumFillError) {
+            fill = try CurriculumBandFiller.fill(band: band, perBand: perBand, authored: authoredPerBand,
+                                                 attempts: shape.attempts, seed: manifest.seed,
+                                                 seen: seen) { (random: inout SeededRandom, seen: Set<String>) in
+                filled(shape, random: &random, seen: seen)
             }
-            for (key, value) in counts { totals[key, default: 0] += value }
-            guard let accepted = found else { throw .exhausted(band: band, level: index, rejections: counts) }
-            seen.insert(accepted.key)
-            seen.insert(accepted.fingerprint)
-            generated.append(accepted)
+        } catch {
+            switch error {
+            case .exhausted(let band, let level, let rejections):
+                throw .exhausted(band: band, level: level, rejections: rejections)
+            case .shape(let reason):
+                throw .shape(band: band, reason: reason)
+            }
         }
-        generated.sort { (a: Accepted, b: Accepted) -> Bool in
-            a.witness.moveCount != b.witness.moveCount
-                ? a.witness.moveCount < b.witness.moveCount : a.fingerprint < b.fingerprint
+        let totals: [String: Int] = fill.rejections
+        let generated: [Accepted] = fill.generated.map { (candidate: CurriculumCandidate<Accepted>) -> Accepted in
+            candidate.value
         }
         for accepted in generated { ordered.append((recipe: accepted.recipe, witness: accepted.witness)) }
         let entries: [ClockCurriculumEntry] = try finalEntries(manifest, band: band, ordered: ordered)
@@ -386,6 +378,19 @@ public enum RippleClockworkCompiler {
         seen.insert(key)
         seen.insert(fingerprint)
         return witness
+    }
+
+    /// One generation attempt in the shared filler's form: order = moves, the "rc-key" fingerprint and the geometry
+    /// key (``candidate(_:random:seen:)``).
+    private static func filled(_ shape: ClockBandShape, random: inout SeededRandom,
+                               seen: Set<String>) -> Result<CurriculumCandidate<Accepted>, CurriculumRejection> {
+        switch candidate(shape, random: &random, seen: seen) {
+        case .success(let accepted):
+            return .success(CurriculumCandidate(value: accepted, order: accepted.witness.moveCount,
+                                                fingerprint: accepted.fingerprint, key: accepted.key))
+        case .failure(let rejection):
+            return .failure(CurriculumRejection(reason: rejection.reason))
+        }
     }
 
     /// One generation attempt: the accepted candidate or the rejection key.
