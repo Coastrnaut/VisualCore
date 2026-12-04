@@ -31,8 +31,7 @@
 
 - [X] T-R03G0404-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G04-03 record (d4cc51f93) except spec documents; no baseline rerun on an unchanged commit. Re-read research §0. —
-  Verified
-  2026-12-04: `git diff --stat d4cc51f93 HEAD -- Packages` is empty at 496183766.
+  Verified 2026-12-04: `git diff --stat d4cc51f93 HEAD -- Packages` is empty at 496183766.
 - [X] T-R03G0404-002 (lead) `Packages/ExperiencesRound03/Package.swift`: add the products and targets
   `HarmonicArchipelagoScene` (path `HarmonicArchipelago/Scene`; deps HarmonicArchipelagoCore, VisualCoreScenes,
   VisualCoreMath) and `HarmonicArchipelagoExperience` (path `HarmonicArchipelago/Experience`; deps
@@ -144,22 +143,26 @@ compile.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G0404-014 [P] [US5] (agent D) `ExperienceTests/HarmonicArchipelagoStillTests.swift` (iOS only):
+- [X] T-R03G0404-014 [P] [US5] (agent D) `ExperienceTests/HarmonicArchipelagoStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the 5 levels at 256 × 256 through `RenderHost.renderOffscreen`; the reference is
   `ProjectedCoverage.mask` of the snapshot's meshes with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95,
   stray ≤ 0.02; `PROBE still <id> <runtime> sha256=<hex>`; PNGs under `VC_WRITE_STILLS`) (SC-006);
   `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`); `updateRebuildsOnlyChangedParts`
-  (one island's step); `failureDrawsNothingPartial`.
-- [ ] T-R03G0404-015 [US5] (agent D) `Experience/HarmonicArchipelagoGeometryDrawing.swift`, a `RenderScene` per the
+  (one island's step); `failureDrawsNothingPartial`. — Verified 2026-12-04: sim-27 and sim-26 exit 0, 4 still tests,
+  drawn 1.0 and stray 0.0 for all 5 levels.
+- [X] T-R03G0404-015 [US5] (agent D) `Experience/HarmonicArchipelagoGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<ArchipelagoPartKey>` (an internal key of part kind and index; analyze A4) with
   the colour roles of clarification 5; clear black; the failure seams
-  (internal); memory warning observed from `setup` to `teardown`.
-- [ ] T-R03G0404-016 (lead) Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package
+  (internal); memory warning observed from `setup` to `teardown`. — Verified 2026-12-04: sim-27 and sim-26 exit 0
+  (release, rebuild, update and failure paths).
+- [X] T-R03G0404-016 (lead) Run `--name sim-27` and `--name sim-26`: `scripts/xcodebuild_package.py --package
   Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test
   --only-testing HarmonicArchipelagoSceneTests HarmonicArchipelagoExperienceTests` (the experience class in its own
   process if needed, plan lesson I4); `--name scenes-27` and `scenes-26` for `VisualCoreScenesTests` in the
   VisualCore package scheme. Expected: digests equal to the host, the stills pass. Then write the 10 PNGs with
-  `TEST_RUNNER_VC_WRITE_STILLS` and commit them under `docs/apps/harmonic-archipelago/stills/{ios27,ios26}/`.
+  `TEST_RUNNER_VC_WRITE_STILLS` and commit them under `docs/apps/harmonic-archipelago/stills/{ios27,ios26}/`. — Verified
+  2026-12-04: sim-27, sim-26 exit 0 with the host's 5 digests; scenes-27, scenes-26 exit 0 (543 tests); stills-27,
+  stills-26 wrote 10 PNGs, equal SHA-256 on both runtimes.
 - [ ] T-R03G0404-017 [device] After ImplementationLock-100: frame time and memory of a band-5 scene on D1–D3 (device
   campaign evidence id to be assigned then). Not done in this gate.
 
