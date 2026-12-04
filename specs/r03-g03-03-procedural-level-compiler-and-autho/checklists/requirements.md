@@ -38,3 +38,5 @@
 - Validated 2026-12-03 at specify: no [NEEDS CLARIFICATION] markers. Decided at specify and recorded as assumptions:
   100 levels, whole-space uniqueness proven by the certificate, a stored resource, a shared band filler adopted by
   Ripple Clockwork. Band shapes and the digest line format are left to clarify and plan.
+- Clarifications 1–5 of 2026-12-03 (`/speckit-clarify`) fixed the stored resource, the band shapes, the authored
+  ideas and their use, the ordering, digest and geometry key, and the scope of the shared band filler (16/16 → 16/16).

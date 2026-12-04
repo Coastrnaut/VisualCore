@@ -38,6 +38,71 @@ Canonical overrides:
   that prove the code-only art of these levels belong to R03-G03-04 (hero renderer), which renders levels of this
   curriculum; no mock-up or screenshot is claimed here.
 
+## Clarifications
+
+### Session 2026-12-03
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only:
+`PrismSymphonySolver.solve` searches the whole product of the adjustable prisms' indices and reports the total solving
+count (`PrismWitness.solvingSettings`) with a certificate whose entries tile the space, so a level of at most 65,536
+settings always has a certificate; `SeedDerivation.derive(_:index:)` and `LevelVarietyPlanner` exist in
+VisualCoreSimulation; Ripple Clockwork's compiler fills each band with seeds `derive(seed, index)` per level and
+`derive(levelSeed, attempt)` per attempt, tallies rejection reasons, throws `exhausted` with the band, level and
+counts, and sorts the generated levels by moves, then fingerprint. The prompt's input-model, camera, gesture,
+geometry, normal and shading choices do not arise in a data-only feature; they belong to R03-G03-04 and later.
+
+- Q: Does the app compile the catalog at launch or load a stored one? → A: A stored one.
+  - The compiler runs in the test target; its output is a JSON resource of `PrismSymphonyCore`
+    (`PrismSymphonyCurriculum.json`, schema 1, sorted keys, LF). The app decodes it, checks the schema and the digest,
+    and refuses a mismatch with `r3-g03.curriculum`. A host test recompiles from the manifest, one band per test case,
+    and requires byte equality with the resource.
+  - **Rejected:** compiling at launch (solver work on a phone); levels as Swift literals (slow type checking on CI).
+- Q: What are the band shapes? → A: (turns are the fewest-turn witness range of generated levels; budget = turns +
+  slack; every adjustable prism of a band has a list of the stated length)
+
+  | Band | Adjustable (list) | Fixed | Shared | Junctions | Chord kinds | Fixed roots | Listed pairs | Turns | Slack |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 | 2 (4) | 0–1 | 0 | 1 | major, minor | 0 | 0 | 2–4 | 4 |
+  | 2 | 3 (5) | 0–2 | 0–1 | 2 | + diminished | 0 | 0 | 3–6 | 3 |
+  | 3 | 4 (5) | 1–2 | 1 | 2–3 | as band 2 | 0 | 0–2 | 4–8 | 3 |
+  | 4 | 5 (5) | 1–3 | 1–2 | 3 | + suspended | 1 | 1–3 | 5–10 | 2 |
+  | 5 | 6 (5 or 6) | 2–3 | 1–2 | 3–4 | + augmented, quartal | 1–2 | 2–4 | 6–13 | 2 |
+
+  - Setting counts are at most 16, 125, 625, 3,125 and 46,656, all within the 65,536 certificate limit, and the
+    largest fewest-turn distances are 4, 6, 8, 10 and 18, so every turn range is reachable. Bands 1–4 (80 levels) have
+    at most 4,096 settings and are checked by brute force.
+  - **Rejected:** lists of 7 or more in band 5 (setting counts above the certificate limit); a fixed root before band
+    4 (roots are taught with the suspended chord, whose root is ambiguous otherwise).
+- Q: Which levels are authored, and what does each idea mean? → A: 10 authored levels, the first 2 of each band.
+  - Ideas: band 1 `oneChord`, `turnBack`; band 2 `twoChords`, `sharedPrism`; band 3 `neighbours`, `practice`; band 4
+    `fixedRoot`, `practice`; band 5 `newChords`, `practice`. A `practice` level repeats its band's idea with a harder
+    start.
+  - Idea use: `oneChord` by every level; `turnBack` by a witness with a −1 turn; `twoChords` by 2 or more junctions
+    (and the diminished kind); `sharedPrism` by a prism on 2 or more voices; `neighbours` by a listed pair; `fixedRoot`
+    by a junction with a root (and the suspended kind); `newChords` by the augmented or quartal kind.
+  - An authored level is a fixed recipe (prisms, voices, junctions, pairs, target and start settings). Authored levels
+    pass every check; a failing one refuses the whole compilation.
+- Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
+  levels come first in their written order, then the 18 generated levels sorted by turns, then fingerprint. Level ids
+  are `ps-001` … `ps-100`.
+  - The digest is the SHA-256 hex of `"<catalog id>\n"` followed by one line per level:
+    `<fingerprint> <turns> <target indices joined by ",">\n`.
+  - The geometry key is the fingerprint of the level with its id set to `ps-key` and every prism's start index set
+    to 0.
+  - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
+    replaced by a partial catalog, and the app only loads the verified resource.
+- Q: What exactly is lifted into VisualCore, and who adopts it? → A: The band-filling loop, game-free.
+  - `CurriculumBandFiller` (VisualCoreSimulation) takes the band index, levels per band, authored count, attempts and
+    manifest seed and a candidate closure (a seeded random source and the keys seen so far → an accepted candidate
+    with its sort value, fingerprint and key, or a rejection reason). It derives the seeds exactly as Ripple Clockwork
+    does, tallies rejections, throws `vc.curriculum.exhausted` with band, level and counts, records keys and
+    fingerprints, and returns the generated candidates sorted by (sort value, fingerprint).
+  - Ripple Clockwork adopts it; its stored curriculum, digest and every pinned test value stay byte-identical. Harmonic
+    Helix keeps its own loop (its generation predates the shared seeds and differs in shape); adopting it is out of
+    scope.
+  - **Rejected:** a generic compiler that also owns authored levels and final entries (each game's entry and resource
+    formats differ, and that layer would need game types).
+
 ## Product meaning
 
 A player of Prism Symphony meets 100 levels in a fixed order. Three voices of light carry hues around a 12-step
@@ -53,7 +118,7 @@ compiled from a fixed seed and checked against a pinned digest.
 ### User Story 1 - A complete, ordered catalog of 100 levels (Priority: P1)
 
 The player opens Prism Symphony and finds 100 levels in 5 bands of 20, from two adjustable prisms and one chord to
-seven adjustable prisms, shared prisms, neighbour pairs and several chords. Each level is winnable within its budget.
+six adjustable prisms, shared prisms, neighbour pairs and several chords. Each level is winnable within its budget.
 
 **Why this priority**: without a catalog there is nothing to play; the renderer, interaction and progression features
 consume it.
@@ -176,7 +241,7 @@ the rejection counts; recompile Ripple Clockwork's curriculum through the shared
   authored levels, with no clock, no system random source and no file input.
 - **FR-R03G0303-003**: Each band MUST state its shape: adjustable and fixed prism counts, allowed-list lengths,
   shared prisms, junction count and chord kinds, fixed roots, listed neighbour pairs, turn range and budget slack. The
-  bands grow from one chord over two prisms to several chords over seven (proposal table in the plan).
+  bands grow from one chord over two prisms to several chords over six, as in the table of clarification 2.
 - **FR-R03G0303-004**: A generated level MUST be built from a hidden target setting: the voices' paths and transfers
   are drawn, the target's hues define the chords that the junctions require (kind and, where the band asks, root), and
   the start setting is drawn at a turn distance in the band's range.
@@ -190,26 +255,27 @@ the rejection counts; recompile Ripple Clockwork's curriculum through the shared
 - **FR-R03G0303-007**: No two catalog levels MAY share a fingerprint or a geometry key (the level without its id and
   start settings).
 - **FR-R03G0303-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
-  tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it.
+  tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it; idea use is
+  defined in clarification 3.
 - **FR-R03G0303-009**: Each band MUST bound its attempts (at most 10,000 per level). A band that cannot be filled MUST
   fail with its index and rejection counts by reason, and no partial catalog is returned.
 - **FR-R03G0303-010**: The catalog MUST have a digest over its catalog id and one line per level (fingerprint, turn
-  count, target indices), pinned in tests. The catalog is stored as a JSON resource (schema 1) that a host test
-  recompiles byte for byte; the app loads only a resource whose schema and digest check.
+  count, target indices; clarification 4), pinned in tests. The catalog is stored as a JSON resource (schema 1)
+  that a host test recompiles byte for byte; the app loads only a resource whose schema and digest check.
 - **FR-R03G0303-011**: Each level MUST carry a variety record from R03-F07's `LevelVarietyPlanner` so the renderer can
   vary its look without changing the rules.
 - **FR-R03G0303-012**: Invalid manifests and authored levels MUST be refused with a typed error (`r3-g03.curriculum`)
-  naming the first bad value. The game-free band filling (per-level and per-attempt seeds, rejection tally, exhausted
-  refusal, ordering, duplicate keys) MUST live in VisualCoreSimulation with `///` docs, API baseline and tests, and
-  Ripple Clockwork MUST adopt it with its stored curriculum and digest byte-identical. The R03-G03-01 and R03-G03-02
-  code keeps its behaviour; new game code goes into new files of `PrismSymphonyCore`.
+  naming the first bad value. The game-free band filling of clarification 5 (per-level and per-attempt seeds,
+  rejection tally, exhausted refusal, ordering, duplicate keys) MUST live in VisualCoreSimulation with `///` docs,
+  API baseline and tests, and Ripple Clockwork MUST adopt it with its stored curriculum and digest byte-identical. The
+  R03-G03-01 and R03-G03-02 code keeps its behaviour; new game code goes into new files of `PrismSymphonyCore`.
 
 ### Input schema (proposal)
 
 - **Manifest:** `id` (lowercase slug), `seed` (UInt64), `bands` (5 entries).
 - **Band:** `name`, `count` (20), `authored` (2), `attempts` (1 … 10,000), adjustable prisms, fixed prisms,
   allowed-list lengths, shared prisms, junctions and their chord kinds, fixed-root share, listed pairs, `turns` (a
-  range within 1 … 30) and `slack` (0 … 10).
+  range within 1 … 30) and `slack` (0 … 10); the values are the table of clarification 2.
 - **Authored level:** a fixed recipe (prisms, voices, junctions with kinds and roots, listed pairs, target and start
   settings), an `idea` tag (`oneChord`, `turnBack`, `twoChords`, `sharedPrism`, `neighbours`, `fixedRoot`,
   `newChords`, `practice`) and a `note`.
@@ -246,7 +312,7 @@ Impossible states, each refused or never produced:
   budget.
 - **SC-R03G0303-002**: 100% of levels have exactly one solving setting, each proven by a certificate re-checked to a
   count of 1; `PuzzleValidator.certify` and a brute force with the public judge agree on every level of at most 4,096
-  settings.
+  settings (bands 1–4, 80 levels).
 - **SC-R03G0303-003**: 0 duplicate fingerprints and 0 duplicate geometry keys among the 100 levels.
 - **SC-R03G0303-004**: The catalog digest matches a pinned value on 3 of 3 platforms (host, iOS 27.2, iOS 26.5), and
   compiling twice gives identical bytes.
