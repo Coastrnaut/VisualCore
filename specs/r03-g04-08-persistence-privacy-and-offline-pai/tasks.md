@@ -229,3 +229,13 @@ never against a copy.
 - [X] T-R03G0408-032 Measure save plus restore of the full-budget save in a release build (`swift test -c release
   -Xswiftc -enable-testing`, scratch build path outside the session folder, `--name worst-case-release`) and record
   the value; under 1 s per SC-R03G0408-006 (partial) — Verified 2026-12-04: worst-case-release exit 0: save plus restore of the 41,748-byte full-budget save 23.9 ms in release (debug 3,462 ms); 100-level save 23.2 ms
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0408-033 Lift the apply prelude (declared-control check, then whole numbers refused `<prefix>.not-whole`,
+  then the session's tail controls, else unknown control) as `PuzzleSession.apply(_:controls:playAction:)` and the
+  one-step migration chain as `PuzzleSave.migrations`; Prism Symphony, Ripple Clockwork and Harmonic Archipelago
+  use them with every refusal code and pin unchanged (session-* reruns), tests, docs and API baseline per
+  FR-R03G0408-012 (partial)
+- [ ] T-R03G0408-034 Remove `ArchipelagoCatalogCache.id(number:)`, which has no caller after the lift, per plan I3
+  (unrequested)
