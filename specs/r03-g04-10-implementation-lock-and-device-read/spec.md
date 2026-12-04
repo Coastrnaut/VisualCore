@@ -77,7 +77,8 @@ time, following R03-G03-10 and the owner's reuse ruling of 2026-12-03.
 - Q: Should Harmonic Archipelago's presenter and entry point copy the three earlier games' code? → A: no. A read-only
   comparison of the three presenters and entry points (at plan) finds what all three hold as game-independent code
   (the host adaptation, preparation and teardown order, quality-tier drawing, probe declaration, memory-warning
-  release, summary speech scaffolding and the entry-point factory shape); that is lifted into the shared packages and
+  release, summary speech scaffolding, panel scaffolding, schema-1 example, scenario defaults and backdrop probes;
+  the 38-line entry points stay per game, since the registry names each `make`); that is lifted into the shared packages and
   the three games adopt it with their scenario manifests, presenter tests, probes, pins and saves byte-identical;
   Harmonic Archipelago supplies only its drawings, views, summary words and moves. Rejected: a fourth copy (owner
   reuse ruling). Impact: FR-R03G0410-002, 012; SC-R03G0410-006.
@@ -290,9 +291,10 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   and solve level ha-001 through the panel; an app unit test MUST show it locked without the entitlement and absent
   without `-vcCandidates`.
 - **FR-R03G0410-012**: The packaging MUST use the shared scenario plan, scenario script, archived scenario builder,
-  hosted view, input host and script experience tables unchanged (additions only); the presenter and entry-point code
-  the three earlier games hold as game code (the Clarifications) and any other game-independent piece it needs MUST be
-  lifted into the shared packages or scripts, with Harmonic Helix's, Ripple Clockwork's and Prism Symphony's scenario
+  hosted view, input host and script experience tables unchanged (additions only); the presenter, scenario-move,
+  schema-example, probe and script-test code the three earlier games hold as game-independent code (the
+  Clarifications; plan lifts L1 … L11) MUST be lifted into the shared packages or scripts, each earlier game adopting
+  every lift its types fit (Harmonic Helix predates the shared puzzle session and adopts only those), with Harmonic Helix's, Ripple Clockwork's and Prism Symphony's scenario
   manifests, presenter test results, probes, pins and saves unchanged; no file, test name, README line or ledger note
   MAY claim device success, and README and the testing document MUST describe the candidate, the package manifest and
   the pending device rows.
