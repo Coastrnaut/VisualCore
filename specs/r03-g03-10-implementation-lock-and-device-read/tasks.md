@@ -201,3 +201,23 @@ change) and US4 (independent of US1) → US5 → Polish → T-028. T-024 waits f
 The shared builder and both earlier games' unchanged output come first, so Prism builds on proven shared code. MVP
 is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the packaging; US5
 and polish seal the gate. The package manifests are written last, after every source of the gate is final.
+
+## Analysis amendment log (2026-12-04)
+
+- A1 (high, conflict): SC-006 said both earlier games' package manifests stay byte-identical, but adopting the
+  builder edits each game's scenario source, so its sha256 in the package manifest changes. SC-006 now requires the
+  scenario manifests byte-identical and the package manifests to differ only in the adopted source's hash; T-005's
+  `--since … --allow` delta checks prove it.
+- A2 (checked, no change): every name the tasks use exists in the committed code: `PrismSymphonyExperienceCore`
+  `solvedCode`/`failedCode`, `prepare(seed:)` (every seed opens ps-001), `PrismSymphonySave.migrateOneToTwo`,
+  `PrismSymphonyInputView`, `PrismSymphonyInteraction`, `PrismSymphonyGuideView` and `PrismSymphonyLevelListView`
+  (typealiases as Ripple's), level ids `ps-001` …, `HarmonicHelixFrameProbes.expectations` and
+  `RippleClockworkFrameProbes.probes` (the protocol's `frameProbes` forwards to each), the UI chunk key `m4` unused,
+  `r03-g04.harmonic-archipelago` in the catalog for the synthetic candidate.
+- A3 (checked, no change): Helix's excess injection reads the level's dial count, so the protocol takes the script
+  (`excessInjections(_:)`); Prism's second excess injection also reads the level's prism count.
+- A4 (low): the presenter stays per game (R03-G02-10's decision); no presenter lift is planned, and converge checks
+  that Prism's presenter copies no game-independent glue that Ripple's also holds.
+- Coverage: FR-001 T-012; FR-002 T-009, T-010; FR-003 T-006, T-012; FR-004 T-007, T-009; FR-005 T-008, T-016,
+  T-017; FR-006 T-013; FR-007, 008 T-019, T-020; FR-009, 010 T-021, T-022; FR-011 T-014, T-015; FR-012 T-002 …
+  T-005, T-027; SC-001 … 008 by T-015, T-018, T-011, T-020, T-022, T-005/T-025, T-026, T-023. 12/12 FR, 8/8 SC.

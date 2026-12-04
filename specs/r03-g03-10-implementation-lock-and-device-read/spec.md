@@ -377,8 +377,9 @@ and the runner's `hero` still), never mockups; they are supporting evidence only
 - **SC-R03G0310-005**: The device-row check passes with 8 rows and fails each planted defect by name; 6 of 6 open
   device tasks are covered.
 - **SC-R03G0310-006**: The release check and the regression command include the package manifest and device-row
-  steps and pass; Harmonic Helix's and Ripple Clockwork's scenario and package manifests are unchanged (0 bytes
-  differ).
+  steps and pass; Harmonic Helix's and Ripple Clockwork's scenario manifests are unchanged (0 bytes differ) and their
+  package manifests differ only in the sha256 of the adopted scenario source (curriculum digest, shader pins and
+  scenario-manifest hash unchanged).
 - **SC-R03G0310-007**: CI's local mirror passes with the new files.
 - **SC-R03G0310-008**: Zero device results exist for R03-G03; DEV1/DEV2/DEV3-R03-G03 stay pending.
 
