@@ -1975,7 +1975,7 @@
         "catalog_sha256": "d6850559af3f60a1156144d097dfcab0b3f381e57b011cea1baedb11cc456f65",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g04.harmonic-archipelago",

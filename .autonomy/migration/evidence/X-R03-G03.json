@@ -1,0 +1,93 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [],
+  "gate": "X-R03-G03",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:48:09+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.audits.log",
+      "log_sha256": "dde40be8f7eefbfe38e6a9a4b4d1af68a4798c96fec56f0bb4a5fe91caf6c595",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphony",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:49:22+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.host.log",
+      "log_sha256": "564c5cb7ce14bc6c35bfa819f7a94f535f2071f41751eb9ef45d12f56c1bc863",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:59:16+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.reference-1.log",
+      "log_sha256": "f1aab1ffebb2300e39ebcb84da7e6e1cb1c8f368fa7c0e9ead7bc51147b51d1e",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:59:41+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.reference-2.log",
+      "log_sha256": "49356226ac52353cc89a2f006e9418c448a8d6bbf55a8d9fee2ce07b0f4dd601",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/prism_symphony_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:57:17+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.regression.log",
+      "log_sha256": "e8bd5fe3f00463f0ee68ce4750693f6617cec9cddd27625ea74402c3f89ff9fe",
+      "name": "regression"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g03.prism-symphony --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:48:02+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.sim26.log",
+      "log_sha256": "a25ade3a18b7fcd87fdaff428638b69806b62357420f8dd3ff3879a6ae415ed2",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g03.prism-symphony --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:47:14+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.sim27.log",
+      "log_sha256": "0d5f52b535751adfb4602a5e76f0a17595050dbf203bd6c01fb88e7dc952288b",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-m4",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:58:53+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.ui-m4.log",
+      "log_sha256": "4ddc7876722d9abe40317e029ffd0449e6dc863290e81c775c4b6d7073e13ee6",
+      "name": "ui-m4"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:49:59+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.visualcore-host.log",
+      "log_sha256": "0387089ef7e4ffecfd10249e66924e7cc16d755618a83768722df92d4c621ce3",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g03-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-04T12:50:50+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G03.visualcore-rendering.log",
+      "log_sha256": "402d13fe7a33cd1654daa8b9f2dca6e1d0937b2e57040f6f125dde09f8c0884b",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "fbbb4d6f44116f992e2c5c113eb50f39ef6387d2",
+  "revision_number": 1,
+  "sealed": "2026-12-04T12:59:59+00:00"
+}

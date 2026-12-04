@@ -298,7 +298,8 @@ import Testing
                          "r02-g24.crystal-quarry",
                          "r02-g25.starlight-surveyors",
                          "r03-g01.harmonic-helix",
-                         "r03-g02.ripple-clockwork"])
+                         "r03-g02.ripple-clockwork",
+                         "r03-g03.prism-symphony"])
         for search in ["", "aurora"] {
             #expect(LauncherModel.state(manifest: .success(manifest), categories: categories, registered: [],
                                         searchText: search) == .empty, "nothing registered shows nothing")

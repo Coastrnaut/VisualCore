@@ -3,8 +3,8 @@
 // until X-R03-G02 and is now integrated: it is listed once in `ExperienceRegistry.all` with its scenario manifest (141
 // scenarios: 9 standard, `full-playthrough`, `hero`, 80 acceptance, 50 fault), its schema-1 snapshot example (the
 // migration check finds nothing missing for the schema-2 core) and opening seed 0 (rc-001), and no longer in
-// `ExperienceRegistry.candidates` (Prism Symphony since R03-G03-10). The bundled catalog makes it available, so
-// without `-vcCandidates` 52 experiences are available (A01–A25, R02-G01 … R02-G25, R03-G01 and R03-G02). As a
+// `ExperienceRegistry.candidates` (empty since X-R03-G03). The bundled catalog makes it available, so without
+// `-vcCandidates` every integrated experience is available (52 at X-R03-G02, 53 at X-R03-G03). As a
 // premium experience it is refused without the entitlement (the paywall when chosen, nothing built; the session
 // itself answers `.refused(.notEntitled)` as the purchase scenario `locked-without-entitlement` expects) and opens
 // with it.

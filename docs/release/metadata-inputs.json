@@ -429,9 +429,17 @@
       "name": "Ripple Clockwork",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G03",
+      "id": "r03-g03.prism-symphony",
+      "name": "Prism Symphony",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "9597ea35986ba3f99d760dddc1259ec9057c123e9d5e4f4dfcf0a6870edbdfae",
+  "ledger_sha256": "a3a8d26f4c3ab755a64f5173016954b84b719fe435af32b205740eda551968cf",
   "privacy_answers": "unproven",
   "schema": 1
 }
