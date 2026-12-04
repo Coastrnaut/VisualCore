@@ -17,9 +17,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0301-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
+- [X] T-R03G0301-001 Baseline: record the last VisualCore host-full run on the current VisualCore sources
   (X-R03-G02.visualcore-host and followthrough-catalog, 2026-12-03) with `git log` on `Packages/VisualCore`; no
-  baseline rerun on an unchanged commit. research.md §0.
+  baseline rerun on an unchanged commit. research.md §0. — Verified 2026-12-03: VisualCore sources last changed before X-R03-G02 (git log); X-R03-G02.visualcore-host exit 0 on them; no baseline rerun on an unchanged commit
 - [ ] T-R03G0301-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `PrismSymphonyCore`, the target `PrismSymphonyCore` (path `PrismSymphony/Core`, depending on VisualCoreMath and
   VisualCoreSimulation) and the test target `PrismSymphonyCoreTests` (path `PrismSymphony/CoreTests`), with an
