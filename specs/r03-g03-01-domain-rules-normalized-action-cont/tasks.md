@@ -117,9 +117,9 @@
   --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
   PrismSymphonyCoreTests`, and `--name math-27`, `--name math-26` with `--package Packages/VisualCore --scheme
   VisualCore-Package --only-testing VisualCoreMathTests` (SC-R03G0301-001, 007). — Verified 2026-12-03: 10 fingerprints and the judgement digest pinned after two agreeing host runs; core-27 and core-26 40 tests pass with the pins; math-27 and math-26 pass (HueStepTests, ChordKindTests)
-- [ ] T-R03G0301-015 (lead) Confirm that the `round03-host-tests` job (`swift test --package-path
+- [X] T-R03G0301-015 (lead) Confirm that the `round03-host-tests` job (`swift test --package-path
   Packages/ExperiencesRound03`, no filter, analysis 2026-12-03) covers `PrismSymphonyCoreTests` and that the VisualCore
-  host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name ci-local`.
+  host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally: `--name ci-local`. — Verified 2026-12-03: round03-host-tests runs the whole package unfiltered; R03-G03-01.ci-local exit 0 (PrismSymphonyCoreTests 40 among 553 tests); the VisualCore job runs the whole package (baseline-host)
 - [X] T-R03G0301-016 (lead) Documented-API check for the game sources: `--name documented-api -- python3
   scripts/check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` (the tool takes one consumer
   directory; the kernel's own `///` docs are proven by `check_public_api.py`, "undocumented: 0"). — Verified 2026-12-03: R03-G03-01.documented-api exit 0; R03-G03-01.api reports 0 undocumented
