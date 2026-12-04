@@ -49,6 +49,108 @@ Canonical overrides:
     sentences and the three-level hint ladder, colour-independent bridge clues, spoken bridge verdicts, calm visuals
     and an aspect-aware first view.
 
+## Clarifications
+
+### Session 2026-12-04
+
+Answered autonomously under the owner's standing delegation: the safest well-supported option, existing project
+patterns, and Prism Symphony's R03-G03-08 decisions where the game does not differ. Facts were checked read-only in
+the committed code on 2026-12-04:
+
+- `HarmonicArchipelagoPlay` has `init(level:)`, `static func start(of:)` and `mutating func apply(_:) ->
+  Result<ArchipelagoStatus, ActionRejected>` only. It has no restoring initializer, and its undo and redo stacks are
+  private.
+- A tune and a set cost one move each (a set to the current value too); undo, redo, restart and commit are free.
+- A commit judges the settings with this precedence: `certifiedImpossible`, then solved, then `noMovesLeft` (moves
+  spent ≥ budget), then `blocked` with the judgement's one reason (missed stone, else touched volume, else crossing).
+- An action whose tick is below the last accepted tick is refused `staleTick`; a tune, set or commit on an ended level
+  is refused `levelEnded`.
+- `HarmonicArchipelagoState` holds the level fingerprint, the settings (`ArchipelagoSettings`: `modes` and `steps`,
+  `Codable`), the moves spent, the last tick and the status. It is `Equatable` but not `Codable`. Its fingerprint
+  covers the level fingerprint, `modes`, `steps`, the moves spent and the status's canonical text (`playing`,
+  `solved`, `blocked missedStone <b> <s>`, `blocked touchedVolume <b> <v>`, `blocked crossing <f> <s>`,
+  `failed noMovesLeft`, `failed impossible`) and leaves out the last tick.
+- `HarmonicArchipelagoAction` is `Codable` (synthesized, for example `{"tuneMode":{"by":1,"island":0,"tick":3}}`).
+- The R03-G04-07 progress is `ArchipelagoProgress` (the shared `LevelProgress` with `ArchipelagoLevelRules`: prefix
+  "ha-", 100 levels, 20 per band). It has schema 1, canonical JSON, a `last` opened level and typed decode errors.
+- Prism Symphony's save and experience core use the shared `PuzzleSaveParts`, `KeptSolutions`, `PuzzleWatching`,
+  `SolutionWatch`, `StrictJSON`, `PuzzleSaveRefusal` and `GuideSettings.jsonObject`.
+
+- Q: What exactly is the save form and the digest? → A: The payload is schema 2: one JSON object with sorted keys
+  `{"kept", "level", "play", "progress", "settings"}`, built with the shared `PuzzleSaveParts` envelope. The fields
+  are:
+  - `level`: the open level id ("ha-001" … "ha-100").
+  - `play`: `{"aided", "lastTick", "modes", "movesSpent", "status", "steps"}`, with the status in its canonical text.
+  - `progress`: the R03-G04-07 progress object.
+  - `kept`: an array sorted by level id of `{"actions", "level", "moves"}`.
+  - `settings`: `{"clues": "system"|"on"|"off", "tutorial": true|false}`.
+
+  The digest domain is `"r03-g04.harmonic-archipelago.v2"`. It covers, in order: the level id, the play fingerprint,
+  the aided flag, the progress digest and the kept solutions.
+
+  Rejected:
+  - storing the scene, camera, selection or membrane tick (presentation, not truth);
+  - a `Codable` dump of the state (not canonical, and it would carry the stacks);
+  - one `settings` array of island pairs (it would differ from the play's own `modes`/`steps` split).
+
+  Impact: FR-001, FR-004.
+- Q: Which stored statuses are valid for the stored settings and moves on restore? → A: The status a commit at those
+  settings and moves would give, or `playing`:
+  - `playing` is valid for any in-range settings with moves spent ≤ budget.
+  - `solved` only when the judge solves the settings and the level is not certified impossible.
+  - `blocked <reason>` only when moves remain and the judge gives exactly that one reason.
+  - `failed noMovesLeft` only when every move is spent and the judge does not solve.
+  - `failed impossible` only on a certified-impossible level.
+
+  Any other status on otherwise valid values is a status mismatch.
+
+  Rejected:
+  - trusting the stored status (a hand-edited save could claim a solve);
+  - re-judging `playing` saves (a play before its commit has no judged status).
+
+  Impact: FR-002; Edge Cases; counterexample 1.
+- Q: Which level does a migrated schema 1 save open? → A: The progress's `last` opened level, or "ha-001" when it is
+  null. The level opens at its start settings (`HarmonicArchipelagoPlay.start(of:)`), with 0 moves, tick 0,
+  `playing`, not aided, the standard settings and no kept solutions. This is Prism's and Ripple's step 1 → 2.
+
+  Rejected:
+  - the highest open level (it would move a player away from the level they last chose);
+  - always level 1 (it would lose the `last` fact).
+
+  Impact: FR-003; US2/AC1.
+- Q: How is a kept solution written, and what is its bound? → A: It holds the effective actions of the winning play
+  since its last restart: the accepted tunes and sets not undone, in order, then the solving commit. Each action is
+  the play's own synthesized JSON with sorted keys (for example `{"setPhase":{"island":1,"step":3,"tick":2}}` and
+  `{"commit":{"tick":3}}`), with ticks renumbered 1 … n, kept and screened by the shared `KeptSolutions`.
+
+  Honest traces hold at most 14 moves + 1 commit = 15 actions in this catalog. Any trace above the shared bound of 64
+  actions is dropped on restore. `moves` is the winning state's moves spent.
+
+  Rejected:
+  - the raw record list (unbounded);
+  - the catalog's witness settings (they would lose the player's own path);
+  - an Archipelago-only bound of 15 (it would differ from the shared rule).
+
+  Impact: FR-005, FR-006, FR-011.
+- Q: Who keeps the R03-G04-07 "aided" rule across a restore? → A: The experience core owns the shared hint ladder:
+  - `hint.next` advances it, and is refused `r03-g04.watching` while watching.
+  - Any accepted tune, set, undo, redo or restart resets its level to 0.
+  - The play's aided flag is saved as `play.aided` and restored; opening a level starts a new, unaided play.
+  - A solve records the level unaided only when the play is unaided.
+
+  The aided flag is in the digest; the ladder level shown is not.
+
+  Rejected:
+  - leaving hints to the shell (a hint level 3, a kill and a restore would launder an aided solve);
+  - saving the ladder level (no player value).
+
+  Impact: FR-001, FR-004, FR-008; Edge Cases.
+
+The prompt's other categories need no new decision here: the input model, gesture timing, geometry, normals and
+shading are R03-G04-04 … R03-G04-07's and stay unchanged; the level catalog is R03-G04-02's bundled 100 levels;
+the fallback path is the shared store's quarantine of an unreadable save and a fresh start; D3 resource caps are
+unaffected, since the save is at most 64 KiB and restore replays at most 100 × 64 actions.
+
 ## Product meaning
 
 A player who paid once can leave Harmonic Archipelago at any moment (a call, a swipe home, the system ending the app)
