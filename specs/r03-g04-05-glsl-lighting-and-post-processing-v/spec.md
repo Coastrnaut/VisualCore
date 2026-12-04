@@ -45,6 +45,52 @@ Canonical overrides:
   R02-F07 emissive pass and `flashLimit`; `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's
   `HarmonicArchipelagoField` (`samples`, `bridgeHolds`, `clearanceHolds`, `judge`).
 
+## Clarifications
+
+### Session 2026-12-04
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitLight(keyLight:keyIntensity:ambientSky:ambientGround:
+specularPower:specularIntensity:)` and `LitShading.base/specular/luminance/capLuminance/encode` in
+VisualCoreShaderSource; `GlowSetting(threshold:knee:intensity:radius:quality:…)` with `softStart` and
+`graph(reduceFlashing:)` in VisualCoreEffectsGraph; `LitPartDrawing<Key>(label:programs:)` with `update(_:)`,
+`sync(_:)` and `LitPart(key:mesh:programClass:)` in VisualCoreRendering; `FrameTimeGovernor` in
+VisualCoreDiagnostics; `HueWheel` with its GLSL source in VisualCoreParameters; `StableHash.sha256Hex` in
+VisualCoreMath; `HarmonicArchipelagoField.samples(_:bridge:settings:tick:) -> [GridPoint]` (exact integers; sample k
+is the rounded chord point plus the rounded kernel lift on grid z), `bridgeHolds(_:bridge:settings:)` and
+`clearanceHolds(_:first:second:settings:)` (both over ticks 0 … 6); the R03-G04-04 compiler's world mapping
+(x, y, z) → (x, z, −y) ÷ 16,384 and its membrane `Mesh.strip` (rings of sides + 1 vertices at i · (sides + 1),
+uv.x = around-ring fraction, uv.y = arc-length fraction, two cap rings at the end).
+
+- Q: How does a membrane vertex carry its interference value to the shader? → A: on the CPU, in a copy of the
+  compiled membrane mesh whose uv.x (the around-ring fraction, which the shading does not use) is replaced by
+  (value + 1) ÷ 2 of its ring; uv.y keeps the arc-length fraction for the shimmer; the cap vertices take their end
+  ring's value (0 at both anchors). The lift of ring k is exact: grid z of sample k minus the rounded chord z (the
+  same rounded quotient the field uses), in grid units, ÷ 16,384 for world units. Rejected: a new per-vertex stream
+  (a change to the shared `Mesh` and `ShaderMeshRenderer`) and a uniform array of lifts (up to 33 per membrane, a
+  variable uniform count).
+- Q: Over what range is the level's lift scale taken? → A: the largest |lift| over every bridge and all seven ticks
+  at the drawn setting, floored at 4,096 grid units (0.25 world units), so a membrane's brightness does not pump as
+  the ticks sway and a quiet bridge stays visibly quieter than a loud one. Rejected: per tick (brightness pumps with
+  the sway) and per membrane (hides the relative amplitude the player tunes).
+- Q: Does the 0.25 luminance cap of unheld membranes and stones include the specular highlight? → A: yes; the whole
+  linear colour is capped with the shared `LitShading.capLuminance(_:cap: 0.25)` after the specular term, so a ghost
+  never reaches the glow (soft start 0.55 · (1 − 0.5) = 0.275 at tier 0). Rejected: capping before the specular (a
+  ghost's highlight could bloom).
+- Q: Must the lit stills be byte-identical across iOS 27.2 and 26.5? → A: no; each runtime's PNGs and SHA-256 are
+  stored and every pixel may differ by at most 2/255 per channel between the runtimes' images of the same level (the
+  blur's float rounding is not guaranteed equal; Prism Symphony's and Ripple Clockwork's lit stills used the same
+  rule). The look-table digest must be equal everywhere. Stills are drawn at beat 0, so at tick 0. Rejected: byte
+  equality.
+- Q: Where do the two shared lifts live and what do they take? → A: the look encoding (`LookEncoding`: `number(_:)`
+  as `%.17g` in the C locale, `line(_:)` joining fields with one space and an LF, `digest(_:)` =
+  `StableHash.sha256Hex` of the joined lines) in VisualCoreMath beside `StableHash`; the travelling-wave gain
+  (`TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`, the formula of Prism Symphony's `voiceGain`
+  with b = beat mod P) with its GLSL twin source `vc/wave.glsl` (`vc_travellingGain`) in VisualCoreParameters beside
+  `HueWheel`. Prism Symphony and Ripple Clockwork keep their private copies (completed work stays completed); their
+  pinned look digests must stay unchanged. Rejected: a game copy (owner ruling 2026-12-03) and rewriting the two
+  finished games.
+
 ## Product meaning
 
 The look is what makes Harmonic Archipelago recognisable: dark floating islands with gold oscillator crowns hang in a
@@ -201,7 +247,7 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - **FR-R03G0405-002**: Held membranes MUST add the shared rim emission and an emissive core so their peak luminance
   exceeds the glow threshold; islands MUST be lit rock with a gold crown and no emission above the glow's soft start;
   storms MUST add a cold rim light that stays below the glow's soft start; stones and unheld membranes MUST NOT emit
-  and are capped at luminance 0.25 apart from the shared specular highlight.
+  and their whole linear colour, specular included, is capped at luminance 0.25 (clarification 3).
 - **FR-R03G0405-003**: Every membrane vertex MUST carry its ring's interference value (the signed lift of the
   walkway sample above the anchors' chord, divided by the level's lift scale, clamped to −1 … 1) computed from
   `HarmonicArchipelagoField.samples` at the drawn setting and tick; the shading MUST be monotone in that value.
@@ -251,9 +297,10 @@ threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 
 Beat period 420 frames on every tier (7 s at 60 frames per second, one second per membrane tick).
 
 **Interference (proposal).** For ring i of a membrane with anchors A and B and walkway sample p_i (world units), the
-chord point is c_i = A + (i ÷ M) · (B − A) and the lift is (p_i − c_i)·ŷ; the level's lift scale is the largest
-|lift| over its bridges at the drawn setting and tick, floored at 0.25 world units. The interference value is lift ÷
-scale, clamped to −1 … 1, carried in uv.x as (value + 1) ÷ 2.
+chord point is c_i = A + (i ÷ M) · (B − A), rounded as the field rounds it, and the lift is (p_i − c_i)·ŷ; the
+level's lift scale is the largest |lift| over its bridges and the seven ticks at the drawn setting, floored at 0.25
+world units (clarifications 1, 2). The interference value is lift ÷ scale, clamped to −1 … 1, carried in uv.x as
+(value + 1) ÷ 2.
 
 **Shimmer and rhythm (proposal).** With s the ring's arc-length fraction (uv.y), b the beat and P the period:
 emission gain = membraneCore · (1 + shimmerAmplitude · sin(2π (s ÷ shimmerLength − b ÷ P)) + rhythmAmplitude ·
