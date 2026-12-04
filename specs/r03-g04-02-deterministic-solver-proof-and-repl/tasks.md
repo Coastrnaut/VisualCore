@@ -144,7 +144,7 @@
 - [X] T-R03G0402-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0, reference-2 exit 0
 - [X] T-R03G0402-017 Docs: add the ring piece and the solver commands to `docs/automatedtesting.md` and the R03-G04
   row to `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: testing doc entry and README R03-G04 row; docs exit 0
-- [ ] T-R03G0402-018 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0402-018 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0 (ledger tree unchanged)
 - [ ] T-R03G0402-019 Run `/speckit-converge` and `/speckit-implement` until nothing is appended, then seal and
   record.
 
