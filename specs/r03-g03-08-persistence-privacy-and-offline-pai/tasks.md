@@ -66,16 +66,16 @@
 - [X] T-R03G0308-007 (lead) Install A–C; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'PuzzleSavePartsTests|PuzzleWatchingTests|KeptSolutionsTests'`); `check_public_api.py --update`, then
   `--name api-baseline` and `--name api-documented` (with `--sources Packages/VisualCore/Sources`). — Verified 2026-12-04: shared-host exit 0 (59 tests: PuzzleSavePartsTests 25, PuzzleWatchingTests + KeptSolutionsTests 34); api-baseline and api-documented exit 0
-- [ ] T-R03G0308-008 [P] (agent D) Ripple adoption per research D1 in `RippleClockwork/Scene/RippleClockworkSave.swift`
+- [X] T-R03G0308-008 [P] (agent D) Ripple adoption per research D1 in `RippleClockwork/Scene/RippleClockworkSave.swift`
   and `RippleClockwork/Scene/RippleClockworkExperienceCore.swift`: every lifted piece; `ClockWatching` becomes a
-  typealias of `PuzzleWatching`; codes stay `r03-g02.…`. No Ripple test file changes.
-- [ ] T-R03G0308-009 [P] (agent E) Helix adoption per research D1 in `HarmonicHelix/Scene/HarmonicHelixSave.swift` and
+  typealias of `PuzzleWatching`; codes stay `r03-g02.…`. No Ripple test file changes. — Verified 2026-12-04: adopt-host exit 0 (Ripple + Helix suites, 473 tests, pinned save digests and codes unchanged)
+- [X] T-R03G0308-009 [P] (agent E) Helix adoption per research D1 in `HarmonicHelix/Scene/HarmonicHelixSave.swift` and
   `HarmonicHelix/Scene/HarmonicHelixExperienceCore.swift`: `keptEntries`, `actionText`, `settings`, `addKept`,
-  `merge`; the progress embedding, the 9e15 limit and the digest head stay. No Helix test file changes.
-- [ ] T-R03G0308-010 (lead) Ripple and Helix unchanged: `--name adopt-host` (`swift test --package-path
+  `merge`; the progress embedding, the 9e15 limit and the digest head stay. No Helix test file changes. — Verified 2026-12-04: adopt-host exit 0 (Helix suites unchanged); HarmonicHelixScene + VisualCoreSimulation
+- [X] T-R03G0308-010 (lead) Ripple and Helix unchanged: `--name adopt-host` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'RippleClockwork|HarmonicHelix'`: save fixtures, pinned digests, codes);
   `check_package_manifest.py --experience r03-g01.harmonic-helix --write` and `--experience r03-g02.ripple-clockwork
-  --write` in the same commit, then `--name manifests` (both without `--write`).
+  --write` in the same commit, then `--name manifests` (both without `--write`). — Verified 2026-12-04: adopt-host exit 0; manifests --write, then manifest-helix and manifest-ripple exit 0
 
 ## Phase 3: US1 — Come back to the same chord (P1) 🎯 MVP
 

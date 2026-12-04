@@ -244,7 +244,9 @@ let package = Package(
                                .product(name: "VisualCoreExperience", package: visualCore),
                                // R03-G01-08: the migration chain and the digest of the experience core.
                                .product(name: "VisualCorePersistence", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G03-08: the shared keep-and-merge of kept solutions.
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "HarmonicHelix/Scene"),
         .testTarget(name: "HarmonicHelixSceneTests",
                     dependencies: ["HarmonicHelixScene", "HarmonicHelixCore",

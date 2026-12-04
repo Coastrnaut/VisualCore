@@ -4,6 +4,8 @@
 // Clockwork (payload schema 2), its canonical bytes, its checked decode, the migration from schema 1, the game's code
 // prefix and the per-process cache of the bundled catalog. The Ripple twin of Harmonic Helix's save, over the shared
 // `StrictJSON`, `PuzzleSaveRefusal`, `KeptSolution` and guide settings form.
+// Adoption — feature R03-G03-08 T-R03G0308-008 (agent D): the top object, kept list, kept screening, integers, action
+// text and settings parts go through the shared `PuzzleSaveParts`, with the same bytes and refusals.
 //
 // Form (clarification 2): one JSON object, keys sorted, no whitespace, written by `StrictJSON.canonical` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"rc-…","moves":n},…],"level":"rc-…","play":{"aided":false,
@@ -105,8 +107,6 @@ public struct RippleClockworkSave: Sendable, Equatable {
     public static let keys: Set<String> = ["kept", "level", "play", "progress", "settings"]
     /// The keys of the play object, exactly.
     static let playKeys: Set<String> = ["aided", "lastTick", "movesSpent", "ratioIndices", "status", "steps"]
-    /// The keys of a kept solution object, exactly.
-    static let keptKeys: Set<String> = ["actions", "level", "moves"]
 
     /// The open level id ("rc-001" … "rc-100").
     public let level: String
@@ -144,37 +144,16 @@ public struct RippleClockworkSave: Sendable, Equatable {
 
     /// The save as a JSON object of plain values (the shape `encoded()` serialises and a migration step returns).
     func jsonObject() -> [String: Any] {
-        var keptList: [Any] = []
-        for solution in kept {
-            let entry: [String: Any] = ["actions": Self.actionObjects(solution.actions), "level": solution.level,
-                                        "moves": solution.moves]
-            keptList.append(entry)
-        }
-        return ["kept": keptList, "level": level, "play": Self.playObject(play, aided: aided),
-                "progress": Self.progressObject(progress), "settings": settings.jsonObject]
+        ["kept": PuzzleSaveParts.keptList(kept), "level": level, "play": Self.playObject(play, aided: aided),
+         "progress": Self.progressObject(progress), "settings": settings.jsonObject]
     }
 
-    /// The encoder of the JSON forms of actions and statuses: sorted keys, unescaped slashes.
+    /// The encoder of the JSON forms of statuses: sorted keys, unescaped slashes (actions go through the shared
+    /// `PuzzleSaveParts`, which uses the same form).
     static func encoder() -> JSONEncoder {
         let encoder: JSONEncoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return encoder
-    }
-
-    /// The actions as the JSON objects their own `Codable` gives (each one's sorted-key JSON, parsed).
-    static func actionObjects(_ actions: [RippleClockworkAction]) -> [Any] {
-        var objects: [Any] = []
-        for action in actions {
-            guard let data = try? encoder().encode(action),
-                  let object = try? JSONSerialization.jsonObject(with: data, options: []) else { continue }
-            objects.append(object)
-        }
-        return objects
-    }
-
-    /// One action's canonical JSON text (sorted keys), as the digest covers it.
-    static func actionText(_ action: RippleClockworkAction) -> String {
-        String(decoding: (try? encoder().encode(action)) ?? Data(), as: UTF8.self)
     }
 
     /// The canonical text of `status`, as the status's own `Codable` writes it (for example "blocked node 0 96").
@@ -234,51 +213,33 @@ public struct RippleClockworkSave: Sendable, Equatable {
     /// The shared decode of both modes.
     static func parse(_ data: Data, catalog: ClockCurriculum, strict: Bool)
         throws(ClockSaveRefusal) -> (save: RippleClockworkSave, dropped: Int) {
-        let object: [String: Any]
-        switch StrictJSON.parseObject(data, maxBytes: maxBytes) {
-        case .success(let parsed): object = parsed
-        case .failure(.tooLarge): throw .tooLarge
-        case .failure(.notObject): throw .damaged
-        }
-        guard Set(object.keys) == keys else { throw .damaged }
+        let object: [String: Any] = try PuzzleSaveParts.object(data, maxBytes: maxBytes, keys: keys,
+                                                               codes: ClockCodes.self)
         guard let id = object["level"] as? String else { throw .damaged }
         guard let level = ClockCatalogCache.level(id, in: catalog) else { throw .unknownLevel(id) }
         let progress: ClockProgress = try progressValue(object["progress"])
         if case .failure = progress.open(id) { throw .lockedLevel(id) }
         let played: (state: RippleClockworkState, aided: Bool) = try playState(object["play"], level: level)
-        let entries: [ClockKeptSolution] = try keptEntries(object["kept"])
-        let settings: GuideSettings = try settingsValue(object["settings"])
-        var dropped: Int = 0
-        var accepted: [ClockKeptSolution] = []
-        var previous: String? = nil
-        for solution in entries {
-            let ordered: Bool = previous.map { (last: String) -> Bool in last < solution.level } ?? true
-            let valid: Bool = isValid(solution, progress: progress, catalog: catalog)
-            if strict {
-                // Strict decode replays each kept solution too (data model: badSolution comes from strict decode).
-                let replays: Bool = ClockCatalogCache.level(solution.level, in: catalog).map {
-                    (kept: RippleClockworkLevel) -> Bool in ClockSolutions.verifies(solution, level: kept)
+        let entries: [ClockKeptSolution] = try PuzzleSaveParts.keptEntries(object["kept"], codes: ClockCodes.self)
+        let settings: GuideSettings = try PuzzleSaveParts.settings(object["settings"], codes: ClockCodes.self)
+        // Strict decode replays each kept solution too (data model: badSolution comes from strict decode).
+        let screened: (kept: [ClockKeptSolution], dropped: Int) = try PuzzleSaveParts.screenKept(
+            entries, strict: strict, codes: ClockCodes.self,
+            isValid: { (solution: ClockKeptSolution) -> Bool in
+                Self.isValid(solution, progress: progress, catalog: catalog)
+            },
+            verifies: { (solution: ClockKeptSolution) -> Bool in
+                ClockCatalogCache.level(solution.level, in: catalog).map { (kept: RippleClockworkLevel) -> Bool in
+                    ClockSolutions.verifies(solution, level: kept)
                 } ?? false
-                guard ordered, valid, replays else { throw .badSolution(solution.level) }
-                accepted.append(solution)
-                previous = solution.level
-            } else if valid && !accepted.contains(where: { (other: ClockKeptSolution) -> Bool in
-                other.level == solution.level
-            }) {
-                accepted.append(solution)
-            } else {
-                dropped += 1
-            }
-        }
-        if !strict {
-            let reconciled: (kept: [ClockKeptSolution], dropped: Int) =
+            },
+            reconcile: { (accepted: [ClockKeptSolution]) -> (kept: [ClockKeptSolution], dropped: Int) in
                 ClockSolutions.reconcile(accepted, catalog: catalog)
-            accepted = reconciled.kept
-            dropped += reconciled.dropped
-        }
+            })
         let save: RippleClockworkSave = RippleClockworkSave(level: id, play: played.state, aided: played.aided,
-                                                            progress: progress, kept: accepted, settings: settings)
-        return (save: save, dropped: dropped)
+                                                            progress: progress, kept: screened.kept,
+                                                            settings: settings)
+        return (save: save, dropped: screened.dropped)
     }
 
     /// Whether a kept solution passes the structural checks: a catalog level solved in `progress`, 1 … 64 actions,
@@ -305,7 +266,8 @@ public struct RippleClockworkSave: Sendable, Equatable {
               let aided = StrictJSON.boolean(object["aided"]),
               let lastTick = StrictJSON.integer(object["lastTick"]),
               let movesSpent = StrictJSON.integer(object["movesSpent"]),
-              let ratioIndices = integers(object["ratioIndices"]), let steps = integers(object["steps"]),
+              let ratioIndices = PuzzleSaveParts.integers(object["ratioIndices"]),
+              let steps = PuzzleSaveParts.integers(object["steps"]),
               let text = object["status"] as? String, let status = parsedStatus(text) else {
             throw .damaged
         }
@@ -316,46 +278,6 @@ public struct RippleClockworkSave: Sendable, Equatable {
         case .valid: return (state: state, aided: aided)
         case .invalidPlay: throw .invalidPlay
         case .statusMismatch: throw .statusMismatch
-        }
-    }
-
-    /// A JSON array of integers, or nil when it is not an array or an element is not a JSON integer.
-    static func integers(_ value: Any?) -> [Int]? {
-        guard let list = value as? [Any] else { return nil }
-        var numbers: [Int] = []
-        for raw in list {
-            guard let number = StrictJSON.integer(raw) else { return nil }
-            numbers.append(number)
-        }
-        return numbers
-    }
-
-    /// The kept list's entries, shape-checked (keys exactly `actions`, `level`, `moves`; actions decodable).
-    static func keptEntries(_ value: Any?) throws(ClockSaveRefusal) -> [ClockKeptSolution] {
-        guard let list = value as? [Any] else { throw .damaged }
-        var entries: [ClockKeptSolution] = []
-        for raw in list {
-            guard let object = StrictJSON.object(raw, keys: keptKeys),
-                  let level = object["level"] as? String, let moves = StrictJSON.integer(object["moves"]),
-                  let rawActions = object["actions"] as? [Any] else {
-                throw .damaged
-            }
-            let data: Data = StrictJSON.canonical(rawActions)
-            guard !data.isEmpty,
-                  let actions = try? JSONDecoder().decode([RippleClockworkAction].self, from: data) else {
-                throw .damaged
-            }
-            entries.append(ClockKeptSolution(level: level, actions: actions, moves: moves))
-        }
-        return entries
-    }
-
-    /// The settings object through the shared form: a wrong shape is `damaged`, a wrong value `badSettings`.
-    static func settingsValue(_ value: Any?) throws(ClockSaveRefusal) -> GuideSettings {
-        switch GuideSettings.decode(jsonObject: value) {
-        case .success(let settings): return settings
-        case .failure(.shape): throw .damaged
-        case .failure(.value): throw .badSettings
         }
     }
 

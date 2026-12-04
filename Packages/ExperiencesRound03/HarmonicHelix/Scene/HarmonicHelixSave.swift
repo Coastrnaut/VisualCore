@@ -5,6 +5,8 @@
 // the bundled catalog. Since R03-G02-08 (research D2, D5) the strict readers, the canonical bytes, the settings object
 // and the refusal codes are the shared `StrictJSON`, `GuideSettings` form and `PuzzleSaveRefusal`; every byte and code
 // is unchanged.
+// Since R03-G03-08 T-R03G0308-009 (agent E) (research D1) the kept list's decode, an action's text and the settings
+// read are the shared `PuzzleSaveParts`; every byte, digest and code is unchanged.
 //
 // Form (clarification 2): one JSON object, keys sorted, no whitespace, written by `JSONSerialization` from plain
 // dictionaries: {"kept":[{"actions":[…],"level":"hh-…","moves":n},…],"level":"hh-…","play":{"lastTick":n,
@@ -105,8 +107,6 @@ public struct HelixSave: Sendable, Equatable {
     public static let keys: Set<String> = ["kept", "level", "play", "progress", "settings"]
     /// The keys of the play object, exactly.
     static let playKeys: Set<String> = ["lastTick", "movesSpent", "status", "steps"]
-    /// The keys of a kept solution object, exactly.
-    static let keptKeys: Set<String> = ["actions", "level", "moves"]
 
     /// The open level id ("hh-001" … "hh-100").
     public let level: String
@@ -166,11 +166,6 @@ public struct HelixSave: Sendable, Equatable {
         return array
     }
 
-    /// One action's canonical JSON text (sorted keys), as the digest covers it.
-    static func actionText(_ action: HarmonicHelixAction) -> String {
-        String(decoding: (try? encoder().encode(action)) ?? Data(), as: UTF8.self)
-    }
-
     /// The play object: the state's own `Codable` form without the level fingerprint (the level id names it).
     static func playObject(_ state: HarmonicHelixState) -> [String: Any] {
         guard let data = try? encoder().encode(state),
@@ -223,8 +218,8 @@ public struct HelixSave: Sendable, Equatable {
         let progress: HelixProgress = try progressValue(object["progress"])
         if case .failure = progress.open(id) { throw .lockedLevel(id) }
         let play: HarmonicHelixState = try playState(object["play"], level: level)
-        let entries: [HelixKeptSolution] = try keptEntries(object["kept"])
-        let settings: HelixGuideSettings = try settingsValue(object["settings"])
+        let entries: [HelixKeptSolution] = try PuzzleSaveParts.keptEntries(object["kept"], codes: HelixCodes.self)
+        let settings: HelixGuideSettings = try PuzzleSaveParts.settings(object["settings"], codes: HelixCodes.self)
         var dropped: Int = 0
         var accepted: [HelixKeptSolution] = []
         var previous: String? = nil
@@ -308,34 +303,6 @@ public struct HelixSave: Sendable, Equatable {
         let object: [String: Any] = ["lastTick": lastTick, "levelFingerprint": level.fingerprint,
                                      "movesSpent": movesSpent, "status": status, "steps": steps]
         return try? JSONDecoder().decode(HarmonicHelixState.self, from: StrictJSON.canonical(object))
-    }
-
-    /// The kept list's entries, shape-checked (keys exactly `actions`, `level`, `moves`; actions decodable). The
-    /// actions' intermediate bytes are only decoded again, so the canonical form serves.
-    static func keptEntries(_ value: Any?) throws(HelixSaveRefusal) -> [HelixKeptSolution] {
-        guard let list = value as? [Any] else { throw .damaged }
-        var entries: [HelixKeptSolution] = []
-        for raw in list {
-            guard let object = StrictJSON.object(raw, keys: keptKeys),
-                  let level = object["level"] as? String, let moves = StrictJSON.integer(object["moves"]),
-                  let rawActions = object["actions"] as? [Any],
-                  let actions = try? JSONDecoder().decode([HarmonicHelixAction].self,
-                                                          from: StrictJSON.canonical(rawActions)) else {
-                throw .damaged
-            }
-            entries.append(HelixKeptSolution(level: level, actions: actions, moves: moves))
-        }
-        return entries
-    }
-
-    /// The settings object: exactly `clues` (system, on or off) and `tutorial` (a JSON boolean), through
-    /// ``GuideSettings/decode(jsonObject:)``: a wrong shape is `damaged`, a wrong value `badSettings`.
-    static func settingsValue(_ value: Any?) throws(HelixSaveRefusal) -> HelixGuideSettings {
-        switch HelixGuideSettings.decode(jsonObject: value) {
-        case .success(let settings): return settings
-        case .failure(.shape): throw .damaged
-        case .failure(.value): throw .badSettings
-        }
     }
 
     // MARK: Migration

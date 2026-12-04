@@ -6,6 +6,8 @@
 // aided flag, the progress, the kept solutions, the guide settings, the watching mode and the count of kept solutions
 // dropped at the last restore. It never draws and reads no clock; the game is turn-based, so `update(step:)` does
 // nothing. The Ripple twin of Harmonic Helix's experience core.
+// Adoption — feature R03-G03-08 T-R03G0308-008 (agent D): the watching mode is the shared `PuzzleWatching`, the kept
+// digest tail `DigestBuilder.addKept` and the keep-and-merge `KeptSolutions.merge`, with the same digest and kept list.
 //
 // Preparation: the bundled catalog (once per process, `ClockCatalogCache`), level rc-001 fresh, `ClockProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -57,20 +59,12 @@ import VisualCoreSimulation
 
 /// The watching mode: a kept solution played action by action on a fresh copy of its level (FR-R03G0208-007).
 ///
+/// The shared ``PuzzleWatching`` over Ripple Clockwork's action and play: `watch` (the kept solution and the number of
+/// its actions applied) and `play` (the copy of the level the solution is applied to), with `level`, `index` and
+/// `count` as before.
+///
 /// Cost: O(1) to read. Deterministic.
-public struct ClockWatching: Sendable {
-    /// The kept solution being watched and the number of its actions applied.
-    public internal(set) var watch: SolutionWatch<RippleClockworkAction>
-    /// The copy of the level the solution is applied to.
-    public internal(set) var play: RippleClockworkPlay
-
-    /// The watched level id.
-    public var level: String { watch.solution.level }
-    /// The number of actions applied so far (0 … ``count``).
-    public var index: Int { watch.index }
-    /// The solution's action count.
-    public var count: Int { watch.count }
-}
+public typealias ClockWatching = PuzzleWatching<RippleClockworkAction, RippleClockworkPlay>
 
 /// Ripple Clockwork's experience core: play, hints, progress, kept solutions, watching and settings over the bundled
 /// catalog (see the file header for the actions, the digest and the snapshot).
@@ -330,13 +324,7 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         builder.add(play.state.fingerprint)
         builder.add(aided)
         builder.add(progress.digest)
-        builder.add(count: kept.count)
-        for solution in kept {
-            builder.add(solution.level)
-            builder.add(solution.moves)
-            builder.add(count: solution.actions.count)
-            for action in solution.actions { builder.add(RippleClockworkSave.actionText(action)) }
-        }
+        builder.addKept(kept)
     }
 
     /// The canonical save bytes, ``RippleClockworkSave/encoded()`` (the play left when watching).
@@ -415,15 +403,7 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         progress = progress.recordSolve(levelID, unaided: !aided)
         guard let solution = trace.solution(level: levelID, movesSpent: state.movesSpent),
               ClockSolutions.verifies(solution, level: play.level) else { return }
-        let index: Int? = kept.firstIndex { (other: ClockKeptSolution) -> Bool in other.level == levelID }
-        let old: ClockKeptSolution? = index.map { (position: Int) -> ClockKeptSolution in kept[position] }
-        guard KeptSolutions.keeps(solution, over: old) else { return }
-        if let index {
-            kept[index] = solution
-        } else {
-            kept.append(solution)
-            kept.sort { (lhs: ClockKeptSolution, rhs: ClockKeptSolution) -> Bool in lhs.level < rhs.level }
-        }
+        KeptSolutions.merge(solution, into: &kept)
     }
 
     /// Opens catalog level `number` with a fresh, unaided play (new trace and ladder) when the progress opens it.

@@ -43,11 +43,15 @@
 // Since R03-G02-08 (research D3, D5) the rule codes come from the shared `PuzzleRuleCode` under `HelixCodes`, the
 // watching position is the shared `SolutionWatch` ("Step p of n") and the trace is the shared `ActionTrace`; every
 // code, text and digest is unchanged.
+// Since R03-G03-08 T-R03G0308-009 (agent E) (research D1) the digest's kept tail is the shared
+// `DigestBuilder.addKept` and the keep-and-merge of a solve is the shared `KeptSolutions.merge`; every digest is
+// unchanged.
 import Foundation
 import HarmonicHelixCore
 import VisualCoreDiagnostics
 import VisualCoreExperience
 import VisualCorePersistence
+import VisualCoreSimulation
 
 /// The refusal codes of the Harmonic Helix experience core (FR-R03G0108-008; research D6): the shared
 /// ``PuzzleRuleCode`` under ``HelixCodes``.
@@ -327,13 +331,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         builder.add(levelID)
         builder.add(play.state.fingerprint)
         builder.add(progress.digest)
-        builder.add(count: kept.count)
-        for solution in kept {
-            builder.add(solution.level)
-            builder.add(solution.moves)
-            builder.add(count: solution.actions.count)
-            for action in solution.actions { builder.add(HelixSave.actionText(action)) }
-        }
+        builder.addKept(kept)
     }
 
     /// The canonical save bytes, ``HelixSave/encoded()`` (the play left when watching).
@@ -402,15 +400,7 @@ public struct HarmonicHelixExperienceCore: ExperienceCore {
         progress = progress.recordSolve(levelID, unaided: true)
         guard let solution = recorder.solution(level: levelID, solved: state),
               HelixSolutions.verifies(solution, level: play.level) else { return }
-        let index: Int? = kept.firstIndex { (other: HelixKeptSolution) -> Bool in other.level == levelID }
-        let old: HelixKeptSolution? = index.map { (position: Int) -> HelixKeptSolution in kept[position] }
-        guard HelixSolutions.keeps(solution, over: old) else { return }
-        if let index {
-            kept[index] = solution
-        } else {
-            kept.append(solution)
-            kept.sort { (lhs: HelixKeptSolution, rhs: HelixKeptSolution) -> Bool in lhs.level < rhs.level }
-        }
+        KeptSolutions.merge(solution, into: &kept)
     }
 
     /// Opens catalog level `number` with a fresh play when the progress opens it.
