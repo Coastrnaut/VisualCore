@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-03 (R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
+Last updated: 2026-12-03 (R03-G02-10: shared scenario plan and script, probes chosen from a drawn frame; R03-G02-08: shared persistence pieces, aided flag, worst-case save; R03-G02-06: package test ids, still hue reading; UA-F08: purchase tests, entitlement fixtures, partial-lock notice; R03-F02: renderer audit; R03-F03: math kernels; R03-F04: geometry; R03-F05: surface shading; R03-F06: batching and picking; R03-F07: level generation and proofs; R03-F08: touch, camera and accessibility; R03-G01-01: round-three game Cores; R03-G01-02: solver brute force and replay digests; R03-G01-03: stored curriculum resource; R03-G01-04: GL stills with a CPU coverage reference; R03-G01-05: shader twin parity, GL-mask still statistics, WCAG flash count; R03-G01-08: checked-state restore, kept-solution replay, privacy audit; R03-G01-09: golden frames, shader pins,
 session transcript, regression command; R03-G01-10: scenario manifest, package hashes, device-claim scan; R03-G02-01: a second round-three core target; R03-G02-02: brute-force cost in debug builds; R03-G02-03: per-band curriculum check; R03-G02-04: loop period, mesh-sweep cost; R03-G02-05: shared lighting parity, encoded peak measure, one flash limiter).
 
 ## 1. What is tested, and where
@@ -201,6 +201,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   each changed, missing or unlisted path; regenerate it last, after every source edit. In round three
   `check_device_rows.py` reads `[device]` tasks from `specs/r03-gNN-0[1-9]-*` and fails a device result stated in
   `docs/apps/<folder>/`. A UIKit view must not name a property `inputView` (it overrides `UIResponder`).
+- **A second candidate reuses the scenario pieces** (R03-G02-10). `ArchivedScenarioPlan` (VisualCoreExperience) holds
+  the round-three archive's 12 conditions, 25 fault kinds and title formats; a game gives only its code, level prefix
+  and 80 seeds. `ScenarioScript<Core>` plays and records a scenario on any `ExperienceCore`; a game adds its helpers
+  in a constrained extension and marks a contradiction with `require(false)`. When a shared piece replaces a game's
+  own, rerun the game's scenario tests against the committed manifest, then with `UPDATE_SCENARIO_MANIFEST=1` and
+  `git diff --exit-code` on the file: both must leave it byte-identical. Choose frame probes from a drawn frame, not
+  from the camera framing: Ripple's ripple sheet covers the right of rc-001's frame, so its probes sit on the left
+  edge (a 7 × 7 grid of colour classes printed once in a presenter test found the backdrop). A new app product joins
+  the pinned list of `UnifiedAppTargetTests.test_the_app_links_no_unused_framework_product`, and a new registration
+  the `RealCatalogTests` list of registered ids.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

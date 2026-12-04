@@ -193,9 +193,9 @@ content shortfall.
   `script-tests`, `ripple-regression`, `helix-regression`. — Verified 2026-12-03: script-tests-r2 exit=0 (1075 tests, alone); ripple-regression exit=0 (host, sim27, sim26, memory, stills, package PASS); helix-regression exit=0 (all six parts PASS)
 - [ ] T-R03G0210-027 Lead runs the CI local mirror (`ci-local`, SC-R03G0210-007) and the reference regression in two
   chunks (`reference-1`, `reference-2`).
-- [ ] T-R03G0210-028 Lead updates `README.md` (R03-G02 row, date), `Packages/VisualCore/README.md` and
+- [X] T-R03G0210-028 Lead updates `README.md` (R03-G02 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows, `docs/automatedtesting.md` (shared scenario pieces lesson); runs
-  `validate_autocreator.py`; run-check `docs` (FR-R03G0210-012).
+  `validate_autocreator.py`; run-check `docs` (FR-R03G0210-012). — Verified 2026-12-03: README R03-G02 row (R03-G02-10 sentence, spec link) and date, Packages/VisualCore and VisualCoreRendering README rows, docs/automatedtesting.md lesson and date; validate_autocreator PASS (docs exit=0)
 
 ## Dependencies
 
