@@ -150,7 +150,7 @@ Coverage:
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0303-020 In `Tests/PrismSymphonyCurriculumTests.swift`, prove the cross-band duplicate refusal of
+- [X] T-R03G0303-020 In `Tests/PrismSymphonyCurriculumTests.swift`, prove the cross-band duplicate refusal of
   `PrismSymphonyCompiler.compile` with a cheap test manifest (five copies of the band-1 shape; authored recipe 2 a
   copy of recipe 0): `compile` throws `.exhausted(band: 1, level: 20, rejections: ["duplicate": 1])` per
-  FR-R03G0303-007 and the contract's compile rule (partial)
+  FR-R03G0303-007 and the contract's compile rule (partial) — Verified 2026-12-03: host-core-r2 exit 0: crossBandDuplicateRefusesTheCatalog (five band-1 shapes, authored recipe 2 = recipe 0) gets .exhausted(band: 1, level: 20, rejections: [duplicate: 1]); Prism core 117 tests in 25.8 s

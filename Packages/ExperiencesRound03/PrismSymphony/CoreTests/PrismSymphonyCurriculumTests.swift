@@ -673,6 +673,23 @@ import VisualCoreSimulation
         #expect(total == 1, "rejections \(rejections)")
     }
 
+    /// A geometry key repeated across bands refuses the whole compilation with the later level (T-R03G0303-020).
+    @Test func crossBandDuplicateRefusesTheCatalog() throws {
+        let standard: Manifest = Manifest.standard
+        let shapes: [PrismBandShape] = [PrismBandShape](repeating: standard.shapes[0], count: standard.shapes.count)
+        var authored: [PrismRecipe] = standard.authored
+        authored[Manifest.authoredPerBand] = authored[0]
+        let manifest: Manifest = try Manifest(id: standard.id, seed: standard.seed, shapes: shapes,
+                                              authored: authored)
+        let found: PrismCurriculumError? = Self.refusal { () throws(PrismCurriculumError) in
+            _ = try Compiler.compile(manifest)
+        }
+        #expect(found?.reasonCode == "r3-g03.curriculum")
+        let expected: PrismCurriculumError = .exhausted(band: 1, level: Manifest.perBand,
+                                                        rejections: ["duplicate": 1])
+        #expect(found == expected, "found \(String(describing: found))")
+    }
+
     @Test func extremeSeedsAreAccepted() {
         let zero: Manifest? = Self.reseeded(0)
         let largest: Manifest? = Self.reseeded(UInt64.max)
