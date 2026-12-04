@@ -1,0 +1,350 @@
+{
+  "branch": "main",
+  "dirty": false,
+  "dirty_paths": [],
+  "failed_attempts": [
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyStillTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-prism-b.log",
+      "log_sha256": "b89fffddb1c45f37d4fee47b07431c9397d8e1cf91d3092037d8c3a07fbda3ce",
+      "name": "adoption-sim26-prism-b",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing PrismSymphonyExperienceTests PrismSymphonySceneTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-prism.log",
+      "log_sha256": "87f669a56a56e93d78c912f66a95e62d97a7715fbe4215a97ec3ccf05387b572",
+      "name": "adoption-sim26-prism",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyStillTests PrismSymphonyExperienceTests/PrismSymphonyMemoryTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-prism-b.log",
+      "log_sha256": "4fad392f7450b81c9e8c05587c7ae677e931fbfd178cce789ace666e410e133a",
+      "name": "adoption-sim27-prism-b",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests PrismSymphonySceneTests",
+      "exit_code": 65,
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-prism.log",
+      "log_sha256": "6076ab2d2b5ee1064b8960aae26c42130fdad23635e85cd8496a7567472e0d97",
+      "name": "adoption-sim27-prism",
+      "timed_out": false
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build --result-name r03g0409-rendering-build --max-seconds 530",
+      "exit_code": 2,
+      "log": ".autonomy/logs/migration/R03-G04-09.rendering-build-ios27.log",
+      "log_sha256": "930f41024d15d62781625326ee4ed1f766073c402f87e16e67aa5b83977fc130",
+      "name": "rendering-build-ios27",
+      "timed_out": false
+    }
+  ],
+  "gate": "R03-G04-09",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicHelix'",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:12:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-host.log",
+      "log_sha256": "7a2bad0c7e83d4eda077586df5caa09b33955f23e4d49c8dd511341d9ce4ff95",
+      "name": "adoption-host"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py --only memory",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:38:43+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-memory-helix.log",
+      "log_sha256": "9fe035f2154a593702cd578c02ca5531acf8498a556122d16bcc2d8f8467283a",
+      "name": "adoption-memory-helix"
+    },
+    {
+      "command": "python3 scripts/prism_symphony_regression.py --only memory",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:38:22+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-memory-prism.log",
+      "log_sha256": "384e5a61700b3b9b58435a13e2a6bc9710ff48046a71ac0de517cba15fbecc13",
+      "name": "adoption-memory-prism"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py --only memory",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:38:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-memory-ripple.log",
+      "log_sha256": "49920f171b09381f1c7aae8717a024c1674e3168b613f73d7d3e6c28bae9a348",
+      "name": "adoption-memory-ripple"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py --only sim26",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:38:18+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-helix-script.log",
+      "log_sha256": "48f2ee788925a0724c7df83f2b6c3a4c01d891a3d142a8ecc4a2a77849f8175c",
+      "name": "adoption-sim26-helix-script"
+    },
+    {
+      "command": "python3 scripts/prism_symphony_regression.py --only sim26",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:27:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-prism-script.log",
+      "log_sha256": "d06ed6dda33cbe0934ac96c7f4ce0593dbaa6def4f00a25e0e01a55f8cf2c6e7",
+      "name": "adoption-sim26-prism-script"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py --only sim26",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:34:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim26-ripple-script.log",
+      "log_sha256": "a99677a4e2ca9f824b8b960e509283ebf36aa1ecd684974dcbe8b6378ef49c63",
+      "name": "adoption-sim26-ripple-script"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py --only sim27",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:38:13+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-helix-script.log",
+      "log_sha256": "d8b47ec52e214982a25a6087612de6b2bd8a16d825296cc69b8a207bee0d77d0",
+      "name": "adoption-sim27-helix-script"
+    },
+    {
+      "command": "python3 scripts/prism_symphony_regression.py --only sim27",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:27:15+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-prism-script.log",
+      "log_sha256": "059af51bbd222711fd0b35deaf2babf16c430efac529887fe5d82f08ecd203ce",
+      "name": "adoption-sim27-prism-script"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py --only sim27",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:34:24+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.adoption-sim27-ripple-script.log",
+      "log_sha256": "46a6b966869d85f817bb3f4d4dbdb8bd4b7d2c60f860fbf40e2cf43d4130beea",
+      "name": "adoption-sim27-ripple-script"
+    },
+    {
+      "command": "python3 scripts/check_public_api.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:51:48+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.api-lifts.log",
+      "log_sha256": "4dfd108430a2b6dd022869ebcf63e202534dc886663a12f078a7d19398fa83c5",
+      "name": "api-lifts"
+    },
+    {
+      "command": "python3 scripts/harmonic_archipelago_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:46:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.archipelago-regression.log",
+      "log_sha256": "ddb92d6e58048d66b4fca5f3fc2122fe76ec601cd184ad9392253c24bebb12c3",
+      "name": "archipelago-regression"
+    },
+    {
+      "command": "python3 scripts/validate_autocreator.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:04:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.autocreator.log",
+      "log_sha256": "c62c146f216f11773b19e4b3332e4a60f53bee4129ec23263bd605d4c8374086",
+      "name": "autocreator"
+    },
+    {
+      "command": "python3 scripts/build_catalog.py --check",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:05:02+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.catalog.log",
+      "log_sha256": "0cc51447f775a35debf08e8069eda65e81e3d1534a79ffb0098064de343f89de",
+      "name": "catalog"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:55:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.ci-local-a.log",
+      "log_sha256": "89e997b713f9d06cf0ef9f900711a4ba255eea4f00eb5367a0de41e1cff4064a",
+      "name": "ci-local-a"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony|RippleClockwork'",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:02:39+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.ci-local-b.log",
+      "log_sha256": "67c46e69b1eab33ade1585f417addc68f8da3614edaa50b841e3fb50b1985526",
+      "name": "ci-local-b"
+    },
+    {
+      "command": "python3 scripts/validate_docs.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:04:23+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.docs.log",
+      "log_sha256": "219836a776b7c0672ae8a7b0d6842d66d8b151bd63f3b16d94cb88eb1bb1cdd6",
+      "name": "docs"
+    },
+    {
+      "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:51:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.documented-api-lifts.log",
+      "log_sha256": "1c2d383c7df5309006d2672ed67ebf79b1a680bc19c98b1c405cbb1775200da6",
+      "name": "documented-api-lifts"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:15:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.helix-package.log",
+      "log_sha256": "3e5186b0be9561e7d0f382ed40bf2b42ac42ff2b1b5c74e11aac2d4f28f6eda5",
+      "name": "helix-package"
+    },
+    {
+      "command": "python3 scripts/harmonic_helix_regression.py --only host",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:53:57+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.helix-regression.log",
+      "log_sha256": "41a910d3f383ef75e735f88e1462080b58916bb2a7708047569262a8dec93cdd",
+      "name": "helix-regression"
+    },
+    {
+      "command": "swift build --build-tests --package-path Packages/ExperiencesRound03",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:42:55+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.host-build.log",
+      "log_sha256": "6300dfc3939ca5716edd69884b7c556eff78f677d7f516d89b6d94de1cdb2cc5",
+      "name": "host-build"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:14:01+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.host-regression.log",
+      "log_sha256": "85f1421254e1dfcd803f8b0b4a8698c6e04938001096476090a3c33a9008a9a5",
+      "name": "host-regression"
+    },
+    {
+      "command": "python3 scripts/harmonic_archipelago_regression.py --only memory",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:20:50+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.memory.log",
+      "log_sha256": "fc831a314a4f1cdc1f9a67fef9dd75913a463285f8d9c7fcd8602c4766bb23f8",
+      "name": "memory"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:15:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.prism-package.log",
+      "log_sha256": "bba10254b49b4cd052620f8ffd90e9ccf3329f3e4d68146f512c7d34ff519ae6",
+      "name": "prism-package"
+    },
+    {
+      "command": "python3 scripts/prism_symphony_regression.py --only host",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:47:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.prism-regression.log",
+      "log_sha256": "2eb265cba7a976c4868fa786f396b6c6eb9dd3a3616bf1fe5fad0a57f8787f78",
+      "name": "prism-regression"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:03:40+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.reference-1.log",
+      "log_sha256": "157f0f5a19026e200c3b9e64221a995eb9299658133175e9cdde52c50cc5d24f",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:04:06+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.reference-2.log",
+      "log_sha256": "bae3b065911dd086cd0fc25985d04cbb473d001846fd94d843b907fbb8bf7d2a",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action build",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:52:25+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.rendering-build-ios27-b.log",
+      "log_sha256": "7969ec0d33cebdf7c33697bdf1307eb8983a556355f59d86d58256cf36ad2a3d",
+      "name": "rendering-build-ios27-b"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:21:12+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.ripple-package-b.log",
+      "log_sha256": "e65216fd88c06b1652b665258b42519bd546263030683483c4509535f14880ab",
+      "name": "ripple-package-b"
+    },
+    {
+      "command": "python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:15:20+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.ripple-package.log",
+      "log_sha256": "eadc89c70a5234f72d412de77056b300f5f21e80e47d54435a014459eb3ff916",
+      "name": "ripple-package"
+    },
+    {
+      "command": "python3 scripts/ripple_clockwork_regression.py --only host",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:51:21+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.ripple-regression.log",
+      "log_sha256": "aca9e49e5d6867ee0f3a59fc76c57f5be90223ca2188de7ed5bc3ca109636029",
+      "name": "ripple-regression"
+    },
+    {
+      "command": "python3 scripts/test_scripts.py",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:59:29+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.script-tests-scripts.log",
+      "log_sha256": "139d8656fb9eb89f0fb0404c93d3bb0deb8438f260d1301aed2916853d4ee244",
+      "name": "script-tests-scripts"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T21:52:44+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.shared-host-lifts.log",
+      "log_sha256": "0d65b109b9f0a0c98a397edc752a9addb40ab9b0a9d1e27a1fd9e8f3c78dc2ad",
+      "name": "shared-host-lifts"
+    },
+    {
+      "command": "python3 scripts/harmonic_archipelago_regression.py --only sim26",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:20:31+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.sim26-all.log",
+      "log_sha256": "d7312cdc8fd6b602b16a5773232af38d29be976d4f0d86de38ecd739b7720130",
+      "name": "sim26-all"
+    },
+    {
+      "command": "python3 scripts/harmonic_archipelago_regression.py --only sim27",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:20:16+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.sim27-all.log",
+      "log_sha256": "bc0b998557256bed493c713a90ee3b8aa72c2069ecc3414cd1773dc0968e3304",
+      "name": "sim27-all"
+    },
+    {
+      "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-archipelago/stills-golden",
+      "exit_code": 0,
+      "finished": "2026-12-04T22:20:35+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.stills.log",
+      "log_sha256": "592f753092a2f15ab305f64a2274e217ae170d9644392fab74d63a56bba270fb",
+      "name": "stills"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-04T23:03:17+00:00",
+      "log": ".autonomy/logs/migration/R03-G04-09.vc-host.log",
+      "log_sha256": "9e6eb55f6435eead6d2cbd59be205a8afa7a26cd86ed68b4dddce9a32da17052",
+      "name": "vc-host"
+    }
+  ],
+  "revision": "1b47b21a0e0d7b3ffedaede582af13238cfcd4c2",
+  "revision_number": 1,
+  "sealed": "2026-12-04T23:05:06+00:00"
+}
