@@ -57,16 +57,16 @@
   data-model.md §GlowSetting ("threshold 0 … 16, knee 0 … 1, intensity 0 … 1.5, radius 1 … 16, quality 0 or 1,
   `threshold · (1 − knee)` > softStartAbove") and contracts/look.md, `///` docs. Expected: T-002 passes
   (`--name vc-glow`). — Verified 2026-12-04: run-check vc-glow exit 0
-- [ ] T-R03G0305-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
+- [X] T-R03G0305-004 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
   HueWheelTests.swift` — refusals (steps 1 and 361, lightness 0.04 and 0.96, chroma −0.01 and 0.38, start NaN);
   `z12` fields; `angle(step:)` = start + 2π · step ÷ steps reduced to 0 … 2π (step 12 equals step 0, step −1 equals
   11, step 0.5 halfway); every `linear(step:)` channel in 0 … 1; the OKLab lightness of each of the 12 colours equals
   0.72 within 1e-6 (gamut mapping keeps L); its OKLCh hue equals the angle within 1e-6 when chroma > 1e-6; adjacent
-  steps differ by ΔE (OKLab) ≥ 0.05; non-finite step gives the chroma-0 grey.
-- [ ] T-R03G0305-005 (agent B) `Packages/VisualCore/Sources/VisualCoreParameters/HueWheel.swift` per data-model.md
+  steps differ by ΔE (OKLab) ≥ 0.05; non-finite step gives the chroma-0 grey. — Verified 2026-12-04: HueWheelTests 9/9 pass (run-check vc-hue exit 0)
+- [X] T-R03G0305-005 (agent B) `Packages/VisualCore/Sources/VisualCoreParameters/HueWheel.swift` per data-model.md
   §HueWheel ("steps 2 … 360, lightness 0.05 … 0.95, chroma 0 … 0.37, startDegrees finite") on `PerceptualColor`
   (`oklab(fromOklch:)`, `intoGamut(oklch:)`, `linear(fromOklab:)`), no new dependency, `///` docs. Expected: T-004
-  passes (`--name vc-hue`).
+  passes (`--name vc-hue`). — Verified 2026-12-04: run-check vc-hue exit 0
 - [ ] T-R03G0305-006 (agent B) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/hue.glsl`
   (`vc_hueWheel`, guard `VC_HUE_GLSL`, `#include "vc/spectral.glsl"`, 24-step bisection on `vc_spectralInGamut`) and
   `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/HueParityTests.swift`: 12 × 64 fractional steps (step
