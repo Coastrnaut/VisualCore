@@ -300,6 +300,10 @@ Recorded while the tasks were built; each follows the source as it stands.
 - **I6 (fixture form):** the progress fixture keeps Prism's exact layout, `sequences` (open sets after every solve
   prefix), `progresses` (canonical bytes and pinned SHA-256) and `malformed` (input, typed error, value), so one
   reading of the format serves both games.
+- **I7 (frame on layout):** the input view builds its interaction at its own aspect and calls the now public
+  `HarmonicArchipelagoInteraction.reframe(viewport:)` on layout while no touch is down. A portrait view therefore
+  shows the aspect-aware first view before the first touch; the re-frame on a touch-down stays as the pure
+  controller's own guard. The iOS input test builds its pure controller at the same 390 × 844 aspect.
 
 ## Complexity Tracking
 

@@ -170,13 +170,14 @@ the greyscale stills.
   `ExperienceTests/HarmonicArchipelagoInputTests.swift`; the pinned interaction digest 6c8c95e1… stays. — Verified
   2026-12-04: scene-host-2 exit 0; interaction digest 6c8c95e1… unchanged; island clause at the bridge elements' setting
   (plan I2); the iOS input test compares against control.value and needed no edit.
-- [ ] T-R03G0407-017 [P] [US4] (agent G) `Experience/HarmonicArchipelagoShaders.swift` and
+- [X] T-R03G0407-017 [P] [US4] (agent G) `Experience/HarmonicArchipelagoShaders.swift` and
   `Experience/HarmonicArchipelagoLitDrawing.swift`:
   - `#include "vc/clue3d.glsl"` and the four `SurfaceClueUniforms` uniforms in the membrane, stone and storm classes;
   - the darkening behind `if (u_clueOn > 0.5)` before clamp and encode;
   - `setClues(level:on:)` with the drawn setting, written by `SurfaceClueUniforms.write` on every part draw (islands
     write off); `setCelebration(factor:)` clamped to 1 … 2;
-  - clues off gives frames bit-identical to R03-G04-05's.
+  - clues off gives frames bit-identical to R03-G04-05's. — Verified 2026-12-04: guide-27-r2 and guide-26-r2 exit 0;
+    PROBE guide-clue-parity max=1 on membrane-holds, membrane-unsafe and stone; PROBE guide-clues-off equal=true.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -203,23 +204,30 @@ the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0407-021 [P] (agent G) `Experience/HarmonicArchipelagoGuideViews.swift`:
+- [X] T-R03G0407-021 [P] (agent G) `Experience/HarmonicArchipelagoGuideViews.swift`:
   `HarmonicArchipelagoLevelListView` = `LevelListView<ArchipelagoLevelRules>`, and `HarmonicArchipelagoGuideView` =
-  `GuidePanelView` with an internal `init()` using the prefix "ha" (the Prism file's shape).
-- [ ] T-R03G0407-022 (agent H) `ExperienceTests/HarmonicArchipelagoGuideTests.swift`:
+  `GuidePanelView` with an internal `init()` using the prefix "ha" (the Prism file's shape). — Verified 2026-12-04:
+  ios-build exit 0; guide-27-r2 and guide-26-r2 exit 0 (PROBE guide-view cells=100 locked=99).
+- [X] T-R03G0407-022 (agent H) `ExperienceTests/HarmonicArchipelagoGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the unlit fallback with clues on;
   - clues: lit clue parity against `ArchipelagoShading` within 2/255 on ha-041; clues off byte-identical; Reduce Motion
     frames 0.5 s apart identical (SC-006); `HarmonicArchipelagoLitDrawing.graph(look:reduceFlashing: true)` equals the
     shared reduced graph; `PROBE progress-digest` equals the host's;
   - stills (with `VC_WRITE_STILLS`): the clue frames of ha-021, ha-041 and ha-081, the reduced celebration end frame
-    of ha-001 and the first view of ha-041 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0407-023 (lead) Simulator runs of `HarmonicArchipelagoGuideTests`, `HarmonicArchipelagoLookParityTests`,
+    of ha-001 and the first view of ha-041 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-04: guide-27-r2 and
+    guide-26-r2 exit 0 (90 tests each run); PROBE guide-motion equal=true; progress digest 63bcc057… equal to the host's
+    on both runtimes; first run guide-27 exit 65 fixed by plan I7 (input-27 exit 0).
+- [X] T-R03G0407-023 (lead) Simulator runs of `HarmonicArchipelagoGuideTests`, `HarmonicArchipelagoLookParityTests`,
   `HarmonicArchipelagoLitStillTests` and `HarmonicArchipelagoInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5
-  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0407-024 (lead) Stills into `docs/apps/harmonic-archipelago/stills-guide/<runtime>/` with a SHA256SUMS
+  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified
+  2026-12-04: guide-27-r2 and guide-26-r2 exit 0 (Guide, Input, LookParity and LitStill suites with the Archipelago Core
+  and Scene suites); the 17 lit and input still digests of guide-27-r2 equal the committed stills-lit and stills-input
+  files.
+- [X] T-R03G0407-024 (lead) Stills into `docs/apps/harmonic-archipelago/stills-guide/<runtime>/` with a SHA256SUMS
   file. Compare them with `scripts/compare_stills.py --dir docs/apps/harmonic-archipelago/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-04: 5 stills per runtime with SHA256SUMS in
+  docs/apps/harmonic-archipelago/stills-guide; stills-compare exit 0, worst 0/255.
 - [ ] T-R03G0407-025 [device] After ImplementationLock-100, on D1–D3, check Harmonic Archipelago:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;

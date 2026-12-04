@@ -225,7 +225,8 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// A controller at the first view with nothing selected and nothing pending (clarification 3: nothing is
     /// restored). The orbit limits are `SphereFraming.orbitLimits(centre:radius:aspect:)` of the snapshot's bounding
     /// sphere for the view's `aspect` (width ÷ height; R03-G04-07 FR-012): for the default 1, or any aspect of 1 or
-    /// wider, exactly the R03-G04-06 limits; for a portrait view the authored distance grows so every island is in view.
+    /// wider, exactly the R03-G04-06 limits; for a portrait view the authored distance grows so every island is in
+    /// view.
     ///
     /// Range: `snapshot` should belong to `level` (another snapshot still works, but its islands tune nothing); any
     /// aspect (not finite or not positive frames as 1). Cost: O(1) plus one level fingerprint. Deterministic.
@@ -373,16 +374,13 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         return out
     }
 
-    // MARK: - Touch-down target
-
-    /// The shared flow's target of a touch-down (the file header); a snapshot or state of another level turns every
-    /// part into a blocker. Cost: one pick and one twist. Deterministic.
-    /// Re-frames the orbit for the aspect of `viewport` (R03-G04-07 research D9), only between touches: when the
+    /// Re-frames the orbit for the aspect of `viewport` (R03-G04-07 research D9, plan I7), only between touches (a
+    /// view calls it on layout; `handle` calls it on a touch-down with no other touch): when the
     /// adapted aspect differs from the framed one, the limits become `SphereFraming.orbitLimits(centre:radius:aspect:)`
     /// of the new aspect; an orbit still at its authored view moves to the new first view, a moved orbit keeps its
     /// yaw, pitch and distance (clamped into the new ranges). An aspect of 1 or wider framed as before is a no-op, so
     /// landscape transcripts are unchanged. Cost: O(1). Deterministic.
-    mutating func reframe(viewport: Vec2) {
+    public mutating func reframe(viewport: Vec2) {
         guard viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
         let aspect: Double = viewport.x / viewport.y
         let adapted: Double? = SphereFraming.adaptedAspect(aspect)
@@ -401,6 +399,10 @@ public struct HarmonicArchipelagoInteraction: Sendable {
         gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: orbit, stepTravel: settings.stepTravel)
     }
 
+    // MARK: - Touch-down target
+
+    /// The shared flow's target of a touch-down (the file header); a snapshot or state of another level turns every
+    /// part into a blocker. Cost: one pick and one twist. Deterministic.
     static func touchTarget(_ event: PointerEvent, viewport: Vec2, snapshot: ArchipelagoSceneSnapshot,
                             camera: OrbitCamera, level: HarmonicArchipelagoLevel, settings: ArchipelagoInputSettings,
                             usable: Bool) -> TwistTarget<ArchipelagoGestureID> {

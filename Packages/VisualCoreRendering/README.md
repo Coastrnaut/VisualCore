@@ -509,6 +509,11 @@ The bundled `vc/fit.glsl` (`vc_fitLuminance`, R03-G04-05) is the GPU twin of `Li
 luminance-preserving fit of a linear colour (parity 0/255, `FitParityTests`). It is a file of its own so that the
 expanded sources of shaders including `vc/lighting.glsl` stay byte-identical; Harmonic Archipelago uses it.
 
+`SurfaceClueUniforms` (R03-G04-07) is the one writer of the four per-part surface-clue uniforms (`u_clueOn`,
+`u_clueShape`, `u_cluePattern`, `u_clueCell`): `write(_:shape:pattern:cell:)` writes on, shape, pattern and cell for
+a shape and a finite cell above 0, and 0, 0, 0, 0 otherwise. Harmonic Helix's and Ripple Clockwork's `setClue`
+delegate to it with their frames unchanged, and Harmonic Archipelago's lit drawing writes every part draw through it.
+
 ## Premium purchase (feature 194, UA-F08)
 
 `PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the

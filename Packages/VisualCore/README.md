@@ -723,6 +723,15 @@ set a prism, interaction digest unchanged) and Harmonic Archipelago (tune or set
 gestures, keys and accessibility adjustments through it. Contract:
 [interaction.md](../../specs/r03-g04-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
+aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
+a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return
+the two-argument values exactly. Below 1 the aspect is clamped to 0.25 (`minimumAspect`) and the eye moves back to
+d = 2.2 r · sin(π/6) ÷ sin(atan(tan(π/6) · a)), capped at 550,000 (`maximumAuthoredDistance`), so the sphere fits the
+horizontal field of view; far is d + 1.8 r and the orbit distance range is 1.2 r … max(4 r, d · 4 ÷ 2.2).
+`adaptedAspect(_:)` gives the clamped aspect or nil. Harmonic Archipelago frames its first view with them. Contract:
+[guide.md](../../specs/r03-g04-07-onboarding-progression-and-accessib/contracts/guide.md).
+
 **Hue ring and chord kinds** (`VisualCoreMath`, R03-G03-01, 2026-12-03): `HueStep` is a hue index of Z_12
 (`init?(_:)` refuses values outside 0 … 11, `init(wrapping:)` reduces any integer, `adding(_:)`, `difference(to:)` in
 −5 … 6 and `distance(to:)` in 0 … 6, all constant-time integer arithmetic). Each step has an injective

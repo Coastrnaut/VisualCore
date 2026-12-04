@@ -127,7 +127,10 @@ public final class HarmonicArchipelagoInputView: UIView {
                        state: HarmonicArchipelagoState, tick: Int? = nil) {
         if self.level != level || interaction == nil {
             if !touchIDs.isEmpty { touchIDs.removeAll() }
-            interaction = HarmonicArchipelagoInteraction(level: level, snapshot: snapshot, settings: settings)
+            // R03-G04-07 (plan I7): the first view is framed for the view's own aspect before any touch.
+            let aspect: Double = bounds.height > 0 && bounds.width > 0 ? Double(bounds.width / bounds.height) : 1
+            interaction = HarmonicArchipelagoInteraction(level: level, snapshot: snapshot, settings: settings,
+                                                         aspect: aspect)
             self.level = level
         }
         if self.snapshot != snapshot {
@@ -367,9 +370,13 @@ public final class HarmonicArchipelagoInputView: UIView {
         }
     }
 
-    /// Refreshes the accessibility frames when the size changes.
+    /// Re-frames the first view for a new aspect (R03-G04-07 plan I7: `HarmonicArchipelagoInteraction.reframe`, only
+    /// while no touch is down) and refreshes the accessibility frames when the size changes.
     public override func layoutSubviews() {
         super.layoutSubviews()
+        if touchIDs.isEmpty, bounds.width > 0, bounds.height > 0 {
+            interaction?.reframe(viewport: Vec2(Double(bounds.width), Double(bounds.height)))
+        }
         refreshAccessibility()
     }
 

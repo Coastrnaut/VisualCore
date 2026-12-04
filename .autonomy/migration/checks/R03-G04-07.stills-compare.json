@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--dir",
+    "docs/apps/harmonic-archipelago/stills-guide"
+  ],
+  "command": "python3 scripts/compare_stills.py --dir docs/apps/harmonic-archipelago/stills-guide",
+  "elapsed_seconds": 0.28,
+  "exit_code": 0,
+  "finished": "2026-12-04T19:46:43+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.stills-compare.log",
+  "log_sha256": "df4880018a1bbc9289820383c951f267db8d7945142739011fc550d6626d10ae",
+  "name": "stills-compare",
+  "started": "2026-12-04T19:46:43+00:00",
+  "timed_out": false
+}

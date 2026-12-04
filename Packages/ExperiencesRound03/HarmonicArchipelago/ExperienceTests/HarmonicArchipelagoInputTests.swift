@@ -187,7 +187,8 @@ import VisualCoreUI
 
     /// A fresh pure controller over `fixture`.
     static func makePure(_ fixture: Fixture) -> HarmonicArchipelagoInteraction {
-        HarmonicArchipelagoInteraction(level: fixture.level, snapshot: fixture.snapshot)
+        HarmonicArchipelagoInteraction(level: fixture.level, snapshot: fixture.snapshot,
+                                       aspect: viewport.x / viewport.y)
     }
 
     /// A stable text of any value (selection, pending count, output), so no Equatable conformance is assumed.

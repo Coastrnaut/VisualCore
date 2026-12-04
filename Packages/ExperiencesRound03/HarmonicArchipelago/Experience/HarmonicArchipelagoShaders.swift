@@ -56,6 +56,25 @@
 // (sel = 0.0) keeps the R03-G04-05 parity fragment's call unchanged; a selection parity case calls the nine-argument
 // `ha_shade(cls, role, n, v, uvx, s, b, held, sel)` with a literal `sel`. `ArchipelagoShading.linear(…, select:)` is
 // the CPU twin.
+//
+// Clues and celebration — feature R03-G04-07 T-R03G0407-017 (agent G) (FR-R03G0407-008, 010; US4; plan §Per-part
+// clue; research D2; contracts/guide.md §HarmonicArchipelagoExperience), the technique of Ripple Clockwork's R03-G02-07
+// shaders: the fragment programs of the membrane, stone and storm classes (`hasClue(_:)`) also include
+// `vc/clue3d.glsl` (kept out of `shadingFunction`, so the look parity test still needs only `header`) and declare the
+// four shared clue uniforms of `SurfaceClueUniforms` (`u_clueOn`, `u_clueShape`, `u_cluePattern`, `u_clueCell`; the
+// names are interpolated from that type). Their `main` takes `c = ha_shadeLinear(…)` (the linear colour after the
+// class cap, before the fit); only while `u_clueOn > 0.5` it multiplies that colour by
+// `1 − 0.45 · vc_clueSurface(v_world, n̂, u_clueCell, u_clueShape, u_cluePattern, 0.08)`
+// (`ArchipelagoClueSet.darkening`, `ArchipelagoClueSet.antialias`; n̂ = `vc_litNormalize(v_normal)`) before
+// `ha_fitEncode` (the fit, then the sRGB encoding), the twin `ArchipelagoShading.color(_:select:clueCoverage:)`
+// with `ArchipelagoShading.clueCoverage`. `ha_shade` is
+// `ha_fitEncode(ha_shadeLinear(…))`, so with `u_clueOn = 0` the uniform branch runs no clue operation and the encoded
+// colour is the R03-G04-06 one, bit for bit. The island program is unchanged (islands carry no clue: their crown and
+// rock are already shapes and their numbers are spoken); it has no clue uniform, so the drawing's write to it is
+// skipped. The four clue uniforms have no initialisers: the drawing writes them on every part draw
+// (`SurfaceClueUniforms.write`), off for parts without a clue, because every part of a class shares one program.
+// The solve celebration scales the membrane core gain `u_core` (`setCelebration`); at factor 1 nothing extra is
+// written, so a frame without a celebration is the R03-G04-06 frame.
 #if os(iOS)
 import HarmonicArchipelagoScene
 import VisualCoreMath
@@ -111,6 +130,12 @@ enum HarmonicArchipelagoShaders {
     /// selected island or membrane, 0 on every other part draw (and on every draw while nothing is selected).
     static let selectUniform: String = "u_select"
 
+    /// The four clue uniforms of the clued classes (R03-G04-07), in `SurfaceClueUniforms.write` order: `float`
+    /// `u_clueOn`, `int` `u_clueShape`, `int` `u_cluePattern`, `float` `u_clueCell` (the shared names).
+    static let clueUniforms: [String] = [
+        SurfaceClueUniforms.on, SurfaceClueUniforms.shape, SurfaceClueUniforms.pattern, SurfaceClueUniforms.cell,
+    ]
+
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
         keyUniform, keyIntensityUniform, skyUniform, groundUniform, specularPowerUniform, specularIntensityUniform,
@@ -126,6 +151,18 @@ enum HarmonicArchipelagoShaders {
         ArchipelagoPartClass.island.rawValue, ArchipelagoPartClass.stone.rawValue,
         ArchipelagoPartClass.storm.rawValue, ArchipelagoPartClass.membrane.rawValue,
     ]
+
+    /// Whether the fragment program of `partClass` carries the clue term (R03-G04-07): true for membranes, stones and
+    /// storms, false for islands. Cost: O(1). Deterministic.
+    static func hasClue(_ partClass: ArchipelagoPartClass) -> Bool {
+        partClass != .island
+    }
+
+    /// `ArchipelagoClueSet.darkening` as a GLSL float literal (0.45; R03-G04-07).
+    static var clueDarkening: String { GLSLLiteral.float(ArchipelagoClueSet.darkening) }
+
+    /// `ArchipelagoClueSet.antialias` as a GLSL float literal (0.08 cell units; R03-G04-07).
+    static var clueAntialias: String { GLSLLiteral.float(ArchipelagoClueSet.antialias) }
 
     // MARK: Sources
 
@@ -278,9 +315,11 @@ enum HarmonicArchipelagoShaders {
 
     /// The fragment program of `partClass`: `header`, `#define HA_CLASS <rawValue>`, `shadingFunction` and a `main`
     /// that writes `vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held, u_select),
-    /// 1)` (opaque).
+    /// 1)` (opaque). For the membrane, stone and storm classes (`hasClue(_:)`, R03-G04-07) the program is
+    /// `clueFragment(partClass:)` instead; the island program is the R03-G04-06 text unchanged.
     static func fragment(partClass: ArchipelagoPartClass) -> String {
-        header + "#define HA_CLASS \(partClass.rawValue)\n" + shadingFunction + """
+        if hasClue(partClass) { return clueFragment(partClass: partClass) }
+        return header + "#define HA_CLASS \(partClass.rawValue)\n" + shadingFunction + """
         uniform vec3 u_role;
         in vec3 v_normal;
         in vec3 v_toViewer;
@@ -290,6 +329,40 @@ enum HarmonicArchipelagoShaders {
         void main() {
             color = vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held, u_select),
                          1.0);
+        }
+
+        """
+    }
+
+    /// The clued fragment program of `partClass` (R03-G04-07; see the file header): `header`, `#define HA_CLASS
+    /// <rawValue>`, `shadingFunction`, `#include "vc/clue3d.glsl"`, the four `SurfaceClueUniforms` uniforms and a
+    /// `main` that takes `c = ha_shadeLinear(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held,
+    /// u_select)`, multiplies it by `1 − ArchipelagoClueSet.darkening · vc_clueSurface(v_world,
+    /// vc_litNormalize(v_normal), u_clueCell, u_clueShape, u_cluePattern, ArchipelagoClueSet.antialias)` only while
+    /// `u_clueOn > 0.5`, and writes `vec4(ha_fitEncode(c), 1)` (opaque). With `u_clueOn = 0` this is the
+    /// `fragment(partClass:)` output of R03-G04-06 bit for bit. The darkening factor lies in 0.55 … 1. The clue
+    /// uniforms must be written on every draw (`SurfaceClueUniforms.write`). Cost: string building only.
+    static func clueFragment(partClass: ArchipelagoPartClass) -> String {
+        header + "#define HA_CLASS \(partClass.rawValue)\n" + shadingFunction + """
+        #include "vc/clue3d.glsl"
+        uniform vec3 u_role;
+        uniform float \(SurfaceClueUniforms.on);
+        uniform int \(SurfaceClueUniforms.shape);
+        uniform int \(SurfaceClueUniforms.pattern);
+        uniform float \(SurfaceClueUniforms.cell);
+        in vec3 v_normal;
+        in vec3 v_toViewer;
+        in vec2 v_uv;
+        in vec3 v_world;
+        out vec4 color;
+        void main() {
+            vec3 c = ha_shadeLinear(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held, u_select);
+            if (\(SurfaceClueUniforms.on) > 0.5) {
+                c *= 1.0 - \(clueDarkening) * vc_clueSurface(v_world, vc_litNormalize(v_normal),
+                                                             \(SurfaceClueUniforms.cell), \(SurfaceClueUniforms.shape),
+                                                             \(SurfaceClueUniforms.pattern), \(clueAntialias));
+            }
+            color = vec4(ha_fitEncode(c), 1.0);
         }
 
         """
@@ -385,6 +458,19 @@ enum HarmonicArchipelagoShaders {
         program.setIfPresent(ghostUniform, ArchipelagoShading.ghost)
         program.setIfPresent(capUniform, ArchipelagoShading.ghostCap)
         program.setIfPresent(rockShadeUniform, ArchipelagoShading.rockShade)
+    }
+
+    /// Writes the core gain `u_core` of a membrane part draw scaled by the solve celebration `factor` (R03-G04-07;
+    /// `GuideCelebration.glowFactor`), after `setLookUniforms`: `core(.membrane, look:) · factor`, written only for
+    /// membrane parts while `factor` is not 1, so a frame with no celebration is bit-identical to the R03-G04-06
+    /// picture (Prism Symphony's implement amendment I5). Islands, stones and storms have no core and are never
+    /// touched. A non-finite factor writes nothing (counts as 1); the drawing clamps the factor to 1 … 2 first. The
+    /// held membrane has no cap, so the glow pass sees it brighten; a ghost ignores the core. Cost: O(1).
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: ArchipelagoLook, partClass: ArchipelagoPartClass,
+                               factor: Double) {
+        guard factor.isFinite, factor != 1, partClass == .membrane else { return }
+        program.setIfPresent(coreUniform, core(.membrane, look: look) * factor)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).

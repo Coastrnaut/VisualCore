@@ -43,6 +43,29 @@
 // `partBuilds` does not change and no GL call is made when it is set; with no selection every draw writes 0, which
 // takes the R03-G04-05 shading path and leaves the lit stills bit-identical. While falling back to the unlit drawing
 // no selection is drawn; the selection is kept and draws again after a new `setup` brings the lit path back.
+//
+// Clues and celebration — feature R03-G04-07 T-R03G0407-017 (agent G) (FR-R03G0407-008, 010; US4; plan §Per-part
+// clue; contracts/guide.md §HarmonicArchipelagoExperience), as Ripple Clockwork's R03-G02-07 lit drawing:
+// - `setClues(level:on:)` stores the level and the clue switch and looks up the clue of every handed part once:
+//   `ArchipelagoClueSet.clue(kind:index:level:settings:)` with the DRAWN setting (`settings`, the one
+//   `update(settings:)` stored: the preview's while a pending count is shown), so a membrane's verdict pattern follows
+//   the drawn verdict. `update(settings:)` repeats the lookup. Every part draw writes the four clue uniforms through
+//   the shared `SurfaceClueUniforms.write` (no local copy): membranes, stone groups and the storm with their clue
+//   and cell; islands, an index the lookup gives nothing for, and every part while the switch is off or no level is
+//   set write the clue off (nil shape: 0, 0, 0, 0), so no part inherits another's clue from the shared program and
+//   clues off gives the R03-G04-06 frame bit for bit. The island program has no clue uniform (the writes are
+//   skipped).
+// - `setCelebration(factor:)` stores the solve celebration glow (`GuideCelebration.glowFactor(t:reduced:)`),
+//   clamped to 1 … 2 (non-finite: 1); membrane draws scale their emissive core gain `u_core` by it
+//   (`HarmonicArchipelagoShaders.setCelebration`). 1 (the default) writes nothing extra, so stills stay
+//   byte-identical (Prism Symphony's implement amendment I5).
+// - Reduce Motion stays `setReduceMotion(_:)` (beat and membrane tick 0); nothing is added for it.
+// - The unlit fallback (`HarmonicArchipelagoGeometryDrawing`) has no surface-clue path (spec edge case "Clue on the
+//   unlit fallback"): while it draws no clue and no celebration is drawn; the switch and level are kept and draw again
+//   after a new `setup` brings the lit path back. The presentation shows `ArchipelagoComfortMapping.fallbackNotice`
+//   in the guide panel's note while `cluesOn` and `fallbackReason` is set.
+// All three are uniforms only: nothing is rebuilt, `partBuilds` does not change and no GL call is made when they are
+// set.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -162,6 +185,18 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     private(set) var selected: ArchipelagoSelection?
     /// The selection gain of the selected part (internal; tests), 0 … 1 (0 while nothing is selected).
     private(set) var selectionGain: Double = 0
+    /// The level whose clues the clue drawing uses (internal; tests); set by `setClues(level:on:)`.
+    private(set) var clueLevel: HarmonicArchipelagoLevel?
+    /// Whether parts draw their clues (internal; tests and the presentation's fallback note); set by
+    /// `setClues(level:on:)`.
+    private(set) var cluesOn: Bool = false
+    /// The clue and cell of every clued part at the drawn setting (internal; tests): empty while the switch is off or
+    /// no level is set; a part without an entry draws no clue. Rebuilt by `setClues(level:on:)` and
+    /// `update(settings:)`.
+    private(set) var clueTable: [ArchipelagoLitKey: (clue: ArchipelagoClue, cell: Double)] = [:]
+    /// The solve celebration glow factor of every membrane part (internal; tests), 1 … 2 (1 while nothing is
+    /// celebrated); set by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
 
     private let level: HarmonicArchipelagoLevel
     private var cache: ArchipelagoSceneCache
@@ -193,11 +228,13 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// the snapshot at the current tick (which recomputes the lift scale) and hands the parts to the shared drawing;
     /// the next frame rebuilds only the parts whose mesh changed (the changed islands and the membranes of their
     /// bridges). No GL call is made here. Cost: one cached snapshot, O(membrane and island vertices + 7 · bridges²).
+    /// With clues on, the clue of every part is looked up again at the new setting (R03-G04-07).
     public func update(settings: ArchipelagoSettings) {
         self.settings = settings
         membraneStates = ArchipelagoMembraneStates(level: level, settings: settings)
         colouredTicks = [:]
         refresh()
+        rebuildClues()
     }
 
     /// Replaces the look. Within the same quality tier and beat period only uniforms change; a new tier drops the
@@ -246,6 +283,56 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         }
         selected = selection
         selectionGain = min(gain, 1)
+    }
+
+    /// Turns the colour-independent clues on or off for `level` from the next frame on (FR-R03G0407-008; plan
+    /// §Per-part clue): each membrane draws its bridge's shape with its verdict pattern (solid holds, stripes unsafe),
+    /// each stone group its bridge's shape with dots and the storm the plus crosshatched, each from
+    /// `ArchipelagoClueSet.clue(kind:index:level:settings:)` at the drawn setting and that lookup's cell; islands
+    /// never draw one. A uniform only: nothing is rebuilt and no GL call is made here. The unlit fallback draws no
+    /// clue (see the file header).
+    ///
+    /// Range: `level` nil, or `on` false, draws no clue on any part (fail closed); the level should be the one the
+    /// drawing was made for, and an index the lookup gives nothing for draws no clue. Off gives the R03-G04-06
+    /// picture bit for bit. Cost: one `ArchipelagoClueSet.clue` lookup per handed part while on, O(1) while off.
+    /// Deterministic.
+    public func setClues(level: HarmonicArchipelagoLevel?, on: Bool) {
+        clueLevel = level
+        cluesOn = on
+        rebuildClues()
+    }
+
+    /// Sets the solve celebration glow of every membrane part from the next frame on: each held membrane draws its
+    /// core gain `membraneCore · factor` (`HarmonicArchipelagoShaders.setCelebration`);
+    /// `GuideCelebration.glowFactor(t:reduced:)` supplies the factor frame by frame, so under Reduce Flashing the
+    /// reduced curve is drawn. A uniform only: nothing is rebuilt and no GL call is made here. The unlit fallback
+    /// draws no celebration.
+    ///
+    /// Range: `factor` is clamped to 1 … 2; a non-finite factor gives 1, and 1 writes nothing extra (the R03-G04-06
+    /// picture bit for bit). Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
+    /// The clue of a part draw and its cell (internal; tests): the `clueTable` entry of part (`kind`, `index`) while
+    /// `cluesOn` and `clueLevel` is set; nil (cell 0) otherwise and for every part the lookup gives none (islands
+    /// always). Cost: O(1). Deterministic.
+    func clue(kind: ArchipelagoPartKind, index: Int) -> (clue: ArchipelagoClue?, cell: Double) {
+        Self.clue(clueTable, key: ArchipelagoLitKey(kind: kind, index: index))
+    }
+
+    /// The clue of part `key` in `table` (the draw closure's copy of `clue(kind:index:)`): the entry, or (nil, 0).
+    /// Cost: O(1). Deterministic.
+    nonisolated static func clue(_ table: [ArchipelagoLitKey: (clue: ArchipelagoClue, cell: Double)],
+                                 key: ArchipelagoLitKey) -> (clue: ArchipelagoClue?, cell: Double) {
+        guard let found = table[key] else { return (nil, 0) }
+        return (found.clue, found.cell)
+    }
+
+    /// The celebration factor of a part draw (internal; tests): `celebrationFactor` for membrane parts, 1 for every
+    /// other part. Cost: O(1). Deterministic.
+    func celebration(kind: ArchipelagoPartKind) -> Double {
+        kind == .membrane ? celebrationFactor : 1
     }
 
     /// The `u_select` value of a draw of part (`kind`, `index`): `selectionGain` for the island part of a selected
@@ -443,7 +530,8 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     }
 
     /// Hands the coloured parts, in scene order, with their classes and role colours to the shared drawing (a membrane
-    /// that could not be coloured with uv.x 0.5) and records `interferenceReason`; updates the fallback. No GL call.
+    /// that could not be coloured with uv.x 0.5) and records `interferenceReason`; updates the fallback. With clues on,
+    /// a part list whose keys changed has its clues looked up again (R03-G04-07). No GL call.
     private func hand(_ entry: ColouredTick) {
         let failures: [Int: String] = entry.scene.membraneFailures
         var list: [LitPart<ArchipelagoLitKey>] = []
@@ -462,7 +550,10 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
             let lines: [String] = failures.keys.sorted().map { "membrane \($0): \(failures[$0] ?? "")" }
             interferenceReason = "interference: " + lines.joined(separator: "; ")
         }
+        let keysChanged: Bool = Set(table.keys) != Set(roles.keys)
         roles = table
+        // R03-G04-07: a handed part list with other parts (a first accepted snapshot) needs its clues looked up.
+        if keysChanged && cluesOn { rebuildClues() }
         liftScale = entry.scene.scale
         snapshot = entry.snapshot
         parts.update(list)
@@ -470,6 +561,23 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     }
 
     // MARK: Private
+
+    /// Looks up the clue of every handed part (the keys of `roles`) at the drawn setting while `cluesOn` and a level
+    /// is set, islands excepted; clears the table otherwise. No GL call. Cost: one lookup per handed part.
+    private func rebuildClues() {
+        guard cluesOn, let level = clueLevel else {
+            clueTable = [:]
+            return
+        }
+        var table: [ArchipelagoLitKey: (clue: ArchipelagoClue, cell: Double)] = [:]
+        for key in roles.keys where key.kind != .island {
+            if let found = ArchipelagoClueSet.clue(kind: key.kind, index: key.index, level: level,
+                                                   settings: settings) {
+                table[key] = found
+            }
+        }
+        clueTable = table
+    }
 
     /// Records `reason`, releases every lit GPU object and sets up the owned unlit drawing on `context`; when its
     /// setup throws or there is no snapshot, no fallback is kept and `render` draws the black clear.
@@ -484,7 +592,8 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
     /// beat, (for membranes) the held state (other classes write held 0) and the selection strength (R03-G04-06: the
-    /// gain on the selected part, 0 on every other).
+    /// gain on the selected part, 0 on every other); R03-G04-07: the celebration core gain (membranes, factor not 1)
+    /// and the four clue uniforms through `SurfaceClueUniforms.write` (off for islands and unclued parts).
     private func drawLit(_ context: RenderContext, snapshot: ArchipelagoSceneSnapshot) throws {
         let camera: OrbitCamera = self.camera ?? HarmonicArchipelagoSceneCompiler.camera(snapshot)
         let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
@@ -497,15 +606,21 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         let held: [Bool] = membraneStates.held
         let selected: ArchipelagoSelection? = self.selected
         let gain: Double = selectionGain
+        let clues: [ArchipelagoLitKey: (clue: ArchipelagoClue, cell: Double)] = clueTable
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: HarmonicArchipelagoShaders.classOrder) { key, classIndex, program in
             let partClass: ArchipelagoPartClass = ArchipelagoPartClass(rawValue: classIndex) ?? .island
             HarmonicArchipelagoShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
             HarmonicArchipelagoShaders.setRole(program, role: roles[key] ?? .zero)
             HarmonicArchipelagoShaders.setLookUniforms(program, look: look, partClass: partClass)
+            HarmonicArchipelagoShaders.setCelebration(program, look: look, partClass: partClass, factor: celebration)
             HarmonicArchipelagoShaders.setBeat(program, beat: beat, look: look)
             let isHeld: Bool = key.kind == .membrane && held.indices.contains(key.index) && held[key.index]
             HarmonicArchipelagoShaders.setHeld(program, held: isHeld)
             HarmonicArchipelagoShaders.setSelect(program, gain: Self.selectGain(selected, gain: gain, key: key))
+            let clue: (clue: ArchipelagoClue?, cell: Double) = Self.clue(clues, key: key)
+            SurfaceClueUniforms.write(program, shape: clue.clue?.shape, pattern: clue.clue?.pattern ?? .solid,
+                                      cell: clue.cell)
         }
     }
 }

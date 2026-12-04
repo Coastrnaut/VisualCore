@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
+Last updated: 2026-12-04 (R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
+pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
 before the glow, a lift-spread rule for thirds; R03-G04-04: shared membrane strip, seam-duplicated rings, the sweep checks every stored
 level; R03-G04-03: shared curriculum text, a solve probe before the shapes, a screened brute
@@ -199,6 +200,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Measure a class order on the lit frame before the glow: a glow spills onto small parts next to an emitter (a
     19-px storm read 0.134 beside a membrane). A crest/trough comparison needs a visible lift spread: a membrane whose
     visible pixels span under a tenth of the scale has no crest to find and is skipped and counted (implement-log I7).
+- **An aspect-aware first view, one clue-uniform writer and pinned progress digests** (R03-G04-07, 2026-12-04).
+  - `SphereFramingAspectTests` (VisualCore host) prove that the aspect functions equal the two-argument ones at an
+    aspect of 1 or wider bit for bit and fit the sphere below it. Very large radii are capped at 550,000, or the
+    orbit range would leave `OrbitCamera.distanceRange` and trap. `SurfaceClueUniformsTests` (host and both
+    simulators) pin the write order; the Helix and Ripple look-parity and still suites prove the delegation.
+  - `HarmonicArchipelagoFirstViewTests` print `PROBE first-view 200/200` (every crown at least 22 points inside both
+    orientations on all 100 levels). `HarmonicArchipelagoCluesTests` cover the clue table on all 300 bridges and the
+    reduced flash trace (`maxDifference=0.0`).
+  - A new value clause changes every expected accessibility value: build the expected clause in the test from the
+    same reading helper (`bridgeClause` over `bridgeValue`) at the setting the elements read, the pending preview
+    included, rather than pasting strings.
+  - The progress fixture digests start as "TO-PIN". Pin them once the host run's digests equal an independent
+    SHA-256 of the canonical bytes; the second host run then passes with the same combined digest.
+  - `check_documented_api.py` needs `--sources <dir>`: a run without it exits 2 with a usage line, so read `exit=`
+    in the CHECK line before ticking.
 - **A shared applied count, a selection uniform and a portrait-framing probe** (R03-G04-06, 2026-12-04).
   - `VisualCoreScenes/SteppedCommit.swift` (`SteppedCommitTests`, host) maps a pending count to a ±1 step or a
     wrapped set; Prism's pinned interaction digest proves its adoption on the host and on iOS 27.
