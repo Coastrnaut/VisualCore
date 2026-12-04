@@ -177,8 +177,8 @@ still tests unchanged.
   `PartMeshDrawing`; the README R03-G03 row and `docs/automatedtesting.md`; the Helix and Ripple package manifests
   rewritten (`check_package_manifest.py --write`) for their edited files; then `--name docs`. — Verified 2026-12-03: VisualCore README §Projected coverage, VisualCoreRendering README §Part mesh drawing, README R03-G03 row and date, docs/automatedtesting.md entry; Helix and Ripple manifests written in c450c5c29 (both PASS); docs exit 0 (504 dossiers, 0 problems)
 - [X] T-R03G0304-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-03: script-tests exit 0, run alone (ledger tree unchanged)
-- [ ] T-R03G0304-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
-  `build_catalog.py --check`, record.
+- [X] T-R03G0304-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record. — Verified 2026-12-03: converge round 1 appended T-026 and T-027 (documents), implement completed them (bc2b01806), converge round 2 appended nothing
 
 ## Traceability
 
