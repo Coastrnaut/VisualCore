@@ -28,6 +28,9 @@
 // - T-021: the look digest is pinned (`PROBE look-digest <hex>`; fails while the constant is "RECORD"); `look(tier:
 //   4)` is refused; at least 6 invalid settings are refused with their exact errors and "r3-g04.look"; the governor's
 //   levels are tiers and a slow trace from tier 0 reaches tier 1 at frame 30.
+// - R03-G04-06 T-006, the selection: at select 0 every class is bit-equal; at 0.5 the crown, rock, held and ghost
+//   membrane and stone are brighter on a fixed 8 × 8 normal grid with the lift's hue within 15° of the role; the
+//   capped classes stay ≤ `selectionCap` 0.40; storms take no selection (`PROBE selection`).
 // Explicit types, plain loops, no randomness, no time assertion, no rendering.
 //
 // Luminance conventions (as Prism Symphony, R03-G03-05): the caps are applied in linear light before the fit and
@@ -1343,5 +1346,114 @@ import HarmonicArchipelagoCore
             refusedLevel = true
         }
         #expect(refusedLevel, "governor level 4 is refused")
+    }
+
+    // MARK: R03-G04-06 — selection (T-R03G0406-006, research D5, SC-R03G0406-007)
+
+    /// The hue angle of a linear colour in degrees 0 ..< 360 (HSV), or nil for a grey.
+    static func hueDegrees(_ c: SIMD3<Double>) -> Double? {
+        let peak: Double = max(c.x, c.y, c.z)
+        let low: Double = min(c.x, c.y, c.z)
+        let chroma: Double = peak - low
+        guard chroma > 1e-9 else { return nil }
+        var h: Double
+        if peak == c.x {
+            h = (c.y - c.z) / chroma
+        } else if peak == c.y {
+            h = (c.z - c.x) / chroma + 2
+        } else {
+            h = (c.x - c.y) / chroma + 4
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    /// The smaller angle between two hues in degrees.
+    static func hueGap(_ a: Double, _ b: Double) -> Double {
+        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    /// Unit normals of a fixed 8 × 8 grid over the hemisphere facing +z (the viewer side).
+    static func facingNormals() -> [SIMD3<Double>] {
+        var normals: [SIMD3<Double>] = []
+        for i in 0..<8 {
+            for j in 0..<8 {
+                let x: Double = (Double(i) + 0.5) / 8 * 1.6 - 0.8
+                let y: Double = (Double(j) + 0.5) / 8 * 1.6 - 0.8
+                let z: Double = (1 - min(x * x + y * y, 0.96)).squareRoot()
+                let n: SIMD3<Double> = SIMD3<Double>(x, y, z)
+                normals.append(n / (n * n).sum().squareRoot())
+            }
+        }
+        return normals
+    }
+
+    /// One selectable case: the class, its uv.x, the held flag and a name.
+    struct SelectionCase {
+        let partClass: ArchipelagoPartClass
+        let uvx: Double
+        let held: Bool
+        let name: String
+        let capped: Bool
+    }
+
+    static let selectionCases: [SelectionCase] = [
+        SelectionCase(partClass: .island, uvx: 1, held: true, name: "crown", capped: true),
+        SelectionCase(partClass: .island, uvx: 0, held: true, name: "rock", capped: true),
+        SelectionCase(partClass: .membrane, uvx: 0.5, held: true, name: "held membrane", capped: false),
+        SelectionCase(partClass: .membrane, uvx: 0.5, held: false, name: "ghost membrane", capped: true),
+        SelectionCase(partClass: .stone, uvx: 0, held: true, name: "stone", capped: true),
+    ]
+
+    @Test func selectionLiftsTheSelectedPartWithinItsHueAndCap() throws {
+        #expect(ArchipelagoShading.selectionCap == 0.40)
+        let toViewer: SIMD3<Double> = SIMD3<Double>(0, 0, 1)
+        let normals: [SIMD3<Double>] = Self.facingNormals()
+        let count: Double = Double(normals.count)
+        for tier in 0...3 {
+            let look: ArchipelagoLook = try Self.look(tier)
+            for selection in Self.selectionCases {
+                let role: SIMD3<Double> = Self.role(of: selection.partClass)
+                var rise: Double = 0
+                var gap: Double = 0
+                for n in normals {
+                    let plain: SIMD3<Double> = ArchipelagoShading.linear(
+                        selection.partClass, role: role, normal: n, toViewer: toViewer, look: look,
+                        uvx: selection.uvx, uvy: 0.3, beat: 0, held: selection.held)
+                    for gain in [0.0, 0.5, 1.0] {
+                        let lit: SIMD3<Double> = ArchipelagoShading.linear(
+                            selection.partClass, role: role, normal: n, toViewer: toViewer, look: look,
+                            uvx: selection.uvx, uvy: 0.3, beat: 0, held: selection.held, select: gain)
+                        if gain == 0 { #expect(lit == plain, "\(selection.name): select 0 is bit-equal") }
+                        if selection.capped {
+                            #expect(Self.luminance(lit) <= ArchipelagoShading.selectionCap + 1e-12,
+                                    "\(selection.name) tier \(tier): cap 0.40")
+                        }
+                        let encoded: SIMD3<Double> = ArchipelagoShading.color(
+                            selection.partClass, role: role, normal: n, toViewer: toViewer, look: look,
+                            uvx: selection.uvx, uvy: 0.3, beat: 0, held: selection.held, select: gain)
+                        #expect(Self.inUnitRange(encoded), "\(selection.name): encoded in 0 … 1")
+                        if gain == 0.5 {
+                            rise += Self.luminance(lit) - Self.luminance(plain)
+                            if let a = Self.hueDegrees(lit - plain), let b = Self.hueDegrees(role) {
+                                gap += Self.hueGap(a, b)
+                            }
+                        }
+                    }
+                }
+                print("PROBE selection tier=\(tier) \(selection.name) rise=\(rise / count) hue=\(gap / count)")
+                #expect(rise / count > 0.01, "\(selection.name) tier \(tier): the selected part is brighter")
+                #expect(gap / count <= 15, "\(selection.name) tier \(tier): the lift keeps the role hue")
+            }
+            for n in normals {
+                let role: SIMD3<Double> = Self.role(of: .storm)
+                let plain: SIMD3<Double> = ArchipelagoShading.linear(.storm, role: role, normal: n,
+                                                                     toViewer: toViewer, look: look)
+                let lit: SIMD3<Double> = ArchipelagoShading.linear(.storm, role: role, normal: n,
+                                                                   toViewer: toViewer, look: look, select: 1)
+                #expect(lit == plain, "storms take no selection")
+            }
+        }
     }
 }

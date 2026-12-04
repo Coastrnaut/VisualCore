@@ -38,9 +38,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0406-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0406-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G04-05 record (1a3ec6201; `git diff --stat 1a3ec6201 -- Packages` empty). Do not rerun tests on an unchanged
-  commit.
+  commit. — Verified 2026-12-04: Packages diff against 1a3ec6201 empty before the first edit
 - [ ] T-R03G0406-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `HarmonicArchipelagoSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `HarmonicArchipelagoExperience` and its tests.
@@ -49,16 +49,16 @@
 
 ## Phase 2: Foundational (shared mapping and selection terms, blocks every story)
 
-- [ ] T-R03G0406-003 [P] (agent A) `SteppedCommitTests.swift`, written first:
+- [X] T-R03G0406-003 [P] (agent A) `SteppedCommitTests.swift`, written first:
   - `resolve(current: 2, count: 1, places: 5)` = `.step(1)`; count −1 = `.step(-1)`;
   - count 2 from 4 of 5 = `.set(index: 1)`; count −3 from 1 of 5 = `.set(index: 3)`; count 9 of 5 clamps to 4 →
     `.set(index: (current + 4) mod 5)`; count −9 clamps to −4;
   - nil for count 0, places 1 or 0, current −1 or current = places;
   - places 2: count ±1 = `.step(±1)`, ±5 clamps to ±1;
-  - every `.set` index lies in 0 ..< places over current 0 … 15, count −20 … 20, places 2 … 16.
-- [ ] T-R03G0406-004 (agent A) `SteppedCommit.swift` per contract and research D1. Expected: T-003 passes
+  - every `.set` index lies in 0 ..< places over current 0 … 15, count −20 … 20, places 2 … 16. — Verified 2026-12-04: host-commit exit 0 (SteppedCommitTests 5 tests)
+- [X] T-R03G0406-004 (agent A) `SteppedCommit.swift` per contract and research D1. Expected: T-003 passes
   (`--name host-commit`); `check_documented_api.py --sources Packages/VisualCore/Sources` passes; the lead updates the
-  API baseline (`check_public_api.py --update`, then a clean check).
+  API baseline (`check_public_api.py --update`, then a clean check). — Verified 2026-12-04: host-commit exit 0; check_documented_api PASS; check_public_api PASS after --update (5,140 declarations); written by the lead (small, single file)
 - [ ] T-R03G0406-005 (agent B, after T-004) `PrismSymphonyInteraction.swift`: `commitAction` calls
   `SteppedCommit.resolve(current:count:places:)` and maps `.step(k)` to `.turn(prism:by: k, tick:)`, `.set(index: j)`
   to `.set(prism:index: j, tick:)`; `shifted` is removed if unused; the public API is unchanged. Expected:
@@ -66,12 +66,12 @@
   `PrismSymphonySceneTests/PrismSymphonyInteractionTests` and `PrismSymphonyExperienceTests/PrismSymphonyInputTests`
   on sim-27.2 (`--name prism-27`); the lead rewrites Prism's manifest (`check_package_manifest.py --experience
   r03-g03.prism-symphony --write`).
-- [ ] T-R03G0406-006 (lead) `Scene/ArchipelagoShading.swift`, `Scene/HarmonicArchipelagoLook.swift`: `select:`
+- [X] T-R03G0406-006 (lead) `Scene/ArchipelagoShading.swift`, `Scene/HarmonicArchipelagoLook.swift`: `select:`
   (default 0, bit-equal output) adding select · role to the island, membrane (held and ghost) and stone classes and
   raising their caps to `ArchipelagoShading.selectionCap` = 0.40 (research D5); storms unchanged.
   `SceneTests/HarmonicArchipelagoLookTests.swift`: the look digest unchanged; a new test asserts the island, held
   membrane, ghost membrane and stone at select 0.5 are brighter, hue within 15° of the role, capped classes ≤ 0.40
-  (`--name host-look`).
+  (`--name host-look`). — Verified 2026-12-04: host-look-prism exit 0 (HarmonicArchipelagoLookTests 25 tests; PROBE look-digest 59fa8eed… unchanged; selection rise 0.09-0.38, lift hue <= 2.7 deg, caps 0.40; storms untouched; HarmonicArchipelagoLook.swift needed no change)
 - [ ] T-R03G0406-007 [P] (agent C) `Scene/HarmonicArchipelagoPicking.swift` per research D2 and D3: pickables
   `.mesh(part.mesh)` with ids island i → i, membrane b → 100 + b, stone part b → 200 + b, storm → 300; `target(at:…)`
   through `ScenePicker` with the crown split at world(anchor).y + `crownSplit` (0.04) on the hit point, and the

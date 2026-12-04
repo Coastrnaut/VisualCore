@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SteppedCommitTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SteppedCommitTests",
+  "elapsed_seconds": 7.298,
+  "exit_code": 0,
+  "finished": "2026-12-04T18:28:33+00:00",
+  "gate": "R03-G04-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-06.host-commit.log",
+  "log_sha256": "33f52271f5d3604366f34c07bbffcef862658455b0eb6866933bccd1dce61750",
+  "name": "host-commit",
+  "started": "2026-12-04T18:28:26+00:00",
+  "timed_out": false
+}

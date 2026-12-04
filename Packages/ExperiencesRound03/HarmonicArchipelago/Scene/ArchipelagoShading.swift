@@ -21,6 +21,9 @@
 // - stone: role · stoneAlbedo (0.18) · base + spec, capped at 0.25;
 // - storm: role · stormAlbedo (0.12) · base + stormRimColor (0.5, 0.6, 1.0) · rim(rimPower, stormRim), capped at
 //   stormCap 0.20;
+// with a selection (R03-G04-06, research D5) of strength `select` > 0 the island, membrane (held and ghost) and stone
+// classes add select · role before their cap, and their cap rises to `selectionCap` 0.40 (a held membrane has no
+// cap); storms are never selected, and `select` 0 takes exactly the unselected path, so the output is bit-equal;
 // then fitted to 0 … 1 by the luminance-preserving desaturation (`fitted`, Prism Symphony's rule) and sRGB-encoded
 // (`LitShading.encode`). uv.x is clamped to 0 … 1 (non-finite counts as 0.5, interference 0); a non-finite uv.y
 // counts as 0 (`TravellingWave`). Every class is non-decreasing in v in luminance. Nothing here allocates on the heap
@@ -55,6 +58,8 @@ public enum ArchipelagoShading {
     public static let ghostFloor: Double = 0.6
     /// The cold colour of the storm's rim light: (0.5, 0.6, 1.0).
     public static let stormRimColor: SIMD3<Double> = SIMD3<Double>(0.5, 0.6, 1.0)
+    /// The linear luminance cap of a selected island, ghost membrane or stone (R03-G04-06 FR-R03G0406-006): 0.40.
+    public static let selectionCap: Double = 0.40
 
     /// sRGB-encoded colour 0 … 1 of a part class (see the file header); zero vectors give the guarded shared terms.
     ///
@@ -69,26 +74,61 @@ public enum ArchipelagoShading {
     ///   - uvy: The membrane's arc-length fraction s for the shimmer (0 by default; non-finite counts as 0).
     ///   - beat: The integer beat, reduced mod `look.beatPeriod` (held membranes only; 0 by default).
     ///   - held: True when the membrane is held (`ArchipelagoMembraneStates.held`); membranes only (true by default).
+    ///   - select: The selection strength, 0 … 1 (0 by default: unselected; R03-G04-06); ignored by storms; a
+    ///     non-finite or non-positive value counts as 0, values above 1 as 1.
     /// - Returns: `LitShading.encode(LitShading.fitted(c))` (the luminance-preserving desaturation); each channel
     ///   in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most four `pow` calls and two sines. Deterministic.
     public static func color(_ partClass: ArchipelagoPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                              toViewer: SIMD3<Double>, look: ArchipelagoLook, uvx: Double = 0, uvy: Double = 0,
-                             beat: Int = 0, held: Bool = true) -> SIMD3<Double> {
+                             beat: Int = 0, held: Bool = true, select: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
-                                      uvx: uvx, uvy: uvy, beat: beat, held: held)
+                                      uvx: uvx, uvy: uvy, beat: beat, held: held, select: select)
         return LitShading.encode(LitShading.fitted(c))
     }
 
     /// The linear colour c of a part class before the fit and encode (see the file header): the value whose
-    /// luminance the caps bound (island ≤ 0.26, ghost membrane and stone ≤ 0.25, storm ≤ 0.20).
+    /// luminance the caps bound (island ≤ 0.26, ghost membrane and stone ≤ 0.25, storm ≤ 0.20; with `select` > 0
+    /// island, ghost membrane and stone ≤ `selectionCap` 0.40).
     ///
     /// Range: channels ≥ 0 for any input (the shared terms are non-negative); a held membrane may exceed 1.
-    /// Parameters as ``color(_:role:normal:toViewer:look:uvx:uvy:beat:held:)``.
+    /// Parameters as ``color(_:role:normal:toViewer:look:uvx:uvy:beat:held:select:)``.
     /// Cost: O(1). Deterministic.
     public static func linear(_ partClass: ArchipelagoPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
                               toViewer: SIMD3<Double>, look: ArchipelagoLook, uvx: Double = 0, uvy: Double = 0,
-                              beat: Int = 0, held: Bool = true) -> SIMD3<Double> {
+                              beat: Int = 0, held: Bool = true, select: Double = 0) -> SIMD3<Double> {
+        let gain: Double = select.isFinite ? min(max(select, 0), 1) : 0
+        guard gain > 0 else {
+            return unselected(partClass, role: role, normal: normal, toViewer: toViewer, look: look, uvx: uvx,
+                              uvy: uvy, beat: beat, held: held)
+        }
+        let lift: SIMD3<Double> = role * gain
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        let flag: Double = uvx.isFinite ? min(max(uvx, 0), 1) : 0.5
+        switch partClass {
+        case .island:
+            let crown: SIMD3<Double> = LitShading.capLuminance(role * lit + spec + lift, cap: selectionCap)
+            return crown * (rockShade + (1 - rockShade) * flag)
+        case .membrane:
+            guard held else {
+                let c: SIMD3<Double> = ghost * lit * (ghostFloor + (1 - ghostFloor) * flag) + spec + lift
+                return LitShading.capLuminance(c, cap: selectionCap)
+            }
+            return unselected(.membrane, role: role, normal: normal, toViewer: toViewer, look: look, uvx: uvx,
+                              uvy: uvy, beat: beat, held: true) + lift
+        case .stone:
+            return LitShading.capLuminance(role * stoneAlbedo * lit + spec + lift, cap: selectionCap)
+        case .storm:
+            return unselected(.storm, role: role, normal: normal, toViewer: toViewer, look: look)
+        }
+    }
+
+    /// The unselected linear colour (R03-G04-05; the file header's formulas without the selection). Cost: O(1).
+    static func unselected(_ partClass: ArchipelagoPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                           toViewer: SIMD3<Double>, look: ArchipelagoLook, uvx: Double = 0, uvy: Double = 0,
+                           beat: Int = 0, held: Bool = true) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let highlight: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal,
                                                                                     toViewer: toViewer,

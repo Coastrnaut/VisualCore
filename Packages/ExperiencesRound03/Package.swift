@@ -82,7 +82,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
-                               .product(name: "VisualCoreParameters", package: visualCore)],
+                               .product(name: "VisualCoreParameters", package: visualCore),
+                               // R03-G04-06: the shared input bridge (pointer ids, key commands, accessibility).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "HarmonicArchipelago/Experience"),
         .testTarget(name: "HarmonicArchipelagoExperienceTests",
                     dependencies: ["HarmonicArchipelagoExperience", "HarmonicArchipelagoScene",
@@ -96,7 +99,9 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "HarmonicArchipelago/ExperienceTests"),
         // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
         .target(name: "PrismSymphonyCore",

@@ -435,14 +435,17 @@ public struct PrismSymphonyInteraction: Sendable {
 
     // MARK: - Prisms and selection
 
-    /// The one action of a pending count of `steps` places on `prism` at `settings` (clarification 1): a turn for
-    /// ±1, a set to ((i + k) mod n + n) mod n otherwise; nil for 0, a fixed prism or an index outside the level.
-    /// Cost: O(1). Deterministic.
+    /// The one action of a pending count of `steps` places on `prism` at `settings` (clarification 1) through the
+    /// shared `SteppedCommit` (R03-G04-06): a turn for ±1, a set to ((i + k) mod n + n) mod n otherwise; nil for 0,
+    /// a fixed prism or an index outside the level. Cost: O(1). Deterministic.
     func commitAction(prism: Int, steps: Int, settings: PrismSettings, tick: Int) -> PrismSymphonyAction? {
-        guard steps != 0, isAdjustable(prism) else { return nil }
-        if steps == 1 || steps == -1 { return .turn(prism: prism, by: steps, tick: tick) }
-        guard let index = shifted(prism: prism, by: steps, settings: settings) else { return nil }
-        return .set(prism: prism, index: index, tick: tick)
+        guard isAdjustable(prism), prism < settings.indices.count else { return nil }
+        let places: Int = level.prisms[prism].allowed.count
+        switch SteppedCommit.resolve(current: settings.indices[prism], count: steps, places: places) {
+        case .step(let k)?: return .turn(prism: prism, by: k, tick: tick)
+        case .set(let index)?: return .set(prism: prism, index: index, tick: tick)
+        case nil: return nil
+        }
     }
 
     /// The index `steps` places from prism `prism`'s index in `settings`, wrapped into 0 … n − 1; nil when the prism

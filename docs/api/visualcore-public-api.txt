@@ -2853,6 +2853,7 @@ VisualCoreScenes | enum | public enum LSystem
 VisualCoreScenes | enum | public enum MeshBounds: Sendable, Equatable
 VisualCoreScenes | enum | public enum MeshError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum Mode: String, Sendable, Codable
+VisualCoreScenes | enum | public enum Outcome: Sendable, Equatable
 VisualCoreScenes | enum | public enum Outcome: String, Sendable
 VisualCoreScenes | enum | public enum Phase: String, Sendable, Equatable, Codable
 VisualCoreScenes | enum | public enum PickKind: String, Sendable, Equatable
@@ -2886,6 +2887,7 @@ VisualCoreScenes | enum | public enum SkyError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum SkyModel
 VisualCoreScenes | enum | public enum SpatialControlError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum SphereFraming
+VisualCoreScenes | enum | public enum SteppedCommit
 VisualCoreScenes | enum | public enum SteppedDrag
 VisualCoreScenes | enum | public enum TerrainError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum TerrainLOD
@@ -3061,6 +3063,7 @@ VisualCoreScenes | func | public static func point(at position: Vec3) throws(Sha
 VisualCoreScenes | func | public static func project(_ p: Vec3, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> Vec2?
 VisualCoreScenes | func | public static func project(mesh: Mesh, light: ShadowLight, onto plane: ProjectionPlane) throws(ShadowError) -> [[Vec2]]
 VisualCoreScenes | func | public static func projectTriangle(_ a: Vec3, _ b: Vec3, _ c: Vec3, light: ShadowLight,
+VisualCoreScenes | func | public static func resolve(current: Int, count: Int, places: Int) -> Outcome?
 VisualCoreScenes | func | public static func revolution(profile: [Vec2], segments: Int,
 VisualCoreScenes | func | public static func ribbon(_ samples: CurveSamples, width: RibbonWidth, repeatLength: Double = 1,
 VisualCoreScenes | func | public static func round3(_ family: RenderFamily, tier: Int) throws(BatchPlanError) -> FamilyBudget
