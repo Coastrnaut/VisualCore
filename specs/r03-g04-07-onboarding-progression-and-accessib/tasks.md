@@ -287,3 +287,10 @@ The lead installs, builds, runs, ticks and commits.
 3. Then US1.
 4. Then the clues, the spoken verdicts, the comfort and the first view (US4, US5).
 5. Finally, the views with the stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0407-032 Bring `contracts/guide.md` and `data-model.md` up to the built API: `SphereFraming`
+  `maximumAuthoredDistance` (550,000), `minimumAspect` (0.25) and `adaptedAspect(_:)`, and the public
+  `HarmonicArchipelagoInteraction.reframe(viewport:)` with the input view's layout framing, per plan I7 and FR-012
+  (partial). Expected: `--name docs-converge` (`validate_docs.py`) exit 0.
