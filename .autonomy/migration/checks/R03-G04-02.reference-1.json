@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "reference-engine-xcframework",
+    "reference-build-projectm-ios-sim",
+    "reference-clean"
+  ],
+  "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+  "elapsed_seconds": 23.617,
+  "exit_code": 0,
+  "finished": "2026-12-04T14:29:39+00:00",
+  "gate": "R03-G04-02",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-02.reference-1.log",
+  "log_sha256": "634129e241650021b5343b9e652bca544bb3e4dab45a1d966de008db808604ba",
+  "name": "reference-1",
+  "started": "2026-12-04T14:29:15+00:00",
+  "timed_out": false
+}

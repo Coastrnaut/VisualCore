@@ -1,6 +1,8 @@
 # Pushes held: two unpushed commits carry an absolute home path (2026-12-03)
 
-**Status: `BLOCKED_OWNER_ACTION`** (recorded 2026-12-03 during R03-G02-10). Work continues on `main` locally; nothing
+**Status: resolved 2026-12-04.** The owner chose option 2 and pushed the commits as they are. Pushes by the agent
+resume, each behind a passing scan of its own outgoing commits. Recorded originally as `BLOCKED_OWNER_ACTION` on
+2026-12-03 during R03-G02-10. Work continues on `main` locally; nothing
 is pushed until the owner decides how the two commits are handled (CLAUDE.md rules 6 and 11: history is never
 rewritten without an explicit owner instruction).
 

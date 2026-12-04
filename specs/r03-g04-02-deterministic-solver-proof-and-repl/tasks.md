@@ -130,20 +130,20 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0402-013 Simulators, in parallel pairs (SC-R03G0402-006):
+- [X] T-R03G0402-013 Simulators, in parallel pairs (SC-R03G0402-006):
   - `--name core-27` and `core-26`, with `--only-testing HarmonicArchipelagoCoreTests`;
   - `--name adopt-27` and `adopt-26`, with the three adopters' core test targets;
   - `--name math-27` and `math-26`, with `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests`.
-  Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`.
-- [ ] T-R03G0402-014 (lead) Run the CI commands locally: `--name ci-local -- swift test --package-path
-  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03G0402-015 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`. — Verified 2026-12-04: core-27/core-26 exit 0 (89 tests in 7 suites), adopt-27/adopt-26 exit 0, math-27/math-26 exit 0 (262 tests)
+- [X] T-R03G0402-014 (lead) Run the CI commands locally: `--name ci-local -- swift test --package-path
+  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-04: ci-local exit 0 (Helix 156, Prism 171, Ripple 122, Archipelago 89, others); baseline-host exit 0
+- [X] T-R03G0402-015 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/HarmonicArchipelago`, and `--name manifest-helix`, `manifest-ripple` and
-  `manifest-prism` (`python3 scripts/check_package_manifest.py --experience <id>`, check mode) for the three adopters.
-- [ ] T-R03G0402-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0402-017 Docs: add the ring piece and the solver commands to `docs/automatedtesting.md` and the R03-G04
-  row to `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
+  `manifest-prism` (`python3 scripts/check_package_manifest.py --experience <id>`, check mode) for the three adopters. — Verified 2026-12-04: documented-api exit 0; manifest-helix, manifest-ripple, manifest-prism exit 0
+- [X] T-R03G0402-016 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0, reference-2 exit 0
+- [X] T-R03G0402-017 Docs: add the ring piece and the solver commands to `docs/automatedtesting.md` and the R03-G04
+  row to `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: testing doc entry and README R03-G04 row; docs exit 0
 - [ ] T-R03G0402-018 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0402-019 Run `/speckit-converge` and `/speckit-implement` until nothing is appended, then seal and
   record.
