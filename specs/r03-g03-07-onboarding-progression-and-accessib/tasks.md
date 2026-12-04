@@ -49,13 +49,13 @@
   (7b9b2d7e3; interaction-27, interaction-26 and ci-local-2 exit 0). There is no rerun on an unchanged commit. Re-read
   the Ripple -07 lessons (implement amendment 1: the shared views; the per-part VoiceOver elements). Expected: `git
   diff 7b9b2d7e3..HEAD -- Packages` is empty. — Verified 2026-12-04: git diff 7b9b2d7e3..HEAD -- Packages empty (R03-G03-06 record 7b9b2d7e3; interaction-27, interaction-26, ci-local-2 exit 0); Ripple -07 lessons re-read
-- [ ] T-R03G0307-002 (lead) Package edits:
+- [X] T-R03G0307-002 (lead) Package edits:
   - `Packages/VisualCore/Package.swift`: `VisualCoreParameters` gains `dependencies: ["VisualCoreMath"]`, and
     `VisualCoreParametersTests` gains `VisualCoreMath`.
   - `Packages/ExperiencesRound03/Package.swift`: `PrismSymphonyScene` and its tests gain
     `.product(name: "VisualCoreExperience", package: visualCore)` if they lack it, and `PrismSymphonyCoreTests` gains
     `resources: [.copy("Fixtures")]`.
-  - Expected: `swift build --build-tests` for both packages on the host (`--name host-build`).
+  - Expected: `swift build --build-tests` for both packages on the host (`--name host-build`). — Verified 2026-12-04: checks/R03-G03-07.ci-local.json (exit 0): full ExperiencesRound03 host build and tests with the new dependencies and the CoreTests Fixtures resource; ios-build.json (exit 0)
 
 ## Phase 2: Foundational (shared VisualCore)
 
@@ -212,9 +212,9 @@ greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0307-025 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
+- [X] T-R03G0307-025 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name vc-host -- swift test --package-path Packages/VisualCore`. The Helix and Ripple progress digests must be
-  unchanged.
+  unchanged. — Verified 2026-12-04: checks/R03-G03-07.ci-local.json, vc-host.json (exit 0): HarmonicHelixProgressTests and RippleClockworkProgressTests pass with their pinned digests unchanged
 - [ ] T-R03G0307-026 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
   VisualCore and VisualCoreRendering changed.
 - [X] T-R03G0307-027 Docs:
