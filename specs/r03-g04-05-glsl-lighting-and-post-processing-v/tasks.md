@@ -185,8 +185,10 @@
 - [X] T-R03G0405-028 Docs: README R03-G04 row, `docs/automatedtesting.md` (look encoding, wave parity, interference
   in uv.x), then `--name docs`. — Verified 2026-12-04: README R03-G04 row and docs/automatedtesting.md updated, run-check docs exit 0 (515 dossiers, 0 problems)
 - [X] T-R03G0405-029 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: run-check script-tests exit 0 (ledger tree unchanged)
-- [ ] T-R03G0405-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
-  `build_catalog.py --check`, record.
+- [X] T-R03G0405-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal,
+  `build_catalog.py --check`, record. — Verified 2026-12-04: converge round 6 appended nothing (rounds 1–5 added
+  T-031 … T-039, all ticked); ci-local-a-r2, ci-local-b-r2, docs-r2 and script-tests-r2 exit 0 on the final tree;
+  reference-1-r6 and reference-2-r6 exit 0; build_catalog.py --check run last before seal
 
 ## Traceability
 

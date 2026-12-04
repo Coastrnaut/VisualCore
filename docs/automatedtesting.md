@@ -199,6 +199,11 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     19-px storm read 0.134 beside a membrane). A crest/trough comparison needs a visible lift spread: a membrane whose
     visible pixels span under a tenth of the scale has no crest to find and is skipped and counted (implement-log I7).
     Tune the look from the first stills: three constants moved before the order held (implement-log I6).
+  - A shared lift that other, sealed games adopt is proven by their own pins: rerun each adopter's golden-frame,
+    parity, lit-still, memory and fault suites in one chunked simulator pass (`--only-testing` per class), rewrite
+    their package manifests and keep every shader pin. A lift that would change a pinned expanded GLSL source goes in
+    its own `vc/*.glsl` file instead (vc/fit.glsl, implement-log I9). Overloads for optional uniform writes take a
+    labelled `int:` so an integer literal never selects the integer GL call for a float uniform (I10).
 - **A third core target and a shared hue kernel** (R03-G03-01, 2026-12-03). Prism Symphony's rules are the target
   `PrismSymphonyCore` (tests `PrismSymphonyCoreTests`), run like Ripple Clockwork's with the filter
   `PrismSymphonyCoreTests`; the shared hue ring and chord kinds are `VisualCoreMath/HueRing.swift` with the suites
