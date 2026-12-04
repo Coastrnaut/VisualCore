@@ -28,6 +28,11 @@
 // (`LitShading.encode`). uv.x is clamped to 0 … 1 (non-finite counts as 0.5, interference 0); a non-finite uv.y
 // counts as 0 (`TravellingWave`). Every class is non-decreasing in v in luminance. Nothing here allocates on the heap
 // or reads time, randomness or global state.
+//
+// R03-G04-07 (T-R03G0407-015; FR-R03G0407-008; research D4): the bridge clue darkens the linear colour by
+// 1 − `clueDarkening` (0.45) · coverage before the fit and encode, the coverage being the shared
+// `SurfaceClue.coverage` of the part's clue (shape, pattern) at the world point with cell `cell` and antialias
+// `clueAntialias` (0.08); islands carry none. Coverage 0 (clues off) gives the plain colour bit for bit (factor 1).
 import Foundation
 import VisualCoreParameters
 import VisualCoreShaderSource
@@ -123,6 +128,44 @@ public enum ArchipelagoShading {
         case .storm:
             return unselected(.storm, role: role, normal: normal, toViewer: toViewer, look: look)
         }
+    }
+
+    // MARK: Bridge clue (R03-G04-07)
+
+    /// The darkening of a full clue coverage (R03-G04-07 FR-R03G0407-008): the colour is multiplied by 1 − 0.45 ·
+    /// coverage, so a clue cell is at least 55 % of the plain colour.
+    public static let clueDarkening: Double = 0.45
+    /// The clue antialias width in cell units (R03-G04-07 clarification 1): 0.08, as in Ripple Clockwork and Prism.
+    public static let clueAntialias: Double = 0.08
+
+    /// The clue overload of ``color(_:role:normal:toViewer:look:uvx:uvy:beat:held:select:)``: the linear colour times
+    /// 1 − ``clueDarkening`` · `clueCoverage` (clamped to 0 … 1; non-finite counts as 0), then fitted and encoded.
+    /// Coverage 0 gives output bit-equal to the plain overload.
+    ///
+    /// Range: as the plain overload. Cost: O(1) plus the plain shading. Deterministic.
+    public static func color(_ partClass: ArchipelagoPartClass, role: SIMD3<Double>, normal: SIMD3<Double>,
+                             toViewer: SIMD3<Double>, look: ArchipelagoLook, uvx: Double = 0, uvy: Double = 0,
+                             beat: Int = 0, held: Bool = true, select: Double = 0,
+                             clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(partClass, role: role, normal: normal, toViewer: toViewer, look: look,
+                                      uvx: uvx, uvy: uvy, beat: beat, held: held, select: select)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        let factor: Double = 1 - clueDarkening * coverage
+        return LitShading.encode(LitShading.fitted(c * factor))
+    }
+
+    /// The clue coverage 0 … 1 of a part at world point `position` with normal `normal`: the shared
+    /// `SurfaceClue.coverage` of `shape` and `pattern` with cell `cell` and antialias ``clueAntialias``; 0 for an
+    /// island, a nil shape, or a cell that is not finite and positive (the GPU writes `u_clueOn` 0 there too).
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(_ partClass: ArchipelagoPartClass, position: SIMD3<Double>,
+                                    normal: SIMD3<Double>, shape: ClueShape?, pattern: CluePattern,
+                                    cell: Double) -> Double {
+        guard partClass != .island, let shape, cell.isFinite, cell > 0 else { return 0 }
+        let value: Double = SurfaceClue.coverage(position: position, normal: normal, cell: cell, shape: shape,
+                                                 pattern: pattern, antialias: clueAntialias)
+        return value.isFinite ? min(max(value, 0), 1) : 0
     }
 
     /// The unselected linear colour (R03-G04-05; the file header's formulas without the selection). Cost: O(1).

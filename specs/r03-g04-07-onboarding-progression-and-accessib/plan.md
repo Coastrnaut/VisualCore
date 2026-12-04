@@ -268,15 +268,38 @@ drawing, `LevelProgression.swift`, `TutorialContract.swift` and Prism's -07 file
 - **A4 (identity):** the one unique mechanic is tuning island waves (phase crown, mode rock) so that membranes pass
   their stones; the shader signature is the membrane's verdict pattern (solid or stripes) over the R03-G04-05
   travelling-wave membrane. Neither is shared with another game; only the clue SDFs and the uniform writer are.
-- **A5 (part indices, second pass):** the scene compiles stone parts only for bridges with stones (bridge order) and
-  one storm part for all volumes. `ArchipelagoClueSet.clue(kind:index:…)` therefore maps a stone part index to its
-  bridge through the snapshot's part list (not index = bridge), and the storm clue is index 0 only. Tasks T-014 and
-  T-017 carry this.
+- **A5 (part indices, second pass; corrected at implement, I1):** the scene compiles stone parts only for bridges with
+  stones (bridge order) and one storm part for all volumes. A stone part's `ArchipelagoScenePart.index` is its bridge
+  index, so `ArchipelagoClueSet.clue(kind: .stones, index:…)` takes that index as the bridge and gives nil for a
+  bridge without stones; the storm clue is index 0 only. Tasks T-014 and T-017 carry this.
 - **Stale assumptions, resolved in source (second pass):** `setReduceMotion(true)` already draws beat and tick 0
   (`HarmonicArchipelagoLitDrawing`), so agent G adds nothing for it; `GlowSetting` is the look's glow type
   (`HarmonicArchipelagoLook.glow`). **Still to verify at execution:** `LevelListView` and `GuidePanelView` keep the
   generic shapes Prism uses (agent G reads `PrismSymphonyGuideViews.swift`); the 22-point margin at 4.27 r on all 100
   levels (the first-view test decides).
+
+## Implementation amendments (2026-12-04)
+
+Recorded while the tasks were built; each follows the source as it stands.
+
+- **I1 (stone part index):** the scene compiler names a stone part `stones <bridge>` and gives it the bridge index
+  (`HarmonicArchipelagoSceneCompiler`, stone parts), so the clue lookup needs no search through the part list. A5 is
+  corrected in place.
+- **I2 (island clause setting):** an island's bridge clause reads the same setting as the R03-G04-06 bridge elements
+  next to it, the pending preview while a count is pending and the shown setting otherwise, so an island and its
+  bridges never disagree on one screen. The status sentence still describes the committed setting (clarification 3).
+- **I3 (hint names):** `ArchipelagoHint` has the cases `.island`, `.control(island:kind:forward:)`,
+  `.target(island:kind:place:of:mode:tunes:forward:)`, `.ready`, `.notEnoughMoves`, `.solved`, `.failed`,
+  `.undecided`, `.unsolvable` and `.none`; the control kind is `ArchipelagoHintControl` (`crown`, `rock`), which
+  names the object the player touches.
+- **I4 (comfort helpers):** `ArchipelagoComfortMapping` adds `beat(_:comfort:)` (0 under Reduce Motion) and
+  `notice(cluesOn:fallbackActive:)` / `notice(comfort:fallbackActive:)` for the fallback note in the guide panel.
+- **I5 (host clue shading):** the host mirror of the clue term is `ArchipelagoShading.clueCoverage(_:position:normal:
+  shape:pattern:cell:)` (0 for an island, no shape or a bad cell) and `color(_:select:clueCoverage:)`, which darkens
+  the linear colour by 0.45 × coverage before the fitted encode, the same order as the GLSL.
+- **I6 (fixture form):** the progress fixture keeps Prism's exact layout, `sequences` (open sets after every solve
+  prefix), `progresses` (canonical bytes and pinned SHA-256) and `malformed` (input, typed error, value), so one
+  reading of the format serves both games.
 
 ## Complexity Tracking
 

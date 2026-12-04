@@ -198,6 +198,11 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     let levelFingerprint: String
     /// The bounding radius of the first snapshot: the drawing camera's near and far planes come from it.
     let framingRadius: Double
+    /// The bounding centre of the first snapshot: the orbit's target (R03-G04-07, re-framing on a new aspect).
+    let framingCentre: Vec3
+    /// The view aspect the orbit limits were framed for (R03-G04-07): `SphereFraming.adaptedAspect`'s value, or nil
+    /// for an aspect of 1 or wider (the authored camera).
+    var framedAspect: Double?
 
     /// The selected island or bridge, or nil.
     public internal(set) var selection: ArchipelagoSelection?
@@ -217,19 +222,23 @@ public struct HarmonicArchipelagoInteraction: Sendable {
     /// The last tick seen, for an action that would come from `time(now:)`.
     var lastTick: Int = 0
 
-    /// A controller at the authored view with nothing selected and nothing pending (clarification 3: nothing is
-    /// restored). The orbit limits are `SphereFraming.orbitLimits(centre:radius:)` of the snapshot's bounding sphere.
+    /// A controller at the first view with nothing selected and nothing pending (clarification 3: nothing is
+    /// restored). The orbit limits are `SphereFraming.orbitLimits(centre:radius:aspect:)` of the snapshot's bounding
+    /// sphere for the view's `aspect` (width ÷ height; R03-G04-07 FR-012): for the default 1, or any aspect of 1 or
+    /// wider, exactly the R03-G04-06 limits; for a portrait view the authored distance grows so every island is in view.
     ///
-    /// Range: `snapshot` should belong to `level` (another snapshot still works, but its islands tune nothing).
-    /// Cost: O(1) plus one level fingerprint. Deterministic.
+    /// Range: `snapshot` should belong to `level` (another snapshot still works, but its islands tune nothing); any
+    /// aspect (not finite or not positive frames as 1). Cost: O(1) plus one level fingerprint. Deterministic.
     public init(level: HarmonicArchipelagoLevel, snapshot: ArchipelagoSceneSnapshot,
-                settings: ArchipelagoInputSettings = .standard) {
+                settings: ArchipelagoInputSettings = .standard, aspect: Double = 1) {
         self.level = level
         self.levelFingerprint = level.fingerprint
         self.settings = settings
         self.framingRadius = snapshot.boundsRadius
+        self.framingCentre = snapshot.boundsCentre
+        self.framedAspect = SphereFraming.adaptedAspect(aspect)
         let limits: OrbitLimits = SphereFraming.orbitLimits(centre: snapshot.boundsCentre,
-                                                            radius: snapshot.boundsRadius)
+                                                            radius: snapshot.boundsRadius, aspect: aspect)
         self.gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: BoundedOrbit(limits: limits),
                                                                  stepTravel: settings.stepTravel)
     }
@@ -285,6 +294,7 @@ public struct HarmonicArchipelagoInteraction: Sendable {
                 gesture.makeInert()
             }
         }
+        if event.phase == .began, pointers.isEmpty { reframe(viewport: viewport) }
         if event.phase == .began { pointers.insert(event.id) }
         let view: OrbitCamera = camera
         let level: HarmonicArchipelagoLevel = self.level
@@ -367,6 +377,30 @@ public struct HarmonicArchipelagoInteraction: Sendable {
 
     /// The shared flow's target of a touch-down (the file header); a snapshot or state of another level turns every
     /// part into a blocker. Cost: one pick and one twist. Deterministic.
+    /// Re-frames the orbit for the aspect of `viewport` (R03-G04-07 research D9), only between touches: when the
+    /// adapted aspect differs from the framed one, the limits become `SphereFraming.orbitLimits(centre:radius:aspect:)`
+    /// of the new aspect; an orbit still at its authored view moves to the new first view, a moved orbit keeps its
+    /// yaw, pitch and distance (clamped into the new ranges). An aspect of 1 or wider framed as before is a no-op, so
+    /// landscape transcripts are unchanged. Cost: O(1). Deterministic.
+    mutating func reframe(viewport: Vec2) {
+        guard viewport.x.isFinite, viewport.y.isFinite, viewport.y > 0 else { return }
+        let aspect: Double = viewport.x / viewport.y
+        let adapted: Double? = SphereFraming.adaptedAspect(aspect)
+        guard adapted != framedAspect else { return }
+        let old: BoundedOrbit = gesture.orbit
+        let atAuthored: Bool = old.yaw == old.limits.authoredYaw && old.pitch == old.limits.authoredPitch
+            && old.distance == old.limits.authoredDistance
+        let limits: OrbitLimits = SphereFraming.orbitLimits(centre: framingCentre, radius: framingRadius,
+                                                            aspect: aspect)
+        var orbit: BoundedOrbit = BoundedOrbit(limits: limits)
+        if !atAuthored {
+            orbit.orbit(dYaw: old.yaw - limits.authoredYaw, dPitch: old.pitch - limits.authoredPitch)
+            orbit.setDistance(old.distance)
+        }
+        framedAspect = adapted
+        gesture = TwistControlGesture<ArchipelagoGestureID>(orbit: orbit, stepTravel: settings.stepTravel)
+    }
+
     static func touchTarget(_ event: PointerEvent, viewport: Vec2, snapshot: ArchipelagoSceneSnapshot,
                             camera: OrbitCamera, level: HarmonicArchipelagoLevel, settings: ArchipelagoInputSettings,
                             usable: Bool) -> TwistTarget<ArchipelagoGestureID> {

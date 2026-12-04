@@ -617,6 +617,20 @@ import HarmonicArchipelagoCore
         return "Bridge \(bridge + 1), island \(shape.from + 1) to island \(shape.to + 1)"
     }
 
+    /// The bridge clause of an island's value (R03-G04-07 clarification 4): "; bridges: " then "<b + 1> " and
+    /// `bridgeValue` for every bridge with `from` or `to` equal to the island, in bridge order, joined by "; "; ""
+    /// for an island on no bridge.
+    static func bridgeClause(_ level: Level, _ island: Int, settings: Settings) -> String {
+        var parts: [String] = []
+        for bridge in 0..<level.bridges.count {
+            let shape: ArchipelagoBridge = level.bridges[bridge]
+            if shape.from == island || shape.to == island {
+                parts.append("\(bridge + 1) " + bridgeValue(level, bridge, settings: settings))
+            }
+        }
+        return parts.isEmpty ? "" : "; bridges: " + parts.joined(separator: "; ")
+    }
+
     /// The bridge's state words at `settings`: "holds" or "unsafe" from the membrane states the drawing uses, then
     /// ", misses stone s", ", touches storm v" or ", crosses bridge c" when the judgement's reason names the bridge.
     static func bridgeValue(_ level: Level, _ bridge: Int, settings: Settings) -> String {
@@ -2571,15 +2585,17 @@ import HarmonicArchipelagoCore
                 let shape: ArchipelagoIsland = level.islands[island]
                 let a: Int = settings.modes[island]
                 let s: Int = settings.steps[island]
+                let clause: String = Self.bridgeClause(level, island, settings: settings)
                 if shape.modes.count > 1 {
                     expected.append(("Island \(island + 1) mode",
-                                     "mode \(shape.modes[a]), place \(a + 1) of \(shape.modes.count)", true))
+                                     "mode \(shape.modes[a]), place \(a + 1) of \(shape.modes.count)" + clause, true))
                 }
                 if shape.steps > 1 {
-                    expected.append(("Island \(island + 1) phase", "step \(s + 1) of \(shape.steps)", true))
+                    expected.append(("Island \(island + 1) phase", "step \(s + 1) of \(shape.steps)" + clause, true))
                 }
                 if shape.modes.count < 2 && shape.steps < 2 {
-                    expected.append(("Island \(island + 1), fixed", "mode \(shape.modes[a]), step \(s + 1)", false))
+                    expected.append(("Island \(island + 1), fixed", "mode \(shape.modes[a]), step \(s + 1)" + clause,
+                                     false))
                 }
             }
             for bridge in 0..<level.bridges.count {
@@ -2624,8 +2640,10 @@ import HarmonicArchipelagoCore
                 let list: [ObjectControl] = API.controls(level: level, state: rig.play.state, pending: pending)
                 let s: Int = settings.steps[island]
                 let then: Int = Self.wrap(s + steps, shape.steps)
+                var previewed: Settings = settings
+                previewed.steps[island] = then
                 let value: String = "step \(s + 1) of \(shape.steps), pending " + Self.signed(steps)
-                    + ", step \(then + 1)"
+                    + ", step \(then + 1)" + Self.bridgeClause(level, island, settings: previewed)
                 for control in list where control.label == "Island \(island + 1) phase" {
                     #expect(control.value == value, "\(id): \(control.value)")
                 }
@@ -2634,8 +2652,10 @@ import HarmonicArchipelagoCore
             let modeList: [ObjectControl] = API.controls(level: level, state: rig.play.state, pending: modePending)
             let a: Int = settings.modes[island]
             let next: Int = Self.wrap(a + 1, shape.modes.count)
+            var modePreviewed: Settings = settings
+            modePreviewed.modes[island] = next
             let modeValue: String = "mode \(shape.modes[a]), place \(a + 1) of \(shape.modes.count), pending +1, "
-                + "mode \(shape.modes[next])"
+                + "mode \(shape.modes[next])" + Self.bridgeClause(level, island, settings: modePreviewed)
             for control in modeList where control.label == "Island \(island + 1) mode" {
                 #expect(control.value == modeValue, "\(id): \(control.value)")
             }

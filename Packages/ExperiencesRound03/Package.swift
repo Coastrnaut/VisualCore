@@ -49,7 +49,8 @@ let package = Package(
                     dependencies: ["HarmonicArchipelagoCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "HarmonicArchipelago/CoreTests"),
+                    path: "HarmonicArchipelago/CoreTests",
+                    resources: [.copy("Fixtures")]),
         // R03-G04-04: world-space meshes of a level at a setting, tick and tier (pure, host-testable).
         .target(name: "HarmonicArchipelagoScene",
                 dependencies: ["HarmonicArchipelagoCore",
@@ -59,7 +60,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G04-07: the shared guide comfort and accessibility choice for the clue set.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "HarmonicArchipelago/Scene"),
         .testTarget(name: "HarmonicArchipelagoSceneTests",
                     dependencies: ["HarmonicArchipelagoScene", "HarmonicArchipelagoCore",
@@ -68,7 +72,9 @@ let package = Package(
                                    .product(name: "VisualCoreShaderSource", package: visualCore),
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
-                                   .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                                   .product(name: "VisualCoreDiagnostics", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "HarmonicArchipelago/SceneTests",
                     // R03-G04-06: the interaction transcripts (schema 1).
                     resources: [.copy("Fixtures")]),
@@ -87,7 +93,10 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: visualCore),
                                // R03-G04-06: the shared input bridge (pointer ids, key commands, accessibility).
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                        condition: .when(platforms: [.iOS]))],
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G04-07: the shared progression and comfort behind the guide views.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
                 path: "HarmonicArchipelago/Experience"),
         .testTarget(name: "HarmonicArchipelagoExperienceTests",
                     dependencies: ["HarmonicArchipelagoExperience", "HarmonicArchipelagoScene",
@@ -103,7 +112,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                            condition: .when(platforms: [.iOS]))],
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "HarmonicArchipelago/ExperienceTests"),
         // R03-G03-01: Prism Symphony's pure rule kernel on the shared hue ring and chord kinds of VisualCoreMath.
         .target(name: "PrismSymphonyCore",

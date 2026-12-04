@@ -151,6 +151,10 @@ public enum HarmonicArchipelagoInputMap {
     ///   - bridge b: id 100 + b, label ``bridgeLabel(_:level:)``, value ``bridgeState(_:level:settings:)`` at the
     ///     shown setting (the pending preview while a count is pending, as the drawing shows it), kind
     ///     `.staticElement`, no action (activating it reads it).
+    /// Every island value (adjustable or fixed) then adds the bridge clause of R03-G04-07 (clarification 4,
+    /// FR-R03G0407-009): "; bridges: " and, for each bridge touching the island in bridge order, "<b + 1> " and its
+    /// state words (``bridgeState(_:level:settings:)``'s), joined by "; ", at the same shown setting as the bridge
+    /// elements; an island on no bridge adds nothing.
     /// A state of another level gives the values of the level's start settings. The frames come from
     /// `SceneControls.elements` over ``HarmonicArchipelagoPicking/elementPickables(_:)``.
     ///
@@ -163,13 +167,18 @@ public enum HarmonicArchipelagoInputMap {
             Self.preview(level: level, settings: shown, pending: step)
         }
         let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        let bridgeSettings: ArchipelagoSettings = preview ?? shown
+        let held: [Bool] = ArchipelagoMembraneStates(level: level, settings: bridgeSettings).held
+        let judged: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: bridgeSettings)
         var list: [ObjectControl] = []
         for (island, spec) in level.islands.enumerated() {
             let modeIndex: Int = shown.modes[island]
             let step: Int = shown.steps[island]
+            let clause: String = bridgeClause(island, level: level, held: held, judgement: judged)
             guard spec.isAdjustable else {
                 if let control = try? ObjectControl(id: island, label: "Island \(island + 1), fixed",
-                                                    value: "mode \(spec.modes[modeIndex]), step \(step + 1)",
+                                                    value: "mode \(spec.modes[modeIndex]), step \(step + 1)"
+                                                        + clause,
                                                     kind: .staticElement) {
                     list.append(control)
                 }
@@ -180,6 +189,7 @@ public enum HarmonicArchipelagoInputMap {
                 if let pending, pending.control == ArchipelagoControl(island: island, kind: .mode), let preview {
                     value += ", pending " + signed(pending.steps) + ", mode \(spec.modes[preview.modes[island]])"
                 }
+                value += clause
                 if let control = try? ObjectControl(id: island, label: "Island \(island + 1) mode", value: value,
                                                     kind: .adjustable, actions: shared) {
                     list.append(control)
@@ -190,6 +200,7 @@ public enum HarmonicArchipelagoInputMap {
                 if let pending, pending.control == ArchipelagoControl(island: island, kind: .phase), let preview {
                     value += ", pending " + signed(pending.steps) + ", step \(preview.steps[island] + 1)"
                 }
+                value += clause
                 if let control = try? ObjectControl(id: HarmonicArchipelagoPicking.phaseElementBase + island,
                                                     label: "Island \(island + 1) phase", value: value,
                                                     kind: .adjustable, actions: shared) {
@@ -197,9 +208,6 @@ public enum HarmonicArchipelagoInputMap {
                 }
             }
         }
-        let bridgeSettings: ArchipelagoSettings = preview ?? shown
-        let held: [Bool] = ArchipelagoMembraneStates(level: level, settings: bridgeSettings).held
-        let judged: ArchipelagoJudgement = HarmonicArchipelagoField.judge(level, settings: bridgeSettings)
         for bridge in level.bridges.indices {
             if let control = try? ObjectControl(id: HarmonicArchipelagoPicking.bridgeBase + bridge,
                                                 label: bridgeLabel(bridge, level: level),
@@ -296,6 +304,18 @@ public enum HarmonicArchipelagoInputMap {
 
     /// "holds" or "unsafe" for `held[bridge]`, plus the judgement's detail when its reason names `bridge`.
     /// Cost: O(1).
+    /// The bridge clause of island `island` (R03-G04-07 clarification 4): "; bridges: " then "<b + 1> <state words>"
+    /// for every bridge with `from` or `to` equal to the island, in bridge order, joined by "; "; "" for an island on
+    /// no bridge. Cost: O(bridges). Deterministic.
+    static func bridgeClause(_ island: Int, level: HarmonicArchipelagoLevel, held: [Bool],
+                             judgement: ArchipelagoJudgement) -> String {
+        var parts: [String] = []
+        for (bridge, shape) in level.bridges.enumerated() where shape.from == island || shape.to == island {
+            parts.append("\(bridge + 1) " + stateWords(bridge, held: held, judgement: judgement))
+        }
+        return parts.isEmpty ? "" : "; bridges: " + parts.joined(separator: "; ")
+    }
+
     static func stateWords(_ bridge: Int, held: [Bool], judgement: ArchipelagoJudgement) -> String {
         let word: String = bridge < held.count && held[bridge] ? "holds" : "unsafe"
         guard let detail = detail(bridge, judgement: judgement) else { return word }

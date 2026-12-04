@@ -25,8 +25,10 @@
 - `ArchipelagoProgress`, `ArchipelagoLevelList`: typealiases with the shared semantics.
 - `ArchipelagoTutorial`: the contract `harmonic-archipelago-basics` (`tune`, `check`, `back`, `free`); instructions
   only on ha-001 and ha-002.
-- `ArchipelagoHint`: `.island(Int)`, `.control(island:kind:direction:)`, `.target(island:kind:place:tunes:)` and the
-  special cases; a hint never changes the play.
+- `ArchipelagoHint`: `.island(Int)`, `.control(island:kind:forward:)`,
+  `.target(island:kind:place:of:mode:tunes:forward:)` with kind `ArchipelagoHintControl` (`crown`, `rock`), and the
+  special cases `.ready`, `.notEnoughMoves`, `.solved`, `.failed`, `.undecided`, `.unsolvable`, `.none` (plan I3); a
+  hint never changes the play.
 - `ArchipelagoGuideFeedback`: `sentence(for:level:settings:)`, `hint(level:play:ladderLevel:)`, `hintSentence(_:)`; one
   sentence per status.
 
@@ -38,16 +40,19 @@ Idea cards: ha-021 (sharedIsland), ha-022 (storm), ha-041 (clearance), ha-042 (p
 - `ArchipelagoClue`: `shape: ClueShape`, `pattern: CluePattern`, `name: String`; Equatable.
 - `ArchipelagoClueSet`: `darkening` 0.45, `antialias` 0.08, `bridgeShapes` [circle, triangle, square, diamond,
   star], `membraneCell` 0.30; `clue(kind:index:level:settings:)` returns the clue and its cell, or nil.
-- `ArchipelagoComfortMapping`: `refusalCue(_:)`, `cue(_:comfort:)`, `fallbackNotice`; outlined cues under comfort.
+- `ArchipelagoComfortMapping`: `refusalCue(_:)`, `cue(_:comfort:)`, `beat(_:comfort:)`, `notice(cluesOn:
+  fallbackActive:)`, `notice(comfort:fallbackActive:)`, `fallbackNotice`; outlined cues under comfort (plan I4).
 - Island value clause: "; bridges: b holds; c unsafe, misses stone s", for the bridges touching the island in bridge
-  order.
+  order, at the bridge elements' setting (the preview while a count is pending, plan I2).
 
 ## Progress fixture (schema 1)
 
-`CoreTests/Fixtures/progress-fixtures.json`, the Prism form, with 6 valid and 5 malformed entries:
+`CoreTests/Fixtures/progress-fixtures.json`, the Prism form (as built, plan I6): 6 sequences, 6 progresses with
+pinned SHA-256 and 5 malformed inputs:
 
 ```json
-{"schema":1,
- "valid":[{"name":"<n>","solves":[],"unaided":[],"cards":[],"tutorialStep":0,"sha256":"<hex>"}],
- "malformed":[{"name":"<n>","json":"<text>","error":"<case>"}]}
+{"schema":1, "format":"<description>",
+ "sequences":[{"name":"<n>","solves":[],"unaided":[],"checks":[{"after":0,"open":[]}],"solved":[],"unaidedSet":[]}],
+ "progresses":[{"name":"<n>","canonical":"<bytes>","sha256":"<hex>"}],
+ "malformed":[{"input":"<text>","error":"<case>","value":"<value>"}]}
 ```

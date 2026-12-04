@@ -105,5 +105,12 @@ Clockwork, R03-G03-07 Prism Symphony). Public APIs were read in code on 2026-12-
 
 - D5: the sentence reads the failing tick from `HarmonicArchipelagoField.judge(_:settings:)` (plan A2); the hold
   length gives the "of 7".
-- D4: stone parts exist only for bridges with stones and the storm is one part (plan A5).
+- D4: stone parts exist only for bridges with stones, each indexed by its bridge, and the storm is one part (plan A5,
+  I1).
 - D9 and the contract: names aligned to the source (plan A1); package edges corrected (plan A3).
+
+## Amendment log (implement, 2026-12-04)
+
+- D4: the island bridge clause reads the bridge elements' setting, the preview while a count is pending (plan I2).
+- D6: hint case and control names as built (plan I3).
+- D8: the comfort mapping adds `beat(_:comfort:)` and the two `notice` forms (plan I4).

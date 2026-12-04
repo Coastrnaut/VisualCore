@@ -64,8 +64,14 @@ public enum ArchipelagoClueSet {
     public static func clue(kind: ArchipelagoPartKind, index: Int, level: HarmonicArchipelagoLevel,
                             settings: ArchipelagoSettings) -> (clue: ArchipelagoClue, cell: Double)?
 }
-public enum ArchipelagoComfortMapping { refusalCue(_:), cue(_:comfort:), fallbackNotice }
-extension ArchipelagoShading { linear(…, clue: ArchipelagoClue?, position: SIMD3<Double>, cell: Double) }
+public enum ArchipelagoComfortMapping {
+    refusalCue(_:), cue(_:comfort:), beat(_:comfort:), notice(cluesOn:fallbackActive:),
+    notice(comfort:fallbackActive:), fallbackNotice                                   // plan I4
+}
+extension ArchipelagoShading {                                                        // plan I5
+    clueCoverage(_ partClass:, position:, normal:, shape: ClueShape?, pattern: CluePattern, cell: Double) -> Double
+    color(_ partClass:, select: Double = 0, clueCoverage: Double) -> SIMD3<Double>
+}
 extension HarmonicArchipelagoInteraction { init(level:snapshot:settings:aspect:) }
 ```
 

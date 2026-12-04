@@ -49,11 +49,12 @@
   (c9a3800ba; interaction-27, interaction-26 and the closing checks exit 0). There is no rerun on an unchanged commit.
   Re-read the Prism -07 lessons (convergence T-030: settings leave play and progress unchanged). Expected: `git diff
   c9a3800ba..HEAD -- Packages` is empty. — Verified 2026-12-04: git diff c9a3800ba..HEAD -- Packages empty (R03-G04-06 record c9a3800ba; interaction-27, interaction-26 and closing checks exit 0); Prism -07 lessons I1-I5 and T-030 re-read
-- [ ] T-R03G0407-002 (lead) `Packages/ExperiencesRound03/Package.swift`: HarmonicArchipelagoScene and its tests gain
+- [X] T-R03G0407-002 (lead) `Packages/ExperiencesRound03/Package.swift`: HarmonicArchipelagoScene and its tests gain
   `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice); Core already has
   VisualCoreSimulation and Experience already has VisualCoreUI (plan A3); HarmonicArchipelagoCoreTests gains
   `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests --package-path
-  Packages/ExperiencesRound03` on the host (`--name host-build`).
+  Packages/ExperiencesRound03` on the host (`--name host-build`). — Verified 2026-12-04: host-build exit 0 (swift build
+  --build-tests); the CoreTests Fixtures resource is found by core-host-2.
 
 ## Phase 2: Foundational (shared VisualCore)
 
@@ -87,40 +88,45 @@
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for ha-001 and
 ha-002 drives the instruction sequence.
 
-- [ ] T-R03G0407-007 [P] [US1] (agent D) `CoreTests/HarmonicArchipelagoTutorialTests.swift` (write first):
+- [X] T-R03G0407-007 [P] [US1] (agent D) `CoreTests/HarmonicArchipelagoTutorialTests.swift` (write first):
   - the contract id is `harmonic-archipelago-basics`, with steps `tune`, `check`, `back` and `free` and the US1 texts;
   - a transcript (accepted tune, refused tune on a fixed control (`fixedIsland`), undo, commit solving ha-001, a
     solve of ha-002, acknowledge) shows each instruction once and ends finished;
   - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4;
   - instructions appear only on ha-001 and ha-002, and only when enabled;
-  - the 8 card levels give their catalog note once, and the `oneBridge` and `tuneBack` levels have no card.
-- [ ] T-R03G0407-008 [P] [US1] (agent C) `Core/HarmonicArchipelagoTutorial.swift` per contract and research D7.
+  - the 8 card levels give their catalog note once, and the `oneBridge` and `tuneBack` levels have no card. — Verified
+    2026-12-04: core-host-2 exit 0, HarmonicArchipelagoTutorialTests passed (25 tests in 3 suites).
+- [X] T-R03G0407-008 [P] [US1] (agent C) `Core/HarmonicArchipelagoTutorial.swift` per contract and research D7. —
+  Verified 2026-12-04: core-host-2 exit 0 (the Tutorial suite against this source).
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Archipelago's progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0407-009 [P] [US2] (agent D) `CoreTests/Fixtures/progress-fixtures.json` (schema 1):
+- [X] T-R03G0407-009 [P] [US2] (agent D) `CoreTests/Fixtures/progress-fixtures.json` (schema 1):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping ha-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
   - 5 malformed inputs: `schema(2)`, `unknownLevel("ha-101")`, `duplicate`, `unaidedNotSolved` and
-    `tutorialStep(5)`.
-- [ ] T-R03G0407-010 [P] [US2] (agent D) `CoreTests/HarmonicArchipelagoProgressTests.swift` (write first):
+    `tutorialStep(5)`. — Verified 2026-12-04: core-host-2 exit 0; 6 digests pinned (equal to an independent hashlib
+    SHA-256), combined 63bcc057… in core-host and core-host-2.
+- [X] T-R03G0407-010 [P] [US2] (agent D) `CoreTests/HarmonicArchipelagoProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `ArchipelagoLevelRules` values ("ha-", 100, 20, 10, 4, the cards ha-021 ha-022 ha-041 ha-042 ha-061 ha-062
     ha-081 ha-082, "r3-g04.progress", "Every bridge holds"), with the cards checked against the curriculum ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels ("Level 23, band 2, solved, unaided").
-- [ ] T-R03G0407-011 [P] [US2] (agent C) `Core/HarmonicArchipelagoProgress.swift`: `ArchipelagoLevelRules`,
-  `ArchipelagoProgress` and `ArchipelagoLevelList` per research D3.
+  - the list labels ("Level 23, band 2, solved, unaided"). — Verified 2026-12-04: core-host-2 exit 0,
+    HarmonicArchipelagoProgressTests passed with the pinned digests.
+- [X] T-R03G0407-011 [P] [US2] (agent C) `Core/HarmonicArchipelagoProgress.swift`: `ArchipelagoLevelRules`,
+  `ArchipelagoProgress` and `ArchipelagoLevelList` per research D3. — Verified 2026-12-04: core-host-2 exit 0 (the
+  Progress suite against this source).
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
 
-- [ ] T-R03G0407-012 [P] [US3] (agent D) `CoreTests/HarmonicArchipelagoFeedbackTests.swift` (write first):
+- [X] T-R03G0407-012 [P] [US3] (agent D) `CoreTests/HarmonicArchipelagoFeedbackTests.swift` (write first):
   - 6 of 6 sentences from constructed states (SC-003) with the exact US3 texts, and the tick clause on ha-081 (drift)
     from `HarmonicArchipelagoField.judge(_:settings:).failingTick` (plan A2);
     `playing` gives nil;
@@ -129,19 +135,21 @@ ha-002 drives the instruction sequence.
   - on all 100 levels from their start, applying the level-3 hint as one set and checking, repeatedly, solves the
     level within its budget (SC-004, `PROBE hint-solves 100/100`);
   - the ready, not-enough-moves, solved, failed and undecided sentences;
-  - a hint never names a fixed control and never changes the fingerprint or the move count.
-- [ ] T-R03G0407-013 [P] [US3] (agent C) `Core/HarmonicArchipelagoFeedback.swift` per contract and research D5, D6.
+  - a hint never names a fixed control and never changes the fingerprint or the move count. — Verified 2026-12-04:
+    core-host-2 exit 0, HarmonicArchipelagoFeedbackTests passed; PROBE hint-solves 100/100.
+- [X] T-R03G0407-013 [P] [US3] (agent C) `Core/HarmonicArchipelagoFeedback.swift` per contract and research D5, D6. —
+  Verified 2026-12-04: core-host-2 exit 0 (the Feedback suite against this source); names per plan I3.
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: clues in the lit path, the fallback notice and the spoken verdicts. **Independent test**: the CPU twin and
 the greyscale stills.
 
-- [ ] T-R03G0407-014 [P] [US4] (agent E) `SceneTests/HarmonicArchipelagoCluesTests.swift` (write first) and
+- [X] T-R03G0407-014 [P] [US4] (agent E) `SceneTests/HarmonicArchipelagoCluesTests.swift` (write first) and
   `Scene/HarmonicArchipelagoClues.swift` per contract §Scene and research D4, D8:
   - membrane b has shape [circle, triangle, square, diamond, star][b], solid when held and stripes when unsafe in the
-    given setting; stones dots, with the stone part index mapped to its bridge (only bridges with stones have a
-    stone part, plan A5); the one storm part (index 0) plus crosshatched; islands nil;
+    given setting; stones dots, with the stone part index taken as its bridge (only bridges with stones have a
+    stone part, plan A5, I1); the one storm part (index 0) plus crosshatched; islands nil;
   - on ha-021, ha-041 and ha-081, two membranes have equal clues exactly when they are the same bridge in the same
     verdict; no membrane or stone is crosshatched;
   - cells: membrane 0.30; stones 0.5 × the smallest stone radius of the bridge; storms 0.5 × the smallest capsule
@@ -149,15 +157,19 @@ the greyscale stills.
   - `ArchipelagoComfortMapping.cue`: shakeIsland → shake, lockIsland → lock, flashBudget → flashBudget, none → none;
   - the fallback notice is "Bridge marks need the full renderer." only with clues on and the fallback active;
   - `settingsLeavePlayAndProgressUnchanged`: on ha-001, ha-041 and ha-081 every `GuideSettings` resolution with every
-    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
-- [ ] T-R03G0407-015 (lead) `Scene/ArchipelagoShading.swift`: a clue overload darkening the linear colour by
+    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011). — Verified
+    2026-12-04: scene-host-2 exit 0, HarmonicArchipelagoCluesTests passed; PROBE ha-clue-bridges levels=100 bridges=300.
+- [X] T-R03G0407-015 (lead) `Scene/ArchipelagoShading.swift`: a clue overload darkening the linear colour by
   1 − 0.45 · `SurfaceClue.coverage(…)` before clamp and encode. No clue equals the existing overload bit for bit, and
-  the look digest is unchanged (`--name host-shading`, the Archipelago look tests).
-- [ ] T-R03G0407-016 [US4] (lead) `Scene/HarmonicArchipelagoInputMap.swift`: an island's value adds "; bridges: " and
+  the look digest is unchanged (`--name host-shading`, the Archipelago look tests). — Verified 2026-12-04: scene-host-2
+  exit 0 (the Archipelago look tests, run there instead of a separate host-shading run); plan I5.
+- [X] T-R03G0407-016 [US4] (lead) `Scene/HarmonicArchipelagoInputMap.swift`: an island's value adds "; bridges: " and
   each touching bridge's number and `bridgeReading` state words in bridge order, joined by "; " (clarification 4),
   after the R03-G04-06 value and pending clause; labels, actions, bridge elements and key table unchanged. The lead
   updates the value expectations in `SceneTests/HarmonicArchipelagoInteractionTests.swift` and
-  `ExperienceTests/HarmonicArchipelagoInputTests.swift`; the pinned interaction digest 6c8c95e1… stays.
+  `ExperienceTests/HarmonicArchipelagoInputTests.swift`; the pinned interaction digest 6c8c95e1… stays. — Verified
+  2026-12-04: scene-host-2 exit 0; interaction digest 6c8c95e1… unchanged; island clause at the bridge elements' setting
+  (plan I2); the iOS input test compares against control.value and needed no edit.
 - [ ] T-R03G0407-017 [P] [US4] (agent G) `Experience/HarmonicArchipelagoShaders.swift` and
   `Experience/HarmonicArchipelagoLitDrawing.swift`:
   - `#include "vc/clue3d.glsl"` and the four `SurfaceClueUniforms` uniforms in the membrane, stone and storm classes;
@@ -168,23 +180,26 @@ the greyscale stills.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
-- [ ] T-R03G0407-018 [US5] (agent E, in `SceneTests/HarmonicArchipelagoCluesTests.swift`):
+- [X] T-R03G0407-018 [US5] (agent E, in `SceneTests/HarmonicArchipelagoCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat and membrane tick are
     held at 0;
   - Reduce Flashing: `flashBudget` gives `.outlinedCounter(1.0)`, and `GlowSetting.graph(reduceFlashing: true)` holds
     the flash-limit pass;
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006).
-- [ ] T-R03G0407-019 [US5] (lead) `Scene/HarmonicArchipelagoInteraction.swift`: `init(level:snapshot:settings:aspect:)`
+    (≤ 1e-9, SC-006). — Verified 2026-12-04: scene-host-2 exit 0 (the Clues suite); PROBE ha-flash-trace reduced
+    maxDifference=0.0.
+- [X] T-R03G0407-019 [US5] (lead) `Scene/HarmonicArchipelagoInteraction.swift`: `init(level:snapshot:settings:aspect:)`
   with `aspect` default 1 and the limits from `orbitLimits(centre:radius:aspect:)`; a viewport change with a new
   aspect re-frames only while the orbit is at its authored view (research D9). The R03-G04-06 transcripts and digest
-  stay unchanged (`--name scene-host`).
-- [ ] T-R03G0407-020 [P] [US5] (agent F) `SceneTests/HarmonicArchipelagoFirstViewTests.swift` (write first):
+  stay unchanged (`--name scene-host`). — Verified 2026-12-04: scene-host-2 exit 0; Interaction transcripts and digest
+  6c8c95e1… unchanged.
+- [X] T-R03G0407-020 [P] [US5] (agent F) `SceneTests/HarmonicArchipelagoFirstViewTests.swift` (write first):
   - on all 100 levels at 390 × 844 and 844 × 390, every island's crown centre projects at least 22 points inside
     every edge of the first view (`PROBE first-view 200/200`, SC-008);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:)` bit for bit;
   - reset view returns to the first view; a moved camera is kept on a viewport change;
-  - the island values of ha-041 carry the bridge clause with the exact words of clarification 4.
+  - the island values of ha-041 carry the bridge clause with the exact words of clarification 4. — Verified 2026-12-04:
+    scene-host-2 exit 0, HarmonicArchipelagoFirstViewTests passed; PROBE first-view 200/200.
 
 ## Phase 8: Views and simulator evidence
 

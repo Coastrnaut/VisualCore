@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicArchipelago(Interaction|FirstView|Look|Scene)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicArchipelago(Interaction|FirstView|Look|Scene)Tests'",
+  "elapsed_seconds": 29.978,
+  "exit_code": 1,
+  "finished": "2026-12-04T19:32:26+00:00",
+  "gate": "R03-G04-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-07.scene-host.log",
+  "log_sha256": "cd73cc9cf80d118a30fdbedc0e247631aee4fed6b8245466331249a9f7d9fd7e",
+  "name": "scene-host",
+  "started": "2026-12-04T19:31:56+00:00",
+  "timed_out": false
+}
