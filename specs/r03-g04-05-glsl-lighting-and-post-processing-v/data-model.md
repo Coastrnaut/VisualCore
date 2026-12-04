@@ -85,5 +85,6 @@ drawing; `fallbackReason`, `interferenceReason` (Strings, nil when none).
 
 - setting change → states and scale recomputed, coloured scenes cleared, current tick coloured; parts updated.
 - beat change → tick may change → coloured scene at the tick (cached) → parts updated; uniforms only otherwise.
-- tier change → look and glow graph replaced; snapshot at the tier's detail tier.
+- tier change → look and glow graph replaced; snapshot requested at the quality tier (the cache derives the detail tier,
+  plan A1).
 - build or draw failure → fallback (sticky until `releaseGPU()`).

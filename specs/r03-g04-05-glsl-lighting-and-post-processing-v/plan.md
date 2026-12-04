@@ -203,6 +203,8 @@ takes the quality tier and derives the detail tier). Two issues were found and r
 - **A2 (low):** T-014 gave the crown vertex count as a formula not taken from the R03-G04-04 source; it now compares
   with the island mesh's count minus the rock revolution's.
 
+Second pass (2026-12-04): A1 also applied to data-model.md §State transitions; no further finding.
+
 Unique mechanic and shader signature: tuning two islands' standing modes so their summed wave lifts a walkway clear
 of storms (R03-G04-01); the signature is the interference heightfield shading of the walkway itself (brightness
 following the exact lift above the anchors' chord) with held walkways glowing and unsafe ones drawn as ghosts. No

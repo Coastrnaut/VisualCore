@@ -138,7 +138,8 @@
   6; the twin's held-membrane gain over one beat period changes by at most `TravellingWave.maxStep` per frame.
 - [ ] T-R03G0405-019 [US4] (agent E) `Experience/HarmonicArchipelagoLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `ArchipelagoLitKey`; class order island, stone, storm, membrane; snapshots from an
-  `ArchipelagoSceneCache` at `look.tick(beat:)` and the look's quality tier (the cache picks the detail tier, A1); coloured meshes from
+  `ArchipelagoSceneCache` at `look.tick(beat:)` and the look's quality tier (the cache picks the detail tier, A1);
+  coloured meshes from
   `ArchipelagoInterference.colored` cached per tick for the current setting (≤ 7); membrane states and beat as
   uniforms (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0); `effectScene(...)` with the tier's graph,
   `bypassEffects` without glow using `EffectGraphDescription.passThrough`; `update(settings:)` recomputes states and
