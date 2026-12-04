@@ -645,6 +645,18 @@ to the touch target inside the viewport), `GestureDeclaration.sceneDefaults`, `C
 limits and the orbit camera of a bounding sphere. Contract:
 [interaction.md](../../specs/r03-g02-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Twist control flow** (`VisualCoreScenes`, R03-G03-06, 2026-12-04): `TwistControlGesture<Control>` is the one pointer
+flow of a dial-and-orbit game, over `GestureDeclaration.sceneDefaults`. The first touch-down of a gesture asks the game
+once for a `TwistTarget` (`.control(_:twist:limit:)`, `.selectable`, `.blocker`, `.empty`), and the flow answers with
+`TwistGestureEvent`s (select, pending, commit, blocked, discardPending, clearSelection, explain) and moves its
+`BoundedOrbit`. A tap selects; a drag on a control pends signed steps (`RingTwist` travel through `SteppedDrag`,
+restated on every move) and commits once on release when not 0; a drag on a fixed control (limit ≤ 0) sends `.blocked`
+once and then orbits; other drags orbit at π/600 rad per point, a pinch zooms within the limits, and a double tap on
+empty space resets the view. `time(now:)` advances the tap timeouts, `cancel()` discards a pending step, `resetView()`
+restores the authored camera and `makeInert()` quiets a press or twist until every pointer lifts. No clock, no
+randomness, no UIKit. Ripple Clockwork and Prism Symphony both run on it (Ripple's interaction digest unchanged).
+Contract: [interaction.md](../../specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Hue ring and chord kinds** (`VisualCoreMath`, R03-G03-01, 2026-12-03): `HueStep` is a hue index of Z_12
 (`init?(_:)` refuses values outside 0 … 11, `init(wrapping:)` reduces any integer, `adding(_:)`, `difference(to:)` in
 −5 … 6 and `distance(to:)` in 0 … 6, all constant-time integer arithmetic). Each step has an injective
