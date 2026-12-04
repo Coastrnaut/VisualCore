@@ -266,3 +266,11 @@
   rule 13 (contradicts) — Verified 2026-12-04: vc-fit-27 exit 0 (PROBE fit-parity 0, ShaderBundleTests list),
   shared-fit-27 exit 0 (Harmonic Archipelago parity and stills byte-identical), reference-1-r3 and reference-2-r3 exit
   0; Prism ps_fitEncode exception in implement-log I9
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0405-035 lift the optional uniform write into `ShaderProgram.setIfPresent(_:_:)` overloads (Float, Double,
+  SIMD3<Float>, SIMD3<Double>, matrix4; VisualCoreRendering, `///` docs, a `ShaderProgram` test, API baseline, README)
+  and adopt them in the Harmonic Archipelago, Prism Symphony, Ripple Clockwork and Harmonic Helix shaders, removing
+  their private `set` wrappers and inline checks; golden frames, shader pins, stills and digests unchanged per
+  Constitution II and CLAUDE.md rule 13 (contradicts)
