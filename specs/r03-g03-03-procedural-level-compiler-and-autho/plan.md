@@ -73,8 +73,9 @@ PrismCurriculumManifest.standard (id "prism-symphony", seed, 5 PrismBandShape, 1
                    generated (18): CurriculumBandFiller.fill(band, perBand 20, authored 2, attempts, seed, seen) {
                        recipe = generate(shape, &random) ?? reject "noCandidate"         (research D2)
                        level  = level(from: recipe, id: "ps-key", budget: 50) ?? reject "invalidLevel"
-                       repaired = repair(level, recipe, shape)                            (research D3)
-                       accept(repaired, target, shape.turns, slack, seen) → rejection | witness
+                       repaired = repair(recipe, shape) → level(from: repaired, ...)     (research D3)
+                       accept(level, target, shape.turns, slack) → rejection | witness
+                       fingerprint or geometry key in seen → reject "duplicate"
                    } → sorted by (turns, fingerprint); ids ps-001 …; rebuilt with final id and budget
        entries + LevelVarietyPlanner.plan → PrismCurriculum (digest)
   PrismCurriculum.encoded() ⇄ Resources/PrismSymphonyCurriculum.json ⇄ PrismCurriculum.load() (schema, digest)
@@ -170,4 +171,7 @@ None.
 
 ## Analysis amendments
 
-None yet.
+- **2026-12-03, U1 (variety):** research D8 fixes the variety specification. `PrismSymphonyCompiler` owns it as an
+  internal static, as Ripple Clockwork does; the curriculum file does not repeat it.
+- **2026-12-03, I1 (architecture text):** `repair(_:shape:)` and `accept` take the arguments of the contract. The
+  duplicate check runs in the filler's candidate closure against `seen`.

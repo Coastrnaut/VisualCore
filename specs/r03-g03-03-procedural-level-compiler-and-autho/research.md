@@ -80,3 +80,11 @@
 
 - **Decision:** 10 fixed recipes (ideas per spec clarification 3), designed with a Python model of the judge in the
   scratchpad and confirmed by the Swift tests; each passes every acceptance check with turns 1 … 50 and its own slack.
+
+## D8 — Variety
+
+- **Decision:** `VarietySpec(scope: "r03-g03", palettes: ["prism", "opal", "nebula", "glacier", "sunset"], ranges:
+  glow 0.6 … 1.0, hueShift −0.08 … 0.08, tubeScale 0.8 … 1.2)`; `LevelVarietyPlanner.plan` gets the level seeds
+  `derive(seed, index: i)` for i in 0 ..< 100 and the bands `i / 20`. It is held as an internal static of
+  `PrismSymphonyCompiler`.
+- **Rationale:** R03-F07 variety is reused unchanged, as in R03-G02-03 D5. The palette names belong to the game.
