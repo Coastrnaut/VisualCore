@@ -1,0 +1,468 @@
+// PrismSymphonyInputMap — feature R03-G03-06 T-R03G0306-011, T-R03G0306-016, T-R03G0306-018 (agent C)
+// (FR-R03G0306-004, 007 … 010; SC-R03G0306-004, 005; clarifications 1, 8; research D6, D7; data-model.md
+// §PrismKeyCommand, §Accessibility elements, §PrismFeedback; contract
+// specs/r03-g03-06-touch-and-spatial-interaction/contracts/interaction.md). The non-touch paths of the controller and
+// its fixed English text table:
+//   - `PrismKeyCommand`, the closed set of keyboard and accessibility commands, and its key table as plain data
+//     (`SceneKeyBinding` rows; the iOS input view maps them to `UIKeyCommand`s): Tab / ⇧Tab next or previous
+//     adjustable prism, R / ⇧R next or previous ring, → / ← pending ±1, digits 1 … 9 place d, Return apply, Escape
+//     clear, ⌘Z undo, ⇧⌘Z redo, ⌘R restart, Space check, 0 reset view (14 command kinds, 22 rows);
+//   - the command handling: every path ends in the same commit mapping as a twist (clarification 1), so a keyboard
+//     or VoiceOver intent costs the moves of the same touch intent; place d sets the pending count to (d − 1) − i
+//     (nothing for d − 1 = i, nothing for d above the prism's allowed count n);
+//   - `controls(level:state:pending:)`: one adjustable control per adjustable prism, one static control per fixed
+//     prism and per ring, ids equal to the pickable ids (prism p → p, ring j → 100 + j);
+//   - `rejected(_:action:state:)` and the refusal table of research D7 on the shared `SceneAnnouncements`
+//     (`staleTick`: cue `none`, no text).
+// Spoken numbers are 1-based: prism p is "Prism <p + 1>", ring j is "Ring <j + 1>", place i is "place <i + 1> of n".
+// Pure and deterministic: no clock, no randomness, no UIKit.
+import PrismSymphonyCore
+import VisualCoreMath
+import VisualCoreScenes
+
+/// The keyboard and accessibility commands of Prism Symphony (research D6, data-model.md §PrismKeyCommand).
+///
+/// Range: fourteen kinds; `place(d)` carries a digit 1 … 9 from the table (any value is accepted and refused with no
+/// effect when it names no place). Cost: O(1). Deterministic.
+public enum PrismKeyCommand: Sendable, Equatable, Hashable {
+    /// Select the next adjustable prism in level order (Tab), wrapping; from no prism selected, the first.
+    case nextPrism
+    /// Select the previous adjustable prism (Shift-Tab), wrapping; from no prism selected, the last.
+    case previousPrism
+    /// Select and read the next chord ring (R), wrapping; from no ring selected, the first.
+    case nextRing
+    /// Select and read the previous chord ring (Shift-R), wrapping; from no ring selected, the last.
+    case previousRing
+    /// Pending count of the selected prism + 1, clamped to n − 1 (→, accessibility increment).
+    case pendingUp
+    /// Pending count of the selected prism − 1, clamped to −(n − 1) (←, accessibility decrement).
+    case pendingDown
+    /// The pending count that brings the selected prism to place d (digit d, 1-based): (d − 1) − i.
+    case place(Int)
+    /// Apply the pending count as one action (Return, accessibility activate).
+    case apply
+    /// Clear the pending count (Escape).
+    case clearPending
+    /// Send `.undo` (⌘Z, the "Undo" action).
+    case undo
+    /// Send `.redo` (⇧⌘Z, the "Redo" action).
+    case redo
+    /// Send `.restart` (⌘R, the "Restart" action).
+    case restart
+    /// Send `.commit` (Space, the "Check" action).
+    case check
+    /// Reset the camera to the authored view (0, the shared "Reset view" action).
+    case resetView
+}
+
+/// The key table, the accessibility controls and the fixed texts of Prism Symphony (see the file header).
+///
+/// Pure and deterministic: equal inputs give equal results on every platform.
+public enum PrismSymphonyInputMap {
+    /// The named action of an adjustable prism's control that sends undo: "Undo".
+    public static let undoAction: String = "Undo"
+    /// The named action of an adjustable prism's control that sends redo: "Redo".
+    public static let redoAction: String = "Redo"
+    /// The named action of an adjustable prism's control that sends restart: "Restart".
+    public static let restartAction: String = "Restart"
+    /// The named action of an adjustable prism's control that sends commit: "Check".
+    public static let checkAction: String = "Check"
+    /// The minus sign of a negative pending count in a spoken value: U+2212.
+    static let minusSign: String = "\u{2212}"
+
+    /// The key table (data-model.md §PrismKeyCommand), 22 rows: Tab, ⇧Tab, R, ⇧R, →, ←, 1 … 9, Return, Escape, ⌘Z,
+    /// ⇧⌘Z, ⌘R, Space, 0. Inputs are "\t", "r", `SceneKeyInput.rightArrow`, `SceneKeyInput.leftArrow`, "1" … "9",
+    /// "\r", `SceneKeyInput.escape`, "z", " " and "0".
+    ///
+    /// Range: 22 rows, every (input, modifiers) pair unique. Cost: O(1). Deterministic.
+    public static let bindings: [SceneKeyBinding<PrismKeyCommand>] = {
+        var rows: [SceneKeyBinding<PrismKeyCommand>] = [
+            SceneKeyBinding(input: "\t", modifiers: [], command: .nextPrism),
+            SceneKeyBinding(input: "\t", modifiers: [.shift], command: .previousPrism),
+            SceneKeyBinding(input: "r", modifiers: [], command: .nextRing),
+            SceneKeyBinding(input: "r", modifiers: [.shift], command: .previousRing),
+            SceneKeyBinding(input: SceneKeyInput.rightArrow, modifiers: [], command: .pendingUp),
+            SceneKeyBinding(input: SceneKeyInput.leftArrow, modifiers: [], command: .pendingDown),
+        ]
+        for digit in 1...9 {
+            rows.append(SceneKeyBinding(input: String(digit), modifiers: [], command: .place(digit)))
+        }
+        rows += [
+            SceneKeyBinding(input: "\r", modifiers: [], command: .apply),
+            SceneKeyBinding(input: SceneKeyInput.escape, modifiers: [], command: .clearPending),
+            SceneKeyBinding(input: "z", modifiers: [.command], command: .undo),
+            SceneKeyBinding(input: "z", modifiers: [.shift, .command], command: .redo),
+            SceneKeyBinding(input: "r", modifiers: [.command], command: .restart),
+            SceneKeyBinding(input: " ", modifiers: [], command: .check),
+            SceneKeyBinding(input: "0", modifiers: [], command: .resetView),
+        ]
+        return rows
+    }()
+
+    /// The command of a key press, or nil when the table has no such key. Matching is exact: `input` and every
+    /// modifier flag must equal a table row (`SceneKeyBinding.command(in:input:modifiers:)`).
+    ///
+    /// Range: any input. Cost: O(table rows) = O(22). Deterministic.
+    public static func command(input: String, modifiers: SceneKeyModifiers) -> PrismKeyCommand? {
+        SceneKeyBinding<PrismKeyCommand>.command(in: bindings, input: input, modifiers: modifiers)
+    }
+
+    /// The command of a control's named action ("Undo", "Redo", "Restart", "Check"), or nil for any other name.
+    ///
+    /// Range: any name. Cost: O(1). Deterministic.
+    public static func command(action name: String) -> PrismKeyCommand? {
+        switch name {
+        case undoAction: .undo
+        case redoAction: .redo
+        case restartAction: .restart
+        case checkAction: .check
+        default: nil
+        }
+    }
+
+    // MARK: - Accessibility controls
+
+    /// The accessibility controls (FR-R03G0306-008): every prism in level order, then every ring in junction order.
+    ///   - adjustable prism p: id p, label "Prism <p + 1>", value "transfer +δ, place <i + 1> of n" plus ", pending
+    ///     +k, transfer +δ′" (−k with U+2212) while `pending` names it, kind `.adjustable`, actions "Undo", "Redo",
+    ///     "Restart", "Check";
+    ///   - fixed prism p: id p, label "Prism <p + 1>, fixed", value "transfer +δ", kind `.button`, no action (the
+    ///     shared kinds have no static kind; activating it announces its fixed text);
+    ///   - ring j: id 100 + j, label ``ringLabel(_:level:)``, value "sounding" or "silent" plus ", at pending setting
+    ///     sounding|silent" while a count is pending, kind `.button`, no action (activating it reads it).
+    /// A state of another level gives the values of the level's start settings.
+    ///
+    /// Range: prisms + rings controls (≤ 30). Cost: O(prisms) plus two judgements. Deterministic.
+    public static func controls(level: PrismSymphonyLevel, state: PrismSymphonyState,
+                                pending: PrismPendingStep?) -> [ObjectControl] {
+        let shown: PrismSettings = settings(level: level, state: state)
+        var preview: PrismSettings? = nil
+        if let pending, let index = place(level: level, settings: shown, prism: pending.prism,
+                                          steps: pending.steps) {
+            var shifted: PrismSettings = shown
+            shifted.indices[pending.prism] = index
+            preview = shifted
+        }
+        let transfers: [Int] = PrismSymphonyField.transfers(level, shown)
+        let shared: [String] = [undoAction, redoAction, restartAction, checkAction]
+        var list: [ObjectControl] = []
+        for (prism, spec) in level.prisms.enumerated() {
+            let control: ObjectControl?
+            if spec.isAdjustable {
+                var value: String = "transfer +\(transfers[prism]), place \(shown.indices[prism] + 1) of "
+                    + "\(spec.allowed.count)"
+                if let pending, pending.prism == prism, let preview {
+                    value += ", pending " + signed(pending.steps)
+                        + ", transfer +\(spec.allowed[preview.indices[prism]])"
+                }
+                control = try? ObjectControl(id: prism, label: prismLabel(prism, level: level), value: value,
+                                             kind: .adjustable, actions: shared)
+            } else {
+                control = try? ObjectControl(id: prism, label: prismLabel(prism, level: level),
+                                             value: "transfer +\(transfers[prism])", kind: .button)
+            }
+            if let control { list.append(control) }
+        }
+        let judged: PrismJudgement = PrismSymphonyField.judge(level, shown)
+        let previewJudged: PrismJudgement? = preview.map { (settings: PrismSettings) -> PrismJudgement in
+            PrismSymphonyField.judge(level, settings)
+        }
+        for ring in level.junctions.indices {
+            var value: String = soundWord(judged, ring)
+            if let previewJudged { value += ", at pending setting " + soundWord(previewJudged, ring) }
+            if let control = try? ObjectControl(id: PrismSymphonyPicking.ringBase + ring,
+                                                label: ringLabel(ring, level: level), value: value,
+                                                kind: .button) {
+                list.append(control)
+            }
+        }
+        return list
+    }
+
+    // MARK: - Texts
+
+    /// The spoken label of prism `prism`: "Prism <prism + 1>", plus ", fixed" for a fixed prism.
+    ///
+    /// Range: any index (outside the level: no "fixed"). Cost: O(1). Deterministic.
+    public static func prismLabel(_ prism: Int, level: PrismSymphonyLevel) -> String {
+        let fixed: Bool = prism >= 0 && prism < level.prisms.count && !level.prisms[prism].isAdjustable
+        return "Prism \(prism + 1)" + (fixed ? ", fixed" : "")
+    }
+
+    /// The spoken label of ring `junction`: "Ring <junction + 1>, <kind>" plus " on <HueStep.name>" for a fixed root
+    /// (clarification 8; the kind is `ChordKind`'s case name). An index outside the level gives "Ring <junction + 1>".
+    ///
+    /// Range: any index. Cost: O(1). Deterministic.
+    public static func ringLabel(_ junction: Int, level: PrismSymphonyLevel) -> String {
+        let name: String = "Ring \(junction + 1)"
+        guard let chord = chordText(junction, level: level) else { return name }
+        return name + ", " + chord
+    }
+
+    /// The announced reading of ring `junction` (spec US2 AC1, clarification 8): "Ring <junction + 1>: wants <kind>"
+    /// plus " on <HueStep.name>" for a fixed root, then ", sounding" or ", silent" from `PrismSymphonyField.judge` at
+    /// the state's settings (the level's start settings for a state of another level). An index outside the level
+    /// gives "Ring <junction + 1>".
+    ///
+    /// Range: any index and state. Cost: one judgement. Deterministic.
+    public static func ringReading(_ junction: Int, level: PrismSymphonyLevel, state: PrismSymphonyState) -> String {
+        ringReading(junction, level: level, settings: settings(level: level, state: state))
+    }
+
+    /// ``ringReading(_:level:state:)`` at explicit `settings` (which must hold one in-range index per prism).
+    /// Cost: one judgement. Deterministic.
+    static func ringReading(_ junction: Int, level: PrismSymphonyLevel, settings: PrismSettings) -> String {
+        let name: String = "Ring \(junction + 1)"
+        guard let chord = chordText(junction, level: level) else { return name }
+        return name + ": wants " + chord + ", " + soundWord(PrismSymphonyField.judge(level, settings), junction)
+    }
+
+    /// The text of a fixed prism (US5 AC2): "Prism <prism + 1> is fixed: transfer +δ" with δ its one transfer; the
+    /// shared "not possible" text for an index outside the level.
+    ///
+    /// Range: any index. Cost: O(1). Deterministic.
+    public static func fixedText(_ prism: Int, level: PrismSymphonyLevel) -> String {
+        guard prism >= 0, prism < level.prisms.count, let delta = level.prisms[prism].allowed.first else {
+            return SceneAnnouncements.notPossible
+        }
+        return "Prism \(prism + 1) is fixed: transfer +\(delta)"
+    }
+
+    /// The announcement of a refusal (research D7), or nil for `staleTick` (a caller timing fault): fixedPrism
+    /// ``fixedText(_:level:)`` of `prism`; budgetExhausted the shared no-moves text; levelEnded ``levelEndedText(_:)``
+    /// of `status`; nothingToUndo and nothingToRedo the shared texts; unknownControl, indexOutOfRange and
+    /// invalidAmount the shared "not possible" text.
+    ///
+    /// Range: every reason. Cost: O(1). Deterministic.
+    public static func refusalText(_ reason: RejectReason, prism: Int?, level: PrismSymphonyLevel,
+                                   status: PrismStatus) -> String? {
+        switch reason {
+        case .fixedPrism: prism.map { (index: Int) -> String in fixedText(index, level: level) }
+            ?? SceneAnnouncements.notPossible
+        case .budgetExhausted: SceneAnnouncements.noMovesLeft
+        case .levelEnded: levelEndedText(status)
+        case .nothingToUndo: SceneAnnouncements.nothingToUndo
+        case .nothingToRedo: SceneAnnouncements.nothingToRedo
+        case .staleTick: nil
+        case .unknownControl, .indexOutOfRange, .invalidAmount: SceneAnnouncements.notPossible
+        }
+    }
+
+    /// The level-ended text: the shared out-of-moves text for any failed status, else the shared solved text.
+    ///
+    /// Range: any status. Cost: O(1). Deterministic.
+    public static func levelEndedText(_ status: PrismStatus) -> String {
+        if case .failed = status { return SceneAnnouncements.outOfMoves }
+        return SceneAnnouncements.solved
+    }
+
+    /// The cue of a refusal reason, as `PrismSymphonyPlay` gives it: shakePrism (unknown control, index out of range,
+    /// invalid amount), lockPrism (fixed prism), flashBudget (budget exhausted), none otherwise.
+    ///
+    /// Range: every reason. Cost: O(1). Deterministic.
+    public static func cue(_ reason: RejectReason) -> RejectCue {
+        switch reason {
+        case .unknownControl, .indexOutOfRange, .invalidAmount: .shakePrism
+        case .fixedPrism: .lockPrism
+        case .budgetExhausted: .flashBudget
+        case .levelEnded, .staleTick, .nothingToUndo, .nothingToRedo: .none
+        }
+    }
+
+    // MARK: - Helpers
+
+    /// "<kind>" plus " on <HueStep.name>" for a fixed root, or nil for an index outside the level. Cost: O(1).
+    static func chordText(_ junction: Int, level: PrismSymphonyLevel) -> String? {
+        guard junction >= 0, junction < level.junctions.count else { return nil }
+        let spec: ChordJunction = level.junctions[junction]
+        var text: String = spec.kind.rawValue
+        if let root = spec.root { text += " on " + HueStep(wrapping: root).name }
+        return text
+    }
+
+    /// "sounding" when junction `junction` of `judgement` sounds, else "silent". Cost: O(1).
+    static func soundWord(_ judgement: PrismJudgement, _ junction: Int) -> String {
+        junction >= 0 && junction < judgement.junctionRoots.count && !judgement.junctionRoots[junction].isEmpty
+            ? "sounding" : "silent"
+    }
+
+    /// "+k" or "−k" (U+2212). Cost: O(1).
+    static func signed(_ steps: Int) -> String {
+        steps >= 0 ? "+\(steps)" : minusSign + "\(-steps)"
+    }
+
+    /// The state's settings when they belong to `level` (fingerprint and one in-range index per prism), else the
+    /// level's start settings. Cost: O(prisms).
+    static func settings(level: PrismSymphonyLevel, state: PrismSymphonyState) -> PrismSettings {
+        let indices: [Int] = state.settings.indices
+        guard state.levelFingerprint == level.fingerprint, indices.count == level.prisms.count else {
+            return level.startSettings
+        }
+        for (prism, index) in indices.enumerated() where index < 0 || index >= level.prisms[prism].allowed.count {
+            return level.startSettings
+        }
+        return state.settings
+    }
+
+    /// The index `steps` places from `prism`'s index in `settings` (wrapped), or nil when out of range.
+    /// Cost: O(1).
+    static func place(level: PrismSymphonyLevel, settings: PrismSettings, prism: Int, steps: Int) -> Int? {
+        guard prism >= 0, prism < level.prisms.count, prism < settings.indices.count else { return nil }
+        let count: Int = level.prisms[prism].allowed.count
+        return ((settings.indices[prism] + steps) % count + count) % count
+    }
+}
+
+extension PrismSymphonyInteraction {
+    // MARK: - Commands
+
+    /// Applies one keyboard or accessibility command with the play state and the caller's tick for any action.
+    ///
+    /// Prism and ring commands need a state of this level (another state changes nothing). While the level is solved
+    /// or failed, →, ← and the digits announce the level-ended text instead of starting a pending count; undo, redo,
+    /// restart and check still pass (the rules judge them). →, ← and digits without a selected adjustable prism do
+    /// nothing; a digit above the prism's allowed count does nothing; a digit naming the current place clears the
+    /// pending count. Return with nothing pending sends nothing. Undo, redo, restart and check clear the pending count
+    /// first. Ring selection announces the ring's reading.
+    ///
+    /// Range: any command; `tick` ≥ 0 is expected. Cost: O(prisms) plus one judgement for a ring. Deterministic.
+    public mutating func command(_ command: PrismKeyCommand, state: PrismSymphonyState,
+                                 tick: Int) -> PrismInteractionOutput {
+        lastState = state
+        lastTick = tick
+        let usable: Bool = consistent(state)
+        switch command {
+        case .nextPrism, .previousPrism:
+            let order: [Int] = level.adjustablePrisms
+            guard usable, let first = order.first, let last = order.last else { return output() }
+            var next: Int = command == .nextPrism ? first : last
+            if case .prism(let current) = selection, let at = order.firstIndex(of: current) {
+                next = command == .nextPrism ? order[(at + 1) % order.count]
+                                             : order[(at + order.count - 1) % order.count]
+            }
+            choose(.prism(next))
+            return output()
+        case .nextRing, .previousRing:
+            let count: Int = level.junctions.count
+            guard usable, count > 0 else { return output() }
+            var next: Int = command == .nextRing ? 0 : count - 1
+            if case .ring(let current) = selection, current >= 0, current < count {
+                next = command == .nextRing ? (current + 1) % count : (current + count - 1) % count
+            }
+            choose(.ring(next))
+            return output(feedback: [.announce(PrismSymphonyInputMap.ringReading(next, level: level,
+                                                                                 settings: state.settings))])
+        case .pendingUp, .pendingDown, .place:
+            guard usable, case .prism(let prism) = selection, isAdjustable(prism) else { return output() }
+            if Self.hasEnded(state.status) {
+                return output(feedback: [.announce(PrismSymphonyInputMap.levelEndedText(state.status))])
+            }
+            let count: Int = level.prisms[prism].allowed.count
+            let limit: Int = count - 1
+            let steps: Int
+            switch command {
+            case .place(let digit):
+                guard digit >= 1, digit <= count else { return output() }
+                steps = (digit - 1) - state.settings.indices[prism]
+            default:
+                let current: Int = pending?.prism == prism ? (pending?.steps ?? 0) : 0
+                steps = min(max(current + (command == .pendingUp ? 1 : -1), -limit), limit)
+            }
+            pending = steps == 0 ? nil : PrismPendingStep(prism: prism, steps: steps)
+            return output()
+        case .apply:
+            guard let step = pending else { return output() }
+            pending = nil
+            guard usable, let action = commitAction(prism: step.prism, steps: step.steps, settings: state.settings,
+                                                    tick: tick) else { return output() }
+            return output(actions: [action])
+        case .clearPending:
+            pending = nil
+            return output()
+        case .undo:
+            pending = nil
+            return output(actions: [.undo(tick: tick)])
+        case .redo:
+            pending = nil
+            return output(actions: [.redo(tick: tick)])
+        case .restart:
+            pending = nil
+            return output(actions: [.restart(tick: tick)])
+        case .check:
+            pending = nil
+            return output(actions: [.commit(tick: tick)])
+        case .resetView:
+            let moved: Bool = gesture.orbit.isMoved
+            gesture.resetView()
+            return output(cameraChanged: moved)
+        }
+    }
+
+    // MARK: - Accessibility
+
+    /// The command an accessibility action on control `id` sends (data-model.md §Accessibility elements): on an
+    /// adjustable prism increment → `pendingUp`, decrement → `pendingDown`, activate → `apply`; a named action →
+    /// ``PrismSymphonyInputMap/command(action:)``; the container's reset view → `resetView`. Nil for increment,
+    /// decrement or activate on a fixed prism, a ring or an unknown id, and for an unknown name.
+    ///
+    /// Range: any action and id. Cost: O(1). Deterministic.
+    public func accessibilityCommand(_ action: ControlAction, control id: Int) -> PrismKeyCommand? {
+        switch action {
+        case .resetView: return .resetView
+        case .named(let name): return PrismSymphonyInputMap.command(action: name)
+        case .activate: return isAdjustable(id) ? .apply : nil
+        case .increment: return isAdjustable(id) ? .pendingUp : nil
+        case .decrement: return isAdjustable(id) ? .pendingDown : nil
+        }
+    }
+
+    /// Performs an accessibility action on control `id` (a prism id p or a ring id 100 + j): an adjustable prism is
+    /// selected first when it is not the selection (``select(prism:state:)``), then
+    /// ``accessibilityCommand(_:control:)`` goes through ``command(_:state:tick:)``; activating a fixed prism
+    /// announces ``PrismSymphonyInputMap/fixedText(_:level:)``; activating a ring selects it and announces its reading.
+    ///
+    /// Range: any action and id. Cost: as ``command(_:state:tick:)``. Deterministic.
+    public mutating func accessibility(_ action: ControlAction, control id: Int, state: PrismSymphonyState,
+                                       tick: Int) -> PrismInteractionOutput {
+        lastState = state
+        let ringBase: Int = PrismSymphonyPicking.ringBase
+        if action == .activate, consistent(state) {
+            if id >= ringBase, id - ringBase < level.junctions.count {
+                choose(.ring(id - ringBase))
+                return output(feedback: [.announce(PrismSymphonyInputMap.ringReading(
+                    id - ringBase, level: level, settings: state.settings))])
+            }
+            if id >= 0, id < level.prisms.count, !isAdjustable(id) {
+                return output(feedback: [.announce(PrismSymphonyInputMap.fixedText(id, level: level))])
+            }
+        }
+        guard let next = accessibilityCommand(action, control: id) else { return output() }
+        if isAdjustable(id), selection != .prism(id), next != .resetView { _ = select(prism: id, state: state) }
+        return command(next, state: state, tick: tick)
+    }
+
+    // MARK: - Refusals
+
+    /// The feedback for an action the rules refused (research D7): the reason's cue
+    /// (``PrismSymphonyInputMap/cue(_:)``; `none` for staleTick) with the action's prism (nil for undo, redo, restart,
+    /// commit and a prism outside the level), then the announcement when the reason has one
+    /// (``PrismSymphonyInputMap/refusalText(_:prism:level:status:)`` with `state`'s status). Nothing is retried and
+    /// nothing changes: the selection and the pending count stay.
+    ///
+    /// Range: any reason, action and state. Cost: O(1). Deterministic.
+    public func rejected(_ reason: RejectReason, action: PrismSymphonyAction,
+                         state: PrismSymphonyState) -> [PrismFeedback] {
+        var prism: Int? = nil
+        switch action {
+        case .turn(let index, _, _), .set(let index, _, _):
+            prism = index >= 0 && index < level.prisms.count ? index : nil
+        case .undo, .redo, .restart, .commit:
+            prism = nil
+        }
+        var feedback: [PrismFeedback] = [.cue(PrismSymphonyInputMap.cue(reason), prism: prism)]
+        if let text = PrismSymphonyInputMap.refusalText(reason, prism: prism, level: level, status: state.status) {
+            feedback.append(.announce(text))
+        }
+        return feedback
+    }
+}

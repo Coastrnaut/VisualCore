@@ -29,6 +29,15 @@
 // drawing to an owned `PrismSymphonyGeometryDrawing` (the R03-G03-04 unlit drawing) set up on the same context, in the
 // same frame; if that fails too it draws only the black clear. `render` does not throw in practice. A new context
 // (`setup`) drops the fallback and tries the lit path again.
+//
+// The selection highlight — feature R03-G03-06 T-R03G0306-021 (agent E) (FR-R03G0306-006; spec clarifications 3
+// and 5; research D5; contracts/interaction.md): `setHighlight(_:gain:)` stores the selection and its gain; every part
+// draw writes `u_highlight` (`PrismSymphonyShaders.setHighlight`): the gain on part (.prism, p) for `.prism(p)` (one
+// part holds every occurrence and bridge of the prism) or part (.ring, j) for `.ring(j)`, 0 on every other part, since
+// all parts of a class share one program. A uniform only: no renderer or program is rebuilt, `partBuilds` does not
+// change and no GL call is made when it is set; with no selection every draw writes 0, which leaves the R03-G03-05
+// picture bit-identical. While falling back to the unlit drawing no highlight is drawn (clarification 5); the
+// selection is kept and draws again after a new `setup` brings the lit path back.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -104,6 +113,11 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     private(set) var ringStates: PrismRingStates
     /// The voice meshes handed to the shared drawing, by voice index (internal; tests).
     private(set) var voiceMeshes: [Int: Mesh] = [:]
+    /// The highlighted selection (internal; tests): its prism or ring part draws the highlight; nil for none. Set by
+    /// `setHighlight(_:gain:)`.
+    private(set) var highlighted: PrismSelection?
+    /// The highlight gain of the highlighted part (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    private(set) var highlightGain: Double = 0
 
     private var snapshot: PrismSceneSnapshot
     private var level: PrismSymphonyLevel
@@ -158,6 +172,38 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     /// no GL call is made here. Cost: O(1). Deterministic.
     public func setBeat(_ beat: Int) {
         self.beat = beat
+    }
+
+    /// Highlights the selected prism (every occurrence and bridge: part (.prism, p)) or chord ring (part (.ring, j))
+    /// with gain `gain` from the next frame on (spec clarification 3; research D5:
+    /// `PrismSymphonyInputSettings.highlightGain`). A uniform only: nothing is rebuilt and no GL call is made here;
+    /// while the drawing falls back to the unlit picture no highlight is drawn (clarification 5).
+    ///
+    /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `selection` nil, highlights nothing
+    /// (the R03-G03-05 picture). An index that no part carries highlights nothing. Cost: O(1). Deterministic.
+    public func setHighlight(_ selection: PrismSelection?, gain: Double) {
+        guard let selection, gain.isFinite, gain > 0 else {
+            highlighted = nil
+            highlightGain = 0
+            return
+        }
+        highlighted = selection
+        highlightGain = min(gain, 1)
+    }
+
+    /// The `u_highlight` value of a draw of part (`kind`, `index`): `highlightGain` for the prism part of a selected
+    /// prism or the ring part of a selected ring, 0 otherwise (internal; tests). Cost: O(1). Deterministic.
+    func highlight(kind: PrismPartKind, index: Int) -> Double {
+        Self.highlight(highlighted, gain: highlightGain, key: PrismPartKey(kind: kind, index: index))
+    }
+
+    /// The highlight of part `key` under `selection` and `gain` (the draw closure's copy of `highlight(kind:index:)`).
+    nonisolated static func highlight(_ selection: PrismSelection?, gain: Double, key: PrismPartKey) -> Double {
+        switch (selection, key.kind) {
+        case (.prism(let p)?, .prism) where p == key.index: return gain
+        case (.ring(let j)?, .ring) where j == key.index: return gain
+        default: return 0
+        }
     }
 
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
@@ -347,7 +393,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
-    /// beat and (for rings) the junction's sounded state and chord colour.
+    /// beat, (for rings) the junction's sounded state and chord colour, and the selection highlight (R03-G03-06).
     private func drawLit(_ context: RenderContext) throws {
         let camera: OrbitCamera = self.camera ?? PrismSymphonySceneCompiler.camera(snapshot)
         let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
@@ -358,6 +404,8 @@ public final class PrismSymphonyLitDrawing: RenderScene {
         let beat: Int = self.beat
         let roles: [PrismPartKey: SIMD3<Double>] = self.roles
         let states: PrismRingStates = ringStates
+        let highlighted: PrismSelection? = self.highlighted
+        let gain: Double = highlightGain
         try parts.draw(context: context, order: PrismSymphonyShaders.classOrder) { key, classIndex, program in
             let partClass: PrismPartClass = PrismPartClass(rawValue: classIndex) ?? .link
             PrismSymphonyShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
@@ -370,6 +418,7 @@ public final class PrismSymphonyLitDrawing: RenderScene {
             } else {
                 PrismSymphonyShaders.setRing(program, sounded: false, chord: .zero)
             }
+            PrismSymphonyShaders.setHighlight(program, gain: Self.highlight(highlighted, gain: gain, key: key))
         }
     }
 }

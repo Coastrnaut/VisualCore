@@ -34,6 +34,17 @@
 // squared length of 1e-20) and every term using a zero vector is 0 or the ambient; the luminance cap divides by
 // max(Y, 1e-5) inside `vc_capLuminance`; the wave length and the period are floored (1e-6, 1) before a division; the
 // colour is clamped to 0 … 1 by the encoding.
+//
+// The selection highlight — feature R03-G03-06 T-R03G0306-021 (agent E) (FR-R03G0306-006; spec clarification 3;
+// research D5; contracts/interaction.md): `shadingFunction` declares `uniform float u_highlight;` (0.0 until written)
+// and `ps_shadeLinear` / `ps_shade` take the highlight h as their last parameter (`main` passes `u_highlight`):
+// - prism (1): after the rim term and before the cap, c = c + h · role; the cap is h > 0 ? 0.40 : `u_cap`;
+// - ring (2): sounded: chord · lit + highlight + chord · core + chord · h (no cap); unsounded: unsoundedGrey · lit +
+//   highlight + unsoundedGrey · h, capped at h > 0 ? 0.40 : `u_cap`;
+// - voice (0) and link (3): no highlight.
+// 0.40 is `PrismLook.highlightLuminanceCap`, baked as a literal. With h = 0 every added term is an exact +0.0 and the
+// cap stays `u_cap`, so the R03-G03-05 output is bit-identical. The nine-argument `ps_shade` overload (h = 0.0) keeps
+// the R03-G03-05 parity fragment's call unchanged. `PrismShading.shade(…, highlight:)` is the CPU twin.
 #if os(iOS)
 import PrismSymphonyScene
 import VisualCoreParameters
@@ -88,6 +99,9 @@ enum PrismSymphonyShaders {
     static let chordUniform: String = "u_chord"
     /// `float` the part luminance cap, `PrismLook.partLuminanceCap` (0.25).
     static let capUniform: String = "u_cap"
+    /// `float` the selection highlight gain of the part draw (R03-G03-06): `PrismSymphonyInputSettings.highlightGain`
+    /// on the selected prism or ring part, 0 on every other part (the default, which keeps the R03-G03-05 picture).
+    static let highlightUniform: String = "u_highlight"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -142,13 +156,15 @@ enum PrismSymphonyShaders {
 
     """
 
-    /// The look, beat and ring uniforms, `float ps_voiceGain(float x, float b)`, `vec3 ps_shadeLinear(...)` and
-    /// `vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord)`:
+    /// The look, beat, ring and highlight uniforms, `float ps_voiceGain(float x, float b)`, `vec3 ps_shadeLinear(...)`
+    /// and `vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord,
+    /// float h)`:
     /// the sRGB-encoded colour 0 … 1 of class `cls` (0 voice, 1 prism, 2 ring, 3 link) for linear role colour `role`,
     /// normal `n`, direction to the viewer `v`, voice uv.x `uvx` (step ÷ 12), world x `x`, beat `b`, ring state
-    /// `sounded` (0 or 1) and chord colour `chord`, term by term as `PrismShading.shade` (see the file header). The
-    /// beat and ring state are arguments, so a parity test passes literals; the programs pass `u_beat`, `u_sounded`
-    /// and `u_chord`. Needs `header` before it.
+    /// `sounded` (0 or 1), chord colour `chord` and selection highlight `h` (0 … 1; R03-G03-06), term by term as
+    /// `PrismShading.shade` (see the file header). The beat, ring state and highlight are arguments, so a parity test
+    /// passes literals; the programs pass `u_beat`, `u_sounded`, `u_chord` and `u_highlight`. A nine-argument
+    /// `ps_shade` overload without `h` shades with h = 0.0 (the R03-G03-05 call). Needs `header` before it.
     static var shadingFunction: String {
         """
         uniform vec3 u_key;
@@ -170,6 +186,7 @@ enum PrismSymphonyShaders {
         uniform float u_sounded;
         uniform vec3 u_chord;
         uniform float u_cap;
+        uniform float u_highlight;
         // The voice core gain at world x and beat b (spec §Wave and rhythm): phases reduced mod 1 before the sine.
         float ps_voiceGain(float x, float b) {
             float period = max(u_wave.w, 1.0);
@@ -180,7 +197,7 @@ enum PrismSymphonyShaders {
         }
         // The linear colour of class cls before the clamp (`PrismShading.linearColor`, term by term).
         vec3 ps_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded,
-                            vec3 chord) {
+                            vec3 chord, float h) {
             vec3 lit = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
             float highlight = vc_litSpecular(n, v, u_key, u_specPow, u_specI);
             vec3 nh = vc_litNormalize(n);
@@ -200,12 +217,14 @@ enum PrismSymphonyShaders {
                 }
                 vec3 faced = cosine < 0.0 ? -nh : nh;
                 c = c + vec3(vc_rimEmission(faced, vh, u_rimPow, u_prismRim));
-                c = vc_capLuminance(c, u_cap);
+                c = c + h * role;
+                c = vc_capLuminance(c, h > 0.0 ? \(glslFloat(highlightLuminanceCap)) : u_cap);
             } else if (cls == 2) {
                 if (sounded > 0.5) {
-                    c = chord * lit + vec3(highlight) + chord * u_core;
+                    c = chord * lit + vec3(highlight) + chord * u_core + chord * h;
                 } else {
-                    c = vc_capLuminance(\(glslVec3(unsoundedGrey)) * lit + vec3(highlight), u_cap);
+                    vec3 grey = \(glslVec3(unsoundedGrey)) * lit + vec3(highlight) + \(glslVec3(unsoundedGrey)) * h;
+                    c = vc_capLuminance(grey, h > 0.0 ? \(glslFloat(highlightLuminanceCap)) : u_cap);
                 }
             } else {
                 c = vc_capLuminance(role * \(glslFloat(PrismShading.linkAlbedo)) * lit, u_cap);
@@ -213,8 +232,9 @@ enum PrismSymphonyShaders {
             return c;
         }
         // The sRGB-encoded colour 0 … 1 (`PrismShading.shade`).
-        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord) {
-            vec3 c = max(ps_shadeLinear(cls, role, n, v, uvx, x, b, sounded, chord), vec3(0.0));
+        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord,
+                      float h) {
+            vec3 c = max(ps_shadeLinear(cls, role, n, v, uvx, x, b, sounded, chord, h), vec3(0.0));
             float peak = max(c.r, max(c.g, c.b));
             if (peak > 1.0) {
                 float y = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -222,13 +242,17 @@ enum PrismSymphonyShaders {
             }
             return vc_srgbEncode(c);
         }
+        // Without a highlight (h = 0.0): the R03-G03-05 call.
+        vec3 ps_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float x, float b, float sounded, vec3 chord) {
+            return ps_shade(cls, role, n, v, uvx, x, b, sounded, chord, 0.0);
+        }
 
         """
     }
 
     /// The fragment program of `partClass`: `header`, `#define PS_CLASS <rawValue>`, `shadingFunction` and a `main`
     /// that writes `vec4(ps_shade(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
-    /// u_chord), 1)` (opaque).
+    /// u_chord, u_highlight), 1)` (opaque).
     static func fragment(partClass: PrismPartClass) -> String {
         header + "#define PS_CLASS \(partClass.rawValue)\n" + shadingFunction + """
         uniform vec3 u_role;
@@ -239,7 +263,7 @@ enum PrismSymphonyShaders {
         out vec4 color;
         void main() {
             color = vec4(ps_shade(PS_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_world.x, u_beat, u_sounded,
-                                  u_chord), 1.0);
+                                  u_chord, u_highlight), 1.0);
         }
 
         """
@@ -315,6 +339,10 @@ enum PrismSymphonyShaders {
     /// The part luminance cap: `PrismLook.partLuminanceCap` (one owner).
     static var luminanceCap: Double { PrismLook.partLuminanceCap }
 
+    /// The luminance cap of a highlighted prism or ring: `PrismLook.highlightLuminanceCap` (0.40; one owner,
+    /// R03-G03-06).
+    static var highlightLuminanceCap: Double { PrismLook.highlightLuminanceCap }
+
     /// The linear grey of an unsounded ring: `PrismLook.unsoundedGrey` (one owner).
     static var unsoundedGrey: SIMD3<Double> { PrismLook.unsoundedGrey }
 
@@ -383,6 +411,15 @@ enum PrismSymphonyShaders {
         let finite: Bool = chord.x.isFinite && chord.y.isFinite && chord.z.isFinite
         set(program, soundedUniform, sounded ? 1 : 0)
         set(program, chordUniform, finite ? chord : .zero)
+    }
+
+    /// Writes `u_highlight` (when active: the prism and ring programs; the voice and link programs drop it) as `gain`
+    /// (R03-G03-06). Every prism (and every ring) renderer shares one program, so the drawing calls this on every
+    /// part draw, with 0 for every part but the selected one; a non-finite or negative gain is written as 0, and a
+    /// gain above 1 as 1. Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, gain: Double) {
+        set(program, highlightUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
