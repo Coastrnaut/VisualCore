@@ -58,24 +58,24 @@
   footprint:body:)` (async; returns the body's messages, the footprint readings' drifts only when isolated) in
   `VisualCoreTestSupport`; the existing members unchanged. Tests on in-memory values and on Ripple's and Helix's
   committed fixtures (loaded and re-encoded byte-equal). — Verified 2026-12-04: RegressionFixtures, ParityGrid, FootprintCycles.run and RegressionFixturesTests (15 tests; both games' fixtures re-encode byte-equal; two test expectations corrected by the lead) pass; shared-host exit=0
-- [ ] T-R03G0309-005 [P] (agent C) `GoldenFrameRender` in `VisualCoreRendering` (iOS, `@MainActor`): one
+- [X] T-R03G0309-005 [P] (agent C) `GoldenFrameRender` in `VisualCoreRendering` (iOS, `@MainActor`): one
   `RenderHost`, for each frame the scene from a closure, an offscreen frame at `size`, `StableHash.sha256Hex` of the
   RGBA bytes, a PNG through `StillImageEncoder.writePNG` when a stills folder is given, the replaced scene's
-  `gpuParts` 0, destroy and leak problems; returns the digests by key and named problems (no Testing import).
+  `gpuParts` 0, destroy and leak problems; returns the digests by key and named problems (no Testing import). — Verified 2026-12-04: GoldenFrameRender builds for iOS (rendering-build-ios27-2 exit=0) and drives both games' golden frames; adoption-sim27 and adoption-sim26 exit=0 (8 suites, 30 tests each: Ripple and Helix golden, golden-frame, session, memory against unchanged fixtures; .autonomy/migration/checks/R03-G03-09.adoption-sim{27,26}.json)
 - [X] T-R03G0309-006 (lead) Install T-003 … T-005; `check_public_api.py --update` then check (`--name api`),
   `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), the shared host tests
   (`--name shared-host`). — Verified 2026-12-04: wave 1 installed; check_public_api.py --update (5037 declarations) then api exit=0; documented-api exit=0; shared-host exit=0 (.autonomy/migration/checks/R03-G03-09.{api,documented-api,shared-host}.json)
-- [ ] T-R03G0309-007 [P] (agent D) Ripple adoption: `RippleRegression.check` built on `RegressionCheck`; its
+- [X] T-R03G0309-007 [P] (agent D) Ripple adoption: `RippleRegression.check` built on `RegressionCheck`; its
   regression, golden, golden-frame, session and memory tests call `RegressionFixtures`, `ParityGrid`,
   `FootprintCycles.run` and `GoldenFrameRender` (the session finish keeps recording a failure after writing). No
-  fixture, pin or printed probe changes.
-- [ ] T-R03G0309-008 [P] (agent E) Helix adoption, as T-007 for the six Helix files (the session finish keeps
-  returning after writing).
-- [ ] T-R03G0309-009 (lead) Install T-007, T-008; host `swift test --package-path Packages/ExperiencesRound03 --filter
+  fixture, pin or printed probe changes. — Verified 2026-12-04: Ripple adopts RegressionCheck, RegressionFixtures, ParityGrid, FootprintCycles.run, GoldenFrameRender; host-wave2 exit=0; adoption-sim27 and adoption-sim26 exit=0 (8 suites, 30 tests each: Ripple and Helix golden, golden-frame, session, memory against unchanged fixtures; .autonomy/migration/checks/R03-G03-09.adoption-sim{27,26}.json); ripple-package exit=0
+- [X] T-R03G0309-008 [P] (agent E) Helix adoption, as T-007 for the six Helix files (the session finish keeps
+  returning after writing). — Verified 2026-12-04: Helix adopts the same pieces; host-wave2 exit=0; adoption-sim27 and adoption-sim26 exit=0 (8 suites, 30 tests each: Ripple and Helix golden, golden-frame, session, memory against unchanged fixtures; .autonomy/migration/checks/R03-G03-09.adoption-sim{27,26}.json); helix-package exit=0
+- [X] T-R03G0309-009 (lead) Install T-007, T-008; host `swift test --package-path Packages/ExperiencesRound03 --filter
   "RippleClockwork|HarmonicHelix"` (`--name adoption-host`); both games' golden, session and memory suites on sim-27.2
   and sim-26.5 (`--name adoption-sim27`, `--name adoption-sim26`); `check_package_manifest.py --experience
   r03-g01.harmonic-helix --write` and `--experience r03-g02.ripple-clockwork --write`, then both checks
-  (`--name helix-package`, `--name ripple-package`); `git diff --stat` shows no fixture of either game.
+  (`--name helix-package`, `--name ripple-package`); `git diff --stat` shows no fixture of either game. — Verified 2026-12-04: T-007, T-008 installed; adoption-host = host-wave2 exit=0; adoption-sim27 and adoption-sim26 exit=0 (8 suites, 30 tests each: Ripple and Helix golden, golden-frame, session, memory against unchanged fixtures; .autonomy/migration/checks/R03-G03-09.adoption-sim{27,26}.json); helix-package and ripple-package exit=0 after --write; git diff shows no fixture of either game
 
 ## Phase 3: US1 — Every chord stays solvable as certified (P1) 🎯 MVP
 
