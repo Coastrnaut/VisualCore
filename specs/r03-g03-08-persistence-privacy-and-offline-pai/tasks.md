@@ -203,3 +203,11 @@ T-002 meanwhile and installs, builds and retests each round.
 MVP is US1 (save and restore). US2 and US4 complete the P1 set; US5 is the audit; US3 adds kept solutions and
 watching. The shared lift lands first, with Ripple and Helix adopting it, so Prism is written against it, never
 against a copy.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0308-032 Include the 8 seen idea cards in `theHonestWorstCaseSaveFits`
+  (`SceneTests/PrismSymphonyExperienceCoreTests.swift`): mark every card seen in the worst-case progress through the
+  public `PrismProgress` API (the core has no card action), then encode, assert ≤ 65,536 bytes and a round trip, and
+  print `PROBE worst-case-save` (research D10: all ids solved and unaided, all 8 cards seen) per SC-R03G0308-006 and
+  FR-R03G0308-011 (partial).
