@@ -374,8 +374,8 @@ import VisualCoreTestSupport
             let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(list, look: look,
                                                                                  label: "tier \(tier) grids")
             grids += result.grids
-            #expect(result.classes == [0, 1, 2, 3], "tier \(tier): every part class has a grid: "
-                        + "\(result.classes.sorted())")
+            let classes: [Int] = result.classes.sorted()
+            #expect(result.classes == [0, 1, 2, 3], "tier \(tier): every part class has a grid: \(classes)")
         }
         let wanted: Int = Self.tierCount * ArchipelagoPartClass.allCases.count
         #expect(grids == wanted, "\(grids) tier grids compared, not \(wanted)")

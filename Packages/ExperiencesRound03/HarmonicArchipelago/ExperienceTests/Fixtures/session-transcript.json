@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Island 1 mode: mode 1, place 1 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 1 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "d73cbda3de45adec92bbd6e1e873ce4c29d79f2bd2c0f94fe2aea0a129aeaa03",
+      "frame" : "cf4f94ea0b5de4d5f657c5b7db1b57576922f8db1711094aa8dfc960596a69b0",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Twist an island's crown to shift its wave, or drag its rock to change the wave's shape. | Island 1 mode: mode 1, place 1 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 1 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "d73cbda3de45adec92bbd6e1e873ce4c29d79f2bd2c0f94fe2aea0a129aeaa03",
+      "frame" : "cf4f94ea0b5de4d5f657c5b7db1b57576922f8db1711094aa8dfc960596a69b0",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Island 1 mode: mode 1, place 1 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 1 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "d73cbda3de45adec92bbd6e1e873ce4c29d79f2bd2c0f94fe2aea0a129aeaa03",
+      "frame" : "cf4f94ea0b5de4d5f657c5b7db1b57576922f8db1711094aa8dfc960596a69b0",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: Make the bridge pass both stepping stones in order, then press Check. | Island 1 mode: mode 1, place 1 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 2 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "556b5882b185577caac13d147115bee8070b01416e3e81309bb3f210200c3252",
+      "frame" : "529928b21061bbae354f46ac648f2dd516d0206200042b1b662c0b1d57deb4c4",
+      "name" : "twist"
+    },
+    {
+      "accessibility" : "status: Make the bridge pass both stepping stones in order, then press Check. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 2 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "8e8032a54f0930c42801cf3cda4eeb2fdd267c561029c85a74fe747c2fb82789",
+      "frame" : "a110833671bd5068c97d3acb986e6e401c8fecb64af42b6a57aa5371077e2277",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: Bridge 1 misses stone 1. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 2 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "3b798c1b1658c9baa9fc36e89d63083ad450982c56f9f98917bb47329b87951b",
+      "frame" : "a110833671bd5068c97d3acb986e6e401c8fecb64af42b6a57aa5371077e2277",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: Make the bridge pass both stepping stones in order, then press Check. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 unsafe, misses stone 1 | Island 1 phase: step 2 of 4; bridges: 1 unsafe, misses stone 1 | Island 2, fixed: mode 2, step 1; bridges: 1 unsafe, misses stone 1",
+      "core" : "8e8032a54f0930c42801cf3cda4eeb2fdd267c561029c85a74fe747c2fb82789",
+      "frame" : "a110833671bd5068c97d3acb986e6e401c8fecb64af42b6a57aa5371077e2277",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every bridge holds: solved. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 holds | Island 1 phase: step 3 of 4; bridges: 1 holds | Island 2, fixed: mode 2, step 1; bridges: 1 holds",
+      "core" : "fe2f2808751f8a98426404d24a2957bb9c8e728429309f579877c72b38c16b0d",
+      "frame" : "6bd8d77ad7938c3f4659a16675ce49a570f6fa5f372c6828500cf7efe5516832",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every bridge holds: solved. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 holds | Island 1 phase: step 3 of 4; bridges: 1 holds | Island 2, fixed: mode 2, step 1; bridges: 1 holds",
+      "core" : "fe2f2808751f8a98426404d24a2957bb9c8e728429309f579877c72b38c16b0d",
+      "frame" : "6bd8d77ad7938c3f4659a16675ce49a570f6fa5f372c6828500cf7efe5516832",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every bridge holds: solved. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 holds | Island 1 phase: step 3 of 4; bridges: 1 holds | Island 2, fixed: mode 2, step 1; bridges: 1 holds",
+      "core" : "fe2f2808751f8a98426404d24a2957bb9c8e728429309f579877c72b38c16b0d",
+      "frame" : "b1bd65880f646945fe74af7b8d8b7b1af7944ca49fa57d1609331eaaf6115d86",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 4 | Island 1 mode: mode 2, place 2 of 3; bridges: 1 holds | Island 1 phase: step 3 of 4; bridges: 1 holds | Island 2, fixed: mode 2, step 1; bridges: 1 holds",
+      "core" : "fe2f2808751f8a98426404d24a2957bb9c8e728429309f579877c72b38c16b0d",
+      "frame" : "19ffbd08f2110b30c0e72205b41f753ae9b0c62c5d22927815d1b251945b8a59",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every bridge holds: solved. | Island 1 mode: mode 2, place 2 of 3; bridges: 1 holds | Island 1 phase: step 3 of 4; bridges: 1 holds | Island 2, fixed: mode 2, step 1; bridges: 1 holds",
+      "core" : "fe2f2808751f8a98426404d24a2957bb9c8e728429309f579877c72b38c16b0d",
+      "frame" : "b1bd65880f646945fe74af7b8d8b7b1af7944ca49fa57d1609331eaaf6115d86",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }

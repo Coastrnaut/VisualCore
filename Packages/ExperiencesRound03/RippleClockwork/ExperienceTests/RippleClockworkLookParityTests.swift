@@ -30,6 +30,16 @@ import VisualCoreTestSupport
 @Suite(.serialized) @MainActor struct RippleClockworkLookParityTests {
     /// Cells per side (`ParityGrid.side`).
     static let grid: Int = ParityGrid.side
+
+    /// The surface normal of grid column `x` (`ParityGrid.normal`; the input tests read it here).
+    static func normal(_ x: Int) -> SIMD3<Double> {
+        ParityGrid.normal(x)
+    }
+
+    /// The direction to the viewer of grid row `y` (`ParityGrid.toViewer`; the input tests read it here).
+    static func toViewer(_ y: Int) -> SIMD3<Double> {
+        ParityGrid.toViewer(y)
+    }
     /// The largest allowed difference between a GPU byte and round(twin × 255).
     static let toleranceBytes: Int = 2
 

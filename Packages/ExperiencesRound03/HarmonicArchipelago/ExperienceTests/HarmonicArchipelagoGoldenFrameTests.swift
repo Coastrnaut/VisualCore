@@ -54,14 +54,19 @@ import VisualCoreTestSupport
     static let editedPinName: String = "fragment-membrane"
     /// The task that records the shader pins and the manifest on the iOS 27.2 run.
     static let recordTask: String = "T-R03G0409-019"
-    /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved); "RECORD" until the
-    /// lead fills them in from the iOS 27.2 run (T-R03G0409-019).
+    /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved), recorded from the
+    /// iOS 27.2 run of 2026-12-04 (T-R03G0409-019).
     static let pinnedShaderDigests: [String: String] = [
-        "vertex": "RECORD",
-        "fragment-island": "RECORD",
-        "fragment-membrane": "RECORD",
-        "fragment-stone": "RECORD",
-        "fragment-storm": "RECORD",
+        "vertex":
+            "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
+        "fragment-island":
+            "53a7cfe18ce5099b72a8cdbb8dd35b52aca6dfcbb65c6e880cac7340c01e7097",
+        "fragment-membrane":
+            "dc057be113cec0a90d761aacd60dd40d1837ac7ef7d15f7595b83c3c9831ab55",
+        "fragment-stone":
+            "c343798111c8c91dd7f43d2dc13a7f7bc96cace5a663cd32706d43b2223b0448",
+        "fragment-storm":
+            "b543f28421a84907c5023fb4764e28a661cc357477aca70710fa3457d8b1a25e",
     ]
 
     // MARK: - Helpers

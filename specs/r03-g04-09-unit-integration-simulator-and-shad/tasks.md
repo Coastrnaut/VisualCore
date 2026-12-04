@@ -130,42 +130,42 @@
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
-- [ ] T-R03G0409-017 [P] [US2] (agent J) `ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift`: the manifest
+- [X] T-R03G0409-017 [P] [US2] (agent J) `ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift`: the manifest
   names every frame; the 21 frames drawn by `HarmonicArchipelagoLitDrawing` without the glow pass at the target
   settings, beat 0 (membrane tick 0), their tier's look and the R03-G04-05 framing, 256 × 256, through
   `GoldenFrameRender` and `GoldenManifest.checkOrWrite` equal their pins; the 5 expanded shader sources (`vertex`,
   `fragment-island`, `fragment-membrane`, `fragment-stone`, `fragment-storm`) pass `ShaderSourcePins.check` (`RECORD`
   prints a probe); `GoldenManifest.alterationProblems` names missing, extra and malformed entries, `hero` and
-  `shader fragment-membrane` (counterexample 1).
-- [ ] T-R03G0409-018 [P] [US2] (agent J) `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`: 16 parity grids
+  `shader fragment-membrane` (counterexample 1). — Verified 2026-12-04: HarmonicArchipelagoGoldenFrameTests (naming, 21 frames, 5 shader pins, alterations named); a String + String Comment fixed in the parity file; sim27-all and sim26-all exit 0 (4 golden-frame tests pass on each).
+- [X] T-R03G0409-018 [P] [US2] (agent J) `ExperienceTests/HarmonicArchipelagoLookParityTests.swift`: 16 parity grids
   (island, membrane held, stone, storm × tiers 0 … 3, 64 × 64 cells, every cell compared) through `ParityScene`,
   `ParityGrid.normal` / `toViewer` and `ParityGrid.worstError` within 2/255; the local `LookParityScene` and
-  `worstError` go; the existing cases keep their names, tolerance and results.
-- [ ] T-R03G0409-019 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
+  `worstError` go; the existing cases keep their names, tolerance and results. — Verified 2026-12-04: LookParityTests on ParityScene and ParityGrid; 16 tier grids (island, membrane-held, stone, storm × t0-t3) PROBE look-parity … 0 on sim-27.2; existing cases unchanged (all 0); sim27-all and sim26-all exit 0.
+- [X] T-R03G0409-019 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
   shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
-  `--name sim26-golden`).
-- [ ] T-R03G0409-020 [US2] (lead) `python3 scripts/compare_stills.py --dir
-  docs/apps/harmonic-archipelago/stills-golden` (`--name stills`): worst difference at most 2/255.
+  `--name sim26-golden`). — Verified 2026-12-04: manifest written with TEST_RUNNER_VC_WRITE_GOLDENS=1 on sim-27.2 (21 frames); 5 shader pins filled from the PROBE shader-digest lines; sim27-all exit 0 and sim26-all exit 0 (golden suite alone with stills, then the other suites).
+- [X] T-R03G0409-020 [US2] (lead) `python3 scripts/compare_stills.py --dir
+  docs/apps/harmonic-archipelago/stills-golden` (`--name stills`): worst difference at most 2/255. — Verified 2026-12-04: run-check stills exit 0: worst 0/255 (limit 2/255) over 21 stills, iOS 27.2 against iOS 26.5.
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
-- [ ] T-R03G0409-021 [P] [US3] (agent K) `ExperienceTests/HarmonicArchipelagoSessionTests.swift`: one host of the
+- [X] T-R03G0409-021 [P] [US3] (agent K) `ExperienceTests/HarmonicArchipelagoSessionTests.swift`: one host of the
   input view, the experience core (seed 0, ha-001, `CoreDriver`), the guide panel and the lit drawing (tier 0, beat 0,
   128 × 128) through the 12 checkpoints of clarification 3 (`fresh`, `tutorial`, `stale`, `twist`, `voiceover`,
   `check`, `undo`, `solve`, `save`, `restore`, `watch-start`, `watch-end`); records with `SessionCheckpoint` and
   `SessionCheckpoint.probe`, compares or writes with `SessionTranscript.checkOrWrite`; refusals leave the digest
-  unchanged and are announced.
-- [ ] T-R03G0409-022 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
-  sim-26.5 (`--name sim27-session`, `--name sim26-session`).
+  unchanged and are announced. — Verified 2026-12-04: HarmonicArchipelagoSessionTests: one host through the 12 checkpoints (stale refused staleTick then locked ha-002; check leaves the play blocked, A2 corrected); sim27-all and sim26-all exit 0 against the written transcript.
+- [X] T-R03G0409-022 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`). — Verified 2026-12-04: transcript written on sim-27.2 with the switch (12 checkpoints); sim27-all and sim26-all exit 0 (the session suite is in the second chunk of each).
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
-- [ ] T-R03G0409-023 [P] [US4] (agent L) `ExperienceTests/HarmonicArchipelagoMemoryTests.swift`: 12 cycles of the lit
+- [X] T-R03G0409-023 [P] [US4] (agent L) `ExperienceTests/HarmonicArchipelagoMemoryTests.swift`: 12 cycles of the lit
   and geometry drawings through `RenderMemoryCycle.run` inside `FootprintCycles.recordRun` (3 frames at tier 0,
   warning, 1 frame, close; 0 `gpuParts` after each warning and close; no leak); bound 16 × 1,048,576 bytes applied
-  only with `HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1`.
-- [ ] T-R03G0409-024 [US4] (lead) Run the suite alone on sim-27.2 with
-  `TEST_RUNNER_HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1` (`--name memory`).
+  only with `HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1`. — Verified 2026-12-04: HarmonicArchipelagoMemoryTests on FootprintCycles.recordRun and RenderMemoryCycle; passes unbounded in sim27-all and sim26-all.
+- [X] T-R03G0409-024 [US4] (lead) Run the suite alone on sim-27.2 with
+  `TEST_RUNNER_HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1` (`--name memory`). — Verified 2026-12-04: run-check memory exit 0 (TEST_RUNNER_HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1, sim-27.2): footprint 30,312,728 at cycle 1, 30,509,336 from cycle 2, growth 0.19 MB of the 16 MB bound.
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
