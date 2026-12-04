@@ -1,6 +1,6 @@
 # Requirements Quality Checklist: R03-G04-10 — Harmonic Archipelago packaging and implementation lock readiness
 
-**Purpose**: unit tests for the requirements of R03-G03-10, modelled on R03-G03-10's packaging.md. Covers
+**Purpose**: unit tests for the requirements of R03-G04-10, modelled on R03-G03-10's packaging.md. Covers
 completeness, UX clarity, accessibility, GLSL 3 portability, determinism, memory and performance, licensing and
 originality, paid content, privacy and no-ads, reuse, and testing and evidence (the archived checklist prompt's list).
 
@@ -41,8 +41,8 @@ run-check record.
 
 ## Consistency
 
-- [x] CHK012 Is the candidate path the same as R03-G01-10's, R03-G02-10's and R03-G03-10's, so the X gate's runner needs no
-  change? [Canonical overrides; research R1]
+- [x] CHK012 Is the candidate path the same as R03-G01-10's, R03-G02-10's and R03-G03-10's, so the X gate's runner
+  needs no change? [Canonical overrides; research R1]
 - [x] CHK013 Do the device scenarios (11) and the manifest scenarios (141) stay distinct and consistent? [SC-005;
   FR-005]
 - [x] CHK014 Are acceptance-row levels consistent with R03-G04-08's opening and checked restore? [research R3]
