@@ -91,10 +91,10 @@
   VisualCore README (§Glow setting, §Hue wheel) and VisualCoreRendering README (§Lit part drawing, `vc/hue.glsl`),
   `check_documented_api.py --sources Packages/ExperiencesRound03/PrismSymphony` after D–G install;
   `--name visualcore-tests` (whole VisualCore suite).
-- [ ] T-R03G0305-010 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
+- [X] T-R03G0305-010 (lead) `Packages/ExperiencesRound03/Package.swift`: add VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics to `PrismSymphonyScene` (and its tests);
-  VisualCoreEffects (iOS only) to `PrismSymphonyExperience` and its tests. Expected: `swift build --build-tests`.
-- [ ] T-R03G0305-011 [P] (agent D) `Scene/PrismSymphonyLook.swift`: `PrismLookError` (reason code "r3-g03.look":
+  VisualCoreEffects (iOS only) to `PrismSymphonyExperience` and its tests. Expected: `swift build --build-tests`. — Verified 2026-12-04: swift build --build-tests clean; host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
+- [X] T-R03G0305-011 [P] (agent D) `Scene/PrismSymphonyLook.swift`: `PrismLookError` (reason code "r3-g03.look":
   `.tier`, `.range(field:value:)` with glow fields prefixed "glow.", `.light(LitShadingError)`, `.coloring(String)`),
   `PrismLook` (fields and ranges of data-model.md §PrismLook: rimPower 0.5 … 16, rimIntensity 0 … 4, voiceCore and
   ringCore 0 … 4, prismRim 0 … 1, film 100 … 1,000 nm and index 1.2 … 2.0, waveLength 0.5 … 8, waveAmplitude
@@ -103,21 +103,21 @@
   (tier table of data-model.md), `encoded()` ("ps-look 1\n", the constants line: part cap 0.25, unsounded grey,
   wheel (12, 0.72, 0.13, 29), then one line per tier), `digest`, `glowGraph(tier:reduceFlashing:)` (nil at tier 3),
   `governor(level:budget:)`, `PrismPartClass` (voice 0, prism 1, ring 2, link 3; `init(kind:)`) and
-  `extension PrismColorRole { public var linear: SIMD3<Double> }` with the R03-G03-04 values.
+  `extension PrismColorRole { public var linear: SIMD3<Double> }` with the R03-G03-04 values. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 
 ## Phase 3: US1 — Lit glass and luminous voices (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0305-012 [P] [US1] (agent E) `SceneTests/PrismSymphonyLookTests.swift`, twin tests: no NaN for zero
+- [X] T-R03G0305-012 [P] [US1] (agent E) `SceneTests/PrismSymphonyLookTests.swift`, twin tests: no NaN for zero
   vectors; prism (with rim), link and unsounded-ring linear luminance ≤ 0.25 over a 32 × 32 angle grid on every tier;
   peak sRGB-encoded luminance at tier 0 over the grid and every hue step: voice ≥ 0.75 at a wave crest, sounded ring
   ≥ 0.6; prism rim (normal ⟂ view) brighter than its face-on centre; iridescence changes the prism colour with view
   angle on tiers 0 … 2 and not on tier 3; back-facing light still gives ambient > 0; outputs in 0 … 1;
-  `PrismColorRole.linear` values pinned.
-- [ ] T-R03G0305-013 [US1] (agent D) `Scene/PrismShading.swift` per data-model.md §PrismShading on `LitShading`,
+  `PrismColorRole.linear` values pinned. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest); look-peak voice ≥ 0.92, ring 0.98
+- [X] T-R03G0305-013 [US1] (agent D) `Scene/PrismShading.swift` per data-model.md §PrismShading on `LitShading`,
   `SurfaceShading` and `HueWheel`; core gains in the table tuned so T-012's peaks hold. Expected: T-012 passes
-  (`--name host-look`).
+  (`--name host-look`). — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 - [ ] T-R03G0305-014 [US1] (agent F) `Experience/PrismSymphonyShaders.swift`: shared vertex stage (world position,
   normal, uv), `ps_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`, `vc/hue.glsl`,
   `vc/color.glsl`), `fragment(partClass:)` with `PS_CLASS` 0 … 3, fragments pre-expanded against
@@ -132,32 +132,32 @@
 
 **Independent test:** colouring against the field on the host; section hues in the stills.
 
-- [ ] T-R03G0305-016 [P] [US2] (agent E) Colouring tests over the 200 curriculum scenes (100 levels × start and
+- [X] T-R03G0305-016 [P] [US2] (agent E) Colouring tests over the 200 curriculum scenes (100 levels × start and
   target, tier 0): every voice vertex outside cross-overs has uv.x · 12 equal to h(v, k) of `PrismSymphonyField.hues`
   for its section within 1e-9; inside each cross-over the step is monotone in x and moves the short way (|d| ≤ 6, d =
   6 forward for a transfer of 6, d = 0 for a transfer of 0); cross-overs of close prisms never overlap; uv.y and
   positions, normals and indices are unchanged; a voice whose path crosses no prism is one hue; a snapshot without a
-  voice part gives `.coloring`.
-- [ ] T-R03G0305-017 [US2] (agent D) `Scene/PrismHueColoring.swift`: `PrismHueColoring.voices(level:settings:snapshot:
+  voice part gives `.coloring`. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest); hue-sweep 200 scenes, 1,272 cross-overs
+- [X] T-R03G0305-017 [US2] (agent D) `Scene/PrismHueColoring.swift`: `PrismHueColoring.voices(level:settings:snapshot:
   crossOver:)` per research D6 ("w_k = min(crossOver, gap to each neighbour)", "d = δ if δ ≤ 6 else δ − 12" with δ in
-  0 … 11). Expected: T-016 passes (`--name host-look`).
+  0 … 11). Expected: T-016 passes (`--name host-look`). — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 
 ## Phase 5: US3 — The chord rings tell the chord (P1)
 
-- [ ] T-R03G0305-018 [P] [US3] (agent E) Ring tests over the 200 curriculum scenes: `PrismRingStates.sounded[j]`
+- [X] T-R03G0305-018 [P] [US3] (agent E) Ring tests over the 200 curriculum scenes: `PrismRingStates.sounded[j]`
   equals `!judge(level, settings).junctionRoots[j].isEmpty`; every ring sounded at every target setting; at least
   one unsounded ring at the start setting of some level (counted); chord colour equals the OKLab mean of the three
-  hue-wheel colours at the junction within 1e-12; the unsounded colour is the constant grey.
-- [ ] T-R03G0305-019 [US3] (agent D) `PrismRingStates` in `Scene/PrismHueColoring.swift` per research D7. Expected:
-  T-018 passes (`--name host-look`).
+  hue-wheel colours at the junction within 1e-12; the unsounded colour is the constant grey. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest); ring-states 200 scenes, chord-error 0.0
+- [X] T-R03G0305-019 [US3] (agent D) `PrismRingStates` in `Scene/PrismHueColoring.swift` per research D7. Expected:
+  T-018 passes (`--name host-look`). — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 
 ## Phase 6: US4 — Travelling wave, rhythmic glow, safely (P1)
 
-- [ ] T-R03G0305-020 [P] [US4] (agent E) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G0305-020 [P] [US4] (agent E) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; the twin's voice gain over one beat period changes by at most voiceCore · 2π ·
   (waveAmplitude + rhythmAmplitude) ÷ beatPeriod per frame (spec §Wave and rhythm) and equals the formula at beat 0,
-  30, 60, 90.
+  30, 60, 90. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
 - [ ] T-R03G0305-021 [US4] (agent F) `Experience/PrismSymphonyLitDrawing.swift` and
   `PrismSymphonyPresentation.scene(snapshot:level:settings:tier:reduceFlashing:)`: on the shared `LitPartDrawing`
   keyed by `PrismPartKey`; class order link, prism, ring, voice; coloured voice meshes from `PrismHueColoring`; ring
@@ -176,13 +176,13 @@
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
-- [ ] T-R03G0305-023 [P] [US5] (agent E) Host tests: look digest equals a pinned constant (while "RECORD", print
+- [X] T-R03G0305-023 [P] [US5] (agent E) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `tier(4)` refused; at least 6 invalid settings refused with exact errors (NaN key
   intensity, rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 59, wave + rhythm 0.85,
   crossOver 0.05); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0 reaches
-  tier 1 at frame 30.
-- [ ] T-R03G0305-024 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
-  printed equal in look-27 and look-26.
+  tier 1 at frame 30. — Verified 2026-12-04: host-look-pin exit 0, PrismSymphonyLookTests 24/24 (host-look exit 1 only on the unpinned digest)
+- [X] T-R03G0305-024 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26. — Verified 2026-12-04: two host runs agree on look-digest 68acff7e…4da5; pinned; host-look-pin exit 0
 - [ ] T-R03G0305-025 [US5] (agent G) In the lit still tests: ps-081 at tiers 0 … 3 keeps every section hue within 15°;
   tier 3 band change < 0.005; presentation tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and
   keep `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
