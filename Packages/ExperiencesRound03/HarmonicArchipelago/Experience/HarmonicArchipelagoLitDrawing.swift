@@ -34,6 +34,15 @@
 // in the same frame; if that fails too it draws only the black clear. `render` does not throw in practice. A new
 // context (`setup`) drops the fallback and tries the lit path again. A snapshot the cache refuses sets `sceneReason`
 // and keeps the previous picture (the black clear when there is none).
+//
+// The selection — feature R03-G04-06 T-R03G0406-021 (agent E) (FR-R03G0406-006; SC-R03G0406-007; research D5;
+// contracts/interaction.md §HarmonicArchipelagoExperience): `setSelection(_:gain:)` stores the selection and its
+// gain; every part draw writes `u_select` (`HarmonicArchipelagoShaders.setSelect`): the gain on part (.island, i) for
+// `.island(i)` (one part holds the island's rock and crown) or part (.membrane, b) for `.bridge(b)`, 0 on every other
+// part, since all parts of a class share one program. A uniform only: no renderer or program is rebuilt,
+// `partBuilds` does not change and no GL call is made when it is set; with no selection every draw writes 0, which
+// takes the R03-G04-05 shading path and leaves the lit stills bit-identical. While falling back to the unlit drawing
+// no selection is drawn; the selection is kept and draws again after a new `setup` brings the lit path back.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -148,6 +157,11 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     private(set) var colourings: Int = 0
     /// The tick of the handed snapshot, nil before the first (internal; tests).
     private(set) var shownTick: Int?
+    /// The selected island or bridge (internal; tests): its island or membrane part draws the selection; nil for
+    /// none. Set by `setSelection(_:gain:)`.
+    private(set) var selected: ArchipelagoSelection?
+    /// The selection gain of the selected part (internal; tests), 0 … 1 (0 while nothing is selected).
+    private(set) var selectionGain: Double = 0
 
     private let level: HarmonicArchipelagoLevel
     private var cache: ArchipelagoSceneCache
@@ -215,6 +229,40 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
     public func setReduceFlashing(_ reduceFlashing: Bool) {
         self.reduceFlashing = reduceFlashing
+    }
+
+    /// Shows the selected island (part (.island, i): its rock and crown) or bridge (part (.membrane, b)) with
+    /// selection strength `gain` from the next frame on (FR-R03G0406-006; research D5:
+    /// `ArchipelagoInputSettings.highlightGain`). A uniform only: nothing is rebuilt and no GL call is made here;
+    /// while the drawing falls back to the unlit picture no selection is drawn.
+    ///
+    /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `selection` nil, selects nothing (the
+    /// R03-G04-05 picture). An index that no part carries selects nothing. Cost: O(1). Deterministic.
+    public func setSelection(_ selection: ArchipelagoSelection?, gain: Double) {
+        guard let selection, gain.isFinite, gain > 0 else {
+            selected = nil
+            selectionGain = 0
+            return
+        }
+        selected = selection
+        selectionGain = min(gain, 1)
+    }
+
+    /// The `u_select` value of a draw of part (`kind`, `index`): `selectionGain` for the island part of a selected
+    /// island or the membrane part of a selected bridge, 0 otherwise (internal; tests). Cost: O(1). Deterministic.
+    func selectGain(kind: ArchipelagoPartKind, index: Int) -> Double {
+        Self.selectGain(selected, gain: selectionGain, key: ArchipelagoLitKey(kind: kind, index: index))
+    }
+
+    /// The selection strength of part `key` under `selection` and `gain` (the draw closure's copy of
+    /// `selectGain(kind:index:)`). Cost: O(1). Deterministic.
+    nonisolated static func selectGain(_ selection: ArchipelagoSelection?, gain: Double,
+                                       key: ArchipelagoLitKey) -> Double {
+        switch (selection, key.kind) {
+        case (.island(let i)?, .island) where i == key.index: return gain
+        case (.bridge(let b)?, .membrane) where b == key.index: return gain
+        default: return 0
+        }
     }
 
     /// The beat a frame writes as `u_beat` (internal; tests): 0 under Reduce Motion, else `beat` reduced into
@@ -427,12 +475,16 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// setup throws or there is no snapshot, no fallback is kept and `render` draws the black clear.
     private func startFallback(_ reason: String, context: RenderContext) {
         parts.release()
-        (fallback, fallbackReason) = UnlitFallback.start(snapshot.map { HarmonicArchipelagoGeometryDrawing(snapshot: $0) }, reason: reason,
-                                                         context: context)
+        let unlit: HarmonicArchipelagoGeometryDrawing? = snapshot.map {
+            (shown: ArchipelagoSceneSnapshot) -> HarmonicArchipelagoGeometryDrawing in
+            HarmonicArchipelagoGeometryDrawing(snapshot: shown)
+        }
+        (fallback, fallbackReason) = UnlitFallback.start(unlit, reason: reason, context: context)
     }
 
     /// Draws every part through the shared drawing in the class order with the per-draw uniforms: camera, role, look,
-    /// beat and (for membranes) the held state; other classes write held 0.
+    /// beat, (for membranes) the held state (other classes write held 0) and the selection strength (R03-G04-06: the
+    /// gain on the selected part, 0 on every other).
     private func drawLit(_ context: RenderContext, snapshot: ArchipelagoSceneSnapshot) throws {
         let camera: OrbitCamera = self.camera ?? HarmonicArchipelagoSceneCompiler.camera(snapshot)
         let aspect: Double = Double(context.pixelWidth) / Double(context.pixelHeight)
@@ -443,6 +495,8 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
         let beat: Int = drawnBeat()
         let roles: [ArchipelagoLitKey: SIMD3<Double>] = self.roles
         let held: [Bool] = membraneStates.held
+        let selected: ArchipelagoSelection? = self.selected
+        let gain: Double = selectionGain
         try parts.draw(context: context, order: HarmonicArchipelagoShaders.classOrder) { key, classIndex, program in
             let partClass: ArchipelagoPartClass = ArchipelagoPartClass(rawValue: classIndex) ?? .island
             HarmonicArchipelagoShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
@@ -451,6 +505,7 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
             HarmonicArchipelagoShaders.setBeat(program, beat: beat, look: look)
             let isHeld: Bool = key.kind == .membrane && held.indices.contains(key.index) && held[key.index]
             HarmonicArchipelagoShaders.setHeld(program, held: isHeld)
+            HarmonicArchipelagoShaders.setSelect(program, gain: Self.selectGain(selected, gain: gain, key: key))
         }
     }
 }

@@ -11,12 +11,12 @@
 // specPow, specI), which already carries the specular intensity):
 // - island (0): capLuminance(role · base + spec, islandCap) · mix(rockShade, 1, uv.x) (uv.x is the crown flag,
 //   research D6; the rock is rockShade of the capped crown colour, implement-log I2);
-// - membrane (1), held (u_held = 1): role · membraneAlbedo · base + role · g · (1 − interference + interference · uv.x) + role ·
-//   vc_rimEmission(n, v, rimPow, rimI), g = vc_travellingGain(core, shimmerAmplitude, shimmerLength, rhythmAmplitude,
-//   uv.y, beat, period) (`vc/wave.glsl`; uv.x = (value + 1) ÷ 2, uv.y the arc fraction); no cap (the glow takes it);
+// - membrane (1), held (u_held = 1): role · membraneAlbedo · base + role · g · (1 − interference + interference ·
+//   uv.x) + role · vc_rimEmission(n, v, rimPow, rimI), g = vc_travellingGain(core, shimmerAmplitude, shimmerLength,
+//   rhythmAmplitude, uv.y, beat, period) (`vc/wave.glsl`; uv.x = (value + 1) ÷ 2, uv.y the arc fraction); no cap (the
+//   glow takes it);
 // - membrane (1), ghost (u_held = 0): ghost · base · (ghostFloor + (1 − ghostFloor) · uv.x) + spec, the whole colour
-//   capped at `ghostCap`
-//   (spec clarification 3: specular included);
+//   capped at `ghostCap` (spec clarification 3: specular included);
 // - stone (2): role · stoneAlbedo · base + spec, capped at 0.25 (`u_cap`, the ghost cap: the spec's one 0.25 cap of
 //   unheld membranes and stones);
 // - storm (3): role · stormAlbedo · base + stormRimColor · vc_rimEmission(n, v, rimPow, stormRim), capped at
@@ -39,6 +39,23 @@
 // `vc_rimEmission` (zero below a squared length of 1e-20); the luminance cap divides by max(Y, 1e-5) inside
 // `vc_capLuminance`; the wave reduces its phase with `fract` and floors its length and period itself; the colour is
 // clamped to 0 … 1 by the encoding.
+//
+// The selection — feature R03-G04-06 T-R03G0406-021 (agent E) (FR-R03G0406-006; SC-R03G0406-007; research D5;
+// contracts/interaction.md §HarmonicArchipelagoExperience): `shadingFunction` declares `uniform float u_select;`
+// (0.0 until written) and `ha_shadeLinear` / `ha_shade` take the selection strength `sel` as their last parameter
+// (`main` passes `u_select`). The former body is `ha_shadeUnselected` (the twin's `ArchipelagoShading.unselected`),
+// unchanged; `ha_shadeLinear` returns it for gain = clamp(sel, 0, 1) ≤ 0 or a storm, so a draw at select 0 takes
+// exactly the R03-G04-05 path (bit-identical stills). With gain > 0 and lift = gain · role:
+// - island (0): capLuminance(role · base + spec + lift, selectionCap) · mix(rockShade, 1, uv.x);
+// - membrane (1), held: ha_shadeUnselected(…) + lift (no cap);
+// - membrane (1), ghost: capLuminance(ghost · base · (ghostFloor + (1 − ghostFloor) · uv.x) + spec + lift,
+//   selectionCap) (the lift uses the membrane's role colour);
+// - stone (2): capLuminance(role · stoneAlbedo · base + spec + lift, selectionCap);
+// - storm (3): never selected.
+// `selectionCap` (0.40) is interpolated from `ArchipelagoShading.selectionCap`. The eight-argument `ha_shade` overload
+// (sel = 0.0) keeps the R03-G04-05 parity fragment's call unchanged; a selection parity case calls the nine-argument
+// `ha_shade(cls, role, n, v, uvx, s, b, held, sel)` with a literal `sel`. `ArchipelagoShading.linear(…, select:)` is
+// the CPU twin.
 #if os(iOS)
 import HarmonicArchipelagoScene
 import VisualCoreMath
@@ -90,6 +107,9 @@ enum HarmonicArchipelagoShaders {
     static let capUniform: String = "u_cap"
     /// `float` the rock's albedo factor under the crown, `ArchipelagoShading.rockShade`.
     static let rockShadeUniform: String = "u_rockShade"
+    /// `float` the selection strength of the drawn part, 0 … 1 (R03-G04-06 research D5): the highlight gain on the
+    /// selected island or membrane, 0 on every other part draw (and on every draw while nothing is selected).
+    static let selectUniform: String = "u_select"
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -145,13 +165,15 @@ enum HarmonicArchipelagoShaders {
 
     """
 
-    /// The look, beat and state uniforms, `float ha_membraneGain(float s, float b)`, `vec3 ha_shadeLinear(int cls,
-    /// vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held)`, `vec3 ha_fitEncode(vec3 linear)` and
-    /// `vec3 ha_shade(…)` with the same arguments: the sRGB-encoded colour 0 … 1 of class `cls` (0 island, 1 membrane,
-    /// 2 stone, 3 storm) for linear role colour `role`, normal `n`, direction to the viewer `v`, uv `uvx`, `uvy`, beat
-    /// `b` and membrane state `held` (0 or 1), term by term as `ArchipelagoShading.color` (see the file header). The
-    /// beat and state are arguments, so a parity test passes literals; the programs pass `u_beat` and `u_held`. Needs
-    /// `header` before it.
+    /// The look, beat, state and selection uniforms, `float ha_membraneGain(float s, float b)`,
+    /// `vec3 ha_shadeUnselected(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held)` (the
+    /// R03-G04-05 shading), `vec3 ha_shadeLinear(…, float held, float sel)`, `vec3 ha_fitEncode(vec3 linear)` and
+    /// `vec3 ha_shade(…)` with the same nine arguments: the sRGB-encoded colour 0 … 1 of class `cls` (0 island,
+    /// 1 membrane, 2 stone, 3 storm) for linear role colour `role`, normal `n`, direction to the viewer `v`, uv `uvx`,
+    /// `uvy`, beat `b`, membrane state `held` (0 or 1) and selection strength `sel` (0 … 1; R03-G04-06), term by term
+    /// as `ArchipelagoShading.color(…, select:)` (see the file header). An eight-argument `ha_shade` without `sel`
+    /// shades with sel = 0.0 (the R03-G04-05 call). The beat, state and selection are arguments, so a parity test
+    /// passes literals; the programs pass `u_beat`, `u_held` and `u_select`. Needs `header` before it.
     static var shadingFunction: String {
         """
         uniform vec3 u_key;
@@ -171,12 +193,14 @@ enum HarmonicArchipelagoShaders {
         uniform vec3 u_ghost;
         uniform float u_cap;
         uniform float u_rockShade;
+        uniform float u_select;
         // The membrane core gain at arc fraction s and beat b (`TravellingWave.gain`, research D2).
         float ha_membraneGain(float s, float b) {
             return vc_travellingGain(u_core, u_wave.y, u_wave.x, u_wave.z, s, b, u_wave.w);
         }
-        // The linear colour of class cls before the fit (`ArchipelagoShading.linear`, term by term).
-        vec3 ha_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held) {
+        // The unselected linear colour of class cls before the fit (`ArchipelagoShading.unselected`, term by term;
+        // the R03-G04-05 shading).
+        vec3 ha_shadeUnselected(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held) {
             vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
             float spec = vc_litSpecular(n, v, u_key, u_specPow, u_specI);
             vec3 c;
@@ -191,14 +215,48 @@ enum HarmonicArchipelagoShaders {
                         + role * vc_rimEmission(n, v, u_rimPow, u_rimI);
                 } else {
                     c = vc_capLuminance(u_ghost * base * (\(GLSLLiteral.float(ArchipelagoShading.ghostFloor))
-                        + \(GLSLLiteral.float(1 - ArchipelagoShading.ghostFloor)) * clamp(uvx, 0.0, 1.0)) + vec3(spec), u_cap);
+                        + \(GLSLLiteral.float(1 - ArchipelagoShading.ghostFloor)) * clamp(uvx, 0.0, 1.0))
+                        + vec3(spec), u_cap);
                 }
             } else if (cls == 2) {
-                c = vc_capLuminance(role * \(GLSLLiteral.float(ArchipelagoShading.stoneAlbedo)) * base + vec3(spec), u_cap);
+                c = vc_capLuminance(role * \(GLSLLiteral.float(ArchipelagoShading.stoneAlbedo)) * base
+                    + vec3(spec), u_cap);
             } else {
                 vec3 storm = role * \(GLSLLiteral.float(ArchipelagoShading.stormAlbedo)) * base
-                    + \(GLSLLiteral.vec3(ArchipelagoShading.stormRimColor)) * vc_rimEmission(n, v, u_rimPow, u_stormRim);
+                    + \(GLSLLiteral.vec3(ArchipelagoShading.stormRimColor))
+                    * vc_rimEmission(n, v, u_rimPow, u_stormRim);
                 c = vc_capLuminance(storm, \(GLSLLiteral.float(ArchipelagoShading.stormCap)));
+            }
+            return c;
+        }
+        // The linear colour of class cls before the fit with selection strength sel (`ArchipelagoShading.linear`,
+        // term by term): gain = clamp(sel, 0, 1); gain 0 or a storm is exactly the unselected colour; otherwise
+        // lift = gain · role is added before the cap, which rises to selectionCap (a held membrane: no cap).
+        vec3 ha_shadeLinear(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held,
+                            float sel) {
+            float gain = clamp(sel, 0.0, 1.0);
+            if (!(gain > 0.0) || cls == 3) {
+                return ha_shadeUnselected(cls, role, n, v, uvx, uvy, b, held);
+            }
+            vec3 lift = role * gain;
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            float spec = vc_litSpecular(n, v, u_key, u_specPow, u_specI);
+            float flag = clamp(uvx, 0.0, 1.0);
+            float selectionCap = \(GLSLLiteral.float(ArchipelagoShading.selectionCap));
+            vec3 c;
+            if (cls == 0) {
+                c = vc_capLuminance(role * base + vec3(spec) + lift, selectionCap) * mix(u_rockShade, 1.0, flag);
+            } else if (cls == 1) {
+                if (held > 0.5) {
+                    c = ha_shadeUnselected(cls, role, n, v, uvx, uvy, b, held) + lift;
+                } else {
+                    c = vc_capLuminance(u_ghost * base * (\(GLSLLiteral.float(ArchipelagoShading.ghostFloor))
+                        + \(GLSLLiteral.float(1 - ArchipelagoShading.ghostFloor)) * flag) + vec3(spec) + lift,
+                        selectionCap);
+                }
+            } else {
+                c = vc_capLuminance(role * \(GLSLLiteral.float(ArchipelagoShading.stoneAlbedo)) * base
+                    + vec3(spec) + lift, selectionCap);
             }
             return c;
         }
@@ -206,17 +264,21 @@ enum HarmonicArchipelagoShaders {
         vec3 ha_fitEncode(vec3 linear) {
             return vc_srgbEncode(vc_fitLuminance(linear));
         }
-        // The sRGB-encoded colour 0 … 1 (`ArchipelagoShading.color`).
+        // The sRGB-encoded colour 0 … 1 (`ArchipelagoShading.color(…, select:)`).
+        vec3 ha_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held, float sel) {
+            return ha_fitEncode(ha_shadeLinear(cls, role, n, v, uvx, uvy, b, held, sel));
+        }
+        // Without a selection (sel = 0.0): the R03-G04-05 call.
         vec3 ha_shade(int cls, vec3 role, vec3 n, vec3 v, float uvx, float uvy, float b, float held) {
-            return ha_fitEncode(ha_shadeLinear(cls, role, n, v, uvx, uvy, b, held));
+            return ha_shade(cls, role, n, v, uvx, uvy, b, held, 0.0);
         }
 
         """
     }
 
     /// The fragment program of `partClass`: `header`, `#define HA_CLASS <rawValue>`, `shadingFunction` and a `main`
-    /// that writes `vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held), 1)`
-    /// (opaque).
+    /// that writes `vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held, u_select),
+    /// 1)` (opaque).
     static func fragment(partClass: ArchipelagoPartClass) -> String {
         header + "#define HA_CLASS \(partClass.rawValue)\n" + shadingFunction + """
         uniform vec3 u_role;
@@ -226,7 +288,8 @@ enum HarmonicArchipelagoShaders {
         in vec3 v_world;
         out vec4 color;
         void main() {
-            color = vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held), 1.0);
+            color = vec4(ha_shade(HA_CLASS, u_role, v_normal, v_toViewer, v_uv.x, v_uv.y, u_beat, u_held, u_select),
+                         1.0);
         }
 
         """
@@ -335,6 +398,14 @@ enum HarmonicArchipelagoShaders {
     @MainActor
     static func setHeld(_ program: ShaderProgram, held: Bool) {
         program.setIfPresent(heldUniform, held ? 1.0 : 0.0)
+    }
+
+    /// Writes the selection strength `u_select` (R03-G04-06 research D5) as `gain`: a non-finite or negative gain is
+    /// written as 0, a gain above 1 as 1. Every part of a class shares one program, so the drawing calls this on
+    /// every part draw, with 0 for every part but the selected one (the storm shading ignores it). Cost: O(1).
+    @MainActor
+    static func setSelect(_ program: ShaderProgram, gain: Double) {
+        program.setIfPresent(selectUniform, gain.isFinite ? min(max(gain, 0), 1) : 0)
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).
