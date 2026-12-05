@@ -11,9 +11,9 @@ clarification 1).
 
 1. **Shared piece in `VisualCoreMath`:** `CellGrid`, a rectangular grid of cells indexed row-major with row 0 at the
    north edge. It gives the index of a row and column, the row and column of an index, the bounds check, the
-   4-neighbours of a cell (east, south, west, north), the cells of a row (west to east) and of a column (north to south), and the
-   orthogonal neighbour pairs (row-major, east before south) as `CellPair`. It has `///` docs, an API-baseline update, a
-   README row and its own `CellGridTests`.
+   4-neighbours of a cell (east, south, west, north), the cells of a row (west to east) and of a column (north to
+   south), and the orthogonal neighbour pairs (row-major, east before south) as `CellPair`. It has `///` docs, an
+   API-baseline update, a README row and its own `CellGridTests`.
 2. **Adoption, every pin unchanged:** Colorfall Canyons (R02-G05) holds the 4-neighbour rule twice, word for word:
    `ColorfallCanyonsLevel.neighbours(of:)` (public) and `ColorfallCanyonsGenerator.Draft.neighbours(of:)` (internal).
    Both become one-line forwarders to `CellGrid`. The public method keeps its signature, so its four callers (Flow,

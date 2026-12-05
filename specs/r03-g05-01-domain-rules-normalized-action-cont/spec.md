@@ -383,6 +383,11 @@ Impossible states, each refused:
   digest prove that the platforms agree.
 - **Invalid action:** the state is unchanged and the rejection carries its reason and a cue (`shakeSpire`,
   `lockSpire`, `flashTray`, `flashBudget` or `none`) for later presentation.
+  - `shakeSpire`: a cell outside the board, a rock, a full stack or a lift from an empty stack;
+  - `lockSpire`: a fixed spire;
+  - `flashTray`: an unknown disc kind or a kind with none left (`trayEmpty`);
+  - `flashBudget`: an action over budget;
+  - `none`: an unknown control, a stale tick, an ended level, nothing to undo and nothing to redo.
 - **UI behaviour:** none in this feature. Plinths, spires, beams and status are presented in R03-G05-04 and later; the
   renderer's acceptance uses actual screenshots captured from the GL renderer there, never mockups.
 - **Limits:** a 6 × 6 board of 3 heights, 6 disc kinds of at most 9 discs, 12 beams. One judgement traces at most
