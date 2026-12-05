@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumDocumentTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CurriculumDocumentTests",
+  "elapsed_seconds": 13.042,
+  "exit_code": 0,
+  "finished": "2026-12-05T19:53:20+00:00",
+  "gate": "R03-G06-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-03.host-sim.log",
+  "log_sha256": "544a561db9eb383c452f45cc6e6f6214f0963d87004be21a7acc8d6298ec3ecd",
+  "name": "host-sim",
+  "started": "2026-12-05T19:53:07+00:00",
+  "timed_out": false
+}

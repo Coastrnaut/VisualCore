@@ -4301,6 +4301,7 @@ VisualCoreSimulation | enum | public enum ColorVisionChoice: String, Sendable, C
 VisualCoreSimulation | enum | public enum Contacts2D
 VisualCoreSimulation | enum | public enum ContentError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
+VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
@@ -4395,6 +4396,7 @@ VisualCoreSimulation | func | public func encode(_ v: Float) -> Float
 VisualCoreSimulation | func | public func encode(to encoder: Encoder) throws
 VisualCoreSimulation | func | public func encode(to encoder: any Encoder) throws
 VisualCoreSimulation | func | public func encoded() -> Data
+VisualCoreSimulation | func | public func encoded(using encoder: JSONEncoder) -> Data
 VisualCoreSimulation | func | public func estimate(to goal: Int) -> @Sendable (Int) -> Int
 VisualCoreSimulation | func | public func fieldGrid() -> FieldGrid
 VisualCoreSimulation | func | public func fieldGrid(channel: Int) -> FieldGrid?
@@ -4555,6 +4557,7 @@ VisualCoreSimulation | func | public static func decode(_ data: Data) throws(Rou
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(SwarmError) -> Swarm
 VisualCoreSimulation | func | public static func decode(_ data: Data, for contract: TutorialContract) throws(ContentError) -> TutorialContractProgress
 VisualCoreSimulation | func | public static func decode(_ data: Data, rules: Rules) throws(LevelWitnessError) -> LevelWitness
+VisualCoreSimulation | func | public static func decoded(_ data: Data, schema: Int) -> Result<CurriculumDocument, CurriculumDocumentError>
 VisualCoreSimulation | func | public static func derive(_ seed: UInt64, index: UInt64) -> UInt64
 VisualCoreSimulation | func | public static func derive(_ seed: UInt64, label: String) -> UInt64
 VisualCoreSimulation | func | public static func digest(_ fingerprints: [String]) -> String
@@ -4685,6 +4688,7 @@ VisualCoreSimulation | init | public init(reduceMotion: Bool, autoplay: Bool = t
 VisualCoreSimulation | init | public init(reduceMotion: Bool, reduceFlashing: Bool)
 VisualCoreSimulation | init | public init(restoring state: State) throws(RandomStateError)
 VisualCoreSimulation | init | public init(rulesID: String, start: Rules.State, solution: [Rules.Move], uniqueness: PuzzleUniqueness = .none,
+VisualCoreSimulation | init | public init(schema: Int, id: String, seed: UInt64, entries: [Entry], rejections: [String: Int], digest: String)
 VisualCoreSimulation | init | public init(scope: String, palettes: [String], ranges: [VarietyRange]) throws(LevelVarietyError)
 VisualCoreSimulation | init | public init(seed: UInt64)
 VisualCoreSimulation | init | public init(seed: UInt64, index: UInt64)
@@ -4836,6 +4840,7 @@ VisualCoreSimulation | let | public let result: AlterationResult
 VisualCoreSimulation | let | public let routes: [RoutePath]
 VisualCoreSimulation | let | public let rule: ProgressionRule
 VisualCoreSimulation | let | public let rulesID: String
+VisualCoreSimulation | let | public let schema: Int
 VisualCoreSimulation | let | public let scope: String
 VisualCoreSimulation | let | public let seed: String
 VisualCoreSimulation | let | public let seed: UInt64
@@ -4979,6 +4984,7 @@ VisualCoreSimulation | struct | public struct ContactManifold2D: Sendable, Equat
 VisualCoreSimulation | struct | public struct ControlStream<Command>
 VisualCoreSimulation | struct | public struct CurriculumBandFill<Value: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct CurriculumCandidate<Value: Sendable>: Sendable
+VisualCoreSimulation | struct | public struct CurriculumDocument<Entry: Codable & Sendable>: Codable, Sendable
 VisualCoreSimulation | struct | public struct CurriculumRejection: Error, Sendable, Equatable
 VisualCoreSimulation | struct | public struct CutEdge: Sendable, Equatable, Hashable, Codable, Comparable
 VisualCoreSimulation | struct | public struct CutResult: Sendable, Equatable
@@ -5253,6 +5259,7 @@ VisualCoreSimulation | var | public var repeatCount: Int?
 VisualCoreSimulation | var | public var restLength: Double
 VisualCoreSimulation | var | public var restitution: Double
 VisualCoreSimulation | var | public var restitutionThreshold: Double
+VisualCoreSimulation | var | public var seedValue: UInt64
 VisualCoreSimulation | var | public var separationRadius: Double
 VisualCoreSimulation | var | public var separationWeight: Double
 VisualCoreSimulation | var | public var shape: EmitterShape

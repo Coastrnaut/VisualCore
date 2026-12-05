@@ -43,18 +43,21 @@
 
 ## Phase 2: Foundational — the shared stored-catalog envelope and its adoptions (US5, blocks the curriculum)
 
-- [ ] T-R03G0603-003 [P] [US5] Write tests first in `SimTests/CurriculumDocumentTests.swift` (agent A): a document
-  of a small `Codable` entry type encodes with a `.sortedKeys` encoder to exactly a hand-written byte string with keys
+- [X] T-R03G0603-003 [P] [US5] Write tests first in `SimTests/CurriculumDocumentTests.swift` (agent A): a document of a
+  small `Codable` entry type encodes with a `.sortedKeys` encoder to exactly a hand-written byte string with keys
   `digest`, `entries`, `id`, `rejections`, `schema`, `seed` and one trailing LF; `decoded` round-trips it (all six
-  fields and `seedValue`) for seeds 0, 1 and `UInt64.max`; refusals: unreadable bytes → `.resource`, `{"schema":2}`
-  → `.schema(2)`, schema 1 with a missing field → `.resource`, a seed "zz" and a non-canonical seed text (upper-case
-  or unpadded hex) → `.resource`.
-- [ ] T-R03G0603-004 [US5] Write `Sim/CurriculumDocument.swift` (agent A) exactly per the contract and research D1,
-  with `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim`
-  (`--filter CurriculumDocumentTests`).
-- [ ] T-R03G0603-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
+  fields and `seedValue`) for seeds 0, 1 and `UInt64.max`; refusals: unreadable bytes → `.resource`, `{"schema":2}` →
+  `.schema(2)`, schema 1 with a missing field → `.resource`, a seed "zz" and a non-canonical seed text (upper-case or
+  unpadded hex) → `.resource`. — Verified 2026-12-05: CurriculumDocumentTests (suite CurriculumDocument, 7 tests: byte
+  fixture, round trip for seeds 0/1/max, 4 refusal kinds) pass in host-sim exit 0
+- [X] T-R03G0603-004 [US5] Write `Sim/CurriculumDocument.swift` (agent A) exactly per the contract and research D1, with
+  `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim` (`--filter
+  CurriculumDocumentTests`). — Verified 2026-12-05: Sim/CurriculumDocument.swift per contract and research D1; run-check
+  R03-G06-03.host-sim exit 0
+- [X] T-R03G0603-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
   `CurriculumDocument` and `CurriculumDocumentError` are new); the VisualCore README table row and paragraph;
-  `check_documented_api.py --sources` on `Sim`.
+  `check_documented_api.py --sources` on `Sim`. — Verified 2026-12-05: api exit 0 (baseline +7 lines, only
+  CurriculumDocument and CurriculumDocumentError); documented-api-sim exit 0; VisualCore README row and paragraph
 - [ ] T-R03G0603-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelixCurriculum.swift` and
   `R3/RippleClockwork/Core/RippleClockworkCurriculum.swift`: the private `Probe` and `StoredCurriculum` are removed;
   `encoded()` builds a `CurriculumDocument<StoredEntry>` and calls `encoded(using:)` with the game's current encoder;
