@@ -59,6 +59,7 @@
 // the global index; final budget min(50, tunes + slack); variety from `LevelVarietyPlanner` over all levels of the
 // manifest, so `compileBand` depends only on the manifest and the band index and `compile` equals the concatenation of
 // its bands. Integers only in the rules; no clock, no system random source, no file input.
+// R03-G05-03 (T-R03G0503-007): the private curriculum helpers now forward to the shared VisualCoreSimulation ones.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -610,21 +611,14 @@ public enum HarmonicArchipelagoCompiler {
 
     /// The id of global level `index`: "ha-" and index + 1 with at least 3 digits.
     static func levelID(_ index: Int) -> String {
-        let number: String = String(index + 1)
-        let padding: String = String(repeating: "0", count: max(0, 3 - number.count))
-        return "ha-" + padding + number
+        CurriculumText.levelID(prefix: "ha", index: index)
     }
 
     /// The variety of every level of `manifest` (shapes · perBand levels): seeds derive(seed, i), bands i / perBand.
     static func plannedVariety(_ manifest: ArchipelagoCurriculumManifest) -> [LevelVariety] {
-        let perBand: Int = ArchipelagoCurriculumManifest.perBand
-        var seeds: [UInt64] = []
-        var bands: [Int] = []
-        for index in 0..<(manifest.shapes.count * perBand) {
-            seeds.append(SeedDerivation.derive(manifest.seed, index: UInt64(index)))
-            bands.append(index / perBand)
-        }
-        return LevelVarietyPlanner.plan(varietySpec, seeds: seeds, bands: bands)
+        LevelVarietyPlanner.planCurriculum(
+            varietySpec, seed: manifest.seed, bands: manifest.shapes.count,
+            perBand: ArchipelagoCurriculumManifest.perBand)
     }
 
     /// The variety specification of the curriculum (research D8).

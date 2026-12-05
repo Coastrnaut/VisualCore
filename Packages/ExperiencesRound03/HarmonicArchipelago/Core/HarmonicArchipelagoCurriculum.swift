@@ -32,6 +32,7 @@
 // unknown idea, a tune that is not [island, 0 or 1, by], a reason text that does not parse, a tune count other than
 // the tunes' count → `resource`; a stored digest that differs from the recomputed one → `digest`. Integers and fixed
 // strings only; no clock, no random source. Modelled on Prism Symphony's curriculum (R03-G03-03).
+// R03-G05-03 (T-R03G0503-007): the private curriculum helpers now forward to the shared VisualCoreSimulation ones.
 
 import Foundation
 import VisualCoreMath
@@ -234,7 +235,7 @@ public struct ArchipelagoCurriculumManifest: Sendable, Equatable {
 
     /// Whether `range` lies within `bounds`.
     private static func within(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool {
-        range.lowerBound >= bounds.lowerBound && range.upperBound <= bounds.upperBound
+        CurriculumText.isWithin(range, bounds)
     }
 
     /// The first out-of-range field of `shape`, or nil.
@@ -791,8 +792,8 @@ public struct ArchipelagoCurriculum: Sendable, Equatable {
 
     /// The raw bytes of the bundled resource (internal: the tests compare them with a canonical re-encoding).
     static func resourceData() throws(ArchipelagoCurriculumError) -> Data {
-        guard let url = Bundle.module.url(forResource: resourceName, withExtension: "json") else { throw .resource }
-        do { return try Data(contentsOf: url) } catch { throw .resource }
+        guard let data = CurriculumText.resourceData(bundle: .module, name: resourceName) else { throw .resource }
+        return data
     }
 
     /// The reason of a stored reason text `stone.b.s`, `volume.b.v` or `crossing.i.j`, or nil when it does not parse

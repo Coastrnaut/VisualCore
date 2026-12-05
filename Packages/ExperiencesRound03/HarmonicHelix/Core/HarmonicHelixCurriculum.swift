@@ -24,6 +24,7 @@
 // ",">\n". Decode order: unreadable JSON or no schema → `resource`; schema other than 1 → `schema(n)`; a missing or
 // mistyped field, a level the level decoder refuses, an unknown idea or block text → `resource`; a stored digest that
 // differs from the recomputed one → `digest`. Integers and fixed strings only; no clock, no random source.
+// R03-G05-03: `within` and `resourceData` forward to the shared `CurriculumText` helpers.
 
 import Foundation
 import VisualCoreMath
@@ -235,7 +236,7 @@ public struct HelixCurriculumManifest: Sendable, Equatable {
 
     /// Whether `range` lies within `bounds`.
     private static func within(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool {
-        range.lowerBound >= bounds.lowerBound && range.upperBound <= bounds.upperBound
+        CurriculumText.isWithin(range, bounds)
     }
 
     /// The first out-of-range field of `shape`, or nil.
@@ -543,8 +544,8 @@ public struct HelixCurriculum: Sendable, Equatable {
 
     /// The raw bytes of the bundled resource (internal: the tests compare them with a fresh compile).
     static func resourceData() throws(HelixCurriculumError) -> Data {
-        guard let url = Bundle.module.url(forResource: resourceName, withExtension: "json") else { throw .resource }
-        do { return try Data(contentsOf: url) } catch { throw .resource }
+        guard let data = CurriculumText.resourceData(bundle: .module, name: resourceName) else { throw .resource }
+        return data
     }
 
     /// `value` as 16 lowercase hex digits.

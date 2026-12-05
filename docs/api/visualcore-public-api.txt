@@ -4275,11 +4275,13 @@ VisualCoreSimulation | func | public static func force(for index: Int, agents: [
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func id(of number: Int) -> String
 VisualCoreSimulation | func | public static func isSlug(_ id: String, maxLength: Int) -> Bool
+VisualCoreSimulation | func | public static func isWithin(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool
 VisualCoreSimulation | func | public static func isomorphic(_ a: RouteGraph, _ b: RouteGraph, budget: Int = maxSteps) throws(RouteError) -> Bool?
 VisualCoreSimulation | func | public static func issues(_ varieties: [LevelVariety], spec: VarietySpec, bands: [Int]) -> [String]
 VisualCoreSimulation | func | public static func joined(_ values: [Int]) -> String
 VisualCoreSimulation | func | public static func keeps<A>(_ new: KeptSolution<A>, over old: KeptSolution<A>?) -> Bool
 VisualCoreSimulation | func | public static func keys(prefix: String) -> (reduceMotion: String, reduceFlashing: String)
+VisualCoreSimulation | func | public static func levelID(prefix: String, index: Int) -> String
 VisualCoreSimulation | func | public static func load(from defaults: UserDefaults, keyPrefix prefix: String) -> AccessibilityPreferences
 VisualCoreSimulation | func | public static func merge<A>(_ new: KeptSolution<A>, into kept: inout [KeptSolution<A>]) -> Bool
 VisualCoreSimulation | func | public static func mix(_ z: UInt64) -> UInt64
@@ -4293,7 +4295,9 @@ VisualCoreSimulation | func | public static func overlaps(_ circle: CollisionCir
 VisualCoreSimulation | func | public static func pairs(_ boxes: [AABB2D]) -> [BroadPhasePair2D]
 VisualCoreSimulation | func | public static func placements(of pattern: RouteGraph, in graph: RouteGraph, limit: Int = maxPlacements,
 VisualCoreSimulation | func | public static func plan(_ spec: VarietySpec, seeds: [UInt64], bands: [Int]) -> [LevelVariety]
+VisualCoreSimulation | func | public static func planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety]
 VisualCoreSimulation | func | public static func reconcile<A>(_ kept: [KeptSolution<A>], verifies: (KeptSolution<A>) -> Bool)
+VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, name: String) -> Data?
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
 VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String

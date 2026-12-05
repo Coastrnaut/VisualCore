@@ -4,11 +4,11 @@
   "files": [
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift",
-      "sha256": "9b87de9dd8511dec85ea92b0355d57e392ec7818a4ccaf43c17931cbbb17b9de"
+      "sha256": "e6fa8e6b34c260069f97d6b24f52585d84eaf10c5ac1087b1902b2fef3dd04d0"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift",
-      "sha256": "903b8e93aa2e9c29cd9e1614a551c92b97cdb38b6c9df635d60012fa869b2a4d"
+      "sha256": "151dbc597943fb9312162305230235b4124e738379fb04f0b66bfe026562def4"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoFeedback.swift",

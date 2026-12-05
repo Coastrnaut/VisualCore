@@ -3,6 +3,9 @@
 // the id slug rule, the 16-digit hex seed text and its parsing, decimal lists joined by "," and the catalog digest
 // over "<id>\n" followed by one "\n"-terminated line per level. Each helper reproduces the earlier games' private
 // helper byte for byte, so their stored curricula and pinned digests stay unchanged when they forward here.
+// Feature R03-G05-03 T-R03G0503-004 (clarification 5; research D1) adds the level id, the range containment test and
+// the bundled resource read that Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Harmonic Helix each copied.
+import Foundation
 import VisualCoreMath
 
 /// Text helpers shared by stored procedural curricula: slug ids, hex seeds, joined lists and the catalog digest.
@@ -72,5 +75,31 @@ public enum CurriculumText {
             text += line + "\n"
         }
         return StableHash.sha256Hex(Array(text.utf8))
+    }
+
+    /// "<prefix>-" followed by `index` + 1 in decimal, left-padded with "0" to at least 3 digits: index 0 gives
+    /// "<prefix>-001", index 99 "<prefix>-100" and index 999 "<prefix>-1000". Exactly the earlier games' `levelID`
+    /// (and `String(format: "<prefix>-%03d", index + 1)` for index 0 … 998). Meant for index ≥ 0 (a negative index
+    /// is padded as text, as the earlier helpers did, and is never a stored id). Deterministic.
+    /// Cost: O(1) (O(length of `prefix`) for the concatenation).
+    public static func levelID(prefix: String, index: Int) -> String {
+        let number: String = String(index + 1)
+        let padding: String = String(repeating: "0", count: max(0, 3 - number.count))
+        return prefix + "-" + padding + number
+    }
+
+    /// Whether `range` lies inside `bounds`: `range.lowerBound >= bounds.lowerBound` and
+    /// `range.upperBound <= bounds.upperBound` (equal ranges are inside). Any closed ranges. Deterministic. Cost: O(1).
+    public static func isWithin(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool {
+        range.lowerBound >= bounds.lowerBound && range.upperBound <= bounds.upperBound
+    }
+
+    /// The bytes of "<name>.json" in `bundle` (`url(forResource: name, withExtension: "json")`, then
+    /// `Data(contentsOf:)`), or nil when the resource is missing or cannot be read (for example a directory of that
+    /// name). Reads the file once; no caching. Deterministic for unchanged bundle contents.
+    /// Cost: O(file size) plus the bundle lookup.
+    public static func resourceData(bundle: Bundle, name: String) -> Data? {
+        guard let url = bundle.url(forResource: name, withExtension: "json") else { return nil }
+        return try? Data(contentsOf: url)
     }
 }

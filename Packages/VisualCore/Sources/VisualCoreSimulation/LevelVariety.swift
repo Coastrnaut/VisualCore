@@ -2,6 +2,8 @@
 // Seeded visual variety per level: a palette chosen deterministically so that neighbours differ and each band shows
 // min(3, palettes, band size) palettes, named values drawn in their declared ranges, and the parameter hash the games
 // already record (ParameterHash.of).
+// Feature R03-G05-03 T-R03G0503-004 (clarification 5; research D1) adds planCurriculum, the bands · perBand plan the
+// earlier stored curricula each built by hand.
 import VisualCoreParameters
 
 /// A refusal of a variety specification.
@@ -202,5 +204,22 @@ public enum LevelVarietyPlanner {
             sizes[bands[i], default: 0] += 1
         }
         return sizes
+    }
+}
+
+extension LevelVarietyPlanner {
+    /// ``plan(_:seeds:bands:)`` of `spec` over bands · perBand levels, level i (0 ..< bands · perBand) with seed
+    /// `SeedDerivation.derive(seed, index: UInt64(i))` and band i / perBand. Exactly the earlier games'
+    /// `plannedVariety`. Empty when `bands` or `perBand` is below 1. Deterministic for any `seed`.
+    /// Cost: O(bands · perBand · (palettes + ranges)).
+    public static func planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety] {
+        guard bands >= 1, perBand >= 1 else { return [] }
+        var seeds: [UInt64] = []
+        var bandOf: [Int] = []
+        for index in 0..<(bands * perBand) {
+            seeds.append(SeedDerivation.derive(seed, index: UInt64(index)))
+            bandOf.append(index / perBand)
+        }
+        return plan(spec, seeds: seeds, bands: bandOf)
     }
 }

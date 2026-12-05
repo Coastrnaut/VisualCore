@@ -39,6 +39,7 @@
 // ambiguous, outOfBand, overBudget, noContrast, unverified, duplicate. Generated levels are sorted by (moves, geometry
 // key); ids hh-001 … hh-100; final budget min(50, moves + slack); variety from `LevelVarietyPlanner`. Integers only in
 // the rules; no clock, no system random source, no file input.
+// R03-G05-03: ids and variety come from `CurriculumText.levelID` and `LevelVarietyPlanner.planCurriculum`.
 import Foundation
 import VisualCoreMath
 import VisualCoreSimulation
@@ -385,18 +386,13 @@ public enum HarmonicHelixCompiler {
         _ manifest: HelixCurriculumManifest, ordered: [(recipe: HelixRecipe, witness: HelixWitness)]
     ) throws(HelixCurriculumError) -> [HelixCurriculumEntry] {
         let perBand: Int = HelixCurriculumManifest.perBand
-        var seeds: [UInt64] = []
-        var bands: [Int] = []
-        for index in 0..<ordered.count {
-            seeds.append(SeedDerivation.derive(manifest.seed, index: UInt64(index)))
-            bands.append(index / perBand)
-        }
-        let varieties: [LevelVariety] = LevelVarietyPlanner.plan(varietySpec, seeds: seeds, bands: bands)
+        let varieties: [LevelVariety] = LevelVarietyPlanner.planCurriculum(
+            varietySpec, seed: manifest.seed, bands: manifest.shapes.count, perBand: perBand)
         var entries: [HelixCurriculumEntry] = []
         for index in 0..<ordered.count {
             let recipe: HelixRecipe = ordered[index].recipe
             let witness: HelixWitness = ordered[index].witness
-            let id: String = String(format: "hh-%03d", index + 1)
+            let id: String = CurriculumText.levelID(prefix: "hh", index: index)
             let budget: Int = min(solveBudget, witness.moves + recipe.slack)
             let level: HarmonicHelixLevel
             do throws(HarmonicHelixError) {

@@ -40,30 +40,30 @@
 
 ## Phase 2: Foundational — lifted curriculum helpers and adoptions (US5, blocks the curriculum)
 
-- [ ] T-R03G0503-003 [P] [US5] Write tests first in `SimTests/CurriculumHelpersTests.swift` (agent A):
+- [X] T-R03G0503-003 [P] [US5] Write tests first in `SimTests/CurriculumHelpersTests.swift` (agent A):
   `levelID(prefix: "cas", index: 0)` is "cas-001", index 99 "cas-100", index 999 "cas-1000", and for "hh", "rc", "ps"
   and "ha" the same strings as the earlier games' `levelID` and `String(format: "hh-%03d", i + 1)` for i in 0 ..< 100;
   `isWithin` true for equal and inner ranges and false when either end leaves the bounds; `resourceData(bundle:
   .module, name:)` nil for a missing name (and the bytes for a test resource only if one exists; no new resource is
   added for this); `planCurriculum(spec, seed:, bands: 5, perBand: 20)` equals `plan(spec, seeds:, bands:)` over
   `SeedDerivation.derive(seed, index: i)` and i / 20 for seeds 0, 1 and `UInt64.max`, and is empty for bands 0 or
-  perBand 0.
-- [ ] T-R03G0503-004 [US5] Write the additions in `Sim/CurriculumText.swift` (adding `import Foundation`) and
+  perBand 0. — Verified 2026-12-04: CurriculumText levelID/isWithin/resourceData and LevelVarietyPlanner.planCurriculum in VisualCoreSimulation; run-check R03-G05-03.host-sim exit 0
+- [X] T-R03G0503-004 [US5] Write the additions in `Sim/CurriculumText.swift` (adding `import Foundation`) and
   `Sim/LevelVariety.swift` (agent A) exactly per the contract and research D1, with `///` docs (range, cost,
   determinism); no existing declaration changes. Evidence: `--name host-sim` (`--filter
-  "CurriculumTextTests|CurriculumHelpersTests"`).
-- [ ] T-R03G0503-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
-  VisualCore README paragraph on the curriculum helpers; `check_documented_api.py` on `Sim`.
-- [ ] T-R03G0503-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelix{Compiler,Curriculum}.swift`
+  "CurriculumTextTests|CurriculumHelpersTests"`). — Verified 2026-12-04: CurriculumHelpersTests (suite CurriculumHelpers) pass in host-sim; check_documented_api VisualCoreSimulation PASS
+- [X] T-R03G0503-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`); the
+  VisualCore README paragraph on the curriculum helpers; `check_documented_api.py` on `Sim`. — Verified 2026-12-04: run-check R03-G05-03.api exit 0 (baseline +4 declarations); VisualCore README paragraph and table row updated
+- [X] T-R03G0503-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelix{Compiler,Curriculum}.swift`
   and `R3/RippleClockwork/Core/RippleClockwork{Compiler,Curriculum}.swift`: `within`, `levelID`, `plannedVariety`
   and `resourceData` become one-line forwards (Harmonic Helix's inline id and plan call the shared helpers);
-  public API, resources and pins unchanged.
-- [ ] T-R03G0503-007 [P] [US5] (agent E) The same adoptions in `R3/PrismSymphony/Core/PrismSymphony{Compiler,
-  Curriculum}.swift` and `R3/HarmonicArchipelago/Core/HarmonicArchipelago{Compiler,Curriculum}.swift`.
-- [ ] T-R03G0503-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
+  public API, resources and pins unchanged. — Verified 2026-12-04: Harmonic Helix and Ripple Clockwork forward to the shared helpers; run-check R03-G05-03.host-adopt exit 0
+- [X] T-R03G0503-007 [P] [US5] (agent E) The same adoptions in `R3/PrismSymphony/Core/PrismSymphony{Compiler,
+  Curriculum}.swift` and `R3/HarmonicArchipelago/Core/HarmonicArchipelago{Compiler,Curriculum}.swift`. — Verified 2026-12-04: Prism Symphony and Harmonic Archipelago forward to the shared helpers; run-check R03-G05-03.host-adopt exit 0
+- [X] T-R03G0503-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
   r03-g01.harmonic-helix, r03-g02.ripple-clockwork, r03-g03.prism-symphony and r03-g04.harmonic-archipelago.
   Evidence: `--name host-adopt` (`--filter "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests|
-  HarmonicArchipelagoCoreTests"`; the per-band byte-equality and pinned digest tests pass unchanged).
+  HarmonicArchipelagoCoreTests"`; the per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-04: host-adopt exit 0 (four suites: 156/171/122/186 tests, byte-equality and pinned digests unchanged); package manifests rewritten for the four games
 - [ ] T-R03G0503-009 (lead) `R3/Package.swift`: `ColorAlchemySpiresCore` gains
   `resources: [.copy("Resources/ColorAlchemySpiresCurriculum.json")]`. Until the first compile the file holds `{}` in
   the working tree only; this task is committed and ticked together with T-R03G0503-015, which replaces the file.

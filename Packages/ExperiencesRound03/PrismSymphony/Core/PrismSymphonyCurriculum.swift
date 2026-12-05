@@ -30,6 +30,7 @@
 // block fields, a turn count other than the turns' count → `resource`; a stored digest that differs from the
 // recomputed one → `digest`. Integers and fixed strings only; no clock, no random source. Modelled on Ripple
 // Clockwork's curriculum (R03-G02-03).
+// R03-G05-03 (T-R03G0503-007): the private curriculum helpers now forward to the shared VisualCoreSimulation ones.
 
 import Foundation
 import VisualCoreMath
@@ -217,7 +218,7 @@ public struct PrismCurriculumManifest: Sendable, Equatable {
 
     /// Whether `range` lies within `bounds`.
     private static func within(_ range: ClosedRange<Int>, _ bounds: ClosedRange<Int>) -> Bool {
-        range.lowerBound >= bounds.lowerBound && range.upperBound <= bounds.upperBound
+        CurriculumText.isWithin(range, bounds)
     }
 
     /// The first out-of-range field of `shape`, or nil.
@@ -579,8 +580,8 @@ public struct PrismCurriculum: Sendable, Equatable {
 
     /// The raw bytes of the bundled resource (internal: the tests compare them with a canonical re-encoding).
     static func resourceData() throws(PrismCurriculumError) -> Data {
-        guard let url = Bundle.module.url(forResource: resourceName, withExtension: "json") else { throw .resource }
-        do { return try Data(contentsOf: url) } catch { throw .resource }
+        guard let data = CurriculumText.resourceData(bundle: .module, name: resourceName) else { throw .resource }
+        return data
     }
 
     /// `value` as 16 lowercase hex digits.
