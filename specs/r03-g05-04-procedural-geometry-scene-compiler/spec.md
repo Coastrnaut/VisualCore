@@ -41,8 +41,90 @@ Canonical overrides:
   `ProjectedCoverage` (VisualCoreScenes) and `PartMeshDrawing` (VisualCoreRendering) lifted by R03-G03-04; the scene
   and still patterns of Prism Symphony (R03-G03-04) and Harmonic Archipelago (R03-G04-04).
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
-  to VisualCore with tests and an API baseline update. Candidates are named in the clarification session; a helper
-  that only this game needs stays in the game.
+  to VisualCore with tests and an API baseline update. This feature lifts four helpers that four earlier scene
+  compilers already copy (clarification 5); a helper that only this game needs stays in the game.
+
+## Clarifications
+
+### Session 2026-12-05
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `Mesh.revolution(profile:segments:)` turns a (radius, height) profile about +y; points on the axis become poles.
+- `Mesh.extrusion(outline:depth:caps:)` extrudes an XY outline along z (−depth/2 … +depth/2) with flat side
+  normals and ±z caps, `4n + 2n` vertices for n outline points.
+- `Mesh.tube(path:radius:sides:caps:closed:)` follows rotation-minimizing frames and drops repeated points.
+- `Mesh.bevelledBox` is closed only after welding by position, so it is not used for a part that must validate closed.
+- `Mesh.sphere(centre:radius:segments:)` is closed; `Mesh.merged` concatenates meshes.
+- The "Chromatic logic" budgets are (instances, draw calls, vertices) tier 0: 2,048, 64, 196,608; tier 1: 1,228,
+  64, 117,964; tier 2: 716, 64, 68,812; tier 3: 409, 64, 39,321.
+- `ColorAlchemySpiresField.trace(level, stacks:, beam:)` gives the hue after each cell of the beam's line in travel
+  order (row beams west to east, column beams north to south); a disc turns the hue only at its own height.
+- A level holds 2 … 6 rows and columns, 1 … 3 heights, 1 … 6 tray kinds (counts 1 … 9) and 1 … 12 beams.
+- Harmonic Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago each carry identical private copies of
+  `describe(_: MeshError)`, `describe(_: BatchPlanError)` and the "first line of a failed mesh report"; Prism
+  Symphony and Harmonic Archipelago also carry identical copies of `bounds(_:)` (the midpoint of the parts' joint
+  axis-aligned box and the largest distance from it).
+
+- Q: How do board cells and disc heights become world space? → A: one cell is one world unit, y up. Cell (r, c) is
+  centred at x = c − (C − 1) ÷ 2, z = r − (R − 1) ÷ 2, so row 0 lies to the north (−z) and the board is centred on
+  the origin. A plinth's top is at y = 0.10. Disc slot i (0 … heights − 1) spans y = 0.12 + 0.20 i … 0.28 + 0.20 i,
+  and the beams of height i run through its centre, y = 0.20 + 0.20 i. Rejected: a scale per board size (equal
+  spires would differ between levels); slots touching each other (stacked discs would read as one block).
+- Q: Which meshes make a cell, and how does a disc show its kind? → A:
+  - **Disc:** a regular polygon of k + 3 sides for tray kind k (0 … 5, so 3 … 8 sides), circumradius 0.34 − 0.04 i
+    in slot i (a tapering spire), first vertex pointing north, extruded 0.16 deep and turned flat by the proper
+    rotation (a, b, c) → (a, c, −b). The side count is the glyph and is never reduced.
+  - **Plinth:** a base, the extrusion of a square of half-side 0.42 with corners cut by 0.08 (8 points), 0.10 deep,
+    from y = 0 to 0.10, merged with its discs bottom first.
+  - **Rock:** the revolution of (0, 0) → (0.40, 0) → (0.42, 0.10) → (0.30, 0.26) → (0, 0.34), faceted by the row's
+    revolution segments.
+  - **Fixed spire:** a base and its discs like a plinth, plus a glass tip, the revolution of (0, 0) → (0.18, 0) →
+    (0, 0.30) standing on its top disc.
+  Rejected: colour alone for the kind (counterexample 2); a cylinder per disc (no glyph); `bevelledBox` for the base
+  (not closed before welding).
+- Q: What does a beam look like, and how are its hues tied to the geometry? → A: one part per beam, merged from a
+  capped tube of radius 0.045 and an emitter and a receiver sphere of radius 0.10. The tube's path is the emitter
+  point 0.75 before the first cell centre, every cell centre of the line in travel order, and the receiver point 0.75
+  past the last, all at the beam's height (n + 2 points for a line of n cells, so n + 1 straight segments). Segment 0
+  carries the source hue; segment j (1 … n) carries `trace[j − 1]`, the hue after cell j − 1, so the last segment
+  carries the arrival. Rejected: one segment per cell edge (a disc turns the light at its centre, not its edge); a
+  spline (counterexample 1).
+- Q: Where is the tray, and what detail does each tier use? → A:
+  - **Tray:** a row of slots 1.10 south of the last board row (z = (R − 1) ÷ 2 + 1.10), slot k at
+    x = (k − (K − 1) ÷ 2) · 0.90. Each slot is a pad, the kind's polygon of circumradius 0.36 extruded 0.04 deep
+    (y 0 … 0.04, the empty-slot marker), holding `trayLeft[k]` discs of that polygon at circumradius 0.28, 0.05 deep,
+    disc j at y = 0.06 + 0.07 j.
+  - **Detail rows** (tube sides, revolution segments, sphere segments): tier 0: 12, 12, 6; tier 1: 10, 10, 5; tier 2:
+    8, 8, 4; tier 3: 6, 6, 3. Disc, base and pad outlines are never reduced.
+  - Because most vertices belong to glyph prisms that are never reduced, tier 3 has fewer vertices than tier 0 but
+    not a fixed share of them (SC-002 changed accordingly).
+  - Estimate for the largest shape (36 plinths of 3 discs, 12 beams of 6 cells, 6 kinds of 9 discs) at tier 0: about
+    12,000 vertices, below tier 3's 39,321.
+- Q: Where do the pieces live, how are stills captured, and which helpers move to VisualCore? → A:
+  - A new pure target `ColorAlchemySpiresScene` (host-testable; it depends on ColorAlchemySpiresCore,
+    VisualCoreScenes and VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `ColorAlchemySpiresExperience` holds the drawing on the shared `PartMeshDrawing`, with test
+    targets `ColorAlchemySpiresSceneTests` (host and simulators) and `ColorAlchemySpiresExperienceTests`
+    (simulators).
+  - Stills: cas-001, cas-021, cas-041, cas-061 and cas-081 at their target stacks, tier 0, drawn off screen at
+    256 × 256 with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/color-alchemy-spires/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage` with the bounds
+    of SC-006. Colour roles (linear RGBA, shared Lambert `MeshRenderer`, clear black): plinth (0.80, 0.86, 1.00, 1),
+    rock (0.45, 0.40, 0.38, 1), fixed (1.00, 0.85, 0.45, 1), beam (1.00, 1.00, 1.00, 1), tray (0.70, 0.80, 0.95, 1).
+  - The scene is never stored; the digest header carries the schema `cas-scene 1`.
+  - **Lifted to VisualCoreScenes** (the reuse rule; a fifth copy would otherwise be written): `MeshError.summary` and
+    `BatchPlanError.summary` (the one-line texts of the four `describe` copies), `MeshReport.firstLine` (the first
+    line of a report's description, "invalid mesh" when empty) and `MeshBounds.sphere(enclosing:)` (the bounding
+    sphere of the `bounds` copies, the origin and 0 for no vertex). Harmonic Helix, Ripple Clockwork, Prism Symphony
+    and Harmonic Archipelago adopt them with one-line forwards; their pinned scene digests prove the texts and
+    spheres unchanged.
+  - Out of scope here: glass, hue colour, radial gradients, glow and animation (R03-G05-05); input, picking and
+    gesture timing (R03-G05-06); persistence (R03-G05-08).
+  Rejected: the compiler in `ColorAlchemySpiresCore` (the rule kernel would gain a geometry dependency); pixel-exact
+  golden images (rasterization differs between runtimes); lifting each game's `built(_:_:)` (they throw four
+  different game error types, so only their shared text parts are lifted).
 
 ## Product meaning
 
@@ -169,10 +251,10 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   per beam the segment hues, the tier, the detail row used, the bounding sphere and a digest. It MUST NOT read time,
   randomness, GPU state or UIKit.
 - **FR-R03G0504-002**: World positions MUST be cell units with y up: cell (row r, column c) centred at
-  x = c − (C − 1) ÷ 2, z = r − (R − 1) ÷ 2 (row 0 to the north, −z), one cell one world unit, disc height slot i at a
-  fixed height per slot; the mapping is exact in `Double`.
-- **FR-R03G0504-003**: Each disc MUST be a closed prism whose side count encodes its kind (the glyph): kind k (in tray
-  order) has a fixed side count that differs from every other kind's, and the side count is never reduced on any tier.
+  x = c − (C − 1) ÷ 2, z = r − (R − 1) ÷ 2 (row 0 to the north, −z), one cell one world unit; disc slot i spans
+  y = 0.12 + 0.20 i … 0.28 + 0.20 i and the beams of height i run at y = 0.20 + 0.20 i (clarification 1).
+- **FR-R03G0504-003**: Each disc MUST be a closed prism whose side count encodes its kind (the glyph): tray kind k
+  (0 … 5) has k + 3 sides, and the side count is never reduced on any tier (clarification 2).
 - **FR-R03G0504-004**: Each plinth MUST become one closed part: its base merged with its discs, bottom first; each rock
   one closed part; each fixed spire one closed part: base, discs and a glass tip that marks it as fixed.
 - **FR-R03G0504-005**: Each beam MUST become one closed part of straight tube segments along its row (west to east) or
@@ -182,7 +264,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - **FR-R03G0504-006**: The tray MUST become one closed part beside the board: one slot per tray kind in tray order,
   each holding as many discs of that kind as `ColorAlchemySpiresField.trayLeft` reports (0 … 9) and an empty-slot
   marker.
-- **FR-R03G0504-007**: Each tier 0 … 3 MUST have a detail row (decided in clarification) and the scene MUST fit that
+- **FR-R03G0504-007**: Each tier 0 … 3 MUST have the detail row of clarification 4 and the scene MUST fit that
   tier's "Chromatic logic" budget as planned by the shared batch planner. When it does not, the compiler MUST step down
   to the next row and record it, and MUST refuse with `.budget` if row 3 does not fit. Disc side counts, discs and beam
   segments are never reduced.
@@ -211,7 +293,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 
 - **Scene part**: kind (plinth, rock, fixed, beam, tray), index, mesh, colour role; for a beam its segment hues.
 - **Scene snapshot**: the parts in order, the tier, the detail row, the bounding sphere and the digest.
-- **Detail table**: per tier, the tube sides, the revolution segments and any arc steps (clarification).
+- **Detail table**: per tier, the tube sides, the revolution segments and the sphere segments (clarification 4).
 - **Level mesh cache**: the meshes that depend on the level only, keyed by level fingerprint and detail row.
 - **Disc glyph**: the side count of each kind's prism.
 
@@ -221,8 +303,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 
 - **SC-R03G0504-001**: 100 % of the 100 curriculum levels compile at their start and target stacks on tiers 0 … 3
   (800 scenes) with the right part and disc counts.
-- **SC-R03G0504-002**: 100 % of those scenes fit their tier's budget; tier-3 vertices are at most 60 % of tier-0
-  vertices for every level.
+- **SC-R03G0504-002**: 100 % of those scenes fit their tier's budget; for every level the tier-3 scene has strictly
+  fewer vertices than the tier-0 scene and the same disc, base and pad vertices (clarification 4).
 - **SC-R03G0504-003**: 100 % of parts validate as closed with no problem.
 - **SC-R03G0504-004**: 100 % of beam parts record segment hues equal to the judge's trace at the start and target
   stacks of all 100 levels, and every beam segment lies on its line at its height slot within 1e-9 world units.
@@ -293,7 +375,10 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/ColorAlchemySpires/SceneTests/ColorAlchemySpiresSceneTests.swift` — host tests.
 - `Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresStillTests.swift` — stills.
-- Any lifted VisualCore helper with its tests and the API baseline (clarification).
+- `Packages/VisualCore/Sources/VisualCoreScenes/SceneMeshText.swift` (the two error summaries and
+  `MeshReport.firstLine`) and `MeshBounds.sphere(enclosing:)` in `MeshBounds.swift`, with tests in
+  `VisualCoreScenesTests` and the API baseline (clarification 5); one-line forwards in the four earlier scene
+  compilers.
 - Edits: `Package.swift` (the new targets).
 
 ## Assumptions
