@@ -63,7 +63,9 @@ Every decision is a proposal until source and tests prove it.
   `SpireShading.color(…, highlight:)` adds strength · role colour before the cap and raises the cap of stone, glass, tip
   and rock to `SelectionHighlight.cap` 0.40; the tube, emitter and receiver of a highlighted beam add strength · its
   hue colour (held: uncapped as before; unheld: the dim cap raised to 0.40). Strength 0 takes exactly the R03-G05-05
-  path.
+  path. Implementation (2026-12-05): the uniforms and the branch live in highlight variants of the three part programs
+  (`#define CAS_HIGHLIGHT`, classes 4 … 6) that only the highlighted parts use, because the branch inside the shared
+  programs changed one R03-G05-05 still's bytes.
 - **Rationale:** the same rule as Harmonic Archipelago's selection (R03-G04-06 D5), with the shared cap.
 - **Alternatives:** an outline pass (a second program and depth handling); a per-slot tray part (digests).
 

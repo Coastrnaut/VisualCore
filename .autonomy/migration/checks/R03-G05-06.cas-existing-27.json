@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0506-cas-existing-27",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0506-cas-existing-27 --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresStillTests",
+  "elapsed_seconds": 92.296,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:35:34+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.cas-existing-27.log",
+  "log_sha256": "75f4e7603b62cbfe854f2daf7ae0dc9e6d73b0c45b39f2de6125e8552e06d95e",
+  "name": "cas-existing-27",
+  "started": "2026-12-05T09:34:02+00:00",
+  "timed_out": false
+}

@@ -187,6 +187,9 @@ extension ColorAlchemySpiresLitDrawing {
 }
 ```
 
-Uniforms: `u_highlight` (float) and `u_highlightCode` (int as float) in the spire and beam programs; the parity test
-passes both through its fragment. With nothing highlighted every draw writes 0 and −1, and the five R03-G05-05 lit
-stills stay byte-identical.
+Uniforms: `u_highlight` (float) and `u_highlightCode` (int as float) exist only in the highlight variants of the
+spire, rock and beam programs (classes 4, 5, 6: the same source with `#define CAS_HIGHLIGHT`). The lit drawing moves
+only the highlighted parts into a variant class; every other part keeps its R03-G05-05 program, whose preprocessed
+source is unchanged, so the five R03-G05-05 lit stills stay byte-identical with nothing highlighted. (Implementation
+finding, 2026-12-05: with the branch in the shared program, cas-001's still changed although the arithmetic was the
+same; the variant split restored all five hashes.)

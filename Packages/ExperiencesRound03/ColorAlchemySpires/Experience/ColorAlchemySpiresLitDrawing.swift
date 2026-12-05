@@ -41,6 +41,18 @@
 // same frame; if that fails too it draws only the black clear. `render` does not throw in practice. A new context
 // (`setup`) drops the fallback and tries the lit path again. A snapshot the cache refuses sets `sceneReason` and keeps
 // the previous picture (the black clear when there is none).
+//
+// Highlight — feature R03-G05-06 T-R03G0506-027 (agent F) (FR-R03G0506-006; SC-R03G0506-007, 008; research D5;
+// contracts/interaction.md §ColorAlchemySpiresExperience (iOS)): `setHighlight(_:armed:gain:)` stores the selection
+// and the armed tray kind in a shared `SelectionHighlight` (strength = `SelectionHighlight.strength(gain)`), and every
+// part draw writes `u_highlight` and `u_highlightCode` (`ColorAlchemySpiresShaders.setHighlight`): a selected cell c
+// highlights its part (plinth, rock or fixed c) whole (code −1); a selected beam b its beam part b (tube, emitter and
+// receiver, code −1); an armed kind k the tray part with code k + 1 (only that slot's glass). A uniform only: no mesh
+// is coded and no GL call is made when it is set; the highlighted parts move to the highlight variant program classes
+// (`ColorAlchemySpiresShaders.highlightVariant(of:)`; the shared drawing rebuilds only those parts' renderers, the
+// meshes stay coded), every other part keeps its R03-G05-05 program, so with nothing highlighted the lit stills stay
+// byte-identical (SC-007). The unlit fallback draws no highlight; the highlight is kept
+// and draws again after a new `setup` brings the lit path back.
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresCore
@@ -64,6 +76,17 @@ struct SpireLitKey: Hashable, Sendable {
 
     /// The key of the full-screen backdrop quad.
     static let backdrop: SpireLitKey = SpireLitKey(kind: nil, index: 0)
+}
+
+/// What the lit drawing highlights (R03-G05-06 research D5; internal, the key of its `SelectionHighlight`): the
+/// selected cell or beam and the armed tray kind, either of them nil.
+///
+/// Range: any selection and kind; at least one set while highlighted. Cost: O(1). Deterministic.
+struct SpireHighlightKey: Equatable, Sendable {
+    /// The selected cell or beam, nil for none.
+    let selection: SpireSelection?
+    /// The armed tray kind, nil for none.
+    let armed: Int?
 }
 
 /// Draws a Color Alchemy Spires level lit by a `SpireLook` through the shared OpenGL ES path with depth testing over a
@@ -152,6 +175,19 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     private(set) var beamUniforms: SpireBeamUniforms
     /// The turns of the level's tray kinds, 6 entries (internal; tests).
     let turns: [Int]
+    /// The selected cell or beam (internal; tests): its part draws the highlight; nil for none. Set by
+    /// `setHighlight(_:armed:gain:)`.
+    var highlighted: SpireSelection? { selectionHighlight.key?.selection }
+    /// The armed tray kind whose slot draws the highlight (internal; tests); nil for none.
+    var highlightedKind: Int? { selectionHighlight.key?.armed }
+    /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
+    var highlightStrength: Double { selectionHighlight.strength }
+    /// The highlighted selection and armed kind and their strength (R03-G05-06: the shared `SelectionHighlight`
+    /// rule).
+    private var selectionHighlight: SelectionHighlight<SpireHighlightKey> = .init()
+    /// The parts last handed to the shared drawing in their base program classes (R03-G05-06; `publishParts` maps
+    /// the highlighted ones to their variants).
+    private var handed: [LitPart<SpireLitKey>] = []
     /// The coded copies of the drawn snapshot by part key (internal; tests).
     private(set) var coded: [SpireLitKey: CodedPart] = [:]
     /// The number of coded copies made since creation (internal; tests prove that only changed parts are coded).
@@ -213,6 +249,64 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// bit-identical. Cost: O(1). Deterministic.
     public func setReduceMotion(_ on: Bool) {
         reduceMotion = on
+    }
+
+    /// Shows the selected cell (its plinth, rock or fixed part) or beam (its tube, emitter and receiver) and the armed
+    /// tray kind's slot (the tray part's glass of that kind) with strength `SelectionHighlight.strength(gain)` from
+    /// the next frame on (R03-G05-06 FR-R03G0506-006; research D5: `SpireInputSettings.highlightGain`). A uniform
+    /// only: nothing is coded or rebuilt and no GL call is made here; while the drawing falls back to the unlit
+    /// picture no highlight is drawn.
+    ///
+    /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or both `selection` and `armed` nil,
+    /// highlights nothing (the R03-G05-05 picture bit for bit). An index no part carries, or an armed kind outside
+    /// 0 … 5, highlights nothing there. Cost: O(1). Deterministic.
+    public func setHighlight(_ selection: SpireSelection?, armed: Int?, gain: Double) {
+        let key: SpireHighlightKey? = selection == nil && armed == nil
+            ? nil : SpireHighlightKey(selection: selection, armed: armed)
+        let before: SelectionHighlight<SpireHighlightKey> = selectionHighlight
+        selectionHighlight.set(key, gain: gain)
+        if selectionHighlight != before, !handed.isEmpty { publishParts() }
+    }
+
+    /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
+    /// variant class and every other in its base class. No GL call. Cost: O(parts).
+    private func publishParts() {
+        let highlighted: SpireHighlightKey? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
+        parts.update(handed.map { (part: LitPart<SpireLitKey>) -> LitPart<SpireLitKey> in
+            guard Self.highlight(highlighted, strength: strength, key: part.key).strength > 0 else { return part }
+            return LitPart(key: part.key, mesh: part.mesh,
+                           programClass: ColorAlchemySpiresShaders.highlightVariant(of: part.programClass))
+        })
+    }
+
+    /// The (`u_highlight`, `u_highlightCode`) of a draw of part (`kind`, `index`) (internal; tests): see
+    /// `highlight(_:strength:key:)`. Cost: O(1). Deterministic.
+    func highlight(kind: SpirePartKind, index: Int) -> (strength: Double, code: Int) {
+        Self.highlight(selectionHighlight.key, strength: selectionHighlight.strength,
+                       key: SpireLitKey(kind: kind, index: index))
+    }
+
+    /// The highlight of part `key` under `highlight` at `strength` (the draw closure's copy of
+    /// `highlight(kind:index:)`): (strength, −1) for the plinth, rock or fixed part of a selected cell and the beam
+    /// part of a selected beam; (strength, k + 1) for the tray part while kind k (0 … 5) is armed; (0, −1) for every
+    /// other part, the backdrop and nothing highlighted. Cost: O(1). Deterministic.
+    nonisolated static func highlight(_ highlight: SpireHighlightKey?, strength: Double,
+                                      key: SpireLitKey) -> (strength: Double, code: Int) {
+        let none: (strength: Double, code: Int) = (0, ColorAlchemySpiresShaders.wholePartCode)
+        guard let highlight, strength > 0, let kind = key.kind else { return none }
+        switch (highlight.selection, kind) {
+        case (.cell(let cell)?, .plinth), (.cell(let cell)?, .rock), (.cell(let cell)?, .fixed):
+            if cell == key.index { return (strength, ColorAlchemySpiresShaders.wholePartCode) }
+        case (.beam(let beam)?, .beam):
+            if beam == key.index { return (strength, ColorAlchemySpiresShaders.wholePartCode) }
+        default:
+            break
+        }
+        if kind == .tray, let armed = highlight.armed, armed >= 0, armed < SpireBeamUniforms.kindSlots {
+            return (strength, armed + 1)
+        }
+        return none
     }
 
     /// Records the Reduce Flashing setting of the wrapping effect scene. Nothing is rebuilt. Cost: O(1).
@@ -416,7 +510,8 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         coded = next
         codeReason = failures.isEmpty ? nil : "codes: " + failures.joined(separator: "; ")
         self.snapshot = snapshot
-        parts.update(list)
+        handed = list
+        publishParts()
         fallback?.update(snapshot)
     }
 
@@ -430,7 +525,8 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
 
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth writes
-    /// on, camera and beat; spire parts the turns; beam parts their beam's hues, target, cells and held state.
+    /// on, camera and beat; spire parts the turns; beam parts their beam's hues, target, cells and held state; every
+    /// part the highlight (R03-G05-06).
     private func drawLit(_ context: RenderContext, snapshot: SpireSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         let camera: OrbitCamera = self.camera ?? ColorAlchemySpiresSceneCompiler.camera(snapshot)
@@ -445,6 +541,8 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         let beat: Int = drawnBeat()
         let turns: [Int] = self.turns
         let beams: [SpireBeamUniform] = beamUniforms.beams
+        let highlighted: SpireHighlightKey? = selectionHighlight.key
+        let strength: Double = selectionHighlight.strength
         try parts.draw(context: context, order: ColorAlchemySpiresShaders.programOrder) { key, classIndex, program in
             ColorAlchemySpiresShaders.setLookUniforms(program, look: look)
             if classIndex == ColorAlchemySpiresShaders.backdropProgram {
@@ -456,9 +554,14 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
             vcglDepthMask(GLboolean(GL_TRUE))
             ColorAlchemySpiresShaders.setCamera(program, mvp: mvp, eye: eyeFloats)
             ColorAlchemySpiresShaders.setBeat(program, beat: beat, look: look)
-            if classIndex == ColorAlchemySpiresShaders.spireProgram {
+            // R03-G05-06 T-027: every part draw writes the highlight (0 and −1 when the part is not highlighted).
+            let lit: (strength: Double, code: Int) = Self.highlight(highlighted, strength: strength, key: key)
+            ColorAlchemySpiresShaders.setHighlight(program, strength: lit.strength, code: lit.code)
+            if classIndex == ColorAlchemySpiresShaders.spireProgram
+                || classIndex == ColorAlchemySpiresShaders.spireHighlightProgram {
                 ColorAlchemySpiresShaders.setTurns(program, turns: turns)
-            } else if classIndex == ColorAlchemySpiresShaders.beamProgram {
+            } else if classIndex == ColorAlchemySpiresShaders.beamProgram
+                        || classIndex == ColorAlchemySpiresShaders.beamHighlightProgram {
                 let beam: SpireBeamUniform? = key.kind == .beam && beams.indices.contains(key.index)
                     ? beams[key.index] : nil
                 ColorAlchemySpiresShaders.setBeam(program, beam: beam)

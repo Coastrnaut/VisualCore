@@ -49,6 +49,22 @@
 // `vc_capLuminance`; the wave reduces its phase with `fract` and floors its length and period itself; the backdrop
 // divides by max(u_halfDiagonal, 1e-6); codes, segments and array indices are clamped into their arrays; the colour is
 // clamped to 0 … 1 by the encoding.
+//
+// Highlight — feature R03-G05-06 T-R03G0506-027 (agent F) (FR-R03G0506-006; SC-R03G0506-007, 008; research D5;
+// contracts/interaction.md §ColorAlchemySpiresExperience (iOS)): every part program declares `uniform float
+// u_highlight` (the strength 0 … 1 of the drawn part, 0.0 until written) and `uniform float u_highlightCode` (−1: the
+// whole part; k + 1: only the glass of tray kind k, i.e. the spire code k + 1 read from uv.x, so of the tray part only
+// the armed slot's discs). `main` takes the R03-G05-05 call `cas_shade(cls, n, v, hue, arc, beat, held)` unchanged
+// unless `u_highlight > 0.0` and the code matches; only then it calls the eight-argument overload
+// `cas_shade(…, held, hl)`, whose `cas_shadeLinear(…, hl)` is the twin of `SpireShading.linear(…, highlight:)` term by
+// term: s = min(hl, 1); stone, tip and rock add s · their colour before the cap and use max(cap, 0.40); glass adds
+// s · tint to its R03-G05-05 sum and uses max(glassCap, 0.40); a dim beam class adds s · h and uses
+// max(dimCap, 0.40); a held beam class adds s · h to its uncapped R03-G05-05 colour. hl ≤ 0 returns the seven-argument
+// function. The uniforms, the overloads and the branch sit inside `#ifdef CAS_HIGHLIGHT`: the three part programs keep
+// exactly their R03-G05-05 source after preprocessing (an added caller changed the compiled code of one frame), and
+// three highlight variants (`spireHighlightProgram` …, the same source with `#define CAS_HIGHLIGHT`) draw only the
+// highlighted part, so with nothing highlighted the lit stills are byte-identical to R03-G05-05 (SC-007). The
+// highlight cap `SelectionHighlight.cap` is interpolated from Swift like every other constant.
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresScene
@@ -70,10 +86,29 @@ enum ColorAlchemySpiresShaders {
     static let beamProgram: Int = 2
     /// Program class of the full-screen backdrop quad (its own vertex and fragment stage).
     static let backdropProgram: Int = 3
+    /// Program class of a highlighted plinth, fixed or tray part (R03-G05-06: `CAS_PROGRAM` 0 with `CAS_HIGHLIGHT`).
+    static let spireHighlightProgram: Int = 4
+    /// Program class of a highlighted rock part (`CAS_PROGRAM` 1 with `CAS_HIGHLIGHT`).
+    static let rockHighlightProgram: Int = 5
+    /// Program class of a highlighted beam part (`CAS_PROGRAM` 2 with `CAS_HIGHLIGHT`).
+    static let beamHighlightProgram: Int = 6
 
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
-    /// spire, rock and beam parts.
-    static let programOrder: [Int] = [backdropProgram, spireProgram, rockProgram, beamProgram]
+    /// spire, rock and beam parts, each followed by its highlight variant (R03-G05-06; at most one part draws in a
+    /// variant class at a time, besides the tray).
+    static let programOrder: [Int] = [backdropProgram, spireProgram, spireHighlightProgram, rockProgram,
+                                      rockHighlightProgram, beamProgram, beamHighlightProgram]
+
+    /// The highlight variant of part program class `program` (0 … 2 → 4 … 6); other classes unchanged
+    /// (R03-G05-06). Cost: O(1). Deterministic.
+    static func highlightVariant(of program: Int) -> Int {
+        (spireProgram...beamProgram).contains(program) ? program + spireHighlightProgram : program
+    }
+
+    /// The `CAS_PROGRAM` of class `program`: a highlight variant shades as its base class. Cost: O(1).
+    static func baseProgram(of program: Int) -> Int {
+        (spireHighlightProgram...beamHighlightProgram).contains(program) ? program - spireHighlightProgram : program
+    }
 
     /// The program class of a part kind: plinth, fixed and tray → spire (0), rock → rock (1), beam → beam (2).
     /// Cost: O(1). Deterministic.
@@ -140,6 +175,14 @@ enum ColorAlchemySpiresShaders {
     static let centreUniform: String = "u_centre"
     /// `float` half the framebuffer diagonal in pixels (q = 1 there).
     static let halfDiagonalUniform: String = "u_halfDiagonal"
+    /// `float` the highlight strength of the drawn part, 0 … 1 (R03-G05-06 research D5: `SelectionHighlight`'s
+    /// strength on the highlighted part, 0 on every other); per part draw.
+    static let highlightUniform: String = "u_highlight"
+    /// `float` which pixels of the drawn part the highlight covers (R03-G05-06 research D5): −1 the whole part, k + 1
+    /// only the glass of tray kind k (spire code k + 1; the tray's armed slot); per part draw.
+    static let highlightCodeUniform: String = "u_highlightCode"
+    /// The `u_highlightCode` of a whole-part highlight (and of every unhighlighted draw): −1.
+    static let wholePartCode: Int = -1
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -194,7 +237,8 @@ enum ColorAlchemySpiresShaders {
     /// `beat` and state `held` (0 or 1), term by term as `SpireShading.color` (see the file header) — and
     /// `vec3 cas_backdrop(float q)`, the sRGB-encoded backdrop at distance q (`SpireShading.backdropColor`). The hue,
     /// beat and state are arguments, so a parity test passes literals; the programs pass their uniforms. Needs `header`
-    /// before it.
+    /// before it. R03-G05-06: eight-argument overloads `cas_shadeLinear(…, held, hl)` and `cas_shade(…, held, hl)` take
+    /// the highlight strength hl (twin `SpireShading.color(…, highlight:)`; hl ≤ 0 is the seven-argument result).
     static var shadingFunction: String {
         """
         \(LitProgramUniforms.lightDeclarations)\
@@ -255,6 +299,51 @@ enum ColorAlchemySpiresShaders {
                 + vec3(\(GLSLLiteral.float(SpireShading.dimLevel)))) + spec,
                 \(GLSLLiteral.float(SpireShading.dimCap)));
         }
+        #ifdef CAS_HIGHLIGHT
+        // R03-G05-06: the linear colour with highlight strength hl (`SpireShading.linear(…, highlight:)`, term by
+        // term); hl <= 0 is exactly the seven-argument function above.
+        vec3 cas_shadeLinear(int cls, vec3 n, vec3 v, float hue, float arc, float beat, float held, float hl) {
+            if (!(hl > 0.0)) {
+                return cas_shadeLinear(cls, n, v, hue, arc, beat, held);
+            }
+            float s = min(hl, 1.0);
+            vec3 base = vc_litBase(n, v, u_key, u_keyI, u_sky, u_ground);
+            vec3 spec = vec3(vc_litSpecular(n, v, u_key, u_specPow, u_specI));
+            if (cls == 0) {
+                vec3 role = \(GLSLLiteral.vec3(SpireShading.stoneColor));
+                return vc_capLuminance(role * \(GLSLLiteral.float(SpireShading.stoneAlbedo)) * base + spec
+                    + role * s, \(GLSLLiteral.float(highlightCap(SpireShading.stoneCap))));
+            }
+            if (cls == 1) {
+                vec3 white = \(GLSLLiteral.vec3(SpireShading.glassWhite));
+                vec3 tint = white + (cas_hue(hue) - white) * u_glassTint;
+                float cosT = clamp(dot(vc_litNormalize(n), vc_litNormalize(v)), 0.0, 1.0);
+                vec3 sheen = u_film.z > 0.0
+                    ? vc_thinFilm(cosT, u_film.x, u_film.y) * (u_film.z
+                        * pow(1.0 - cosT, \(GLSLLiteral.float(SpireShading.sheenEdgePower)))) : vec3(0.0);
+                return vc_capLuminance(tint * \(GLSLLiteral.float(SpireShading.glassAlbedo)) * base + spec
+                    + tint * vc_rimEmission(n, v, u_rimPow, u_rimI) + sheen + tint * s,
+                    \(GLSLLiteral.float(highlightCap(SpireShading.glassCap))));
+            }
+            if (cls == 2) {
+                vec3 role = \(GLSLLiteral.vec3(SpireShading.tipColor));
+                return vc_capLuminance(role * \(GLSLLiteral.float(SpireShading.tipAlbedo)) * base + spec
+                    + role * s, \(GLSLLiteral.float(highlightCap(SpireShading.tipCap))));
+            }
+            if (cls == 3) {
+                vec3 role = \(GLSLLiteral.vec3(SpireShading.rockColor));
+                return vc_capLuminance(role * \(GLSLLiteral.float(SpireShading.rockAlbedo)) * base + spec
+                    + role * s, \(GLSLLiteral.float(highlightCap(SpireShading.rockCap))));
+            }
+            vec3 h = cas_hue(hue);
+            if (held > 0.5) {
+                return cas_shadeLinear(cls, n, v, hue, arc, beat, held) + h * s;
+            }
+            return vc_capLuminance(h * (\(GLSLLiteral.float(SpireShading.beamAlbedo)) * base
+                + vec3(\(GLSLLiteral.float(SpireShading.dimLevel)))) + spec + h * s,
+                \(GLSLLiteral.float(highlightCap(SpireShading.dimCap))));
+        }
+        #endif
         // A linear colour fitted (the shared `vc_fitLuminance`, twin of `LitShading.fitted`) and sRGB-encoded.
         vec3 cas_fitEncode(vec3 linear) {
             return vc_srgbEncode(vc_fitLuminance(linear));
@@ -263,6 +352,12 @@ enum ColorAlchemySpiresShaders {
         vec3 cas_shade(int cls, vec3 n, vec3 v, float hue, float arc, float beat, float held) {
             return cas_fitEncode(cas_shadeLinear(cls, n, v, hue, arc, beat, held));
         }
+        #ifdef CAS_HIGHLIGHT
+        // R03-G05-06: the sRGB-encoded colour with highlight strength hl (`SpireShading.color(…, highlight:)`).
+        vec3 cas_shade(int cls, vec3 n, vec3 v, float hue, float arc, float beat, float held, float hl) {
+            return cas_fitEncode(cas_shadeLinear(cls, n, v, hue, arc, beat, held, hl));
+        }
+        #endif
         // The sRGB-encoded backdrop 0 … 1 at distance q (`SpireShading.backdropColor`: the encoding only, no fit).
         vec3 cas_backdrop(float q) {
             return vc_srgbEncode(vc_radialGradient(q, u_bgInner, u_bgOuter, u_bgShape.x, u_bgShape.y));
@@ -283,8 +378,20 @@ enum ColorAlchemySpiresShaders {
 
     """
 
+    /// The highlighted cap of a class whose unhighlighted cap is `cap`: max(cap, `SelectionHighlight.cap` 0.40)
+    /// (R03-G05-06 research D5). Cost: O(1). Deterministic.
+    static func highlightCap(_ cap: Double) -> Double {
+        max(cap, SelectionHighlight<Int>.cap)
+    }
+
     /// The `main` of each part program (after `header`, the define, `shadingFunction` and `segmentFunction`).
+    /// R03-G05-06: the highlight uniforms select the eight-argument `cas_shade` only when `u_highlight > 0.0` and
+    /// `u_highlightCode` is −1 or (spire program) the pixel's disc code; otherwise the R03-G05-05 call.
     private static let partMain: String = """
+    #ifdef CAS_HIGHLIGHT
+    uniform float u_highlight;
+    uniform float u_highlightCode;
+    #endif
     uniform float u_beat;
     uniform float u_held;
     uniform float u_hues[\(hueSlots)];
@@ -323,6 +430,19 @@ enum ColorAlchemySpiresShaders {
             hue = u_target;
         }
     #endif
+    #ifdef CAS_HIGHLIGHT
+        if (u_highlight > 0.0) {
+            int want = int(floor(u_highlightCode + 0.5));
+            bool covered = want < 0;
+    #if CAS_PROGRAM == 0
+            covered = covered || want == code;
+    #endif
+            if (covered) {
+                color = vec4(cas_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, held, u_highlight), 1.0);
+                return;
+            }
+        }
+    #endif
         color = vec4(cas_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, held), 1.0);
     }
 
@@ -332,7 +452,9 @@ enum ColorAlchemySpiresShaders {
     /// `#define CAS_PROGRAM <program>`, `shadingFunction`, `segmentFunction` and a `main` that decodes the class and
     /// hue (see the file header) and writes `vec4(cas_shade(…), 1)` (opaque).
     static func fragment(program: Int) -> String {
-        header + "#define CAS_PROGRAM \(program)\n" + shadingFunction + segmentFunction + partMain
+        let base: Int = baseProgram(of: program)
+        let variant: String = base == program ? "" : "#define CAS_HIGHLIGHT\n"
+        return header + "#define CAS_PROGRAM \(base)\n" + variant + shadingFunction + segmentFunction + partMain
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes `vec4(cas_backdrop(q), 1)`
@@ -378,6 +500,9 @@ enum ColorAlchemySpiresShaders {
         case spireProgram: return "color-alchemy-spires-spire.frag"
         case rockProgram: return "color-alchemy-spires-rock.frag"
         case beamProgram: return "color-alchemy-spires-beam.frag"
+        case spireHighlightProgram: return "color-alchemy-spires-spire-highlight.frag"
+        case rockHighlightProgram: return "color-alchemy-spires-rock-highlight.frag"
+        case beamHighlightProgram: return "color-alchemy-spires-beam-highlight.frag"
         case backdropProgram: return backdropFragmentName
         default: return "color-alchemy-spires-unknown.frag"
         }
@@ -398,7 +523,8 @@ enum ColorAlchemySpiresShaders {
     /// The four programs, expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
-        for program in [spireProgram, rockProgram, beamProgram] {
+        for program in [spireProgram, rockProgram, beamProgram, spireHighlightProgram, rockHighlightProgram,
+                        beamHighlightProgram] {
             let name: String = fragmentName(program: program)
             let text: String = (try? expanded(fragment(program: program), named: name)) ?? fragment(program: program)
             table[program] = LitProgramSource(vertex: vertex, fragment: text, vertexName: vertexName,
@@ -466,6 +592,15 @@ enum ColorAlchemySpiresShaders {
         program.setIfPresent(targetUniform, Double(beam.map { (($0.target % 12) + 12) % 12 } ?? 0))
         program.setIfPresent(cellsUniform, Double(beam?.cells ?? 0))
         program.setIfPresent(heldUniform, beam?.held == true ? 1.0 : 0.0)
+    }
+
+    /// Writes the highlight of one part draw (R03-G05-06 research D5): `u_highlight` = `strength` (0 for a non-finite
+    /// or non-positive value, at most 1) and `u_highlightCode` = `code` (−1 the whole part, k + 1 the glass of tray
+    /// kind k). Every part draw writes both, so an unhighlighted draw writes 0 and −1. Cost: O(1).
+    @MainActor
+    static func setHighlight(_ program: ShaderProgram, strength: Double, code: Int) {
+        program.setIfPresent(highlightUniform, SelectionHighlight<Int>.strength(strength))
+        program.setIfPresent(highlightCodeUniform, Double(code))
     }
 
     /// Writes the backdrop frame: `u_centre` (pixels) and `u_halfDiagonal` (pixels). Cost: O(1).
