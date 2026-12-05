@@ -361,3 +361,18 @@
   guard) per FR-R03G0505-006 and data-model.md (contradicts). Runs `--name docs`. — Verified 2026-12-05: spec
   FR-R03G0505-006 names the bounds centre, data model calls the amplitude-sum rule implied, research I6; run-check
   docs-c1 exit 0
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0505-045 CRITICAL: lift the lit still tests' HSV `hue(_:)`, `hueDistance(_:_:)` and sRGB `encode(_:)` copies
+  of Prism Symphony, Ripple Clockwork and Harmonic Helix into VisualCoreTestSupport (`encode` forwarding to
+  `LitShading.encode` where equal) and adopt them with every `PROBE lit-hue`/`lit-still` line unchanged per
+  Constitution / CLAUDE.md rule 13 (contradicts). Runs `--name lift-hue-host`, `--name lift-hue-27`.
+- [ ] T-R03G0505-046 CRITICAL: adopt `ParityRun.draw`, `ParityGrid.expectedTable` and `ParityGrid.worstError` in the
+  Ripple Clockwork and Harmonic Helix input tests' highlight parity (keeping the `u_highlight` binding and the
+  `highlightBound` check) with every `PROBE input-highlight-parity` line unchanged per rule 13 and T-R03G0505-035
+  (contradicts). Runs `--name lift-highlight-27`.
+- [ ] T-R03G0505-047 Document the round-1 shared API (`LitProgramUniforms`, `LitCameraFrame`, `LitDrawingLifecycle`,
+  the `EffectScene` glow wiring and `releaseTargets`, `LitLight.encodingFields`, `GlowSetting.encodingFields`,
+  `GlowSettingError.prefixed`, `LightPlane`, the `ParityGrid` tables, `ParityRun`, `StillProbe`, the coverage layers)
+  and `SpireShading.sheenEdgePower` in contracts/look.md per the contract (partial). Runs `--name docs-c2`.
