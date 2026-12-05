@@ -4,6 +4,7 @@
 // rate (1 … 8 units per tick), an action budget (1 … 30), a tick limit (1 … 3,600 ticks of 1/60 s), a difficulty (1 … 5)
 // and whether a tutorial precedes play. Cells are indexed row-major (index = row · columns + column). Its fingerprint is
 // the SHA-256 hex of its canonical JSON (sorted keys, fingerprint excluded); the stored form is re-checked on decode.
+// R03-G05-01: neighbours forward to the shared CellGrid.
 import Foundation
 import VisualCoreMath
 
@@ -250,16 +251,10 @@ public struct ColorfallCanyonsLevel: Sendable, Equatable {
         }
     }
 
-    /// The in-grid 4-neighbours of `cell` in the fixed order east, south, west, north.
+    /// The in-grid 4-neighbours of `cell` in the fixed order east, south, west, north. It forwards to the shared
+    /// `CellGrid`.
     public func neighbours(of cell: Int) -> [Int] {
-        let column: Int = cell % columns
-        let row: Int = cell / columns
-        var result: [Int] = []
-        if column + 1 < columns { result.append(cell + 1) }
-        if row + 1 < rows { result.append(cell + columns) }
-        if column > 0 { result.append(cell - 1) }
-        if row > 0 { result.append(cell - columns) }
-        return result
+        CellGrid(rows: rows, columns: columns)?.neighbours(of: cell) ?? []
     }
 
     /// Whether `cell` may be carved at the given current heights: open ground without a spring or basin, above height 0.

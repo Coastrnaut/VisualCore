@@ -1790,6 +1790,9 @@ VisualCoreMath | func | public func cellCenters(rings: Int) -> [Vec2]
 VisualCoreMath | func | public func clamp(_ camera: Camera2D) -> Camera2D
 VisualCoreMath | func | public func clamp(_ camera: OrbitCamera) -> OrbitCamera
 VisualCoreMath | func | public func clipped(by h: HalfSpace) throws(PolytopeError) -> ExactPolytope
+VisualCoreMath | func | public func column(of cell: Int) -> Int
+VisualCoreMath | func | public func columnCells(_ column: Int) -> [Int]
+VisualCoreMath | func | public func contains(_ cell: Int) -> Bool
 VisualCoreMath | func | public func cross(_ b: Vec2) -> Double
 VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
 VisualCoreMath | func | public func difference(to other: HueStep) -> Int
@@ -1807,6 +1810,7 @@ VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
 VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
 VisualCoreMath | func | public func images(of p: Vec2) -> [Vec2]
 VisualCoreMath | func | public func images(of p: Vec2, rings: Int) -> [Vec2]
+VisualCoreMath | func | public func index(row: Int, column: Int) -> Int?
 VisualCoreMath | func | public func intersect(boxMin: Vec3, boxMax: Vec3) -> RayHit3?
 VisualCoreMath | func | public func intersect(plane: Plane3) -> RayHit3?
 VisualCoreMath | func | public func intersect(sphereCenter: Vec3, radius: Double) -> RayHit3?
@@ -1816,6 +1820,7 @@ VisualCoreMath | func | public func meanAnomaly(at time: Double) -> Double
 VisualCoreMath | func | public func minimumDistance(for camera: OrbitCamera) -> Double
 VisualCoreMath | func | public func minimumTurnRadius() -> Double
 VisualCoreMath | func | public func mix(_ b: Vec4, _ t: Double) -> Vec4
+VisualCoreMath | func | public func neighbours(of cell: Int) -> [Int]
 VisualCoreMath | func | public func orbitCamera(at distance: Double, fovY: Double, near: Double, far: Double) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitBounds) -> OrbitCamera
 VisualCoreMath | func | public func orbited(yaw: Double, pitch: Double, within bounds: OrbitViewBounds) -> OrbitCamera
@@ -1836,6 +1841,8 @@ VisualCoreMath | func | public func roots(sounding steps: [HueStep]) -> [HueStep
 VisualCoreMath | func | public func rotate(_ v: Vec3) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec4
+VisualCoreMath | func | public func row(of cell: Int) -> Int
+VisualCoreMath | func | public func rowCells(_ row: Int) -> [Int]
 VisualCoreMath | func | public func samples(ticks: Range<Int64>) throws(HarmonicError) -> [HarmonicSample]
 VisualCoreMath | func | public func scaled(by s: Vec2) -> Vec2
 VisualCoreMath | func | public func screen(fromPlane p: Vec2) -> Vec2
@@ -1999,6 +2006,7 @@ VisualCoreMath | init | public init?(mode: Int, amplitude: Int, phase: Int)
 VisualCoreMath | init | public init?(origin: Vec2, direction: Vec2)
 VisualCoreMath | init | public init?(origin: Vec3, direction: Vec3)
 VisualCoreMath | init | public init?(point: Vec3, normal: Vec3)
+VisualCoreMath | init | public init?(rows: Int, columns: Int)
 VisualCoreMath | init | public init?(semiMajorAxis: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
 VisualCoreMath | let | public let a: GridPoint
 VisualCoreMath | let | public let a: Int32
@@ -2016,6 +2024,7 @@ VisualCoreMath | let | public let capsule: Int
 VisualCoreMath | let | public let center: Vec2
 VisualCoreMath | let | public let center: Vec3
 VisualCoreMath | let | public let centre: GridPoint
+VisualCoreMath | let | public let columns: Int
 VisualCoreMath | let | public let controlPoints: [Vec3]
 VisualCoreMath | let | public let coveredFraction: Double
 VisualCoreMath | let | public let d: Int64
@@ -2065,6 +2074,7 @@ VisualCoreMath | let | public let radius: Int
 VisualCoreMath | let | public let rawValue: Int
 VisualCoreMath | let | public let reduceMotion: Bool
 VisualCoreMath | let | public let right: Vec3
+VisualCoreMath | let | public let rows: Int
 VisualCoreMath | let | public let samplesPerSpan: Int
 VisualCoreMath | let | public let second: Int
 VisualCoreMath | let | public let segment: Int
@@ -2108,6 +2118,7 @@ VisualCoreMath | let | public static let count: Int
 VisualCoreMath | let | public static let distanceRange: ClosedRange<Double>
 VisualCoreMath | let | public static let frequencyRange: ClosedRange<Int32>
 VisualCoreMath | let | public static let identity
+VisualCoreMath | let | public static let maxCells: Int
 VisualCoreMath | let | public static let maxCoordinate: Double
 VisualCoreMath | let | public static let maxCount: Int
 VisualCoreMath | let | public static let maxIterations
@@ -2142,6 +2153,8 @@ VisualCoreMath | let | public static let zoomRange: ClosedRange<Double>
 VisualCoreMath | struct | public struct Camera2D: Sendable, Equatable
 VisualCoreMath | struct | public struct CameraRail: Sendable, Equatable
 VisualCoreMath | struct | public struct Candidate: Equatable, Sendable
+VisualCoreMath | struct | public struct CellGrid: Sendable, Hashable
+VisualCoreMath | struct | public struct CellPair: Sendable, Hashable, Codable
 VisualCoreMath | struct | public struct ComfortLimits: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct ConicOrbit: Sendable, Equatable, Codable
 VisualCoreMath | struct | public struct CourseCapsule: Sendable, Hashable
@@ -2206,6 +2219,7 @@ VisualCoreMath | var | public var c0: Vec4, c1: Vec4, c2: Vec4, c3: Vec4
 VisualCoreMath | var | public var center: Vec2
 VisualCoreMath | var | public var clearance: Double
 VisualCoreMath | var | public var conjugate: Quat
+VisualCoreMath | var | public var count: Int
 VisualCoreMath | var | public var determinant: Double
 VisualCoreMath | var | public var distance: Double
 VisualCoreMath | var | public var distanceRange: ClosedRange<Double>
@@ -2245,6 +2259,7 @@ VisualCoreMath | var | public var normalized: Vec3
 VisualCoreMath | var | public var orbit: OrbitBounds
 VisualCoreMath | var | public var order: Int
 VisualCoreMath | var | public var origin: Vec3
+VisualCoreMath | var | public var pairs: [CellPair]
 VisualCoreMath | var | public var paused: Bool
 VisualCoreMath | var | public var period: Double
 VisualCoreMath | var | public var period: Double?

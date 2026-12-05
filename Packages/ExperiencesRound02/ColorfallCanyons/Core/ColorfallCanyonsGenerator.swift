@@ -11,6 +11,8 @@
 // after the planted run than after the unedited one; their targets come from the planted run. The candidate is kept when
 // the planted plan wins, the unedited level does not, and the solver's smallest edit count lies in the band's range;
 // otherwise k grows, at most 512 candidates.
+// R03-G05-01: neighbours forward to the shared CellGrid.
+import VisualCoreMath
 import VisualCoreSimulation
 
 /// What the generator builds for one band (clarification Q1).
@@ -246,16 +248,9 @@ public enum ColorfallCanyonsGenerator {
         let rows: Int
         let grounds: [ColorfallCanyonsGround]
 
-        /// The in-grid neighbours of `cell`, east, south, west, north.
+        /// The in-grid neighbours of `cell`, east, south, west, north. It forwards to the shared `CellGrid`.
         func neighbours(of cell: Int) -> [Int] {
-            let column: Int = cell % columns
-            let row: Int = cell / columns
-            var result: [Int] = []
-            if column + 1 < columns { result.append(cell + 1) }
-            if row + 1 < rows { result.append(cell + columns) }
-            if column > 0 { result.append(cell - 1) }
-            if row > 0 { result.append(cell - columns) }
-            return result
+            CellGrid(rows: rows, columns: columns)?.neighbours(of: cell) ?? []
         }
 
         /// Every open (or spring) cell's downhill neighbour.

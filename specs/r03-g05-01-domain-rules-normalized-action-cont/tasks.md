@@ -21,9 +21,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0501-001 Baseline: record the last VisualCore host-full run (`X-R03-G04.visualcore-host`, 2026-12-04) and
+- [X] T-R03G0501-001 Baseline: record the last VisualCore host-full run (`X-R03-G04.visualcore-host`, 2026-12-04) and
   the follow-through check that covered the later VisualCore test change (`X-R03-G04.followthrough-catalog`, commit
-  184e7ce0f) with `git log` on `Packages/VisualCore`; no baseline rerun on an unchanged commit.
+  184e7ce0f) with `git log` on `Packages/VisualCore`; no baseline rerun on an unchanged commit. — Verified 2026-12-04: Packages/VisualCore last changed at 184e7ce0f (git log); X-R03-G04.visualcore-host exit 0 on f4b8dc1dd and X-R03-G04.followthrough-catalog exit 0 on 184e7ce0f cover it; no baseline rerun on an unchanged commit
 - [ ] T-R03G0501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `ColorAlchemySpiresCore`, the target `ColorAlchemySpiresCore` (path `ColorAlchemySpires/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `ColorAlchemySpiresCoreTests` (path
@@ -31,26 +31,26 @@
 
 ## Phase 2: Foundational — the shared cell grid and its adoption (blocks every story)
 
-- [ ] T-R03G0501-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/CellGridTests.swift`
+- [X] T-R03G0501-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/CellGridTests.swift`
   (agent A, Swift Testing): on every size 1 … 6 × 1 … 6, `index`, `row(of:)`, `column(of:)`, `contains`,
   `neighbours(of:)` (east, south, west, north), `rowCells` (west to east), `columnCells` (north to south) and `pairs`
   (row-major, east before south; first < second; count rows · (columns − 1) + (rows − 1) · columns) equal a
   brute-force evaluation over all cell pairs at Manhattan distance 1; `init?` refuses 0 rows, 0 columns, negative
   sizes and rows · columns > 65,536; out-of-range rows, columns and cells give nil or empty; `neighbours(of:)` equals
-  Colorfall Canyons' rule copied into the test as a literal reference on every cell of 2 … 6 × 2 … 6.
-- [ ] T-R03G0501-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CellGrid.swift` (agent A) following the
+  Colorfall Canyons' rule copied into the test as a literal reference on every cell of 2 … 6 × 2 … 6. — Verified 2026-12-04: CellGridTests (7 tests: brute force on 1…6 × 1…6, Colorfall's rule literal on 2…6 × 2…6, refusals) pass in R03-G05-01.host-math exit 0 (277 VisualCoreMath tests in 31 suites)
+- [X] T-R03G0501-004 Write `Packages/VisualCore/Sources/VisualCoreMath/CellGrid.swift` (agent A) following the
   contract ("rows ≥ 1, columns ≥ 1, rows · columns ≤ 65,536; cell = row · columns + column; row 0 north"), every
   declaration with `///` docs giving range, cost and determinism; no import beyond the module's own. Evidence:
-  `--name host-math -- swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0501-005 Adopt the shared grid (agent D): `ColorfallCanyonsLevel.neighbours(of:)` keeps its public
+  `--name host-math -- swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-04: CellGrid.swift installed (no import, overflow-safe init); R03-G05-01.host-math exit 0
+- [X] T-R03G0501-005 Adopt the shared grid (agent D): `ColorfallCanyonsLevel.neighbours(of:)` keeps its public
   signature and `///` doc and returns `CellGrid(rows: rows, columns: columns)?.neighbours(of: cell) ?? []`;
   `ColorfallCanyonsGenerator.Draft.neighbours(of:)` does the same (add `import VisualCoreMath` to the generator if
   missing). No test file is edited. Evidence: `--name host-adopter -- swift test --package-path
-  Packages/ExperiencesRound02 --filter ColorfallCanyons`; every pin, golden, regression and solver result unchanged.
-- [ ] T-R03G0501-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
+  Packages/ExperiencesRound02 --filter ColorfallCanyons`; every pin, golden, regression and solver result unchanged. — Verified 2026-12-04: ColorfallCanyonsLevel and Generator neighbours forward to CellGrid (generator gains import VisualCoreMath); no test edited; R03-G05-01.host-adopter exit 0 (268 tests in 23 suites, every pin unchanged)
+- [X] T-R03G0501-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
   -- python3 scripts/check_public_api.py`; the diff names only `CellGrid` and `CellPair`) and add their rows to
   `Packages/VisualCore/README.md`; if Colorfall Canyons has a package manifest by then, rewrite it
-  (`check_package_manifest.py --experience … --write`) in the same commit.
+  (`check_package_manifest.py --experience … --write`) in the same commit. — Verified 2026-12-04: R03-G05-01.api exit 0 (5,392 declarations, undocumented 0; diff names only CellGrid and CellPair); README rows added; Colorfall Canyons has no package manifest (docs/apps/colorfall-canyons holds none), so none rewritten
 
 ## Phase 3: User Story 1 — an exact, versioned level (P1) 🎯
 

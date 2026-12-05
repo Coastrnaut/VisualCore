@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "ColorfallCanyons"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter ColorfallCanyons",
+  "elapsed_seconds": 162.885,
+  "exit_code": 0,
+  "finished": "2026-12-05T02:35:53+00:00",
+  "gate": "R03-G05-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-01.host-adopter.log",
+  "log_sha256": "4c0bbace2e0cc20f43e09532289d0d6cd4bac6fac013eca4fc4d821de6fa696e",
+  "name": "host-adopter",
+  "started": "2026-12-05T02:33:11+00:00",
+  "timed_out": false
+}
