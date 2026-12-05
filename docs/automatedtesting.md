@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -264,6 +264,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     can only be shown from a solving start (`trivial`).
   - An agent hand-derived exact work counts (cas-10-impossible: 211 nodes, 106 entries) and the first host run
     matched them; the replay digest still needed two agreeing runs before it was pinned.
+- **A shared drive tree, adopted by a round-two game, and a sixth core target** (R03-G06-01, 2026-12-05).
+  - Gradient Locksmith's rules are the target `GradientLocksmithCore` (tests `GradientLocksmithCoreTests`, filter
+    `GradientLocksmithCoreTests`).
+  - `DriveTree` (VisualCoreMath, suite `DriveTreeTests`) is checked against a brute-force chain walk on every forest
+    of 1 … 6 nodes and every sign pattern, and against a literal copy of Moonlit Mechanism's direction rule. Moonlit
+    Mechanism's train forwards to it; the proof is its unchanged suite (`swift test --package-path
+    Packages/ExperiencesRound02 --filter MoonlitMechanism`, and `--only-testing MoonlitMechanismCoreTests` on the
+    simulators). A gear game of another round held the same chain walk: grep every round for a new shared piece.
+  - A schema limit that the other rules make unreachable (a gear chain of five links) is kept as a validation guard
+    and documented, not tested by an impossible fixture; the largest legal case (four links) is loaded instead.
+  - An agent's Python model again predicted every pin before the first build, and two agreeing host runs decided.
 - **A shared cell grid, adopted by a round-two game, and a fifth core target** (R03-G05-01, 2026-12-04).
   - Color Alchemy Spires' rules are the target `ColorAlchemySpiresCore` (tests `ColorAlchemySpiresCoreTests`, filter
     `ColorAlchemySpiresCoreTests`).

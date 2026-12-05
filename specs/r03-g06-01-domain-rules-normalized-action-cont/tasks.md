@@ -193,16 +193,19 @@
   `GradientLocksmithCoreTests`, that the round-two host job's filter names `MoonlitMechanism` and its
   `MoonlitMechanismRegression` step stands, and that the VisualCore host job runs `VisualCoreMathTests`; change no
   filter. Run the covering command locally: `--name ci-local`.
-- [ ] T-R03G0601-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+- [X] T-R03G0601-018 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/GradientLocksmith`. The shared tree's own `///` docs are proven by
-  `check_public_api.py` ("undocumented: 0").
+  `check_public_api.py` ("undocumented: 0"). — Verified 2026-12-05: Verified 2026-12-05: R03-G06-01.documented-api exit
+  0; R03-G06-01.api exit 0 (undocumented 0)
 - [ ] T-R03G0601-019 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`), the Moonlit Mechanism regression (`--name adopter-regression -- swift test
   --package-path Packages/ExperiencesRound02 --filter MoonlitMechanismRegression`) and the reference regression in
   two chunks (`--name reference-1`, `--name reference-2`).
-- [ ] T-R03G0601-020 Docs: update `docs/automatedtesting.md` (the new target, the shared tree, the adoption and their
-  commands) and the README (the R03-G06 row, the Moonlit adoption note, the package rows). Then `--name docs --
-  python3 scripts/validate_docs.py`.
+- [X] T-R03G0601-020 Docs: update `docs/automatedtesting.md` (the new target, the shared tree, the adoption and their
+  commands) and the README (the R03-G06 row, the Moonlit adoption note, the package rows). Then `--name docs -- python3
+  scripts/validate_docs.py`. — Verified 2026-12-05: Verified 2026-12-05: docs/automatedtesting.md (drive tree, adoption,
+  sixth core target, unreachable limit kept as a guard) and README (R03-G06 row, Moonlit adoption note, package row)
+  updated; R03-G06-01.docs exit 0
 - [ ] T-R03G0601-021 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0601-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last, seal and record.
