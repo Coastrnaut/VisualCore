@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prism_symphony_regression.py",
+    "--only",
+    "stills"
+  ],
+  "command": "python3 scripts/prism_symphony_regression.py --only stills",
+  "elapsed_seconds": 0.714,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:06:08+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-prism-stills.log",
+  "log_sha256": "ccebc79378399f8bcca74effdeb026ec4da031951fe8063ae5045dc28c8910fb",
+  "name": "adoption-prism-stills",
+  "started": "2026-12-05T14:06:07+00:00",
+  "timed_out": false
+}

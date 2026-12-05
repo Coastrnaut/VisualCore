@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_archipelago_regression.py",
+    "--only",
+    "stills"
+  ],
+  "command": "python3 scripts/harmonic_archipelago_regression.py --only stills",
+  "elapsed_seconds": 0.63,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:06:07+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-archipelago-stills.log",
+  "log_sha256": "a5880083cf13ddbef5488ec141180ee43d64993887199fd196abbb6d1b7fe533",
+  "name": "adoption-archipelago-stills",
+  "started": "2026-12-05T14:06:06+00:00",
+  "timed_out": false
+}

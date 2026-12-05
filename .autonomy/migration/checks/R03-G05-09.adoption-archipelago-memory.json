@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_archipelago_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/harmonic_archipelago_regression.py --only memory",
+  "elapsed_seconds": 8.512,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:50:34+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-archipelago-memory.log",
+  "log_sha256": "9866e5b1426694bc9050908cbf77c61dae4a3e2a5467e9ee9bc0cdfc07978ffe",
+  "name": "adoption-archipelago-memory",
+  "started": "2026-12-05T13:50:26+00:00",
+  "timed_out": false
+}

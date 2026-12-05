@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/prism_symphony_regression.py",
+    "--only",
+    "memory"
+  ],
+  "command": "python3 scripts/prism_symphony_regression.py --only memory",
+  "elapsed_seconds": 9.766,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:53:52+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-prism-memory.log",
+  "log_sha256": "1fa9579794d98bd9db32845ea2cbe67189905aca0fbe446bb60b953342f84c0d",
+  "name": "adoption-prism-memory",
+  "started": "2026-12-05T13:53:42+00:00",
+  "timed_out": false
+}

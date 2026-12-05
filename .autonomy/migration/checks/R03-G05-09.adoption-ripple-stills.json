@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/ripple_clockwork_regression.py",
+    "--only",
+    "stills"
+  ],
+  "command": "python3 scripts/ripple_clockwork_regression.py --only stills",
+  "elapsed_seconds": 0.793,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:06:09+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-ripple-stills.log",
+  "log_sha256": "b66935be9274371af731857e8f59d07b27ca318b639dc6f06b0a4bc363a74d4d",
+  "name": "adoption-ripple-stills",
+  "started": "2026-12-05T14:06:08+00:00",
+  "timed_out": false
+}

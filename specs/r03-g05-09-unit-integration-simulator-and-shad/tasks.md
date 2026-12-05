@@ -164,14 +164,18 @@
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
-- [ ] T-R03G0509-021 [P] [US3] (agent E) `ExperienceTests/ColorAlchemySpiresSessionTests.swift`: one host of the
-  input view, the experience core (seed 0, cas-001, `CoreDriver`), the guide panel and the lit drawing (tier 0, beat
-  0, 128 × 128) through the 12 checkpoints of clarification 3 (`fresh`, `tutorial`, `stale`, `carry`, `voiceover`,
-  `check`, `undo`, `solve`, `save`, `restore`, `watch-start`, `watch-end`); `stale` and the tail through
-  `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`; records with `SessionCheckpoint`, compares or writes
-  with `SessionTranscript.checkOrWrite`; refusals leave the digest unchanged and are announced.
-- [ ] T-R03G0509-022 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
-  sim-26.5 (`--name sim27-session`, `--name sim26-session`).
+- [X] T-R03G0509-021 [P] [US3] (agent E) `ExperienceTests/ColorAlchemySpiresSessionTests.swift`: one host of the input
+  view, the experience core (seed 0, cas-001, `CoreDriver`), the guide panel and the lit drawing (tier 0, beat 0, 128 ×
+  128) through the 12 checkpoints of clarification 3 (`fresh`, `tutorial`, `stale`, `carry`, `voiceover`, `check`,
+  `undo`, `solve`, `save`, `restore`, `watch-start`, `watch-end`); `stale` and the tail through
+  `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`; records with `SessionCheckpoint`, compares or writes with
+  `SessionTranscript.checkOrWrite`; refusals leave the digest unchanged and are announced. — Verified 2026-12-05: the 12
+  checkpoints run through `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch`; the stale refusal
+  `action.rule.r03-g05.locked` leaves the digest unchanged (`R03-G05-09.sim27-session`, `.sim26-session`, exit 0).
+- [X] T-R03G0509-022 [US3] (lead) Generate the transcript on sim-27.2 with the switch, commit it; run on sim-27.2 and
+  sim-26.5 (`--name sim27-session`, `--name sim26-session`). — Verified 2026-12-05: transcript of 12 checkpoints written
+  on sim-27.2 with the switch (commit 251710f24); equal on sim-27.2 and sim-26.5 (`R03-G05-09.sim27-session`,
+  `.sim26-session`, exit 0).
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
