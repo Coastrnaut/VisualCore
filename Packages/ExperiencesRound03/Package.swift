@@ -38,12 +38,25 @@ let package = Package(
         // R03-G05-04: the scene compiler and the GL drawing of a level at its stacks and tier.
         .library(name: "ColorAlchemySpiresScene", targets: ["ColorAlchemySpiresScene"]),
         .library(name: "ColorAlchemySpiresExperience", targets: ["ColorAlchemySpiresExperience"]),
+        // R03-G06-01: Gradient Locksmith's rule kernel (lock levels, geared wheel turns, pins and seams, play, puzzle
+        // contract).
+        .library(name: "GradientLocksmithCore", targets: ["GradientLocksmithCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G06-01: Gradient Locksmith's pure rule kernel on the shared hue ring, cell grid and drive tree.
+        .target(name: "GradientLocksmithCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "GradientLocksmith/Core"),
+        .testTarget(name: "GradientLocksmithCoreTests",
+                    dependencies: ["GradientLocksmithCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "GradientLocksmith/CoreTests"),
         // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
         .target(name: "ColorAlchemySpiresCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

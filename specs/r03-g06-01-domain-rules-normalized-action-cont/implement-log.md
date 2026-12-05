@@ -1,0 +1,18 @@
+# Implement log: R03-G06-01 — Gradient Locksmith domain rules
+
+Notes taken during `/speckit-implement` (2026-12-05). Each one records a decision made while the tasks were carried
+out, with its reason. None changes a requirement.
+
+- **I1 — A gear chain of five links cannot be written.** Wheel 0 is fixed and a fixed wheel never drives, and a
+  driver is always nearer the core (clarification 1), so six wheels give at most the chain 1 → 2 → 3 → 4 → 5 of four
+  links. The "chain longer than 4 links" refusal of the input schema is therefore kept as a guard in the level's
+  validation, and T-R03G0601-007 loads the four-link chain (`gl-08-long-chain`) instead of refusing a five-link one.
+- **I2 — A hue of 12 is refused through decoding.** `HueStep` cannot hold 12, so the initializer can never receive
+  one; the refusal is tested by decoding a stored level with a hue of 12.
+- **I3 — Hold and schema are defaulted initializer parameters** (`hold: 8`, `schema: 1`), as in Color Alchemy
+  Spires, so their refusals can be tested through the initializer; calls with the contract's signature are unchanged.
+- **I4 — Pins.** The ten level fingerprints, the readout hash and judgement digest of `r03-g06-fx-small` and the
+  replay chain of the play script were recorded by two agreeing host runs (`host-core`, `host-core-b2`) and agree
+  with an independent Python model of the rules written before any Swift ran.
+- **I5 — Moonlit Mechanism's train builds its drive tree once per call** (`driveTree(_:)`), with a precondition
+  failure for parents that do not form a tree; `MoonlitMechanismLevel` already refuses such gears.

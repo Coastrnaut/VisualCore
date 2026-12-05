@@ -27,10 +27,12 @@
   Packages/VisualCore sources last changed at 10f8c998b (git log), before X-R03-G05.visualcore-host exit 0
   (2026-12-05T17:27); the follow-through test edits are covered by X-R03-G05.followthrough-catalog exit 0; no baseline
   rerun
-- [ ] T-R03G0601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `GradientLocksmithCore`, the target `GradientLocksmithCore` (path `GradientLocksmith/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `GradientLocksmithCoreTests` (path
-  `GradientLocksmith/CoreTests`), with an "R03-G06-01" comment. Proven by `host-core`.
+  `GradientLocksmith/CoreTests`), with an "R03-G06-01" comment. Proven by `host-core`. — Verified 2026-12-05: Verified
+  2026-12-05: GradientLocksmithCore library and targets added (path GradientLocksmith/Core, VisualCoreMath and
+  VisualCoreSimulation); R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
 
 ## Phase 2: Foundational — the shared drive tree and its adoption (blocks every story)
 
@@ -66,27 +68,32 @@
 
 ## Phase 3: User Story 1 — an exact, versioned lock (P1) 🎯
 
-- [ ] T-R03G0601-007 [P] [US1] Write tests first in
+- [X] T-R03G0601-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithLevelTests.swift` (agent B):
   - 10 fixed levels (S 3 … 12, 2 … 6 wheels, fixed, free and geared wheels, gears with sign ±1 and a geared-on-geared
     chain, 1 … 12 pins) round-trip byte for byte (sorted keys, LF) and decode only canonical bytes;
   - their fingerprints equal pinned constants ("RECORD" until two host runs agree);
-  - at least 14 refusals, each with its `r3-g06.*` reason code: schema 2; an id that is not a slug; sectors 2 and 13;
-    1 and 7 wheels; a painting of the wrong length; a hue 12; equal neighbouring sectors (S − 1 and 0 included); a
-    periodic painting; a wheel 0 that is not fixed; a fixed wheel with start 1; a start S; no free wheel; a driver on
-    a free wheel; a driver not nearer the core; a fixed driver; a chain of 5 links; a sign 0; a pin seam W − 1; a
-    spoke S; δ 0 and 12; two pins on one place; pins out of order; 0 and 61 pins; an unmet pin between two fixed
-    wheels; a start already open; budget 0 and 61; hold 7.
-- [ ] T-R03G0601-008 [US1] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLevel.swift`
-  (agent B) following the contract and the data model ("sectors 3 … 12; wheels 2 … 6, innermost first, wheel 0
-  fixed, at least one free; driver nearer the core, never fixed, chains ≤ 4 links; pins 1 … 60 sorted by seam then
-  spoke, δ 1 … 11; budget 1 … 60; hold 8"), validating in the order of plan §Fail-closed paths, hues as `HueStep`,
-  the drive tree as `DriveTree`, `GradientLocksmithError` conforming to `ReasonCodedError`. Evidence:
-  `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmithCoreTests`.
+  - at least 14 refusals, each with its `r3-g06.*` reason code: schema 2; an id that is not a slug; sectors 2 and 13; 1
+    and 7 wheels; a painting of the wrong length; a hue 12; equal neighbouring sectors (S − 1 and 0 included); a
+    periodic painting; a wheel 0 that is not fixed; a fixed wheel with start 1; a start S; no free wheel; a driver on a
+    free wheel; a driver not nearer the core; a fixed driver; a chain of 5 links; a sign 0; a pin seam W − 1; a spoke S;
+    δ 0 and 12; two pins on one place; pins out of order; 0 and 61 pins; an unmet pin between two fixed wheels; a start
+    already open; budget 0 and 61; hold 7. — Verified 2026-12-05: Verified 2026-12-05: GradientLocksmithLevelTests (10
+    tests): 10 fixtures round-trip byte for byte, fingerprints pinned after host-core and host-core-b2 agreed
+    (implement-log I4), refusals with r3-g06.* codes (five-link chain unbuildable, implement-log I1);
+    R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
+- [X] T-R03G0601-008 [US1] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLevel.swift`
+  (agent B) following the contract and the data model ("sectors 3 … 12; wheels 2 … 6, innermost first, wheel 0 fixed, at
+  least one free; driver nearer the core, never fixed, chains ≤ 4 links; pins 1 … 60 sorted by seam then spoke, δ 1 …
+  11; budget 1 … 60; hold 8"), validating in the order of plan §Fail-closed paths, hues as `HueStep`, the drive tree as
+  `DriveTree`, `GradientLocksmithError` conforming to `ReasonCodedError`. Evidence: `--name host-core -- swift test
+  --package-path Packages/ExperiencesRound03 --filter GradientLocksmithCoreTests`. — Verified 2026-12-05: Verified
+  2026-12-05: GradientLocksmithLevel.swift installed (plan validation order, canonical decoding only, ReasonCodedError);
+  R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0601-009 [P] [US3] Write tests first in
+- [X] T-R03G0601-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithLockTests.swift` (agent B):
   - **Shown hues:** every `shown(level, offsets, wheel, spoke)` equals plain integer `hues[w][((p − r) % S + S) % S]`
     on 3 fixed levels at every offset setting.
@@ -103,14 +110,19 @@
     `describe(wheel:)` names the kind, offset, driver and sign and the shorter-way turns from its start equal to
     `RingTurns.distance` on every offset of S 3 … 12 (spec §Edge Cases "Accessibility"; FR-R03G0601-005).
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of a small level (≤ 4,096 reachable boards) are
-    pinned by the "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G0601-010 [US3] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLock.swift`
-  (agent B) following clarifications 1 and 5, using `CellGrid`, `DriveTree`, `HueStep`, `RingTurns` and
-  `StableHash` (`[UInt8]` of the canonical data). Evidence: `--name host-core-r2`.
+    pinned by the "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-05: Verified 2026-12-05:
+    GradientLocksmithLockTests (12 tests): shown hues, turns, judgements and prefix form equal the plain-integer
+    evaluation, describe text with RingTurns, readout hash and digest pinned, digest nil above 4,096;
+    R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
+- [X] T-R03G0601-010 [US3] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLock.swift` (agent
+  B) following clarifications 1 and 5, using `CellGrid`, `DriveTree`, `HueStep`, `RingTurns` and `StableHash` (`[UInt8]`
+  of the canonical data). Evidence: `--name host-core-r2`. — Verified 2026-12-05: Verified 2026-12-05:
+  GradientLocksmithLock.swift installed (CellGrid south pairs, DriveTree turns, HueStep.adding, RingTurns.plan in
+  describe); R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0601-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0601-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections. Every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action. Rejections covered: `unknownControl`
@@ -123,23 +135,31 @@
     `failed(.impossible)` on a `certifiedImpossible` level; a turn costs 1 move however many wheels it drags, the
     others none; a turn that opens the lock leaves the status `playing` (clarification 2).
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints (offsets of every geared wheel and moves
-    included), including undo from `failed`, undo from `solved`, an undone restart, and redo cleared by a new turn
-    and by a restart (clarification 4).
-- [ ] T-R03G0601-012 [US2] [US4] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift`
+    included), including undo from `failed`, undo from `solved`, an undone restart, and redo cleared by a new turn and
+    by a restart (clarification 4). — Verified 2026-12-05: Verified 2026-12-05: GradientLocksmithPlayTests (16 tests): a
+    50-action script with 29 rejections over all 9 reasons, replay chain pinned, US2 AS1-AS4 and US3 AS1-AS2, 13 undo,
+    redo and restart cases; R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
+- [X] T-R03G0601-012 [US2] [US4] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift`
   (agent C) following the contract's action rules and the validation order of FR-R03G0601-008; the state fingerprint
-  excludes `lastTick`. Evidence: `--name host-core-r3`.
+  excludes `lastTick`. Evidence: `--name host-core-r3`. — Verified 2026-12-05: Verified 2026-12-05:
+  GradientLocksmithPlay.swift installed (FR-R03G0601-008 order, commit-only outcome, fingerprint without lastTick);
+  R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0601-013 [P] [US5] Write tests first in
+- [X] T-R03G0601-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithPuzzleTests.swift` (agent C):
   - moves in fixed order: free wheels in wheel order, each giving +1 then −1;
   - `apply` returns nil for a move naming a wheel that is not free, and drags geared wheels;
   - `isSolved` equals the judgement on every reachable state of a small level;
-  - a level whose stated solution does not open the lock is not valid.
-- [ ] T-R03G0601-014 [US5] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPuzzle.swift`
-  (agent C) with rulesID `r03-g06-gradient-locksmith` and State `LockOffsets`. Evidence: `--name host-core-r4`.
-- [ ] T-R03G0601-015 [P] [US3] [US5] Write
+  - a level whose stated solution does not open the lock is not valid. — Verified 2026-12-05: Verified 2026-12-05:
+    GradientLocksmithPuzzleTests (9 tests): move order, nil refusals, geared drag, isSolved equal to the judgement on
+    every reachable state, a non-opening witness refused; R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
+- [X] T-R03G0601-014 [US5] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPuzzle.swift`
+  (agent C) with rulesID `r03-g06-gradient-locksmith` and State `LockOffsets`. Evidence: `--name host-core-r4`. —
+  Verified 2026-12-05: Verified 2026-12-05: GradientLocksmithPuzzle.swift installed with rulesID
+  r03-g06-gradient-locksmith and State LockOffsets; R03-G06-01.host-core-r2 exit 0 (59 tests in 5 suites)
+- [X] T-R03G0601-015 [P] [US3] [US5] Write
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithCounterexampleTests.swift` (agent E):
   - `r03-g06-fx-small`: exactly one of 16 settings opens (offsets 0, 1, 2); start reason `pinUnmet(seam: 0, spoke:
     0)`; `PuzzleValidator.certify` with uniqueness `.goal` gives `valid`, shortest 3; a non-opening witness is
@@ -151,7 +171,11 @@
     `failed(.impossible)` (SC-R03G0601-007);
   - counterexample 3: turning wheel 3 is `gearedWheel`; no turn of wheel 2 alone opens; wheel 1 at offset 3 (wheel 3
     dragged to 3) is the unique open setting of 36, certified with uniqueness `.goal`, shortest 3;
-  - every case is also enumerated by plain integers in the test, independent of the kernel.
+  - every case is also enumerated by plain integers in the test, independent of the kernel. — Verified 2026-12-05:
+    Verified 2026-12-05: GradientLocksmithCounterexampleTests (12 tests): fx-small and counterexample 3 certified with
+    uniqueness goal and shortest 3, counterexample 1's lit-pin conflict, counterexample 2 refuted by ProductSearch and
+    RefutationChecker, every case also enumerated by plain integers; R03-G06-01.host-core-r2 exit 0 (59 tests in 5
+    suites)
 
 ## Phase 7: Platforms, CI, regression and close
 
