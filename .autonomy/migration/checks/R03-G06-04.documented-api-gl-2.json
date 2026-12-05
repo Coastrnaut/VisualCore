@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/GradientLocksmith"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/GradientLocksmith",
+  "elapsed_seconds": 3.46,
+  "exit_code": 0,
+  "finished": "2026-12-05T22:05:35+00:00",
+  "gate": "R03-G06-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-04.documented-api-gl-2.log",
+  "log_sha256": "c4dac656be87542643ffe3badcd1fbb707d6e665489cf357928cbc99ca04518d",
+  "name": "documented-api-gl-2",
+  "started": "2026-12-05T22:05:32+00:00",
+  "timed_out": false
+}
