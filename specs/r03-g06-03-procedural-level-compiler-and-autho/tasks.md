@@ -201,3 +201,19 @@
 
 MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-core`; then the stored resource and pins
 (US2), the teaching and refusal checks (US4, US5) and the close.
+
+## Phase 7: Convergence
+
+- [ ] T-R03G0603-023 Lift the manifest validation order copied in all six round-three curricula (`guard shapes.count
+  == Self.bandCount`, the authored count, then the first `shapeProblem` by band and the first `recipeProblem` by
+  index) into `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumManifestCheck.swift` with tests
+  (`CurriculumManifestCheckTests`), `///` docs and an API baseline update. Adopt it in the six `*Curriculum.swift`
+  files with identical error precedence; the game keeps its id check and maps the shared problem to its own error.
+  Rewrite the six package manifests per FR-R03G0603-012 and Principle XIII reuse (partial).
+- [ ] T-R03G0603-024 Lift the digest-lines loop copied in Gradient Locksmith, Color Alchemy Spires and Harmonic
+  Archipelago (one `digestLine` per entry, then `CurriculumText.catalogDigest(id:lines:)`) into a
+  `CurriculumText.catalogDigest(id:entries:line:)` overload with a test, and adopt it in those three games; every
+  pinned digest stays unchanged per FR-R03G0603-010 and Principle XIII reuse (partial).
+- [ ] T-R03G0603-025 Re-run the evidence after T-023 and T-024: `api`, `documented-api-sim`, `host-sim`, the
+  six-game host run (`host-adopt`), `host-core`, `core-27`, `core-26`, `adopt-27`, the six manifest checks,
+  `ci-local` and the reference regression in two chunks, per SC-R03G0603-008 (partial).
