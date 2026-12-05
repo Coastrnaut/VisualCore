@@ -275,6 +275,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - A schema limit that the other rules make unreachable (a gear chain of five links) is kept as a validation guard
     and documented, not tested by an impossible fixture; the largest legal case (four links) is loaded instead.
   - An agent's Python model again predicted every pin before the first build, and two agreeing host runs decided.
+  - Converge runs a window copy check over every round-three core (six-line windows shared by three or more games).
+    It found the id check and the canonical encoder copied; `CanonicalJSON` (suite `CanonicalJSONTests`) was lifted
+    and the unchanged pinned fingerprints proved the forwarded bytes identical.
 - **A shared cell grid, adopted by a round-two game, and a fifth core target** (R03-G05-01, 2026-12-04).
   - Color Alchemy Spires' rules are the target `ColorAlchemySpiresCore` (tests `ColorAlchemySpiresCoreTests`, filter
     `ColorAlchemySpiresCoreTests`).

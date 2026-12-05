@@ -258,6 +258,7 @@ Coverage:
   host-sim-c1`, `--name api-c1`, `--name host-core-c1` (fingerprints unchanged). — Verified 2026-12-05:
   R03-G06-01.host-sim-c1 exit 0 (4 CanonicalJSONTests), api-c1 exit 0 (5831 declarations, +3), host-core-c1 exit 0
   (fingerprints unchanged)
-- [ ] T-R03G0601-025 Rerun the simulator core checks and the reference chunks on the converged tree: `--name
+- [X] T-R03G0601-025 Rerun the simulator core checks and the reference chunks on the converged tree: `--name
   core-27-c1`, `--name core-26-c1`, `--name reference-1-c1`, `--name reference-2-c1`, then `--name script-tests-c1` on
-  their own.
+  their own. — Verified 2026-12-05: core-27-c1 and core-26-c1 exit 0 (59 tests each), reference-1-c1 and reference-2-c1
+  exit 0, script-tests-c1 exit 0 on their own

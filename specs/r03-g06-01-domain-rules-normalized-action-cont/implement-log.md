@@ -16,3 +16,9 @@ out, with its reason. None changes a requirement.
   with an independent Python model of the rules written before any Swift ran.
 - **I5 — Moonlit Mechanism's train builds its drive tree once per call** (`driveTree(_:)`), with a precondition
   failure for parents that do not form a tree; `MoonlitMechanismLevel` already refuses such gears.
+- **I6 — Convergence round 1 (T-023, T-024).** A copy check across the six round-three cores found Gradient
+  Locksmith's id check identical to `CurriculumText.isSlug` and its canonical encoder identical to the private encoders
+  of the five earlier games. The id check now forwards to `CurriculumText.isSlug`, and the encoder is lifted as
+  `CanonicalJSON` (`encoder`, `data(_:)`) in VisualCoreSimulation. The 59 core tests pass with every pinned fingerprint
+  unchanged, which shows the bytes are identical. The five earlier games keep their private encoders: forwarding them
+  would change files of sealed gates and belongs to the next gate that touches each game.
