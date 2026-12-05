@@ -247,6 +247,8 @@ PointerTracker, ScenePicker), the four adopters' interactions, lit drawings and 
 | A4 | LOW | T-007 uses a test entry `events(locations:phase:timestamps:)` absent from the contract | added to the contract as an internal entry of `SceneInputHost` |
 | A5 | LOW | `PointerPhase`, `ControlAction`, `ObjectControl` and `ControlKind` exist with the names the contract uses; `ColorAlchemySpiresLitDrawing.update(stacks:)` rebuilds only changed parts through the cache | as assumed; no change |
 
+| A6 | LOW | converge 1 (implementation): with the highlight branch inside the shared part programs, cas-001's R03-G05-05 lit still changed bytes although the arithmetic was equal | the uniforms, overloads and branch sit inside `#ifdef CAS_HIGHLIGHT`; three variant classes 4 … 6 draw only the highlighted parts; a highlight change moves those parts' renderers to the variant class (no mesh recoded; at most 3 programs built), proven by `highlight-rebuild-27` (T-034) |
+
 Coverage: 12 of 12 FRs and 8 of 8 SCs have tasks (FR-012 and SC-006 through T-003 … T-010; SC-008 through T-028 and
 T-029). No constitution conflict. Re-run after the edits: no CRITICAL or HIGH finding remains.
 

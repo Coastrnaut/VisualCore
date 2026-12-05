@@ -1166,6 +1166,11 @@ import ColorAlchemySpiresCore
         var cameraMoved: Bool = false
         /// Orbits seen outside their limits.
         var breaches: [String] = []
+        /// Per pointer event: its phase, the pointers down before it, whether a carry ran before it and the picks it
+        /// made (T-R03G0506-033).
+        var pickLog: [(phase: PointerPhase, down: Int, carrying: Bool, picks: Int)] = []
+        /// Pointers down now (the rig's own count for the pick log).
+        var down: Set<Int> = []
 
         /// A rig at the level's start after `setup` (applied to the play only), the controller built on the
         /// resulting snapshot (tier 0).
@@ -1194,8 +1199,15 @@ import ColorAlchemySpiresCore
         var preview: SpireStacks? { API.preview(interaction, play.state) }
 
         mutating func pointer(_ event: PointerEvent, viewport: Vec2) throws -> Output {
+            let before: Int = interaction.picks
+            let carrying: Bool = interaction.carryValue != nil
+            let pointers: Int = down.count
             let output: Output = API.handle(&interaction, event, viewport: viewport, snapshot: snapshot,
                                             state: play.state, tick: tick)
+            pickLog.append((phase: event.phase, down: pointers, carrying: carrying,
+                            picks: interaction.picks - before))
+            if event.phase == .began { down.insert(event.id) }
+            if event.phase == .ended || event.phase == .cancelled { down.remove(event.id) }
             try settle(output)
             return output
         }
@@ -1602,6 +1614,40 @@ import ColorAlchemySpiresCore
         }
         #expect(intents == 16, "the 16 touch intents of SC-R03G0506-001")
         #expect(edges == 10, "the edge transcripts")
+    }
+
+    /// T-R03G0506-033 (spec §Non-functional guardrails, clarification 5): a first touch-down picks exactly once, a
+    /// carrying move at most once, and every other event (a move that does not carry, a second finger, a release or
+    /// a cancel) never, over every pointer event of the 40 transcripts.
+    @Test func picksStayWithinTheCap() throws {
+        let fixture: Fixture = try Self.fixture.get()
+        var downs: Int = 0
+        var carryingMoves: Int = 0
+        var total: Int = 0
+        var starts: Int = 0
+        for spec in fixture.transcripts {
+            let run: Run = try Self.run(spec, fixture: fixture)
+            for (index, entry) in run.rig.pickLog.enumerated() {
+                let label: String = "\(spec.name) event \(index) \(entry.phase)"
+                total += entry.picks
+                switch entry.phase {
+                case .began where entry.down == 0:
+                    downs += 1
+                    #expect(entry.picks == 1, "\(label): a first touch-down picks once")
+                case .moved where entry.carrying:
+                    carryingMoves += 1
+                    #expect(entry.picks <= 1, "\(label): a carrying move picks at most once")
+                case .moved:
+                    starts += entry.picks
+                    #expect(entry.picks <= 1, "\(label): a move that starts a carry picks at most once")
+                default:
+                    #expect(entry.picks == 0, "\(label): no pick")
+                }
+            }
+        }
+        print("PROBE pick-cap downs=\(downs) carrying-moves=\(carryingMoves) carry-starts=\(starts) picks=\(total)")
+        #expect(downs > 0 && carryingMoves > 0, "the transcripts touch down and carry")
+        #expect(total <= downs + carryingMoves + starts, "no pick outside a touch-down or a carrying move")
     }
 
     /// A snapshot and state of another level clear the selection, the armed kind and the carry; the touch already

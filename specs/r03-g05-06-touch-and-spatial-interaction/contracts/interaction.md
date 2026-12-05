@@ -166,7 +166,9 @@ could not be Equatable); `init` takes the view's `aspect` for the aspect-framed 
 helpers: `ColorAlchemySpiresPicking.elementPickables(_:level:)` (the accessibility frames, tray kinds at 300 + k),
 `ColorAlchemySpiresInputMap.cellReading`, `beamReading`, `kindValue`, `command(action:)` and the action and refusal
 text constants. A kind armed with none left stays armed, so Return reaches the rules and is refused `trayEmpty`; a
-place or lift on an ended level announces `levelEndedText(status)` and sends nothing.
+place or lift on an ended level announces `levelEndedText(status)` and sends nothing. A plinth's value ends with "; to
+place: kind k"
+while a kind is armed (research D11).
 
 ## ColorAlchemySpiresExperience (iOS)
 

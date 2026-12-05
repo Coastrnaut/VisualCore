@@ -62,7 +62,8 @@
   - add `resources: [.copy("Fixtures")]` to `ColorAlchemySpiresSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `ColorAlchemySpiresExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). — Verified 2026-12-05: run-check host-build exit 0
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). —
+  Verified 2026-12-05: run-check host-build exit 0
 
 ## Phase 2: Foundational (shared lifts, blocks every story)
 
@@ -250,7 +251,9 @@
     carry-preview still (the first plinth that takes kind 0), each printed `PROBE input-still <id>-<kind> sha256=<hex>`,
     written under `VC_WRITE_STILLS`.
 
-  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-05: interaction-27 and interaction-26 exit 0 (InputTests, LookParityTests, LitStillTests: 23 tests; PROBE input-view, input-still, input-unhighlighted equal=true x5)
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-05: interaction-27 and
+  interaction-26 exit 0 (InputTests, LookParityTests, LitStillTests: 23 tests; PROBE input-view, input-still,
+  input-unhighlighted equal=true x5)
 
 ## Phase 9: Polish and evidence
 
@@ -292,18 +295,21 @@ own run-check.
 Converge round 1 (2026-12-05): spec, plan, research, data model, contract and tasks against the source and the
 run-check evidence.
 
-- [ ] T-R03G0506-033 Count picks: an internal pick counter in `ColorAlchemySpiresInteraction` and a host test that a
+- [X] T-R03G0506-033 Count picks: an internal pick counter in `ColorAlchemySpiresInteraction` and a host test that a
   touch-down picks once and every carrying move at most once (none while not carrying, none on a tap's end) over the
   cas-001 and cas-081 carry transcripts (`--name host-pick-cap`) per spec §Non-functional guardrails (Performance),
-  clarification 5 (picking cap) (partial)
-- [ ] T-R03G0506-034 Record the highlight implementation as plan amendment A6 (variant program classes 4 … 6 with
+  clarification 5 (picking cap) (partial) — Verified 2026-12-05: run-check host-pick-cap exit 0 (PROBE pick-cap downs=36
+  carrying-moves=142 carry-starts=21 picks=199 over 40 transcripts; digest unchanged)
+- [X] T-R03G0506-034 Record the highlight implementation as plan amendment A6 (variant program classes 4 … 6 with
   `CAS_HIGHLIGHT`; a highlight change rebuilds only the highlighted parts' renderers, no mesh is recoded) and prove it:
-  an iOS test that `setHighlight` changes leave the lit drawing's `codings` count unchanged and build at most the
-  three variant programs (`--name highlight-rebuild-27`) per T-R03G0506-027 "uniforms only, no rebuild", FR-006
-  (contradicts)
-- [ ] T-R03G0506-035 Align `data-model.md` with the source: `SpireCarry` instead of the tuple, the interaction's
+  an iOS test that `setHighlight` changes leave the lit drawing's `codings` count unchanged and build at most the three
+  variant programs (`--name highlight-rebuild-27`) per T-R03G0506-027 "uniforms only, no rebuild", FR-006 (contradicts)
+  — Verified 2026-12-05: plan amendment A6; run-check highlight-rebuild-27 exit 0 (codings=0, 2 variant programs per
+  level)
+- [X] T-R03G0506-035 Align `data-model.md` with the source: `SpireCarry` instead of the tuple, the interaction's
   `aspect`, `SpireInteractionOutput.feedback` (`SpireFeedback`), `SpireKeyCommand.arm` taking the digit 1 … 6, and the
-  armed-kind rule (a kind armed with none left stays armed) per plan: data model, contracts/interaction.md (partial)
-- [ ] T-R03G0506-036 Document the plinth value's "; to place: kind k" suffix (shown while a kind is armed, so
+  armed-kind rule (a kind armed with none left stays armed) per plan: data model, contracts/interaction.md (partial) —
+  Verified 2026-12-05: data-model.md: SpireCarry, framing aspect, arm digit and the armed-kind rule
+- [X] T-R03G0506-036 Document the plinth value's "; to place: kind k" suffix (shown while a kind is armed, so
   VoiceOver hears the adjusted kind) in research D11 and the contract, or remove it; it is not in D11 per
-  FR-R03G0506-008, research D11 (unrequested)
+  FR-R03G0506-008, research D11 (unrequested) — Verified 2026-12-05: documented in research D11 and the contract

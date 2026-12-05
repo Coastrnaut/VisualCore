@@ -856,6 +856,9 @@ import VisualCoreUI
             drawing.setBeat(0)
             let host: RenderHost = try RenderHost(scene: drawing)
             let plain: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            // T-R03G0506-034: a highlight change recodes no mesh and builds only the variant programs it uses.
+            let codings: Int = drawing.codings
+            let builds: Int = drawing.programBuilds
             drawing.setHighlight(.cell(cell), armed: nil, gain: gain)
             #expect(drawing.highlight(kind: .plinth, index: cell).strength == gain, "\(id): the cell's strength")
             let litCell: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
@@ -869,6 +872,10 @@ import VisualCoreUI
             let trayClass: Int? = Self.programClass(drawing, .tray, 0)
             drawing.setHighlight(nil, armed: nil, gain: gain)
             let cleared: StillImage = try host.renderOffscreen(width: size, height: size, time: 0)
+            #expect(drawing.codings == codings, "\(id): no mesh recoded by the highlight (\(drawing.codings))")
+            let variants: Int = drawing.programBuilds - builds
+            #expect(variants >= 1 && variants <= 3, "\(id): \(variants) variant programs built (at most 3)")
+            print("PROBE highlight-rebuild \(id) codings=\(drawing.codings - codings) variant-programs=\(variants)")
             #expect(cellClass == ColorAlchemySpiresShaders.spireHighlightProgram, "\(id): the cell's variant class")
             #expect(beamClass == ColorAlchemySpiresShaders.beamHighlightProgram, "\(id): the beam's variant class")
             #expect(trayClass == ColorAlchemySpiresShaders.spireHighlightProgram, "\(id): the tray's variant class")

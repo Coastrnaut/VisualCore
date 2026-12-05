@@ -135,4 +135,6 @@ Every decision is a proposal until source and tests prove it.
   solved, out of moves) and "That plinth is full", "Rocks hold no discs", "Fixed spires cannot change", "Kind k: none
   left", "That plinth is empty" otherwise; `staleTick` silent; `unknownControl` and `unknownKind` "That move is not
   possible".
+- **Implementation (2026-12-05):** while a kind is armed, a plinth's value ends with "; to place: kind k" so VoiceOver
+  hears the kind its adjust chose before activating; value groups are joined by "; ".
 - **Rationale:** colour-free, numbered from 1, shared phrases reused.

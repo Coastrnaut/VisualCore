@@ -198,6 +198,9 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     var pointers: Set<Int> = []
     /// True when a snapshot or state of another level arrived during the current touch: it sends nothing more.
     var suppressed: Bool = false
+    /// The picks made so far (internal; tests: R03-G05-06 T-033 counts one per touch-down and at most one per
+    /// carrying move).
+    var picks: Int = 0
     /// The tray counts of the last state of this level seen, for the disarm rule (the file header).
     var observedLeft: [Int]?
     /// The last state seen, for the texts and taps of outputs that come from `time(now:)`.
@@ -300,6 +303,7 @@ public struct ColorAlchemySpiresInteraction: Sendable {
         let pickables: [Pickable] = downPickables
         let held: SpireSource? = downSource
         var picked: CarryTarget<SpireSource>? = nil
+        var made: Int = 0
         var flow: CarryGesture<SpireSource, SpireDrop> = gesture
         let result: CarryGestureOutput<SpireSource, SpireDrop> = flow.handle(event, viewport: viewport, target: {
             () -> CarryTarget<SpireSource> in
@@ -308,15 +312,18 @@ public struct ColorAlchemySpiresInteraction: Sendable {
                                                                     level: level, state: state, radius: radius,
                                                                     usable: usable)
             picked = target
+            made += 1
             return target
         }, dropTarget: { (point: Vec2) -> SpireDrop? in
             guard let source = held else { return nil }
+            made += 1
             let pick: SpirePick = ColorAlchemySpiresPicking.pick(at: point, viewport: viewport, camera: view,
                                                                  pickables: pickables, level: level,
                                                                  touchRadius: radius)
             return ColorAlchemySpiresPicking.drop(pick, from: source)
         }, ended: Self.hasEnded(state.status))
         gesture = flow
+        picks += made
         if let picked {
             if case .source(let source) = picked { downSource = source } else { downSource = nil }
         }

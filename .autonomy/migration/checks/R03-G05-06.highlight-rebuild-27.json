@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0506-highlight-rebuild-27",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0506-highlight-rebuild-27 --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests",
+  "elapsed_seconds": 12.513,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:05:51+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.highlight-rebuild-27.log",
+  "log_sha256": "b4e2ce8a192acf8c9b5ef3652ec7b6159b3d578f1ded068d4a8567251ad58d84",
+  "name": "highlight-rebuild-27",
+  "started": "2026-12-05T10:05:38+00:00",
+  "timed_out": false
+}

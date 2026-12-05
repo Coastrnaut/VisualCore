@@ -76,9 +76,10 @@ Checked in that order; refusal `SpireInputError.setting(name:value:)`, reason co
 | settings | SpireInputSettings | fixed |
 | snapshot | SpireSceneSnapshot | the touch-down snapshot of the gesture in progress |
 | gesture | CarryGesture<SpireSource, SpireDrop> | the flow |
+| framing aspect | Double | the view's aspect (`init(…, aspect:)`, `reframe(viewport:)`); the reset view is aspect-framed |
 | selection | SpireSelection? | cell or beam |
 | armed | Int? | a tray kind with discs left |
-| carry | (SpireSource, SpireDrop?)? | while carrying |
+| carry | SpireCarry? (`source: SpireSource`, `hover: SpireDrop?`) | while carrying |
 
 ### SpireInteractionOutput
 
@@ -87,14 +88,16 @@ Checked in that order; refusal `SpireInputError.setting(name:value:)`, reason co
 | actions | [ColorAlchemySpiresAction] (0 or 1) |
 | selection | SpireSelection? |
 | armed | Int? |
-| carry | (source, hover)? |
+| carry | SpireCarry? |
 | cameraChanged | Bool |
 | feedback | [SpireFeedback] (`.cue(SpireCue, cell: Int?, kind: Int?)`, `.announce(String)`) |
 
 ### SpireKeyCommand
 
 14 kinds, 22 bindings (research D6): move ×4, next/previous plinth, next/previous beam, arm 1 … 6, place, lift,
-clear, undo, redo, restart, check, reset view.
+clear, undo, redo, restart, check, reset view. `.arm(d)` carries the digit d (1 … 6); the kind armed is d − 1, and a
+digit above K does nothing. A kind armed while it has none left stays armed, so Return reaches the rules and is
+refused `trayEmpty`; the armed kind is cleared when its tray count falls to 0 after an accepted place.
 
 ### Accessibility elements
 
