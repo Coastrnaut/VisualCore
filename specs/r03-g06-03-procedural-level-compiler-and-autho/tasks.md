@@ -183,8 +183,10 @@
   watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if it has
   not finished, in research.md §Tuning (SC-R03G0603-008). — Verified 2026-12-05: 2026-12-05 gh run list: ci run
   47563539642 (a101ec12b) completed success; round03-host-tests 1,621 s; recorded in research.md §Tuning
-- [ ] T-R03G0603-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
-  check (`--name catalog`), seal and record.
+- [X] T-R03G0603-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog check
+  (`--name catalog`), seal and record. — Verified 2026-12-05: 2026-12-05 converge pass 1 appended T-023…025 and pass 2
+  appended T-026…028 (lifts into VisualCoreSimulation), both implemented with evidence; pass 3 converged with nothing
+  appended; catalog exit 0 (run last)
 
 ## Dependencies
 
