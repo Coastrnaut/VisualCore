@@ -49,7 +49,7 @@ public enum GuideTutorialSteps {                                                
     public static func advance(step: Int, control: String, moveControls: Set<String>, solved: Bool, levelID: String,
                                first: String, second: String) -> Int
 }
-extension PuzzleHintSearch { @MainActor public static func requestNext(…) }     // P7
+extension PuzzleHintSearch { @MainActor public func requestNext(…) }  // P7, in VisualCoreExperienceHost
 public struct CueLog<Cue: Sendable>: Sendable { public init(limit: Int); public mutating func append(_ cue: Cue) }
                                                                                  // P8
 

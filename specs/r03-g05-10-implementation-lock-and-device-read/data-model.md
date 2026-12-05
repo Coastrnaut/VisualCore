@@ -13,7 +13,7 @@ their own: the core stays the only truth, the GL objects stay owned by the game'
 | `experienceID`, `manifestSeed`, `manifestRound` | `r03-g05.color-alchemy-spires`, 0, 3 |
 | `plan` | `ArchivedScenarioPlan` with id prefix `R03-G05`, level prefix `cas-`, the 80 seeds of rows S001 … S080 |
 | `playthroughLevels`, `idleSteps`, `reentryCycles` | [1, 2, 3], 30, 5 |
-| `frameProbes`, `solvedCode` | `BackdropFrameProbes` (two backdrop points, `dark`); the core's solved code |
+| `frameProbes`, `solvedCode` | `BackdropFrameProbes` (two backdrop points, `dark`); `PuzzleCoreParts.solvedCode` ("level-solved") |
 | `nudge`, `nudgeBack` | `spire.place [c, k]`, `spire.lift [c]` (c: first open plinth; k: first kind the tray holds) |
 | `accessibilityPrelude` | `settings.clues [1]`, `hint.next` |
 | injections | kind beyond range `spire.place [c, 6]`; not-whole `spire.place [c, 0.5]`; negative `spire.lift [−1]`; |
@@ -42,7 +42,7 @@ control declared; every digest reached by replay; file < 4 MiB.
 
 ## Registration entry (`Catalog/registrations.json`)
 
-`capabilities`, `quality_tiers` `level-0` … `level-3`, `palette` (hex colours from `ColorAlchemySpiresLook`),
+`capabilities`, `quality_tiers` `level-0` … `level-3`, `palette` (hex colours from `SpireLook`),
 `content` {`catalog_sha256`: curriculum digest, `levels`: 100}, `manifest` path, `permissions` [], `summary` ≤ 300
 characters.
 

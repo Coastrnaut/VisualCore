@@ -23,7 +23,8 @@
   - Agent C (P5, P6 core defaults, P7 tutorial and hint, P8):
     `VisualCoreExperience/ArchivedScenarioBuilder+Puzzle.swift`, the defaults in
     `VisualCoreExperience/PuzzleCoreParts+Presenter.swift`, `GuideTutorialSteps.swift`,
-    `PuzzleHintSearch.requestNext`, `CueLog.swift`, their tests.
+    `CueLog.swift`, their tests, and `VisualCoreExperienceHost/PuzzleHintSearch+Request.swift` (P7's
+    `requestNext`, which takes an `ExperienceActionPort` and so lives in the host module; analysis A2).
   - Agent D (P6 mirror fill, P7 guide text): `PuzzleStatusMirror+Fill.swift` and `PuzzleGuideText.swift` under
     `Packages/VisualCoreRendering/Sources/VisualCoreUI/`, their tests.
   - Agent E: `ColorAlchemySpires/Scene/ColorAlchemySpiresScenarios.swift`,
@@ -125,10 +126,11 @@ rendered first frame and solves cas-001; without the entitlement it is refused; 
   ColorAlchemySpiresScene, ColorAlchemySpiresExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var colorAlchemySpires`, `candidates = [colorAlchemySpires]` with the schema-1 example,
   opening seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the
-  synthetic candidate id moves from `r03-g05.color-alchemy-spires` to the next catalog id) (FR-R03G0510-001, 003);
+  synthetic candidate id moves from `r03-g05.color-alchemy-spires` to the next catalog id,
+  `r03-g06.gradient-locksmith`) (FR-R03G0510-001, 003);
   run-check `app-build-for-testing`.
 - [ ] T-R03G0510-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
-  palette from `ColorAlchemySpiresLook`, content {curriculum digest, 100}, manifest path, permissions [], summary
+  palette from `SpireLook`, content {curriculum digest, 100}, manifest path, permissions [], summary
   "≤ 300 characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available`
   stays false (FR-R03G0510-006); run-check `real-catalog`.
 - [ ] T-R03G0510-016 [P] [US1] Agent K drafts `ColorAlchemySpiresCandidateTests.swift` (not in `all`; in
@@ -231,3 +233,31 @@ ImplementationLock-100.
 The shared pieces and the four earlier games' unchanged output come first, so Spires builds on proven shared code.
 MVP is US1 (candidate opens in the app); US2 follows from the same registration; US3 and US4 close the packaging;
 US5 and polish seal the gate. The package manifests are written last, after every source of the gate is final.
+
+## Analysis amendment log (2026-12-05)
+
+- A1 (medium, wrong name): `ColorAlchemySpiresLook` is a file, not a type; the palette type is `SpireLook`
+  (`ColorAlchemySpires/Scene/ColorAlchemySpiresLook.swift`). T-015 and data-model.md now name `SpireLook`.
+- A2 (medium, module boundary): `PuzzleHintSearch` lives in VisualCoreExperience, but `requestNext` takes an
+  `ExperienceActionPort`, which lives in VisualCoreExperienceHost; P7's `requestNext` is therefore an extension in
+  `VisualCoreExperienceHost/PuzzleHintSearch+Request.swift` (agent C's file; agent A writes no file of that name).
+  contracts/api.md amended (an instance method, as the presenters call it on their own search).
+- A3 (low, underspecified): T-014's "next catalog id" for the synthetic candidate is `r03-g06.gradient-locksmith`
+  (docs/catalog/experience-catalog.json); data-model.md's solved code is `PuzzleCoreParts.solvedCode`
+  ("level-solved"), which the P5 defaults supply.
+- A4 (checked, no change): every other name the tasks use exists: `ColorAlchemySpiresSave.migrateOneToTwo`,
+  `ColorAlchemySpiresReplay.actions(for:)`, `ColorAlchemySpiresShaders.programOrder`, `SpireSceneSnapshot`,
+  `ColorAlchemySpiresInputMap.cellReading` and `beamReading`, `ColorAlchemySpiresInteraction` and `refusalText`,
+  `ColorAlchemySpiresLitDrawing.fallbackReason` and `releaseGPU()`, `ColorAlchemySpiresGeometryDrawing`, the
+  refusals `rock`, `fixedSpire`, `trayEmpty`, `stackFull`, `stackEmpty`, `pinnedShaderDigests` in
+  `ColorAlchemySpiresGoldenFrameTests.swift`, `LitFallbackReporting` (VisualCoreRendering, not yet adopted by
+  Spires: T-012), `FootprintCycles` (VisualCoreTestSupport), `VisualCoreTestSupport` already depending on
+  VisualCoreExperience (so P4 imports no `XCTest` or `Testing` and reports through a record closure), the UI chunk
+  key `n5` unused in `release_check.py`, the Spires test targets already depending on `VisualCoreTestSupport`.
+- A5 (low, ordering): T-018 (US2) uses T-009's schema example (US1), and agents E and F draft against P4/P5 before
+  T-006 installs them; all are drafts, installed only after T-006 and T-008 (Dependencies).
+- Coverage: FR-001 T-014; FR-002 T-012; FR-003 T-009, T-014; FR-004 T-010, T-012; FR-005 T-011, T-018, T-019;
+  FR-006 T-015; FR-007, 008 T-021, T-022; FR-009, 010 T-023, T-024; FR-011 T-016, T-017; FR-012 T-002 … T-008,
+  T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; device
+  work only in T-026 [device]; no constitution conflict (one app, no ads, visuals as code, no device claim); no
+  critical finding.
