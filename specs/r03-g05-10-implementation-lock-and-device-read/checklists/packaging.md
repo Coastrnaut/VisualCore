@@ -34,8 +34,8 @@ run-check record.
 - [x] CHK008 Is "automation-only signed build" given one reading, with signing left to the owner? [Canonical overrides]
 - [x] CHK009 Are the package manifest's inputs and its three difference kinds defined exactly, shader names
   included? [FR-007, 008; research R5]
-- [x] CHK010 Is GLSL 3 portability addressed (no new shader; the programs of the eleven pinned expanded sources hashed, a pin
-  mismatch failing the package check)? [Guardrails]
+- [x] CHK010 Is GLSL 3 portability addressed (no new shader; the programs of the eleven pinned expanded sources
+  hashed, a pin mismatch failing the package check)? [Guardrails]
 - [x] CHK011 Is determinism stated measurably (no random source or clock; every scenario replayed twice to the same
   digests; timing in engine steps)? [Guardrails; SC-002; Clarifications Q2; research R3a]
 
