@@ -30,13 +30,13 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0503-001 Baseline: VisualCore, `docs/api` and the R03-G05-01/02 Color Alchemy Spires sources are unchanged
+- [X] T-R03G0503-001 Baseline: VisualCore, `docs/api` and the R03-G05-01/02 Color Alchemy Spires sources are unchanged
   since R03-G05-02's record (`git diff --exit-code --stat 9f8972aac` over `Packages/VisualCore/Sources`, `docs/api`
-  and `Core`); record it as `--name baseline`. Re-read research §0.
-- [ ] T-R03G0503-002 (lead) Probe (research D6): `Tests/ColorAlchemySpiresProbeTests.swift` (written in planning)
+  and `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-04: baseline exit 0: no change since the R03-G05-02 record (9f8972aac) in Packages/VisualCore/Sources, docs/api or ColorAlchemySpires/Core; research §0 re-read
+- [X] T-R03G0503-002 (lead) Probe (research D6): `Tests/ColorAlchemySpiresProbeTests.swift` (written in planning)
   draws 20 rough levels per kept band shape and prints `PROBE <band> …` lines with work, certificate size and solving
   count (no wall-clock assertion; it expects only that each shape draws a level). Evidence: `--name probe`
-  (`--filter ColorAlchemySpiresProbeTests`); the figures agree with research D6's kept rows.
+  (`--filter ColorAlchemySpiresProbeTests`); the figures agree with research D6's kept rows. — Verified 2026-12-04: probe exit 0: 20 levels per kept band shape drawn and solved in 2.5 s; figures match research D6's kept rows
 
 ## Phase 2: Foundational — lifted curriculum helpers and adoptions (US5, blocks the curriculum)
 

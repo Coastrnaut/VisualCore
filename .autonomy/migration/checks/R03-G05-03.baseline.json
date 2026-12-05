@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "--stat",
+    "9f8972aac",
+    "--",
+    "Packages/VisualCore/Sources",
+    "docs/api",
+    "Packages/ExperiencesRound03/ColorAlchemySpires/Core"
+  ],
+  "command": "git diff --exit-code --stat 9f8972aac -- Packages/VisualCore/Sources docs/api Packages/ExperiencesRound03/ColorAlchemySpires/Core",
+  "elapsed_seconds": 0.013,
+  "exit_code": 0,
+  "finished": "2026-12-05T03:59:35+00:00",
+  "gate": "R03-G05-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-03.baseline.log",
+  "log_sha256": "00a28f5dfbf6d537ba02b91a9aae10b2e03083e7e1cb71cf0873d206749ad843",
+  "name": "baseline",
+  "started": "2026-12-05T03:59:34+00:00",
+  "timed_out": false
+}
