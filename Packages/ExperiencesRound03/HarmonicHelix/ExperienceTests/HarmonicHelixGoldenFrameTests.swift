@@ -38,6 +38,10 @@
 // `manifestText`, `manifestProblems`, `digestMismatches`, `shaderMismatches`) are gone, and the parity grids use the
 // shared `ParityScene`. Fixtures, pins, PROBE lines and issue texts are unchanged; the alteration body also checks
 // the vertex edit against an in-memory pin, and every unpinned shader's PROBE line is printed before its issues.
+// R03-G05-09 T-R03G0509-010 (agent M): adopts the shared `GoldenFrameSuite` (lift M1: `pinsOrIssue` for the frame
+// and alteration tests' pins, `keyTiers` and `wanted` of the golden set, `shaderSources` of the four sources) and
+// `ParityGrid.inspect` (lift M2) for the golden parity grids, of VisualCoreTestSupport; the local `pins()` is gone
+// and `keyed(_:)` forwards to `keyTiers`. Fixtures, pins, PROBE lines and issue texts are unchanged.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
 #if os(iOS)
 import Foundation
@@ -88,23 +92,10 @@ import VisualCoreTestSupport
         RegressionFixtures.sourceURL(testFile: file, name: manifestName, folder: manifestFolder)
     }
 
-    /// The pinned digests by key, or nil after recording why the manifest is unusable.
-    static func pins() -> [String: String]? {
-        switch RegressionFixtures.manifestPins(bundle: Bundle.module, name: manifestName, folder: manifestFolder) {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return nil
-        case .success(let pins):
-            return pins
-        }
-    }
-
-    /// The key and tier of each frame of `frames`, in order (the shared manifest bodies' frame shape).
+    /// The key and tier of each frame of `frames`, in order (the shared `GoldenFrameSuite.keyTiers`).
     static func keyed(_ frames: [HelixGoldenFrame]) -> [(key: String, tier: Int)] {
-        var result: [(key: String, tier: Int)] = []
-        result.reserveCapacity(frames.count)
-        for frame in frames { result.append((key: frame.key, tier: frame.tier)) }
-        return result
+        GoldenFrameSuite.keyTiers(frames, key: { (frame: HelixGoldenFrame) -> String in frame.key },
+                                  tier: { (frame: HelixGoldenFrame) -> Int in frame.tier })
     }
 
     /// The curriculum entry with level id `id`.
@@ -143,8 +134,9 @@ import VisualCoreTestSupport
     @Test func goldenManifestNamesEveryFrame() {
         let frames: [HelixGoldenFrame] = HelixGolden.frames
         #expect(frames.count == 21, "the golden set has \(frames.count) frames, not 21")
-        var wanted: Set<String> = []
-        for frame in frames { wanted.insert(frame.key) }
+        let wanted: Set<String> = GoldenFrameSuite.wanted(frames, key: { (frame: HelixGoldenFrame) -> String in
+            frame.key
+        })
         let issues: [String] = GoldenManifest.namingProblems(
             wanted: wanted, writing: Self.writingGoldens,
             manifest: { () -> Result<[String: Any], GoldenManifestError> in
@@ -161,8 +153,10 @@ import VisualCoreTestSupport
         let frames: [HelixGoldenFrame] = HelixGolden.frames
         let writing: Bool = Self.writingGoldens
         let folder: String? = Self.stillsFolder
-        let pinned: [String: String]? = writing ? [:] : Self.pins()
-        guard let pinned else { return }
+        let loaded: (pins: [String: String]?, issue: String?) = GoldenFrameSuite.pinsOrIssue(bundle: Bundle.module,
+                                                                                             writing: writing)
+        if let issue = loaded.issue { Issue.record(Comment(rawValue: issue)) }
+        guard let pinned = loaded.pins else { return }
 
         let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
             frames: frames, shot: { GoldenFrameShot(key: $0.key, tier: $0.tier, size: $0.size) }, stills: folder,
@@ -197,15 +191,12 @@ import VisualCoreTestSupport
                     fragment: HarmonicHelixLookParityTests.fragment(parityCase),
                     name: "hh-golden-parity-\(parityClass.name)-t\(tier).frag", look: look)
                 let (pixels, w, h) = try HarmonicHelixLookParityTests.render(scene, name: name)
-                let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
-                #expect(covered, "\(name): \(w) × \(h) pixels, \(pixels.count) bytes")
-                guard covered else { continue }
-                let table: [SIMD3<Int>] = HarmonicHelixLookParityTests.expectedTable(parityCase, look: look)
-                let (worst, cells): (worst: Int, cells: Int) = ParityGrid.worstError(
-                    pixels: pixels, width: w, height: h, grid: grid, expected: table)
-                print("PROBE golden-parity \(parityClass.name) t\(tier) \(worst)")
-                #expect(cells == grid * grid, "\(name): every cell is compared")
-                #expect(worst <= Self.parityTolerance, "\(name): max error \(worst)/255")
+                let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                    pixels: pixels, width: w, height: h, grid: grid,
+                    expected: HarmonicHelixLookParityTests.expectedTable(parityCase, look: look),
+                    tolerance: Self.parityTolerance, name: name,
+                    probe: "golden-parity \(parityClass.name) t\(tier)")
+                for problem in inspected.problems { Issue.record(Comment(rawValue: problem)) }
             }
         }
     }
@@ -213,18 +204,16 @@ import VisualCoreTestSupport
     // MARK: - T-R03G0109-009: the four shader sources (A3)
 
     @Test func shaderSourcesMatchTheirPins() throws {
-        var sources: [(name: String, text: String)] = [("vertex", HarmonicHelixShaders.vertex)]
         let classes: [(name: String, partClass: HelixPartClass)] = [
             ("fragment-spiral", .spiral), ("fragment-ring", .ring), ("fragment-matte", .matte),
         ]
-        for item in classes {
-            do {
-                let text: String = try HarmonicHelixShaders.expandedFragment(partClass: item.partClass)
-                sources.append((item.name, text))
-            } catch {
-                Issue.record("\(item.name): the fragment does not expand: \(error)")
-            }
-        }
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertex: { () -> String in HarmonicHelixShaders.vertex }, fragments: classes,
+            expand: { (partClass: HelixPartClass) throws -> String in
+                try HarmonicHelixShaders.expandedFragment(partClass: partClass)
+            })
+        for issue in built.issues { Issue.record(Comment(rawValue: issue)) }
+        let sources: [(name: String, text: String)] = built.sources
         #expect(sources.count == Self.pinnedShaderDigests.count, "\(sources.count) shader sources")
         for issue in ShaderSourcePins.check(sources, pins: Self.pinnedShaderDigests,
                                             probe: ShaderSourcePins.digestProbe) {
@@ -235,7 +224,9 @@ import VisualCoreTestSupport
     // MARK: - T-R03G0109-023: the golden-frame, shader and manifest alteration kinds (FR-003, SC-002)
 
     @Test func goldenAlterationsAreNamed() throws {
-        guard let pins = Self.pins() else {
+        let loaded: (pins: [String: String]?, issue: String?) = GoldenFrameSuite.pinsOrIssue(bundle: Bundle.module)
+        if let issue = loaded.issue { Issue.record(Comment(rawValue: issue)) }
+        guard let pins = loaded.pins else {
             Issue.record("golden manifest unreadable")
             return
         }

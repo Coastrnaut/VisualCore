@@ -28,6 +28,9 @@
 // table `ParityGrid.expectedTable(grid:_:)` (the raised count is taken in its closure) and the comparison
 // `ParityGrid.covers`/`worstError`. Same uniforms, same arithmetic in the same order, so the fragment source, the
 // bounds and every `PROBE input-highlight-parity` value are unchanged.
+// R03-G05-09 T-R03G0509-010 (agent M): the stills folder is the shared `RegressionFixtures.stillsFolder` (lift M8,
+// VisualCoreTestSupport; an empty `VC_WRITE_STILLS` is no folder, as the publish guard already read it); every
+// probe value and still hash is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -549,7 +552,7 @@ import VisualCoreTestSupport
 
     @Test func selectionAndPreviewStills() throws {
         let curriculum: HelixCurriculum = try HelixCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let factor: Double = HelixInputSettings.standard.highlightRim
         let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
         for id in Self.stillIDs {

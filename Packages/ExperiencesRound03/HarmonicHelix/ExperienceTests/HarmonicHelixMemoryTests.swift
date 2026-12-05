@@ -22,6 +22,11 @@
 // not-isolated line and which messages are recorded) is the shared `FootprintCycles.recordRun` of VisualCoreTestSupport
 // with the default early stop (`.recordAndReturn`: after an early stop only the cycles' messages, as before). The
 // cycle body, the summary lines and every issue text are unchanged.
+// R03-G05-09 T-R03G0509-010 (agent M): the cycle body is the shared `PuzzleMemoryCycles.run` of VisualCoreRendering
+// (lift M5: the constants, the "cycle <n> lit" / "cycle <n> geometry" labels, open then per drawing make, cycle,
+// record each message, check), inside the same `FootprintCycles.recordRun` frame, whose isolated switch is now spelled
+// by `FootprintCycles.isolatedKey(game:)` (lift M5); the opening checks, the drawings' reason checks, the summary
+// lines, every issue text and every PROBE line are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -35,67 +40,83 @@ import VisualCoreTestSupport
 @testable import HarmonicHelixScene
 
 @Suite(.serialized) @MainActor struct HarmonicHelixMemoryTests {
-    /// The number of open-draw-warn-close cycles.
-    static let cycles: Int = 12
-    /// The footprint bound of clarification 5: 16 MB.
-    static let bound: Int = 16 * 1_048_576
     /// The seed of every core (the game is seed-independent).
     static let seed: UInt64 = 0
-    /// The quality tier of every frame.
-    static let tier: Int = 0
-    /// The frames before the warning.
-    static let framesBeforeWarning: Int = 3
-    /// The frame edge in pixels.
-    static let size: Int = 128
-    /// The switch under which the footprint bound applies (the suite runs alone): "1".
-    static let isolatedKey: String = "HARMONIC_HELIX_MEMORY_ISOLATED"
     /// The game's name in the summary lines and its regression script.
     static let name: String = "harmonic-helix"
+    /// The switch under which the footprint bound applies (the suite runs alone): "HARMONIC_HELIX_MEMORY_ISOLATED".
+    static let isolatedKey: String = FootprintCycles.isolatedKey(game: name)
 
-    /// One drawing's part of a cycle: 3 frames, the memory warning, 1 frame, close. `gpuParts` reads the drawing's
-    /// live part renderers.
-    static func cycle(_ drawing: RenderScene, gpuParts: () -> Int, label: String) throws {
-        let messages: [String] = try RenderMemoryCycle.run(scene: drawing, gpuParts: gpuParts,
-                                                           framesBeforeWarning: framesBeforeWarning, size: size,
-                                                           label: label)
-        for message in messages {
-            Issue.record(Comment(rawValue: message))
-        }
+    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the default early stop
+    /// (`.recordAndReturn`: after an early stop only the cycles' messages) and the process footprint.
+    static func frame(_ plan: PuzzleMemoryCycles.Plan,
+                      _ body: (Int) async throws -> [String]) async throws -> [String] {
+        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
+            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
+            name: plan.name, earlyStop: .recordAndReturn, footprint: { ProcessMemory.footprint() }, body: body)
+        return run.messages
+    }
+
+    /// A fresh core at `tier`, checked to open hh-001 there; returns the scene of its play (tick 0, the core's tier).
+    static func prepare(cycle: Int, tier: Int) async throws -> HelixSceneSnapshot {
+        var core: HarmonicHelixExperienceCore = try await HarmonicHelixExperienceCore.prepare(seed: seed)
+        core.setQualityTier(tier)
+        #expect(core.levelID == "hh-001", "cycle \(cycle): opened \(core.levelID)")
+        #expect(core.qualityTier == tier, "cycle \(cycle): tier \(core.qualityTier)")
+        return try HarmonicHelixSceneCompiler.compile(core.play.level, steps: core.playState.steps, spinTick: 0,
+                                                      tier: core.qualityTier)
+    }
+
+    /// The lit drawing of `snapshot` with `look` and the R03-G01-05 camera, checked after its cycle for its fallback.
+    static func lit(_ snapshot: HelixSceneSnapshot, look: HelixLook, cycle: Int) -> PuzzleMemoryDrawing {
+        let drawing: HarmonicHelixLitDrawing = HarmonicHelixLitDrawing(snapshot: snapshot, look: look,
+                                                                       camera: HelixSceneFraming.camera(snapshot))
+        return PuzzleMemoryDrawing(label: "lit", scene: drawing, gpuParts: { drawing.gpuParts }, check: {
+            #expect(drawing.fallbackReason == nil, "cycle \(cycle) lit: \(drawing.fallbackReason ?? "")")
+        })
+    }
+
+    /// The geometry drawing of `snapshot`, checked after its cycle for its failure reason.
+    static func geometry(_ snapshot: HelixSceneSnapshot, cycle: Int) -> PuzzleMemoryDrawing {
+        let drawing: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
+        return PuzzleMemoryDrawing(label: "geometry", scene: drawing, gpuParts: { drawing.gpuParts }, check: {
+            #expect(drawing.failureReason == nil, "cycle \(cycle) geometry: \(drawing.failureReason ?? "")")
+        })
     }
 
     // MARK: - T-R03G0109-014 (US4)
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
         let looks: [HelixLook] = HelixLookTable.standard.tiers
-        guard Self.tier < looks.count else {
-            Issue.record("the standard look table has no tier \(Self.tier)")
+        guard PuzzleMemoryCycles.tier < looks.count else {
+            Issue.record("the standard look table has no tier \(PuzzleMemoryCycles.tier)")
             return
         }
-        let look: HelixLook = looks[Self.tier]
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.name,
-            earlyStop: .recordAndReturn, footprint: { ProcessMemory.footprint() },
-            body: { (cycle: Int) async throws -> [String] in
-                var core: HarmonicHelixExperienceCore = try await HarmonicHelixExperienceCore.prepare(seed: Self.seed)
-                core.setQualityTier(Self.tier)
-                #expect(core.levelID == "hh-001", "cycle \(cycle): opened \(core.levelID)")
-                #expect(core.qualityTier == Self.tier, "cycle \(cycle): tier \(core.qualityTier)")
-                let snapshot: HelixSceneSnapshot = try HarmonicHelixSceneCompiler.compile(
-                    core.play.level, steps: core.playState.steps, spinTick: 0, tier: core.qualityTier)
-
-                let lit: HarmonicHelixLitDrawing = HarmonicHelixLitDrawing(snapshot: snapshot, look: look,
-                                                                           camera: HelixSceneFraming.camera(snapshot))
-                try Self.cycle(lit, gpuParts: { lit.gpuParts }, label: "cycle \(cycle) lit")
-                #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
-
-                let geometry: HarmonicHelixGeometryDrawing = HarmonicHelixGeometryDrawing(snapshot: snapshot)
-                try Self.cycle(geometry, gpuParts: { geometry.gpuParts }, label: "cycle \(cycle) geometry")
-                #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
-                return []
+        let look: HelixLook = looks[PuzzleMemoryCycles.tier]
+        let messages: [String] = try await PuzzleMemoryCycles.run(
+            name: Self.name,
+            messages: .recordEach({ (failures: [String]) in
+                for failure in failures {
+                    Issue.record(Comment(rawValue: failure))
+                }
+            }),
+            prepare: { (cycle: Int, tier: Int) async throws -> HelixSceneSnapshot in
+                try await Self.prepare(cycle: cycle, tier: tier)
+            },
+            drawings: [
+                { (snapshot: HelixSceneSnapshot, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    Self.lit(snapshot, look: look, cycle: cycle)
+                },
+                { (snapshot: HelixSceneSnapshot, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    Self.geometry(snapshot, cycle: cycle)
+                },
+            ],
+            frame: { (plan: PuzzleMemoryCycles.Plan, body: (Int) async throws -> [String]) async throws -> [String] in
+                try await Self.frame(plan, body)
             })
         // The loop stops early only when a footprint could not be read: its note is recorded. Not isolated, no
         // drift note is returned; isolated, each drift note is recorded.
-        for message in run.messages { Issue.record(Comment(rawValue: message)) }
+        for message in messages { Issue.record(Comment(rawValue: message)) }
     }
 }
 #endif

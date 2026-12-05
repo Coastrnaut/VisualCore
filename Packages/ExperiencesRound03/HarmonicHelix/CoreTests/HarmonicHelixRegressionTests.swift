@@ -22,6 +22,10 @@
 // R03-G04-09 T-R03G0409-010 (agent G): the failure texts, the well-formed shape, the band loop with its PROBE line
 // and the one-hex-digit digest flip are the shared `RegressionExpect` (VisualCoreTestSupport, lift L3). Test names,
 // alterations, texts and PROBE lines are unchanged.
+// R03-G05-09 T-R03G0509-010 (agent M): the two-level copy, the parts named for a level and the digest alteration
+// body are the shared `RegressionExpect.pair`, `RegressionExpect.parts` and `RegressionExpect.digestAlterationProblems`
+// (lift M4, VisualCoreTestSupport), with `HelixCurriculum` declared a `RegressionCurriculum` below. Test names,
+// alterations and PROBE lines are unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -81,11 +85,11 @@ import VisualCoreTestSupport
                   budget: budget, spin: base.spin, certifiedImpossible: base.certifiedImpossible)
     }
 
-    /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept).
+    /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept; the
+    /// shared `RegressionExpect.pair`).
     static func pair(_ altered: Entry, _ untouched: Entry) throws -> Curriculum {
         let shipped: Curriculum = try catalog()
-        return Curriculum(id: shipped.id, seed: shipped.seed, entries: [altered, untouched],
-                          rejections: shipped.rejections)
+        return RegressionExpect.pair(altered, untouched, shipped: shipped)
     }
 
     /// The failures of `copy` checked against its own digest.
@@ -93,11 +97,9 @@ import VisualCoreTestSupport
         HelixRegression.check(catalog: copy, digest: copy.digest)
     }
 
-    /// The parts named for level `id` in `failures`, in order.
+    /// The parts named for level `id` in `failures`, in order (the shared `RegressionExpect.parts`).
     static func parts(_ failures: [Failure], level id: String) -> [String] {
-        var result: [String] = []
-        for failure in failures where failure.level == id { result.append(failure.part) }
-        return result
+        RegressionExpect.parts(failures, level: id)
     }
 
     /// The texts of `failures`, in order (the shared `RegressionExpect.texts`).
@@ -228,19 +230,13 @@ import VisualCoreTestSupport
 
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("hh-001"), try Self.entry("hh-002"))
-        let digest: String = copy.digest
-        let wrong: String = RegressionExpect.flippedDigest(digest)
-        #expect(wrong != digest)
-        let failures: [Failure] = HelixRegression.check(catalog: copy, digest: wrong)
-        Self.expectWellFormed(failures)
-        #expect(failures.count == 1, "failures: \(Self.texts(failures))")
-        #expect(failures.first?.level == HelixRegression.catalogItem)
-        #expect(failures.first?.part == "digest")
-        #expect(failures.first == HelixRegressionFailure(level: HelixRegression.catalogItem, part: "digest"))
         #expect(HelixRegression.catalogItem == RegressionCheck.catalogItem)
-        let shared: RegressionFailure = RegressionFailure(level: RegressionCheck.catalogItem,
-                                                          part: RegressionCheck.digestPart)
-        #expect(failures.first == shared)
+        let problems: [String] = RegressionExpect.digestAlterationProblems(
+            copy, parts: HelixRegression.parts,
+            check: { (catalog: Curriculum, digest: String) -> [Failure] in
+                HelixRegression.check(catalog: catalog, digest: digest)
+            })
+        for problem in problems { Issue.record(Comment(rawValue: problem)) }
     }
 
     // MARK: Counterexample 2
@@ -258,3 +254,6 @@ import VisualCoreTestSupport
         #expect(failures.count == Self.parts(failures, level: "hh-037").count)
     }
 }
+
+/// The Helix curriculum has the shape of the shared regression catalog (R03-G05-09 lift M4).
+extension HelixCurriculum: RegressionCurriculum {}

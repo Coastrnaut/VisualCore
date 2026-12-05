@@ -24,6 +24,9 @@
 //     written there as guide-hh-001-clues.png, guide-hh-041-clues.png, guide-hh-061-clues.png and
 //     guide-hh-001-celebration.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-010 (agent M): the stills folder is the shared `RegressionFixtures.stillsFolder` (lift M8,
+// VisualCoreTestSupport; an empty `VC_WRITE_STILLS` is no folder, as the publish guard already read it); every
+// probe value and still hash is unchanged.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -34,6 +37,7 @@ import VisualCoreEffects
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
@@ -504,7 +508,7 @@ import VisualCoreScenes
 
     @Test func closeUpCluesShowEachShape() throws {
         let curriculum: HelixCurriculum = try HelixCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: HelixCurriculumEntry = try HarmonicHelixLitStillTests.entry(Self.threeSpiralID, in: curriculum)
         let snapshot: HelixSceneSnapshot = try Self.witness(entry)
         let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
@@ -555,7 +559,7 @@ import VisualCoreScenes
 
     @Test func guideStills() throws {
         let curriculum: HelixCurriculum = try HelixCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let look: HelixLook = try HelixLookTable.standard.look(tier: 0)
         var digests: Set<String> = []
 

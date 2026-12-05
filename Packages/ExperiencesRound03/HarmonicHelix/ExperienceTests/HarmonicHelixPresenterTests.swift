@@ -21,6 +21,9 @@
 // `HelixShellTest` holds the helpers shared with `HarmonicHelixFaultTests` (T-R03G0110-007). Seed 0 everywhere;
 // frames are small (96 × 96 pixels off screen, 128 × 128 points live). No sleep, no clock, no wall-clock assertion.
 // Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-010 (agent M): the isolated switch is spelled by the shared
+// `FootprintCycles.isolatedKey(game: "harmonic-helix")` (lift M5, VisualCoreTestSupport), the same
+// `HARMONIC_HELIX_MEMORY_ISOLATED`.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -31,6 +34,7 @@ import VisualCoreExperienceHost
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicHelixExperience
 @testable import HarmonicHelixScene
 
@@ -222,7 +226,9 @@ import VisualCoreScenes
     /// The footprint growth bound of SC-003: 2 MiB.
     static let memoryBound: Int = 2 * 1_048_576
     /// Whether the footprint bound applies (the memory suites run alone).
-    static var isolated: Bool { ProcessInfo.processInfo.environment["HARMONIC_HELIX_MEMORY_ISOLATED"] == "1" }
+    static var isolated: Bool {
+        ProcessInfo.processInfo.environment[FootprintCycles.isolatedKey(game: "harmonic-helix")] == "1"
+    }
 
     // MARK: - First frame and probes
 

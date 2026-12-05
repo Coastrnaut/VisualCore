@@ -19,6 +19,9 @@
 // `ParityGrid.glslCellPreamble(grid:)` (byte-identical to the former interpolation of the Doubles), the byte table
 // the shared `ParityGrid.expectedTable(grid:_:)` and `render` the shared `ParityRun.draw` of one scene (one host per
 // grid, as before); fragment sources, cases, bounds and PROBE values unchanged.
+// R03-G05-09 T-R03G0509-010 (agent M): each grid is inspected by the shared `ParityGrid.inspect` (lift M2,
+// VisualCoreTestSupport: coverage, worst error, the `PROBE look-parity` line, cell count and tolerance, in the same
+// order and with the same texts).
 #if os(iOS)
 import Foundation
 import HarmonicHelixScene
@@ -114,15 +117,11 @@ import VisualCoreTestSupport
             let scene: ParityScene = Self.scene(fragment: Self.fragment(parityCase),
                                                 name: "hh-parity-\(parityCase.name).frag", look: look)
             let (pixels, w, h) = try Self.render(scene, name: parityCase.name)
-            let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: Self.grid)
-            #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
-            guard covered else { continue }
-            let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-            let (worst, cells): (worst: Int, cells: Int) = ParityGrid.worstError(
-                pixels: pixels, width: w, height: h, grid: Self.grid, expected: table)
-            print("PROBE look-parity \(parityCase.name) \(worst)")
-            #expect(cells == Self.grid * Self.grid, "\(parityCase.name): every cell is compared")
-            #expect(worst <= Self.toleranceBytes, "\(parityCase.name): max error \(worst)/255")
+            let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: pixels, width: w, height: h, grid: Self.grid,
+                expected: Self.expectedTable(parityCase, look: look), tolerance: Self.toleranceBytes,
+                name: parityCase.name, probe: "look-parity \(parityCase.name)")
+            for problem in inspected.problems { Issue.record(Comment(rawValue: problem)) }
         }
     }
 
