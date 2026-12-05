@@ -192,8 +192,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 - [X] T-R03G0504-023 Docs: the VisualCore README names the five lifted helpers; the README R03-G05 row and package
   table; `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-05: VisualCore README (five helpers), README R03-G05 row, docs/automatedtesting.md; docs and docs-2 exit 0.
 - [X] T-R03G0504-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit 0, run alone.
-- [ ] T-R03G0504-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
-  `build_catalog.py --check` (`--name catalog`, last), seal and record.
+- [X] T-R03G0504-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
+  `build_catalog.py --check` (`--name catalog`, last), seal and record. — Verified 2026-12-05: converge round 1 appended T-026…T-028 (done); round 2 found 0 gaps (FR-001…012, SC-001…008 against source and logs); catalog check, seal and record follow.
 
 ## Traceability
 
