@@ -196,10 +196,9 @@ public struct GradientLocksmithPlay: Sendable, Equatable {
     public let level: GradientLocksmithLevel
     /// The current state.
     public private(set) var state: GradientLocksmithState
-    /// Snapshots before the accepted turns, restarts, commits and redos, most recent last.
-    private var undoList: [Snapshot] = []
-    /// Snapshots the undos left, most recent last.
-    private var redoList: [Snapshot] = []
+    /// The undo and redo lists of snapshots (shared `SnapshotHistory`): before the accepted turns, restarts, commits
+    /// and redos, and those the undos left.
+    private var history: SnapshotHistory<Snapshot> = SnapshotHistory()
 
     /// A play at the level's start: its start offsets, no move spent, tick 0, `playing`, empty undo and redo lists.
     /// Cost O(wheels) plus the level fingerprint.
@@ -227,13 +226,9 @@ public struct GradientLocksmithPlay: Sendable, Equatable {
                                                                     by: direction)
             record(Snapshot(offsets: offsets, movesSpent: state.movesSpent + 1, status: .playing), tick: tick)
         case .undo:
-            let previous: Snapshot = undoList.removeLast()
-            redoList.append(current)
-            restore(previous, tick: tick)
+            if let previous = history.undo(from: current) { restore(previous, tick: tick) }
         case .redo:
-            let next: Snapshot = redoList.removeLast()
-            undoList.append(current)
-            restore(next, tick: tick)
+            if let next = history.redo(from: current) { restore(next, tick: tick) }
         case .restart:
             record(Snapshot(offsets: level.startOffsets, movesSpent: 0, status: .playing), tick: tick)
         case .commit:
@@ -274,9 +269,9 @@ public struct GradientLocksmithPlay: Sendable, Equatable {
             if direction != 1 && direction != -1 { return ActionRejected(reason: .badDirection, cue: .shakeWheel) }
             if state.movesSpent >= level.budget { return ActionRejected(reason: .budgetExhausted, cue: .flashBudget) }
         case .undo:
-            if undoList.isEmpty { return ActionRejected(reason: .nothingToUndo, cue: .none) }
+            if !history.canUndo { return ActionRejected(reason: .nothingToUndo, cue: .none) }
         case .redo:
-            if redoList.isEmpty { return ActionRejected(reason: .nothingToRedo, cue: .none) }
+            if !history.canRedo { return ActionRejected(reason: .nothingToRedo, cue: .none) }
         case .restart, .commit:
             break
         }
@@ -298,8 +293,7 @@ public struct GradientLocksmithPlay: Sendable, Equatable {
 
     /// Pushes the current snapshot to undo, clears redo and moves to `next`.
     private mutating func record(_ next: Snapshot, tick: Int) {
-        undoList.append(current)
-        redoList.removeAll()
+        history.record(current)
         restore(next, tick: tick)
     }
 

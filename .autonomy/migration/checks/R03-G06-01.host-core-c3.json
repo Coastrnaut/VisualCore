@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmithCoreTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter GradientLocksmithCoreTests",
+  "elapsed_seconds": 19.217,
+  "exit_code": 0,
+  "finished": "2026-12-05T18:48:32+00:00",
+  "gate": "R03-G06-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-01.host-core-c3.log",
+  "log_sha256": "f02f551e24ff4f357a878e30f73ecc342423d093126f544e24f641c038649b85",
+  "name": "host-core-c3",
+  "started": "2026-12-05T18:48:13+00:00",
+  "timed_out": false
+}

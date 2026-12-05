@@ -4489,6 +4489,8 @@ VisualCoreSimulation | func | public mutating func pick<T>(_ items: [T]) throws(
 VisualCoreSimulation | func | public mutating func play()
 VisualCoreSimulation | func | public mutating func range(_ r: ClosedRange<Double>) -> Double
 VisualCoreSimulation | func | public mutating func record(_ action: Action)
+VisualCoreSimulation | func | public mutating func record(_ current: Snapshot)
+VisualCoreSimulation | func | public mutating func redo(from current: Snapshot) -> Snapshot?
 VisualCoreSimulation | func | public mutating func remove(_ quanta: Int64, channel: Int, at cell: Int) throws(NutrientError) -> Int64
 VisualCoreSimulation | func | public mutating func remove(at step: Int, index: Int) throws(TimelineError)
 VisualCoreSimulation | func | public mutating func remove(at step: Int, index: Int) throws(TimelineError) -> Command
@@ -4519,6 +4521,7 @@ VisualCoreSimulation | func | public mutating func store(_ s: Snapshot)
 VisualCoreSimulation | func | public mutating func submit(_ announcement: Announcement) -> Announcement?
 VisualCoreSimulation | func | public mutating func submit(_ event: HapticEvent) -> HapticEvent?
 VisualCoreSimulation | func | public mutating func toggle()
+VisualCoreSimulation | func | public mutating func undo(from current: Snapshot) -> Snapshot?
 VisualCoreSimulation | func | public mutating func weightedIndex(_ weights: [Double]) throws(RandomChoiceError) -> Int
 VisualCoreSimulation | func | public static func < (a: CutEdge, b: CutEdge) -> Bool
 VisualCoreSimulation | func | public static func < (a: PuzzleDifficulty, b: PuzzleDifficulty) -> Bool
@@ -5048,6 +5051,7 @@ VisualCoreSimulation | struct | public struct SeededRandom: RandomNumberGenerato
 VisualCoreSimulation | struct | public struct Settings: Sendable, Equatable
 VisualCoreSimulation | struct | public struct SignedRangeEncoding: Sendable, Equatable
 VisualCoreSimulation | struct | public struct Snapshot: Sendable
+VisualCoreSimulation | struct | public struct SnapshotHistory<Snapshot: Sendable & Equatable>: Sendable, Equatable
 VisualCoreSimulation | struct | public struct SnapshotRing<State: Sendable>: Sendable
 VisualCoreSimulation | struct | public struct SolutionWatch<Action: TraceableAction>: Sendable, Equatable
 VisualCoreSimulation | struct | public struct SplitMix64: RandomNumberGenerator, Sendable
@@ -5112,6 +5116,7 @@ VisualCoreSimulation | var | public private(set) var movesInStep: Int
 VisualCoreSimulation | var | public private(set) var nanRemoved
 VisualCoreSimulation | var | public private(set) var pending: Announcement?
 VisualCoreSimulation | var | public private(set) var random: SeededRandom
+VisualCoreSimulation | var | public private(set) var redoList: [Snapshot]
 VisualCoreSimulation | var | public private(set) var ring: SnapshotRing<Simulation>
 VisualCoreSimulation | var | public private(set) var simulation: Simulation
 VisualCoreSimulation | var | public private(set) var skipped: [String]
@@ -5123,6 +5128,7 @@ VisualCoreSimulation | var | public private(set) var stepIndex
 VisualCoreSimulation | var | public private(set) var time
 VisualCoreSimulation | var | public private(set) var time: Double
 VisualCoreSimulation | var | public private(set) var totalSteps
+VisualCoreSimulation | var | public private(set) var undoList: [Snapshot]
 VisualCoreSimulation | var | public private(set) var wantsToPlay: Bool
 VisualCoreSimulation | var | public static var completeHeader: String
 VisualCoreSimulation | var | public static var dropLast: LevelAlteration
@@ -5153,6 +5159,8 @@ VisualCoreSimulation | var | public var bands: [[LevelListEntry]]
 VisualCoreSimulation | var | public var boundaryMargin: Double
 VisualCoreSimulation | var | public var boundaryWeight: Double
 VisualCoreSimulation | var | public var burst: EmitterBurst?
+VisualCoreSimulation | var | public var canRedo: Bool
+VisualCoreSimulation | var | public var canUndo: Bool
 VisualCoreSimulation | var | public var capacity
 VisualCoreSimulation | var | public var cellCount: Int
 VisualCoreSimulation | var | public var center: Vec2
