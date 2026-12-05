@@ -207,3 +207,27 @@ R03-G05-01 judgement digest and trace hash) are unchanged.
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- **A1 (LOW, SC-R03G0502-008).** `check_public_api.py` skips the `Experiences*` packages. The game's new public names
+  (evaluators, solver, replay) are therefore outside the baseline, and the baseline changes only by `BoundedStacks`, as
+  SC-008 says. They are covered by `check_documented_api.py` (T-014) and the `///` rule instead.
+- **A2 (MEDIUM, T-R03G0502-011, research D10).** `PuzzleValidator.certify` refuses a level whose moves per board
+  exceed `FairnessBudget.maxBranching` (default 64), and a Color Alchemy board lists plinths · (kinds + 1) moves. The
+  certify levels therefore use `FairnessBudget(maxLength: ≥ the move count, maxBranching: plinths · (kinds + 1),
+  nodeBudget: ≤ 1,000,000)`, and each has a move count ≥ 1 (`minLength` 1; trivial starts are not certified).
+- **A3 and A4 (LOW).** "Every stacking" in T-005 means every plinth's rank, overdrawn stackings included, which agrees
+  with `isBoard`; the "dead end before its depth" tamper is `notViolated`. No change.
+- No CRITICAL or HIGH finding. All 12 requirements and all 8 success criteria have tasks, and every task maps to a
+  story or a requirement. The CI job `ExperiencesRound03 host tests` runs the whole package unfiltered, so the new
+  test files join it without a filter change.
+- Not applicable: bundles, schemes, the GLES shader version, texture and mesh memory, thread affinity and device
+  identity (pure values with non-escaping closures). The shader signature belongs to the renderer feature R03-G05-04.
+
+Stale assumptions to verify before execution:
+
+- no `BoundedStacks` exists in `Packages` (checked 2026-12-04);
+- `ProductSearch.run` and `RefutationChecker.verify` keep the signatures quoted in research §0;
+- `ColorAlchemySpiresField.judge` still reads beams through `trace` and conflicts through the private `disc`;
+- `PuzzleValidator.certify(_:rules:)` keeps its signature.
