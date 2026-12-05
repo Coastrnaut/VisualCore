@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -624,6 +624,13 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   tasks). Experience targets build empty on the host, so a draft's compile errors (a cache key that is not
   `Hashable`) show only in the first simulator run; build each adoption on a simulator before the parallel runs, and
   run iOS 27 and iOS 26 one after the other when a run nears its 180 s per-test limit under load.
+  Since R03-G05-10 the test files themselves are shared kits: `ExperienceShellKit` (open, send, still, probes, close),
+  `PresenterChecks` (opening, tiers, deactivation, memory warning, memory cycles) and `FaultChecks` (fourteen shared
+  fault bodies) in VisualCoreExperienceHost, and `ArchivedScenarioChecks` in VisualCoreTestSupport. A game's
+  PresenterTests, FaultTests and ScenarioTests keep every test method name and pass only its nudge control, its own
+  fault cases and its expected counts. A shared body that ticks the core every frame changes the digest, so a kit
+  check names which digests it expects to move rather than asserting none does. A fixture with more than nine
+  shader pins needs one hex digit per pin: `str(i) * 64` gives 128 characters at i = 10.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).
