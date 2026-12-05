@@ -164,11 +164,13 @@
   five earlier cores on iOS 27.2) (SC-R03G0603-004, 008). — Verified 2026-12-05: core-27 and core-26 exit 0 (Gradient
   Locksmith core with the pinned digest on iOS 27.2 and 26.5); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests);
   adopt-27 and adopt-27b exit 0 (five earlier cores on iOS 27.2)
-- [ ] T-R03G0603-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
-  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
-  `--name documented-api-core` over `Core` and `--name documented-api-sim` over `Sim` (one `--sources` per run);
-  `--name manifest-helix`, `manifest-ripple`, `manifest-prism`, `manifest-archipelago`, `manifest-spires`
-  (`check_package_manifest.py --experience <id>`); the slow type-check scan of the new test files.
+- [X] T-R03G0603-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`; `--name
+  documented-api-core` over `Core` and `--name documented-api-sim` over `Sim` (one `--sources` per run); `--name
+  manifest-helix`, `manifest-ripple`, `manifest-prism`, `manifest-archipelago`, `manifest-spires`
+  (`check_package_manifest.py --experience <id>`); the slow type-check scan of the new test files. — Verified
+  2026-12-05: ci-local exit 0 (whole ExperiencesRound03); baseline-host exit 0 (VisualCore); documented-api-core and
+  documented-api-sim exit 0; manifest-helix/-ripple/-prism/-archipelago/-spires exit 0; slow type-check scan clean
 - [ ] T-R03G0603-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [X] T-R03G0603-019 Docs: `docs/automatedtesting.md` (the shared envelope, the probe, the Gradient Locksmith curriculum
   resource) and the README R03-G06 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
