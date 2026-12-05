@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpiresScenario"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresScenario",
+  "elapsed_seconds": 3.849,
+  "exit_code": 0,
+  "finished": "2026-12-05T15:09:56+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.host-scenarios-pre.log",
+  "log_sha256": "6280097ef8c37fce03439ec3e836624e092be137956361965bd1182178081c98",
+  "name": "host-scenarios-pre",
+  "started": "2026-12-05T15:09:52+00:00",
+  "timed_out": false
+}
