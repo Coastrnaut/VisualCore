@@ -247,11 +247,15 @@ no content shortfall.
   VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`). —
   Verified 2026-12-05: 2026-12-05: ci-local-a (Spires) and ci-local-b (the four earlier games), vc-host, reference-1 and
   reference-2 exit 0
-- [ ] T-R03G0510-029 Lead updates `README.md` (R03-G05 row, date), `Packages/VisualCore/README.md` and
-  `Packages/VisualCoreRendering/README.md` rows for P1 … P8, `docs/automatedtesting.md` (the shared test kits
-  lesson); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0510-012).
-- [ ] T-R03G0510-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`catalog`) as the last step before seal and record.
+- [X] T-R03G0510-029 Lead updates `README.md` (R03-G05 row, date), `Packages/VisualCore/README.md` and
+  `Packages/VisualCoreRendering/README.md` rows for P1 … P8, `docs/automatedtesting.md` (the shared test kits lesson);
+  runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0510-012). — Verified 2026-12-05: 2026-12-05:
+  README.md R03-G05 row carries the R03-G05-10 pass text (date 2026-12-05); package READMEs list P1–P8 and the
+  convergence bodies; testing doc lessons (shared kits, pins past nine, Release guard); docs, docs-r2 and autocreator
+  exit 0
+- [X] T-R03G0510-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record. — Verified 2026-12-05: 2026-12-05: converged in two rounds (round
+  2 appended nothing); catalog exit 0 as the last check
 
 ## Dependencies
 
