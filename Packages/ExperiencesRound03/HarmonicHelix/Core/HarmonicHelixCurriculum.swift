@@ -562,11 +562,7 @@ public struct HelixCurriculum: Sendable, Equatable {
         init(_ entry: HelixCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.encoded())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.encoded())
             target = entry.target
             var pairs: [[Int]] = []
             for turn in entry.turns { pairs.append([turn.dial, turn.delta]) }

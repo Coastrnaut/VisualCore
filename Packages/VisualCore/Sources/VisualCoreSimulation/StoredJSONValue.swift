@@ -57,3 +57,17 @@ public indirect enum StoredJSONValue: Codable, Sendable, Equatable {
         }
     }
 }
+
+extension StoredJSONValue {
+    /// The value of `data`, JSON the caller produced itself and knows to hold only listed kinds (a level's own
+    /// canonical form): the stored-entry conversion the six round-three curricula each wrote (R03-G06-03
+    /// T-R03G0603-027). Deterministic. Cost: one JSON parse, O(size of `data`).
+    /// Bytes that do not decode are a programming error and stop with `preconditionFailure`.
+    public init(trustedJSON data: Data) {
+        do {
+            self = try JSONDecoder().decode(StoredJSONValue.self, from: data)
+        } catch {
+            preconditionFailure("a level's own JSON always reads back: \(error)")
+        }
+    }
+}

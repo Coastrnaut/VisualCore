@@ -281,6 +281,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     all six; `CurriculumManifestCheck` and `CurriculumText.catalogDigest(id:entries:line:)` (suite
     `CurriculumManifestCheckTests`) replaced them, and the unchanged refusal tests and pinned digests of all six games
     proved the behaviour identical. Enum cases satisfy the protocol's static requirements, so no game wrote a mapping.
+  - The second converge pass found the band-fill error mapping (four compilers) and the stored-level decode (six
+    curricula); `CurriculumBandFiller.fill(…, as:)` with `CurriculumFillFailure` (suite `CurriculumBandFiller
+    mapped to a game error`) and `StoredJSONValue(trustedJSON:)` replaced them, again with every pin unchanged.
 - **A shared replay loop and a solver over geared wheels** (R03-G06-02, 2026-12-05).
   - `PuzzleReplay` (VisualCoreSimulation, suite `PuzzleReplayTests`, `--filter PuzzleReplayTests`) is checked on a
     toy counter play and toy puzzle rules: the digest equals a `FingerprintChain` built by hand, and a move replay

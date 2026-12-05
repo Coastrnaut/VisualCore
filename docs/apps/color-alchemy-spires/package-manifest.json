@@ -4,11 +4,11 @@
   "files": [
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift",
-      "sha256": "f243943eb246b1bfc50439d008ad746d278aa5931b055b16d88ea0bd7ad95799"
+      "sha256": "df12a3b54ddfc4ca3ac0af796b4b78cfe7027ab9223b1c6a6521d1d866bd8da5"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresCurriculum.swift",
-      "sha256": "c7d81f099ba650fa6a4623d27cb1ebb1fca80f4d508cde97d7d6a2a3384e3a7f"
+      "sha256": "1faf8ef9bbde5efe6d11c188ee8808c9984818bd92c02251c57cc4a5cdc317c5"
     },
     {
       "path": "Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresFeedback.swift",

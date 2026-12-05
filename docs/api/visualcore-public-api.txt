@@ -4567,6 +4567,7 @@ VisualCoreSimulation | func | public static func digest(id: String, identities: 
 VisualCoreSimulation | func | public static func digest<Play, Action>(from start: Play, actions: [Action],
 VisualCoreSimulation | func | public static func earliestArrival(in graph: RouteGraph, schedule: RouteSchedule, from: Int, to: Int,
 VisualCoreSimulation | func | public static func factor(strength: Double, delta: Double) -> Double
+VisualCoreSimulation | func | public static func fill<Value: Sendable, Failure: CurriculumFillFailure>(
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
 VisualCoreSimulation | func | public static func fingerprint<Value: Encodable>(_ value: Value) -> String
 VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UInt64
@@ -4707,6 +4708,7 @@ VisualCoreSimulation | init | public init(step: Int, state: State, hash: ReplayH
 VisualCoreSimulation | init | public init(storedValue: String?)
 VisualCoreSimulation | init | public init(substeps: Int, simulated: Double, dropped: Double, added: [Int64], removed: [Int64], faded: [Int64],
 VisualCoreSimulation | init | public init(text: String, kind: AnnouncementKind, time: Double)
+VisualCoreSimulation | init | public init(trustedJSON data: Data)
 VisualCoreSimulation | init | public init(uniform: Double = 0, poles: [MagneticPole] = []) throws(SwarmError)
 VisualCoreSimulation | init | public init(value: Value, order: Int, fingerprint: String, key: String)
 VisualCoreSimulation | init | public init(verdict: PuzzleVerdict, explored: Int = 0, shortest: Int? = nil, solvedStates: Int = 0,
@@ -4967,6 +4969,7 @@ VisualCoreSimulation | let | public static let strengthLimit
 VisualCoreSimulation | let | public static let strengthRange: ClosedRange<Double>
 VisualCoreSimulation | let | public static let tolerance: Double
 VisualCoreSimulation | let | public static let version
+VisualCoreSimulation | protocol | public protocol CurriculumFillFailure: CurriculumManifestFailure
 VisualCoreSimulation | protocol | public protocol CurriculumManifestFailure: Error
 VisualCoreSimulation | protocol | public protocol FixedStepSimulation
 VisualCoreSimulation | protocol | public protocol LevelProgressRules: Sendable

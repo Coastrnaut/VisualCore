@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumBandFiller|StoredJSONValue|CurriculumManifestCheck|CurriculumText|CurriculumDocument"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CurriculumBandFiller|StoredJSONValue|CurriculumManifestCheck|CurriculumText|CurriculumDocument'",
+  "elapsed_seconds": 2.161,
+  "exit_code": 0,
+  "finished": "2026-12-05T20:54:03+00:00",
+  "gate": "R03-G06-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-03.host-sim-c2.log",
+  "log_sha256": "65555c693239ac6345078b217f4a05e0ddc15b1aba892ddf7dd71b9da3e3c478",
+  "name": "host-sim-c2",
+  "started": "2026-12-05T20:54:01+00:00",
+  "timed_out": false
+}

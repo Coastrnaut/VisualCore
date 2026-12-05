@@ -50,4 +50,12 @@ struct StoredJSONValueTests {
         case .failure(let error): #expect(error is DecodingError)
         }
     }
+
+    @Test("trusted JSON gives the decoded value (R03-G06-03 T-R03G0603-027)")
+    func trustedJSON() throws {
+        let text: String = #"{"id":"gl-001","wheels":[[0,1],[2,-1]],"x":null}"#
+        let decoded: StoredJSONValue = try JSONDecoder().decode(StoredJSONValue.self, from: Data(text.utf8))
+        #expect(StoredJSONValue(trustedJSON: Data(text.utf8)) == decoded)
+        #expect(try Self.canonical(StoredJSONValue(trustedJSON: Data(text.utf8))) == text)
+    }
 }

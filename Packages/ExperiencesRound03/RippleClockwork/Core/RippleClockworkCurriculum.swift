@@ -716,11 +716,7 @@ public struct ClockCurriculum: Sendable, Equatable {
         init(_ entry: ClockCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.encoded())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.encoded())
             target = entry.target
             var pairs: [[Int]] = []
             for move in entry.moves { pairs.append([move.control, move.delta]) }

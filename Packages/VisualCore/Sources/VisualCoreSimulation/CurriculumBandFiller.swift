@@ -129,3 +129,37 @@ public enum CurriculumBandFiller {
         return CurriculumBandFill(generated: generated, rejections: totals, seen: seenSoFar)
     }
 }
+
+/// An error type that can carry the failures of the mapped ``CurriculumBandFiller`` fill as well as the manifest
+/// problems: the curriculum games' error enums conform with their existing
+/// `exhausted(band:level:rejections:)` case (R03-G06-03 T-R03G0603-026).
+public protocol CurriculumFillFailure: CurriculumManifestFailure {
+    /// The first generated level without an accepted attempt, with its band, global index and own counts.
+    static func exhausted(band: Int, level: Int, rejections: [String: Int]) -> Self
+}
+
+extension CurriculumBandFiller {
+    /// ``fill(band:perBand:authored:attempts:seed:seen:candidate:)`` with its failure carried as `Failure`:
+    /// ``CurriculumFillError/exhausted(band:level:rejections:)`` as `Failure.exhausted` with the same values and
+    /// ``CurriculumFillError/shape(_:)`` with reason r as `Failure.shape(band: band, reason: r)`, the mapping the
+    /// curriculum compilers each wrote. Same determinism and cost as the unmapped fill.
+    /// - Throws: the mapped failure as `Failure`.
+    public static func fill<Value: Sendable, Failure: CurriculumFillFailure>(
+        band: Int, perBand: Int, authored: Int, attempts: Int, seed: UInt64, seen: Set<String>,
+        as failure: Failure.Type,
+        candidate: (_ random: inout SeededRandom, _ seen: Set<String>) -> Result<CurriculumCandidate<Value>,
+                                                                                 CurriculumRejection>
+    ) throws(Failure) -> CurriculumBandFill<Value> {
+        do throws(CurriculumFillError) {
+            return try fill(band: band, perBand: perBand, authored: authored, attempts: attempts, seed: seed,
+                            seen: seen, candidate: candidate)
+        } catch {
+            switch error {
+            case .exhausted(let failedBand, let level, let rejections):
+                throw Failure.exhausted(band: failedBand, level: level, rejections: rejections)
+            case .shape(let reason):
+                throw Failure.shape(band: band, reason: reason)
+            }
+        }
+    }
+}

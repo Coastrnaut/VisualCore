@@ -655,11 +655,7 @@ public struct LockCurriculum: Sendable, Equatable {
         init(_ entry: LockCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.canonicalData())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.canonicalData())
             target = entry.target.wheels
             var rows: [[Int]] = []
             rows.reserveCapacity(entry.turns.count)
@@ -712,6 +708,6 @@ public struct LockCurriculum: Sendable, Equatable {
     }
 }
 
-/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
-/// cases (R03-G06-03 T-R03G0603-023).
-extension LockCurriculumError: CurriculumManifestFailure {}
+/// The manifest problems of ``CurriculumManifestCheck`` and the band-fill failures, carried by the existing
+/// `manifest`, `shape`, `recipe` and `exhausted` cases (R03-G06-03 T-R03G0603-023, T-026).
+extension LockCurriculumError: CurriculumFillFailure {}

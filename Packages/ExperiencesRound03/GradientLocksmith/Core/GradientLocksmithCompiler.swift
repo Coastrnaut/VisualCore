@@ -494,22 +494,12 @@ public enum GradientLocksmithCompiler {
             let witness: LockWitness = try checkAuthored(recipe, index: authoredIndex, seen: &seen)
             ordered.append(Accepted(recipe: recipe, witness: witness))
         }
-        let filled: CurriculumBandFill<Accepted>
-        do throws(CurriculumFillError) {
-            filled = try CurriculumBandFiller.fill(
-                band: band, perBand: perBand, authored: authoredPerBand, attempts: shape.attempts,
-                seed: manifest.seed, seen: seen
-            ) { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
-                                                                          CurriculumRejection> in
-                Self.candidate(shape, band: band, random: &random, seen: known)
-            }
-        } catch {
-            switch error {
-            case .exhausted(let failedBand, let level, let rejections):
-                throw .exhausted(band: failedBand, level: level, rejections: rejections)
-            case .shape(let reason):
-                throw .shape(band: band, reason: reason)
-            }
+        let filled: CurriculumBandFill<Accepted> = try CurriculumBandFiller.fill(
+            band: band, perBand: perBand, authored: authoredPerBand, attempts: shape.attempts,
+            seed: manifest.seed, seen: seen, as: LockCurriculumError.self
+        ) { (random: inout SeededRandom, known: Set<String>) -> Result<CurriculumCandidate<Accepted>,
+                                                                      CurriculumRejection> in
+            Self.candidate(shape, band: band, random: &random, seen: known)
         }
         for accepted in filled.generated { ordered.append(accepted.value) }
         let entries: [LockCurriculumEntry] = try finalEntries(manifest, band: band, ordered: ordered)

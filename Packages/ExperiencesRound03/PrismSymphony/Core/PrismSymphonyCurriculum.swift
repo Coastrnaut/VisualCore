@@ -610,11 +610,7 @@ public struct PrismCurriculum: Sendable, Equatable {
         init(_ entry: PrismCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.encoded())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.encoded())
             target = entry.target.indices
             var pairs: [[Int]] = []
             for move in entry.turns { pairs.append([move.prism, move.delta]) }
@@ -679,6 +675,6 @@ public struct PrismCurriculum: Sendable, Equatable {
     }
 }
 
-/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
-/// cases (R03-G06-03 T-R03G0603-023).
-extension PrismCurriculumError: CurriculumManifestFailure {}
+/// The manifest problems of ``CurriculumManifestCheck`` and the band-fill failures, carried by the existing
+/// `manifest`, `shape`, `recipe` and `exhausted` cases (R03-G06-03 T-R03G0603-023, T-026).
+extension PrismCurriculumError: CurriculumFillFailure {}

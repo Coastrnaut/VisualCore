@@ -214,3 +214,65 @@ struct CurriculumBandFillerTests {
         #expect(calls == 0)
     }
 }
+
+/// The error enum shape of the curriculum games, conforming through its cases (R03-G06-03 T-R03G0603-026).
+private enum FillTestError: CurriculumFillFailure, Equatable {
+    case manifest(String)
+    case shape(band: Int, reason: String)
+    case recipe(index: Int, reason: String)
+    case exhausted(band: Int, level: Int, rejections: [String: Int])
+}
+
+/// Runs the mapped filler and returns its fill or its mapped refusal.
+private func mappedFill(band: Int, perBand: Int, authored: Int, attempts: Int,
+                        candidate: Step) -> Result<CurriculumBandFill<Int>, FillTestError> {
+    Result<CurriculumBandFill<Int>, FillTestError> {
+        () throws(FillTestError) -> CurriculumBandFill<Int> in
+        try CurriculumBandFiller.fill(band: band, perBand: perBand, authored: authored, attempts: attempts,
+                                      seed: 42, seen: [], as: FillTestError.self, candidate: candidate)
+    }
+}
+
+/// The mapped refusal of a run; nil when it succeeded.
+private func mappedRefusal(_ result: Result<CurriculumBandFill<Int>, FillTestError>) -> FillTestError? {
+    if case let .failure(error) = result { return error }
+    return nil
+}
+
+@Suite("CurriculumBandFiller mapped to a game error")
+struct CurriculumBandFillerMappedTests {
+    @Test("a success equals the unmapped fill")
+    func successIsUnchanged() {
+        var a: Int = 0
+        var b: Int = 0
+        let plain = fill(band: 1, perBand: 4, authored: 1, attempts: 2) { _, _ in
+            a += 1
+            return a % 2 == 0 ? accept(a) : reject("odd")
+        }
+        let mapped = mappedFill(band: 1, perBand: 4, authored: 1, attempts: 2) { _, _ in
+            b += 1
+            return b % 2 == 0 ? accept(b) : reject("odd")
+        }
+        let mappedFill: CurriculumBandFill<Int>? = try? mapped.get()
+        #expect(mappedFill != nil)
+        var mappedValues: [Int] = []
+        for candidate in mappedFill?.generated ?? [] { mappedValues.append(candidate.value) }
+        var plainValues: [Int] = []
+        for candidate in success(plain)?.generated ?? [] { plainValues.append(candidate.value) }
+        #expect(!plainValues.isEmpty)
+        #expect(mappedValues == plainValues)
+        #expect(mappedFill?.rejections == success(plain)?.rejections)
+        #expect(mappedFill?.seen == success(plain)?.seen)
+    }
+
+    @Test("exhausted keeps its values; a shape refusal gains the caller's band")
+    func failuresAreMapped() {
+        let exhausted = mappedFill(band: 1, perBand: 5, authored: 2, attempts: 0) { _, _ in accept(1) }
+        let empty: [String: Int] = [:]
+        let expectedExhausted: FillTestError = .exhausted(band: 1, level: 7, rejections: empty)
+        #expect(mappedRefusal(exhausted) == expectedExhausted)
+        let shape = mappedFill(band: 3, perBand: 0, authored: 0, attempts: 1) { _, _ in accept(1) }
+        let expectedShape: FillTestError = .shape(band: 3, reason: "perBand")
+        #expect(mappedRefusal(shape) == expectedShape)
+    }
+}

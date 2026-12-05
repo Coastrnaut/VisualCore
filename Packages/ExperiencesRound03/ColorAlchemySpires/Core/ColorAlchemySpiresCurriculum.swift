@@ -688,11 +688,7 @@ public struct SpireCurriculum: Sendable, Equatable {
         init(_ entry: SpireCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.canonicalData())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.canonicalData())
             target = entry.target.cells
             var rows: [[Int]] = []
             for move in entry.moves { rows.append(SpireCurriculum.moveRow(move)) }
@@ -744,6 +740,6 @@ public struct SpireCurriculum: Sendable, Equatable {
     }
 }
 
-/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
-/// cases (R03-G06-03 T-R03G0603-023).
-extension SpireCurriculumError: CurriculumManifestFailure {}
+/// The manifest problems of ``CurriculumManifestCheck`` and the band-fill failures, carried by the existing
+/// `manifest`, `shape`, `recipe` and `exhausted` cases (R03-G06-03 T-R03G0603-023, T-026).
+extension SpireCurriculumError: CurriculumFillFailure {}

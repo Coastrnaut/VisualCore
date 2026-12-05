@@ -831,11 +831,7 @@ public struct ArchipelagoCurriculum: Sendable, Equatable {
         init(_ entry: ArchipelagoCurriculumEntry) {
             index = entry.index
             band = entry.band
-            do {
-                level = try JSONDecoder().decode(StoredJSONValue.self, from: entry.level.canonicalData())
-            } catch {
-                preconditionFailure("a level's own JSON always reads back: \(error)")
-            }
+            level = StoredJSONValue(trustedJSON: entry.level.canonicalData())
             target = StoredTarget(modes: entry.target.modes, steps: entry.target.steps)
             var rows: [[Int]] = []
             for move in entry.tunes { rows.append([move.island, move.phase ? 1 : 0, move.by]) }
@@ -890,6 +886,6 @@ public struct ArchipelagoCurriculum: Sendable, Equatable {
     }
 }
 
-/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
-/// cases (R03-G06-03 T-R03G0603-023).
-extension ArchipelagoCurriculumError: CurriculumManifestFailure {}
+/// The manifest problems of ``CurriculumManifestCheck`` and the band-fill failures, carried by the existing
+/// `manifest`, `shape`, `recipe` and `exhausted` cases (R03-G06-03 T-R03G0603-023, T-026).
+extension ArchipelagoCurriculumError: CurriculumFillFailure {}

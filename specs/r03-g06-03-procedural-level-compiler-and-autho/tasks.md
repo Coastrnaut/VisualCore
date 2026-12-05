@@ -229,18 +229,23 @@ MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-co
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0603-026 Lift the band-fill error mapping copied in the Gradient Locksmith, Color Alchemy Spires, Harmonic
-  Archipelago and Prism Symphony compilers (`do throws(CurriculumFillError) { … } catch { switch error {
-  .exhausted → .exhausted(band:level:rejections:), .shape(reason) → .shape(band:reason:) } }`) into a
-  `CurriculumBandFiller.fill(…, as:)` overload that throws the game's error through a `CurriculumFillFailure`
-  protocol (refining `CurriculumManifestFailure` with `exhausted(band:level:rejections:)`), with tests in
-  `CurriculumBandFillerTests`, `///` docs and the API baseline; adopt it in the four compilers per FR-R03G0603-009
-  and Principle XIII reuse (partial).
-- [ ] T-R03G0603-027 Lift the stored-entry level conversion copied in the Gradient Locksmith, Color Alchemy Spires and
+- [X] T-R03G0603-026 Lift the band-fill error mapping copied in the Gradient Locksmith, Color Alchemy Spires, Harmonic
+  Archipelago and Prism Symphony compilers (`do throws(CurriculumFillError) { … } catch { switch error { .exhausted →
+  .exhausted(band:level:rejections:), .shape(reason) → .shape(band:reason:) } }`) into a `CurriculumBandFiller.fill(…,
+  as:)` overload that throws the game's error through a `CurriculumFillFailure` protocol (refining
+  `CurriculumManifestFailure` with `exhausted(band:level:rejections:)`), with tests in `CurriculumBandFillerTests`,
+  `///` docs and the API baseline; adopt it in the four compilers per FR-R03G0603-009 and Principle XIII reuse
+  (partial). — Verified 2026-12-05: 2026-12-05 CurriculumBandFiller.fill(…, as:) + CurriculumFillFailure adopted by the
+  four compilers; host-sim-c2 exit 0 (CurriculumBandFiller mapped to a game error: success unchanged, exhausted kept,
+  shape gains the band), api-c2 and documented-api-sim-c2 exit 0, ci-local-c2 exit 0 (1,562 passing, every exhausted and
+  shape refusal test unchanged)
+- [X] T-R03G0603-027 Lift the stored-entry level conversion copied in the Gradient Locksmith, Color Alchemy Spires and
   Harmonic Archipelago curricula (`JSONDecoder().decode(StoredJSONValue.self, from: level.canonicalData())` with
   `preconditionFailure` on failure) into a `StoredJSONValue` initializer for trusted canonical bytes, with a test, and
   adopt it in the three games; stored resources stay byte-identical per FR-R03G0603-012 and Principle XIII reuse
-  (partial).
+  (partial). — Verified 2026-12-05: 2026-12-05 StoredJSONValue(trustedJSON:) adopted by all six curricula (not only
+  three); trustedJSON test passed in host-sim-c2; ci-local-c2 exit 0 with every stored resource byte-identical
+  (byte-equality tests and pinned digests unchanged); manifest-*-c2 exit 0
 - [ ] T-R03G0603-028 Re-run the evidence after T-026 and T-027: `api`, `documented-api-sim`, the shared suites,
   `ci-local` (the whole round-three package), `core-27`, `core-26`, `adopt-27`, `adopt-27b`, the five manifest
   checks and the reference regression in two chunks, per SC-R03G0603-008 (partial).
