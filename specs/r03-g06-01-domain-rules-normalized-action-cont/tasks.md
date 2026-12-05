@@ -262,3 +262,14 @@ Coverage:
   core-27-c1`, `--name core-26-c1`, `--name reference-1-c1`, `--name reference-2-c1`, then `--name script-tests-c1` on
   their own. — Verified 2026-12-05: core-27-c1 and core-26-c1 exit 0 (59 tests each), reference-1-c1 and reference-2-c1
   exit 0, script-tests-c1 exit 0 on their own
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0601-026 Lift the state digest that six games copied (`JSONEncoder` with `.sortedKeys` and
+  `.withoutEscapingSlashes`, no LF, then `StableHash.sha256Hex`, the digest of no bytes if encoding fails) as
+  `CanonicalJSON.fingerprint(_:)` in `Packages/VisualCore/Sources/VisualCoreSimulation/CanonicalJSON.swift` with tests,
+  the API baseline and the package README; `GradientLocksmithState.fingerprint` in
+  `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift` forwards to it per plan: maximal
+  reuse (partial). Acceptance: `--name host-sim-c2`, `--name api-c2`, `--name host-core-c2` (every pin unchanged),
+  `--name core-27-c2`, `--name core-26-c2`, `--name reference-1-c2`, `--name reference-2-c2`, then
+  `--name script-tests-c2` on their own.
