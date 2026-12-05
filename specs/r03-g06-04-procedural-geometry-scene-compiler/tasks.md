@@ -235,9 +235,12 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 9: Polish
 
-- [ ] T-R03G0604-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
-  `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
-  GradientLocksmithSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build).
+- [X] T-R03G0604-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
+  compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
+  GradientLocksmithSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build). — Verified
+  2026-12-05: 2026-12-05: ci-local-a exit 0 (HarmonicHelix|RippleClockwork|PrismSymphony, 450 s) and ci-local-b exit 0
+  (HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith, 127 s), split by game below the 540 s limit; compile-time
+  exit 0: gl-082 compiles in 11.4 ms in a release build (SC-008, under 50 ms)
 - [ ] T-R03G0604-022 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
   `check_public_api.py --update` then a passing `--name api`, `--name documented-api-scenes` for the new sources and
   `documented-api-gl` for the game's sources, and the reference regression in two chunks: `--name reference-1` and
