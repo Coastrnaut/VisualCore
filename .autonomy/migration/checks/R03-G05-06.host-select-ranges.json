@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SelectionHighlightTests|SceneInputRangesTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'SelectionHighlightTests|SceneInputRangesTests'",
+  "elapsed_seconds": 7.441,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:13:34+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.host-select-ranges.log",
+  "log_sha256": "c25d8d013c31a519f18b0bc88b43180a98fb4f6df336c55a0cf13b9e0d7f9f2f",
+  "name": "host-select-ranges",
+  "started": "2026-12-05T09:13:27+00:00",
+  "timed_out": false
+}

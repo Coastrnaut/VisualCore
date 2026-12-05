@@ -3110,6 +3110,7 @@ VisualCoreScenes | enum | public enum SDFMarch
 VisualCoreScenes | enum | public enum SDFVolume
 VisualCoreScenes | enum | public enum SceneAnnouncements
 VisualCoreScenes | enum | public enum SceneControlError: Error, Sendable, Equatable
+VisualCoreScenes | enum | public enum SceneInputRanges
 VisualCoreScenes | enum | public enum SceneKeyInput
 VisualCoreScenes | enum | public enum ScenePickError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum ScenePicker
@@ -3188,6 +3189,7 @@ VisualCoreScenes | func | public func rotated(by rotation: Quat) throws(SDFError
 VisualCoreScenes | func | public func rule(for symbol: Character) -> PlantRule?
 VisualCoreScenes | func | public func scaled(by factor: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public func size(longEdge: Int, aspect: ExportAspect) -> ExportSize
+VisualCoreScenes | func | public func strength(for key: Key) -> Double
 VisualCoreScenes | func | public func toCamera(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toNDC(_ p: Vec2) -> Vec2?
 VisualCoreScenes | func | public func toPixels(_ p: Vec2) -> Vec2?
@@ -3229,6 +3231,7 @@ VisualCoreScenes | func | public mutating func redo() -> Value?
 VisualCoreScenes | func | public mutating func release(_ slot: Int)
 VisualCoreScenes | func | public mutating func reset()
 VisualCoreScenes | func | public mutating func resetView()
+VisualCoreScenes | func | public mutating func set(_ key: Key?, gain: Double)
 VisualCoreScenes | func | public mutating func set(index: Int) throws(SceneControlError)
 VisualCoreScenes | func | public mutating func setDistance(_ distance: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double)
@@ -3256,6 +3259,7 @@ VisualCoreScenes | func | public static func camera(orbit: BoundedOrbit, radius:
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func capsule(from a: Vec3, to b: Vec3, radius: Double, segments: Int, minimumLength: Double = 0,
 VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
+VisualCoreScenes | func | public static func check(_ value: Double, in range: ClosedRange<Double>) -> Bool
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
 VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, parameters: SkyParameters) throws(SkyError) -> Vec3
 VisualCoreScenes | func | public static func command(in table: [SceneKeyBinding<Command>], input: String,
@@ -3323,6 +3327,7 @@ VisualCoreScenes | func | public static func sphere(centre: Vec3, radius: Double
 VisualCoreScenes | func | public static func sphere(enclosing meshes: [Mesh]) -> (centre: Vec3, radius: Double)
 VisualCoreScenes | func | public static func sphere(radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func steps(travel: Double, stepTravel: Double, limit: Int) -> Int
+VisualCoreScenes | func | public static func strength(_ gain: Double) -> Double
 VisualCoreScenes | func | public static func strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool,
 VisualCoreScenes | func | public static func subtraction(_ a: SDFShape, _ b: SDFShape) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func surface(columns: Int, rows: Int, closedU: Bool, closedV: Bool, budget: MeshBudget = .default,
@@ -3632,6 +3637,7 @@ VisualCoreScenes | let | public static let fastRelaxation
 VisualCoreScenes | let | public static let foreshortening: Double
 VisualCoreScenes | let | public static let fovY: Double
 VisualCoreScenes | let | public static let hardMaxEdge
+VisualCoreScenes | let | public static let highlightGain: ClosedRange<Double>
 VisualCoreScenes | let | public static let landscape
 VisualCoreScenes | let | public static let leftArrow: String
 VisualCoreScenes | let | public static let maxBranches
@@ -3688,8 +3694,10 @@ VisualCoreScenes | let | public static let solved: String
 VisualCoreScenes | let | public static let square
 VisualCoreScenes | let | public static let standard: CameraGestureMap
 VisualCoreScenes | let | public static let standard: SDFMarchOptions
+VisualCoreScenes | let | public static let stepTravel: ClosedRange<Double>
 VisualCoreScenes | let | public static let story
 VisualCoreScenes | let | public static let subdivisionRange
+VisualCoreScenes | let | public static let touchRadius: ClosedRange<Double>
 VisualCoreScenes | let | public static let upArrow: String
 VisualCoreScenes | let | public static let version
 VisualCoreScenes | let | public static let yaw: Double
@@ -3771,6 +3779,7 @@ VisualCoreScenes | struct | public struct SceneKeyBinding<Command: Sendable & Eq
 VisualCoreScenes | struct | public struct SceneKeyModifiers: OptionSet, Sendable, Hashable
 VisualCoreScenes | struct | public struct SegmentWindow: Sendable, Equatable
 VisualCoreScenes | struct | public struct SegmentWindowStep: Sendable, Equatable
+VisualCoreScenes | struct | public struct SelectionHighlight<Key: Equatable & Sendable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct SkyParameters: Sendable, Equatable
 VisualCoreScenes | struct | public struct SlotPool<Element: Sendable>: Sendable
 VisualCoreScenes | struct | public struct SpatialHandle: Sendable, Equatable, Codable
@@ -3808,6 +3817,7 @@ VisualCoreScenes | var | public private(set) var ignored
 VisualCoreScenes | var | public private(set) var ignoredPointers
 VisualCoreScenes | var | public private(set) var index: Int
 VisualCoreScenes | var | public private(set) var isHeld: Bool
+VisualCoreScenes | var | public private(set) var key: Key?
 VisualCoreScenes | var | public private(set) var live: [Int]
 VisualCoreScenes | var | public private(set) var location: Vec2?
 VisualCoreScenes | var | public private(set) var misses
@@ -3819,11 +3829,13 @@ VisualCoreScenes | var | public private(set) var scale
 VisualCoreScenes | var | public private(set) var start: [Int: Vec2]
 VisualCoreScenes | var | public private(set) var state: GestureState
 VisualCoreScenes | var | public private(set) var step: AssistiveStep
+VisualCoreScenes | var | public private(set) var strength: Double
 VisualCoreScenes | var | public private(set) var translation: Vec2
 VisualCoreScenes | var | public private(set) var velocity: Vec2
 VisualCoreScenes | var | public private(set) var words: [UInt64]
 VisualCoreScenes | var | public private(set) var yaw: Double
 VisualCoreScenes | var | public private(set) weak var parent: SceneNode?
+VisualCoreScenes | var | public static var cap: Double
 VisualCoreScenes | var | public static var maxDepth: Int
 VisualCoreScenes | var | public static var schema: Int
 VisualCoreScenes | var | public var activeCount: Int
