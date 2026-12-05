@@ -183,3 +183,33 @@ Harmonic Archipelago compiler and curriculum of R03-G04-03.
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- **A1 (MEDIUM, stale assumption, SC-R03G0503-008).** `round03-host-tests` in `ci.yml` runs the whole
+  `ExperiencesRound03` package without a filter, so the new suites (probe, compiler, curriculum) join CI with no
+  workflow change. To verify after the first push of the resource: the job's duration with `gh run view`; if it nears
+  its limit, the job is split by test target, as round02-host-tests was.
+- **A2 (MEDIUM, adoption exactness, T-R03G0503-006).** Harmonic Helix plans its variety over `ordered.count` levels
+  inside `finalEntries`, which `compile` calls only after all `shapes.count` bands filled (an unfilled band throws
+  first), so `ordered.count == shapes.count · perBand` and `planCurriculum(spec, seed:, bands: manifest.shapes.count,
+  perBand:)` gives the same array. Agent D uses exactly that call; the byte-equality tests prove it.
+- **A3 (MEDIUM, test feasibility, T-R03G0503-003).** `VisualCoreSimulationTests` has no bundled resource, so
+  `Bundle.module` is unavailable there. The `resourceData` test writes `<name>.json` into a fresh directory under
+  `FileManager.default.temporaryDirectory`, opens it with `Bundle(path:)` and checks the bytes, a missing name (nil)
+  and an unreadable entry (a directory named `<name>.json`, nil); the directory is removed afterwards.
+- **A4 (LOW, terminology).** The data model's `SpireRecipe` "cells (kind and target stack per cell)" is the contract's
+  `kinds` plus `target`; the contract is authoritative for field names.
+- **A5 (LOW, code facts).** `CurriculumBandFiller.fill(band:perBand:authored:attempts:seed:seen:candidate:)` derives
+  each attempt's `SeededRandom` from `derive(derive(seed, index), attempt)`; `ColorAlchemySpiresReplay.verify` already
+  replays the witness's actions on a fresh `ColorAlchemySpiresPlay` and requires `solved`, so T-R03G0503-012's play
+  check is that call plus the budget comparison. `check_public_api.py` skips `Packages/Experiences*`, so only the
+  four VisualCoreSimulation helpers reach the baseline (SC-R03G0503-008).
+- **A6 (LOW, prompt items).** This feature has no shader, GLES version, texture or mesh memory, thread affinity or
+  device identity. Game identity: experience `r03-g05.color-alchemy-spires` in the single app; its one mechanic is
+  stacking hue-turning discs on plinths so every beam arrives at its target hue without same-height neighbours. The
+  shader signature (luminous glass spires and light tubes) belongs to R03-G05-04.
+- **Re-run:** no CRITICAL or HIGH finding; 12 of 12 functional requirements and 8 of 8 success criteria map to tasks
+  (FR-001…004, 011 → T-010…015; FR-005…007 → T-010, T-011, T-012; FR-008 → T-012, T-013; FR-009 → T-011, T-012;
+  FR-010 → T-012, T-013, T-015, T-016; FR-012 → T-003…009, T-011; SC-001…007 → T-012, T-016; SC-008 → T-008,
+  T-016…018).
