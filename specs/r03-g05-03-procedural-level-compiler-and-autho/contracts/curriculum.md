@@ -21,6 +21,14 @@ extension LevelVarietyPlanner {
     /// band i / perBand for level i. Empty when bands or perBand is below 1. O(bands · perBand).
     public static func planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety]
 }
+// SeededRandom+Choice.swift (plan amendment A7, lead)
+extension SeededRandom {
+    /// The first `count` entries of a Fisher–Yates pass from the front of `values`: for i in 0 ..< taken, entry i is
+    /// swapped with entry int(i … n − 1); taken = min(max(count, 0), n); no draw when count ≤ 0. Exactly the
+    /// `partialShuffle` of Prism Symphony, Harmonic Archipelago and Color Alchemy Spires, which forward to it.
+    /// O(taken).
+    public mutating func partialShuffle<T>(_ values: [T], count: Int) -> [T]
+}
 ```
 
 ## ColorAlchemySpiresCurriculum.swift (agent C)

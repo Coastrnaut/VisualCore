@@ -171,9 +171,9 @@ MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-co
 - [ ] T-R03G0503-022 Confirm on GitHub that the `ci` run of a commit holding the Color Alchemy Spires resource passes,
   and record the `round03-host-tests` job duration against its limit (plan amendment A1) per SC-R03G0503-008
   (partial: the suites pass locally in `ci-local`, but no CI run has finished since they were added)
-- [ ] T-R03G0503-023 Add `SeededRandom.partialShuffle(_:count:)` (plan amendment A7) to the VisualCoreSimulation
+- [X] T-R03G0503-023 Add `SeededRandom.partialShuffle(_:count:)` (plan amendment A7) to the VisualCoreSimulation
   section of `contracts/curriculum.md`, with its draw rule and its three adopters, per FR-R03G0503-012 (partial: the
-  contract lists only the four helpers of clarification 5)
-- [ ] T-R03G0503-024 State in research D3 step 1 the compiler's added condition that the lowered tray count is below
+  contract lists only the four helpers of clarification 5) — Verified 2026-12-04: contracts/curriculum.md lists SeededRandom.partialShuffle(_:count:) with its draw rule and three adopters; host-shuffle and host-adopt-r2 exit 0
+- [X] T-R03G0503-024 State in research D3 step 1 the compiler's added condition that the lowered tray count is below
   the competitor's use, so the step always breaks the competitor, per plan: research D3 (contradicts: the compiler
-  skips a kind the research text would lower without effect)
+  skips a kind the research text would lower without effect) — Verified 2026-12-04: research D3 step 1 states the below-the-competitor's-use condition the compiler applies (ColorAlchemySpiresCompiler.swift header); repairLowersASpareTrayCount passes in host-core-r2

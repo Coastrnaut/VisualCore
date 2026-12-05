@@ -75,7 +75,10 @@ for position i.
   target (decoded with `BoundedStacks.stack(at:)`) gives one change the target keeps and that solution breaks, tried
   in this order:
   1. **Tray:** the first kind the competitor uses more often than the target and whose count is above both the
-     target's and the start's use: its count is lowered to max(target use, start use, 1).
+     target's and the start's use, and for which max(target use, start use, 1) is below the competitor's use: its
+     count is lowered to that value. (The last condition was added in implementation, 2026-12-04: without it a count
+     already at 1 would be "lowered" to itself, a change that breaks nothing; with it the step always breaks the
+     competitor, as the rationale requires.)
   2. **Rock:** the first plinth (cell order) where the competitor holds a disc, the target and the start are empty:
      it becomes a rock (arrivals and pairs of the target are unchanged).
   3. **Beam:** the first (plinth, height) where the competitor's stack differs from the target's and the target has
