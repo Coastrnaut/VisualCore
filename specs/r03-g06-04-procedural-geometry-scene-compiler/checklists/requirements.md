@@ -34,5 +34,6 @@
 - Project convention (as in R03-G04-04): shared VisualCore names, the GL path and evidence commands are named because
   the canonical overrides and the constitution require reuse and real-renderer proof; they are constraints, not
   design choices of this spec.
-- The ring radii, block, handle, tooth, belt and peg shapes, the detail rows and any lifted helper are left to
-  `/speckit-clarify`, as FR-002, FR-004 and FR-007 and the reuse rule state.
+- The ring radii, block, handle, tooth, belt and peg shapes, the detail rows and the target layout were settled in
+  the Clarifications session of 2026-12-05 (5 answers); re-validated after it: 16/16 still pass. The lifted helper
+  (the annular wedge outline) is decided by `/speckit-plan` with the round-three copy check.

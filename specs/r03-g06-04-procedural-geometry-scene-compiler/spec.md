@@ -43,6 +43,74 @@ Canonical overrides:
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
   to VisualCore with tests and an API baseline update; a helper that only this game needs stays in the game.
 
+## Clarifications
+
+### Session 2026-12-05
+
+These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
+facts were checked read-only:
+- `MeshShapes.extrusion(outline:depth:caps:budget:)` extrudes a closed XY outline along z (−depth/2 … +depth/2),
+  caps by ear clipping (so a concave outline such as an annular wedge is allowed), `4n + 2n` vertices for n points.
+- `MeshShapes.tube(path:radius:sides:caps:closed:budget:)` needs 2 distinct points; an open capped tube is closed.
+- `MeshShapes.revolution(profile:segments:budget:)` turns a (radius, height) profile about +y; points on the axis
+  become poles. `Mesh.sphere(centre:radius:segments:budget:)` is closed; `CurveMeshes.merged(_:budget:)` concatenates.
+- `Mesh.laidFlat()` maps (x, y, z) → (x, z, −y); `MeshBounds.sphere(enclosing:)` gives the bounding sphere.
+- The "Chromatic logic" budgets are (instances, draw calls, vertices) tier 0: 2,048, 64, 196,608; tier 1: 1,228,
+  64, 117,964; tier 2: 716, 64, 68,812; tier 3: 409, 64, 39,321.
+- `GradientLocksmithLock.shown(level, offsets:, wheel:, spoke:)` is `hues[w][(p − r_w) mod S]`;
+  `judge(level, offsets:)` gives per pin a `LockPinState` (pin, inner, outer, holds); `GradientLocksmithPuzzle(level:)
+  .isBoard(_:)` is true only for offsets of the right count, each 0 … S − 1, reachable from the free wheels.
+- A pin's `seam` s lies between wheel s and wheel s + 1 (0 … W − 2). The curriculum's largest lock is gl-082
+  (6 wheels × 12 sectors) and no curriculum level has more than 10 pins.
+
+- Q: Where do the rings sit in world space? → A: y up, the lock on y = 0 centred on the origin. Wheel w (0 = core)
+  spans radii a_w = 0.50 + 0.60 w … a_w + 0.50, so neighbouring rings leave a 0.10 seam whose centre is at
+  1.05 + 0.60 s for seam s; the outermost possible ring ends at 4.00. Spoke p of S points at angle θ = 2π p ÷ S
+  clockwise from north (−z): world x = r sin θ, z = −r cos θ. Rejected: radii scaled to the wheel count (equal wheels
+  would differ between levels); rings touching (the seams that hold the pins would vanish).
+- Q: Which meshes make a wheel, and how does it show its kind? → A:
+  - **Block:** for sector j at offset r_w, the annular wedge centred on spoke (j + r_w) mod S spanning 0.90 of the
+    sector angle (a gap of 0.10 of it), outline = n + 1 outer-arc points then n + 1 inner-arc points reversed for the
+    row's n arc steps, extruded to the kind's height and laid flat, bottom at y = 0.
+  - **Heights:** fixed 0.10; geared 0.14; free 0.18.
+  - **Handle (free wheels):** a sphere of radius 0.10 on sector 0's block, centred at the block's mid radius and
+    y = 0.28, so it turns with the wheel.
+  - **Tooth (geared wheels):** one per sector on the block's top at its outer edge: the wedge from radius a_w + 0.38
+    to a_w + 0.48 spanning 0.30 of the sector angle, 0.06 high (y 0.14 … 0.20), merged into the wheel part.
+  Rejected: colour alone for the kind (counterexample 2); teeth protruding into the seam (they would touch the pegs
+  and the next ring); a torus per wheel (no block per sector, so a turn would not show).
+- Q: What does a belt look like, and where are the pins? → A:
+  - **Belt:** for the k-th geared wheel in wheel order (k = 0 … 3), two capped straight tubes of radius 0.035 at the
+    fixed angle π ÷ 4 + k π ÷ 2 from the driver's mid radius to the geared wheel's mid radius, offset ±0.08 across
+    that angle. Sign +1: both bars at y = 0.48 (parallel). Sign −1: the bars run from +0.08 to −0.08 and from −0.08 to
+    +0.08, one at y = 0.48 and one at y = 0.60, so they cross in the top view without touching. Every other part ends
+    below y = 0.38 (the handle's top), so a belt never touches a ring, tooth, handle or peg.
+  - **Peg:** the revolution of (0, 0) → (0.04, 0) → (0.04, 0.26) → (0.07, 0.28) → (0.07, 0.34) → (0, 0.36) at the
+    seam's centre radius and the pin's spoke angle: a stem of radius 0.04 in the 0.10 seam (0.01 clear of each ring)
+    and a head above the rings. Two pegs at neighbouring spokes of 12 on seam 0 are 0.54 apart, more than one head.
+  - **Hub:** a sphere of radius 0.30 at (0, 0.30, 0), inside the core's inner radius.
+  Rejected: arched belts through the rings (counterexample 3); one bar per belt (the sign would not show); a peg per
+  part (60 draw calls on the largest lock).
+- Q: What detail does each tier use, and does it fit? → A: detail rows (arc steps per block edge, tube sides,
+  revolution segments, sphere segments): tier 0: 8, 12, 12, 8; tier 1: 6, 10, 10, 6; tier 2: 4, 8, 8, 5; tier 3: 2, 6,
+  6, 4. Tooth outlines (one step) are never reduced. Estimate for the largest lock (72 blocks, 48 teeth, 2 handles,
+  4 belts, 60 pegs) at tier 0: about 16,000 vertices, below tier 3's 39,321, so the step-down exists for safety and
+  is tested with a reduced budget. Rejected: a fixed share of vertices per tier (the tooth prisms are never reduced).
+- Q: Where do the pieces live, how are stills captured, and which helpers move to VisualCore? → A:
+  - A new pure target `GradientLocksmithScene` (host-testable; it depends on GradientLocksmithCore, VisualCoreScenes
+    and VisualCoreMath) holds the snapshot, detail table, compiler and level cache.
+  - A new iOS target `GradientLocksmithExperience` holds the drawing on the shared `PartMeshDrawing`, with test
+    targets `GradientLocksmithSceneTests` (host and simulators) and `GradientLocksmithExperienceTests` (simulators).
+  - Stills: gl-001, gl-021, gl-041, gl-061 and gl-081 at their start offsets, tier 0, drawn off screen at 256 × 256
+    with `SphereFraming.authoredCamera` of the scene's bounding sphere. The test prints
+    `PROBE still <id> <runtime> sha256=<hex>`; with `VC_WRITE_STILLS=<folder>` it also writes PNGs, committed under
+    `docs/apps/gradient-locksmith/stills/<runtime>/`. Coverage uses the shared `ProjectedCoverage`. Colour roles
+    (linear RGBA, shared Lambert `MeshRenderer`, clear black): wheel (0.80, 0.86, 1.00, 1), belt (1.00, 0.85, 0.45, 1),
+    pins (1.00, 1.00, 1.00, 1), hub (0.70, 0.80, 0.95, 1); the per-spoke hues are recorded for R03-G06-05 to shade.
+  - The digest header is "gl-scene 1\n<tier> <detail row>\n".
+  - The annular wedge outline is a candidate for VisualCore (a ring of blocks is generic); the plan decides with the
+    round-three copy check, and any helper a second game would copy moves with tests and an API baseline update.
+
 ## Product meaning
 
 The player looks down on a round lock. Its wheels are concentric rings, the core in the middle; each ring is cut into
@@ -152,7 +220,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 - The smallest lock (2 wheels of 3 sectors, 1 pin): 2 wheel parts, no belt, 1 pin part, 1 hub: 4 parts.
 - The largest lock (6 wheels of 12 sectors, 4 geared wheels, 60 pins): 6 + 4 + 1 + 1 = 12 parts, 72 blocks, 60 pegs.
 - A geared wheel whose driver is not its inner neighbour (a chain over several rings): its belt bridges the rings in
-  between above their tops and never touches them.
+  between above every part (y ≥ 0.445) and never touches them.
 - A fixed wheel other than the core: drawn like the core, low and without handle or teeth; its offset is always 0.
 - Two pins on one seam at neighbouring spokes: their pegs stay apart (each peg is narrower than half a sector at the
   seam's radius for 12 sectors).
@@ -172,21 +240,23 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
   bounding sphere and a digest. It MUST NOT read time, randomness, GPU state or UIKit.
 - **FR-R03G0604-002**: World positions MUST put the lock in the plane y = 0 centred on the origin, y up, one ring per
   wheel with fixed radii by wheel index (core innermost) independent of the level, and spoke p at a fixed angle
-  2π p ÷ S from north (−z), so equal wheels look equal in every level (proposal; the numbers are settled in
-  clarification).
+  2π p ÷ S clockwise from north (−z), so equal wheels look equal in every level: wheel w spans radii 0.50 + 0.60 w
+  … 1.00 + 0.60 w (Clarifications).
 - **FR-R03G0604-003**: Each wheel MUST become one closed part of S blocks, one per sector, each a closed annular wedge
-  between the wheel's radii and spanning its spoke less a gap, placed at spoke (j + r_w) mod S for sector j at offset
+  between the wheel's radii spanning 0.90 of its sector angle, placed at spoke (j + r_w) mod S for sector j at offset
   r_w, so a turn moves every block by whole spokes. Blocks MUST NOT touch one another.
 - **FR-R03G0604-004**: A wheel's kind MUST be visible in its shape, never by colour alone: fixed wheels low with no
-  handle; free wheels taller with one handle that turns with the wheel; geared wheels with one tooth per sector on the
-  outer rim (proposal: the exact shapes are settled in clarification).
+  handle (height 0.10); free wheels taller (0.18) with one sphere handle on sector 0 that turns with the wheel;
+  geared wheels (0.14) with one tooth per sector on the top of the outer rim (shapes in Clarifications).
 - **FR-R03G0604-005**: Each geared wheel MUST have one closed belt part between its driver's ring and its own ring that
-  shows the sign: two parallel bars for +1 (turns with the driver) and two crossed bars for −1 (against it). Belts stay
-  above the rings they cross and never touch them.
-- **FR-R03G0604-006**: The pins MUST become one closed part: one peg per pin in level order at its seam's radius
-  between the two wheels and at its spoke's angle, recording per pin its seam, spoke, δ and whether it holds.
+  shows the sign: two parallel bars for +1 (turns with the driver) and two crossed bars at two heights for −1
+  (against it), straight at a fixed angle per geared wheel and above every other part, so they never touch them.
+- **FR-R03G0604-006**: The pins MUST become one closed part: one peg per pin in level order at its seam's centre
+  radius (1.05 + 0.60 s) with its stem inside the seam and its head above the rings, at its spoke's angle,
+  recording per pin its seam, spoke, δ and whether it holds.
 - **FR-R03G0604-007**: Each tier 0 … 3 MUST have a detail row (arc steps per block edge, tube sides, revolution and
-  sphere segments) and the scene MUST fit that tier's "Chromatic logic" budget as planned by the shared batch planner.
+  sphere segments; tier 0 … 3: 8, 12, 12, 8 / 6, 10, 10, 6 / 4, 8, 8, 5 / 2, 6, 6, 4) and the scene MUST fit
+  that tier's "Chromatic logic" budget as planned by the shared batch planner.
   When it does not, the compiler MUST step down to the next row and record it, and MUST refuse with `.budget` if row 3
   does not fit. Blocks, teeth, handles, belts and pegs are never dropped.
 - **FR-R03G0604-008**: Every part MUST pass the shared mesh validation with closure required.
