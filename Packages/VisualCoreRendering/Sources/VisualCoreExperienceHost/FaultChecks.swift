@@ -12,6 +12,8 @@ import Foundation
 import UIKit
 import VisualCoreExperience
 import VisualCoreRendering
+// Test support: compiled only in debug and automation builds (FrameChecks is), never in Release.
+#if DEBUG || VISUALCORE_AUTOMATION
 
 /// The shared GL-side fault bodies of the round-three games (test support; lift P3).
 ///
@@ -434,3 +436,4 @@ public final class ExperiencePortForwarder<Action> {
         "\(control.control) \(control.values)"
     }
 }
+#endif

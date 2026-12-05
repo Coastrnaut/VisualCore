@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreExperienceHostTests",
+    "--result-name",
+    "r03g0510-conv1-host-r3"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreExperienceHostTests --result-name r03g0510-conv1-host-r3",
+  "elapsed_seconds": 31.041,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:22:51+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-host-rendering-r3.log",
+  "log_sha256": "3d6ce799c5e9b6be3cf3ba1a2e25811846a146dd2e3c814675ecd7288c8e5a34",
+  "name": "conv1-host-rendering-r3",
+  "started": "2026-12-05T17:22:20+00:00",
+  "timed_out": false
+}

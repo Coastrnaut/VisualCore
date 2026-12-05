@@ -10,6 +10,8 @@ import Foundation
 import UIKit
 import VisualCoreExperience
 import VisualCoreRendering
+// Test support: compiled only in debug and automation builds (FrameChecks is), never in Release.
+#if DEBUG || VISUALCORE_AUTOMATION
 
 /// A precondition of a shell-kit helper that did not hold (the games' `#require`): the text says which.
 ///
@@ -234,3 +236,4 @@ public struct ExperienceShellKit<P: ExperiencePresenter> {
         if !condition { record(text()) }
     }
 }
+#endif

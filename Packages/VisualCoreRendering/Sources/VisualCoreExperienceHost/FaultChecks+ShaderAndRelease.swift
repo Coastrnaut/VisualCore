@@ -9,6 +9,8 @@ import VisualCoreExperience
 import VisualCoreRendering
 import VisualCoreMath
 import VisualCoreScenes
+// Test support: compiled only in debug and automation builds (FrameChecks is), never in Release.
+#if DEBUG || VISUALCORE_AUTOMATION
 
 extension FaultChecks {
     // MARK: - F013/F038 shader variant compile failure
@@ -91,3 +93,4 @@ extension FaultChecks {
         try kit.close(shell, host, label: "F019")
     }
 }
+#endif

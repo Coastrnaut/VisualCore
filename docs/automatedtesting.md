@@ -631,6 +631,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   fault cases and its expected counts. A shared body that ticks the core every frame changes the digest, so a kit
   check names which digests it expects to move rather than asserting none does. A fixture with more than nine
   shader pins needs one hex digit per pin: `str(i) * 64` gives 128 characters at i = 10.
+  Test support that lives in a shipped library target (the kits above) is wrapped in
+  `#if DEBUG || VISUALCORE_AUTOMATION`, as `ScenarioRunner` is: the gates build Debug only, so a kit that reads the
+  debug-only `FrameChecks` compiled everywhere locally and broke only CI's Release `app-build`. After adding such a
+  file, run CI's Release build command once.
 - **Hot loops read shared tables through one buffer.** Parallel test runs that index a shared global array per sample
   contend on its reference count (Lissajous Labyrinth's lap went from about 35 s of tests to 5 s once the sine table was
   read through `withUnsafeBufferPointer` once per lap).

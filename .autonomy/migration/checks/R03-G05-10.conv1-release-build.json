@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "xcodebuild",
+    "build",
+    "-project",
+    "VisualCore.xcodeproj",
+    "-scheme",
+    "VisualCore",
+    "-configuration",
+    "Release",
+    "-destination",
+    "generic/platform=iOS Simulator",
+    "-derivedDataPath",
+    "Build/DerivedData/ci-release",
+    "CODE_SIGNING_ALLOWED=NO"
+  ],
+  "command": "xcodebuild build -project VisualCore.xcodeproj -scheme VisualCore -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath Build/DerivedData/ci-release CODE_SIGNING_ALLOWED=NO",
+  "elapsed_seconds": 106.085,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:22:07+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-release-build.log",
+  "log_sha256": "d4630e958fc93ead72de5427242ae4a251d2472951ef80ab64885d54308154b2",
+  "name": "conv1-release-build",
+  "started": "2026-12-05T17:20:21+00:00",
+  "timed_out": false
+}

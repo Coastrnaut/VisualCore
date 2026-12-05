@@ -8,6 +8,8 @@ import Foundation
 import UIKit
 import VisualCoreExperience
 import VisualCoreRendering
+// Test support: compiled only in debug and automation builds (FrameChecks is), never in Release.
+#if DEBUG || VISUALCORE_AUTOMATION
 
 /// The shared presenter test bodies of the round-three games (test support; lift P2).
 ///
@@ -186,3 +188,4 @@ public enum PresenterChecks {
         return count >= 0 && count < words.count ? words[count] : String(count)
     }
 }
+#endif
