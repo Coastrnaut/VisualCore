@@ -272,12 +272,15 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0507-029 Lift the comfort beat hold and the clue fallback notice into `VisualCoreExperience`
+- [X] T-R03G0507-029 Lift the comfort beat hold and the clue fallback notice into `VisualCoreExperience`
   (`GuideComfort.heldBeat(_:)` for `Int` and `Double`, 0 under Reduce Motion and for a non-finite beat, and
-  `GuideComfort.clueNotice(_:fallbackActive:)`, the text when clues resolve to on and the fallback is active, else
-  nil) with `///` docs, host tests and the API baseline; Prism Symphony, Harmonic Archipelago and Color Alchemy Spires
+  `GuideComfort.clueNotice(_:fallbackActive:)`, the text when clues resolve to on and the fallback is active, else nil)
+  with `///` docs, host tests and the API baseline; Prism Symphony, Harmonic Archipelago and Color Alchemy Spires
   delegate their `beat` and `notice` bodies with every probe and pin unchanged (`--name lift-host`: the three games'
   Clues suites and the shared tests) per plan: rule 13 and the owner's 2026-12-03 reuse ruling (partial: three games
-  repeat the same two bodies).
-- [ ] T-R03G0507-030 Correct the `programBuilds` doc comment of `ColorAlchemySpiresLitDrawing.swift` to the nine
-  program classes 0 … 8 and the backdrop per research D9 (partial: it still names the R03-G05-05 count).
+  repeat the same two bodies). — Verified 2026-12-05: lift-shared-host (GuideComfortTests 8/8) and lift-host (the three
+  Clues suites, settings-sweep 216 and cas-flash-trace probes unchanged) exit 0; api-baseline-2, api-documented-2,
+  reference-1b and reference-2b exit 0; Prism and Archipelago manifests rewritten.
+- [X] T-R03G0507-030 Correct the `programBuilds` doc comment of `ColorAlchemySpiresLitDrawing.swift` to the nine program
+  classes 0 … 8 and the backdrop per research D9 (partial: it still names the R03-G05-05 count). — Verified 2026-12-05:
+  doc comment names classes 0 … 8 and the backdrop; lift-host build exit 0.

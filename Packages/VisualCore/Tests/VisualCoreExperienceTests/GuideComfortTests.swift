@@ -145,6 +145,38 @@ import VisualCoreExperience
         #expect(Self.comfort(reduceMotion: false, reduceFlashing: true).reduceFlashing == true)
     }
 
+    /// R03-G05-07: the held beat and the clue fallback notice the hue and bridge games share.
+    @Test func heldBeatAndClueNotice() {
+        let calm: GuideComfort = Self.comfort(reduceMotion: true, reduceFlashing: false)
+        let lively: GuideComfort = Self.comfort(reduceMotion: false, reduceFlashing: false)
+        for beat in [-3, 0, 1, 7, 1_000] {
+            #expect(calm.heldBeat(beat) == 0)
+            #expect(lively.heldBeat(beat) == beat)
+        }
+        for beat in [-2.5, 0.0, 0.75, 31.0] {
+            #expect(calm.heldBeat(beat) == 0)
+            #expect(lively.heldBeat(beat) == beat)
+        }
+        for beat in [Double.nan, Double.infinity, -Double.infinity] {
+            #expect(lively.heldBeat(beat) == 0)
+        }
+        let text: String = "Marks need the full renderer."
+        for clues in [AccessibilityChoice.on, .off] {
+            var settings: GuideSettings = GuideSettings.standard
+            settings.clues = clues
+            let comfort: GuideComfort = GuideComfort(settings: settings, shellReduceFlashing: .off,
+                                                     shellReduceMotion: .off,
+                                                     system: GuideSystemFlags(differentiateWithoutColor: false,
+                                                                              reduceMotion: false,
+                                                                              reduceFlashing: false,
+                                                                              colorVisionStandard: true))
+            for fallback in [false, true] {
+                let expected: String? = clues == .on && fallback ? text : nil
+                #expect(comfort.clueNotice(text, fallbackActive: fallback) == expected)
+            }
+        }
+    }
+
     // MARK: Cue table
 
     @Test func cueTableForEveryComfortCombination() {

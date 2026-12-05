@@ -121,8 +121,7 @@ public enum PrismComfortMapping {
     ///
     /// Range: any finite Double passes through; 0 under Reduce Motion or for NaN and ±∞. Cost: O(1). Deterministic.
     public static func beat(_ beat: Double, comfort: GuideComfort) -> Double {
-        guard beat.isFinite, !comfort.reduceMotion else { return 0 }
-        return beat
+        comfort.heldBeat(beat)
     }
 
     /// The note the guide panel shows: ``fallbackNotice`` when clues resolve to on and the unlit fallback is active,
@@ -130,6 +129,6 @@ public enum PrismComfortMapping {
     ///
     /// Range: the fixed line or nil. Cost: O(1). Deterministic.
     public static func notice(comfort: GuideComfort, fallbackActive: Bool) -> String? {
-        comfort.clues && fallbackActive ? fallbackNotice : nil
+        comfort.clueNotice(fallbackNotice, fallbackActive: fallbackActive)
     }
 }

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "GuideComfortTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter GuideComfortTests",
+  "elapsed_seconds": 2.899,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:53:57+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.lift-shared-host.log",
+  "log_sha256": "8212b4988e18d5d4dc01c17b04f9328b17399718d66c306672544e7b66478c63",
+  "name": "lift-shared-host",
+  "started": "2026-12-05T10:53:54+00:00",
+  "timed_out": false
+}

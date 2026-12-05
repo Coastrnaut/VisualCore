@@ -710,6 +710,7 @@ VisualCoreExperience | enum | public enum TimeChangeKind: String, CaseIterable, 
 VisualCoreExperience | func | public func acceptanceTitle(_ row: Int) -> String
 VisualCoreExperience | func | public func advance(by interval: TimeInterval)
 VisualCoreExperience | func | public func clear()
+VisualCoreExperience | func | public func clueNotice(_ text: String, fallbackActive: Bool) -> String?
 VisualCoreExperience | func | public func diagnostics(gpu: GPUResourceCounts? = nil) -> ExperienceDiagnostics
 VisualCoreExperience | func | public func digest() -> String?
 VisualCoreExperience | func | public func digest() throws(ExperienceError) -> StateDigest
@@ -727,6 +728,8 @@ VisualCoreExperience | func | public func faultTitle(_ number: Int) -> String
 VisualCoreExperience | func | public func finish() -> StateDigest
 VisualCoreExperience | func | public func folder(for id: ExperienceID) -> URL
 VisualCoreExperience | func | public func follow(current: Key?)
+VisualCoreExperience | func | public func heldBeat(_ beat: Double) -> Double
+VisualCoreExperience | func | public func heldBeat(_ beat: Int) -> Int
 VisualCoreExperience | func | public func jsonObject() -> [String: Any]
 VisualCoreExperience | func | public func keptSolution(level id: String) -> KeptSolution<Game.Action>?
 VisualCoreExperience | func | public func levelID(_ number: Int) -> String

@@ -174,7 +174,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// Lit renderers built since creation (internal; lets the tests prove that an update rebuilds only changed parts).
     var partBuilds: Int { parts.partBuilds }
     /// Program requests that found no live program of their class since the last release (internal): at most one per
-    /// class (4, the backdrop included) between two releases.
+    /// program: the nine part classes 0 … 8 (since R03-G05-07: base, highlight and clue variants) and the backdrop.
     var programBuilds: Int { parts.programBuilds }
     /// The superseded renderers held until the next release (internal; tests check the limit).
     var retiredCount: Int { parts.retiredCount }

@@ -211,7 +211,7 @@ public enum ArchipelagoComfortMapping {
     ///
     /// Range: any Int passes through; 0 under Reduce Motion. Cost: O(1). Deterministic.
     public static func beat(_ beat: Int, comfort: GuideComfort) -> Int {
-        comfort.reduceMotion ? 0 : beat
+        comfort.heldBeat(beat)
     }
 
     /// The note the guide panel shows: ``fallbackNotice`` when clues are on and the unlit fallback is active, else
@@ -226,6 +226,6 @@ public enum ArchipelagoComfortMapping {
     ///
     /// Range: the fixed line or nil. Cost: O(1). Deterministic.
     public static func notice(comfort: GuideComfort, fallbackActive: Bool) -> String? {
-        notice(cluesOn: comfort.clues, fallbackActive: fallbackActive)
+        comfort.clueNotice(fallbackNotice, fallbackActive: fallbackActive)
     }
 }

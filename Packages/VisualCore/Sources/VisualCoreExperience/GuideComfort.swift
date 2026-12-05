@@ -120,6 +120,31 @@ public struct GuideComfort: Sendable, Equatable {
     public var spinInterpolation: Bool {
         !reduceMotion
     }
+
+    /// The beat a drawing uses for its pulses and rhythm (R03-G05-07): 0 under Reduce Motion, so every beat-driven
+    /// animation holds still at the brightness of beat 0; `beat` unchanged otherwise.
+    ///
+    /// Range: any Int. Cost: O(1). Deterministic.
+    public func heldBeat(_ beat: Int) -> Int {
+        reduceMotion ? 0 : beat
+    }
+
+    /// The continuous-beat form of ``heldBeat(_:)-(Int)``: 0 under Reduce Motion or for a non-finite beat, `beat`
+    /// unchanged otherwise.
+    ///
+    /// Range: any Double; NaN and ±∞ give 0. Cost: O(1). Deterministic.
+    public func heldBeat(_ beat: Double) -> Double {
+        guard beat.isFinite, !reduceMotion else { return 0 }
+        return beat
+    }
+
+    /// The note a guide panel shows about clues the active renderer cannot draw (R03-G05-07): `text` when clues
+    /// resolve to on and the unlit fallback is active, else nil.
+    ///
+    /// Range: `text` or nil. Cost: O(1). Deterministic.
+    public func clueNotice(_ text: String, fallbackActive: Bool) -> String? {
+        clues && fallbackActive ? text : nil
+    }
 }
 
 /// A game-independent refusal cue: what a refused move asks the presentation to show. A game maps its own rule
