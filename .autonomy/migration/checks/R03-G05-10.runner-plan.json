@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g05.color-alchemy-spires",
+    "--runtime",
+    "27",
+    "--dry-run"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g05.color-alchemy-spires --runtime 27 --dry-run",
+  "elapsed_seconds": 0.044,
+  "exit_code": 0,
+  "finished": "2026-12-05T16:06:11+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.runner-plan.log",
+  "log_sha256": "e61b4b5724d848a69d88b9dc47e6636f3a08f14edb336552c61eb6816c8e9d92",
+  "name": "runner-plan",
+  "started": "2026-12-05T16:06:11+00:00",
+  "timed_out": false
+}

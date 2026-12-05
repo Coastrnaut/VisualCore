@@ -1805,7 +1805,10 @@ class UnifiedAppTargetTests(unittest.TestCase):
                                     "PrismSymphonyCore", "PrismSymphonyScene", "PrismSymphonyExperience",
                                     # Feature R03-G04-10: Harmonic Archipelago, a candidate until X-R03-G04.
                                     "HarmonicArchipelagoCore", "HarmonicArchipelagoScene",
-                                    "HarmonicArchipelagoExperience"])
+                                    "HarmonicArchipelagoExperience",
+                                    # Feature R03-G05-10: Color Alchemy Spires, a candidate until X-R03-G05.
+                                    "ColorAlchemySpiresCore", "ColorAlchemySpiresScene",
+                                    "ColorAlchemySpiresExperience"])
 
     def test_the_standing_isolation_step_requires_sources(self):
         listing = subprocess.run([sys.executable, str(HERE / "release_check.py"), "--list"],
@@ -10190,6 +10193,7 @@ ROUND_THREE_SHADER_NAMES = {
     "r03-g03.prism-symphony": ("vertex", "fragment-voice", "fragment-prism", "fragment-ring", "fragment-link"),
     "r03-g04.harmonic-archipelago": ("vertex", "fragment-island", "fragment-membrane", "fragment-stone",
                                      "fragment-storm"),
+    "r03-g05.color-alchemy-spires": ("vertex", "backdrop-vertex") + tuple(f"fragment-{i}" for i in range(9)),
 }
 
 
@@ -10207,7 +10211,8 @@ class RoundThreePackageManifestChecks:
         cls.tool = load("check_package_manifest")
 
     def pin_table(self, names):
-        pins = "".join(f'        "{name}": "{str(i) * 64}",\n' for i, name in enumerate(names, start=1))
+        # One hex digit per pin (1 … f), so that a table of more than nine pins still holds 64-hex digests.
+        pins = "".join(f'        "{name}": "{format(i % 16, "x") * 64}",\n' for i, name in enumerate(names, start=1))
         return ("struct GoldenFrameTests {\n"
                 "    static let pinnedShaderDigests: [String: String] = [\n" + pins + "    ]\n}\n")
 
@@ -10592,6 +10597,40 @@ class HarmonicArchipelagoDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unitte
     DEVICE_TASKS = ["T-R03G0404-017", "T-R03G0405-025", "T-R03G0406-026", "T-R03G0407-025", "T-R03G0408-024",
                     "T-R03G0409-031"]
     STEP = "device-rows-r03-g04"
+
+
+class ColorAlchemySpiresPackageManifestCheckTests(RoundThreePackageManifestChecks, unittest.TestCase):
+    """The package manifest of Color Alchemy Spires (feature R03-G05-10, T-R03G0510-021, T-R03G0510-022,
+    FR-R03G0510-007, 008): eleven shader pins; an Archipelago pin name in Spires' table is refused."""
+
+    GAME = "r03-g05.color-alchemy-spires"
+    PACKAGE = "Packages/ExperiencesRound03/ColorAlchemySpires"
+    OUTPUT = "docs/apps/color-alchemy-spires/package-manifest.json"
+    PINS = "ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift"
+    STEM = "ColorAlchemySpires"
+    STEP = "package-manifest-r03-g05"
+    NAMES = ROUND_THREE_SHADER_NAMES[GAME]
+
+    def test_real_pins_are_the_eleven_names(self):
+        self.check_real_pins()
+
+    def test_archipelago_pin_name_is_refused(self):
+        # Spires' row expects its own eleven names: an Archipelago-only name in the table is not accepted.
+        self.check_foreign_pin_refused("fragment-island")
+
+
+class ColorAlchemySpiresDeviceRowsCheckTests(RoundThreeDeviceRowsChecks, unittest.TestCase):
+    """Feature R03-G05-10 (T-R03G0510-023, T-R03G0510-024, FR-R03G0510-009, 010, SC-R03G0510-005, 008): Color
+    Alchemy Spires' rows CAS-D1 ... CAS-D8."""
+
+    GAME = "r03-g05.color-alchemy-spires"
+    FOLDER = "color-alchemy-spires"
+    STEM = "ColorAlchemySpires"
+    CODE = "R03-G05"
+    ROW = "CAS"
+    DEVICE_TASKS = ["T-R03G0504-020", "T-R03G0505-026", "T-R03G0506-032", "T-R03G0507-022", "T-R03G0508-025",
+                    "T-R03G0509-031"]
+    STEP = "device-rows-r03-g05"
 
 
 if __name__ == "__main__":

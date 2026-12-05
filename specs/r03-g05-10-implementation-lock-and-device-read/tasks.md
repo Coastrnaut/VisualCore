@@ -177,53 +177,62 @@ rendered first frame and solves cas-001; without the entitlement it is refused; 
 **Independent test**: `verify_experiences.py --only r03-g05.color-alchemy-spires --dry-run` plans the scenarios with
 no content shortfall.
 
-- [ ] T-R03G0510-018 [P] [US2] Agent F drafts `ColorAlchemySpiresScenarioTests.swift` on P4 (first): 141 scenarios
-  with unique names in order, counts 80 and 50, titles from `ColorAlchemySpiresScenarios.plan`, every entry's control
-  among the 13 declared, every scenario replayed twice to its expected digests and outcome, `completion` and
+- [X] T-R03G0510-018 [P] [US2] Agent F drafts `ColorAlchemySpiresScenarioTests.swift` on P4 (first): 141 scenarios with
+  unique names in order, counts 80 and 50, titles from `ColorAlchemySpiresScenarios.plan`, every entry's control among
+  the 13 declared, every scenario replayed twice to its expected digests and outcome, `completion` and
   `full-playthrough` `level-solved`, `rejection` all refused, manifest < 4 MiB, the committed file equal to a
-  regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-009; any rejection
-  row left out for want of a cell recorded with its reason (SC-R03G0510-002). Acceptance: T-020.
-- [ ] T-R03G0510-019 [P] [US2] Agent E drafts `ColorAlchemySpiresScenarios.swift` per contracts/api.md and research
+  regeneration and rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-009; any rejection row
+  left out for want of a cell recorded with its reason (SC-R03G0510-002). Acceptance: T-020. — Verified 2026-12-05:
+  2026-12-05: ColorAlchemySpiresScenarioTests (10 tests) installed; host-scenarios exit 0
+- [X] T-R03G0510-019 [P] [US2] Agent E drafts `ColorAlchemySpiresScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G05, "cas-", the 80 archived seeds), the backdrop probes through L3, the moves on
   `ScenarioScript<ColorAlchemySpiresExperienceCore>` (witness through `ColorAlchemySpiresReplay.actions(for:)`, the
-  target build in cell order within the budget else the witness's order, the rejection set with `rock`,
-  `fixedSpire`, `trayEmpty`, `stackFull`, `stackEmpty`, the injections `spire.place [c, 6]`, `[c, 0.5]`,
-  `spire.lift [-1]`, `spire.place [36, 0]`, `spire.lift [n]`), the rest from the L2 and P5 defaults
-  (FR-R03G0510-005). Acceptance: T-020.
-- [ ] T-R03G0510-020 [US2] Lead installs T-009, T-018 and T-019 after T-008, generates
+  target build in cell order within the budget else the witness's order, the rejection set with `rock`, `fixedSpire`,
+  `trayEmpty`, `stackFull`, `stackEmpty`, the injections `spire.place [c, 6]`, `[c, 0.5]`, `spire.lift [-1]`,
+  `spire.place [36, 0]`, `spire.lift [n]`), the rest from the L2 and P5 defaults (FR-R03G0510-005). Acceptance: T-020. —
+  Verified 2026-12-05: 2026-12-05: ColorAlchemySpiresScenarios (141 scenarios; rejection rows rock, fixedSpire,
+  trayEmpty left out for want of a cell on cas-001) installed; host-scenarios exit 0
+- [X] T-R03G0510-020 [US2] Lead installs T-009, T-018 and T-019 after T-008, generates
   `ColorAlchemySpires/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
   (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
-  SC-R03G0510-002).
+  SC-R03G0510-002). — Verified 2026-12-05: 2026-12-05: scenario-manifest.json regenerated and stable; run-checks
+  host-scenarios, runner-plan, content-audit exit 0
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0510-021 [US3] Lead adds the Spires row of research R5 to `scripts/check_package_manifest.py` (shader
-  names vertex, backdrop-vertex, fragment-0 … fragment-8; pins `pinnedShaderDigests` of
+- [X] T-R03G0510-021 [US3] Lead adds the Spires row of research R5 to `scripts/check_package_manifest.py` (shader names
+  vertex, backdrop-vertex, fragment-0 … fragment-8; pins `pinnedShaderDigests` of
   `ColorAlchemySpiresGoldenFrameTests.swift`) and its docstring (FR-R03G0510-007, 008); run-check
-  `package-manifest-row`.
-- [ ] T-R03G0510-022 [US3] Lead writes `docs/apps/color-alchemy-spires/package-manifest.json` with `--write` after
-  the last source change, adds release-check step `package-manifest-r03-g05` and the regression part `package`,
-  adds the `ColorAlchemySpiresPackageManifestCheckTests` class on L11; run-check `package-manifest`
-  (SC-R03G0510-004).
+  `package-manifest-row`. — Verified 2026-12-05: 2026-12-05: Spires row (11 shader pins); run-check package-manifest-row
+  exit 0
+- [X] T-R03G0510-022 [US3] Lead writes `docs/apps/color-alchemy-spires/package-manifest.json` with `--write` after the
+  last source change, adds release-check step `package-manifest-r03-g05` and the regression part `package`, adds the
+  `ColorAlchemySpiresPackageManifestCheckTests` class on L11; run-check `package-manifest` (SC-R03G0510-004). — Verified
+  2026-12-05: 2026-12-05: package-manifest.json written (82 files) after the last source change; step
+  package-manifest-r03-g05; ColorAlchemySpiresPackageManifestCheckTests; run-check package-manifest exit 0
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
 **Independent test**: `check_device_rows.py --experience r03-g05.color-alchemy-spires` passes with 8 rows.
 
-- [ ] T-R03G0510-023 [P] [US4] Agent J drafts `docs/apps/color-alchemy-spires/device-rows.json` (CAS-D1 … CAS-D8
-  of the Clarifications, devices DEV1/2/3-R03-G05, 11 device scenarios, status "pending device campaign", the
-  30-minute stress on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0504-020, T-R03G0505-026,
-  T-R03G0506-032, T-R03G0507-022, T-R03G0508-025, T-R03G0509-031) and `device-campaign.md` (FR-R03G0510-009, 010).
-- [ ] T-R03G0510-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g05`, adds the
-  `ColorAlchemySpiresDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0510-005).
+- [X] T-R03G0510-023 [P] [US4] Agent J drafts `docs/apps/color-alchemy-spires/device-rows.json` (CAS-D1 … CAS-D8 of the
+  Clarifications, devices DEV1/2/3-R03-G05, 11 device scenarios, status "pending device campaign", the 30-minute stress
+  on D3 only, D3 never updated from iPadOS 26.5, covering T-R03G0504-020, T-R03G0505-026, T-R03G0506-032,
+  T-R03G0507-022, T-R03G0508-025, T-R03G0509-031) and `device-campaign.md` (FR-R03G0510-009, 010). — Verified
+  2026-12-05: 2026-12-05: device-rows.json CAS-D1…CAS-D8 and device-campaign.md installed
+- [X] T-R03G0510-024 [US4] Lead installs T-023, adds release-check step `device-rows-r03-g05`, adds the
+  `ColorAlchemySpiresDeviceRowsCheckTests` class on L11; run-check `device-rows` (SC-R03G0510-005). — Verified
+  2026-12-05: 2026-12-05: step device-rows-r03-g05; ColorAlchemySpiresDeviceRowsCheckTests; run-check device-rows exit 0
+  (8 rows, 11 scenarios)
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0510-025 [US5] Lead confirms DEV1/2/3-R03-G05 pending and no file under
-  `docs/apps/color-alchemy-spires/` or the README states a device result (pattern
-  `"result"|measured|passed on (D1|D2|D3|device)`); run-check `no-device-claims` (SC-R03G0510-008).
+- [X] T-R03G0510-025 [US5] Lead confirms DEV1/2/3-R03-G05 pending and no file under `docs/apps/color-alchemy-spires/` or
+  the README states a device result (pattern `"result"|measured|passed on (D1|D2|D3|device)`); run-check
+  `no-device-claims` (SC-R03G0510-008). — Verified 2026-12-05: 2026-12-05: DEV1/2/3-R03-G05 pending; no device result
+  stated; run-check no-device-claims exit 0
 - [ ] T-R03G0510-026 [device] After ImplementationLock-100: run CAS-D1 … CAS-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G05, DEV2-R03-G05, DEV3-R03-G05.

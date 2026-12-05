@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_device_rows.py",
+    "--experience",
+    "r03-g05.color-alchemy-spires"
+  ],
+  "command": "python3 scripts/check_device_rows.py --experience r03-g05.color-alchemy-spires",
+  "elapsed_seconds": 0.042,
+  "exit_code": 0,
+  "finished": "2026-12-05T16:06:11+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.device-rows.log",
+  "log_sha256": "63104216347926eac37ea0b9581b61c227a758597a072c14c43ba160095c3457",
+  "name": "device-rows",
+  "started": "2026-12-05T16:06:11+00:00",
+  "timed_out": false
+}
