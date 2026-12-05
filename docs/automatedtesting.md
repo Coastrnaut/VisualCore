@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
+Last updated: 2026-12-05 (R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
+four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
 vertex probe before the detail rows, a stock bound on the largest board; R03-G05-03: shared curriculum helpers proven byte-identical by four stored curricula, a
 fifth stored curriculum; R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
@@ -145,6 +146,20 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **A shared carry flow, selection highlight, input ranges and input host** (R03-G05-06, 2026-12-05).
+  - `CarryGesture` (`--filter CarryGestureTests`, 16 tests), `SelectionHighlight` and `SceneInputRanges` (`--filter
+    "SelectionHighlightTests|SceneInputRangesTests"`) run on the host; `SceneInputHost` runs on the simulator
+    (`--only-testing VisualCoreUITests/SceneInputHostTests VisualCoreUITests/SceneInputBridgeTests`). Its internal
+    test entry takes a key per synthetic touch, because pointer ids persist only for a touch identity across calls.
+  - Adoption proof for a lift that four shipped games take: the ci-local-b host filter and one simulator pass of the
+    four games' LookParity, Input, Session, Guide and Fault classes (20 suites), with every PROBE line of the pass
+    found verbatim in an earlier log. Count the suites in the log (`grep -c "✔ Suite"`): a pass of Swift Testing
+    suites prints `Executed 0 tests` for XCTest even when all suites ran.
+  - Color Alchemy Spires' interaction transcripts (`SceneTests/Fixtures/interaction-transcripts.json`, 40) name parts
+    ("cell 7", "slot 2", "beam 1") instead of coordinates; the test resolves each to a projected triangle centroid that
+    an independent brute-force pick agrees on, so a framing change does not break the fixture. The expected
+    fingerprints come from a fresh play replaying the expected actions, so the fixture stores no hashes; only the
+    replay digest is pinned (after two agreeing host runs).
 - **A shared radial gradient and flash counter, disc codes in uv.x, hue read by chroma angle** (R03-G05-05,
   2026-12-05).
   - `VisualCoreParameters/RadialGradient.swift` (`--filter RadialGradientTests`) and its GLSL twin `vc/radial.glsl`
