@@ -147,8 +147,8 @@
   commands) and the README (the R03-G05 row, the Colorfall adoption note, the package rows). Then
   `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md (cell grid, adoption, fifth core target) and README (R03-G05 row, CellGrid rows) updated; R03-G05-01.docs exit 0
 - [X] T-R03G0501-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: R03-G05-01.script-tests exit 0, run on their own
-- [ ] T-R03G0501-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last, seal and record.
+- [X] T-R03G0501-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
+  `build_catalog.py --check` last, seal and record. — Verified 2026-12-04: converge round 1 appended nothing (implement-log); R03-G05-01.catalog exit 0 (build_catalog.py --check last); seal and record follow
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
 

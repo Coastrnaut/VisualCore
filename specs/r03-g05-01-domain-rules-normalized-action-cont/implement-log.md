@@ -30,3 +30,9 @@ proves each one. Agents A–D drafted their files outside the working tree; the 
 - **I5, reading of "fixed spires that already conflict".** Only two neighbouring fixed spires with one kind at one
   height are refused (`r3-g05.fixed`). A fixed spire beside a starting plinth disc of the same kind is allowed, since
   the player can lift the plinth's disc (spec §Input schema: "two fixed spires that already conflict").
+- **Converge round 1 (2026-12-04):** nothing appended. Checked: 12 FRs and 8 SCs against the code and the
+  R03-G05-01 checks; validation order and reason codes (Level), `HueStep.adding` as the only hue arithmetic and
+  `CellGrid` lines and pairs (Field), the FR-R03G0501-008 order and the cues of spec §Invalid action (Play), one move
+  list for the puzzle and the digest (I1), and pins equal on the host and both simulators. No further lift: the
+  snapshot undo and canonical JSON follow the same pattern as the four earlier kernels, and none of them shares a
+  type that this kernel copies.
