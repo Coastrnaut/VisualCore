@@ -87,8 +87,9 @@ Archipelago / Prism / Ripple / Helix regression tests: adoption, one agent per g
 ```
 
 Wave 1: the shared lifts (agents G, H, I) with Spires' own files (A … F). Wave 2: the adoption (J … M), on the
-installed wave-1 code; at most ten agents at once. The lead owns the `Package.swift` files, `scripts/test_scripts.py` (agents hand over a snippet file), the fixtures
-(made with the switch), the API baselines, stills, docs, README, ledger and every build, test and commit.
+installed wave-1 code; at most ten agents at once. The lead owns the `Package.swift` files, `scripts/test_scripts.py`
+(agents hand over a snippet file; the M7 mixin is the lead's), the fixtures (made with the switch), the API baselines,
+stills, docs, README, ledger and every build, test and commit.
 
 ## Boundary APIs (precise)
 
