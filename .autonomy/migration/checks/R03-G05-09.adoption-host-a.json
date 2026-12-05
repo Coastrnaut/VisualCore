@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "HarmonicHelix|PrismSymphony"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'HarmonicHelix|PrismSymphony'",
+  "elapsed_seconds": 215.993,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:10:48+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-host-a.log",
+  "log_sha256": "706f690f2fa59c3e43dcdb61bca28fba3179244b1dc73119d76ba5244d6294fe",
+  "name": "adoption-host-a",
+  "started": "2026-12-05T14:07:12+00:00",
+  "timed_out": false
+}

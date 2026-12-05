@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockwork|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockwork|HarmonicArchipelago'",
+  "elapsed_seconds": 316.976,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:16:05+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.adoption-host-b.log",
+  "log_sha256": "a0830d56c2b9e872e6b351a4049fdcef66dade3fbe42aa240b27a3ce2c05f4b9",
+  "name": "adoption-host-b",
+  "started": "2026-12-05T14:10:48+00:00",
+  "timed_out": false
+}

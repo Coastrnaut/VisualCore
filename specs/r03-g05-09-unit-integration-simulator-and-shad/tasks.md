@@ -94,48 +94,65 @@
   2026-12-05: lifts installed; api exit 0 after --update, documented-api exit 0, shared-host exit 0 (whole VisualCore
   host suite), rendering-build-c exit 0; M7 GameRegressionScriptCase mixin with the four classes' test ids unchanged (29
   tests), script-tests-mixin exit 0
-- [ ] T-R03G0509-007 [P] (agent J) Archipelago adoption: the inline replay (Regression 215-242) on
-  `RegressionCheck.replay`; regression tests on M4; Scene golden and save tests on M3; golden-frame tests on M1;
-  parity on M2; session tail and step 3 on M6; memory on M5; `GuideTests:194` and `PersistenceStillTests:162` on
-  `RegressionFixtures.stillsFolder` (M8). No fixture, pin, printed probe or script output changes.
-- [ ] T-R03G0509-008 [P] (agent K) Prism adoption, as T-007 for Prism's files (its stills reads on M8).
-- [ ] T-R03G0509-009 [P] (agent L) Ripple adoption, as T-007 for Ripple's files.
-- [ ] T-R03G0509-010 [P] (agent M) Helix adoption of M1, M2, M4, M5 and M8 only (Helix is not a
-  `PuzzleExperienceCore`; its session tail and witness run stay).
-- [ ] T-R03G0509-011 (lead) Install T-007 … T-010; host halves `swift test --package-path Packages/ExperiencesRound03
+- [X] T-R03G0509-007 [P] (agent J) Archipelago adoption: the inline replay (Regression 215-242) on
+  `RegressionCheck.replay`; regression tests on M4; Scene golden and save tests on M3; golden-frame tests on M1; parity
+  on M2; session tail and step 3 on M6; memory on M5; `GuideTests:194` and `PersistenceStillTests:162` on
+  `RegressionFixtures.stillsFolder` (M8). No fixture, pin, printed probe or script output changes. — Verified
+  2026-12-05: installed (commit 3c9106aab); host suites pass (`R03-G05-09.adoption-host-b`, exit 0); sim27, sim26,
+  memory and stills parts pass with stills 0/255 (`R03-G05-09.adoption-archipelago-sim27`, `-sim26`, `-memory`,
+  `-stills`); no fixture changed since f0059dbef.
+- [X] T-R03G0509-008 [P] (agent K) Prism adoption, as T-007 for Prism's files (its stills reads on M8). — Verified
+  2026-12-05: installed (commit 9cf08ebc4); host (`R03-G05-09.adoption-host-a`), sim27, sim26, memory and stills 0/255
+  (`R03-G05-09.adoption-prism-*`) pass; no fixture changed.
+- [X] T-R03G0509-009 [P] (agent L) Ripple adoption, as T-007 for Ripple's files. — Verified 2026-12-05: installed
+  (commit 9cf08ebc4); host (`R03-G05-09.adoption-host-b`), sim27, sim26, memory and stills 0/255
+  (`R03-G05-09.adoption-ripple-*`) pass; no fixture changed.
+- [X] T-R03G0509-010 [P] (agent M) Helix adoption of M1, M2, M4, M5 and M8 only (Helix is not a `PuzzleExperienceCore`;
+  its session tail and witness run stay). — Verified 2026-12-05: installed (commit 90cf5ce72); host
+  (`R03-G05-09.adoption-host-a`), sim27, sim26, memory and stills 0/255 (`R03-G05-09.adoption-helix-*`) pass; no fixture
+  changed.
+- [X] T-R03G0509-011 (lead) Install T-007 … T-010; host halves `swift test --package-path Packages/ExperiencesRound03
   --filter "HarmonicHelix|PrismSymphony"` and `--filter "RippleClockwork|HarmonicArchipelago"` (`--name
   adoption-host-a`, `--name adoption-host-b`); each earlier game's regression command (sim27, sim26, memory, stills)
-  with the memory suite alone (`--name adoption-<game>-sim27`, `-sim26`, `-memory`); `check_package_manifest.py
-  --write` for every experience whose packaged file changed, then each check (`--name <game>-package`); `git diff
-  --stat` shows no fixture of any of them.
+  with the memory suite alone (`--name adoption-<game>-sim27`, `-sim26`, `-memory`); `check_package_manifest.py --write`
+  for every experience whose packaged file changed, then each check (`--name <game>-package`); `git diff --stat` shows
+  no fixture of any of them. — Verified 2026-12-05: `R03-G05-09.adoption-host-a` (92 + 122 + 120 tests incl. Spires-free
+  halves) and `.adoption-host-b` exit 0; 16 adoption simulator, memory and stills checks exit 0; four manifests
+  rewritten (commit 5eb262ba2) and checked (`R03-G05-09.<game>-package`, exit 0); git diff --stat f0059dbef~1 shows only
+  the package manifests, no fixture.
 
 ## Phase 3: US1 — Every spire stays solvable as certified (P1) 🎯 MVP
 
 **Goal**: witness replay and re-solve for 100 levels; alterations named. **Independent test**: the host suites.
 
-- [ ] T-R03G0509-012 [P] [US1] (agent A) `CoreTests/ColorAlchemySpiresRegressionTests.swift` (write first): the
-  shipped catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under
-  10 s); 100 of 100 witnesses solve through `ColorAlchemySpiresPlay` in exactly their `moveCount` moves; each of the
-  five catalog kinds (level layout; budget; witness target; witness moves; curriculum digest) on an in-memory copy
-  gives its named failure and no other level fails (counterexample 2: cas-037 budget 6 → 2 gives `level cas-037
-  budget` and `level cas-037 witness`, research D2); the digest alteration through
-  `RegressionExpect.digestAlterationProblems`; the regression pin equals the R03-G05-03 curriculum pin.
-- [ ] T-R03G0509-013 [P] [US1] (agent A) `Core/ColorAlchemySpiresRegression.swift`: `SpireRegression`
+- [X] T-R03G0509-012 [P] [US1] (agent A) `CoreTests/ColorAlchemySpiresRegressionTests.swift` (write first): the shipped
+  catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under 10 s); 100
+  of 100 witnesses solve through `ColorAlchemySpiresPlay` in exactly their `moveCount` moves; each of the five catalog
+  kinds (level layout; budget; witness target; witness moves; curriculum digest) on an in-memory copy gives its named
+  failure and no other level fails (counterexample 2: cas-037 budget 6 → 2 gives `level cas-037 budget` and `level
+  cas-037 witness`, research D2); the digest alteration through `RegressionExpect.digestAlterationProblems`; the
+  regression pin equals the R03-G05-03 curriculum pin. — Verified 2026-12-05: installed; host `swift test --filter
+  ColorAlchemySpires` passes, 124 and 195 tests (`R03-G05-09.host-regression`, exit 0).
+- [X] T-R03G0509-013 [P] [US1] (agent A) `Core/ColorAlchemySpiresRegression.swift`: `SpireRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
   `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at
-  `ColorAlchemySpiresSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays
-  `[cell, kind]` as `.place(cell:kind:tick:)` and `[cell, -1]` as `.lift(cell:tick:)` at ticks 0, 1, 2, …, then
-  `.commit`. `///` on every public declaration.
-- [ ] T-R03G0509-014 [P] [US1] (agent B) `SceneTests/ColorAlchemySpiresGoldenTests.swift` (write first): the golden
-  set (`GoldenFrameSet.problems` empty: 21 frames, keys `cas-001-t0` … `cas-081-t3` then `hero`, tick 0, size 256,
-  hero cas-100); a changed save byte and an altered kept solution refused by name (R03-G05-08 codes, through
+  `ColorAlchemySpiresSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays `[cell,
+  kind]` as `.place(cell:kind:tick:)` and `[cell, -1]` as `.lift(cell:tick:)` at ticks 0, 1, 2, …, then `.commit`. `///`
+  on every public declaration. — Verified 2026-12-05: installed; host `swift test --filter ColorAlchemySpires` passes,
+  124 and 195 tests (`R03-G05-09.host-regression`, exit 0).
+- [X] T-R03G0509-014 [P] [US1] (agent B) `SceneTests/ColorAlchemySpiresGoldenTests.swift` (write first): the golden set
+  (`GoldenFrameSet.problems` empty: 21 frames, keys `cas-001-t0` … `cas-081-t3` then `hero`, tick 0, size 256, hero
+  cas-100); a changed save byte and an altered kept solution refused by name (R03-G05-08 codes, through
   `PuzzleSaveAlteration`); the 100 witnesses solve through `ColorAlchemySpiresExperienceCore` (`CoreDriver.witnessRun`)
-  with the moves spent exact; `TierChecks.problems` empty for tiers 0 … 3 (FR-008).
-- [ ] T-R03G0509-015 [P] [US1] (agent B) `Scene/ColorAlchemySpiresGolden.swift`: `SpireGolden` (`levels` cas-001,
+  with the moves spent exact; `TierChecks.problems` empty for tiers 0 … 3 (FR-008). — Verified 2026-12-05: installed;
+  host `swift test --filter ColorAlchemySpires` passes, 124 and 195 tests (`R03-G05-09.host-regression`, exit 0).
+- [X] T-R03G0509-015 [P] [US1] (agent B) `Scene/ColorAlchemySpiresGolden.swift`: `SpireGolden` (`levels` cas-001,
   cas-021, cas-041, cas-061, cas-081; `heroLevel` cas-100; `tiers` 4; `beat` 0; `size` 256; `frames` from
-  `GoldenFrameSet.frames`).
-- [ ] T-R03G0509-016 [US1] (lead) Install T-012 … T-015; host `swift test --package-path Packages/ExperiencesRound03
-  --filter ColorAlchemySpires` (`--name host-regression`).
+  `GoldenFrameSet.frames`). — Verified 2026-12-05: installed; host `swift test --filter ColorAlchemySpires` passes, 124
+  and 195 tests (`R03-G05-09.host-regression`, exit 0).
+- [X] T-R03G0509-016 [US1] (lead) Install T-012 … T-015; host `swift test --package-path Packages/ExperiencesRound03
+  --filter ColorAlchemySpires` (`--name host-regression`). — Verified 2026-12-05: `R03-G05-09.host-regression` exit 0
+  (124 tests in 10 suites, 195 tests in 17 suites).
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
