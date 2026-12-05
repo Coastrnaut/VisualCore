@@ -146,16 +146,19 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0602-011 Simulators, in parallel pairs (SC-R03G0602-006):
+- [X] T-R03G0602-011 Simulators, in parallel pairs (SC-R03G0602-006):
   - `--name core-27` and `core-26`, with `--only-testing GradientLocksmithCoreTests`;
   - `--name sim-27` and `sim-26`, with `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
-    VisualCoreSimulationTests/PuzzleReplayTests`.
-  Each runs through `python3 scripts/xcodebuild_package.py … --destination sim-27.2|sim-26.5 --action test`.
+    VisualCoreSimulationTests/PuzzleReplayTests`. Each runs through `python3 scripts/xcodebuild_package.py …
+    --destination sim-27.2|sim-26.5 --action test`. — Verified 2026-12-05: Verified 2026-12-05: core-27 and core-26 exit
+    0 (107 tests in 7 suites each, replay digest pinned on both runtimes); sim-27 and sim-26 exit 0 (PuzzleReplayTests 8
+    tests)
 - [ ] T-R03G0602-012 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job)
   and run the commands locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name baseline-host -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03G0602-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/GradientLocksmith`.
+- [X] T-R03G0602-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Packages/ExperiencesRound03/GradientLocksmith`. — Verified 2026-12-05: Verified 2026-12-05: documented-api exit 0
+  (every VisualCore API the consumer uses is documented)
 - [ ] T-R03G0602-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G0602-015 Docs: add the shared replay piece and the solver commands to `docs/automatedtesting.md` and
   update the R03-G06 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
