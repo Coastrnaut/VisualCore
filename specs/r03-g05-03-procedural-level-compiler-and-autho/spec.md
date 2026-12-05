@@ -75,8 +75,8 @@ later; D3 resource caps do not arise either (no device work before Implementatio
   - **Rejected:** compiling at launch (solver work on a phone); levels as Swift literals (slow type checking on CI).
 - Q: What are the band shapes? → A: The table of "Band shapes" below, with these rules.
   - Kinds have distinct transfers drawn from 1 … 11 in ascending order. Tray counts are the target's use of each kind
-    plus a spare of 1 in bands 1–2 and of 0 or 1 in bands 3–5 (at least one kind with spare 0), at most 9, and at
-    least the start's use.
+    plus the band's spare (1 in bands 1–2, 0 or 1 in bands 3–4, 0 in band 5), at least 1, at most 9, and at least
+    the start's use.
   - Every target disc lies under at least one beam of its height, every beam's line holds at least one target disc
     at the beam's height, the beam's source is drawn from 0 … 11 and its target is the arrival of the target's trace;
     the target holds no neighbouring conflict and does not overdraw the tray.
@@ -249,6 +249,7 @@ compare bytes and digests.
 - **A candidate whose move count is outside the band's range:** rejected as `outOfBand`; one whose moves plus the
   band's slack exceed 50: rejected as `overBudget`.
 - **A candidate equal to an earlier level (fingerprint or geometry key):** rejected as `duplicate`.
+- **A generated candidate that uses an idea not introduced by its band:** rejected as `untaught`.
 - **A candidate with no contrast:** rejected as `noContrast` (every accepted move from the target still solves).
 - **A candidate the level refuses, or whose hidden target does not solve:** rejected as `invalidLevel` or
   `targetFails`; `noCandidate` when the generator finds no fitting draw; `unverified` when the witness does not
@@ -310,22 +311,29 @@ compare bytes and digests.
 Every level keeps the ranges of R03-G05-01. Moves are the witness's move distance (lifts plus places); budget =
 moves + slack, at most 50.
 
-| Band | Board | Heights | Kinds | Beams | Rocks | Fixed spires | Moves | Slack |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 2×3 | 1 | 2 | 1–2 (rows) | 0–1 | 0 | 1–3 | 4 |
-| 2 | 3×3 | 1 | 2–3 | 3–4 (rows and columns) | 1–2 | 0 | 2–5 | 3 |
-| 3 | 3×4 | 1 | 3 | 4–5 | 1–2 | 1–2 | 3–7 | 3 |
-| 4 | 3×4 | 2 | 3 | 4–6 | 1–2 | 1–2 | 4–9 | 2 |
-| 5 | 4×4 | 2 | 3–4 | 5–8 | 2–3 | 1–2 | 5–11 | 2 |
+| Band | Board | Heights | Kinds | Beams | Rocks | Fixed spires | Spare per kind | Moves | Slack |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2×3 | 1 | 2 | 1–2 (rows) | 0 | 0 | 1 | 1–3 | 4 |
+| 2 | 3×3 | 1 | 3 | 3–4 (rows and columns) | 1–2 | 0 | 1 | 2–5 | 3 |
+| 3 | 3×4 | 1 | 3 | 4–5 | 1–2 | 1–2 | 0–1 | 3–7 | 3 |
+| 4 | 3×4 | 2 | 2 | 4–6 | 1–2 | 1–2 | 0–1 | 4–9 | 2 |
+| 5 | 4×4 | 2 | 2 | 5–8 | 3–4 | 1–2 | 0 | 5–11 | 2 |
+
+The planning probe (research D6, 2026-12-04) narrowed bands 4 and 5 from the drafted 3 kinds (band 4) and 3–4 kinds
+with 2–3 rocks (band 5): with 3 kinds over 2 heights a plinth has 13 stackings, and 9 of 20 band-4 and 17 of 20
+band-5 probe levels exceeded the 65,536-entry certificate or the work budget; with 2 kinds (7 stackings) and, in
+band 5, 3–4 rocks and a tight tray, 1 of 20 and 2 of 20 did.
 
 ### Ideas (clarification 3)
 
 Two authored levels open each band: band 1 `oneBeam`, `liftFirst`; band 2 `crossing`, `rock`; band 3 `fixedSpire`,
-`scarceTray`; band 4 `stacking`, `practice`; band 5 `deepStack`, `practice`. A `practice` level repeats its band's
+`scarceTray`; band 4 `stacking`, `deepStack`; band 5 `wideBoard`, `practice`. A `practice` level repeats its band's
 idea with a harder start. Idea use: `oneBeam` by every level; `liftFirst` by a witness with a lift; `crossing` by a
 plinth on a row beam and a column beam of the same height; `rock` by a rock on a beam's line; `fixedSpire` by a fixed
 spire; `scarceTray` by a kind whose tray left at the target is 0; `stacking` by a beam at height 1; `deepStack` by a
-target stack of 2 discs under two beams of different heights.
+target plinth stack of 2 discs under beams at both heights; `wideBoard` by a board of 4 rows and 4 columns. Every idea
+a band's shape can produce is introduced by that band's authored levels or earlier ones, so a generated level uses an
+untaught idea only by a generator fault (rejected as `untaught`).
 
 ### Input schema (proposal)
 
