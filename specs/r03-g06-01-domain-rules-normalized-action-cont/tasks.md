@@ -278,11 +278,12 @@ Coverage:
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0601-027 Lift the snapshot undo and redo bookkeeping that the game plays copy (record pushes the previous
+- [X] T-R03G0601-027 Lift the snapshot undo and redo bookkeeping that the game plays copy (record pushes the previous
   snapshot and clears redo; undo and redo exchange the current snapshot between the lists; unbounded) as
   `SnapshotHistory<Snapshot>` in `Packages/VisualCore/Sources/VisualCoreSimulation/SnapshotHistory.swift` with tests,
   the API baseline and the package README; `GradientLocksmithPlay` in
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift` forwards to it per plan: maximal
   reuse (partial). Acceptance: `--name host-sim-c3`, `--name api-c3`, `--name host-core-c3` (every pin unchanged),
-  `--name core-27-c3`, `--name core-26-c3`, `--name reference-1-c3`, `--name reference-2-c3`, then
-  `--name script-tests-c3` on their own.
+  `--name core-27-c3`, `--name core-26-c3`, `--name reference-1-c3`, `--name reference-2-c3`, then `--name
+  script-tests-c3` on their own. — Verified 2026-12-05: host-sim-c3 (9 tests), api-c3, host-core-c3 (59, pins
+  unchanged), core-27-c3 and core-26-c3 (59 each), reference-1-c3, reference-2-c3, script-tests-c3 all exit 0

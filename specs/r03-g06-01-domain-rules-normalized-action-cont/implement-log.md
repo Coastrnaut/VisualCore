@@ -26,3 +26,8 @@ out, with its reason. None changes a requirement.
   slashes, no LF, SHA-256; the digest of no bytes if encoding fails) is lifted as `CanonicalJSON.fingerprint(_:)`, and
   Gradient Locksmith's state forwards to it with all pins unchanged. A getter that declares a local struct needs an
   explicit `return` (the first core run, `host-core-c2`, failed to compile; `host-core-c2b` passes).
+- **I8 — Convergence round 3 (T-027).** The play's undo and redo lists are now the shared `SnapshotHistory` (record
+  pushes and clears redo; undo and redo exchange the current snapshot). `ControlHistory` was not used: it is bounded,
+  labelled and coalescing, and lives in VisualCoreScenes. The validation order still refuses an empty list before the
+  history is asked, so its nil results never reach the play. The earlier games' plays keep their private lists for the
+  same reason as I6.
