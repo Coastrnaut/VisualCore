@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_VC_WRITE_STILLS=docs/apps/gradient-locksmith/stills-lit/ios27",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithLitStillTests"
+  ],
+  "command": "env TEST_RUNNER_VC_WRITE_STILLS=docs/apps/gradient-locksmith/stills-lit/ios27 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithExperienceTests/GradientLocksmithLitStillTests",
+  "elapsed_seconds": 39.631,
+  "exit_code": 65,
+  "finished": "2026-12-05T23:17:48+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.lit-27.log",
+  "log_sha256": "fc22aebc51c6477c492a0c2e5374f141dd75f1ea8502da396d5f247cf8858da4",
+  "name": "lit-27",
+  "started": "2026-12-05T23:17:08+00:00",
+  "timed_out": false
+}

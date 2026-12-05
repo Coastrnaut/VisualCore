@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/compare_stills.py",
+    "--a",
+    "docs/apps/gradient-locksmith/stills-lit/ios27",
+    "--b",
+    "docs/apps/gradient-locksmith/stills-lit/ios26"
+  ],
+  "command": "python3 scripts/compare_stills.py --a docs/apps/gradient-locksmith/stills-lit/ios27 --b docs/apps/gradient-locksmith/stills-lit/ios26",
+  "elapsed_seconds": 0.213,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:23:45+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.stills-compare-b.log",
+  "log_sha256": "c0b9bacdbdb3da64f0f2ebe20a66ea2b5e6ea7bd571db3dd542017e37999b8b3",
+  "name": "stills-compare-b",
+  "started": "2026-12-05T23:23:45+00:00",
+  "timed_out": false
+}

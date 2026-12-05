@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithExperienceTests/GradientLocksmithLookParityTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing GradientLocksmithExperienceTests/GradientLocksmithLookParityTests",
+  "elapsed_seconds": 9.704,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:17:04+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.look-27.log",
+  "log_sha256": "ca976e173ce1d1741c52f1afe537e4d7917788e7896cdf3cb76c4ef6ba214281",
+  "name": "look-27",
+  "started": "2026-12-05T23:16:54+00:00",
+  "timed_out": false
+}

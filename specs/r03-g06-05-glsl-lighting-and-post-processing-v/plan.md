@@ -253,6 +253,21 @@ dimCap 0.25; amber (1.00, 0.70, 0.35), beltAlbedo 0.15, beltCore 0.15, beltCap 0
 0.234 (max 0.25), belt at a pulse crest 0.189 (max 0.249), backdrop centre 0.026 — the SC-002 order holds for every
 hue.
 
+Implementation log (2026-12-05):
+
+- metalCap 0.18 → 0.07 (T-022, run-check `lit-27b`): on the lit frame the handles' and teeth's highlights averaged
+  0.124 (gl-001) and 0.125 (gl-021) over 92 … 139 measured pixels, above the glass's 0.083 … 0.090, breaking SC-002's
+  glass > metal. At 0.07 the metal reads 0.036 … 0.064 (`lit-27c`); the twin's silver and gold means become 0.052
+  (`PROBE twin-order`). The look digest was re-pinned (host-look-pin2). metalAlbedo stays 0.30 (the open hub's lit
+  term uses it).
+- The lit still masks: a held ring and a metal handle or tooth stand on a glass block, so their measured cells are
+  those no layer but the glass covers (`aboveGlass`), rings not eroded (a few cells at 256 px on gl-081); the dim-peg
+  cells likewise. `exclusive(depth:)` left no ring cell and 2 metal cells.
+- A wheel's vertices after its S blocks must be exactly the handle sphere (free) or S teeth (geared)
+  (`LockPartCodes.tailVertices`), so a wheel missing one vertex is refused (T-013).
+- Color Alchemy Spires: the GLSL decode `vc_vertexCode(v_uv.x, 8)` was kept: the five stills equal the committed PNGs
+  on both runtimes (`spires-27-glsl`, `spires-26-glsl`); its nine fragment pins were re-pinned.
+
 ## Complexity Tracking
 
 None.

@@ -17,8 +17,8 @@
 //   capLuminance(tint · glassAlbedo · base + spec + tint · rim + film · (filmStrength · (1 − cosθ)^sheenEdgePower),
 //   glassCap 0.25);
 // - silver (a free wheel's handle), stem (a held peg below headHeight) and hubClosed (the closed hub):
-//   capLuminance(silverColor · metalAlbedo · base + spec, metalCap 0.18);
-// - gold (a geared wheel's teeth): capLuminance(goldColor · metalAlbedo · base + spec, metalCap 0.18);
+//   capLuminance(silverColor · metalAlbedo · base + spec, metalCap 0.07);
+// - gold (a geared wheel's teeth): capLuminance(goldColor · metalAlbedo · base + spec, metalCap 0.07);
 // - ring (a held peg at or above headHeight; the hue is the pin's outer hue): h · pegAlbedo · base + spec +
 //   h · pegCore; no cap (the glow takes it);
 // - dim (an unheld peg, whole; the hue is its dim hue (inner + δ) mod 12): capLuminance(h · (pegAlbedo · base +
@@ -53,8 +53,9 @@ public enum LockShading {
     public static let goldColor: SIMD3<Double> = SIMD3<Double>(1.00, 0.80, 0.40)
     /// The albedo factor of metal and of the open hub's lit term: 0.30.
     public static let metalAlbedo: Double = 0.30
-    /// The linear luminance cap of silver and gold metal, specular included: 0.18.
-    public static let metalCap: Double = 0.18
+    /// The linear luminance cap of silver and gold metal, specular included: 0.07 (the probe's 0.18 let handle
+    /// highlights average 0.124 on the lit frame, above the glass's 0.083 … 0.090; R03-G06-05 implementation log).
+    public static let metalCap: Double = 0.07
     /// The albedo factor of the lit term of pegs (ring and dim): 0.30.
     public static let pegAlbedo: Double = 0.30
     /// The flat level of an unheld (dim) peg before its cap: 0.5.

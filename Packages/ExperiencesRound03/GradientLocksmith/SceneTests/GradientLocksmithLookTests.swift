@@ -78,7 +78,7 @@ import GradientLocksmithCore
     /// The look reason code of every refusal.
     static let reasonCode: String = "r3-g06.look"
     /// The pinned digest of `LockLookTable.standard` (T-R03G0605-021 pins it after two agreeing host runs).
-    static let pinnedDigest: String = "c65313322bf4ef98a827e1f3411f54af9dfa5d66af21f1d3fd656fa28e3bbfce"
+    static let pinnedDigest: String = "7c78e9c19f0e5d45f2d3789e86b3541e17818a8728794b2e9985bc1e21fc4e8b"
     /// Grid cells per axis of the twin sweep.
     static let gridSize: Int = 64
     /// The highest non-emissive cap and the glow's soft-start floor.

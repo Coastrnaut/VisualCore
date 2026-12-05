@@ -127,15 +127,18 @@
   `LitShading`, `SurfaceShading`, `HueWheel.z12`, `TravellingWave` and `RadialGradient`, with the probe's constants
   (T-002), `headHeight` 0.27 and `sheenEdgePower` 8. Expected: T-009 passes (`--name host-look`). — Verified 2026-12-05:
   2026-12-05: installed with the probe constants; T-009 passes in host-look
-- [ ] T-R03G0605-011 [US1] (agent E) `Experience/GradientLocksmithShaders.swift`: the shared vertex stage
+- [X] T-R03G0605-011 [US1] (agent E) `Experience/GradientLocksmithShaders.swift`: the shared vertex stage
   (`LitProgramUniforms.vertex`), `gl_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
-  `vc/hue.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with `GL_PROGRAM` 0 wheel,
-  1 pins, 2 belt, 3 hub, the backdrop vertex and fragment (`vc/radial.glsl`), fragments pre-expanded against
-  `ShaderBundle.visualCoreIncludes`; caps and constants read from `LockShading` (no second copy); `setLookUniforms`.
-- [ ] T-R03G0605-012 [US1] (agent F) `ExperienceTests/GradientLocksmithLookParityTests.swift`: per class a 64 × 64 grid
+  `vc/hue.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with `GL_PROGRAM` 0 wheel, 1
+  pins, 2 belt, 3 hub, the backdrop vertex and fragment (`vc/radial.glsl`), fragments pre-expanded against
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `LockShading` (no second copy); `setLookUniforms`. —
+  Verified 2026-12-05: 2026-12-05: installed; look-27 exit 0, lit-27-stills and lit-26-stills exit 0 (the programs
+  compile and draw on both runtimes)
+- [X] T-R03G0605-012 [US1] (agent F) `ExperienceTests/GradientLocksmithLookParityTests.swift`: per class a 64 × 64 grid
   through the shared `ParityRun` (glass for hues 0, 3, 7, 11; silver; gold; stem; ring and dim at hues 0, 4, 8; belt at
-  beats 0 and 120; hubOpen; hubClosed; backdrop) equals `LockShading.color` within 2/255, 0 leaks,
-  `PROBE look-parity <class> <maxError>`; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`.
+  beats 0 and 120; hubOpen; hubClosed; backdrop) equals `LockShading.color` within 2/255, 0 leaks, `PROBE look-parity
+  <class> <maxError>`; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`. — Verified 2026-12-05:
+  2026-12-05: look-27 exit 0 (worst 1 LSB per class), and in lit-27-stills and lit-26-stills (16 tests each)
 
 ## Phase 4: US2 — The rings show their hues where they stand (P1)
 
@@ -175,21 +178,23 @@
   `TravellingWave.maxStep` per frame at a fixed position and the belt stays ≤ 0.25; at tier 3 there is no travelling
   pulse (equal along the belt at every beat, within core · (1 ± rhythm)). — Verified 2026-12-05: 2026-12-05: host-look
   exit 0 (glow graphs, Reduce Flashing, tier 3, belt step)
-- [ ] T-R03G0605-018 [US4] (agent E) `Experience/GradientLocksmithLitDrawing.swift`: a `RenderScene` on the shared
+- [X] T-R03G0605-018 [US4] (agent E) `Experience/GradientLocksmithLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `LockLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth writes off,
-  centre the projected `boundsCentre`, q by the half-diagonal); program order wheel, pins, belt, hub; snapshots from
-  the R03-G06-04 cache at the look's quality tier; coded copies from `LockPartCodes` rebuilt only for parts whose mesh
+  centre the projected `boundsCentre`, q by the half-diagonal); program order wheel, pins, belt, hub; snapshots from the
+  R03-G06-04 cache at the look's quality tier; coded copies from `LockPartCodes` rebuilt only for parts whose mesh
   changed; uniforms from `LockPinUniforms`; beat as a uniform (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0);
   `effectScene(...)` through `EffectScene.glowWrapped`; `update(offsets:)`; `fallbackReason` with the Lambert
   `GradientLocksmithGeometryDrawing`; `codeReason` when a part cannot be coded (drawn lit with code 0); seams
-  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
-- [ ] T-R03G0605-019 [US4] (agent F) `ExperienceTests/GradientLocksmithLitStillTests.swift`, glow and flash: at 512 ×
+  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release. — Verified 2026-12-05: 2026-12-05:
+  installed; lit-27-stills and lit-26-stills exit 0 (tier steps, fallback, lifecycle, play untouched)
+- [X] T-R03G0605-019 [US4] (agent F) `ExperienceTests/GradientLocksmithLitStillTests.swift`, glow and flash: at 512 ×
   512 px the 4-px band outside the held pegs' rings and the open hub (`ProjectedCoverage.glowBand`) gains ≥ 0.02 from
-  the glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128
-  px for the still level with the most belts every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by
-  `FlashCounter.mostInWindow`; with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of
-  the normal band; with Reduce Motion frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`,
-  `reduce-flashing`, `held-beat`.
+  the glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128 px
+  for the still level with the most belts every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by
+  `FlashCounter.mostInWindow`; with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of the
+  normal band; with Reduce Motion frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`,
+  `reduce-flashing`, `held-beat`. — Verified 2026-12-05: 2026-12-05: lit-27-stills and lit-26-stills exit 0; PROBE
+  flashes max=0; reduce-flashing ratio 0.499
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
@@ -199,22 +204,27 @@
   1.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a slow trace from tier 0
   reaches tier 1 at frame 30. — Verified 2026-12-05: 2026-12-05: host-look-pin exit 0; digest pinned c65313322bf4…,
   refusals exact
-- [ ] T-R03G0605-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
-  printed equal in look-27 and look-26.
-- [ ] T-R03G0605-022 [US5] (agent F) In the lit still tests: gl-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
-  band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
-  `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
-  `fallbackReason` and a non-empty Lambert frame; a snapshot whose wheel mesh loses a vertex sets `codeReason`, keeps
-  `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context recreation, a resize to 128 px and
-  back, and the memory warning each redraw the first frame; 0 leaked GPU objects; a pin state change alone (start to
-  target offsets of a wheel whose mesh does not change) rebuilds no pins mesh; a start-offset still with an unheld pin
-  keeps that peg's masked luminance ≤ the dim cap (encoded) and its hue the dim hue.
-- [ ] T-R03G0605-023 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `gl-0X1.png` for
-  the 5 levels (tier 0, target offsets, beat 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` through
-  `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes, research D7) and each block's
-  nearest wheel colour by `HueReading` (≥ 30 masked pixels); the lead stores them in
+- [X] T-R03G0605-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26. — Verified 2026-12-05: 2026-12-05: metalCap 0.07 re-pin 7c78e9c1… after host
+  runs (run 1 and host-look-pin2) agree; printed equal in lit-27-stills and lit-26-stills (look parity included); first
+  pin c6531332… from host-look and host-look-pin superseded by the metal cap change
+- [X] T-R03G0605-022 [US5] (agent F) In the lit still tests: gl-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+  band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep `fallbackReason`
+  nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives `fallbackReason` and a non-empty
+  Lambert frame; a snapshot whose wheel mesh loses a vertex sets `codeReason`, keeps `fallbackReason` nil and draws a
+  non-empty lit frame; `releaseGPU`, a context recreation, a resize to 128 px and back, and the memory warning each
+  redraw the first frame; 0 leaked GPU objects; a pin state change alone (start to target offsets of a wheel whose mesh
+  does not change) rebuilds no pins mesh; a start-offset still with an unheld pin keeps that peg's masked luminance ≤
+  the dim cap (encoded) and its hue the dim hue. — Verified 2026-12-05: 2026-12-05: lit-27c, lit-27-stills,
+  lit-26-stills exit 0; gl-081 tiers 0…3 hub > ring > glass > metal > backdrop (metal cap lowered to 0.07 after lit-27b,
+  plan implementation log)
+- [X] T-R03G0605-023 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `gl-0X1.png` for the
+  5 levels (tier 0, target offsets, beat 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` through
+  `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes, research D7) and each block's nearest
+  wheel colour by `HueReading` (≥ 30 masked pixels); the lead stores them in
   `docs/apps/gradient-locksmith/stills-lit/ios27/` and `.../ios26/` and runs `--name stills-compare -- python3
-  scripts/compare_stills.py …` (≤ 2/255 per channel).
+  scripts/compare_stills.py …` (≤ 2/255 per channel). — Verified 2026-12-05: 2026-12-05: stills written on both runtimes
+  (lit-27-stills, lit-26-stills), byte-identical; stills-compare-b exit 0 worst 0/255
 
 ## Phase 8: Polish and evidence
 

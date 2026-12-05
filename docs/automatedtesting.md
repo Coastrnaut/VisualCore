@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+Last updated: 2026-12-05 (R03-G06-05: shared vertex code and its GLSL twin adopted by Color Alchemy Spires with stills unchanged, masks for parts standing on glass, a darker metal cap; R03-G06-04: shared build-and-name step, annular outline and flat prism adopted by five scene compilers, centroid-free geometry checks; R03-G06-03: shared stored-catalog envelope adopted by five curricula, a probe that kept every band, a pin repair that left no ambiguous draw; R03-G06-02: shared replay loop, geared wheels outside the search, fixtures widened not copied; R03-G06-01: shared drive tree adopted by Moonlit Mechanism, a sixth core target, an unbuildable limit kept as a guard; R03-G05-10: shared presenter, fault and scenario test kits, a candidate's pins past nine; R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
 games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
@@ -179,6 +179,19 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
     an independent brute-force pick agrees on, so a framing change does not break the fixture. The expected
     fingerprints come from a fresh play replaying the expected actions, so the fixture stores no hashes; only the
     replay digest is pinned (after two agreeing host runs).
+- **A shared vertex code and its GLSL twin; masks for parts that stand on others** (R03-G06-05, 2026-12-05).
+  - `VisualCoreScenes/VertexCode.swift` (`--filter VertexCodeTests`) writes per-vertex codes into uv.x in runs,
+    reads them back and fixes the arcs of capped tubes; its twin `vc/code.glsl` (`vc_vertexCode`) is checked by
+    `VertexCodeParityTests` on both runtimes (`PROBE code-parity 0`). Color Alchemy Spires adopted both: its five lit
+    stills stayed byte-identical on iOS 27.2 and 26.5 and only its nine fragment shader pins moved.
+  - Gradient Locksmith's host look tests (`--filter GradientLocksmithLookTests`) sweep all 200 curriculum scenes for
+    codes, hues and pin states; its GPU tests (`GradientLocksmithLookParityTests`, `GradientLocksmithLitStillTests`)
+    run on both runtimes. A part that stands on another (a peg head or a handle on a glass block) is never
+    `exclusive(depth:)`: measure the cells no layer but the one under it covers, or the class reads as absent or as
+    two highlight pixels. A class mean is compared only over at least 30 pixels; a thin band (a held ring at 256 px)
+    is not eroded.
+  - Stills are written with `TEST_RUNNER_VC_WRITE_STILLS` exported in the shell as an absolute path, so the attested
+    argv stays relative and free of user paths.
 - **A shared radial gradient and flash counter, disc codes in uv.x, hue read by chroma angle** (R03-G05-05,
   2026-12-05).
   - `VisualCoreParameters/RadialGradient.swift` (`--filter RadialGradientTests`) and its GLSL twin `vc/radial.glsl`

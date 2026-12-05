@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "GradientLocksmithLook|GradientLocksmithScene"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'GradientLocksmithLook|GradientLocksmithScene'",
+  "elapsed_seconds": 24.09,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:23:42+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.host-look-pin2.log",
+  "log_sha256": "5d67e1b9f1c2d6480dc564fa235d161efa6f3de3ff19b2a58fdb114cfa48f7f2",
+  "name": "host-look-pin2",
+  "started": "2026-12-05T23:23:18+00:00",
+  "timed_out": false
+}
