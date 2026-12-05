@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--audits"
+  ],
+  "command": "python3 scripts/verify_experiences.py --audits",
+  "elapsed_seconds": 8.242,
+  "exit_code": 0,
+  "finished": "2026-12-05T02:07:24+00:00",
+  "gate": "X-R03-G04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G04.audits.log",
+  "log_sha256": "0643a46002146b99bb4a6f52aea10b83b8c27b715355e557ec4bfedbc1f8cea4",
+  "name": "audits",
+  "started": "2026-12-05T02:07:16+00:00",
+  "timed_out": false
+}

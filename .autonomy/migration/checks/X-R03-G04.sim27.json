@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g04.harmonic-archipelago",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g04.harmonic-archipelago --runtime 27",
+  "elapsed_seconds": 115.273,
+  "exit_code": 0,
+  "finished": "2026-12-05T01:54:14+00:00",
+  "gate": "X-R03-G04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G04.sim27.log",
+  "log_sha256": "a22feeba54ddbd77c78b0e11a57e6a969766ecbb7647054079638db10e1bdbf4",
+  "name": "sim27",
+  "started": "2026-12-05T01:52:18+00:00",
+  "timed_out": false
+}

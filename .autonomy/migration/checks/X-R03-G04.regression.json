@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/harmonic_archipelago_regression.py"
+  ],
+  "command": "python3 scripts/harmonic_archipelago_regression.py",
+  "elapsed_seconds": 455.357,
+  "exit_code": 0,
+  "finished": "2026-12-05T02:05:35+00:00",
+  "gate": "X-R03-G04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G04.regression.log",
+  "log_sha256": "ed7395114e3bf3b8897366dc1a2195f8a39e419396d7464af16dcc1da96ba32f",
+  "name": "regression",
+  "started": "2026-12-05T01:58:00+00:00",
+  "timed_out": false
+}
