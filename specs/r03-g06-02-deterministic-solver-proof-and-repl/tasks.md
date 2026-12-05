@@ -16,9 +16,9 @@
   - Agent D: `GradientLocksmithSolverTests.swift`.
   - The lead owns the API baseline, the READMEs and the documents, plus installation, every run, every pin, every
     tick and every commit.
-- **Fixtures:** the R03-G06-01 fixtures (`GradientLocksmithLevelTests` `Fixtures.fixtures()` and the counterexample
-  levels of `GradientLocksmithCounterexampleTests`, read-only) and small levels written in Swift in the new test
-  files.
+- **Fixtures:** the R03-G06-01 fixtures (`GradientLocksmithLevelTests.fixtures()` and the counterexample levels of
+  `CounterexampleFixture` in `GradientLocksmithCounterexampleTests.swift`, read-only after T-001) and small levels
+  written in Swift in the new test files.
   - There is no random source: every "seed" is a fixed literal level.
   - Values are pinned by the RECORD rule: the test prints the value and records an issue until the lead pins it after
     two agreeing host runs.
@@ -29,7 +29,9 @@
 - [ ] T-R03G0602-001 Baseline: record from `git log` that `Packages/VisualCore` and the
   `Packages/ExperiencesRound03/GradientLocksmith` tree last changed at R03-G06-01 (its record commit e9bdf7e93), and
   that R03-G06-01's `baseline-host`, `ci-local` and reference chunks passed on that tree. No new run on an unchanged
-  commit (faster gates).
+  commit (faster gates). (lead, analysis A1) Widen `fileprivate enum CounterexampleFixture` in
+  `GradientLocksmithCounterexampleTests.swift` to internal, keeping the members typed by `PlainLock` `fileprivate`;
+  evidence `--name host-core-fixtures` (GradientLocksmithCoreTests unchanged in count and result).
 
 ## Phase 2: Foundational — the shared replay piece and the board rule (blocks every story)
 

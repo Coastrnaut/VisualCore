@@ -208,3 +208,35 @@ R03-G06-01 judgement digest and readout hash) are unchanged.
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-05)
+
+- **A1 (MEDIUM, T-R03G0602-001, T-006).** The R03-G06-01 counterexample levels (`r03-g06-fx-small`,
+  `r03-g06-cx-exclusion`, `r03-g06-cx-handedness`, `r03-g06-cx-gear`) live in `fileprivate enum
+  CounterexampleFixture` of `GradientLocksmithCounterexampleTests.swift`, so the new test files cannot reach them.
+  Copying them would duplicate fixtures. Resolution: the lead widens the enum to internal in T-001 and marks the
+  members whose types use the file's private `PlainLock` (`smallPins`, `firstPins`, `secondPins`, `thirdPins`,
+  `lockPins`, `lockReason`) `fileprivate`, so that no level's bytes and no R03-G06-01 pin change.
+- **A2 (LOW, tasks header).** The curriculum fixtures are `GradientLocksmithLevelTests.fixtures()` (a static of the
+  suite), not `Fixtures.fixtures()`. Corrected in tasks.md.
+- **A3 (LOW, T-R03G0602-010, research D10).** `PuzzleValidator.certify` takes a `FairnessBudget` whose `maxLength`
+  must be at least the witness turn count (at most F · ⌊S / 2⌋ = 30) and whose `maxBranching` must be at least the
+  moves per board (2 · F ≤ 10, under the default 64). The certify levels use a turn count ≥ 1 (`minLength` 1; trivial
+  starts are not certified).
+- **A4 (LOW, SC-R03G0602-008).** `check_public_api.py` skips the `Experiences*` packages. The game's new public names
+  are therefore outside the baseline, which changes only by `PuzzleReplay`; they are covered by
+  `check_documented_api.py` (T-013) and the `///` rule.
+- No CRITICAL or HIGH finding. All 12 requirements and all 8 success criteria have tasks, and every task maps to a
+  story or a requirement. The CI job `ExperiencesRound03 host tests` runs the whole package unfiltered, so the new
+  test files join it without a filter change.
+- Not applicable: bundles, schemes, the GLES shader version, texture and mesh memory, thread affinity and device
+  identity (pure values with non-escaping closures). The unique mechanic (geared concentric wheels judged by hue
+  pins and seam places) is R03-G06-01's; the shader signature belongs to the renderer feature R03-G06-04.
+
+Stale assumptions to verify before execution:
+
+- no `PuzzleReplay` exists in `Packages` (checked 2026-12-05);
+- `ProductSearch`, `RefutationChecker.verify(_:violates:solves:)` and `RingTurns.plan(from:to:count:)` /
+  `distance(from:to:count:)` keep their signatures;
+- `GradientLocksmithLock.prefixOffsets(_:free:)`, `firstViolation` and `judge` keep their signatures;
+- `PuzzleValidator.certify(_:rules:)` keeps its signature.
