@@ -226,6 +226,13 @@ the eye would not.
   disc high with a 2-move witness. Both now name cas-081 after the first 3 moves of its witness (height 2, a 6-move
   witness), the same state as the restored still (catalog checked, research §0).
 
+- A1 (analysis): research D1 made `qualityTier` a settable protocol requirement and defaulted `qualityTiers` and
+  `setQualityTier`; the contract keeps all three per game. Research now matches the contract, and the default
+  `reset` replaces only `session`.
+- A2 (analysis): `ColorAlchemySpiresPlayRestoreTests` added to the spec's file list and the quickstart filter; the
+  quickstart's shared filter now includes `PuzzleSave|PuzzleSession`, as the compile plan does.
+- A3 (analysis): T-R03G0508-026 names the four earlier games' privacy audits (SC-R03G0508-005).
+
 ## Complexity tracking
 
 None.

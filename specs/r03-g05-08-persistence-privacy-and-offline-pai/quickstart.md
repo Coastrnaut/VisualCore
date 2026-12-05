@@ -1,14 +1,14 @@
 # Quickstart: R03-G05-08 validation
 
 1. Shared host: `swift test --package-path Packages/VisualCore --filter
-   'PuzzleExperienceCoreTests|KeptSolutionsReplayTests|PlayRestoreCheckTests'`; then the API baseline and the
-   documented-API check.
+   'PuzzleExperienceCoreTests|KeptSolutionsReplayTests|PlayRestoreCheckTests|PuzzleSave|PuzzleSession'`; then the API
+   baseline and the documented-API check.
 2. Prism, Ripple and Archipelago unchanged: `swift test --package-path Packages/ExperiencesRound03 --filter
    'PrismSymphony|RippleClockwork|HarmonicArchipelago'` with every pinned save digest, fixture, refusal code and
    control list as before; Helix untouched (its suites run with the host sweep); the three package manifests
    rewritten with `check_package_manifest.py --write`.
 3. Spires host: `swift test --package-path Packages/ExperiencesRound03 --filter
-   'ColorAlchemySpires(Solutions|PrivacyAudit|Play|Save|ExperienceCore)Tests'`:
+   'ColorAlchemySpires(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`:
    - 12 round trips restore to equal digests;
    - 6 migrations keep every progress fact;
    - at least 10 refusals carry their typed reasons;

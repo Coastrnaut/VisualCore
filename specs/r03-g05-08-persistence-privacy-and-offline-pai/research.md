@@ -56,16 +56,18 @@
   fourth time (owner ruling of 2026-12-03), additions only:
   - **L1 `PuzzleExperienceCore`** (new protocol, VisualCoreExperience): a refinement of `ExperienceCore` for a core
     that wraps a `PuzzleSession<Game>`. Requirements: `associatedtype Game: PuzzleSessionGame`; `var session:
-    PuzzleSession<Game> { get set }`; `var qualityTier: Int { get set }`; `init(session:)`; `static var
-    digestDomain: String`; `static var gameControls: [ExperienceControl]` (the game's own controls, before the
-    shared tail); `static func playAction(_:_:tick:) -> Game.Action?`; `static var displayName: String` and `static
-    var firstLevelID: String` (the two catalog failure texts). Default implementations in a public extension:
-    `controls` (`gameControls + PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`), `migrations`,
-    `prepare(seed:)` (cancellation check, `Game.loadCatalog()`, the catalog error's reason code, `opening`),
-    `update(step:)`, `qualityTiers` (4), `setQualityTier`, `apply`, `reset`, `outcome`, `writeDigest`,
+    PuzzleSession<Game> { get set }`; `init(session:)`; `static var digestDomain: String`; `static var gameControls:
+    [ExperienceControl]` (the game's own controls, before the shared tail); `static func playAction(_:_:tick:) ->
+    Game.Action?`; `static var displayName: String` and `static var firstLevelID: String` (the two catalog failure
+    texts). Default implementations in a public extension: `controls` (`gameControls +
+    PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`), `migrations`, `prepare(seed:)` (cancellation
+    check, `Game.loadCatalog()`, the catalog error's reason code, `opening`), `update(step:)`, `apply`, `reset`
+    (replaces only `session` with the opening session, so the tier is untouched), `outcome`, `writeDigest`,
     `snapshotPayload`, `restore(payload:seed:)`, and the read-only views (`levelID`, `play`, `progress`, `kept`,
     `settings`, `aided`, `ladder`, `watchState`, `shown`, `dropped`, `save`, `playState`, `hintLevel`,
     `watchPosition`, `watchText`, `keptSolution(level:)`).
+    Each game keeps `qualityTier` (`public private(set)`), `qualityTiers` and `setQualityTier(_:)`: a settable
+    protocol requirement would make the tier publicly settable and bypass its clamp (analysis amendment A1).
   - **L2 kept-solution replay** (VisualCoreSimulation, `KeptSolutions` additions):
     `verifies(_:levelID:fresh:apply:solvedMoves:)` (the id, 1 … `maxActions` actions, every action accepted by
     `apply`, then `solvedMoves` equal to the stated moves) and `reconcile(_:levels:verifies:)` (a level map built in

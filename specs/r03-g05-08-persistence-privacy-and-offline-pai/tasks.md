@@ -206,7 +206,8 @@
 ## Phase 9: Polish and evidence
 
 - [ ] T-R03G0508-026 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
-  ColorAlchemySpires`, `--name ci-local-b` (the other games) and `--name vc-host -- swift test --package-path
+  ColorAlchemySpires`, `--name ci-local-b` (the other games, whose privacy audits must still find 0,
+  SC-R03G0508-005) and `--name vc-host -- swift test --package-path
   Packages/VisualCore`.
 - [ ] T-R03G0508-027 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
   `--name reference-2`).

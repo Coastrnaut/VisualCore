@@ -501,7 +501,8 @@ Each gate is proven by a run-check attestation with exit 0 (never by a checkbox)
   validation and the 1 → 2 step over `PuzzleSave`.
 - `ColorAlchemySpires/Scene/ColorAlchemySpiresExperienceCore.swift`: the experience core (actions, digest, snapshot,
   restore, watching, outcome) over `PuzzleSession`.
-- Tests: `CoreTests/ColorAlchemySpiresSolutionsTests.swift`, `CoreTests/ColorAlchemySpiresPrivacyAuditTests.swift`,
+- Tests: `CoreTests/ColorAlchemySpiresSolutionsTests.swift`, `CoreTests/ColorAlchemySpiresPlayRestoreTests.swift`,
+  `CoreTests/ColorAlchemySpiresPrivacyAuditTests.swift`,
   `SceneTests/ColorAlchemySpiresSaveTests.swift`, `SceneTests/ColorAlchemySpiresExperienceCoreTests.swift`,
   `ExperienceTests/ColorAlchemySpiresPersistenceStillTests.swift`; fixtures `SceneTests/Fixtures/save-fixtures.json`.
 
