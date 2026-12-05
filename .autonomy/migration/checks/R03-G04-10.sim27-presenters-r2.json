@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0410-sim27-presenters-r2",
+    "--only-testing",
+    " HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests RippleClockworkExperienceTests/RippleClockworkPresenterTests RippleClockworkExperienceTests/RippleClockworkFaultTests PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyFaultTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0410-sim27-presenters-r2 --only-testing ' HarmonicHelixExperienceTests/HarmonicHelixPresenterTests HarmonicHelixExperienceTests/HarmonicHelixFaultTests RippleClockworkExperienceTests/RippleClockworkPresenterTests RippleClockworkExperienceTests/RippleClockworkFaultTests PrismSymphonyExperienceTests/PrismSymphonyPresenterTests PrismSymphonyExperienceTests/PrismSymphonyFaultTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests'",
+  "elapsed_seconds": 0.118,
+  "exit_code": 1,
+  "finished": "2026-12-05T01:19:36+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.sim27-presenters-r2.log",
+  "log_sha256": "839cecf92add497016261705c7b00857538481adb9c6f18826e2a04c4df9fd72",
+  "name": "sim27-presenters-r2",
+  "started": "2026-12-05T01:19:36+00:00",
+  "timed_out": false
+}

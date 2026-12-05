@@ -453,6 +453,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   Each earlier game adopts them one at a time and proves the adoption by a byte-identical scenario manifest, its
   regression on both simulators and a package delta limited to the adopted files. Check the documented-API rule on
   every module the lifts touch (`check_documented_api.py --sources` per module), not only `Packages/VisualCore`.
+  Its convergence lifted the hint search (`PuzzleHintSearch`), the acknowledge decision (`GuideAcknowledgement`)
+  and the message line with its action sender (`PuzzleMessenger`), proved on all four presenters' presenter and fault
+  suites. `xcodebuild_package.py --only-testing` takes each id as its own argument: a single quoted string of ids
+  is refused before any build.
   The script tests of a round-three game's package manifest and device rows are two mixins
   (`RoundThreePackageManifestChecks`, `RoundThreeDeviceRowsChecks` in `scripts/test_scripts.py`): a new game's class
   sets only its attributes (game, package, output, pins, stem, step, shader names; folder, code, row prefix, device

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json",
+    "Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json",
+    "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/HarmonicHelix/scenario-manifest.json Packages/ExperiencesRound03/RippleClockwork/scenario-manifest.json Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-05T01:19:36+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.manifests-identical-r2.log",
+  "log_sha256": "79edc51d4614c8e27224998c13ba1d244c5fe8352ae0be2abd6facb6d9643d60",
+  "name": "manifests-identical-r2",
+  "started": "2026-12-05T01:19:36+00:00",
+  "timed_out": false
+}

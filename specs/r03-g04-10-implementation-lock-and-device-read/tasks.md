@@ -257,25 +257,32 @@ final.
 - I4 (evidence): the documented-API check also runs on the two rendering modules this feature touched
   (`api-documented-rendering`, `api-documented-rendering-ui`); `VisualCoreExperienceHost/ScenarioRunner.swift`'s six
   undocumented names predate the feature and are not in its scope.
+- I5 (convergence round 1, T-031 … T-033): Harmonic Helix also adopts `PuzzleHintSearch`, keyed by its play
+  fingerprint (`PuzzleHintSearch<String>`), so all four presenters share it; `request` keeps the previous text until
+  the new search finishes and `PuzzleMessenger` holds the port weakly, both as the presenters did. Each presenter
+  keeps `message`, `hintText` and its own `port` as forwarding names.
+- I6 (decision, T-033): `cancelPointers` and `advanceGestureClocks` are not lifted. The four presenters deliver
+  them in two ways (through the scene's gesture recogniser or through the panel's drag state) over four different
+  canvas types, so one shared type would add more code than the eight short bodies it replaces.
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0410-031 [P] Lift `PuzzleHintSearch` into the shared packages, tests first: the hint key, its text and
+- [X] T-R03G0410-031 [P] Lift `PuzzleHintSearch` into the shared packages, tests first: the hint key, its text and
   the cancellable off-main search; `clear()`, `request(key:search:shown:)` (a stale result is dropped) and
   `follow(current:)` (clears on another key). Ripple Clockwork, Prism Symphony and Harmonic Archipelago adopt it,
   replacing `clearHint`, the body of `requestHint`'s search and the hint clause of `follow`, with every public name
-  kept, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial).
-- [ ] T-R03G0410-032 [P] Lift the shared action sender and message line, tests first. The sender sends through the
+  kept, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial). — Verified 2026-12-04: shared-host-r2 exit 0 (PuzzleHintSearchTests, 4 tests); all four presenters adopt it (Helix keyed by fingerprint, amendment I5); manifests-identical-r2, sim27-presenters-r3 and sim26-presenters-r3 exit 0
+- [X] T-R03G0410-032 [P] Lift the shared action sender and message line, tests first. The sender sends through the
   port, clears the message, advances the tutorial on acceptance and shows the refusal words; the message line sets
   the message and its mirror field and announces it. All four presenters adopt it in place of `send` and `say`,
-  per FR-R03G0410-012 (partial).
-- [ ] T-R03G0410-033 [P] Lift the guide's acknowledge decision as a pure function, tests first: dismiss the shown
+  per FR-R03G0410-012 (partial). — Verified 2026-12-04: shared-rendering-r3 exit 0 (PuzzleMessengerTests, 3 tests); all four presenters send and say through PuzzleMessenger; sim27-presenters-r3 and sim26-presenters-r3 exit 0 (eight presenter and fault suites)
+- [X] T-R03G0410-033 [P] Lift the guide's acknowledge decision as a pure function, tests first: dismiss the shown
   idea card, else take the tutorial from step 3 to 4, else answer "nothing to acknowledge". Prism Symphony and
   Harmonic Archipelago adopt it; also assess `cancelPointers` and `advanceGestureClocks` and lift them only if one
-  shared type fits all four presenters (record the decision). Per FR-R03G0410-012 (partial).
-- [ ] T-R03G0410-034 Prove T-031 … T-033 as for T-006 and T-008:
+  shared type fits all four presenters (record the decision). Per FR-R03G0410-012 (partial). — Verified 2026-12-04: shared-host-r2 exit 0 (GuideAcknowledgement.decide); Prism Symphony and Harmonic Archipelago adopt it; cancelPointers and advanceGestureClocks are not lifted (amendment I6: two delivery paths over four canvas types)
+- [X] T-R03G0410-034 Prove T-031 … T-033 as for T-006 and T-008:
   - API baseline, documented API per touched module, `shared-host-r2` and `shared-rendering-r2`;
   - for each adopting game: its manifest byte-identical, its presenter and fault suites on sim-27.2 then sim-26.5,
     and its package manifest `--write` with a `--since`/`--allow` delta;
   - Archipelago's package manifest rewritten, `app-unit-r2` and `app-ui-r2`, script tests alone;
-  - package READMEs and the testing doc updated; `docs-r2`. Per SC-R03G0410-006 and SC-R03G0410-007 (partial).
+  - package READMEs and the testing doc updated; `docs-r2`. Per SC-R03G0410-006 and SC-R03G0410-007 (partial). — Verified 2026-12-04: api-baseline-r3, api-documented-r4, api-documented-host-r4, api-documented-r5, shared-host-r2, shared-rendering-r3, manifests-identical-r2, sim27-presenters-r3, sim26-presenters-r3 (eight suites each), the four *-package-delta-r2, app-build-for-testing-r2, app-unit-r2 (175), app-ui-r2 (2), script-tests-r3 and docs-r2 exit 0

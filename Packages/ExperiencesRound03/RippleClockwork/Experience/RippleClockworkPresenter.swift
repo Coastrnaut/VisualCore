@@ -55,6 +55,7 @@
 // "Ripple Clockwork."), L7 (`WarmProgramSet`), L8 (`LitEffectSlot`, no lit frame required) and L9/L10 (the mirror
 // holds a `PuzzleStatusMirror`; the panel is a `PuzzlePanelScaffold` around the dial and selector rows). Every
 // identifier, label, button order, summary, probe and GL call stays as it was.
+// R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -209,14 +210,19 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     private(set) var tutorialStep: Int = 0
     /// Levels whose idea card was acknowledged.
     private var dismissedCards: Set<String> = []
-    /// The last refusal or announcement, shown until the next accepted action.
-    private(set) var message: String?
-    /// The hint sentence shown, nil without one.
-    private(set) var hintText: String?
-    /// The play and ladder level the hint sentence belongs to.
-    private var hintKey: RippleClockworkHintKey?
-    /// The hint search under way (off the main actor).
-    private(set) var hintTask: Task<Void, Never>?
+    /// The message line and the way the controls send actions (the shared `PuzzleMessenger`, T-R03G0410-032): it
+    /// mirrors each message in the panel status, refreshes the guide from the latest core and announces through the
+    /// guide view.
+    private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
+        mirror: { [unowned self] (text: String?) in self.mirror.status.message = text },
+        refresh: { [unowned self] in if let core = self.latestCore { self.showGuide(core) } },
+        announce: { [unowned self] (text: String) in self.guideView.announce(text) })
+    /// The hint sentence, its key and its search off the main actor (the shared `PuzzleHintSearch`, T-R03G0410-031).
+    private let hint: PuzzleHintSearch<RippleClockworkHintKey> = PuzzleHintSearch()
+    /// The last refusal or announcement, shown until the next accepted action (forwards the messenger's).
+    var message: String? { messenger.message }
+    /// The hint sentence shown, nil without one (forwards the hint search's).
+    var hintText: String? { hint.text }
     /// The solve celebration's clock (the shared `GuideCelebrationClock`, R03-G03-10).
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
@@ -509,7 +515,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(ClockLevelList(progress: core.progress), progress: core.progress)
         }
-        if let hintKey, hintKey != Self.currentHintKey(core) { clearHint() }
+        hint.follow(current: Self.currentHintKey(core))
     }
 
     /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
@@ -715,12 +721,9 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         }
     }
 
-    /// Shows and announces `text` as the message.
+    /// Shows and announces `text` as the message, then refreshes the guide (the shared `PuzzleMessenger`).
     private func say(_ text: String) {
-        message = text
-        mirror.status.message = text
-        if let core = latestCore { showGuide(core) }
-        guideView.announce(text)
+        messenger.say(text)
     }
 
     /// Sends `control` with `values`; an accepted action clears the message and advances the tutorial, a refusal is
@@ -730,17 +733,12 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     func send(_ control: String, _ values: [Double], port: ExperienceActionPort,
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
-        message = nil
-        mirror.status.message = nil
-        let result: ActionResult = port.send(control, values)
-        if result.isAccepted {
-            advanceTutorial(after: control)
-        } else if let text = refusalText(result, control: control, values: values,
-                                         explainPlayRefusal: explainPlayRefusal) {
-            say(text)
-        }
-        if let core = latestCore { showGuide(core) }
-        return result
+        return messenger.send(control, values, port: port,
+                              accepted: { (sent: String) in self.advanceTutorial(after: sent) },
+                              refusal: { (result: ActionResult) in
+                                  self.refusalText(result, control: control, values: values,
+                                                   explainPlayRefusal: explainPlayRefusal)
+                              })
     }
 
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
@@ -805,11 +803,13 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         guard let core = latestCore else { return }
         let card: String? = ClockTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
                                                    enabled: core.settings.tutorial)
-        if card != nil, !dismissedCards.contains(core.levelID) {
+        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
+                                           tutorialStep: tutorialStep) {
+        case .dismissCard:
             dismissedCards.insert(core.levelID)
-        } else if tutorialStep == 3 {
+        case .finishTutorial:
             tutorialStep = 4
-        } else {
+        case .nothing:
             say(RippleClockworkCore.ClockFeedback.nothingToAcknowledge)
             return
         }
@@ -823,24 +823,13 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         let result: ActionResult = send("hint.next", [], port: port)
         guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
         let play: RippleClockworkPlay = core.play
-        hintTask?.cancel()
-        hintKey = key
-        hintTask = Task { [weak self] in
-            let hint: ClockHint = await Task.detached {
-                RippleClockworkCore.ClockFeedback.hint(level: play.level, play: play, ladderLevel: key.level)
-            }.value
-            guard let self, !Task.isCancelled, self.hintKey == key else { return }
-            self.hintText = hint.text
-            if let core = self.latestCore { self.showGuide(core) }
-        }
-    }
-
-    /// Hides the hint and cancels its search.
-    private func clearHint() {
-        hintTask?.cancel()
-        hintTask = nil
-        hintText = nil
-        hintKey = nil
+        let ladderLevel: Int = key.level
+        hint.request(key: key, search: {
+            RippleClockworkCore.ClockFeedback.hint(level: play.level, play: play, ladderLevel: ladderLevel).text
+        }, shown: { [weak self] in
+            guard let self, let core = self.latestCore else { return }
+            self.showGuide(core)
+        })
     }
 }
 

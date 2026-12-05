@@ -5,6 +5,7 @@
 // `PuzzleCoreParts`, `PuzzleInputSource`, `PuzzleHintKey`, `PuzzleSummaryText`, `WarmProgramSet`, `LitEffectSlot`,
 // `PuzzleStatusMirror` and `PuzzlePanelScaffold`. It adds no rule, look or shader: it routes the R03-G04-04 … 09
 // pieces.
+// R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. The presenter keeps an
 // `ArchipelagoSceneSnapshot` of the shown level at the preview settings of the active interaction (the island settings
@@ -229,14 +230,21 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     private(set) var tutorialStep: Int = 0
     /// Levels whose idea card was acknowledged.
     private var dismissedCards: Set<String> = []
+    /// The message line and the way the controls send actions (shared `PuzzleMessenger`, T-R03G0410-032): mirrors a
+    /// message in the panel status, refreshes the guide from the latest core and announces through the guide view.
+    private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
+        mirror: { [weak self] (text: String?) in self?.mirror.status.message = text },
+        refresh: { [weak self] in
+            guard let self, let core = self.latestCore else { return }
+            self.showGuide(core)
+        },
+        announce: { [weak self] (text: String) in self?.guideView.announce(text) })
+    /// The hint sentence shown and its search off the main actor (shared `PuzzleHintSearch`, T-R03G0410-031).
+    private let hint: PuzzleHintSearch<PuzzleHintKey> = PuzzleHintSearch()
     /// The last refusal or announcement, shown until the next accepted action.
-    private(set) var message: String?
+    var message: String? { messenger.message }
     /// The hint sentence shown, nil without one.
-    private(set) var hintText: String?
-    /// The play and ladder level the hint sentence belongs to.
-    private var hintKey: PuzzleHintKey?
-    /// The hint search under way (off the main actor).
-    private(set) var hintTask: Task<Void, Never>?
+    var hintText: String? { hint.text }
     /// The solve celebration's clock (the shared `GuideCelebrationClock`).
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
@@ -555,7 +563,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(ArchipelagoLevelList(progress: core.progress), progress: core.progress)
         }
-        if let hintKey, hintKey != Self.currentHintKey(core) { clearHint() }
+        hint.follow(current: Self.currentHintKey(core))
     }
 
     /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
@@ -789,10 +797,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
 
     /// Shows and announces `text` as the message.
     private func say(_ text: String) {
-        message = text
-        mirror.status.message = text
-        if let core = latestCore { showGuide(core) }
-        guideView.announce(text)
+        messenger.say(text)
     }
 
     /// Sends `control` with `values`; an accepted action clears the message and advances the tutorial, a refusal is
@@ -802,17 +807,12 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     func send(_ control: String, _ values: [Double], port: ExperienceActionPort,
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
-        message = nil
-        mirror.status.message = nil
-        let result: ActionResult = port.send(control, values)
-        if result.isAccepted {
-            advanceTutorial(after: control)
-        } else if let text = refusalText(result, control: control, values: values,
-                                         explainPlayRefusal: explainPlayRefusal) {
-            say(text)
-        }
-        if let core = latestCore { showGuide(core) }
-        return result
+        return messenger.send(control, values, port: port,
+                              accepted: { (sent: String) in self.advanceTutorial(after: sent) },
+                              refusal: { (result: ActionResult) -> String? in
+                                  self.refusalText(result, control: control, values: values,
+                                                   explainPlayRefusal: explainPlayRefusal)
+                              })
     }
 
     /// The whole number of `value` when it is finite and within ±`limit`, else nil (never traps).
@@ -875,11 +875,13 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         guard let core = latestCore else { return }
         let card: String? = ArchipelagoTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
                                                          enabled: core.settings.tutorial)
-        if card != nil, !dismissedCards.contains(core.levelID) {
+        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
+                                           tutorialStep: tutorialStep) {
+        case .dismissCard:
             dismissedCards.insert(core.levelID)
-        } else if tutorialStep == 3 {
-            tutorialStep = 4
-        } else {
+        case .finishTutorial:
+            tutorialStep = GuideAcknowledgement.lastTutorialStep + 1
+        case .nothing:
             say(ArchipelagoGuideFeedback.nothingToAcknowledge)
             return
         }
@@ -893,24 +895,12 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         let result: ActionResult = send("hint.next", [], port: port)
         guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
         let play: HarmonicArchipelagoPlay = core.play
-        hintTask?.cancel()
-        hintKey = key
-        hintTask = Task { [weak self] in
-            let hint: ArchipelagoHint = await Task.detached {
-                ArchipelagoGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level)
-            }.value
-            guard let self, !Task.isCancelled, self.hintKey == key else { return }
-            self.hintText = hint.text
-            if let core = self.latestCore { self.showGuide(core) }
-        }
-    }
-
-    /// Hides the hint and cancels its search.
-    private func clearHint() {
-        hintTask?.cancel()
-        hintTask = nil
-        hintText = nil
-        hintKey = nil
+        hint.request(key: key, search: { () -> String in
+            ArchipelagoGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level).text
+        }, shown: { [weak self] in
+            guard let self, let core = self.latestCore else { return }
+            self.showGuide(core)
+        })
     }
 }
 

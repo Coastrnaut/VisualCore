@@ -58,6 +58,7 @@
 // `WarmProgramSet`, the effect scene and its drawn state a `LitEffectSlot` that requires a lit frame before probes,
 // and the panel is a `PuzzlePanelScaffold` over a `PuzzleStatusMirror` held by the game's mirror. Words, identifiers,
 // button order, GL call order, probes and digests are unchanged.
+// R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -273,14 +274,18 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private(set) var tutorialStep: Int = 0
     /// Levels whose idea card was acknowledged.
     private var dismissedCards: Set<String> = []
-    /// The last refusal or announcement, shown until the next accepted action.
-    private(set) var message: String?
-    /// The hint sentence shown, nil without one.
-    private(set) var hintText: String?
-    /// The play and ladder level the hint sentence belongs to.
-    private var hintKey: PrismSymphonyHintKey?
-    /// The hint search under way (off the main actor).
-    private(set) var hintTask: Task<Void, Never>?
+    /// The message line and the way the controls send actions (the shared `PuzzleMessenger`): a message is mirrored
+    /// in the panel status, refreshes the guide from the latest core and is announced by the guide view.
+    private lazy var messenger: PuzzleMessenger = PuzzleMessenger(
+        mirror: { [unowned self] (text: String?) in self.mirror.status.message = text },
+        refresh: { [unowned self] in if let core = self.latestCore { self.showGuide(core) } },
+        announce: { [unowned self] (text: String) in self.guideView.announce(text) })
+    /// The last refusal or announcement, shown until the next accepted action (forwards the messenger).
+    var message: String? { messenger.message }
+    /// The hint shown and its search off the main actor (the shared `PuzzleHintSearch`).
+    let hints: PuzzleHintSearch<PrismSymphonyHintKey> = PuzzleHintSearch<PrismSymphonyHintKey>()
+    /// The hint sentence shown, nil without one (forwards ``hints``).
+    var hintText: String? { hints.text }
     /// The solve celebration's clock (the shared `GuideCelebrationClock`, R03-G03-10).
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
@@ -586,7 +591,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(PrismLevelList(progress: core.progress), progress: core.progress)
         }
-        if let hintKey, hintKey != Self.currentHintKey(core) { clearHint() }
+        hints.follow(current: Self.currentHintKey(core))
     }
 
     /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
@@ -796,32 +801,23 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         }
     }
 
-    /// Shows and announces `text` as the message.
+    /// Shows and announces `text` as the message (the shared `PuzzleMessenger.say(_:)`).
     private func say(_ text: String) {
-        message = text
-        mirror.status.message = text
-        if let core = latestCore { showGuide(core) }
-        guideView.announce(text)
+        messenger.say(text)
     }
 
-    /// Sends `control` with `values`; an accepted action clears the message and advances the tutorial, a refusal is
-    /// shown in words (a play rule's refusal only when `explainPlayRefusal`: an interaction's action is explained by
-    /// the interaction's own feedback instead).
+    /// Sends `control` with `values` through the shared `PuzzleMessenger`; an accepted action clears the message and
+    /// advances the tutorial, a refusal is shown in words (a play rule's refusal only when `explainPlayRefusal`: an
+    /// interaction's action is explained by the interaction's own feedback instead).
     @discardableResult
     func send(_ control: String, _ values: [Double], port: ExperienceActionPort,
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
-        message = nil
-        mirror.status.message = nil
-        let result: ActionResult = port.send(control, values)
-        if result.isAccepted {
-            advanceTutorial(after: control)
-        } else if let text = refusalText(result, control: control, values: values,
-                                         explainPlayRefusal: explainPlayRefusal) {
-            say(text)
-        }
-        if let core = latestCore { showGuide(core) }
-        return result
+        return messenger.send(control, values, port: port,
+                              accepted: { (sent: String) in self.advanceTutorial(after: sent) },
+                              refusal: { (result: ActionResult) -> String? in
+            self.refusalText(result, control: control, values: values, explainPlayRefusal: explainPlayRefusal)
+        })
     }
 
     /// The words of a refusal that the play's own feedback does not cover; nil for a play rule's refusal of an
@@ -878,16 +874,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         }
     }
 
-    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
+    /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step (the
+    /// shared `GuideAcknowledgement.decide`).
     func acknowledge() {
         guard let core = latestCore else { return }
         let card: String? = PrismTutorial.ideaCard(levelID: core.levelID, progress: core.progress,
                                                    enabled: core.settings.tutorial)
-        if card != nil, !dismissedCards.contains(core.levelID) {
+        switch GuideAcknowledgement.decide(cardShown: card != nil, cardDismissed: dismissedCards.contains(core.levelID),
+                                           tutorialStep: tutorialStep) {
+        case .dismissCard:
             dismissedCards.insert(core.levelID)
-        } else if tutorialStep == 3 {
-            tutorialStep = 4
-        } else {
+        case .finishTutorial:
+            tutorialStep = GuideAcknowledgement.lastTutorialStep + 1
+        case .nothing:
             say(PrismGuideFeedback.nothingToAcknowledge)
             return
         }
@@ -895,30 +894,17 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// The hint buttons: sends `hint.next` (the core's ladder one level up, capped at 3), then searches the hint
-    /// sentence of the new level for the shown play off the main actor.
+    /// sentence of the new level for the shown play off the main actor (the shared `PuzzleHintSearch`).
     func requestHint() {
         guard let port, let before = latestCore, before.watchState == nil else { return }
         let result: ActionResult = send("hint.next", [], port: port)
         guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
         let play: PrismSymphonyPlay = core.play
-        hintTask?.cancel()
-        hintKey = key
-        hintTask = Task { [weak self] in
-            let hint: PrismHint = await Task.detached {
-                PrismGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level)
-            }.value
-            guard let self, !Task.isCancelled, self.hintKey == key else { return }
-            self.hintText = hint.text
-            if let core = self.latestCore { self.showGuide(core) }
-        }
-    }
-
-    /// Hides the hint and cancels its search.
-    private func clearHint() {
-        hintTask?.cancel()
-        hintTask = nil
-        hintText = nil
-        hintKey = nil
+        hints.request(key: key, search: {
+            PrismGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level).text
+        }, shown: { [weak self] in
+            if let core = self?.latestCore { self?.showGuide(core) }
+        })
     }
 }
 
