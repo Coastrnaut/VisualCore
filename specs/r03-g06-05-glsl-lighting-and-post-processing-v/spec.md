@@ -238,9 +238,10 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 ### Edge Cases
 
 - A lock with no geared wheel: no belts; nothing pulses; the stills still have glow from held pegs and the open hub.
-- A pin whose δ is 0: the dim hue equals the inner hue; drawn like any other pin.
-- A lock of 3 sectors (the widest blocks): every block vertex still lies within its sector's angular span (the
-  vertex centroid lies inside the inner radius, so codes follow from the angle, not from a centroid).
+- A pin whose δ is 11 (the largest step): its dim hue is (inner + 11) mod 12, one step below the inner hue; drawn
+  like any other pin (the level format allows δ 1 … 11 only, so the dim hue never equals the inner hue).
+- A lock of 3 sectors (the widest blocks): codes follow from the merge order and exact counts (clarification 1),
+  never from a vertex angle or a centroid, so wide blocks are coded like narrow ones.
 - A lock at start offsets where every pin fails: nothing glows; the frame keeps its lit parts and backdrop.
 - A fixed wheel (wheel 0): its blocks are tinted and lit like any other; it has neither handle nor teeth.
 - A normal of zero length must not produce NaN colour; the shared base terms guard it.
@@ -324,9 +325,10 @@ Beat period 480 frames on every tier (8 s at 60 frames per second); backdrop inn
 
 **Part codes (proposal).** A coded copy of a part's mesh keeps positions, normals, indices and uv.y and writes uv.x =
 code ÷ 16 (exact in float). Wheel parts: code p + 1 for a vertex of the block at spoke p (1 … 12), code 0 for a handle
-or tooth vertex (silver on a free wheel, gold on a geared wheel), by merge order and counts. Pins part: code i + 1 for
-a vertex of pin i's peg (at most 10 pins, codes 1 … 10); its head ring is y ≥ 0.27. Belt (uv.y the arc fraction, caps
-0 and 1), hub: code 0. The decode is round(uv.x · 16) clamped to 0 … 15.
+or tooth vertex (silver on a free wheel, gold on a geared wheel), by merge order and counts; wheel copies use uv.x =
+code ÷ 16. Pins part: code i + 1 for a vertex of pin i's peg (the level format allows 60 pins, the curriculum at most
+10), written as code ÷ 64; its head ring is y ≥ 0.27. Belt (uv.y the arc fraction, caps 0 and 1), hub: no code. The
+decode is round(uv.x · N) clamped to 0 … N − 1 with N 16 or 64.
 
 **Pulse and rhythm (proposal).** With s the arc-length fraction from the driver end, b the beat and P the period,
 the belt gain is the shared `TravellingWave.gain(core: beltCore, wave: pulseAmplitude, length: pulseLength, rhythm:
@@ -342,8 +344,8 @@ half-diagonal, colour = the shared `RadialGradient.color(at: q)`.
 - **Shared vertex code** (VisualCore, proposal): a mesh copy carrying one small integer per vertex in uv.x (code ÷ N)
   for runs of vertices, the CPU decode and its GLSL twin, and the capped-tube arc fix (clarification 5); usable by
   every game that shades parts of one merged mesh differently.
-- **LockPartCodes**: the coding rules of the wheel and pins parts (spoke from angle and radius band; peg from its seam
-  radius and spoke angle).
+- **LockPartCodes**: the coding rules of the wheel and pins parts (runs by merge order and the exact vertex counts of
+  one block or one peg; clarification 1).
 - **LockPinUniforms**: per pin its held flag, glow hue (outer) and dim hue (inner + δ); the open flag; per wheel part
   its 12 spoke hues.
 - **LockShading (CPU twin)**: the colour of a part class from the shared base terms plus its tint, sheen and emission
@@ -388,7 +390,8 @@ half-diagonal, colour = the shared `RadialGradient.color(at: q)`.
 - **Invalid action**: refused by the rule kernel (R03-G06-01); the frame shows the unchanged state.
 - **UI**: no controls; the quality tier comes from the governor (or a fixed tier in tests).
 - **Limits**: glow intensity ≤ 1.5; beat period 60 … 720 frames; pulse plus rhythm amplitude ≤ 0.8 of the belt gain;
-  at most 6 wheel parts of 12 spoke hues, 10 pins and 4 belts; codes 0 … 15; glow targets within the shared effect
+  at most 6 wheel parts of 12 spoke hues, 60 pins (curriculum 10) and 4 belts; codes 0 … 12 (wheels) and 0 … 60
+  (pins); glow targets within the shared effect
   quota; four tiers; one part code per vertex of the wheel and pins copies (at most the scene's vertex budget of
   R03-G06-04).
 - **Memory**: beside the R03-G06-04 meshes, at a 1,290 × 2,796 px view a frame holds the effect scene target (about
@@ -418,7 +421,8 @@ half-diagonal, colour = the shared `RadialGradient.color(at: q)`.
 
 A tier outside 0 … 3; a glow intensity above 1.5; a beat period outside 60 … 720; a held peg for a pin the core says
 fails; an open hub while the core says closed; a block hue outside 0 … 11 or different from `shown`; a part code
-outside 0 … 15; a lit frame that changes the play fingerprint; a look digest that differs between platforms; a GPU
+outside 0 … 12 (wheels) or 0 … 60 (pins); a lit frame that changes the play fingerprint; a look digest that differs
+between platforms; a GPU
 object kept after release.
 
 ## Rejection as a duplicate
