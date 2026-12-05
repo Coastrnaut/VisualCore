@@ -109,8 +109,9 @@ Each decision is an assumption taken under the owner's standing delegation, with
     continuous angles (floating point in the truth).
 - **Wheel kinds.** Wheel 0 is always the fixed core. Every other wheel is `free` (it has a handle), `fixed` (it never
   turns) or `geared` (no handle; it has one driver wheel and a sign σ = +1 or −1). Turning a free wheel by s ∈ {+1, −1}
-  turns every wheel geared on it by σ · s, and so on along the gear chain (each geared wheel's driver is free or
-  geared, never fixed, and the drivers form no cycle). Additions modulo S commute, so the order of propagation never
+  turns every wheel geared on it by σ · s, and so on along the gear chain (each geared wheel's driver is a free or
+  geared wheel nearer the core, never fixed, so the drivers form no cycle). Additions modulo S commute, so the order
+  of propagation never
   matters.
   - Rejected: geared wheels that may also be turned directly (the gear would only change the move count, and
     counterexample 3 would vanish); a geared wheel driven by a fixed wheel (a jammed gear train: refused on load, the
@@ -147,6 +148,42 @@ Each decision is an assumption taken under the owner's standing delegation, with
   wheel that is not free. The move budget is not part of the puzzle state.
 - **Scope of the archived clarify list.** Only the stored level schema (schema 1, canonical JSON) is decided here;
   camera, gesture timing, geometry, shading, persistence, catalog and resource caps belong to later R03-G06 features.
+
+## Clarifications
+
+### Session 2026-12-05
+
+Answered autonomously under the owner's standing delegation, taking the safest well-supported option each time, as in
+R03-G01-01 … R03-G05-01. Facts checked read-only in committed code: `HueStep` (`adding(_:)`, `difference(to:)`,
+plain-integer coding refusing values outside 0 … 11), `CellGrid` (row-major cells, south pairs row-major),
+`RingTurns`, `PuzzleRules` (`moves(in:)`, `apply(_:to:) -> State?`, `isSolved(_:)`), `ProductSearch` with its prefix
+test, and the Color Alchemy Spires kernel's commit-only outcome and snapshot undo.
+
+- Q: Which wheel may drive a geared wheel? → A: Only a wheel with a smaller index (nearer the core) that is free or
+  geared. A prefix of wheels 0 … k then fixes every offset in it from the free wheels in it, so the prefix judgement
+  of FR-R03G0601-007 is exact, and a gear cycle cannot be written at all. Counterexample 3 (wheel 3 geared on wheel 1)
+  keeps this form.
+  - Rejected: drivers anywhere in the lock (a prefix would depend on wheels outside it, and the product search would
+    need a separate cycle check).
+- Q: Does a turn that opens the lock end the level, or only a commit? → A: Only a commit. After a turn the status
+  stays `playing` and the judgement is available to read; a commit then sets `solved`, `blocked(reason)` or
+  `failed(reason)` as decided at specify, the same commit-only outcome as Color Alchemy Spires.
+  - Rejected: an automatic win on the opening turn (the "plan, then commit" shape and the 8-tick glow would differ
+    from the other round-three kernels).
+- Q: What happens when the last move of the budget is spent without opening the lock? → A: Nothing until the player
+  acts: further turns are rejected with `budgetExhausted` and the `flashBudget` cue, undo, redo and restart still
+  work, and a commit then gives `failed(.noMovesLeft)`.
+  - Rejected: failing at once when the budget reaches zero (the player could not undo a last move to try again before
+    committing).
+- Q: What does restart do to the history? → A: Restart returns every wheel to its start offset and the moves spent to
+  0, and is itself one undoable snapshot step: undo after restart returns to the offsets before it, and the redo list
+  is cleared, as any new action clears it.
+  - Rejected: restart clearing the undo history (a mistaken restart would lose the player's progress).
+- Q: What does the puzzle state hold for geared wheels? → A: Every wheel's offset, the geared ones included, in wheel
+  order with wheel 0 always 0; two settings that look the same have equal states because paintings are aperiodic, so
+  the state count of a lock is at most S to the power of the number of free wheels.
+  - Rejected: storing only free wheels' offsets (geared offsets would have to be rebuilt for every judgement and the
+    readout hash would need the gear train).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -199,7 +236,8 @@ action leaves the state fingerprint unchanged and gives the expected reason.
    rejected with `gearedWheel` and the cue names wheel 1; turning wheel 1 by +1 sets wheel 1 to 1 and wheel 3 to 5.
 3. **Given** any lock, **When** the player turns wheel 0, **Then** the action is rejected with `fixedWheel`.
 4. **Given** a budget of 14 moves with 14 spent, **When** the player turns a free wheel, **Then** the action is
-   rejected with `budgetExhausted`. Undo and restart still work.
+   rejected with `budgetExhausted` and the cue `flashBudget`; the status stays `playing` until a commit. Undo, redo
+   and restart still work.
 
 ### User Story 3 - The win predicate is exact and decided by the CPU only (Priority: P1)
 
@@ -234,7 +272,8 @@ The level reports `failed` with a reason in two cases:
   level carries one.
 
 An action over budget is rejected, not failed. Undo restores the exact previous state, including the moves spent and
-every geared wheel. Undo also works from `failed` and from `solved`. Restart returns to the level's start.
+every geared wheel. Undo also works from `failed` and from `solved`. Restart returns to the level's start (every
+start offset, 0 moves spent) as one undoable step; any new action, restart included, clears the redo list.
 
 **Independent Test**: a scripted sequence reaches `failed`, then undo returns the exact earlier fingerprint, and
 restart returns the start fingerprint. A failure never changes the stored level.
@@ -330,7 +369,8 @@ turn(1, +1), turn(2, +1), turn(2, +1) (3 moves). These 16 boards are the judgeme
   (fixed, geared), direction, budget. Rejection returns `ActionRejected(reason, cue)` and leaves the state unchanged.
   Undo and redo with nothing to undo or redo are rejected (`nothingToUndo`, `nothingToRedo`).
 - **FR-R03G0601-009**: Play MUST provide undo and redo by snapshot (every offset and the moves spent included),
-  restart, and the result states `playing`, `solved`, `blocked(reason)` and `failed(reason)`.
+  restart as one undoable step, and the result states `playing`, `solved`, `blocked(reason)` and `failed(reason)`;
+  only a commit leaves `playing`.
 - **FR-R03G0601-010**: The kernel MUST conform to `PuzzleRules`, with rulesID `r03-g06-gradient-locksmith`, moves of
   +1 and −1 per free wheel in wheel order, and solved equal to the win predicate. `PuzzleValidator.certify` MUST
   certify the fixed fixture `r03-g06-fx-small` with shortest length 3.
@@ -351,7 +391,8 @@ id: "r03-g06-L001" (lowercase slug [a-z0-9-], 1…64 characters)
 sectors: 3…12 (S, the same for every wheel)
 wheels: 2…6 entries, innermost first, each
         { hues: [S entries 0…11] (sector 0 … S−1; neighbours differ, S−1 next to 0 included; aperiodic),
-          kind: "fixed" | "free" | "geared", driver: wheel index (only "geared"), sign: +1 | −1 (only "geared"),
+          kind: "fixed" | "free" | "geared", driver: smaller wheel index (only "geared"),
+          sign: +1 | −1 (only "geared"),
           start: 0…S−1 (0 for "fixed") }
         wheel 0 is "fixed"; at least one "free" wheel
 pins: [ { seam: 0…wheels−2, spoke: 0…S−1, delta: 1…11 } ] (1…60; sorted by seam, then spoke; one per place)
@@ -364,7 +405,8 @@ Impossible states, each refused:
   included), or a painting that a turn of 1 … S − 1 steps maps onto itself;
 - a wheel 0 that is not fixed, a fixed wheel with a start other than 0, a start outside 0 … S − 1, or no free wheel;
 - a driver or sign on a wheel that is not geared, a driver outside the lock or equal to the wheel itself, a driver
-  that is fixed (a jammed gear train), a gear cycle, or a gear chain longer than 4 links;
+  that is fixed (a jammed gear train), a driver not nearer the core than its wheel (which also rules out a gear
+  cycle), or a gear chain longer than 4 links;
 - a pin seam outside 0 … W − 2, a spoke outside 0 … S − 1, a δ of 0 or ≥ 12, two pins on one seam place, or pins out
   of order;
 - an unmet pin or a conflicting unpinned seam place between two fixed wheels (an unwinnable lock);
