@@ -560,6 +560,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   simulator run that names a game's memory suite next to its presenter or still suites fails with `.readback` (the
   suites run in parallel on the main actor and switch the GL context at each await); each passes alone, so the
   memory suites always run alone (`--only memory`), and an adoption is checked with the game's own script.
+- **A fifth game's regression adopts eight more lifts** (R03-G05-09). A read-only comparison of the four earlier
+  games' regression tests found eight more pieces they each copied: `GoldenFrameSuite` (key tiers, wanted frames, pins
+  or issue, committed pins, shader sources), `ParityGrid.inspect`, `PuzzleSaveAlteration` with `CoreDriver.witnessRun`,
+  `RegressionExpect.pair|parts|digestAlterationProblems` with the `RegressionCurriculum` protocol and
+  `FootprintCycles.isolatedKey`, `PuzzleSessionScript.staleAndLocked|saveRestoreWatch` with `PuzzleSessionHosting`
+  (VisualCoreTestSupport), `PuzzleMemoryCycles.run` (VisualCoreRendering), the `GameRegressionScriptCase` mixin of
+  `scripts/test_scripts.py` and the shared stills folder. Color Alchemy Spires is built on them, and Harmonic Helix,
+  Ripple Clockwork, Prism Symphony and Harmonic Archipelago adopt them with every fixture, pin, probe and transcript
+  unchanged (their package manifests are rewritten because test files changed). A game's conformance to a protocol
+  of a package it depends on, declared in its own test target, must not be marked `@retroactive` when both live in
+  the same package (a compile error). An `async` helper that hands a non-escaping closure on to another closure
+  wraps it in `withoutActuallyEscaping`, or the simulator build fails with exit 65 while the host may pass.
+  `TEST_RUNNER_VC_WRITE_STILLS` must be an absolute path: a relative one writes nowhere and the stills compare
+  reports "file names differ"; run the game's regression script parts (`--only sim27`, `--only sim26`), which build
+  the absolute path while the attested argv stays relative.
 - **A candidate is packaged with a scenario manifest, a package hash list and device rows** (R03-G01-10). Harmonic
   Helix's 141 scenarios are built by `HarmonicHelixScenarios` from the core itself and written to
   `scenario-manifest.json` only with `UPDATE_SCENARIO_MANIFEST=1`; the scenario tests replay every one twice in 8

@@ -139,23 +139,28 @@
 
 ## Phase 4: US2 — The picture does not drift (P1)
 
-- [ ] T-R03G0509-017 [P] [US2] (agent C) `ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift` on
-  `GoldenFrameSuite`: the manifest names every frame; the 21 frames drawn by `ColorAlchemySpiresLitDrawing` without
-  the glow pass at the stored target, beat 0, clues off, no highlight, their tier's look and the R03-G05-05 framing,
-  256 × 256, through `GoldenFrameRender` and `GoldenManifest.checkOrWrite` equal their pins; the 11 expanded shader
-  sources (`vertex`, `backdrop-vertex`, `fragment-0` … `fragment-8`) pass `ShaderSourcePins.check` (`RECORD` prints a
-  probe); `GoldenManifest.alterationProblems` names missing, extra and malformed entries, `hero` and a shader pin
-  (counterexample 1).
-- [ ] T-R03G0509-018 [P] [US2] (agent D) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: the 28 tier grids
+- [X] T-R03G0509-017 [P] [US2] (agent C) `ExperienceTests/ColorAlchemySpiresGoldenFrameTests.swift` on
+  `GoldenFrameSuite`: the manifest names every frame; the 21 frames drawn by `ColorAlchemySpiresLitDrawing` without the
+  glow pass at the stored target, beat 0, clues off, no highlight, their tier's look and the R03-G05-05 framing, 256 ×
+  256, through `GoldenFrameRender` and `GoldenManifest.checkOrWrite` equal their pins; the 11 expanded shader sources
+  (`vertex`, `backdrop-vertex`, `fragment-0` … `fragment-8`) pass `ShaderSourcePins.check` (`RECORD` prints a probe);
+  `GoldenManifest.alterationProblems` names missing, extra and malformed entries, `hero` and a shader pin
+  (counterexample 1). — Verified 2026-12-05: 21 frames equal their pins and 11 shader pins pass on sim-27.2 and sim-26.5
+  (`R03-G05-09.sim27-golden`, `.sim26-golden`, `.sim27-all`, `.sim26-all`, exit 0).
+- [X] T-R03G0509-018 [P] [US2] (agent D) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: the 28 tier grids
   (stone, glass turn 4, tip, rock, beam held hue 3 beat 0, emitter held, receiver held × tiers 0 … 3, 64 × 64 cells,
   every cell compared) within 2/255: tier 0 is the existing R03-G05-05 case of each class and tier 3 of glass the
   existing `glass-tier3`; the 20 others are new cases `<class>-tier<t>` through `ParityScene` and `ParityGrid.inspect`;
-  the existing cases keep their names, tolerance and results.
-- [ ] T-R03G0509-019 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
-  11 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name
-  sim27-golden`, `--name sim26-golden`).
-- [ ] T-R03G0509-020 [US2] (lead) `python3 scripts/compare_stills.py --dir
-  docs/apps/color-alchemy-spires/stills-golden` (`--name stills`): worst difference at most 2/255.
+  the existing cases keep their names, tolerance and results. — Verified 2026-12-05: 28 tier grids within 2/255 on
+  sim-27.2 and sim-26.5, existing cases unchanged (`R03-G05-09.sim27-golden`, `.sim26-golden`, `.sim27-all`,
+  `.sim26-all`, exit 0).
+- [X] T-R03G0509-019 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
+  11 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name sim27-golden`,
+  `--name sim26-golden`). — Verified 2026-12-05: manifest written on sim-27.2 with the switch, 11 pins filled (commit
+  026036afd); golden and parity suites pass on both runtimes (`R03-G05-09.sim27-golden`, `.sim26-golden`, exit 0).
+- [X] T-R03G0509-020 [US2] (lead) `python3 scripts/compare_stills.py --dir docs/apps/color-alchemy-spires/stills-golden`
+  (`--name stills`): worst difference at most 2/255. — Verified 2026-12-05: worst 0/255, limit 2/255, over 21 stills
+  (`R03-G05-09.stills-b`, exit 0; the first `stills` run failed because a relative stills path wrote nothing).
 
 ## Phase 5: US3 — A real session works end to end (P1)
 
@@ -170,12 +175,14 @@
 
 ## Phase 6: US4 — Opening and closing never grows the game (P2)
 
-- [ ] T-R03G0509-023 [P] [US4] (agent F) `ExperienceTests/ColorAlchemySpiresMemoryTests.swift`: 12 cycles of the lit
-  and geometry drawings through `PuzzleMemoryCycles.run` (3 frames at tier 0, warning, 1 frame, close; 0 `gpuParts`
-  after each warning and close; no leak); bound 16 × 1,048,576 bytes applied only with
-  `COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1` (`FootprintCycles.isolatedKey(game:)`).
-- [ ] T-R03G0509-024 [US4] (lead) Run the suite alone on sim-27.2 with
-  `TEST_RUNNER_COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1` (`--name memory`).
+- [X] T-R03G0509-023 [P] [US4] (agent F) `ExperienceTests/ColorAlchemySpiresMemoryTests.swift`: 12 cycles of the lit and
+  geometry drawings through `PuzzleMemoryCycles.run` (3 frames at tier 0, warning, 1 frame, close; 0 `gpuParts` after
+  each warning and close; no leak); bound 16 × 1,048,576 bytes applied only with
+  `COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1` (`FootprintCycles.isolatedKey(game:)`). — Verified 2026-12-05: 12 cycles, 0
+  gpuParts after each warning and close (`R03-G05-09.memory`, exit 0).
+- [X] T-R03G0509-024 [US4] (lead) Run the suite alone on sim-27.2 with
+  `TEST_RUNNER_COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1` (`--name memory`). — Verified 2026-12-05: isolated on sim-27.2:
+  footprint 30,361,880 → 30,542,104 bytes, growth 0.17 MB of the 16 MB bound (`R03-G05-09.memory`, exit 0).
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
@@ -191,7 +198,9 @@
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0509-028 (lead) Every Spires suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`).
+- [X] T-R03G0509-028 (lead) Every Spires suite on sim-27.2 and sim-26.5 (`--name sim27-all`, `--name sim26-all`). —
+  Verified 2026-12-05: every Spires suite except memory passes on sim-27.2 and sim-26.5 through the regression script
+  (`R03-G05-09.sim27-all`, `.sim26-all`, exit 0).
 - [ ] T-R03G0509-029 (lead) Closing checks: ci-local a/b (`swift test --package-path Packages/ExperiencesRound03
   --filter "ColorAlchemySpires|HarmonicArchipelago"`, `--filter "HarmonicHelix|PrismSymphony|RippleClockwork"`),
   `vc-host` (`swift test --package-path Packages/VisualCore`), the reference regression in two chunks (`--name
