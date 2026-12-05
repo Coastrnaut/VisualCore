@@ -268,8 +268,10 @@
   know r03-g05 yet (until X-R03-G05)
 - [X] T-R03G0508-029 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit
   0 (run alone)
-- [ ] T-R03G0508-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
-  `build_catalog.py --check` last, seal, record and `next`.
+- [X] T-R03G0508-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
+  `build_catalog.py --check` last, seal, record and `next`. — Verified 2026-12-05: converge rounds 1 and 2 appended
+  T-031 and T-032, both implemented and verified; converge round 3 appended nothing; vc-host-2 and docs-3 exit 0;
+  catalog (build_catalog.py --check) exit 0 last; sealed and recorded pass
 
 ## Phase 10: Convergence
 
