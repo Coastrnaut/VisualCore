@@ -112,30 +112,40 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Color Alchemy Spires to a
 rendered first frame and solves cas-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0510-009 [P] [US1] Agent E drafts `ColorAlchemySpiresSchemaExample.swift`:
-  `ColorAlchemySpiresExperienceCore.schemaOneMigrationExample() -> MigrationExample?` through L1, version 1, the
-  fresh opening's R03-G05-07 progress payload in the shape `ColorAlchemySpiresSave.migrateOneToTwo` accepts; it
-  restores to a core whose digest equals a fresh preparation's (FR-R03G0510-003; research R4). Acceptance: T-020.
-- [ ] T-R03G0510-010 [P] [US1] Agent H drafts `ColorAlchemySpiresPresenterTests.swift` on P1/P2 (simulator, written
-  first): prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and
-  `backdrop-bottom-left` "dark"; panel controls place and lift a disc (digest changes as the core's); the summary
-  names level 1, its plinths and beams; tiers 0 … 3 keep the digest; the forced fallback keeps the digest and
-  declares no probe; teardown and a memory warning leave zero live GL objects; 12 open/close cycles grow memory
-  under 2 MiB (SC-R03G0510-003; research R9). Acceptance: T-013.
-- [ ] T-R03G0510-011 [P] [US1] Agent I drafts `ColorAlchemySpiresFaultTests.swift` on P3: the twelve shared bodies
-  plus one test per remaining GL-side fault kind of research R3a, named by case ids F001 … F050, seed 0, digest
-  unchanged and the drawing recovered or a typed failure (FR-R03G0510-005). Acceptance: T-013.
-- [ ] T-R03G0510-012 [P] [US1] Agent G drafts `ColorAlchemySpiresPresenter.swift` per research R7 (L4 … L10 and
-  P5 … P8; `LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the nine programs of
-  `ColorAlchemySpiresShaders.programOrder`, `TierSnapshotCache` of `SpireSceneSnapshot`, prefix "cas.", summary
-  prefix "Color Alchemy Spires.") and `ColorAlchemySpiresExperience.swift` (`id` `r03-g05.color-alchemy-spires`,
-  public `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
+- [X] T-R03G0510-009 [P] [US1] Agent E drafts `ColorAlchemySpiresSchemaExample.swift`:
+  `ColorAlchemySpiresExperienceCore.schemaOneMigrationExample() -> MigrationExample?` through L1, version 1, the fresh
+  opening's R03-G05-07 progress payload in the shape `ColorAlchemySpiresSave.migrateOneToTwo` accepts; it restores to a
+  core whose digest equals a fresh preparation's (FR-R03G0510-003; research R4). Acceptance: T-020. — Verified
+  2026-12-05: Verified 2026-12-05: ColorAlchemySpiresSchemaExample through L1; restores to the fresh digest
+  (theSchemaOneExampleRestoresToAFreshOpening, host-scenarios-pre exit 0)
+- [X] T-R03G0510-010 [P] [US1] Agent H drafts `ColorAlchemySpiresPresenterTests.swift` on P1/P2 (simulator, written
+  first): prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-left`
+  "dark"; panel controls place and lift a disc (digest changes as the core's); the summary names level 1, its plinths
+  and beams; tiers 0 … 3 keep the digest; the forced fallback keeps the digest and declares no probe; teardown and a
+  memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB (SC-R03G0510-003; research
+  R9). Acceptance: T-013. — Verified 2026-12-05: Verified 2026-12-05: ColorAlchemySpiresPresenterTests (7) on P1/P2 and
+  ColorAlchemySpiresPresenterMemoryTests: sim27-presenter, sim26-presenter exit 0 (memory suite in the regression's
+  memory part)
+- [X] T-R03G0510-011 [P] [US1] Agent I drafts `ColorAlchemySpiresFaultTests.swift` on P3: the twelve shared bodies plus
+  one test per remaining GL-side fault kind of research R3a, named by case ids F001 … F050, seed 0, digest unchanged and
+  the drawing recovered or a typed failure (FR-R03G0510-005). Acceptance: T-013. — Verified 2026-12-05: Verified
+  2026-12-05: ColorAlchemySpiresFaultTests, 19 tests (14 on FaultChecks, F011, F013, F015, F019, F024 local):
+  sim27-presenter, sim26-presenter exit 0; F022 nudged by hint.next (implement amendment I5)
+- [X] T-R03G0510-012 [P] [US1] Agent G drafts `ColorAlchemySpiresPresenter.swift` per research R7 (L4 … L10 and P5 … P8;
+  `LitEffectSlot` with `requiresLitFrame` true, `WarmProgramSet` over the nine programs of
+  `ColorAlchemySpiresShaders.programOrder`, `TierSnapshotCache` of `SpireSceneSnapshot`, prefix "cas.", summary prefix
+  "Color Alchemy Spires.") and `ColorAlchemySpiresExperience.swift` (`id` `r03-g05.color-alchemy-spires`, public
+  `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
   `ExperienceShell<ColorAlchemySpiresPresenter>`); `ColorAlchemySpiresLitDrawing` gains `LitFallbackReporting`
-  conformance (FR-R03G0510-002, 004). Acceptance: T-013.
-- [ ] T-R03G0510-013 [US1] Lead adds `VisualCoreExperienceHost` to the `ColorAlchemySpiresExperience` and
-  `ColorAlchemySpiresExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`),
-  installs T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks
-  `sim27-presenter`, `sim26-presenter`.
+  conformance (FR-R03G0510-002, 004). Acceptance: T-013. — Verified 2026-12-05: Verified 2026-12-05:
+  ColorAlchemySpiresPresenter on L4-L10 and P6-P8, ColorAlchemySpiresExperience, LitFallbackReporting and
+  QualityTierReading conformances; compiled first time on sim-27.2
+- [X] T-R03G0510-013 [US1] Lead adds `VisualCoreExperienceHost` to the `ColorAlchemySpiresExperience` and
+  `ColorAlchemySpiresExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`), installs
+  T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks `sim27-presenter`,
+  `sim26-presenter`. — Verified 2026-12-05: Verified 2026-12-05: Package.swift VisualCoreExperience and
+  VisualCoreExperienceHost on the Experience target, the host on its tests (package-deps exit 0); sim27-presenter and
+  sim26-presenter exit 0 (26 tests)
 - [ ] T-R03G0510-014 [US1] Lead links and registers the candidate: `project.yml` (products ColorAlchemySpiresCore,
   ColorAlchemySpiresScene, ColorAlchemySpiresExperience), `xcodegen generate`, `ExperienceRegistry.swift` (imports,
   `fileprivate static var colorAlchemySpires`, `candidates = [colorAlchemySpires]` with the schema-1 example,
@@ -295,3 +305,8 @@ US5 and polish seal the gate. The package manifests are written last, after ever
 - I4 (contract, P6 and P7 UI): `PuzzleStatusMirror.fill` also takes the level budget, and `sentence` and `message` are
   optional; `PuzzleGuideText.show` takes the hint level, and the note is a separate overload so games without a
   note are unchanged; Harmonic Helix uses `show` only (it is not a `PuzzleExperienceCore`).
+- I5 (tests, T-011): the shared F022 check sends its nudge twice; a second place on cas-001's plinth c is refused
+  (`stackFull`), so Spires passes `hint.next` (accepted twice, kept in the snapshot). F015's pure controller keeps the
+  opening state and proposes a second action after the carry, which the core refuses; the test expects exactly one
+  accepted action and at least as many proposed. The presenter keeps carry, selection and armed kind out of the
+  snapshot cache key (they compile nothing) and keeps its own chosen plinth and kind (agent G's R7 deviations).

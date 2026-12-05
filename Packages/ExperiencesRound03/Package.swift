@@ -114,6 +114,11 @@ let package = Package(
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
                                // R03-G05-06: the shared input bridge and host (pointer ids, keys, accessibility).
                                .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               // R03-G05-10: the shared presenter pieces and the experience host the presenter
+                               // adapts to.
+                               .product(name: "VisualCoreExperience", package: visualCore),
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
                                         condition: .when(platforms: [.iOS]))],
                 path: "ColorAlchemySpires/Experience"),
         .testTarget(name: "ColorAlchemySpiresExperienceTests",
@@ -135,7 +140,10 @@ let package = Package(
                                             condition: .when(platforms: [.iOS])),
                                    // R03-G05-07: the comfort layer and the progress digest.
                                    .product(name: "VisualCoreExperience", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G05-10: the shared presenter and fault checks.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "ColorAlchemySpires/ExperienceTests",
                     // R03-G05-09: the golden-frame manifest and the session transcript.
                     resources: [.copy("Fixtures")]),

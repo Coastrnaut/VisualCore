@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresFaultTests",
+    "--result-name",
+    "r03g0510-sim27-presenter"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresFaultTests --result-name r03g0510-sim27-presenter",
+  "elapsed_seconds": 12.114,
+  "exit_code": 0,
+  "finished": "2026-12-05T15:57:54+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.sim27-presenter.log",
+  "log_sha256": "02e65ad3bc912352a004750fabebcb95a77609424aa48ba8bb8d2c638ebd8ef7",
+  "name": "sim27-presenter",
+  "started": "2026-12-05T15:57:42+00:00",
+  "timed_out": false
+}
