@@ -225,3 +225,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 The MVP is the lifted helpers and US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism,
 the adoption proves the lifts byte-identical, and US5 proves the picture through the GL path.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0504-026 Confirm with `gh run list` that a `ci` run including the new ColorAlchemySpiresScene and
+  ColorAlchemySpiresExperience targets passes, and record the `round03-host-tests` job duration against its 45-minute
+  limit (split the job if it is above 80 %) per plan §Test plan (partial)
+- [ ] T-R03G0504-027 Add the overdrawn-tray refusal `.stacks(cell: -1, reason: "tray")` (after the per-cell checks)
+  to research D7 and to the validation rule of contracts/scene.md per implement-log I2 (partial)
+- [ ] T-R03G0504-028 Remove the comment-only `Scene/ColorAlchemySpiresSceneModule.swift` and
+  `Experience/ColorAlchemySpiresExperienceModule.swift`, now that both targets have real sources, per plan §Project
+  Structure (unrequested)
