@@ -123,7 +123,7 @@
 
 ## Phase 7: Platforms, CI, regression and close
 
-- [ ] T-R03G0501-015 Record the pinned fingerprints, trace hash, judgement digest and replay chain after two agreeing
+- [X] T-R03G0501-015 Record the pinned fingerprints, trace hash, judgement digest and replay chain after two agreeing
   host runs. Then run the simulator checks, iOS 27.2 first, then iOS 26.5:
   - `--name core-27` and `--name core-26`: `scripts/xcodebuild_package.py --package Packages/ExperiencesRound03
     --scheme ExperiencesRound03-Package --destination sim-27.2|sim-26.5 --action test --only-testing
@@ -132,20 +132,20 @@
     ExperiencesRound02-Package --only-testing ColorfallCanyonsCoreTests`;
   - `--name math-27` and `--name math-26`: `--package Packages/VisualCore --scheme VisualCore-Package --only-testing
     VisualCoreMathTests/CellGridTests`.
-  These cover SC-R03G0501-001, 007 and 008.
-- [ ] T-R03G0501-016 (lead) Confirm that the `round03-host-tests` job (unfiltered) covers
+  These cover SC-R03G0501-001, 007 and 008. — Verified 2026-12-04: pins recorded after two agreeing host runs (implement-log I3); core-27 and core-26 (42 tests in 4 suites), adopter-27 and adopter-26 (268 Colorfall tests in 23 suites), math-27 and math-26 (7 CellGrid tests) all exit 0
+- [X] T-R03G0501-016 (lead) Confirm that the `round03-host-tests` job (unfiltered) covers
   `ColorAlchemySpiresCoreTests`, that the round-two host job's filter names `ColorfallCanyons`, and that the
   VisualCore host job runs `VisualCoreMathTests`; change no filter. Run the covering command locally:
-  `--name ci-local`.
-- [ ] T-R03G0501-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
+  `--name ci-local`. — Verified 2026-12-04: ci.yml line 307 runs swift test --package-path Packages/ExperiencesRound03 unfiltered, line 114's round-two filter names ColorfallCanyons, line 97 runs the whole VisualCore package; no filter changed; R03-G05-01.ci-local exit 0
+- [X] T-R03G0501-017 (lead) Documented-API check: `--name documented-api -- python3 scripts/check_documented_api.py
   --sources Packages/ExperiencesRound03/ColorAlchemySpires`. The shared grid's own `///` docs are proven by
-  `check_public_api.py` ("undocumented: 0").
-- [ ] T-R03G0501-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
+  `check_public_api.py` ("undocumented: 0"). — Verified 2026-12-04: R03-G05-01.documented-api exit 0; R03-G05-01.api exit 0 (undocumented 0)
+- [X] T-R03G0501-018 Run the VisualCore host tests once on the changed sources (`--name baseline-host -- swift test
   --package-path Packages/VisualCore`) and the reference regression in two chunks (`--name reference-1`, `--name
-  reference-2`).
-- [ ] T-R03G0501-019 Docs: update `docs/automatedtesting.md` (the new target, the shared grid, the adoption and their
+  reference-2`). — Verified 2026-12-04: R03-G05-01.baseline-host, reference-1 and reference-2 exit 0
+- [X] T-R03G0501-019 Docs: update `docs/automatedtesting.md` (the new target, the shared grid, the adoption and their
   commands) and the README (the R03-G05 row, the Colorfall adoption note, the package rows). Then
-  `--name docs -- python3 scripts/validate_docs.py`.
+  `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md (cell grid, adoption, fifth core target) and README (R03-G05 row, CellGrid rows) updated; R03-G05-01.docs exit 0
 - [ ] T-R03G0501-020 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0501-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last, seal and record.

@@ -5,7 +5,7 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
+Last updated: 2026-12-04 (R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
 found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
 pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
@@ -141,6 +141,17 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **A shared cell grid, adopted by a round-two game, and a fifth core target** (R03-G05-01, 2026-12-04).
+  - Color Alchemy Spires' rules are the target `ColorAlchemySpiresCore` (tests `ColorAlchemySpiresCoreTests`, filter
+    `ColorAlchemySpiresCoreTests`).
+  - `CellGrid` (VisualCoreMath, suite `CellGridTests`) is checked against brute force on every size 1 … 6 × 1 … 6 and
+    against a literal copy of Colorfall Canyons' neighbour rule. Colorfall Canyons forwards both of its copies to it;
+    the proof is its unchanged suite (`swift test --package-path Packages/ExperiencesRound02 --filter
+    ColorfallCanyons`, and `--only-testing ColorfallCanyonsCoreTests` on the simulators). A reuse is not limited to
+    the same round: grep every experience package for the lines a new shared piece replaces.
+  - An agent's independent model of the rules (here a short Python script kept outside the repository) predicted
+    every pin before the first build; two agreeing host runs still decide, and the prediction only cross-checks.
+  - Static fixture helpers called from an instance test need `Self.`; the first build names each one.
 - **Shared ring turns and a solver whose constraints are the judge's own parts** (R03-G04-02, 2026-12-04).
   - `RingTurns` (VisualCoreMath, suite `RingTurnsTests`) is checked against a brute-force walk on every ring of 1 … 16
     steps. Helix, Ripple and Prism forward to it. Their unchanged pins (`--filter
