@@ -20,6 +20,7 @@
 // last tick. Integers only; no clock, no random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// A normalized player action. `control` is the stable id of the control it came from (see
 /// ``controlID(wheel:)``); `tick` is the input tick it was made on (0 … Int.max), checked only for monotonicity.
@@ -166,7 +167,7 @@ public struct GradientLocksmithState: Sendable, Equatable {
         self.status = status
     }
 
-    /// The SHA-256 hex (``StableHash``, 64 lower-case digits) of the canonical JSON (sorted keys, no whitespace) of the
+    /// `CanonicalJSON.fingerprint` (SHA-256 hex, 64 lower-case digits, of the sorted JSON without whitespace) of the
     /// level fingerprint, the offsets in wheel order, the moves spent and the status text; `lastTick` is excluded.
     /// Deterministic on every platform; cost O(wheels).
     public var fingerprint: String {
@@ -176,12 +177,8 @@ public struct GradientLocksmithState: Sendable, Equatable {
             let movesSpent: Int
             let status: String
         }
-        let encoder: JSONEncoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        let covered: Covered = Covered(levelFingerprint: levelFingerprint, offsets: offsets.wheels,
-                                       movesSpent: movesSpent, status: status.canonicalText)
-        let data: Data = (try? encoder.encode(covered)) ?? Data()
-        return StableHash.sha256Hex(Array(data))
+        return CanonicalJSON.fingerprint(Covered(levelFingerprint: levelFingerprint, offsets: offsets.wheels,
+                                                 movesSpent: movesSpent, status: status.canonicalText))
     }
 }
 

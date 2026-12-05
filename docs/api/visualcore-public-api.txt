@@ -4558,6 +4558,7 @@ VisualCoreSimulation | func | public static func digest(id: String, identities: 
 VisualCoreSimulation | func | public static func earliestArrival(in graph: RouteGraph, schedule: RouteSchedule, from: Int, to: Int,
 VisualCoreSimulation | func | public static func factor(strength: Double, delta: Double) -> Double
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
+VisualCoreSimulation | func | public static func fingerprint<Value: Encodable>(_ value: Value) -> String
 VisualCoreSimulation | func | public static func fnv1a64(_ label: String) -> UInt64
 VisualCoreSimulation | func | public static func force(for index: Int, agents: [SteeringAgent], neighbours: [Int],
 VisualCoreSimulation | func | public static func generate<R: PuzzleRules>(

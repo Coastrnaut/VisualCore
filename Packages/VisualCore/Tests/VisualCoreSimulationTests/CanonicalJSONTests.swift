@@ -1,6 +1,7 @@
 // Tests for CanonicalJSON — feature R03-G06-01 T-R03G0601-024.
 import Foundation
 import XCTest
+import VisualCoreMath
 import VisualCoreSimulation
 
 final class CanonicalJSONTests: XCTestCase {
@@ -39,5 +40,18 @@ final class CanonicalJSONTests: XCTestCase {
     /// A non-finite double is refused with the encoder's error.
     func testNonFiniteThrows() {
         XCTAssertThrowsError(try CanonicalJSON.data([Double.nan]))
+    }
+
+    /// The fingerprint is the SHA-256 of the sorted, slash-unescaped encoding without LF.
+    func testFingerprintHashesSortedUnescapedBytes() {
+        let sample: Sample = Sample(zeta: 1, alpha: [3], name: "n", flag: false, path: "a/b")
+        let text: String = "{\"alpha\":[3],\"flag\":false,\"name\":\"n\",\"path\":\"a/b\",\"zeta\":1}"
+        XCTAssertEqual(CanonicalJSON.fingerprint(sample), StableHash.sha256Hex(Array(text.utf8)))
+        XCTAssertEqual(CanonicalJSON.fingerprint(sample).count, 64)
+    }
+
+    /// A value that cannot be encoded gives the digest of no bytes.
+    func testFingerprintOfUnencodableIsEmptyDigest() {
+        XCTAssertEqual(CanonicalJSON.fingerprint([Double.infinity]), StableHash.sha256Hex([]))
     }
 }
