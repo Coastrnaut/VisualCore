@@ -158,6 +158,40 @@ in the committed code on 2026-12-05:
 
   Impact: FR-001, FR-004, FR-008; Edge Cases.
 
+- Q: How do opening a level, watching and the shared session's order of refusals behave for Spires? → A: Exactly as
+  the shared `PuzzleSession` already defines them, with Spires' prefix `r03-g05`:
+  - `level.open n` is refused `r03-g05.watching` while watching and `r03-g05.locked` when level n is not open; else it
+    starts a fresh, unaided play of level n at its start stacks with a new trace and hint ladder, the current level
+    included (reopening the open level is the way to clear the aided flag).
+  - `watch.start n` needs a kept solution of level n (else `r03-g05.no-solution`) and may watch any solved level, not
+    only the open one; `watch.stop` returns to the play left.
+  - A value that is not a whole number is refused `r03-g05.not-whole` before any game rule.
+
+  Rejected: a Spires-only routing (it would copy the session), and reopening the open level as a no-op (the aided flag
+  could then never be cleared without a solve elsewhere).
+
+  Impact: FR-007, FR-008, FR-012.
+- Q: Which saved states and stills prove US1 and SC-R03G0508-008, concretely? → A: Every state is built from catalog
+  witnesses and named wrong moves, never by hand-writing stacks, so each is a state the rules can reach:
+  - the 12 states of US1 are fresh (cas-001 start), mid-level (cas-023 after its first 3 witness moves), after a place
+    and after a lift (a witness prefix ending in each), a two-high stack (a level of height 2 after a stacking move),
+    out of moves, blocked by a wrong hue, blocked by a conflict, solved, all 100 solved, aided by hint level 3, and
+    changed settings; the plan names each level and move list;
+  - the restored still is cas-081 after the first 3 moves of its witness; the watching still is the last step of
+    cas-041's kept witness solution, compared with the solved witness state drawn directly.
+
+  Rejected: hand-written stack lists (they could show a board no play reaches), and a fresh cas-081 still (it would
+  not prove that a changed board survives the restore).
+
+  Impact: US1 Independent Test; SC-R03G0508-001, SC-R03G0508-008.
+- Q: What does a reconciling restore do with a kept solution that a strict decode would refuse? → A: The shared
+  `PuzzleSave` rule: the strict decode refuses it as `r03-g05.save.badSolution`; the reconciling decode, which the
+  shell uses, drops and counts it and keeps the level solved, then replays the survivors. Spires adds no case.
+
+  Rejected: refusing the whole save for one stale solution (a player would lose every level for one kept path).
+
+  Impact: FR-006; US3/AC4; counterexample 3.
+
 The prompt's other categories need no new decision here: the input model, gesture timing, geometry, normals and
 shading are R03-G05-04 … R03-G05-07's and stay unchanged; the level catalog is R03-G05-03's bundled 100 levels; the
 fallback path is the shared store's quarantine of an unreadable save and a fresh start; D3 resource caps are
@@ -182,7 +216,8 @@ player.
 
 **Independent Test**: save the game in 12 states (fresh, mid-level, after a place, after a lift, a two-high stack, out
 of moves, blocked by a wrong hue, blocked by a conflict, solved, all 100 solved, aided by hint level 3, with tutorial
-and clue settings changed), restore each into a fresh game, and compare the state digests.
+and clue settings changed), each built from catalog witnesses and named wrong moves, restore each into a fresh
+game, and compare the state digests.
 
 **Acceptance Scenarios**:
 
@@ -392,9 +427,9 @@ undo, redo, restart, commit) are R03-G05-01's.
   cas-081 on a wide board) shows "Step p of n" for every step, ends solved, and leaves the game's digest equal to its
   value before watching.
 - **SC-R03G0508-008**: GL stills captured from the real renderer equal their references byte for byte on both runtimes:
-  a restored mid-level state of cas-081 equals the same state before saving, and the last step of watching cas-041's
-  kept solution equals the solved witness state of cas-041; the stills of the two runtimes differ by at most 2/255 per
-  channel.
+  a restored mid-level state of cas-081 (after the first 3 moves of its witness) equals the same state before saving,
+  and the last step of watching cas-041's kept solution equals the solved witness state of cas-041; the stills of the
+  two runtimes differ by at most 2/255 per channel.
 
 ## Non-functional guardrails
 
