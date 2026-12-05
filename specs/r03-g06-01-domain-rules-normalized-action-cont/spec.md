@@ -68,9 +68,9 @@ Canonical overrides:
     and `RingTwist` with `SteppedDrag` (`VisualCoreScenes/SteppedControls.swift`, the ring-twist drag of R03-G06-06).
   - **Not used, and why:** `BoundedStacks` (the lock has no stacks). No shared "certified fixture" type exists; a
     certified fixture here is a level plus a witness that `PuzzleValidator.certify` accepts. No shared gear-train type
-    exists (Ripple Clockwork's gears are wave gears with phases and ratios, not coupled ring turns); the plan checks
-    the round-three catalogue read-only and lifts the coupled-turn propagation into VisualCore only if a second game
-    would copy it.
+    existed (Ripple Clockwork's gears are wave gears with phases and ratios, not coupled ring turns). At plan time
+    (2026-12-05) Moonlit Mechanism's train (R02-G14, gears following lower-index parents with alternating direction)
+    was found to hold the same chain walk, so the plan lifts it into VisualCore as the game-free `DriveTree`.
   - Only the lock, its wheels, paintings, gears and pins, and the play of Gradient Locksmith live in the game's Core.
 - **Model.** R03-G01-01 … R03-G05-01 (Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and
   Color Alchemy Spires) set the pattern followed here: stored form, records, refusals, undo by snapshot and the
@@ -380,8 +380,9 @@ turn(1, +1), turn(2, +1), turn(2, +1) (3 moves). These 16 boards are the judgeme
 - **FR-R03G0601-012**:
   - The target `GradientLocksmithCore` and its tests MUST be added to `Packages/ExperiencesRound03`.
   - Its host tests MUST run in CI with the package's existing job.
-  - No app target or scheme is added, no VisualCore public declaration changes, and no existing target changes
-    behaviour.
+  - No app target or scheme is added, and no existing target changes behaviour. The only VisualCore public
+    addition is the game-free `DriveTree` (plan, corrected at plan time 2026-12-05), adopted by Moonlit Mechanism with
+    every pin unchanged.
 
 ### Input schema (the stored level, proposal)
 
