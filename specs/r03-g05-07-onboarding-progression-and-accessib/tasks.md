@@ -284,3 +284,15 @@ The lead installs, builds, runs, ticks and commits.
 - [X] T-R03G0507-030 Correct the `programBuilds` doc comment of `ColorAlchemySpiresLitDrawing.swift` to the nine program
   classes 0 … 8 and the backdrop per research D9 (partial: it still names the R03-G05-05 count). — Verified 2026-12-05:
   doc comment names classes 0 … 8 and the backdrop; lift-host build exit 0.
+
+## Phase 11: Convergence
+
+- [ ] T-R03G0507-031 Lift the three tutorial bodies every round-three game repeats into `VisualCoreSimulation`: the
+  replayed restore (`TutorialContractProgress.restored(contract:events:step:)`, the step clamped to 0 … the event
+  count), the instruction (`TutorialContractProgress.instruction(in:levels:levelID:enabled:text:)`, only on a listed
+  level when enabled, the current step's text) and the idea card (`LevelProgress.ideaCard(levelID:notes:enabled:)`,
+  the note of a card level not yet seen), with `///` docs, host tests and the API baseline; Harmonic Helix, Ripple
+  Clockwork, Prism Symphony, Harmonic Archipelago and Color Alchemy Spires delegate their `restore`, `instruction` and
+  `ideaCard` with every tutorial suite and progress digest unchanged (`--name lift-tutorial-host`), and the five
+  package manifests that cover them are rewritten per plan: rule 13 and the owner's 2026-12-03 reuse ruling
+  (partial: five games repeat the same three bodies).
