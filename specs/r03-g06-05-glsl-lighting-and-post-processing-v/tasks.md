@@ -1,0 +1,262 @@
+# Tasks: R03-G06-05 — Gradient Locksmith: GLSL lighting and post-processing visual signature
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/look.md](contracts/look.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G06-05 --name <check> -- <command>`.
+  Environment switches (`TEST_RUNNER_VC_WRITE_STILLS`) go in the environment of a run outside run-check, never in
+  the argv (no home paths in attestations); every argv path is relative; a repeated run takes a new name.
+- **Commits:** commit after each task with explicit paths and no trailers; push after the pre-push scan passes.
+- **Order:** the probe fixes the constants first; tests before the code they prove; agents draft both against the
+  contract in parallel; the shared API of agent A is installed first because B–F build against it.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, the probe test
+    `SceneTests/GradientLocksmithLookProbeTests.swift`, `VisualCoreRenderingTests/ShaderBundleTests.swift` (its
+    list), both package READMEs, `docs/api/visualcore-public-api.txt`, the stills under
+    `docs/apps/gradient-locksmith/stills-lit/`, the pinned look digest, package manifests, documents, runs and
+    commits.
+  - Agent A: `VisualCoreScenes/VertexCode.swift`, `VisualCoreScenesTests/VertexCodeTests.swift`,
+    `VisualCoreRendering/GLSL/vc/code.glsl`, `VisualCoreRenderingTests/VertexCodeParityTests.swift`.
+  - Agent B: `ColorAlchemySpires/Scene/SpireBeamShading.swift` and
+    `ColorAlchemySpires/Experience/ColorAlchemySpiresShaders.swift` (adoption only).
+  - Agent C: `Scene/GradientLocksmithLook.swift`, `Scene/LockPartCodes.swift`, `Scene/LockShading.swift`.
+  - Agent D: `SceneTests/GradientLocksmithLookTests.swift`.
+  - Agent E: `Experience/GradientLocksmithShaders.swift`, `Experience/GradientLocksmithLitDrawing.swift`.
+  - Agent F: `ExperienceTests/GradientLocksmithLookParityTests.swift`,
+    `ExperienceTests/GradientLocksmithLitStillTests.swift`.
+- **Fixtures:** the R03-G06-03 curriculum (gl-001, gl-021, gl-041, gl-061, gl-081 at their target offsets; all 100
+  levels at start and target offsets for the sweeps); fixed parity grids (64 × 64; cell formulas in the tests).
+  Nothing is random, so there is no seed.
+- **Tags:** [device] tasks wait for ImplementationLock-100; no [owner] tasks; no placeholder levels and no open-ended
+  generation runs.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/GradientLocksmith/`.
+- **Lessons carried (R03-G05-05):** use the shared `LitProgramUniforms`, `LitDrawingLifecycle`,
+  `EffectScene.glowWrapped`, `ParityRun`, `ParityGrid`, `StillProbe`, `HueReading`, `ProjectedCoverage.glowBand` from
+  the start; the sheen is weighted (1 − cosθ)^8 (I7); hues in stills are read by chroma angle (I4); the backdrop is a
+  keyed part; the canonical encoding carries its constants line; shaders read caps and constants from the look types;
+  the ExperiencesRound03 host run is split by `--filter`; packaged games' manifests are rewritten when a hashed file
+  changes; test kits in library targets stay behind `#if DEBUG || VISUALCORE_AUTOMATION`.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0605-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G06-04
+  record (git diff of their sources since 71cada71a is empty); that gate's host, simulator, ci-local and reference
+  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
+- [ ] T-R03G0605-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `GradientLocksmithScene` and its tests
+  (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) for `GradientLocksmithExperience` and its
+  tests (plus VisualCoreTestSupport); then `SceneTests/GradientLocksmithLookProbeTests.swift` evaluates the research D2
+  formulas directly on the shared functions at the proposed constants over a fixed set of 64 normals facing a fixed
+  view and prints `PROBE class-luminance <class> mean=<m> max=<x>` for glass (each of the 12 hues), silver, gold,
+  stem, ring (each hue), dim (each hue), belt, hubOpen, hubClosed and the backdrop centre. Accept constants when
+  hubOpen mean > ring > glass > silver and gold > backdrop, every non-emissive max ≤ its cap, ring peak sRGB luminance
+  ≥ 0.6 for every hue; otherwise adjust only the albedos, cores and caps and rerun. Record the constants in plan
+  §Implementation decisions. Run `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter
+  GradientLocksmithLookProbeTests`).
+
+## Phase 2: Foundational (shared VertexCode, adoption, then the look)
+
+- [ ] T-R03G0605-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreScenesTests/VertexCodeTests.swift`
+  — `coded` on a 3-run cube copy writes uv.x = code ÷ scale per run and keeps positions, normals, indices and uv.y
+  bit-equal; `code(uvx:scale:)` round-trips every code 0 … scale − 1 for scales 8, 16, 64, 256 and returns the same
+  code at value ± 0.49 ÷ scale; values below 0 give 0, above (scale − 1) ÷ scale give scale − 1, NaN and ±∞ give 0;
+  refusals in order "scale" (1, 257), "count" (a run of 0), "code" (−1, scale), "total" (runs that miss by one), "uvs"
+  (a short uv array); `cappedTube` on a `Mesh.tube(path:radius:sides:caps: true)` of 2 and 5 points sets the first
+  fan's uv.y to 0 and the second's to 1, leaves rings and every uv.x unchanged and refuses a start past the end
+  ("tube"); Color Alchemy Spires' rule: `code(uvx:scale: 8)` equals `Int((uvx · 8).rounded())` clamped for 1,024 grid
+  values. Run `--name vc-code`.
+- [ ] T-R03G0605-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/VertexCode.swift` per research D1 and
+  contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-code`).
+- [ ] T-R03G0605-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/code.glsl`
+  (`vc_vertexCode`, guard `VC_CODE_GLSL`, no includes) and `Packages/VisualCoreRendering/Tests/
+  VisualCoreRenderingTests/VertexCodeParityTests.swift`: a grid of every code of scales 8, 16 and 64 at offsets
+  −0.49, 0, +0.49 ÷ scale and out-of-range values through `FullScreenShaderScene` (code written as a byte) equals
+  `VertexCode.code(uvx:scale:)` exactly, 0 leaked objects, prints `PROBE code-parity <mismatches>`; the lead adds
+  `vc/code.glsl` to the `ShaderBundleTests` list. Runs `--name vc-code-27`, `--name vc-code-26`.
+- [ ] T-R03G0605-006 (agent B, after T-004) Adoption in Color Alchemy Spires: `SpireDiscCodes.code(uvx:)` forwards to
+  `VertexCode.code(uvx:scale: 8)`; the disc and tray writes use `VertexCode.value(code:scale: 8)`;
+  `SpireBeamShading.coded` uses `VertexCode.cappedTube` for its cap fans (uv.x as before); no other change. Its host
+  tests pass unchanged (`--name spires-host`, `--filter ColorAlchemySpiresLookTests`) and its lit still tests on both
+  runtimes print the committed SHA-256 for all five stills (`--name spires-27`, `--name spires-26`). Then, in
+  `ColorAlchemySpiresShaders.swift`, the spire program's decode becomes `vc_vertexCode(v_uv.x, 8)` (include
+  `vc/code.glsl`), kept only if both runtimes print the same five SHA-256 again (`--name spires-27-glsl`,
+  `--name spires-26-glsl`); else reverted and the reason recorded in the implementation log. The lead rewrites the
+  Color Alchemy Spires package manifest when present and a hashed file changed.
+- [ ] T-R03G0605-007 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`), VisualCore
+  README (§Vertex code) and VisualCoreRendering README (`vc/code.glsl`), `check_documented_api.py` per new source
+  directory after C–F install; `--name visualcore-tests` (whole VisualCore suite).
+- [ ] T-R03G0605-008 [P] (agent C) `Scene/GradientLocksmithLook.swift`: `LockLookError` (reason code "r3-g06.look":
+  `.tier`, `.range(field:value:)` with shared refusals prefixed "light.", "glow.", "backdrop.", `.codes(part:)`),
+  `LockLook` (fields and ranges of data-model.md §LockLook: glassRimPower 0.5 … 16, glassRimIntensity 0 … 4, glassTint
+  0 … 1, filmThickness 100 … 1,000, filmIndex 1.2 … 2.0, filmStrength 0 … 1, pegCore 0 … 4, hubCore 0 … 4, beltCore
+  0 … 1, pulseLength 0.05 … 1, pulseAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with pulseAmplitude + rhythmAmplitude ≤
+  0.8, beatPeriod 60 … 720, backdrop a shared `RadialGradient` with every channel ≤ 0.05, glow a shared `GlowSetting`
+  with softStartAbove 0.25, every Double finite), `LockLookTable.standard` (tier table of data-model.md),
+  `lines()`/`encoded()` ("gl-look 1", the constants line of `LockShading`, one line per tier, all through
+  `LookEncoding`, `LitLight.encodingFields` and `GlowSetting.encodingFields`), `digest`,
+  `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`, `LockPartClass` (glass 0, silver 1,
+  gold 2, stem 3, ring 4, dim 5, belt 6, hubOpen 7, hubClosed 8).
+
+## Phase 3: US1 — Lit glass rings in a luminous night (P1)
+
+**Independent test:** twin properties on the host, then GPU parity on both simulators.
+
+- [ ] T-R03G0605-009 [P] [US1] (agent D) `SceneTests/GradientLocksmithLookTests.swift`, twin tests: no NaN for zero
+  vectors; glass, silver, gold, stem, dim, belt and hubClosed linear luminance ≤ their caps (≤ 0.25) over a 64 × 64
+  grid of normals, views, hues and beats; ring and hubOpen exceed the glow threshold 0.55 for every hue at a face-on
+  normal; a part facing away from the key light is > 0 (ambient); the glass rim is brighter than its face-on centre;
+  at filmStrength 0 the glass equals the same formula without the sheen term; backdrop equals
+  `RadialGradient.color(at:)`; prints `PROBE twin-order`.
+- [ ] T-R03G0605-010 [US1] (agent C) `Scene/LockShading.swift` per research D2 and data-model.md §LockShading on
+  `LitShading`, `SurfaceShading`, `HueWheel.z12`, `TravellingWave` and `RadialGradient`, with the probe's constants
+  (T-002), `headHeight` 0.27 and `sheenEdgePower` 8. Expected: T-009 passes (`--name host-look`).
+- [ ] T-R03G0605-011 [US1] (agent E) `Experience/GradientLocksmithShaders.swift`: the shared vertex stage
+  (`LitProgramUniforms.vertex`), `gl_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
+  `vc/hue.glsl`, `vc/wave.glsl`, `vc/code.glsl`, `vc/color.glsl`), `fragment(program:)` with `GL_PROGRAM` 0 wheel,
+  1 pins, 2 belt, 3 hub, the backdrop vertex and fragment (`vc/radial.glsl`), fragments pre-expanded against
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `LockShading` (no second copy); `setLookUniforms`.
+- [ ] T-R03G0605-012 [US1] (agent F) `ExperienceTests/GradientLocksmithLookParityTests.swift`: per class a 64 × 64 grid
+  through the shared `ParityRun` (glass for hues 0, 3, 7, 11; silver; gold; stem; ring and dim at hues 0, 4, 8; belt at
+  beats 0 and 120; hubOpen; hubClosed; backdrop) equals `LockShading.color` within 2/255, 0 leaks,
+  `PROBE look-parity <class> <maxError>`; prints `PROBE look-digest`. Runs `--name look-27`, `--name look-26`.
+
+## Phase 4: US2 — The rings show their hues where they stand (P1)
+
+**Independent test:** block hues and codes against the core on the host; block colours in the stills.
+
+- [ ] T-R03G0605-013 [P] [US2] (agent D) Code and hue tests over the 200 curriculum scenes (100 levels × start and
+  target offsets) at detail rows 0 … 3 for the five still levels and row 0 for all: every wheel part's coded copy
+  keeps positions, normals, indices and uv.y; its decoded codes form S runs of `blockVertices` with codes
+  (j + r_w) mod S + 1 in sector order followed by code 0 for the handle or teeth (none on wheel 0); every code-p + 1
+  vertex lies within the angular span of spoke p (cross-check, tolerance the block's 0.05 · 2π ÷ S gap); the pins
+  copy decodes to P runs of `pegVertices` with codes 1 … P; belt copies have cap fans at uv.y 0 and 1; `wheelHues`
+  equal `GradientLocksmithLock.shown(level, offsets:, wheel:, spoke:)` for every (wheel, spoke) and the R03-G06-04
+  part's `hues`; a wheel mesh with one vertex removed throws `.codes(part:)`; prints `PROBE code-sweep scenes=…
+  wheels=… vertices=…`.
+- [ ] T-R03G0605-014 [US2] (agent C) `Scene/LockPartCodes.swift`: `blockVertices(level:wheel:detail:)`,
+  `pegVertices(detail:)`, `coded(_:level:detail:)`, `codedParts(_:level:)`, `wheelScale` 16, `pinScale` 64 per
+  research D3 through `VertexCode`. Expected: T-013 passes (`--name host-look`).
+
+## Phase 5: US3 — Held pins light up, the open lock blazes (P1)
+
+- [ ] T-R03G0605-015 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[i]` equals
+  `judge(level, offsets:).pins[i].holds`, `glow[i]` its `outer`, `dim[i]` (inner + δ_i) mod 12, `packed` the rule of
+  data-model.md with 0 beyond P, `open` equals `isOpen`; every pin held and open at every target offsets state; at
+  least one unheld pin at the start offsets of some level (counted); the twin's dim peg never exceeds 0.25 and has no
+  emission; prints `PROBE states scenes=… unheld=…`.
+- [ ] T-R03G0605-016 [US3] (agent C) `LockPinUniforms(level:offsets:)` in `Scene/LockPartCodes.swift` per research
+  D4. Expected: T-015 passes (`--name host-look`).
+
+## Phase 6: US4 — Pulsing belts and a breathing glow, safely (P1)
+
+- [ ] T-R03G0605-017 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate` at
+  1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
+  limit; tier 3 has no graph; the twin's belt gain over one beat period (480) changes by at most
+  `TravellingWave.maxStep` per frame at a fixed position and the belt stays ≤ 0.25; at tier 3 there is no travelling
+  pulse (equal along the belt at every beat, within core · (1 ± rhythm)).
+- [ ] T-R03G0605-018 [US4] (agent E) `Experience/GradientLocksmithLitDrawing.swift`: a `RenderScene` on the shared
+  `LitPartDrawing` keyed by `LockLitKey(kind, index)` and `LitDrawingLifecycle`; backdrop quad first (depth writes off,
+  centre the projected `boundsCentre`, q by the half-diagonal); program order wheel, pins, belt, hub; snapshots from
+  the R03-G06-04 cache at the look's quality tier; coded copies from `LockPartCodes` rebuilt only for parts whose mesh
+  changed; uniforms from `LockPinUniforms`; beat as a uniform (`setBeat(_:)`, `setReduceMotion(_:)` holds beat 0);
+  `effectScene(...)` through `EffectScene.glowWrapped`; `update(offsets:)`; `fallbackReason` with the Lambert
+  `GradientLocksmithGeometryDrawing`; `codeReason` when a part cannot be coded (drawn lit with code 0); seams
+  `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
+- [ ] T-R03G0605-019 [US4] (agent F) `ExperienceTests/GradientLocksmithLitStillTests.swift`, glow and flash: at 512 ×
+  512 px the 4-px band outside the held pegs' rings and the open hub (`ProjectedCoverage.glowBand`) gains ≥ 0.02 from
+  the glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128
+  px for the still level with the most belts every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by
+  `FlashCounter.mostInWindow`; with Reduce Flashing no `lastError`, the limiter runs and the band gains 0.3 … 0.7 of
+  the normal band; with Reduce Motion frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`,
+  `reduce-flashing`, `held-beat`.
+
+## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
+
+- [ ] T-R03G0605-020 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
+  `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
+  key intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, film index 2.1,
+  beltCore 1.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a slow trace
+  from tier 0 reaches tier 1 at frame 30.
+- [ ] T-R03G0605-021 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26.
+- [ ] T-R03G0605-022 [US5] (agent F) In the lit still tests: gl-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+  band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
+  `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
+  `fallbackReason` and a non-empty Lambert frame; a snapshot whose wheel mesh loses a vertex sets `codeReason`, keeps
+  `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context recreation, a resize to 128 px and
+  back, and the memory warning each redraw the first frame; 0 leaked GPU objects; a pin state change alone (start to
+  target offsets of a wheel whose mesh does not change) rebuilds no pins mesh; a start-offset still with an unheld pin
+  keeps that peg's masked luminance ≤ the dim cap (encoded) and its hue the dim hue.
+- [ ] T-R03G0605-023 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `gl-0X1.png` for
+  the 5 levels (tier 0, target offsets, beat 0, 256 × 256 px), prints `PROBE lit-still <id> sha256=<hex>` through
+  `StillProbe` and asserts SC-002's order (class masks from code-split sub-meshes, research D7) and each block's
+  nearest wheel colour by `HueReading` (≥ 30 masked pixels); the lead stores them in
+  `docs/apps/gradient-locksmith/stills-lit/ios27/` and `.../ios26/` and runs `--name stills-compare -- python3
+  scripts/compare_stills.py …` (≤ 2/255 per channel).
+
+## Phase 8: Polish and evidence
+
+- [ ] T-R03G0605-024 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
+  and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
+- [ ] T-R03G0605-025 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
+  Packages/ExperiencesRound03 --filter "HarmonicHelix|RippleClockwork|PrismSymphony"` and `--name ci-local-b` with
+  `--filter "HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith"`; the other games' look digest tests pass
+  unchanged; record the round03 CI job's duration against its 45-minute limit (R03-G06-04 D12: split it by game when
+  it passes 80 %).
+- [ ] T-R03G0605-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+- [ ] T-R03G0605-027 Docs: README R03-G06 row, `docs/automatedtesting.md` (shared vertex code, its parity and the
+  adoption check), then `--name docs`.
+- [ ] T-R03G0605-028 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0605-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` (last), seal, record.
+
+## Traceability
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G0605-001 lighting, shared base | T-002, T-009, T-010, T-011, T-012 |
+| FR-R03G0605-002 glass tint, rim, sheen; metal, belt | T-002, T-009, T-010, T-011 |
+| FR-R03G0605-003 block hues by part code | T-013, T-014, T-023 |
+| FR-R03G0605-004 pin and open state as uniforms | T-015, T-016, T-022 |
+| FR-R03G0605-005 ring and hub emission, pulse, beat | T-017, T-018, T-019 |
+| FR-R03G0605-006 radial backdrop, shared | T-009, T-018, T-019 |
+| FR-R03G0605-007 parity | T-005, T-012 |
+| FR-R03G0605-008 shared glow, emissive pass | T-008, T-017, T-018, T-019 |
+| FR-R03G0605-009 tiers, governor, digest | T-008, T-020, T-021, T-022 |
+| FR-R03G0605-010 truth untouched | T-022 |
+| FR-R03G0605-011 GPU ownership, fallback | T-018, T-022 |
+| FR-R03G0605-012 refusals, stills, flash counter, shared vertex code and adoption | T-003 … T-007, T-019, T-020, T-023 |
+
+| Success criterion | Tasks |
+|---|---|
+| SC-R03G0605-001 | T-005, T-012 |
+| SC-R03G0605-002 | T-023 |
+| SC-R03G0605-003 | T-013 |
+| SC-R03G0605-004 | T-009, T-015 |
+| SC-R03G0605-005 | T-019, T-022 |
+| SC-R03G0605-006 | T-017, T-019 |
+| SC-R03G0605-007 | T-003, T-005, T-006, T-007, T-020, T-021, T-022, T-025 |
+| SC-R03G0605-008 | T-023, T-024 |
+
+## Dependencies
+
+- T-001 → T-002 (probe, constants) → agent A (T-003 … T-005) → B (T-006) and T-007 → C–F. The shared API blocks every
+  story.
+- US1 first (the lit drawing needs the shaders); US2 and US3 are pure and parallel with US1; US4 and US5 need T-018.
+- Polish after all stories.
+
+## Parallel execution
+
+- Agent A first; B after A's file is installed; C, D, E and F draft against the contract at the same time as A and
+  are installed after A.
+- The lead runs host passes while E's and F's simulator code is installed; iOS 27.2 and 26.5 runs go in parallel.
+
+## Implementation strategy
+
+- **Probe and shared first:** the class constants by probe; the vertex code in VisualCore, proven on the host and both
+  simulators, and adopted by Color Alchemy Spires with its stills unchanged.
+- **MVP:** US1 + US2 + US3, the lit glass rings, per-block hues and held-or-dim pins.
+- **Then:** US4 pulse and safe glow, US5 tiers, determinism and stills.
