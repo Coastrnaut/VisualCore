@@ -46,7 +46,9 @@ let package = Package(
         .testTarget(name: "VisualCoreAudioDSPTests", dependencies: ["VisualCoreAudioDSP"]),
         .testTarget(name: "VisualCoreParametersTests", dependencies: ["VisualCoreParameters", "VisualCoreMath"]),
         .testTarget(name: "VisualCoreTestSupportTests",
-                    dependencies: ["VisualCoreTestSupport", "VisualCoreExperience", "VisualCorePersistence"]),
+                    dependencies: ["VisualCoreTestSupport", "VisualCoreExperience", "VisualCorePersistence",
+                                   // R03-G05-09: the kept solutions and progress rules of the lifts' test game.
+                                   "VisualCoreSimulation"]),
         .testTarget(name: "VisualCorePersistenceTests", dependencies: ["VisualCorePersistence"]),
         .testTarget(name: "VisualCoreExperienceTests",
                     dependencies: ["VisualCoreExperience", "VisualCoreTestSupport", "VisualCorePersistence", "VisualCoreSimulation",

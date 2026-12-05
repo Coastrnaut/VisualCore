@@ -60,28 +60,40 @@
 
 ## Phase 2: Foundational (shared lifts and adoption; block every story)
 
-- [ ] T-R03G0509-003 [P] (agent G) M1 `GoldenFrameSuite` (`keyTiers(_:)`, `wanted(_:)`, `pinsOrIssue(bundle:)`,
+- [X] T-R03G0509-003 [P] (agent G) M1 `GoldenFrameSuite` (`keyTiers(_:)`, `wanted(_:)`, `pinsOrIssue(bundle:)`,
   `shaderSources(vertex:fragments:)`, `committedPins(bundle:writing:)`), M2 `ParityGrid.inspect(pixels:width:height:
   grid:expected:tolerance:name:probe:) -> (worst: Int?, problems: [String])` (the probe label passed in), M4
   `RegressionExpect.pair`, `parts(_:level:)`, `digestAlterationProblems(check:)`, M5 `FootprintCycles.isolatedKey(
   game:)`; host tests reproduce the four games' values and probe texts byte-equal. `///` on every public declaration.
   Expected: `swift test --package-path Packages/VisualCore --filter "GoldenFrameSuite|ParityInspect|RegressionExpect|
-  FootprintCycles"` (part of `--name shared-host`, T-006).
-- [ ] T-R03G0509-004 [P] (agent H) M3 `PuzzleSaveAlteration.refusal(_:catalog:)`, `flippedByteProblems` (Prism's
-  extra `quote + 1` position as an argument), `keptProblems` (the "alter one action" step as a closure) and
+  FootprintCycles"` (part of `--name shared-host`, T-006). — Verified 2026-12-05: Verified 2026-12-05: GoldenFrameSuite,
+  ParityGrid.inspect, RegressionExpect.pair|parts|digestAlterationProblems with RegressionCurriculum,
+  FootprintCycles.isolatedKey(game:) installed; 18 lift tests pass (isolated keys and bundle pins equal the four
+  games'); shared-host exit 0
+- [X] T-R03G0509-004 [P] (agent H) M3 `PuzzleSaveAlteration.refusal(_:catalog:)`, `flippedByteProblems` (Prism's extra
+  `quote + 1` position as an argument), `keptProblems` (the "alter one action" step as a closure) and
   `CoreDriver.witnessRun` (controls per move as a closure); M6 `PuzzleSessionHosting` (core, fresh host,
-  `checkpoint(name:)`), `PuzzleSessionScript.saveRestoreWatch` and `staleAndLocked`; generic over
-  `PuzzleSessionGame` / `PuzzleExperienceCore`; host tests on a test-only puzzle core. `///` on every public
-  declaration. Expected: part of `--name shared-host`.
-- [ ] T-R03G0509-005 [P] (agent I) M5 `PuzzleMemoryCycles.run(name:prepare:drawings:)` in `VisualCoreRendering`
-  (iOS, `@MainActor`; the cycle constants, the `cycle(_:gpuParts:label:)` wrapper, prepare and tier set, inside
+  `checkpoint(name:)`), `PuzzleSessionScript.saveRestoreWatch` and `staleAndLocked`; generic over `PuzzleSessionGame` /
+  `PuzzleExperienceCore`; host tests on a test-only puzzle core. `///` on every public declaration. Expected: part of
+  `--name shared-host`. — Verified 2026-12-05: Verified 2026-12-05: PuzzleSaveAlteration, CoreDriver.witnessRun
+  (WitnessMove, WitnessRunReport), PuzzleSessionHosting, PuzzleSessionTail,
+  PuzzleSessionScript.staleAndLocked|saveRestoreWatch installed with a test-only tally puzzle; 19 tests pass;
+  VisualCoreTestSupportTests gains VisualCoreSimulation; shared-host exit 0
+- [X] T-R03G0509-005 [P] (agent I) M5 `PuzzleMemoryCycles.run(name:prepare:drawings:)` in `VisualCoreRendering` (iOS,
+  `@MainActor`; the cycle constants, the `cycle(_:gpuParts:label:)` wrapper, prepare and tier set, inside
   `FootprintCycles.recordRun` with the bound applied only under `isolatedKey(game:)`); proven through the games'
-  simulator memory suites. Expected: VisualCoreRendering iOS build (`--name rendering-build`).
-- [ ] T-R03G0509-006 (lead) Install T-003 … T-005; `check_public_api.py --update` then check (`--name api`),
-  `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), `swift test
-  --package-path Packages/VisualCore` (`--name shared-host`), VisualCoreRendering iOS build (`--name
-  rendering-build`); M7 `GameRegressionScriptCase` mixin in `scripts/test_scripts.py` with the four classes (5715,
-  5954, 6092, 6231) keeping their names and test ids; script tests alone (`--name script-tests-mixin`).
+  simulator memory suites. Expected: VisualCoreRendering iOS build (`--name rendering-build`). — Verified 2026-12-05:
+  Verified 2026-12-05: PuzzleMemoryCycles (VisualCoreRendering; frame and record closures, since the shipped library
+  cannot depend on test support; withoutActuallyEscaping for prepare) and 4 simulator tests; rendering-build-b and
+  rendering-build-c exit 0 on sim-27.2 (the first rendering-build exit 65: non-escaping prepare captured)
+- [X] T-R03G0509-006 (lead) Install T-003 … T-005; `check_public_api.py --update` then check (`--name api`),
+  `check_documented_api.py --sources Packages/VisualCore/Sources` (`--name documented-api`), `swift test --package-path
+  Packages/VisualCore` (`--name shared-host`), VisualCoreRendering iOS build (`--name rendering-build`); M7
+  `GameRegressionScriptCase` mixin in `scripts/test_scripts.py` with the four classes (5715, 5954, 6092, 6231) keeping
+  their names and test ids; script tests alone (`--name script-tests-mixin`). — Verified 2026-12-05: Verified
+  2026-12-05: lifts installed; api exit 0 after --update, documented-api exit 0, shared-host exit 0 (whole VisualCore
+  host suite), rendering-build-c exit 0; M7 GameRegressionScriptCase mixin with the four classes' test ids unchanged (29
+  tests), script-tests-mixin exit 0
 - [ ] T-R03G0509-007 [P] (agent J) Archipelago adoption: the inline replay (Regression 215-242) on
   `RegressionCheck.replay`; regression tests on M4; Scene golden and save tests on M3; golden-frame tests on M1;
   parity on M2; session tail and step 3 on M6; memory on M5; `GuideTests:194` and `PersistenceStillTests:162` on
