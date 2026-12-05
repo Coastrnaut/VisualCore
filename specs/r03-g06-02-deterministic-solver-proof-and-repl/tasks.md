@@ -169,8 +169,9 @@
   not copied, slow literal) and README R03-G06 row; docs exit 0 (532 dossiers)
 - [X] T-R03G0602-016 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: Verified
   2026-12-05: script-tests exit 0, run on their own (ledger tree unchanged)
-- [ ] T-R03G0602-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last (`--name catalog`), seal and record.
+- [X] T-R03G0602-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then `build_catalog.py
+  --check` last (`--name catalog`), seal and record. — Verified 2026-12-05: Verified 2026-12-05: converge round 1
+  appended nothing (implement-log); R03-G06-02.catalog exit 0 (build_catalog.py --check last); seal and record follow
 
 No `[device]` or `[owner]` task applies, because this feature is pure logic. No device assertion exists before
 ImplementationLock-100; device evidence for R03-G06 is scheduled in the D1 → D3 campaign after the round lock.
