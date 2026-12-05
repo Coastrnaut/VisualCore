@@ -30,13 +30,16 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0603-001 Baseline: VisualCore, `docs/api` and the R03-G06-01/02 Gradient Locksmith sources are unchanged
-  since R03-G06-02's record (`git diff --exit-code --stat 8140c7a04` over `Packages/VisualCore/Sources`, `docs/api`
-  and `Core`); record it as `--name baseline`. Re-read research §0.
-- [ ] T-R03G0603-002 (lead) Probe (research D6): `Tests/GradientLocksmithProbeTests.swift` (written in planning)
-  draws 60 rough locks per band shape and prints `PROBE <band> …` lines with work, certificate size, opening count
-  and turns (no wall-clock assertion; it expects only that each shape draws a lock). Evidence: `--name probe`
-  (`--filter GradientLocksmithProbeTests`); the figures agree with research D6.
+- [X] T-R03G0603-001 Baseline: VisualCore, `docs/api` and the R03-G06-01/02 Gradient Locksmith sources are unchanged
+  since R03-G06-02's record (`git diff --exit-code --stat 8140c7a04` over `Packages/VisualCore/Sources`, `docs/api` and
+  `Core`); record it as `--name baseline`. Re-read research §0. — Verified 2026-12-05: baseline exit 0: no change since
+  the R03-G06-02 record (8140c7a04) in Packages/VisualCore/Sources, docs/api or GradientLocksmith/Core; research §0
+  re-read
+- [X] T-R03G0603-002 (lead) Probe (research D6): `Tests/GradientLocksmithProbeTests.swift` (written in planning) draws
+  60 rough locks per band shape and prints `PROBE <band> …` lines with work, certificate size, opening count and turns
+  (no wall-clock assertion; it expects only that each shape draws a lock). Evidence: `--name probe` (`--filter
+  GradientLocksmithProbeTests`); the figures agree with research D6. — Verified 2026-12-05: probe exit 0: 60 locks per
+  band shape solved in 0.19 s; figures match research D6 (largest certificate 201)
 
 ## Phase 2: Foundational — the shared stored-catalog envelope and its adoptions (US5, blocks the curriculum)
 
