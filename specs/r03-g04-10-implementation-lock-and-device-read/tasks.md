@@ -87,31 +87,31 @@
 **Independent test**: a debug build with `-vcCandidates -uitestEntitlement premium` opens Harmonic Archipelago to a
 rendered first frame and solves ha-001; without the entitlement it is refused; without `-vcCandidates` it is absent.
 
-- [ ] T-R03G0410-009 [P] [US1] Agent H drafts `HarmonicArchipelagoSchemaExample.swift`:
+- [X] T-R03G0410-009 [P] [US1] Agent H drafts `HarmonicArchipelagoSchemaExample.swift`:
   `HarmonicArchipelagoExperienceCore.schemaOneMigrationExample() -> MigrationExample?` through L1, version 1, the
   fresh opening's R03-G04-07 progress payload in the shape `HarmonicArchipelagoSave.migrateOneToTwo` accepts; it
-  restores to a core whose digest equals a fresh preparation's (FR-R03G0410-003; research R4). Acceptance: T-017.
-- [ ] T-R03G0410-010 [P] [US1] Agent K drafts `HarmonicArchipelagoPresenterTests.swift` (simulator, written first):
+  restores to a core whose digest equals a fresh preparation's (FR-R03G0410-003; research R4). Acceptance: T-017. — Verified 2026-12-04: HarmonicArchipelagoSchemaExample through L1 (d2e42c06c); restores to the fresh digest in HarmonicArchipelagoScenarioTests (host-scenarios-pre exit 0)
+- [X] T-R03G0410-010 [P] [US1] Agent K drafts `HarmonicArchipelagoPresenterTests.swift` (simulator, written first):
   prepare seed 0, activate, draw one frame non-blank with probes `backdrop-top-left` and `backdrop-bottom-left`
   "dark"; panel controls tune and set an island (digest changes as the core's); the summary names level 1, its
   islands and bridges; tiers 0 … 3 keep the digest; the forced fallback keeps the digest and declares no probe;
   teardown and a memory warning leave zero live GL objects; 12 open/close cycles grow memory under 2 MiB
-  (SC-R03G0410-003). Acceptance: T-013.
-- [ ] T-R03G0410-011 [P] [US1] Agent L drafts `HarmonicArchipelagoFaultTests.swift`: one test per GL-side fault kind
+  (SC-R03G0410-003). Acceptance: T-013. — Verified 2026-12-04: HarmonicArchipelagoPresenterTests (7) and PresenterMemoryTests: sim27-presenter, sim26-presenter exit 0
+- [X] T-R03G0410-011 [P] [US1] Agent L drafts `HarmonicArchipelagoFaultTests.swift`: one test per GL-side fault kind
   of research R3a (as Prism's: context recreation, rapid pause/resume, NaN payload, end-of-level save, tier switch,
   rotation, motion reduction, screen reader focus, corrupt save, shader variant failure, memory warning, double tap
   during drag, camera clipping, two-finger release, lost surface, disk write interruption, restarted process,
   keyboard focus, long procedural scene), named by case ids F001 … F050, seed 0, digest unchanged and the drawing
-  recovered or a typed failure (FR-R03G0410-005). Acceptance: T-013.
-- [ ] T-R03G0410-012 [P] [US1] Agent I drafts `HarmonicArchipelagoPresenter.swift` on L4 … L10 per research R7 and
+  recovered or a typed failure (FR-R03G0410-005). Acceptance: T-013. — Verified 2026-12-04: HarmonicArchipelagoFaultTests, 19 tests F001…F050: sim27-presenter, sim26-presenter exit 0
+- [X] T-R03G0410-012 [P] [US1] Agent I drafts `HarmonicArchipelagoPresenter.swift` on L4 … L10 per research R7 and
   `HarmonicArchipelagoExperience.swift` (`id` `r03-g04.harmonic-archipelago`, public
   `make(id:storage:reduceMotion:reduceFlashing:) -> any Experience`, internal test `make` returning
   `ExperienceShell<HarmonicArchipelagoPresenter>`); `HarmonicArchipelagoLitDrawing` gains `LitFallbackReporting`
-  conformance (FR-R03G0410-002, 004). Acceptance: T-013.
-- [ ] T-R03G0410-013 [US1] Lead adds `VisualCoreExperienceHost` to the `HarmonicArchipelagoExperience` and
+  conformance (FR-R03G0410-002, 004). Acceptance: T-013. — Verified 2026-12-04: HarmonicArchipelagoPresenter on L4…L10 and HarmonicArchipelagoExperience; LitFallbackReporting conformance; compiled first time on sim-27.2
+- [X] T-R03G0410-013 [US1] Lead adds `VisualCoreExperienceHost` to the `HarmonicArchipelagoExperience` and
   `HarmonicArchipelagoExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`),
   installs T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks
-  `sim27-presenter`, `sim26-presenter`.
+  `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-04: Package.swift VisualCoreExperienceHost on both targets (package-deps exit 0); sim27-presenter and sim26-presenter exit 0 (26 tests); regression script gains the presenter run and package part
 - [ ] T-R03G0410-014 [US1] Lead links and registers the candidate: `project.yml` (products HarmonicArchipelagoCore,
   HarmonicArchipelagoScene, HarmonicArchipelagoExperience), `xcodegen generate`, `ExperienceRegistry.swift`
   (imports, `fileprivate static var harmonicArchipelago`, `candidates = [harmonicArchipelago]` with the schema-1

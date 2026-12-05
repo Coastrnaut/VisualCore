@@ -106,7 +106,10 @@ let package = Package(
                                         condition: .when(platforms: [.iOS])),
                                // R03-G04-07: the shared progression and comfort behind the guide views.
                                .product(name: "VisualCoreExperience", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G04-10: the experience host the presenter adapts to.
+                               .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "HarmonicArchipelago/Experience"),
         .testTarget(name: "HarmonicArchipelagoExperienceTests",
                     dependencies: ["HarmonicArchipelagoExperience", "HarmonicArchipelagoScene",
@@ -126,7 +129,10 @@ let package = Package(
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore),
                                    // R03-G04-09: the shared regression test helpers.
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G04-10: the presenter tests drive the experience host.
+                                   .product(name: "VisualCoreExperienceHost", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "HarmonicArchipelago/ExperienceTests",
                     // R03-G04-09: the golden manifest and the session transcript (schema 1).
                     resources: [.copy("Fixtures")]),
