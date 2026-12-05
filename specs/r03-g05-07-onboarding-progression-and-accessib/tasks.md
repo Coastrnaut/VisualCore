@@ -309,3 +309,16 @@ The lead installs, builds, runs, ticks and commits.
   plan: rule 13 (partial: four games and one shared module repeat the literals). — Verified 2026-12-05:
   lift-sentences-shared and lift-sentences-host (all five games' host suites, 0 failures) exit 0; api-baseline-4,
   api-documented-4, reference-1d and reference-2d exit 0; three package manifests rewritten.
+
+## Phase 13: Convergence
+
+- [ ] T-R03G0507-033 Let Harmonic Helix read the two guide sentences from `GuideSentences`:
+  `HarmonicHelixFeedback.noMovesSentence` and the presenter's level-ended and acknowledge texts delegate to
+  `GuideSentences.outOfMoves` and `GuideSentences.nothingToAcknowledge`, with every Helix host suite unchanged
+  (`--name lift-sentences-helix`) and its package manifest rewritten per plan: rule 13 / T-R03G0507-032 (partial: one
+  game still repeats the literals).
+- [ ] T-R03G0507-034 Give the fallback marks notice one owner: `GuideSentences.marksNeedRenderer(_ subject: String)`
+  ("<subject> marks need the full renderer.") in `VisualCoreSimulation` with `///` docs, a host test and the API
+  baseline; the `fallbackNotice` of Prism Symphony and Color Alchemy Spires ("Hue") and Harmonic Archipelago ("Bridge")
+  delegate, and the two `notice(cluesOn:fallbackActive:)` functions use one shared condition, with every clue suite
+  unchanged (`--name lift-notice-host`) per plan: rule 13 (partial: three games repeat the notice).
