@@ -47,6 +47,76 @@ Canonical overrides:
   and glow) belong to R03-G05-04 (hero renderer), which renders levels of this curriculum; no mock-up or screenshot
   is claimed here.
 
+## Clarifications
+
+### Session 2026-12-04
+
+These were answered autonomously under the owner's standing delegation. The facts were checked read-only:
+`ColorAlchemySpiresLevel.init` checks the stock (each tray count at least the plinths' start use of that kind) and
+throws `startSolved` when the start already solves; `ColorAlchemySpiresSolver.solve` searches the whole product of the
+plinths' `BoundedStacks` ranks, checks the tray kinds at every depth and each beam and pair at its decision depth,
+reports the solving count (`SpireWitness.solvingStackings`), the move distance (`moveCount`) and a certificate of at
+most 65,536 entries; the play's budget counts places and lifts (undo, redo, restart and commit are free); the
+judgement digest is defined only for levels of at most 4,096 reachable boards; `CurriculumBandFiller.fill` derives
+the seeds, tallies rejections, throws `vc.curriculum.exhausted` and sorts by (order, fingerprint); `CurriculumText`
+(R03-G04-03) holds `isSlug`, `seedHex`, `seed(hex:)`, `joined` and `catalogDigest`; and Harmonic Helix, Ripple
+Clockwork, Prism Symphony and Harmonic Archipelago each still define the same `within` (a range inside bounds) and
+`resourceData` (`Bundle.module` bytes of the stored JSON), the last three the same `levelID` and `plannedVariety`
+(seeds `SeedDerivation.derive(seed, i)` and bands i / 20 into `LevelVarietyPlanner.plan`), and Harmonic Helix the same
+two inline (`String(format: "hh-%03d")` and the plan over the ordered levels). The prompt's input-model, camera,
+gesture, geometry, normal and shading choices do not arise in a data-only feature; they belong to R03-G05-04 and
+later; D3 resource caps do not arise either (no device work before ImplementationLock-100).
+
+- Q: Does the app compile the catalog at launch or load a stored one? → A: A stored one.
+  - The compiler runs in the test target; its output is a JSON resource of `ColorAlchemySpiresCore`
+    (`ColorAlchemySpiresCurriculum.json`, schema 1, sorted keys, LF). The app decodes it, checks the schema and the
+    digest, and refuses a mismatch with `r3-g05.curriculum`. A host test recompiles from the manifest, one band per
+    test case, and requires byte equality with the resource.
+  - **Rejected:** compiling at launch (solver work on a phone); levels as Swift literals (slow type checking on CI).
+- Q: What are the band shapes? → A: The table of "Band shapes" below, with these rules.
+  - Kinds have distinct transfers drawn from 1 … 11 in ascending order. Tray counts are the target's use of each kind
+    plus a spare of 1 in bands 1–2 and of 0 or 1 in bands 3–5 (at least one kind with spare 0), at most 9, and at
+    least the start's use.
+  - Every target disc lies under at least one beam of its height, every beam's line holds at least one target disc
+    at the beam's height, the beam's source is drawn from 0 … 11 and its target is the arrival of the target's trace;
+    the target holds no neighbouring conflict and does not overdraw the tray.
+  - The start is the target changed by drawn edits (a lift of a target disc, a wrong disc placed, a disc of another
+    kind); its move distance (Σ `BoundedStacks.distance` over the plinths) is the band's move range.
+  - **Fallback (planning probe):** if a band's `undecided` or `uncertified` rejections keep it from filling within its
+    attempts, the probe narrows that band in this order: fewer kinds, then fewer beams' freedom (more rocks), then a
+    smaller board; the narrowed values are recorded in research and the table here. No band is ever widened beyond
+    the R03-G05-01 limits.
+  - **Rejected:** heights 3 before device testing shows a three-layer spire is readable (domain 40 per plinth with 3
+    kinds); beams drawn independently of the target (most would cross no disc and teach nothing); a loose tray in
+    the late bands (spare discs are the main source of second solutions, counterexample 1).
+- Q: Which levels are authored, and what does each idea mean? → A: 10 authored levels, the first 2 of each band,
+  with the ideas and idea-use rules of the "Ideas" section below.
+  - An authored level is a fixed recipe (board with rocks and fixed spires, tray, beams, target and start stacks) and
+    a note of at most 80 characters. Authored levels pass every check; a failing one refuses the whole compilation.
+  - **Rejected:** generated levels only (ideas would appear at random); more than 2 authored levels per band (the
+    generator's uniqueness proof is the same, and 2 suffice to introduce each band's ideas).
+- Q: How are levels ordered, and what do the digest and the geometry key cover? → A: In each band the 2 authored
+  levels come first in their written order, then the 18 generated levels sorted by moves, then fingerprint. Level ids
+  are `cas-001` … `cas-100`.
+  - The digest is `CurriculumText.catalogDigest` over the catalog id and one line per level:
+    `<fingerprint> <moves> <target>`, the target as its cells in row-major order joined by ";" with each stack's
+    kinds bottom to top joined by "," (`CurriculumText.joined`; an empty stack is empty text).
+  - The geometry key is the fingerprint of the level with its id set to `cas-key` and every plinth's start stack
+    emptied. A catalog level's empty board never solves (its one solution holds a disc under every beam's line), so
+    the key level always exists; a candidate whose key level is refused is rejected as `invalidLevel`.
+  - **Fallback path:** a band that cannot be filled fails compilation in the test; the stored resource is never
+    replaced by a partial catalog, and the app only loads the verified resource.
+- Q: What exactly is lifted into VisualCore, and who adopts it? → A: Four game-free helpers.
+  - `CurriculumText.levelID(prefix:index:)` ("<prefix>-" and index + 1 padded to 3 digits),
+    `CurriculumText.isWithin(_:_:)` (a range inside bounds) and `CurriculumText.resourceData(bundle:name:)` (the
+    bytes of `<name>.json` in a bundle, nil when missing or unreadable) in VisualCoreSimulation, and
+    `LevelVarietyPlanner.planCurriculum(_:seed:bands:perBand:)` (the plan over seeds `SeedDerivation.derive(seed, i)`
+    and bands i / perBand for bands · perBand levels).
+  - Harmonic Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago forward their private copies to them;
+    their stored curricula, digests and every pinned test value stay byte-identical.
+  - **Rejected:** a generic curriculum type with entries and resource loading (each game's entry fields and errors
+    differ, and that layer would need game types); leaving the helpers copied (a fifth copy).
+
 ## Product meaning
 
 A player of Color Alchemy Spires meets 100 levels in a fixed order. Coloured beams cross a board of plinths; the
@@ -204,7 +274,7 @@ compare bytes and digests.
 - **FR-R03G0503-003**: Each band MUST state its shape: board rows and columns, heights, tray kinds and their counts
   rule, beams (row and column, heights), rocks, fixed spires, move range and budget slack. The bands grow from one
   beam on a small single-height board to several crossing beams over stacked spires with rocks, fixed spires and a
-  scarce tray (proposal table below; the planning probe fixes the exact ranges within it).
+  scarce tray, as in the band table and the rules of clarification 2.
 - **FR-R03G0503-004**: A generated level MUST be built from a hidden target stacking: the board, rocks, fixed spires
   and tray kinds are drawn, the target's stacks are drawn so that no neighbouring pair conflicts, the beams are drawn
   over the target's discs and each beam's target hue is the arrival of the target's trace, the tray counts are drawn
@@ -216,8 +286,7 @@ compare bytes and digests.
   solver's refutation certificate, which `ColorAlchemySpiresReplay.verifyCertificate` re-checks to a count of 1;
   `PuzzleValidator.certify` and a brute force with the public judge MUST agree on the levels small enough for a short
   test (at most 4,096 boards, the judgement digest's limit).
-- **FR-R03G0503-007**: No two catalog levels MAY share a fingerprint or a geometry key (the level with its id and
-  plinth start stacks normalized; the plan defines the exact bytes).
+- **FR-R03G0503-007**: No two catalog levels MAY share a fingerprint or a geometry key (clarification 4).
 - **FR-R03G0503-008**: The first 2 levels of each band (10 in all) MUST be authored teaching levels, each with an idea
   tag and a note of at most 80 characters. No level MAY use an idea before the level that introduces it; idea use is
   defined below.
@@ -230,13 +299,13 @@ compare bytes and digests.
   vary its look without changing the rules.
 - **FR-R03G0503-012**: Invalid manifests and authored levels MUST be refused with a typed error (`r3-g05.curriculum`)
   naming the first bad value. Band filling MUST use the shared `CurriculumBandFiller` and the text helpers the shared
-  `CurriculumText`; the helpers copied in four games (level id, range within bounds, variety plan, resource bytes)
+  `CurriculumText`; the helpers copied in four games (clarification 5)
   MUST be lifted into VisualCoreSimulation with `///` docs, API baseline and tests, and Harmonic Helix, Ripple
   Clockwork, Prism Symphony and Harmonic Archipelago MUST adopt them with their stored curricula and digests
   byte-identical. The R03-G05-01 and R03-G05-02 code keeps its behaviour; new game code goes into new files of
   `ColorAlchemySpiresCore`.
 
-### Band shapes (proposal; fixed by the planning probe)
+### Band shapes (clarification 2; the planning probe may only narrow them)
 
 Every level keeps the ranges of R03-G05-01. Moves are the witness's move distance (lifts plus places); budget =
 moves + slack, at most 50.
@@ -249,7 +318,7 @@ moves + slack, at most 50.
 | 4 | 3×4 | 2 | 3 | 4–6 | 1–2 | 1–2 | 4–9 | 2 |
 | 5 | 4×4 | 2 | 3–4 | 5–8 | 2–3 | 1–2 | 5–11 | 2 |
 
-### Ideas (proposal)
+### Ideas (clarification 3)
 
 Two authored levels open each band: band 1 `oneBeam`, `liftFirst`; band 2 `crossing`, `rock`; band 3 `fixedSpire`,
 `scarceTray`; band 4 `stacking`, `practice`; band 5 `deepStack`, `practice`. A `practice` level repeats its band's
@@ -353,8 +422,8 @@ instead of copies, and the lifted helpers replace, never sit beside, the private
 
 ## Proposed files (not yet built)
 
-- A new file in `Packages/VisualCore/Sources/VisualCoreSimulation/` for the lifted helpers (or additions to
-  `CurriculumText.swift`, decided in planning) and its tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
+- `Packages/VisualCore/Sources/VisualCoreSimulation/CurriculumText.swift` and `LevelVariety.swift`: modify (the
+  lifted helpers of clarification 5), with tests in `Packages/VisualCore/Tests/VisualCoreSimulationTests/`.
 - `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresCompiler.swift`: band shapes, the seeded
   generator, the uniqueness repair and the acceptance checks.
 - `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresCurriculum.swift`: the manifest, the
@@ -373,8 +442,8 @@ instead of copies, and the lifted helpers replace, never sit beside, the private
 - The catalog is compiled in the test target and stored as a verified JSON resource, as the four earlier games do.
 - Uniqueness means one solving stacking in the whole space (not only at the least move distance): the solver counts
   the whole space and certifies it, so the stronger property costs no extra search.
-- The band table is a proposal; a short probe in planning measures solver work and certificate size per band and may
-  narrow the ranges (never widen the board beyond R03-G05-01's limits).
+- A short probe in planning measures solver work and certificate size per band and may narrow the ranges by the
+  fallback order of clarification 2 (never widen them).
 - The math foundation's "secondary glyph code" is the disc kind index, which the renderer may draw as a glyph; it adds
   no rule here.
 - Teaching notes are short English strings; localization follows the app's shared string handling later.

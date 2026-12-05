@@ -36,3 +36,6 @@
   the spec names the shared VisualCore pieces and the game's public types it must reuse (`CurriculumBandFiller`,
   `ColorAlchemySpiresSolver`, `ColorAlchemySpiresReplay`); these are reuse constraints of the constitution and the
   owner ruling of 2026-12-03, not implementation choices, and the success criteria stay countable outcomes.
+- Re-validated 2026-12-04 after `/speckit-clarify` (5 clarifications: stored resource, band shapes and generation
+  rules with the probe's narrowing order, ideas, ordering with digest and geometry key, the four lifted helpers):
+  16/16 → 16/16, no regressions.
