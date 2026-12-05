@@ -37,6 +37,11 @@
 // the watch-to-end loop the shared `WatchRun.watchToEnd`, each checkpoint prints `SessionCheckpoint.probe(code:)` and
 // the compare-or-write tail is the shared `SessionTranscript.checkOrWrite` (file name, failure after writing, a load
 // error recorded); every PROBE line and recorded text is unchanged.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M6): the host conforms to the shared `PuzzleSessionHosting`
+// (status text, last announcement, selection); step 3 is the shared `PuzzleSessionScript.staleAndLocked` (the game
+// sends the stale turn and checks its cue) and steps 9 … 12 with the names check and the transcript tail are the
+// shared `PuzzleSessionScript.saveRestoreWatch` (file name, failure after writing, a load error recorded). The
+// checkpoints, their order, the PROBE lines, the finish labels and the transcript bytes are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -54,7 +59,7 @@ import VisualCoreTestSupport
 /// The input view, the experience core, the guide panel and the lit drawing of one session (test only). The host
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
 /// update the view, the status line and the drawing.
-@MainActor final class PrismSymphonySessionHost {
+@MainActor final class PrismSymphonySessionHost: PuzzleSessionHosting {
     /// The phone viewport of the input view, points (the viewport of PrismSymphonyInputTests).
     static let viewFrame: CGRect = CGRect(x: 0, y: 0, width: 390, height: 844)
     /// The guide panel's frame, points.
@@ -92,6 +97,13 @@ import VisualCoreTestSupport
     private(set) var lastCode: String = "accepted"
     /// The outputs of `outputs` already drained.
     private var drained: Int = 0
+
+    /// The text the status line shows now (`PuzzleSessionHosting`).
+    var shownText: String? { guide.shownText }
+    /// The last text the guide panel announced (`PuzzleSessionHosting`).
+    var lastAnnouncement: String? { guideLog.announcements.last }
+    /// Whether the input view has a selection (`PuzzleSessionHosting`).
+    var hasSelection: Bool { view.interaction?.selection != nil }
 
     /// A host over `core` at its play: the play's snapshot frames the interaction and the drawing.
     init(core: PrismSymphonyExperienceCore, guideStarted: Bool) throws {
@@ -421,32 +433,26 @@ import VisualCoreTestSupport
         // 3. stale-tick (A1): a turn older than the play's last tick is refused with the digest unchanged; the
         // refusal reaches the player as its cue only (staleTick has no spoken text, R03-G03-06). The locked ps-002 is
         // then refused, digest unchanged, and its text is shown and announced.
-        let digestBeforeStale: String = try host.coreDigest()
-        let saveBeforeStale: PrismSymphonySave = host.core.save
         let cuesBefore: Int = host.cues.count
         let staleMove: PrismSymphonyAction = .turn(prism: prism, by: 1, tick: host.core.playState.lastTick - 1)
-        let stale: ActionResult = host.apply(staleMove)
-        try host.drain()
-        #expect(stale.code == Self.rule("r03-g03.staleTick"), "stale-tick: \(stale.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale-tick: the digest changed")
-        #expect(host.core.save == saveBeforeStale, "stale-tick: the save changed")
         let staleCue: String = "\(RejectCue.none.rawValue)@\(prism)"
-        #expect(host.cues.count == cuesBefore + 1 && host.cues.last == staleCue,
-                "stale-tick: the refusal's cue was not delivered: \(host.cues)")
-        #expect(host.guide.shownText == turnText, "stale-tick: the stale tick shows no text")
-        let locked: ActionResult = try host.act("level.open", [Double(Self.lockedNumber)])
-        #expect(locked.code == Self.rule("r03-g03.locked"), "stale-tick: level.open 2 gave \(locked.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale-tick: the locked refusal changed the digest")
-        #expect(host.core.save == saveBeforeStale, "stale-tick: the locked refusal changed the save")
-        let lockedID: String = PrismProgress.id(of: Self.lockedNumber)
-        if case .failure(let refusal) = host.core.progress.open(lockedID) {
-            host.showRefusal(refusal.text)
-            #expect(host.guideLog.announcements.last == refusal.text, "stale-tick: the refusal is announced")
-            #expect(host.guide.shownText == refusal.text, "stale-tick: the refusal is shown")
-        } else {
-            Issue.record("stale-tick: \(lockedID) opens on a fresh progress")
-        }
-        session.append(try host.checkpoint("stale-tick"))
+        let staleHost: PrismSymphonySessionHost = host
+        session.append(try PuzzleSessionScript.staleAndLocked(
+            host: staleHost, name: "stale-tick", lockedNumber: Self.lockedNumber,
+            stale: { () throws -> ActionResult in
+                let result: ActionResult = staleHost.apply(staleMove)
+                try staleHost.drain()
+                return result
+            },
+            afterStale: { () -> [String] in
+                var problems: [String] = []
+                if !(staleHost.cues.count == cuesBefore + 1 && staleHost.cues.last == staleCue) {
+                    problems.append("stale-tick: the refusal's cue was not delivered: \(staleHost.cues)")
+                }
+                if staleHost.guide.shownText != turnText { problems.append("stale-tick: the stale tick shows no text") }
+                return problems
+            },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) }))
 
         // 4. touch-turn: a synthetic twist on prism 0 through the view's internal handler, as
         // PrismSymphonyInputTests drives it: one accepted action on prism 0.
@@ -558,70 +564,25 @@ import VisualCoreTestSupport
         #expect(host.core.outcome?.code == PrismSymphonyExperienceCore.solvedCode, "solving-commit: outcome")
         session.append(try host.checkpoint("solving-commit"))
 
-        // 9. save: the canonical save bytes of the solved session.
-        let payload: Data = try host.core.snapshotPayload()
-        let savedDigest: String = try host.coreDigest()
-        let saved: PrismSymphonySave = host.core.save
-        #expect(payload == saved.encoded(), "save: the payload is the canonical save")
-        session.append(try host.checkpoint("save"))
-
-        // 10. restore: the save decoded into a new core, shown by a new input view, panel and drawing.
-        host.finish("session before restore")
-        let restored: PrismSymphonyExperienceCore = try PrismSymphonyExperienceCore.restore(payload: payload,
-                                                                                            seed: Self.seed)
-        host = try PrismSymphonySessionHost(core: restored, guideStarted: true)
-        #expect(try host.coreDigest() == savedDigest, "restore: the digest differs from the saved one")
-        #expect(host.core.save == saved, "restore: the restored save differs")
-        #expect(host.core.dropped == 0, "restore: \(host.core.dropped) kept solutions dropped")
-        #expect(host.core.watchPosition == nil, "restore: watching was restored")
-        #expect(host.view.interaction?.selection == nil, "restore: the new view has no selection")
-        session.append(try host.checkpoint("restore"))
-
-        // 11. watch-start: the kept solution of ps-001 on a fresh copy, position 0.
-        let started: ActionResult = try host.act("watch.start", [1])
-        #expect(started.isAccepted, "watch-start: \(started.code)")
-        let count: Int = host.core.watchPosition?.count ?? -1
-        #expect(count == entry.turns.count + 1, "watch-start: the kept solution holds \(count) actions")
-        #expect(host.core.watchText == "Step 0 of \(count)", "watch-start: \(host.core.watchText ?? "nil")")
-        #expect(host.guide.shownText == host.core.watchText, "watch-start: the status shows the watching text")
-        #expect(try host.coreDigest() == savedDigest, "watch-start: watching changed the digest")
-        session.append(try host.checkpoint("watch-start"))
-
-        // 12. watch-end: step to the end (the next step is refused watch-end, digest unchanged), then stop.
-        let run: WatchRun = try WatchRun.watchToEnd(
-            limit: Self.maxWatchSteps, step: { () throws -> ActionResult in try host.act("watch.step") },
-            digest: { () throws -> String in try host.coreDigest() })
-        let steps: Int = run.steps
-        if let stepped = run.end {
-            #expect(stepped.code == Self.rule("r03-g03.watch-end"), "watch-end: step \(steps + 1): \(stepped.code)")
-            #expect(!run.refusalChangedDigest, "watch-end: the refused step changed the digest")
-        }
-        #expect(run.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
-        #expect(steps == count, "watch-end: \(steps) steps of \(count)")
-        #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
-        let watched: PrismSymphonyState? = host.core.watchState?.play.state
-        #expect(watched?.status == .solved, "watch-end: the watched copy is not solved")
-        #expect(watched?.settings == saved.play.settings, "watch-end: the watched settings differ from the solve")
-        let digestWhileWatching: String = try host.coreDigest()
-        let stopped: ActionResult = try host.act("watch.stop")
-        #expect(stopped.isAccepted, "watch-end: watch.stop gave \(stopped.code)")
-        #expect(host.core.watchPosition == nil, "watch-end: still watching after watch.stop")
-        #expect(try host.coreDigest() == digestWhileWatching && digestWhileWatching == savedDigest,
-                "watch-end: watching changed the digest")
-        #expect(host.core.save == saved, "watch-end: watching changed the save")
-        session.append(try host.checkpoint("watch-end"))
-        host.finish("session after restore")
-
-        // The transcript: 12 named checkpoints in order, compared (or written with VC_WRITE_GOLDENS=1, then failed).
-        var names: [String] = []
-        for checkpoint in session { names.append(checkpoint.name) }
-        #expect(names == Self.names, "the session ran \(names)")
+        // 9 … 12. save, restore (a new input view, panel and drawing over the restored core), watch-start (the
+        // kept solution of ps-001 on a fresh copy, position 0) and watch-end (step to the end, the next step refused
+        // watch-end with the digest unchanged, then stop); then the transcript: 12 named checkpoints in order,
+        // compared (or written with VC_WRITE_GOLDENS=1, then failed).
         let url: URL = RegressionFixtures.sourceURL(testFile: #filePath,
                                                     name: RegressionFixtures.sessionTranscriptName)
-        try SessionTranscript.checkOrWrite(
-            session, names: Self.names, fixture: url, writtenName: .fileName, failAfterWriting: true,
-            loadFailure: .recordAndReturn,
-            pinned: { () throws -> SessionTranscript in try RegressionFixtures.pinnedTranscript(bundle: Bundle.module) },
+        try PuzzleSessionScript.saveRestoreWatch(
+            host: &host, session: &session, seed: Self.seed, watchCount: entry.turns.count + 1,
+            tail: PuzzleSessionTail(names: Self.names, fixture: url, writtenName: .fileName, failAfterWriting: true,
+                                    loadFailure: .recordAndReturn, maxWatchSteps: Self.maxWatchSteps),
+            makeHost: { (core: PrismSymphonyExperienceCore) throws -> PrismSymphonySessionHost in
+                try PrismSymphonySessionHost(core: core, guideStarted: true)
+            },
+            sameShown: { (watched: PrismSymphonyState, saved: PrismSymphonyState) -> Bool in
+                watched.settings == saved.settings
+            },
+            pinned: { () throws -> SessionTranscript in
+                try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
+            },
             record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) })
     }
 }

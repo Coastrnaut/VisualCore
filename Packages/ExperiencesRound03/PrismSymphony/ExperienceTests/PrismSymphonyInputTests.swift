@@ -36,6 +36,9 @@
 //     `PROBE input-still <id>-<kind> sha256=<hex>` (kind prism, ring or preview) and, when `VC_WRITE_STILLS` names
 //     a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as <id>-<kind>.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M8): the stills folder is the shared
+// `RegressionFixtures.stillsFolder` (VC_WRITE_STILLS, nil when unset or empty, as the publish guard skipped it);
+// every PROBE line and written still is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -47,6 +50,7 @@ import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 import VisualCoreUI
 @testable import PrismSymphonyExperience
 
@@ -755,7 +759,7 @@ import VisualCoreUI
 
     @Test func selectionAndPreviewStills() throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let gain: Double = PrismSymphonyInputSettings.standard.highlightGain
         let look: PrismLook = try PrismLookTable.standard.tier(0)
         let glassHue: Double? = Self.stableHue(Self.encoded(PrismColorRole.prism.linear))

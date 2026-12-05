@@ -24,6 +24,13 @@
 // R03-G04-09 T-R03G0409-008 (agent E) (research D9, lifts L4, L5): the golden-set shape is checked by the shared
 // `GoldenFrameSet.problems` (the pinned count and keys stay plain expectations), and the tier clamp and the per-tier
 // digest and save equality by the shared `TierChecks`.
+//
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M3): the strict decode's refusal is the shared
+// `PuzzleSaveAlteration.refusal`, the flipped-byte alteration `PuzzleSaveAlteration.flippedByteProblems` (with the
+// byte inside the first key, `insideFirstKey: true`), the kept-solution alteration
+// `PuzzleSaveAlteration.keptProblems` (the game's `altered(_:entry:)` recipe kept) and the witness run the shared
+// `CoreDriver.witnessRun` (one `prism.set` per prism whose target differs from its start); the PROBE line is
+// unchanged.
 import Foundation
 import Testing
 import VisualCoreExperience
@@ -49,12 +56,7 @@ import VisualCoreTestSupport
 
     /// The strict decode's refusal of `data`, or nil when it decodes.
     static func refusal(_ data: Data, catalog: PrismCurriculum) -> PrismSaveRefusal? {
-        do throws(PrismSaveRefusal) {
-            _ = try PrismSymphonySave.decode(data, catalog: catalog)
-            return nil
-        } catch {
-            return error
-        }
+        PuzzleSaveAlteration.refusal(data, catalog: catalog, as: PrismSymphonySave.self)
     }
 
     /// `solution` with its last set moved to another allowed index of the same prism whose final settings (the
@@ -126,23 +128,15 @@ import VisualCoreTestSupport
         let states: [PrismNamedState] = try await PrismSaveStates.states()
         #expect(states.count == PrismSaveStates.names.count)
         for state in states {
-            let data: Data = state.driver.core.save.encoded()
-            #expect(data.count > 2, "\(state.name): a save")
-            #expect(Self.refusal(data, catalog: catalog) == nil, "\(state.name): decodes as built")
-            guard let quote = RegressionFixtures.firstQuote(data), quote + 1 < data.count else {
-                Issue.record("\(state.name): no key in the save")
-                continue
-            }
             // The first byte, the first key's opening quote, the first byte inside that key's string, the last byte.
-            let positions: [Int] = [0, quote, quote + 1, data.count - 1]
-            for position in positions {
-                let damaged: Data = RegressionFixtures.flipped(data, at: position)
-                #expect(damaged != data)
-                let refused: PrismSaveRefusal? = Self.refusal(damaged, catalog: catalog)
-                #expect(refused == .damaged, "\(state.name) byte \(position): \(String(describing: refused))")
-                #expect(refused?.code == "r03-g03.save.damaged", "\(state.name) byte \(position): code")
+            let problems: [String] = PuzzleSaveAlteration.flippedByteProblems(
+                state.driver.core.save.encoded(), name: state.name, catalog: catalog, as: PrismSymphonySave.self,
+                insideFirstKey: true)
+            for problem in problems {
+                Issue.record(Comment(rawValue: problem))
             }
         }
+        #expect(PrismSaveRefusal.damaged.code == "r03-g03.save.damaged")
     }
 
     // MARK: Kept-solution alteration (FR-003)
@@ -153,39 +147,13 @@ import VisualCoreTestSupport
         let save: PrismSymphonySave = state.driver.core.save
         let entry: PrismCurriculumEntry = try PrismSaveStates.entry("ps-001")
         #expect(save.kept.count >= 2, "mid-ps-023 keeps ps-001 and more")
-        var kept: [PrismKeptSolution] = []
-        var changed: Bool = false
-        for solution in save.kept {
-            guard solution.level == "ps-001" else {
-                kept.append(solution)
-                continue
-            }
-            if let replacement = Self.altered(solution, entry: entry) {
-                kept.append(replacement)
-                changed = true
-            } else {
-                kept.append(solution)
-            }
+        let problems: [String] = PuzzleSaveAlteration.keptProblems(
+            save, saveName: "mid-ps-023", level: "ps-001", catalog: catalog,
+            alter: { (solution: PrismKeptSolution) -> PrismKeptSolution? in Self.altered(solution, entry: entry) })
+        for problem in problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        #expect(changed, "ps-001's kept solution has a set that can be moved off a solve")
-        #expect(Self.refusal(save.encoded(), catalog: catalog) == nil, "the mid-ps-023 save decodes as built")
-        let altered: PrismSymphonySave = PrismSymphonySave(level: save.level, play: save.play, aided: save.aided,
-                                                           progress: save.progress, kept: kept,
-                                                           settings: save.settings)
-        let data: Data = altered.encoded()
-        let refused: PrismSaveRefusal? = Self.refusal(data, catalog: catalog)
-        #expect(refused == .badSolution("ps-001"), "\(String(describing: refused))")
-        #expect(refused?.code == "r03-g03.save.badSolution")
-        let reconciled: (save: PrismSymphonySave, dropped: Int) =
-            try PrismSymphonySave.decodeReconciling(data, catalog: catalog)
-        #expect(reconciled.dropped == 1)
-        #expect(reconciled.save.kept.count == save.kept.count - 1)
-        var expected: [String] = []
-        for solution in save.kept where solution.level != "ps-001" { expected.append(solution.level) }
-        var survivors: [String] = []
-        for solution in reconciled.save.kept { survivors.append(solution.level) }
-        #expect(survivors == expected, "only ps-001's solution is dropped")
-        #expect(reconciled.save.progress.solved.contains("ps-001"), "the level stays solved")
+        #expect(PrismSaveRefusal.badSolution("ps-001").code == "r03-g03.save.badSolution")
     }
 
     // MARK: Witnesses through the experience core (FR-001, SC-001)
@@ -194,33 +162,48 @@ import VisualCoreTestSupport
         let catalog: PrismCurriculum = try PrismSaveStates.catalog()
         #expect(catalog.entries.count == 100)
         var driver: PrismCoreDriver = PrismCoreDriver(core: try await Core.prepare(seed: 0))
-        var solved: Int = 0
-        for entry in catalog.entries {
-            let id: String = entry.level.id
-            #expect(id == PrismSaveStates.id(entry.index + 1), "\(id): index \(entry.index) (A2)")
-            try driver.must("level.open", [Double(entry.index + 1)])
-            let start: [Int] = entry.level.startSettings.indices
-            let target: [Int] = entry.target.indices
-            var refused: String? = nil
-            var sets: Int = 0
-            for prism in 0..<target.count where refused == nil && target[prism] != start[prism] {
-                let result: ActionResult = driver.act("prism.set", [Double(prism), Double(target[prism])])
-                if result != .accepted { refused = result.code }
-                sets += 1
-            }
-            #expect(refused == nil, "\(id): a witness set was refused (\(refused ?? ""))")
-            #expect(sets == entry.fewestSets, "\(id): \(sets) differing prisms, fewest sets \(entry.fewestSets)")
-            try driver.must("play.commit")
-            let play: PrismSymphonyState = driver.core.playState
-            #expect(driver.core.outcome?.code == Core.solvedCode, "\(id) ended \(play.status)")
-            #expect(play.status == .solved, "\(id): status \(play.status)")
-            #expect(play.movesSpent == entry.fewestSets,
-                    "\(id): \(play.movesSpent) sets spent, fewest \(entry.fewestSets)")
-            #expect(play.settings == entry.target, "\(id) ended off its target")
-            if play.status == .solved && play.movesSpent == entry.fewestSets { solved += 1 }
+        let report: WitnessRunReport = try driver.witnessRun(
+            catalog.entries, id: { (entry: PrismCurriculumEntry) -> String in entry.level.id },
+            number: { (entry: PrismCurriculumEntry) -> Int in entry.index + 1 },
+            moves: { (entry: PrismCurriculumEntry) -> [WitnessMove] in Self.witnessMoves(entry) },
+            solvedOutcome: Core.solvedCode,
+            check: { (entry: PrismCurriculumEntry, core: Core) -> [String] in Self.witnessProblems(entry, core: core) })
+        print(report.probe)
+        #expect(report.solved == 100)
+        for problem in report.problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        print("PROBE core-witness solved=\(solved)/100")
-        #expect(solved == 100)
+    }
+
+    /// The witness of `entry` as the player sends it: one `prism.set` per prism whose target differs from its start,
+    /// in prism order.
+    static func witnessMoves(_ entry: PrismCurriculumEntry) -> [WitnessMove] {
+        let start: [Int] = entry.level.startSettings.indices
+        let target: [Int] = entry.target.indices
+        var moves: [WitnessMove] = []
+        for prism in 0..<target.count where target[prism] != start[prism] {
+            moves.append(WitnessMove(control: "prism.set", values: [Double(prism), Double(target[prism])]))
+        }
+        return moves
+    }
+
+    /// The game's checks of one witness after its commit: the id follows the index (A2), the witness holds exactly
+    /// the fewest sets, and the play is solved in them on its target.
+    static func witnessProblems(_ entry: PrismCurriculumEntry, core: Core) -> [String] {
+        var problems: [String] = []
+        let id: String = entry.level.id
+        if id != PrismSaveStates.id(entry.index + 1) { problems.append("\(id): index \(entry.index) (A2)") }
+        let sets: Int = witnessMoves(entry).count
+        if sets != entry.fewestSets {
+            problems.append("\(id): \(sets) differing prisms, fewest sets \(entry.fewestSets)")
+        }
+        let play: PrismSymphonyState = core.playState
+        if play.status != .solved { problems.append("\(id): status \(play.status)") }
+        if play.movesSpent != entry.fewestSets {
+            problems.append("\(id): \(play.movesSpent) sets spent, fewest \(entry.fewestSets)")
+        }
+        if play.settings != entry.target { problems.append("\(id) ended off its target") }
+        return problems
     }
 
     // MARK: Quality tiers (FR-008)

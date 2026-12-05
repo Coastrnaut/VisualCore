@@ -16,6 +16,9 @@
 //   - failureDrawsNothingPartial: a forced setup failure, and a renderer build failing after two parts, each set
 //     `failureReason`, hold 0 renderers and draw only black.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M8): the stills folder is the shared
+// `RegressionFixtures.stillsFolder` (VC_WRITE_STILLS, nil when unset or empty, as the write guard skipped it);
+// every PROBE line and written still is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -25,6 +28,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
 @Suite(.serialized) @MainActor struct PrismSymphonyStillTests {
@@ -99,7 +103,7 @@ import VisualCoreScenes
     @Test func stillsMatchTheCPUCoverage() throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
         let runtime: String = UIDevice.current.systemVersion
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let size: Int = Self.size
         for id in Self.stillIDs {
             let entry: PrismCurriculumEntry = try Self.entry(id, in: curriculum)

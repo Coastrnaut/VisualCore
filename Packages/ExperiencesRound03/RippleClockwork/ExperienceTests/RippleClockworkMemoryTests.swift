@@ -18,6 +18,10 @@
 // R03-G04-09 T-R03G0409-009 (agent F): the frame around the loop (isolated switch, summary line, not-isolated line,
 // which messages are recorded after an early stop) is the shared `FootprintCycles.recordRun` (default
 // `.recordAndReturn`); the printed lines and recorded texts are unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the cycles are the shared `PuzzleMemoryCycles.run` (VisualCoreRendering, lift
+// M5: constants, labels "cycle <n> lit" / "cycle <n> geometry", order prepare, then per drawing make, cycle, record,
+// check) inside the same `FootprintCycles.recordRun` frame, and the isolated switch is
+// `FootprintCycles.isolatedKey(game: memoryName)`; the printed lines and recorded texts are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -31,56 +35,36 @@ import VisualCoreTestSupport
 @testable import RippleClockworkExperience
 
 @Suite(.serialized) @MainActor struct RippleClockworkMemoryTests {
-    /// The number of open-draw-warn-close cycles.
-    static let cycles: Int = 12
-    /// The footprint bound: 16 MB.
-    static let bound: Int = 16 * 1_048_576
     /// The seed of every core (the game is seed-independent).
     static let seed: UInt64 = 0
-    /// The quality tier of every frame.
-    static let tier: Int = 0
     /// The tick of every frame.
     static let tick: Int = 0
-    /// The frames before the warning.
-    static let framesBeforeWarning: Int = 3
-    /// The frame edge in pixels.
-    static let size: Int = 128
-    /// The environment switch that applies the footprint bound (the suite runs alone) when it is "1".
-    static let isolatedKey: String = "RIPPLE_CLOCKWORK_MEMORY_ISOLATED"
     /// The game name of the memory lines ("ripple-clockwork memory: …").
     static let memoryName: String = "ripple-clockwork"
+    /// The environment switch that applies the footprint bound (the suite runs alone) when it is "1":
+    /// "RIPPLE_CLOCKWORK_MEMORY_ISOLATED".
+    static let isolatedKey: String = FootprintCycles.isolatedKey(game: memoryName)
 
-    /// Records every message of one shared memory cycle as an issue.
-    static func record(_ messages: [String]) {
-        for message in messages {
-            Issue.record(Comment(rawValue: message))
-        }
-    }
-
-    // MARK: - T-R03G0209-019 (US4)
-
-    @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
-        let look: ClockLook = try ClockLookTable.standard.tier(Self.tier)
-        // An early stop (no footprint) returns the loop's note alone; not isolated returns nothing after the
-        // not-isolated line; isolated returns the drift notes.
+    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the early stop
+    /// `.recordAndReturn` and the process footprint. An early stop (no footprint) returns the loop's note alone; not
+    /// isolated returns nothing after the not-isolated line; isolated returns the drift notes.
+    static func frame(_ plan: PuzzleMemoryCycles.Plan,
+                      _ body: (Int) async throws -> [String]) async throws -> [String] {
         let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.memoryName,
-            earlyStop: .recordAndReturn,
-            footprint: { () -> Int? in ProcessMemory.footprint() },
-            body: { (cycle: Int) async throws -> [String] in
-                try await Self.cycle(cycle, look: look)
-                return []
-            })
-        Self.record(run.messages)
+            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
+            name: plan.name, earlyStop: .recordAndReturn,
+            footprint: { () -> Int? in ProcessMemory.footprint() }, body: body)
+        return run.messages
     }
 
-    /// One open-draw-warn-close cycle numbered `cycle`: a fresh core at rc-001, tier 0, then the lit and the
-    /// geometry drawing each through `RenderMemoryCycle.run` on a host of its own; every message is recorded here.
-    static func cycle(_ cycle: Int, look: ClockLook) async throws {
+    /// A fresh core at rc-001 and `tier`, then the tick-0 snapshot at the core's tier and its ripple sheet at
+    /// `look`, built in that order.
+    static func prepare(cycle: Int, tier: Int,
+                        look: ClockLook) async throws -> (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet) {
         var core: RippleClockworkExperienceCore = try await RippleClockworkExperienceCore.prepare(seed: Self.seed)
-        core.setQualityTier(Self.tier)
+        core.setQualityTier(tier)
         #expect(core.levelID == "rc-001", "cycle \(cycle): opened \(core.levelID)")
-        #expect(core.qualityTier == Self.tier, "cycle \(cycle): tier \(core.qualityTier)")
+        #expect(core.qualityTier == tier, "cycle \(cycle): tier \(core.qualityTier)")
         let level: RippleClockworkLevel = core.play.level
         let settings: ClockSettings = core.playState.settings
         let snapshot: ClockSceneSnapshot = try RippleClockworkSceneCompiler.compile(
@@ -88,19 +72,60 @@ import VisualCoreTestSupport
         let sheet: ClockRippleSheet = try ClockRippleSheet.build(level: level, settings: settings,
                                                                  tick: snapshot.tick, look: look,
                                                                  snapshot: snapshot)
+        return (snapshot, sheet)
+    }
 
-        let lit: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: snapshot, sheet: sheet,
-                                                                       look: look, reduceFlashing: false)
-        Self.record(try RenderMemoryCycle.run(scene: lit, gpuParts: { lit.gpuParts },
-                                              framesBeforeWarning: Self.framesBeforeWarning, size: Self.size,
-                                              label: "cycle \(cycle) lit"))
-        #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
+    /// The lit drawing of the prepared snapshot and sheet, checked after its cycle for its fallback reason.
+    static func lit(_ prepared: (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet), look: ClockLook,
+                    cycle: Int) -> PuzzleMemoryDrawing {
+        let drawing: RippleClockworkLitDrawing = RippleClockworkLitDrawing(snapshot: prepared.snapshot,
+                                                                           sheet: prepared.sheet, look: look,
+                                                                           reduceFlashing: false)
+        return PuzzleMemoryDrawing(label: "lit", scene: drawing, gpuParts: { drawing.gpuParts }, check: {
+            #expect(drawing.fallbackReason == nil, "cycle \(cycle) lit: \(drawing.fallbackReason ?? "")")
+        })
+    }
 
-        let geometry: RippleClockworkGeometryDrawing = RippleClockworkGeometryDrawing(snapshot: snapshot)
-        Self.record(try RenderMemoryCycle.run(scene: geometry, gpuParts: { geometry.gpuParts },
-                                              framesBeforeWarning: Self.framesBeforeWarning, size: Self.size,
-                                              label: "cycle \(cycle) geometry"))
-        #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
+    /// The geometry drawing of the prepared snapshot, checked after its cycle for its failure reason.
+    static func geometry(_ prepared: (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet),
+                         cycle: Int) -> PuzzleMemoryDrawing {
+        let drawing: RippleClockworkGeometryDrawing = RippleClockworkGeometryDrawing(snapshot: prepared.snapshot)
+        return PuzzleMemoryDrawing(label: "geometry", scene: drawing, gpuParts: { drawing.gpuParts }, check: {
+            #expect(drawing.failureReason == nil, "cycle \(cycle) geometry: \(drawing.failureReason ?? "")")
+        })
+    }
+
+    // MARK: - T-R03G0209-019 (US4)
+
+    @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
+        let look: ClockLook = try ClockLookTable.standard.tier(PuzzleMemoryCycles.tier)
+        let messages: [String] = try await PuzzleMemoryCycles.run(
+            name: Self.memoryName,
+            messages: .recordEach({ (failures: [String]) in
+                for failure in failures {
+                    Issue.record(Comment(rawValue: failure))
+                }
+            }),
+            prepare: { (cycle: Int, tier: Int) async throws -> (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet)
+                in
+                try await Self.prepare(cycle: cycle, tier: tier, look: look)
+            },
+            drawings: [
+                { (prepared: (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet), cycle: Int) throws
+                    -> PuzzleMemoryDrawing in
+                    Self.lit(prepared, look: look, cycle: cycle)
+                },
+                { (prepared: (snapshot: ClockSceneSnapshot, sheet: ClockRippleSheet), cycle: Int) throws
+                    -> PuzzleMemoryDrawing in
+                    Self.geometry(prepared, cycle: cycle)
+                },
+            ],
+            frame: { (plan: PuzzleMemoryCycles.Plan, body: (Int) async throws -> [String]) async throws -> [String] in
+                try await Self.frame(plan, body)
+            })
+        for message in messages {
+            Issue.record(Comment(rawValue: message))
+        }
     }
 }
 #endif

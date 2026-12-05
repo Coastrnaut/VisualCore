@@ -26,6 +26,10 @@
 // alteration bodies are the shared `GoldenManifest.namingProblems`, `checkOrWrite`, `alterationPins`,
 // `alterationProblems` and `ShaderSourcePins.check` (probe `shader-pin`); the local `loadManifest` and `pins` are gone.
 // Every printed PROBE line and recorded issue text is unchanged.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M1): the golden set (`GoldenFrameSuite.wanted`,
+// `keyTiers`), the frame test's pins (`GoldenFrameSuite.pinsOrIssue(bundle:writing:)`), the alteration test's pins
+// (`GoldenFrameSuite.committedPins(bundle:)`) and the shader sources (`GoldenFrameSuite.shaderSources`) are the
+// shared ones; the issue texts, their order and every PROBE line are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -64,16 +68,12 @@ import VisualCoreTestSupport
 
     /// The keys of the golden set.
     static func wantedKeys() -> Set<String> {
-        var wanted: Set<String> = []
-        for frame in PrismGolden.frames { wanted.insert(frame.key) }
-        return wanted
+        GoldenFrameSuite.wanted(PrismGolden.frames)
     }
 
     /// The golden set as (key, tier) pairs, in frame order, for `GoldenManifest.mismatches`.
     static func keyTiers() -> [(key: String, tier: Int)] {
-        var pairs: [(key: String, tier: Int)] = []
-        for frame in PrismGolden.frames { pairs.append((frame.key, frame.tier)) }
-        return pairs
+        GoldenFrameSuite.keyTiers(PrismGolden.frames)
     }
 
     /// The render identity of `frame` for `GoldenFrameRender`.
@@ -98,23 +98,19 @@ import VisualCoreTestSupport
     /// The five game shader sources by pin name: the expanded vertex stage, then each fragment with its includes
     /// resolved.
     static func shaderSources() -> [(name: String, text: String)] {
-        var sources: [(name: String, text: String)] = []
-        do {
-            let vertex: String = try PrismSymphonyShaders.expanded(PrismSymphonyShaders.vertex,
-                                                                   named: PrismSymphonyShaders.vertexName)
-            sources.append((vertexPinName, vertex))
-        } catch {
-            Issue.record("\(vertexPinName): the vertex stage does not expand: \(error)")
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertexName: vertexPinName,
+            vertex: { () throws -> String in
+                try PrismSymphonyShaders.expanded(PrismSymphonyShaders.vertex, named: PrismSymphonyShaders.vertexName)
+            },
+            fragments: fragmentClasses,
+            expand: { (partClass: PrismPartClass) throws -> String in
+                try PrismSymphonyShaders.expandedFragment(partClass: partClass)
+            })
+        for issue in built.issues {
+            Issue.record(Comment(rawValue: issue))
         }
-        for item in fragmentClasses {
-            do {
-                let text: String = try PrismSymphonyShaders.expandedFragment(partClass: item.partClass)
-                sources.append((item.name, text))
-            } catch {
-                Issue.record("\(item.name): the fragment does not expand: \(error)")
-            }
-        }
-        return sources
+        return built.sources
     }
 
     // MARK: - T-R03G0309-015: the manifest
@@ -139,16 +135,12 @@ import VisualCoreTestSupport
         let frames: [GoldenFrame] = PrismGolden.frames
         #expect(frames.count == Self.frameCount, "the golden set has \(frames.count) frames, not \(Self.frameCount)")
         let writing: Bool = RegressionFixtures.writingGoldens
-        var pinned: [String: String] = [:]
-        if !writing {
-            switch RegressionFixtures.manifestPins(bundle: Bundle.module) {
-            case .failure(let error):
-                Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-                return
-            case .success(let pins):
-                pinned = pins
-            }
+        let loaded: (pins: [String: String]?, issue: String?) = GoldenFrameSuite.pinsOrIssue(bundle: Bundle.module,
+                                                                                            writing: writing)
+        if let issue = loaded.issue {
+            Issue.record(Comment(rawValue: issue))
         }
+        guard let pinned = loaded.pins else { return }
 
         let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
             frames: frames, shot: { (frame: GoldenFrame) -> GoldenFrameShot in Self.shot(frame) },
@@ -203,11 +195,7 @@ import VisualCoreTestSupport
     @Test func goldenAlterationsAreNamed() throws {
         // The in-memory copy: the committed pins when they name every frame, otherwise (before the lead generates
         // the manifest, or under the write switch) a well-formed stand-in digest per key.
-        var committed: [String: String] = [:]
-        if !RegressionFixtures.writingGoldens, case .success(let loaded) = RegressionFixtures.manifestPins(
-            bundle: Bundle.module) {
-            committed = loaded
-        }
+        let committed: [String: String] = GoldenFrameSuite.committedPins(bundle: Bundle.module)
         let pins: [String: String] = GoldenManifest.alterationPins(committed: committed, wanted: Self.wantedKeys())
 
         // A missing, extra and malformed entry and an altered hero digest (`hero tier 0`) are named; an edit of the

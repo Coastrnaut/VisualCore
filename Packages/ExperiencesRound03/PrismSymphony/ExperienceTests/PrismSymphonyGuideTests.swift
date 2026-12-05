@@ -38,6 +38,9 @@
 // is it written there as <name>.png (guide-ps-022-clues, guide-ps-041-clues, guide-ps-061-clues,
 // guide-ps-061-closeup-voice-a, guide-ps-001-celebration). Every host is destroyed with no leaked GPU object. No
 // wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M8): the VC_WRITE_STILLS read is the shared
+// `RegressionFixtures.stillsFolder`; the runner's TEST_RUNNER_VC_WRITE_STILLS fallback stays (the shared switch does
+// not read it). Every PROBE line and written still is unchanged.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -53,6 +56,7 @@ import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 import VisualCoreUI
 @testable import PrismSymphonyExperience
 
@@ -232,8 +236,8 @@ import VisualCoreUI
 
     /// The folder stills are written to, nil when none is named.
     static var stillsFolder: String? {
+        if let folder = RegressionFixtures.stillsFolder { return folder }
         let environment: [String: String] = ProcessInfo.processInfo.environment
-        if let folder = environment["VC_WRITE_STILLS"], !folder.isEmpty { return folder }
         if let folder = environment["TEST_RUNNER_VC_WRITE_STILLS"], !folder.isEmpty { return folder }
         return nil
     }

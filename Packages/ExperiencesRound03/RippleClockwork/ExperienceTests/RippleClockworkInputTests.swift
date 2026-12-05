@@ -37,6 +37,8 @@
 // frame, destroyed with its leaks counted), the byte table `ParityGrid.expectedTable(grid:_:)` (the raised count is
 // taken in its closure) and the comparison `ParityGrid.covers`/`worstError`. Same uniforms, same arithmetic in the
 // same order, so the fragment source, the bounds and every `PROBE input-highlight-parity` value are unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the stills folder is the shared `RegressionFixtures.stillsFolder`
+// (VisualCoreTestSupport, lift M8) in place of a hand read of `VC_WRITE_STILLS`; an empty value still writes nothing.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -644,7 +646,7 @@ import VisualCoreUI
 
     @Test func selectionAndPreviewStills() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let gain: Double = RippleClockworkInputSettings.standard.highlightGain
         let look: ClockLook = try ClockLookTable.standard.tier(0)
         let roleHue: Double? = Self.gearRoleHue()

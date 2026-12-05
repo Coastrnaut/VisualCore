@@ -17,6 +17,11 @@
 // R03-G04-09 T-R03G0409-008 (agent E) (research D9, lift L8): the frame around the cycles is the shared
 // `FootprintCycles.recordRun` (early stop `.summarize`: the summary line, the readings-count note and the
 // not-isolated line as before).
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M5): the cycles are the shared `PuzzleMemoryCycles.run`
+// (constants, the "cycle <n> <drawing>" labels and the open, make, cycle, check order) inside the same
+// `FootprintCycles.recordRun` frame (`.returnToFrame`, early stop `.summarize`); the isolated switch is
+// `FootprintCycles.isolatedKey(game: "prism-symphony")`. The PROBE lines, the memory lines and the recorded messages
+// and their order are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -30,35 +35,31 @@ import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
 @Suite(.serialized) @MainActor struct PrismSymphonyMemoryTests {
-    /// The number of open-draw-warn-close cycles.
-    static let cycles: Int = 12
-    /// The footprint bound: 16 MB.
-    static let bound: Int = 16 * 1_048_576
     /// The seed of every core (the game is seed-independent).
     static let seed: UInt64 = 0
     /// The level a fresh core opens.
     static let levelID: String = "ps-001"
-    /// The quality tier of every frame.
-    static let tier: Int = 0
-    /// The frames before the warning.
-    static let framesBeforeWarning: Int = 3
-    /// The frame edge in pixels.
-    static let size: Int = 128
-    /// The switch that applies the footprint bound when "1" (the suite runs alone).
-    static let isolatedKey: String = "PRISM_SYMPHONY_MEMORY_ISOLATED"
     /// The name in the printed memory lines and the regression script.
     static let name: String = "prism-symphony"
+    /// The switch that applies the footprint bound when "1" (the suite runs alone):
+    /// "PRISM_SYMPHONY_MEMORY_ISOLATED".
+    static let isolatedKey: String = FootprintCycles.isolatedKey(game: name)
 
-    /// Records every message of the shared memory cycles as an issue.
-    static func record(_ messages: [String]) {
-        for message in messages {
-            Issue.record(Comment(rawValue: message))
-        }
+    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the summarizing early stop
+    /// (the summary line, the readings-count note and the not-isolated line) and the process footprint; returns
+    /// the messages to record.
+    static func frame(_ plan: PuzzleMemoryCycles.Plan,
+                      _ body: (Int) async throws -> [String]) async throws -> [String] {
+        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
+            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
+            name: plan.name, earlyStop: .summarize, footprint: { ProcessMemory.footprint() }, body: body)
+        return run.messages
     }
 
-    /// One cycle: opens a fresh core and runs the lit and geometry drawings of its play through
-    /// `RenderMemoryCycle.run`, each on a host of its own; returns the cycles' messages in order.
-    static func cycle(_ cycle: Int, look: PrismLook) async throws -> [String] {
+    /// A fresh core at `tier`, checked to open ps-001 there; its level, settings and the snapshot compiled at the
+    /// core's tier.
+    static func prepare(cycle: Int, tier: Int) async throws
+        -> (level: PrismSymphonyLevel, settings: PrismSettings, snapshot: PrismSceneSnapshot) {
         var core: PrismSymphonyExperienceCore = try await PrismSymphonyExperienceCore.prepare(seed: seed)
         core.setQualityTier(tier)
         #expect(core.levelID == levelID, "cycle \(cycle): opened \(core.levelID)")
@@ -67,39 +68,62 @@ import VisualCoreTestSupport
         let settings: PrismSettings = core.playState.settings
         let snapshot: PrismSceneSnapshot = try PrismSymphonySceneCompiler.compile(level, settings: settings,
                                                                                   tier: core.qualityTier)
-        var messages: [String] = []
+        return (level, settings, snapshot)
+    }
 
-        let lit: PrismSymphonyLitDrawing = PrismSymphonyLitDrawing(snapshot: snapshot, level: level,
-                                                                   settings: settings, look: look,
+    /// The lit drawing of the play (`look`, the framing camera, beat 0, no highlight, clues off), checked after its
+    /// cycle for its fallback and colouring reasons.
+    static func lit(_ prepared: (level: PrismSymphonyLevel, settings: PrismSettings, snapshot: PrismSceneSnapshot),
+                    look: PrismLook, cycle: Int) -> PuzzleMemoryDrawing {
+        let lit: PrismSymphonyLitDrawing = PrismSymphonyLitDrawing(snapshot: prepared.snapshot, level: prepared.level,
+                                                                   settings: prepared.settings, look: look,
                                                                    reduceFlashing: false)
-        lit.camera = PrismSymphonySceneCompiler.camera(snapshot)
+        lit.camera = PrismSymphonySceneCompiler.camera(prepared.snapshot)
         lit.setBeat(0)
         lit.setHighlight(nil, gain: 0)
         lit.setClues(false, roots: [:])
-        messages.append(contentsOf: try RenderMemoryCycle.run(scene: lit, gpuParts: { lit.gpuParts },
-                                                              framesBeforeWarning: framesBeforeWarning, size: size,
-                                                              label: "cycle \(cycle) lit"))
-        #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
-        #expect(lit.coloringReason == nil, "cycle \(cycle) lit: \(lit.coloringReason ?? "")")
+        return PuzzleMemoryDrawing(label: "lit", scene: lit, gpuParts: { lit.gpuParts }, check: {
+            #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
+            #expect(lit.coloringReason == nil, "cycle \(cycle) lit: \(lit.coloringReason ?? "")")
+        })
+    }
 
-        let geometry: PrismSymphonyGeometryDrawing = PrismSymphonyGeometryDrawing(snapshot: snapshot)
-        messages.append(contentsOf: try RenderMemoryCycle.run(scene: geometry, gpuParts: { geometry.gpuParts },
-                                                              framesBeforeWarning: framesBeforeWarning, size: size,
-                                                              label: "cycle \(cycle) geometry"))
-        #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
-        return messages
+    /// The geometry drawing of the snapshot, checked after its cycle for its failure reason.
+    static func geometry(_ prepared: (level: PrismSymphonyLevel, settings: PrismSettings,
+                                      snapshot: PrismSceneSnapshot),
+                         cycle: Int) -> PuzzleMemoryDrawing {
+        let geometry: PrismSymphonyGeometryDrawing = PrismSymphonyGeometryDrawing(snapshot: prepared.snapshot)
+        return PuzzleMemoryDrawing(label: "geometry", scene: geometry, gpuParts: { geometry.gpuParts }, check: {
+            #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
+        })
     }
 
     // MARK: - T-R03G0309-021 (US4)
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
-        let look: PrismLook = try PrismLookTable.standard.tier(Self.tier)
-        let result: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.name,
-            earlyStop: .summarize,
-            footprint: { ProcessMemory.footprint() },
-            body: { (cycle: Int) async throws -> [String] in try await Self.cycle(cycle, look: look) })
-        Self.record(result.messages)
+        let look: PrismLook = try PrismLookTable.standard.tier(PuzzleMemoryCycles.tier)
+        typealias Prepared = (level: PrismSymphonyLevel, settings: PrismSettings, snapshot: PrismSceneSnapshot)
+        let messages: [String] = try await PuzzleMemoryCycles.run(
+            name: Self.name,
+            messages: .returnToFrame,
+            prepare: { (cycle: Int, tier: Int) async throws -> Prepared in
+                try await Self.prepare(cycle: cycle, tier: tier)
+            },
+            drawings: [
+                { (prepared: Prepared, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    Self.lit(prepared, look: look, cycle: cycle)
+                },
+                { (prepared: Prepared, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    Self.geometry(prepared, cycle: cycle)
+                },
+            ],
+            frame: { (plan: PuzzleMemoryCycles.Plan, body: (Int) async throws -> [String]) async throws -> [String] in
+                try await Self.frame(plan, body)
+            })
+        // The cycles' messages come back through the frame, after its summary lines, as before.
+        for message in messages {
+            Issue.record(Comment(rawValue: message))
+        }
     }
 }
 #endif

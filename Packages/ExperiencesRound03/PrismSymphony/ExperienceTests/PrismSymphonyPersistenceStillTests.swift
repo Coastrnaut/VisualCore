@@ -16,6 +16,9 @@
 // `PROBE still <name> sha256=<hex>` of its PNG bytes and, when `VC_WRITE_STILLS` names a folder, is written there as
 // persist-ps081-before.png, persist-ps081-after.png, persist-ps041-witness.png and persist-ps041-watch-last.png.
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M8): the stills folder is the shared
+// `RegressionFixtures.stillsFolder` (VC_WRITE_STILLS, nil when unset or empty, as the publish guard skipped it);
+// every PROBE line and written still is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -26,6 +29,7 @@ import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
 @Suite(.serialized) @MainActor struct PrismSymphonyPersistenceStillTests {
@@ -169,7 +173,7 @@ import VisualCoreScenes
 
     @Test func restoredMidLevelEqualsTheSavedFrame() async throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: PrismCurriculumEntry = try Self.entry(Self.id(Self.midLevelNumber), in: curriculum)
         var driver: Driver = try await Self.coreWithSolvedLevels(through: Self.midLevelNumber - 1, curriculum)
 
@@ -210,7 +214,7 @@ import VisualCoreScenes
 
     @Test func watchingTheLastStepEqualsTheWitnessFrame() async throws {
         let curriculum: PrismCurriculum = try PrismCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: PrismCurriculumEntry = try Self.entry(Self.id(Self.watchedNumber), in: curriculum)
         var driver: Driver = try await Self.coreWithSolvedLevels(through: Self.watchedNumber, curriculum)
 

@@ -37,6 +37,11 @@
 // compare-or-write tail is `SessionTranscript.checkOrWrite` (file name in the written line, a recorded failure after
 // writing, a missing fixture recorded and thrown); the local `pinnedTranscript` and `write` wrappers are gone. The
 // PROBE lines, the transcript and every issue text are unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the host conforms to the shared `PuzzleSessionHosting` (VisualCoreTestSupport)
+// and the stale-tick step and the save, restore, watch and transcript tail are the shared
+// `PuzzleSessionScript.staleAndLocked` and `saveRestoreWatch` (lift M6; `.fileName`, a recorded failure after
+// writing, a missing fixture recorded and thrown). The checkpoint order, PROBE lines, transcript, finish labels and
+// every issue text of a passing run are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -53,7 +58,7 @@ import VisualCoreTestSupport
 /// The input view, the experience core, the guide panel and the lit drawing of one session (test only). The host
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
 /// update the view, the status line and the drawing.
-@MainActor final class RippleClockworkSessionHost {
+@MainActor final class RippleClockworkSessionHost: PuzzleSessionHosting {
     /// The phone viewport of the input view, points (the viewport of RippleClockworkInputTests).
     static let viewFrame: CGRect = CGRect(x: 0, y: 0, width: 390, height: 844)
     /// The guide panel's frame, points.
@@ -87,6 +92,13 @@ import VisualCoreTestSupport
     private(set) var lastCode: String = "accepted"
     /// The outputs of `outputs` already drained.
     private var drained: Int = 0
+
+    /// The text the status line shows now (`PuzzleSessionHosting`).
+    var shownText: String? { guide.shownText }
+    /// The last text the guide panel announced (`PuzzleSessionHosting`).
+    var lastAnnouncement: String? { guideLog.announcements.last }
+    /// Whether the input view has a selection (`PuzzleSessionHosting`).
+    var hasSelection: Bool { view.interaction.selection != nil }
 
     /// A host over `core` at its play: the play's snapshot frames the interaction and the drawing.
     init(core: RippleClockworkExperienceCore, guideStarted: Bool) throws {
@@ -333,11 +345,6 @@ import VisualCoreTestSupport
 
     // MARK: - Helpers
 
-    /// The code of a rule refusal as `ActionResult.code` gives it.
-    static func rule(_ code: String) -> String {
-        "action.rule." + code
-    }
-
     /// Selects gear `gear` with Tab (at most one press per gear, so a gear that cannot be chosen stops the loop).
     static func selectGear(_ gear: Int, on host: RippleClockworkSessionHost) throws {
         var presses: Int = 0
@@ -404,32 +411,26 @@ import VisualCoreTestSupport
         // 3. stale-tick (A4): a turn older than the play's last tick is refused with the digest unchanged; the
         // refusal reaches the player as its cue only (staleTick has no spoken text, research D9 of R03-G02-06). The
         // locked rc-002 is then refused, digest unchanged, and its text is shown and announced.
-        let digestBeforeStale: String = try host.coreDigest()
-        let saveBeforeStale: RippleClockworkSave = host.core.save
         let cuesBefore: Int = host.cues.count
         let staleMove: RippleClockworkAction = .turn(dial: 0, by: 1, tick: host.core.playState.lastTick - 1)
-        let stale: ActionResult = host.apply(staleMove)
-        try host.drain()
-        #expect(stale.code == Self.rule("r03-g02.staleTick"), "stale-tick: \(stale.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale-tick: the digest changed")
-        #expect(host.core.save == saveBeforeStale, "stale-tick: the save changed")
         let staleCue: String = "\(RejectCue.none.rawValue)@\(entry.level.dials[0].gear)"
-        #expect(host.cues.count == cuesBefore + 1 && host.cues.last == staleCue,
-                "stale-tick: the refusal's cue was not delivered: \(host.cues)")
-        #expect(host.guide.shownText == turnText, "stale-tick: the stale tick shows no text")
-        let locked: ActionResult = try host.act("level.open", [Double(Self.lockedNumber)])
-        #expect(locked.code == Self.rule("r03-g02.locked"), "stale-tick: level.open 2 gave \(locked.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale-tick: the locked refusal changed the digest")
-        #expect(host.core.save == saveBeforeStale, "stale-tick: the locked refusal changed the save")
-        let lockedID: String = RippleClockworkPersistenceStillTests.id(Self.lockedNumber)
-        if case .failure(let refusal) = host.core.progress.open(lockedID) {
-            host.showRefusal(refusal.text)
-            #expect(host.guideLog.announcements.last == refusal.text, "stale-tick: the refusal is announced")
-            #expect(host.guide.shownText == refusal.text, "stale-tick: the refusal is shown")
-        } else {
-            Issue.record("stale-tick: \(lockedID) opens on a fresh progress")
-        }
-        session.append(try host.checkpoint("stale-tick"))
+        let staleHost: RippleClockworkSessionHost = host
+        session.append(try PuzzleSessionScript.staleAndLocked(
+            host: host, name: "stale-tick", lockedNumber: Self.lockedNumber,
+            stale: { () throws -> ActionResult in
+                let result: ActionResult = staleHost.apply(staleMove)
+                try staleHost.drain()
+                return result
+            },
+            afterStale: { () -> [String] in
+                var problems: [String] = []
+                if !(staleHost.cues.count == cuesBefore + 1 && staleHost.cues.last == staleCue) {
+                    problems.append("stale-tick: the refusal's cue was not delivered: \(staleHost.cues)")
+                }
+                if staleHost.guide.shownText != turnText { problems.append("stale-tick: the stale tick shows no text") }
+                return problems
+            },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) }))
 
         // 4. touch-turn: a synthetic twist on ring 0 (gear 0 carries dial 0) through the view's internal handler,
         // as RippleClockworkInputTests drives it: one accepted turn of dial 0.
@@ -524,69 +525,19 @@ import VisualCoreTestSupport
         #expect(host.core.outcome?.code == RippleClockworkExperienceCore.solvedCode, "solving-commit: outcome")
         session.append(try host.checkpoint("solving-commit"))
 
-        // 9. save: the canonical save bytes of the solved session.
-        let payload: Data = try host.core.snapshotPayload()
-        let savedDigest: String = try host.coreDigest()
-        let saved: RippleClockworkSave = host.core.save
-        #expect(payload == saved.encoded(), "save: the payload is the canonical save")
-        session.append(try host.checkpoint("save"))
-
-        // 10. restore: the save decoded into a new core, shown by a new input view, panel and drawing.
-        host.finish("session before restore")
-        let restored: RippleClockworkExperienceCore = try RippleClockworkExperienceCore.restore(payload: payload,
-                                                                                                seed: Self.seed)
-        host = try RippleClockworkSessionHost(core: restored, guideStarted: true)
-        #expect(try host.coreDigest() == savedDigest, "restore: the digest differs from the saved one")
-        #expect(host.core.save == saved, "restore: the restored save differs")
-        #expect(host.core.dropped == 0, "restore: \(host.core.dropped) kept solutions dropped")
-        #expect(host.core.watchPosition == nil, "restore: watching was restored")
-        #expect(host.view.interaction.selection == nil, "restore: the new view has no selection")
-        session.append(try host.checkpoint("restore"))
-
-        // 11. watch-start: the kept solution of rc-001 on a fresh copy, position 0.
-        let started: ActionResult = try host.act("watch.start", [1])
-        #expect(started.isAccepted, "watch-start: \(started.code)")
-        let count: Int = host.core.watchPosition?.count ?? -1
-        #expect(count == entry.moves.count + 1, "watch-start: the kept solution holds \(count) actions")
-        #expect(host.core.watchText == "Step 0 of \(count)", "watch-start: \(host.core.watchText ?? "nil")")
-        #expect(host.guide.shownText == host.core.watchText, "watch-start: the status shows the watching text")
-        #expect(try host.coreDigest() == savedDigest, "watch-start: watching changed the digest")
-        session.append(try host.checkpoint("watch-start"))
-
-        // 12. watch-end: step to the end (the next step is refused watch-end, digest unchanged), then stop.
-        let watching: RippleClockworkSessionHost = host
-        let run: WatchRun = try WatchRun.watchToEnd(
-            limit: Self.maxWatchSteps,
-            step: { () throws -> ActionResult in try watching.act("watch.step") },
-            digest: { () throws -> String in try watching.coreDigest() })
-        let steps: Int = run.steps
-        if let stepped = run.end {
-            #expect(stepped.code == Self.rule("r03-g02.watch-end"), "watch-end: step \(steps + 1): \(stepped.code)")
-            #expect(!run.refusalChangedDigest, "watch-end: the refused step changed the digest")
-        }
-        #expect(run.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
-        #expect(steps == count, "watch-end: \(steps) steps of \(count)")
-        #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
-        let watched: RippleClockworkState? = host.core.watchState?.play.state
-        #expect(watched?.status == .solved, "watch-end: the watched copy is not solved")
-        #expect(watched?.settings == saved.play.settings, "watch-end: the watched settings differ from the solve")
-        let digestWhileWatching: String = try host.coreDigest()
-        let stopped: ActionResult = try host.act("watch.stop")
-        #expect(stopped.isAccepted, "watch-end: watch.stop gave \(stopped.code)")
-        #expect(host.core.watchPosition == nil, "watch-end: still watching after watch.stop")
-        #expect(try host.coreDigest() == digestWhileWatching && digestWhileWatching == savedDigest,
-                "watch-end: watching changed the digest")
-        #expect(host.core.save == saved, "watch-end: watching changed the save")
-        session.append(try host.checkpoint("watch-end"))
-        host.finish("session after restore")
-
-        // The transcript: 12 named checkpoints in order, compared (or written with VC_WRITE_GOLDENS=1, then failed).
-        var names: [String] = []
-        for checkpoint in session { names.append(checkpoint.name) }
-        #expect(names == Self.names, "the session ran \(names)")
-        try SessionTranscript.checkOrWrite(
-            session, names: Self.names, fixture: Self.fixtureSource, writtenName: .fileName, failAfterWriting: true,
-            loadFailure: .recordMissingAndThrow,
+        // 9 … 12 (save, restore, watch-start, watch-end) and the transcript: 12 named checkpoints in order,
+        // compared (or written with VC_WRITE_GOLDENS=1, then failed); the kept solution is the witness and the commit.
+        try PuzzleSessionScript.saveRestoreWatch(
+            host: &host, session: &session, seed: Self.seed, watchCount: entry.moves.count + 1,
+            tail: PuzzleSessionTail(names: Self.names, fixture: Self.fixtureSource, writtenName: .fileName,
+                                    failAfterWriting: true, loadFailure: .recordMissingAndThrow,
+                                    maxWatchSteps: Self.maxWatchSteps),
+            makeHost: { (core: RippleClockworkExperienceCore) throws -> RippleClockworkSessionHost in
+                try RippleClockworkSessionHost(core: core, guideStarted: true)
+            },
+            sameShown: { (watched: RippleClockworkState, saved: RippleClockworkState) -> Bool in
+                watched.settings == saved.settings
+            },
             pinned: { () throws -> SessionTranscript in
                 try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
             },

@@ -25,6 +25,9 @@
 // catalog item and digest part are the shared ones.
 // R03-G04-09 T-R03G0409-009 (agent F): the texts, expected texts, well-formedness check, digest flip and band loop
 // are the shared `RegressionExpect` (VisualCoreTestSupport); every case, expectation and PROBE line is unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the two-level copy and the curriculum-digest alteration body are the shared
+// `RegressionExpect.pair(_:_:shipped:)` and `RegressionExpect.digestAlterationProblems` (lift M4, through the empty
+// `ClockCurriculum: RegressionCurriculum` conformance below); every case, expectation and issue text is unchanged.
 // Explicit types, plain loops; no clock, no random source.
 import Foundation
 import Testing
@@ -87,10 +90,9 @@ import VisualCoreTestSupport
     }
 
     /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept).
+    /// (`RegressionExpect.pair`).
     static func pair(_ altered: Entry, _ untouched: Entry) throws -> Curriculum {
-        let shipped: Curriculum = try catalog()
-        return Curriculum(id: shipped.id, seed: shipped.seed, entries: [altered, untouched],
-                          rejections: shipped.rejections)
+        RegressionExpect.pair(altered, untouched, shipped: try catalog())
     }
 
     /// The failures of `copy` checked against its own digest.
@@ -258,13 +260,15 @@ import VisualCoreTestSupport
 
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("rc-001"), try Self.entry("rc-002"))
-        let digest: String = copy.digest
-        let wrong: String = RegressionExpect.flippedDigest(digest)
-        #expect(wrong != digest)
-        let failures: [Failure] = RippleRegression.check(catalog: copy, digest: wrong)
-        Self.expectWellFormed(failures)
-        #expect(Self.texts(failures) == ["level catalog digest"], "failures: \(Self.texts(failures))")
-        #expect(failures.first == Failure(level: RippleRegression.catalogItem, part: "digest"))
+        // The flipped digest differs, the failures are well formed and exactly `level catalog digest`.
+        let problems: [String] = RegressionExpect.digestAlterationProblems(
+            copy, parts: RippleRegression.parts,
+            check: { (catalog: Curriculum, digest: String) -> [Failure] in
+                RippleRegression.check(catalog: catalog, digest: digest)
+            })
+        for problem in problems {
+            Issue.record(Comment(rawValue: problem))
+        }
     }
 
     // MARK: Counterexample 2
@@ -284,3 +288,7 @@ import VisualCoreTestSupport
         #expect(other.isEmpty, "untouched rc-001: \(Self.texts(other))")
     }
 }
+
+/// The shape the shared regression fixtures read (`RegressionExpect.pair`, `digestAlterationProblems`); every
+/// requirement is already public on `ClockCurriculum`.
+extension ClockCurriculum: RegressionCurriculum {}

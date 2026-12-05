@@ -29,6 +29,9 @@
 // shared `GoldenManifest.namingProblems`/`checkOrWrite`/`alterationPins`/`alterationProblems` and
 // `ShaderSourcePins.check` (VisualCoreTestSupport); the parity grids draw with the shared `ParityScene`
 // (VisualCoreRendering). Test names, pins, PROBE lines and issue texts are unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the pins, golden set and shader sources are the shared `GoldenFrameSuite`
+// (`pinsOrIssue`, `committedPins`, `wanted`, `keyTiers`, `shaderSources`; lift M1) and each golden-parity grid is
+// inspected by the shared `ParityGrid.inspect` (lift M2). Test names, pins, PROBE lines and issue texts are unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -78,29 +81,15 @@ import VisualCoreTestSupport
 
     // MARK: - Helpers
 
-    /// The pinned digests by key, or nil after recording why the manifest is unusable.
-    static func pins() -> [String: String]? {
-        switch RegressionFixtures.manifestPins(bundle: Bundle.module) {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return nil
-        case .success(let pins):
-            return pins
-        }
-    }
-
-    /// The keys of the golden set.
+    /// The keys of the golden set (`GoldenFrameSuite.wanted`).
     static func wantedKeys() -> Set<String> {
-        var wanted: Set<String> = []
-        for frame in ClockGolden.frames { wanted.insert(frame.key) }
-        return wanted
+        GoldenFrameSuite.wanted(ClockGolden.frames)
     }
 
-    /// The golden set as (key, tier) pairs, in frame order, for `GoldenManifest.mismatches`.
+    /// The golden set as (key, tier) pairs, in frame order, for `GoldenManifest.mismatches`
+    /// (`GoldenFrameSuite.keyTiers`).
     static func keyTiers() -> [(key: String, tier: Int)] {
-        var pairs: [(key: String, tier: Int)] = []
-        for frame in ClockGolden.frames { pairs.append((frame.key, frame.tier)) }
-        return pairs
+        GoldenFrameSuite.keyTiers(ClockGolden.frames)
     }
 
     /// The lit drawing of `frame`: its level at the witness setting, its tick and tier, its tier's look, the ripple
@@ -114,18 +103,18 @@ import VisualCoreTestSupport
         return RippleClockworkLitDrawing(snapshot: snapshot, sheet: ripple, look: look, reduceFlashing: false)
     }
 
-    /// The seven game shader sources by pin name: the vertex stage, then each fragment with its includes resolved.
+    /// The seven game shader sources by pin name: the vertex stage, then each fragment with its includes resolved
+    /// (`GoldenFrameSuite.shaderSources`); a fragment that does not expand is recorded and left out.
     static func shaderSources() -> [(name: String, text: String)] {
-        var sources: [(name: String, text: String)] = [("vertex", RippleClockworkShaders.vertex)]
-        for item in fragmentClasses {
-            do {
-                let text: String = try RippleClockworkShaders.expandedFragment(partClass: item.partClass)
-                sources.append((item.name, text))
-            } catch {
-                Issue.record("\(item.name): the fragment does not expand: \(error)")
-            }
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertex: { () -> String in RippleClockworkShaders.vertex }, fragments: fragmentClasses,
+            expand: { (partClass: ClockPartClass) throws -> String in
+                try RippleClockworkShaders.expandedFragment(partClass: partClass)
+            })
+        for issue in built.issues {
+            Issue.record(Comment(rawValue: issue))
         }
-        return sources
+        return built.sources
     }
 
     // MARK: - T-R03G0209-014: the manifest
@@ -150,8 +139,12 @@ import VisualCoreTestSupport
         let frames: [GoldenFrame] = ClockGolden.frames
         let writing: Bool = RegressionFixtures.writingGoldens
         let folder: String? = RegressionFixtures.stillsFolder
-        let pinned: [String: String]? = writing ? [:] : Self.pins()
-        guard let pinned else { return }
+        let loaded: (pins: [String: String]?, issue: String?) = GoldenFrameSuite.pinsOrIssue(bundle: Bundle.module,
+                                                                                            writing: writing)
+        if let issue = loaded.issue {
+            Issue.record(Comment(rawValue: issue))
+        }
+        guard let pinned = loaded.pins else { return }
 
         let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
             frames: frames, shot: { GoldenFrameShot(key: $0.key, tier: $0.tier, size: $0.size) }, stills: folder,
@@ -199,17 +192,15 @@ import VisualCoreTestSupport
                     name: "rc-golden-parity-\(parityClass.name)-t\(tier).frag", look: look,
                     partClass: parityClass.partClass)
                 let (pixels, w, h) = try RippleClockworkLookParityTests.render(scene, name: name)
-                let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
-                #expect(covered, "\(name): \(w) × \(h) pixels, \(pixels.count) bytes")
-                guard covered else { continue }
-                let table: [SIMD3<Int>] = RippleClockworkLookParityTests.expectedTable(parityCase, look: look)
-                let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
-                                                                               grid: grid, expected: table)
-                let worst: Int = compared.worst
-                grids += 1
-                print("PROBE golden-parity \(parityClass.name) t\(tier) \(worst)")
-                #expect(compared.cells == grid * grid, "\(name): every cell is compared")
-                #expect(worst <= Self.parityTolerance, "\(name): max error \(worst)/255")
+                let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                    pixels: pixels, width: w, height: h, grid: grid,
+                    expected: RippleClockworkLookParityTests.expectedTable(parityCase, look: look),
+                    tolerance: Self.parityTolerance, name: name,
+                    probe: "golden-parity \(parityClass.name) t\(tier)")
+                if inspected.worst != nil { grids += 1 }
+                for problem in inspected.problems {
+                    Issue.record(Comment(rawValue: problem))
+                }
             }
         }
         #expect(grids == 24, "\(grids) parity grids compared, not 24")
@@ -232,7 +223,8 @@ import VisualCoreTestSupport
     @Test func goldenAlterationsAreNamed() throws {
         // The in-memory copy: the committed pins when they name every frame, otherwise (before the lead generates
         // the manifest, or under the write switch) a well-formed stand-in digest per key.
-        let committed: [String: String] = RegressionFixtures.writingGoldens ? [:] : (Self.pins() ?? [:])
+        let committed: [String: String] = GoldenFrameSuite.committedPins(
+            bundle: Bundle.module, record: { (issue: String) -> Void in Issue.record(Comment(rawValue: issue)) })
         let pins: [String: String] = GoldenManifest.alterationPins(committed: committed, wanted: Self.wantedKeys())
         // The missing, extra, malformed and hero-digest kinds, then a shader edit: against the pinned table once it
         // is recorded (skipped while every pin is "RECORD", before T-R03G0209-015), and always against an in-memory

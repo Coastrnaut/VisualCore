@@ -18,6 +18,8 @@
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
 // R03-G03-04 T-R03G0304-018 (FR-R03G0304-012; SC-R03G0304-006; D8): the CPU coverage and its 1-px dilations are the
 // shared `ProjectedCoverage` of VisualCoreScenes (contracts/scene.md); probes and bounds are unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): the stills folder is the shared `RegressionFixtures.stillsFolder`
+// (VisualCoreTestSupport, lift M8) in place of a hand read of `VC_WRITE_STILLS`; an empty value still writes nothing.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -27,6 +29,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import RippleClockworkExperience
 
 @Suite(.serialized) @MainActor struct RippleClockworkStillTests {
@@ -108,7 +111,7 @@ import VisualCoreScenes
     @Test func stillsMatchTheCPUCoverage() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
         let runtime: String = UIDevice.current.systemVersion
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let size: Int = Self.size
         for id in Self.stillIDs {
             let entry: ClockCurriculumEntry = try Self.entry(id, in: curriculum)

@@ -34,6 +34,9 @@
 // `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)` and every draw
 // the shared `ParityRun.draw` (one host per grid in `render`, one host for the 16 tier grids, as before); fragment
 // sources, cases, bounds and PROBE values are unchanged.
+// R03-G05-09 T-R03G0509-008 (agent K) (research D9, lift M2): every grid, the look-parity cases and the 16 tier
+// grids, is inspected by the shared `ParityGrid.inspect` (draw issues, coverage, worst error, the PROBE line, cell
+// count and bound); the PROBE lines, their order and the issue texts are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyScene
@@ -187,15 +190,12 @@ import VisualCoreTestSupport
         let scene: ParityScene = Self.scene(fragment: fragment(parityCase), name: "ps-parity-\(parityCase.name).frag",
                                             look: look, partClass: parityCase.partClass)
         let (pixels, w, h) = try render(scene, name: parityCase.name)
-        let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
-        #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
-        guard covered else { return }
-        let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
-        let result: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h, grid: grid,
-                                                                     expected: table)
-        print("PROBE look-parity \(parityCase.name) \(result.worst)")
-        #expect(result.cells == grid * grid, "\(parityCase.name): every cell is compared")
-        #expect(result.worst <= toleranceBytes, "\(parityCase.name): max error \(result.worst)/255")
+        let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+            pixels: pixels, width: w, height: h, grid: grid, expected: expectedTable(parityCase, look: look),
+            tolerance: toleranceBytes, name: parityCase.name, probe: "look-parity \(parityCase.name)")
+        for problem in inspected.problems {
+            Issue.record(Comment(rawValue: problem))
+        }
     }
 
     /// The cells of `parityCase` whose twin output differs from the same case without a highlight.
@@ -308,19 +308,15 @@ import VisualCoreTestSupport
                        partClass: item.parityCase.partClass)
         }, inspect: { (item: (className: String, tier: Int, parityCase: ParityCase, look: PrismLook),
                        frame: ParityFrame) -> Void in
-            let name: String = item.parityCase.name
-            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
-            let covered: Bool = ParityGrid.covers(pixels: frame.pixels, width: frame.width, height: frame.height,
-                                                  grid: Self.grid)
-            #expect(covered, "\(name): \(frame.width) × \(frame.height) pixels, \(frame.pixels.count) bytes")
-            guard covered else { return }
-            let table: [SIMD3<Int>] = Self.expectedTable(item.parityCase, look: item.look)
-            let result: (worst: Int, cells: Int) = ParityGrid.worstError(
-                pixels: frame.pixels, width: frame.width, height: frame.height, grid: Self.grid, expected: table)
-            grids += 1
-            print("PROBE parity-grid \(item.className) t\(item.tier) \(result.worst)")
-            #expect(result.cells == Self.grid * Self.grid, "\(name): every cell is compared")
-            #expect(result.worst <= Self.toleranceBytes, "\(name): max error \(result.worst)/255")
+            let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: Self.grid,
+                expected: Self.expectedTable(item.parityCase, look: item.look), tolerance: Self.toleranceBytes,
+                name: item.parityCase.name, probe: "parity-grid \(item.className) t\(item.tier)",
+                issues: frame.issues)
+            if inspected.worst != nil { grids += 1 }
+            for problem in inspected.problems {
+                Issue.record(Comment(rawValue: problem))
+            }
         })
         #expect(leaked == 0, "parity grids: leaked GPU objects")
         #expect(grids == 16, "\(grids) parity grids compared, not 16")

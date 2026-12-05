@@ -24,6 +24,10 @@
 // R03-G04-09 T-R03G0409-009 (agent F): the tier checks are the shared `TierChecks` and the golden-set shape check is
 // `GoldenFrameSet.problems` (its pinned count and keys kept as plain expectations); the issue texts of the tier
 // checks are the shared ones ("<level> tier <t>: digest", "… save", "reset keeps the tier").
+// R03-G05-09 T-R03G0509-009 (agent L): the strict refusal, the flipped-byte and kept-solution alterations are the
+// shared `PuzzleSaveAlteration.refusal`/`flippedByteProblems`/`keptProblems`/`alteringLast` and the witness run is
+// the shared `CoreDriver.witnessRun` (lift M3; VisualCoreTestSupport); the PROBE line and the issue texts of a
+// passing run are unchanged (the kept alteration also checks that rc-001 stays solved).
 import Foundation
 import Testing
 import VisualCoreMath
@@ -48,14 +52,9 @@ import VisualCoreTestSupport
 
     // MARK: Helpers
 
-    /// The strict decode's refusal of `data`, or nil when it decodes.
+    /// The strict decode's refusal of `data`, or nil when it decodes (`PuzzleSaveAlteration.refusal`).
     static func refusal(_ data: Data, catalog: ClockCurriculum) -> ClockSaveRefusal? {
-        do throws(ClockSaveRefusal) {
-            _ = try RippleClockworkSave.decode(data, catalog: catalog)
-            return nil
-        } catch {
-            return error
-        }
+        PuzzleSaveAlteration.refusal(data, catalog: catalog, as: RippleClockworkSave.self)
     }
 
     /// `action` with its step (set) or amount (turn) moved by `delta` on dial `dial` (a set wraps within `steps`; a
@@ -80,20 +79,9 @@ import VisualCoreTestSupport
         let states: [ClockNamedState] = try await ClockSaveStates.states()
         #expect(states.count == ClockSaveStates.names.count)
         for state in states {
-            let data: Data = state.driver.core.save.encoded()
-            #expect(data.count > 2, "\(state.name): a save")
-            #expect(Self.refusal(data, catalog: catalog) == nil, "\(state.name): decodes as built")
-            guard let quote = RegressionFixtures.firstQuote(data) else {
-                Issue.record("\(state.name): no key in the save")
-                continue
-            }
-            let positions: [Int] = [0, quote, data.count - 1]
-            for position in positions {
-                let damaged: Data = RegressionFixtures.flipped(data, at: position)
-                #expect(damaged != data)
-                let refused: ClockSaveRefusal? = Self.refusal(damaged, catalog: catalog)
-                #expect(refused == .damaged, "\(state.name) byte \(position): \(String(describing: refused))")
-                #expect(refused?.code == "r03-g02.save.damaged", "\(state.name) byte \(position): code")
+            for problem in PuzzleSaveAlteration.flippedByteProblems(state.driver.core.save.encoded(), name: state.name,
+                                                                    catalog: catalog, as: RippleClockworkSave.self) {
+                Issue.record(Comment(rawValue: problem))
             }
         }
     }
@@ -109,41 +97,21 @@ import VisualCoreTestSupport
         let dial: Int = contrast.move.control
         try #require(dial < entry.level.dials.count, "rc-001's contrast move is on a dial")
         let steps: Int = entry.level.dials[dial].steps
-        var kept: [ClockKeptSolution] = []
-        var changed: Bool = false
-        for solution in save.kept {
-            guard solution.level == "rc-001" else {
-                kept.append(solution)
-                continue
-            }
-            var actions: [RippleClockworkAction] = solution.actions
-            var index: Int = actions.count - 1
-            while index >= 0 && !changed {
-                if let replacement = Self.moved(actions[index], dial: dial, delta: contrast.move.delta,
-                                                steps: steps) {
-                    actions[index] = replacement
-                    changed = true
-                }
-                index -= 1
-            }
-            kept.append(ClockKeptSolution(level: solution.level, actions: actions, moves: solution.moves))
+        // The survivors the reconciling decode must keep, in order (the shared check compares against these).
+        var others: [String] = []
+        for solution in save.kept where solution.level != "rc-001" { others.append(solution.level) }
+        #expect(others == ["rc-002", "rc-003", "rc-004", "rc-005"], "only rc-001's solution is dropped")
+        let problems: [String] = PuzzleSaveAlteration.keptProblems(
+            save, saveName: "kept-five", level: "rc-001", catalog: catalog,
+            alter: { (solution: ClockKeptSolution) -> ClockKeptSolution? in
+                PuzzleSaveAlteration.alteringLast(solution, using: { (action: RippleClockworkAction)
+                    -> RippleClockworkAction? in
+                    Self.moved(action, dial: dial, delta: contrast.move.delta, steps: steps)
+                })
+            })
+        for problem in problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        #expect(changed, "rc-001's kept solution has a turn or set on dial \(dial)")
-        #expect(Self.refusal(save.encoded(), catalog: catalog) == nil, "the kept-five save decodes as built")
-        let altered: RippleClockworkSave = RippleClockworkSave(level: save.level, play: save.play, aided: save.aided,
-                                                               progress: save.progress, kept: kept,
-                                                               settings: save.settings)
-        let data: Data = altered.encoded()
-        let refused: ClockSaveRefusal? = Self.refusal(data, catalog: catalog)
-        #expect(refused == .badSolution("rc-001"), "\(String(describing: refused))")
-        #expect(refused?.code == "r03-g02.save.badSolution")
-        let reconciled: (save: RippleClockworkSave, dropped: Int) =
-            try RippleClockworkSave.decodeReconciling(data, catalog: catalog)
-        #expect(reconciled.dropped == 1)
-        #expect(reconciled.save.kept.count == save.kept.count - 1)
-        var survivors: [String] = []
-        for solution in reconciled.save.kept { survivors.append(solution.level) }
-        #expect(survivors == ["rc-002", "rc-003", "rc-004", "rc-005"], "only rc-001's solution is dropped")
     }
 
     // MARK: Quality tiers (FR-008)
@@ -214,32 +182,40 @@ import VisualCoreTestSupport
         let catalog: ClockCurriculum = try ClockSaveStates.catalog()
         #expect(catalog.entries.count == 100)
         var driver: ClockCoreDriver = ClockCoreDriver(core: try await Core.prepare(seed: 0))
-        var solved: Int = 0
-        for entry in catalog.entries {
-            let id: String = entry.level.id
-            try driver.must("level.open", [Double(entry.index + 1)])
-            let dials: Int = entry.level.dials.count
-            var refused: String? = nil
-            for move in entry.moves where refused == nil {
-                let result: ActionResult
-                if move.control < dials {
-                    result = driver.act("dial.turn", [Double(move.control), Double(move.delta)])
-                } else {
-                    result = driver.act("selector.shift", [Double(move.control - dials), Double(move.delta)])
+        let report: WitnessRunReport = try driver.witnessRun(
+            catalog.entries, id: { (entry: ClockCurriculumEntry) -> String in entry.level.id },
+            number: { (entry: ClockCurriculumEntry) -> Int in entry.index + 1 },
+            moves: { (entry: ClockCurriculumEntry) -> [WitnessMove] in
+                let dials: Int = entry.level.dials.count
+                var sent: [WitnessMove] = []
+                for move in entry.moves {
+                    if move.control < dials {
+                        sent.append(WitnessMove(control: "dial.turn", values: [Double(move.control),
+                                                                               Double(move.delta)]))
+                    } else {
+                        sent.append(WitnessMove(control: "selector.shift", values: [Double(move.control - dials),
+                                                                                    Double(move.delta)]))
+                    }
                 }
-                if result != .accepted { refused = result.code }
-            }
-            #expect(refused == nil, "\(id): a witness move was refused (\(refused ?? ""))")
-            try driver.must("play.commit")
-            let play: RippleClockworkState = driver.core.save.play
-            #expect(driver.core.outcome?.code == Core.solvedCode, "\(id) ended \(play.status)")
-            #expect(play.status == .solved, "\(id): status \(play.status)")
-            #expect(play.movesSpent == entry.moveCount, "\(id): \(play.movesSpent) moves, recorded \(entry.moveCount)")
-            #expect(play.movesSpent == entry.moves.count, "\(id): one move per witness entry")
-            #expect(play.settings == entry.target, "\(id) ended off its target")
-            if play.status == .solved && play.movesSpent == entry.moves.count { solved += 1 }
+                return sent
+            },
+            solvedOutcome: Core.solvedCode,
+            check: { (entry: ClockCurriculumEntry, core: Core) -> [String] in
+                let id: String = entry.level.id
+                let play: RippleClockworkState = core.save.play
+                var found: [String] = []
+                if play.status != .solved { found.append("\(id): status \(play.status)") }
+                if play.movesSpent != entry.moveCount {
+                    found.append("\(id): \(play.movesSpent) moves, recorded \(entry.moveCount)")
+                }
+                if play.movesSpent != entry.moves.count { found.append("\(id): one move per witness entry") }
+                if play.settings != entry.target { found.append("\(id) ended off its target") }
+                return found
+            })
+        print(report.probe)
+        #expect(report.solved == 100)
+        for problem in report.problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        print("PROBE core-witness solved=\(solved)/100")
-        #expect(solved == 100)
     }
 }

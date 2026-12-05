@@ -36,6 +36,8 @@
 // `VC_WRITE_STILLS` names a folder is it written there as <name>.png (guide-rc-002-clues, guide-rc-022-clues,
 // guide-rc-081-clues, guide-rc-081-closeup-node-1, guide-rc-081-closeup-capsule-1, guide-rc-001-celebration).
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-009 (agent L): the stills folder is the shared `RegressionFixtures.stillsFolder`
+// (VisualCoreTestSupport, lift M8) in place of a hand read of `VC_WRITE_STILLS`; an empty value still writes nothing.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -48,6 +50,7 @@ import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 import VisualCoreUI
 @testable import RippleClockworkExperience
 
@@ -607,7 +610,7 @@ import VisualCoreUI
 
     @Test func closeUpCluesShowNodeAndCapsule() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: ClockCurriculumEntry = try RippleClockworkLitStillTests.entry(Self.largestID, in: curriculum)
         let snapshot: ClockSceneSnapshot = try RippleClockworkLitStillTests.scene(entry)
         let look: ClockLook = try ClockLookTable.standard.tier(0)
@@ -669,7 +672,7 @@ import VisualCoreUI
 
     @Test func guideStills() throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let look: ClockLook = try ClockLookTable.standard.tier(0)
         var digests: Set<String> = []
 

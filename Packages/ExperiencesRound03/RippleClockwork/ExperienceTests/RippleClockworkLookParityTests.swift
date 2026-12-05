@@ -18,6 +18,9 @@
 // R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the fragment's cell preamble is the shared
 // `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)` and the draw the
 // shared `ParityRun.draw` (one host per grid, as before); fragment sources, cases, bounds and PROBE values unchanged.
+// R03-G05-09 T-R03G0509-009 (agent L): each grid is inspected by the shared `ParityGrid.inspect` (lift M2: coverage,
+// worst error, PROBE line, cell count and bound); the `normal`/`toViewer` forwarders stay for the input tests. Cases,
+// PROBE lines and issue texts unchanged.
 #if os(iOS)
 import CVisualCoreGL
 import Foundation
@@ -138,16 +141,13 @@ import VisualCoreTestSupport
                                                 name: "rc-parity-\(parityCase.name).frag", look: look,
                                                 partClass: parityCase.partClass)
             let (pixels, w, h) = try Self.render(scene, name: parityCase.name)
-            let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: Self.grid)
-            #expect(covered, "\(parityCase.name): \(w) × \(h) pixels, \(pixels.count) bytes")
-            guard covered else { continue }
-            let table: [SIMD3<Int>] = Self.expectedTable(parityCase, look: look)
-            let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
-                                                                           grid: Self.grid, expected: table)
-            let worst: Int = compared.worst
-            print("PROBE look-parity \(parityCase.name) \(worst)")
-            #expect(compared.cells == Self.grid * Self.grid, "\(parityCase.name): every cell is compared")
-            #expect(worst <= Self.toleranceBytes, "\(parityCase.name): max error \(worst)/255")
+            let inspected: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: pixels, width: w, height: h, grid: Self.grid,
+                expected: Self.expectedTable(parityCase, look: look), tolerance: Self.toleranceBytes,
+                name: parityCase.name, probe: "look-parity \(parityCase.name)")
+            for problem in inspected.problems {
+                Issue.record(Comment(rawValue: problem))
+            }
         }
     }
 

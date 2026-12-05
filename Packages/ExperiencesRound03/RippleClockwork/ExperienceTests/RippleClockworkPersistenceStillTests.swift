@@ -17,6 +17,8 @@
 // there as persistence-rc081-before.png, persistence-rc081-after.png, persistence-rc041-witness.png and
 // persistence-rc041-watch-last.png. Every host is destroyed with no leaked GPU object. No wall-clock assertion.
 // Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-009 (agent L): the stills folder is the shared `RegressionFixtures.stillsFolder`
+// (VisualCoreTestSupport, lift M8) in place of a hand read of `VC_WRITE_STILLS`; an empty value still writes nothing.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -26,6 +28,7 @@ import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import RippleClockworkExperience
 @testable import RippleClockworkScene
 
@@ -159,7 +162,7 @@ import VisualCoreScenes
 
     @Test func restoredMidLevelEqualsTheSavedFrame() async throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: ClockCurriculumEntry = try Self.entry(Self.id(Self.midLevelNumber), in: curriculum)
         var driver: Driver = try await Self.coreWithSolvedLevels(through: Self.midLevelNumber - 1, curriculum)
 
@@ -196,7 +199,7 @@ import VisualCoreScenes
 
     @Test func watchingTheLastStepEqualsTheWitnessFrame() async throws {
         let curriculum: ClockCurriculum = try ClockCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let entry: ClockCurriculumEntry = try Self.entry(Self.id(Self.watchedNumber), in: curriculum)
         var driver: Driver = try await Self.coreWithSolvedLevels(through: Self.watchedNumber, curriculum)
 
