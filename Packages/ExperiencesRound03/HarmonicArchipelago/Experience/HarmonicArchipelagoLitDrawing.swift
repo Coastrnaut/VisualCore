@@ -186,9 +186,11 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     private(set) var shownTick: Int?
     /// The selected island or bridge (internal; tests): its island or membrane part draws the selection; nil for
     /// none. Set by `setSelection(_:gain:)`.
-    private(set) var selected: ArchipelagoSelection?
+    var selected: ArchipelagoSelection? { selectionHighlight.key }
     /// The selection gain of the selected part (internal; tests), 0 … 1 (0 while nothing is selected).
-    private(set) var selectionGain: Double = 0
+    var selectionGain: Double { selectionHighlight.strength }
+    /// The selection and its strength (R03-G05-06 T-009: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<ArchipelagoSelection> = .init()
     /// The level whose clues the clue drawing uses (internal; tests); set by `setClues(level:on:)`.
     private(set) var clueLevel: HarmonicArchipelagoLevel?
     /// Whether parts draw their clues (internal; tests and the presentation's fallback note); set by
@@ -281,13 +283,8 @@ public final class HarmonicArchipelagoLitDrawing: RenderScene {
     /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `selection` nil, selects nothing (the
     /// R03-G04-05 picture). An index that no part carries selects nothing. Cost: O(1). Deterministic.
     public func setSelection(_ selection: ArchipelagoSelection?, gain: Double) {
-        guard let selection, gain.isFinite, gain > 0 else {
-            selected = nil
-            selectionGain = 0
-            return
-        }
-        selected = selection
-        selectionGain = min(gain, 1)
+        // R03-G05-06 T-009: SelectionHighlight.strength(_:) clamps the gain.
+        selectionHighlight.set(selection, gain: gain)
     }
 
     /// Turns the colour-independent clues on or off for `level` from the next frame on (FR-R03G0407-008; plan

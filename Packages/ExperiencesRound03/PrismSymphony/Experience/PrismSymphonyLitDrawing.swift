@@ -133,9 +133,11 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     private(set) var voiceMeshes: [Int: Mesh] = [:]
     /// The highlighted selection (internal; tests): its prism or ring part draws the highlight; nil for none. Set by
     /// `setHighlight(_:gain:)`.
-    private(set) var highlighted: PrismSelection?
+    var highlighted: PrismSelection? { selectionHighlight.key }
     /// The highlight gain of the highlighted part (internal; tests), 0 … 1 (0 while nothing is highlighted).
-    private(set) var highlightGain: Double = 0
+    var highlightGain: Double { selectionHighlight.strength }
+    /// The selection and its strength (R03-G05-06 T-009: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<PrismSelection> = .init()
     /// Whether voice and ring parts draw their clues (internal; tests); set by `setClues(_:roots:)`.
     private(set) var cluesOn: Bool = false
     /// The root clue of each fixed-root ring by junction index (internal; tests); set by `setClues(_:roots:)`.
@@ -211,13 +213,8 @@ public final class PrismSymphonyLitDrawing: RenderScene {
     /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `selection` nil, highlights nothing
     /// (the R03-G03-05 picture). An index that no part carries highlights nothing. Cost: O(1). Deterministic.
     public func setHighlight(_ selection: PrismSelection?, gain: Double) {
-        guard let selection, gain.isFinite, gain > 0 else {
-            highlighted = nil
-            highlightGain = 0
-            return
-        }
-        highlighted = selection
-        highlightGain = min(gain, 1)
+        // R03-G05-06 T-009: SelectionHighlight.strength(_:) clamps the gain.
+        selectionHighlight.set(selection, gain: gain)
     }
 
     /// The `u_highlight` value of a draw of part (`kind`, `index`): `highlightGain` for the prism part of a selected

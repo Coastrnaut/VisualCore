@@ -136,7 +136,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixInputView.swift",
-      "sha256": "4a8e7807b9c6079b9b678d8cb866381f48d65c0b527defae9664b4ad1a25b33f"
+      "sha256": "42c7ecdbef91bf51311a2151b90b3b1fba4256ee65875a1db665bc62c17e53e7"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Experience/HarmonicHelixLevelListView.swift",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixInteraction.swift",
-      "sha256": "ec7e417a319314aa7ac26b1cbcebce7531c008a5190a2e29789a57260b111d01"
+      "sha256": "ad12ef226c3a7519ac4f35a8a702bad2a058fde4034f228baf7ea356b2300050"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/Scene/HarmonicHelixLook.swift",

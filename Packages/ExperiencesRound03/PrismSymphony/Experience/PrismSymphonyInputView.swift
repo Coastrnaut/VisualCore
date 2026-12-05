@@ -2,11 +2,12 @@
 // clarifications 3 and 5; research D6; data-model.md §PrismKeyCommand, §Accessibility elements; contracts/
 // interaction.md, section "PrismSymphonyExperience (iOS)"). The UIKit bridge of the pure `PrismSymphonyInteraction`:
 // it holds no rules and draws nothing. Every helper a second game would copy comes from the shared bridge in
-// `VisualCoreUI` (`ScenePointerIDs`, `SceneKeyCommands`, `SceneAccessibility`, `SceneTextSize`), as Ripple
-// Clockwork's input view of R03-G02-06, so nothing here is copied from another game.
+// `VisualCoreUI` (`SceneInputHost`, `SceneKeyCommands`, `SceneAccessibility`, `SceneTextSize`), as Ripple
+// Clockwork's input view of R03-G02-06, so nothing here is copied from another game. Since R03-G05-06 T-010 the
+// touch forwarding, the focus and resign-active observers and the accessibility refresh are `SceneInputHost`'s.
 //
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
-//   smallest id ≥ 1 not held by another live touch (`ScenePointerIDs`), stable for the touch's life; a cancelled
+//   smallest id ≥ 1 not held by another live touch (`SceneInputHost`), stable for the touch's life; a cancelled
 //   touch is sent as `cancelled`. Leaving the window or the app resigning active cancels the whole gesture.
 // - `keyCommands` are the 22 rows (14 kinds) of `PrismSymphonyInputMap.bindings` (data-model.md §PrismKeyCommand):
 //   Tab / ⇧Tab, R / ⇧R, → / ←, 1 … 9, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0, built by
@@ -66,21 +67,17 @@ public final class PrismSymphonyInputView: UIView {
     /// The pickables of `snapshot` (recomputed only when the snapshot changes; internal, tests).
     private(set) var pickables: [Pickable] = []
 
-    /// Live touches and their pointer ids.
-    private var touchIDs: ScenePointerIDs = ScenePointerIDs()
+    /// Live touches, the focus and resign-active observers and the accessibility elements.
+    // R03-G05-06 T-010: plumbing in SceneInputHost
+    private let host: SceneInputHost = SceneInputHost()
 
     /// The element model of the last accessibility refresh (internal; tests): one entry per control, hidden entries
     /// included, frames already grown to the minimum touch target.
-    private(set) var accessibilityModel: [SceneElement] = []
+    var accessibilityModel: [SceneElement] { host.elementModel }
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    private(set) var objectElements: [UIAccessibilityElement] = []
-    /// The control id of each element of `objectElements`.
-    private var elementIDs: [Int] = []
+    var objectElements: [UIAccessibilityElement] { host.objectElements }
     /// Whether the container offers "Reset view" now (internal; tests).
-    private(set) var showsResetView: Bool = false
-
-    private var focusToken: (any NSObjectProtocol)?
-    private var resignToken: (any NSObjectProtocol)?
+    var showsResetView: Bool { host.showsResetView }
 
     /// The control id of ring j is `ringIDBase` + j, as `PrismSymphonyPicking` numbers the ring pickables.
     static let ringIDBase: Int = PrismSymphonyPicking.ringBase
@@ -119,7 +116,7 @@ public final class PrismSymphonyInputView: UIView {
     public func update(level: PrismSymphonyLevel, snapshot: PrismSceneSnapshot, state: PrismSymphonyState,
                        tick: Int? = nil) {
         if self.level != level || interaction == nil {
-            if !touchIDs.isEmpty { touchIDs.removeAll() }
+            host.removeAllTouches()
             interaction = PrismSymphonyInteraction(level: level, snapshot: snapshot, settings: settings)
             self.level = level
         }
@@ -200,7 +197,7 @@ public final class PrismSymphonyInputView: UIView {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public func cancelGesture() {
-        touchIDs.removeAll()
+        host.removeAllTouches()
         guard var current = interaction else { return }
         let output: PrismInteractionOutput = current.cancel()
         interaction = current
@@ -250,31 +247,9 @@ public final class PrismSymphonyInputView: UIView {
 
     // MARK: Touches
 
-    /// Turns UIKit touches into pointer events, oldest first (ties by pointer id, then position).
+    /// Sends the host's pointer events of `touches` in `phase` (oldest first, ties by pointer id, then position).
     private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        let ids: ScenePointerIDs = touchIDs
-        let ordered: [UITouch] = touches.sorted { (a: UITouch, b: UITouch) -> Bool in
-            if a.timestamp != b.timestamp { return a.timestamp < b.timestamp }
-            let ia: Int = ids.existingID(for: ObjectIdentifier(a)) ?? Int.max
-            let ib: Int = ids.existingID(for: ObjectIdentifier(b)) ?? Int.max
-            if ia != ib { return ia < ib }
-            let pa: CGPoint = a.location(in: self), pb: CGPoint = b.location(in: self)
-            return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y
-        }
-        for touch in ordered {
-            let key: ObjectIdentifier = ObjectIdentifier(touch)
-            let id: Int
-            if let known = touchIDs.existingID(for: key) {
-                id = known
-            } else {
-                guard phase == .began else { continue }   // a move or end of a touch never seen began
-                id = touchIDs.id(for: key)
-            }
-            if phase == .ended || phase == .cancelled { touchIDs.release(key) }
-            let point: CGPoint = touch.location(in: self)
-            send(PointerEvent(id: id, phase: phase, location: Vec2(Double(point.x), Double(point.y)),
-                              timestamp: touch.timestamp))
-        }
+        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
     }
 
     /// Forwards new touches as `began`.
@@ -340,11 +315,16 @@ public final class PrismSymphonyInputView: UIView {
     public override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil {
-            observe()
+            host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
+                guard let self else { return }
+                self.accessibilityFocus(id: self.host.elementID(for: identity))
+            }, onResign: { [weak self] in
+                self?.cancelGesture()
+            })
             becomeFirstResponder()
         } else {
-            stopObserving()
-            if !touchIDs.isEmpty { cancelGesture() }
+            host.stop()
+            if host.hasTouches { cancelGesture() }
         }
     }
 
@@ -354,56 +334,15 @@ public final class PrismSymphonyInputView: UIView {
         refreshAccessibility()
     }
 
-    private func observe() {
-        let center: NotificationCenter = NotificationCenter.default
-        if focusToken == nil {
-            focusToken = center.addObserver(forName: UIAccessibility.elementFocusedNotification, object: nil,
-                                            queue: .main) { [weak self] (note: Notification) in
-                // Only the element's identity crosses into the main-actor block (Sendable).
-                let focused: AnyObject? = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as AnyObject?
-                let identity: ObjectIdentifier? = focused.map { ObjectIdentifier($0) }
-                MainActor.assumeIsolated {
-                    self?.focusMoved(to: identity)
-                }
-            }
-        }
-        if resignToken == nil {
-            resignToken = center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil,
-                                             queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.touchIDs.isEmpty else { return }
-                    self.cancelGesture()
-                }
-            }
-        }
-    }
-
-    private func stopObserving() {
-        if let focusToken { NotificationCenter.default.removeObserver(focusToken) }
-        if let resignToken { NotificationCenter.default.removeObserver(resignToken) }
-        focusToken = nil
-        resignToken = nil
-    }
-
-    /// Maps a focused accessibility element to a control id (one of ours) or nil (anything else).
-    private func focusMoved(to identity: ObjectIdentifier?) {
-        guard let identity,
-              let index = objectElements.firstIndex(where: { ObjectIdentifier($0) == identity }) else {
-            accessibilityFocus(id: nil)
-            return
-        }
-        accessibilityFocus(id: elementIDs[index])
-    }
-
     // MARK: Accessibility
 
     /// An empty control set; the force-try cannot trap (no control, no duplicate).
     static let noControls: SceneControls = try! SceneControls([])
 
     /// Rebuilds the element model from the input map's controls, the pickables, the interaction's camera and the
-    /// view's size; updates the existing UIKit elements in place when the visible ids, kinds and actions are
-    /// unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout change. "Reset view"
-    /// follows `orbit.isMoved`.
+    /// view's size and hands it to the host, which updates the existing UIKit elements in place when the visible ids,
+    /// kinds and actions are unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout
+    /// change. "Reset view" follows `orbit.isMoved`.
     func refreshAccessibility() {
         guard let interaction, let level, snapshot != nil, let state else { return }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
@@ -417,42 +356,9 @@ public final class PrismSymphonyInputView: UIView {
             .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let reset: Bool = interaction.orbit.isMoved
-        if reset != showsResetView || accessibilityCustomActions == nil {
-            showsResetView = reset
-            accessibilityCustomActions = SceneAccessibility.containerActions(showsResetView: reset) {
-                [weak self] (id: Int, action: ControlAction) in
-                self?.performAccessibility(id: id, action: action)
-            }
-        }
-        guard model != accessibilityModel else { return }
-        let visible: [SceneElement] = model.filter { !$0.isHidden }
-        let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
-        accessibilityModel = model
-        if Self.sameShape(visible, old), objectElements.count == visible.count {
-            for (element, entry) in zip(objectElements, visible) {
-                element.accessibilityLabel = entry.label
-                element.accessibilityValue = entry.value
-                element.accessibilityHint = entry.hint
-                element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                    width: entry.frame.width,
-                                                                    height: entry.frame.height)
-            }
-            return
-        }
-        objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
-            [weak self] (id: Int, action: ControlAction) in
+        host.refresh(model: model, showsResetView: reset, in: self) { [weak self] (id: Int, action: ControlAction) in
             self?.performAccessibility(id: id, action: action)
         }
-        elementIDs = visible.map(\.id)
-        accessibilityElements = objectElements
-        UIAccessibility.post(notification: .layoutChanged, argument: nil)
-    }
-
-    /// True when both lists hold the same ids, kinds and named actions in the same order.
-    private static func sameShape(_ a: [SceneElement], _ b: [SceneElement]) -> Bool {
-        guard a.count == b.count else { return false }
-        for (x, y) in zip(a, b) where x.id != y.id || x.kind != y.kind || x.actions != y.actions { return false }
-        return true
     }
 }
 #endif

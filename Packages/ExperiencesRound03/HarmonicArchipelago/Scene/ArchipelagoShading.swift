@@ -35,6 +35,7 @@
 // `clueAntialias` (0.08); islands carry none. Coverage 0 (clues off) gives the plain colour bit for bit (factor 1).
 import Foundation
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit part shading (data-model.md §ArchipelagoShading; see the file header for the formulas).
@@ -64,7 +65,8 @@ public enum ArchipelagoShading {
     /// The cold colour of the storm's rim light: (0.5, 0.6, 1.0).
     public static let stormRimColor: SIMD3<Double> = SIMD3<Double>(0.5, 0.6, 1.0)
     /// The linear luminance cap of a selected island, ghost membrane or stone (R03-G04-06 FR-R03G0406-006): 0.40.
-    public static let selectionCap: Double = 0.40
+    /// R03-G05-06 T-009: the shared `SelectionHighlight.cap`.
+    public static let selectionCap: Double = SelectionHighlight<ArchipelagoSelection>.cap
 
     /// sRGB-encoded colour 0 … 1 of a part class (see the file header); zero vectors give the guarded shared terms.
     ///

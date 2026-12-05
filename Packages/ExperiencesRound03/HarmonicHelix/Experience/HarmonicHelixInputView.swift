@@ -20,10 +20,12 @@
 // The internal entry points `send(_:)`, `perform(_:)`, `performAccessibility(id:action:)`,
 // `accessibilityFocus(dial:)` and `time(now:)` let simulator tests drive the view without real `UITouch` objects.
 //
-// Shared kit (R03-G02-06 T-R03G0206-024, research D1): pointer ids come from `ScenePointerIDs`, the key commands from
-// `SceneKeyCommands.make` over `HelixKeyBinding.sceneTable` (each command's property list is its table row), the
-// touch target from `SceneTextSize.minimumTarget(for:)` and the grown frames from `SceneElement.grown(minimum:
-// viewport:)`; nothing here is copied into another game.
+// Shared kit (R03-G02-06 T-R03G0206-024, research D1): the key commands come from `SceneKeyCommands.make` over
+// `HelixKeyBinding.sceneTable` (each command's property list is its table row), the touch target from
+// `SceneTextSize.minimumTarget(for:)` and the grown frames from `SceneElement.grown(minimum:viewport:)`; nothing here
+// is copied into another game. R03-G05-06 T-R03G0506-010 (research D9): the touch forwarding (pointer ids), the focus
+// and resign-active observers and the accessibility refresh, ring elements included, are `SceneInputHost`'s;
+// dispatch, key titles and the element models stay here.
 #if os(iOS)
 import Foundation
 import HarmonicHelixCore
@@ -56,29 +58,26 @@ public final class HarmonicHelixInputView: UIView {
     /// The pickables of `snapshot` (recomputed only when the snapshot changes).
     private var pickables: [Pickable] = []
 
-    /// Live touches and their pointer ids (the shared allocation: smallest free id ≥ 1).
-    private var touchIDs: ScenePointerIDs = ScenePointerIDs()
+    /// The shared touch, observer and accessibility plumbing: live touches and their pointer ids (smallest free
+    /// id ≥ 1), the focus and resign-active observers, the UIKit elements and the "Reset view" action.
+    // R03-G05-06 T-010: plumbing in SceneInputHost
+    private let host: SceneInputHost = SceneInputHost()
 
     /// The element model of the last accessibility refresh (internal; tests): one entry per dial control, hidden
     /// entries included, frames already grown to the minimum touch target.
-    private(set) var accessibilityModel: [SceneElement] = []
+    var accessibilityModel: [SceneElement] { host.elementModel }
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    private(set) var objectElements: [UIAccessibilityElement] = []
+    var objectElements: [UIAccessibilityElement] { host.objectElements }
     /// One read-only element per visible ring, after the dial elements (internal; tests): label "ring k of spiral n,
     /// shape", trait `.staticText`, framed at the ring's projected bounds grown to the minimum touch target like the
     /// dials (R03-G01-07 FR-009). A ring wholly outside the view has no element, as a hidden dial has none.
     private(set) var ringElements: [UIAccessibilityElement] = []
     /// The ring entries behind `ringElements` (visible only), so an unchanged ring layout keeps its elements.
     private var ringModel: [SceneElement] = []
-    /// The dial id of each element of `objectElements`.
-    private var elementIDs: [Int] = []
-    /// Whether the container offers "Reset view" now.
-    private(set) var showsResetView: Bool = false
+    /// Whether the container offers "Reset view" now (internal; tests).
+    var showsResetView: Bool { host.showsResetView }
     /// True while the selection was made by moving accessibility focus onto a dial.
     private var selectedByFocus: Bool = false
-
-    private var focusToken: (any NSObjectProtocol)?
-    private var resignToken: (any NSObjectProtocol)?
 
     /// An input view driving `interaction`; `handler` receives every output. Nothing is delivered before the first
     /// `update(snapshot:state:tick:)`. Cost: O(1).
@@ -197,7 +196,7 @@ public final class HarmonicHelixInputView: UIView {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public func cancelGesture() {
-        touchIDs.removeAll()
+        host.removeAllTouches()
         deliver(interaction.cancel())
     }
 
@@ -235,30 +234,10 @@ public final class HarmonicHelixInputView: UIView {
 
     // MARK: Touches
 
-    /// Turns UIKit touches into pointer events, oldest first (ties by pointer id, then position).
+    /// Turns UIKit touches into pointer events through the host (oldest first, ties by pointer id, then position) and
+    /// sends them in order.
     private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        let ordered: [UITouch] = touches.sorted { (a: UITouch, b: UITouch) -> Bool in
-            if a.timestamp != b.timestamp { return a.timestamp < b.timestamp }
-            let ia: Int = touchIDs.existingID(for: ObjectIdentifier(a)) ?? Int.max
-            let ib: Int = touchIDs.existingID(for: ObjectIdentifier(b)) ?? Int.max
-            if ia != ib { return ia < ib }
-            let pa: CGPoint = a.location(in: self), pb: CGPoint = b.location(in: self)
-            return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y
-        }
-        for touch in ordered {
-            let key: ObjectIdentifier = ObjectIdentifier(touch)
-            let id: Int
-            if let known = touchIDs.existingID(for: key) {
-                id = known
-            } else {
-                guard phase == .began else { continue }   // a move or end of a touch never seen began
-                id = touchIDs.id(for: key)
-            }
-            if phase == .ended || phase == .cancelled { touchIDs.release(key) }
-            let point: CGPoint = touch.location(in: self)
-            send(PointerEvent(id: id, phase: phase, location: Vec2(Double(point.x), Double(point.y)),
-                              timestamp: touch.timestamp))
-        }
+        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
     }
 
     /// Forwards new touches as `began`.
@@ -325,8 +304,8 @@ public final class HarmonicHelixInputView: UIView {
             observe()
             becomeFirstResponder()
         } else {
-            stopObserving()
-            if !touchIDs.isEmpty { cancelGesture() }
+            host.stop()
+            if host.hasTouches { cancelGesture() }
         }
     }
 
@@ -336,45 +315,16 @@ public final class HarmonicHelixInputView: UIView {
         refreshAccessibility()
     }
 
+    /// Starts the host's observers: accessibility focus moving onto one of our dial elements goes to
+    /// `accessibilityFocus(dial:)` (nil for anything else); the app resigning active while a touch is down cancels
+    /// the gesture.
     private func observe() {
-        let center: NotificationCenter = NotificationCenter.default
-        if focusToken == nil {
-            focusToken = center.addObserver(forName: UIAccessibility.elementFocusedNotification, object: nil,
-                                            queue: .main) { [weak self] (note: Notification) in
-                // Only the element's identity crosses into the main-actor block (Sendable).
-                let focused: AnyObject? = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as AnyObject?
-                let identity: ObjectIdentifier? = focused.map { ObjectIdentifier($0) }
-                MainActor.assumeIsolated {
-                    self?.focusMoved(to: identity)
-                }
-            }
-        }
-        if resignToken == nil {
-            resignToken = center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil,
-                                             queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.touchIDs.isEmpty else { return }
-                    self.cancelGesture()
-                }
-            }
-        }
-    }
-
-    private func stopObserving() {
-        if let focusToken { NotificationCenter.default.removeObserver(focusToken) }
-        if let resignToken { NotificationCenter.default.removeObserver(resignToken) }
-        focusToken = nil
-        resignToken = nil
-    }
-
-    /// Maps a focused accessibility element to a dial id (one of ours) or nil (anything else).
-    private func focusMoved(to identity: ObjectIdentifier?) {
-        guard let identity,
-              let index = objectElements.firstIndex(where: { ObjectIdentifier($0) == identity }) else {
-            accessibilityFocus(dial: nil)
-            return
-        }
-        accessibilityFocus(dial: elementIDs[index])
+        host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
+            guard let self else { return }
+            self.accessibilityFocus(dial: self.host.elementID(for: identity))
+        }, onResign: { [weak self] in
+            self?.cancelGesture()
+        })
     }
 
     // MARK: Accessibility
@@ -386,9 +336,10 @@ public final class HarmonicHelixInputView: UIView {
     }
 
     /// Rebuilds the element model from the dial controls, the pickables, the interaction's camera and the view's
-    /// size; updates the existing UIKit elements in place when the visible dials, kinds and actions are unchanged
-    /// (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout change. "Reset view" follows
-    /// `orbit.isMoved`.
+    /// size and applies it through the host (`SceneInputHost.refresh`, the ring elements trailing): the existing
+    /// UIKit elements are updated in place when the visible dials, kinds and actions are unchanged (so VoiceOver
+    /// keeps its focus), otherwise new ones are made and a layout change is posted; a changed ring layout alone
+    /// republishes the elements. "Reset view" follows `orbit.isMoved`.
     func refreshAccessibility() {
         guard snapshot != nil, let state else { return }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
@@ -400,73 +351,20 @@ public final class HarmonicHelixInputView: UIView {
                       viewProjection: viewProjection, viewport: viewport)
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let reset: Bool = interaction.orbit.isMoved
-        if reset != showsResetView || accessibilityCustomActions == nil {
-            showsResetView = reset
-            accessibilityCustomActions = SceneAccessibility.containerActions(showsResetView: reset) {
-                [weak self] (id: Int, action: ControlAction) in
-                self?.performAccessibility(id: id, action: action)
-            }
-        }
         let rings: [SceneElement] = HarmonicHelixInteraction.ringControls(level: interaction.level)
             .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
             .filter { !$0.isHidden }
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
-        let ringsChanged: Bool = refreshRings(rings)
-        guard model != accessibilityModel else {
-            if ringsChanged {
-                accessibilityElements = objectElements + ringElements
-                UIAccessibility.post(notification: .layoutChanged, argument: nil)
-            }
-            return
+        if rings != ringModel {
+            // A new ring layout makes new elements; an unchanged one keeps the same objects (the host compares the
+            // trailing elements by identity).
+            ringModel = rings
+            ringElements = SceneInputHost.staticTextElements(for: rings, in: self)
         }
-        let visible: [SceneElement] = model.filter { !$0.isHidden }
-        let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
-        accessibilityModel = model
-        if Self.sameShape(visible, old), objectElements.count == visible.count {
-            for (element, entry) in zip(objectElements, visible) {
-                element.accessibilityLabel = entry.label
-                element.accessibilityValue = entry.value
-                element.accessibilityHint = entry.hint
-                element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                    width: entry.frame.width,
-                                                                    height: entry.frame.height)
-            }
-            if ringsChanged {
-                accessibilityElements = objectElements + ringElements
-                UIAccessibility.post(notification: .layoutChanged, argument: nil)
-            }
-            return
-        }
-        objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
+        host.refresh(model: model, showsResetView: reset, in: self, trailing: ringElements) {
             [weak self] (id: Int, action: ControlAction) in
             self?.performAccessibility(id: id, action: action)
         }
-        elementIDs = visible.map(\.id)
-        accessibilityElements = objectElements + ringElements
-        UIAccessibility.post(notification: .layoutChanged, argument: nil)
-    }
-
-    /// Makes one static-text element per entry of `rings` when the list changed; returns whether it did.
-    /// Cost: O(rings). Deterministic.
-    private func refreshRings(_ rings: [SceneElement]) -> Bool {
-        guard rings != ringModel else { return false }
-        ringModel = rings
-        ringElements = rings.map { (entry: SceneElement) -> UIAccessibilityElement in
-            let element: UIAccessibilityElement = UIAccessibilityElement(accessibilityContainer: self)
-            element.accessibilityLabel = entry.label
-            element.accessibilityTraits = .staticText
-            element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                width: entry.frame.width, height: entry.frame.height)
-            return element
-        }
-        return true
-    }
-
-    /// True when both lists hold the same ids, kinds and named actions in the same order.
-    private static func sameShape(_ a: [SceneElement], _ b: [SceneElement]) -> Bool {
-        guard a.count == b.count else { return false }
-        for (x, y) in zip(a, b) where x.id != y.id || x.kind != y.kind || x.actions != y.actions { return false }
-        return true
     }
 }
 #endif

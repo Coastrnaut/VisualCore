@@ -2,11 +2,13 @@
 // clarifications 2 and 4; research D6; data-model.md §ArchipelagoKeyCommand, §Accessibility elements; contracts/
 // interaction.md, section "HarmonicArchipelagoExperience (iOS)"). The UIKit bridge of the pure
 // `HarmonicArchipelagoInteraction`: it holds no rules and draws nothing. Every helper a second game would copy comes
-// from the shared bridge in `VisualCoreUI` (`ScenePointerIDs`, `SceneKeyCommands`, `SceneAccessibility`,
+// from the shared bridge in `VisualCoreUI` (`SceneInputHost`, `SceneKeyCommands`, `SceneAccessibility`,
 // `SceneTextSize`), as Prism Symphony's input view of R03-G03-06, so nothing here is copied from another game.
+// R03-G05-06 T-R03G0506-010 (research D9): the touch forwarding, the focus and resign-active observers and the
+// accessibility refresh are `SceneInputHost`'s; dispatch, key titles and the element model stay here.
 //
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
-//   smallest id ≥ 1 not held by another live touch (`ScenePointerIDs`), stable for the touch's life; a cancelled
+//   smallest id ≥ 1 not held by another live touch (`SceneInputHost`), stable for the touch's life; a cancelled
 //   touch is sent as `cancelled`. Leaving the window or the app resigning active cancels the whole gesture.
 // - `keyCommands` are the 23 rows (16 kinds) of `HarmonicArchipelagoInputMap.bindings` (data-model.md
 //   §ArchipelagoKeyCommand): Tab / ⇧Tab, B / ⇧B, → / ←, ↑ / ↓, 1 … 8, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0,
@@ -67,21 +69,18 @@ public final class HarmonicArchipelagoInputView: UIView {
     /// The pickables of `snapshot` (recomputed only when the snapshot changes; internal, tests).
     private(set) var pickables: [Pickable] = []
 
-    /// Live touches and their pointer ids.
-    private var touchIDs: ScenePointerIDs = ScenePointerIDs()
+    /// The shared touch, observer and accessibility plumbing: live touches and their pointer ids, the focus and
+    /// resign-active observers, the UIKit elements and the "Reset view" action.
+    // R03-G05-06 T-010: plumbing in SceneInputHost
+    private let host: SceneInputHost = SceneInputHost()
 
     /// The element model of the last accessibility refresh (internal; tests): one entry per control, hidden entries
     /// included, frames already grown to the minimum touch target.
-    private(set) var accessibilityModel: [SceneElement] = []
+    var accessibilityModel: [SceneElement] { host.elementModel }
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    private(set) var objectElements: [UIAccessibilityElement] = []
-    /// The control id of each element of `objectElements`.
-    private var elementIDs: [Int] = []
+    var objectElements: [UIAccessibilityElement] { host.objectElements }
     /// Whether the container offers "Reset view" now (internal; tests).
-    private(set) var showsResetView: Bool = false
-
-    private var focusToken: (any NSObjectProtocol)?
-    private var resignToken: (any NSObjectProtocol)?
+    var showsResetView: Bool { host.showsResetView }
 
     /// The pickable id of membrane b is `bridgeIDBase` + b (data-model.md §ArchipelagoPickTarget); the bridge
     /// control of b carries the same id.
@@ -126,7 +125,7 @@ public final class HarmonicArchipelagoInputView: UIView {
     public func update(level: HarmonicArchipelagoLevel, snapshot: ArchipelagoSceneSnapshot,
                        state: HarmonicArchipelagoState, tick: Int? = nil) {
         if self.level != level || interaction == nil {
-            if !touchIDs.isEmpty { touchIDs.removeAll() }
+            host.removeAllTouches()
             // R03-G04-07 (plan I7): the first view is framed for the view's own aspect before any touch.
             let aspect: Double = bounds.height > 0 && bounds.width > 0 ? Double(bounds.width / bounds.height) : 1
             interaction = HarmonicArchipelagoInteraction(level: level, snapshot: snapshot, settings: settings,
@@ -212,7 +211,7 @@ public final class HarmonicArchipelagoInputView: UIView {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public func cancelGesture() {
-        touchIDs.removeAll()
+        host.removeAllTouches()
         guard var current = interaction else { return }
         let output: ArchipelagoInteractionOutput = current.cancel()
         interaction = current
@@ -264,36 +263,15 @@ public final class HarmonicArchipelagoInputView: UIView {
     private func isAdjustableControl(_ id: Int) -> Bool {
         guard Self.bridge(ofID: id) == nil, Self.pickableID(ofControl: id) >= 0,
               Self.pickableID(ofControl: id) < Self.bridgeIDBase else { return false }
-        return accessibilityModel.contains { $0.id == id && $0.kind == .adjustable }
+        return host.elementModel.contains { $0.id == id && $0.kind == .adjustable }
     }
 
     // MARK: Touches
 
-    /// Turns UIKit touches into pointer events, oldest first (ties by pointer id, then position).
+    /// Turns UIKit touches into pointer events through the host (oldest first, ties by pointer id, then position) and
+    /// sends them in order.
     private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        let ids: ScenePointerIDs = touchIDs
-        let ordered: [UITouch] = touches.sorted { (a: UITouch, b: UITouch) -> Bool in
-            if a.timestamp != b.timestamp { return a.timestamp < b.timestamp }
-            let ia: Int = ids.existingID(for: ObjectIdentifier(a)) ?? Int.max
-            let ib: Int = ids.existingID(for: ObjectIdentifier(b)) ?? Int.max
-            if ia != ib { return ia < ib }
-            let pa: CGPoint = a.location(in: self), pb: CGPoint = b.location(in: self)
-            return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y
-        }
-        for touch in ordered {
-            let key: ObjectIdentifier = ObjectIdentifier(touch)
-            let id: Int
-            if let known = touchIDs.existingID(for: key) {
-                id = known
-            } else {
-                guard phase == .began else { continue }   // a move or end of a touch never seen began
-                id = touchIDs.id(for: key)
-            }
-            if phase == .ended || phase == .cancelled { touchIDs.release(key) }
-            let point: CGPoint = touch.location(in: self)
-            send(PointerEvent(id: id, phase: phase, location: Vec2(Double(point.x), Double(point.y)),
-                              timestamp: touch.timestamp))
-        }
+        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
     }
 
     /// Forwards new touches as `began`.
@@ -365,8 +343,8 @@ public final class HarmonicArchipelagoInputView: UIView {
             observe()
             becomeFirstResponder()
         } else {
-            stopObserving()
-            if !touchIDs.isEmpty { cancelGesture() }
+            host.stop()
+            if host.hasTouches { cancelGesture() }
         }
     }
 
@@ -374,51 +352,22 @@ public final class HarmonicArchipelagoInputView: UIView {
     /// while no touch is down) and refreshes the accessibility frames when the size changes.
     public override func layoutSubviews() {
         super.layoutSubviews()
-        if touchIDs.isEmpty, bounds.width > 0, bounds.height > 0 {
+        if !host.hasTouches, bounds.width > 0, bounds.height > 0 {
             interaction?.reframe(viewport: Vec2(Double(bounds.width), Double(bounds.height)))
         }
         refreshAccessibility()
     }
 
+    /// Starts the host's observers: accessibility focus moving onto one of our elements goes to
+    /// `accessibilityFocus(id:)` (nil for anything else); the app resigning active while a touch is down cancels the
+    /// gesture.
     private func observe() {
-        let center: NotificationCenter = NotificationCenter.default
-        if focusToken == nil {
-            focusToken = center.addObserver(forName: UIAccessibility.elementFocusedNotification, object: nil,
-                                            queue: .main) { [weak self] (note: Notification) in
-                // Only the element's identity crosses into the main-actor block (Sendable).
-                let focused: AnyObject? = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as AnyObject?
-                let identity: ObjectIdentifier? = focused.map { ObjectIdentifier($0) }
-                MainActor.assumeIsolated {
-                    self?.focusMoved(to: identity)
-                }
-            }
-        }
-        if resignToken == nil {
-            resignToken = center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil,
-                                             queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.touchIDs.isEmpty else { return }
-                    self.cancelGesture()
-                }
-            }
-        }
-    }
-
-    private func stopObserving() {
-        if let focusToken { NotificationCenter.default.removeObserver(focusToken) }
-        if let resignToken { NotificationCenter.default.removeObserver(resignToken) }
-        focusToken = nil
-        resignToken = nil
-    }
-
-    /// Maps a focused accessibility element to a control id (one of ours) or nil (anything else).
-    private func focusMoved(to identity: ObjectIdentifier?) {
-        guard let identity,
-              let index = objectElements.firstIndex(where: { ObjectIdentifier($0) == identity }) else {
-            accessibilityFocus(id: nil)
-            return
-        }
-        accessibilityFocus(id: elementIDs[index])
+        host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
+            guard let self else { return }
+            self.accessibilityFocus(id: self.host.elementID(for: identity))
+        }, onResign: { [weak self] in
+            self?.cancelGesture()
+        })
     }
 
     // MARK: Accessibility
@@ -427,9 +376,9 @@ public final class HarmonicArchipelagoInputView: UIView {
     static let noControls: SceneControls = try! SceneControls([])
 
     /// Rebuilds the element model from the input map's controls, the pickables, the interaction's camera and the
-    /// view's size; updates the existing UIKit elements in place when the visible ids, kinds and actions are
-    /// unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout change. "Reset view"
-    /// follows `orbit.isMoved`.
+    /// view's size and applies it through the host (`SceneInputHost.refresh`): the existing UIKit elements are
+    /// updated in place when the visible ids, kinds and actions are unchanged (so VoiceOver keeps its focus),
+    /// otherwise new ones are made and a layout change is posted. "Reset view" follows `orbit.isMoved`.
     func refreshAccessibility() {
         guard let interaction, let level, let snapshot, let state else { return }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
@@ -445,42 +394,9 @@ public final class HarmonicArchipelagoInputView: UIView {
             .elements(pickables: framing, viewProjection: viewProjection, viewport: viewport)
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let reset: Bool = interaction.orbit.isMoved
-        if reset != showsResetView || accessibilityCustomActions == nil {
-            showsResetView = reset
-            accessibilityCustomActions = SceneAccessibility.containerActions(showsResetView: reset) {
-                [weak self] (id: Int, action: ControlAction) in
-                self?.performAccessibility(id: id, action: action)
-            }
-        }
-        guard model != accessibilityModel else { return }
-        let visible: [SceneElement] = model.filter { !$0.isHidden }
-        let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
-        accessibilityModel = model
-        if Self.sameShape(visible, old), objectElements.count == visible.count {
-            for (element, entry) in zip(objectElements, visible) {
-                element.accessibilityLabel = entry.label
-                element.accessibilityValue = entry.value
-                element.accessibilityHint = entry.hint
-                element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                    width: entry.frame.width,
-                                                                    height: entry.frame.height)
-            }
-            return
-        }
-        objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
-            [weak self] (id: Int, action: ControlAction) in
+        host.refresh(model: model, showsResetView: reset, in: self) { [weak self] (id: Int, action: ControlAction) in
             self?.performAccessibility(id: id, action: action)
         }
-        elementIDs = visible.map(\.id)
-        accessibilityElements = objectElements
-        UIAccessibility.post(notification: .layoutChanged, argument: nil)
-    }
-
-    /// True when both lists hold the same ids, kinds and named actions in the same order.
-    private static func sameShape(_ a: [SceneElement], _ b: [SceneElement]) -> Bool {
-        guard a.count == b.count else { return false }
-        for (x, y) in zip(a, b) where x.id != y.id || x.kind != y.kind || x.actions != y.actions { return false }
-        return true
     }
 }
 #endif

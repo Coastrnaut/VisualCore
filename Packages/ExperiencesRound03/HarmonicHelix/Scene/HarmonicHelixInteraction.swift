@@ -52,10 +52,10 @@ public struct HelixInputSettings: Sendable, Equatable {
     public static let standard: HelixInputSettings = HelixInputSettings(unchecked: 24, touchRadius: 22,
                                                                         highlightRim: 1.3)
     /// The allowed step travel, points: 8 … 64.
-    public static let stepTravelRange: ClosedRange<Double> = 8...64
+    public static let stepTravelRange: ClosedRange<Double> = SceneInputRanges.stepTravel // R03-G05-06 T-009
     /// The allowed touch radius, points: 22 … 44 (22 is the shared picker's minimum).
-    public static let touchRadiusRange: ClosedRange<Double> = 22...44
-    /// The allowed highlight rim factor: 1.0 … 1.5.
+    public static let touchRadiusRange: ClosedRange<Double> = SceneInputRanges.touchRadius // R03-G05-06 T-009
+    /// The allowed highlight rim factor: 1.0 … 1.5 (Helix's own range; not shared).
     public static let highlightRimRange: ClosedRange<Double> = 1.0...1.5
 
     /// Drag travel along the drag direction per pending step, points (8 … 64).
@@ -71,13 +71,14 @@ public struct HelixInputSettings: Sendable, Equatable {
     /// - Throws: ``HarmonicHelixInputError/setting(name:value:)`` for the first value that is not finite or lies
     ///   outside its range.
     public init(stepTravel: Double, touchRadius: Double, highlightRim: Double) throws(HarmonicHelixInputError) {
-        guard stepTravel.isFinite, Self.stepTravelRange.contains(stepTravel) else {
+        // R03-G05-06 T-009: each check is the shared `SceneInputRanges.check` (finite and inside), same order.
+        guard SceneInputRanges.check(stepTravel, in: Self.stepTravelRange) else {
             throw .setting(name: "stepTravel", value: stepTravel)
         }
-        guard touchRadius.isFinite, Self.touchRadiusRange.contains(touchRadius) else {
+        guard SceneInputRanges.check(touchRadius, in: Self.touchRadiusRange) else {
             throw .setting(name: "touchRadius", value: touchRadius)
         }
-        guard highlightRim.isFinite, Self.highlightRimRange.contains(highlightRim) else {
+        guard SceneInputRanges.check(highlightRim, in: Self.highlightRimRange) else {
             throw .setting(name: "highlightRim", value: highlightRim)
         }
         self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightRim: highlightRim)

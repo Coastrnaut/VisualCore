@@ -122,10 +122,13 @@ public final class RippleClockworkLitDrawing: RenderScene {
 
     /// The highlighted gear index (internal; tests): the gear part with this index draws the highlight; nil for none.
     /// Set by `setHighlight(gear:gain:)`.
-    private(set) var highlightedGear: Int?
+    var highlightedGear: Int? { selectionHighlight.key }
 
     /// The highlight gain of the highlighted gear's ring (internal; tests), 0 … 1 (0 while nothing is highlighted).
-    private(set) var highlightGain: Double = 0
+    var highlightGain: Double { selectionHighlight.strength }
+
+    /// The selected gear and its strength (R03-G05-06 T-009: the shared `SelectionHighlight` rule).
+    private var selectionHighlight: SelectionHighlight<Int> = .init()
 
     /// The celebration glow factor of every node part (internal; tests), 1 … 2 (1 while nothing is celebrated); set
     /// by `setCelebration(factor:)`.
@@ -212,13 +215,8 @@ public final class RippleClockworkLitDrawing: RenderScene {
     /// Range: `gain` is clamped to 0 … 1; a non-finite or non-positive gain, or `gear` nil, highlights nothing (the
     /// R03-G02-05 picture). An index that no gear part carries highlights nothing. Cost: O(1). Deterministic.
     public func setHighlight(gear: Int?, gain: Double) {
-        guard let gear, gain.isFinite, gain > 0 else {
-            highlightedGear = nil
-            highlightGain = 0
-            return
-        }
-        highlightedGear = gear
-        highlightGain = min(gain, 1)
+        // R03-G05-06 T-009: SelectionHighlight.strength(_:) clamps the gain.
+        selectionHighlight.set(gear, gain: gain)
     }
 
     /// The `u_highlight` value of a part draw: `highlightGain` for the gear part whose index is `highlightedGear`, 0

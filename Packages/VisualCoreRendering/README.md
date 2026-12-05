@@ -551,3 +551,12 @@ smallest free pointer id per touch, stable for the touch's life), `SceneKeyComma
 `SceneKeyBinding` table and back), `SceneAccessibility.grownFrame(_:minimum:)` and `grownFrame(_:minimum:within:)`, and
 `SceneTextSize` (the `HUDScale` step and minimum touch target of a content size category; VisualCoreUI therefore
 depends on VisualCoreExperience).
+
+`SceneInputHost.swift` (iOS, R03-G05-06, 2026-12-05) is the plumbing an input view of a scene owns: touches become
+`PointerEvent`s with `ScenePointerIDs` ids and the touches' timestamps; `start(onFocus:onResign:)` and `stop()` own the
+accessibility-focus and resign-active observers (a resign while a touch is down cancels the gesture);
+`refresh(model:showsResetView:in:trailing:perform:)` applies a `[SceneElement]` model to the view (the same elements
+updated in place while ids, kinds and actions are unchanged, otherwise new elements and a layout-changed post) with
+the custom actions and the container's "Reset view"; `staticTextElements(for:in:)` builds static text elements. Each
+game's view keeps its commands, texts and element model. The four earlier input views and Color Alchemy Spires use it
+(VisualCoreUI therefore also depends on VisualCoreMath).

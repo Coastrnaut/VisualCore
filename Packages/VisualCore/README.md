@@ -794,6 +794,21 @@ set a prism, interaction digest unchanged) and Harmonic Archipelago (tune or set
 gestures, keys and accessibility adjustments through it. Contract:
 [interaction.md](../../specs/r03-g04-06-touch-and-spatial-interaction/contracts/interaction.md).
 
+**Carry flow, selection highlight and input ranges** (`VisualCoreScenes`, R03-G05-06, 2026-12-05):
+`CarryGesture<Source, Target>` is the sibling of the twist flow for games that move a thing from one place to another.
+Over the same `GestureDeclaration.sceneDefaults` and `BoundedOrbit`, the first touch-down asks the game once for a
+`CarryTarget` (`.source`, `.blockedSource`, `.selectable`, `.blocker`, `.empty`). A drag from a source past 10 points
+carries it: every move asks the game for the drop target under the finger and reports `.hover` only when it changes;
+release reports one `.drop(source, target)` over a target and `.cancelCarry` otherwise. A second finger, a cancelled
+touch or `cancel()` ends a carry with `.cancelCarry` and the pinch takes the camera; a blocked source reports `.blocked`
+once and orbits. Taps select or clear, a double tap on empty space resets the view. `SelectionHighlight<Key>` holds the
+one highlighted key and its strength (`strength(_:)`: 0 for a non-finite or non-positive gain, else min(gain, 1);
+`cap` 0.40, the luminance cap of a highlighted non-emissive part). `SceneInputRanges` holds the shared input-setting
+ranges (step travel 8 … 64 points, touch radius 22 … 44 points, highlight gain 0 … 1) and `check(_:in:)` (finite and
+inside). Color Alchemy Spires carries its discs through the flow; Prism Symphony, Ripple Clockwork, Harmonic
+Archipelago and Harmonic Helix take their clamps and ranges from the shared pieces. Contract:
+[interaction.md](../../specs/r03-g05-06-touch-and-spatial-interaction/contracts/interaction.md).
+
 **Aspect-aware first view** (`VisualCoreScenes`, R03-G04-07, 2026-12-04): `SphereFraming.authoredDistance(radius:
 aspect:)`, `authoredCamera(centre:radius:aspect:)` and `orbitLimits(centre:radius:aspect:)` frame a bounding sphere for
 a view narrower than it is tall. For an aspect of 1 or wider, or one that is not finite or not positive, they return

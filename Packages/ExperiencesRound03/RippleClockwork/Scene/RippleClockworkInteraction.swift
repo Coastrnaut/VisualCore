@@ -58,11 +58,11 @@ public struct RippleClockworkInputSettings: Sendable, Equatable {
     public static let standard: RippleClockworkInputSettings =
         RippleClockworkInputSettings(unchecked: 24, touchRadius: 22, highlightGain: 0.5)
     /// The allowed step travel, points of arc: 8 … 64.
-    public static let stepTravelRange: ClosedRange<Double> = 8...64
+    public static let stepTravelRange: ClosedRange<Double> = SceneInputRanges.stepTravel // R03-G05-06 T-009
     /// The allowed touch radius, points: 22 … 44 (22 is the shared picker's minimum).
-    public static let touchRadiusRange: ClosedRange<Double> = 22...44
+    public static let touchRadiusRange: ClosedRange<Double> = SceneInputRanges.touchRadius // R03-G05-06 T-009
     /// The allowed highlight gain: 0.0 … 1.0.
-    public static let highlightGainRange: ClosedRange<Double> = 0...1
+    public static let highlightGainRange: ClosedRange<Double> = SceneInputRanges.highlightGain // R03-G05-06 T-009
 
     /// Twist travel around the ring per pending step, points of arc (8 … 64).
     public let stepTravel: Double
@@ -78,13 +78,14 @@ public struct RippleClockworkInputSettings: Sendable, Equatable {
     ///   outside its range.
     public init(stepTravel: Double, touchRadius: Double,
                 highlightGain: Double) throws(RippleClockworkInputError) {
-        guard stepTravel.isFinite, Self.stepTravelRange.contains(stepTravel) else {
+        // R03-G05-06 T-009: each check is the shared `SceneInputRanges.check` (finite and inside), same order.
+        guard SceneInputRanges.check(stepTravel, in: Self.stepTravelRange) else {
             throw .setting(name: "stepTravel", value: stepTravel)
         }
-        guard touchRadius.isFinite, Self.touchRadiusRange.contains(touchRadius) else {
+        guard SceneInputRanges.check(touchRadius, in: Self.touchRadiusRange) else {
             throw .setting(name: "touchRadius", value: touchRadius)
         }
-        guard highlightGain.isFinite, Self.highlightGainRange.contains(highlightGain) else {
+        guard SceneInputRanges.check(highlightGain, in: Self.highlightGainRange) else {
             throw .setting(name: "highlightGain", value: highlightGain)
         }
         self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightGain: highlightGain)

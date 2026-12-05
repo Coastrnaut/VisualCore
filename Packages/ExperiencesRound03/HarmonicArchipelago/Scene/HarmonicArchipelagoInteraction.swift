@@ -59,11 +59,11 @@ public struct ArchipelagoInputSettings: Sendable, Equatable {
     public static let standard: ArchipelagoInputSettings =
         ArchipelagoInputSettings(unchecked: 24, touchRadius: 22, highlightGain: 0.5)
     /// The allowed step travel, points: 8 … 64.
-    public static let stepTravelRange: ClosedRange<Double> = 8...64
+    public static let stepTravelRange: ClosedRange<Double> = SceneInputRanges.stepTravel // R03-G05-06 T-009
     /// The allowed touch radius, points: 22 … 44 (22 is the shared picker's minimum).
-    public static let touchRadiusRange: ClosedRange<Double> = 22...44
+    public static let touchRadiusRange: ClosedRange<Double> = SceneInputRanges.touchRadius // R03-G05-06 T-009
     /// The allowed highlight gain: 0.0 … 1.0.
-    public static let highlightGainRange: ClosedRange<Double> = 0...1
+    public static let highlightGainRange: ClosedRange<Double> = SceneInputRanges.highlightGain // R03-G05-06 T-009
 
     /// Travel per place, points of arc around the crown or screen x along the rock (8 … 64).
     public let stepTravel: Double
@@ -87,7 +87,9 @@ public struct ArchipelagoInputSettings: Sendable, Equatable {
         for field in fields where !field.value.isFinite {
             throw .setting(name: field.name, value: field.value)
         }
-        for field in fields where !field.range.contains(field.value) {
+        // R03-G05-06 T-009: the range pass is the shared `SceneInputRanges.check`; the finite pass above stays
+        // first, so a non-finite value is refused before any out-of-range one (errors unchanged).
+        for field in fields where !SceneInputRanges.check(field.value, in: field.range) {
             throw .setting(name: field.name, value: field.value)
         }
         self.init(unchecked: stepTravel, touchRadius: touchRadius, highlightGain: highlightGain)

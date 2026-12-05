@@ -102,17 +102,20 @@
   (`--name ui-host-27`) with `SceneInputBridgeTests`; documented API for `VisualCoreRendering/Sources`. — Verified
   2026-12-05: run-check ui-host-27 exit 0; documented API passes; contract updated for the test entry keys, trailing and
   staticTextElements
-- [ ] T-R03G0506-009 (agent G, after T-006) Adopt B: Prism, Ripple and Archipelago lit drawings keep their public
+- [X] T-R03G0506-009 (agent G, after T-006) Adopt B: Prism, Ripple and Archipelago lit drawings keep their public
   `setHighlight`/`setSelection` and store a `SelectionHighlight`; their settings' range constants forward to
   `SceneInputRanges` and checks call `SceneInputRanges.check` in the same order with the same typed errors;
   `ArchipelagoShading.selectionCap` forwards to `SelectionHighlight.cap`; Helix forwards its step travel and touch
-  radius ranges. Expected: ci-local-b host filter `HarmonicArchipelago|HarmonicHelix|PrismSymphony|RippleClockwork`
-  exit 0 with every pinned digest unchanged (`--name host-adopt-b`); the four games' `*LookParityTests` and
-  `*InputTests` on sim-27.2 (`--name adopt-b-27`); the lead rewrites the four manifests.
-- [ ] T-R03G0506-010 (agents H and I, after T-008) Adopt C: the four input views use `SceneInputHost` for touch
-  forwarding, observers and the accessibility refresh; dispatch, titles and element models stay in each view.
-  Expected: the four `*ExperienceTests/*InputTests` classes on sim-27.2 (`--name adopt-c-27`) with their PROBE lines
-  equal to the R03-G05-05-era logs; manifests rewritten.
+  radius ranges. Expected: ci-local-b host filter `HarmonicArchipelago|HarmonicHelix|PrismSymphony|RippleClockwork` exit
+  0 with every pinned digest unchanged (`--name host-adopt-b`); the four games' `*LookParityTests` and `*InputTests` on
+  sim-27.2 (`--name adopt-b-27`); the lead rewrites the four manifests. — Verified 2026-12-05: run-check host-adopt-b
+  exit 0; adopt-bc-27 exit 0 (20 suites, 142 tests: LookParity, Input, Session, Guide, Fault of the four games; every
+  PROBE line found in earlier logs); four manifests rewritten
+- [X] T-R03G0506-010 (agents H and I, after T-008) Adopt C: the four input views use `SceneInputHost` for touch
+  forwarding, observers and the accessibility refresh; dispatch, titles and element models stay in each view. Expected:
+  the four `*ExperienceTests/*InputTests` classes on sim-27.2 (`--name adopt-c-27`) with their PROBE lines equal to the
+  R03-G05-05-era logs; manifests rewritten. — Verified 2026-12-05: run-check adopt-bc-27 exit 0 (the four InputTests
+  with Session, Guide, Fault; PROBE lines equal to earlier logs); manifests rewritten
 - [X] T-R03G0506-011 (lead) `Scene/SpireShading.swift`, `Scene/ColorAlchemySpiresLook.swift`: `highlight:` (default 0,
   bit-equal output) adding strength · role to stone, glass, tip and rock and raising their caps to
   `SelectionHighlight.cap`; beams add strength · hue colour (held uncapped; unheld dim cap raised to 0.40) (research

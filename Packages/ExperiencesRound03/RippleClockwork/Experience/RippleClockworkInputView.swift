@@ -2,10 +2,12 @@
 // research D2, D5, D8; data-model.md §ClockKeyCommand, §Accessibility element of gear g; contracts/interaction.md,
 // section "RippleClockworkExperience (iOS)"). The UIKit bridge of the pure `RippleClockworkInteraction`: it holds no
 // rules and draws nothing. Every helper a second game would copy comes from the shared bridge in `VisualCoreUI`
-// (`ScenePointerIDs`, `SceneKeyCommands`, `SceneAccessibility`), so nothing here is copied from Harmonic Helix.
+// (`SceneInputHost`, `SceneKeyCommands`, `SceneAccessibility`), so nothing here is copied from Harmonic Helix. Since
+// R03-G05-06 T-010 the touch forwarding, the focus and resign-active observers and the accessibility refresh (gear
+// elements, then the part elements as the host's trailing elements) are `SceneInputHost`'s.
 //
 // - Touches become `PointerEvent`s in view points with `UITouch.timestamp` (never a clock read). Each touch gets the
-//   smallest id ≥ 1 not held by another live touch (`ScenePointerIDs`), stable for the touch's life; a cancelled
+//   smallest id ≥ 1 not held by another live touch (`SceneInputHost`), stable for the touch's life; a cancelled
 //   touch is sent as `cancelled`. Leaving the window or the app resigning active cancels the whole gesture.
 // - `keyCommands` are the 13 rows of the `ClockKeyCommand.table` key table (data-model.md §ClockKeyCommand): Tab /
 //   ⇧Tab, → / ←, ↑ / ↓, Return, Escape, ⌘Z / ⇧⌘Z, ⌘R, Space and 0, built by `SceneKeyCommands.make`. Arrows are
@@ -66,28 +68,24 @@ public final class RippleClockworkInputView: UIView {
     /// The pickables of `snapshot` (recomputed only when the snapshot changes).
     private(set) var pickables: [Pickable] = []
 
-    /// Live touches and their pointer ids.
-    private var touchIDs: ScenePointerIDs = ScenePointerIDs()
+    /// Live touches, the focus and resign-active observers and the accessibility elements.
+    // R03-G05-06 T-010: plumbing in SceneInputHost
+    private let host: SceneInputHost = SceneInputHost()
 
     /// The element model of the last accessibility refresh (internal; tests): one entry per controllable gear, hidden
     /// entries included, frames already grown to the minimum touch target.
-    private(set) var accessibilityModel: [SceneElement] = []
+    var accessibilityModel: [SceneElement] { host.elementModel }
     /// The UIKit elements of the visible entries of `accessibilityModel`, in model order (internal; tests).
-    private(set) var objectElements: [UIAccessibilityElement] = []
+    var objectElements: [UIAccessibilityElement] { host.objectElements }
     /// One read-only element per visible node, then per visible capsule, after the gear elements (internal; tests;
     /// R03-G02-07): trait `.staticText`, framed at the part's projected bounds grown to the minimum touch target.
     private(set) var partElements: [UIAccessibilityElement] = []
     /// The part entries behind `partElements` (visible only), so an unchanged part layout keeps its elements.
     private var partModel: [SceneElement] = []
-    /// The gear index of each element of `objectElements`.
-    private var elementIDs: [Int] = []
     /// Whether the container offers "Reset view" now (internal; tests).
-    private(set) var showsResetView: Bool = false
+    var showsResetView: Bool { host.showsResetView }
     /// True while the selection was made by moving accessibility focus onto a gear.
     private var selectedByFocus: Bool = false
-
-    private var focusToken: (any NSObjectProtocol)?
-    private var resignToken: (any NSObjectProtocol)?
 
     /// An input view driving `interaction`; `handler` receives every output. Nothing is delivered before the first
     /// `update(snapshot:state:tick:)`. Cost: O(1).
@@ -198,7 +196,7 @@ public final class RippleClockworkInputView: UIView {
     ///
     /// Range: any time. Cost: O(1). Deterministic.
     public func cancelGesture() {
-        touchIDs.removeAll()
+        host.removeAllTouches()
         deliver(interaction.cancel())
     }
 
@@ -225,31 +223,9 @@ public final class RippleClockworkInputView: UIView {
 
     // MARK: Touches
 
-    /// Turns UIKit touches into pointer events, oldest first (ties by pointer id, then position).
+    /// Sends the host's pointer events of `touches` in `phase` (oldest first, ties by pointer id, then position).
     private func forward(_ phase: PointerPhase, _ touches: Set<UITouch>) {
-        let ids: ScenePointerIDs = touchIDs
-        let ordered: [UITouch] = touches.sorted { (a: UITouch, b: UITouch) -> Bool in
-            if a.timestamp != b.timestamp { return a.timestamp < b.timestamp }
-            let ia: Int = ids.existingID(for: ObjectIdentifier(a)) ?? Int.max
-            let ib: Int = ids.existingID(for: ObjectIdentifier(b)) ?? Int.max
-            if ia != ib { return ia < ib }
-            let pa: CGPoint = a.location(in: self), pb: CGPoint = b.location(in: self)
-            return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y
-        }
-        for touch in ordered {
-            let key: ObjectIdentifier = ObjectIdentifier(touch)
-            let id: Int
-            if let known = touchIDs.existingID(for: key) {
-                id = known
-            } else {
-                guard phase == .began else { continue }   // a move or end of a touch never seen began
-                id = touchIDs.id(for: key)
-            }
-            if phase == .ended || phase == .cancelled { touchIDs.release(key) }
-            let point: CGPoint = touch.location(in: self)
-            send(PointerEvent(id: id, phase: phase, location: Vec2(Double(point.x), Double(point.y)),
-                              timestamp: touch.timestamp))
-        }
+        for event in host.events(for: touches, phase: phase, in: self) { send(event) }
     }
 
     /// Forwards new touches as `began`.
@@ -314,11 +290,16 @@ public final class RippleClockworkInputView: UIView {
     public override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil {
-            observe()
+            host.start(onFocus: { [weak self] (identity: ObjectIdentifier?) in
+                guard let self else { return }
+                self.accessibilityFocus(gear: self.host.elementID(for: identity))
+            }, onResign: { [weak self] in
+                self?.cancelGesture()
+            })
             becomeFirstResponder()
         } else {
-            stopObserving()
-            if !touchIDs.isEmpty { cancelGesture() }
+            host.stop()
+            if host.hasTouches { cancelGesture() }
         }
     }
 
@@ -328,54 +309,13 @@ public final class RippleClockworkInputView: UIView {
         refreshAccessibility()
     }
 
-    private func observe() {
-        let center: NotificationCenter = NotificationCenter.default
-        if focusToken == nil {
-            focusToken = center.addObserver(forName: UIAccessibility.elementFocusedNotification, object: nil,
-                                            queue: .main) { [weak self] (note: Notification) in
-                // Only the element's identity crosses into the main-actor block (Sendable).
-                let focused: AnyObject? = note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as AnyObject?
-                let identity: ObjectIdentifier? = focused.map { ObjectIdentifier($0) }
-                MainActor.assumeIsolated {
-                    self?.focusMoved(to: identity)
-                }
-            }
-        }
-        if resignToken == nil {
-            resignToken = center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil,
-                                             queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.touchIDs.isEmpty else { return }
-                    self.cancelGesture()
-                }
-            }
-        }
-    }
-
-    private func stopObserving() {
-        if let focusToken { NotificationCenter.default.removeObserver(focusToken) }
-        if let resignToken { NotificationCenter.default.removeObserver(resignToken) }
-        focusToken = nil
-        resignToken = nil
-    }
-
-    /// Maps a focused accessibility element to a gear index (one of ours) or nil (anything else).
-    private func focusMoved(to identity: ObjectIdentifier?) {
-        guard let identity,
-              let index = objectElements.firstIndex(where: { ObjectIdentifier($0) == identity }) else {
-            accessibilityFocus(gear: nil)
-            return
-        }
-        accessibilityFocus(gear: elementIDs[index])
-    }
-
     // MARK: Accessibility
 
     /// Rebuilds the element model from the gear controls, the pickables, the interaction's camera and the view's
-    /// size; updates the existing UIKit elements in place when the visible gears, kinds and actions are unchanged (so
-    /// VoiceOver keeps its focus), otherwise makes new ones and posts a layout change. "Reset view" follows
-    /// `orbit.isMoved`. The node and capsule elements (R03-G02-07) follow the gear elements and are rebuilt only when
-    /// their entries change.
+    /// size and hands it to the host, which updates the existing UIKit elements in place when the visible gears, kinds
+    /// and actions are unchanged (so VoiceOver keeps its focus), otherwise makes new ones and posts a layout change.
+    /// "Reset view" follows `orbit.isMoved`. The node and capsule elements (R03-G02-07) follow the gear elements (the
+    /// host's trailing elements) and are rebuilt only when their entries change.
     func refreshAccessibility() {
         guard snapshot != nil, let state else { return }
         let viewport: Vec2 = Vec2(Double(bounds.width), Double(bounds.height))
@@ -386,50 +326,18 @@ public final class RippleClockworkInputView: UIView {
             .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
         let reset: Bool = interaction.orbit.isMoved
-        if reset != showsResetView || accessibilityCustomActions == nil {
-            showsResetView = reset
-            accessibilityCustomActions = SceneAccessibility.containerActions(showsResetView: reset) {
-                [weak self] (id: Int, action: ControlAction) in
-                self?.performAccessibility(id: id, action: action)
-            }
-        }
         let parts: [SceneElement] = Self.partControls(level: interaction.level)
             .elements(pickables: pickables, viewProjection: viewProjection, viewport: viewport)
             .filter { !$0.isHidden }
             .map { (element: SceneElement) -> SceneElement in element.grown(minimum: minimum, viewport: viewport) }
-        let partsChanged: Bool = refreshParts(parts)
-        guard model != accessibilityModel else {
-            if partsChanged { publishElements() }
-            return
+        if parts != partModel {
+            partModel = parts
+            partElements = SceneInputHost.staticTextElements(for: parts, in: self)
         }
-        let visible: [SceneElement] = model.filter { !$0.isHidden }
-        let old: [SceneElement] = accessibilityModel.filter { !$0.isHidden }
-        accessibilityModel = model
-        if Self.sameShape(visible, old), objectElements.count == visible.count {
-            for (element, entry) in zip(objectElements, visible) {
-                element.accessibilityLabel = entry.label
-                element.accessibilityValue = entry.value
-                element.accessibilityHint = entry.hint
-                element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                    width: entry.frame.width,
-                                                                    height: entry.frame.height)
-            }
-            if partsChanged { publishElements() }
-            return
-        }
-        objectElements = SceneAccessibility.elements(for: model, in: self, showsResetView: reset) {
+        host.refresh(model: model, showsResetView: reset, in: self, trailing: partElements) {
             [weak self] (id: Int, action: ControlAction) in
             self?.performAccessibility(id: id, action: action)
         }
-        elementIDs = visible.map(\.id)
-        publishElements()
-    }
-
-    /// Sets the container's elements to the gear elements followed by the node and capsule elements and posts a
-    /// layout change.
-    private func publishElements() {
-        accessibilityElements = objectElements + partElements
-        UIAccessibility.post(notification: .layoutChanged, argument: nil)
     }
 
     /// The pickable id of node n: 100 + n, as `RippleClockworkPicking` numbers the node spheres (its constant is
@@ -458,28 +366,5 @@ public final class RippleClockworkInputView: UIView {
 
     /// An empty control set; the force-try cannot trap (no control, no duplicate), as Harmonic Helix's `noControls`.
     static let noPartControls: SceneControls = try! SceneControls([])
-
-    /// Makes one static-text element per entry of `parts` when the list changed; returns whether it did.
-    /// Cost: O(parts). Deterministic.
-    private func refreshParts(_ parts: [SceneElement]) -> Bool {
-        guard parts != partModel else { return false }
-        partModel = parts
-        partElements = parts.map { (entry: SceneElement) -> UIAccessibilityElement in
-            let element: UIAccessibilityElement = UIAccessibilityElement(accessibilityContainer: self)
-            element.accessibilityLabel = entry.label
-            element.accessibilityTraits = .staticText
-            element.accessibilityFrameInContainerSpace = CGRect(x: entry.frame.x, y: entry.frame.y,
-                                                                width: entry.frame.width, height: entry.frame.height)
-            return element
-        }
-        return true
-    }
-
-    /// True when both lists hold the same ids, kinds and named actions in the same order.
-    private static func sameShape(_ a: [SceneElement], _ b: [SceneElement]) -> Bool {
-        guard a.count == b.count else { return false }
-        for (x, y) in zip(a, b) where x.id != y.id || x.kind != y.kind || x.actions != y.actions { return false }
-        return true
-    }
 }
 #endif

@@ -78,7 +78,8 @@ when a carry starts (its first target, possibly nil) and when the target changes
 Rules: research D9. Implementation adjustments (2026-12-05): the test entry takes touch keys so ids persist across
 calls; `trailing:` carries Ripple's part and Helix's ring static elements, republished only when their objects change;
 `staticTextElements(for:in:)` is the shared body of those two views' static-element builders; `onResign` fires only
-while a touch is down; `removeAllTouches()` and `touchCount` replace the views' direct use of their id tables. The four earlier input views produce the same outputs and element models after adoption; their
+while a touch is down; `removeAllTouches()` and `touchCount` replace the views' direct use of their id tables.
+The four earlier input views produce the same outputs and element models after adoption; their
 simulator input tests are the proof.
 
 ## ColorAlchemySpiresScene
@@ -118,10 +119,11 @@ public struct ColorAlchemySpiresInteraction: Sendable {
     public let settings: SpireInputSettings
     public internal(set) var selection: SpireSelection?
     public internal(set) var armed: Int?
-    public var carry: (source: SpireSource, hover: SpireDrop?)? { get }
+    public var carry: SpireCarry? { get }                 // SpireCarry { source; hover: SpireDrop? }
     public var orbit: BoundedOrbit { get }
     public var camera: OrbitCamera { get }
-    public init(level: ColorAlchemySpiresLevel, snapshot: SpireSceneSnapshot, settings: SpireInputSettings = .standard)
+    public init(level: ColorAlchemySpiresLevel, snapshot: SpireSceneSnapshot, settings: SpireInputSettings = .standard,
+                aspect: Double = 1)
     public func previewStacks(_ state: ColorAlchemySpiresState) -> SpireStacks?
     public mutating func handle(_ event: PointerEvent, viewport: Vec2, snapshot: SpireSceneSnapshot,
                                 state: ColorAlchemySpiresState, tick: Int) -> SpireInteractionOutput
@@ -156,6 +158,15 @@ extension SpireShading {
         R03-G05-05 … */ highlight: Double = 0) -> SIMD3<Double>
 }
 ```
+
+Implementation adjustments (2026-12-05): `carry` is the Equatable struct `SpireCarry` (an output carrying a tuple
+could not be Equatable); `init` takes the view's `aspect` for the aspect-framed reset (analysis A1);
+`SpireInteractionOutput` holds `actions`, `selection`, `armed`, `carry`, `cameraChanged` and `feedback`
+(`SpireFeedback.cue(_:cell:kind:)` and `.announce(_:)`); `SpireKeyCommand.arm` takes the digit 1 … 6. Further public
+helpers: `ColorAlchemySpiresPicking.elementPickables(_:level:)` (the accessibility frames, tray kinds at 300 + k),
+`ColorAlchemySpiresInputMap.cellReading`, `beamReading`, `kindValue`, `command(action:)` and the action and refusal
+text constants. A kind armed with none left stays armed, so Return reaches the rules and is refused `trayEmpty`; a
+place or lift on an ended level announces `levelEndedText(status)` and sends nothing.
 
 ## ColorAlchemySpiresExperience (iOS)
 
