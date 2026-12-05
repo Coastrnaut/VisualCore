@@ -160,13 +160,13 @@ no content shortfall.
 
 **Independent test**: the check passes on the tree and fails a changed, a missing and an unlisted file by path.
 
-- [ ] T-R03G0410-021 [P] [US3] Agent M extends `scripts/check_package_manifest.py` with the Archipelago row of
+- [X] T-R03G0410-021 [P] [US3] Agent M extends `scripts/check_package_manifest.py` with the Archipelago row of
   research R5 (shader names vertex, fragment-island, fragment-membrane, fragment-stone, fragment-storm) and its
-  docstring (FR-R03G0410-007, 008).
-- [ ] T-R03G0410-022 [US3] Lead installs T-021, writes `docs/apps/harmonic-archipelago/package-manifest.json` with
+  docstring (FR-R03G0410-007, 008). — Verified 2026-12-04: Archipelago row (five shader names) installed; check_package_manifest exit 0
+- [X] T-R03G0410-022 [US3] Lead installs T-021, writes `docs/apps/harmonic-archipelago/package-manifest.json` with
   `--write` after the last source change, adds release-check step `package-manifest-r03-g04` and the regression part
   `package`, adds the `HarmonicArchipelagoPackageManifestCheckTests` class on L11; run-check `package-manifest`
-  (SC-R03G0410-004).
+  (SC-R03G0410-004). — Verified 2026-12-04: package-manifest.json written after the last source change (78 files), release step package-manifest-r03-g04, regression part package, HarmonicArchipelagoPackageManifestCheckTests 15 OK; package-manifest exit 0
 
 ## Phase 6: User Story 4 — The device campaign knows what to run (P2)
 
@@ -180,9 +180,9 @@ no content shortfall.
 
 ## Phase 7: User Story 5 — No device success is claimed (P3)
 
-- [ ] T-R03G0410-025 [US5] Lead confirms DEV1/2/3-R03-G04 pending and no file under
+- [X] T-R03G0410-025 [US5] Lead confirms DEV1/2/3-R03-G04 pending and no file under
   `docs/apps/harmonic-archipelago/` or the README states a device result (pattern
-  `"result"|measured|passed on (D1|D2|D3|device)`); run-check `no-device-claims` (SC-R03G0410-008).
+  `"result"|measured|passed on (D1|D2|D3|device)`); run-check `no-device-claims` (SC-R03G0410-008). — Verified 2026-12-04: DEV1/2/3-R03-G04 pending; no device-result pattern in docs/apps/harmonic-archipelago or the README; no-device-claims exit 0
 - [ ] T-R03G0410-026 [device] After ImplementationLock-100: run HA-D1 … HA-D8 on D1, D2, D3 in order (the stress
   session on D3 only); every device handling step is [owner] and recorded as BLOCKED_OWNER_ACTION when not done;
   evidence ids DEV1-R03-G04, DEV2-R03-G04, DEV3-R03-G04.
