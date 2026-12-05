@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--only-testing",
+    "HarmonicArchipelagoCoreTests",
+    "ColorAlchemySpiresCoreTests",
+    "--result-name",
+    "r03g0603-adopt-27b"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --only-testing HarmonicArchipelagoCoreTests ColorAlchemySpiresCoreTests --result-name r03g0603-adopt-27b",
+  "elapsed_seconds": 62.439,
+  "exit_code": 0,
+  "finished": "2026-12-05T20:14:30+00:00",
+  "gate": "R03-G06-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-03.adopt-27b.log",
+  "log_sha256": "f4701e49109fe64193ec614066f271f6d85b91770bdde4418631bce1b266e8d2",
+  "name": "adopt-27b",
+  "started": "2026-12-05T20:13:28+00:00",
+  "timed_out": false
+}

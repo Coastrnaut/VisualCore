@@ -159,9 +159,11 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0603-016 Run `--name core-27` and `--name core-26` (Gradient Locksmith core on iOS 27.2 and 26.5; the
-  loaded digest equals the pin), `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) and `--name adopt-27`
-  (the five earlier cores on iOS 27.2) (SC-R03G0603-004, 008).
+- [X] T-R03G0603-016 Run `--name core-27` and `--name core-26` (Gradient Locksmith core on iOS 27.2 and 26.5; the loaded
+  digest equals the pin), `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) and `--name adopt-27` (the
+  five earlier cores on iOS 27.2) (SC-R03G0603-004, 008). — Verified 2026-12-05: core-27 and core-26 exit 0 (Gradient
+  Locksmith core with the pinned digest on iOS 27.2 and 26.5); sim-27 and sim-26 exit 0 (VisualCoreSimulationTests);
+  adopt-27 and adopt-27b exit 0 (five earlier cores on iOS 27.2)
 - [ ] T-R03G0603-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
   `--name documented-api-core` over `Core` and `--name documented-api-sim` over `Sim` (one `--sources` per run);
