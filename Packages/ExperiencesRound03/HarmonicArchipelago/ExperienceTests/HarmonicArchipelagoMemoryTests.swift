@@ -13,6 +13,13 @@
 // `HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED` is "1" (the footprint is process-wide, so other suites in the same process
 // move it; `scripts/harmonic_archipelago_regression.py --only memory` runs this suite alone with the switch). Small
 // 128 × 128 frames keep the run short. No sleep, no clock, no wall-clock assertion. Explicit types, plain loops.
+//
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M5. The cycles run through `PuzzleMemoryCycles.run` of
+// VisualCoreRendering (its constants: 12 cycles, 16 MB, tier 0, 3 frames before the warning, 128 × 128; its labels
+// "cycle <n> lit" / "cycle <n> geometry"; each drawing made after the previous one's cycle, its messages recorded
+// right after its cycle with `.recordEach`, then its checks) inside the same `FootprintCycles.recordRun` frame
+// (`.recordAndReturn`), and the isolated switch is `FootprintCycles.isolatedKey(game:)`; the local constants and the
+// `cycle(_:gpuParts:label:)` wrapper are gone. Every PROBE line, label, issue text and their order are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -26,68 +33,84 @@ import VisualCoreTestSupport
 @testable import HarmonicArchipelagoScene
 
 @Suite(.serialized) @MainActor struct HarmonicArchipelagoMemoryTests {
-    /// The number of open-draw-warn-close cycles.
-    static let cycles: Int = 12
-    /// The footprint bound of clarification 5: 16 MB.
-    static let bound: Int = 16 * 1_048_576
-    /// The environment switch that applies the bound (the suite runs alone).
-    static let isolatedKey: String = "HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED"
     /// The game's name in the summary lines.
     static let name: String = "harmonic-archipelago"
+    /// The environment switch that applies the bound (the suite runs alone): "HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED".
+    static let isolatedKey: String = FootprintCycles.isolatedKey(game: name)
     /// The seed of every core (the game is seed-independent).
     static let seed: UInt64 = 0
-    /// The quality tier of every frame.
-    static let tier: Int = 0
-    /// The frames before the warning.
-    static let framesBeforeWarning: Int = 3
-    /// The frame edge in pixels.
-    static let size: Int = 128
 
-    /// One drawing's part of a cycle: 3 frames, the memory warning, 1 frame, close. `gpuParts` reads the drawing's
-    /// live part renderers. Each failure message of the shared cycle is recorded here (the shared frame returns a
-    /// body's messages only when isolated, so the body records its own and returns none, as Helix does).
-    static func cycle(_ drawing: RenderScene, gpuParts: () -> Int, label: String) throws {
-        let messages: [String] = try RenderMemoryCycle.run(scene: drawing, gpuParts: gpuParts,
-                                                           framesBeforeWarning: framesBeforeWarning, size: size,
-                                                           label: label)
-        for message in messages {
-            Issue.record(Comment(rawValue: message))
-        }
+    /// The cycles' frame: the shared footprint frame with the game's isolated switch, the early stop that returns
+    /// the run messages alone after an unreadable footprint, and the process footprint.
+    static func frame(_ plan: PuzzleMemoryCycles.Plan,
+                      _ body: (Int) async throws -> [String]) async throws -> [String] {
+        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
+            cycles: plan.cycles, bound: plan.bound, isolatedKey: FootprintCycles.isolatedKey(game: plan.name),
+            name: plan.name, earlyStop: .recordAndReturn, footprint: { ProcessMemory.footprint() }, body: body)
+        return run.messages
+    }
+
+    /// A fresh core at `tier`, checked to open ha-001 there.
+    static func prepare(cycle: Int, tier: Int) async throws -> HarmonicArchipelagoExperienceCore {
+        var core: HarmonicArchipelagoExperienceCore = try await HarmonicArchipelagoExperienceCore.prepare(seed: seed)
+        core.setQualityTier(tier)
+        #expect(core.levelID == "ha-001", "cycle \(cycle): opened \(core.levelID)")
+        #expect(core.qualityTier == tier, "cycle \(cycle): tier \(core.qualityTier)")
+        return core
+    }
+
+    /// The lit drawing of the core's play at `look` (its stored setting), checked before its cycle for its scene
+    /// reason and after it for its fallback reason.
+    static func lit(_ core: HarmonicArchipelagoExperienceCore, cycle: Int,
+                    look: ArchipelagoLook) -> PuzzleMemoryDrawing {
+        let lit: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(level: core.play.level,
+                                                                               settings: core.play.settings,
+                                                                               look: look)
+        #expect(lit.sceneReason == nil, "cycle \(cycle) lit: \(lit.sceneReason ?? "")")
+        return PuzzleMemoryDrawing(label: "lit", scene: lit, gpuParts: { lit.gpuParts }, check: {
+            #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
+        })
+    }
+
+    /// The geometry drawing of the core's play at tick 0 (snapshot compiled at the core's tier), checked after its
+    /// cycle for its failure reason.
+    static func geometry(_ core: HarmonicArchipelagoExperienceCore, cycle: Int) throws -> PuzzleMemoryDrawing {
+        let snapshot: ArchipelagoSceneSnapshot = try HarmonicArchipelagoSceneCompiler.compile(
+            core.play.level, settings: core.play.settings, tick: 0, tier: core.qualityTier)
+        let geometry: HarmonicArchipelagoGeometryDrawing = HarmonicArchipelagoGeometryDrawing(snapshot: snapshot)
+        return PuzzleMemoryDrawing(label: "geometry", scene: geometry, gpuParts: { geometry.gpuParts }, check: {
+            #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
+        })
     }
 
     // MARK: - T-R03G0409-023 (US4)
 
     @Test func twelveCyclesReleaseTheDrawingsAndKeepTheFootprintBounded() async throws {
-        let look: ArchipelagoLook = try ArchipelagoLookTable.standard.look(tier: Self.tier)
-        let run: (messages: [String], readings: [Int]) = try await FootprintCycles.recordRun(
-            cycles: Self.cycles, bound: Self.bound, isolatedKey: Self.isolatedKey, name: Self.name,
-            footprint: { ProcessMemory.footprint() },
-            body: { (cycle: Int) async throws -> [String] in
-                var core: HarmonicArchipelagoExperienceCore = try await HarmonicArchipelagoExperienceCore.prepare(
-                    seed: Self.seed)
-                core.setQualityTier(Self.tier)
-                #expect(core.levelID == "ha-001", "cycle \(cycle): opened \(core.levelID)")
-                #expect(core.qualityTier == Self.tier, "cycle \(cycle): tier \(core.qualityTier)")
-                let level: HarmonicArchipelagoLevel = core.play.level
-                let settings: ArchipelagoSettings = core.play.settings
-
-                let lit: HarmonicArchipelagoLitDrawing = HarmonicArchipelagoLitDrawing(level: level, settings: settings,
-                                                                                       look: look)
-                #expect(lit.sceneReason == nil, "cycle \(cycle) lit: \(lit.sceneReason ?? "")")
-                try Self.cycle(lit, gpuParts: { lit.gpuParts }, label: "cycle \(cycle) lit")
-                #expect(lit.fallbackReason == nil, "cycle \(cycle) lit: \(lit.fallbackReason ?? "")")
-
-                let snapshot: ArchipelagoSceneSnapshot = try HarmonicArchipelagoSceneCompiler.compile(
-                    level, settings: settings, tick: 0, tier: core.qualityTier)
-                let geometry: HarmonicArchipelagoGeometryDrawing = HarmonicArchipelagoGeometryDrawing(
-                    snapshot: snapshot)
-                try Self.cycle(geometry, gpuParts: { geometry.gpuParts }, label: "cycle \(cycle) geometry")
-                #expect(geometry.failureReason == nil, "cycle \(cycle) geometry: \(geometry.failureReason ?? "")")
-                return []
+        let look: ArchipelagoLook = try ArchipelagoLookTable.standard.look(tier: PuzzleMemoryCycles.tier)
+        let messages: [String] = try await PuzzleMemoryCycles.run(
+            name: Self.name,
+            messages: .recordEach({ (failures: [String]) in
+                for failure in failures {
+                    Issue.record(Comment(rawValue: failure))
+                }
+            }),
+            prepare: { (cycle: Int, tier: Int) async throws -> HarmonicArchipelagoExperienceCore in
+                try await Self.prepare(cycle: cycle, tier: tier)
+            },
+            drawings: [
+                { (core: HarmonicArchipelagoExperienceCore, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    Self.lit(core, cycle: cycle, look: look)
+                },
+                { (core: HarmonicArchipelagoExperienceCore, cycle: Int) throws -> PuzzleMemoryDrawing in
+                    try Self.geometry(core, cycle: cycle)
+                },
+            ],
+            frame: { (plan: PuzzleMemoryCycles.Plan, body: (Int) async throws -> [String]) async throws -> [String] in
+                try await Self.frame(plan, body)
             })
         // The shared frame logs the summary and, when not isolated, the not-isolated line; it returns the
         // unreadable-footprint note after an early stop and, when isolated, the drift notes.
-        for message in run.messages {
+        for message in messages {
             Issue.record(Comment(rawValue: message))
         }
     }

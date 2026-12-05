@@ -21,6 +21,10 @@
 // setting and the solver's unique target (`target` alone, the replay itself still solves); a stored tune reversed
 // differs from the solver's tune list (`tunes`; the replay may also miss, `witness` or `target`).
 // Explicit types, plain loops; no clock, no random source.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M4 (`RegressionKeys` of VisualCoreTestSupport): the
+// two-level copy is `RegressionExpect.pair(_:_:shipped:)`, the parts named for one level `RegressionExpect.parts`,
+// and the curriculum-digest alteration `RegressionExpect.digestAlterationProblems` (the curriculum conforms to
+// `RegressionCurriculum` below, without @retroactive). Every PROBE line and every failure text is unchanged.
 import Testing
 import VisualCoreExperience
 import VisualCoreMath
@@ -82,11 +86,11 @@ import VisualCoreTestSupport
                   certifiedImpossible: base.certifiedImpossible)
     }
 
-    /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept).
+    /// An in-memory copy of the shipped catalog holding `altered` then `untouched` (id, seed, rejections kept):
+    /// the shared `RegressionExpect.pair`.
     static func pair(_ altered: Entry, _ untouched: Entry) throws -> Curriculum {
         let shipped: Curriculum = try catalog()
-        return Curriculum(id: shipped.id, seed: shipped.seed, entries: [altered, untouched],
-                          rejections: shipped.rejections)
+        return RegressionExpect.pair(altered, untouched, shipped: shipped)
     }
 
     /// The untouched neighbour of `entry`: the next catalog entry (the previous one for the last).
@@ -102,11 +106,9 @@ import VisualCoreTestSupport
         return ArchipelagoRegression.check(catalog: copy, digest: copy.digest)
     }
 
-    /// The parts named for level `id` in `failures`, in order.
+    /// The parts named for level `id` in `failures`, in order (the shared `RegressionExpect.parts`).
     static func parts(_ failures: [RegressionFailure], level id: String) -> [String] {
-        var result: [String] = []
-        for failure in failures where failure.level == id { result.append(failure.part) }
-        return result
+        RegressionExpect.parts(failures, level: id)
     }
 
     /// Checks the shape every failure list must have: sorted, each text "level <level> <part>", parts known.
@@ -326,14 +328,15 @@ import VisualCoreTestSupport
 
     @Test func curriculumDigestAlterationIsNamed() throws {
         let copy: Curriculum = try Self.pair(try Self.entry("ha-001"), try Self.entry("ha-002"))
-        let wrong: String = RegressionExpect.flippedDigest(copy.digest)
-        #expect(wrong != copy.digest)
-        let failures: [RegressionFailure] = ArchipelagoRegression.check(catalog: copy, digest: wrong)
-        Self.expectWellFormed(failures)
-        let shared: RegressionFailure = RegressionFailure(level: RegressionCheck.catalogItem,
-                                                          part: RegressionCheck.digestPart)
-        #expect(failures == [shared], "failures: \(RegressionExpect.texts(failures))")
-        #expect(failures.first?.text == "level catalog digest")
+        let problems: [String] = RegressionExpect.digestAlterationProblems(
+            copy, parts: ArchipelagoRegression.parts,
+            check: { (catalog: Curriculum, digest: String) -> [RegressionFailure] in
+                ArchipelagoRegression.check(catalog: catalog, digest: digest)
+            })
+        for problem in problems {
+            Issue.record(Comment(rawValue: problem))
+        }
+        #expect(RegressionExpect.digestFailure.text == "level catalog digest")
     }
 
     // MARK: Counterexample 2
@@ -354,3 +357,6 @@ import VisualCoreTestSupport
                 "failures: \(RegressionExpect.texts(failures))")
     }
 }
+
+/// The shipped curriculum as the shared regression fixtures see it (every requirement is already public).
+extension ArchipelagoCurriculum: RegressionCurriculum {}

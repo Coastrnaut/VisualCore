@@ -16,6 +16,9 @@
 //   - failureDrawsNothingPartial: a forced setup failure, and a renderer build failing after two parts, each set
 //     `failureReason`, hold 0 renderers and draw only black.
 // Every host is destroyed with no leaked GPU object. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M8: the `VC_WRITE_STILLS` folder is read through
+// `RegressionFixtures.stillsFolder` (VisualCoreTestSupport; an empty value now names no folder). Every probe line
+// and still name is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -25,6 +28,7 @@ import UIKit
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicArchipelagoExperience
 
 @Suite(.serialized) @MainActor struct HarmonicArchipelagoStillTests {
@@ -116,7 +120,7 @@ import VisualCoreScenes
     @Test func stillsMatchTheCPUCoverage() throws {
         let curriculum: ArchipelagoCurriculum = try ArchipelagoCurriculum.load()
         let runtime: String = UIDevice.current.systemVersion
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let size: Int = Self.size
         for id in Self.stillIDs {
             let entry: ArchipelagoCurriculumEntry = try Self.entry(id, in: curriculum)

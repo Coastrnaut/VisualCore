@@ -42,6 +42,9 @@
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops. Every use
 // of an API drafted in parallel (agent C's `HarmonicArchipelagoInteraction` and input map, agent E's input view and
 // `setSelection`) goes through one helper of the "Seams" section, so a renamed entry point changes one line.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M8: the `VC_WRITE_STILLS` folder is read through
+// `RegressionFixtures.stillsFolder` (an empty value now names no folder). Every probe line and still name is
+// unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -855,7 +858,7 @@ import VisualCoreUI
 
     @Test func selectionAndPreviewStills() throws {
         let curriculum: ArchipelagoCurriculum = try ArchipelagoCurriculum.load()
-        let folder: String? = ProcessInfo.processInfo.environment["VC_WRITE_STILLS"]
+        let folder: String? = RegressionFixtures.stillsFolder
         let look: ArchipelagoLook = try HarmonicArchipelagoLitStillTests.look(0)
         let islandRole: SIMD3<Double> = ArchipelagoColorRole.island.linear
         let membraneRole: SIMD3<Double> = ArchipelagoColorRole.membrane.linear

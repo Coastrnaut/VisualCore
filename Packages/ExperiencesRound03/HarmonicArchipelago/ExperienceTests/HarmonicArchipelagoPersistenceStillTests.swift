@@ -18,6 +18,9 @@
 // names a folder (the runner passes `TEST_RUNNER_VC_WRITE_STILLS`), is written there as persist-ha081-before.png,
 // persist-ha081-after.png, persist-ha041-witness.png and persist-ha041-watch-last.png. Every host is destroyed with
 // no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M8: the `VC_WRITE_STILLS` folder is read through
+// `RegressionFixtures.stillsFolder` (VisualCoreTestSupport; unset or empty is none); the runner's
+// `TEST_RUNNER_VC_WRITE_STILLS` fallback stays. Every probe line and still name is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -27,6 +30,7 @@ import VisualCoreExperience
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import HarmonicArchipelagoExperience
 @testable import HarmonicArchipelagoScene
 
@@ -158,8 +162,8 @@ import VisualCoreScenes
 
     /// The folder stills are written to, nil when none is named.
     static var stillsFolder: String? {
+        if let folder = RegressionFixtures.stillsFolder { return folder }
         let environment: [String: String] = ProcessInfo.processInfo.environment
-        if let folder = environment["VC_WRITE_STILLS"], !folder.isEmpty { return folder }
         if let folder = environment["TEST_RUNNER_VC_WRITE_STILLS"], !folder.isEmpty { return folder }
         return nil
     }

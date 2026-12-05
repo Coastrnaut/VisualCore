@@ -27,6 +27,13 @@
 //     exactly the named failure. Before the manifest is generated the pins are well-formed stand-ins; while the
 //     shader pins are "RECORD" the pinned-table part is skipped with a PROBE line and an in-memory pin proves it.
 // No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+//
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M1 (`GoldenFrameSuite` of VisualCoreTestSupport). The
+// frame test's pins come from `pinsOrIssue(bundle:writing:)` (the manifest issue recorded, then the test returns),
+// the key set and the (key, tier) pairs from `wanted(_:)` and `keyTiers(_:)`, the five shader sources from
+// `shaderSources(vertexName:vertex:fragments:expand:)` (each expansion issue recorded before the checks, as before)
+// and the alteration test's committed pins from `committedPins(bundle:)` (silent on an unusable manifest). The
+// manifest loader stays for `namingProblems`. Every issue text, PROBE line and pin is unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -77,30 +84,14 @@ import VisualCoreTestSupport
                                     folder: RegressionFixtures.fixturesFolder)
     }
 
-    /// The pinned digests by key, or nil after recording why the manifest is unusable.
-    static func pins() -> [String: String]? {
-        switch RegressionFixtures.manifestPins(bundle: Bundle.module, name: RegressionFixtures.goldenManifestName,
-                                               folder: RegressionFixtures.fixturesFolder) {
-        case .failure(let error):
-            Issue.record(Comment(rawValue: RegressionFixtures.manifestIssue(error)))
-            return nil
-        case .success(let pins):
-            return pins
-        }
-    }
-
-    /// The keys of the golden set.
+    /// The keys of the golden set (`GoldenFrameSuite.wanted`).
     static func wantedKeys() -> Set<String> {
-        var wanted: Set<String> = []
-        for frame in ArchipelagoGolden.frames { wanted.insert(frame.key) }
-        return wanted
+        GoldenFrameSuite.wanted(ArchipelagoGolden.frames)
     }
 
-    /// The golden set as (key, tier) pairs, in frame order.
+    /// The golden set as (key, tier) pairs, in frame order (`GoldenFrameSuite.keyTiers`).
     static func keyTiers() -> [(key: String, tier: Int)] {
-        var pairs: [(key: String, tier: Int)] = []
-        for frame in ArchipelagoGolden.frames { pairs.append((frame.key, frame.tier)) }
-        return pairs
+        GoldenFrameSuite.keyTiers(ArchipelagoGolden.frames)
     }
 
     /// The render identity of `frame` for `GoldenFrameRender`.
@@ -136,25 +127,22 @@ import VisualCoreTestSupport
     }
 
     /// The five game shader sources by pin name: the expanded vertex stage, then each fragment with its includes
-    /// resolved.
+    /// resolved (`GoldenFrameSuite.shaderSources`); the issue of each source that does not expand is recorded here.
     static func shaderSources() -> [(name: String, text: String)] {
-        var sources: [(name: String, text: String)] = []
-        do {
-            let vertex: String = try HarmonicArchipelagoShaders.expanded(HarmonicArchipelagoShaders.vertex,
-                                                                         named: HarmonicArchipelagoShaders.vertexName)
-            sources.append((vertexPinName, vertex))
-        } catch {
-            Issue.record("\(vertexPinName): the vertex stage does not expand: \(error)")
+        let built: (sources: [(name: String, text: String)], issues: [String]) = GoldenFrameSuite.shaderSources(
+            vertexName: vertexPinName,
+            vertex: { () throws -> String in
+                try HarmonicArchipelagoShaders.expanded(HarmonicArchipelagoShaders.vertex,
+                                                        named: HarmonicArchipelagoShaders.vertexName)
+            },
+            fragments: fragmentClasses,
+            expand: { (partClass: ArchipelagoPartClass) throws -> String in
+                try HarmonicArchipelagoShaders.expandedFragment(partClass: partClass)
+            })
+        for issue in built.issues {
+            Issue.record(Comment(rawValue: issue))
         }
-        for item in fragmentClasses {
-            do {
-                let text: String = try HarmonicArchipelagoShaders.expandedFragment(partClass: item.partClass)
-                sources.append((item.name, text))
-            } catch {
-                Issue.record("\(item.name): the fragment does not expand: \(error)")
-            }
-        }
-        return sources
+        return built.sources
     }
 
     // MARK: - T-R03G0409-017: the manifest
@@ -176,8 +164,10 @@ import VisualCoreTestSupport
         let frames: [GoldenFrame] = ArchipelagoGolden.frames
         #expect(frames.count == Self.frameCount, "the golden set has \(frames.count) frames, not \(Self.frameCount)")
         let writing: Bool = RegressionFixtures.writingGoldens
-        let pinned: [String: String]? = writing ? [:] : Self.pins()
-        guard let pinned else { return }
+        let loaded: (pins: [String: String]?, issue: String?) = GoldenFrameSuite.pinsOrIssue(bundle: Bundle.module,
+                                                                                             writing: writing)
+        if let issue = loaded.issue { Issue.record(Comment(rawValue: issue)) }
+        guard let pinned = loaded.pins else { return }
 
         let result: GoldenFrameRenderResult = try GoldenFrameRender.run(
             frames: frames, shot: { (frame: GoldenFrame) -> GoldenFrameShot in Self.shot(frame) },
@@ -224,17 +214,7 @@ import VisualCoreTestSupport
     // MARK: - T-R03G0409-017: the manifest, frame and shader alteration kinds (counterexample 1)
 
     @Test func goldenAlterationsAreNamed() throws {
-        let committed: [String: String]
-        if RegressionFixtures.writingGoldens {
-            committed = [:]
-        } else {
-            switch Self.loadManifest() {
-            case .failure:
-                committed = [:]
-            case .success(let raw):
-                committed = GoldenManifest.pins(raw)
-            }
-        }
+        let committed: [String: String] = GoldenFrameSuite.committedPins(bundle: Bundle.module)
         let pins: [String: String] = GoldenManifest.alterationPins(committed: committed, wanted: Self.wantedKeys())
         let membrane: String = try HarmonicArchipelagoShaders.expandedFragment(partClass: .membrane)
         let failures: [String] = GoldenManifest.alterationProblems(

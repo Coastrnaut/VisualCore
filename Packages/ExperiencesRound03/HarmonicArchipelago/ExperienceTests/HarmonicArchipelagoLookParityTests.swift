@@ -40,6 +40,10 @@
 // `ParityGrid.glslCellPreamble(grid:)`, the byte table the shared `ParityGrid.expectedTable(grid:_:)`
 // (VisualCoreTestSupport) and the one-host draw of every grid the shared `ParityRun.draw` (VisualCoreRendering);
 // fragment sources, case names, bounds and PROBE values are unchanged.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M2. Each drawn grid is inspected by the shared
+// `ParityGrid.inspect` of VisualCoreTestSupport (the draw's issues, the coverage check, the worst error, the line
+// `PROBE look-parity <case> <maxError>`, the cell count and the 2/255 bound); its problem texts, byte-equal to the
+// former `#expect` comments, are recorded here, and a compared grid counts with its part class as before.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoScene
@@ -194,19 +198,17 @@ import VisualCoreTestSupport
                                })
         }, inspect: { (parityCase: ParityCase, frame: ParityFrame) -> Void in
             let name: String = parityCase.name
-            #expect(frame.issues.isEmpty, "\(name): \(frame.issues)")
-            let covered: Bool = ParityGrid.covers(pixels: frame.pixels, width: frame.width, height: frame.height,
-                                                  grid: grid)
-            #expect(covered, "\(name): \(frame.width) × \(frame.height) pixels, \(frame.pixels.count) bytes")
-            guard covered else { return }
-            let table: [SIMD3<Int>] = expectedTable(parityCase, look: look)
-            let result: (worst: Int, cells: Int) = ParityGrid.worstError(
-                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid, expected: table)
-            grids += 1
-            seenClasses.insert(parityCase.partClass.rawValue)
-            print("PROBE look-parity \(name) \(result.worst)")
-            #expect(result.cells == grid * grid, "\(name): every cell is compared")
-            #expect(result.worst <= toleranceBytes, "\(name): max error \(result.worst)/255")
+            let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid,
+                expected: expectedTable(parityCase, look: look), tolerance: toleranceBytes, name: name,
+                probe: "look-parity \(name)", issues: frame.issues)
+            if result.worst != nil {
+                grids += 1
+                seenClasses.insert(parityCase.partClass.rawValue)
+            }
+            for problem in result.problems {
+                Issue.record(Comment(rawValue: problem))
+            }
         })
         #expect(leaked == 0, "\(label): leaked GPU objects")
         return (grids, seenClasses)

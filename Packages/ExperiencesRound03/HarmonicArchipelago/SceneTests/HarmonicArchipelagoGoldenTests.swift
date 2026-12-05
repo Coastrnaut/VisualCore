@@ -20,6 +20,12 @@
 //   `TierChecks.problems` is empty for tiers 0 … 3 (clamping, reset, and the digest and save bytes equal at every
 //   tier, fresh and mid-level ha-023).
 // Explicit types, plain loops; no clock, no random source.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M3 (`PuzzleSaveAlteration` and `CoreDriver.witnessRun` of
+// VisualCoreTestSupport): the strict decode (`PuzzleSaveAlteration.refusal`) is theirs, the flipped-byte alteration
+// `flippedByteProblems` (positions 0, the first key's quote and the last byte), the kept-solution alteration
+// `keptProblems` with `alteringLast(_:using:)` of the reversed tune, and the witness run `witnessRun` (one
+// `island.tuneMode` / `island.tunePhase` per stored tune); each returned problem is recorded here, the line
+// `PROBE core-witness solved=<n>/100` is the report's `probe`, printed where it was.
 import Foundation
 import Testing
 import VisualCoreExperience
@@ -41,16 +47,6 @@ import VisualCoreTestSupport
     static let frameSize: Int = 256
 
     // MARK: Helpers
-
-    /// The strict decode's refusal of `data`, or nil when it decodes.
-    static func refusal(_ data: Data, catalog: ArchipelagoCurriculum) -> ArchipelagoSaveRefusal? {
-        do throws(ArchipelagoSaveRefusal) {
-            _ = try HarmonicArchipelagoSave.decode(data, catalog: catalog)
-            return nil
-        } catch {
-            return error
-        }
-    }
 
     /// `action` with its tune direction reversed (`by` negated); nil for any action that is not a tune.
     static func reversed(_ action: HarmonicArchipelagoAction) -> HarmonicArchipelagoAction? {
@@ -101,20 +97,10 @@ import VisualCoreTestSupport
         let states: [ArchipelagoNamedState] = try await ArchipelagoSaveStates.states()
         #expect(states.count == ArchipelagoSaveStates.names.count)
         for state in states {
-            let data: Data = state.driver.core.save.encoded()
-            #expect(data.count > 2, "\(state.name): a save")
-            #expect(Self.refusal(data, catalog: catalog) == nil, "\(state.name): decodes as built")
-            guard let quote = RegressionFixtures.firstQuote(data) else {
-                Issue.record("\(state.name): no key in the save")
-                continue
-            }
-            let positions: [Int] = [0, quote, data.count - 1]
-            for position in positions {
-                let damaged: Data = RegressionFixtures.flipped(data, at: position)
-                #expect(damaged != data)
-                let refused: ArchipelagoSaveRefusal? = Self.refusal(damaged, catalog: catalog)
-                #expect(refused == .damaged, "\(state.name) byte \(position): \(String(describing: refused))")
-                #expect(refused?.code == "r03-g04.save.damaged", "\(state.name) byte \(position): code")
+            let problems: [String] = PuzzleSaveAlteration.flippedByteProblems(
+                state.driver.core.save.encoded(), name: state.name, catalog: catalog, as: HarmonicArchipelagoSave.self)
+            for problem in problems {
+                Issue.record(Comment(rawValue: problem))
             }
         }
     }
@@ -125,39 +111,14 @@ import VisualCoreTestSupport
         let catalog: ArchipelagoCurriculum = try ArchipelagoSaveStates.catalog()
         let state: ArchipelagoNamedState = try await ArchipelagoSaveStates.state("solved")
         let save: HarmonicArchipelagoSave = state.driver.core.save
-        #expect(Self.refusal(save.encoded(), catalog: catalog) == nil, "the solved save decodes as built")
-        var kept: [ArchipelagoKeptSolution] = []
-        var changed: Bool = false
-        for solution in save.kept {
-            guard solution.level == "ha-001" else {
-                kept.append(solution)
-                continue
-            }
-            var actions: [HarmonicArchipelagoAction] = solution.actions
-            var index: Int = actions.count - 1
-            while index >= 0 && !changed {
-                if let replacement = Self.reversed(actions[index]) {
-                    actions[index] = replacement
-                    changed = true
-                }
-                index -= 1
-            }
-            kept.append(ArchipelagoKeptSolution(level: solution.level, actions: actions, moves: solution.moves))
+        let problems: [String] = PuzzleSaveAlteration.keptProblems(
+            save, saveName: "solved", level: "ha-001", catalog: catalog,
+            alter: { (solution: ArchipelagoKeptSolution) -> ArchipelagoKeptSolution? in
+                PuzzleSaveAlteration.alteringLast(solution, using: Self.reversed)
+            })
+        for problem in problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        #expect(changed, "ha-001's kept solution has a tune")
-        let altered: HarmonicArchipelagoSave = HarmonicArchipelagoSave(level: save.level, play: save.play,
-                                                                       aided: save.aided, progress: save.progress,
-                                                                       kept: kept, settings: save.settings)
-        let data: Data = altered.encoded()
-        #expect(data != save.encoded(), "the kept solution changed")
-        let refused: ArchipelagoSaveRefusal? = Self.refusal(data, catalog: catalog)
-        #expect(refused == .badSolution("ha-001"), "\(String(describing: refused))")
-        #expect(refused?.code == "r03-g04.save.badSolution")
-        let reconciled: (save: HarmonicArchipelagoSave, dropped: Int) =
-            try HarmonicArchipelagoSave.decodeReconciling(data, catalog: catalog)
-        #expect(reconciled.dropped == 1)
-        #expect(reconciled.save.kept.count == save.kept.count - 1)
-        #expect(reconciled.save.progress.solved == save.progress.solved, "the level stays solved")
     }
 
     // MARK: Witnesses through the experience core (FR-001, SC-001)
@@ -166,30 +127,34 @@ import VisualCoreTestSupport
         let catalog: ArchipelagoCurriculum = try ArchipelagoSaveStates.catalog()
         #expect(catalog.entries.count == 100)
         var driver: ArchipelagoCoreDriver = ArchipelagoCoreDriver(core: try await Core.prepare(seed: 0))
-        var solved: Int = 0
-        for entry in catalog.entries {
-            let id: String = entry.level.id
-            try driver.must("level.open", [Double(entry.index + 1)])
-            #expect(entry.tunes.count == entry.tuneCount, "\(id): stored tunes")
-            var refused: String? = nil
-            for tune in entry.tunes where refused == nil {
-                let control: String = tune.phase ? "island.tunePhase" : "island.tuneMode"
-                let result: ActionResult = driver.act(control, [Double(tune.island), Double(tune.by)])
-                if result != .accepted { refused = control + " " + result.code }
-            }
-            #expect(refused == nil, "\(id): a witness tune was refused (\(refused ?? ""))")
-            try driver.must("play.commit")
-            let play: HarmonicArchipelagoState = driver.core.save.play
-            #expect(driver.core.outcome?.code == "level-solved", "\(id) ended \(play.status)")
-            #expect(play.movesSpent == entry.tuneCount, "\(id): \(play.movesSpent) tunes, stored \(entry.tuneCount)")
-            #expect(play.settings == entry.target, "\(id) ended off its target")
-            if driver.core.outcome?.code == "level-solved" && play.movesSpent == entry.tuneCount
-                && play.settings == entry.target {
-                solved += 1
-            }
+        let report: WitnessRunReport = try driver.witnessRun(
+            catalog.entries,
+            id: { (entry: ArchipelagoCurriculumEntry) -> String in entry.level.id },
+            number: { (entry: ArchipelagoCurriculumEntry) -> Int in entry.index + 1 },
+            moves: { (entry: ArchipelagoCurriculumEntry) -> [WitnessMove] in
+                var moves: [WitnessMove] = []
+                for tune in entry.tunes {
+                    moves.append(WitnessMove(control: tune.phase ? "island.tunePhase" : "island.tuneMode",
+                                             values: [Double(tune.island), Double(tune.by)]))
+                }
+                return moves
+            },
+            check: { (entry: ArchipelagoCurriculumEntry, core: Core) -> [String] in
+                let id: String = entry.level.id
+                let play: HarmonicArchipelagoState = core.save.play
+                var problems: [String] = []
+                if entry.tunes.count != entry.tuneCount { problems.append("\(id): stored tunes") }
+                if play.movesSpent != entry.tuneCount {
+                    problems.append("\(id): \(play.movesSpent) tunes, stored \(entry.tuneCount)")
+                }
+                if play.settings != entry.target { problems.append("\(id) ended off its target") }
+                return problems
+            })
+        print(report.probe)
+        #expect(report.solved == 100)
+        for problem in report.problems {
+            Issue.record(Comment(rawValue: problem))
         }
-        print("PROBE core-witness solved=\(solved)/100")
-        #expect(solved == 100)
     }
 
     // MARK: Quality tiers (FR-008)

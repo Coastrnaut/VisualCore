@@ -41,6 +41,12 @@
 // parameters: the written path, no failure after writing, a missing fixture recorded and thrown); with
 // `VC_WRITE_GOLDENS=1` the transcript is written to the source fixture instead. Every host is destroyed with no leaked
 // GPU object and no lit part left. No clock, no random source, no wall-clock assertion. Explicit types, plain loops.
+// R03-G05-09 T-R03G0509-007 (agent J): on the shared lift M6 (`PuzzleSessionScript` of VisualCoreTestSupport). The
+// host conforms to `PuzzleSessionHosting` (status text, last announcement, selection); step 3 is
+// `PuzzleSessionScript.staleAndLocked` (the stale phase tune and its cue check are the game's closures) and steps
+// 9 … 12 with the transcript tail are `PuzzleSessionScript.saveRestoreWatch` (Harmonic Helix's tail parameters: the
+// written path, no failure after writing, a missing fixture recorded and thrown). The checkpoints, their order, the
+// PROBE lines, the finish labels, the issue texts and the transcript bytes are unchanged.
 #if os(iOS)
 import Foundation
 import HarmonicArchipelagoCore
@@ -58,7 +64,7 @@ import VisualCoreTestSupport
 /// The input view, the experience core, the guide panel and the lit drawing of one session (test only). The host
 /// does what the presenter will do: drain the view's outputs, apply their actions to the core, report refusals and
 /// update the view, the status line and the drawing.
-@MainActor final class HarmonicArchipelagoSessionHost {
+@MainActor final class HarmonicArchipelagoSessionHost: PuzzleSessionHosting {
     /// The phone viewport of the input view, points (the viewport of HarmonicArchipelagoInputTests).
     static let viewFrame: CGRect = CGRect(x: 0, y: 0, width: 390, height: 844)
     /// The guide panel's frame, points.
@@ -103,6 +109,12 @@ import VisualCoreTestSupport
 
     /// The driven core.
     var core: HarmonicArchipelagoExperienceCore { driver.core }
+    /// The text the status line shows now.
+    var shownText: String? { guide.shownText }
+    /// The last text the guide panel announced.
+    var lastAnnouncement: String? { guideLog.announcements.last }
+    /// Whether the input view has a selection.
+    var hasSelection: Bool { view.interaction?.selection != nil }
 
     /// A host over `core` at its play: the play's settings frame the interaction and the drawing.
     init(core: HarmonicArchipelagoExperienceCore, guideStarted: Bool) throws {
@@ -366,11 +378,6 @@ import VisualCoreTestSupport
 
     // MARK: - Helpers
 
-    /// The code of a rule refusal as `ActionResult.code` gives it.
-    static func rule(_ code: String) -> String {
-        "action.rule." + code
-    }
-
     /// The actions of the outputs of `host` from index `start` on, in order.
     static func actions(of host: HarmonicArchipelagoSessionHost, from start: Int) -> [HarmonicArchipelagoAction] {
         var out: [HarmonicArchipelagoAction] = []
@@ -448,35 +455,28 @@ import VisualCoreTestSupport
         // 3. stale (A1): a phase tune older than the play's last tick is refused with the digest unchanged; the
         // refusal reaches the player as its cue only (staleTick has no spoken text, R03-G04-01). The locked ha-002 is
         // then refused, digest unchanged, and its text is shown and announced.
-        let digestBeforeStale: String = try host.coreDigest()
-        let saveBeforeStale: HarmonicArchipelagoSave = host.core.save
         let cuesBefore: Int = host.cues.count
         let staleMove: HarmonicArchipelagoAction = .tunePhase(island: island, by: 1,
                                                              tick: host.core.playState.lastTick - 1)
-        let stale: ActionResult = host.apply(staleMove)
-        try host.drain()
-        let staleCode: String = PuzzleRuleCode<ArchipelagoCodes>.play(ArchipelagoRejection.staleTick.rawValue)
-        #expect(stale.code == Self.rule(staleCode), "stale: \(stale.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale: the digest changed")
-        #expect(host.core.save == saveBeforeStale, "stale: the save changed")
         let staleCue: String = "\(ArchipelagoCue.none.rawValue)@\(island)"
-        #expect(host.cues.count == cuesBefore + 1 && host.cues.last == staleCue,
-                "stale: the refusal's cue was not delivered: \(host.cues)")
-        #expect(host.guide.shownText == tuneText, "stale: the stale tick shows no text")
-        let locked: ActionResult = try host.act("level.open", [Double(Self.lockedNumber)])
-        #expect(locked.code == Self.rule(PuzzleRuleCode<ArchipelagoCodes>.locked),
-                "stale: level.open \(Self.lockedNumber) gave \(locked.code)")
-        #expect(try host.coreDigest() == digestBeforeStale, "stale: the locked refusal changed the digest")
-        #expect(host.core.save == saveBeforeStale, "stale: the locked refusal changed the save")
-        let lockedID: String = HarmonicArchipelagoPersistenceStillTests.id(Self.lockedNumber)
-        if case .failure(let refusal) = host.core.progress.open(lockedID) {
-            host.showRefusal(refusal.text)
-            #expect(host.guideLog.announcements.last == refusal.text, "stale: the refusal is announced")
-            #expect(host.guide.shownText == refusal.text, "stale: the refusal is shown")
-        } else {
-            Issue.record("stale: \(lockedID) opens on a fresh progress")
-        }
-        session.append(try host.checkpoint("stale"))
+        let staleHost: HarmonicArchipelagoSessionHost = host
+        session.append(try PuzzleSessionScript.staleAndLocked(
+            host: staleHost, name: "stale", lockedNumber: Self.lockedNumber,
+            staleReason: ArchipelagoRejection.staleTick.rawValue,
+            stale: { () throws -> ActionResult in
+                let stale: ActionResult = staleHost.apply(staleMove)
+                try staleHost.drain()
+                return stale
+            },
+            afterStale: { () -> [String] in
+                var problems: [String] = []
+                if !(staleHost.cues.count == cuesBefore + 1 && staleHost.cues.last == staleCue) {
+                    problems.append("stale: the refusal's cue was not delivered: \(staleHost.cues)")
+                }
+                if staleHost.guide.shownText != tuneText { problems.append("stale: the stale tick shows no text") }
+                return problems
+            },
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) }))
 
         // 4. twist (A2): a synthetic twist on island 0's crown through the view's internal handler, as
         // HarmonicArchipelagoInputTests drives it: one accepted phase tune by +1.
@@ -583,73 +583,25 @@ import VisualCoreTestSupport
         #expect(host.core.outcome?.code == HarmonicArchipelagoExperienceCore.solvedCode, "solve: outcome")
         session.append(try host.checkpoint("solve"))
 
-        // 9. save: the canonical save bytes of the solved session.
-        let payload: Data = try host.core.snapshotPayload()
-        let savedDigest: String = try host.coreDigest()
-        let saved: HarmonicArchipelagoSave = host.core.save
-        #expect(payload == saved.encoded(), "save: the payload is the canonical save")
-        session.append(try host.checkpoint("save"))
-
-        // 10. restore: the save decoded into a new core, shown by a new input view, panel and drawing.
-        host.finish("session before restore")
-        let restored: HarmonicArchipelagoExperienceCore =
-            try HarmonicArchipelagoExperienceCore.restore(payload: payload, seed: Self.seed)
-        host = try HarmonicArchipelagoSessionHost(core: restored, guideStarted: true)
-        #expect(try host.coreDigest() == savedDigest, "restore: the digest differs from the saved one")
-        #expect(host.core.save == saved, "restore: the restored save differs")
-        #expect(host.core.dropped == 0, "restore: \(host.core.dropped) kept solutions dropped")
-        #expect(host.core.watchPosition == nil, "restore: watching was restored")
-        #expect(host.view.interaction?.selection == nil, "restore: the new view has no selection")
-        session.append(try host.checkpoint("restore"))
-
-        // 11. watch-start: the kept solution of ha-001 on a fresh copy, position 0.
-        let started: ActionResult = try host.act("watch.start", [1])
-        #expect(started.isAccepted, "watch-start: \(started.code)")
-        let count: Int = host.core.watchPosition?.count ?? -1
-        #expect(count > 0 && count == kept?.actions.count, "watch-start: the kept solution holds \(count) actions")
-        #expect(host.core.watchText == "Step 0 of \(count)", "watch-start: \(host.core.watchText ?? "nil")")
-        #expect(host.guide.shownText == host.core.watchText, "watch-start: the status shows the watching text")
-        #expect(try host.coreDigest() == savedDigest, "watch-start: watching changed the digest")
-        session.append(try host.checkpoint("watch-start"))
-
-        // 12. watch-end: step to the end with the shared loop (the next step is refused watch-end, digest
-        // unchanged), then stop.
-        let watcher: HarmonicArchipelagoSessionHost = host
-        let run: WatchRun = try WatchRun.watchToEnd(
-            limit: Self.maxWatchSteps,
-            step: { () throws -> ActionResult in try watcher.act("watch.step") },
-            digest: { () throws -> String in try watcher.coreDigest() })
-        #expect(run.ended, "watch-end: watching did not end within \(Self.maxWatchSteps) steps")
-        #expect(run.end?.code == Self.rule(PuzzleRuleCode<ArchipelagoCodes>.watchEnd),
-                "watch-end: step \(run.steps + 1): \(run.end?.code ?? "nil")")
-        #expect(!run.refusalChangedDigest, "watch-end: the refused step changed the digest")
-        #expect(run.steps == count, "watch-end: \(run.steps) steps of \(count)")
-        #expect(host.core.watchText == "Step \(count) of \(count)", "watch-end: \(host.core.watchText ?? "nil")")
-        let watched: HarmonicArchipelagoState? = host.core.watchState?.play.state
-        #expect(watched?.status == .solved, "watch-end: the watched copy is not solved")
-        #expect(watched?.settings == saved.play.settings, "watch-end: the watched settings differ from the solve")
-        let digestWhileWatching: String = try host.coreDigest()
-        let stopped: ActionResult = try host.act("watch.stop")
-        #expect(stopped.isAccepted, "watch-end: watch.stop gave \(stopped.code)")
-        #expect(host.core.watchPosition == nil, "watch-end: still watching after watch.stop")
-        #expect(try host.coreDigest() == digestWhileWatching && digestWhileWatching == savedDigest,
-                "watch-end: watching changed the digest")
-        #expect(host.core.save == saved, "watch-end: watching changed the save")
-        session.append(try host.checkpoint("watch-end"))
-        host.finish("session after restore")
-
-        // The transcript: 12 named checkpoints in order, compared (or written with VC_WRITE_GOLDENS=1) by the shared
-        // tail with Harmonic Helix's parameters.
-        var names: [String] = []
-        for checkpoint in session { names.append(checkpoint.name) }
-        #expect(names == Self.names, "the session ran \(names)")
-        try SessionTranscript.checkOrWrite(
-            session, names: Self.names, fixture: Self.fixtureSource,
-            writtenName: .path, failAfterWriting: false, loadFailure: .recordMissingAndThrow,
+        // 9. save … 12. watch-end, then the transcript: the shared tail (the save is the canonical save; the restored
+        // core is shown by a new input view, panel and drawing; the kept solution of ha-001 is watched to its end and
+        // stopped; the 12 named checkpoints are compared, or written with VC_WRITE_GOLDENS=1) with Harmonic Helix's
+        // transcript parameters.
+        try PuzzleSessionScript.saveRestoreWatch(
+            host: &host, session: &session, seed: Self.seed, watchCount: kept?.actions.count,
+            tail: PuzzleSessionTail(names: Self.names, fixture: Self.fixtureSource, writtenName: .path,
+                                    failAfterWriting: false, loadFailure: .recordMissingAndThrow,
+                                    maxWatchSteps: Self.maxWatchSteps),
+            makeHost: { (core: HarmonicArchipelagoExperienceCore) throws -> HarmonicArchipelagoSessionHost in
+                try HarmonicArchipelagoSessionHost(core: core, guideStarted: true)
+            },
+            sameShown: { (watched: HarmonicArchipelagoState, saved: HarmonicArchipelagoState) -> Bool in
+                watched.settings == saved.settings
+            },
             pinned: { () throws -> SessionTranscript in
                 try RegressionFixtures.pinnedTranscript(bundle: Bundle.module)
             },
-            record: { (text: String) in Issue.record(Comment(rawValue: text)) })
+            record: { (text: String) -> Void in Issue.record(Comment(rawValue: text)) })
     }
 }
 #endif
