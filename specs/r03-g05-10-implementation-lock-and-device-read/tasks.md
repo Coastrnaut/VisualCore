@@ -243,8 +243,10 @@ no content shortfall.
   run-checks `script-tests`, `spires-regression`, `archipelago-regression`, `prism-regression`, `ripple-regression`,
   `helix-regression`. — Verified 2026-12-05: 2026-12-05: script-tests 1206 OK (alone); spires-, archipelago-, prism-,
   ripple-, helix-regression exit 0 (memory parts alone in each)
-- [ ] T-R03G0510-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0510-007), the
-  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
+- [X] T-R03G0510-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0510-007), the
+  VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`). —
+  Verified 2026-12-05: 2026-12-05: ci-local-a (Spires) and ci-local-b (the four earlier games), vc-host, reference-1 and
+  reference-2 exit 0
 - [ ] T-R03G0510-029 Lead updates `README.md` (R03-G05 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for P1 … P8, `docs/automatedtesting.md` (the shared test kits
   lesson); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0510-012).
