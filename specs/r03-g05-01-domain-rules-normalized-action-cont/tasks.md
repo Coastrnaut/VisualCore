@@ -95,7 +95,7 @@
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections. Every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action. Rejections covered: unknown control
-    (a kind index past the tray in the control id), a cell outside, a rock, a fixed spire (place and lift), an
+    (a cell outside the board, −1 and the cell count), a rock, a fixed spire (place and lift), an
     unknown kind, `trayEmpty`, `stackFull`, `stackEmpty`, `budgetExhausted`, `levelEnded` (place, lift and commit
     after `solved` and after `failed`), `staleTick`, `nothingToUndo`, `nothingToRedo`. The SHA-256 of the script's
     state fingerprints, each followed by LF, is pinned ("RECORD" until two host runs agree; FR-R03G0501-011 replay).

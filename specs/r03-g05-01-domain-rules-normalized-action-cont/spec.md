@@ -172,7 +172,7 @@ Every input becomes a `ColorAlchemySpiresAction`: place a disc of kind *k* on ce
 undo, redo, restart or commit. Each action carries a stable control id and the tick it was made on. An illegal action
 is rejected with a typed reason and a visual cue, and the state is unchanged. The illegal cases are:
 
-- an unknown control, a cell outside the board, a rock or a fixed spire;
+- an unknown control (a cell outside the board), a rock or a fixed spire;
 - an unknown disc kind, a kind with none left in the tray, or a full stack;
 - a lift from an empty stack;
 - an action after the level has ended;
@@ -339,7 +339,8 @@ Impossible states, each refused:
 - a beam index outside the board, a height outside the heights, two beams on one line at one height;
 - two fixed spires that already conflict with each other (an unwinnable board);
 - a level whose start already satisfies the win predicate;
-- an encoding whose fingerprint differs from its content.
+- an encoding that is not canonical (decoding accepts only the canonical bytes, so a level's fingerprint always
+  belongs to its content).
 
 ### Key Entities
 
@@ -383,11 +384,12 @@ Impossible states, each refused:
   digest prove that the platforms agree.
 - **Invalid action:** the state is unchanged and the rejection carries its reason and a cue (`shakeSpire`,
   `lockSpire`, `flashTray`, `flashBudget` or `none`) for later presentation.
-  - `shakeSpire`: a cell outside the board, a rock, a full stack or a lift from an empty stack;
+  - `shakeSpire`: an unknown control (a cell outside the board), a rock, a full stack or a lift from an empty
+    stack;
   - `lockSpire`: a fixed spire;
   - `flashTray`: an unknown disc kind or a kind with none left (`trayEmpty`);
   - `flashBudget`: an action over budget;
-  - `none`: an unknown control, a stale tick, an ended level, nothing to undo and nothing to redo.
+  - `none`: a stale tick, an ended level, nothing to undo and nothing to redo.
 - **UI behaviour:** none in this feature. Plinths, spires, beams and status are presented in R03-G05-04 and later; the
   renderer's acceptance uses actual screenshots captured from the GL renderer there, never mockups.
 - **Limits:** a 6 × 6 board of 3 heights, 6 disc kinds of at most 9 discs, 12 beams. One judgement traces at most

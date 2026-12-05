@@ -28,8 +28,8 @@
   - Control ids: `cell.<n>.place.<k>`, `cell.<n>.lift`, `undo`, `redo`, `restart`, `commit`.
   - Validated in the order of FR-R03G0501-008.
 - **`ActionRejected`**
-  - Reasons: levelEnded, staleTick, unknownControl, cellOutOfRange, rock, fixedSpire, unknownKind, trayEmpty,
-    stackFull, stackEmpty, budgetExhausted, nothingToUndo, nothingToRedo.
+  - Reasons: levelEnded, staleTick, unknownControl (a cell outside the board), rock, fixedSpire, unknownKind,
+    trayEmpty, stackFull, stackEmpty, budgetExhausted, nothingToUndo, nothingToRedo.
   - Cues: shakeSpire, lockSpire, flashTray, flashBudget, none.
   - The state is unchanged.
 - **`SpireJudgement`**

@@ -82,8 +82,8 @@ public enum ColorAlchemySpiresAction: Sendable, Equatable, Codable {
     public var controlID: String { get }                  // "cell.4.place.1", "cell.4.lift", "undo", …
 }
 public enum SpireRejectReason: String, Sendable, Codable {
-    case levelEnded, staleTick, unknownControl, cellOutOfRange, rock, fixedSpire, unknownKind, trayEmpty, stackFull,
-         stackEmpty, budgetExhausted, nothingToUndo, nothingToRedo
+    case levelEnded, staleTick, unknownControl /* a cell outside the board */, rock, fixedSpire, unknownKind,
+         trayEmpty, stackFull, stackEmpty, budgetExhausted, nothingToUndo, nothingToRedo
 }
 public enum SpireCue: String, Sendable, Codable { case shakeSpire, lockSpire, flashTray, flashBudget, none }
 public struct ActionRejected: Error, Sendable, Equatable {

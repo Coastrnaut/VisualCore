@@ -201,3 +201,37 @@ glyphs; that is checked there with CPU coverage masks and screenshots.
 
 None: a new target in an existing package and one shared file, no constitution deviation. The adoption changes no
 behaviour.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-04)
+
+- A1 (MEDIUM, spec §US2 and §Invalid action, data model, contract, task T-R03G0501-011):
+  - *Finding.* The data model and contract had both `unknownControl` and `cellOutOfRange` for a cell outside the
+    board, and the cue list gave the two different cues. Prism Symphony, the model, reports an index outside the
+    level as `unknownControl`.
+  - *Fix.* `cellOutOfRange` is dropped: a cell outside the board is `unknownControl` with cue `shakeSpire`, at the
+    "control id" step of FR-R03G0501-008. The script covers cells −1 and the cell count.
+- A2 (LOW, spec §Impossible states): "an encoding whose fingerprint differs from its content" assumed a stored
+  fingerprint; the level stores none. It now reads: decoding accepts only canonical bytes (`r3-g05.encoding`), as
+  T-R03G0501-007 tests.
+- Checked and consistent:
+  - **Signatures:** `PuzzleRules` (`rulesID`, `moves(in:)`, `apply(_:to:) -> State?`, `isSolved`; `State` and
+    `Move` `Hashable & Codable & Sendable`), `PuzzleValidator.certify(_:rules:) -> PuzzleCertificate` with
+    `verdict` and `shortest: Int?`, `PuzzleLevel` (`rulesID`, `start`, `solution`), `HueStep.init?(_:)` and
+    `init(wrapping:)`, `StableHash.sha256Hex`, and `ColorfallCanyonsLevel.neighbours(of:)` with its generator copy
+    (identical bodies) match the contract and research D2.
+  - **Paths and CI:** `Packages/ExperiencesRound03/Package.swift` declares one library per Core; ci.yml line 307 runs
+    `swift test --package-path Packages/ExperiencesRound03` unfiltered; line 97 runs the whole VisualCore package;
+    the round-two filter (line 114) names `ColorfallCanyons`.
+  - **Coverage:** 12 of 12 requirements and 8 of 8 success criteria have tasks; every task maps to a story or a
+    requirement; no constitution conflict.
+- Not applicable to this feature (pure logic): GLES shader version, texture and mesh memory, thread affinity, bundle
+  and device identity. The game identity is the catalogue's `r03-g05.color-alchemy-spires`, premium.
+- **Unique gameplay mechanic:** stacked glass discs on a grid, where each beam is turned only by the disc at its own
+  height, under a same-height neighbour exclusion and a limited tray. No other catalogue game layers beams by height.
+- **Shader signature:** the program `ColorAlchemySpiresScene` with `uTime`, `uSeed`, `uCamera`, `uQuality`,
+  `uReduceMotion` and `uPaletteMode`, fixed in R03-G05-05; this feature has no GLSL.
+
+Stale assumptions to verify before execution:
+- No type named `CellGrid` or `CellPair` exists in `Packages` (checked 2026-12-04).
+- The two Colorfall Canyons neighbour bodies are still identical.
+- `Packages/VisualCore` is unchanged since 184e7ce0f when T-R03G0501-001 runs.
