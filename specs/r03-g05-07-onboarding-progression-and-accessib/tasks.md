@@ -244,8 +244,10 @@ the greyscale stills.
     (HueClueUniforms), docs/automatedtesting.md, Prism package manifest rewritten (75 files); docs exit 0.
 - [X] T-R03G0507-027 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit
   0 (ledger tree unchanged).
-- [ ] T-R03G0507-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
-  `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
+- [X] T-R03G0507-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push. — Verified
+  2026-12-05: converge rounds 1–5 appended T-029…T-035, all implemented and verified; converge round 6 appended nothing;
+  catalog-2 (build_catalog.py --check) exit 0 last; sealed and recorded pass.
 
 ## Dependencies
 
