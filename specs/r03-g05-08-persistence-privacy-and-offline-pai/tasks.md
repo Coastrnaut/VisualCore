@@ -271,6 +271,16 @@
 - [ ] T-R03G0508-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last, seal, record and `next`.
 
+## Phase 10: Convergence
+
+- [ ] T-R03G0508-031 Lift the whole-number control range into VisualCoreExperience: a public
+  `ExperienceControl.init(id:wholeRanges:)` (each `ClosedRange<Int>` declared as its `Double` bounds), used by
+  `PuzzleCoreParts` and by the Spires, Prism, Ripple and Archipelago experience cores in place of their private
+  `declared(_:)` copies; Helix and round two untouched; control lists, digests and save bytes unchanged (their host
+  suites, the package manifests rewritten, the API baseline, a VisualCore test of the initializer); the per-game
+  catalog caches stay per game (a generic type has no static stored property). Per plan: reuse (research D1),
+  Constitution reuse rule (partial)
+
 ## Dependencies
 
 T-001 → T-002 → shared (T-003, T-004, T-005 in parallel) → T-006 → (T-007, T-008 adoption with T-009, and Spires US1,
