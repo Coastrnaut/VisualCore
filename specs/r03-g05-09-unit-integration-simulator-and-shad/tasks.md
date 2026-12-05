@@ -239,8 +239,10 @@
   docs`). — Verified 2026-12-05: README R03-G05 row, both package README rows and the testing lesson (commit 46e5ad1af);
   `R03-G05-09.docs` (529 dossiers, 0 problems) and `.docs-steering` (16 checks, 0 problems) exit 0.
 - [ ] T-R03G0509-031 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
-- [ ] T-R03G0509-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`--name catalog`) as the last closing step before seal and record.
+- [X] T-R03G0509-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check` (`--name
+  catalog`) as the last closing step before seal and record. — Verified 2026-12-05: converge round 1 appended T-033,
+  implemented and verified (`R03-G05-09.serial-times`); converge round 2 appended nothing; catalog (build_catalog.py
+  --check) last; sealed and recorded pass.
 
 ## Analysis amendment log (2026-12-05, speckit-analyze)
 
