@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0505-radial-27-r2",
+    "--only-testing",
+    "VisualCoreRenderingTests/RadialParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0505-radial-27-r2 --only-testing VisualCoreRenderingTests/RadialParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 3.261,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:07:55+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.vc-radial-27-r2.log",
+  "log_sha256": "6c6a785b9842004b45ec30f2617cf4d95bf03d5cfd1ef49a4c4510caf7d28a0c",
+  "name": "vc-radial-27-r2",
+  "started": "2026-12-05T07:07:52+00:00",
+  "timed_out": false
+}

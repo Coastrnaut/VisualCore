@@ -180,11 +180,11 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoInputTests.swift",
-      "sha256": "87031dd351aad999ae6133d26f7e713437eccbf9c97beff52fe40348e62743b6"
+      "sha256": "d8352ac9a3db8055c3707df69b0a0e7100d8396f31e6c726e29aabd498532e8e"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoLitStillTests.swift",
-      "sha256": "5b0f538d30bc5a6dd17814cdb3eae77f320013c23d55f7b815dc6ed530a7b7f5"
+      "sha256": "a3538710a8b8c269624dba8af51616d64d31eba2d45f8517461b0334854803f9"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoLookParityTests.swift",

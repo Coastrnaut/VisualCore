@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "FlashCounterTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter FlashCounterTests",
+  "elapsed_seconds": 4.943,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:08:55+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.vc-flash-r2.log",
+  "log_sha256": "2535de432d732ad5438e6ea5bfc76f086d01ff8bf3961d3e605cc77914c8808f",
+  "name": "vc-flash-r2",
+  "started": "2026-12-05T07:08:50+00:00",
+  "timed_out": false
+}

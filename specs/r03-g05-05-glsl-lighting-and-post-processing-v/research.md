@@ -154,3 +154,6 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 
 - **I1** (input schema, data model): `SurfaceShading.thinFilm` accepts film indices 1.2 … 2.0 only, so the look's
   `filmIndex` range is the shared one (was proposed as 1.0 … 2.5); the refusal case of T-022 uses 2.1.
+- **I2** (adoption, contract): Harmonic Archipelago's input tests decoded pixels with its lit still tests' private
+  `decodeTable`, so `FlashCounter.decodeTable` (the same 256-entry sRGB decode) is public and that test uses it; Harmonic
+  Helix and Ripple Clockwork input tests keep calling their lit tests' `luminance`, which now forwards.

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "RadialGradientTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter RadialGradientTests",
+  "elapsed_seconds": 7.404,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:07:08+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.vc-radial.log",
+  "log_sha256": "fdbe3ce1b95181bb8260191b1c45bbb9784bb075b40a9bdf9e1520211e724a78",
+  "name": "vc-radial",
+  "started": "2026-12-05T07:07:00+00:00",
+  "timed_out": false
+}

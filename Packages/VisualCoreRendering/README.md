@@ -505,6 +505,10 @@ The bundled `vc/wave.glsl` (`vc_travellingGain`, R03-G04-05) matches `Travelling
 runtimes (`WaveParityTests`); Harmonic Archipelago's membranes shimmer with it. Contract:
 [look.md](../../specs/r03-g04-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+The bundled `vc/radial.glsl` (`vc_radialGradient`, R03-G05-05) matches `RadialGradient.color(at:)` within 2/255 on
+both runtimes (`RadialParityTests`); Color Alchemy Spires draws its backdrop with it. Contract:
+[look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 The bundled `vc/fit.glsl` (`vc_fitLuminance`, R03-G04-05) is the GPU twin of `LitShading.fitted`, the
 luminance-preserving fit of a linear colour (parity 0/255, `FitParityTests`). It is a file of its own so that the
 expanded sources of shaders including `vc/lighting.glsl` stay byte-identical; Harmonic Archipelago uses it.

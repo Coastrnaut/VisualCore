@@ -49,6 +49,7 @@ import VisualCoreMath
 import VisualCoreParameters
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 @testable import PrismSymphonyExperience
 
 @Suite(.serialized) @MainActor struct PrismSymphonyLitStillTests {
@@ -92,17 +93,6 @@ import VisualCoreScenes
     static let flashDarker: Double = 0.8
     /// The most flashes allowed per region over the 120 beats.
     static let flashLimit: Int = 3
-
-    /// The linear value of each sRGB-encoded byte (exact piecewise decode).
-    static let decodeTable: [Double] = {
-        var table: [Double] = []
-        table.reserveCapacity(256)
-        for byte in 0..<256 {
-            let c: Double = Double(byte) / 255
-            table.append(c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4))
-        }
-        return table
-    }()
 
     /// The projected coverage of one scene at one size: per voice, per class and of every part, with the measured
     /// (exclusive, 1-px eroded) pixels of each.
@@ -163,12 +153,10 @@ import VisualCoreScenes
         rgba[offset] > blackThreshold || rgba[offset + 1] > blackThreshold || rgba[offset + 2] > blackThreshold
     }
 
-    /// Rec. 709 luminance of the decoded pixel at byte offset `offset`.
+    /// Rec. 709 luminance of the decoded pixel at byte offset `offset` (forwards to the shared
+    /// `FlashCounter.linearLuminance`, R03-G05-05).
     static func luminance(_ rgba: [UInt8], _ offset: Int) -> Double {
-        let r: Double = decodeTable[Int(rgba[offset])]
-        let g: Double = decodeTable[Int(rgba[offset + 1])]
-        let b: Double = decodeTable[Int(rgba[offset + 2])]
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+        FlashCounter.linearLuminance(rgba: rgba, offset: offset)
     }
 
     /// The exact piecewise sRGB encoding of a linear value clamped to 0 … 1.
@@ -479,58 +467,17 @@ import VisualCoreScenes
 
     /// The flashes of one luminance series (research D8): swings of at least 0.1 between local extremes, each
     /// direction change ending a swing; a swing counts when its darker end is below 0.8; two counted swings are one
-    /// flash.
+    /// flash. Forwards to the shared `FlashCounter.flashes` (R03-G05-05).
     static func flashCount(_ series: [Double]) -> Int {
-        guard let first = series.first else { return 0 }
-        var low: Double = first
-        var high: Double = first
-        var direction: Int = 0
-        var start: Double = first
-        var extreme: Double = first
-        var counted: Int = 0
-        for value in series.dropFirst() {
-            if direction == 0 {
-                low = min(low, value)
-                high = max(high, value)
-                if value - low >= flashSwing {
-                    direction = 1
-                    start = low
-                    extreme = value
-                } else if high - value >= flashSwing {
-                    direction = -1
-                    start = high
-                    extreme = value
-                }
-                continue
-            }
-            let extends: Bool = direction > 0 ? value > extreme : value < extreme
-            if extends {
-                extreme = value
-            } else if abs(extreme - value) >= flashSwing {
-                if min(start, extreme) < flashDarker { counted += 1 }
-                start = extreme
-                extreme = value
-                direction = -direction
-            }
-        }
-        if direction != 0, min(start, extreme) < flashDarker { counted += 1 }
-        return counted / 2
+        FlashCounter.flashes(series, swing: flashSwing, darker: flashDarker)
     }
 
-    /// Appends each `regionSize` × `regionSize` region's mean linear luminance of `image` to `series`.
+    /// Appends each `regionSize` × `regionSize` region's mean linear luminance of `image` to `series` (forwards to
+    /// the shared `FlashCounter.regionMeans`, R03-G05-05).
     static func appendRegionMeans(_ image: StillImage, to series: inout [[Double]]) {
-        let perSide: Int = image.width / regionSize
-        for ry in 0..<perSide {
-            for rx in 0..<perSide {
-                var sum: Double = 0
-                for y in (ry * regionSize)..<((ry + 1) * regionSize) {
-                    for x in (rx * regionSize)..<((rx + 1) * regionSize) {
-                        sum += luminance(image.rgba, (y * image.width + x) * 4)
-                    }
-                }
-                series[ry * perSide + rx].append(sum / Double(regionSize * regionSize))
-            }
-        }
+        let means: [Double] = FlashCounter.regionMeans(rgba: image.rgba, width: image.width,
+                                                       height: image.height, region: regionSize)
+        for (index, mean) in means.enumerated() { series[index].append(mean) }
     }
 
     /// The count of pixels of `image` with a channel above the black threshold.

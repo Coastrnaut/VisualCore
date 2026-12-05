@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0505-adopters-27-a-r2",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+    "RippleClockworkExperienceTests/RippleClockworkLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0505-adopters-27-a-r2 --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests RippleClockworkExperienceTests/RippleClockworkLitStillTests",
+  "elapsed_seconds": 82.35,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:10:23+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.adopters-27-a-r2.log",
+  "log_sha256": "930c701f06aee9c96b3b46e33ff25641b6ba815074211e6b9dc6006129d041a4",
+  "name": "adopters-27-a-r2",
+  "started": "2026-12-05T07:09:01+00:00",
+  "timed_out": false
+}

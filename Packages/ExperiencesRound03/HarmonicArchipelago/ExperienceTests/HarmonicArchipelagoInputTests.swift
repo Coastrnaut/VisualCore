@@ -51,6 +51,7 @@ import VisualCoreEffects
 import VisualCoreMath
 import VisualCoreRendering
 import VisualCoreScenes
+import VisualCoreTestSupport
 import VisualCoreUI
 @testable import HarmonicArchipelagoExperience
 @testable import HarmonicArchipelagoScene
@@ -486,7 +487,7 @@ import VisualCoreUI
 
     /// The mean linear colour of `pixels` in `image` (each sRGB-encoded channel decoded first).
     static func linearMean(_ image: StillImage, pixels: [Int]) -> SIMD3<Double> {
-        let table: [Double] = HarmonicArchipelagoLitStillTests.decodeTable
+        let table: [Double] = FlashCounter.decodeTable
         var sum: SIMD3<Double> = .zero
         var count: Int = 0
         for p in pixels {

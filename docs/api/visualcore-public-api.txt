@@ -2310,10 +2310,12 @@ VisualCoreParameters | enum | public enum ParameterHash
 VisualCoreParameters | enum | public enum ParameterTransform: String, Codable, Sendable, CaseIterable
 VisualCoreParameters | enum | public enum ParametersInfo
 VisualCoreParameters | enum | public enum PerceptualColor
+VisualCoreParameters | enum | public enum RadialGradientError: Error, Sendable, Equatable
 VisualCoreParameters | enum | public enum SurfaceClue
 VisualCoreParameters | enum | public enum TravellingWave
 VisualCoreParameters | func | public func angle(step: Double) -> Double
 VisualCoreParameters | func | public func clamped(_ value: Double) -> Double
+VisualCoreParameters | func | public func color(at q: Double) -> SIMD3<Double>
 VisualCoreParameters | func | public func definition(_ name: String) -> ParameterDefinition?
 VisualCoreParameters | func | public func encode(to encoder: Encoder) throws
 VisualCoreParameters | func | public func formatted(_ name: String) -> String
@@ -2371,6 +2373,7 @@ VisualCoreParameters | init | public init(glyph: HueGlyph)
 VisualCoreParameters | init | public init(id: String, color: SIMD3<Double>, shape: ClueShape, pattern: CluePattern, name: String)
 VisualCoreParameters | init | public init(id: String, name: String, stops: [SIMD3<Double>]) throws(ParameterError)
 VisualCoreParameters | init | public init(id: String, title: String, seed: UInt64, paletteID: String, values: [String: Double])
+VisualCoreParameters | init | public init(inner: SIMD3<Double>, outer: SIMD3<Double>, radius: Double,
 VisualCoreParameters | init | public init(name: String, title: String, unit: String = "", range: ClosedRange<Double>, defaultValue: Double,
 VisualCoreParameters | init | public init(schema: ParameterSchema, values: [String: Double] = [:]) throws(ParameterError)
 VisualCoreParameters | init | public init(step: HueStep)
@@ -2380,14 +2383,18 @@ VisualCoreParameters | let | public let condition: ColorVisionCondition
 VisualCoreParameters | let | public let defaultValue: Double
 VisualCoreParameters | let | public let definitions: [ParameterDefinition]
 VisualCoreParameters | let | public let distance: Double
+VisualCoreParameters | let | public let falloff: Double
 VisualCoreParameters | let | public let first: Int
 VisualCoreParameters | let | public let id: String
+VisualCoreParameters | let | public let inner: SIMD3<Double>
 VisualCoreParameters | let | public let lightness: Double
 VisualCoreParameters | let | public let maximum: Double
 VisualCoreParameters | let | public let minimum: Double
 VisualCoreParameters | let | public let name: String
+VisualCoreParameters | let | public let outer: SIMD3<Double>
 VisualCoreParameters | let | public let paletteID: String
 VisualCoreParameters | let | public let pattern: CluePattern
+VisualCoreParameters | let | public let radius: Double
 VisualCoreParameters | let | public let schema: ParameterSchema
 VisualCoreParameters | let | public let second: Int
 VisualCoreParameters | let | public let seed: UInt64
@@ -2422,6 +2429,7 @@ VisualCoreParameters | struct | public struct ParameterDefinition: Codable, Equa
 VisualCoreParameters | struct | public struct ParameterEditor: Sendable, Equatable
 VisualCoreParameters | struct | public struct ParameterSchema: Sendable, Equatable
 VisualCoreParameters | struct | public struct Preset: Codable, Equatable, Sendable, Identifiable
+VisualCoreParameters | struct | public struct RadialGradient: Sendable, Equatable
 VisualCoreParameters | struct | public struct ResolvedParameters: Sendable, Equatable
 VisualCoreParameters | var | public private(set) var baseline: [String: Double]
 VisualCoreParameters | var | public private(set) var values: [String: Double]
@@ -2437,6 +2445,7 @@ VisualCoreParameters | var | public var range: ClosedRange<Double>
 VisualCoreParameters | var | public var reasonCode: String
 VisualCoreParameters | var | public var separationIssues: [PaletteSeparationIssue]
 VisualCoreParameters | var | public var shape: ClueShape
+VisualCoreParameters | var | public var uniforms: (inner: SIMD3<Float>, outer: SIMD3<Float>, shape: SIMD2<Float>)
 VisualCoreParameters | var | public var uniforms: SIMD4<Float>
 VisualCorePersistence | enum | public enum MigrationError: Error, Equatable, Sendable
 VisualCorePersistence | enum | public enum PersistenceInfo
@@ -5017,6 +5026,7 @@ VisualCoreTestSupport | enum | public enum ClockInUpdate: SampleFault
 VisualCoreTestSupport | enum | public enum CoreDriverError: Error, Equatable, Sendable, CustomStringConvertible
 VisualCoreTestSupport | enum | public enum EarlyStop: Sendable, Equatable
 VisualCoreTestSupport | enum | public enum FailingPreparation: SampleFault
+VisualCoreTestSupport | enum | public enum FlashCounter
 VisualCoreTestSupport | enum | public enum FootprintCycles
 VisualCoreTestSupport | enum | public enum GoldenManifest
 VisualCoreTestSupport | enum | public enum GoldenManifestError: Error, Equatable, Sendable, CustomStringConvertible
@@ -5083,10 +5093,12 @@ VisualCoreTestSupport | func | public static func expectedTexts(level: String, p
 VisualCoreTestSupport | func | public static func fileName(_ index: Int) -> String
 VisualCoreTestSupport | func | public static func findings(source: String) -> [String]
 VisualCoreTestSupport | func | public static func firstQuote(_ data: Data) -> Int?
+VisualCoreTestSupport | func | public static func flashes<S: Collection>(_ series: S, swing: Double = 0.1, darker: Double = 0.8) -> Int
 VisualCoreTestSupport | func | public static func flipped(_ data: Data, at index: Int) -> Data
 VisualCoreTestSupport | func | public static func flippedDigest(_ digest: String) -> String
 VisualCoreTestSupport | func | public static func isDigest(_ text: String) -> Bool
 VisualCoreTestSupport | func | public static func isWritingGoldens(in environment: [String: String]) -> Bool
+VisualCoreTestSupport | func | public static func linearLuminance(rgba: [UInt8], offset: Int) -> Double
 VisualCoreTestSupport | func | public static func load(bundle: Bundle, name: String, folder: String = fixturesFolder) throws -> Data
 VisualCoreTestSupport | func | public static func manifest(at url: URL?, missing: String) -> Result<[String: Any], GoldenManifestError>
 VisualCoreTestSupport | func | public static func manifest(bundle: Bundle, name: String = goldenManifestName,
@@ -5095,6 +5107,7 @@ VisualCoreTestSupport | func | public static func manifestPins(bundle: Bundle, n
 VisualCoreTestSupport | func | public static func meanLuminance(_ rgba: [UInt8]) -> Double
 VisualCoreTestSupport | func | public static func mismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String]
 VisualCoreTestSupport | func | public static func mismatches(frames: [(key: String, tier: Int)], digests: [String: String],
+VisualCoreTestSupport | func | public static func mostInWindow(_ series: [Double], window: Int = 60, swing: Double = 0.1,
 VisualCoreTestSupport | func | public static func namingProblems(wanted: Set<String>,
 VisualCoreTestSupport | func | public static func normal(_ x: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func notIsolatedLine(name: String) -> String
@@ -5108,6 +5121,7 @@ VisualCoreTestSupport | func | public static func probeLine(band: Int, levels: I
 VisualCoreTestSupport | func | public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
 VisualCoreTestSupport | func | public static func problems<Core: ExperienceCore>(start: Core, cores: [(name: String, core: Core)],
 VisualCoreTestSupport | func | public static func recordRun(cycles: Int, bound: Int, isolatedKey: String, name: String,
+VisualCoreTestSupport | func | public static func regionMeans(rgba: [UInt8], width: Int, height: Int, region: Int) -> [Double]
 VisualCoreTestSupport | func | public static func regressionScript(name: String) -> String
 VisualCoreTestSupport | func | public static func relativePath(name: String, folder: String = fixturesFolder) -> String
 VisualCoreTestSupport | func | public static func restore(payload: Data, seed: UInt64) throws -> Self
@@ -5147,6 +5161,7 @@ VisualCoreTestSupport | let | public let refusalChangedDigest: Bool
 VisualCoreTestSupport | let | public let steps: Int
 VisualCoreTestSupport | let | public static let acceptedActions: [ScriptedAction]
 VisualCoreTestSupport | let | public static let currentSchema: Int
+VisualCoreTestSupport | let | public static let decodeTable: [Double]
 VisualCoreTestSupport | let | public static let digestAfter240Steps
 VisualCoreTestSupport | let | public static let digestProbe: String
 VisualCoreTestSupport | let | public static let fixturesFolder: String

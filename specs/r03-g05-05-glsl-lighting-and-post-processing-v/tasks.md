@@ -58,34 +58,34 @@
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the look)
 
-- [ ] T-R03G0505-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
+- [X] T-R03G0505-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
   RadialGradientTests.swift` — `color(at:)` equals mix(inner, outer, clamp(q ÷ radius, 0, 1)^falloff) on a 16 × 16
   grid within 1e-12; q = 0 gives inner, q ≥ radius gives outer; non-finite q counts as 0; the result is monotone in q
   per channel when outer ≤ inner; the init refuses NaN, negative and > 1 channels, radius ≤ 0 and falloff ≤ 0 with
   `.range(field:value:)` naming the first refused field in the order inner r g b, outer r g b, radius, falloff;
-  `uniforms` carry the Float values.
-- [ ] T-R03G0505-004 (agent A) `Packages/VisualCore/Sources/VisualCoreParameters/RadialGradient.swift` per research
-  D1 and contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-radial`).
-- [ ] T-R03G0505-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/radial.glsl`
+  `uniforms` carry the Float values. — Verified 2026-12-05: run-check vc-radial exit 0 (6 tests)
+- [X] T-R03G0505-004 (agent A) `Packages/VisualCore/Sources/VisualCoreParameters/RadialGradient.swift` per research
+  D1 and contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-radial`). — Verified 2026-12-05: run-check vc-radial exit 0
+- [X] T-R03G0505-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/radial.glsl`
   (`vc_radialGradient`, guard `VC_RADIAL_GLSL`, no includes) and `Packages/VisualCoreRendering/Tests/
   VisualCoreRenderingTests/RadialParityTests.swift`: a 64 × 64 grid of (q 0 … 1.5, falloff 0.25 … 4) through
   `FullScreenShaderScene` equals `RadialGradient.color(at:)` within 2/255 per channel (inner and outer chosen so all
   channels use the range), 0 leaked objects, prints `PROBE radial-parity <maxError>`; the lead adds
-  `vc/radial.glsl` to the `ShaderBundleTests` list. Runs `--name vc-radial-27`, `--name vc-radial-26`.
-- [ ] T-R03G0505-006 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreTestSupportTests/
+  `vc/radial.glsl` to the `ShaderBundleTests` list. Runs `--name vc-radial-27`, `--name vc-radial-26`. — Verified 2026-12-05: run-checks vc-radial-27-r2 and vc-radial-26-r2 exit 0 (PROBE radial-parity 1; ShaderBundleTests list includes vc/radial.glsl)
+- [X] T-R03G0505-006 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreTestSupportTests/
   FlashCounterTests.swift` — `flashes` gives 0 for a constant series, 0 for one swing, 1 for an up-down pair below
   0.8, 0 when the darker end is ≥ 0.8, 0 for swings below 0.1, and the counts of the four copies on 6 literal series
   (literals in the test); `mostInWindow` of a 120-value series with 4 flashes in its first 60 and 1 in its last 60
   is 4 and of a short series equals `flashes`; `regionMeans` of a 16 × 16 image with region 8 gives 4 means in
-  row-major order; `linearLuminance` of (255, 255, 255) is 1 and of (0, 0, 0) is 0.
-- [ ] T-R03G0505-007 (agent B) `Packages/VisualCore/Sources/VisualCoreTestSupport/FlashCounter.swift` per research
+  row-major order; `linearLuminance` of (255, 255, 255) is 1 and of (0, 0, 0) is 0. — Verified 2026-12-05: run-check vc-flash-r2 exit 0 (12 tests, incl. public decodeTable)
+- [X] T-R03G0505-007 (agent B) `Packages/VisualCore/Sources/VisualCoreTestSupport/FlashCounter.swift` per research
   D2 ("two counted swings are one flash, the result counted / 2"; defaults swing 0.1, darker 0.8, window 60), `///`
-  docs. Expected: T-006 passes (`--name vc-flash`).
-- [ ] T-R03G0505-008 (agent B) Adoption: in the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Helix and
+  docs. Expected: T-006 passes (`--name vc-flash`). — Verified 2026-12-05: run-check vc-flash-r2 exit 0; decodeTable made public for HarmonicArchipelagoInputTests (I2)
+- [X] T-R03G0505-008 (agent B) Adoption: in the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Helix and
   Harmonic Archipelago, `flashCount`, `worstWindow` (Harmonic Archipelago), `appendRegionMeans` and `luminance` become
   one-line forwards to `FlashCounter` (no other change); the lead rewrites the four adopters' package manifests (each
   hashes its LitStillTests file; analysis A4). Runs `--name adopters-27` (the four `…LitStillTests` classes on iOS 27.2;
-  split by two classes if it nears 540 s): the flash probes print the same counts as at their records.
+  split by two classes if it nears 540 s): the flash probes print the same counts as at their records. — Verified 2026-12-05: run-checks adopters-27-a-r2, adopters-27-b (flash probes equal the records: ps max 0, rc max 1 region 42, hh max 1 region 213, ha max 0) and adopters-27-input exit 0; four manifests rewritten
 - [ ] T-R03G0505-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Radial gradient, §Flash counter) and VisualCoreRendering README (`vc/radial.glsl`),
   `check_documented_api.py` per new source directory after C–F install; `--name visualcore-tests` (whole VisualCore

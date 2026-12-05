@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0505-adopters-27-input",
+    "--only-testing",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests",
+    "HarmonicHelixExperienceTests/HarmonicHelixInputTests",
+    "RippleClockworkExperienceTests/RippleClockworkInputTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --result-name r03g0505-adopters-27-input --only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests HarmonicHelixExperienceTests/HarmonicHelixInputTests RippleClockworkExperienceTests/RippleClockworkInputTests",
+  "elapsed_seconds": 13.839,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:12:18+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.adopters-27-input.log",
+  "log_sha256": "ff643a73012911d377afece2d979306d840ee75785f547500159b632eea8cf42",
+  "name": "adopters-27-input",
+  "started": "2026-12-05T07:12:05+00:00",
+  "timed_out": false
+}

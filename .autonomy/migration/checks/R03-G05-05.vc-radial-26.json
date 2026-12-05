@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0505-radial-26",
+    "--only-testing",
+    "VisualCoreRenderingTests/RadialParityTests",
+    "--only-testing",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --result-name r03g0505-radial-26 --only-testing VisualCoreRenderingTests/RadialParityTests --only-testing VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 15.184,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:07:38+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.vc-radial-26.log",
+  "log_sha256": "d9a1bcb1bc6995c26d78f8c953fe5a79dbf39ba3057e644ad56a149479a9d5ec",
+  "name": "vc-radial-26",
+  "started": "2026-12-05T07:07:23+00:00",
+  "timed_out": false
+}

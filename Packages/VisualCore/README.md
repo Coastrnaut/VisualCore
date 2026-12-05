@@ -724,6 +724,21 @@ to 0, and above 1 a mix towards its own grey until the largest channel is 1, kee
 `TravellingWave.reducedBeat(_:period:)` (VisualCoreParameters) is the beat a shader receives, in 0 … period − 1. Both
 were lifted from Prism Symphony and Harmonic Archipelago (R03-G04-05) with every look digest unchanged.
 
+## Radial gradient and flash counter (R03-G05-05)
+
+VisualCoreParameters' `RadialGradient(inner:outer:radius:falloff:)` is a validated backdrop gradient: `color(at:)` is
+mix(inner, outer, clamp(q ÷ radius, 0, 1)^falloff), a non-finite q counting as 0, and `uniforms` carries the Float
+values for a shader. The init refuses non-finite or out-of-range channels (0 … 1), radius ≤ 0 and falloff ≤ 0 with
+`RadialGradientError.range(field:value:)`, fields checked in the order inner r g b, outer r g b, radius, falloff.
+`vc/radial.glsl`'s `vc_radialGradient` is its GPU twin. Color Alchemy Spires' backdrop uses it.
+
+VisualCoreTestSupport's `FlashCounter` is the test-only photosensitivity count of a luminance series: `flashes` counts
+opposing swings of at least `swing` (0.1) whose darker end is below `darker` (0.8), two counted swings making one
+flash; `mostInWindow` is the most flashes in any `window` (60) consecutive frames; `regionMeans` and
+`linearLuminance` turn RGBA frames into per-region linear luminance. The lit still tests of Prism Symphony, Ripple
+Clockwork, Harmonic Helix and Harmonic Archipelago forward to it (their copies removed). Contract:
+[look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Stepped controls and sphere framing (R03-G02-06)
 
 VisualCoreScenes holds the pieces every dial-and-orbit game shares: `SteppedDrag.steps(travel:stepTravel:limit:)`

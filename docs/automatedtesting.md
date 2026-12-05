@@ -65,8 +65,9 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   has several. Pinned fingerprints and trace hashes are recorded after two agreeing host runs and, where possible,
   cross-checked against an independent model of the integer kernel.
 - **Package test ids and swift-testing** (R03-G02-06, 2026-12-03). `scripts/xcodebuild_package.py
-  --only-testing` takes several ids after one flag (`--only-testing A/B C/D`); a second `--only-testing` flag replaces
-  the first, and a run then quietly covers one class. It refuses a method id: a swift-testing method needs its
+  --only-testing` takes several ids after one flag (`--only-testing A/B C/D`); a repeated flag used to replace the
+  first, so a run quietly covered one class (it slipped again at R03-G05-05), and since R03-G05-05 a repeated flag adds
+  its ids. It refuses a method id: a swift-testing method needs its
   trailing `()`, so run the whole suite instead (a filter without `()` runs 0 tests and exits 0, so read
   `Test run with N tests` before ticking). A shared still asserted against a twin-measured hue bound may fail through
   glow and blends; assert what the still can show (the hue moving towards the role) and keep the bound on the twin.

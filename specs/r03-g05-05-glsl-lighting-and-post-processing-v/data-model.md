@@ -19,7 +19,8 @@ All values are pure Swift, deterministic and never persisted. Ranges are inclusi
 ### FlashCounter (VisualCoreTestSupport)
 
 Stateless. `flashes(_:swing:darker:)` (defaults 0.1, 0.8), `mostInWindow(_:window:swing:darker:)` (default window
-60), `regionMeans(rgba:width:height:region:)`, `linearLuminance(rgba:offset:)` (research D2).
+60), `regionMeans(rgba:width:height:region:)`, `linearLuminance(rgba:offset:)` (research D2), and the public sRGB
+`decodeTable` (256 entries; research I2).
 
 ## Color Alchemy Spires (scene target)
 

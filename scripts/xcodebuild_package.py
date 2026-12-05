@@ -87,8 +87,9 @@ def main() -> int:
     ap.add_argument("--result-name", help="xcresult bundle name (test only)")
     ap.add_argument("--test-language", help="ISO 639-1 language to run the tests in (test only; xcodebuild -testLanguage)")
     ap.add_argument("--test-region", help="ISO 3166-1 region to run the tests in (test only; xcodebuild -testRegion)")
-    ap.add_argument("--only-testing", nargs="+", default=[], metavar="ID",
-                    help="run only these tests (test only): Target, Target/Class or Target/Class/method")
+    ap.add_argument("--only-testing", nargs="+", action="extend", default=[], metavar="ID",
+                    help="run only these tests (test only): Target, Target/Class or Target/Class/method; a "
+                         "repeated flag adds its ids (R03-G05-05: it used to keep only the last)")
     args = ap.parse_args()
     pkg = (ROOT / args.package).resolve()
     if not (pkg / "Package.swift").is_file() or not pkg.is_relative_to(ROOT):

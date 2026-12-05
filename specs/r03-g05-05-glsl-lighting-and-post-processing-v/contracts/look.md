@@ -19,6 +19,7 @@ public struct RadialGradient: Sendable, Equatable {
 }
 // VisualCoreTestSupport (test-only)
 public enum FlashCounter {
+    public static let decodeTable: [Double]      // sRGB byte → linear, 256 entries (I2)
     public static func flashes<S: Collection>(_ series: S, swing: Double = 0.1, darker: Double = 0.8) -> Int
         where S.Element == Double
     public static func mostInWindow(_ series: [Double], window: Int = 60, swing: Double = 0.1,
