@@ -490,6 +490,8 @@ from.
 - `Packages/ExperiencesRound03/{HarmonicHelix,RippleClockwork,PrismSymphony,HarmonicArchipelago,ColorAlchemySpires}/
   Core/*Curriculum.swift`: modify (adopt the lifted envelope).
 - `Packages/ExperiencesRound03/Package.swift`: modify (the resource of `GradientLocksmithCore`).
+- `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithProbeTests.swift`: the planning probe
+  (research D6; plan amendment A3).
 
 ## Assumptions
 

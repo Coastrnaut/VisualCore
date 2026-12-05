@@ -88,6 +88,9 @@
   `contrast` (`{move: [wheel, direction], reason: text}` or absent), `idea`, `note`, `palette`, `variety`. Decode
   rebuilds each level through `GradientLocksmithLevel.decode`; a malformed entry → `resource`.
 
+- **Amendments A1, A5 (analysis):** see plan.md §Analysis amendments (contrast reason text; level as
+  `StoredJSONValue`).
+
 ## D6 — Probe of the band shapes
 
 - **Decision:** `GradientLocksmithProbeTests` (lead, planning) draws 60 rough locks per band shape with the spec

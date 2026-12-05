@@ -187,3 +187,20 @@ Color Alchemy Spires compiler and curriculum of R03-G05-03.
 ## Complexity Tracking
 
 None.
+
+## Analysis amendments (`/speckit-analyze`, 2026-12-05)
+
+Checked against the source: the five envelopes (`Probe`, `StoredCurriculum`, `<Game>Level.encoder`, seed round
+trip), `LockReason`'s two cases, `CurriculumCandidate.key` and the filler's `seen`, `GradientLocksmithReplay.actions`
+(turns then `commit(control: "commit")`), `PuzzleValidator.certify` as the R03-G06-02 tests use it, and that Gradient
+Locksmith has no package manifest yet. No blocker; coverage 12/12 FR and 8/8 SC.
+
+- **A1 (research D5).** The stored contrast is `{move: [wheel, direction], reason: text}` with the judgement digest's
+  text, `pin.<seam>.<spoke>` or `conflict.<seam>.<spoke>`; an internal parse maps any other text to `resource`.
+- **A2 (contract §Compiler).** The band filler only grows `seen`; the candidate closure rejects `duplicate` itself
+  when the candidate's fingerprint or geometry key is in `seen`.
+- **A3 (spec §Proposed files).** The planning probe `GradientLocksmithProbeTests.swift` is listed.
+- **A4 (T-R03G0603-012).** The witness is played through `GradientLocksmithReplay.actions(for:)`.
+- **A5 (research D5).** An entry stores `level` as the `StoredJSONValue` of `canonicalData()` (as Color Alchemy
+  Spires), `target` as the offsets array and `turns` as `[wheel, direction]` rows; decode rebuilds the level through
+  `GradientLocksmithLevel.decode` of the value's canonical bytes.
