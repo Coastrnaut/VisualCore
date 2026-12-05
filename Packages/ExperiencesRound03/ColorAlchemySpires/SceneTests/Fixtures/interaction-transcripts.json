@@ -1,0 +1,1269 @@
+{
+  "schema": 1,
+  "transcripts": [
+    {
+      "expect": {
+        "actions": [
+          "place 1 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 1,
+        "kind": 0
+      },
+      "kind": "carry",
+      "level": "cas-001",
+      "name": "cas-001-carry",
+      "steps": [
+        {
+          "at": "slot 0",
+          "carry": "none",
+          "op": "down"
+        },
+        {
+          "at": "cell 4",
+          "carry": "tray 0 -> cell 4",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 4 0"
+        },
+        {
+          "at": "cell 1",
+          "carry": "tray 0 -> cell 1",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "carry": "none",
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 0,
+        "lift": true
+      },
+      "kind": "lift",
+      "level": "cas-001",
+      "name": "cas-001-lift",
+      "steps": [
+        {
+          "at": "cell 0",
+          "op": "down"
+        },
+        {
+          "at": "slot 1",
+          "carry": "plinth 0 -> tray",
+          "moves": 6,
+          "op": "move",
+          "preview": "lift 0"
+        },
+        {
+          "carry": "none",
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 4 1 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 4,
+        "kind": 1
+      },
+      "kind": "tap",
+      "level": "cas-001",
+      "name": "cas-001-tap",
+      "steps": [
+        {
+          "armed": 1,
+          "at": "slot 1",
+          "op": "tap"
+        },
+        {
+          "at": "cell 4",
+          "op": "tap"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "intent": {
+        "cell": 1,
+        "kind": 0
+      },
+      "kind": "cancel",
+      "level": "cas-001",
+      "name": "cas-001-cancel",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "carry": "tray 0 -> cell 1",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "at": "empty",
+          "carry": "tray 0 -> none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "carry": "none",
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 1 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 1,
+        "kind": 0
+      },
+      "kind": "carry",
+      "level": "cas-021",
+      "name": "cas-021-carry",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "carry": "tray 0 -> cell 1",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 4 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 4,
+        "lift": true
+      },
+      "kind": "lift",
+      "level": "cas-021",
+      "name": "cas-021-lift",
+      "steps": [
+        {
+          "at": "cell 4",
+          "op": "down"
+        },
+        {
+          "at": "slot 0",
+          "carry": "plinth 4 -> tray",
+          "moves": 6,
+          "op": "move",
+          "preview": "lift 4"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 8 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 8,
+        "kind": 0
+      },
+      "kind": "tap",
+      "level": "cas-021",
+      "name": "cas-021-tap",
+      "steps": [
+        {
+          "armed": 0,
+          "at": "slot 0",
+          "op": "tap"
+        },
+        {
+          "at": "cell 8",
+          "op": "tap"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "intent": {
+        "cell": 8,
+        "kind": 0
+      },
+      "kind": "cancel",
+      "level": "cas-021",
+      "name": "cas-021-cancel",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 8",
+          "carry": "tray 0 -> cell 8",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 8 0"
+        },
+        {
+          "carry": "none",
+          "op": "cancel",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 3 2 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 3,
+        "kind": 2
+      },
+      "kind": "carry",
+      "level": "cas-041",
+      "name": "cas-041-carry",
+      "steps": [
+        {
+          "at": "slot 2",
+          "op": "down"
+        },
+        {
+          "at": "cell 3",
+          "carry": "tray 2 -> cell 3",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 3 2"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 0,
+        "lift": true
+      },
+      "kind": "lift",
+      "level": "cas-041",
+      "name": "cas-041-lift",
+      "steps": [
+        {
+          "at": "cell 0",
+          "op": "down"
+        },
+        {
+          "at": "slot 2",
+          "carry": "plinth 0 -> tray",
+          "moves": 6,
+          "op": "move",
+          "preview": "lift 0"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 5 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 5,
+        "kind": 0
+      },
+      "kind": "tap",
+      "level": "cas-041",
+      "name": "cas-041-tap",
+      "steps": [
+        {
+          "armed": 0,
+          "at": "slot 0",
+          "op": "tap"
+        },
+        {
+          "at": "cell 5",
+          "op": "tap"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "intent": {
+        "cell": 7,
+        "kind": 2
+      },
+      "kind": "cancel",
+      "level": "cas-041",
+      "name": "cas-041-cancel",
+      "steps": [
+        {
+          "at": "slot 2",
+          "op": "down"
+        },
+        {
+          "at": "cell 7",
+          "carry": "tray 2 -> cell 7",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 7 2"
+        },
+        {
+          "at": "slot 2",
+          "carry": "tray 2 -> none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 2 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 2,
+        "kind": 0
+      },
+      "kind": "carry",
+      "level": "cas-081",
+      "name": "cas-081-carry",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 2",
+          "carry": "tray 0 -> cell 2",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 2 0"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 8 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 8,
+        "lift": true
+      },
+      "kind": "lift",
+      "level": "cas-081",
+      "name": "cas-081-lift",
+      "steps": [
+        {
+          "at": "cell 8",
+          "op": "down"
+        },
+        {
+          "at": "slot 0",
+          "carry": "plinth 8 -> tray",
+          "moves": 6,
+          "op": "move",
+          "preview": "lift 8"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 9 0 1"
+        ],
+        "moves": 1
+      },
+      "intent": {
+        "cell": 9,
+        "kind": 0
+      },
+      "kind": "tap",
+      "level": "cas-081",
+      "name": "cas-081-tap",
+      "steps": [
+        {
+          "armed": 0,
+          "at": "slot 0",
+          "op": "tap"
+        },
+        {
+          "armed": 0,
+          "at": "cell 9",
+          "op": "tap"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "intent": {
+        "cell": 13,
+        "kind": 0
+      },
+      "kind": "cancel",
+      "level": "cas-081",
+      "name": "cas-081-cancel",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 13",
+          "carry": "tray 0 -> cell 13",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 13 0"
+        },
+        {
+          "at": "beam 3",
+          "carry": "tray 0 -> none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "cas-001",
+      "name": "cas-001-second-finger",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "at": "empty",
+          "carry": "none",
+          "id": 2,
+          "op": "down",
+          "preview": "none"
+        },
+        {
+          "at": "here",
+          "id": 2,
+          "moves": 8,
+          "offset": [
+            0,
+            120
+          ],
+          "op": "move"
+        },
+        {
+          "id": 2,
+          "op": "up"
+        },
+        {
+          "op": "up",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 1 0 1"
+        ],
+        "moves": 1
+      },
+      "kind": "edge",
+      "level": "cas-001",
+      "name": "cas-001-viewport-change",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 4",
+          "moves": 4,
+          "op": "move"
+        },
+        {
+          "op": "viewport",
+          "size": [
+            700,
+            390
+          ]
+        },
+        {
+          "at": "cell 1",
+          "carry": "tray 0 -> cell 1",
+          "moves": 4,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "cas-021",
+      "name": "cas-021-pointer-cancel",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "moves": 6,
+          "op": "move",
+          "preview": "place 1 0"
+        },
+        {
+          "carry": "none",
+          "op": "pointerCancel",
+          "preview": "none"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "cas-041",
+      "name": "cas-041-lift-own-plinth",
+      "steps": [
+        {
+          "at": "cell 0",
+          "op": "down"
+        },
+        {
+          "at": "slot 2",
+          "moves": 6,
+          "op": "move",
+          "preview": "lift 0"
+        },
+        {
+          "at": "cell 0",
+          "carry": "plinth 0 -> none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 0
+      },
+      "kind": "edge",
+      "level": "cas-041",
+      "name": "cas-041-lift-elsewhere",
+      "steps": [
+        {
+          "at": "cell 9",
+          "op": "down"
+        },
+        {
+          "at": "cell 3",
+          "carry": "plinth 9 -> none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "at": "empty",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [],
+        "moves": 0,
+        "spoken": []
+      },
+      "kind": "edge",
+      "level": "cas-041",
+      "name": "cas-041-drag-empty-plinth",
+      "steps": [
+        {
+          "at": "cell 3",
+          "op": "down"
+        },
+        {
+          "at": "here",
+          "carry": "none",
+          "moves": 8,
+          "offset": [
+            90,
+            0
+          ],
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [],
+        "moves": 0,
+        "spoken": []
+      },
+      "kind": "edge",
+      "level": "cas-041",
+      "name": "cas-041-drag-rock",
+      "steps": [
+        {
+          "at": "cell 8",
+          "op": "down"
+        },
+        {
+          "at": "here",
+          "carry": "none",
+          "moves": 8,
+          "offset": [
+            90,
+            0
+          ],
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "lockSpire"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Fixed spires cannot change"
+        ]
+      },
+      "kind": "edge",
+      "level": "cas-041",
+      "name": "cas-041-drag-fixed",
+      "steps": [
+        {
+          "at": "cell 1",
+          "op": "down"
+        },
+        {
+          "at": "here",
+          "carry": "none",
+          "moves": 8,
+          "offset": [
+            90,
+            0
+          ],
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [
+          "flashTray"
+        ],
+        "moves": 0,
+        "spoken": [
+          "Kind 2: none left"
+        ]
+      },
+      "kind": "edge",
+      "level": "cas-081",
+      "name": "cas-081-drag-empty-slot",
+      "steps": [
+        {
+          "at": "slot 1",
+          "op": "down"
+        },
+        {
+          "at": "here",
+          "carry": "none",
+          "moves": 8,
+          "offset": [
+            90,
+            0
+          ],
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "cameraMoved": true,
+        "cues": [],
+        "moves": 0,
+        "spoken": []
+      },
+      "kind": "edge",
+      "level": "cas-081",
+      "name": "cas-081-drag-beam",
+      "steps": [
+        {
+          "at": "beam 4",
+          "op": "down"
+        },
+        {
+          "at": "here",
+          "carry": "none",
+          "moves": 8,
+          "offset": [
+            90,
+            0
+          ],
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 0 0 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "That plinth is full"
+        ],
+        "refusals": [
+          "stackFull shakeSpire"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-drop-full",
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 0",
+          "carry": "tray 0 -> cell 0",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 8 2 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Rocks hold no discs"
+        ],
+        "refusals": [
+          "rock shakeSpire"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-041",
+      "name": "cas-041-drop-rock",
+      "steps": [
+        {
+          "at": "slot 2",
+          "op": "down"
+        },
+        {
+          "at": "cell 8",
+          "carry": "tray 2 -> cell 8",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 6 2 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Fixed spires cannot change"
+        ],
+        "refusals": [
+          "fixedSpire lockSpire"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-041",
+      "name": "cas-041-drop-fixed",
+      "steps": [
+        {
+          "at": "slot 2",
+          "op": "down"
+        },
+        {
+          "at": "cell 6",
+          "carry": "tray 2 -> cell 6",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 1 0 6"
+        ],
+        "moves": 5,
+        "refusalSpoken": [
+          "No moves left — undo or restart"
+        ],
+        "refusals": [
+          "budgetExhausted flashBudget"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-budget",
+      "setup": [
+        "place 4 0 1",
+        "lift 4 2",
+        "place 4 0 3",
+        "lift 4 4",
+        "place 4 0 5"
+      ],
+      "steps": [
+        {
+          "at": "slot 0",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "carry": "tray 0 -> cell 1",
+          "moves": 6,
+          "op": "move"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 2 1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Kind 2: none left"
+        ],
+        "refusals": [
+          "trayEmpty flashTray"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-081",
+      "name": "cas-081-keyboard-empty-kind",
+      "steps": [
+        {
+          "control": 2,
+          "op": "tabTo"
+        },
+        {
+          "command": "arm 1",
+          "op": "key"
+        },
+        {
+          "command": "place",
+          "op": "key"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 99 0 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "That move is not possible"
+        ],
+        "refusals": [
+          "unknownControl shakeSpire"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-forged-cell",
+      "steps": [
+        {
+          "action": "place 99 0 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 1 7 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "That move is not possible"
+        ],
+        "refusals": [
+          "unknownKind flashTray"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-forged-kind",
+      "steps": [
+        {
+          "action": "place 1 7 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 1 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "That plinth is empty"
+        ],
+        "refusals": [
+          "stackEmpty shakeSpire"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-forged-lift",
+      "steps": [
+        {
+          "action": "lift 1 1",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "lift 4 2"
+        ],
+        "moves": 3,
+        "refusalSpoken": [],
+        "refusals": [
+          "staleTick none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-stale-tick",
+      "setup": [
+        "place 4 0 1",
+        "lift 4 2",
+        "place 4 0 3"
+      ],
+      "steps": [
+        {
+          "action": "lift 4 2",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "undo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Nothing to undo"
+        ],
+        "refusals": [
+          "nothingToUndo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-nothing-to-undo",
+      "steps": [
+        {
+          "command": "undo",
+          "op": "key"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "redo 1"
+        ],
+        "moves": 0,
+        "refusalSpoken": [
+          "Nothing to redo"
+        ],
+        "refusals": [
+          "nothingToRedo none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-nothing-to-redo",
+      "steps": [
+        {
+          "command": "redo",
+          "op": "key"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 1,
+        "refusals": [],
+        "spoken": [
+          "Solved — undo or restart to keep playing"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-ended-solved-carry",
+      "setup": [
+        "place 1 0 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "at": "slot 0",
+          "carry": "none",
+          "op": "down"
+        },
+        {
+          "at": "cell 4",
+          "carry": "none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [
+          "place 4 0 3"
+        ],
+        "moves": 1,
+        "refusalSpoken": [
+          "Solved — undo or restart to keep playing"
+        ],
+        "refusals": [
+          "levelEnded none"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-ended-solved-forged",
+      "setup": [
+        "place 1 0 1",
+        "commit 2"
+      ],
+      "steps": [
+        {
+          "action": "place 4 0 3",
+          "op": "forge"
+        }
+      ]
+    },
+    {
+      "expect": {
+        "actions": [],
+        "moves": 5,
+        "refusals": [],
+        "spoken": [
+          "Out of moves — undo or restart to keep playing"
+        ]
+      },
+      "kind": "refusal",
+      "level": "cas-001",
+      "name": "cas-001-ended-failed-carry",
+      "setup": [
+        "place 4 0 1",
+        "lift 4 2",
+        "place 4 0 3",
+        "lift 4 4",
+        "place 4 0 5",
+        "commit 6"
+      ],
+      "steps": [
+        {
+          "at": "slot 0",
+          "carry": "none",
+          "op": "down"
+        },
+        {
+          "at": "cell 1",
+          "carry": "none",
+          "moves": 6,
+          "op": "move",
+          "preview": "none"
+        },
+        {
+          "op": "up"
+        }
+      ]
+    }
+  ],
+  "viewport": [
+    844,
+    390
+  ]
+}

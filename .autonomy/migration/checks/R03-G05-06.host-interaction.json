@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpires"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpires",
+  "elapsed_seconds": 22.744,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:30:55+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.host-interaction.log",
+  "log_sha256": "a3858e77dda324cc2915ebb4dcc38abdd0deed350684640ee2716747e67b1ed9",
+  "name": "host-interaction",
+  "started": "2026-12-05T09:30:32+00:00",
+  "timed_out": false
+}

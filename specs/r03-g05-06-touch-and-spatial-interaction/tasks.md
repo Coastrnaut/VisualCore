@@ -58,11 +58,11 @@
 - [X] T-R03G0506-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G05-05 record (2eda8b4b0; `git diff --stat 2eda8b4b0 -- Packages` empty). Do not rerun tests on an unchanged
   commit. — Verified 2026-12-05: Packages diff against 2eda8b4b0 empty before the first edit
-- [ ] T-R03G0506-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
+- [X] T-R03G0506-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `ColorAlchemySpiresSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `ColorAlchemySpiresExperience` and its tests.
 
-  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`).
+  Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` succeeds (`--name host-build`). — Verified 2026-12-05: run-check host-build exit 0
 
 ## Phase 2: Foundational (shared lifts, blocks every story)
 
@@ -123,17 +123,18 @@
   class at highlight 0.5 is brighter, hue within 15° of its role, caps ≤ 0.40 (`--name host-look`). — Verified
   2026-12-05: run-check host-look exit 0 (digest 6bb8f349 unchanged; highlight 0 bit-equal; 0.5 brighter, hue within 15
   degrees, cap 0.40; ColorAlchemySpiresLook.swift needed no change)
-- [ ] T-R03G0506-012 [P] (agent D) `Scene/ColorAlchemySpiresPicking.swift` per research D2: pickables `.mesh(part.mesh)`
+- [X] T-R03G0506-012 [P] (agent D) `Scene/ColorAlchemySpiresPicking.swift` per research D2: pickables `.mesh(part.mesh)`
   with ids cell c → c, beam b → 100 + b, tray → 200; `pick(at:…)` through `ScenePicker` and the shared
   `nearestProjectedMesh` fallback over plinths, beams and the tray within `touchRadius` (≥ 22); `slot(atWorldX:kinds:)`
-  argmin of |x − (k − (K − 1) ÷ 2) · 0.90|, ties to the lower k; `source(_:level:state:)` and `drop(_:from:)` exactly
-  as research D2.
+  argmin of |x − (k − (K − 1) ÷ 2) · 0.90|, ties to the lower k; `source(_:level:state:)` and `drop(_:from:)` exactly as
+  research D2. — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE
+  picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 3: US1 — Carry a disc from the tray to a plinth (P1)
 
 **Independent test:** host touch transcripts give the expected action lists and fingerprints.
 
-- [ ] T-R03G0506-013 [P] [US1] (agent E) `SceneTests/ColorAlchemySpiresInteractionTests.swift` and the fixtures: for
+- [X] T-R03G0506-013 [P] [US1] (agent E) `SceneTests/ColorAlchemySpiresInteractionTests.swift` and the fixtures: for
   cas-001, cas-021, cas-041 and cas-081, tray-to-plinth carry and cancelled carry transcripts (8 of the 16 of SC-001).
   The harness applies each action to `ColorAlchemySpiresPlay` and reports refusals back.
   - Assert: exactly one `.place(cell: c, kind: k)` on release over c; none before release; the final fingerprint and
@@ -143,70 +144,90 @@
   - Edge cases: a second finger cancels and pinches; a system cancel ends the preview with no action; a viewport change
     mid-carry loses or doubles nothing; a snapshot of another level clears selection, armed kind and carry; a hover
     over a full plinth, a rock or a fixed spire shows no preview and its release is refused by the rules with its cue.
-  - Print `PROBE interaction-transcript <name> <fingerprint>`.
-- [ ] T-R03G0506-014 [US1] (agent D) `Scene/ColorAlchemySpiresInteraction.swift` per contract and data-model.md over
+  - Print `PROBE interaction-transcript <name> <fingerprint>`. — Verified 2026-12-05: run-check host-interaction exit 0
+    (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility
+    16/16)
+- [X] T-R03G0506-014 [US1] (agent D) `Scene/ColorAlchemySpiresInteraction.swift` per contract and data-model.md over
   `CarryGesture<SpireSource, SpireDrop>`: one pick per touch-down and per carrying move; drop mapping (plan
   §Architecture); `SpireInputSettings` touchRadius 22 … 44 and highlightGain 0 … 1 through `SceneInputRanges`, else
   `.setting(name:value:)` with "r3-g05.input"; `previewStacks(_:)`. Expected: T-013 passes (`--name host-interaction`).
+  — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on
+  cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 4: US2 — Lift a disc back into the tray (P1)
 
-- [ ] T-R03G0506-015 [P] [US2] (agent E) Lift transcripts (4 of SC-001): a carry from a plinth with discs released over
+- [X] T-R03G0506-015 [P] [US2] (agent E) Lift transcripts (4 of SC-001): a carry from a plinth with discs released over
   the tray gives one `.lift(cell: c)`; released over its own plinth or anywhere else sends nothing (counterexample 3);
   the preview over the tray equals the lift's stacks; a drag from an empty plinth or a rock orbits; from a fixed spire
-  gives `lockSpire` and its text once and orbits.
-- [ ] T-R03G0506-016 [US2] (agent D) Plinth sources, the tray drop and the blocked paths. Expected: T-015 passes.
+  gives `lockSpire` and its text once and orbits. — Verified 2026-12-05: run-check host-interaction exit 0
+  (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility
+  16/16)
+- [X] T-R03G0506-016 [US2] (agent D) Plinth sources, the tray drop and the blocked paths. Expected: T-015 passes. —
+  Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on
+  cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 5: US3 — Tap to place, read a beam, pick in depth and look around (P1)
 
-- [ ] T-R03G0506-017 [P] [US3] (agent E) Tap transcripts (the remaining 4 of SC-001: tap-arm then tap-place on each
+- [X] T-R03G0506-017 [P] [US3] (agent E) Tap transcripts (the remaining 4 of SC-001: tap-arm then tap-place on each
   level) and: the armed kind stays armed until its count reaches 0, a second tap on its slot disarms, Escape and empty
-  space disarm; with plinth c selected, a tap on the slot of its top kind lifts, another slot arms.
-- [ ] T-R03G0506-018 [P] [US3] (agent E) Picking tests for cas-021, cas-041 and cas-081 at the authored camera: 64
+  space disarm; with plinth c selected, a tap on the slot of its top kind lifts, another slot arms. — Verified
+  2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on cas-021,
+  041, 081; parity keyboard 16/16 accessibility 16/16)
+- [X] T-R03G0506-018 [P] [US3] (agent E) Picking tests for cas-021, cas-041 and cas-081 at the authored camera: 64
   screen points each on a fixed 8 × 8 lattice over the projected bounds; expected pick (part and tray slot) from an
   independent brute force (ray against every part's triangles, nearest in depth, slot by world x); assert 100 %
   agreement; a touch on a rock, a beam or empty space never gives an action; counterexample 1: a beam in front of a
-  plinth picks the beam; the 22-pt fallback picks a plinth from 15 pt off its silhouette. Print
-  `PROBE picking <level> <agree>/64`.
-- [ ] T-R03G0506-019 [P] [US3] (agent E) Reading and camera tests: a tap on each beam of cas-021 and cas-081 selects it
+  plinth picks the beam; the 22-pt fallback picks a plinth from 15 pt off its silhouette. Print `PROBE picking <level>
+  <agree>/64`. — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE
+  picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
+- [X] T-R03G0506-019 [P] [US3] (agent E) Reading and camera tests: a tap on each beam of cas-021 and cas-081 selects it
   and announces "Beam b, … level h: arrives hue a, needs hue t, holds|differs" with the word equal to
   `ColorAlchemySpiresField.beamHolds` and to `judgement.matches[b]`; a tap on a plinth with nothing armed reads its
   stack, free slots and conflicts; no action; fingerprint unchanged; ±2,000-pt drags and pinches of 0.2 and 5.0 stay
   within the orbit limits at every event; a double tap on empty space resets exactly to
   `SphereFraming.authoredCamera(centre:radius:aspect:)` of the snapshot bounds at the viewport's aspect (analysis A1);
-  the fingerprint is unchanged.
-- [ ] T-R03G0506-020 [US3] (agent D) Taps, arming, readings (`ColorAlchemySpiresInputMap.beamState`, `cellValue`),
-  picking edge cases and camera paths; a throwing pick gives `.empty` and no action. Expected: T-017 … T-019 pass.
+  the fingerprint is unchanged. — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208
+  tests; PROBE picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
+- [X] T-R03G0506-020 [US3] (agent D) Taps, arming, readings (`ColorAlchemySpiresInputMap.beamState`, `cellValue`),
+  picking edge cases and camera paths; a throwing pick gives `.empty` and no action. Expected: T-017 … T-019 pass. —
+  Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on
+  cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 6: US4 — Play without touch (P1)
 
-- [ ] T-R03G0506-021 [P] [US4] (agent E) Parity tests: for the 16 touch intents of T-013, T-015 and T-017, keyboard
-  transcripts (arrows or Tab to the cell, digit d and Return; Delete for a lift) and accessibility transcripts
-  (element, increment or decrement to the kind, activate; "Lift top disc") give identical action lists and move
-  counts (16 of 16 each); B/⇧B cycle the beams; ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset
-  view; a digit above K does nothing; `controls(…)` gives one element per cell, tray kind and beam with the labels and
-  values of research D11.
-- [ ] T-R03G0506-022 [US4] (agent D) `Scene/ColorAlchemySpiresInputMap.swift`: `SpireKeyCommand` (14 kinds, 22
-  bindings) with its `SceneKeyBinding` table, `controls(level:state:armed:)`, texts, command and accessibility
-  handling in the controller. Expected: T-021 passes.
+- [X] T-R03G0506-021 [P] [US4] (agent E) Parity tests: for the 16 touch intents of T-013, T-015 and T-017, keyboard
+  transcripts (arrows or Tab to the cell, digit d and Return; Delete for a lift) and accessibility transcripts (element,
+  increment or decrement to the kind, activate; "Lift top disc") give identical action lists and move counts (16 of 16
+  each); B/⇧B cycle the beams; ⌘Z, ⇧⌘Z, ⌘R, Space and 0 send undo, redo, restart, commit and reset view; a digit above K
+  does nothing; `controls(…)` gives one element per cell, tray kind and beam with the labels and values of research D11.
+  — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on
+  cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
+- [X] T-R03G0506-022 [US4] (agent D) `Scene/ColorAlchemySpiresInputMap.swift`: `SpireKeyCommand` (14 kinds, 22 bindings)
+  with its `SceneKeyBinding` table, `controls(level:state:armed:)`, texts, command and accessibility handling in the
+  controller. Expected: T-021 passes. — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host:
+  208 tests; PROBE picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 7: US5 — Clear answers to impossible moves (P2)
 
-- [ ] T-R03G0506-023 [P] [US5] (agent E) Refusal tests, one per `SpireRejectReason` (12): `unknownControl` and
+- [X] T-R03G0506-023 [P] [US5] (agent E) Refusal tests, one per `SpireRejectReason` (12): `unknownControl` and
   `unknownKind` from forged actions; `rock`, `fixedSpire` and `stackFull` from drops; `trayEmpty` from a keyboard place
   of an empty kind and the empty-slot drag (`flashTray`, "Kind k: none left", no carry); `stackEmpty` from a forged
-  lift; `budgetExhausted` (`flashBudget`); `levelEnded` (a carry explains once, solved or failed text); `staleTick`
-  (cue `none`, no text); `nothingToUndo`; `nothingToRedo`; each with its cue, its text from research D11, unchanged
-  fingerprint and no retry.
-- [ ] T-R03G0506-024 [US5] (agent D) `rejected(_:action:state:)` and `refusalText`. Expected: T-023 passes.
+  lift; `budgetExhausted` (`flashBudget`); `levelEnded` (a carry explains once, solved or failed text); `staleTick` (cue
+  `none`, no text); `nothingToUndo`; `nothingToRedo`; each with its cue, its text from research D11, unchanged
+  fingerprint and no retry. — Verified 2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208
+  tests; PROBE picking 64/64 on cas-021, 041, 081; parity keyboard 16/16 accessibility 16/16)
+- [X] T-R03G0506-024 [US5] (agent D) `rejected(_:action:state:)` and `refusalText`. Expected: T-023 passes. — Verified
+  2026-12-05: run-check host-interaction exit 0 (ColorAlchemySpires host: 208 tests; PROBE picking 64/64 on cas-021,
+  041, 081; parity keyboard 16/16 accessibility 16/16)
 
 ## Phase 8: Replay, iOS view, highlight
 
-- [ ] T-R03G0506-025 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
+- [X] T-R03G0506-025 [US1] (agent E, lead pins) Replay test: every transcript replayed twice gives equal outputs; the
   applied action lists feed the R03-G05-02 replay digest (`ColorAlchemySpiresReplay.digest(_:actions:)`); the SHA-256 of
   all results (lines "<name> <fingerprint> <replay digest>") is pinned as `pinnedInteractionDigest` and printed `PROBE
   interaction-digest <hex>`; "RECORD" fails until the lead pins it after two agreeing host runs (`--name
-  host-interaction-pin`).
+  host-interaction-pin`). — Verified 2026-12-05: two agreeing host runs gave interaction digest 3fdf6019…ffc, pinned;
+  run-check host-interaction exit 0
 - [ ] T-R03G0506-026 [P] [US4] (agent F) `Experience/ColorAlchemySpiresInputView.swift` over `SceneInputHost` and the
   shared bridge: `SceneKeyCommands` from the `SpireKeyCommand` table, accessibility elements grown to 44 points, reset
   view while the orbit has moved; internal test entry points `send(_:)`, `perform(_:)`,

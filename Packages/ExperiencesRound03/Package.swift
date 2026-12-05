@@ -78,7 +78,9 @@ let package = Package(
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore)],
-                    path: "ColorAlchemySpires/SceneTests"),
+                    path: "ColorAlchemySpires/SceneTests",
+                    // R03-G05-06: the interaction transcripts (schema 1).
+                    resources: [.copy("Fixtures")]),
         // R03-G05-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
         .target(name: "ColorAlchemySpiresExperience",
                 dependencies: ["ColorAlchemySpiresScene", "ColorAlchemySpiresCore",
@@ -92,7 +94,10 @@ let package = Package(
                                .product(name: "VisualCoreShaderSource", package: visualCore),
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
-                               .product(name: "VisualCoreDiagnostics", package: visualCore)],
+                               .product(name: "VisualCoreDiagnostics", package: visualCore),
+                               // R03-G05-06: the shared input bridge and host (pointer ids, keys, accessibility).
+                               .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS]))],
                 path: "ColorAlchemySpires/Experience"),
         .testTarget(name: "ColorAlchemySpiresExperienceTests",
                     dependencies: ["ColorAlchemySpiresExperience", "ColorAlchemySpiresScene",
@@ -108,7 +113,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreUI", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS]))],
                     path: "ColorAlchemySpires/ExperienceTests"),
         // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
         .target(name: "HarmonicArchipelagoCore",
