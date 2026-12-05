@@ -25,9 +25,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0502-001 Baseline: record from `git log` that `Packages/VisualCore` and `Packages/ExperiencesRound03`
+- [X] T-R03G0502-001 Baseline: record from `git log` that `Packages/VisualCore` and `Packages/ExperiencesRound03`
   last changed at R03-G05-01 (its T-002 … T-014 and T-015 … T-019 commits). R03-G05-01's `baseline-host`, `ci-local`
-  and core runs passed on those sources, so nothing is rerun on an unchanged commit.
+  and core runs passed on those sources, so nothing is rerun on an unchanged commit. — Verified 2026-12-04: git log shows Packages last changed at 3ad4b5d60 (R03-G05-01 T-002…T-014); R03-G05-01 baseline-host, ci-local and core runs stand, nothing rerun
 
 ## Phase 2: Foundational — the shared bounded-stack piece and the constraint evaluators (blocks every story)
 
