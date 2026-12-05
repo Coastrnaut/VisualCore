@@ -254,11 +254,15 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   docs/automatedtesting.md entry; docs exit 0 (.autonomy/migration/checks/R03-G06-04.docs.json)
 - [X] T-R03G0604-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05:
   script-tests exit 0, run alone (.autonomy/migration/checks/R03-G06-04.script-tests.json)
-- [ ] T-R03G0604-025 After the push, confirm with `gh run list` that a `ci` run including GradientLocksmithScene and
-  GradientLocksmithExperience passes, and record the `round03-host-tests` job duration against its 45-minute limit
-  in research.md §D12 (split the job if it is above 80 %); never wait idle for it.
-- [ ] T-R03G0604-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
-  `build_catalog.py --check` (`--name catalog`, last), seal and record.
+- [X] T-R03G0604-025 After the push, confirm with `gh run list` that a `ci` run including GradientLocksmithScene and
+  GradientLocksmithExperience passes, and record the `round03-host-tests` job duration against its 45-minute limit in
+  research.md §D12 (split the job if it is above 80 %); never wait idle for it. — Verified 2026-12-05: 2026-12-05: ci
+  run 47573923455 (9f23ef548, with GradientLocksmithScene and GradientLocksmithExperience) completed success;
+  round03-host-tests 30 min 58 s, 69 % of 45 min, recorded in research.md D12; no split
+- [X] T-R03G0604-026 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` (`--name catalog`, last), seal and record. — Verified 2026-12-05: 2026-12-05: converge 1 appended
+  T-027..T-029 (implemented); converge 2 appended nothing (converged); catalog check last
+  (.autonomy/migration/checks/R03-G06-04.catalog.json)
 
 ## Traceability
 

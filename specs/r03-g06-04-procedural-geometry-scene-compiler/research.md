@@ -122,3 +122,8 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
 - **Decision:** one sweep over 100 levels × (start and target offsets) × 4 tiers = 800 scenes (SC-001); at ≈ 15 k
   vertices per tier-0 scene it is well inside 30 s on the host (measured once, bounded by arithmetic for CI's 3×);
   if the measurement says otherwise the sweep is split by band into classes.
+- **Measured (2026-12-05):** the sweep takes 15.0 s on the host and 20.6 s on the iOS 27.2 simulator, so it stays one
+  class. CI run 47573923455 (commit 9f23ef548, the first with GradientLocksmithScene and GradientLocksmithExperience)
+  passed `round03-host-tests` in 30 min 58 s, 69 % of its 45-minute limit (the run before, without them, took 25 min 46
+  s); below 80 %, so the job is not split in this gate. The next round-three gate that adds a scene suite is expected to
+  cross 80 % and splits the job into two halves by game, as round02-host-tests was.
