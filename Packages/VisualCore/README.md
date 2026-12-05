@@ -605,6 +605,10 @@ seams; tiled values above 1 are reported by the validator's 0…1 rule, which ap
 `Mesh.merged`, so the existing `MeshRenderer` draws many curves in one call.
 `Mesh.strip` (R03-G04-04) is a closed, capped tube of elliptical section whose flat side faces a given up direction,
 with ring i centred exactly on path point i; Harmonic Archipelago's membranes are strips through the walkway samples.
+The scene compilers' shared text and placement helpers (R03-G05-04) are `MeshError.summary`, `BatchPlanError.summary`
+and `MeshReport.firstLine` (`SceneMeshText.swift`), `MeshBounds.sphere(enclosing:)` (the box midpoint and the largest
+distance from it) and `Mesh.laidFlat()` ((x, y, z) → (x, z, −y), a quarter turn about +x that keeps the winding); the
+five round-three scene compilers use them instead of private copies.
 
 ## Numerical foundations (feature 203, R02-F03)
 

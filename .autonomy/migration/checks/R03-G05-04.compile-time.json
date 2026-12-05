@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "-c",
+    "release",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpiresSceneTests.probeCompileTimeOfTheLargestLevel"
+  ],
+  "command": "swift test -c release --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresSceneTests.probeCompileTimeOfTheLargestLevel",
+  "elapsed_seconds": 47.693,
+  "exit_code": 0,
+  "finished": "2026-12-05T05:52:03+00:00",
+  "gate": "R03-G05-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-04.compile-time.log",
+  "log_sha256": "b6c893e2ebff7510efd935c3692d4e82b7665480f70f8db7446148f1a9e189b5",
+  "name": "compile-time",
+  "started": "2026-12-05T05:51:15+00:00",
+  "timed_out": false
+}

@@ -183,14 +183,14 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 ## Phase 9: Polish
 
-- [ ] T-R03G0504-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
+- [X] T-R03G0504-021 Run `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name compile-time -- swift test -c release --package-path Packages/ExperiencesRound03 --filter
-  ColorAlchemySpiresSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build).
+  ColorAlchemySpiresSceneTests.probeCompileTimeOfTheLargestLevel` (SC-008 under 50 ms in a release build). — Verified 2026-12-05: ci-local exit 0 in 537 s; compile-time exit 0, PROBE scene-compile-ms 6.427 in release (cas-091, 5,022 vertices).
 - [ ] T-R03G0504-022 VisualCore changed: `--name baseline-host` (`swift test --package-path Packages/VisualCore`),
   `check_public_api.py --update` then a passing `--name api`, `--name documented-api-scenes` for the new sources, and
   the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0504-023 Docs: the VisualCore README names the five lifted helpers; the README R03-G05 row and package
-  table; `docs/automatedtesting.md`; then `--name docs`.
+- [X] T-R03G0504-023 Docs: the VisualCore README names the five lifted helpers; the README R03-G05 row and package
+  table; `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-05: VisualCore README (five helpers), README R03-G05 row, docs/automatedtesting.md; docs and docs-2 exit 0.
 - [ ] T-R03G0504-024 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0504-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
   `build_catalog.py --check` (`--name catalog`, last), seal and record.
