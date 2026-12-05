@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-05 (R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
+Last updated: 2026-12-05 (R03-G05-08: shared experience core, kept replay and restore verdict adopted by three
+games with unchanged pins, reason-coded catalog errors, witness-built save states; R03-G05-06: shared carry flow, selection highlight, input ranges and input host adopted by
 four games with unchanged probes, a test entry with touch keys, a fixture of named parts; R03-G05-05: lit-game lifts with byte-equal probes, sheen at the edges; shared radial gradient and flash counter, disc codes in uv.x, hue by chroma angle, a
 probe of the class constants first; R03-G05-04: five shared scene helpers proven byte-identical by four pinned scene digests, a
 vertex probe before the detail rows, a stock bound on the largest board; R03-G05-03: shared curriculum helpers proven byte-identical by four stored curricula, a
@@ -505,6 +506,16 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   `session-ripple`, `session-archipelago`). A fit check reads the candidate game line by line first: Helix has no
   aided flag in its play object or digest, so adopting it would change its bytes. A release build measures the
   full-budget save at 24 ms where the debug run printed 3,462 ms.
+- **The experience core itself is lifted before a fourth core copies it** (R03-G05-08). A normalised diff showed the
+  Prism, Ripple and Archipelago cores differ only in constants, game controls, `playAction` and two texts, so
+  `PuzzleExperienceCore` (VisualCore) defaults the rest, with `KeptSolutions.verifies` / `reconcile(_:levels:verifies:)`
+  and `PlayRestoreCheck` / `PuzzleSaveRefusal.check` for the replay and restore verdict. `PuzzleExperienceCoreTests`,
+  `KeptSolutionsReplayTests` and `PlayRestoreCheckTests` prove them once over a test-only adder; the three adopters
+  pass every suite with their pins unchanged (`adopt-host`). An untyped catalog throw loses the typed error's code,
+  so the default `prepare` reads `ReasonCodedError` and each curriculum error declares it; a test core's catalog
+  error does too. Color Alchemy Spires' twelve states are built by playing catalog witnesses and named wrong moves
+  (never hand-written stacks), and the fixture's two extra bases that only seed malformed cases carry no pins.
+  `PROBE worst-case-save` computes the kept-list bound in code (32,332 bytes), which corrected the plan's hand sum.
 - **A game regression pins frames, shader sources and a whole session** (R03-G01-09). Harmonic Helix's golden set
   (21 lit frames: five levels at four tiers and a hero frame) and its 12-checkpoint session transcript (core digest,
   frame digest and spoken status per step) are JSON fixtures under `ExperienceTests/Fixtures`, read with

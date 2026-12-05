@@ -175,7 +175,8 @@
 
 - **Decision:** the bound case is 100 levels solved, each kept solution using its level's full budget (648 moves in
   all, plus 100 commits), every action written at its longest form (`{"place":{"cell":15,"kind":5,"tick":13}}`). A
-  plan-time computation of the kept list gives 32,430 bytes; with the progress (all ids solved and unaided, all cards
+  plan-time computation of the kept list gave 32,430 bytes (the host test computes it in code: 32,332, implement
+  round 1); with the progress (all ids solved and unaided, all cards
   seen) and the largest play, the save stays below 40 KB, under the 65,536-byte limit. The host test builds the
   largest honest save (each level's witness plus as many place-then-lift pairs on a free plinth as its slack allows:
   the full budget where the slack is 2 or 4, one move less where it is 3), checks it against the computed bound,

@@ -105,7 +105,7 @@ run-check record.
 ## Memory, size limit and reset
 
 - [x] CHK033 Is the save size bounded by a measurable limit, with a boundary case and a computed worst case?
-  [FR-R03G0508-011; Edge Cases: 64 KiB; research D10: kept list 32,430 bytes, save below 40 KB]
+  [FR-R03G0508-011; Edge Cases: 64 KiB; research D10: kept list 32,332 bytes, save below 40 KB]
 - [x] CHK034 Is restore work bounded by arithmetic? [Guardrails: ≤ 100 replays of ≤ 64 actions plus one judge]
 - [x] CHK035 Is the timing target measured locally and not asserted on CI? [SC-R03G0508-006]
 - [x] CHK036 Is reset's scope (fresh preparation, same seed, only this save cleared, entitlement and other saves
