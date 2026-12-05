@@ -191,7 +191,7 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-05: baseline-host exit 0 (no failure), api exit 0 after the baseline update, documented-api-scenes and documented-api-cas exit 0, reference-1 and reference-2 exit 0 (4/4 steps).
 - [X] T-R03G0504-023 Docs: the VisualCore README names the five lifted helpers; the README R03-G05 row and package
   table; `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-05: VisualCore README (five helpers), README R03-G05 row, docs/automatedtesting.md; docs and docs-2 exit 0.
-- [ ] T-R03G0504-024 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0504-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit 0, run alone.
 - [ ] T-R03G0504-025 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
   `build_catalog.py --check` (`--name catalog`, last), seal and record.
 
