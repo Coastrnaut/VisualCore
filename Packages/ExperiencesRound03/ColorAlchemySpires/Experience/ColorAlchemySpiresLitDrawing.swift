@@ -268,6 +268,12 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
     }
 
+    /// The program class part (`kind`, `index`) is drawn in (internal; tests): its base class, or its highlight variant
+    /// while highlighted (R03-G05-06); nil before the part was built. Cost: O(1).
+    func programClass(_ kind: SpirePartKind, _ index: Int) -> Int? {
+        parts.programClass(for: SpireLitKey(kind: kind, index: index))
+    }
+
     /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
     /// variant class and every other in its base class. No GL call. Cost: O(parts).
     private func publishParts() {

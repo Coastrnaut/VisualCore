@@ -37,6 +37,22 @@
 //   `PROBE look-parity segment <maxError>` and `PROBE look-parity code <maxError>`.
 //   - `glass-tier3`: `cas_shade` of glass (turn 4) at the tier-3 look (film strength 0, so the sheen term is off)
 //     against `SpireShading.color` within 2/255, printed as `PROBE look-parity glass-tier3 <maxError>`.
+// R03-G05-06 T-R03G0506-028 (agent K) (FR-R03G0506-006; SC-R03G0506-007; research D5; contracts/interaction.md
+// §ColorAlchemySpiresExperience (iOS)): highlightGridsMatchTheTwin adds seven grids at the same 64 × 64 cells and the
+// tier-0 look, each at the highlight strength `SelectionHighlight<Int>.strength(0.5)` (the standard
+// `SpireInputSettings.highlightGain`):
+//   - `stone-hl`, `glass-h4-hl`, `tip-hl`, `rock-hl`, `beam-held-h3-b120-hl` and `beam-dim-h6-b0-hl`: the
+//     eight-argument `cas_shade(cls, n, v, hue, arc, beat, held, hl)` against `SpireShading.color(…, highlight:)`;
+//   - `tray-k2-hl`: the tray's armed-slot gate of the spire program's `main` (want = int(floor(u_highlightCode +
+//     0.5)), covered when want < 0 or want == code, code = clamp(int(u · 8 + 0.5), 0, 7)) with code 3 (kind 2 armed)
+//     over glass of turn 4, u the code grid's uv.x: the cells whose code is 3 take the highlighted shading and every
+//     other cell the R03-G05-05 one; the twin is `SpireShading.color(.glass, …, highlight:)` with the strength where
+//     `SpireDiscCodes.code(uvx:)` is 3 and 0 elsewhere.
+//   The overloads sit inside `#ifdef CAS_HIGHLIGHT` (the lead's change of 2026-12-05: the unhighlighted programs stay
+//   byte-identical), so these grids' fragments put `#define CAS_HIGHLIGHT` before `shadingFunction`, as the variant
+//   programs 4 … 6 (`fragment(program: 4)`) do; the earlier grids do not.
+//   Every grid is within 2/255 and printed as `PROBE look-parity <case> <maxError>`. The 28 R03-G05-05 grids and the
+//   three decode grids are unchanged (their cases carry highlight 0 and keep the seven-argument call).
 #if os(iOS)
 import ColorAlchemySpiresScene
 import Foundation
@@ -44,6 +60,7 @@ import Testing
 import UIKit
 import VisualCoreMath
 import VisualCoreRendering
+import VisualCoreScenes
 import VisualCoreShaderSource
 import VisualCoreTestSupport
 @testable import ColorAlchemySpiresExperience
@@ -71,6 +88,12 @@ import VisualCoreTestSupport
     static let codeStart: Double = -0.125
     /// The uv.x decode of the part programs (`ColorAlchemySpiresShaders.fragment(program: 0)`), on the code grid's u.
     static let codeDecode: String = "clamp(int(u * 8.0 + 0.5), 0, 7)"
+    /// The highlight gain of the R03-G05-06 grids: the standard `SpireInputSettings.highlightGain`, 0.5.
+    static let highlightGain: Double = 0.5
+    /// The armed tray kind of the tray grid: kind 2, so the highlighted cells carry code 3.
+    static let armedKind: Int = 2
+    /// The glass turn of the tray grid.
+    static let trayTurn: Int = 4
 
     /// What a grid compares: the shading of a class (or the backdrop when the class is nil), the beam segment, or
     /// the disc-code decode.
@@ -78,11 +101,15 @@ import VisualCoreTestSupport
         case shade
         case segment
         case code
+        /// The tray's armed-slot gate (R03-G05-06): glass over the code grid, highlighted where the code is the
+        /// case's `code`.
+        case tray
     }
 
     /// One parity case: a printed name, the part class (nil for the backdrop and the decode grids), the hue step (the
     /// glass kind's turn, the beam segment's, the emitter's source or the receiver's target), the beat, the held flag,
-    /// what the grid compares and the look tier.
+    /// what the grid compares and the look tier; R03-G05-06: the highlight strength (0: the seven-argument call) and,
+    /// for the tray grid, the highlighted code k + 1.
     struct ParityCase: Sendable {
         let name: String
         let partClass: SpirePartClass?
@@ -91,6 +118,8 @@ import VisualCoreTestSupport
         let held: Bool
         var probe: Probe = .shade
         var tier: Int = 0
+        var highlight: Double = 0
+        var code: Int = -1
     }
 
     /// The 28 grids (see the file header).
@@ -127,9 +156,26 @@ import VisualCoreTestSupport
         ParityCase(name: "glass-tier3", partClass: .glass, hue: 4, beat: 0, held: true, tier: 3),
     ]
 
-    /// The largest allowed error of `parityCase`: 0 for the integer decode grids, else `toleranceBytes`.
+    /// The seven highlight grids of R03-G05-06 T-R03G0506-028 (see the file header), at strength
+    /// `SelectionHighlight<Int>.strength(highlightGain)`.
+    static let highlightCases: [ParityCase] = {
+        let s: Double = SelectionHighlight<Int>.strength(highlightGain)
+        return [
+            ParityCase(name: "stone-hl", partClass: .stone, hue: 0, beat: 0, held: true, highlight: s),
+            ParityCase(name: "glass-h4-hl", partClass: .glass, hue: 4, beat: 0, held: true, highlight: s),
+            ParityCase(name: "tip-hl", partClass: .tip, hue: 0, beat: 0, held: true, highlight: s),
+            ParityCase(name: "rock-hl", partClass: .rock, hue: 0, beat: 0, held: true, highlight: s),
+            ParityCase(name: "beam-held-h3-b120-hl", partClass: .beam, hue: 3, beat: 120, held: true, highlight: s),
+            ParityCase(name: "beam-dim-h6-b0-hl", partClass: .beam, hue: 6, beat: 0, held: false, highlight: s),
+            ParityCase(name: "tray-k\(armedKind)-hl", partClass: .glass, hue: trayTurn, beat: 0, held: true,
+                       probe: .tray, highlight: s, code: armedKind + 1),
+        ]
+    }()
+
+    /// The largest allowed error of `parityCase`: 0 for the integer decode grids, else `toleranceBytes` (the shading
+    /// grids and the tray gate grid).
     static func tolerance(_ parityCase: ParityCase) -> Int {
-        parityCase.probe == .shade ? toleranceBytes : 0
+        parityCase.probe == .shade || parityCase.probe == .tray ? toleranceBytes : 0
     }
 
     /// The cell count n of segment-grid row `cy`: 1 + ⌊cy ÷ `segmentRows`⌋.
@@ -167,11 +213,28 @@ import VisualCoreTestSupport
                 vec3 o = vec3(float(\(codeDecode)) / 255.0);
 
             """
+        case .tray:
+            let arguments: String = "\(SpirePartClass.glass.rawValue), n, v, "
+                + "\(GLSLLiteral.float(Double(parityCase.hue))), s, 0.0, 1.0"
+            return """
+                float s = (cell.x + cell.y) / \(GLSLLiteral.float(arcDivisor));
+                float u = (cell.x + \(g) * cell.y) / \(GLSLLiteral.float(codeSpan)) * \(GLSLLiteral.float(codeReach))
+                    + \(GLSLLiteral.float(codeStart));
+                int code = \(codeDecode);
+                float hl = \(GLSLLiteral.float(parityCase.highlight));
+                int want = int(floor(\(GLSLLiteral.float(Double(parityCase.code))) + 0.5));
+                vec3 o = cas_shade(\(arguments));
+                if (hl > 0.0 && (want < 0 || want == code)) {
+                    o = cas_shade(\(arguments), hl);
+                }
+
+            """
         case .shade:
             let call: String
             if let partClass = parityCase.partClass {
+                let highlight: String = parityCase.highlight > 0 ? ", \(GLSLLiteral.float(parityCase.highlight))" : ""
                 call = "cas_shade(\(partClass.rawValue), n, v, \(GLSLLiteral.float(Double(parityCase.hue))), s, "
-                    + "\(GLSLLiteral.float(Double(parityCase.beat))), \(parityCase.held ? "1.0" : "0.0"))"
+                    + "\(GLSLLiteral.float(Double(parityCase.beat))), \(parityCase.held ? "1.0" : "0.0")\(highlight))"
             } else {
                 call = "cas_backdrop(\(GLSLLiteral.float(backdropReach)) * s)"
             }
@@ -192,8 +255,15 @@ import VisualCoreTestSupport
         }
         """
         let segment: String = parityCase.probe == .segment ? ColorAlchemySpiresShaders.segmentFunction : ""
-        return ColorAlchemySpiresShaders.header + "\n" + ColorAlchemySpiresShaders.shadingFunction + "\n" + segment
-            + main
+        return ColorAlchemySpiresShaders.header + "\n" + highlightDefine(parityCase)
+            + ColorAlchemySpiresShaders.shadingFunction + "\n" + segment + main
+    }
+
+    /// The define that compiles the eight-argument `cas_shade` overload (R03-G05-06: it sits inside
+    /// `#ifdef CAS_HIGHLIGHT`, like the highlight variant programs 4 … 6): "#define CAS_HIGHLIGHT" plus a newline for a
+    /// highlighted grid and the tray gate grid, "" for every earlier grid (their source is unchanged).
+    static func highlightDefine(_ parityCase: ParityCase) -> String {
+        parityCase.highlight > 0 || parityCase.probe == .tray ? "#define CAS_HIGHLIGHT\n" : ""
     }
 
     /// The expected colour of cell (`cx`, `cy`): the twin's shading or backdrop, or the decoded integer ÷ 255.
@@ -204,6 +274,12 @@ import VisualCoreTestSupport
             return SIMD3<Double>(repeating: Double(segment) / 255)
         case .code:
             return SIMD3<Double>(repeating: Double(SpireDiscCodes.code(uvx: codeUV(cx, cy))) / 255)
+        case .tray:
+            let s: Double = Double(cx + cy) / arcDivisor
+            let covered: Bool = SpireDiscCodes.code(uvx: codeUV(cx, cy)) == parityCase.code
+            return SpireShading.color(.glass, normal: ParityGrid.normal(cx), toViewer: ParityGrid.toViewer(cy),
+                                      look: look, hue: parityCase.hue, arc: s, beat: 0, held: true,
+                                      highlight: covered ? parityCase.highlight : 0)
         case .shade:
             let s: Double = Double(cx + cy) / arcDivisor
             guard let partClass = parityCase.partClass else {
@@ -211,7 +287,7 @@ import VisualCoreTestSupport
             }
             return SpireShading.color(partClass, normal: ParityGrid.normal(cx), toViewer: ParityGrid.toViewer(cy),
                                       look: look, hue: parityCase.hue, arc: s, beat: parityCase.beat,
-                                      held: parityCase.held)
+                                      held: parityCase.held, highlight: parityCase.highlight)
         }
     }
 
@@ -295,6 +371,43 @@ import VisualCoreTestSupport
         let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(Self.decodeCases, label: "decode grids")
         #expect(result.grids == Self.decodeCases.count,
                 "\(result.grids) decode grids compared, not \(Self.decodeCases.count)")
+    }
+
+    // MARK: - R03-G05-06 T-R03G0506-028 the highlight grids (FR-R03G0506-006; SC-R03G0506-007; research D5)
+
+    @Test func highlightGridsMatchTheTwin() throws {
+        for parityCase in Self.cases + Self.decodeCases {
+            #expect(parityCase.highlight == 0, "\(parityCase.name): the earlier grids carry no highlight")
+        }
+        let strength: Double = SelectionHighlight<Int>.strength(Self.highlightGain)
+        #expect(strength == 0.5, "the standard gain gives strength 0.5: \(strength)")
+        #expect(SpireInputSettings.standard.highlightGain == Self.highlightGain, "the grids use the standard gain")
+        let base: String = ColorAlchemySpiresShaders.fragment(program: ColorAlchemySpiresShaders.spireProgram)
+        let variant: String = ColorAlchemySpiresShaders.fragment(
+            program: ColorAlchemySpiresShaders.spireHighlightProgram)
+        #expect(!base.contains("#define CAS_HIGHLIGHT"), "the R03-G05-05 spire program defines no highlight")
+        #expect(variant.contains("#define CAS_HIGHLIGHT"), "the spire highlight variant defines CAS_HIGHLIGHT")
+        #expect(variant.contains("int want = int(floor(u_highlightCode + 0.5));"), "the gate rounds the code uniform")
+        #expect(variant.contains("covered = covered || want == code;"), "the spire variant gates the tray by code")
+        for parityCase in Self.cases + Self.decodeCases {
+            #expect(!Self.fragment(parityCase).contains("#define CAS_HIGHLIGHT"),
+                    "\(parityCase.name): the earlier grids compile without the highlight define")
+        }
+        var codes: Set<Int> = []
+        for cy in 0..<Self.grid {
+            for cx in 0..<Self.grid { codes.insert(SpireDiscCodes.code(uvx: Self.codeUV(cx, cy))) }
+        }
+        #expect(codes.contains(Self.armedKind + 1) && codes.count > 1,
+                "the tray grid has highlighted and plain cells: \(codes.sorted())")
+        let result: (grids: Int, classes: Set<Int>) = try Self.compareGrids(Self.highlightCases,
+                                                                            label: "highlight grids")
+        #expect(result.grids == Self.highlightCases.count,
+                "\(result.grids) highlight grids compared, not \(Self.highlightCases.count)")
+        let wanted: Set<Int> = [SpirePartClass.stone.rawValue, SpirePartClass.glass.rawValue,
+                                SpirePartClass.tip.rawValue, SpirePartClass.rock.rawValue,
+                                SpirePartClass.beam.rawValue]
+        #expect(result.classes == wanted,
+                "stone, glass, tip, rock and beam have highlight grids: \(result.classes.sorted())")
     }
 
     @Test func lookDigestIsPrinted() {

@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0506-interaction-26",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --result-name r03g0506-interaction-26 --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresInputTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLitStillTests",
+  "elapsed_seconds": 111.262,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:47:01+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.interaction-26.log",
+  "log_sha256": "97170f0e979041e16cefa8356a80c36c1832970e28d17d87d38f297a83c53514",
+  "name": "interaction-26",
+  "started": "2026-12-05T09:45:10+00:00",
+  "timed_out": false
+}

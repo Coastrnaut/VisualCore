@@ -228,15 +228,17 @@
   interaction-digest <hex>`; "RECORD" fails until the lead pins it after two agreeing host runs (`--name
   host-interaction-pin`). — Verified 2026-12-05: two agreeing host runs gave interaction digest 3fdf6019…ffc, pinned;
   run-check host-interaction exit 0
-- [ ] T-R03G0506-026 [P] [US4] (agent F) `Experience/ColorAlchemySpiresInputView.swift` over `SceneInputHost` and the
+- [X] T-R03G0506-026 [P] [US4] (agent F) `Experience/ColorAlchemySpiresInputView.swift` over `SceneInputHost` and the
   shared bridge: `SceneKeyCommands` from the `SpireKeyCommand` table, accessibility elements grown to 44 points, reset
   view while the orbit has moved; internal test entry points `send(_:)`, `perform(_:)`,
-  `performAccessibility(id:action:)`.
-- [ ] T-R03G0506-027 [P] [US3] (agent F) Highlight: `u_highlight` and `u_highlightCode` in `ColorAlchemySpiresShaders`
+  `performAccessibility(id:action:)`. — Verified 2026-12-05: run-checks interaction-27 and interaction-26 exit 0
+  (ColorAlchemySpiresInputTests: 22 keys, elements, pointer and accessibility parity)
+- [X] T-R03G0506-027 [P] [US3] (agent F) Highlight: `u_highlight` and `u_highlightCode` in `ColorAlchemySpiresShaders`
   (research D5; default 0 and −1) and `ColorAlchemySpiresLitDrawing.setHighlight(_:armed:gain:)` through
   `SelectionHighlight`, uniforms only, no rebuild; skipped in the unlit fallback; the five R03-G05-05 lit stills stay
-  byte-identical with nothing highlighted (SC-007).
-- [ ] T-R03G0506-028 [US4] (agent K) `ExperienceTests/ColorAlchemySpiresInputTests.swift` and the parity cases:
+  byte-identical with nothing highlighted (SC-007). — Verified 2026-12-05: interaction-27/26 exit 0: highlight parity
+  worst 1/255 on 7 grids; the five R03-G05-05 lit stills byte-identical unhighlighted (CAS_HIGHLIGHT variant programs)
+- [X] T-R03G0506-028 [US4] (agent K) `ExperienceTests/ColorAlchemySpiresInputTests.swift` and the parity cases:
   - input view: the key commands with the table's inputs and modifiers; one element per cell, tray kind and beam plus
     reset view after a camera drag; synthetic pointer events and element activation give the pure controller's
     outputs; print `PROBE input-view`;
@@ -248,7 +250,7 @@
     carry-preview still (the first plinth that takes kind 0), each printed `PROBE input-still <id>-<kind> sha256=<hex>`,
     written under `VC_WRITE_STILLS`.
 
-  Expected: `--name interaction-27` and `--name interaction-26` exit 0.
+  Expected: `--name interaction-27` and `--name interaction-26` exit 0. — Verified 2026-12-05: interaction-27 and interaction-26 exit 0 (InputTests, LookParityTests, LitStillTests: 23 tests; PROBE input-view, input-still, input-unhighlighted equal=true x5)
 
 ## Phase 9: Polish and evidence
 
