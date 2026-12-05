@@ -234,8 +234,10 @@
   R03-G05-05 entry with the round-1 lessons; run-check docs-c1 exit 0
 - [X] T-R03G0505-030 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: run-check
   script-tests exit 0 (ledger tree unchanged)
-- [ ] T-R03G0505-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
-  `build_catalog.py --check` (last), seal, record.
+- [X] T-R03G0505-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
+  --check` (last), seal, record. — Verified 2026-12-05: converge round 1 appended T-032…T-044 and round 2 T-045…T-047
+  (all done); round 3 found 0 gaps (FR-001…012, SC-001…008, D1–D10, I1–I7 against source and logs); catalog check, seal
+  and record follow
 
 ## Traceability
 
