@@ -218,3 +218,51 @@ extension KeptSolutions {
         return true
     }
 }
+
+// Addition — feature R03-G05-08 T-R03G0508-005 (agent A) (research D1 L2; contracts/persistence.md
+// §VisualCoreSimulation): the kept-solution replay and the catalog reconcile Prism Symphony, Ripple Clockwork and
+// Harmonic Archipelago each wrote out (`<Game>Solutions.verifies` and `reconcile`), lifted with the same checks in the
+// same order.
+extension KeptSolutions {
+    /// Whether `solution` replays to a solve of level `levelID`: its id equals `levelID`, it holds 1 …
+    /// ``maxActions`` actions, `apply` accepts every action in order on the play `fresh()` returns (a refusal fails
+    /// the check at once), and `solvedMoves` of the play at the end (nil unless it is solved) equals `solution.moves`.
+    ///
+    /// - Parameters:
+    ///   - solution: the kept solution to replay.
+    ///   - levelID: the id of the level it must solve.
+    ///   - fresh: a fresh play of that level at its start (called once, after the id and length checks).
+    ///   - apply: carries out one action on the play; false when the play refuses it.
+    ///   - solvedMoves: the moves spent by a solved play, or nil when the play is not solved.
+    /// Cost: O(actions) plus the play's own work. Deterministic when the closures are.
+    public static func verifies<A: TraceableAction, P>(_ solution: KeptSolution<A>, levelID: String,
+                                                       fresh: () -> P, apply: (inout P, A) -> Bool,
+                                                       solvedMoves: (P) -> Int?) -> Bool {
+        guard solution.level == levelID, (1...maxActions).contains(solution.actions.count) else { return false }
+        var play: P = fresh()
+        for action in solution.actions {
+            guard apply(&play, action) else { return false }
+        }
+        guard let moves = solvedMoves(play) else { return false }
+        return moves == solution.moves
+    }
+
+    /// ``reconcile(_:verifies:)`` against a catalog: a level map is built from `levels` in their order (catalog
+    /// order; the first level of an id wins), then a solution whose level is not in the map is dropped, and one whose
+    /// level is in it passes when `verifies(solution, level)` is true. The result is sorted by level id, one solution
+    /// per level, with the number dropped.
+    ///
+    /// Cost: O(levels) for the map plus ``reconcile(_:verifies:)``. Deterministic when `verifies` is.
+    public static func reconcile<A: TraceableAction, L>(_ kept: [KeptSolution<A>], levels: [(id: String, level: L)],
+                                                        verifies: (KeptSolution<A>, L) -> Bool)
+        -> (kept: [KeptSolution<A>], dropped: Int) {
+        var map: [String: L] = [:]
+        for entry in levels where map[entry.id] == nil {
+            map[entry.id] = entry.level
+        }
+        return reconcile(kept) { (solution: KeptSolution<A>) -> Bool in
+            guard let level = map[solution.level] else { return false }
+            return verifies(solution, level)
+        }
+    }
+}

@@ -54,28 +54,36 @@
 
 ## Phase 2: Foundational (shared VisualCore lifts L1–L3; blocks every story)
 
-- [ ] T-R03G0508-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreSimulationTests/KeptSolutionsReplayTests.swift`
-  and `PlayRestoreCheckTests.swift` (write first), over a test-only action and play: `verifies` is true for a
-  matching solution and false for another level id, 0 and 65 actions, an action `apply` refuses, an unsolved end and
-  moves unequal to the end's; `reconcile(_:levels:verifies:)` keeps verified solutions in order, drops an unknown
-  level and a failing one and counts both, and a duplicate level id in `levels` resolves to the first;
-  `PlayRestoreCheck` has exactly `valid`, `invalidPlay`, `statusMismatch`.
-- [ ] T-R03G0508-004 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleExperienceCoreTests.swift`
+- [X] T-R03G0508-003 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreSimulationTests/KeptSolutionsReplayTests.swift`
+  and `PlayRestoreCheckTests.swift` (write first), over a test-only action and play: `verifies` is true for a matching
+  solution and false for another level id, 0 and 65 actions, an action `apply` refuses, an unsolved end and moves
+  unequal to the end's; `reconcile(_:levels:verifies:)` keeps verified solutions in order, drops an unknown level and a
+  failing one and counts both, and a duplicate level id in `levels` resolves to the first; `PlayRestoreCheck` has
+  exactly `valid`, `invalidPlay`, `statusMismatch`. — Verified 2026-12-05: shared-host exit 0 (PlayRestoreCheckTests 3,
+  KeptSolutionsReplayTests 9, PuzzleExperienceCoreTests 9, PuzzleSave and PuzzleSession suites); api-baseline and
+  api-documented exit 0
+- [X] T-R03G0508-004 [P] (agent B) `Packages/VisualCore/Tests/VisualCoreExperienceTests/PuzzleExperienceCoreTests.swift`
   (write first), over a test-only `PuzzleSessionGame` and core: `controls` is `gameControls` then the eleven tail ids;
   `prepare` on a failing catalog gives "<name> catalog: <error>" and its code; `apply` of 2.5 gives
   `<prefix>.not-whole`; `reset` equals a fresh prepare and keeps the quality tier; snapshot → restore gives the same
   digest; the digest ignores the settings; `PuzzleSaveRefusal.check(.valid)` returns and `.invalidPlay` and
-  `.statusMismatch` throw their cases.
-- [ ] T-R03G0508-005 [P] (agent A) `Sources/VisualCoreSimulation/PlayRestoreCheck.swift` (new),
+  `.statusMismatch` throw their cases. — Verified 2026-12-05: shared-host exit 0 (PlayRestoreCheckTests 3,
+  KeptSolutionsReplayTests 9, PuzzleExperienceCoreTests 9, PuzzleSave and PuzzleSession suites); api-baseline and
+  api-documented exit 0
+- [X] T-R03G0508-005 [P] (agent A) `Sources/VisualCoreSimulation/PlayRestoreCheck.swift` (new),
   `Sources/VisualCoreSimulation/KeptSolutions.swift` (additions `verifies(_:levelID:fresh:apply:solvedMoves:)`,
   `reconcile(_:levels:verifies:)`), `Sources/VisualCoreExperience/PuzzleSaveForm.swift` (addition
   `PuzzleSaveRefusal.check(_:)`) and `Sources/VisualCoreExperience/PuzzleExperienceCore.swift` (new protocol with the
   default implementations of research D1 L1) per contracts/persistence.md; behaviour identical to the three games'
-  current copies; `///` docs.
-- [ ] T-R03G0508-006 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
+  current copies; `///` docs. — Verified 2026-12-05: shared-host exit 0 (PlayRestoreCheckTests 3,
+  KeptSolutionsReplayTests 9, PuzzleExperienceCoreTests 9, PuzzleSave and PuzzleSession suites); api-baseline and
+  api-documented exit 0
+- [X] T-R03G0508-006 (lead) Install A and B; `--name shared-host` (`swift test --package-path Packages/VisualCore
   --filter 'PuzzleExperienceCoreTests|KeptSolutionsReplayTests|PlayRestoreCheckTests|PuzzleSave|PuzzleSession'`);
   `check_public_api.py --update`, then `--name api-baseline` and `--name api-documented` (with `--sources
-  Packages/VisualCore/Sources`).
+  Packages/VisualCore/Sources`). — Verified 2026-12-05: shared-host exit 0 (PlayRestoreCheckTests 3,
+  KeptSolutionsReplayTests 9, PuzzleExperienceCoreTests 9, PuzzleSave and PuzzleSession suites); api-baseline and
+  api-documented exit 0
 - [ ] T-R03G0508-007 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Core/
   PrismSymphonySolutions.swift`, `PrismSymphony/Core/PrismSymphonyPlay.swift`, `PrismSymphony/Scene/
   PrismSymphonySave.swift`, `PrismSymphony/Scene/PrismSymphonyExperienceCore.swift` and the same four Ripple files:

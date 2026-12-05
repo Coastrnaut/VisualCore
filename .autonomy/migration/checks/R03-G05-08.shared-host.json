@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "PuzzleExperienceCoreTests|KeptSolutionsReplayTests|PlayRestoreCheckTests|PuzzleSave|PuzzleSession"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'PuzzleExperienceCoreTests|KeptSolutionsReplayTests|PlayRestoreCheckTests|PuzzleSave|PuzzleSession'",
+  "elapsed_seconds": 3.174,
+  "exit_code": 0,
+  "finished": "2026-12-05T12:05:17+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.shared-host.log",
+  "log_sha256": "c8b5ab4fcee76c6072d32b58248200bef43f4f480582965604784ccf34dd98e1",
+  "name": "shared-host",
+  "started": "2026-12-05T12:05:13+00:00",
+  "timed_out": false
+}

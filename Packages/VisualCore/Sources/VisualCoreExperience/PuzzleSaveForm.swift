@@ -14,6 +14,7 @@
 // Generic types cannot hold stored statics, so every constant is computed. Fixed strings only; deterministic.
 import Foundation
 import VisualCorePersistence
+import VisualCoreSimulation
 
 /// A game's code prefix, for example "r03-g02" for Ripple Clockwork or "r03-g01" for Harmonic Helix.
 ///
@@ -60,6 +61,24 @@ public enum PuzzleSaveRefusal<Game: PuzzleCodePrefix>: Error, Sendable, Equatabl
         case .badSettings: "badSettings"
         }
         return Game.codePrefix + ".save." + name
+    }
+}
+
+// Addition — feature R03-G05-08 T-R03G0508-005 (agent A) (research D1 L3): the three-way switch Prism Symphony,
+// Ripple Clockwork and Harmonic Archipelago each ended `state(from:level:)` with, lifted.
+extension PuzzleSaveRefusal {
+    /// Turns a play's restore verdict into the save refusal: returns for ``PlayRestoreCheck/valid``, throws
+    /// ``invalidPlay`` for ``PlayRestoreCheck/invalidPlay`` and ``statusMismatch`` for
+    /// ``PlayRestoreCheck/statusMismatch``.
+    ///
+    /// - Throws: ``invalidPlay`` or ``statusMismatch``.
+    /// Cost: O(1). Deterministic.
+    public static func check(_ verdict: PlayRestoreCheck) throws(PuzzleSaveRefusal<Game>) {
+        switch verdict {
+        case .valid: return
+        case .invalidPlay: throw .invalidPlay
+        case .statusMismatch: throw .statusMismatch
+        }
     }
 }
 
