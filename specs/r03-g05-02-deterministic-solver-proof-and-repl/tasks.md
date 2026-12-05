@@ -136,7 +136,7 @@
 - [X] T-R03G0502-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0, reference-2 exit 0
 - [X] T-R03G0502-016 Docs: add the bounded-stack piece and the solver commands to `docs/automatedtesting.md` and
   update the R03-G05 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md (bounded stacks, monotone tray, lifts first, noContrast lesson) and README R03-G05 row; docs exit 0
-- [ ] T-R03G0502-017 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0502-017 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run on their own (ledger tree unchanged)
 - [ ] T-R03G0502-018 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
