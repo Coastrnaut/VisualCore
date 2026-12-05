@@ -63,7 +63,7 @@
 
 ## Phase 2: Foundational (shared VertexCode, adoption, then the look)
 
-- [ ] T-R03G0605-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreScenesTests/VertexCodeTests.swift`
+- [X] T-R03G0605-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreScenesTests/VertexCodeTests.swift`
   — `coded` on a 3-run cube copy writes uv.x = code ÷ scale per run and keeps positions, normals, indices and uv.y
   bit-equal; `code(uvx:scale:)` round-trips every code 0 … scale − 1 for scales 8, 16, 64, 256 and returns the same
   code at value ± 0.49 ÷ scale; values below 0 give 0, above (scale − 1) ÷ scale give scale − 1, NaN and ±∞ give 0;
@@ -71,15 +71,18 @@
   (a short uv array); `cappedTube` on a `Mesh.tube(path:radius:sides:caps: true)` of 2 and 5 points sets the first
   fan's uv.y to 0 and the second's to 1, leaves rings and every uv.x unchanged and refuses a start past the end
   ("tube"); Color Alchemy Spires' rule: `code(uvx:scale: 8)` equals `Int((uvx · 8).rounded())` clamped for 1,024 grid
-  values. Run `--name vc-code`.
-- [ ] T-R03G0605-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/VertexCode.swift` per research D1 and
-  contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-code`).
-- [ ] T-R03G0605-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/code.glsl`
+  values. Run `--name vc-code`. — Verified 2026-12-05: Verified 2026-12-05: run-check vc-code exit 0 (8 tests)
+- [X] T-R03G0605-004 (agent A) `Packages/VisualCore/Sources/VisualCoreScenes/VertexCode.swift` per research D1 and
+  contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-code`). — Verified 2026-12-05:
+  Verified 2026-12-05: run-check vc-code exit 0
+- [X] T-R03G0605-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/code.glsl`
   (`vc_vertexCode`, guard `VC_CODE_GLSL`, no includes) and `Packages/VisualCoreRendering/Tests/
-  VisualCoreRenderingTests/VertexCodeParityTests.swift`: a grid of every code of scales 8, 16 and 64 at offsets
-  −0.49, 0, +0.49 ÷ scale and out-of-range values through `FullScreenShaderScene` (code written as a byte) equals
+  VisualCoreRenderingTests/VertexCodeParityTests.swift`: a grid of every code of scales 8, 16 and 64 at offsets −0.49,
+  0, +0.49 ÷ scale and out-of-range values through `FullScreenShaderScene` (code written as a byte) equals
   `VertexCode.code(uvx:scale:)` exactly, 0 leaked objects, prints `PROBE code-parity <mismatches>`; the lead adds
-  `vc/code.glsl` to the `ShaderBundleTests` list. Runs `--name vc-code-27`, `--name vc-code-26`.
+  `vc/code.glsl` to the `ShaderBundleTests` list. Runs `--name vc-code-27`, `--name vc-code-26`. — Verified 2026-12-05:
+  Verified 2026-12-05: run-checks vc-code-27 and vc-code-26 exit 0 (PROBE code-parity 0; ShaderBundleTests list includes
+  vc/code.glsl)
 - [ ] T-R03G0605-006 (agent B, after T-004) Adoption in Color Alchemy Spires: `SpireDiscCodes.code(uvx:)` forwards to
   `VertexCode.code(uvx:scale: 8)`; the disc and tray writes use `VertexCode.value(code:scale: 8)`;
   `SpireBeamShading.coded` uses `VertexCode.cappedTube` for its cap fans (uv.x as before); no other change. Its host

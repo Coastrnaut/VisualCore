@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "VertexCodeTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter VertexCodeTests",
+  "elapsed_seconds": 7.222,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:04:07+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.vc-code.log",
+  "log_sha256": "18ba9c6ddb38dd6d5a9a7839f46586b10fc83816126f1f107d8f94f0266d0c42",
+  "name": "vc-code",
+  "started": "2026-12-05T23:04:00+00:00",
+  "timed_out": false
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/VertexCodeParityTests",
+    "VisualCoreRenderingTests/ShaderBundleTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/VertexCodeParityTests VisualCoreRenderingTests/ShaderBundleTests",
+  "elapsed_seconds": 13.285,
+  "exit_code": 0,
+  "finished": "2026-12-05T23:04:29+00:00",
+  "gate": "R03-G06-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-05.vc-code-27.log",
+  "log_sha256": "1a5a0a3e573f5cde637b1f24d363b9ec66a7cc7bd639f50d536d834297bd6d32",
+  "name": "vc-code-27",
+  "started": "2026-12-05T23:04:16+00:00",
+  "timed_out": false
+}
