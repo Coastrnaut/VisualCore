@@ -135,16 +135,16 @@
 
 ## Phase 6: Platforms, CI, regression and close
 
-- [ ] T-R03G0503-016 Run `--name core-27` and `--name core-26` (Color Alchemy Spires core on iOS 27.2 and 26.5; the
+- [X] T-R03G0503-016 Run `--name core-27` and `--name core-26` (Color Alchemy Spires core on iOS 27.2 and 26.5; the
   loaded digest equals the pin), `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) and `--name adopt-27`
-  (the four earlier cores on iOS 27.2) (SC-R03G0503-004, 008).
-- [ ] T-R03G0503-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+  (the four earlier cores on iOS 27.2) (SC-R03G0503-004, 008). — Verified 2026-12-04: core-27 and core-26 exit 0 (137 tests each, loaded digest 9b05a9f4… equals the pin); sim-27 and sim-26 exit 0 (527 tests); adopt-27 exit 0 (156/171/122/186 tests)
+- [X] T-R03G0503-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
   Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
   `--name documented-api` over `Core` and `Sim`; `--name manifest-helix`, `manifest-ripple`, `manifest-prism`,
-  `manifest-archipelago` (`check_package_manifest.py --experience <id>`).
-- [ ] T-R03G0503-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
-- [ ] T-R03G0503-019 Docs: `docs/automatedtesting.md` (the lifted helpers, the probe, the Color Alchemy Spires
-  curriculum resource) and the README R03-G05 row; then `--name docs -- python3 scripts/validate_docs.py`.
+  `manifest-archipelago` (`check_package_manifest.py --experience <id>`). — Verified 2026-12-04: ci-local exit 0 (whole ExperiencesRound03); baseline-host exit 0 (VisualCore); documented-api-core and documented-api-sim exit 0 (documented-api exit 2 was a usage error: one --sources per run); manifest-helix/-ripple/-prism/-archipelago exit 0
+- [X] T-R03G0503-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0 (3/3 steps) and reference-2 exit 0 (4/4 steps)
+- [X] T-R03G0503-019 Docs: `docs/automatedtesting.md` (the lifted helpers, the probe, the Color Alchemy Spires
+  curriculum resource) and the README R03-G05 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md R03-G05-03 entry and README R03-G05 row updated; docs exit 0 (523 dossiers, 0 problems)
 - [ ] T-R03G0503-020 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0503-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
   check (`--name catalog`), seal and record.

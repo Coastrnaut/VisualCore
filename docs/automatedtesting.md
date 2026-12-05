@@ -5,7 +5,8 @@ building the experiences. This file is kept current: every gate that changes a t
 new lesson updates it (CLAUDE.md, section 4). Older simulator-specific lessons from the first app campaign are in
 [testing/simulator-test-lessons.md](testing/simulator-test-lessons.md); they still apply.
 
-Last updated: 2026-12-04 (R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
+Last updated: 2026-12-04 (R03-G05-03: shared curriculum helpers proven byte-identical by four stored curricula, a
+fifth stored curriculum; R03-G05-02: shared bounded stacks, a monotone tray checked at every depth, lifts-first witnesses, noContrast only from a solving start; R03-G05-01: shared cell grid adopted by Colorfall Canyons, a fifth core target, pins predicted by an independent model; R03-G04-10: presenter lifts adopted game by game before the fourth candidate; R03-G04-08: shared core parts lifted before the fourth save, blocked save states
 found in the catalog, pins mandatory once set; R03-G04-07: aspect-aware first view, shared clue-uniform writer, clause helpers,
 pinned progress digests; R03-G04-06: shared applied count, selection uniform, quiet time outputs, portrait
 framing probe; R03-G04-05: shared look encoding and travelling wave, interference in uv.x, class order
@@ -141,6 +142,26 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **Shared curriculum helpers, a fifth stored curriculum, and a probe before the shapes** (R03-G05-03, 2026-12-04).
+  - The helpers every curriculum copied are lifted into VisualCoreSimulation (suite `CurriculumHelpers`, filter
+    `CurriculumHelpers`): `CurriculumText.levelID`, `isWithin`, `resourceData`, `LevelVarietyPlanner.planCurriculum`
+    and `SeededRandom.partialShuffle`. Each adopting game keeps a one-line forward, and its stored curriculum and
+    pinned digest prove the lift byte-identical (`--filter "HarmonicHelixCoreTests|RippleClockworkCoreTests|
+    PrismSymphonyCoreTests|HarmonicArchipelagoCoreTests"`).
+  - `resourceData` is tested without a bundled resource: the test writes `<name>.json` into a fresh temporary
+    directory and opens it with `Bundle(path:)`.
+  - Lift only a helper whose draws are identical. Binary Gardens' `partialShuffle` maps indices with
+    `index(below:)`, not `int(_:)`, so it keeps its own.
+  - `ColorAlchemySpiresProbeTests` prints the solver work and certificate size per band shape before any shape is
+    fixed. Its first run showed that three disc kinds at two heights exceed the certificate limit, so bands 4–5 were
+    narrowed in the spec before any compiler code was written.
+  - The curriculum (`ColorAlchemySpiresCompilerTests`, `ColorAlchemySpiresCurriculumTests`) compiles each band once
+    per process, about 1.3–3.9 s per band and 6 s for all 100 levels. The resource is written with
+    `VC_WRITE_CURRICULUM=<absolute path>`; the digest was pinned after the writing run and two host runs agreed.
+  - Before the resource exists the file holds `{}`, and every catalog test fails with `.resource`. That run shows
+    only that the bands compile; it is not evidence for the catalog.
+  - `check_documented_api.py` takes one `--sources` directory per run, so a check over two directories is two
+    run-checks.
 - **Shared bounded stacks and a solver with a monotone global constraint** (R03-G05-02, 2026-12-04).
   - `BoundedStacks` (VisualCoreMath, suite `BoundedStacksTests`) ranks every stack of 0 … H symbols and plans
     push/pop edits; it is checked against a brute-force listing (alphabets 1 … 6, heights 0 … 3) and a breadth-first
