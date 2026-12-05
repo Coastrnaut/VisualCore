@@ -53,11 +53,11 @@ public enum HelixHint: Sendable, Equatable {
         case .ready:
             "The braid is ready: press Check."
         case .notEnoughMoves:
-            "Not enough moves left to reach an answer: undo or restart."
+            GuideSentences.notEnoughMoves
         case .noAnswer:
             HelixFeedback.impossibleSentence
         case .notFound:
-            "No answer was found in time: try undo or restart."
+            GuideSentences.noAnswerInTime
         case .failed(let failure):
             HelixFeedback.sentence(for: .failed(failure))
         case .none:

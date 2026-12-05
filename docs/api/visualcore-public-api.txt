@@ -4764,7 +4764,9 @@ VisualCoreSimulation | let | public static let minSide
 VisualCoreSimulation | let | public static let minSoftening
 VisualCoreSimulation | let | public static let minimumApplicable
 VisualCoreSimulation | let | public static let minimumLength: Double
+VisualCoreSimulation | let | public static let noAnswerInTime: String
 VisualCoreSimulation | let | public static let none
+VisualCoreSimulation | let | public static let notEnoughMoves: String
 VisualCoreSimulation | let | public static let nothingToAcknowledge: String
 VisualCoreSimulation | let | public static let outOfMoves: String
 VisualCoreSimulation | let | public static let quantaPerUnit: Int64

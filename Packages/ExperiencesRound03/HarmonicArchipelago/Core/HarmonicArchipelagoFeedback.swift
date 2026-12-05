@@ -170,13 +170,13 @@ public enum ArchipelagoGuideFeedback {
         case .ready:
             return "Every bridge would hold: press Check."
         case .notEnoughMoves:
-            return "Not enough moves left to reach an answer: undo or restart."
+            return GuideSentences.notEnoughMoves
         case .solved:
             return "The bridges are solved."
         case .failed(let failure):
             return failureSentence(failure)
         case .undecided:
-            return "No answer was found in time: try undo or restart."
+            return GuideSentences.noAnswerInTime
         case .unsolvable:
             return impossibleSentence
         case .none:

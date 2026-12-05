@@ -329,9 +329,11 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 14: Convergence
 
-- [ ] T-R03G0507-035 Give the two shared hint sentences one owner: `GuideSentences.notEnoughMoves` ("Not enough moves
+- [X] T-R03G0507-035 Give the two shared hint sentences one owner: `GuideSentences.notEnoughMoves` ("Not enough moves
   left to reach an answer: undo or restart.") and `GuideSentences.noAnswerInTime` ("No answer was found in time: try
   undo or restart.") in `VisualCoreSimulation` with `///` docs, a host test and the API baseline; the hint texts of
   Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago and Color Alchemy Spires delegate, with every
   feedback suite unchanged (`--name lift-hints-host`) per plan: rule 13 (partial: five games repeat the two hint
-  sentences).
+  sentences). — Verified 2026-12-05: lift-hints-shared (GuideSentencesTests, SteppedControls) and lift-hints-host (all
+  five games' host suites, 0 failures) exit 0; api-baseline-6, api-documented-6, reference-1f and reference-2f exit 0;
+  four package manifests rewritten.

@@ -8,6 +8,8 @@ import VisualCoreSimulation
         #expect(GuideSentences.outOfMoves == "Out of moves \u{2014} undo or restart to keep playing")
         #expect(Array(GuideSentences.outOfMoves.utf8).count == 48)
         #expect(GuideSentences.nothingToAcknowledge == "Nothing to acknowledge.")
+        #expect(GuideSentences.notEnoughMoves == "Not enough moves left to reach an answer: undo or restart.")
+        #expect(GuideSentences.noAnswerInTime == "No answer was found in time: try undo or restart.")
     }
 
     /// The marks notice keeps the wording of the three games and shows only with clues on over the fallback.

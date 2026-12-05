@@ -75,9 +75,9 @@ public enum PrismHint: Sendable, Equatable {
         case .ready:
             "The chords are ready: press Check."
         case .notEnoughMoves:
-            "Not enough moves left to reach an answer: undo or restart."
+            GuideSentences.notEnoughMoves
         case .noAnswer:
-            "No answer was found in time: try undo or restart."
+            GuideSentences.noAnswerInTime
         case .notFound:
             PrismGuideFeedback.impossibleSentence
         case .solvedAlready:

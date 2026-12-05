@@ -89,9 +89,9 @@ public enum ClockHint: Sendable, Equatable {
         case .ready:
             "The clockwork is ready: press Check."
         case .notEnoughMoves:
-            "Not enough moves left to reach an answer: undo or restart."
+            GuideSentences.notEnoughMoves
         case .noAnswer:
-            "No answer was found in time: try undo or restart."
+            GuideSentences.noAnswerInTime
         case .notFound:
             ClockFeedback.impossibleSentence
         case .solvedAlready:

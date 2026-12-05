@@ -1,4 +1,4 @@
-// GuideSentences — feature R03-G05-07 T-R03G0507-032 and 034 (plan: rule 13). The guide sentences that the rule
+// GuideSentences — feature R03-G05-07 T-R03G0507-032, 034 and 035 (plan: rule 13). The guide sentences that the rule
 // kernels, presenters and clue mappings of the round-three puzzle games and the shared stepped controls each held as
 // their own literal, with one owner that every Core and Scene target can read (VisualCoreSimulation has no UI or scene
 // dependency).
@@ -11,6 +11,12 @@ public enum GuideSentences {
     public static let outOfMoves: String = "Out of moves \u{2014} undo or restart to keep playing"
     /// The answer to an acknowledge with neither an idea card nor a tutorial step waiting: "Nothing to acknowledge.".
     public static let nothingToAcknowledge: String = "Nothing to acknowledge."
+    /// The hint when the moves left cannot reach any answer: "Not enough moves left to reach an answer: undo or
+    /// restart." (T-R03G0507-035).
+    public static let notEnoughMoves: String = "Not enough moves left to reach an answer: undo or restart."
+    /// The hint when the bounded search found no answer in time: "No answer was found in time: try undo or restart."
+    /// (T-R03G0507-035).
+    public static let noAnswerInTime: String = "No answer was found in time: try undo or restart."
 
     /// The notice of clue marks the unlit fallback cannot draw (T-R03G0507-034): `subject` + " marks need the full
     /// renderer.", so "Hue marks need the full renderer." for `subject` "Hue".
