@@ -43,13 +43,15 @@
 - [X] T-R03G0507-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G05-06's record
   (5f8a7132e; the packages last changed at d5bcfe12e, whose closing checks exit 0). There is no rerun on an unchanged
   commit. Re-read the R03-G05-06 lesson (code added to a shared program changed a still: variants) and the Prism and
-  Archipelago -07 amendments. Expected: `git diff 5f8a7132e..HEAD -- Packages` is empty. — Verified 2026-12-05: git diff 5f8a7132e..HEAD -- Packages is empty; no rerun on the unchanged commit.
+  Archipelago -07 amendments. Expected: `git diff 5f8a7132e..HEAD -- Packages` is empty. — Verified 2026-12-05: git diff
+  5f8a7132e..HEAD -- Packages is empty; no rerun on the unchanged commit.
 - [X] T-R03G0507-002 (lead) `Packages/ExperiencesRound03/Package.swift`: ColorAlchemySpiresScene, its tests and the
   experience tests gain `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice),
   the experience tests also `VisualCoreSimulation` (the progress digest); Scene already has VisualCoreParameters, Core
-  VisualCoreSimulation and Experience VisualCoreUI (plan A2); ColorAlchemySpiresCoreTests gains
-  `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests
-  --package-path Packages/ExperiencesRound03` on the host (`--name host-build`). — Verified 2026-12-05: host-build exit 0 (.autonomy/migration/checks/R03-G05-07.host-build.json).
+  VisualCoreSimulation and Experience VisualCoreUI (plan A2); ColorAlchemySpiresCoreTests gains `resources:
+  [.copy("Fixtures")]`. Expected: `swift build --build-tests --package-path Packages/ExperiencesRound03` on the host
+  (`--name host-build`). — Verified 2026-12-05: host-build exit 0
+  (.autonomy/migration/checks/R03-G05-07.host-build.json).
 
 ## Phase 2: Foundational (shared VisualCore)
 
