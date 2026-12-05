@@ -34,6 +34,7 @@
 // that is not [cell, kind ≥ −1], a reason text that does not parse, a move count other than the moves' count →
 // `resource`; a stored digest that differs from the recomputed one → `digest`. Integers and fixed strings only; no
 // clock, no random source. Modelled on Harmonic Archipelago's curriculum (R03-G04-03).
+// R03-G06-03 (T-R03G0603-007): the stored catalog envelope is the shared `CurriculumDocument`.
 
 import Foundation
 import VisualCoreMath
@@ -578,24 +579,17 @@ public struct SpireCurriculum: Sendable, Equatable {
         return entry.level.fingerprint + " " + String(entry.moveCount) + " " + stacks.joined(separator: ";")
     }
 
-    /// The stored form: JSON with sorted keys and no whitespace, then one LF (see the file header).
+    /// The stored form: a `CurriculumDocument` (R03-G06-03 T-R03G0603-007), JSON with sorted keys and no
+    /// whitespace, then one LF (see the file header).
     ///
     /// Deterministic and identical on every platform. Cost: O(size).
     public func encoded() -> Data {
         var stored: [StoredEntry] = []
         stored.reserveCapacity(entries.count)
         for entry in entries { stored.append(StoredEntry(entry)) }
-        let document: StoredCurriculum = StoredCurriculum(
-            schema: Self.schema, id: id, seed: CurriculumText.seedHex(seed), entries: stored, rejections: rejections,
-            digest: digest)
-        var data: Data
-        do {
-            data = try ColorAlchemySpiresLevel.encoder.encode(document)
-        } catch {
-            preconditionFailure("a catalog always encodes: \(error)")
-        }
-        data.append(0x0A)
-        return data
+        let document: CurriculumDocument<StoredEntry> = CurriculumDocument<StoredEntry>(
+            schema: Self.schema, id: id, seed: seed, entries: stored, rejections: rejections, digest: digest)
+        return document.encoded(using: ColorAlchemySpiresLevel.encoder)
     }
 
     /// Decodes and checks a stored catalog. Order: unreadable JSON → `resource`; schema → `schema(n)`; malformed
@@ -605,13 +599,13 @@ public struct SpireCurriculum: Sendable, Equatable {
     /// - Throws: ``SpireCurriculumError/resource``, ``SpireCurriculumError/schema(_:)`` or
     ///   ``SpireCurriculumError/digest``.
     public static func decode(_ data: Data) throws(SpireCurriculumError) -> SpireCurriculum {
-        let probe: Probe
-        do { probe = try JSONDecoder().decode(Probe.self, from: data) } catch { throw .resource }
-        guard probe.schema == schema else { throw .schema(probe.schema) }
-        let document: StoredCurriculum
-        do { document = try JSONDecoder().decode(StoredCurriculum.self, from: data) } catch { throw .resource }
-        guard let seed = CurriculumText.seed(hex: document.seed),
-              CurriculumText.seedHex(seed) == document.seed else { throw .resource }
+        let document: CurriculumDocument<StoredEntry>
+        switch CurriculumDocument<StoredEntry>.decoded(data, schema: schema) {
+        case .success(let value): document = value
+        case .failure(.resource): throw .resource
+        case .failure(.schema(let found)): throw .schema(found)
+        }
+        let seed: UInt64 = document.seedValue
         var entries: [SpireCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
         for stored in document.entries { entries.append(try stored.entry()) }
@@ -677,29 +671,14 @@ public struct SpireCurriculum: Sendable, Equatable {
 
     // MARK: Stored form
 
-    /// The schema alone, read first.
-    private struct Probe: Decodable {
-        let schema: Int
-    }
-
-    /// The stored catalog.
-    private struct StoredCurriculum: Codable {
-        let schema: Int
-        let id: String
-        let seed: String
-        let entries: [StoredEntry]
-        let rejections: [String: Int]
-        let digest: String
-    }
-
     /// The stored contrast: the move row and the judge's reason text.
-    private struct StoredContrast: Codable {
+    private struct StoredContrast: Codable, Sendable {
         let move: [Int]
         let reason: String
     }
 
     /// The stored entry; `level` is the level's own canonical JSON object.
-    private struct StoredEntry: Codable {
+    private struct StoredEntry: Codable, Sendable {
         let index: Int
         let band: Int
         let level: StoredJSONValue

@@ -15,7 +15,8 @@
 // 0 … samples − 1, ringMargin 0 … 4,096, volumes 0 … 4 with radius 1 … 262,144, spin 0 … 256, slack 0 … 10, an idea,
 // and a note of 1 … 80 characters. The level initializer re-checks every derived value when the compiler builds it.
 //
-// Stored form (schema 1): `JSONEncoder` with `.sortedKeys`, no whitespace, plus one LF; keys `digest`, `entries`, `id`,
+// Stored form (schema 1, the shared `CurriculumDocument` envelope since R03-G06-03 T-R03G0603-006): `JSONEncoder`
+// with `.sortedKeys`, no whitespace, plus one LF; keys `digest`, `entries`, `id`,
 // `rejections`, `schema`, `seed` (16 lowercase hex digits, so no JSON reader rounds it). An entry holds `band`,
 // `contrast` ({dial, delta, reason} with the block's canonical text; absent when nil), `idea` (absent when nil),
 // `index`, `level` (the level's own canonical JSON object, so its fingerprint survives a round trip), `moves`, `note`
@@ -491,24 +492,17 @@ public struct HelixCurriculum: Sendable, Equatable {
         return CurriculumText.catalogDigest(id: id, lines: lines)
     }
 
-    /// The stored form: JSON with sorted keys and no whitespace, then one LF (see the file header).
+    /// The stored form: a `CurriculumDocument` as JSON with sorted keys and no whitespace, then one LF (see the
+    /// file header).
     ///
     /// Deterministic and identical on every platform. Cost: O(size).
     public func encoded() -> Data {
         var stored: [StoredEntry] = []
         stored.reserveCapacity(entries.count)
         for entry in entries { stored.append(StoredEntry(entry)) }
-        let document: StoredCurriculum = StoredCurriculum(
-            schema: Self.schema, id: id, seed: Self.hex(seed), entries: stored, rejections: rejections,
-            digest: digest)
-        var data: Data
-        do {
-            data = try HarmonicHelixLevel.encoder.encode(document)
-        } catch {
-            preconditionFailure("a catalog always encodes: \(error)")
-        }
-        data.append(0x0A)
-        return data
+        let document: CurriculumDocument<StoredEntry> = CurriculumDocument<StoredEntry>(
+            schema: Self.schema, id: id, seed: seed, entries: stored, rejections: rejections, digest: digest)
+        return document.encoded(using: HarmonicHelixLevel.encoder)
     }
 
     /// Decodes and checks a stored catalog. Order: unreadable JSON → `resource`; schema → `schema(n)`; malformed
@@ -518,13 +512,13 @@ public struct HelixCurriculum: Sendable, Equatable {
     /// - Throws: ``HelixCurriculumError/resource``, ``HelixCurriculumError/schema(_:)`` or
     ///   ``HelixCurriculumError/digest``.
     public static func decode(_ data: Data) throws(HelixCurriculumError) -> HelixCurriculum {
-        let probe: Probe
-        do { probe = try JSONDecoder().decode(Probe.self, from: data) } catch { throw .resource }
-        guard probe.schema == schema else { throw .schema(probe.schema) }
-        let document: StoredCurriculum
-        do { document = try JSONDecoder().decode(StoredCurriculum.self, from: data) } catch { throw .resource }
-        guard let seed = CurriculumText.seed(hex: document.seed),
-              hex(seed) == document.seed else { throw .resource }
+        let document: CurriculumDocument<StoredEntry>
+        switch CurriculumDocument<StoredEntry>.decoded(data, schema: schema) {
+        case .success(let value): document = value
+        case .failure(.resource): throw .resource
+        case .failure(.schema(let found)): throw .schema(found)
+        }
+        let seed: UInt64 = document.seedValue
         var entries: [HelixCurriculumEntry] = []
         entries.reserveCapacity(document.entries.count)
         for stored in document.entries { entries.append(try stored.entry()) }
@@ -548,37 +542,17 @@ public struct HelixCurriculum: Sendable, Equatable {
         return data
     }
 
-    /// `value` as 16 lowercase hex digits.
-    static func hex(_ value: UInt64) -> String {
-        CurriculumText.seedHex(value)
-    }
-
     // MARK: Stored form
 
-    /// The schema alone, read first.
-    private struct Probe: Decodable {
-        let schema: Int
-    }
-
-    /// The stored catalog.
-    private struct StoredCurriculum: Codable {
-        let schema: Int
-        let id: String
-        let seed: String
-        let entries: [StoredEntry]
-        let rejections: [String: Int]
-        let digest: String
-    }
-
     /// The stored contrast: the turn and the block's canonical text.
-    private struct StoredContrast: Codable {
+    private struct StoredContrast: Codable, Sendable {
         let dial: Int
         let delta: Int
         let reason: String
     }
 
-    /// The stored entry; `level` is the level's own canonical JSON object.
-    private struct StoredEntry: Codable {
+    /// The stored entry (the `CurriculumDocument` entry type); `level` is the level's own canonical JSON object.
+    private struct StoredEntry: Codable, Sendable {
         let index: Int
         let band: Int
         let level: StoredJSONValue

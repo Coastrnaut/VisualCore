@@ -58,19 +58,23 @@
   `CurriculumDocument` and `CurriculumDocumentError` are new); the VisualCore README table row and paragraph;
   `check_documented_api.py --sources` on `Sim`. — Verified 2026-12-05: api exit 0 (baseline +7 lines, only
   CurriculumDocument and CurriculumDocumentError); documented-api-sim exit 0; VisualCore README row and paragraph
-- [ ] T-R03G0603-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelixCurriculum.swift` and
+- [X] T-R03G0603-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelixCurriculum.swift` and
   `R3/RippleClockwork/Core/RippleClockworkCurriculum.swift`: the private `Probe` and `StoredCurriculum` are removed;
   `encoded()` builds a `CurriculumDocument<StoredEntry>` and calls `encoded(using:)` with the game's current encoder;
   `decode` switches on `CurriculumDocument<StoredEntry>.decoded(data, schema: Self.schema)` and maps `.resource` and
-  `.schema(n)` to the game's own cases; the digest check stays. Public API, resources and pins unchanged.
-- [ ] T-R03G0603-007 [P] [US5] (agent E) The same adoption in `R3/PrismSymphony/Core/PrismSymphonyCurriculum.swift`,
+  `.schema(n)` to the game's own cases; the digest check stays. Public API, resources and pins unchanged. — Verified
+  2026-12-05: Harmonic Helix and Ripple Clockwork store through CurriculumDocument (dead hex helpers removed); run-check
+  R03-G06-03.host-adopt exit 0
+- [X] T-R03G0603-007 [P] [US5] (agent E) The same adoption in `R3/PrismSymphony/Core/PrismSymphonyCurriculum.swift`,
   `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift` and
-  `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCurriculum.swift`.
-- [ ] T-R03G0603-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
+  `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCurriculum.swift`. — Verified 2026-12-05: Prism Symphony, Harmonic
+  Archipelago and Color Alchemy Spires store through CurriculumDocument; host-adopt exit 0
+- [X] T-R03G0603-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
   r03-g01.harmonic-helix, r03-g02.ripple-clockwork, r03-g03.prism-symphony, r03-g04.harmonic-archipelago and
   r03-g05.color-alchemy-spires. Evidence: `--name host-adopt` (`--filter "HarmonicHelixCoreTests|
   RippleClockworkCoreTests|PrismSymphonyCoreTests|HarmonicArchipelagoCoreTests|ColorAlchemySpiresCoreTests"`; the
-  per-band byte-equality and pinned digest tests pass unchanged).
+  per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-05: host-adopt exit 0: 5 runs, 830
+  tests, byte-equality and pinned digests unchanged; 5 package manifests written
 - [ ] T-R03G0603-009 (lead) `R3/Package.swift`: `GradientLocksmithCore` gains
   `resources: [.copy("Resources/GradientLocksmithCurriculum.json")]`. Until the first compile the file holds `{}` in
   the working tree only; this task is committed and ticked together with T-R03G0603-015, which replaces the file.
