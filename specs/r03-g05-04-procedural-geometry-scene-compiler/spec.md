@@ -23,7 +23,7 @@ Canonical overrides:
   nothing in this feature touches it.
 - **No new renderer.** Geometry is drawn through the existing OpenGL ES → ANGLE → Metal path with the shared adapters
   of VisualCoreRendering. Glass refraction, hue transforms, radial gradients, glow and animation (the visual
-  signature) belong to R03-G05-05; this feature draws its meshes with the shared unlit mesh drawing only, to prove the
+  signature) belong to R03-G05-05; this feature draws its meshes with the shared Lambert mesh drawing only, to prove the
   geometry.
 - **Device-only items:** frame time and memory on D1–D3 (after ImplementationLock-100). **Owner-only items:** none.
 - **Prior completions (traceability, the last two):**
@@ -343,7 +343,7 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 1. A beam drawn as a spline that bends towards the spires it passes would seem to skip or touch cells off its line;
    the judge's light runs straight along one row or column at one height, so every segment is straight and lies on
    that line.
-2. Disc kinds told apart only by colour vanish for a colour-blind player and on the unlit fallback; each kind's prism
+2. Disc kinds told apart only by colour vanish for a colour-blind player and in a grey picture; each kind's prism
    has its own side count, and no tier reduces it.
 3. A stack drawn as one tall prism of the top disc's kind hides the lower discs that also turn the beams at their
    heights; every disc is its own prism at its own height slot.
