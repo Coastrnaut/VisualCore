@@ -252,7 +252,8 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
   table; `docs/automatedtesting.md`; then `--name docs`. — Verified 2026-12-05: 2026-12-05: VisualCore README paragraph
   (SceneMeshBuild, SceneMeshFailure, MeshOutline.annularSector, Mesh.flatPrism); README R03-G06 row and package table;
   docs/automatedtesting.md entry; docs exit 0 (.autonomy/migration/checks/R03-G06-04.docs.json)
-- [ ] T-R03G0604-024 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0604-024 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05:
+  script-tests exit 0, run alone (.autonomy/migration/checks/R03-G06-04.script-tests.json)
 - [ ] T-R03G0604-025 After the push, confirm with `gh run list` that a `ci` run including GradientLocksmithScene and
   GradientLocksmithExperience passes, and record the `round03-host-tests` job duration against its 45-minute limit
   in research.md §D12 (split the job if it is above 80 %); never wait idle for it.
