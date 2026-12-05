@@ -239,9 +239,10 @@ no content shortfall.
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T-R03G0510-027 Lead runs `scripts/test_scripts.py` alone and the five regression commands (memory parts
-  alone); run-checks `script-tests`, `spires-regression`, `archipelago-regression`, `prism-regression`,
-  `ripple-regression`, `helix-regression`.
+- [X] T-R03G0510-027 Lead runs `scripts/test_scripts.py` alone and the five regression commands (memory parts alone);
+  run-checks `script-tests`, `spires-regression`, `archipelago-regression`, `prism-regression`, `ripple-regression`,
+  `helix-regression`. — Verified 2026-12-05: 2026-12-05: script-tests 1206 OK (alone); spires-, archipelago-, prism-,
+  ripple-, helix-regression exit 0 (memory parts alone in each)
 - [ ] T-R03G0510-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0510-007), the
   VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`).
 - [ ] T-R03G0510-029 Lead updates `README.md` (R03-G05 row, date), `Packages/VisualCore/README.md` and
