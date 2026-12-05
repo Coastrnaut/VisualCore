@@ -33,12 +33,24 @@ let package = Package(
         // R03-G04-04: the scene compiler and the GL drawing of a level at a setting, tick and tier.
         .library(name: "HarmonicArchipelagoScene", targets: ["HarmonicArchipelagoScene"]),
         .library(name: "HarmonicArchipelagoExperience", targets: ["HarmonicArchipelagoExperience"]),
+        // R03-G05-01: Color Alchemy Spires' rule kernel (levels, beam tracing by height, play, puzzle contract).
+        .library(name: "ColorAlchemySpiresCore", targets: ["ColorAlchemySpiresCore"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
         .package(name: "VisualCoreRendering", path: "../VisualCoreRendering"),
     ],
     targets: [
+        // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
+        .target(name: "ColorAlchemySpiresCore",
+                dependencies: [.product(name: "VisualCoreMath", package: visualCore),
+                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                path: "ColorAlchemySpires/Core"),
+        .testTarget(name: "ColorAlchemySpiresCoreTests",
+                    dependencies: ["ColorAlchemySpiresCore",
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "ColorAlchemySpires/CoreTests"),
         // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
         .target(name: "HarmonicArchipelagoCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

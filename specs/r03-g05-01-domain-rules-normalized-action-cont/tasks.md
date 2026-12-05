@@ -24,10 +24,10 @@
 - [X] T-R03G0501-001 Baseline: record the last VisualCore host-full run (`X-R03-G04.visualcore-host`, 2026-12-04) and
   the follow-through check that covered the later VisualCore test change (`X-R03-G04.followthrough-catalog`, commit
   184e7ce0f) with `git log` on `Packages/VisualCore`; no baseline rerun on an unchanged commit. — Verified 2026-12-04: Packages/VisualCore last changed at 184e7ce0f (git log); X-R03-G04.visualcore-host exit 0 on f4b8dc1dd and X-R03-G04.followthrough-catalog exit 0 on 184e7ce0f cover it; no baseline rerun on an unchanged commit
-- [ ] T-R03G0501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
+- [X] T-R03G0501-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `ColorAlchemySpiresCore`, the target `ColorAlchemySpiresCore` (path `ColorAlchemySpires/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `ColorAlchemySpiresCoreTests` (path
-  `ColorAlchemySpires/CoreTests`), with an "R03-G05-01" comment. Proven by `host-core`.
+  `ColorAlchemySpires/CoreTests`), with an "R03-G05-01" comment. Proven by `host-core`. — Verified 2026-12-04: ColorAlchemySpiresCore and ColorAlchemySpiresCoreTests targets build; R03-G05-01.host-core-r2 exit 0 (42 tests in 4 suites)
 
 ## Phase 2: Foundational — the shared cell grid and its adoption (blocks every story)
 
@@ -54,7 +54,7 @@
 
 ## Phase 3: User Story 1 — an exact, versioned level (P1) 🎯
 
-- [ ] T-R03G0501-007 [P] [US1] Write tests first in
+- [X] T-R03G0501-007 [P] [US1] Write tests first in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresLevelTests.swift` (agent B):
   - 10 fixed levels (sizes 2 × 2 … 6 × 6, heights 1 … 3, with and without rocks, fixed spires and starting stacks,
     1 … 6 kinds, row and column beams) round-trip byte for byte (sorted keys, LF) and decode only canonical bytes;
@@ -64,16 +64,16 @@
     taller than the heights; a disc kind outside the tray; starting stacks over a kind's count; a transfer 0 and 12;
     a count 0 and 10; 7 kinds; a repeated transfer; kinds not ascending; a beam index outside the board; a beam
     height outside; a source 12; two beams on one line at one height; 0 and 13 beams; two fixed spires in conflict;
-    a start already solved; budget 0 and 51; hold 6.
-- [ ] T-R03G0501-008 [US1] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresLevel.swift`
+    a start already solved; budget 0 and 51; hold 6. — Verified 2026-12-04: ColorAlchemySpiresLevelTests pass with the 10 fingerprints pinned after two agreeing runs (host-core-b2, host-core-b3), about 50 refusals with r3-g05.* codes; R03-G05-01.host-core-r2 exit 0
+- [X] T-R03G0501-008 [US1] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresLevel.swift`
   (agent B) following the contract and the data model ("rows 2 … 6, columns 2 … 6, heights 1 … 3; transfer 1 … 11,
   count 1 … 9, 1 … 6 kinds, transfers distinct and ascending; 1 … 12 beams, at most one per line per height;
   budget 1 … 50; hold 7"), validating in the order of plan §Fail-closed paths, hues as `HueStep`. Evidence:
-  `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresCoreTests`.
+  `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresCoreTests`. — Verified 2026-12-04: ColorAlchemySpiresLevel.swift installed (validation in the plan order, canonical decoding only); R03-G05-01.host-core-r2 exit 0
 
 ## Phase 4: User Story 3 — exact win predicate (P1)
 
-- [ ] T-R03G0501-009 [P] [US3] Write tests first in
+- [X] T-R03G0501-009 [P] [US3] Write tests first in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresFieldTests.swift` (agent B):
   - **Trace:** every beam's hues after each cell equal an independent evaluation with `(h + δ) % 12` on plain
     integers, for every beam of 3 fixed levels and several stackings.
@@ -84,14 +84,14 @@
     beam, else the first conflicting pair in `CellGrid.pairs` order at its lowest height.
   - **Tray:** `trayLeft` equals count minus the discs of that kind on plinths; fixed spires never count.
   - **Hashes:** `traceHash` of a fixed board and `judgementDigest` of a small level (≤ 4,096 reachable boards) are
-    pinned by the "RECORD" rule; the digest is nil above 4,096 boards.
-- [ ] T-R03G0501-010 [US3] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresField.swift`
+    pinned by the "RECORD" rule; the digest is nil above 4,096 boards. — Verified 2026-12-04: ColorAlchemySpiresFieldTests pass: 11 judgement boards and 70 traces equal the independent evaluation, trace hash and cas-mix digest pinned, digest nil at 16,357 boards; R03-G05-01.host-core-r2 exit 0
+- [X] T-R03G0501-010 [US3] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresField.swift`
   (agent B) following clarifications 1–5, using `CellGrid`, `HueStep` and `StableHash`. Evidence:
-  `--name host-core-r2`.
+  `--name host-core-r2`. — Verified 2026-12-04: ColorAlchemySpiresField.swift installed (HueStep.adding only, CellGrid pairs and lines, SpireMove list shared with the puzzle, implement-log I1); R03-G05-01.host-core-r2 exit 0
 
 ## Phase 5: User Stories 2 and 4 — normalized actions, failure, undo and restart (P1, P2)
 
-- [ ] T-R03G0501-011 [P] [US2] [US4] Write tests first in
+- [X] T-R03G0501-011 [P] [US2] [US4] Write tests first in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresPlayTests.swift` (agent C):
   - **Fixed script** of at least 40 actions: exact states and rejections. Every rejection leaves the fingerprint
     unchanged and carries its reason and the cue of spec §Invalid action. Rejections covered: unknown control
@@ -103,23 +103,23 @@
   - **Commit outcomes:** `solved`, `blocked(.wrongHue)`, `blocked(.conflict)`, `failed(.noMovesLeft)` and
     `failed(.impossible)` on a `certifiedImpossible` level; place and lift cost 1 move, the others none.
   - **Undo, redo and restart:** at least 10 cases restore exact fingerprints (tray and moves included), including
-    undo from `failed`, undo from `solved`, an undone restart, and redo cleared by a new place.
-- [ ] T-R03G0501-012 [US2] [US4] Write
+    undo from `failed`, undo from `solved`, an undone restart, and redo cleared by a new place. — Verified 2026-12-04: ColorAlchemySpiresPlayTests pass: a 63-action script (37 rejections, all 12 reasons and cues), the replay chain pinned, US2 AS1-AS4 and US3 AS1-AS2, 12 undo, redo and restart cases; R03-G05-01.host-core-r2 exit 0
+- [X] T-R03G0501-012 [US2] [US4] Write
   `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresPlay.swift` (agent C) following the
   contract's action rules and the validation order of FR-R03G0501-008; the state fingerprint excludes `lastTick`.
-  Evidence: `--name host-core-r3`.
+  Evidence: `--name host-core-r3`. — Verified 2026-12-04: ColorAlchemySpiresPlay.swift installed (FR-R03G0501-008 order, fingerprint without lastTick); R03-G05-01.host-core-r2 exit 0
 
 ## Phase 6: User Story 5 — puzzle contract (P2)
 
-- [ ] T-R03G0501-013 [P] [US5] Write tests first in
+- [X] T-R03G0501-013 [P] [US5] Write tests first in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresPuzzleTests.swift` (agent C):
   - moves in fixed order: plinths in row-major order, each giving place of every kind in kind order, then lift;
   - `apply` returns nil for no disc of that kind left, a full stack and a lift from an empty stack;
   - `isSolved` equals the judgement on every reachable state of a small level;
   - `PuzzleValidator.certify` on a small fixed level (a solution of 3 moves) gives `valid` with shortest 3;
-  - a level whose stated solution does not solve is not valid.
-- [ ] T-R03G0501-014 [US5] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresPuzzle.swift`
-  (agent C) with rulesID `r03-g05-color-alchemy-spires`. Evidence: `--name host-core-r4`.
+  - a level whose stated solution does not solve is not valid. — Verified 2026-12-04: ColorAlchemySpiresPuzzleTests pass: move order, nil refusals, isSolved equal to the judgement on all 9 boards, certify valid with shortest 3, a non-solving witness refused; R03-G05-01.host-core-r2 exit 0
+- [X] T-R03G0501-014 [US5] Write `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresPuzzle.swift`
+  (agent C) with rulesID `r03-g05-color-alchemy-spires`. Evidence: `--name host-core-r4`. — Verified 2026-12-04: ColorAlchemySpiresPuzzle.swift installed with rulesID r03-g05-color-alchemy-spires; R03-G05-01.host-core-r2 exit 0
 
 ## Phase 7: Platforms, CI, regression and close
 

@@ -14,3 +14,19 @@ proves each one. Agents A–D drafted their files outside the working tree; the 
   the puzzle uses `typealias Move = SpireMove` and forwards to them. One move list serves both, and agent C does not
   depend on a type in agent B's tests.
   - Rejected: a second move enumeration in the Field (duplication the reuse ruling forbids).
+- **I2, test helpers called as statics (lead, first host build).** Agent B's `fixedSpiresNeverDrawOnTheTray` called
+  the static fixture helpers `board`, `plinth` and `fixed` from an instance test without `Self.`; the lead prefixed
+  them. No assertion changed. Evidence: `R03-G05-01.host-core` exit 1 (compile), `host-core-b2` compiled.
+- **I3, pins.** The 10 level fingerprints, the trace hash of the cas-judge win board, the cas-mix judgement digest
+  (259 boards) and the replay chain of the 63-action script were printed by `host-core-b2` and `host-core-b3`, which
+  agree line for line, and equal the values agent B's separate Python model predicted for the 12 it covered. They
+  are pinned; `host-core-r2` exit 0 (42 tests in 4 suites).
+- **I4, public additions beyond the contract (kept, documented).** `ColorAlchemySpiresPlay.judgement` (US3 AS1
+  reports every beam's arrival hue), `Equatable` on the play, `canonicalText` on `SpireStatus` and `SpireBlock` (the
+  state fingerprint's status text), `ColorAlchemySpiresPuzzle.isBoard(_:)` and `start`,
+  `ColorAlchemySpiresField.digestLimit`, the level's range statics, `CaseIterable` on `SpireCellKind` and
+  `BeamAxis`, and public initializers of `SpireConflict` and `SpireJudgement`. Each is used by the kernel or its
+  tests, and `R03-G05-01.documented-api` passes.
+- **I5, reading of "fixed spires that already conflict".** Only two neighbouring fixed spires with one kind at one
+  height are refused (`r3-g05.fixed`). A fixed spire beside a starting plinth disc of the same kind is allowed, since
+  the player can lift the plinth's disc (spec §Input schema: "two fixed spires that already conflict").

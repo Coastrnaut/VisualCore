@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorfallCanyonsCoreTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-26.5 --action test --only-testing ColorfallCanyonsCoreTests",
+  "elapsed_seconds": 191.066,
+  "exit_code": 0,
+  "finished": "2026-12-05T02:43:20+00:00",
+  "gate": "R03-G05-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-01.adopter-26.log",
+  "log_sha256": "cc2d45532f4910685065322afe3a88e75f09e9e0c324f2092553741b4cd9986d",
+  "name": "adopter-26",
+  "started": "2026-12-05T02:40:09+00:00",
+  "timed_out": false
+}
