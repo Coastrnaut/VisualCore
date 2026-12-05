@@ -509,6 +509,11 @@ The bundled `vc/radial.glsl` (`vc_radialGradient`, R03-G05-05) matches `RadialGr
 both runtimes (`RadialParityTests`); Color Alchemy Spires draws its backdrop with it. Contract:
 [look.md](../../specs/r03-g05-05-glsl-lighting-and-post-processing-v/contracts/look.md).
 
+The bundled `vc/code.glsl` (`vc_vertexCode(uvx, scale)`, R03-G06-05) decodes the per-vertex part code of
+`VertexCode.coded(_:runs:scale:)` and equals `VertexCode.code(uvx:scale:)` exactly on both runtimes
+(`VertexCodeParityTests`). Contract:
+[look.md](../../specs/r03-g06-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 Lit drawings share four more pieces since R03-G05-05. `LitProgramUniforms` holds the lit vertex stage, the six light
 uniform declarations (`lightDeclarations`), the uniform names and the writers `setLight(_:_:)` and
 `setCamera(_:mvp:eye:)`; `frame(_:width:height:)` returns a `LitCameraFrame` (view-projection, its floats and the eye).

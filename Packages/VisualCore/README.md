@@ -657,6 +657,15 @@ one opaque identity-model draw item per part, steps to the next coarser row whil
 through `SceneBudgetFailure` (the game's `.budget(tier:vertices:)` on the last row, `.mesh(part: "scene", reason:)` for
 any other plan error); all six round-three scene compilers use it instead of their own loops.
 
+The per-vertex part code (R03-G06-05) is `VertexCode` (`VertexCode.swift`): `coded(_:runs:scale:)` copies a merged
+mesh and writes uv.x = code ÷ scale for consecutive runs of vertices (`VertexCodeRun(count:code:)`; scale 2 … 256,
+counts adding up to the vertex count, refusals `VertexCodeError.runs(reason:)` "scale", "count", "code", "total",
+"uvs"); `code(uvx:scale:)` decodes by rounding and clamping (non-finite → 0); `cappedTube(_:start:points:sides:)`
+sets a capped tube's two cap fans to arc fraction 0 and 1. `vc/code.glsl`'s `vc_vertexCode` is its GPU twin, equal at
+every code of scales 8, 16 and 64 on both runtimes. Color Alchemy Spires' disc codes and beam caps and Gradient
+Locksmith's block, peg and belt codes use it. Contract:
+[look.md](../../specs/r03-g06-05-glsl-lighting-and-post-processing-v/contracts/look.md).
+
 ## Numerical foundations (feature 203, R02-F03)
 
 Time and randomness reuse `FixedStepClock`, `SceneClock`, `SplitMix64` and `SeededRandom` unchanged; their output and

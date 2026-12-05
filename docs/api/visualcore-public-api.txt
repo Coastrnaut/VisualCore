@@ -3306,6 +3306,8 @@ VisualCoreScenes | enum | public enum TerrainError: Error, Equatable, Sendable
 VisualCoreScenes | enum | public enum TerrainLOD
 VisualCoreScenes | enum | public enum TwistGestureEvent<Control: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | enum | public enum TwistTarget<Control: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | enum | public enum VertexCode
+VisualCoreScenes | enum | public enum VertexCodeError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public indirect enum Node: Sendable, Equatable
 VisualCoreScenes | func | public func action(for pick: PickResult?) -> (id: Int, action: ControlAction)?
 VisualCoreScenes | func | public func add(_ child: SceneNode)
@@ -3437,12 +3439,15 @@ VisualCoreScenes | func | public static func box(halfExtents: Vec3) throws(SDFEr
 VisualCoreScenes | func | public static func box(min: Vec3, max: Vec3) throws(ConvexSolidError) -> ConvexSolid
 VisualCoreScenes | func | public static func build(_ skeleton: PlantSkeleton, petal: PetalShape, cap: CapShape,
 VisualCoreScenes | func | public static func camera(orbit: BoundedOrbit, radius: Double) -> OrbitCamera
+VisualCoreScenes | func | public static func cappedTube(_ mesh: Mesh, start: Int, points: Int,
 VisualCoreScenes | func | public static func capsule(a: Vec3, b: Vec3, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func capsule(from a: Vec3, to b: Vec3, radius: Double, segments: Int, minimumLength: Double = 0,
 VisualCoreScenes | func | public static func chamfered(_ polytope: ExactPolytope, depth: Int) throws(PolytopeMeshError) -> ExactPolytope
 VisualCoreScenes | func | public static func check(_ value: Double, in range: ClosedRange<Double>) -> Bool
 VisualCoreScenes | func | public static func clean(_ points: [Vec3], normal: Vec3, tolerance: Double) throws(ConvexSolidError) -> [Vec3]
 VisualCoreScenes | func | public static func closed<Failure: SceneMeshFailure>(_ name: String, as failure: Failure.Type,
+VisualCoreScenes | func | public static func code(uvx: Double, scale: Int) -> Int
+VisualCoreScenes | func | public static func coded(_ mesh: Mesh, runs: [VertexCodeRun], scale: Int) throws(VertexCodeError) -> Mesh
 VisualCoreScenes | func | public static func colour(direction: Vec3, sun: Vec3, parameters: SkyParameters) throws(SkyError) -> Vec3
 VisualCoreScenes | func | public static func command(in table: [SceneKeyBinding<Command>], input: String,
 VisualCoreScenes | func | public static func coverage(point: Vec3, a: Vec3, b: Vec3, width: Double) -> Double
@@ -3523,6 +3528,7 @@ VisualCoreScenes | func | public static func union(_ layers: [ProjectedCoverage]
 VisualCoreScenes | func | public static func union(_ shapes: [SDFShape]) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func uvSphere(segments: Int = 32, rings: Int = 16, radius: Double = 1) -> Mesh
 VisualCoreScenes | func | public static func validated(_ node: Node) throws(SDFError) -> SDFShape
+VisualCoreScenes | func | public static func value(code: Int, scale: Int) -> Double
 VisualCoreScenes | init | public init()
 VisualCoreScenes | init | public init(_ a: CoverageMask, _ b: CoverageMask) throws(ShadowError)
 VisualCoreScenes | init | public init(_ controls: [ObjectControl]) throws(SceneControlError)
@@ -3534,6 +3540,7 @@ VisualCoreScenes | init | public init(boundsMin: Vec3, boundsMax: Vec3, resoluti
 VisualCoreScenes | init | public init(budget: MeshBudget = .default, weldTolerance: Double = 1e-9, weldPositionsOnly: Bool = false)
 VisualCoreScenes | init | public init(capacity: Int, make: (Int) -> Element)
 VisualCoreScenes | init | public init(columns: Int, rows: Int, cellSize: Double, originX: Double = 0, originZ: Double = 0,
+VisualCoreScenes | init | public init(count: Int, code: Int)
 VisualCoreScenes | init | public init(depth: Int = 100) throws(SpatialControlError)
 VisualCoreScenes | init | public init(events: [CarryGestureEvent<Source, Target>] = [], cameraChanged: Bool = false)
 VisualCoreScenes | init | public init(events: [TwistGestureEvent<Control>] = [], cameraChanged: Bool = false)
@@ -3628,11 +3635,13 @@ VisualCoreScenes | let | public let cellSize: Double
 VisualCoreScenes | let | public let cells: Int
 VisualCoreScenes | let | public let centre: Vec2
 VisualCoreScenes | let | public let coarserNeighbours: [Bool]
+VisualCoreScenes | let | public let code: Int
 VisualCoreScenes | let | public let column: Int
 VisualCoreScenes | let | public let columns: Int
 VisualCoreScenes | let | public let command: Command
 VisualCoreScenes | let | public let constraint: DragConstraint
 VisualCoreScenes | let | public let controls: [ObjectControl]
+VisualCoreScenes | let | public let count: Int
 VisualCoreScenes | let | public let curl: Double
 VisualCoreScenes | let | public let declarations: [GestureDeclaration]
 VisualCoreScenes | let | public let depth: Int
@@ -3848,6 +3857,7 @@ VisualCoreScenes | let | public static let maxPolylinePoints
 VisualCoreScenes | let | public static let maxResolution
 VisualCoreScenes | let | public static let maxRules
 VisualCoreScenes | let | public static let maxSamples
+VisualCoreScenes | let | public static let maxScale: Int
 VisualCoreScenes | let | public static let maxSide
 VisualCoreScenes | let | public static let maxSuccessors
 VisualCoreScenes | let | public static let maxTriangles
@@ -3983,6 +3993,7 @@ VisualCoreScenes | struct | public struct TerrainPiece: Sendable, Equatable
 VisualCoreScenes | struct | public struct TerrainSettings: Sendable, Equatable
 VisualCoreScenes | struct | public struct TwistControlGesture<Control: Hashable & Sendable>: Sendable
 VisualCoreScenes | struct | public struct TwistGestureOutput<Control: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | struct | public struct VertexCodeRun: Sendable, Equatable
 VisualCoreScenes | struct | public struct ViewMetrics: Sendable, Equatable
 VisualCoreScenes | struct | public struct VolumeLedger: Sendable, Equatable, Codable
 VisualCoreScenes | subscript | public subscript(slot: Int) -> Element
