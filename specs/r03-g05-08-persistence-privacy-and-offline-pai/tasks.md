@@ -285,9 +285,10 @@
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0508-032 VisualCore changed again (T-031): rerun the reference regression in two chunks on that tree
+- [X] T-R03G0508-032 VisualCore changed again (T-031): rerun the reference regression in two chunks on that tree
   (`--name reference-3`, `--name reference-4`, the commands of T-027) and the docs check (`--name docs-2`,
-  `validate_docs.py`) after the VisualCore README edit. Per Constitution reuse rule and T-R03G0508-027 (partial)
+  `validate_docs.py`) after the VisualCore README edit. Per Constitution reuse rule and T-R03G0508-027 (partial) —
+  Verified 2026-12-05: docs-2, reference-3 and reference-4 exit 0 on the T-031 tree
 
 ## Dependencies
 
