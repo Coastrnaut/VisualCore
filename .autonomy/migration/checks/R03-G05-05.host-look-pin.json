@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpiresLook"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresLook",
+  "elapsed_seconds": 7.68,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:18:20+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.host-look-pin.log",
+  "log_sha256": "62c850dbf8d620c610fb8fa1995d98095e769ec054c853cdd92ebe0365d859e0",
+  "name": "host-look-pin",
+  "started": "2026-12-05T07:18:12+00:00",
+  "timed_out": false
+}

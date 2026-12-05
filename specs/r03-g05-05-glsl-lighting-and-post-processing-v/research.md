@@ -157,3 +157,19 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
 - **I2** (adoption, contract): Harmonic Archipelago's input tests decoded pixels with its lit still tests' private
   `decodeTable`, so `FlashCounter.decodeTable` (the same 256-entry sRGB decode) is public and that test uses it; Harmonic
   Helix and Ripple Clockwork input tests keep calling their lit tests' `luminance`, which now forwards.
+- **I3** (disc codes, D4): the code rule is stricter than D4 and codes every valid mesh the same: base vertices lie in
+  y 0 … 0.10, tip vertices 0.01 … 0.32 above the top disc's top, tray pads in y 0 … 0.04 and tray discs only up to the
+  top of slot k's last disc; a vertex in no band (such as a pad vertex in 0.04 … 0.06), a kind outside 0 … 5 or a uv
+  count that differs from the vertex count throws `.codes` instead of taking code 0. Heights are read from the scene
+  compiler's constants, not repeated. `segment(arc:cells:)` gives 0 for fewer than one cell or a non-finite arc, on
+  both sides.
+- **I4** (stills, SC-002): the segment hue is read as the direction of the mean colour's chroma vector c − mean(c)
+  (the plane normal to grey), compared by angle with the 12 wheel colours. The first draft compared rgb ÷ (r + g + b)
+  by distance and misread 20 segments by one or two steps, because the luminance-preserving fit mixes a bright beam
+  towards grey (which keeps the chroma direction exactly but moves the normalised rgb towards white) and paler wheel
+  colours then lie nearer. With the angle all 55 measured segments read their hue, the closest by 0.23 rad of the
+  0.52 rad between neighbours. The drawing keeps the backdrop quad as one more keyed part with its own program, so the
+  build counts include it.
+- **I5** (tiers, T-019): "at tier 3 the gain is constant over the period" contradicted the tier table, where tier 3
+  keeps rhythm 0.08 (data model, spec "no glow, no pulse and no sheen"). The test checks what the spec says: at tier 3
+  the gain has no travelling pulse (equal along the beam at every beat) and stays within core · (1 ± 0.08).

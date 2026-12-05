@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/ExperiencesRound03/ColorAlchemySpires"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/ExperiencesRound03/ColorAlchemySpires",
+  "elapsed_seconds": 4.478,
+  "exit_code": 0,
+  "finished": "2026-12-05T07:20:34+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.documented-api.log",
+  "log_sha256": "7c8a51ca94e72625572b48d7a71bc6ad7d54131408d3bd39c1c9ce5118ab42e1",
+  "name": "documented-api",
+  "started": "2026-12-05T07:20:29+00:00",
+  "timed_out": false
+}

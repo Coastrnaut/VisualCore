@@ -86,11 +86,11 @@
   one-line forwards to `FlashCounter` (no other change); the lead rewrites the four adopters' package manifests (each
   hashes its LitStillTests file; analysis A4). Runs `--name adopters-27` (the four `…LitStillTests` classes on iOS 27.2;
   split by two classes if it nears 540 s): the flash probes print the same counts as at their records. — Verified 2026-12-05: run-checks adopters-27-a-r2, adopters-27-b (flash probes equal the records: ps max 0, rc max 1 region 42, hh max 1 region 213, ha max 0) and adopters-27-input exit 0; four manifests rewritten
-- [ ] T-R03G0505-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
+- [X] T-R03G0505-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
   VisualCore README (§Radial gradient, §Flash counter) and VisualCoreRendering README (`vc/radial.glsl`),
   `check_documented_api.py` per new source directory after C–F install; `--name visualcore-tests` (whole VisualCore
-  suite).
-- [ ] T-R03G0505-010 [P] (agent C) `Scene/ColorAlchemySpiresLook.swift`: `SpireLookError` (reason code
+  suite). — Verified 2026-12-05: check_public_api.py PASS (baseline +RadialGradient, FlashCounter, decodeTable); READMEs updated; run-checks visualcore-tests and documented-api exit 0
+- [X] T-R03G0505-010 [P] (agent C) `Scene/ColorAlchemySpiresLook.swift`: `SpireLookError` (reason code
   "r3-g05.look": `.tier`, `.range(field:value:)` with shared refusals prefixed "light.", "glow.", "backdrop.",
   `.codes(part:)`), `SpireLook` (fields and ranges of data-model.md §SpireLook: glassRimPower 0.5 … 16,
   glassRimIntensity 0 … 4, glassTint 0 … 1, filmThickness 100 … 1,000, filmIndex 1.2 … 2.0, filmStrength 0 … 1,
@@ -99,37 +99,37 @@
   shared `GlowSetting` with softStartAbove 0.25, every Double finite), `SpireLookTable.standard` (tier table of
   data-model.md), `lines()`/`encoded()` ("cas-look 1", the constants line of `SpireShading`, one line per tier, all
   through `LookEncoding`), `digest`, `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`,
-  `SpirePartClass` (stone 0, glass 1, tip 2, rock 3, beam 4, emitter 5, receiver 6).
+  `SpirePartClass` (stone 0, glass 1, tip 2, rock 3, beam 4, emitter 5, receiver 6). — Verified 2026-12-05: run-checks host-look and host-look-pin exit 0 (28 tests)
 
 ## Phase 3: US1 — Lit glass spires in a luminous night (P1)
 
 **Independent test:** twin properties on the host, then GPU parity on both simulators.
 
-- [ ] T-R03G0505-011 [P] [US1] (agent D) `SceneTests/ColorAlchemySpiresLookTests.swift`, twin tests: no NaN for zero
+- [X] T-R03G0505-011 [P] [US1] (agent D) `SceneTests/ColorAlchemySpiresLookTests.swift`, twin tests: no NaN for zero
   vectors; stone, glass, tip, rock, dim beam, dim emitter and dim receiver linear luminance ≤ their caps (≤ 0.25)
   over a 32 × 32 angle grid on every tier (specular, rim and sheen included); held beam peak sRGB luminance at tier 0
   ≥ 0.6 for every hue at a pulse crest; glass rim (normal ⟂ view) brighter than its face-on centre; back-facing light
   still gives ambient > 0; outputs in 0 … 1; the backdrop equals `RadialGradient.color(at:)` and stays below 0.05
-  luminance for every q.
-- [ ] T-R03G0505-012 [US1] (agent C) `Scene/SpireShading.swift` per research D3 and data-model.md §SpireShading on
+  luminance for every q. — Verified 2026-12-05: run-check host-look-pin exit 0 (PROBE look-twin worst=0.0, look-peak 0.891)
+- [X] T-R03G0505-012 [US1] (agent C) `Scene/SpireShading.swift` per research D3 and data-model.md §SpireShading on
   `LitShading`, `SurfaceShading`, `HueWheel.z12`, `TravellingWave` and `RadialGradient`, with the probe's constants
-  (T-002). Expected: T-011 passes (`--name host-look`).
-- [ ] T-R03G0505-013 [US1] (agent E) `Experience/ColorAlchemySpiresShaders.swift`: shared vertex stage (world
+  (T-002). Expected: T-011 passes (`--name host-look`). — Verified 2026-12-05: run-check host-look-pin exit 0
+- [X] T-R03G0505-013 [US1] (agent E) `Experience/ColorAlchemySpiresShaders.swift`: shared vertex stage (world
   position, normal, uv), `cas_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
   `vc/hue.glsl`, `vc/wave.glsl`, `vc/color.glsl`), `fragment(program:)` with `CAS_PROGRAM` 0 spire, 1 rock, 2 beam,
   the backdrop vertex and fragment (`vc/radial.glsl`), fragments pre-expanded against
-  `ShaderBundle.visualCoreIncludes`; caps and constants read from `SpireShading` (no second copy).
-- [ ] T-R03G0505-014 [US1] (agent F) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: per class a 64 × 64
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `SpireShading` (no second copy). — Verified 2026-12-05: run-checks look-27-r2 and look-26 exit 0 (28 cases, max 1/255)
+- [X] T-R03G0505-014 [US1] (agent F) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: per class a 64 × 64
   grid through `FullScreenShaderScene` (stone; glass for kinds with turns 1, 4, 7, 11; tip; rock; beam held and dim
   at hues 0, 3, 6, 9 and beats 0, 120; emitter; receiver; backdrop) equals `SpireShading.color` within 2/255, 0
   leaks, `PROBE look-parity <class> <maxError>`; prints `PROBE look-digest`. Runs `--name look-27`,
-  `--name look-26`.
+  `--name look-26`. — Verified 2026-12-05: run-checks look-27-r2 and look-26 exit 0, 0 leaks, look-digest equal
 
 ## Phase 4: US2 — The beams show their hue transforms (P1)
 
 **Independent test:** segment hues against the field on the host; segment colours in the stills.
 
-- [ ] T-R03G0505-015 [P] [US2] (agent D) Segment tests: over the 200 curriculum scenes (100 levels × start and target
+- [X] T-R03G0505-015 [P] [US2] (agent D) Segment tests: over the 200 curriculum scenes (100 levels × start and target
   stacks) every beam's `SpireBeamUniforms` hues equal [source] + `trace` padded with the last to 7, its target equals
   the level's, its cells equal the line length, and the hues equal the R03-G05-04 beam part's `hues`; every beam copy
   keeps positions, normals, indices and the tube's uv.y, has uv.x 0 / 0.5 / 1 on tube / emitter / receiver vertices and
@@ -137,28 +137,29 @@
   n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh with a wrong
   vertex count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4
   (base 0, disc i of kind k → k + 1, tip 7, tray pad 0, tray disc of slot k → k + 1), codes counted per part equal the
-  disc vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`.
-- [ ] T-R03G0505-016 [US2] (agent C) `Scene/SpireBeamShading.swift`: `SpireBeamShading.segment(arc:cells:)` and
+  disc vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`. — Verified 2026-12-05: run-check host-look-pin exit 0 (PROBE segment-sweep scenes=200 beams=982; strict codes I3)
+- [X] T-R03G0505-016 [US2] (agent C) `Scene/SpireBeamShading.swift`: `SpireBeamShading.segment(arc:cells:)` and
   `coded(_:cells:sides:)` per research D5 ("s · (n + 0.5) < 0.75 − 1e-4"), `SpireDiscCodes.coded(_:
   level:stacks:)` and `code(uvx:)` per research D4 ("y within 0.08 + 1e-9 of 0.20 + 0.20 i"). Expected: T-015
-  passes (`--name host-look`).
+  passes (`--name host-look`). — Verified 2026-12-05: run-check host-look-pin exit 0; per-part SpireDiscCodes.codedMesh shared with the drawing
 
 ## Phase 5: US3 — Solved beams glow, unsolved ones stay dim (P1)
 
-- [ ] T-R03G0505-017 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
+- [X] T-R03G0505-017 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
   `beamHolds(level, beam: b, stacks:)`; `allHeld` at every target stacks state; at least one unheld beam at the start
   stacks of some level (counted); the twin's dim beam never exceeds 0.25 and has no gain term; prints
-  `PROBE states scenes=… unheld=…`.
-- [ ] T-R03G0505-018 [US3] (agent C) `SpireBeamUniforms(level:stacks:)` in `Scene/SpireBeamShading.swift` per
-  research D6. Expected: T-017 passes (`--name host-look`).
+  `PROBE states scenes=… unheld=…`. — Verified 2026-12-05: run-check host-look-pin exit 0 (PROBE states scenes=200 unheld=337)
+- [X] T-R03G0505-018 [US3] (agent C) `SpireBeamUniforms(level:stacks:)` in `Scene/SpireBeamShading.swift` per
+  research D6. Expected: T-017 passes (`--name host-look`). — Verified 2026-12-05: run-check host-look-pin exit 0
 
 ## Phase 6: US4 — Pulsing beams and a breathing glow, safely (P1)
 
-- [ ] T-R03G0505-019 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+- [X] T-R03G0505-019 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
   at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
   limit; tier 3 has no graph; the twin's held beam gain over one beat period (480) changes by at most
-  `TravellingWave.maxStep` per frame at a fixed position; at tier 3 the gain is constant over the period.
-- [ ] T-R03G0505-020 [US4] (agent E) `Experience/ColorAlchemySpiresLitDrawing.swift`: a `RenderScene` on the shared
+  `TravellingWave.maxStep` per frame at a fixed position; at tier 3 there is no travelling pulse (the gain is equal
+  along the beam at every beat and stays within core · (1 ± rhythm), the tier keeping its rhythm 0.08; research I5). — Verified 2026-12-05: run-check host-look-pin exit 0 (PROBE pulse-bound tier0-max-step=0.00628; tier-3 wording I5)
+- [X] T-R03G0505-020 [US4] (agent E) `Experience/ColorAlchemySpiresLitDrawing.swift`: a `RenderScene` on the shared
   `LitPartDrawing` keyed by `SpireLitKey(kind, index)`; backdrop quad first (depth writes off, centre the projected
   bounds centre, q by the half-diagonal); program order spire, rock, beam; snapshots from a `SpireSceneCache` at the
   look's quality tier; coded copies from `SpireDiscCodes` and `SpireBeamShading` rebuilt only for parts whose mesh
@@ -166,35 +167,35 @@
   beat 0); `effectScene(...)` with the tier's graph, `bypassEffects` without glow using
   `EffectGraphDescription.passThrough`; `update(stacks:)`; `fallbackReason` with the Lambert
   `ColorAlchemySpiresGeometryDrawing` on a build or draw failure; `codeReason` when a part cannot be coded (that part
-  drawn lit with code 0); seams `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
-- [ ] T-R03G0505-021 [US4] (agent F) `ExperienceTests/ColorAlchemySpiresLitStillTests.swift`, glow and flash: at
+  drawn lit with code 0); seams `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release. — Verified 2026-12-05: run-checks lit-27-r2, lit-27-stills and lit-26 exit 0 (backdrop as a keyed part, I4)
+- [X] T-R03G0505-021 [US4] (agent F) `ExperienceTests/ColorAlchemySpiresLitStillTests.swift`, glow and flash: at
   1,290 × 1,290 px the 4-px band outside the held beams' silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the
   glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128 px
   for cas-081 every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by `FlashCounter.mostInWindow`; cas-081
   with Reduce Flashing has no `lastError`, runs the limiter and gains 0.3 … 0.7 of the normal band; with Reduce Motion
-  frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`.
+  frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`. — Verified 2026-12-05: run-checks lit-27-r2 and lit-26 exit 0 (glow-band gain 0.029-0.032, far 0.014; flashes max 0; reduce-flashing ratio 0.500; held-beat equal)
 
 ## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
 
-- [ ] T-R03G0505-022 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
+- [X] T-R03G0505-022 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, pulse + rhythm
   0.85, film index 2.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a
-  slow trace from tier 0 reaches tier 1 at frame 30.
-- [ ] T-R03G0505-023 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
-  printed equal in look-27 and look-26.
-- [ ] T-R03G0505-024 [US5] (agent F) In the lit still tests: cas-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+  slow trace from tier 0 reaches tier 1 at frame 30. — Verified 2026-12-05: run-check host-look exit 1 only on RECORD (digest printed), host-look-pin exit 0
+- [X] T-R03G0505-023 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26. — Verified 2026-12-05: digest c35ac820…1d75 printed equal in host-look, look-27-r2 and look-26; pinned, host-look-pin exit 0
+- [X] T-R03G0505-024 [US5] (agent F) In the lit still tests: cas-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
   band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
   `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
   `fallbackReason` and a non-empty Lambert frame; a snapshot whose plinth mesh is replaced by a shifted one sets
   `codeReason`, keeps `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context recreation, a
   resize to 128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects; a beam state
-  change alone rebuilds nothing.
-- [ ] T-R03G0505-025 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `cas-0X1.png` for
+  change alone rebuilds nothing. — Verified 2026-12-05: run-checks lit-27-r2 and lit-26 exit 0 (tier steps bounded-releases=1; code reason, fallback, lifecycle, state rebuilds changed=2)
+- [X] T-R03G0505-025 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `cas-0X1.png` for
   the 5 levels (tier 0, target stacks, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and asserts
   SC-002's order (class masks from code-split sub-meshes, research D9) and each held segment's nearest wheel colour (≥
   30 masked pixels); the lead stores them in `docs/apps/color-alchemy-spires/stills-lit/ios27/` and `.../ios26/` and
-  runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel).
+  runs `--name stills-compare -- python3 scripts/compare_stills.py …` (≤ 2/255 per channel). — Verified 2026-12-05: run-checks lit-27-stills and lit-26 exit 0, stills in docs/apps/color-alchemy-spires/stills-lit, stills-compare exit 0 (0/255 over 5; 55 segments, margin 0.23 rad, I4)
 
 ## Phase 8: Polish and evidence
 
