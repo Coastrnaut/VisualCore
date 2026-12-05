@@ -53,6 +53,21 @@
 //   programs 4 … 6 (`fragment(program: 4)`) do; the earlier grids do not.
 //   Every grid is within 2/255 and printed as `PROBE look-parity <case> <maxError>`. The 28 R03-G05-05 grids and the
 //   three decode grids are unchanged (their cases carry highlight 0 and keep the seven-argument call).
+// R03-G05-09 T-R03G0509-018 (agent D) (FR-R03G0509-005; SC-R03G0509-003; research D1, D7; analysis A2):
+// tierGridsMatchTheTwin compares 28 tier grids, one representative case per part class at each of the four look
+// tiers, at the same 64 × 64 cells, every cell within 2/255:
+//   - the representatives are the R03-G05-05 cases `stone`, `glass-h4`, `tip`, `rock`, `beam-held-h3-b0`,
+//     `emitter-held` and `receiver-held`; tier 0 of each class is that case itself (drawn again inside the new test,
+//     so it prints its R03-G05-05 PROBE line once more with the same value) and tier 3 of glass is `glass-tier3`;
+//   - the 20 others are new cases `<class>-tier<t>` (class stone, glass, tip, rock, beam, emitter or receiver,
+//     t = 1 … 3) with the representative's hue, beat and held flag, drawn as the earlier grids (`ParityScene` bound
+//     with `setLookUniforms` to `SpireLookTable.standard`'s look of the tier) against `SpireShading.color` at that
+//     look.
+//   Each grid goes through the shared `ParityGrid.inspect` (VisualCoreTestSupport, lift M2), which prints
+//   `PROBE look-parity <case> <maxError>` and returns the problems, recorded as issues. Every tier-dependent field
+//   the twin reads (film strength, pulse and rhythm amplitude, and the rest of the look) is a look uniform. The test
+//   expects 28 grids compared and the seven classes × four tiers covered. The earlier cases, names, bound, fragments
+//   and PROBE values are unchanged; the earlier tests keep their inline inspection.
 #if os(iOS)
 import ColorAlchemySpiresScene
 import Foundation
@@ -170,6 +185,46 @@ import VisualCoreTestSupport
             ParityCase(name: "tray-k\(armedKind)-hl", partClass: .glass, hue: trayTurn, beat: 0, held: true,
                        probe: .tray, highlight: s, code: armedKind + 1),
         ]
+    }()
+
+    /// The look tiers of the R03-G05-09 tier grids, 0 … 3 (`SpireLookTable.standard.tiers.count`).
+    static let tierCount: Int = 4
+
+    /// The representative of each part class for the R03-G05-09 tier grids: the class's name in the new case names
+    /// and the name of its R03-G05-05 case (glass turn 4, beam held at hue 3 and beat 0, emitter and receiver held).
+    static let tierRepresentatives: [(className: String, base: String)] = [
+        ("stone", "stone"), ("glass", "glass-h4"), ("tip", "tip"), ("rock", "rock"), ("beam", "beam-held-h3-b0"),
+        ("emitter", "emitter-held"), ("receiver", "receiver-held"),
+    ]
+
+    /// The tier-3 glass case of T-R03G0505-042, reused as the glass grid at tier 3.
+    static let glassTier3Name: String = "glass-tier3"
+
+    /// The case of `className` at `tier` built on its R03-G05-05 representative `base`: `base` itself at tier 0, the
+    /// existing `glass-tier3` for glass at tier 3, else a new case "<className>-tier<tier>" with `base`'s class, hue,
+    /// beat and held flag at that look tier.
+    static func tierCase(_ base: ParityCase, className: String, tier: Int) -> ParityCase {
+        if tier == 0 { return base }
+        if base.partClass == .glass && tier == 3,
+           let existing = decodeCases.first(where: { (c: ParityCase) -> Bool in c.name == glassTier3Name }) {
+            return existing
+        }
+        return ParityCase(name: "\(className)-tier\(tier)", partClass: base.partClass, hue: base.hue, beat: base.beat,
+                          held: base.held, tier: tier)
+    }
+
+    /// The 28 tier grids of R03-G05-09 T-R03G0509-018 (see the file header): each representative × tiers 0 … 3.
+    static let tierCases: [ParityCase] = {
+        var out: [ParityCase] = []
+        for representative in tierRepresentatives {
+            guard let base = cases.first(where: { (c: ParityCase) -> Bool in c.name == representative.base }) else {
+                continue
+            }
+            for tier in 0..<tierCount {
+                out.append(tierCase(base, className: representative.className, tier: tier))
+            }
+        }
+        return out
     }()
 
     /// The largest allowed error of `parityCase`: 0 for the integer decode grids, else `toleranceBytes` (the shading
@@ -338,6 +393,41 @@ import VisualCoreTestSupport
         return (grids, seenClasses)
     }
 
+    /// Draws every case of `list` on one host as `compareGrids` does and inspects each grid with the shared
+    /// `ParityGrid.inspect` (probe "look-parity <case>", bound `tolerance(_:)`), recording each problem as an issue.
+    /// Returns the grids compared and the (class, tier) pairs seen as class raw value × `tierCount` + tier. The host
+    /// is destroyed with no leaked GPU object.
+    static func compareTierGrids(_ list: [ParityCase], label: String) throws -> (grids: Int, pairs: Set<Int>) {
+        var items: [(parityCase: ParityCase, look: SpireLook)] = []
+        for parityCase in list {
+            let look: SpireLook = try SpireLookTable.standard.look(tier: parityCase.tier)
+            items.append((parityCase, look))
+        }
+        var grids: Int = 0
+        var pairs: Set<Int> = []
+        let leaked: Int = try ParityRun.draw(items, side: grid, scene: {
+            (item: (parityCase: ParityCase, look: SpireLook)) -> ParityScene in
+            let look: SpireLook = item.look
+            return ParityScene(fragment: fragment(item.parityCase), name: "cas-parity-\(item.parityCase.name).frag",
+                               setUniforms: { (program: ShaderProgram) -> Void in
+                                   ColorAlchemySpiresShaders.setLookUniforms(program, look: look)
+                               })
+        }, inspect: { (item: (parityCase: ParityCase, look: SpireLook), frame: ParityFrame) -> Void in
+            let parityCase: ParityCase = item.parityCase
+            let name: String = parityCase.name
+            let result: (worst: Int?, problems: [String]) = ParityGrid.inspect(
+                pixels: frame.pixels, width: frame.width, height: frame.height, grid: grid,
+                expected: expectedTable(parityCase, look: item.look), tolerance: tolerance(parityCase), name: name,
+                probe: "look-parity \(name)", issues: frame.issues)
+            for problem in result.problems { Issue.record(Comment(rawValue: problem)) }
+            guard result.worst != nil else { return }
+            grids += 1
+            if let partClass = parityCase.partClass { pairs.insert(partClass.rawValue * tierCount + parityCase.tier) }
+        })
+        #expect(leaked == 0, "\(label): leaked GPU objects")
+        return (grids, pairs)
+    }
+
     // MARK: - T-R03G0505-014
 
     @Test func shadingMatchesTheTwinOnEveryCell() throws {
@@ -408,6 +498,42 @@ import VisualCoreTestSupport
                                 SpirePartClass.beam.rawValue]
         #expect(result.classes == wanted,
                 "stone, glass, tip, rock and beam have highlight grids: \(result.classes.sorted())")
+    }
+
+    // MARK: - R03-G05-09 T-R03G0509-018 the 28 tier grids (FR-R03G0509-005; SC-R03G0509-003; research D1, D7)
+
+    @Test func tierGridsMatchTheTwin() throws {
+        #expect(SpireLookTable.standard.tiers.count == Self.tierCount, "the standard table has \(Self.tierCount) tiers")
+        #expect(Self.tierCases.count == SpirePartClass.allCases.count * Self.tierCount,
+                "\(Self.tierCases.count) tier cases, not \(SpirePartClass.allCases.count * Self.tierCount)")
+        var names: Set<String> = []
+        var reused: Int = 0
+        for parityCase in Self.tierCases {
+            names.insert(parityCase.name)
+            #expect(parityCase.probe == .shade && parityCase.highlight == 0,
+                    "\(parityCase.name): a tier grid is an unhighlighted shading grid")
+            #expect(!Self.fragment(parityCase).contains("#define CAS_HIGHLIGHT"),
+                    "\(parityCase.name): the tier grids compile without the highlight define")
+            let earlier: Bool = (Self.cases + Self.decodeCases).contains { (c: ParityCase) -> Bool in
+                c.name == parityCase.name
+            }
+            if earlier { reused += 1 }
+        }
+        #expect(names.count == Self.tierCases.count, "every tier grid has its own name: \(names.sorted())")
+        #expect(reused == SpirePartClass.allCases.count + 1,
+                "the seven tier-0 cases and glass-tier3 are the earlier cases: \(reused)")
+        #expect(names.contains(Self.glassTier3Name), "glass at tier 3 is the existing glass-tier3 case")
+        for representative in Self.tierRepresentatives where representative.className != "glass" {
+            #expect(names.contains("\(representative.className)-tier3"), "\(representative.className) has tier 3")
+        }
+        let result: (grids: Int, pairs: Set<Int>) = try Self.compareTierGrids(Self.tierCases, label: "tier grids")
+        #expect(result.grids == Self.tierCases.count,
+                "\(result.grids) tier grids compared, not \(Self.tierCases.count)")
+        var everyPair: Set<Int> = []
+        for partClass in SpirePartClass.allCases {
+            for tier in 0..<Self.tierCount { everyPair.insert(partClass.rawValue * Self.tierCount + tier) }
+        }
+        #expect(result.pairs == everyPair, "every class has a grid at every tier: \(result.pairs.sorted())")
     }
 
     @Test func lookDigestIsPrinted() {
