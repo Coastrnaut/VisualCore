@@ -1748,6 +1748,7 @@ VisualCoreExperienceHost | var | public var surfaceSize
 VisualCoreExperienceHost | var | public var tier: ExperienceTier
 VisualCoreExperienceHost | var | public var timeLimit: Duration
 VisualCoreMath | enum | public enum AnchoredLabelLayout
+VisualCoreMath | enum | public enum BoundedStacks
 VisualCoreMath | enum | public enum ChordKind: String, Sendable, Hashable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ConicKind: String, Sendable, Codable, CaseIterable
 VisualCoreMath | enum | public enum ContactVerdict: Sendable, Equatable
@@ -1897,11 +1898,14 @@ VisualCoreMath | func | public static func assess(mantissaBits: Int, magnitude: 
 VisualCoreMath | func | public static func bound(_ segments: Segment3...) -> Double
 VisualCoreMath | func | public static func canvasPoint(of position: Vec3, camera: OrbitCamera, aspect: Double, canvas: Vec2) -> Vec2?
 VisualCoreMath | func | public static func classify(observer: Vec3, source: EclipseBody, occluder: EclipseBody,
+VisualCoreMath | func | public static func count(alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func coveredFraction(sourceRadius: Double, occluderRadius: Double,
 VisualCoreMath | func | public static func decode(_ data: Data) throws(OrbitError) -> ConicOrbit
 VisualCoreMath | func | public static func digest(_ lines: [String]) -> String
 VisualCoreMath | func | public static func distance(from: Int, to: Int, count: Int) -> Int
+VisualCoreMath | func | public static func distance(from: [Int], to: [Int]) -> Int
 VisualCoreMath | func | public static func eccentricAnomaly(meanAnomaly: Double, eccentricity e: Double) -> Double
+VisualCoreMath | func | public static func edit(from: [Int], to: [Int]) -> (pops: Int, pushes: [Int])
 VisualCoreMath | func | public static func entries(_ spheres: [CourseSphere],
 VisualCoreMath | func | public static func entry(_ sphere: CourseSphere, segments: [Segment3]) -> Int?
 VisualCoreMath | func | public static func errorBound(_ harmonics: [Harmonic]) -> Int64
@@ -1934,6 +1938,7 @@ VisualCoreMath | func | public static func place(_ candidates: [Candidate], came
 VisualCoreMath | func | public static func plan(from: Int, to: Int, count: Int) -> (delta: Int, count: Int)
 VisualCoreMath | func | public static func project(_ world: Vec3, viewProjection: Mat4, viewport: Vec2) -> (point: Vec2, depth: Double)?
 VisualCoreMath | func | public static func quantized(_ x: Double, step: Double) throws(NumericError) -> Int64
+VisualCoreMath | func | public static func rank(of stack: [Int], alphabet: Int, maxHeight: Int) -> Int?
 VisualCoreMath | func | public static func ray(through point: Vec2, viewport: Vec2, inverseViewProjection: Mat4) -> Ray3?
 VisualCoreMath | func | public static func rotation(_ a: Double) -> Mat3
 VisualCoreMath | func | public static func rotation(_ q: Quat) -> Mat4
@@ -1947,6 +1952,7 @@ VisualCoreMath | func | public static func sha256Hex(_ message: [UInt8]) -> Stri
 VisualCoreMath | func | public static func sinCos(phase: Int64) -> (sin: Int64, cos: Int64)
 VisualCoreMath | func | public static func squared(_ s: Segment3, _ t: Segment3) -> Double
 VisualCoreMath | func | public static func squared(point: Vec3, segment: Segment3) -> Double
+VisualCoreMath | func | public static func stack(at rank: Int, alphabet: Int, maxHeight: Int) -> [Int]?
 VisualCoreMath | func | public static func sum(_ harmonics: [Harmonic], tick: Int64) throws(HarmonicError) -> Int64
 VisualCoreMath | func | public static func translation(_ t: Vec2) -> Mat3
 VisualCoreMath | func | public static func translation(_ t: Vec3) -> Mat4

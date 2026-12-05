@@ -31,7 +31,7 @@
 
 ## Phase 2: Foundational — the shared bounded-stack piece and the constraint evaluators (blocks every story)
 
-- [ ] T-R03G0502-002 [P] Write the tests first (agent A) in
+- [X] T-R03G0502-002 [P] Write the tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreMathTests/BoundedStacksTests.swift`:
   - for alphabets 1 … 6 and heights 0 … 3, `count` equals the length of a brute-force listing of every stack, in the
     order "shorter first, then lexicographic from the bottom", and `stack(at:)` returns that listing entry by entry;
@@ -39,13 +39,13 @@
     negative symbol, a stack taller than the height) gives nil; `count(alphabet: 2, maxHeight: 62)` is nil;
   - exact cases: `count(6, 3)` = 259, `stack(at: 7, alphabet: 6, maxHeight: 3)` = [0, 0], `rank(of: [5, 5, 5])` = 258;
   - `edit(from:to:)` and `distance` equal a breadth-first push/pop search for every pair of stacks of alphabet 3 and
-    height 2; `edit([0, 1, 2], [0, 2])` = (2, [2]).
-- [ ] T-R03G0502-003 Write `Packages/VisualCore/Sources/VisualCoreMath/BoundedStacks.swift` (agent A) per the contract,
+    height 2; `edit([0, 1, 2], [0, 2])` = (2, [2]). — Verified 2026-12-04: host-math exit 0 (BoundedStacksTests 5 passed; 282 tests in 32 suites)
+- [X] T-R03G0502-003 Write `Packages/VisualCore/Sources/VisualCoreMath/BoundedStacks.swift` (agent A) per the contract,
   with `///` docs, preconditions alphabet ≥ 1 and maxHeight ≥ 0, "nil when it would exceed 2⁶²", and O(maxHeight)
-  cost. Evidence: `--name host-math -- swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0502-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
+  cost. Evidence: `--name host-math -- swift test --package-path Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-04: host-math exit 0, attestation R03-G05-02.host-math
+- [X] T-R03G0502-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
   api`), add a "Bounded stacks" paragraph and a table row to `Packages/VisualCore/README.md`, and record that the
-  baseline changed only by `BoundedStacks` (SC-R03G0502-008).
+  baseline changed only by `BoundedStacks` (SC-R03G0502-008). — Verified 2026-12-04: api exit 0 (5,398 declarations, undocumented 0; +6 lines, BoundedStacks only); VisualCore README Bounded stacks paragraph and table row
 - [ ] T-R03G0502-005 [P] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresConstraintTests.swift`:
   - on every stacking (every plinth any rank of `BoundedStacks`, rocks and fixed spires as stored) of every fixture
