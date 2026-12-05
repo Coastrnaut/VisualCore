@@ -77,20 +77,22 @@
     + laidFlat + translated bit for bit. `///` on every public declaration. Run `--name host-build`. — Verified
     2026-12-05: Verified 2026-12-05: host-build exit 0, 6 SceneMeshBuildTests (meshed, closed, annularSector layout, pie
     slice and refusals, flatPrism equal to the three steps); both runtimes in T-019.
-- [ ] T-R03G0604-004 [P] (agent B) `Scene/GradientLocksmithScene.swift`: `LockPartKind` (wheel, belt, pins, hub),
+- [X] T-R03G0604-004 [P] (agent B) `Scene/GradientLocksmithScene.swift`: `LockPartKind` (wheel, belt, pins, hub),
   `LockColorRole`, `LockPinRecord` {pin, seam, spoke, delta, holds}, `LockScenePart` {kind, index, role, mesh, hues
-  ("HueStep.rawValue per spoke; wheels only")}, `LockSceneDetail` (`table` rows of clarification 4: tier 0 (8, 12,
-  12, 8), tier 1 (6, 10, 10, 6), tier 2 (4, 8, 8, 5), tier 3 (2, 6, 6, 4), or the probe's corrected rows),
+  ("HueStep.rawValue per spoke; wheels only")}, `LockSceneDetail` (`table` rows of clarification 4: tier 0 (8, 12, 12,
+  8), tier 1 (6, 10, 10, 6), tier 2 (4, 8, 8, 5), tier 3 (2, 6, 6, 4), or the probe's corrected rows),
   `GradientLocksmithSceneError` (`reasonCode` "r3-g06.scene"; cases `.tier`, `.offsets(wheel:reason:)`,
   `.budget(tier:vertices:)`, `.mesh(part:reason:)`; conforms to `SceneMeshFailure`) and `LockSceneSnapshot` (pins,
-  bounds centre and radius; digest computed on read), exactly per the contract. Run `--name host-scene` with T-005.
+  bounds centre and radius; digest computed on read), exactly per the contract. Run `--name host-scene` with T-005. —
+  Verified 2026-12-05: Verified 2026-12-05: the types per the contract (the error enum conforms to SceneMeshFailure in
+  its declaration); host-scene-r3 exit 0 (18 tests, digests pinned).
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target offsets on tiers 0 … 3 with the right part,
 block, tooth, handle, belt and peg counts.
 
-- [ ] T-R03G0604-005 [P] [US1] (agent C) Tests first in `SceneTests/GradientLocksmithSceneTests.swift`:
+- [X] T-R03G0604-005 [P] [US1] (agent C) Tests first in `SceneTests/GradientLocksmithSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes; W wheel parts (core outward), one belt per geared wheel in wheel
     order (index = the geared wheel), one pins part, one hub part (SC-001);
   - `worldMappingIsExact`: `innerRadius(wheel:)` 0.50 + 0.60 w, `seamRadius` 1.05 + 0.60 s, `spokeAngle` 2π p ÷ S;
@@ -105,47 +107,60 @@ block, tooth, handle, belt and peg counts.
   - `pegsSitInTheSeams`: one peg per pin in level order at the seam's centre radius and the spoke's angle; the stem
     inside the seam (FR-006);
   - `recordsEqualTheLock`: at start and target offsets of every level, `hues[p] == shown(…, wheel: w, spoke:
-    p).rawValue` and `pins[i].holds == judge(…).pins[i].holds` (SC-004).
-- [ ] T-R03G0604-006 [US1] (agent B) `Scene/GradientLocksmithSceneCompiler.swift` `compile` per research D1 … D5:
-  validation order of D8; wheel = blocks (`MeshOutline.annularSector` of 0.90 of the sector about spoke
-  (j + r_w) mod S, `Mesh.flatPrism` to the kind's height) merged with the handle (free: sphere r 0.10 at the mid
-  radius, y 0.28, sector 0's spoke) or the teeth (geared: sectors a_w + 0.38 … a_w + 0.48, 0.30 of the sector, y 0.14
-  … 0.20); belts per D4; pins per D5 (revolution of the peg profile, merged in level order); hub sphere r 0.30 at
-  (0, 0.30, 0); records from `shown` and `judge`; every part through `SceneMeshBuild.closed`. Expected: T-005 passes.
+    p).rawValue` and `pins[i].holds == judge(…).pins[i].holds` (SC-004). — Verified 2026-12-05: Verified 2026-12-05: the
+    US1 tests in GradientLocksmithSceneTests (800 scenes, mapping, whole-spoke turns over 22 turned wheels, kinds,
+    belts, pegs, records); host-scene-r3 exit 0 (18 tests, digests pinned). Implement-log I1: two checks of the draft
+    were wrong, not the compiler — a wide wedge's vertex centroid lies inside its inner arc (bearing and height checked,
+    radii per vertex), and a free wheel's handle sphere is matched by its top pole, not by vertex rotation.
+- [X] T-R03G0604-006 [US1] (agent B) `Scene/GradientLocksmithSceneCompiler.swift` `compile` per research D1 … D5:
+  validation order of D8; wheel = blocks (`MeshOutline.annularSector` of 0.90 of the sector about spoke (j + r_w) mod S,
+  `Mesh.flatPrism` to the kind's height) merged with the handle (free: sphere r 0.10 at the mid radius, y 0.28, sector
+  0's spoke) or the teeth (geared: sectors a_w + 0.38 … a_w + 0.48, 0.30 of the sector, y 0.14 … 0.20); belts per D4;
+  pins per D5 (revolution of the peg profile, merged in level order); hub sphere r 0.30 at (0, 0.30, 0); records from
+  `shown` and `judge`; every part through `SceneMeshBuild.closed`. Expected: T-005 passes. — Verified 2026-12-05:
+  Verified 2026-12-05: compile per research D1 … D5 through SceneMeshBuild.closed; host-scene-r3 exit 0 (18 tests,
+  digests pinned); the 800-scene sweep takes 15.0 s.
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Chromatic logic" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0604-007 [P] [US2] (agent C) Tests:
+- [X] T-R03G0604-007 [P] [US2] (agent C) Tests:
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `try FamilyBudget.round3(.chromaticLogic, tier:)`; for
     every level tier-3 vertices strictly fewer than tier 0 with the same block, tooth, handle, belt and peg counts;
     prints `PROBE tier3-ratio <max>` (SC-002);
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
     and records;
-  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g06.scene".
-- [ ] T-R03G0604-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
-  part; step down the rows until the plan fits; past row 3 throw `.budget(tier:vertices:)`; record `detailTier`,
-  `vertexCount` and `drawCalls`; plan errors through `BatchPlanError.summary`.
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g06.scene". — Verified
+    2026-12-05: Verified 2026-12-05: PROBE tier3-ratio 0.384; step-down and the 100-vertex refusal; host-scene-r3 exit 0
+    (18 tests, digests pinned).
+- [X] T-R03G0604-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per part;
+  step down the rows until the plan fits; past row 3 throw `.budget(tier:vertices:)`; record `detailTier`, `vertexCount`
+  and `drawCalls`; plan errors through `BatchPlanError.summary`. — Verified 2026-12-05: Verified 2026-12-05:
+  BatchPlanner step-down and .budget refusal; host-scene-r3 exit 0 (18 tests, digests pinned).
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge-case levels validates closed.
 
-- [ ] T-R03G0604-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
-  `edgeCaseLevelsAreClosed` with the hand-built fixtures (the smallest lock: 4 parts; the largest: 12 parts, 72
-  blocks, 48 teeth, 60 pegs, within tier 3; a chain driver over several rings with its belt above them; a fixed
-  wheel other than the core drawn low without handle or teeth; neighbouring pegs on one seam apart).
-- [ ] T-R03G0604-010 [US3] (agent B) In the compiler: part names "wheel w", "belt w", "pins 0", "hub 0" in
-  `.mesh(part:reason:)` through `SceneMeshBuild.closed`; a throw from `MeshOutline` reported the same way.
+- [X] T-R03G0604-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
+  `edgeCaseLevelsAreClosed` with the hand-built fixtures (the smallest lock: 4 parts; the largest: 12 parts, 72 blocks,
+  48 teeth, 60 pegs, within tier 3; a chain driver over several rings with its belt above them; a fixed wheel other than
+  the core drawn low without handle or teeth; neighbouring pegs on one seam apart). — Verified 2026-12-05: Verified
+  2026-12-05: 5,376 closed parts over the 800 scenes and the three edge levels (largest: 12 parts, 72 blocks, 48 teeth,
+  60 pegs; tier 3 at 5,898 vertices); host-scene-r3 exit 0 (18 tests, digests pinned).
+- [X] T-R03G0604-010 [US3] (agent B) In the compiler: part names "wheel w", "belt w", "pins 0", "hub 0" in
+  `.mesh(part:reason:)` through `SceneMeshBuild.closed`; a throw from `MeshOutline` reported the same way. — Verified
+  2026-12-05: Verified 2026-12-05: part names wheel w, belt w, pins 0, hub 0 through SceneMeshBuild.closed;
+  host-scene-r3 exit 0 (18 tests, digests pinned).
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G0604-011 [P] [US4] (agent C) Tests:
+- [X] T-R03G0604-011 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: gl-001, gl-021, gl-041, gl-061 and gl-081 at their target offsets, tier 0; prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: gl-021's stored `entry.turns` (`[LockMove]`) applied one by one with
@@ -155,12 +170,18 @@ compile; refusals.
     are built once per row and only (wheel, offset) rings not yet cached are built (FR-009);
   - `refusals`: tier −1, tier 4, a wrong offsets count, an offset of S, a negative offset, a non-zero fixed wheel and
     an unreachable geared offset each throw with "r3-g06.scene" in the order of research D8 (SC-007, ≥ 5);
-  - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for gl-082 at tier 0 (SC-008; printed
-    only).
-- [ ] T-R03G0604-012 [US4] (agent B) `LockSceneCache` (research D9), the digest per research D7, the snapshot's
-  bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0604-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with
-  them pinned. Expected: all pass, each class under 30 s (research D12; split by band otherwise).
+  - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for gl-082 at tier 0 (SC-008; printed only). —
+    Verified 2026-12-05: Verified 2026-12-05: digests pinned, replay (3 steps), fingerprint unchanged, cache (gl-021:
+    levelBuilds 4, wheelBuilds 15), 14 refusals in the D8 order; PROBE scene-compile-ms 400.6 for gl-082 in debug under
+    the parallel sweep (release in T-021); host-scene-r3 exit 0 (18 tests, digests pinned).
+- [X] T-R03G0604-012 [US4] (agent B) `LockSceneCache` (research D9), the digest per research D7, the snapshot's bounds
+  via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified
+  2026-12-05: Verified 2026-12-05: LockSceneCache, digest of D7, bounds and camera; host-scene-r3 exit 0 (18 tests,
+  digests pinned).
+- [X] T-R03G0604-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with them
+  pinned. Expected: all pass, each class under 30 s (research D12; split by band otherwise). — Verified 2026-12-05:
+  Verified 2026-12-05: host-scene-2 and host-scene-3 (after the two test fixes of I1) agreed with host-scene on the 5
+  digests; pinned; host-scene-r3 exit 0 in 15.2 s.
 
 ## Phase 7: Lifted-helper adoption (shared reuse and the duplicate rule)
 
