@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/color_alchemy_spires_regression.py",
+    "--only",
+    "stills"
+  ],
+  "command": "python3 scripts/color_alchemy_spires_regression.py --only stills",
+  "elapsed_seconds": 0.776,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:46:23+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.stills-b.log",
+  "log_sha256": "835b2b74c4f36253037951b0ca04c14f8936ac8012c8089159b5b121954c08a8",
+  "name": "stills-b",
+  "started": "2026-12-05T13:46:22+00:00",
+  "timed_out": false
+}

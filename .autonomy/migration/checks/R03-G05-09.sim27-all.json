@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/color_alchemy_spires_regression.py",
+    "--only",
+    "sim27"
+  ],
+  "command": "python3 scripts/color_alchemy_spires_regression.py --only sim27",
+  "elapsed_seconds": 146.95,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:45:45+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.sim27-all.log",
+  "log_sha256": "91b8131cca25fd0b6c9f6540c87f462e7828c5535cf3c8f42b93696b346bcb6f",
+  "name": "sim27-all",
+  "started": "2026-12-05T13:43:18+00:00",
+  "timed_out": false
+}
