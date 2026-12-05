@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--destination",
+    "sim-27.2",
+    "--only-testing",
+    "HarmonicHelixCoreTests",
+    "RippleClockworkCoreTests",
+    "PrismSymphonyCoreTests",
+    "--result-name",
+    "r03g0603-adopt-27-c2"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --destination sim-27.2 --only-testing HarmonicHelixCoreTests RippleClockworkCoreTests PrismSymphonyCoreTests --result-name r03g0603-adopt-27-c2",
+  "elapsed_seconds": 237.486,
+  "exit_code": 0,
+  "finished": "2026-12-05T21:08:32+00:00",
+  "gate": "R03-G06-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-03.adopt-27-c2.log",
+  "log_sha256": "653594d3e9ecf9cbe49160924c189dbe5c2792a6b3d3043984d3d358ff4d82a6",
+  "name": "adopt-27-c2",
+  "started": "2026-12-05T21:04:34+00:00",
+  "timed_out": false
+}

@@ -246,6 +246,10 @@ MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-co
   (partial). — Verified 2026-12-05: 2026-12-05 StoredJSONValue(trustedJSON:) adopted by all six curricula (not only
   three); trustedJSON test passed in host-sim-c2; ci-local-c2 exit 0 with every stored resource byte-identical
   (byte-equality tests and pinned digests unchanged); manifest-*-c2 exit 0
-- [ ] T-R03G0603-028 Re-run the evidence after T-026 and T-027: `api`, `documented-api-sim`, the shared suites,
-  `ci-local` (the whole round-three package), `core-27`, `core-26`, `adopt-27`, `adopt-27b`, the five manifest
-  checks and the reference regression in two chunks, per SC-R03G0603-008 (partial).
+- [X] T-R03G0603-028 Re-run the evidence after T-026 and T-027: `api`, `documented-api-sim`, the shared suites,
+  `ci-local` (the whole round-three package), `core-27`, `core-26`, `adopt-27`, `adopt-27b`, the five manifest checks
+  and the reference regression in two chunks, per SC-R03G0603-008 (partial). — Verified 2026-12-05: 2026-12-05 all exit
+  0: api-c2, documented-api-sim-c2, host-sim-c2, ci-local-c2 (whole round-three package, 1,562 passing), core-27-c2,
+  core-26-c2, adopt-27-c2, adopt-27b-c2, manifest-*-c2 (5), reference-1-c2; reference-2-c2 exit 1
+  (projectm-reference-ios26 square preset within8 0.9708, a near-miss of floor − 0.01 = 0.9717, no other xcodebuild
+  running; kept as evidence), rerun once as reference-2-c2b exit 0 (7 of 7) per the documented noise-floor procedure
