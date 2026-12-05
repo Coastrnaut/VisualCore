@@ -6,6 +6,11 @@
 // `PuzzleStatusMirror` and `PuzzlePanelScaffold`. It adds no rule, look or shader: it routes the R03-G04-04 … 09
 // pieces.
 // R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
+// R03-G05-10 (T-R03G0510-007, research R2 P6 … P8): the level number, solved flags, hint key, probe values and draw
+// tier come from the `PuzzleExperienceCore` defaults and `QualityTierReading` (the core's conformance is declared in
+// the Scene target), the status rows from `PuzzleStatusMirror.fill`, the guide update from `PuzzleGuideText.show`,
+// the tutorial step from `GuideTutorialSteps`, the hint request from `PuzzleHintSearch.requestNext` and the cue log
+// from `CueLog`; every word, identifier, probe and the order of the mirror writes and guide effects are unchanged.
 //
 // Drawing: the shown play is the open level's play, or the watched copy while watching. The presenter keeps an
 // `ArchipelagoSceneSnapshot` of the shown level at the preview settings of the active interaction (the island settings
@@ -249,8 +254,10 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
     private(set) var lastCelebration: Double = 1
+    /// The refusal cue presentations, oldest first, at most ``cueLogLimit`` (shared `CueLog`, R2 P8).
+    private var cues: CueLog<GuideCuePresentation> = CueLog(limit: HarmonicArchipelagoPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
-    private(set) var cueLog: [GuideCuePresentation] = []
+    var cueLog: [GuideCuePresentation] { cues.entries }
     /// The progress the level list shows.
     private var listedProgress: ArchipelagoProgress = .fresh
 
@@ -261,7 +268,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
         guideView.onHint = { [weak self] in self?.requestHint() }
         levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Self.levelNumber(id) else { return }
+            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
             self.send("level.open", [Double(number)], port: port)
         }
         levelListView.onRefused = { [weak self] refusal in
@@ -271,31 +278,19 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The level number of a catalog id "ha-NNN", or nil.
-    static func levelNumber(_ id: String) -> Int? {
-        ArchipelagoProgress.number(of: id)
-    }
-
-    /// The catalog id of level `number`: "ha-" and three digits.
-    static func levelID(_ number: Int) -> String {
-        ArchipelagoProgress.id(of: number)
-    }
-
-    /// The tier drawn: the core's, clamped to the look table.
+    /// The tier drawn: the core's, clamped to the look table (`QualityTierReading.drawTier(lookCount:)`).
     static func drawTier(_ core: HarmonicArchipelagoExperienceCore) -> Int {
-        min(max(core.qualityTier, 0), ArchipelagoLookTable.standard.tiers.count - 1)
-    }
-
-    /// Whether `status` is solved.
-    static func isSolved(_ status: ArchipelagoStatus) -> Bool {
-        if case .solved = status { return true }
-        return false
+        core.drawTier(lookCount: ArchipelagoLookTable.standard.tiers.count)
     }
 
     /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved.
     static func probeValues(_ core: HarmonicArchipelagoExperienceCore) -> [String: String] {
-        PuzzleCoreParts.probeValues(levelID: core.levelID, solved: isSolved(core.playState.status))
+        core.probeValues
     }
+
+    /// The controls whose accepted send completes tutorial step 0: the four island controls.
+    static let tutorialMoveControls: Set<String> = ["island.tuneMode", "island.tunePhase", "island.setMode",
+                                                    "island.setPhase"]
 
     /// The control and values of a play action of an interaction (the engine supplies the tick).
     static func control(for move: HarmonicArchipelagoAction) -> (control: String, values: [Double]) {
@@ -504,7 +499,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,
     /// the shared `GuideCelebrationClock` (the reduced ramp under Reduce Motion or Reduce Flashing).
     private func celebrationFactor(_ state: HarmonicArchipelagoState, time: Double) -> Double {
-        celebration.factor(solved: Self.isSolved(state.status), fingerprint: state.fingerprint, time: time,
+        celebration.factor(solved: Core.isSolved(state), fingerprint: state.fingerprint, time: time,
                            reduced: reduceMotion || reduceFlashing)
     }
 
@@ -556,13 +551,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(ArchipelagoLevelList(progress: core.progress), progress: core.progress)
         }
-        hint.follow(current: Self.currentHintKey(core))
-    }
-
-    /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
-    private static func currentHintKey(_ core: HarmonicArchipelagoExperienceCore) -> PuzzleHintKey? {
-        guard core.watchState == nil, core.hintLevel > 0 else { return nil }
-        return PuzzleHintKey(fingerprint: core.playState.fingerprint, level: core.hintLevel)
+        hint.follow(current: core.hintKey)
     }
 
     /// The VoiceOver controls of the shown play (`HarmonicArchipelagoInputMap.controls`: every island's controls,
@@ -601,28 +590,19 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// The state in words (`PuzzleSummaryText`, prefix "Harmonic Archipelago."): the level, watching, every island's
     /// and bridge's VoiceOver reading (each island names its mode, phase and the state of its bridges, each bridge its
     /// two islands and whether it holds), the moves, the outcome and the status sentence, then the tutorial
-    /// instruction, the hint and the last message. Also refreshes the panel and the guide.
+    /// instruction, the hint and the last message. Also refreshes the panel (the shared `PuzzleStatusMirror.fill`)
+    /// and the guide.
     public func describe(_ core: HarmonicArchipelagoExperienceCore) -> String {
         follow(core)
         _ = try? refreshScene(core)
         let shown = core.shown
-        let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed: [ObjectControl] = controls(core)
         let sentence: String? = ArchipelagoGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                                   settings: shown.state.settings)
-        let solved: Bool = Self.isSolved(shown.state.status)
         let status: PuzzleStatusMirror = mirror.status
-        status.levelNumber = number
-        status.levelText = "Level \(number) of \(Self.levelCount)"
-        status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        status.solved = solved
-        status.statusText = PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
-        status.message = message
-        status.watchText = core.watchText
-        status.hasKept = core.keptSolution(level: core.levelID) != nil
-        status.tutorialOn = core.settings.tutorial
-        status.hintLevel = core.hintLevel
-        status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
+        status.fill(core: core, levelCount: Self.levelCount, budget: shown.level.budget, sentence: sentence,
+                    message: message)
+        let number: Int = status.levelNumber
         refreshRows(core, controls: listed)
         let instruction: String? = ArchipelagoTutorial.instruction(
             progress: ArchipelagoTutorial.restore(step: tutorialStep), levelID: core.levelID,
@@ -643,7 +623,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     }
 
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
-    /// the idea card and the tutorial instruction, and the clue-fallback note.
+    /// the idea card and the tutorial instruction, and the clue-fallback note (the shared `PuzzleGuideText`).
     private func showGuide(_ core: HarmonicArchipelagoExperienceCore) {
         let enabled: Bool = core.settings.tutorial
         let instruction: String? = ArchipelagoTutorial.instruction(
@@ -655,11 +635,10 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         let shown = core.shown
         let status: String? = ArchipelagoGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                                 settings: shown.state.settings)
-        let feedback: String? = message ?? hintText ?? core.watchText ?? status
-        guideView.hintLevel = core.hintLevel
-        guideView.note = ArchipelagoComfortMapping.notice(comfort: comfort(core.settings),
-                                                          fallbackActive: drawing?.fallbackReason != nil)
-        guideView.show(instruction: instruction, card: card, feedback: feedback)
+        let note: String? = ArchipelagoComfortMapping.notice(comfort: comfort(core.settings),
+                                                             fallbackActive: drawing?.fallbackReason != nil)
+        PuzzleGuideText.show(on: guideView, tutorial: instruction, card: card, status: status, message: message,
+                             hint: hintText, watch: core.watchText, hintLevel: core.hintLevel, note: note)
     }
 
     // MARK: Controls
@@ -780,8 +759,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         for item in feedback {
             switch item {
             case .cue(let cue, island: _):
-                cueLog.append(ArchipelagoComfortMapping.cue(cue, comfort: comfort(settings)))
-                if cueLog.count > Self.cueLogLimit { cueLog.removeFirst(cueLog.count - Self.cueLogLimit) }
+                cues.append(ArchipelagoComfortMapping.cue(cue, comfort: comfort(settings)))
             case .announce(let text):
                 say(text)
             }
@@ -824,7 +802,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
             code: code, codes: ArchipelagoCodes.self, notPossible: SceneAnnouncements.notPossible,
             lockedText: { () -> String? in
                 guard let core = latestCore, let number = Self.index(values.first),
-                      case .failure(let refusal) = core.progress.open(Self.levelID(number)) else { return nil }
+                      case .failure(let refusal) = core.progress.open(Core.levelID(of: number)) else { return nil }
                 return refusal.text
             })
         if let shared { return shared }
@@ -854,13 +832,9 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// of ha-002 step 2.
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        if control.hasPrefix("island."), tutorialStep == 0 {
-            tutorialStep = 1
-        }
-        if control == "play.commit", Self.isSolved(core.playState.status) {
-            if core.levelID == "ha-001", tutorialStep == 1 { tutorialStep = 2 }
-            if core.levelID == "ha-002", tutorialStep == 2 { tutorialStep = 3 }
-        }
+        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
+                                                  moveControls: Self.tutorialMoveControls, solved: core.isSolved,
+                                                  levelID: core.levelID, first: "ha-001", second: "ha-002")
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
@@ -884,12 +858,10 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// The hint buttons: sends `hint.next` (the core's ladder one level up, capped at 3), then searches the hint
     /// sentence of the new level for the shown play off the main actor.
     func requestHint() {
-        guard let port, let before = latestCore, before.watchState == nil else { return }
-        let result: ActionResult = send("hint.next", [], port: port)
-        guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
-        let play: HarmonicArchipelagoPlay = core.play
-        hint.request(key: key, search: { () -> String in
-            ArchipelagoGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level).text
+        hint.requestNext(port: port, core: { self.latestCore }, send: { (port: ExperienceActionPort) -> ActionResult in
+            self.send("hint.next", [], port: port)
+        }, search: { (play: HarmonicArchipelagoPlay, ladderLevel: Int) -> String in
+            ArchipelagoGuideFeedback.hint(level: play.level, play: play, ladderLevel: ladderLevel).text
         }, shown: { [weak self] in
             guard let self, let core = self.latestCore else { return }
             self.showGuide(core)

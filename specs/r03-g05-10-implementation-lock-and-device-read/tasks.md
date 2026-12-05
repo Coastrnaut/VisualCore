@@ -93,15 +93,19 @@
   `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`, `api-documented-ui`). —
   Verified 2026-12-05: Verified 2026-12-05: shared-host, shared-rendering, api-baseline (5,815 declarations),
   api-documented, api-documented-host, api-documented-ui all exit 0
-- [ ] T-R03G0510-007 [P] Agents L, M, N, O draft the Helix (P1 … P4, P8 and the P6/P7 parts its types fit), Ripple,
+- [X] T-R03G0510-007 [P] Agents L, M, N, O draft the Helix (P1 … P4, P8 and the P6/P7 parts its types fit), Ripple,
   Prism and Archipelago (all lifts) adoptions with the cleanups of research R2 (HA's schema example on L1;
   `FootprintCycles.isolatedKey(game:)` in RC, PS, HA; PS's 12 mirror forwarders replaced by `mirror.status`); every
-  public name and test method name kept (FR-R03G0510-012; SC-R03G0510-006). Acceptance: T-008.
-- [ ] T-R03G0510-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+  public name and test method name kept (FR-R03G0510-012; SC-R03G0510-006). Acceptance: T-008. — Verified 2026-12-05:
+  Verified 2026-12-05: agents L, M, N, O drafts installed one at a time; every public name used elsewhere and every test
+  method name kept; Helix adopts P1-P5, P7, P8 (not a PuzzleExperienceCore), the other three all lifts; Prism's mirror
+  forwarders and Archipelago's inline schema migration removed
+- [X] T-R03G0510-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
-  (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its
-  regression script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base>
-  --allow <adopted files>` (`<game>-package-delta`).
+  (`manifests-identical-<game>`), the game's presenter and fault suites on sim-27.2 and sim-26.5 through its regression
+  script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base> --allow <adopted
+  files>` (`<game>-package-delta`). — Verified 2026-12-05: Verified 2026-12-05: Helix, Ripple, Prism, Archipelago:
+  manifests-identical-<game> exit 0, adoption-<game>-sim27/-sim26 exit 0, <game>-package-delta exit 0
 
 ## Phase 3: User Story 1 — Color Alchemy Spires opens inside the one app (P1) 🎯 MVP
 

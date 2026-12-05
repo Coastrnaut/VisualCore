@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g04.harmonic-archipelago",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPresenterTests.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago --since HEAD --allow Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPresenterTests.swift Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoScenarioTests.swift",
+  "elapsed_seconds": 0.051,
+  "exit_code": 0,
+  "finished": "2026-12-05T15:55:51+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.archipelago-package-delta.log",
+  "log_sha256": "f493b88517b41c01e3dd3c3cfd87fa6575254d76af5430fecf4d7b8c744180fa",
+  "name": "archipelago-package-delta",
+  "started": "2026-12-05T15:55:51+00:00",
+  "timed_out": false
+}

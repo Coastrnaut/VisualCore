@@ -78,6 +78,10 @@
 // The frame probes are a `BackdropFrameProbes` pair (research R2 L3), and `scenarios()`, `manifest(for:)`, `open`,
 // `reach`, `watch` and the script's `refuse` are the `ArchivedScenarioGame` defaults (R2 L2) over
 // `keptActionCount(_:level:)` (T-R03G0410-019); the manifest regenerates byte-identical.
+// R03-G05-10 (T-R03G0510-007, research R2 P5): the builder constants, `solvedCode`, `keptActionCount` and the
+// Accessibility prelude are the puzzle-core defaults, the six moves are forwarded through `moves`
+// (`ArchivedScenarioMoving`) and the tail's rejection rows are `refuseShared` blocks in their old positions; every
+// entry, step count and expectation is unchanged, so the manifest still regenerates byte-identical.
 import Foundation
 import HarmonicArchipelagoCore
 import VisualCoreExperience
@@ -113,26 +117,12 @@ typealias ArchipelagoScript = ScenarioScript<HarmonicArchipelagoExperienceCore>
 ///
 /// Cost: one build plays a few thousand actions on value copies of the core (milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum HarmonicArchipelagoScenarios: ArchivedScenarioGame {
+public enum HarmonicArchipelagoScenarios: ArchivedScenarioMoving {
     /// The experience core the scenarios are played on.
     public typealias Core = HarmonicArchipelagoExperienceCore
 
-    /// The seed of every scenario: 0, which opens ha-001 fresh.
-    public static let manifestSeed: UInt64 = 0
-    /// The round of the game in the manifest: 3.
-    public static let manifestRound: Int = 3
-    /// The levels `full-playthrough` wins in order, with `level.open` between them.
-    public static let playthroughLevels: [Int] = [1, 2, 3]
-    /// The idle steps of an analog that proves the digest does not move without an action.
-    public static let idleSteps: Int = 30
-    /// The steps between the input actions of input-response, save-restore and reset.
-    public static let inputGap: Int = 10
-    /// The teardown and reentry cycles of `teardown-reentry`.
-    public static let reentryCycles: Int = 5
     /// The experience id the default manifest is written for: "r03-g04.harmonic-archipelago".
     public static let experienceID: String = HarmonicArchipelagoExperienceCore.exampleExperienceID
-    /// The outcome code of a solved play, `level-solved`.
-    public static let solvedCode: String = HarmonicArchipelagoExperienceCore.solvedCode
     /// The probes the `hero` and Graphics scenarios expect: ``HarmonicArchipelagoFrameProbes/probes``.
     public static let frameProbes: [String: String] = HarmonicArchipelagoFrameProbes.probes
 
@@ -164,13 +154,6 @@ public enum HarmonicArchipelagoScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol values
 
-    /// The action count of the kept solution of level `id` in `core` (its commit included), nil when none is kept;
-    /// the shared `watch` steps through it. Cost: O(kept solutions).
-    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
-        core.keptSolution(level: id)?.actions.count
-    }
-
-
     /// The open level's first adjustable island (a), or 0 when the level has none (never for the catalog: every
     /// level has an adjustable island). Cost: O(islands).
     static func firstAdjustable(_ script: ScenarioScript<Core>) -> Int {
@@ -191,12 +174,6 @@ public enum HarmonicArchipelagoScenarios: ArchivedScenarioGame {
     /// The nudge's inverse: `island.tunePhase [a, −1]` (a divergent move after an undo). Cost: O(islands).
     public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
         ("island.tunePhase", [Double(firstAdjustable(script)), -1])
-    }
-
-    /// The entries before the Accessibility win: `settings.clues [1]` and `hint.next` (neither is digested; one
-    /// hint does not make the play aided). Cost: O(1).
-    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
-        [("settings.clues", [1]), ("hint.next", [])]
     }
 
     /// The invalid zero tick injection: `island.tunePhase [a, 0]` (`r03-g04.amount`). Cost: O(islands).
@@ -224,36 +201,19 @@ public enum HarmonicArchipelagoScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol moves
 
-    /// Wins the open level `number` by its certified witness and `play.commit` (see the script's
-    /// `win(_:firstSteps:gap:)`).
-    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
-        script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// The input entries of ha-001 (see the script's `playInput()`).
-    public static func playInput(_ script: inout ScenarioScript<Core>) {
-        script.playInput()
-    }
-
-    /// The rejection entries on the opening (see the script's `playRejections()`).
-    public static func playRejections(_ script: inout ScenarioScript<Core>) {
-        script.playRejections()
-    }
-
-    /// Spends the open level's budget without solving and commits (see the script's `fail()`).
-    public static func fail(_ script: inout ScenarioScript<Core>) {
-        script.fail()
-    }
-
-    /// The longest legal sweep of the open level (see the script's `sweep(firstSteps:)`).
-    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
-        script.sweep(firstSteps: firstSteps)
-    }
-
-    /// Sets the open level `number` to its target and commits (see the script's `setToTarget(_:)`).
-    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.setToTarget(number)
-    }
+    /// The six moves, each the script's own (see the script's `win(_:firstSteps:gap:)`, `playInput()`,
+    /// `playRejections()`, `fail()`, `sweep(firstSteps:)` and `setToTarget(_:)`); the protocol members `win`,
+    /// `playInput`, `playRejections`, `fail`, `sweep` and `setToTarget` forward to them (`ArchivedScenarioMoving`).
+    /// Cost: O(1).
+    public static let moves: ArchivedScenarioMoves<Core> = ArchivedScenarioMoves(
+        win: { (script: inout ArchipelagoScript, number: Int, firstSteps: Int, gap: Int) in
+            script.win(number, firstSteps: firstSteps, gap: gap)
+        },
+        playInput: { (script: inout ArchipelagoScript) in script.playInput() },
+        playRejections: { (script: inout ArchipelagoScript) in script.playRejections() },
+        fail: { (script: inout ArchipelagoScript) in script.fail() },
+        sweep: { (script: inout ArchipelagoScript, firstSteps: Int) in script.sweep(firstSteps: firstSteps) },
+        setToTarget: { (script: inout ArchipelagoScript, number: Int) in script.setToTarget(number) })
 }
 
 /// Harmonic Archipelago's moves on a shared scenario script: the opening, catalog lookups, witness play, the
@@ -367,24 +327,14 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
         refuse("island.setMode", [a, 6])
         refuse("island.setPhase", [a, 16])
         refuse("island.setPhase", [a, -1])
-        refuse("level.open", [0])
-        refuse("level.open", [101])
-        refuse("watch.start", [0])
-        refuse("watch.start", [101])
-        refuse("settings.tutorial", [2])
-        refuse("settings.tutorial", [-1])
-        refuse("settings.clues", [3])
-        refuse("settings.clues", [-1])
+        refuseShared(.tailRanges(negativeSettings: true))
         // Fractional values inside the ranges (the core refuses them `r03-g04.not-whole`).
         refuse("island.tunePhase", [0.5, 1])
         refuse("island.tunePhase", [a, 0.5])
         refuse("island.tuneMode", [a, 0.5])
         refuse("island.setMode", [0.5, 0])
         refuse("island.setPhase", [a, 1.5])
-        refuse("level.open", [1.5])
-        refuse("watch.start", [1.5])
-        refuse("settings.tutorial", [0.5])
-        refuse("settings.clues", [1.5])
+        refuseShared(.tailFractions)
         // The play's own refusals (`r03-g04.<reason>`): a tune of 0 (`amount`), a fixed control (`fixedIsland`), a
         // mode index or phase step past the island's own (`indexOutOfRange`, `stepOutOfRange`), an island past the
         // level (`unknownControl`), nothing to undo or redo.
@@ -396,15 +346,10 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
             refuse("island.tunePhase", [Double(islands), 1])
             refuse("island.setMode", [Double(islands), 0])
         }
-        refuse("play.undo")
-        refuse("play.redo")
+        refuseShared(.emptyHistory)
         // The adapter's refusals: a locked level (`r03-g04.locked`), watching without a kept solution
         // (`r03-g04.no-solution`).
-        refuse("level.open", [2])
-        refuse("level.open", [100])
-        refuse("watch.start", [1])
-        refuse("watch.step")
-        refuse("watch.stop")
+        refuseShared(.adapter(lastLevel: true))
         // Wrong value counts (the engine refuses them `action.wrong-value-count`).
         refuse("island.tunePhase")
         refuse("island.tunePhase", [a])
@@ -412,19 +357,7 @@ extension ScenarioScript where Core == HarmonicArchipelagoExperienceCore {
         refuse("island.tuneMode", [a])
         refuse("island.setMode", [a])
         refuse("island.setPhase", [a, 0, 0])
-        refuse("play.undo", [1])
-        refuse("play.redo", [1])
-        refuse("play.restart", [1])
-        refuse("play.commit", [1])
-        refuse("level.open")
-        refuse("level.open", [1, 1])
-        refuse("hint.next", [1])
-        refuse("watch.start")
-        refuse("watch.step", [1])
-        refuse("watch.stop", [1])
-        refuse("settings.tutorial")
-        refuse("settings.clues")
-        refuse("settings.clues", [1, 1])
+        refuseShared(.tailValueCounts(hint: true))
     }
 
     /// The `fixedIsland` refusals of `level`: a mode tune and set of the first island with one mode, and a phase

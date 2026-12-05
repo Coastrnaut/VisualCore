@@ -192,3 +192,7 @@ public struct HarmonicArchipelagoExperienceCore: PuzzleExperienceCore {
         }
     }
 }
+
+/// The core's quality tier is readable by the shared draw-tier clamp (`QualityTierReading.drawTier(lookCount:)`,
+/// R03-G05-10 research R2 P6); the setter keeps its own clamp. Cost: O(1).
+extension HarmonicArchipelagoExperienceCore: QualityTierReading {}
