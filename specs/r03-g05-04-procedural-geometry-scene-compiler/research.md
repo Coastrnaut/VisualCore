@@ -107,3 +107,16 @@ Lifted by this feature (D8): `MeshError.summary`, `BatchPlanError.summary`, `Mes
 - **Decision:** cas-001, cas-021, cas-041, cas-061, cas-081 at their target stacks, tier 0, 256 × 256 off screen with
   `SphereFraming.authoredCamera` of the snapshot's bounds; colour roles of clarification 5; coverage with
   `ProjectedCoverage` (≥ 95 % within 1 px, ≤ 2 % stray). PNGs only under `VC_WRITE_STILLS`.
+
+## Implementation log (2026-12-05)
+
+- **I1** (`Mesh.laidFlat()`): positions and normals are mapped in two loops, so a mesh whose counts differ never traps;
+  for Harmonic Archipelago's crown (equal counts) the result is the old loop's exactly (host-adopt).
+- **I2** (D7): after the per-cell checks the compiler also refuses stacks that draw a tray kind below zero as
+  `.stacks(cell: -1, reason: "tray")`; play never yields such stacks, and without the check the tray would have a
+  negative disc count. The refusal tests cover it.
+- **I3** (cache, data model): plinth and tray parts are keyed by detail row as the data model says, so a fallback to
+  another row rebuilds them; their meshes are equal on every row.
+- **I4** (edge cases, the probe): the stock rule (tray counts 1 … 9 cover the starting plinth discs) bounds plinth
+  discs at 54, so the largest real 6 × 6 board fills 18 plinths and 18 fixed spires 3 high; the probe's 36 full
+  plinths over-count and stay a safe upper bound. The spec's edge case was corrected.

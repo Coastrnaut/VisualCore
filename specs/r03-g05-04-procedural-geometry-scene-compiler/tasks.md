@@ -63,19 +63,19 @@
   multi-line and empty description; the sphere of one and of several meshes and of none; `laidFlat` of an extruded
   triangle validates closed with the same winding, and four applications give back the original. `///` on every
   public declaration. Run `--name host-text`. — Verified 2026-12-05: host-text exit 0, 8 SceneMeshTextTests (summaries, firstLine, sphere(enclosing:), laidFlat); laidFlat maps positions and normals in separate loops so differing counts never trap (implement-log I1); both runtimes in T-019.
-- [ ] T-R03G0504-004 [P] (agent B) `Scene/ColorAlchemySpiresScene.swift`: `SpirePartKind` (plinth, rock, fixed,
+- [X] T-R03G0504-004 [P] (agent B) `Scene/ColorAlchemySpiresScene.swift`: `SpirePartKind` (plinth, rock, fixed,
   beam, tray), `SpireColorRole`, `SpireScenePart` {kind, index, role, mesh, hues}, `SpireSceneDetail` (`table` rows
   of clarification 4: tier 0 (12, 12, 6), tier 1 (10, 10, 5), tier 2 (8, 8, 4), tier 3 (6, 6, 3), or the probe's
   corrected rows), `ColorAlchemySpiresSceneError` (`reasonCode` "r3-g05.scene"; cases `.tier`,
   `.stacks(cell:reason:)`, `.mesh(part:reason:)`, `.budget(tier:vertices:)`) and `SpireSceneSnapshot` (bounds centre
-  and radius; digest computed on read), exactly per the contract. Run `--name host-scene` with T-005.
+  and radius; digest computed on read), exactly per the contract. Run `--name host-scene` with T-005. — Verified 2026-12-05: the types per the contract; host-scene-r3 exit 0.
 
 ## Phase 3: User Story 1 — every level becomes a scene (P1)
 
 Independent test: all 100 curriculum levels compile at start and target stacks on tiers 0 … 3 with the right part
 counts, glyphs and beam paths.
 
-- [ ] T-R03G0504-005 [P] [US1] (agent C) Tests first in `SceneTests/ColorAlchemySpiresSceneTests.swift`:
+- [X] T-R03G0504-005 [P] [US1] (agent C) Tests first in `SceneTests/ColorAlchemySpiresSceneTests.swift`:
   - `everyCurriculumLevelCompiles`: 800 scenes; R · C cell parts row-major with the kind of each cell, one beam part
     per beam in level order, one tray part, indices in order (SC-001);
   - `worldMappingIsExact`: on a 3 × 4 board cell (0, 0) centred at (−1.5, ·, −1) and cell (2, 3) at (1.5, ·, 1);
@@ -87,48 +87,48 @@ counts, glyphs and beam paths.
   - `beamHuesEqualTheTrace`: at start and target stacks of every level,
     `hues == [source.rawValue] + trace.map(\.rawValue)` (SC-004;
     analyze A3);
-  - `trayShowsTrayLeft`: discs per slot equal `trayLeft`; an exhausted kind keeps its pad (FR-006).
-- [ ] T-R03G0504-006 [US1] (agent B) `Scene/ColorAlchemySpiresSceneCompiler.swift` `compile` per research D1 … D4:
+  - `trayShowsTrayLeft`: discs per slot equal `trayLeft`; an exhausted kind keeps its pad (FR-006). — Verified 2026-12-05: 18 tests in ColorAlchemySpiresSceneTests; host-scene, -2, -r3 exit 0 (beam ring deviation 2.2e-16).
+- [X] T-R03G0504-006 [US1] (agent B) `Scene/ColorAlchemySpiresSceneCompiler.swift` `compile` per research D1 … D4:
   validation order of D7; plinth = cut-square base (extruded 0.10, laid flat, centred y 0.05) merged with its discs
   bottom first; rock = revolution of (0, 0) → (0.40, 0) → (0.42, 0.10) → (0.30, 0.26) → (0, 0.34); fixed = base,
   discs and the tip revolution of (0, 0) → (0.18, 0) → (0, 0.30) 0.02 above the top disc; beam = `Mesh.tube`
   (radius 0.045, caps) through emitter, centres and receiver merged with two spheres of radius 0.10; tray at
   z = (R − 1) ÷ 2 + 1.10, slot x = (k − (K − 1) ÷ 2) · 0.90, pads r 0.36 depth 0.04, discs r 0.28 depth 0.05 at
-  y 0.06 + 0.07 j; disc and pad orientation through `Mesh.laidFlat()`. Expected: T-005 passes.
+  y 0.06 + 0.07 j; disc and pad orientation through `Mesh.laidFlat()`. Expected: T-005 passes. — Verified 2026-12-05: host-scene-r3 exit 0; 800 scenes compile in 8.0 s.
 
 ## Phase 4: User Story 2 — bounded geometry on every tier (P1)
 
 Independent test: every scene's batch plan is within its tier's "Chromatic logic" budget; the fallback and refusal
 are exercised with synthetic budgets.
 
-- [ ] T-R03G0504-007 [P] [US2] (agent C) Tests:
+- [X] T-R03G0504-007 [P] [US2] (agent C) Tests:
   - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.chromaticLogic, tier:)`; for
     every level tier-3 vertices strictly fewer than tier 0 with the same disc, base and pad vertices; prints
     `PROBE tier3-ratio <max>` (SC-002);
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts,
     glyphs and hues;
-  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g05.scene".
-- [ ] T-R03G0504-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
+  - `tooSmallBudgetIsRefused`: a budget of 100 vertices gives `.budget` with reason code "r3-g05.scene". — Verified 2026-12-05: PROBE tier3-ratio 0.600; host-scene-r3 exit 0.
+- [X] T-R03G0504-008 [US2] (agent B) In the compiler: `BatchPlanner.plan` with one opaque identity `DrawItem` per
   part; step down the rows until the plan fits; past row 3 throw `.budget(tier:vertices:)`; record `detailTier`,
-  `vertexCount` and `drawCalls`; plan errors through `BatchPlanError.summary`.
+  `vertexCount` and `drawCalls`; plan errors through `BatchPlanError.summary`. — Verified 2026-12-05: host-scene-r3 exit 0.
 
 ## Phase 5: User Story 3 — well-formed meshes (P1)
 
 Independent test: every part of the 800 scenes and of the edge-case levels validates closed.
 
-- [ ] T-R03G0504-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
+- [X] T-R03G0504-009 [P] [US3] (agent C) Tests: `everyPartIsClosed` over the 800 scenes (SC-003);
   `edgeCaseLevelsAreClosed` with the hand-built fixtures (2 × 2 one beam of 3 segments; 6 × 6 with 49 parts within
   tier 3; a rock on a beam line drawn under the segment; a fixed spire with its tip; an exhausted tray kind; six
-  kinds).
-- [ ] T-R03G0504-010 [US3] (agent B) In the compiler: validate each part with `requireClosed: true` and throw
-  `.mesh(part: "<kind> <index>", reason:)` with `MeshReport.firstLine` or `MeshError.summary`.
+  kinds). — Verified 2026-12-05: 13,528 closed parts and the edge levels (6 × 6 as 18 plinths and 18 fixed spires, implement-log I4); host-scene-r3 exit 0.
+- [X] T-R03G0504-010 [US3] (agent B) In the compiler: validate each part with `requireClosed: true` and throw
+  `.mesh(part: "<kind> <index>", reason:)` with `MeshReport.firstLine` or `MeshError.summary`. — Verified 2026-12-05: host-scene-r3 exit 0 (implement-log I2 adds the tray refusal).
 
 ## Phase 6: User Story 4 — the same scene everywhere, separate from the truth (P1)
 
 Independent test: 5 pinned digests on the host, equal on both simulators; play fingerprint unchanged; cache equals
 compile; refusals.
 
-- [ ] T-R03G0504-011 [P] [US4] (agent C) Tests:
+- [X] T-R03G0504-011 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: cas-001, cas-021, cas-041, cas-061 and cas-081 at their target stacks, tier 0; prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005);
   - `replayGivesOneDigestPerStep`: cas-021's witness applied move by move gives an equal digest list on a second
@@ -139,11 +139,11 @@ compile; refusals.
   - `refusals`: tier −1, tier 4, a wrong cell count, a disc on a rock, a changed fixed spire, a stack above the
     heights and a kind outside the tray each throw with "r3-g05.scene" in the order of research D7 (SC-007, ≥ 5);
   - `probeCompileTimeOfTheLargestLevel`: prints `PROBE scene-compile-ms` for the curriculum level with the most
-    vertices at tier 0 (SC-008; printed only).
-- [ ] T-R03G0504-012 [US4] (agent B) `SpireSceneCache` (research D9), the digest per research D6, the snapshot's
-  bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`.
-- [ ] T-R03G0504-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with
-  them pinned. Expected: all pass, each class under 30 s (research D9).
+    vertices at tier 0 (SC-008; printed only). — Verified 2026-12-05: digests pinned, replay, fingerprint, cache (cas-022: levelBuilds 4, plinthBuilds 35, trayBuilds 7) and 18 refusals; compile 57.8 ms in debug (release in T-021).
+- [X] T-R03G0504-012 [US4] (agent B) `SpireSceneCache` (research D9), the digest per research D6, the snapshot's
+  bounds via `MeshBounds.sphere(enclosing:)` and `camera(_:)` via `SphereFraming.authoredCamera(centre:radius:)`. — Verified 2026-12-05: host-scene-r3 exit 0 (implement-log I3).
+- [X] T-R03G0504-013 (lead) Run `--name host-scene` twice, pin the 5 digests, and run `--name host-scene-r3` with
+  them pinned. Expected: all pass, each class under 30 s (research D9). — Verified 2026-12-05: host-scene and host-scene-2 agreed on the 5 digests; pinned; host-scene-r3 exit 0 in 9.4 s.
 
 ## Phase 7: Lifted-helper adoption (shared reuse, FR-011 and the duplicate rule)
 

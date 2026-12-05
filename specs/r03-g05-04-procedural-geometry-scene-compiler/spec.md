@@ -233,7 +233,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
 ### Edge Cases
 
 - A board of 2 × 2 cells and one beam (the smallest): one beam part of 3 segments (entry plus 2 cells).
-- A 6 × 6 board with 12 beams and every plinth 3 discs high (the largest the level allows): 36 + 12 + 1 = 49 parts.
+- A 6 × 6 board with 12 beams and every cell 3 discs high (the largest the level allows; the tray's at most 6 × 9
+  discs bound the plinths' discs, so fixed spires fill the rest): 36 + 12 + 1 = 49 parts.
 - A rock on a beam's line: the beam segment over it is drawn; a rock never turns a hue (the trace says so).
 - A fixed spire: its discs are drawn like a plinth's, plus a glass tip; its stack never changes with the stacks input.
 - A tray kind with 0 discs left: no disc for that kind in the tray part, but its empty slot marker remains so the kind
