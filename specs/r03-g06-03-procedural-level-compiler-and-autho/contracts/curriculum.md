@@ -144,8 +144,8 @@ the judgement opens the target (`targetFails`), the solver's kind (`trivial`, `u
 certificate (`uncertified`), one opening setting (`ambiguous`), the witness target equal to `target` (`targetFails`),
 the turns range (`outOfBand`), turns + slack ≤ 60 (`overBudget`), a contrast (`noContrast`),
 `GradientLocksmithReplay.verify` on the level with its final budget (`unverified`); the candidate closure rejects
-`duplicate` when the fingerprint or the geometry key is already in the filler's `seen` set (plan amendment A2), and an idea not introduced by the band gives `untaught`. A generate `nil`
-is `noCandidate`, a refused level `invalidLevel`. Authored levels use the same checks with turns 1 … 60; a failing
+`duplicate` when the fingerprint or the geometry key is already in the filler's `seen` set (plan amendment A2), and an idea
+not introduced by the band gives `untaught`. A generate `nil` is `noCandidate`, a refused level `invalidLevel`. Authored levels use the same checks with turns 1 … 60; a failing
 authored recipe throws `.recipe(index:reason:)`. `compileBand` depends only on the manifest and the band index, so
 `compile` equals the concatenation of its 5 bands and the variety plan; a geometry key repeated across bands throws
 `exhausted` with `["duplicate": 1]`. The filler's `exhausted` maps to `LockCurriculumError.exhausted` with the same

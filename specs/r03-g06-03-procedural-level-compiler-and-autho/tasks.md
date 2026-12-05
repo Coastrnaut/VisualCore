@@ -103,7 +103,8 @@
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0603-001, 003).** 100 entries, 20 per band in band order, ids `gl-001` … `gl-100`; every
     witness verifies with `GradientLocksmithReplay.verify`, and its `GradientLocksmithReplay.actions(for:)` (turns,
-    then `commit(control: "commit", …)`) played through `GradientLocksmithPlay` open the lock with turnCount ≤ budget; 0 duplicate fingerprints and geometry keys.
+    then `commit(control: "commit", …)`) played through `GradientLocksmithPlay` open the lock with turnCount ≤
+    budget; 0 duplicate fingerprints and geometry keys.
   - **Uniqueness (SC-R03G0603-002).** On all 100 loaded levels the solver's certificate re-checks to 1 with
     `GradientLocksmithReplay.verifyCertificate`; on the levels of at most 4,096 free settings an in-test brute force
     with the public judgement and `PuzzleValidator.certify` agree.
