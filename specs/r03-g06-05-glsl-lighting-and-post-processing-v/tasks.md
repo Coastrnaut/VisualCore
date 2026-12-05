@@ -237,12 +237,14 @@
   passes 80 %). — Verified 2026-12-05: 2026-12-05: ci-local-a exit 0 (117+171+92+122 tests), ci-local-b exit 0
   (44+150+134+195 tests), the other games' look digests unchanged; round03-host-tests on CI run 47573923455 took 30 min
   58 s of 45 (69 %, below the 80 % split mark)
-- [ ] T-R03G0605-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+- [X] T-R03G0605-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks). — Verified
+  2026-12-05: 2026-12-05: reference-1 exit 0 (3/3), reference-2 exit 0 (4/4)
 - [X] T-R03G0605-027 Docs: README R03-G06 row, `docs/automatedtesting.md` (shared vertex code, its parity and the
   adoption check), then `--name docs`. — Verified 2026-12-05: 2026-12-05: README R03-G06 row (look and VertexCode),
   docs/automatedtesting.md entry (vertex code, parity, adoption, masks, stills path); docs exit 0 (535 dossiers, 0
   problems)
-- [ ] T-R03G0605-028 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0605-028 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05:
+  script-tests exit 0, run alone; ledger tree unchanged
 - [ ] T-R03G0605-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
   --check` (last), seal, record.
 
