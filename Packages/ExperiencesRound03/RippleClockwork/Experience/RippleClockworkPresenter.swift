@@ -249,13 +249,6 @@ final class RippleClockworkPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The play drawn: the watched copy while watching, else the open level's play.
-    static func shown(_ core: RippleClockworkExperienceCore) -> (level: RippleClockworkLevel,
-                                                                 state: RippleClockworkState, watching: Bool) {
-        if let watching = core.watchState { return (watching.play.level, watching.play.state, true) }
-        return (core.play.level, core.playState, false)
-    }
-
     /// The level number of a catalog id "rc-NNN", or nil.
     static func levelNumber(_ id: String) -> Int? {
         ClockProgress.number(of: id)
@@ -361,7 +354,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// shown level changed, then the scene at the preview settings (compiled only when its key changed).
     @discardableResult
     private func refreshScene(_ core: RippleClockworkExperienceCore) throws -> RippleClockworkCompiled {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let tier: Int = Self.drawTier(core)
         if interactionLevelID != shown.level.id || canvas == nil {
             let base: RippleClockworkCompiled = try compiled(shown.level, settings: shown.state.settings, tier: tier)
@@ -451,7 +444,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
             lit.camera = canvas.camera
             slot.drawnOrbit = canvas.orbit
         }
-        let shown = Self.shown(core)
+        let shown = core.shown
         var gear: Int?
         if !shown.watching, let selection = activeInteraction?.selection,
            shown.level.gears.indices.contains(selection) {
@@ -527,7 +520,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// The dial and selector rows of the shown play, with the active interaction's pending turn.
     private func rows(_ core: RippleClockworkExperienceCore) -> (dials: [RippleClockworkDialRow],
                                                                 selectors: [RippleClockworkSelectorRow]) {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let settings: ClockSettings = shown.state.settings
         let pending: ClockPendingTurn? = shown.watching ? nil : activeInteraction?.pending
         var dials: [RippleClockworkDialRow] = []
@@ -559,7 +552,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     func describe(_ core: RippleClockworkExperienceCore) -> String {
         follow(core)
         _ = try? refreshScene(core)
-        let shown = Self.shown(core)
+        let shown = core.shown
         let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed = rows(core)
         let sentence: String? = RippleClockworkCore.ClockFeedback.sentence(for: shown.state.status)
@@ -611,7 +604,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         if !dismissedCards.contains(core.levelID) {
             card = ClockTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
         }
-        let status: String? = RippleClockworkCore.ClockFeedback.sentence(for: Self.shown(core).state.status)
+        let status: String? = RippleClockworkCore.ClockFeedback.sentence(for: core.shown.state.status)
         let feedback: String? = message ?? hintText ?? core.watchText ?? status
         guideView.hintLevel = core.hintLevel
         guideView.show(instruction: instruction, card: card, feedback: feedback)
@@ -642,7 +635,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     func pointer(_ event: PointerEvent, viewSize: Vec2, port: ExperienceActionPort) {
         self.port = port
         guard let core = latestCore, let compiled = currentCompiled else { return }
-        let state: RippleClockworkState = Self.shown(core).state
+        let state: RippleClockworkState = core.shown.state
         guard let output = canvas?.handle(event, viewport: viewSize, snapshot: compiled.snapshot, state: state,
                                           tick: state.lastTick) else { return }
         deliver(output, from: .canvas)
@@ -664,7 +657,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// the active one when it selects or previews, every action is sent, every piece of feedback is shown.
     func deliver(_ output: ClockInteractionOutput, from source: RippleClockworkInputSource) {
         if output.pending != nil, let core = latestCore {
-            let state: RippleClockworkState = Self.shown(core).state
+            let state: RippleClockworkState = core.shown.state
             switch source {
             case .canvas: inputView?.perform(.clearPending)
             case .panel: _ = canvas?.handle(.clearPending, state: state, tick: state.lastTick)

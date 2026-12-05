@@ -338,6 +338,25 @@ import VisualCoreSimulation
         #expect(moved == ActionResult.accepted)
     }
 
+    @Test func shownIsTheWatchedCopyWhileWatchingElseThePlay() throws {
+        var session: Session = try PuzzleSessionTests.secondStarted()
+        let before = session.shown
+        #expect(before.watching == false)
+        #expect(before.level.id == "ad-002")
+        #expect(before.state == session.playState)
+        let started: ActionResult? = PuzzleSessionTests.control(&session, "watch.start", [1])
+        #expect(started == ActionResult.accepted)
+        let watched = session.shown
+        #expect(watched.watching == true)
+        #expect(watched.level.id == "ad-001")
+        let play = try #require(session.watchState?.play)
+        #expect(watched.state == AdderGame.state(of: play))
+        let stopped: ActionResult? = PuzzleSessionTests.control(&session, "watch.stop", [])
+        #expect(stopped == ActionResult.accepted)
+        #expect(session.shown.watching == false)
+        #expect(session.shown.level.id == "ad-002")
+    }
+
     // MARK: Digest
 
     @Test func theDigestIgnoresSettingsHintsWatchingAndDropped() throws {

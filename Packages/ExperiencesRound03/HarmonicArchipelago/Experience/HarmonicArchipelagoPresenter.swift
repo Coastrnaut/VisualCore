@@ -271,13 +271,6 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The play drawn: the watched copy while watching, else the open level's play.
-    static func shown(_ core: HarmonicArchipelagoExperienceCore)
-        -> (level: HarmonicArchipelagoLevel, state: HarmonicArchipelagoState, watching: Bool) {
-        if let watching = core.watchState { return (watching.play.level, watching.play.state, true) }
-        return (core.play.level, core.playState, false)
-    }
-
     /// The level number of a catalog id "ha-NNN", or nil.
     static func levelNumber(_ id: String) -> Int? {
         ArchipelagoProgress.number(of: id)
@@ -379,7 +372,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// shown level changed, then the snapshot at the preview settings (compiled only when its mesh key changed).
     @discardableResult
     private func refreshScene(_ core: HarmonicArchipelagoExperienceCore) throws -> ArchipelagoSceneSnapshot {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let tier: Int = Self.drawTier(core)
         if interactionLevelID != shown.level.id || canvas == nil {
             let base: ArchipelagoSceneSnapshot = try compiled(shown.level, settings: shown.state.settings, tier: tier)
@@ -466,7 +459,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         follow(core)
         try refreshScene(core)
         let drawTier: Int = Self.drawTier(core)
-        let shown = Self.shown(core)
+        let shown = core.shown
         let settings: ArchipelagoSettings = currentSettings ?? shown.state.settings
         if slot.effect != nil, drawnLevelID != shown.level.id {
             // The lit drawing is bound to one level: another level gets a new effect scene.
@@ -575,7 +568,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// The VoiceOver controls of the shown play (`HarmonicArchipelagoInputMap.controls`: every island's controls,
     /// then every bridge), with the active interaction's pending count.
     private func controls(_ core: HarmonicArchipelagoExperienceCore) -> [ObjectControl] {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let pending: ArchipelagoPendingStep? = shown.watching ? nil : activeInteraction?.pending
         return HarmonicArchipelagoInputMap.controls(level: shown.level, state: shown.state, pending: pending)
     }
@@ -612,7 +605,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     public func describe(_ core: HarmonicArchipelagoExperienceCore) -> String {
         follow(core)
         _ = try? refreshScene(core)
-        let shown = Self.shown(core)
+        let shown = core.shown
         let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed: [ObjectControl] = controls(core)
         let sentence: String? = ArchipelagoGuideFeedback.sentence(for: shown.state.status, level: shown.level,
@@ -659,7 +652,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         if !dismissedCards.contains(core.levelID) {
             card = ArchipelagoTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
         }
-        let shown = Self.shown(core)
+        let shown = core.shown
         let status: String? = ArchipelagoGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                                 settings: shown.state.settings)
         let feedback: String? = message ?? hintText ?? core.watchText ?? status
@@ -697,7 +690,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
         self.port = port
         canvasSize = viewSize
         guard let core = latestCore, let snapshot = currentSnapshot else { return }
-        let state: HarmonicArchipelagoState = Self.shown(core).state
+        let state: HarmonicArchipelagoState = core.shown.state
         guard let output = canvas?.handle(event, viewport: viewSize, snapshot: snapshot, state: state,
                                           tick: state.lastTick) else { return }
         deliver(output, from: .canvas)
@@ -728,7 +721,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// the active one when it selects or previews, every action is sent, every piece of feedback is shown.
     func deliver(_ output: ArchipelagoInteractionOutput, from source: PuzzleInputSource) {
         if output.pending != nil, let core = latestCore {
-            let state: HarmonicArchipelagoState = Self.shown(core).state
+            let state: HarmonicArchipelagoState = core.shown.state
             switch source {
             case .canvas: inputView?.perform(.clearPending)
             case .panel: _ = canvas?.command(.clearPending, state: state, tick: state.lastTick)
@@ -754,7 +747,7 @@ public final class HarmonicArchipelagoPresenter: ExperiencePresenter {
     /// Refreshes the panel rows and the selection (a pending count changes a reading without an accepted action, so
     /// the shell does not describe the core then).
     private func refreshRows(_ core: HarmonicArchipelagoExperienceCore, controls listed: [ObjectControl]) {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let rows = Self.rows(listed, level: shown.level)
         if mirror.islands != rows.islands { mirror.islands = rows.islands }
         if mirror.bridges != rows.bridges { mirror.bridges = rows.bridges }

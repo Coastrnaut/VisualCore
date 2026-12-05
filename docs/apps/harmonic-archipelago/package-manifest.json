@@ -152,7 +152,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift",
-      "sha256": "49bef6410145429dc495491d5d41a8bb2efdb4b5b7b3b7fdac30a07d5cc3114d"
+      "sha256": "a36dd2ebe6a00cbc1ef719d1132cdb1446e177a9b3c751e175f608be563a7575"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoShaders.swift",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift",
-      "sha256": "d14bd8d9a1814c993a01d15569bca6c6e87c0532917064e2f2665f76f1148b2e"
+      "sha256": "41495f6f356eb258c9a52c64570467c81e6bc12e78353b81552f07e4719ef8dd"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoGolden.swift",

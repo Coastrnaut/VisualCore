@@ -1560,6 +1560,7 @@ VisualCoreExperience | var | public var seeds: [UInt64]
 VisualCoreExperience | var | public var setup: Double?
 VisualCoreExperience | var | public var sha256: String?
 VisualCoreExperience | var | public var shaderCompilationMS: Double
+VisualCoreExperience | var | public var shown: (level: Game.Level, state: Game.State, watching: Bool)
 VisualCoreExperience | var | public var signing: String?
 VisualCoreExperience | var | public var sinkFailures: Int
 VisualCoreExperience | var | public var source: Source

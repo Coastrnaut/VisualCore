@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g04.harmonic-archipelago",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago --since HEAD --allow Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoPresenter.swift Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift",
+  "elapsed_seconds": 0.052,
+  "exit_code": 0,
+  "finished": "2026-12-05T01:38:46+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.harmonic-archipelago-package-delta-r3.log",
+  "log_sha256": "5d290570c18fbd9cbadc36583eca00880b1030f5ab78c7ffc07056dab5832c88",
+  "name": "harmonic-archipelago-package-delta-r3",
+  "started": "2026-12-05T01:38:45+00:00",
+  "timed_out": false
+}

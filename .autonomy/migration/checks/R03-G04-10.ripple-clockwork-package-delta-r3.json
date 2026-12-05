@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g02.ripple-clockwork",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkPresenter.swift",
+    "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkExperienceCore.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork --since HEAD --allow Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkPresenter.swift Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkExperienceCore.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-05T01:38:45+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.ripple-clockwork-package-delta-r3.log",
+  "log_sha256": "648787b37d10ee6d97459adca7be4383b7c20aa5aa8b06505e1a2d50dd7b323c",
+  "name": "ripple-clockwork-package-delta-r3",
+  "started": "2026-12-05T01:38:45+00:00",
+  "timed_out": false
+}

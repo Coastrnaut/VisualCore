@@ -161,6 +161,13 @@ public struct PuzzleSession<Game: PuzzleSessionGame>: Sendable {
     /// "Step p of n" while watching, or nil. Cost: O(1).
     public var watchText: String? { watchState?.text }
 
+    /// What a presenter shows (T-R03G0410-036): the level and state of the watched copy while watching, else of the
+    /// play, and whether it is the watched copy. Cost: O(1).
+    public var shown: (level: Game.Level, state: Game.State, watching: Bool) {
+        if let watching = watchState { return (Game.level(of: watching.play), Game.state(of: watching.play), true) }
+        return (Game.level(of: play), playState, false)
+    }
+
     /// The kept solution of level `id`, or nil. Cost: O(k).
     public func keptSolution(level id: String) -> KeptSolution<Game.Action>? {
         kept.first { (solution: KeptSolution<Game.Action>) -> Bool in solution.level == id }

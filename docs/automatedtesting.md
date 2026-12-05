@@ -457,6 +457,8 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   and the message line with its action sender (`PuzzleMessenger`), proved on all four presenters' presenter and fault
   suites. `xcodebuild_package.py --only-testing` takes each id as its own argument: a single quoted string of ids
   is refused before any build.
+  A drafted lift that makes every adopter longer is withdrawn and recorded as a decision (the shared delivery of an
+  interaction output, amendment I7): reuse is measured by the lines removed, not by the names shared.
   The script tests of a round-three game's package manifest and device rows are two mixins
   (`RoundThreePackageManifestChecks`, `RoundThreeDeviceRowsChecks` in `scripts/test_scripts.py`): a new game's class
   sets only its attributes (game, package, output, pins, stem, step, shader names; folder, code, row prefix, device

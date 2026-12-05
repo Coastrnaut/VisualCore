@@ -151,6 +151,10 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     public var ladder: HintLadder { session.ladder }
     /// The watching mode, or nil in play mode.
     public var watchState: ClockWatching? { session.watchState }
+
+    /// What the presenter shows (T-R03G0410-036): the watched copy's level and state while watching, else the
+    /// play's, and whether it is the watched copy (``PuzzleSession/shown``). Cost: O(1).
+    public var shown: (level: RippleClockworkLevel, state: RippleClockworkState, watching: Bool) { session.shown }
     /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
     public var dropped: Int { session.dropped }
     /// The effective actions of the current play since its opening or restore (not saved).

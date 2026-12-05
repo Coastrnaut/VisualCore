@@ -312,13 +312,6 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The play drawn: the watched copy while watching, else the open level's play.
-    static func shown(_ core: PrismSymphonyExperienceCore) -> (level: PrismSymphonyLevel,
-                                                               state: PrismSymphonyState, watching: Bool) {
-        if let watching = core.watchState { return (watching.play.level, watching.play.state, true) }
-        return (core.play.level, core.playState, false)
-    }
-
     /// The level number of a catalog id "ps-NNN", or nil.
     static func levelNumber(_ id: String) -> Int? {
         PrismProgress.number(of: id)
@@ -415,7 +408,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// shown level changed, then the scene at the preview settings (compiled only when its mesh key changed).
     @discardableResult
     private func refreshScene(_ core: PrismSymphonyExperienceCore) throws -> PrismSceneSnapshot {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let tier: Int = Self.drawTier(core)
         if interactionLevelID != shown.level.id || canvas == nil {
             let base: PrismSceneSnapshot = try compiled(shown.level, settings: shown.state.settings, tier: tier)
@@ -503,7 +496,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         follow(core)
         let snapshot: PrismSceneSnapshot = try refreshScene(core)
         let drawTier: Int = Self.drawTier(core)
-        let shown = Self.shown(core)
+        let shown = core.shown
         let settings: PrismSettings = currentSettings ?? shown.state.settings
         let scene: EffectScene = try slot.effect ?? makeEffect(snapshot, level: shown.level, settings: settings,
                                                           tier: drawTier, context: context)
@@ -603,7 +596,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// The VoiceOver controls of the shown play (`PrismSymphonyInputMap.controls`: every prism, then every ring),
     /// with the active interaction's pending step.
     private func controls(_ core: PrismSymphonyExperienceCore) -> [ObjectControl] {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let pending: PrismPendingStep? = shown.watching ? nil : activeInteraction?.pending
         return PrismSymphonyInputMap.controls(level: shown.level, state: shown.state, pending: pending)
     }
@@ -625,7 +618,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     public func describe(_ core: PrismSymphonyExperienceCore) -> String {
         follow(core)
         _ = try? refreshScene(core)
-        let shown = Self.shown(core)
+        let shown = core.shown
         let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed: [ObjectControl] = controls(core)
         let sentence: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
@@ -675,7 +668,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         if !dismissedCards.contains(core.levelID) {
             card = PrismTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
         }
-        let shown = Self.shown(core)
+        let shown = core.shown
         let status: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                           settings: shown.state.settings)
         let feedback: String? = message ?? hintText ?? core.watchText ?? status
@@ -711,7 +704,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     public func pointer(_ event: PointerEvent, viewSize: Vec2, port: ExperienceActionPort) {
         self.port = port
         guard let core = latestCore, let snapshot = currentSnapshot else { return }
-        let state: PrismSymphonyState = Self.shown(core).state
+        let state: PrismSymphonyState = core.shown.state
         guard let output = canvas?.handle(event, viewport: viewSize, snapshot: snapshot, state: state,
                                           tick: state.lastTick) else { return }
         deliver(output, from: .canvas)
@@ -741,7 +734,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// the active one when it selects or previews, every action is sent, every piece of feedback is shown.
     func deliver(_ output: PrismInteractionOutput, from source: PrismSymphonyInputSource) {
         if output.pending != nil, let core = latestCore {
-            let state: PrismSymphonyState = Self.shown(core).state
+            let state: PrismSymphonyState = core.shown.state
             switch source {
             case .canvas: inputView?.perform(.clearPending)
             case .panel: _ = canvas?.command(.clearPending, state: state, tick: state.lastTick)
@@ -767,7 +760,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// Refreshes the panel rows and the selected prism (a pending step changes a prism's value without an accepted
     /// action, so the shell does not describe the core then).
     private func refreshRows(_ core: PrismSymphonyExperienceCore, controls listed: [ObjectControl]) {
-        let shown = Self.shown(core)
+        let shown = core.shown
         let rows: [PrismSymphonyPrismRow] = Self.rows(listed, level: shown.level)
         if mirror.prisms != rows { mirror.prisms = rows }
         var selected: Int?

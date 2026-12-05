@@ -264,6 +264,13 @@ final.
 - I6 (decision, T-033): `cancelPointers` and `advanceGestureClocks` are not lifted. The four presenters deliver
   them in two ways (through the scene's gesture recogniser or through the panel's drag state) over four different
   canvas types, so one shared type would add more code than the eight short bodies it replaces.
+- I7 (decision, T-035): `deliver(_:from:)` is not lifted. A shared `PuzzleOutputDelivery.deliver` was drafted
+  and adopted by all four presenters, but the clear call, the feedback type and the refresh tail had to be passed as
+  closures: every presenter grew by three lines and the shared type added thirty, so the draft was withdrawn before
+  any commit. The shared order already lives in `PuzzleMessenger.send`, which each `deliver` calls.
+- I8 (contract, T-036): the presenters reach the shared `PuzzleSession.shown` through a one-line `shown` property on
+  each of the three session cores (the session itself is internal to the core's module); their static `shown(_:)`
+  is removed and every call site reads `core.shown`.
 
 ## Phase 9: Convergence
 
@@ -289,16 +296,16 @@ final.
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0410-035 [P] Lift the shared delivery of an interaction output, tests first: clear the pending choice
+- [X] T-R03G0410-035 [P] Lift the shared delivery of an interaction output, tests first: clear the pending choice
   on the other input source, keep the active source, present the feedback, send each move through the messenger
   (play refusals not explained) and present its rejection, then refresh once; the clear call, the feedback type and
   the refresh tail are closures. All four presenters adopt it in place of the body of `deliver(_:from:)`, keeping
-  the name, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial).
-- [ ] T-R03G0410-036 [P] Add a `PuzzleSession` accessor for the shown play and whether it is a watched copy,
+  the name, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial). — Verified 2026-12-04: assessed and not lifted (amendment I7): the drafted shared delivery made all four presenters longer and was withdrawn before any commit; the shared send order stays in PuzzleMessenger.send
+- [X] T-R03G0410-036 [P] Add a `PuzzleSession` accessor for the shown play and whether it is a watched copy,
   tests first; Ripple Clockwork, Prism Symphony and Harmonic Archipelago adopt it in `shown(_:)` (Harmonic Helix's
-  core is not a `PuzzleSession` and keeps its own), per FR-R03G0410-012 (partial).
-- [ ] T-R03G0410-037 Prove T-035 and T-036 as for T-034: API baseline, documented API per touched module,
+  core is not a `PuzzleSession` and keeps its own), per FR-R03G0410-012 (partial). — Verified 2026-12-04: shared-host-r3 exit 0 (PuzzleSessionTests, shownIsTheWatchedCopyWhileWatchingElseThePlay); Ripple Clockwork, Prism Symphony and Harmonic Archipelago read core.shown (amendment I8); manifests-identical-r3 exit 0
+- [X] T-R03G0410-037 Prove T-035 and T-036 as for T-034: API baseline, documented API per touched module,
   shared host and rendering suites, each game's manifest byte-identical, the eight presenter and fault suites on
   sim-27.2 then sim-26.5, the four package manifests `--write` with `--since`/`--allow` deltas, app build, unit
   and UI tests, script tests alone, package READMEs and the testing doc, docs check. Per SC-R03G0410-006 and
-  SC-R03G0410-007 (partial).
+  SC-R03G0410-007 (partial). — Verified 2026-12-04: api-baseline-r4, api-documented-r6, api-documented-r7, shared-host-r3, manifests-identical-r3, sim27-presenters-r4, sim26-presenters-r4 (eight suites each), the three *-package-delta-r3, app-build-for-testing-r3, app-unit-r3 (175), app-ui-r3 (2), script-tests-r4 (1162 OK) and docs-r3 exit 0
