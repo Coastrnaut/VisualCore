@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "ExperienceControl|PuzzleCoreParts|PuzzleExperienceCore|PuzzleSession|PuzzleSave"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'ExperienceControl|PuzzleCoreParts|PuzzleExperienceCore|PuzzleSession|PuzzleSave'",
+  "elapsed_seconds": 6.861,
+  "exit_code": 0,
+  "finished": "2026-12-05T12:55:33+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.conv1-vc.log",
+  "log_sha256": "0d248af9e65b5c79344f83965af7e4ad166cd063991272e2d50127d280aee933",
+  "name": "conv1-vc",
+  "started": "2026-12-05T12:55:26+00:00",
+  "timed_out": false
+}

@@ -156,18 +156,13 @@ public struct HarmonicArchipelagoExperienceCore: PuzzleExperienceCore {
 
     // MARK: Controls
 
-    /// `range` as the declared value range of a control. Cost: O(1).
-    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
-        Double(range.lowerBound)...Double(range.upperBound)
-    }
-
     /// The four island controls of research D6; the shared default `controls` appends the tail
     /// (`PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`), in ``actionIDs`` order. Cost: O(1).
     public static let gameControls: [ExperienceControl] = [
-        ExperienceControl(id: "island.tuneMode", ranges: [declared(islandRange), declared(tuneRange)]),
-        ExperienceControl(id: "island.tunePhase", ranges: [declared(islandRange), declared(tuneRange)]),
-        ExperienceControl(id: "island.setMode", ranges: [declared(islandRange), declared(modeRange)]),
-        ExperienceControl(id: "island.setPhase", ranges: [declared(islandRange), declared(stepRange)]),
+        ExperienceControl(id: "island.tuneMode", wholeRanges: [islandRange, tuneRange]),
+        ExperienceControl(id: "island.tunePhase", wholeRanges: [islandRange, tuneRange]),
+        ExperienceControl(id: "island.setMode", wholeRanges: [islandRange, modeRange]),
+        ExperienceControl(id: "island.setPhase", wholeRanges: [islandRange, stepRange]),
     ]
 
     // MARK: Quality tier

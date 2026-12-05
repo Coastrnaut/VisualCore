@@ -961,6 +961,7 @@ VisualCoreExperience | init | public init(id: ExperienceID, maxStepsPerFrame: In
 VisualCoreExperience | init | public init(id: ExperienceID, root: URL, defaults: UserDefaults)
 VisualCoreExperience | init | public init(id: String, attempt: Int? = nil, lockSHA256: String? = nil)
 VisualCoreExperience | init | public init(id: String, ranges: [ClosedRange<Double>] = [])
+VisualCoreExperience | init | public init(id: String, wholeRanges: [ClosedRange<Int>])
 VisualCoreExperience | init | public init(initial: StateDigest? = nil, `final`: StateDigest? = nil, afterRestore: StateDigest? = nil,
 VisualCoreExperience | init | public init(initial: String? = nil, final: String? = nil, afterRestore: String? = nil, afterReset: String? = nil)
 VisualCoreExperience | init | public init(initialDigest: String? = nil, finalDigest: String? = nil, outcome: String? = nil,

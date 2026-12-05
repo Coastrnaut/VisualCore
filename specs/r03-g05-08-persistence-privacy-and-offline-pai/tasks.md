@@ -273,13 +273,15 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0508-031 Lift the whole-number control range into VisualCoreExperience: a public
+- [X] T-R03G0508-031 Lift the whole-number control range into VisualCoreExperience: a public
   `ExperienceControl.init(id:wholeRanges:)` (each `ClosedRange<Int>` declared as its `Double` bounds), used by
   `PuzzleCoreParts` and by the Spires, Prism, Ripple and Archipelago experience cores in place of their private
   `declared(_:)` copies; Helix and round two untouched; control lists, digests and save bytes unchanged (their host
-  suites, the package manifests rewritten, the API baseline, a VisualCore test of the initializer); the per-game
-  catalog caches stay per game (a generic type has no static stored property). Per plan: reuse (research D1),
-  Constitution reuse rule (partial)
+  suites, the package manifests rewritten, the API baseline, a VisualCore test of the initializer); the per-game catalog
+  caches stay per game (a generic type has no static stored property). Per plan: reuse (research D1), Constitution reuse
+  rule (partial) — Verified 2026-12-05: conv1-vc exit 0 (120 tests, ExperienceControlWholeRangesTests included);
+  conv1-spires, conv1-prism and conv1-ripple-arch exit 0 (control lists, digests and save bytes unchanged); the three
+  package manifests rewritten and checked exit 0; conv1-api and conv1-api-documented exit 0 (baseline 5,588)
 
 ## Dependencies
 

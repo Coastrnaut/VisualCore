@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_documented_api.py",
+    "--sources",
+    "Packages/VisualCore/Sources"
+  ],
+  "command": "python3 scripts/check_documented_api.py --sources Packages/VisualCore/Sources",
+  "elapsed_seconds": 10.458,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:02:37+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.conv1-api-documented.log",
+  "log_sha256": "e92258f37a9b1ecd2cf917f8abe29c91255ecbe1ca4018d5059417e7ed56311f",
+  "name": "conv1-api-documented",
+  "started": "2026-12-05T13:02:27+00:00",
+  "timed_out": false
+}

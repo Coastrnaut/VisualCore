@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "RippleClockwork|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'RippleClockwork|HarmonicArchipelago'",
+  "elapsed_seconds": 315.103,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:02:26+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.conv1-ripple-arch.log",
+  "log_sha256": "b5fe19664e0e7c2c3fbcb8fd44881da0b7e296912e915823e0c410c6449da6fb",
+  "name": "conv1-ripple-arch",
+  "started": "2026-12-05T12:57:11+00:00",
+  "timed_out": false
+}

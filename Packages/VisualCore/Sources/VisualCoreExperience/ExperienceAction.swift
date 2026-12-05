@@ -20,6 +20,13 @@ public struct ExperienceControl: Sendable, Equatable {
         self.id = id
         self.ranges = Array(ranges.prefix(Self.maxValues))
     }
+
+    /// Creates a control whose values are whole numbers: each range's integer bounds become the `Double` bounds
+    /// declared (for example `0...35` declares `0.0...35.0`). Ranges beyond `maxValues` are dropped. The shared form of
+    /// the per-game `declared(_:)` helpers (feature R03-G05-08 T-R03G0508-031). Cost: O(ranges).
+    public init(id: String, wholeRanges: [ClosedRange<Int>]) {
+        self.init(id: id, ranges: wholeRanges.map { Double($0.lowerBound)...Double($0.upperBound) })
+    }
 }
 
 /// One action of a player or a script: a control, its values and the step it was made for.

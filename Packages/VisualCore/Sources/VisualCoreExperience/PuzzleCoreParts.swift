@@ -66,16 +66,16 @@ public enum PuzzleCoreParts {
             ExperienceControl(id: "play.redo"),
             ExperienceControl(id: "play.restart"),
             ExperienceControl(id: "play.commit"),
-            ExperienceControl(id: "level.open", ranges: [declared(levelNumbers)]),
+            ExperienceControl(id: "level.open", wholeRanges: [levelNumbers]),
         ]
         if hints {
             controls.append(ExperienceControl(id: "hint.next"))
         }
-        controls.append(ExperienceControl(id: "watch.start", ranges: [declared(levelNumbers)]))
+        controls.append(ExperienceControl(id: "watch.start", wholeRanges: [levelNumbers]))
         controls.append(ExperienceControl(id: "watch.step"))
         controls.append(ExperienceControl(id: "watch.stop"))
-        controls.append(ExperienceControl(id: "settings.tutorial", ranges: [declared(tutorialRange)]))
-        controls.append(ExperienceControl(id: "settings.clues", ranges: [declared(cluesRange)]))
+        controls.append(ExperienceControl(id: "settings.tutorial", wholeRanges: [tutorialRange]))
+        controls.append(ExperienceControl(id: "settings.clues", wholeRanges: [cluesRange]))
         return controls
     }
 
@@ -101,10 +101,5 @@ public enum PuzzleCoreParts {
         default:
             return false
         }
-    }
-
-    /// An integer range as the double range a control declares.
-    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
-        Double(range.lowerBound)...Double(range.upperBound)
     }
 }

@@ -72,16 +72,11 @@ public struct ColorAlchemySpiresExperienceCore: PuzzleExperienceCore {
         self.session = session
     }
 
-    /// `range` as the declared value range of a control. Cost: O(1).
-    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
-        Double(range.lowerBound)...Double(range.upperBound)
-    }
-
     /// The two spire controls, before the shared tail (research D6): `spire.place [cell 0…35, kind 0…5]` and
     /// `spire.lift [cell 0…35]`. Cost: O(1).
     public static var gameControls: [ExperienceControl] {
-        [ExperienceControl(id: "spire.place", ranges: [declared(cellRange), declared(kindRange)]),
-         ExperienceControl(id: "spire.lift", ranges: [declared(cellRange)])]
+        [ExperienceControl(id: "spire.place", wholeRanges: [cellRange, kindRange]),
+         ExperienceControl(id: "spire.lift", wholeRanges: [cellRange])]
     }
 
     /// The play action of a spire or play control at `tick`, or nil for another control: `spire.place [c, k]` →

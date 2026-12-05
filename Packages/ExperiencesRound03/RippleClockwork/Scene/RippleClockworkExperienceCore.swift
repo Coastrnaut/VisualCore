@@ -152,17 +152,13 @@ public struct RippleClockworkExperienceCore: PuzzleExperienceCore {
 
     // MARK: Contract
 
-    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
-        Double(range.lowerBound)...Double(range.upperBound)
-    }
-
     /// The dial and selector controls (`selector.shift` third), before the shared tail
     /// (`PuzzleCoreParts.tailControls`, with `hint.next`); the default ``controls`` are these and the tail, the 14
     /// controls of research D7 in ``actionIDs`` order.
     public static let gameControls: [ExperienceControl] = [
-        ExperienceControl(id: "dial.turn", ranges: [declared(dialRange), declared(turnRange)]),
-        ExperienceControl(id: "dial.set", ranges: [declared(dialRange), declared(setRange)]),
-        ExperienceControl(id: "selector.shift", ranges: [declared(selectorRange), declared(shiftRange)]),
+        ExperienceControl(id: "dial.turn", wholeRanges: [dialRange, turnRange]),
+        ExperienceControl(id: "dial.set", wholeRanges: [dialRange, setRange]),
+        ExperienceControl(id: "selector.shift", wholeRanges: [selectorRange, shiftRange]),
     ]
 
     /// The quality tiers of the game: 4, one per look of the Ripple Clockwork look table.

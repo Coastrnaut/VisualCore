@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g04.harmonic-archipelago"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago",
+  "elapsed_seconds": 0.041,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:02:26+00:00",
+  "gate": "R03-G05-08",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-08.conv1-manifest-r03-g04.log",
+  "log_sha256": "7cda0ab2c548c13fecb2aab93acf373a3747b9133be1e38bdccf2fbd4eb66195",
+  "name": "conv1-manifest-r03-g04",
+  "started": "2026-12-05T13:02:26+00:00",
+  "timed_out": false
+}

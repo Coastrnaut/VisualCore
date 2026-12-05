@@ -145,15 +145,11 @@ public struct PrismSymphonyExperienceCore: PuzzleExperienceCore {
 
     // MARK: Contract
 
-    private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
-        Double(range.lowerBound)...Double(range.upperBound)
-    }
-
     /// The two prism controls, before the shared tail (`PuzzleCoreParts.tailControls`, with `hint.next`); the
     /// default ``controls`` are these and the tail, in ``actionIDs`` order (research D6).
     public static let gameControls: [ExperienceControl] = [
-        ExperienceControl(id: "prism.turn", ranges: [declared(prismRange), declared(turnRange)]),
-        ExperienceControl(id: "prism.set", ranges: [declared(prismRange), declared(setRange)]),
+        ExperienceControl(id: "prism.turn", wholeRanges: [prismRange, turnRange]),
+        ExperienceControl(id: "prism.set", wholeRanges: [prismRange, setRange]),
     ]
 
     /// The quality tiers of the game: 4, one per look of the Prism Symphony look table.
