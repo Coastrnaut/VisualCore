@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CurriculumHelpers|SeededRandom"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'CurriculumHelpers|SeededRandom'",
+  "elapsed_seconds": 6.061,
+  "exit_code": 0,
+  "finished": "2026-12-05T04:20:46+00:00",
+  "gate": "R03-G05-03",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-03.host-shuffle.log",
+  "log_sha256": "0fb3fae4d0ab49709177ddee9daf2e7d5ee65fbc7c34c89beffe91fba143da31",
+  "name": "host-shuffle",
+  "started": "2026-12-05T04:20:40+00:00",
+  "timed_out": false
+}

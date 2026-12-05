@@ -45,7 +45,9 @@ let package = Package(
         .target(name: "ColorAlchemySpiresCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "ColorAlchemySpires/Core"),
+                path: "ColorAlchemySpires/Core",
+                // R03-G05-03: the compiled and verified curriculum.
+                resources: [.copy("Resources/ColorAlchemySpiresCurriculum.json")]),
         .testTarget(name: "ColorAlchemySpiresCoreTests",
                     dependencies: ["ColorAlchemySpiresCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

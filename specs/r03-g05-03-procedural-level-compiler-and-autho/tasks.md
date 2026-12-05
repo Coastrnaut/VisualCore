@@ -64,13 +64,13 @@
   r03-g01.harmonic-helix, r03-g02.ripple-clockwork, r03-g03.prism-symphony and r03-g04.harmonic-archipelago.
   Evidence: `--name host-adopt` (`--filter "HarmonicHelixCoreTests|RippleClockworkCoreTests|PrismSymphonyCoreTests|
   HarmonicArchipelagoCoreTests"`; the per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-04: host-adopt exit 0 (four suites: 156/171/122/186 tests, byte-equality and pinned digests unchanged); package manifests rewritten for the four games
-- [ ] T-R03G0503-009 (lead) `R3/Package.swift`: `ColorAlchemySpiresCore` gains
+- [X] T-R03G0503-009 (lead) `R3/Package.swift`: `ColorAlchemySpiresCore` gains
   `resources: [.copy("Resources/ColorAlchemySpiresCurriculum.json")]`. Until the first compile the file holds `{}` in
-  the working tree only; this task is committed and ticked together with T-R03G0503-015, which replaces the file.
+  the working tree only; this task is committed and ticked together with T-R03G0503-015, which replaces the file. — Verified 2026-12-04: Package.swift copies Resources/ColorAlchemySpiresCurriculum.json into ColorAlchemySpiresCore; committed with the resource (T-015); host-core-r2 exit 0
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair levels (P1) 🎯
 
-- [ ] T-R03G0503-010 [P] [US1] [US3] Write tests first in `Tests/ColorAlchemySpiresCompilerTests.swift` (agent B):
+- [X] T-R03G0503-010 [P] [US1] [US3] Write tests first in `Tests/ColorAlchemySpiresCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes, `level(from:id:budget:)` gives the recipe's cells, tray and beams
     exactly, and `arrival` equals the judge's arrival of the target's trace for every beam.
   - **Generation.** For each of the 5 standard shapes, 20 seeded `generate` draws give recipes inside the shape (board,
@@ -85,17 +85,17 @@
     `overBudget`, `noContrast`, and an accepted one whose certificate re-checks to 1; on accepted levels of at most
     4,096 boards an in-test brute force with the public judge agrees.
   - **Geometry key and ideas.** The key is equal for two levels differing only in id and plinth starts and different
-    when a beam moves; `ideas(_:witness:)` follows the data model's idea-use rules for one level per idea.
-- [ ] T-R03G0503-011 [US1] [US3] Write `Core/ColorAlchemySpiresCompiler.swift` (agent B) per the contract and research
+    when a beam moves; `ideas(_:witness:)` follows the data model's idea-use rules for one level per idea. — Verified 2026-12-04: ColorAlchemySpiresCompilerTests 18 tests pass in host-core-r2 (exit 0); construction, generation, repair, acceptance, brute force, geometry key, ideas
+- [X] T-R03G0503-011 [US1] [US3] Write `Core/ColorAlchemySpiresCompiler.swift` (agent B) per the contract and research
   D2, D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`,
   `undecided`, `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`,
   `untaught`; generated levels through `CurriculumBandFiller.fill`; ids through `CurriculumText.levelID(prefix:
   "cas", index:)`; `compileBand` uses global level indices so `compile` equals its 5 bands; a geometry key repeated
-  across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`.
+  across bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`. — Verified 2026-12-04: ColorAlchemySpiresCompiler.swift; host-core exit 1 only on the empty resource, host-core-r2 exit 0 (137 tests); partialShuffle forwards to SeededRandom (amendment A7, host-adopt-r2 exit 0)
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0503-012 [P] [US2] [US4] [US5] Write tests first in `Tests/ColorAlchemySpiresCurriculumTests.swift`
+- [X] T-R03G0503-012 [P] [US2] [US4] [US5] Write tests first in `Tests/ColorAlchemySpiresCurriculumTests.swift`
   (agent C), compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0503-001, 003).** 100 entries, 20 per band in band order, ids `cas-001` … `cas-100`; every
@@ -116,22 +116,22 @@
     the standard seed.
   - **Refusals (SC-R03G0503-007).** At least 6 with `r3-g05.curriculum`: shape ranges, failing authored recipes, an
     id that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
-    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0503-013 [US2] [US4] [US5] Write `Core/ColorAlchemySpiresCurriculum.swift` (agent C): the types of the
+    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. — Verified 2026-12-04: ColorAlchemySpiresCurriculumTests pass in host-core-r2 (exit 0): 100 levels, certificates re-check to 1, brute force and certify, byte equality per band, refusals
+- [X] T-R03G0503-013 [US2] [US4] [US5] Write `Core/ColorAlchemySpiresCurriculum.swift` (agent C): the types of the
   data model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 30;
   slack 0 … 10; spare within 0 … 1"), `SpireCurriculumManifest.standard` (id `color-alchemy-spires`, a fixed 64-bit
   seed, the spec band table, 10 authored recipes per the spec's Ideas), JSON per research D5, the digest of
   clarification 4 through `CurriculumText.catalogDigest`, `decode` with schema and digest checks, `load()` through
-  `CurriculumText.resourceData(bundle: .module, name:)`.
+  `CurriculumText.resourceData(bundle: .module, name:)`. — Verified 2026-12-04: ColorAlchemySpiresCurriculum.swift: standard manifest, 10 authored recipes, D5 JSON, digest, load via CurriculumText.resourceData; host-core-r2 exit 0
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0503-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
+- [X] T-R03G0503-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
   do not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
   clarification 2 (never the checks), recording each change in research.md §Tuning and the spec table. Evidence: the
-  rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0503-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
-  digest, and run `--name host-core-r2` (all pass, byte equality holds).
+  rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-04: full compile filled all 5 bands with no tuning (research §Tuning): 6.0 s, rejections untaught 199, ambiguous 166, noCandidate 47, invalidLevel 41; medians 1, 2, 3, 4, 6
+- [X] T-R03G0503-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  digest, and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-04: resource written with VC_WRITE_CURRICULUM (115,815 bytes); digest 9b05a9f4… equal in write, host-core-r1 and host-core-r2; pinned; host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 

@@ -147,3 +147,15 @@ for position i.
   `PuzzleValidator.certify` run on the levels whose plinth domain product is at most 4,096 (the judgement digest's
   limit); every level's certificate is re-checked with `verifyCertificate`. Each class must stay under 30 s on the
   host (measured); a class that does not is split by band, never by dropping a check.
+
+## Tuning (T-R03G0503-014, 2026-12-04)
+
+- **Result: no tuning needed.** The first full compile of the standard manifest filled all 5 bands with the
+  drafted attempts (400 per level), authored recipes and band table; nothing was narrowed.
+- **Measured (host, `R03-G05-03.host-core`, `host-core-r1`):** per-band compile 1.3 s (bands 1–3) and 3.8–3.9 s
+  (bands 4–5); the whole catalog 6.0 s; the core class 137 tests in 4.5 s, well under 30 s.
+- **Rejection totals:** `untaught` 199, `ambiguous` 166, `noCandidate` 47, `invalidLevel` 41; no other reason.
+- **Progression:** moves per band 1–3, 2–4, 3–5, 4–7, 5–11; generated moves non-decreasing within each band; band
+  medians 1, 2, 3, 4, 6 (strictly rising).
+- **Digest:** `9b05a9f4fd6cb3520afed89bcbd14310774162a2432b765fd076cf30ac9484a3`, equal in the writing run and two
+  host runs, pinned in `ColorAlchemySpiresCurriculumTests.pinnedDigest`; the resource is 115,815 bytes.

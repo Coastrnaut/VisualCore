@@ -209,6 +209,11 @@ None.
   device identity. Game identity: experience `r03-g05.color-alchemy-spires` in the single app; its one mechanic is
   stacking hue-turning discs on plinths so every beam arrives at its target hue without same-height neighbours. The
   shader signature (luminous glass spires and light tubes) belongs to R03-G05-04.
+- **A7 (implementation, reuse, 2026-12-04).** Agent B's compiler needed the front Fisher–Yates pass that Prism
+  Symphony and Harmonic Archipelago already copied (a third copy). Under the reuse rule it is lifted as a fifth helper,
+  `SeededRandom.partialShuffle(_:count:)` in `SeededRandom+Choice.swift`, drawing `int(i … n − 1)` exactly like the
+  copies; the three compilers forward to it and their pinned digests are unchanged (`host-adopt-r2`). Binary Gardens'
+  `partialShuffle` draws with `index(below:)`, a different mapping, so it keeps its own.
 - **Re-run:** no CRITICAL or HIGH finding; 12 of 12 functional requirements and 8 of 8 success criteria map to tasks
   (FR-001…004, 011 → T-010…015; FR-005…007 → T-010, T-011, T-012; FR-008 → T-012, T-013; FR-009 → T-011, T-012;
   FR-010 → T-012, T-013, T-015, T-016; FR-012 → T-003…009, T-011; SC-001…007 → T-012, T-016; SC-008 → T-008,

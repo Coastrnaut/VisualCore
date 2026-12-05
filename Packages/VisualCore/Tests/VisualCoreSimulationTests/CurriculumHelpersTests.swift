@@ -3,7 +3,8 @@
 // `levelID` and `String(format: "<prefix>-%03d")`, `isWithin` is range containment, `resourceData` reads
 // "<name>.json" from a bundle (a temporary directory opened with `Bundle(path:)`, since this test target has no
 // bundled resource) and is nil for a missing or unreadable entry, and `LevelVarietyPlanner.planCurriculum` equals
-// `plan` over seeds derive(seed, i) and bands i / perBand. Test data uses explicit types and plain loops (CI
+// `plan` over seeds derive(seed, i) and bands i / perBand, and `SeededRandom.partialShuffle` is the front Fisher–Yates
+// pass the round-three compilers used. Test data uses explicit types and plain loops (CI
 // type-check rule).
 import Foundation
 import Testing
@@ -118,6 +119,36 @@ struct CurriculumHelpersTests {
         #expect(LevelVarietyPlanner.planCurriculum(spec, seed: 7, bands: -1, perBand: 20).isEmpty)
         #expect(LevelVarietyPlanner.planCurriculum(spec, seed: 7, bands: 5, perBand: -1).isEmpty)
         #expect(LevelVarietyPlanner.planCurriculum(spec, seed: 7, bands: 1, perBand: 1).count == 1)
+    }
+
+    /// `partialShuffle` equals the front Fisher–Yates pass drawn with `int(i … n − 1)`, leaves the generator
+    /// untouched for count ≤ 0 and returns every entry, permuted, when count ≥ n.
+    @Test func partialShuffleMatchesTheFrontPass() {
+        let values: [Int] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        var counts: [Int] = [-1, 0, 1, 3, 9, 10, 14]
+        counts.append(values.count)
+        for count in counts {
+            var shared: SeededRandom = SeededRandom(seed: 2026)
+            var copy: SeededRandom = shared
+            let result: [Int] = shared.partialShuffle(values, count: count)
+            var expected: [Int] = values
+            let taken: Int = max(0, min(count, values.count))
+            for index in 0..<taken {
+                let other: Int = copy.int(index...(values.count - 1))
+                expected.swapAt(index, other)
+            }
+            #expect(result == Array(expected.prefix(taken)))
+            #expect(shared == copy)
+            #expect(Set(result).count == result.count)
+        }
+        var still: SeededRandom = SeededRandom(seed: 5)
+        let before: SeededRandom = still
+        #expect(still.partialShuffle(values, count: 0).isEmpty)
+        #expect(still == before)
+        var whole: SeededRandom = SeededRandom(seed: 5)
+        #expect(whole.partialShuffle(values, count: 99).sorted() == values)
+        var empty: SeededRandom = SeededRandom(seed: 5)
+        #expect(empty.partialShuffle([Int](), count: 3).isEmpty)
     }
 
     /// A variety specification shaped like the earlier games' (five palettes, three ranges).

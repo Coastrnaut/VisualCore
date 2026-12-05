@@ -700,17 +700,10 @@ public enum HarmonicArchipelagoCompiler {
         return true
     }
 
-    /// The first `count` entries of a Fisher–Yates pass from the front of `values` (entry i swapped with a drawn
-    /// entry i … n − 1); all of them, shuffled, when `count` ≥ n.
+    /// The first `count` entries of a Fisher–Yates pass from the front of `values`; forwards to the shared
+    /// `SeededRandom.partialShuffle(_:count:)` (R03-G05-03).
     static func partialShuffle<T>(_ values: [T], count: Int, random: inout SeededRandom) -> [T] {
-        var result: [T] = values
-        let total: Int = result.count
-        let taken: Int = max(0, min(count, total))
-        for index in 0..<taken {
-            let other: Int = random.int(index...(total - 1))
-            result.swapAt(index, other)
-        }
-        return Array(result.prefix(taken))
+        random.partialShuffle(values, count: count)
     }
 
     /// The island anchors and parents of step (1): island 0 in cell (0, 0), each later island in a free neighbour cell

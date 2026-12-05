@@ -4198,6 +4198,7 @@ VisualCoreSimulation | func | public mutating func int(_ r: ClosedRange<Int>) ->
 VisualCoreSimulation | func | public mutating func mutate(_ body: (inout Simulation) -> Void)
 VisualCoreSimulation | func | public mutating func next() -> UInt64
 VisualCoreSimulation | func | public mutating func normal(mean: Double = 0, deviation: Double = 1) -> Double
+VisualCoreSimulation | func | public mutating func partialShuffle<T>(_ values: [T], count: Int) -> [T]
 VisualCoreSimulation | func | public mutating func pause()
 VisualCoreSimulation | func | public mutating func pick<T>(_ items: [T]) throws(RandomChoiceError) -> T
 VisualCoreSimulation | func | public mutating func play()

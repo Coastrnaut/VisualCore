@@ -42,6 +42,22 @@ extension SeededRandom {
         return copy
     }
 
+    /// The first `count` entries of a Fisher–Yates pass from the front of `values`: for i in 0 ..< taken, entry i is
+    /// swapped with entry ``int(_:)``(i … n − 1); taken = min(max(count, 0), n). All entries, shuffled, when
+    /// `count` ≥ n; none and no draw when `count` ≤ 0. Unlike ``shuffle(_:)`` each index uses the rejection-sampled
+    /// ``int(_:)`` (R03-G05-03, lifted from the Prism Symphony, Harmonic Archipelago and Color Alchemy Spires
+    /// compilers, whose catalogs it reproduces byte for byte).
+    public mutating func partialShuffle<T>(_ values: [T], count: Int) -> [T] {
+        var result: [T] = values
+        let total: Int = result.count
+        let taken: Int = max(0, min(count, total))
+        for index in 0..<taken {
+            let other: Int = int(index...(total - 1))
+            result.swapAt(index, other)
+        }
+        return Array(result.prefix(taken))
+    }
+
     /// A uniformly chosen element of `items`, using one draw.
     ///
     /// - Throws: ``RandomChoiceError/empty`` when `items` is empty (no draw is used).

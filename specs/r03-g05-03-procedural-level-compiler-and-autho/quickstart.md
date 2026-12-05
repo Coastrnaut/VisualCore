@@ -17,7 +17,8 @@ Prerequisites: the repository at `main`, Xcode with the iOS 27.2 and 26.5 simula
 5. Simulators: `python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme
    ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorAlchemySpiresCoreTests`, then
    `sim-26.5`; the digest pin holds on both. The same for `VisualCoreSimulationTests` in `Packages/VisualCore`.
-6. API: `python3 scripts/check_public_api.py` — only the four lifted helpers are new.
+6. API: `python3 scripts/check_public_api.py` — only the lifted helpers are new (the four of
+   clarification 5 and `SeededRandom.partialShuffle`, plan amendment A7).
 
 Expected outcome: every command exits 0. Evidence is recorded with `python3 scripts/migration_ledger.py run-check
 --gate R03-G05-03 --name <check> -- <command>`.
