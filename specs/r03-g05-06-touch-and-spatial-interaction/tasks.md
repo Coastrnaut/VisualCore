@@ -254,12 +254,14 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0506-029 (lead) Stills: rerun T-028's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
-  exported to `docs/apps/color-alchemy-spires/stills-input/<runtime>` (outside run-check), with `SHA256SUMS` beside
-  each set; compare with `scripts/compare_stills.py` (2/255).
-- [ ] T-R03G0506-030 (lead) Docs: README (R03-G05 row, date), `Packages/VisualCore/README.md` sections for
+- [X] T-R03G0506-029 (lead) Stills: rerun T-028's still test on both runtimes with `TEST_RUNNER_VC_WRITE_STILLS`
+  exported to `docs/apps/color-alchemy-spires/stills-input/<runtime>` (outside run-check), with `SHA256SUMS` beside each
+  set; compare with `scripts/compare_stills.py` (2/255). — Verified 2026-12-05: stills-input/ios27 and ios26 written (12
+  each, SHA256SUMS ok); run-check stills-compare exit 0, worst 0/255
+- [X] T-R03G0506-030 (lead) Docs: README (R03-G05 row, date), `Packages/VisualCore/README.md` sections for
   `CarryGesture`, `SelectionHighlight` and `SceneInputRanges`, `Packages/VisualCoreRendering/README.md` for
-  `SceneInputHost`, `docs/automatedtesting.md` entry and date.
+  `SceneInputHost`, `docs/automatedtesting.md` entry and date. — Verified 2026-12-05: README R03-G05 row and date;
+  VisualCore and VisualCoreRendering README sections; docs/automatedtesting.md entry and date
 - [ ] T-R03G0506-031 (lead) Closing checks: VisualCore tests (host), ci-local-a (`ColorAlchemySpires`) and ci-local-b
   (the four adopters); `check_public_api.py`, `check_documented_api.py`; the five package manifests; the reference
   regression in two chunks; `validate_docs.py`; script tests (alone); `build_catalog.py --check` last before record.
