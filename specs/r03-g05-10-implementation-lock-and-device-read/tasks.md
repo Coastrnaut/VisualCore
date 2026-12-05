@@ -271,3 +271,23 @@ US5 and polish seal the gate. The package manifests are written last, after ever
   T-029; SC-001 … 008 by T-017, T-020, T-013, T-022, T-024, T-008/T-027, T-028, T-025. 12/12 FR, 8/8 SC; device
   work only in T-026 [device]; no constitution conflict (one app, no ads, visuals as code, no device claim); no
   critical finding.
+
+## Implement amendment log (2026-12-05)
+
+- I1 (contract, P1–P3): `ExperienceShellKit` keeps the games' helper shape (open, core, digest, bare digest, send,
+  refusal, hosts, stills, probes, close) and holds `record`; `make` is each game's typed factory; the nudge is a
+  closure that reads the shell. `FaultChecks` holds fourteen shared bodies: F001, 002, 004, 007, 008, 009, 010, 012,
+  014, 018, 021, 022, 023, 025 (F004 and F010 differ only in controls or the nudge). `ExperiencePortForwarder` holds
+  a port (`ExperienceActionPort` is final). The kit's own test expects the rotation and surface-loss checks to name
+  a changed digest on the sample core, which ticks on every drawn frame.
+- I2 (contract, P4): `ArchivedScenarioChecks.problems` is `async` and also takes the schema-1 example, the id of
+  another experience and the environment; the game code is derived from the id.
+- I3 (contract, P5–P8): `keptActionCount` and `accessibilityPrelude` keep the protocol's signatures;
+  `refuseShared` takes one shared block at a time (`tailFractions`, `emptyHistory`, `tailRanges(negativeSettings:)`,
+  `adapter(lastLevel:)`, `tailValueCounts(hint:)`), since the shared rows sit between game rows; `drawTier` lives on
+  `QualityTierReading`, which each adopting core declares; `requestNext` also takes the presenter's `send`, so
+  the messenger's tutorial step and refusal words still run; `GuideTutorialSteps.advance` may move two steps in one
+  call, as the four presenters did.
+- I4 (contract, P6 and P7 UI): `PuzzleStatusMirror.fill` also takes the level budget, and `sentence` and `message` are
+  optional; `PuzzleGuideText.show` takes the hint level, and the note is a separate overload so games without a
+  note are unchanged; Harmonic Helix uses `show` only (it is not a `PuzzleExperienceCore`).
