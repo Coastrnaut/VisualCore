@@ -179,9 +179,10 @@
   docs/automatedtesting.md lesson and Last updated; README R03-G06 row; run-check R03-G06-03.docs exit 0
 - [X] T-R03G0603-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: 2026-12-05
   script-tests exit 0, run alone (ledger tree unchanged 77ab2909cd5f3ba6); attestation R03-G06-03.script-tests.json
-- [ ] T-R03G0603-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list`
-  (never watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if
-  it has not finished, in research.md §Tuning (SC-R03G0603-008).
+- [X] T-R03G0603-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list` (never
+  watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if it has
+  not finished, in research.md §Tuning (SC-R03G0603-008). — Verified 2026-12-05: 2026-12-05 gh run list: ci run
+  47563539642 (a101ec12b) completed success; round03-host-tests 1,621 s; recorded in research.md §Tuning
 - [ ] T-R03G0603-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
   check (`--name catalog`), seal and record.
 

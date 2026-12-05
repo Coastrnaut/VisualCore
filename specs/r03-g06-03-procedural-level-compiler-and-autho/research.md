@@ -140,3 +140,6 @@
   medians 2, 3, 4, 5, 7.5 (strictly rising).
 - **Digest:** `86a647185391f4b99ed1193fc8267f733a5542d9b90bf9c411e54df80a36cc80`, equal in the writing run and two
   host runs, pinned in `GradientLocksmithCurriculumTests.pinnedDigest`; the resource is 79,057 bytes.
+- **CI (T-R03G0603-021):** `ci` run 47563539642 on a101ec12b (the commit that added the resource) completed
+  `success`: `round03-host-tests` 1,621 s (limit 45 min), `round02-host-tests` halves a 2,545 s and b 2,873 s,
+  `app-build` 1,381 s, `host-tests` 398 s, `simulator-build` 126 s, `checks` 120 s.
