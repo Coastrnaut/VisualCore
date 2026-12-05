@@ -193,11 +193,11 @@ no content shortfall.
   run-checks `script-tests`, `archipelago-regression`, `prism-regression`, `ripple-regression`, `helix-regression`. — Verified 2026-12-04: script-tests-r2 1162 OK alone; archipelago-, prism-, ripple-, helix-regression exit 0 in sequence (every part, stills unchanged)
 - [X] T-R03G0410-028 Lead runs the CI local mirror in two halves (`ci-local-a`, `ci-local-b`, SC-R03G0410-007), the
   VisualCore host suite (`vc-host`) and the reference regression in two chunks (`reference-1`, `reference-2`). — Verified 2026-12-04: ci-local-a, ci-local-b, vc-host, reference-1, reference-2 all exit 0
-- [ ] T-R03G0410-029 Lead updates `README.md` (R03-G04 row, date), `Packages/VisualCore/README.md` and
+- [X] T-R03G0410-029 Lead updates `README.md` (R03-G04 row, date), `Packages/VisualCore/README.md` and
   `Packages/VisualCoreRendering/README.md` rows for L1 … L10, `docs/automatedtesting.md` (L11 and the lifted presenter
-  pieces lesson); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0410-012).
-- [ ] T-R03G0410-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
-  (`catalog`) as the last step before seal and record.
+  pieces lesson); runs `validate_autocreator.py`; run-checks `docs`, `autocreator` (FR-R03G0410-012). — Verified 2026-12-04: README.md R03-G04 row carries the R03-G04-10 pass text (date 2026-12-04); package READMEs list L1–L10 and the convergence pieces; testing doc lessons; docs-r4 and autocreator exit 0
+- [X] T-R03G0410-030 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
+  (`catalog`) as the last step before seal and record. — Verified 2026-12-04: converged in three rounds (round 3 appended nothing); catalog exit 0 as the last check
 
 ## Dependencies
 
