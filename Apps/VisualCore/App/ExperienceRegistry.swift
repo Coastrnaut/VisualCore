@@ -81,6 +81,8 @@ import RippleClockworkScene
 import RippleClockworkExperience
 import PrismSymphonyScene
 import PrismSymphonyExperience
+import HarmonicArchipelagoScene
+import HarmonicArchipelagoExperience
 import VoxelOrigamiCore
 import VoxelOrigamiExperience
 import VisualCoreExperience
@@ -204,7 +206,29 @@ enum ExperienceRegistry {
     /// each carries its scenario manifest, so that the verification runner can open it, but it stays unavailable
     /// in the catalog and outside `all`. Debug builds show them with `-vcCandidates`. Recording an experience's X
     /// gate moves its registration from here to `all`.
-    static let candidates: [ExperienceRegistration] = []
+    static let candidates: [ExperienceRegistration] = [harmonicArchipelago].compactMap { $0 }
+
+    /// R03-G04 Harmonic Archipelago (features R03-G04-01…10): a candidate since R03-G04-10 (2026-12-04), premium,
+    /// opened only with the shared entitlement, unavailable until X-R03-G04. Snapshot schema 2 since R03-G04-08; its
+    /// schema-1 example is registered.
+    fileprivate static var harmonicArchipelago: ExperienceRegistration? {
+        guard let id = HarmonicArchipelagoExperience.id else { return nil }
+        let examples = [HarmonicArchipelagoExperienceCore.schemaOneMigrationExample()].compactMap { $0 }
+        var registration = ExperienceRegistration(id: id, core: HarmonicArchipelagoExperienceCore.self,
+                                                  examples: examples) { launch in
+            let system = SystemAccessibilityObserver.systemValues()
+            return HarmonicArchipelagoExperience.make(
+                id: id, storage: launch.storage,
+                reduceMotion: launch.reduceMotion.resolved(system: system.reduceMotion),
+                reduceFlashing: launch.reduceFlashing.resolved(system: system.dimFlashingLights))
+        }
+        // Every seed opens ha-001 (the opening of the progress save, R03-G04-08).
+        registration.openingSeed = 0
+        #if DEBUG || VISUALCORE_AUTOMATION
+        registration.setScenarioManifest { HarmonicArchipelagoScenarios.manifest(for: id) }
+        #endif
+        return registration
+    }
 
     /// R03-G03 Prism Symphony (features R03-G03-01…10): integrated at X-R03-G03 (2026-12-04), premium, opened only
     /// with the shared entitlement. Snapshot schema 2 since R03-G03-08; its schema-1 example is registered.

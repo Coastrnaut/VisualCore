@@ -112,27 +112,27 @@ rendered first frame and solves ha-001; without the entitlement it is refused; w
   `HarmonicArchipelagoExperienceTests` targets in `Packages/ExperiencesRound03/Package.swift` (`package-deps`),
   installs T-010 … T-012 and runs the presenter and fault tests on sim-27.2 and sim-26.5; run-checks
   `sim27-presenter`, `sim26-presenter`. — Verified 2026-12-04: Package.swift VisualCoreExperienceHost on both targets (package-deps exit 0); sim27-presenter and sim26-presenter exit 0 (26 tests); regression script gains the presenter run and package part
-- [ ] T-R03G0410-014 [US1] Lead links and registers the candidate: `project.yml` (products HarmonicArchipelagoCore,
+- [X] T-R03G0410-014 [US1] Lead links and registers the candidate: `project.yml` (products HarmonicArchipelagoCore,
   HarmonicArchipelagoScene, HarmonicArchipelagoExperience), `xcodegen generate`, `ExperienceRegistry.swift`
   (imports, `fileprivate static var harmonicArchipelago`, `candidates = [harmonicArchipelago]` with the schema-1
   example, opening seed 0 and the scenario manifest under DEBUG or VISUALCORE_AUTOMATION), `AppModelTests.swift` (the
   synthetic candidate id moves from `r03-g04.harmonic-archipelago` to `r03-g05.color-alchemy-spires`)
-  (FR-R03G0410-001, 003).
-- [ ] T-R03G0410-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
+  (FR-R03G0410-001, 003). — Verified 2026-12-04: project.yml three products, xcodegen generate, ExperienceRegistry candidates = [harmonicArchipelago] with schema-1 example, seed 0 and manifest; AppModelTests synthetic id r03-g05.color-alchemy-spires; app-build-for-testing exit 0
+- [X] T-R03G0410-015 [US1] Lead adds the `Catalog/registrations.json` entry (capabilities, `level-0` … `level-3`, a
   palette from `HarmonicArchipelagoLook`, content {curriculum digest, 100}, manifest path, permissions [], summary
   "≤ 300 characters"), runs `python3 scripts/build_catalog.py` then `--check` and `CatalogSearchTests`; `available`
-  stays false (FR-R03G0410-006).
-- [ ] T-R03G0410-016 [P] [US1] Agent N drafts `HarmonicArchipelagoCandidateTests.swift` (not in `all`; in
+  stays false (FR-R03G0410-006). — Verified 2026-12-04: registrations.json entry (available false), build_catalog --check PASS, real-catalog exit 0, CatalogSearchTests in app-unit exit 0
+- [X] T-R03G0410-016 [P] [US1] Agent N drafts `HarmonicArchipelagoCandidateTests.swift` (not in `all`; in
   `candidates` with a manifest and the schema-1 example; refused `.notEntitled` without the entitlement; available
   count unchanged without `-vcCandidates`) and `HarmonicArchipelagoUITests.swift` (launch `-vcCandidates
   -uitestEntitlement premium`, open Harmonic Archipelago, first frame, solve ha-001 with panel buttons, read the
-  solved text, attach a screenshot) (FR-R03G0410-011).
-- [ ] T-R03G0410-017 [US1] Lead installs T-016, adds the UI chunk `"n4": ["HarmonicArchipelagoUITests"]` (key checked
+  solved text, attach a screenshot) (FR-R03G0410-011). — Verified 2026-12-04: agent N's HarmonicArchipelagoCandidateTests and HarmonicArchipelagoUITests installed; identifiers match the presenter
+- [X] T-R03G0410-017 [US1] Lead installs T-016, adds the UI chunk `"n4": ["HarmonicArchipelagoUITests"]` (key checked
   unused) to `release_check.py` and `SERIAL_CHUNKS`, builds the app for testing on sim-27.2 and runs the chunks
   `HarmonicArchipelagoCandidateTests`, `HarmonicHelixCandidateTests`, `RippleClockworkCandidateTests`,
   `PrismSymphonyCandidateTests`, `AppModelTests`,
   `CatalogSearchTests`, `HarmonicArchipelagoUITests`, `PrismSymphonyUITests`; run-checks `app-unit`, `app-ui`
-  (SC-R03G0410-001).
+  (SC-R03G0410-001). — Verified 2026-12-04: UI chunk n4 (key unused) in UI_CHUNKS and SERIAL_CHUNKS; app-unit 175 tests exit 0, app-ui 2 tests exit 0 (ha-001 solved through the panel) on iOS 27.2
 
 ## Phase 4: User Story 2 — The verification runner can run the scenarios (P1)
 

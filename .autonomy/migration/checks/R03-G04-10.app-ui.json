@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_app.py",
+    "--scheme",
+    "VisualCore",
+    "--runtime",
+    "27.2",
+    "--kind",
+    "phone",
+    "--action",
+    "test-without-building",
+    "--only-testing",
+    "VisualCoreUITests/HarmonicArchipelagoUITests",
+    "VisualCoreUITests/PrismSymphonyUITests",
+    "--log-name",
+    "ha-app-ui",
+    "--max-seconds",
+    "560"
+  ],
+  "command": "python3 scripts/xcodebuild_app.py --scheme VisualCore --runtime 27.2 --kind phone --action test-without-building --only-testing VisualCoreUITests/HarmonicArchipelagoUITests VisualCoreUITests/PrismSymphonyUITests --log-name ha-app-ui --max-seconds 560",
+  "elapsed_seconds": 147.557,
+  "exit_code": 0,
+  "finished": "2026-12-05T00:08:15+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.app-ui.log",
+  "log_sha256": "d35aab817c122fac3eb238b961f3c6aaf5ac19b5b17987cd07bfa06a0f28d547",
+  "name": "app-ui",
+  "started": "2026-12-05T00:05:48+00:00",
+  "timed_out": false
+}

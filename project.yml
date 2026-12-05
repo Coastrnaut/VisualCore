@@ -346,6 +346,12 @@ targets:
         product: PrismSymphonyScene
       - package: ExperiencesRound03
         product: PrismSymphonyExperience
+      - package: ExperiencesRound03
+        product: HarmonicArchipelagoCore
+      - package: ExperiencesRound03
+        product: HarmonicArchipelagoScene
+      - package: ExperiencesRound03
+        product: HarmonicArchipelagoExperience
     postBuildScripts:
       - name: Bundle licenses (UA-F04)
         basedOnDependencyAnalysis: false
