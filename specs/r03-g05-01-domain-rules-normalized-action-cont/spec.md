@@ -40,7 +40,7 @@ Canonical overrides:
     no hue arithmetic of its own.
   - The board is a rectangular grid of cells with orthogonal neighbours, the beams run along its rows and columns, and
     the exclusion is checked over orthogonal neighbour pairs. No shared VisualCore type gives these today, while at
-    least one committed game (Colorfall Canyons, R02-G14) keeps its own row-major grid and neighbours and later
+    least one committed game (Colorfall Canyons, R02-G05) keeps its own row-major grid and neighbours and later
     chromatic-logic games of the catalogue are grids too. A game-free **cell grid** (row-major index, bounds, the cells
     of a row or column in travel order, orthogonal neighbour pairs in a stable order) is therefore proposed for
     `VisualCoreMath` (working name `CellGrid`). The plan compares the existing grid code read-only and adopts the
@@ -413,7 +413,7 @@ exists. It never adds a second hue ring, glyph code, puzzle contract or fingerpr
   transfers the player turns, and three-hue chords must sound at junctions. Here the player builds spires disc by
   disc from a limited tray on a grid, beams along rows and columns at different heights are turned only by the disc at
   their own height, and every beam must reach one target hue; there are no chords and no fixed paths of prisms.
-- Colorfall Canyons (R02-G14): colour flows down a terrain; here light runs straight along a grid and is turned in
+- Colorfall Canyons (R02-G05): colour flows down a terrain; here light runs straight along a grid and is turned in
   steps of a twelve-step ring.
 - Harmonic Helix, Ripple Clockwork and Harmonic Archipelago (R03-G01, G02, G04): waves and timing in space; here the
   truth has no geometry beyond a grid of cells and heights.
