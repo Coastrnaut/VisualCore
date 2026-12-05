@@ -77,8 +77,9 @@ time, following R03-G04-10 and the owner's reuse ruling of 2026-12-03.
 - Q: Should Color Alchemy Spires' presenter copy the four earlier games' presenter code? → A: no. It is built on the
   shared presenter pieces of R03-G04-10 unchanged, and a read-only comparison of the four presenters (at plan) finds
   what they still each hold as game-independent code; that is lifted into the shared packages and the earlier games
-  adopt it with their scenario manifests, presenter tests, probes, pins and saves byte-identical. Color Alchemy Spires
-  supplies only its drawings, views, summary words and moves; the 38-line entry point stays per game, since the
+  adopt it with their scenario manifests, presenter tests, probes, pins and saves byte-identical. The presenter
+  state class and input routing stay per game for now (the interaction APIs differ; plan research R2). Color Alchemy
+  Spires supplies only its drawings, views, summary words and moves; the 38-line entry point stays per game, since the
   registry names each `make`. Rejected: a fifth copy (owner reuse ruling). Impact: FR-R03G0510-002, 012;
   SC-R03G0510-006.
 - Q: Which Color Alchemy Spires moves play each archived analog? → A: the nudge is `spire.place [c, k]` on the
@@ -299,12 +300,12 @@ device campaign"; the README and the campaign plan say the device rows are pendi
   without `-vcCandidates`.
 - **FR-R03G0510-012**: The packaging MUST use the shared scenario plan, scenario script, archived scenario builder,
   presenter pieces, hosted view, input host and script experience tables unchanged (additions only); any presenter,
-  scenario-move, schema-example, probe or script-test code the four earlier games still hold as game-independent code
-  (plan research) MUST be lifted into the shared packages or scripts, each earlier game adopting every lift its types
-  fit, with Harmonic Helix's, Ripple Clockwork's, Prism Symphony's and Harmonic Archipelago's scenario manifests,
-  presenter test results, probes, pins and saves unchanged; no file, test name, README line or ledger note MAY claim
-  device success, and README and the testing document MUST describe the candidate, the package manifest and the
-  pending device rows.
+  scenario-move, schema-example, probe, script-test or presenter, fault and scenario test code the four earlier games
+  still hold as game-independent code (plan research R2: P1 … P8) MUST be lifted into the shared packages or
+  scripts, each earlier game adopting every lift its types fit, with Harmonic Helix's, Ripple Clockwork's, Prism
+  Symphony's and Harmonic Archipelago's scenario manifests, presenter test results, probes, pins and saves unchanged;
+  no file, test name, README line or ledger note MAY claim device success, and README and the testing document MUST
+  describe the candidate, the package manifest and the pending device rows.
 
 ### Input schema (the candidate's controls, unchanged from R03-G05-08)
 
