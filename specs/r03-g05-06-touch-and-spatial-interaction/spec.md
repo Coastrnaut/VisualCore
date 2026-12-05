@@ -276,9 +276,9 @@ When an action is refused, the player sees why, and nothing changes.
 
 ### Functional Requirements
 
-- **FR-R03G0506-001**: A pure, host-testable gesture controller MUST turn pointer events (down, move, up, cancel;
-  1–2 pointers) and the touch-down scene snapshot into Color Alchemy Spires actions, camera changes, selection, an
-  armed kind, a carry preview and feedback, with no screen, on the shared carry gesture flow `CarryGesture` in VisualCore.
+- **FR-R03G0506-001**: A pure, host-testable gesture controller MUST turn pointer events (down, move, up, cancel; 1–2
+  pointers) and the touch-down scene snapshot into Color Alchemy Spires actions, camera changes, selection, an armed
+  kind, a carry preview and feedback, with no screen, on the shared carry gesture flow `CarryGesture` in VisualCore.
 - **FR-R03G0506-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. Plinths, rocks and fixed spires are picked as their part meshes, beams as their tubes and end
   spheres, the tray as one part split into slots by the hit's world x. The nearest hit in depth wins; with no surface
@@ -301,10 +301,10 @@ When an action is refused, the player sees why, and nothing changes.
   change the play state.
 - **FR-R03G0506-006**: Selection MUST be a single cell, a single beam, or none, and at most one tray kind is armed.
   Tapping empty space clears the selection and the armed kind. The drawing MUST show the selected cell, the selected
-  beam and the armed tray slot (its discs only) with a highlight that adds `highlightGain` · role emission and raises the luminance cap
-  to 0.40 where its class cap is lower; beam hues, pulses, glow and the flash rules of R03-G05-05 are kept, and a frame
-  with no selection, nothing armed and no carry is bit-identical to the R03-G05-05 picture. Selection, the armed kind,
-  the carry and the camera are never persisted.
+  beam and the armed tray slot (its discs only) with a highlight that adds `highlightGain` · role emission and raises
+  the luminance cap to 0.40 where its class cap is lower; beam hues, pulses, glow and the flash rules of R03-G05-05 are
+  kept, and a frame with no selection, nothing armed and no carry is bit-identical to the R03-G05-05 picture. Selection,
+  the armed kind, the carry and the camera are never persisted.
 - **FR-R03G0506-007**: A keyboard map MUST provide:
   - arrow keys: move the selected cell to the orthogonal neighbour (any cell kind; no wrap); Tab and Shift-Tab: next or
     previous plinth (row-major); B and Shift-B: next or previous beam (level order);
