@@ -264,18 +264,15 @@ public struct GradientLocksmithLevel: Sendable, Equatable {
         return result
     }
 
-    /// The canonical stored form: `JSONEncoder` with `.sortedKeys` (no whitespace) followed by one LF.
+    /// The canonical stored form: `CanonicalJSON.data` (`.sortedKeys`, no whitespace, then one LF).
     ///
     /// Deterministic and identical on every platform (integers, booleans and ASCII strings only). Cost: O(size).
     public func canonicalData() -> Data {
-        var data: Data
         do {
-            data = try Self.encoder.encode(Stored(level: self))
+            return try CanonicalJSON.data(Stored(level: self))
         } catch {
             preconditionFailure("a checked level always encodes: \(error)")
         }
-        data.append(0x0A)
-        return data
     }
 
     /// The lowercase hex SHA-256 (`StableHash.sha256Hex`) of ``canonicalData()``: 64 characters. Cost: O(size).
@@ -317,13 +314,6 @@ public struct GradientLocksmithLevel: Sendable, Equatable {
     }
 
     // MARK: Stored form
-
-    /// The canonical encoder: sorted keys, no whitespace.
-    static var encoder: JSONEncoder {
-        let e: JSONEncoder = JSONEncoder()
-        e.outputFormatting = [.sortedKeys]
-        return e
-    }
 
     /// The schema alone, read first.
     private struct Probe: Decodable {
@@ -401,16 +391,9 @@ public struct GradientLocksmithLevel: Sendable, Equatable {
         return (grid: grid, drives: drives)
     }
 
-    /// Refuses an id that is not 1 … 64 characters of [a-z0-9-].
+    /// Refuses an id that is not 1 … 64 characters of [a-z0-9-] (the shared `CurriculumText.isSlug`).
     private static func checkID(_ id: String) throws(GradientLocksmithError) {
-        let scalars: String.UnicodeScalarView = id.unicodeScalars
-        guard scalars.count >= 1, scalars.count <= maxIDLength else { throw .id(id) }
-        for scalar in scalars {
-            let v: UInt32 = scalar.value
-            let lower: Bool = v >= 0x61 && v <= 0x7A
-            let digit: Bool = v >= 0x30 && v <= 0x39
-            guard lower || digit || v == 0x2D else { throw .id(id) }
-        }
+        guard CurriculumText.isSlug(id, maxLength: maxIDLength) else { throw .id(id) }
     }
 
     /// Refuses, for wheel `index`: a painting of other than `sectors` hues, a hue outside 0 … 11, equal neighbouring

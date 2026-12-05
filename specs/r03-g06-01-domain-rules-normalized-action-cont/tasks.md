@@ -246,13 +246,18 @@ Coverage:
 
 ## Phase 8: Convergence
 
-- [ ] T-R03G0601-023 Forward `GradientLocksmithLevel.checkID` to the shared `CurriculumText.isSlug(_:maxLength:)`
-  instead of its byte-for-byte copy in
-  `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLevel.swift` per plan: maximal reuse (partial). Acceptance: `--name host-core-c1` (every pin unchanged).
-- [ ] T-R03G0601-024 Lift the canonical stored-form encoding (`JSONEncoder` with `.sortedKeys`, then one LF) that five
+- [X] T-R03G0601-023 Forward `GradientLocksmithLevel.checkID` to the shared `CurriculumText.isSlug(_:maxLength:)`
+  instead of its byte-for-byte copy in `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLevel.swift`
+  per plan: maximal reuse (partial). Acceptance: `--name host-core-c1` (every pin unchanged). — Verified 2026-12-05:
+  R03-G06-01.host-core-c1 exit 0: 59 tests in 5 suites pass with every pin unchanged; checkID forwards to
+  CurriculumText.isSlug
+- [X] T-R03G0601-024 Lift the canonical stored-form encoding (`JSONEncoder` with `.sortedKeys`, then one LF) that five
   games copied into `CanonicalJSON` in `Packages/VisualCore/Sources/VisualCoreSimulation/CanonicalJSON.swift` with tests
   in `Packages/VisualCore/Tests/VisualCoreSimulationTests/CanonicalJSONTests.swift`, the API baseline and the package
-  README; `GradientLocksmithLevel.canonicalData()` forwards to it per plan: maximal reuse (partial). Acceptance:
-  `--name host-sim-c1`, `--name api-c1`, `--name host-core-c1` (fingerprints unchanged).
-- [ ] T-R03G0601-025 Rerun the simulator core checks and the reference chunks on the converged tree: `--name core-27-c1`,
-  `--name core-26-c1`, `--name reference-1-c1`, `--name reference-2-c1`, then `--name script-tests-c1` on their own.
+  README; `GradientLocksmithLevel.canonicalData()` forwards to it per plan: maximal reuse (partial). Acceptance: `--name
+  host-sim-c1`, `--name api-c1`, `--name host-core-c1` (fingerprints unchanged). — Verified 2026-12-05:
+  R03-G06-01.host-sim-c1 exit 0 (4 CanonicalJSONTests), api-c1 exit 0 (5831 declarations, +3), host-core-c1 exit 0
+  (fingerprints unchanged)
+- [ ] T-R03G0601-025 Rerun the simulator core checks and the reference chunks on the converged tree: `--name
+  core-27-c1`, `--name core-26-c1`, `--name reference-1-c1`, `--name reference-2-c1`, then `--name script-tests-c1` on
+  their own.

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CanonicalJSONTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CanonicalJSONTests",
+  "elapsed_seconds": 13.743,
+  "exit_code": 0,
+  "finished": "2026-12-05T18:29:30+00:00",
+  "gate": "R03-G06-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-01.host-sim-c1.log",
+  "log_sha256": "e09bea23bc13aadbf70f9a7fdb6e147acf246e3cfcb19de686ca2dca49db3fe2",
+  "name": "host-sim-c1",
+  "started": "2026-12-05T18:29:16+00:00",
+  "timed_out": false
+}

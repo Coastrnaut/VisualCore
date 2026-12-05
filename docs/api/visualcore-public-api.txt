@@ -4294,6 +4294,7 @@ VisualCoreSimulation | enum | public enum AlterationProof
 VisualCoreSimulation | enum | public enum AlterationResult: String, Sendable, Codable
 VisualCoreSimulation | enum | public enum AnnouncementKind: String, Sendable, Equatable, CaseIterable
 VisualCoreSimulation | enum | public enum BroadPhase2D
+VisualCoreSimulation | enum | public enum CanonicalJSON
 VisualCoreSimulation | enum | public enum CertificateChecker
 VisualCoreSimulation | enum | public enum Collision2D
 VisualCoreSimulation | enum | public enum ColorVisionChoice: String, Sendable, Codable, CaseIterable, Identifiable
@@ -4540,6 +4541,7 @@ VisualCoreSimulation | func | public static func closestPoint(on capsule: Collis
 VisualCoreSimulation | func | public static func clueNotice(_ text: String, cluesOn: Bool, fallbackActive: Bool) -> String?
 VisualCoreSimulation | func | public static func collide(_ a: Shape2D, _ poseA: Pose2D, _ b: Shape2D, _ poseB: Pose2D) -> ContactManifold2D?
 VisualCoreSimulation | func | public static func colorVisionKey(prefix: String) -> String
+VisualCoreSimulation | func | public static func data<Value: Encodable>(_ value: Value) throws -> Data
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(ContentError) -> PuzzleCatalog
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(HeightfieldError) -> Heightfield
 VisualCoreSimulation | func | public static func decode(_ data: Data) throws(LevelProgressError) -> LevelProgress
@@ -5123,6 +5125,7 @@ VisualCoreSimulation | var | public private(set) var totalSteps
 VisualCoreSimulation | var | public private(set) var wantsToPlay: Bool
 VisualCoreSimulation | var | public static var completeHeader: String
 VisualCoreSimulation | var | public static var dropLast: LevelAlteration
+VisualCoreSimulation | var | public static var encoder: JSONEncoder
 VisualCoreSimulation | var | public static var fresh: LevelProgress
 VisualCoreSimulation | var | public static var maxBytes: Int
 VisualCoreSimulation | var | public static var maxEntries: Int
