@@ -167,7 +167,8 @@
   the R03-G06 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
   Verified 2026-12-05: docs/automatedtesting.md (shared replay loop, geared wheels outside the search, fixtures widened
   not copied, slow literal) and README R03-G06 row; docs exit 0 (532 dossiers)
-- [ ] T-R03G0602-016 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0602-016 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: Verified
+  2026-12-05: script-tests exit 0, run on their own (ledger tree unchanged)
 - [ ] T-R03G0602-017 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
   `build_catalog.py --check` last (`--name catalog`), seal and record.
 
