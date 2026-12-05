@@ -4303,6 +4303,7 @@ VisualCoreSimulation | enum | public enum ContentError: Error, Equatable, Sendab
 VisualCoreSimulation | enum | public enum CurriculumBandFiller
 VisualCoreSimulation | enum | public enum CurriculumDocumentError: Error, Sendable, Equatable
 VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, Equatable
+VisualCoreSimulation | enum | public enum CurriculumManifestCheck
 VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum GridNeighbourhood: String, Sendable, Codable, CaseIterable
@@ -4538,6 +4539,7 @@ VisualCoreSimulation | func | public static func build<R: PuzzleRules>(
 VisualCoreSimulation | func | public static func canonicalInteger(_ part: Substring) -> Int?
 VisualCoreSimulation | func | public static func capped(_ v: Vec2, to limit: Double) -> Vec2
 VisualCoreSimulation | func | public static func catalogDigest(id: String, lines: [String]) -> String
+VisualCoreSimulation | func | public static func catalogDigest<Entry>(id: String, entries: [Entry], line: (Entry) -> String) -> String
 VisualCoreSimulation | func | public static func certify<R: PuzzleRules>(_ level: PuzzleLevel<R>, rules: R) -> PuzzleCertificate
 VisualCoreSimulation | func | public static func check(bands: [Int], shortest: [Int], manifest: LevelManifest,
 VisualCoreSimulation | func | public static func check<R: PuzzleRules>(_ catalog: PuzzleCatalog<R>, rules: R,
@@ -4612,6 +4614,7 @@ VisualCoreSimulation | func | public static func subtraction(delta: Double) -> D
 VisualCoreSimulation | func | public static func sweep(_ a: CollisionCircle, moving da: Vec2, _ b: CollisionCircle, moving db: Vec2) -> Double?
 VisualCoreSimulation | func | public static func text(step: Int, count: Int) -> String
 VisualCoreSimulation | func | public static func unorm8(range: Float) -> SignedRangeEncoding?
+VisualCoreSimulation | func | public static func validate<Shape, Recipe, Failure: CurriculumManifestFailure>(
 VisualCoreSimulation | func | public static func verifies<A: TraceableAction, P>(_ solution: KeptSolution<A>, levelID: String,
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, in graph: RouteGraph) throws(RouteError)
 VisualCoreSimulation | func | public static func verify(_ certificate: SolverCertificate, in graph: RouteGraph,
@@ -4964,6 +4967,7 @@ VisualCoreSimulation | let | public static let strengthLimit
 VisualCoreSimulation | let | public static let strengthRange: ClosedRange<Double>
 VisualCoreSimulation | let | public static let tolerance: Double
 VisualCoreSimulation | let | public static let version
+VisualCoreSimulation | protocol | public protocol CurriculumManifestFailure: Error
 VisualCoreSimulation | protocol | public protocol FixedStepSimulation
 VisualCoreSimulation | protocol | public protocol LevelProgressRules: Sendable
 VisualCoreSimulation | protocol | public protocol PuzzleRules: Sendable

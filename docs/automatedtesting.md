@@ -277,6 +277,10 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Two agents modelled the rules in Python before the first build; every fixture held on the first run. The
     curriculum agent kept editing after its files appeared, so the lead compared the installed copies with the
     drafts before pinning.
+  - Converge's copy check then found the manifest validation order in all six curricula and the digest-lines loop in
+    all six; `CurriculumManifestCheck` and `CurriculumText.catalogDigest(id:entries:line:)` (suite
+    `CurriculumManifestCheckTests`) replaced them, and the unchanged refusal tests and pinned digests of all six games
+    proved the behaviour identical. Enum cases satisfy the protocol's static requirements, so no game wrote a mapping.
 - **A shared replay loop and a solver over geared wheels** (R03-G06-02, 2026-12-05).
   - `PuzzleReplay` (VisualCoreSimulation, suite `PuzzleReplayTests`, `--filter PuzzleReplayTests`) is checked on a
     toy counter play and toy puzzle rules: the digest equals a `FingerprintChain` built by hand, and a move replay

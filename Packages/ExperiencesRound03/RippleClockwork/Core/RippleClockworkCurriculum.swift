@@ -235,14 +235,9 @@ public struct ClockCurriculumManifest: Sendable, Equatable {
     public init(id: String, seed: UInt64, shapes: [ClockBandShape],
                 authored: [ClockRecipe]) throws(ClockCurriculumError) {
         guard Self.isSlug(id) else { throw .manifest("id") }
-        guard shapes.count == Self.bandCount else { throw .manifest("shapes") }
-        guard authored.count == Self.bandCount * Self.authoredPerBand else { throw .manifest("authored") }
-        for band in 0..<shapes.count {
-            if let reason = Self.shapeProblem(shapes[band]) { throw .shape(band: band, reason: reason) }
-        }
-        for index in 0..<authored.count {
-            if let reason = Self.recipeProblem(authored[index]) { throw .recipe(index: index, reason: reason) }
-        }
+        try CurriculumManifestCheck.validate(
+            shapes: shapes, authored: authored, bandCount: Self.bandCount, authoredPerBand: Self.authoredPerBand,
+            as: ClockCurriculumError.self, shapeProblem: Self.shapeProblem, recipeProblem: Self.recipeProblem)
         self.id = id
         self.seed = seed
         self.shapes = shapes
@@ -632,13 +627,11 @@ public struct ClockCurriculum: Sendable, Equatable {
     ///
     /// Deterministic on every platform. Cost: O(entries · level size).
     public var digest: String {
-        var lines: [String] = []
-        for entry in entries {
+        CurriculumText.catalogDigest(id: id, entries: entries) { entry in
             let ratios: String = entry.target.ratioIndices.isEmpty ? "-" : Self.joined(entry.target.ratioIndices)
-            lines.append(entry.level.fingerprint + " " + String(entry.moveCount) + " "
-                + Self.joined(entry.target.dialSteps) + " " + ratios)
+            return entry.level.fingerprint + " " + String(entry.moveCount) + " "
+                + Self.joined(entry.target.dialSteps) + " " + ratios
         }
-        return CurriculumText.catalogDigest(id: id, lines: lines)
     }
 
     /// The stored form: a `CurriculumDocument` as JSON with sorted keys and no whitespace, then one LF (see the
@@ -775,3 +768,7 @@ public struct ClockCurriculum: Sendable, Equatable {
         }
     }
 }
+
+/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
+/// cases (R03-G06-03 T-R03G0603-023).
+extension ClockCurriculumError: CurriculumManifestFailure {}

@@ -77,6 +77,16 @@ public enum CurriculumText {
         return StableHash.sha256Hex(Array(text.utf8))
     }
 
+    /// ``catalogDigest(id:lines:)`` of `line` applied to each of `entries` in order: the catalog digest of the
+    /// curriculum games (R03-G06-03 T-R03G0603-024), whose digest property built exactly this line list by hand.
+    /// Deterministic when `line` is. Cost: O(entries) calls of `line` plus the hash of the joined text.
+    public static func catalogDigest<Entry>(id: String, entries: [Entry], line: (Entry) -> String) -> String {
+        var lines: [String] = []
+        lines.reserveCapacity(entries.count)
+        for entry in entries { lines.append(line(entry)) }
+        return catalogDigest(id: id, lines: lines)
+    }
+
     /// "<prefix>-" followed by `index` + 1 in decimal, left-padded with "0" to at least 3 digits: index 0 gives
     /// "<prefix>-001", index 99 "<prefix>-100" and index 999 "<prefix>-1000". Exactly the earlier games' `levelID`
     /// (and `String(format: "<prefix>-%03d", index + 1)` for index 0 … 998). Meant for index ≥ 0 (a negative index

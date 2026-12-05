@@ -219,14 +219,9 @@ public struct LockCurriculumManifest: Sendable, Equatable {
         guard CurriculumText.isSlug(id, maxLength: GradientLocksmithLevel.maxIDLength) else {
             throw .manifest("id")
         }
-        guard shapes.count == Self.bandCount else { throw .manifest("shapes") }
-        guard authored.count == Self.bandCount * Self.authoredPerBand else { throw .manifest("authored") }
-        for band in 0..<shapes.count {
-            if let reason = Self.shapeProblem(shapes[band]) { throw .shape(band: band, reason: reason) }
-        }
-        for index in 0..<authored.count {
-            if let reason = Self.recipeProblem(authored[index]) { throw .recipe(index: index, reason: reason) }
-        }
+        try CurriculumManifestCheck.validate(
+            shapes: shapes, authored: authored, bandCount: Self.bandCount, authoredPerBand: Self.authoredPerBand,
+            as: LockCurriculumError.self, shapeProblem: Self.shapeProblem, recipeProblem: Self.recipeProblem)
         self.id = id
         self.seed = seed
         self.shapes = shapes
@@ -545,10 +540,7 @@ public struct LockCurriculum: Sendable, Equatable {
     ///
     /// Deterministic on every platform. Cost: O(entries · level size).
     public var digest: String {
-        var lines: [String] = []
-        lines.reserveCapacity(entries.count)
-        for entry in entries { lines.append(Self.digestLine(entry)) }
-        return CurriculumText.catalogDigest(id: id, lines: lines)
+        CurriculumText.catalogDigest(id: id, entries: entries, line: Self.digestLine)
     }
 
     /// The digest line of `entry` (without its LF).
@@ -719,3 +711,7 @@ public struct LockCurriculum: Sendable, Equatable {
         }
     }
 }
+
+/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
+/// cases (R03-G06-03 T-R03G0603-023).
+extension LockCurriculumError: CurriculumManifestFailure {}

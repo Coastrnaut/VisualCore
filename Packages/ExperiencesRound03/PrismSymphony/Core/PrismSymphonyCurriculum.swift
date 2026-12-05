@@ -196,14 +196,9 @@ public struct PrismCurriculumManifest: Sendable, Equatable {
     public init(id: String, seed: UInt64, shapes: [PrismBandShape],
                 authored: [PrismRecipe]) throws(PrismCurriculumError) {
         guard Self.isSlug(id) else { throw .manifest("id") }
-        guard shapes.count == Self.bandCount else { throw .manifest("shapes") }
-        guard authored.count == Self.bandCount * Self.authoredPerBand else { throw .manifest("authored") }
-        for band in 0..<shapes.count {
-            if let reason = Self.shapeProblem(shapes[band]) { throw .shape(band: band, reason: reason) }
-        }
-        for index in 0..<authored.count {
-            if let reason = Self.recipeProblem(authored[index]) { throw .recipe(index: index, reason: reason) }
-        }
+        try CurriculumManifestCheck.validate(
+            shapes: shapes, authored: authored, bandCount: Self.bandCount, authoredPerBand: Self.authoredPerBand,
+            as: PrismCurriculumError.self, shapeProblem: Self.shapeProblem, recipeProblem: Self.recipeProblem)
         self.id = id
         self.seed = seed
         self.shapes = shapes
@@ -520,12 +515,10 @@ public struct PrismCurriculum: Sendable, Equatable {
     ///
     /// Deterministic on every platform. Cost: O(entries · level size).
     public var digest: String {
-        var lines: [String] = []
-        for entry in entries {
-            lines.append(entry.level.fingerprint + " " + String(entry.turnCount) + " "
-                + Self.joined(entry.target.indices))
+        CurriculumText.catalogDigest(id: id, entries: entries) { entry in
+            return entry.level.fingerprint + " " + String(entry.turnCount) + " "
+                + Self.joined(entry.target.indices)
         }
-        return CurriculumText.catalogDigest(id: id, lines: lines)
     }
 
     /// The stored form: a `CurriculumDocument` (R03-G06-03 T-R03G0603-007), JSON with sorted keys and no
@@ -685,3 +678,7 @@ public struct PrismCurriculum: Sendable, Equatable {
         }
     }
 }
+
+/// The manifest problems of ``CurriculumManifestCheck``, carried by the existing `manifest`, `shape` and `recipe`
+/// cases (R03-G06-03 T-R03G0603-023).
+extension PrismCurriculumError: CurriculumManifestFailure {}
