@@ -230,17 +230,20 @@
 
 ## Phase 8: Simulator evidence and stills
 
-- [ ] T-R03G0508-023 (agent I) `ExperienceTests/ColorAlchemySpiresPersistenceStillTests.swift` per research D9:
-  cas-081 after its first 3 witness moves before save and after restore equal byte for byte (fingerprints equal
-  first); cas-041 watching last step equals the solved witness frame; tier 0, the framing camera, beat 0, no selection
-  or carry, clues off, 256 × 256 px; stills written when `VC_WRITE_STILLS` is set (persist-cas081-before.png,
-  persist-cas081-after.png, persist-cas041-witness.png, persist-cas041-watch-last.png), SHA-256 printed; every host
-  destroyed with no leaked GPU object.
-- [ ] T-R03G0508-024 (lead) Spires host run (`--name spires-host`, twice for the pins, filter
+- [X] T-R03G0508-023 (agent I) `ExperienceTests/ColorAlchemySpiresPersistenceStillTests.swift` per research D9: cas-081
+  after its first 3 witness moves before save and after restore equal byte for byte (fingerprints equal first); cas-041
+  watching last step equals the solved witness frame; tier 0, the framing camera, beat 0, no selection or carry, clues
+  off, 256 × 256 px; stills written when `VC_WRITE_STILLS` is set (persist-cas081-before.png, persist-cas081-after.png,
+  persist-cas041-witness.png, persist-cas041-watch-last.png), SHA-256 printed; every host destroyed with no leaked GPU
+  object. — Verified 2026-12-05: persist-27 and persist-26 exit 0 (PersistenceStillTests 2: cas-081 before/after and
+  cas-041 witness/watch-last byte-equal, 0 differing pixels)
+- [X] T-R03G0508-024 (lead) Spires host run (`--name spires-host`, twice for the pins, filter
   `'ColorAlchemySpires(Solutions|PlayRestore|PrivacyAudit|Play|Save|ExperienceCore)Tests'`); simulator runs of the
   Spires suites plus the still test on sim-27.2 (`--name persist-27`) and sim-26.5 (`--name persist-26`); save digests
-  equal the host's; stills into `docs/apps/color-alchemy-spires/stills-persistence/<runtime>/` with SHA256SUMS;
-  `--name stills-compare` (SC-R03G0508-008).
+  equal the host's; stills into `docs/apps/color-alchemy-spires/stills-persistence/ios27` and `ios26` with SHA256SUMS;
+  `--name stills-compare` (SC-R03G0508-008). — Verified 2026-12-05: spires-host exit 0; persist-27 and persist-26 exit 0
+  (55 tests each), all 24 save and state digests equal the host's on both runtimes; stills SHA256SUMS identical across
+  runtimes; stills-compare exit 0
 - [ ] T-R03G0508-025 [device] After ImplementationLock-100, on D1–D3: real termination and relaunch mid-level,
   airplane-mode play to level 100 (evidence ids D1-R03G0508-relaunch, D2-…, D3-…). Do not update D3 from iPadOS 26.5.
 
