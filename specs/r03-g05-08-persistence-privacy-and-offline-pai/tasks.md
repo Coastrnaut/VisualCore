@@ -43,12 +43,14 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0508-001 Baseline: ExperiencesRound03 and VisualCore at R03-G05-07's recorded tests (its record commit
-  412a5f52b); do not rerun on an unchanged commit. Re-read research §0.
-- [ ] T-R03G0508-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `ColorAlchemySpiresScene` +
+- [X] T-R03G0508-001 Baseline: ExperiencesRound03 and VisualCore at R03-G05-07's recorded tests (its record commit
+  412a5f52b); do not rerun on an unchanged commit. Re-read research §0. — Verified 2026-12-05: baseline reused:
+  R03-G05-07 recorded pass at 412a5f52b, no rerun on that commit; research §0 re-read
+- [X] T-R03G0508-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `ColorAlchemySpiresScene` +
   `VisualCorePersistence`; `ColorAlchemySpiresCoreTests` + `VisualCoreTestSupport` and `VisualCoreExperience`;
   `ColorAlchemySpiresSceneTests` + `VisualCorePersistence`. Expected: `--name host-build` (`swift build --build-tests
-  --package-path Packages/ExperiencesRound03`) exit 0.
+  --package-path Packages/ExperiencesRound03`) exit 0. — Verified 2026-12-05: host-build exit 0
+  (.autonomy/migration/checks/R03-G05-08.host-build.json)
 
 ## Phase 2: Foundational (shared VisualCore lifts L1–L3; blocks every story)
 

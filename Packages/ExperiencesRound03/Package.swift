@@ -54,7 +54,10 @@ let package = Package(
         .testTarget(name: "ColorAlchemySpiresCoreTests",
                     dependencies: ["ColorAlchemySpiresCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
-                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                                   .product(name: "VisualCoreSimulation", package: visualCore),
+                                   // R03-G05-08: the shared privacy audit and the restore verdict's refusal.
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "ColorAlchemySpires/CoreTests",
                     // R03-G05-07: the progress fixtures (schema 1).
                     resources: [.copy("Fixtures")]),
@@ -71,7 +74,9 @@ let package = Package(
                                // R03-G05-07: the shared comfort layer and accessibility choice.
                                .product(name: "VisualCoreExperience", package: visualCore),
                                // R03-G05-07 T-034: the shared marks notice.
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G05-08: the canonical save JSON.
+                               .product(name: "VisualCorePersistence", package: visualCore)],
                 path: "ColorAlchemySpires/Scene"),
         .testTarget(name: "ColorAlchemySpiresSceneTests",
                     dependencies: ["ColorAlchemySpiresScene", "ColorAlchemySpiresCore",
@@ -85,7 +90,9 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    // R03-G05-07: the comfort layer and guide settings.
-                                   .product(name: "VisualCoreExperience", package: visualCore)],
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   // R03-G05-08: the save store's strict JSON.
+                                   .product(name: "VisualCorePersistence", package: visualCore)],
                     path: "ColorAlchemySpires/SceneTests",
                     // R03-G05-06: the interaction transcripts (schema 1).
                     resources: [.copy("Fixtures")]),
