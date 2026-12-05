@@ -275,3 +275,14 @@ Coverage:
   script-tests-c2` on their own. — Verified 2026-12-05: host-sim-c2 (6 CanonicalJSONTests), api-c2, host-core-c2b (59
   tests, pins unchanged), core-27-c2 and core-26-c2 (59 each), reference-1-c2, reference-2-c2, script-tests-c2 all exit
   0
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0601-027 Lift the snapshot undo and redo bookkeeping that the game plays copy (record pushes the previous
+  snapshot and clears redo; undo and redo exchange the current snapshot between the lists; unbounded) as
+  `SnapshotHistory<Snapshot>` in `Packages/VisualCore/Sources/VisualCoreSimulation/SnapshotHistory.swift` with tests,
+  the API baseline and the package README; `GradientLocksmithPlay` in
+  `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift` forwards to it per plan: maximal
+  reuse (partial). Acceptance: `--name host-sim-c3`, `--name api-c3`, `--name host-core-c3` (every pin unchanged),
+  `--name core-27-c3`, `--name core-26-c3`, `--name reference-1-c3`, `--name reference-2-c3`, then
+  `--name script-tests-c3` on their own.
