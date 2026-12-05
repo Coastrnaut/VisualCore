@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "(HarmonicHelix|RippleClockwork|PrismSymphony|HarmonicArchipelago|ColorAlchemySpires)(Tutorial|Progress)Tests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter '(HarmonicHelix|RippleClockwork|PrismSymphony|HarmonicArchipelago|ColorAlchemySpires)(Tutorial|Progress)Tests'",
+  "elapsed_seconds": 10.446,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:57:35+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.lift-tutorial-host.log",
+  "log_sha256": "2b5fd7848a5e5879d2a0c64a5cfcf64bda27cb5707fbb5fbc7c5fb7916d40531",
+  "name": "lift-tutorial-host",
+  "started": "2026-12-05T10:57:24+00:00",
+  "timed_out": false
+}

@@ -4237,8 +4237,10 @@ VisualCoreSimulation | func | public func forceBound(charge: Double) -> Double
 VisualCoreSimulation | func | public func graph() -> RouteGraph
 VisualCoreSimulation | func | public func hasEdge(from: Int, to: Int) -> Bool
 VisualCoreSimulation | func | public func hash(at step: Int) throws(TimelineError) -> ReplayHash
+VisualCoreSimulation | func | public func ideaCard(levelID: String, notes: [String: String], enabled: Bool) -> String?
 VisualCoreSimulation | func | public func inertia(mass: Double) -> Double
 VisualCoreSimulation | func | public func instances() -> [ParticleInstance]
+VisualCoreSimulation | func | public func instruction(in contract: TutorialContract, levels: [String], levelID: String, enabled: Bool,
 VisualCoreSimulation | func | public func isOpen(_ cell: Int, at time: Int) -> Bool
 VisualCoreSimulation | func | public func isOpen(_ node: Int) -> Bool
 VisualCoreSimulation | func | public func isOpen(_ number: Int) -> Bool
@@ -4416,6 +4418,7 @@ VisualCoreSimulation | func | public static func plan(_ spec: VarietySpec, seeds
 VisualCoreSimulation | func | public static func planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety]
 VisualCoreSimulation | func | public static func reconcile<A>(_ kept: [KeptSolution<A>], verifies: (KeptSolution<A>) -> Bool)
 VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, name: String) -> Data?
+VisualCoreSimulation | func | public static func restored(contract: TutorialContract, events: [TutorialEvent],
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
 VisualCoreSimulation | func | public static func seed(hex text: String) -> UInt64?
 VisualCoreSimulation | func | public static func seedHex(_ value: UInt64) -> String

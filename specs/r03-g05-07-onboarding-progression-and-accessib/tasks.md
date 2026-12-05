@@ -287,12 +287,14 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 11: Convergence
 
-- [ ] T-R03G0507-031 Lift the three tutorial bodies every round-three game repeats into `VisualCoreSimulation`: the
+- [X] T-R03G0507-031 Lift the three tutorial bodies every round-three game repeats into `VisualCoreSimulation`: the
   replayed restore (`TutorialContractProgress.restored(contract:events:step:)`, the step clamped to 0 … the event
   count), the instruction (`TutorialContractProgress.instruction(in:levels:levelID:enabled:text:)`, only on a listed
-  level when enabled, the current step's text) and the idea card (`LevelProgress.ideaCard(levelID:notes:enabled:)`,
-  the note of a card level not yet seen), with `///` docs, host tests and the API baseline; Harmonic Helix, Ripple
+  level when enabled, the current step's text) and the idea card (`LevelProgress.ideaCard(levelID:notes:enabled:)`, the
+  note of a card level not yet seen), with `///` docs, host tests and the API baseline; Harmonic Helix, Ripple
   Clockwork, Prism Symphony, Harmonic Archipelago and Color Alchemy Spires delegate their `restore`, `instruction` and
-  `ideaCard` with every tutorial suite and progress digest unchanged (`--name lift-tutorial-host`), and the five
-  package manifests that cover them are rewritten per plan: rule 13 and the owner's 2026-12-03 reuse ruling
-  (partial: five games repeat the same three bodies).
+  `ideaCard` with every tutorial suite and progress digest unchanged (`--name lift-tutorial-host`), and the five package
+  manifests that cover them are rewritten per plan: rule 13 and the owner's 2026-12-03 reuse ruling (partial: five games
+  repeat the same three bodies). — Verified 2026-12-05: lift-tutorial-shared (19 tests) and lift-tutorial-host (the five
+  games' Tutorial and Progress suites; the five progress digests unchanged) exit 0; api-baseline-3, api-documented-3,
+  reference-1c and reference-2c exit 0; four package manifests rewritten (Spires has none yet).

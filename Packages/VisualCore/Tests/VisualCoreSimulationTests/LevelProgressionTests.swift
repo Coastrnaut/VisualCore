@@ -33,6 +33,20 @@ private enum TestRules: LevelProgressRules {
 }
 
 @Suite struct LevelProgressionTests {
+
+    /// R03-G05-07: the idea card the five round-three tutorials share — shown once per card level, only when enabled.
+    @Test func ideaCardShowsEachCardNoteOnce() {
+        let notes: [String: String] = ["tt-011": "Note eleven.", "tt-021": "Note twenty-one.", "tt-012": "Not a card."]
+        let fresh: Progress = Progress.fresh
+        #expect(fresh.ideaCard(levelID: "tt-011", notes: notes, enabled: true) == "Note eleven.")
+        #expect(fresh.ideaCard(levelID: "tt-021", notes: notes, enabled: true) == "Note twenty-one.")
+        #expect(fresh.ideaCard(levelID: "tt-011", notes: notes, enabled: false) == nil)
+        #expect(fresh.ideaCard(levelID: "tt-012", notes: notes, enabled: true) == nil)
+        #expect(fresh.ideaCard(levelID: "tt-011", notes: [:], enabled: true) == nil)
+        let seen: Progress = fresh.markCardSeen("tt-011")
+        #expect(seen.ideaCard(levelID: "tt-011", notes: notes, enabled: true) == nil)
+        #expect(seen.ideaCard(levelID: "tt-021", notes: notes, enabled: true) == "Note twenty-one.")
+    }
     fileprivate typealias Progress = LevelProgress<TestRules>
     fileprivate typealias List = LevelList<TestRules>
 

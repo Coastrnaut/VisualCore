@@ -228,6 +228,16 @@ public struct LevelProgress<Rules: LevelProgressRules>: Sendable, Equatable {
                              tutorialStep: tutorialStep, last: last)
     }
 
+    /// The idea card shown on opening level `levelID` (R03-G05-07, lifted from the five round-three tutorials): the
+    /// level's note in `notes` when `enabled`, the level is one of `Rules.cardIDs` and its card has not been seen
+    /// (`cards`), else nil.
+    ///
+    /// Range: any level id. Cost: O(cards). Deterministic.
+    public func ideaCard(levelID: String, notes: [String: String], enabled: Bool) -> String? {
+        guard enabled, Rules.cardIDs.contains(levelID), !cards.contains(levelID) else { return nil }
+        return notes[levelID]
+    }
+
     /// The progress with tutorial step `step`; a step outside 0 … `Rules.finishedStep` changes nothing.
     /// Cost: O(1). Deterministic.
     public func setTutorialStep(_ step: Int) -> LevelProgress {

@@ -210,6 +210,31 @@ public struct TutorialContractProgress: Sendable, Equatable {
         advance(in: contract)
     }
 
+    /// The progress of `contract` after the first `step` of its canonical `events` (R03-G05-07, lifted from the five
+    /// round-three tutorials): a fresh progress with `events[0 ..< min(max(step, 0), events.count)]` applied in
+    /// order, so a stored step count restores the same step.
+    ///
+    /// Range: any step (clamped to 0 … `events.count`). Cost: O(step). Deterministic.
+    public static func restored(contract: TutorialContract, events: [TutorialEvent],
+                                step: Int) -> TutorialContractProgress {
+        var progress: TutorialContractProgress = TutorialContractProgress(contract: contract)
+        let count: Int = min(max(step, 0), events.count)
+        for index in 0..<count { progress.apply(events[index], in: contract) }
+        return progress
+    }
+
+    /// The instruction shown on level `levelID` (R03-G05-07, lifted from the five round-three tutorials): the text of
+    /// the current step of `contract` when `enabled` and `levels` lists the level, else nil (also nil once
+    /// finished). `text` maps a step id to its text.
+    ///
+    /// Range: any level id. Cost: O(levels) plus one `text` call. Deterministic.
+    public func instruction(in contract: TutorialContract, levels: [String], levelID: String, enabled: Bool,
+                            text: (String) -> String) -> String? {
+        guard enabled, levels.contains(levelID) else { return nil }
+        guard let step = currentStep(in: contract) else { return nil }
+        return text(step.id)
+    }
+
     /// Returns to the first step with nothing completed or skipped.
     public mutating func restart() {
         step = 0

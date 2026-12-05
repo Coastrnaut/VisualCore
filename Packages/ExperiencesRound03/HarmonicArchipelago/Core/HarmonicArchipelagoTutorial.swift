@@ -96,10 +96,7 @@ public enum ArchipelagoTutorial {
     ///
     /// Cost: O(step). Deterministic.
     public static func restore(step: Int) -> TutorialContractProgress {
-        var progress: TutorialContractProgress = TutorialContractProgress(contract: contract)
-        let count: Int = min(max(step, 0), canonicalEvents.count)
-        for index in 0..<count { progress.apply(canonicalEvents[index], in: contract) }
-        return progress
+        TutorialContractProgress.restored(contract: contract, events: canonicalEvents, step: step)
     }
 
     /// The instruction to show: the current step's text on ha-001 or ha-002 while `enabled`; nil on other levels,
@@ -107,9 +104,8 @@ public enum ArchipelagoTutorial {
     ///
     /// Cost: O(1). Deterministic.
     public static func instruction(progress: TutorialContractProgress, levelID: String, enabled: Bool) -> String? {
-        guard enabled, tutorialLevels.contains(levelID) else { return nil }
-        guard let step = progress.currentStep(in: contract) else { return nil }
-        return text(stepID: step.id)
+        progress.instruction(in: contract, levels: tutorialLevels, levelID: levelID, enabled: enabled,
+                             text: { text(stepID: $0) })
     }
 
     /// The idea card to show when level `levelID` opens: its catalog note (at most 80 characters) when it is one of
@@ -118,7 +114,6 @@ public enum ArchipelagoTutorial {
     ///
     /// Cost: O(cards). Deterministic.
     public static func ideaCard(levelID: String, progress: ArchipelagoProgress, enabled: Bool) -> String? {
-        guard enabled, cardLevels.contains(levelID), !progress.cards.contains(levelID) else { return nil }
-        return cardNotes[levelID]
+        progress.ideaCard(levelID: levelID, notes: cardNotes, enabled: enabled)
     }
 }

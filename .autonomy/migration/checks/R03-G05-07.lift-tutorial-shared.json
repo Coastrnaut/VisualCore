@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "TutorialContract|LevelProgressionTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter 'TutorialContract|LevelProgressionTests'",
+  "elapsed_seconds": 3.087,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:57:20+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.lift-tutorial-shared.log",
+  "log_sha256": "dc665fa982e8f5f380e7a9155cc629133df1ad3c96d9a5d4285cf229f03f079e",
+  "name": "lift-tutorial-shared",
+  "started": "2026-12-05T10:57:17+00:00",
+  "timed_out": false
+}

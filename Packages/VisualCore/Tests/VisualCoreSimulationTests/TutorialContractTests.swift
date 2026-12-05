@@ -369,4 +369,32 @@ struct TutorialContractTests {
             _ = try JSONDecoder().decode(TutorialContract.self, from: duplicate)
         }
     }
+
+    /// R03-G05-07: the restore and instruction the five round-three tutorials share.
+    @Test("Restore replays a step count and the instruction follows the current step")
+    func restoredAndInstruction() throws {
+        let contract: TutorialContract = try TutorialContract(id: "shared-basics", steps: [
+            try TutorialContractStep(id: "move", textKey: "t.move", condition: .move),
+            try TutorialContractStep(id: "solve", textKey: "t.solve", condition: .solveLevel("level-a")),
+            try TutorialContractStep(id: "ack", textKey: "t.ack", condition: .acknowledge),
+        ])
+        let events: [TutorialEvent] = [.moved, .solved("level-a"), .acknowledged]
+        let levels: [String] = ["level-a", "level-b"]
+        let text: (String) -> String = { "text " + $0 }
+        let expected: [String?] = ["text move", "text solve", "text ack", nil]
+        for step in -2...5 {
+            let progress: TutorialContractProgress = TutorialContractProgress.restored(contract: contract,
+                                                                                      events: events, step: step)
+            var reference: TutorialContractProgress = TutorialContractProgress(contract: contract)
+            for index in 0..<min(max(step, 0), events.count) { reference.apply(events[index], in: contract) }
+            #expect(progress == reference, "step \(step)")
+            let shown: String? = progress.instruction(in: contract, levels: levels, levelID: "level-b",
+                                                      enabled: true, text: text)
+            #expect(shown == expected[min(max(step, 0), 3)], "step \(step)")
+            #expect(progress.instruction(in: contract, levels: levels, levelID: "level-c", enabled: true,
+                                         text: text) == nil)
+            #expect(progress.instruction(in: contract, levels: levels, levelID: "level-a", enabled: false,
+                                         text: text) == nil)
+        }
+    }
 }
