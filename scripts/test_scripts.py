@@ -3728,9 +3728,14 @@ class PromptCoverageTests(unittest.TestCase):
         pending = [g for g in manifest_gates if legacy["stages"].get(g, {}).get("status") != "pass"]
         emptied = pending[0] if len(pending) > 1 else None
         dropped = pending[-1] if pending else None
+        # The round feature is chosen the same way: the first game feature still pending (a fixed R03-G05-07 broke
+        # when it passed).
+        round_feature = next(g["id"] for g in json.loads(
+            (ROOT_DIR / ".autonomy/migration/ledger.json").read_text())["gates"]
+            if g["kind"] == "game-feature" and g["status"] not in ("pass", "superseded"))
 
         def drop_round_stage(index):
-            next(f for f in index["features"] if f["id"] == "R03-G05-07")["prompts"].pop("plan")
+            next(f for f in index["features"] if f["id"] == round_feature)["prompts"].pop("plan")
             next(f for f in index["features"] if f["id"] == "R02-F01")["prompts"].clear()  # superseded: never walked
 
         def empty_phase_stage(manifest):
@@ -3748,7 +3753,7 @@ class PromptCoverageTests(unittest.TestCase):
         features, prompts, problems = planidx.prompt_coverage(root)
         self.assertEqual(prompts, 8 * features - len(problems))
         self.assertEqual(len(problems), 1 + (1 if emptied else 0) + (8 if dropped else 0) + 8)
-        self.assertTrue(any(p.startswith("R03-G05-07 plan: ") for p in problems), problems[:4])
+        self.assertTrue(any(p.startswith(f"{round_feature} plan: ") for p in problems), problems[:4])
         if emptied:
             self.assertTrue(any(p.startswith(f"{emptied} tasks: ") for p in problems))
         for stage in planidx.STAGES:
