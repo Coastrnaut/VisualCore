@@ -41,6 +41,65 @@ Canonical overrides:
   - R03-G05-08 (pass 2026-12-05): the schema 2 save, checked restore, kept solutions and watching, offline completion
     of all 100 levels and the privacy audit, on the shared `PuzzleExperienceCore`.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Resolved autonomously (archived clarify prompt: deterministic behaviour, existing project patterns, recommended option
+first). Public APIs read in code: `ColorAlchemySpiresSolver.solve(_:start:budget:)` with `defaultBudget` 1,000,000 and
+`SpireWitness` (target, moves, changedPlinths, solvingStackings, work, contrast, certificate, `isUnique`),
+`SpireCurriculum.load()` with 100 entries (band, level with its move budget, target, moves, moveCount,
+changedPlinths, solvingStackings) (Core); `SpireLookTable.standard` with four tiers 0 … 3, `SpirePartClass` (stone 0,
+glass 1, tip 2, rock 3, beam 4, emitter 5, receiver 6), `ColorAlchemySpiresExperienceCore.qualityTiers` 4 and its 13
+control ids (Scene); `ColorAlchemySpiresLitDrawing` (`setBeat`, `setLook`, `gpuParts`, `releaseGPU()`) and
+`ColorAlchemySpiresGeometryDrawing` (`gpuParts`, `releaseGPU()`), `ColorAlchemySpiresShaders` (one vertex stage and
+nine fragment programs: backdrop, spire, rock and beam, their highlight variants and the two beam clue variants) and
+`ColorAlchemySpiresInputView` (touch carries, the adjustable plinth elements and the "Lift top disc" action)
+(Experience); Harmonic Archipelago's `ArchipelagoRegression` on the shared `RegressionCheck`, its golden, parity,
+session and memory tests on `RegressionFixtures`, `GoldenFrameSet`, `GoldenFrameRender`, `ParityGrid` and
+`FootprintCycles`, and `scripts/harmonic_archipelago_regression.py` on the shared runner.
+
+- Q: Which frames form the golden set, at what size? → A: as in Harmonic Archipelago: one level per band (cas-001,
+  cas-021, cas-041, cas-061, cas-081) at their stored target stackings, each at tiers 0 … 3, plus the hero frame
+  cas-100 at its target, tier 0: 21 frames of the lit GL drawing without the glow pass at 256 × 256, beat 0, clues
+  off, no highlight, the R03-G05-05 framing; keys `<level>-t<tier>` and `hero`, in the shared manifest (schema 1,
+  SHA-256 of the RGBA bytes). Rejected: every level (2,100 frames, slow); frames with the shared glow graph (a shared
+  post-process already pinned by its own tests); a later beat (the pulse is pinned by the parity grids at beats 0 and
+  120). Impact: FR-004, 005, 006; SC-003.
+- Q: How is an alteration detected and named without editing the shipped data? → A: a pure checker in Core,
+  `SpireRegression.check(catalog:digest:)` on the shared `RegressionCheck`, returns the shared regression failures
+  (`level <id> <part>`, parts witness, budget, fewest, moves, unique, target, digest; `moves` compares the solver's
+  move list with the stored one, since the stored lifts and places are what the replay plays; `fewest` compares the
+  move count and changed-plinth count); the host test applies each catalog alteration kind to an in-memory copy and
+  expects exactly the named failure; save byte and kept solution reuse the R03-G05-08 strict restore in a Scene host
+  test. The 10 expanded shader sources (the vertex stage and the nine fragment programs, with the shared includes
+  expanded) are pinned by SHA-256 through the shared shader source pins, so an edit of the game's shader or of a shared
+  include is named before any frame is compared. Rejected: mutating files on disk (unsafe in a shared tree); pinning
+  unexpanded sources (a shared include edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
+- Q: What does the integration session do? → A: Archipelago's 12 checkpoints in Spires' terms on one simulator host:
+  fresh prepare (cas-001); tutorial step 1; a refused stale tick; a place by a touch carry from a tray pad to a plinth
+  through the input view; a lift by the VoiceOver "Lift top disc" action of a plinth element; a commit that does not
+  solve (the status names the first failure); undo; the solving moves and commit of cas-001; save; restore into a new
+  core and view; watch start; watch to the end and stop. Each checkpoint records its name, the core digest, the
+  SHA-256 of a 128 × 128 lit frame (beat 0) and the accessibility value of the status element in
+  `session-transcript.json` (schema 1), written only with `VC_WRITE_GOLDENS=1`. Rejected: a UI test through the app
+  (the app links the game only at X-R03-G05); random play (not reproducible). Impact: FR-007; SC-004.
+- Q: Which pieces are shared, and is anything new lifted? → A: the shared pieces of R03-G02-09 … R03-G04-09 are used
+  unchanged (`RegressionFailure`, `RegressionCheck`, `GoldenFrameSet`, `GoldenManifest`, `RegressionFixtures`,
+  `ShaderSourcePins`, `SessionTranscript`, `ParityGrid`, `FootprintCycles`, `GoldenFrameRender`,
+  `scripts/experience_regression.py`); Spires adds only its own settings and fixtures. The plan compares
+  Archipelago's regression tests read-only with Prism's, Ripple's and Helix's (the session test is the largest, 655
+  lines); any helper a fifth game would copy (for example the session checkpoint recorder over the shared
+  `PuzzleExperienceCore`, the golden frame test body or the alteration loop) is lifted into the shared packages with
+  the four games' committed fixtures, pins and outputs unchanged byte for byte. Rejected: a copy in Spires (owner
+  ruling 2026-12-03); regenerating the earlier games' fixtures. Impact: FR-012; SC-007; counterexample 3.
+- Q: How are memory and GPU objects measured so the result is not noise? → A: as in Archipelago: 12 cycles of open
+  (seed 0, cas-001), draw 3 frames at tier 0, a memory warning, draw 1 frame, close, through the shared
+  `FootprintCycles` loop; the lit and geometry drawings' `gpuParts` are 0 after each warning and close; the footprint
+  after each cycle stays within 16 MB of cycle 1 only when the suite runs in its own process
+  (`TEST_RUNNER_COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1`, set by the regression command); the GPU object checks always
+  apply. Rejected: a fixed absolute bound (simulator noise). Impact: FR-009; SC-005.
+
 ## Product meaning
 
 A player who bought the premium unlock gets a Color Alchemy Spires that keeps working: every one of the 100 spire
@@ -268,8 +327,8 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 - **Invalid action:** the session includes a refused action (a stale tick) and checks that the digest is unchanged
   and the refusal is announced.
 - **UI:** this feature changes no interface; the session reads the existing tutorial, status and watching values.
-- **Limits:** 100 levels; 21 golden frames; 28 parity grids; one shader pin per expanded vertex stage and fragment
-  program of the lit drawing; 12 session checkpoints; 12 memory cycles.
+- **Limits:** 100 levels; 21 golden frames; 28 parity grids; 10 shader pins (the vertex stage and nine fragment
+  programs); 12 session checkpoints; 12 memory cycles.
 
 ## Counterexamples (real cases the feature must catch)
 
@@ -308,7 +367,7 @@ property (alteration detection, golden pinning, integration, memory or the summa
 ## Proposed files (not yet built)
 
 - `ColorAlchemySpires/Core/ColorAlchemySpiresRegression.swift`: the catalog checker (witness, budget, fewest, moves,
-  unique, target, digest).
+  unique, target, digest; `SpireRegression`).
 - `ColorAlchemySpires/Scene/ColorAlchemySpiresGolden.swift`: the golden set (levels, tiers, beat, size).
 - `ColorAlchemySpires/ExperienceTests/Fixtures/golden-frames.json` and `session-transcript.json`.
 - Tests: `CoreTests/ColorAlchemySpiresRegressionTests.swift`, `SceneTests/ColorAlchemySpiresGoldenTests.swift`,
@@ -325,5 +384,3 @@ property (alteration detection, golden pinning, integration, memory or the summa
 - GL output is byte-identical across the two simulator runtimes today (R03-G05-04 … 08 stills); the 2/255 limit
   allows a future runtime difference without hiding a real change.
 - CI already runs the round-three host tests in its round-three host job.
-- The golden levels follow the earlier games: cas-001, cas-021, cas-041, cas-061 and cas-081 at tiers 0 … 3, and the
-  hero frame cas-100 at tier 0 (the clarify step confirms the set).
