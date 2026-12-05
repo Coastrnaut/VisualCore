@@ -111,6 +111,65 @@ platform.
   a hue by 6, and its beam needs a turn of 1, so no stacking reaches the target. The solver must return `unsolvable`
   with a certificate that the checker accepts, which proves the level's `certifiedImpossible` flag honest.
 
+### Session 2026-12-04 (clarify, second pass; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` and `RefutationChecker.verify(_:violates:solves:)
+throws(RefutationError) -> Int` in `VisualCoreSimulation/ProductRefutation.swift`; `FingerprintChain` (`append`,
+`digest`, `static digest(_:)`); `HarmonicArchipelagoSolver` and `HarmonicArchipelagoReplay` (`digest(_:actions:)`,
+`verify(_:witness:)`, `verifyCertificate(_:certificate:)`, `pipelineParts(_:)`); `ColorAlchemySpiresField`
+(`trayLeft`, `moves`, `apply`, `trace`, `conflicts`, `judge`); `ColorAlchemySpiresPuzzle` (`moves(in:)`, `apply`,
+`isSolved`, `isBoard`); `ColorAlchemySpiresPlay` and `ColorAlchemySpiresState.fingerprint`; and the level's
+`startStacks`, `isBuildable(_:)`, `grid` and `certifiedImpossible`.
+
+- Q: At which search node is each constraint checked, and how is a prefix judged? → A: `ProductSearch` calls
+  `violated(prefix)` once per visited node, the root being the empty prefix of length 0.
+  - At length 0 the constraints of depth 0 are checked in number order. At length L ≥ 1 the tray constraints are
+    checked first, then the beam and pair constraints of depth L, each group in number order.
+  - The prefix board puts each assigned plinth's ranked stack on its cell, leaves every unassigned plinth empty, keeps
+    rocks empty and fixed spires as stored. A beam or pair of depth ≤ L reads only assigned or non-plinth cells, so
+    the empty plinths never matter to it; the tray counts only the assigned plinths, so a violation can only grow.
+  - "Is this stacking solved" is `ColorAlchemySpiresPuzzle.isSolved`: `isBoard` (which includes the tray) and then the
+    judge. So the certificate's solutions are judged by the existing puzzle contract, not by a new predicate.
+  - Rejected: evaluating unassigned plinths at their start stacks (the start's discs would count against the tray and
+    make a dead end unsound).
+- Q: Which start stacks does the solver accept, and with which errors? → A: Exactly the boards of the level:
+  `ColorAlchemySpiresPuzzle.isBoard(start)` must hold, else `SpireSolverError.start("board")`. A budget outside
+  1 … 100,000,000 gives `.budget(value)`. Both have the reason code `r3-g05.solver`, and both are checked before any
+  work (budget first). Verification always starts from the level's start stacks, like `HarmonicArchipelagoReplay`; a
+  solve with another start serves queries only.
+- Q: How is the witness checked through the play, given the move budget and the impossibility flag? → A:
+  `ColorAlchemySpiresReplay.actions(for:)` turns the witness moves into `place`/`lift` actions on ticks 1 … n, and
+  `verify` appends a `commit` on tick n + 1.
+  - The play must end in `solved` exactly when n ≤ the level's budget and the level is not `certifiedImpossible`.
+  - When n exceeds the budget, the play refuses move n + 1… with `budgetExhausted`; a `certifiedImpossible` level
+    fails its commit with `.impossible`. `verify` returns false in both cases, and the puzzle-contract check of the
+    moves still runs.
+  - The contrast's play test (witness, contrast, commit gives `blocked(reason)`) runs where n + 1 < budget and the
+    level is not `certifiedImpossible`; elsewhere the reason is compared with the judge.
+- Q: What shape does the shared bounded-stack piece have? → A: `public enum BoundedStacks` in VisualCoreMath, with
+  symbols 0 … alphabet − 1 and stacks listed bottom first:
+  - `static func count(alphabet:maxHeight:) -> Int?`: 1 + k + … + k^H, nil when it would exceed 2⁶²;
+  - `static func stack(at:alphabet:maxHeight:) -> [Int]?` and `static func rank(of:alphabet:maxHeight:) -> Int?`:
+    the order of clarification 1 (shorter first, then lexicographic from the bottom), nil outside the ranges;
+  - `static func edit(from:to:) -> (pops: Int, pushes: [Int])` and `static func distance(from:to:) -> Int`: pop down
+    to the longest common bottom part, then push the rest of the target.
+  - Preconditions: alphabet ≥ 1, maxHeight ≥ 0. No game type appears in it.
+  - Rejected: a generic mixed-radix counter (the length-then-lexicographic order and the push/pop edit are what a
+    second stack game would copy, nothing more).
+- Q: What are the public names of the solver, replay and evaluators? → A: Mirroring R03-G04-02:
+  - `ColorAlchemySpiresSolver.solve(_:start:budget:) throws(SpireSolverError) -> SpireSolverResult`, with
+    `defaultBudget` 1,000,000, `maxBudget` 100,000,000 and `certificateLimit` 65,536, plus `constraintCount(_:)` and
+    `decisionDepths(_:)`;
+  - `SpireSolverResult`: `solved(SpireWitness)`, `trivial(SpireWitness)`, `unsolvable(work:certificate:)`,
+    `undecided(work:)`;
+  - `SpireWitness` (`target`, `moves`, `changedPlinths`, `solvingStackings`, `work`, `contrast`, `certificate`, plus the
+    computed `moveCount` and `isUnique`) and `SpireContrast(move: SpireMove, reason: SpireBlock)`;
+  - `ColorAlchemySpiresReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`,
+    `verifyCertificate(_:certificate:)` and `pipelineParts(_:)`;
+  - the field's evaluators `trayHolds(_:kind:stacks:)`, `beamHolds(_:beam:stacks:)` and `pairHolds(_:pair:stacks:)`,
+    the pair an index into `grid.pairs` and checked at every height, each through the same code as the judge.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -244,8 +303,8 @@ changed action changes it.
   rules:
   - the moves, applied by the puzzle contract, are all accepted and reach the target, with a count equal to the move
     distance from the start;
-  - played and committed, they give `solved` when the count is within the budget and the level is not
-    `certifiedImpossible`.
+  - played on ticks 1 … n and committed on tick n + 1, they give `solved` exactly when n is within the budget and the
+    level is not `certifiedImpossible` (second-pass clarification 3).
   A certificate checker MUST verify a certificate through `RefutationChecker` with the game's public judgements.
 - **FR-R03G0502-010**: A replay digest MUST hash the state fingerprint before the first action and after each action,
   accepted or rejected, through the shared `FingerprintChain`.
@@ -254,8 +313,9 @@ changed action changes it.
   stack at a rank and the rank of a stack (clarification 1's order), and the fewest pops and the pushes that turn one
   stack into another. The solver MUST use it for its values and its move plan.
 - **FR-R03G0502-012**: Every input MUST be validated before any work. A work budget outside 1 … 100,000,000, or start
-  stacks of the wrong count, with a disc on a non-plinth that differs from the level, a kind out of range, a stack
-  above the height or an overdrawn kind, MUST be refused with a typed error (`r3-g05.solver`).
+  stacks that are not a board of the level (`ColorAlchemySpiresPuzzle.isBoard`: the wrong count, a changed rock or
+  fixed spire, a kind out of range, a stack above the height or an overdrawn kind), MUST be refused with a typed error
+  (`r3-g05.solver`; second-pass clarification 2).
   - The witness MUST convert to the R03-F07 shape, and `PuzzleValidator.certify` MUST agree with it on small levels.
   - New game code goes into new files of `ColorAlchemySpiresCore`, with tests in `ColorAlchemySpiresCoreTests`.
 

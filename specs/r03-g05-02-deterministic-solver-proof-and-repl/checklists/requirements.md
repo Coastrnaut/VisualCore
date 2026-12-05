@@ -40,4 +40,5 @@
   order, the proof's judgements, the contrast and the impossibility fixture.
 - `RingTurns` does not apply (a stack is not a ring). One shared VisualCore piece is a requirement under the owner's
   reuse ruling: the bounded-stack ranking and edit plan (FR-R03G0502-011).
-- Validation, first pass: all items pass.
+- Validation, first pass: all items pass. Clarify (second pass, five answers from the committed code): all items
+  still pass; FR-R03G0502-009 and 012 were made exact.
