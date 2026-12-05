@@ -750,7 +750,10 @@ Archipelago, Prism Symphony and Ripple Clockwork use them with every look digest
 VisualCoreTestSupport adds `LightPlane` (`normalized(_:zeroBelow:)`, `cross`, `perpendicular(to:zeroBelow:)`,
 `inPlane(_:_:angle:)`, `gridAngle(_:span:count:)`, `inUnitRange`, `isFinite`), the light-plane sweep helpers of the five
 look tests, and `ParityGrid.byte(_:)`, `ParityGrid.expectedTable(grid:_:)` (cy outer, cx inner) and
-`ParityGrid.glslCellPreamble(grid:)`, the CPU table and GLSL cell preamble of every look parity test. VisualCoreScenes
+`ParityGrid.glslCellPreamble(grid:)`, the CPU table and GLSL cell preamble of every look parity test.
+`HueReading.hue(_:)` (HSV hue 0 ..< 360, nil for a grey within `greySpan`) and `HueReading.distance(_:_:)` (0 … 180)
+read the hues of the lit still and input tests of Prism Symphony, Ripple Clockwork and Harmonic Helix
+(T-R03G0505-045). VisualCoreScenes
 adds `ProjectedCoverage.depth(_:)`, `union(_:size:)`, `exclusive(depth:erode:)`, `background(margin:)` and
 `glowBand(source:parts:bandRadius:farRadius:farAllowed:glowing:plain:)`, which returns a `GlowBandStatistic` (gain,
 band, far, farCount): the still masks and the glow-band statistic of the five lit still tests. Contract:

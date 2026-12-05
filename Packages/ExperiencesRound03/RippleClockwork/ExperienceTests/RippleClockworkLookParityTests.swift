@@ -34,12 +34,12 @@ import VisualCoreTestSupport
     /// Cells per side (`ParityGrid.side`).
     static let grid: Int = ParityGrid.side
 
-    /// The surface normal of grid column `x` (`ParityGrid.normal`; the input tests read it here).
+    /// The surface normal of grid column `x` (`ParityGrid.normal`).
     static func normal(_ x: Int) -> SIMD3<Double> {
         ParityGrid.normal(x)
     }
 
-    /// The direction to the viewer of grid row `y` (`ParityGrid.toViewer`; the input tests read it here).
+    /// The direction to the viewer of grid row `y` (`ParityGrid.toViewer`).
     static func toViewer(_ y: Int) -> SIMD3<Double> {
         ParityGrid.toViewer(y)
     }

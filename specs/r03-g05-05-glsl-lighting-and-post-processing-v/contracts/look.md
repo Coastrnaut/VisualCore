@@ -38,6 +38,45 @@ Adoption: the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Heli
 `flashCount`, `worstWindow` (where present), `appendRegionMeans` and `luminance` to `FlashCounter`; their flash tests
 pass on iOS 27.2 with the same counts.
 
+## Shared VisualCore API lifted in convergence (T-R03G0505-032 … 037, 041, 045, 046)
+
+VisualCoreRendering:
+- `LitProgramUniforms`: `vertex`, `lightDeclarations` (six lines, trailing newline), the names `keyUniform` "u_key",
+  `keyIntensityUniform` "u_keyI", `skyUniform` "u_sky", `groundUniform` "u_ground", `specularPowerUniform` "u_specPow",
+  `specularIntensityUniform` "u_specI", `mvpUniform` "u_mvp", `eyeUniform` "u_eye";
+  `@MainActor setLight(_:_:)`, `@MainActor setCamera(_:mvp:eye:)`, `frame(_:width:height:) -> LitCameraFrame`
+  (`viewProjection`, `mvp`, `eye`). Byte-identical to the copies, so every shader pin is unchanged.
+- `LitDrawingLifecycle<Key, Fallback>(parts:)`: `setup(_:unlit:onMemoryWarning:)`,
+  `render(_:frame:content:unlit:drawLit:)`, `teardown(_:)`, `startFallback(_:context:unlit:)`, `fallback`,
+  `fallbackReason`, `failSetupForTesting`, `isObservingMemoryWarnings`; reasons `setupFailureReason`
+  "setup: forced failure (test seam)" and `litFailurePrefix` "lit: ".
+- VisualCoreEffects: `EffectScene.glowGraph(_:reduceFlashing:)`, `glowWrapped(content:glow:reduceFlashing:)`,
+  `applyGlow(_:reduceFlashing:)` (the graph is assigned only when it changes; the scene's own limiter stays off), and
+  `releaseTargets()` / `holdsTargets`: every memory warning between setup and teardown releases the renderer and the
+  scene target; the next frame rebuilds them with the same picture.
+- Tests: `ParityFrame` and `ParityRun.draw(_:side:scene:inspect:) throws -> Int` (leaked count);
+  `StillProbe.line(id:sha256:)`, `record(_:id:folder:)`, `isLit`, `litPixels`; `RenderHost.destroyCountingLeaks()`;
+  `LitPartDrawing.expectedBuilds(...) -> LitRebuildExpectation`.
+
+VisualCore:
+- `LitLight.encodingFields` (12 fields), `GlowSetting.encodingFields(_:)` (or `GlowSetting.noneField` "none"),
+  `GlowSettingError.prefixed(_:) -> (field: String, value: Double)` with prefix "glow.".
+- VisualCoreTestSupport: `LightPlane` (`up`, `normalized(_:zeroBelow:)`, `cross`, `perpendicular(to:zeroBelow:)`,
+  `inPlane(_:_:angle:)`, `gridAngle(_:span:count:)`, `inUnitRange`, `isFinite`); `ParityGrid.byte(_:)`,
+  `expectedTable(grid:_:)`, `glslCellPreamble(grid:)`.
+- VisualCoreTestSupport: `HueReading.greySpan` (1e-9), `HueReading.hue(_:) -> Double?` (0 ..< 360) and
+  `HueReading.distance(_:_:)` (0 … 180), bit-equal to the copies they replace (T-R03G0505-045).
+- VisualCoreScenes: `ProjectedCoverage.depth(_:)`, `union(_:size:)`, `exclusive(depth:erode:)`, `background(margin:)`,
+  `glowBand(source:parts:bandRadius:farRadius:farAllowed:glowing:plain:) -> GlowBandStatistic`.
+
+Adoption: Color Alchemy Spires, Harmonic Archipelago, Prism Symphony and Ripple Clockwork use all that apply; Harmonic
+Helix adopts the test pieces and `EffectGraphDescription.passThrough` (its `HelixGlow`, separate camera matrices and
+light names keep its own wiring). Every look digest (other than the Color Alchemy Spires re-pin of research I7), shader
+pin, still hash and `PROBE` line stays unchanged.
+
+Color Alchemy Spires constant: `SpireShading.sheenEdgePower` = 8, the exponent of the sheen weight (1 − cosθ)^8 (GLSL
+and twin; in the constants line after `glassCap`; research I7).
+
 ## Color Alchemy Spires (scene target)
 
 - `SpireLookTable.standard`; `look(tier:) throws(SpireLookError) -> SpireLook`;

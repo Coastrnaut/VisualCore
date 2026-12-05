@@ -364,15 +364,22 @@
 
 ## Phase 10: Convergence
 
-- [ ] T-R03G0505-045 CRITICAL: lift the lit still tests' HSV `hue(_:)`, `hueDistance(_:_:)` and sRGB `encode(_:)` copies
+- [X] T-R03G0505-045 CRITICAL: lift the lit still tests' HSV `hue(_:)`, `hueDistance(_:_:)` and sRGB `encode(_:)` copies
   of Prism Symphony, Ripple Clockwork and Harmonic Helix into VisualCoreTestSupport (`encode` forwarding to
-  `LitShading.encode` where equal) and adopt them with every `PROBE lit-hue`/`lit-still` line unchanged per
-  Constitution / CLAUDE.md rule 13 (contradicts). Runs `--name lift-hue-host`, `--name lift-hue-27`.
-- [ ] T-R03G0505-046 CRITICAL: adopt `ParityRun.draw`, `ParityGrid.expectedTable` and `ParityGrid.worstError` in the
+  `LitShading.encode` where equal) and adopt them with every `PROBE lit-hue`/`lit-still` line unchanged per Constitution
+  / CLAUDE.md rule 13 (contradicts). Runs `--name lift-hue-host`, `--name lift-hue-27`. — Verified 2026-12-05:
+  HueReading (VisualCoreTestSupport) adopted by the PS, RC and HH lit still tests (encode kept: LitShading.encode maps
+  NaN to 0); run-checks lift-hue-host (4 tests, bit-equal to the copies) and lift-hue-27 exit 0; all 164 PROBE lines
+  byte-equal to earlier evidence
+- [X] T-R03G0505-046 CRITICAL: adopt `ParityRun.draw`, `ParityGrid.expectedTable` and `ParityGrid.worstError` in the
   Ripple Clockwork and Harmonic Helix input tests' highlight parity (keeping the `u_highlight` binding and the
   `highlightBound` check) with every `PROBE input-highlight-parity` line unchanged per rule 13 and T-R03G0505-035
-  (contradicts). Runs `--name lift-highlight-27`.
-- [ ] T-R03G0505-047 Document the round-1 shared API (`LitProgramUniforms`, `LitCameraFrame`, `LitDrawingLifecycle`,
-  the `EffectScene` glow wiring and `releaseTargets`, `LitLight.encodingFields`, `GlowSetting.encodingFields`,
+  (contradicts). Runs `--name lift-highlight-27`. — Verified 2026-12-05: RC and HH input tests draw their highlight
+  parity through ParityScene and ParityRun.draw with ParityGrid.expectedTable, covers and worstError; run-check
+  lift-hue-27 (both input suites) exit 0 with PROBE input-highlight-parity byte-equal
+- [X] T-R03G0505-047 Document the round-1 shared API (`LitProgramUniforms`, `LitCameraFrame`, `LitDrawingLifecycle`, the
+  `EffectScene` glow wiring and `releaseTargets`, `LitLight.encodingFields`, `GlowSetting.encodingFields`,
   `GlowSettingError.prefixed`, `LightPlane`, the `ParityGrid` tables, `ParityRun`, `StillProbe`, the coverage layers)
-  and `SpireShading.sheenEdgePower` in contracts/look.md per the contract (partial). Runs `--name docs-c2`.
+  and `SpireShading.sheenEdgePower` in contracts/look.md per the contract (partial). Runs `--name docs-c2`. — Verified
+  2026-12-05: contracts/look.md lists the round-1 and round-2 shared API and sheenEdgePower; run-checks docs-c2 and
+  docs-c3 exit 0

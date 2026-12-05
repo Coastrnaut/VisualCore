@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "HueReadingTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter HueReadingTests",
+  "elapsed_seconds": 6.229,
+  "exit_code": 0,
+  "finished": "2026-12-05T08:37:03+00:00",
+  "gate": "R03-G05-05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-05.lift-hue-host.log",
+  "log_sha256": "e52c6bc40fdfef11761273b821d6af438f326ce118821dc6161b55cfc21a3a1e",
+  "name": "lift-hue-host",
+  "started": "2026-12-05T08:36:57+00:00",
+  "timed_out": false
+}

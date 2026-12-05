@@ -189,30 +189,11 @@ import VisualCoreTestSupport
         return codes
     }
 
-    /// The HSV hue in degrees of `c`, or nil for a grey.
-    static func hue(_ c: SIMD3<Double>) -> Double? {
-        let high: Double = max(c.x, max(c.y, c.z))
-        let low: Double = min(c.x, min(c.y, c.z))
-        let d: Double = high - low
-        guard d > 1e-9 else { return nil }
-        var h: Double
-        if high == c.x {
-            h = (c.y - c.z) / d
-        } else if high == c.y {
-            h = 2 + (c.z - c.x) / d
-        } else {
-            h = 4 + (c.x - c.y) / d
-        }
-        h *= 60
-        if h < 0 { h += 360 }
-        return h
-    }
+    /// The HSV hue in degrees of `c`, or nil for a grey (forwards to the shared `HueReading.hue`, R03-G05-05).
+    static func hue(_ c: SIMD3<Double>) -> Double? { HueReading.hue(c) }
 
-    /// The circular distance of two hues, degrees.
-    static func hueDistance(_ a: Double, _ b: Double) -> Double {
-        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
-        return min(d, 360 - d)
-    }
+    /// The circular distance of two hues, degrees (forwards to the shared `HueReading.distance`, R03-G05-05).
+    static func hueDistance(_ a: Double, _ b: Double) -> Double { HueReading.distance(a, b) }
 
     /// The hue of the path role encoded to sRGB.
     static func pathRoleHue() -> Double? {

@@ -22,8 +22,13 @@
 // Every host is destroyed with no leaked GPU object. No wall-clock assertion. Explicit types, plain loops.
 // R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the highlight grid's cell preamble is the shared
 // `ParityGrid.glslCellPreamble(grid:)` (VisualCoreTestSupport), byte-identical to the text this file built.
+// R03-G05-05 T-R03G0505-046 (agent M) (CLAUDE.md rule 13): the test-local highlight parity scene is the shared
+// `ParityScene` (VisualCoreRendering), whose uniform closure binds `u_highlight`, then the look (the order of the
+// copy); the draw is the shared `ParityRun.draw` (one host, one frame, destroyed with its leaks counted), the byte
+// table `ParityGrid.expectedTable(grid:_:)` (the raised count is taken in its closure) and the comparison
+// `ParityGrid.covers`/`worstError`. Same uniforms, same arithmetic in the same order, so the fragment source, the
+// bounds and every `PROBE input-highlight-parity` value are unchanged.
 #if os(iOS)
-import CVisualCoreGL
 import Foundation
 import HarmonicHelixCore
 import Testing
@@ -42,59 +47,6 @@ import VisualCoreTestSupport
 
     func record(_ output: HelixInteractionOutput) {
         outputs.append(output)
-    }
-}
-
-/// A full-screen pass of the parity fragment with the look uniforms, `u_resolution` and `u_highlight` (test only).
-@MainActor final class HarmonicHelixHighlightParityScene: RenderScene {
-    let fragment: String
-    let look: HelixLook
-    let highlight: Float
-    private(set) var errorMessage: String?
-    private var program: ShaderProgram?
-    private var size: SIMD2<Float> = SIMD2<Float>(1, 1)
-
-    init(fragment: String, look: HelixLook, highlight: Float) {
-        self.fragment = fragment
-        self.look = look
-        self.highlight = highlight
-    }
-
-    func setup(_ context: RenderContext) throws {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-        do {
-            program = try context.resources.program(vertex: FullScreenShaderScene.vertexSource, fragment: fragment,
-                                                    library: ShaderBundle.visualCoreIncludes,
-                                                    vertexName: "fullscreen.vert",
-                                                    fragmentName: "hh-parity-highlight.frag")
-            errorMessage = nil
-        } catch let ShaderError.compile(diagnostics) {
-            errorMessage = diagnostics.first.map { "\($0.file):\($0.line): \($0.message)" } ?? "highlight: compile"
-        } catch {
-            errorMessage = "highlight: \(error)"
-        }
-    }
-
-    func resize(_ context: RenderContext) {
-        size = SIMD2<Float>(Float(max(1, context.pixelWidth)), Float(max(1, context.pixelHeight)))
-    }
-
-    func render(_ context: RenderContext, frame: FrameInfo) throws {
-        guard let program else {
-            vcglClearColor(0, 0, 0, 1)
-            vcglClear(GLbitfield(GL_COLOR_BUFFER_BIT))
-            return
-        }
-        program.use()
-        program.set("u_resolution", size)
-        program.set(HarmonicHelixInputTests.highlightUniform, highlight)
-        HarmonicHelixShaders.setLookUniforms(program, look: look)
-        vcglDrawArrays(GLenum(GL_TRIANGLES), 0, 3)
-    }
-
-    func teardown(_ context: RenderContext) {
-        if let program { context.resources.release(program) }
-        program = nil
     }
 }
 
@@ -552,53 +504,44 @@ import VisualCoreTestSupport
         }
         """
         let fragment: String = HarmonicHelixShaders.header + "\n" + shading + "\n" + main
-        let scene: HarmonicHelixHighlightParityScene = HarmonicHelixHighlightParityScene(
-            fragment: fragment, look: look, highlight: Float(factor))
-        let host: RenderHost = try RenderHost(scene: scene)
-        host.view.frame = CGRect(x: 0, y: 0, width: grid, height: grid)
-        host.view.layoutIfNeeded()
-        let drawn: Bool = host.renderOneFrame(present: false)
-        #expect(drawn, "highlight grid drawn")
-        #expect(scene.errorMessage == nil, "\(scene.errorMessage ?? "")")
-        let pixels: [UInt8] = host.readPixels()
-        let size: (width: Int, height: Int) = host.pixelSize
-        HarmonicHelixLitStillTests.finish(host, "highlight-parity")
-        let w: Int = size.width
-        let h: Int = size.height
-        let covered: Bool = w * h >= grid * grid && pixels.count == w * h * 4
+        let highlight: Float = Float(factor)
+        let scene: ParityScene = ParityScene(fragment: fragment, name: "hh-parity-highlight.frag",
+                                             setUniforms: { (program: ShaderProgram) -> Void in
+            program.set(Self.highlightUniform, highlight)
+            HarmonicHelixShaders.setLookUniforms(program, look: look)
+        })
+        var pixels: [UInt8] = []
+        var w: Int = 0
+        var h: Int = 0
+        let leaked: Int = try ParityRun.draw([scene], side: grid, scene: { (one: ParityScene) -> ParityScene in
+            one
+        }, inspect: { (_: ParityScene, frame: ParityFrame) -> Void in
+            #expect(frame.issues.isEmpty, "highlight grid: \(frame.issues)")
+            pixels = frame.pixels
+            w = frame.width
+            h = frame.height
+        })
+        #expect(leaked == 0, "highlight-parity: leaked GPU objects")
+        let covered: Bool = ParityGrid.covers(pixels: pixels, width: w, height: h, grid: grid)
         #expect(covered, "\(w) × \(h) pixels, \(pixels.count) bytes")
         guard covered else { return }
 
-        var table: [SIMD3<Int>] = [SIMD3<Int>](repeating: .zero, count: grid * grid)
         var raised: Int = 0
-        for cy in 0..<grid {
-            let v: SIMD3<Double> = HarmonicHelixLookParityTests.toViewer(cy)
-            for cx in 0..<grid {
-                let n: SIMD3<Double> = HarmonicHelixLookParityTests.normal(cx)
-                let lit: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look,
-                                                            highlight: factor)
-                let plain: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look)
-                if lit != plain { raised += 1 }
-                var bytes: SIMD3<Int> = .zero
-                for c in 0..<3 { bytes[c] = Int((min(max(lit[c], 0), 1) * 255).rounded()) }
-                table[cy * grid + cx] = bytes
-            }
+        let table: [SIMD3<Int>] = ParityGrid.expectedTable(grid: grid) { (cx: Int, cy: Int) -> SIMD3<Double> in
+            let n: SIMD3<Double> = ParityGrid.normal(cx)
+            let v: SIMD3<Double> = ParityGrid.toViewer(cy)
+            let lit: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look,
+                                                        highlight: factor)
+            let plain: SIMD3<Double> = HelixShading.shade(.spiral, role: role, normal: n, toViewer: v, look: look)
+            if lit != plain { raised += 1 }
+            return lit
         }
-        var worst: Int = 0
-        var cellsSeen: Set<Int> = []
-        for y in 0..<h {
-            let cy: Int = Int(((Double(y) + 0.5) * Double(grid) / Double(h)).rounded(.down))
-            for x in 0..<w {
-                let cx: Int = Int(((Double(x) + 0.5) * Double(grid) / Double(w)).rounded(.down))
-                let cell: Int = cy * grid + cx
-                cellsSeen.insert(cell)
-                let i: Int = (y * w + x) * 4
-                for c in 0..<3 { worst = max(worst, abs(Int(pixels[i + c]) - table[cell][c])) }
-            }
-        }
+        let compared: (worst: Int, cells: Int) = ParityGrid.worstError(pixels: pixels, width: w, height: h,
+                                                                       grid: grid, expected: table)
+        let worst: Int = compared.worst
         print("PROBE input-highlight-parity factor=\(factor) max=\(worst) raised=\(raised)")
         #expect(raised > 0, "the highlight changes the twin on some cell")
-        #expect(cellsSeen.count == grid * grid, "every cell is compared")
+        #expect(compared.cells == grid * grid, "every cell is compared")
         #expect(worst <= Self.toleranceBytes, "max error \(worst)/255")
     }
 

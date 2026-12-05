@@ -5102,6 +5102,7 @@ VisualCoreTestSupport | enum | public enum FlashCounter
 VisualCoreTestSupport | enum | public enum FootprintCycles
 VisualCoreTestSupport | enum | public enum GoldenManifest
 VisualCoreTestSupport | enum | public enum GoldenManifestError: Error, Equatable, Sendable, CustomStringConvertible
+VisualCoreTestSupport | enum | public enum HueReading
 VisualCoreTestSupport | enum | public enum ImageComparison
 VisualCoreTestSupport | enum | public enum ImageStatistics
 VisualCoreTestSupport | enum | public enum Kind: String, Sendable
@@ -5160,6 +5161,7 @@ VisualCoreTestSupport | func | public static func describe(_ readings: [Int]) ->
 VisualCoreTestSupport | func | public static func differences(_ session: [SessionCheckpoint], pinned: SessionTranscript,
 VisualCoreTestSupport | func | public static func digest(_ core: Core, domain: String) throws(DigestError) -> String
 VisualCoreTestSupport | func | public static func digest(_ text: String) -> String
+VisualCoreTestSupport | func | public static func distance(_ a: Double, _ b: Double) -> Double
 VisualCoreTestSupport | func | public static func distinctColors(_ rgba: [UInt8]) -> Int
 VisualCoreTestSupport | func | public static func drifts(_ readings: [Int], bound: Int) -> [String]
 VisualCoreTestSupport | func | public static func equalityProblems<Core: ExperienceCore>(cores: [(name: String, core: Core)],
@@ -5174,6 +5176,7 @@ VisualCoreTestSupport | func | public static func flipped(_ data: Data, at index
 VisualCoreTestSupport | func | public static func flippedDigest(_ digest: String) -> String
 VisualCoreTestSupport | func | public static func glslCellPreamble(grid: Int) -> String
 VisualCoreTestSupport | func | public static func gridAngle(_ i: Int, span: Double, count: Int) -> Double
+VisualCoreTestSupport | func | public static func hue(_ c: SIMD3<Double>) -> Double?
 VisualCoreTestSupport | func | public static func inPlane(_ l: SIMD3<Double>, _ p: SIMD3<Double>, angle: Double) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func inUnitRange(_ c: SIMD3<Double>) -> Bool
 VisualCoreTestSupport | func | public static func isDigest(_ text: String) -> Bool
@@ -5252,6 +5255,7 @@ VisualCoreTestSupport | let | public static let forbiddenImports: [String]
 VisualCoreTestSupport | let | public static let forbiddenTokens: [String]
 VisualCoreTestSupport | let | public static let goldenDigests: [(seed: UInt64, hex: String)]
 VisualCoreTestSupport | let | public static let goldenManifestName: String
+VisualCoreTestSupport | let | public static let greySpan: Double
 VisualCoreTestSupport | let | public static let id: ExperienceID
 VisualCoreTestSupport | let | public static let pinProbe: String
 VisualCoreTestSupport | let | public static let plan

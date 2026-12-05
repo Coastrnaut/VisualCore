@@ -176,15 +176,15 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixInputTests.swift",
-      "sha256": "d547531544206f63d7ffc8f4a82bf125b7072227194e932cbb0e74c3d326ec13"
+      "sha256": "f84947f61ccde7807e3eb5aa52b22cd44cddac2435b6d23ed0a193491864592c"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixLitStillTests.swift",
-      "sha256": "d719e13114b949dfdd579c200e21b31fd59c0dadce40b3cad4a3032b995288a3"
+      "sha256": "0992946893390de057b9371a7dc794339a109a5d49a572bd9708dc147f5e9df2"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixLookParityTests.swift",
-      "sha256": "77cd1d38dc5870f2c46d4be7f8a988f60ca700e2e7e3c4d9e73778cad775d85a"
+      "sha256": "f13bfd5c37a0f22fa34e59aa6df37ba9df1a126147cad75eb2d6a8208943f3ab"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixMemoryTests.swift",

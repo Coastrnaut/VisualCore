@@ -172,15 +172,15 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkInputTests.swift",
-      "sha256": "43b44f8d29c1cd8d11d2c5db0af534aa1aaefcb15b03851e27533a75617b0f04"
+      "sha256": "2710444460ef5927556fb3a4d0f391d314d10bf871d50f0a06e21670fcd1d118"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLitStillTests.swift",
-      "sha256": "78a86977ca4ae59bd855010f22e00165f88a89f4f4bd36fedd1b27f8f55b8f98"
+      "sha256": "5e7ef0737a511d3018c62b235642ca41bac0a3493e49981b35ff11b332bb6903"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkLookParityTests.swift",
-      "sha256": "146432207a9a5449711aa881b81ad420a36e10031e489870510fd1fb3c535e0d"
+      "sha256": "23dddbeebfdf9e1854684a5fddd729568e4f193ca66e44ac28a33f7c6267bf7e"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkMemoryTests.swift",

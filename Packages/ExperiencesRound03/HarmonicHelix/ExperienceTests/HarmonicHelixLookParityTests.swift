@@ -12,8 +12,9 @@
 // the VisualCore include library) and binds the look with `HarmonicHelixShaders.setLookUniforms`.
 // R03-G04-09 T-R03G0409-010 (agent G): that scene is the shared `ParityScene` of VisualCoreRendering (its
 // `setUniforms` closure binds the look), the grid geometry is the shared `ParityGrid.side`, `normal` and `toViewer`
-// (kept here as forwarders for the input tests) and the per-cell comparison is `ParityGrid.covers` and
-// `ParityGrid.worstError` of VisualCoreTestSupport (lift L7). Test names, tolerances and PROBE lines are unchanged.
+// (kept here as forwarders; since T-R03G0505-046 the input tests call ParityGrid directly) and the per-cell
+// comparison is `ParityGrid.covers` and `ParityGrid.worstError` of VisualCoreTestSupport (lift L7). Test names,
+// tolerances and PROBE lines are unchanged.
 // R03-G05-05 T-R03G0505-035 (agent I) (CLAUDE.md rule 13): the fragment's cell preamble is the shared
 // `ParityGrid.glslCellPreamble(grid:)` (byte-identical to the former interpolation of the Doubles), the byte table
 // the shared `ParityGrid.expectedTable(grid:_:)` and `render` the shared `ParityRun.draw` of one scene (one host per
