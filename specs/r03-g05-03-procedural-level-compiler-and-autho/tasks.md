@@ -168,9 +168,9 @@ MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-co
 
 ## Phase 7: Convergence
 
-- [ ] T-R03G0503-022 Confirm on GitHub that the `ci` run of a commit holding the Color Alchemy Spires resource passes,
+- [X] T-R03G0503-022 Confirm on GitHub that the `ci` run of a commit holding the Color Alchemy Spires resource passes,
   and record the `round03-host-tests` job duration against its limit (plan amendment A1) per SC-R03G0503-008
-  (partial: the suites pass locally in `ci-local`, but no CI run has finished since they were added)
+  (partial: the suites pass locally in `ci-local`, but no CI run has finished since they were added) — Verified 2026-12-05: ci run 47478353206 for d9e46f1a1 (the resource commit) completed success, all 7 jobs; round03-host-tests 23 m 49 s of its 45-minute limit (53 %), no split needed (A1)
 - [X] T-R03G0503-023 Add `SeededRandom.partialShuffle(_:count:)` (plan amendment A7) to the VisualCoreSimulation
   section of `contracts/curriculum.md`, with its draw rule and its three adopters, per FR-R03G0503-012 (partial: the
   contract lists only the four helpers of clarification 5) — Verified 2026-12-04: contracts/curriculum.md lists SeededRandom.partialShuffle(_:count:) with its draw rule and three adopters; host-shuffle and host-adopt-r2 exit 0
