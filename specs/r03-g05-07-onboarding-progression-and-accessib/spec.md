@@ -64,6 +64,49 @@ Canonical overrides:
   `unsolvable(work:certificate:)` and `undecided(work:)`; the witness gives the target stacks and the place and lift
   moves that reach them from the start it was given.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Answered autonomously under the owner's standing delegation (resolve every open choice with deterministic behaviour and
+existing project patterns, record the rejected alternatives). Public APIs checked in code on 2026-12-05: `HueGlyphClue`
+(`init(step:)`, `init(glyph:)`, `root(_:)`, `step(wheelStep:)`, `coverage(position:normal:cell:wheelStep:…)`; 4 shapes ×
+solid, stripes, dots, never crosshatch); Prism Symphony's per-fragment segment clue (cell 2 × tube radius, antialias
+0.08, darkening 0.45 × coverage); the Spires beam program (one draw per beam holding tube, emitter and receiver; segment
+hue `u_hues[segment]` from uv.y, emitter `u_hues[0]`, receiver `u_target`); the scene constants (`beamRadius` 0.045,
+`emitterRadius` 0.10, `sides(kind:)` = kind + 3); `GuideRefusalCue` (shake, lock, flashBudget, none) and
+`GuideCelebration.cue(_:comfort:)`; `ColorAlchemySpiresSolver.movesBetween` (all lifts, plinth by plinth, then all
+places, bottom up); `ColorAlchemySpiresInputMap.cellValue` (stack; free count; clashes).
+
+- Q: How large is a hue clue and where does its hue come from on a beam? → A: one cell for the whole beam draw, 2 ×
+  `beamRadius` = 0.09 world units (one cell spans the tube's diameter; a sphere of radius 0.10 spans about 2.2 cells),
+  antialias 0.08 cell units, darkening of the linear colour by 0.45 × coverage, as in Prism Symphony. The hue is the
+  one the fragment already shades: the segment hue on the tube, the source on the emitter, the target on the
+  receiver, so clue and colour never disagree. Rejected: one clue per beam (the hue changes along the beam); clues on
+  the glass discs (their tint is the kind's turn, not a beam hue, and would read as a hue; the side count already
+  codes the kind); a cell per part type (one draw holds all three).
+- Q: How is the tray's `flashTray` refusal shown, given the shared cue set has no tray cue? → A: `flashTray` maps to
+  the shared `flashBudget` cue, presented on the tray slot instead of the move counter: a pulse normally, the shared
+  outlined presentation for 1 s under Reduce Flashing; `shakeSpire` maps to `shake`, `lockSpire` to `lock`, `none` to
+  `none`. Rejected: a new shared case (every adopter's exhaustive switch would change); no cue (the refusal would be
+  announced only).
+- Q: Which plinth and which counts does a hint name? → A: the plinth of the witness's first move (a lift when any
+  plinth must lose discs, since the witness lifts first, else a place); level 2 names that move; level 3 gives that
+  plinth's target stack bottom to top ("kind 2, then kind 1", or "empty") and the number of the witness's moves on
+  that plinth (its lifts plus its places), "1 move" or "n moves". Rejected: the plinth with the most moves (not the
+  move to make first; a place before a lift can be refused `trayEmpty`).
+- Q: Which beams does a cell's value list, and in what words? → A: every beam whose line contains the cell (row beams
+  of the cell's row, column beams of its column), in beam order, whatever its height and whatever the cell holds; it
+  enters with the hue of its trace before the cell (the source for the first cell) and leaves with the trace's hue
+  after it, numbered from 1. The clause "beams: b enters hue x, leaves hue y" (further beams joined by "; ") follows
+  the R03-G05-06 groups. A rock or a stack too low for the beam reads "leaves" with the same hue. Rejected: only the
+  beams the cell turns (hides that a beam passes unchanged, which is itself a clue).
+- Q: Which points must the first view keep 22 points inside the edges? → A: the centre of every cell's base top and
+  of every tray pad, projected with the shared aspect-aware authored camera of the start stacks' bounding sphere at
+  the view's aspect (the camera the R03-G05-06 interaction resets to). Rejected: every part vertex (the spheres and
+  disc rims may touch the margin without hiding a control); the stacked disc tops (they change with play while the
+  first view does not).
+
 ## Product meaning
 
 A new player meets a board of glass spires with coloured beams of light crossing it and must learn, without a manual,
@@ -159,7 +202,7 @@ named by the R03-G05-06 cell label, for example "plinth row 2 column 3"):
    the plinth to work on ("Work on plinth row 2 column 3."), then the first move ("Lift the top disc of plinth row 2
    column 3." or "Place a kind 2 disc on plinth row 2 column 3."), then the exact target of that plinth ("Make plinth
    row 2 column 3 hold kind 2, then kind 1 (2 moves)." or "Make plinth row 2 column 3 empty (1 move)."); each is
-   taken from the witness solved from the current stacks.
+   taken from the witness solved from the current stacks (clarification 3).
 5. **Given** the current stacks already solve the level, **Then** the hint is "Every beam would arrive: press Check."
 6. **Given** the fastest answer needs more moves than are left, **Then** the hint is "Not enough moves left to reach an
    answer: undo or restart."
@@ -181,13 +224,14 @@ name the hues each spire passes on.
 **Acceptance Scenarios**:
 
 1. **Given** clues on, **Then** every beam segment carries the shared hue glyph clue of the hue it carries there (4
-   shapes × solid, stripes or dots: 12 distinct clues), the emitter the clue of the source hue and the receiver the
-   clue of the target hue; a beam arrives exactly when its last segment and its receiver carry the same clue.
+   shapes × solid, stripes or dots: 12 distinct clues), the emitter the clue of the source hue and the receiver the clue
+   of the target hue (clarification 1); a beam arrives exactly when its last segment and its receiver carry the same
+   clue.
 2. **Given** clues on, **Then** glass discs keep their kind's side count (kind k has k + 2 sides, numbered from 1), so
    the kind is told by silhouette; stone bases, rocks and gold tips carry no clue.
 3. **Given** VoiceOver, **Then** a cell's value adds, for each beam whose line crosses the cell in beam order, the hue
-   it enters and leaves with ("; beams: 1 enters hue 3, leaves hue 7; 4 enters hue 7, leaves hue 7"), so the puzzle
-   can be solved by ear.
+   it enters and leaves with ("; beams: 1 enters hue 3, leaves hue 7; 4 enters hue 7, leaves hue 7", clarification
+   4), so the puzzle can be solved by ear.
 4. **Given** the clue setting resolved off (following the system with Differentiate Without Color off), **Then** no
    clue is drawn and the frame equals the R03-G05-05 lit frame (and the R03-G05-06 highlight frame while a selection
    is shown).
@@ -212,14 +256,14 @@ first view of a portrait and a landscape phone viewport.
    over 1.0 s and holds it, a curve the shared flash limiter never has to clip, and the glow uses the reduced graph.
 2. **Given** Reduce Flashing on, **When** a move is refused with `flashBudget`, **Then** the move counter changes to a
    bold outlined style for 1 s instead of pulsing; **when** refused with `flashTray`, **then** the tray slot is
-   outlined for 1 s instead of pulsing.
+   outlined for 1 s instead of pulsing (clarification 2).
 3. **Given** Reduce Motion on, **When** a move is refused with `shakeSpire` or `lockSpire`, **Then** the spire does
    not shake or wobble; the refusal is still shown and announced.
 4. **Given** Reduce Motion on, **Then** the beam pulse holds still at beat 0 (the drawing's existing
    `setReduceMotion`) and the camera cuts instead of gliding when the view resets or a level opens.
 5. **Given** any of the 100 levels opened on a 390 × 844 portrait or an 844 × 390 landscape view, **Then** the centre
-   of every cell's top and of every tray slot projects at least 22 points inside every edge of the view, and the reset
-   view returns to that first view.
+   of every cell's base top and of every tray pad projects at least 22 points inside every edge of the view
+   (clarification 5), and the reset view returns to that first view.
 
 ---
 
@@ -269,26 +313,26 @@ first view of a portrait and a landscape phone viewport.
 - **FR-R03G0507-005**: Every status after a check MUST have exactly one sentence, from a fixed table keyed by status
   kind with numbers filled in (US3 scenarios 1 … 3). The sentence MUST be shown and announced and never depend on
   colour.
-- **FR-R03G0507-006**: Hints MUST come in three levels (plinth; first move; exact target of that plinth) computed by
-  `ColorAlchemySpiresSolver.solve(level, start: currentStacks)`. The first move of the witness gives the plinth and
-  the move (place of a kind or lift of the top disc); the witness target gives that plinth's stack, bottom to top,
-  and the number of the witness's moves on that plinth. Hints MUST NOT change the play state, the move count or the
-  fingerprint; the shared hint ladder resets to level 1 after any accepted action, undo, redo or restart.
+- **FR-R03G0507-006**: Hints MUST come in three levels (plinth; first move; exact target of that plinth) computed
+  (clarification 3) by `ColorAlchemySpiresSolver.solve(level, start: currentStacks)`. The first move of the witness
+  gives the plinth and the move (place of a kind or lift of the top disc); the witness target gives that plinth's stack,
+  bottom to top, and the number of the witness's moves on that plinth. Hints MUST NOT change the play state, the move
+  count or the fingerprint; the shared hint ladder resets to level 1 after any accepted action, undo, redo or restart.
 - **FR-R03G0507-007**: The special hints of US3 scenarios 5 and 6 and the edge cases (`undecided`, `unsolvable`,
   solved, failed) MUST each have one fixed sentence. The cost of the fastest answer is the witness's move count from
   the current stacks, compared with the moves left (budget minus moves spent).
-- **FR-R03G0507-008**: When the `clues` setting resolves to on, every beam segment MUST carry `HueGlyphClue` of the
-  hue it carries there, every emitter the clue of its source hue and every receiver the clue of its target hue (US4
-  scenario 1), drawn with the shared surface clue as a darkening of 0.45 × coverage; two beam parts MUST carry the
+- **FR-R03G0507-008**: When the `clues` setting resolves to on, every beam segment MUST carry `HueGlyphClue` of the hue
+  it carries there, every emitter the clue of its source hue and every receiver the clue of its target hue (US4 scenario
+  1; cell 0.09 world units, clarification 1), drawn as a darkening of 0.45 × coverage; two beam parts MUST carry the
   same clue exactly when they carry the same hue. Discs keep their side-count silhouettes and carry no clue.
-- **FR-R03G0507-009**: Accessibility values of cells MUST add, for each beam whose line crosses the cell, in beam
-  order, the hue it enters and the hue it leaves with (US4 scenario 3), computed from the field's own trace; the
-  R03-G05-06 labels, actions, armed clause, beam elements and key table are kept.
+- **FR-R03G0507-009**: Accessibility values of cells MUST add, for each beam whose line crosses the cell, in beam order,
+  the hue it enters and the hue it leaves with (US4 scenario 3, clarification 4), computed from the field's own trace;
+  the R03-G05-06 labels, actions, armed clause, beam elements and key table are kept.
 - **FR-R03G0507-010**: When the shell's Reduce Flashing resolves to on, the solve celebration MUST use the shared
   reduced curve, `flashBudget` the outlined counter and `flashTray` an outlined tray slot; the reduced curve MUST need
-  no clipping by `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use
-  `GlowSetting.graph(reduceFlashing: true)`. When the shell's Reduce Motion resolves to on, the shake, wobble, beam
-  pulse and camera glides MUST be replaced as in US5.
+  no clipping by `FlashLimiterModel(limitPerSecond: 0.3)`, and the glow MUST use `GlowSetting.graph(reduceFlashing:
+  true)`; the cue mapping is that of clarification 2. When the shell's Reduce Motion resolves to on, the shake, wobble,
+  beam pulse and camera glides MUST be replaced as in US5.
 - **FR-R03G0507-011**: The progress MUST be the shared `LevelProgress` with Color Alchemy Spires' ids, cards, tutorial
   length and reason code `r3-g05.progress`: schema 1, one canonical encoding whose SHA-256 is stable across the host
   and both simulator runtimes, and a decode that refuses with the shared typed cases. The Harmonic Helix, Ripple
@@ -344,7 +388,7 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **SC-R03G0507-007**: The canonical encoding of 6 Spires fixture progresses has the same SHA-256 on the host and both
   simulators; each of the 5 malformed fixtures is refused with its typed error; the Helix, Ripple, Prism and
   Archipelago progress digests are unchanged.
-- **SC-R03G0507-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every cell top and tray slot centre
+- **SC-R03G0507-008**: On all 100 levels at a 390 × 844 and an 844 × 390 view, every cell base top and tray pad centre
   projects at least 22 points inside every edge of the first view (200 of 200 views); at a square view the first view
   equals the R03-G05-05 camera bit for bit, and the R03-G05-05 look digest, lit stills and the R03-G05-06 interaction
   digest and input stills are unchanged. GL stills of the clue frames (3 levels), the Reduce Flashing celebration end
