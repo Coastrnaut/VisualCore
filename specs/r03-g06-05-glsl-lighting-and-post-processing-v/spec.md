@@ -51,6 +51,62 @@ Canonical overrides:
   `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's `GradientLocksmithLock` (`shown`, `judge`,
   `LockJudgement.isOpen`).
 
+## Clarifications
+
+### Session 2026-12-05
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitShading.base/specular(normal:toViewer:light:)`,
+`luminance`, `capLuminance(_:cap:)`, `fitted` and `encode`, and `LitLight(keyLight:keyIntensity:ambientSky:…)` in
+VisualCoreShaderSource; `SurfaceShading.rimEmission(normal:toViewer:power:intensity:)` and
+`thinFilm(cosTheta:thicknessNm:filmIndex:)` (throwing `SurfaceShadingError`); `HueWheel.z12` with `linear(step:)` and
+`uniforms`; `TravellingWave.gain(core:wave:length:rhythm:position:beat:period:)`, `maxStep` and `reducedBeat`;
+`RadialGradient(inner:outer:radius:falloff:)` with `color(at:)` and `uniforms`; `LookEncoding.number/vector/line/
+digest`; `GlowSetting(threshold:knee:intensity:radius:quality:softStartAbove:)`, `softStart`, `intensityCap` 1.5 and
+`graph(reduceFlashing:)`; `FrameTimeGovernor(level:levelCount:budget:)`; `LitPartDrawing<Key>(label:programs:)` with
+`LitProgramSource` and `LitPart(key:mesh:programClass:)`; `FlashCounter.flashes(_:swing:darker:)`,
+`mostInWindow(_:window:swing:darker:)`, `regionMeans` and `linearLuminance`; Color Alchemy Spires'
+`SpireDiscCodes.code(uvx:)` (round(uv.x · 8) clamped 0 … 7) and `SpireBeamShading.coded(_:cells:sides:)` (ring
+vertices keep the arc fraction in uv.y; cap fans get uv.y 0 and 1). The R03-G06-04 layouts (verified from
+`GradientLocksmithSceneCompiler`): a wheel part is `Mesh.merged` of S block prisms in sector order (sector j at spoke
+(j + offset) mod S), then a handle sphere (free) or S tooth prisms (geared); the pins part merges one revolution peg per
+pin in pin order, translated to the seam radius and the spoke angle; a belt part merges two capped two-point tubes
+from the driver's mid radius to the geared wheel's; the hub is one sphere.
+
+- Q: How does a wheel or pins vertex tell the shader which block or peg it belongs to? → A: by the merge order and
+  the counts of R03-G06-04, on the CPU, in a copy whose uv.x is code ÷ 16 (exact in float): in a wheel part the first
+  S runs of equal length (one block prism each; the run length is the total of the blocks divided by S, with the
+  remainder belonging to the handle or the teeth) get code spoke + 1 for spoke (j + offset) mod S, the rest code 0; in
+  the pins part the P equal runs (total ÷ P) get codes 1 … P. A count that does not divide is the edge case "part codes
+  cannot be built". Rejected: codes from the vertex angle (a block's gap and the tooth wedges sit on the sector
+  boundary only approximately; the order is exact) and one part per block (up to 72 more draw calls).
+- Q: Which part of a peg glows, and in which colour? → A: the head ring: the vertices of the peg's profile at
+  y ≥ 0.27 (head points 0.28, 0.34, 0.36; pegs stand on y = 0) emit in the hue-wheel colour of the held pin's `outer`
+  hue; the stem is lit silver metal. An unheld pin's whole peg is tinted with its dim hue ((inner + δ) mod 12) and its
+  linear colour capped at 0.25. The open hub emits warm white (1.0, 0.92, 0.75) times `hubCore`; a closed hub is lit
+  silver metal. Rejected: glowing the whole peg (the stem in the seam would bloom over both rings) and a separate ring
+  mesh (a change to R03-G06-04's geometry and digests).
+- Q: How does the belt pulse know where a fragment lies along the bar? → A: from uv.y, the tube's arc fraction (0 at
+  the driver end, 1 at the geared end) interpolated across the bar and evaluated per fragment; the belt's coded copy
+  sets the first cap fan's uv.y to 0 and the second's to 1 (as Color Alchemy Spires does for its beams), and uv.x to
+  code 0. The belt colour is warm amber (1.0, 0.70, 0.35) times the travelling gain, capped below the glow's soft
+  start. Rejected: per-vertex gain (two rings per bar would smear the pulse) and a gain from the world position (the
+  bar's direction differs per belt).
+- Q: At which offsets are the lit stills drawn? → A: the five curriculum levels (gl-001, gl-021, gl-041, gl-061,
+  gl-081) at their target offsets (every pin held, the lock open), tier 0, beat 0, 256 × 256, stored per runtime under
+  `docs/apps/gradient-locksmith/stills-lit/<runtime>/`, each runtime's PNGs within 2/255 per channel of the other's;
+  the dim checks use the first of the five whose start offsets leave a pin unheld, drawn but not stored. Rejected:
+  start offsets for the stored stills (the open hub and held pegs would not show) and byte equality across runtimes
+  (the blur's float rounding is not guaranteed equal).
+- Q: What exactly moves to VisualCore, and does Color Alchemy Spires adopt it? → A: a shared vertex-code piece in
+  VisualCoreScenes: a copy of a mesh whose uv.x carries one code per vertex as code ÷ N for runs of vertices, a
+  decode round(uv.x · N) clamped to 0 … N − 1 (non-finite → 0), and the capped-tube arc fix (cap fans' uv.y to 0 and
+  1); its GLSL twin decode (`vc_vertexCode`) in VisualCoreRendering's `GLSL/vc/`. Color Alchemy Spires forwards
+  `SpireDiscCodes.code(uvx:)` and its beam cap fix to it on the CPU, proven by its host code tests and its lit stills'
+  SHA-256 per runtime; its shader adopts the GLSL twin only if its lit stills keep their SHA-256 (else its inline
+  expression, identical in arithmetic, stays and the reason is recorded). Rejected: a Gradient Locksmith copy (owner
+  ruling 2026-12-03) and a new per-vertex stream (a change to the shared `Mesh` and `ShaderMeshRenderer`).
+
 ## Product meaning
 
 The look is what makes Gradient Locksmith recognisable: a lock of concentric glass rings floats in a deep blue night
@@ -209,9 +265,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   keeps its hue), both kept below the glow's soft start; handles MUST be lit silver and teeth lit gold metal, belts a
   faint warm light tube, none emitting above the glow's soft start.
 - **FR-R03G0605-003**: Every block MUST be drawn in the hue the core shows at its spoke for the current offsets; the
-  spoke of a wheel vertex MUST follow from its position and the R03-G06-04 layout (angle about the axis, radius band,
-  height) and reach the shader as a per-vertex part code; the hues reach the shader as a uniform array of 12 hue steps
-  per wheel part.
+  spoke of a wheel vertex MUST follow from the R03-G06-04 merge order and counts (clarification 1) and reach the
+  shader as a per-vertex part code; the hues reach the shader as a uniform array of 12 hue steps per wheel part.
 - **FR-R03G0605-004**: Pin state (held or dim), the pins' glow and dim hues and the open state MUST be derived from
   `GradientLocksmithLock.judge` only, and MUST reach the shader as uniforms (no mesh rebuild on a state or hue change
   alone); the peg of pin i MUST carry the part code i + 1.
@@ -269,8 +324,9 @@ Beat period 480 frames on every tier (8 s at 60 frames per second); backdrop inn
 
 **Part codes (proposal).** A coded copy of a part's mesh keeps positions, normals, indices and uv.y and writes uv.x =
 code ÷ 16 (exact in float). Wheel parts: code p + 1 for a vertex of the block at spoke p (1 … 12), code 0 for a handle
-or tooth vertex (silver on a free wheel, gold on a geared wheel). Pins part: code i + 1 for a vertex of pin i's peg
-(at most 10 pins, codes 1 … 10). Belt, hub: code 0. The decode is round(uv.x · 16) clamped to 0 … 15.
+or tooth vertex (silver on a free wheel, gold on a geared wheel), by merge order and counts. Pins part: code i + 1 for
+a vertex of pin i's peg (at most 10 pins, codes 1 … 10); its head ring is y ≥ 0.27. Belt (uv.y the arc fraction, caps
+0 and 1), hub: code 0. The decode is round(uv.x · 16) clamped to 0 … 15.
 
 **Pulse and rhythm (proposal).** With s the arc-length fraction from the driver end, b the beat and P the period,
 the belt gain is the shared `TravellingWave.gain(core: beltCore, wave: pulseAmplitude, length: pulseLength, rhythm:
@@ -283,8 +339,9 @@ half-diagonal, colour = the shared `RadialGradient.color(at: q)`.
 ### Key Entities
 
 - **LockLook / LockLookTable**: the look settings of one tier (above); the four tiers and their digest.
-- **Shared part code** (VisualCore, proposal): a mesh copy carrying one small integer per vertex in uv.x (code ÷ N),
-  the CPU decode and its GLSL twin; usable by every game that shades parts of one merged mesh differently.
+- **Shared vertex code** (VisualCore, proposal): a mesh copy carrying one small integer per vertex in uv.x (code ÷ N)
+  for runs of vertices, the CPU decode and its GLSL twin, and the capped-tube arc fix (clarification 5); usable by
+  every game that shades parts of one merged mesh differently.
 - **LockPartCodes**: the coding rules of the wheel and pins parts (spoke from angle and radius band; peg from its seam
   radius and spoke angle).
 - **LockPinUniforms**: per pin its held flag, glow hue (outer) and dim hue (inner + δ); the open flag; per wheel part
