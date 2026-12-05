@@ -402,8 +402,9 @@ app shell and are passed in by the caller, as is the view's aspect for the first
 - **Portability.** The clues use the existing `vc/hueclue.glsl` (GLSL ES 3.00, no extension) and match the CPU twin
   within 2/255 on both runtimes.
 - **Memory.** The progress stays under 4 KB encoded for 100 levels (cap 16,384 bytes); the level list holds 100 small
-  entries; a hint runs one solve within the solver's default budget. Clues add uniforms per part draw; no texture,
-  buffer or mesh is added, so the R03-G05-05 budgets per tier hold.
+  entries; a hint runs one solve within the solver's default budget. Clues add uniforms per beam draw and two beam
+  program variants compiled with the others; no texture, buffer or mesh is added, so the R03-G05-05 budgets per tier
+  hold.
 - **Performance.** A hint costs one bounded solve; the level list is O(100). Device timing is measured only after
   ImplementationLock-100; no simulator timing is claimed.
 - **Reuse.** No Spires file re-implements a shared piece; any new game-independent piece goes to VisualCore with its
