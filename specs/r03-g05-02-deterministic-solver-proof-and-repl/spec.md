@@ -267,8 +267,8 @@ changed action changes it.
   is searched like any other.
 - **`certifiedImpossible` levels** are judged like any level. A result of `unsolvable` with a certificate proves the
   flag honest; a witness on such a level is a level defect, and the test reports it.
-- **A witness that needs more moves than the budget:** the solver reports the true minimum, and the play check expects
-  `failed(noMovesLeft)` or a refused move instead of `solved`.
+- **A witness that needs more moves than the budget:** the solver reports the true minimum, and the play refuses the
+  move after the budget with `budgetExhausted`, so the witness checker returns false (second-pass clarification 3).
 - **Work budget limits:** a budget of 0 or below, or above 100,000,000, is refused. The default is 1,000,000 nodes.
 - **Huge levels:** 36 plinths of 259 stacks give about 10⁸⁷ stackings. Counts saturate at 2⁶², and the search ends at
   its budget.

@@ -174,7 +174,7 @@ Device automation prepared but disabled: none, since this is pure logic.
 | A | `BoundedStacks.swift` and its tests | the bounded-stack piece, brute-force-checked |
 | B | `ColorAlchemySpiresField.swift` (additive edit), `ColorAlchemySpiresSolver.swift` | evaluators and solver |
 | C | `ColorAlchemySpiresReplay.swift`, `ColorAlchemySpiresReplayTests.swift` | replay, checkers, certify |
-| D | `ColorAlchemySpiresConstraintTests.swift`, `ColorAlchemySpiresSolverTests.swift` | decomposition = judge, brute force, budget |
+| D | `ColorAlchemySpiresConstraintTests.swift`, `ColorAlchemySpiresSolverTests.swift` | decomposition, brute force |
 
 One writer per file. Agents draft in scratchpad copies and never build or commit. B, C and D write against the
 contract. The lead installs, builds, pins, ticks and commits, and writes the API baseline and the documents.
