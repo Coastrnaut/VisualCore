@@ -41,3 +41,6 @@
 - `RingTurns` applies (a wheel is a ring). One shared VisualCore piece is a requirement under the owner's reuse
   ruling: the replay digest and puzzle move replay every earlier round-three solver copied (FR-R03G0602-011).
 - Validation, first pass: all items pass.
+- Clarify (second pass, five answers from the committed code): all items still pass; FR-R03G0602-007, 009, 011 and
+  012 were made exact. The prompt's camera, gesture, geometry, normals, shading, persistence, catalog and D3 resource
+  items do not apply to this pure-logic feature: they belong to R03-G06-03 (levels) and R03-G06-04 onward.

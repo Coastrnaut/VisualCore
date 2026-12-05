@@ -108,6 +108,65 @@ with its reason. Replaying any list of actions gives a hash that is the same in 
   A new public `GradientLocksmithPuzzle.isBoard(_:)` states this rule. Verification always starts from the level's
   start offsets; a solve with another start serves queries only.
 
+### Session 2026-12-05 (clarify, second pass; resolved autonomously from the committed code)
+
+The answers below were read from the committed sources: `ProductSearch.run(domainSizes:budget:keepLimit:violated:
+onSolution:) throws(ProductSearchError) -> ProductSearchOutcome` (`work`, `finished`, `solutionCount`, `refutation`),
+`RefutationEntry` (`deadEnd(prefix:constraint:)`, `solution(_:)`) and `RefutationChecker.verify(_:violates:solves:)
+throws(RefutationError) -> Int` in `VisualCoreSimulation/ProductRefutation.swift`; `FingerprintChain` (`init()`,
+`append(_:)`, `digest`, `static digest(_:)`); `RingTurns.distance(from:to:count:)` and `plan(from:to:count:) -> (delta:
+Int, count: Int)`; `PuzzleValidator.certify(_:rules:)`; `ColorAlchemySpiresSolver` and `ColorAlchemySpiresReplay`;
+and in `GradientLocksmithCore`: `GradientLocksmithLock.judge(_:offsets:) -> LockJudgement` (`pins` with `holds`,
+`conflicts`, `reason`), `firstViolation(_:offsets:throughWheel:) -> LockViolation?` (`reason`, `constraint`),
+`prefixOffsets(_:free:) -> (offsets: LockOffsets, throughWheel: Int)`, `GradientLocksmithPuzzle` (`moves(in:)`,
+`apply(_:to:)`, `isSolved(_:)`), `GradientLocksmithAction.turn(wheel:direction:control:tick:)` with
+`controlID(wheel:)` ("wheel.<w>") and `.commit(control: "commit", tick:)`, and `GradientLocksmithPlay.committedStatus`.
+
+- Q: How does the search ask for a dead end, and how does the certificate checker judge one named constraint? → A:
+  The search's `violated(prefix)` is `firstViolation(level, offsets: o, throughWheel: k)?.constraint` with
+  `(o, k) = prefixOffsets(level, free: prefix)`. It judges exactly the constraints of decision depth ≤ L (a seam s is
+  judged when s + 1 ≤ k), pins before seam places, so it returns the lowest-numbered violated one.
+  - The checker's `violates(prefix, c)` holds only when c's decision depth ≤ L and the judgement of the prefix
+    offsets fails c: for c < P, pin c does not hold; for c ≥ P, the seam place (c − P) / S, (c − P) mod S is listed
+    in `conflicts`. A pinned seam place's number never fails, so a dead end naming it is refused.
+  - `solves(setting)` turns the full setting into offsets and asks `GradientLocksmithPuzzle.isSolved`.
+  - Rejected: a second per-constraint evaluator beside the judgement (the judgement already lists every pin's state
+    and every conflict, R03-G06-01's FR-R03G0601-006).
+- Q: Which start offsets are accepted, and with which errors? → A: `public func isBoard(_ state: LockOffsets) -> Bool`
+  on `GradientLocksmithPuzzle`: one offset per wheel, each in 0 … S − 1, and `state` equal to
+  `prefixOffsets(level, free: v).offsets` where v lists `state`'s offsets of the free wheels (so fixed wheels sit at
+  their start and each geared wheel where its root puts it). `LockSolverError.budget(Int)` for a budget outside 1 …
+  100,000,000 and `.start("board")` otherwise, both with the reason code `r3-g06.solver`, checked before any work
+  (budget first).
+- Q: What are the public names of the solver, the witness and the replay? → A: Mirroring R03-G05-02:
+  - `GradientLocksmithSolver.solve(_:start:budget:) throws(LockSolverError) -> LockSolverResult`, with `defaultBudget`
+    1,000,000, `maxBudget` 100,000,000 and `certificateLimit` 65,536, plus `constraintCount(_:)` (P + (W − 1) · S)
+    and `decisionDepths(_:)`;
+  - `LockSolverResult`: `solved(LockWitness)`, `trivial(LockWitness)`, `unsolvable(work:certificate:)`,
+    `undecided(work:)`;
+  - `LockWitness` (`target`, `turns`, `changedWheels`, `openingSettings`, `work`, `contrast`, `certificate`, plus the
+    computed `turnCount` and `isUnique`) and `LockContrast(move: LockMove, reason: LockReason)`;
+  - `GradientLocksmithReplay`: `digest(_:actions:)`, `actions(for:)`, `verify(_:witness:)`,
+    `verifyCertificate(_:certificate:)` and `pipelineParts(_:)`.
+- Q: How are the witness turns played, given the move budget and the impossibility flag? → A:
+  `GradientLocksmithReplay.actions(for:)` turns witness turn i (0-based) into `.turn(wheel:direction:control:
+  "wheel.<w>", tick: i + 1)`, then `.commit(control: "commit", tick: n + 1)`.
+  - The play ends in `solved` exactly when n ≤ the level's budget and the level is not `certifiedImpossible`.
+  - Past the budget the play refuses turn n + 1… with `budgetExhausted`; a `certifiedImpossible` level fails its
+    commit with `.impossible`. `verify` returns false in both cases, and the puzzle-contract check of the turns still
+    runs.
+  - The contrast's play test (witness, contrast, commit gives `blocked(reason)`) runs where n + 1 < budget and the
+    level is not `certifiedImpossible`; elsewhere the reason is compared with the judgement.
+- Q: What shape does the shared replay piece have? → A: `public enum PuzzleReplay` in VisualCoreSimulation:
+  - `static func digest<Play, Action>(from start: Play, actions: [Action], apply: (inout Play, Action) -> Void,
+    fingerprint: (Play) -> String) -> String`: the `FingerprintChain` digest of the fingerprint of `start` and of the
+    play after each action;
+  - `static func replayed<Rules: PuzzleRules>(_ rules: Rules, moves: [Rules.Move], from start: Rules.State) ->
+    Rules.State?`: each move must be listed by `moves(in:)` and accepted by `apply(_:to:)` (the rule
+    `PuzzleValidator.certify` uses); nil at the first that is not.
+  - Rejected: a play protocol. The plays differ in action and result types, and closures keep the piece game-free
+    with no conformance in any game.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every solvable level has a minimal, checkable witness (Priority: P1)
@@ -228,9 +287,10 @@ changed action changes it.
 - **FR-R03G0602-006**: Results MUST be `solved(witness)`, `trivial(witness)`, `unsolvable(work:, certificate:)` or
   `undecided(work:)`, each deterministic. Solved and trivial carry the opening count, the uniqueness flag and the
   certificate, or nil past 65,536 entries.
-- **FR-R03G0602-007**: The game MUST expose the board rule of clarification 8 (`GradientLocksmithPuzzle.isBoard`) and
-  the constraint count and decision depths of a level. The judgement's behaviour and every R03-G06-01 pin MUST stay
-  unchanged.
+- **FR-R03G0602-007**: The game MUST expose the board rule of clarification 8 (`GradientLocksmithPuzzle.isBoard`,
+  second-pass clarification 2) and the constraint count and decision depths of a level. Dead ends and the
+  certificate's per-constraint judgements MUST come from the existing `firstViolation` and `judge` (second-pass
+  clarification 1). The judgement's behaviour and every R03-G06-01 pin MUST stay unchanged.
 - **FR-R03G0602-008**: For a solved or trivial witness, the solver MUST report the contrast of clarification 6, or
   `noContrast`.
 - **FR-R03G0602-009**: A witness checker MUST re-verify a witness from the level's start offsets, using only the
@@ -238,17 +298,19 @@ changed action changes it.
   - the turns, applied by the puzzle contract, are all accepted and reach the target, with a count equal to the ring
     distance from the start;
   - played on ticks 1 … n and committed on tick n + 1, they give `solved` exactly when n is within the budget and the
-    level is not `certifiedImpossible`.
-  A certificate checker MUST verify a certificate through `RefutationChecker` with the game's public judgements.
+    level is not `certifiedImpossible` (second-pass clarification 4).
+  A certificate checker MUST verify a certificate through `RefutationChecker` with the game's public judgements
+  (second-pass clarification 1).
 - **FR-R03G0602-010**: A replay digest MUST hash the state fingerprint before the first action and after each action,
   accepted or rejected, through the shared `FingerprintChain`.
 - **FR-R03G0602-011**: A shared, game-free replay piece MUST be provided in VisualCoreSimulation, with `///` docs, an
   API baseline update and its own tests. It gives the replay digest of any value-type play over a list of actions
   (fingerprint before and after each action, through `FingerprintChain`), and the state a `PuzzleRules` reaches by a
-  list of moves (nil at the first refused move). The solver's replay MUST use it.
+  list of moves (nil at the first refused move), in the shape of second-pass clarification 5. The game's replay MUST
+  use it.
 - **FR-R03G0602-012**: Every input MUST be validated before any work. A work budget outside 1 … 100,000,000, or start
   offsets that are not a board of the level (clarification 8), MUST be refused with a typed error (`r3-g06.solver`;
-  budget checked first).
+  budget checked first; second-pass clarification 2).
   - The witness MUST convert to the R03-F07 shape, and `PuzzleValidator.certify` MUST agree with it on small levels.
   - New game code goes into new files of `GradientLocksmithCore`, with tests in `GradientLocksmithCoreTests`.
 
