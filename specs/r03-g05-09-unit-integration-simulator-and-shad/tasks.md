@@ -271,3 +271,10 @@ T-006 (lifts installed) → wave 2 (T-007 … T-010 in parallel) → T-011 (adop
 
 The shared lifts with the four earlier games unchanged first (the riskiest), then MVP US1 (host regression), then
 US2 and US3 (simulator goldens), US4, and US5 last, since its command runs the other parts.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0509-033 (lead) Measure the new Spires regression suites serially (`swift test --package-path
+  Packages/ExperiencesRound03 --no-parallel --filter
+  "ColorAlchemySpiresRegressionTests|ColorAlchemySpiresGoldenTests"`, `--name serial-times`) and show every test under
+  10 s on the host per FR-R03G0509-012 (partial: only parallel-run times were read).
