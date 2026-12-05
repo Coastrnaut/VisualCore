@@ -102,15 +102,15 @@
   shipped catalog gives 0 failures, split by band (5 tests of 20 levels through `RegressionExpect.band`, each under
   10 s); 100 of 100 witnesses solve through `ColorAlchemySpiresPlay` in exactly their `moveCount` moves; each of the
   five catalog kinds (level layout; budget; witness target; witness moves; curriculum digest) on an in-memory copy
-  gives its named failure and no other level fails (counterexample 2: cas-037 budget 6 → 3 gives `level cas-037
-  budget`); the digest alteration through `RegressionExpect.digestAlterationProblems`; the regression pin equals the
-  R03-G05-03 curriculum pin.
+  gives its named failure and no other level fails (counterexample 2: cas-037 budget 6 → 2 gives `level cas-037
+  budget` and `level cas-037 witness`, research D2); the digest alteration through
+  `RegressionExpect.digestAlterationProblems`; the regression pin equals the R03-G05-03 curriculum pin.
 - [ ] T-R03G0509-013 [P] [US1] (agent A) `Core/ColorAlchemySpiresRegression.swift`: `SpireRegression`
   (`pinnedCurriculumDigest`, `catalogItem`, `parts` witness, budget, fewest, moves, unique, target, digest,
-  `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at the
-  solver's default budget (refused, undecided or unsolvable is `fewest`); the witness replays `[cell, kind]` as
-  `.place(cell:kind:tick:)` and `[cell, -1]` as `.lift(cell:tick:)` at ticks 0, 1, 2, …, then `.commit`. `///` on
-  every public declaration.
+  `check(catalog:digest:)`, `check(entry:)`) on `RegressionCheck` and `RegressionCheck.replay`; re-solve at
+  `ColorAlchemySpiresSolver.defaultBudget` (refused, undecided or unsolvable is `fewest`); the witness replays
+  `[cell, kind]` as `.place(cell:kind:tick:)` and `[cell, -1]` as `.lift(cell:tick:)` at ticks 0, 1, 2, …, then
+  `.commit`. `///` on every public declaration.
 - [ ] T-R03G0509-014 [P] [US1] (agent B) `SceneTests/ColorAlchemySpiresGoldenTests.swift` (write first): the golden
   set (`GoldenFrameSet.problems` empty: 21 frames, keys `cas-001-t0` … `cas-081-t3` then `hero`, tick 0, size 256,
   hero cas-100); a changed save byte and an altered kept solution refused by name (R03-G05-08 codes, through
@@ -131,9 +131,11 @@
   sources (`vertex`, `backdrop-vertex`, `fragment-0` … `fragment-8`) pass `ShaderSourcePins.check` (`RECORD` prints a
   probe); `GoldenManifest.alterationProblems` names missing, extra and malformed entries, `hero` and a shader pin
   (counterexample 1).
-- [ ] T-R03G0509-018 [P] [US2] (agent D) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: 28 parity grids
-  (stone, glass, tip, rock, beam held, emitter, receiver × tiers 0 … 3, 64 × 64 cells, every cell compared) through
-  `ParityScene` and `ParityGrid.inspect` within 2/255; the existing cases keep their names, tolerance and results.
+- [ ] T-R03G0509-018 [P] [US2] (agent D) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: the 28 tier grids
+  (stone, glass turn 4, tip, rock, beam held hue 3 beat 0, emitter held, receiver held × tiers 0 … 3, 64 × 64 cells,
+  every cell compared) within 2/255: tier 0 is the existing R03-G05-05 case of each class and tier 3 of glass the
+  existing `glass-tier3`; the 20 others are new cases `<class>-tier<t>` through `ParityScene` and `ParityGrid.inspect`;
+  the existing cases keep their names, tolerance and results.
 - [ ] T-R03G0509-019 [US2] (lead) Generate the manifest on sim-27.2 with `TEST_RUNNER_VC_WRITE_GOLDENS=1` and fill the
   11 shader pins; commit; run the golden and parity suites on sim-27.2 and sim-26.5 with stills (`--name
   sim27-golden`, `--name sim26-golden`).
@@ -185,6 +187,18 @@
 - [ ] T-R03G0509-031 [device] After ImplementationLock-100: frame time and memory at each tier on D1–D3 (SC-008).
 - [ ] T-R03G0509-032 (lead) Converge until nothing is appended; then `python3 scripts/build_catalog.py --check`
   (`--name catalog`) as the last closing step before seal and record.
+
+## Analysis amendment log (2026-12-05, speckit-analyze)
+
+- A1 (T-012, FR-003; MEDIUM, inconsistency): counterexample 2 is cas-037's budget 6 → 2 (below its 3 moves), named
+  `budget` and `witness` as research D2; 6 → 3 would still admit the witness.
+- A2 (T-018, FR-005; MEDIUM, underspecified): the parity file already holds 28 tier-0 cases, three decode grids,
+  `glass-tier3` and seven highlight grids; the 28 grids of FR-005 are one case per class at each tier, so 20 new grids
+  at tiers 1 … 3 join seven existing tier-0 cases and `glass-tier3`.
+- A3 (T-013; LOW): the re-solve budget is `ColorAlchemySpiresSolver.defaultBudget` (1,000,000), as at R03-G05-03.
+- A4 (T-007 … T-010; LOW): `RegressionFixtures.stillsFolder` already exists; M8 is adoption of the 19 hand reads only.
+
+No CRITICAL or HIGH finding; coverage of FR-001 … 012 and SC-001 … 008 is 100 % (SC-008 by the [device] T-031).
 
 ## Dependencies
 
