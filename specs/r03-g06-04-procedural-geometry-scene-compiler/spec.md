@@ -83,8 +83,9 @@ facts were checked read-only:
   - **Belt:** for the k-th geared wheel in wheel order (k = 0 … 3), two capped straight tubes of radius 0.035 at the
     fixed angle π ÷ 4 + k π ÷ 2 from the driver's mid radius to the geared wheel's mid radius, offset ±0.08 across
     that angle. Sign +1: both bars at y = 0.48 (parallel). Sign −1: the bars run from +0.08 to −0.08 and from −0.08 to
-    +0.08, one at y = 0.48 and one at y = 0.60, so they cross in the top view without touching. Every other part ends
-    below y = 0.38 (the handle's top), so a belt never touches a ring, tooth, handle or peg.
+    +0.08, one at y = 0.48 and one at y = 0.60, so they cross in the top view without touching. Every ring, tooth,
+    handle and peg ends at or below y = 0.38 (the handle's top); the hub rises to y = 0.60 but stays within 0.30 of
+    the axis, while every belt runs at least 0.75 − 0.035 from it, so a belt never touches another part.
   - **Peg:** the revolution of (0, 0) → (0.04, 0) → (0.04, 0.26) → (0.07, 0.28) → (0.07, 0.34) → (0, 0.36) at the
     seam's centre radius and the pin's spoke angle: a stem of radius 0.04 in the 0.10 seam (0.01 clear of each ring)
     and a head above the rings. Two pegs at neighbouring spokes of 12 on seam 0 are 0.54 apart, more than one head.

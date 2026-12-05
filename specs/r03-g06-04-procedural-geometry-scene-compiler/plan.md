@@ -241,6 +241,9 @@ Checked read-only against `Packages/ExperiencesRound03/Package.swift`, the Gradi
   `GradientLocksmithPuzzle.apply`; the play fingerprint is `GradientLocksmithState.fingerprint`.
 - **A3** (tasks T-007): `FamilyBudget.round3(_:tier:)` throws `BatchPlanError`, so the test calls it with `try`.
 - **Second pass:** no blocker remains; FR-001 … 012 and SC-001 … 008 each have a task.
+- **A4** (converge 1, T-029; spec FR-005, research D5): "every other part ends below y = 0.38" was false for the
+  hub (sphere of radius 0.30 at y = 0.30, top 0.60). The clearance holds because the hub stays within 0.30 of the
+  axis and every belt runs from a mid radius of at least 0.75 (tube radius 0.035); the text now says so.
 - **Facts confirmed:** the five `built` copies (Helix 206, Ripple 306, Prism 300, Archipelago 321, Spires 385) share
   one body (build; `MeshError` → `.mesh(part:reason:)` with the summary; closed validation → the report's first line),
   so `SceneMeshBuild.closed` can reproduce their texts; Archipelago's and Spires' `meshed` are the first half;

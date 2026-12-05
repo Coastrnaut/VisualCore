@@ -300,7 +300,8 @@ the adoption proves the lifts byte-identical, and US5 proves the picture through
 - [ ] T-R03G0604-028 Remove the one-line `describe(_: MeshError)` and `describe(_: BatchPlanError)` forwarders of
   Harmonic Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago (two of them no longer called) and call
   the shared `summary` directly, per plan §Lifted helpers (unrequested)
-- [ ] T-R03G0604-029 Correct the belt clearance wording in spec.md FR-R03G0604-005 and research.md D5: the hub
-  (sphere of radius 0.30 at y 0.30, top 0.60) rises above 0.38 but stays within 0.30 of the axis, while every belt
-  runs at least 0.75 − 0.035 from it, so no belt meets it; record the amendment in plan.md §Analysis amendments, per
-  FR-R03G0604-005 (contradicts)
+- [X] T-R03G0604-029 Correct the belt clearance wording in spec.md FR-R03G0604-005 and research.md D5: the hub (sphere
+  of radius 0.30 at y 0.30, top 0.60) rises above 0.38 but stays within 0.30 of the axis, while every belt runs at least
+  0.75 − 0.035 from it, so no belt meets it; record the amendment in plan.md §Analysis amendments, per FR-R03G0604-005
+  (contradicts) — Verified 2026-12-05: 2026-12-05: spec FR-R03G0604-005 and research D5 corrected (hub top 0.60 within
+  0.30 of the axis, belts from mid radius >= 0.75); amendment A4 in plan.md §Analysis amendments

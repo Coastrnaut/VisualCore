@@ -49,8 +49,9 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
   m_d = a_driver + 0.25 to m_g = a_geared + 0.25 along θ_k, offset ±0.08 along the tangent; tubes of radius 0.035,
   capped, 2 points each. Sign +1: both at y = 0.48. Sign −1: bar 1 from +0.08 to −0.08 at y = 0.48, bar 2 from −0.08
   to +0.08 at y = 0.60. The belt part is the merge of its two bars.
-- **Why:** every other shape ends at or below y = 0.38 (handle top), so a belt touches nothing; the crossed bars do
-  not intersect; fixed angles keep belts apart (at most 4).
+- **Why:** every ring, tooth, handle and peg ends at or below y = 0.38 (handle top) and the hub (top 0.60) stays
+  within 0.30 of the axis, at least 0.75 − 0.035 from any belt, so a belt touches nothing; the crossed bars do not
+  intersect; fixed angles keep belts apart (at most 4).
 - **Rejected:** arched splines through the rings (counterexample 3); a single bar (sign invisible).
 
 ## D5 — Pegs and hub
