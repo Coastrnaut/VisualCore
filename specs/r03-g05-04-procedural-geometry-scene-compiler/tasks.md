@@ -56,7 +56,8 @@
   `SceneMeshText.swift` with `MeshError.summary` (`.budget(v, i, _)` → "mesh budget exceeded: v vertices, i indices";
   `.invalidInput(t)` → t), `BatchPlanError.summary` (the five texts of the copies) and `MeshReport.firstLine` (the
   first line of `description`, or "invalid mesh"); `MeshBounds.sphere(enclosing:)` (joint box midpoint, largest
-  distance; origin and 0 for no position); `Mesh.laidFlat()` ((x, y, z) → (x, z, −y) on positions and normals, every
+  distance; origin and 0 for no position; the body of the Prism Symphony copy verbatim, so the arithmetic order and
+  the digests stay byte-identical; analyze A2); `Mesh.laidFlat()` ((x, y, z) → (x, z, −y) on positions and normals, every
   other field unchanged). Tests in `SceneMeshTextTests.swift`: each summary text per case; `firstLine` of a one-line,
   multi-line and empty description; the sphere of one and of several meshes and of none; `laidFlat` of an extruded
   triangle validates closed with the same winding, and four applications give back the original. `///` on every
@@ -82,7 +83,8 @@ counts, glyphs and beam paths.
     −z, circumradius 0.34 − 0.04 i (FR-003, counterexample 2);
   - `beamsAreStraightThroughCellCentres`: every tube ring centre of a beam lies on its line at y 0.20 + 0.20 h within
     1e-9, from 0.75 before the first centre to 0.75 after the last (FR-005, counterexample 1);
-  - `beamHuesEqualTheTrace`: at start and target stacks of every level, `hues == [source] + trace` (SC-004);
+  - `beamHuesEqualTheTrace`: at start and target stacks of every level, `hues == [source.rawValue] + trace.map(\.rawValue)` (SC-004;
+    analyze A3);
   - `trayShowsTrayLeft`: discs per slot equal `trayLeft`; an exhausted kind keeps its pad (FR-006).
 - [ ] T-R03G0504-006 [US1] (agent B) `Scene/ColorAlchemySpiresSceneCompiler.swift` `compile` per research D1 … D4:
   validation order of D7; plinth = cut-square base (extruded 0.10, laid flat, centred y 0.05) merged with its discs

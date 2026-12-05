@@ -6,7 +6,7 @@
 ## Summary
 
 The feature adds two targets to `Packages/ExperiencesRound03` in the shape that Prism Symphony (R03-G03-04) and
-Harmonic Archipelago (R03-G04-04) settled on, and lifts four helpers into VisualCoreScenes (owner ruling 2026-12-03;
+Harmonic Archipelago (R03-G04-04) settled on, and lifts five helpers into VisualCoreScenes (owner ruling 2026-12-03;
 spec clarification 5):
 
 - **Lifted helpers** (VisualCoreScenes, pure): `MeshError.summary`, `BatchPlanError.summary`, `MeshReport.firstLine`,
@@ -208,6 +208,35 @@ commits. Lessons applied from R03-G03-04 and R03-G04-04:
   leaves a 0.02 gap, the fixed tip stands 0.02 above its top disc, tray discs leave 0.02 gaps, and the beam tube's
   end points are the spheres' centres (a sphere has no vertex at its centre);
 - the experience tests run in their own process.
+
+## Analysis amendments (2026-12-05, `/speckit-analyze`)
+
+Checked read-only against `Packages/ExperiencesRound03/Package.swift`, the Color Alchemy Spires Core sources
+(`ColorAlchemySpiresLevel`, `ColorAlchemySpiresField`, `SpireCurriculum`), the four earlier scene compilers and their
+scene tests, VisualCoreScenes (`MeshBuilder`, `MeshValidation`, `MeshBounds`, `MeshPlacement`, `BatchPlanner`) and
+VisualCoreRendering (`PartMeshDrawing`, `RenderHost`).
+
+- **A1** (plan Summary): "four helpers" now reads "five helpers", matching clarification 5 and the list below it.
+- **A2** (research D8 → tasks T-003): `MeshBounds.sphere(enclosing:)` must keep the copies' arithmetic order (the
+  component-wise min/max box, then the largest distance) for the adopters' digests to stay equal; T-003 now copies the
+  Prism Symphony body verbatim.
+- **A3** (contract → tasks T-005): `ColorAlchemySpiresField.trace` returns `[HueStep]`; a part's `hues` are their
+  `rawValue`s (0 … 11) and T-005 compares `[source.rawValue] + trace.map(\.rawValue)`.
+- **Second pass:** no blocker remains; FR-001 … 012 and SC-001 … 008 each have a task.
+- **Facts confirmed:** `MeshError.budget(vertices:indices:budget:)` and `.invalidInput(String)`; the five
+  `BatchPlanError` cases match the copies' texts; `MeshReport` is a `CustomStringConvertible`; `MeshBounds` is an enum
+  (a static extension fits); `MeshPlacement.swift` extends `Mesh`; Harmonic Archipelago's crown maps positions and
+  normals (x, y, z) → (x, z, −y), exactly `laidFlat`; `RenderFamily.chromaticLogic` with the four budgets of the spec;
+  `trace(_:stacks:beam:)` gives one hue per cell of the line in travel order, `trayLeft(_:stacks:)` one count per kind;
+  `SpireCurriculum.load()` exists; all four adopters' `SceneTests` pin scene digests and refusal texts.
+- **Game identity and shader signature:** the unique mechanic is stacking hue-turning discs so beams arrive at their
+  target hues (R03-G05-01, -02); this gate adds no GLSL. The shader signature (glass, hue transforms, radial
+  gradients, glow) is R03-G05-05's and is demanded there. GLSL ES 3.00 of the shared mesh program is unchanged; the
+  drawing is `@MainActor`, the compiler pure and `Sendable`; no texture is added.
+- **Stale assumptions to verify before execution:** ExperiencesRound03 and VisualCore unchanged since de3e68db5 apart
+  from spec documents (T-001); the probe's counts (T-002) before the rows are fixed; the scheme
+  `ExperiencesRound03-Package` and the `sim-27.2` and `sim-26.5` destinations resolve (T-019); only r03-g01 … g04 are
+  packaged, so the four manifests are rewritten with the forwards (T-016).
 
 ## Complexity Tracking
 

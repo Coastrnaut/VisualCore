@@ -28,7 +28,8 @@ public enum SpirePartKind: String, Sendable, CaseIterable { case plinth, rock, f
 public enum SpireColorRole: Sendable, Equatable, CaseIterable { case plinth, rock, fixed, beam, tray }
 public struct SpireScenePart: Sendable, Equatable {
     public let kind: SpirePartKind; public let index: Int
-    public let role: SpireColorRole; public let mesh: Mesh; public let hues: [Int]
+    public let role: SpireColorRole; public let mesh: Mesh
+    public let hues: [Int]                                  // HueStep.rawValue 0 … 11; beams only (analyze A3)
 }
 public struct SpireSceneDetail: Sendable, Equatable {
     public let tier, tubeSides, revolutionSegments, sphereSegments: Int
