@@ -445,9 +445,17 @@
       "name": "Harmonic Archipelago",
       "permissions": [],
       "tier": "premium"
+    },
+    {
+      "category": "puzzle",
+      "code": "R03-G05",
+      "id": "r03-g05.color-alchemy-spires",
+      "name": "Color Alchemy Spires",
+      "permissions": [],
+      "tier": "premium"
     }
   ],
-  "ledger_sha256": "6abf4cb5f4d0988dc81cf1ef1b17037e7dcc3c867a5426434c988321be9493ba",
+  "ledger_sha256": "67f7561b957859efb306ce7ef40b3af3df2a8400860b77d3b97c082dd5417dfc",
   "privacy_answers": "unproven",
   "schema": 1
 }

@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g05.color-alchemy-spires",
+    "--runtime",
+    "27"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g05.color-alchemy-spires --runtime 27",
+  "elapsed_seconds": 51.745,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:49:36+00:00",
+  "gate": "X-R03-G05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G05.followthrough-verify27.log",
+  "log_sha256": "11caa91598ffbdd5f4a7ad7dce6041c9bf30dfc5f3bb7142bacec0b71cd375ff",
+  "name": "followthrough-verify27",
+  "started": "2026-12-05T17:48:45+00:00",
+  "timed_out": false
+}

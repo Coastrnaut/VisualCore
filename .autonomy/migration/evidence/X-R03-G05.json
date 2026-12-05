@@ -1,0 +1,96 @@
+{
+  "branch": "main",
+  "dirty": true,
+  "dirty_paths": [
+    "specs/r03-g06-01-domain-rules-normalized-action-cont/spec.md",
+    "specs/r03-g06-01-domain-rules-normalized-action-cont/plan.md"
+  ],
+  "failed_attempts": [],
+  "gate": "X-R03-G05",
+  "ledger": "migration",
+  "passing_checks": [
+    {
+      "command": "python3 scripts/verify_experiences.py --audits",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:26:44+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.audits.log",
+      "log_sha256": "48dabca224e5f55e2282fa9e555da9df9ea387a0c82f60bd49ce1771eab9d4a4",
+      "name": "audits"
+    },
+    {
+      "command": "swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpires",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:27:16+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.host.log",
+      "log_sha256": "85f940a5e78f89806a61fd1d45698326b41b300cd968bcdc3791e635ef1c4416",
+      "name": "host"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-engine-xcframework reference-build-projectm-ios-sim reference-clean",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:37:16+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.reference-1.log",
+      "log_sha256": "f41a8a1ea4cdccfa006f6cdae2bfa6d679ccc554d9d2b1dee52080b4a1b5846c",
+      "name": "reference-1"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:37:40+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.reference-2.log",
+      "log_sha256": "88dc9738ce575394b93e7ffe191ea8d6e5c4f09e9be0feb11fd7e2742ec14bd5",
+      "name": "reference-2"
+    },
+    {
+      "command": "python3 scripts/color_alchemy_spires_regression.py",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:34:52+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.regression.log",
+      "log_sha256": "0efb2f64bb2b37f236aa047ab36ba7dfd5c11df05aabd1cceeecac445da2198a",
+      "name": "regression"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g05.color-alchemy-spires --runtime 26",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:26:37+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.sim26.log",
+      "log_sha256": "194931dd955d1e6c4b7aaa02bbef1f515c50ba4bc005c10c5427c077a3b43d60",
+      "name": "sim26"
+    },
+    {
+      "command": "python3 scripts/verify_experiences.py --only r03-g05.color-alchemy-spires --runtime 27",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:25:47+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.sim27.log",
+      "log_sha256": "4211a1ddc6ecd39d9c17ad9cf7168a7246f6a06e1980af68d1f1a7ca9c3b8fa2",
+      "name": "sim27"
+    },
+    {
+      "command": "python3 scripts/release_check.py --only app-build-for-testing-ios27 app-ui-ios27-n5",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:36:53+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.ui-n5.log",
+      "log_sha256": "49a7cc9dc5165236a4a1bb85c466125fe389d1a256d8d2ba0d7a732fe7e913db",
+      "name": "ui-n5"
+    },
+    {
+      "command": "swift test --package-path Packages/VisualCore",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:27:55+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.visualcore-host.log",
+      "log_sha256": "866b50d579dc29098c074cb19dcc0b1d5acab1ba58c2d350a26f28a014e5d4c8",
+      "name": "visualcore-host"
+    },
+    {
+      "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name xr03g05-rendering",
+      "exit_code": 0,
+      "finished": "2026-12-05T17:28:47+00:00",
+      "log": ".autonomy/logs/migration/X-R03-G05.visualcore-rendering.log",
+      "log_sha256": "3d11497d27764cdc6d437a93217b9b163a5725997bcb8cf3db9bea6d98f97daf",
+      "name": "visualcore-rendering"
+    }
+  ],
+  "revision": "f30744946ceedfffe4fdc9df9c85e35c78172a51",
+  "revision_number": 1,
+  "sealed": "2026-12-05T17:38:11+00:00"
+}

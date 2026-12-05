@@ -2055,7 +2055,7 @@
         "catalog_sha256": "9b05a9f4fd6cb3520afed89bcbd14310774162a2432b765fd076cf30ac9484a3",
         "levels": 100
       },
-      "available": false
+      "available": true
     },
     {
       "id": "r03-g06.gradient-locksmith",

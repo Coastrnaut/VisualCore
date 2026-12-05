@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py"
+  ],
+  "command": "python3 scripts/test_scripts.py",
+  "elapsed_seconds": 350.468,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:45:16+00:00",
+  "gate": "X-R03-G05",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/X-R03-G05.followthrough-scripts.log",
+  "log_sha256": "a58b1fef3dc54a245ca029d8f4c9bb03fe01b562a3e63192bbbb547488d2a45e",
+  "name": "followthrough-scripts",
+  "started": "2026-12-05T17:39:26+00:00",
+  "timed_out": false
+}
