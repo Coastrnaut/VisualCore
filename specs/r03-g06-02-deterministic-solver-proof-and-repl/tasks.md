@@ -161,7 +161,8 @@
 - [X] T-R03G0602-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/GradientLocksmith`. — Verified 2026-12-05: Verified 2026-12-05: documented-api exit 0
   (every VisualCore API the consumer uses is documented)
-- [ ] T-R03G0602-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [X] T-R03G0602-014 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. —
+  Verified 2026-12-05: Verified 2026-12-05: reference-1 exit 0, reference-2 exit 0
 - [X] T-R03G0602-015 Docs: add the shared replay piece and the solver commands to `docs/automatedtesting.md` and update
   the R03-G06 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-05:
   Verified 2026-12-05: docs/automatedtesting.md (shared replay loop, geared wheels outside the search, fixtures widened
