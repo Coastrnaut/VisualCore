@@ -116,8 +116,8 @@
   adoption-host-a`, `--name adoption-host-b`); each earlier game's regression command (sim27, sim26, memory, stills)
   with the memory suite alone (`--name adoption-<game>-sim27`, `-sim26`, `-memory`); `check_package_manifest.py --write`
   for every experience whose packaged file changed, then each check (`--name <game>-package`); `git diff --stat` shows
-  no fixture of any of them. — Verified 2026-12-05: `R03-G05-09.adoption-host-a` (92 + 122 + 120 tests incl. Spires-free
-  halves) and `.adoption-host-b` exit 0; 16 adoption simulator, memory and stills checks exit 0; four manifests
+  no fixture of any of them. — Verified 2026-12-05: `R03-G05-09.adoption-host-a` (92 and 122 tests) and
+  `.adoption-host-b` (120 and 186 tests) exit 0; 16 adoption simulator, memory and stills checks exit 0; four manifests
   rewritten (commit 5eb262ba2) and checked (`R03-G05-09.<game>-package`, exit 0); git diff --stat f0059dbef~1 shows only
   the package manifests, no fixture.
 
