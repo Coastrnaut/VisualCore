@@ -153,9 +153,11 @@
     --destination sim-27.2|sim-26.5 --action test`. — Verified 2026-12-05: Verified 2026-12-05: core-27 and core-26 exit
     0 (107 tests in 7 suites each, replay digest pinned on both runtimes); sim-27 and sim-26 exit 0 (PuzzleReplayTests 8
     tests)
-- [ ] T-R03G0602-012 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job)
-  and run the commands locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
-  `--name baseline-host -- swift test --package-path Packages/VisualCore`.
+- [X] T-R03G0602-012 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job) and
+  run the commands locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and `--name
+  baseline-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-05: Verified 2026-12-05: ci.yml
+  runs swift test --package-path Packages/ExperiencesRound03 unfiltered (line 307) and the whole VisualCore package
+  (line 97); ci-local exit 0 (1,503 tests, 7 GradientLocksmith suites passed); baseline-host exit 0
 - [X] T-R03G0602-013 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
   Packages/ExperiencesRound03/GradientLocksmith`. — Verified 2026-12-05: Verified 2026-12-05: documented-api exit 0
   (every VisualCore API the consumer uses is documented)
