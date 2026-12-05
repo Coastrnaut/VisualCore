@@ -35,7 +35,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0504-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+- [X] T-R03G0504-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G05-03 record (de3e68db5) except spec documents; no baseline rerun on an unchanged commit. Then
   `Packages/ExperiencesRound03/Package.swift`: add the products and targets `ColorAlchemySpiresScene` (path
   `ColorAlchemySpires/Scene`; deps ColorAlchemySpiresCore, VisualCoreScenes, VisualCoreMath) and
@@ -43,12 +43,12 @@
   ColorAlchemySpiresCore, VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus
   `ColorAlchemySpiresSceneTests` and `ColorAlchemySpiresExperienceTests`, in the shape of the Harmonic Archipelago
   targets. Expected: `swift build --build-tests` succeeds on the host; experience sources are wrapped in
-  `#if os(iOS)`. Proof: `git diff --stat de3e68db5 HEAD -- Packages` empty before the edit; the build exit 0.
-- [ ] T-R03G0504-002 (lead) Probe first (research D5): `SceneTests/ColorAlchemySpiresSceneProbeTests.swift` builds
+  `#if os(iOS)`. Proof: `git diff --stat de3e68db5 HEAD -- Packages` empty before the edit; the build exit 0. — Verified 2026-12-05: `git diff --stat de3e68db5 9a5ef303c -- Packages` empty; Package.swift has the four targets and `swift build --build-tests` succeeds (module notes ColorAlchemySpiresSceneModule.swift and ColorAlchemySpiresExperienceModule.swift keep the new targets non-empty).
+- [X] T-R03G0504-002 (lead) Probe first (research D5): `SceneTests/ColorAlchemySpiresSceneProbeTests.swift` builds
   the largest shape (6 × 6, every plinth 3 discs of kind 5 (8 sides), 12 beams of 6 cells, a tray of 6 kinds with 9
   discs each) from the shared shapes with each detail row of clarification 4 and prints
   `PROBE scene-vertices <row> <count>`. Expected: row 0 below 39,321 and the counts falling strictly from row 0 to
-  row 3; otherwise lower only the tube and sphere columns and record it in research D5. Run `--name probe`.
+  row 3; otherwise lower only the tube and sphere columns and record it in research D5. Run `--name probe`. — Verified 2026-12-05: probe exit 0: PROBE scene-vertices 13,932 / 12,636 / 11,532 / 10,620 for rows 0 … 3 (row 0 below 39,321, strictly falling); the rows of clarification 4 stand.
 
 ## Phase 2: Foundational (shared lifts and types)
 
