@@ -444,8 +444,9 @@ Impossible states, each refused:
   readout hash and the judgement digest of `r03-g06-fx-small` (16 boards) are equal on 3 of 3 platforms.
 - **SC-R03G0601-008**:
   - The new target's host tests run in CI.
-  - The VisualCore API baseline is unchanged (the kernel only consumes shared declarations).
-  - Every existing round-three game's tests pass unchanged.
+  - The VisualCore API baseline changes only by the `DriveTree` lines (corrected at checklist 2026-12-05).
+  - Every existing round-three game's tests and Moonlit Mechanism's tests and regression pass with every pin
+    unchanged.
   - The reference regression passes 7 of 7.
 
 ## Replay, invalid actions, UI and limits
@@ -458,7 +459,8 @@ Impossible states, each refused:
   the same accepted turns.
 - **Invalid action:** the state is unchanged and the rejection carries its reason and a cue (`shakeWheel`,
   `lockWheel`, `showDriver(wheel)`, `flashBudget` or `none`) for later presentation.
-  - `shakeWheel`: an unknown control (a wheel outside the lock) or a direction other than ±1;
+  - `shakeWheel`: an unknown control (`unknownControl`, a wheel outside the lock) or a direction other than ±1
+    (`badDirection`);
   - `lockWheel`: the core or another fixed wheel (`fixedWheel`);
   - `showDriver(wheel)`: a geared wheel (`gearedWheel`), naming the free or geared wheel that drives it;
   - `flashBudget`: an action over budget;
@@ -521,6 +523,10 @@ differences that make that impossible are:
 - **Harmonic Helix, Ripple Clockwork and Harmonic Archipelago (R03-G01, G02, G04):** waves and timing in space
   (Ripple Clockwork's gears set wave phases and ratios); here the truth has no geometry beyond wheels, spokes and
   offsets modulo S.
+- **Moonlit Mechanism (R02-G14):** one handle drives a single gear train whose blades cast a shadow pattern onto a
+  wall lit from a height; here several free wheels each drive their own chain, nothing is cast or lit, and the truth
+  is hue relations across seams. The two share only the game-free `DriveTree` (the chain walk), lifted into
+  VisualCore at plan time.
 
 `GradientLocksmithCore` imports no type of another game.
 
