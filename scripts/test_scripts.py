@@ -6155,14 +6155,18 @@ class HarmonicArchipelagoRegressionTests(GameRegressionScriptCase, unittest.Test
 
 class ColorAlchemySpiresRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Color Alchemy Spires regression command (feature R03-G05-09, T-R03G0509-025/026, User Story 5;
-    FR-R03G0509-011) on the shared `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27,
-    sim26, memory and stills parts (no presenter run and no package part before R03-G05-10), `--only` and
-    `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and
-    the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
+    FR-R03G0509-011; the presenter run and the package part: R03-G05-10, T-R03G0510-022) on the shared
+    `GameRegressionScriptCase` (lift M7): the planned commands of the host, sim27, sim26, memory, stills and package
+    parts, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder
+    reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is
+    spawned)."""
 
     TOOL = "color_alchemy_spires_regression"
     NAME = "color-alchemy-spires"
     MODULE = "ColorAlchemySpires"
+    EXPERIENCE = "r03-g05.color-alchemy-spires"
+    PRESENTER = ("ColorAlchemySpiresExperienceTests/ColorAlchemySpiresPresenterTests "
+                 "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresFaultTests")
     HOST_FAILING = "shippedCatalogPasses"
     SUITES = ("ColorAlchemySpiresCoreTests ColorAlchemySpiresSceneTests "
               "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGuideTests "
@@ -6194,11 +6198,11 @@ class ColorAlchemySpiresRegressionTests(GameRegressionScriptCase, unittest.TestC
     def test_a_run_over_the_limit_names_the_running_test(self):
         self.check_over_limit()
 
-    def test_the_settings_have_no_presenter_or_package_part_yet(self):
+    def test_the_settings_have_the_presenter_run_and_the_package_part(self):
         settings = self.tool.SETTINGS
-        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills"))
-        self.assertEqual(len(settings.simulator_runs), 2)
-        self.assertIsNone(settings.experience)
+        self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills", "package"))
+        self.assertEqual(len(settings.simulator_runs), 3)
+        self.assertEqual(settings.experience, "r03-g05.color-alchemy-spires")
         self.assertEqual(settings.memory_env, "TEST_RUNNER_COLOR_ALCHEMY_SPIRES_MEMORY_ISOLATED=1")
 
 
