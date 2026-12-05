@@ -173,7 +173,7 @@ in the committed code on 2026-12-05:
   Impact: FR-007, FR-008, FR-012.
 - Q: Which saved states and stills prove US1 and SC-R03G0508-008, concretely? → A: Every state is built from catalog
   witnesses and named wrong moves, never by hand-writing stacks, so each is a state the rules can reach:
-  - the 12 states of US1 are fresh (cas-001 start), mid-level (cas-023 after its first 3 witness moves), after a place
+  - the 12 states of US1 are fresh (cas-001 start), mid-level (cas-081 after its first 3 witness moves), after a place
     and after a lift (a witness prefix ending in each), a two-high stack (a level of height 2 after a stacking move),
     out of moves, blocked by a wrong hue, blocked by a conflict, solved, all 100 solved, aided by hint level 3, and
     changed settings; the plan names each level and move list;
@@ -221,9 +221,9 @@ game, and compare the state digests.
 
 **Acceptance Scenarios**:
 
-1. **Given** level 23 with 3 moves spent and discs of kinds [1] and [0, 2] on two plinths, **When** the game is saved
-   and restored, **Then** the level, every stack, the tray left, the 3 moves, the status, the progress and the
-   settings are equal and the digest is the same.
+1. **Given** level 81 after the first 3 moves of its witness (a lift, then two places; 3 moves spent), **When** the
+   game is saved and restored, **Then** the level, every stack, the tray left, the 3 moves, the status, the progress
+   and the settings are equal and the digest is the same.
 2. **Given** a save, **When** it is restored twice, **Then** both restores give the same digest (restore is pure).
 3. **Given** a restored game, **When** the player undoes, **Then** nothing is undone: the undo history starts empty
    after a restore (shown to the player only through the disabled Undo), and the state is unchanged.
