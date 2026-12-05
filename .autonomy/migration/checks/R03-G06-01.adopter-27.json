@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound02",
+    "--scheme",
+    "ExperiencesRound02-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "MoonlitMechanismCoreTests",
+    "--result-name",
+    "r03g0601-adopter-27"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound02 --scheme ExperiencesRound02-Package --destination sim-27.2 --action test --only-testing MoonlitMechanismCoreTests --result-name r03g0601-adopter-27",
+  "elapsed_seconds": 130.973,
+  "exit_code": 0,
+  "finished": "2026-12-05T18:05:58+00:00",
+  "gate": "R03-G06-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-01.adopter-27.log",
+  "log_sha256": "3c2e2a646fc2bb94bc40307ea76427fd47aa4d7d55e595939ea1674b597d5127",
+  "name": "adopter-27",
+  "started": "2026-12-05T18:03:47+00:00",
+  "timed_out": false
+}

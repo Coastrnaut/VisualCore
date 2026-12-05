@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound02",
+    "--filter",
+    "MoonlitMechanismRegression"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound02 --filter MoonlitMechanismRegression",
+  "elapsed_seconds": 13.703,
+  "exit_code": 0,
+  "finished": "2026-12-05T18:19:31+00:00",
+  "gate": "R03-G06-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-01.adopter-regression.log",
+  "log_sha256": "51e7155d4ef3bddb90ef89cc4007647051c59e45786df0866573544a0d6db9b8",
+  "name": "adopter-regression",
+  "started": "2026-12-05T18:19:18+00:00",
+  "timed_out": false
+}
