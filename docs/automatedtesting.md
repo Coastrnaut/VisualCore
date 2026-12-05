@@ -146,6 +146,21 @@ are never device evidence; device runs wait for `ImplementationLock-100`.
   - Deleting a type that a module declared can break files that never imported its new home module, the tests
     included. Grep the users and add the import, as `RippleClockworkSolver.swift` and its tests needed.
   - A canonical JSON literal in a test must itself be in sorted key order ("bridges" sorts before "budget").
+- **One hue-clue writer, clue variant programs and a hint proof by first moves** (R03-G05-07, 2026-12-05).
+  - `HueClueUniformsTests` (VisualCoreRendering, both simulators, `--only-testing
+    VisualCoreRenderingTests/HueClueUniformsTests`) pin the six writes and the fail-closed switch. Prism Symphony's
+    look parity, lit still, guide and golden frame suites on sim-27.2 prove its delegation changed no frame.
+  - Spires draws clues with two more program classes (7 and 8, `#define CAS_CLUE`) instead of a runtime branch in the
+    base beam program, so classes 0 … 6 are unchanged after preprocessing; one pass of the Spires look parity, lit
+    still, still and input suites on sim-27.2 proves the R03-G05-05/06 stills byte-identical.
+  - `ColorAlchemySpiresFeedbackTests` print `PROBE hint-solves 100/100`: from each level's start, follow the level-2
+    hint's move and ask again until the hint says ready, then check. A hint by first witness move never meets a
+    `trayEmpty` refusal, which a whole-plinth target could.
+  - `ColorAlchemySpiresFirstViewTests` print `PROBE first-view 200/200` (every base top and tray pad 22 points inside
+    in both phone orientations). A new cell value clause is pinned twice: the interaction test's reference builds it
+    by its own hue walk, and the first-view test pins four hand-computed values.
+  - A wording two modules need has one owner: the cell name lives in Core (`SpireGuideFeedback.cellName`) and the
+    Scene label delegates, because the Core target cannot import Scene.
 - **A shared carry flow, selection highlight, input ranges and input host** (R03-G05-06, 2026-12-05).
   - `CarryGesture` (`--filter CarryGestureTests`, 16 tests), `SelectionHighlight` and `SceneInputRanges` (`--filter
     "SelectionHighlightTests|SceneInputRangesTests"`) run on the host; `SceneInputHost` runs on the simulator

@@ -158,17 +158,18 @@ the greyscale stills.
   table unchanged. The lead adds the same clause, computed independently from the level's beams, to the cell value
   reference in `SceneTests/ColorAlchemySpiresInteractionTests.swift`; the pinned interaction digest 3fdf6019… stays
   (`--name scene-host`). — Verified 2026-12-05: scene-host exit 0; PROBE interaction-digest 3fdf6019… unchanged.
-- [ ] T-R03G0507-015 [P] [US4] (agent F) `Experience/ColorAlchemySpiresShaders.swift` and
+- [X] T-R03G0507-015 [P] [US4] (agent F) `Experience/ColorAlchemySpiresShaders.swift` and
   `Experience/ColorAlchemySpiresLitDrawing.swift` per research D9:
   - program classes `beamClueProgram` 7 (`#define CAS_CLUE`) and `beamHighlightClueProgram` 8 (both defines), added
     to `programOrder`; under `CAS_CLUE` only: `#include "vc/hueclue.glsl"`, the six `HueClueUniforms` uniforms and
     the darkening of the linear colour by 1 − u_clueDark · `vc_hueClueSurface(…, float(hue), u_clueAA)` before the fit
     and encode, the hue being the one the fragment already shades;
   - classes 0 … 6 unchanged after preprocessing (the R03-G05-05 and R03-G05-06 stills byte-identical);
-  - `setClues(_ on:)` moves every beam part into class 7 (or 8 while highlighted) and writes
-    `HueClueUniforms.write` on every clue draw; `setCelebration(factor:)` clamped to 1 … 2 (non-finite 1) rewrites
-    `u_core` = `look.beamCore` × factor on the beam programs 2, 6, 7 and 8 (plan A3); factor 1 writes the unchanged
-    value.
+  - `setClues(_ on:)` moves every beam part into class 7 (or 8 while highlighted) and writes `HueClueUniforms.write` on
+    every clue draw; `setCelebration(factor:)` clamped to 1 … 2 (non-finite 1) rewrites `u_core` = `look.beamCore` ×
+    factor on the beam programs 2, 6, 7 and 8 (plan A3); factor 1 writes the unchanged value. — Verified 2026-12-05:
+    spires-unchanged-27 exit 0 (27 tests); in guide-27/26 the lit and input stills written again are byte-identical to
+    stills-lit and stills-input; PROBE guide-clue-parity max=1 (tube, emitter, receiver).
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
@@ -189,24 +190,30 @@ the greyscale stills.
 
 ## Phase 8: Views and simulator evidence
 
-- [ ] T-R03G0507-018 [P] (agent F) `Experience/ColorAlchemySpiresGuideViews.swift`:
-  `ColorAlchemySpiresLevelListView` = `LevelListView<SpireLevelRules>`, and `ColorAlchemySpiresGuideView` =
-  `GuidePanelView` with an internal `init()` using the prefix "cas" (the Archipelago file's shape).
-- [ ] T-R03G0507-019 (agent G) `ExperienceTests/ColorAlchemySpiresGuideTests.swift`:
+- [X] T-R03G0507-018 [P] (agent F) `Experience/ColorAlchemySpiresGuideViews.swift`: `ColorAlchemySpiresLevelListView` =
+  `LevelListView<SpireLevelRules>`, and `ColorAlchemySpiresGuideView` = `GuidePanelView` with an internal `init()` using
+  the prefix "cas" (the Archipelago file's shape). — Verified 2026-12-05: guide-27 exit 0; PROBE guide-view cells=100
+  locked=99.
+- [X] T-R03G0507-019 (agent G) `ExperienceTests/ColorAlchemySpiresGuideTests.swift`:
   - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
     each other; the fallback note shows under the unlit fallback with clues on;
   - clues: lit clue parity against `SpireShading` within 2/255 on cas-021 (tube, emitter, receiver); clues off
     byte-identical; Reduce Motion frames 0.5 s apart identical (SC-006);
     `ColorAlchemySpiresLitDrawing.graph(look:reduceFlashing: true)` equals the shared reduced graph;
     `PROBE progress-digest` equals the host's;
-  - stills (with `VC_WRITE_STILLS`): the clue frames of cas-021, cas-061 and cas-081, the reduced celebration end
-    frame of cas-001 and the first view of cas-081 at 390 × 844, with SHA-256 in the log.
-- [ ] T-R03G0507-020 (lead) Simulator runs of `ColorAlchemySpiresGuideTests`, `ColorAlchemySpiresLookParityTests`,
+  - stills (with `VC_WRITE_STILLS`): the clue frames of cas-021, cas-061 and cas-081, the reduced celebration end frame
+    of cas-001 and the first view of cas-081 at 390 × 844, with SHA-256 in the log. — Verified 2026-12-05: guide-27 and
+    guide-26 exit 0; clue parity max 1/255, clues off equal, motion held, reduced graph shared, PROBE progress-digest
+    3b20de62… equal to the host.
+- [X] T-R03G0507-020 (lead) Simulator runs of `ColorAlchemySpiresGuideTests`, `ColorAlchemySpiresLookParityTests`,
   `ColorAlchemySpiresLitStillTests` and `ColorAlchemySpiresInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5
-  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
-- [ ] T-R03G0507-021 (lead) Stills into `docs/apps/color-alchemy-spires/stills-guide/<runtime>/` with a SHA256SUMS
-  file. Compare them with `scripts/compare_stills.py --dir docs/apps/color-alchemy-spires/stills-guide` (`--name
-  stills-compare`, SC-005, SC-008).
+  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged. — Verified
+  2026-12-05: guide-27 and guide-26 exit 0, 10 suites each; progress digest equal to the host; lit and input stills
+  unchanged.
+- [X] T-R03G0507-021 (lead) Stills into `docs/apps/color-alchemy-spires/stills-guide/<runtime>/` with a SHA256SUMS file.
+  Compare them with `scripts/compare_stills.py --dir docs/apps/color-alchemy-spires/stills-guide` (`--name
+  stills-compare`, SC-005, SC-008). — Verified 2026-12-05: stills-compare exit 0: 5 stills, worst 0/255, SHA256SUMS ok
+  on both runtimes.
 - [ ] T-R03G0507-022 [device] After ImplementationLock-100, on D1–D3, check Color Alchemy Spires:
   - the tutorial with VoiceOver;
   - Dynamic Type at the largest size in the level list;
