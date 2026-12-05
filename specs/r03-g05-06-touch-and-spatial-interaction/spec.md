@@ -72,6 +72,51 @@ check and reset view. A tap on a beam reads it out: where it runs, which hue it 
 The interaction never decides the rules. It only produces the normalized actions of R03-G05-01. The same action list
 gives the same play state whatever the input method.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: What shape does the shared carry flow take, and does it change the twist flow? → A: a new sibling in
+  `VisualCoreScenes`, `CarryGesture<Source, Target>`, on the same `GestureArbiter` over
+  `GestureDeclaration.sceneDefaults`, the same `BoundedOrbit` and `CameraGestureMap.standard`. The first touch-down
+  asks the game once for a `CarryTarget` (`.source(S)` a tap selects and a drag carries, `.blockedSource(S)` a tap
+  selects and a drag reports `.blocked(S)` once and orbits, `.selectable(S)`, `.blocker`, `.empty`); while carrying,
+  every move asks the game for the drop target under the finger (`Target?`) and reports `.hover(target)` when it
+  changes; release reports `.drop(source, target)` once when the last hover is not nil, else `.cancelCarry`; a second
+  pointer, a cancel or `cancel()` discards the carry; while the game says the level has ended, a drag on a source
+  reports `.explain` once and nothing is carried. Events: `select`, `hover`, `drop`, `blocked`, `cancelCarry`,
+  `clearSelection`, `explain`. `TwistControlGesture` is not touched (no failing test, no ADR); its consumers' pinned
+  transcript digests stay unchanged. Rejected: a drop mode inside `TwistControlGesture` (a shared change without a
+  failing test); a game-local carry machine (the owner's reuse ruling).
+- Q: Where do a beam reading and the preview take their truth? → A: both from the rules at the shown stacks. The held
+  word is `ColorAlchemySpiresField.beamHolds(level, beam:, stacks:)` (the value the drawing's beam uniforms use),
+  "holds" or "differs"; the arrival is the judgement's `arrivals[b]` and the need the beam's target, spoken as
+  "hue h + 1". A test checks that the word equals `judgement.matches[b]` on every beam of cas-001, cas-021, cas-041
+  and cas-081. The preview stacks are `ColorAlchemySpiresField.apply(move, to: stacks, in: level)` of the drop the
+  finger is over (nil: no preview), compiled through `SpireSceneCache` (only the touched plinth part and the tray part
+  are rebuilt; beam hues are re-traced per snapshot) and handed to the drawing's existing update. Rejected: a disc
+  drawn at the finger (a floating part outside the compiler and its budgets); a ghost overlay (blending order and
+  doubled glow).
+- Q: How is the armed tray slot highlighted, given the tray is one part? → A: the highlight uniform of the tray part
+  carries the armed kind's glass code (k + 1, the R03-G05-05 code in uv.x), and only vertices with that code (the
+  slot's discs) get the highlight; the pads keep their stone look. A selected cell highlights its whole part; a
+  selected beam its tube and end spheres. Rejected: highlighting the whole tray (it does not say which kind); splitting
+  the tray into per-slot parts (it changes the R03-G05-04 scene digests).
+- Q: Is any interaction state persisted? → A: no. Selection, the armed kind, a carry and the camera live only for the
+  session; a resumed level opens at the authored view with nothing selected or armed. Persistence of play is
+  R03-G05-08's.
+- Q: Which timings, thresholds, caps and fallbacks apply, down to the smallest device (D3)? → A:
+  - **Timings:** exactly the shared ones through `CarryGesture`: `GestureDeclaration.sceneDefaults` (drag start
+    10 points, double tap 0.3 s), the camera map's π/600 rad per point, the input settings' touch radius; time reaches
+    the flow only through `time(now:)`, so transcripts are clock-free. No Spires-only constant is added apart from the
+    tray slot pitch already in R03-G05-04. Rejected: a long-press to pick up (not in the shared declarations).
+  - **Picking cap:** one pick per touch-down and at most one per moved event while carrying, over at most 36 cell
+    parts, 12 beams and 1 tray part (49 pickables, within the shared picker's 4,096).
+  - **Rebuild cap:** a preview change rebuilds at most 1 plinth part and the tray part, coalesced to one rebuild per
+    frame, within the R03-G05-04 per-tier budgets.
+  - **Fallback:** when the lit drawing has fallen back to the unlit drawing, no highlight is drawn; the preview still
+    shows the previewed stacks, the selection is shown by the accessibility value and announced, and play continues.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Carry a disc from the tray to a plinth (Priority: P1)
@@ -222,8 +267,8 @@ When an action is refused, the player sees why, and nothing changes.
 - **Selection of a part the next level does not have.** The selection and the armed kind clear on the next level.
 - **View resize or rotation during a gesture.** The gesture continues in the new coordinates; no action is lost or
   doubled.
-- **Lit drawing fell back to unlit.** No highlight or carry preview tint is drawn; the selection is still shown by the
-  accessibility value and announced, and play continues.
+- **Lit drawing fell back to unlit.** No highlight is drawn; the carry preview still shows the previewed stacks, the
+  selection is still shown by the accessibility value and announced, and play continues.
 - **Stale tick.** Actions carry the presenter's tick. An action whose tick is lower than the last accepted one is
   refused by the rules (`staleTick`); the interaction never retries it and announces nothing.
 
@@ -233,7 +278,7 @@ When an action is refused, the player sees why, and nothing changes.
 
 - **FR-R03G0506-001**: A pure, host-testable gesture controller MUST turn pointer events (down, move, up, cancel;
   1–2 pointers) and the touch-down scene snapshot into Color Alchemy Spires actions, camera changes, selection, an
-  armed kind, a carry preview and feedback, with no screen, on a shared carry gesture flow in VisualCore.
+  armed kind, a carry preview and feedback, with no screen, on the shared carry gesture flow `CarryGesture` in VisualCore.
 - **FR-R03G0506-002**: A touch-down MUST pick at most one part through the shared scene picker on the touch-down
   snapshot and camera. Plinths, rocks and fixed spires are picked as their part meshes, beams as their tubes and end
   spheres, the tray as one part split into slots by the hit's world x. The nearest hit in depth wins; with no surface
@@ -256,7 +301,7 @@ When an action is refused, the player sees why, and nothing changes.
   change the play state.
 - **FR-R03G0506-006**: Selection MUST be a single cell, a single beam, or none, and at most one tray kind is armed.
   Tapping empty space clears the selection and the armed kind. The drawing MUST show the selected cell, the selected
-  beam and the armed tray slot with a highlight that adds `highlightGain` · role emission and raises the luminance cap
+  beam and the armed tray slot (its discs only) with a highlight that adds `highlightGain` · role emission and raises the luminance cap
   to 0.40 where its class cap is lower; beam hues, pulses, glow and the flash rules of R03-G05-05 are kept, and a frame
   with no selection, nothing armed and no carry is bit-identical to the R03-G05-05 picture. Selection, the armed kind,
   the carry and the camera are never persisted.
@@ -291,7 +336,7 @@ When an action is refused, the player sees why, and nothing changes.
 - **FR-R03G0506-011**: Pointer, keyboard and accessibility transcripts MUST replay deterministically: the same
   transcript on the same level gives the same action list, the same final fingerprint and the same replay digest of
   R03-G05-02, on the host and on both simulator runtimes.
-- **FR-R03G0506-012**: The carry gesture flow (proposal `CarryGesture`) MUST live in VisualCore (`Packages/VisualCore`,
+- **FR-R03G0506-012**: The carry gesture flow `CarryGesture` MUST live in VisualCore (`Packages/VisualCore`,
   pure), with `///` docs, an API baseline update and host tests; the twist-control flow and its consumers MUST stay
   unchanged (their transcript digests pinned), and the reference regression MUST pass. Real GL stills of the cell
   highlight, the beam highlight, the armed tray slot and a carry preview MUST be captured offscreen on both simulator
@@ -312,8 +357,9 @@ map's π/600 rad per point), the highlighted cap 0.40, the tray slot pitch 0.90,
 
 - **PointerEvent** (shared, reused unchanged): phase, pointer id, location in points, timestamp. The tick is supplied
   by the caller.
-- **Carry gesture flow** (VisualCore, proposal): the shared touch-phase machine of pick-up-and-drop — touch-down
-  source, hover targets, one drop on release, taps, orbit, pinch and reset — game-agnostic.
+- **Carry gesture flow** (VisualCore, `CarryGesture<Source, Target>`): the shared touch-phase machine of
+  pick-up-and-drop — touch-down `CarryTarget`, hover targets, one drop on release, taps, orbit, pinch and reset —
+  game-agnostic (Clarifications, first answer).
 - **SpirePick**: what a point picks — a cell, a tray slot, a beam or nothing.
 - **SpireInteraction state**: the gesture's phase plus the touch-down snapshot, the selection (cell or beam), the armed
   kind and the carry with its current target.
