@@ -55,7 +55,9 @@ let package = Package(
                     dependencies: ["ColorAlchemySpiresCore",
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "ColorAlchemySpires/CoreTests"),
+                    path: "ColorAlchemySpires/CoreTests",
+                    // R03-G05-07: the progress fixtures (schema 1).
+                    resources: [.copy("Fixtures")]),
         // R03-G05-04: the pure scene compiler (cells, glyph discs, beams with trace hues, the tray) and its cache.
         .target(name: "ColorAlchemySpiresScene",
                 dependencies: ["ColorAlchemySpiresCore",
@@ -65,7 +67,9 @@ let package = Package(
                                .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                .product(name: "VisualCoreParameters", package: visualCore),
                                .product(name: "VisualCoreDiagnostics", package: visualCore),
-                               .product(name: "VisualCoreMath", package: visualCore)],
+                               .product(name: "VisualCoreMath", package: visualCore),
+                               // R03-G05-07: the shared comfort layer and accessibility choice.
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "ColorAlchemySpires/Scene"),
         .testTarget(name: "ColorAlchemySpiresSceneTests",
                     dependencies: ["ColorAlchemySpiresScene", "ColorAlchemySpiresCore",
@@ -77,7 +81,9 @@ let package = Package(
                                    .product(name: "VisualCoreEffectsGraph", package: visualCore),
                                    .product(name: "VisualCoreParameters", package: visualCore),
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
-                                   .product(name: "VisualCoreTestSupport", package: visualCore)],
+                                   .product(name: "VisualCoreTestSupport", package: visualCore),
+                                   // R03-G05-07: the comfort layer and guide settings.
+                                   .product(name: "VisualCoreExperience", package: visualCore)],
                     path: "ColorAlchemySpires/SceneTests",
                     // R03-G05-06: the interaction transcripts (schema 1).
                     resources: [.copy("Fixtures")]),
@@ -115,7 +121,10 @@ let package = Package(
                                    .product(name: "VisualCoreDiagnostics", package: visualCore),
                                    .product(name: "VisualCoreTestSupport", package: visualCore),
                                    .product(name: "VisualCoreUI", package: "VisualCoreRendering",
-                                            condition: .when(platforms: [.iOS]))],
+                                            condition: .when(platforms: [.iOS])),
+                                   // R03-G05-07: the comfort layer and the progress digest.
+                                   .product(name: "VisualCoreExperience", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "ColorAlchemySpires/ExperienceTests"),
         // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
         .target(name: "HarmonicArchipelagoCore",

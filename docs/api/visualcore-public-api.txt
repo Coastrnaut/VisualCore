@@ -2562,6 +2562,7 @@ VisualCoreRendering | enum | public enum FieldPassError: Error, Equatable, Senda
 VisualCoreRendering | enum | public enum FieldUniform: Sendable, Equatable
 VisualCoreRendering | enum | public enum GLState
 VisualCoreRendering | enum | public enum GoldenFrameRender
+VisualCoreRendering | enum | public enum HueClueUniforms
 VisualCoreRendering | enum | public enum InstancingError: Error, Equatable, Sendable
 VisualCoreRendering | enum | public enum LitProgramUniforms
 VisualCoreRendering | enum | public enum OffscreenRenderError: Error, Equatable, Sendable
@@ -2724,6 +2725,7 @@ VisualCoreRendering | func | public static func start<Scene: RenderScene>(_ unli
 VisualCoreRendering | func | public static func uniformName(_ parameter: String) -> String
 VisualCoreRendering | func | public static func viewPoint(_ worldPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
 VisualCoreRendering | func | public static func worldPoint(_ viewPoint: Vec2, viewSize: Vec2, world: WorldRect) -> Vec2?
+VisualCoreRendering | func | public static func write(_ program: ShaderProgram, on: Bool, cell: Double, antialias: Double, darkening: Double,
 VisualCoreRendering | func | public static func write(_ program: ShaderProgram, shape: ClueShape?, pattern: CluePattern, cell: Double)
 VisualCoreRendering | func | public static func writePNG(_ image: StillImage, name: String, folder: String) throws
 VisualCoreRendering | init | public convenience init(bundle: Bundle, subdirectory: String? = "Shaders")
@@ -2849,8 +2851,10 @@ VisualCoreRendering | let | public let vertexName: String
 VisualCoreRendering | let | public let viewProjection: Mat4
 VisualCoreRendering | let | public let width: Int
 VisualCoreRendering | let | public let width: Int, height: Int
+VisualCoreRendering | let | public static let antialias: String
 VisualCoreRendering | let | public static let blackThreshold: UInt8
 VisualCoreRendering | let | public static let cell: String
+VisualCoreRendering | let | public static let darkening: String
 VisualCoreRendering | let | public static let extensionName
 VisualCoreRendering | let | public static let extensions: Set<String>
 VisualCoreRendering | let | public static let eyeUniform: String
@@ -2871,6 +2875,8 @@ VisualCoreRendering | let | public static let mvpUniform: String
 VisualCoreRendering | let | public static let on: String
 VisualCoreRendering | let | public static let pattern: String
 VisualCoreRendering | let | public static let ringSize
+VisualCoreRendering | let | public static let rootPattern: String
+VisualCoreRendering | let | public static let rootShape: String
 VisualCoreRendering | let | public static let shape: String
 VisualCoreRendering | let | public static let skyUniform: String
 VisualCoreRendering | let | public static let specularIntensityUniform: String

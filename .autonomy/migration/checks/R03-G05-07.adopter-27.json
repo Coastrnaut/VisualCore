@@ -1,0 +1,31 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyLookParityTests",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyLitStillTests",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyGuideTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyLookParityTests --only-testing PrismSymphonyExperienceTests/PrismSymphonyLitStillTests --only-testing PrismSymphonyExperienceTests/PrismSymphonyGuideTests",
+  "elapsed_seconds": 59.737,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:30:21+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.adopter-27.log",
+  "log_sha256": "eaa2828d538aa1eac03808f3c8e52710445bcead3449a5c65dc4be381ffd8e46",
+  "name": "adopter-27",
+  "started": "2026-12-05T10:29:21+00:00",
+  "timed_out": false
+}

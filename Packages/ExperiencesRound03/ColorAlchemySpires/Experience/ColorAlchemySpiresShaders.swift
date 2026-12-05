@@ -65,6 +65,20 @@
 // three highlight variants (`spireHighlightProgram` …, the same source with `#define CAS_HIGHLIGHT`) draw only the
 // highlighted part, so with nothing highlighted the lit stills are byte-identical to R03-G05-05 (SC-007). The
 // highlight cap `SelectionHighlight.cap` is interpolated from Swift like every other constant.
+//
+// Clues — feature R03-G05-07 T-R03G0507-015 (agent F) (US4; research D2, D9; plan A3; contracts/guide.md
+// §ColorAlchemySpiresExperience (iOS)): two more variant classes, `beamClueProgram` 7 (`CAS_PROGRAM` 2 with
+// `#define CAS_CLUE`) and `beamHighlightClueProgram` 8 (with `CAS_HIGHLIGHT` and `CAS_CLUE`), draw every beam part
+// while the clues are on. Only under `#ifdef CAS_CLUE` the part source includes the shared `vc/hueclue.glsl` (over
+// `vc/clue3d.glsl`), declares the six `HueClueUniforms` uniforms (`u_clues`, `u_clueCell`, `u_clueAA`, `u_clueDark`,
+// `u_clueShape`, `u_cluePattern`; the root pair is unused by Spires and removed by the compiler) and replaces the
+// end of `main`: the linear colour `cas_shadeLinear(…)` (with the highlight strength in class 8 under the same gate
+// as class 6) is multiplied, only while `u_clues > 0.5`, by 1 − u_clueDark · vc_hueClueSurface(v_world, n̂,
+// u_clueCell, hue, u_clueAA) with n̂ = vc_litNormalize(v_normal) and `hue` the step the fragment already shades (the
+// segment hue on the tube, `u_hues[0]` on the emitter, `u_target` on the receiver), then fitted and encoded by
+// `cas_fitEncode` — the twin `SpireShading.linear(…, highlight:, clueCoverage:)` with the coverage of
+// `HueGlyphClue`. Classes 0 … 6 define no `CAS_CLUE`, so after preprocessing their source is the R03-G05-06 source
+// token for token and their stills stay byte-identical (research D9; nothing outside the `#ifdef` was added).
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresScene
@@ -92,22 +106,59 @@ enum ColorAlchemySpiresShaders {
     static let rockHighlightProgram: Int = 5
     /// Program class of a highlighted beam part (`CAS_PROGRAM` 2 with `CAS_HIGHLIGHT`).
     static let beamHighlightProgram: Int = 6
+    /// Program class of a beam part while the clues are on (R03-G05-07: `CAS_PROGRAM` 2 with `CAS_CLUE`).
+    static let beamClueProgram: Int = 7
+    /// Program class of a highlighted beam part while the clues are on (`CAS_PROGRAM` 2 with `CAS_HIGHLIGHT` and
+    /// `CAS_CLUE`).
+    static let beamHighlightClueProgram: Int = 8
 
     /// The draw order of the program classes (plan §Context lifecycle): the backdrop first (depth writes off), then
     /// spire, rock and beam parts, each followed by its highlight variant (R03-G05-06; at most one part draws in a
-    /// variant class at a time, besides the tray).
+    /// variant class at a time, besides the tray), then the two beam clue variants (R03-G05-07; empty while the clues
+    /// are off, so the order of every R03-G05-06 draw is unchanged).
     static let programOrder: [Int] = [backdropProgram, spireProgram, spireHighlightProgram, rockProgram,
-                                      rockHighlightProgram, beamProgram, beamHighlightProgram]
+                                      rockHighlightProgram, beamProgram, beamHighlightProgram, beamClueProgram,
+                                      beamHighlightClueProgram]
 
-    /// The highlight variant of part program class `program` (0 … 2 → 4 … 6); other classes unchanged
-    /// (R03-G05-06). Cost: O(1). Deterministic.
+    /// The highlight variant of part program class `program` (0 … 2 → 4 … 6; R03-G05-07: the beam clue class 7 → 8);
+    /// other classes unchanged (R03-G05-06). Cost: O(1). Deterministic.
     static func highlightVariant(of program: Int) -> Int {
-        (spireProgram...beamProgram).contains(program) ? program + spireHighlightProgram : program
+        if program == beamClueProgram { return beamHighlightClueProgram }
+        return (spireProgram...beamProgram).contains(program) ? program + spireHighlightProgram : program
     }
 
-    /// The `CAS_PROGRAM` of class `program`: a highlight variant shades as its base class. Cost: O(1).
+    /// The clue variant of program class `program` (R03-G05-07 research D9): beam 2 → 7, highlighted beam 6 → 8;
+    /// every other class unchanged (spire, rock and backdrop parts carry no clue). Cost: O(1). Deterministic.
+    static func clueVariant(of program: Int) -> Int {
+        switch program {
+        case beamProgram: return beamClueProgram
+        case beamHighlightProgram: return beamHighlightClueProgram
+        default: return program
+        }
+    }
+
+    /// The `CAS_PROGRAM` of class `program`: a highlight or clue variant shades as its base class (4 … 6 → 0 … 2;
+    /// 7 and 8 → 2). Cost: O(1). Deterministic.
     static func baseProgram(of program: Int) -> Int {
-        (spireHighlightProgram...beamHighlightProgram).contains(program) ? program - spireHighlightProgram : program
+        if program == beamClueProgram || program == beamHighlightClueProgram { return beamProgram }
+        return (spireHighlightProgram...beamHighlightProgram).contains(program)
+            ? program - spireHighlightProgram : program
+    }
+
+    /// Whether class `program` defines `CAS_HIGHLIGHT` (4, 5, 6 and 8). Cost: O(1). Deterministic.
+    static func isHighlightVariant(_ program: Int) -> Bool {
+        (spireHighlightProgram...beamHighlightProgram).contains(program) || program == beamHighlightClueProgram
+    }
+
+    /// Whether class `program` defines `CAS_CLUE` (7 and 8; R03-G05-07). Cost: O(1). Deterministic.
+    static func isClueVariant(_ program: Int) -> Bool {
+        program == beamClueProgram || program == beamHighlightClueProgram
+    }
+
+    /// Whether class `program` draws beam parts (2, 6, 7 and 8): the classes whose `u_core` the celebration scales
+    /// (plan A3) and whose draws write the beam uniforms. Cost: O(1). Deterministic.
+    static func isBeamClass(_ program: Int) -> Bool {
+        program == beamProgram || program == beamHighlightProgram || isClueVariant(program)
     }
 
     /// The program class of a part kind: plinth, fixed and tray → spire (0), rock → rock (1), beam → beam (2).
@@ -183,6 +234,20 @@ enum ColorAlchemySpiresShaders {
     static let highlightCodeUniform: String = "u_highlightCode"
     /// The `u_highlightCode` of a whole-part highlight (and of every unhighlighted draw): −1.
     static let wholePartCode: Int = -1
+    /// `float` the clue switch of a clue-class draw, 1 or 0 (R03-G05-07; `HueClueUniforms.on`).
+    static let cluesUniform: String = HueClueUniforms.on
+    /// `float` the clue cell size in world units, `SpireClueSet.cell` (`HueClueUniforms.cell`).
+    static let clueCellUniform: String = HueClueUniforms.cell
+    /// `float` the clue antialias width in cell units, `SpireClueSet.antialias` (`HueClueUniforms.antialias`).
+    static let clueAntialiasUniform: String = HueClueUniforms.antialias
+    /// `float` the clue darkening, `SpireClueSet.darkening` (`HueClueUniforms.darkening`; the factor lies in
+    /// 1 − darkening … 1).
+    static let clueDarkeningUniform: String = HueClueUniforms.darkening
+    /// The clue uniforms the clue classes declare, in `HueClueUniforms.write` order (the root pair is unused).
+    static let clueUniforms: [String] = [
+        HueClueUniforms.on, HueClueUniforms.cell, HueClueUniforms.antialias, HueClueUniforms.darkening,
+        HueClueUniforms.rootShape, HueClueUniforms.rootPattern,
+    ]
 
     /// The look uniforms `setLookUniforms` writes, in declaration order.
     static let lookUniforms: [String] = [
@@ -387,7 +452,19 @@ enum ColorAlchemySpiresShaders {
     /// The `main` of each part program (after `header`, the define, `shadingFunction` and `segmentFunction`).
     /// R03-G05-06: the highlight uniforms select the eight-argument `cas_shade` only when `u_highlight > 0.0` and
     /// `u_highlightCode` is −1 or (spire program) the pixel's disc code; otherwise the R03-G05-05 call.
+    /// R03-G05-07: only under `CAS_CLUE` (classes 7 and 8) the include of `vc/hueclue.glsl`, the six clue uniforms and
+    /// the clue ending of `main` (the linear colour darkened by 1 − u_clueDark · coverage while `u_clues > 0.5`, then
+    /// `cas_fitEncode`); without `CAS_CLUE` the preprocessed text is the R03-G05-06 one.
     private static let partMain: String = """
+    #ifdef CAS_CLUE
+    #include "vc/hueclue.glsl"
+    uniform float u_clues;
+    uniform float u_clueCell;
+    uniform float u_clueAA;
+    uniform float u_clueDark;
+    uniform int u_clueShape;
+    uniform int u_cluePattern;
+    #endif
     #ifdef CAS_HIGHLIGHT
     uniform float u_highlight;
     uniform float u_highlightCode;
@@ -430,6 +507,30 @@ enum ColorAlchemySpiresShaders {
             hue = u_target;
         }
     #endif
+    #ifdef CAS_CLUE
+        float hl = 0.0;
+    #ifdef CAS_HIGHLIGHT
+        if (u_highlight > 0.0) {
+            int want = int(floor(u_highlightCode + 0.5));
+            bool covered = want < 0;
+    #if CAS_PROGRAM == 0
+            covered = covered || want == code;
+    #endif
+            if (covered) {
+                hl = u_highlight;
+            }
+        }
+        vec3 lin = cas_shadeLinear(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, held, hl);
+    #else
+        vec3 lin = cas_shadeLinear(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, held);
+    #endif
+        if (u_clues > 0.5) {
+            float coverage = vc_hueClueSurface(v_world, vc_litNormalize(v_normal), u_clueCell, float(hue),
+                                               u_clueAA);
+            lin *= 1.0 - u_clueDark * coverage;
+        }
+        color = vec4(cas_fitEncode(lin), 1.0);
+    #else
     #ifdef CAS_HIGHLIGHT
         if (u_highlight > 0.0) {
             int want = int(floor(u_highlightCode + 0.5));
@@ -444,17 +545,22 @@ enum ColorAlchemySpiresShaders {
         }
     #endif
         color = vec4(cas_shade(cls, v_normal, v_toViewer, hue, v_uv.y, u_beat, held), 1.0);
+    #endif
     }
 
     """
 
-    /// The fragment program of part program class `program` (0 spire, 1 rock, 2 beam): `header`,
-    /// `#define CAS_PROGRAM <program>`, `shadingFunction`, `segmentFunction` and a `main` that decodes the class and
-    /// hue (see the file header) and writes `vec4(cas_shade(…), 1)` (opaque).
+    /// The fragment program of part program class `program` (0 spire, 1 rock, 2 beam; 4 … 6 and 8 add
+    /// `#define CAS_HIGHLIGHT`, 7 and 8 `#define CAS_CLUE`): `header`, `#define CAS_PROGRAM <base>`, the variant
+    /// defines, `shadingFunction`, `segmentFunction` and a `main` that decodes the class and hue (see the file header)
+    /// and writes `vec4(cas_shade(…), 1)` (opaque; the clue classes the darkened linear colour fitted and encoded).
+    /// The text of classes 0 … 6 is built exactly as before R03-G05-07. Cost: O(source length). Deterministic.
     static func fragment(program: Int) -> String {
         let base: Int = baseProgram(of: program)
-        let variant: String = base == program ? "" : "#define CAS_HIGHLIGHT\n"
-        return header + "#define CAS_PROGRAM \(base)\n" + variant + shadingFunction + segmentFunction + partMain
+        let variant: String = isHighlightVariant(program) ? "#define CAS_HIGHLIGHT\n" : ""
+        let clue: String = isClueVariant(program) ? "#define CAS_CLUE\n" : ""
+        return header + "#define CAS_PROGRAM \(base)\n" + variant + clue + shadingFunction + segmentFunction
+            + partMain
     }
 
     /// The backdrop fragment program: `header`, `shadingFunction` and a `main` that writes `vec4(cas_backdrop(q), 1)`
@@ -503,16 +609,18 @@ enum ColorAlchemySpiresShaders {
         case spireHighlightProgram: return "color-alchemy-spires-spire-highlight.frag"
         case rockHighlightProgram: return "color-alchemy-spires-rock-highlight.frag"
         case beamHighlightProgram: return "color-alchemy-spires-beam-highlight.frag"
+        case beamClueProgram: return "color-alchemy-spires-beam-clue.frag"
+        case beamHighlightClueProgram: return "color-alchemy-spires-beam-highlight-clue.frag"
         case backdropProgram: return backdropFragmentName
         default: return "color-alchemy-spires-unknown.frag"
         }
     }
 
     /// The program of class `classIndex` for `LitPartDrawing` (the `programs` closure of the drawing): the part vertex
-    /// stage and the pre-expanded fragment for 0 … 2, the backdrop stages for 3. When the expansion fails the
-    /// unexpanded fragment is returned, so the renderer build throws and the drawing falls back (fail closed); an
-    /// index outside 0 … 3 gives a fragment with an `#error` line (fail closed). Cost: O(1) after the first use
-    /// (cached). Deterministic.
+    /// stage and the pre-expanded fragment for 0 … 2 and the variants 4 … 8, the backdrop stages for 3. When the
+    /// expansion fails the unexpanded fragment is returned, so the renderer build throws and the drawing falls back
+    /// (fail closed); an index outside 0 … 8 gives a fragment with an `#error` line (fail closed). Cost: O(1) after
+    /// the first use (cached). Deterministic.
     static func programSource(classIndex: Int) -> LitProgramSource {
         if let source = programSources[classIndex] { return source }
         return LitProgramSource(vertex: vertex,
@@ -520,11 +628,12 @@ enum ColorAlchemySpiresShaders {
                                 vertexName: vertexName, fragmentName: fragmentName(program: classIndex))
     }
 
-    /// The four programs, expanded once.
+    /// The nine programs (the backdrop, three part classes, their three highlight variants and, since R03-G05-07,
+    /// the two beam clue variants), expanded once.
     private static let programSources: [Int: LitProgramSource] = {
         var table: [Int: LitProgramSource] = [:]
         for program in [spireProgram, rockProgram, beamProgram, spireHighlightProgram, rockHighlightProgram,
-                        beamHighlightProgram] {
+                        beamHighlightProgram, beamClueProgram, beamHighlightClueProgram] {
             let name: String = fragmentName(program: program)
             let text: String = (try? expanded(fragment(program: program), named: name)) ?? fragment(program: program)
             table[program] = LitProgramSource(vertex: vertex, fragment: text, vertexName: vertexName,
@@ -559,6 +668,26 @@ enum ColorAlchemySpiresShaders {
         program.setIfPresent(backdropInnerUniform, backdrop.inner)
         program.setIfPresent(backdropOuterUniform, backdrop.outer)
         program.setIfPresent(backdropShapeUniform, backdrop.shape)
+    }
+
+    /// Writes the beam core `u_core` of a beam-class draw (2, 6, 7, 8) scaled by the solve celebration `factor`
+    /// (R03-G05-07 plan A3; `GuideCelebration.glowFactor`), after `setLookUniforms`: `look.beamCore` · `factor`, the
+    /// factor clamped to 1 … 2 (non-finite 1), so factor 1 writes the look's unchanged value. Spire, rock and backdrop
+    /// draws are never touched. Cost: O(1). Deterministic.
+    @MainActor
+    static func setCelebration(_ program: ShaderProgram, look: SpireLook, classIndex: Int, factor: Double) {
+        guard isBeamClass(classIndex) else { return }
+        let clamped: Double = factor.isFinite ? min(max(factor, 1), 2) : 1
+        program.setIfPresent(coreUniform, look.beamCore * clamped)
+    }
+
+    /// Writes the clue uniforms of a beam clue draw (R03-G05-07 research D2): `HueClueUniforms.write` with `on`, the
+    /// `SpireClueSet` cell (0.09), antialias (0.08) and darkening (0.45) and no root (the hue clue is derived per
+    /// fragment). Every clue draw writes all six, so none inherits another's. Cost: O(1). Deterministic.
+    @MainActor
+    static func setClue(_ program: ShaderProgram, on: Bool) {
+        HueClueUniforms.write(program, on: on, cell: SpireClueSet.cell, antialias: SpireClueSet.antialias,
+                              darkening: SpireClueSet.darkening, root: nil)
     }
 
     /// Writes `u_beat` as `beat` reduced into 0 … `look.beatPeriod` − 1 (research D8). Cost: O(1).

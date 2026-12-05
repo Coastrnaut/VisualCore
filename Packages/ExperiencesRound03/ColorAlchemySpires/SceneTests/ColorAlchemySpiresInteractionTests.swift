@@ -666,9 +666,11 @@ import ColorAlchemySpiresCore
     }
 
     /// The value of `cell` at `stacks`: its discs bottom to top or "empty", the free slots of a plinth, then every
-    /// conflict naming it, groups joined by "; "; a rock reads "empty".
+    /// conflict naming it, then (R03-G05-07, clarification 4) the beam clause, groups joined by "; "; a rock reads
+    /// "empty" and its beam clause.
     static func cellValue(_ level: Level, _ cell: Int, stacks: SpireStacks) -> String {
-        if level.cells[cell].kind == .rock { return "empty" }
+        let passages: String = beamClause(level, cell, stacks: stacks)
+        if level.cells[cell].kind == .rock { return passages.isEmpty ? "empty" : "empty; " + passages }
         let stack: [Int] = stacks.cells[cell]
         var groups: [String] = []
         if stack.isEmpty {
@@ -685,7 +687,32 @@ import ColorAlchemySpiresCore
             let other: Int = pair.first == cell ? pair.second : pair.first
             groups.append("clashes with " + position(level, other) + " at level \(conflict.height + 1)")
         }
+        if !passages.isEmpty { groups.append(passages) }
         return groups.joined(separator: "; ")
+    }
+
+    /// The beam clause of `cell` (R03-G05-07, clarification 4), computed from the level's beams and stacks without
+    /// the field's trace: for each beam whose row or column holds the cell, the hue walked from the source through
+    /// every disc at the beam's height before the cell, then through the cell's own disc there.
+    static func beamClause(_ level: Level, _ cell: Int, stacks: SpireStacks) -> String {
+        var entries: [String] = []
+        for (number, light) in level.beams.enumerated() {
+            let line: [Int] = light.axis == .row ? level.grid.rowCells(light.index)
+                                                 : level.grid.columnCells(light.index)
+            guard line.contains(cell) else { continue }
+            var hue: Int = light.source.rawValue
+            var entered: Int = hue
+            for passed in line {
+                if passed == cell { entered = hue }
+                let stack: [Int] = stacks.cells[passed]
+                if level.cells[passed].kind != .rock, light.height < stack.count {
+                    hue = (hue + level.tray[stack[light.height]].turn.rawValue) % 12
+                }
+                if passed == cell { break }
+            }
+            entries.append("\(number + 1) enters hue \(entered + 1), leaves hue \(hue + 1)")
+        }
+        return entries.isEmpty ? "" : "beams: " + entries.joined(separator: "; ")
     }
 
     /// The element label of beam `beam`.

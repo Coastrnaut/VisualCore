@@ -167,6 +167,49 @@ public enum SpireShading {
         }
     }
 
+    /// The clue overload of ``color(_:normal:toViewer:look:hue:arc:beat:held:highlight:)`` (R03-G05-07, research
+    /// D4): the linear colour times 1 − `SpireClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite
+    /// counts as 0), then fitted and encoded. Coverage 0 gives output bit-equal to the plain overload.
+    ///
+    /// Range: as the plain overload. Cost: O(1) plus the plain shading. Deterministic.
+    public static func color(_ partClass: SpirePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                             look: SpireLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                             held: Bool = true, highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
+                                      beat: beat, held: held, highlight: highlight, clueCoverage: clueCoverage)
+        return LitShading.encode(LitShading.fitted(c))
+    }
+
+    /// The clue overload of ``linear(_:normal:toViewer:look:hue:arc:beat:held:highlight:)`` (R03-G05-07): the plain
+    /// linear colour times 1 − `SpireClueSet.darkening` · `clueCoverage` (clamped to 0 … 1; non-finite counts as 0).
+    /// Coverage 0 returns the plain linear colour bit for bit.
+    ///
+    /// Range: as the plain overload, each channel scaled by 0.55 … 1. Cost: O(1). Deterministic.
+    public static func linear(_ partClass: SpirePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: SpireLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
+                              held: Bool = true, highlight: Double = 0, clueCoverage: Double) -> SIMD3<Double> {
+        let c: SIMD3<Double> = linear(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
+                                      beat: beat, held: held, highlight: highlight)
+        let coverage: Double = clueCoverage.isFinite ? min(max(clueCoverage, 0), 1) : 0
+        guard coverage > 0 else { return c }
+        return c * (1 - SpireClueSet.darkening * coverage)
+    }
+
+    /// The hue-clue coverage 0 … 1 of a part class at world point `position` with normal `normal` (R03-G05-07,
+    /// clarification 1): for a beam, emitter or receiver (`SpireClueSet.carriesClue`) the shared
+    /// `HueGlyphClue.coverage` of hue `hue` reduced into 0 … 11 with `SpireClueSet.cell` and `antialias`; 0 for
+    /// stone, glass, tip and rock.
+    ///
+    /// Range: 0 … 1; non-finite input gives 0. Cost: O(1), one shared clue evaluation. Deterministic.
+    public static func clueCoverage(_ partClass: SpirePartClass, position: SIMD3<Double>, normal: SIMD3<Double>,
+                                    hue: Int) -> Double {
+        guard SpireClueSet.carriesClue(partClass) else { return 0 }
+        let step: Int = ((hue % 12) + 12) % 12
+        let coverage: Double = HueGlyphClue.coverage(position: position, normal: normal, cell: SpireClueSet.cell,
+                                                     wheelStep: Double(step), antialias: SpireClueSet.antialias)
+        return coverage.isFinite ? min(max(coverage, 0), 1) : 0
+    }
+
     /// The glass colour before its cap: tint · glassAlbedo · base + spec + tint · rim + the edge sheen.
     ///
     /// Cost: O(1). Deterministic.

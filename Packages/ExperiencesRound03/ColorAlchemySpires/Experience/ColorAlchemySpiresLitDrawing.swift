@@ -53,6 +53,18 @@
 // meshes stay coded), every other part keeps its R03-G05-05 program, so with nothing highlighted the lit stills stay
 // byte-identical (SC-007). The unlit fallback draws no highlight; the highlight is kept
 // and draws again after a new `setup` brings the lit path back.
+//
+// Clues and celebration — feature R03-G05-07 T-R03G0507-015 (agent F) (US4; research D2, D9; plan A3;
+// contracts/guide.md §ColorAlchemySpiresExperience (iOS)):
+// - `setClues(_:)` stores the clue switch; while on, every beam part (tube, emitter and receiver) is published in
+//   the beam clue class 7 (`ColorAlchemySpiresShaders.clueVariant(of:)`), or 8 while it is highlighted, and every
+//   clue draw writes the six `HueClueUniforms` (`ColorAlchemySpiresShaders.setClue`: on, `SpireClueSet` cell 0.09,
+//   antialias 0.08, darkening 0.45, no root). Off (the default) publishes every beam in class 2 or 6 exactly as
+//   before, so the R03-G05-05 and R03-G05-06 stills stay byte-identical. Spire, rock and backdrop parts carry no
+//   clue. The unlit fallback draws no clue.
+// - `setCelebration(factor:)` stores the solve celebration factor (`GuideCelebration.glowFactor(t:reduced:)`,
+//   clamped 1 … 2, non-finite 1); every beam-class draw (2, 6, 7, 8) rewrites `u_core` as `look.beamCore` · factor
+//   after the look uniforms (`ColorAlchemySpiresShaders.setCelebration`). A uniform only: nothing is rebuilt.
 #if os(iOS)
 import CVisualCoreGL
 import ColorAlchemySpiresCore
@@ -182,6 +194,11 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     var highlightedKind: Int? { selectionHighlight.key?.armed }
     /// The highlight strength (internal; tests), 0 … 1 (0 while nothing is highlighted).
     var highlightStrength: Double { selectionHighlight.strength }
+    /// Whether the beam parts draw their colour-independent clues (internal; tests); set by `setClues(_:)`.
+    private(set) var cluesOn: Bool = false
+    /// The solve celebration factor of every beam draw (internal; tests), 1 … 2 (1 while nothing is celebrated); set
+    /// by `setCelebration(factor:)`.
+    private(set) var celebrationFactor: Double = 1
     /// The highlighted selection and armed kind and their strength (R03-G05-06: the shared `SelectionHighlight`
     /// rule).
     private var selectionHighlight: SelectionHighlight<SpireHighlightKey> = .init()
@@ -268,21 +285,52 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         if selectionHighlight != before, !handed.isEmpty { publishParts() }
     }
 
+    /// Turns the colour-independent clues of the beams on or off from the next frame on (R03-G05-07 research D9):
+    /// while on, every beam part (tube, emitter, receiver) draws the hue-glyph clue of the hue it shades
+    /// (`HueGlyphClue`, derived per fragment) in the clue class 7, or 8 while highlighted; discs, stone, rock and tips
+    /// draw none. Only the beam parts change class (the shared drawing rebuilds just their renderers; the meshes stay
+    /// coded); no GL call is made here, and while the drawing falls back to the unlit picture no clue is drawn.
+    ///
+    /// Range: `on` false gives the R03-G05-06 classes and picture bit for bit. Cost: O(parts) when it changes, O(1)
+    /// otherwise. Deterministic.
+    public func setClues(_ on: Bool) {
+        guard on != cluesOn else { return }
+        cluesOn = on
+        if !handed.isEmpty { publishParts() }
+    }
+
+    /// Sets the solve celebration glow of every beam from the next frame on: each beam-class draw (2, 6, 7, 8) writes
+    /// its core `u_core` = `look.beamCore` · factor (plan A3); `GuideCelebration.glowFactor(t:reduced:)` supplies the
+    /// factor frame by frame. A uniform only: nothing is rebuilt and no GL call is made here.
+    ///
+    /// Range: a non-finite factor gives 1; others are clamped to 1 … 2; 1 writes the look's unchanged core.
+    /// Cost: O(1). Deterministic.
+    public func setCelebration(factor: Double) {
+        celebrationFactor = factor.isFinite ? min(max(factor, 1), 2) : 1
+    }
+
     /// The program class part (`kind`, `index`) is drawn in (internal; tests): its base class, or its highlight variant
-    /// while highlighted (R03-G05-06); nil before the part was built. Cost: O(1).
+    /// while highlighted (R03-G05-06), or for a beam its clue variant while the clues are on (R03-G05-07); nil before
+    /// the part was built. Cost: O(1).
     func programClass(_ kind: SpirePartKind, _ index: Int) -> Int? {
         parts.programClass(for: SpireLitKey(kind: kind, index: index))
     }
 
     /// Hands the coded parts to the shared drawing, each highlighted part (strength > 0) in its program's highlight
-    /// variant class and every other in its base class. No GL call. Cost: O(parts).
+    /// variant class and every other in its base class; while the clues are on, a beam part then moves to its clue
+    /// variant (2 → 7, 6 → 8; R03-G05-07). No GL call. Cost: O(parts).
     private func publishParts() {
         let highlighted: SpireHighlightKey? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let cluesOn: Bool = self.cluesOn
         parts.update(handed.map { (part: LitPart<SpireLitKey>) -> LitPart<SpireLitKey> in
-            guard Self.highlight(highlighted, strength: strength, key: part.key).strength > 0 else { return part }
-            return LitPart(key: part.key, mesh: part.mesh,
-                           programClass: ColorAlchemySpiresShaders.highlightVariant(of: part.programClass))
+            var programClass: Int = part.programClass
+            if Self.highlight(highlighted, strength: strength, key: part.key).strength > 0 {
+                programClass = ColorAlchemySpiresShaders.highlightVariant(of: programClass)
+            }
+            if cluesOn { programClass = ColorAlchemySpiresShaders.clueVariant(of: programClass) }
+            guard programClass != part.programClass else { return part }
+            return LitPart(key: part.key, mesh: part.mesh, programClass: programClass)
         })
     }
 
@@ -532,7 +580,8 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
     /// Draws the backdrop and every part through the shared drawing in the program order with the per-draw uniforms:
     /// look on every draw; the backdrop with depth writes off, its centre and half diagonal; parts with depth writes
     /// on, camera and beat; spire parts the turns; beam parts their beam's hues, target, cells and held state; every
-    /// part the highlight (R03-G05-06).
+    /// part the highlight (R03-G05-06); beam classes the celebrated core and clue classes the clue uniforms
+    /// (R03-G05-07).
     private func drawLit(_ context: RenderContext, snapshot: SpireSceneSnapshot) throws {
         let width: Int = context.pixelWidth, height: Int = context.pixelHeight
         let camera: OrbitCamera = self.camera ?? ColorAlchemySpiresSceneCompiler.camera(snapshot)
@@ -549,6 +598,7 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
         let beams: [SpireBeamUniform] = beamUniforms.beams
         let highlighted: SpireHighlightKey? = selectionHighlight.key
         let strength: Double = selectionHighlight.strength
+        let celebration: Double = celebrationFactor
         try parts.draw(context: context, order: ColorAlchemySpiresShaders.programOrder) { key, classIndex, program in
             ColorAlchemySpiresShaders.setLookUniforms(program, look: look)
             if classIndex == ColorAlchemySpiresShaders.backdropProgram {
@@ -566,11 +616,16 @@ public final class ColorAlchemySpiresLitDrawing: RenderScene {
             if classIndex == ColorAlchemySpiresShaders.spireProgram
                 || classIndex == ColorAlchemySpiresShaders.spireHighlightProgram {
                 ColorAlchemySpiresShaders.setTurns(program, turns: turns)
-            } else if classIndex == ColorAlchemySpiresShaders.beamProgram
-                        || classIndex == ColorAlchemySpiresShaders.beamHighlightProgram {
+            } else if ColorAlchemySpiresShaders.isBeamClass(classIndex) {
                 let beam: SpireBeamUniform? = key.kind == .beam && beams.indices.contains(key.index)
                     ? beams[key.index] : nil
                 ColorAlchemySpiresShaders.setBeam(program, beam: beam)
+                // R03-G05-07 (plan A3): the celebrated core after the look's; factor 1 writes the look's value.
+                ColorAlchemySpiresShaders.setCelebration(program, look: look, classIndex: classIndex,
+                                                         factor: celebration)
+                if ColorAlchemySpiresShaders.isClueVariant(classIndex) {
+                    ColorAlchemySpiresShaders.setClue(program, on: true)
+                }
             }
         }
     }

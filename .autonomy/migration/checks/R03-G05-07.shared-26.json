@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/HueClueUniformsTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-26.5 --action test --only-testing VisualCoreRenderingTests/HueClueUniformsTests",
+  "elapsed_seconds": 8.595,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:23:52+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.shared-26.log",
+  "log_sha256": "9e6a0ab83456df28b485e5496103aa39dd227597fc0d27692ee9284f50dd6b5f",
+  "name": "shared-26",
+  "started": "2026-12-05T10:23:43+00:00",
+  "timed_out": false
+}

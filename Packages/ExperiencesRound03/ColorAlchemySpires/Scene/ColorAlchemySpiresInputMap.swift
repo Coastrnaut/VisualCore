@@ -205,13 +205,8 @@ public enum ColorAlchemySpiresInputMap {
     ///
     /// Range: any index. Cost: O(1). Deterministic.
     public static func cellLabel(_ cell: Int, level: ColorAlchemySpiresLevel) -> String {
-        guard cell >= 0, cell < level.cells.count, level.grid.contains(cell) else { return "Cell \(cell + 1)" }
-        let place: String = position(cell, level: level)
-        switch level.cells[cell].kind {
-        case .plinth: return "Plinth " + place
-        case .rock: return "Rock " + place
-        case .fixed: return "Fixed spire " + place
-        }
+        // R03-G05-07: the wording has one owner, the Core sentence name (status sentences and hints use it too).
+        SpireGuideFeedback.capitalized(SpireGuideFeedback.cellName(cell, level: level))
     }
 
     /// The spoken value of cell `cell` at the state's stacks (research D11), groups joined by "; ": the stack bottom to
@@ -226,6 +221,33 @@ public enum ColorAlchemySpiresInputMap {
         let stacks: SpireStacks = shownState(level: level, state: state).stacks
         return cellValue(cell, level: level, stacks: stacks,
                          conflicts: ColorAlchemySpiresField.conflicts(level, stacks: stacks))
+    }
+
+    /// The beam clause of cell `cell` at `stacks` (R03-G05-07, clarification 4, research D11): "beams: " and, for every
+    /// beam whose line contains the cell (row beams of its row, column beams of its column) in beam order, "b enters
+    /// hue x, leaves hue y" joined by "; ", with b numbered from 1, x the hue of `ColorAlchemySpiresField.trace` before
+    /// the cell (the beam's source for the line's first cell) and y the trace's hue after it, both as raw value + 1. A
+    /// rock, or a stack too low for the beam, leaves with the hue it entered with. "" when no beam crosses the cell,
+    /// for an index outside the level or for stacks of another board size. ``cellValue(_:level:state:)`` appends it as
+    /// its last group.
+    ///
+    /// Range: any index. Cost: O(beams · line length). Deterministic.
+    public static func beamPassages(_ cell: Int, level: ColorAlchemySpiresLevel, stacks: SpireStacks) -> String {
+        guard cell >= 0, cell < level.cells.count, stacks.cells.count == level.cells.count,
+              level.grid.contains(cell) else { return "" }
+        var entries: [String] = []
+        for beam in 0..<level.beams.count {
+            let light: SpireBeam = level.beams[beam]
+            let line: [Int] = light.axis == .row ? level.grid.rowCells(light.index)
+                                                 : level.grid.columnCells(light.index)
+            guard let position = line.firstIndex(of: cell) else { continue }
+            let trace: [HueStep] = ColorAlchemySpiresField.trace(level, stacks: stacks, beam: beam)
+            guard position < trace.count else { continue }
+            let enters: HueStep = position == 0 ? light.source : trace[position - 1]
+            let leaves: HueStep = trace[position]
+            entries.append("\(beam + 1) enters hue \(enters.rawValue + 1), leaves hue \(leaves.rawValue + 1)")
+        }
+        return entries.isEmpty ? "" : "beams: " + entries.joined(separator: "; ")
     }
 
     /// The announced reading of cell `cell` (FR-R03G0506-004): ``cellLabel(_:level:)``, ": ", then the value of
@@ -353,7 +375,8 @@ public enum ColorAlchemySpiresInputMap {
             return ""
         }
         let kind: SpireCellKind = level.cells[cell].kind
-        if kind == .rock { return "empty" }
+        let passages: String = beamPassages(cell, level: level, stacks: stacks)
+        if kind == .rock { return passages.isEmpty ? "empty" : "empty; " + passages }
         let stack: [Int] = stacks.cells[cell]
         var groups: [String] = []
         if stack.isEmpty {
@@ -369,6 +392,7 @@ public enum ColorAlchemySpiresInputMap {
             guard level.grid.contains(other) else { continue }
             groups.append("clashes with " + position(other, level: level) + " at level \(conflict.height + 1)")
         }
+        if !passages.isEmpty { groups.append(passages) }
         return groups.joined(separator: "; ")
     }
 

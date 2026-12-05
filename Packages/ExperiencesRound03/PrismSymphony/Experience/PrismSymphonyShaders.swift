@@ -470,15 +470,12 @@ enum PrismSymphonyShaders {
     /// and `u_cluePattern` the ring root's raw values, −1 for none (a voice derives its clue per fragment and passes
     /// nil). Every part of a class shares one program, so the drawing calls this on every part draw and no part
     /// inherits the previous part's clue. With `on` false the fragment runs no clue operation (bit-identical frames).
+    /// Since R03-G05-07 it delegates to the shared `HueClueUniforms.write` with the same writes in the same order.
     /// Cost: O(1). Deterministic.
     @MainActor
     static func setClue(_ program: ShaderProgram, on: Bool, root: HueGlyphClue?) {
-        program.setIfPresent(cluesUniform, on ? 1.0 : 0.0)
-        program.setIfPresent(clueCellUniform, PrismClueSet.cell)
-        program.setIfPresent(clueAntialiasUniform, PrismClueSet.antialias)
-        program.setIfPresent(clueDarkeningUniform, PrismClueSet.darkening)
-        program.setIfPresent(clueShapeUniform, int: root.map { $0.shape.rawValue } ?? -1)
-        program.setIfPresent(cluePatternUniform, int: root.map { $0.pattern.rawValue } ?? -1)
+        HueClueUniforms.write(program, on: on, cell: PrismClueSet.cell, antialias: PrismClueSet.antialias,
+                              darkening: PrismClueSet.darkening, root: root)
     }
 
     /// Writes `u_role` (when active) from a linear role colour. Cost: O(1).

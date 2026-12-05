@@ -531,6 +531,12 @@ expanded sources of shaders including `vc/lighting.glsl` stay byte-identical; Ha
 a shape and a finite cell above 0, and 0, 0, 0, 0 otherwise. Harmonic Helix's and Ripple Clockwork's `setClue`
 delegate to it with their frames unchanged, and Harmonic Archipelago's lit drawing writes every part draw through it.
 
+`HueClueUniforms` (R03-G05-07) is the one writer of the six hue-clue uniforms (`u_clues`, `u_clueCell`, `u_clueAA`,
+`u_clueDark`, `u_clueShape`, `u_cluePattern`) that pair with the per-fragment glyph of `vc/hueclue.glsl`:
+`write(_:on:cell:antialias:darkening:root:)` writes all six in that order through `setIfPresent`, the switch 1 only
+for `on` with a finite cell above 0, and a root clue's shape and pattern raw values or −1. Prism Symphony's `setClue`
+delegates to it with its frames unchanged, and Color Alchemy Spires' clue programs write every clue draw through it.
+
 ## Premium purchase (feature 194, UA-F08)
 
 `PurchaseController(client:)` makes no store call until `start()`, which reads the price on its own, reads the

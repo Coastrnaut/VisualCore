@@ -55,27 +55,28 @@
 
 ## Phase 2: Foundational (shared VisualCore)
 
-- [ ] T-R03G0507-003 [P] (agent A) `HueClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
+- [X] T-R03G0507-003 [P] (agent A) `HueClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
   body of `PrismSymphonyShaders.setClue`), with `///` docs (range, cost, determinism), and `HueClueUniformsTests.swift`:
   on an offscreen program declaring the six uniforms, `on` with cell 0.09, antialias 0.08, darkening 0.45 and no root
   writes 1, 0.09, 0.08, 0.45, −1, −1; a root writes its shape and pattern raw values; `on` false writes 0 and the
   values; a cell of 0, a negative and a NaN cell write the switch 0; a program without the uniforms is unaffected (no
-  GL error).
-- [ ] T-R03G0507-004 (lead) Install A; Prism's `setClue` delegates to `HueClueUniforms.write` with `PrismClueSet.cell`,
+  GL error). — Verified 2026-12-05: shared-27 and shared-26 exit 0, HueClueUniformsTests 4/4 on sim-27.2 and sim-26.5.
+- [X] T-R03G0507-004 (lead) Install A; Prism's `setClue` delegates to `HueClueUniforms.write` with `PrismClueSet.cell`,
   `antialias` and `darkening`. Then run:
   - `--name shared-27` and `--name shared-26` with `scripts/xcodebuild_package.py --package
     Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action test
     --only-testing VisualCoreRenderingTests/HueClueUniformsTests`;
   - `--name adopter-27`: the Prism look parity, lit still and guide suites on sim-27.2, unchanged;
   - update the API baselines with `scripts/check_public_api.py --update` and run `scripts/check_documented_api.py`
-    (`--name api-baseline`).
+    (`--name api-baseline`). — Verified 2026-12-05: Prism setClue delegates; adopter-27 (look parity, lit still, guide;
+    25 tests) and adopter-golden-27 exit 0; api-baseline exit 0 (HueClueUniforms added); documented-API PASS.
 
 ## Phase 3: US1 — Learn by playing (P1)
 
 **Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for cas-001 and
 cas-002 drives the instruction sequence.
 
-- [ ] T-R03G0507-005 [P] [US1] (agent C) `CoreTests/ColorAlchemySpiresTutorialTests.swift` (write first):
+- [X] T-R03G0507-005 [P] [US1] (agent C) `CoreTests/ColorAlchemySpiresTutorialTests.swift` (write first):
   - the contract id is `color-alchemy-spires-basics`, with steps `place`, `check`, `lift` and `free` and the US1
     texts;
   - a transcript (accepted place, refused place on a rock (`rock`), undo, commit solving cas-001, a solve of cas-002,
@@ -83,33 +84,36 @@ cas-002 drives the instruction sequence.
   - refusals, undo, redo, restart and commit advance nothing (SC-001);
   - `restore(step:)` works for 0 … 4;
   - instructions appear only on cas-001 and cas-002, and only when enabled;
-  - the 8 card levels give their catalog note once, and the `oneBeam` and `liftFirst` levels have no card.
-- [ ] T-R03G0507-006 [P] [US1] (agent B) `Core/ColorAlchemySpiresTutorial.swift` per contract and research D7.
+  - the 8 card levels give their catalog note once, and the `oneBeam` and `liftFirst` levels have no card. — Verified
+    2026-12-05: core-host exit 0; tutorial suite passes.
+- [X] T-R03G0507-006 [P] [US1] (agent B) `Core/ColorAlchemySpiresTutorial.swift` per contract and research D7. —
+  Verified 2026-12-05: core-host exit 0.
 
 ## Phase 4: US2 — Choose a level (P1)
 
 **Goal**: Spires' progress rules and list. **Independent test**: solve sequences against the rule.
 
-- [ ] T-R03G0507-007 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Prism form):
+- [X] T-R03G0507-007 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Prism form):
   - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping cas-020; all 100; a
     band-4 skip; unaided marks);
   - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
-  - 5 malformed inputs: `schema(2)`, `unknownLevel("cas-101")`, `duplicate`, `unaidedNotSolved` and
-    `tutorialStep(5)`.
-- [ ] T-R03G0507-008 [P] [US2] (agent C) `CoreTests/ColorAlchemySpiresProgressTests.swift` (write first):
+  - 5 malformed inputs: `schema(2)`, `unknownLevel("cas-101")`, `duplicate`, `unaidedNotSolved` and `tutorialStep(5)`. —
+    Verified 2026-12-05: 6 digests pinned after two agreeing host runs; combined 3b20de62…; core-host exit 0.
+- [X] T-R03G0507-008 [P] [US2] (agent C) `CoreTests/ColorAlchemySpiresProgressTests.swift` (write first):
   - the rule over every prefix (SC-002);
   - the `SpireLevelRules` values ("cas-", 100, 20, 10, 4, the cards cas-021 cas-022 cas-041 cas-042 cas-061 cas-062
     cas-081 cas-082, "r3-g05.progress", "Every beam arrives"), with the cards checked against the curriculum ideas;
   - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
-  - the list labels ("Level 23, band 2, solved, unaided").
-- [ ] T-R03G0507-009 [P] [US2] (agent B) `Core/ColorAlchemySpiresProgress.swift`: `SpireLevelRules`, `SpireProgress`
-  and `SpireLevelList` per research D3.
+  - the list labels ("Level 23, band 2, solved, unaided"). — Verified 2026-12-05: core-host exit 0; PROBE
+    progress-digest 3b20de62d11f8a3f….
+- [X] T-R03G0507-009 [P] [US2] (agent B) `Core/ColorAlchemySpiresProgress.swift`: `SpireLevelRules`, `SpireProgress`
+  and `SpireLevelList` per research D3. — Verified 2026-12-05: core-host exit 0.
 
 ## Phase 5: US3 — Understand what happened (P1)
 
 **Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
 
-- [ ] T-R03G0507-010 [P] [US3] (agent C) `CoreTests/ColorAlchemySpiresFeedbackTests.swift` (write first):
+- [X] T-R03G0507-010 [P] [US3] (agent C) `CoreTests/ColorAlchemySpiresFeedbackTests.swift` (write first):
   - 5 of 5 sentences from constructed states (SC-003) with the exact US3 texts (wrong hue with the judge's arrival and
     the target, numbered from 1; conflict with both cell labels, the kind and the level, numbered from 1; solved; the
     shared out-of-moves text; impossible); `playing` gives nil;
@@ -119,15 +123,18 @@ cas-002 drives the instruction sequence.
     solves the level within its budget, and each level-3 hint equals the witness target of its plinth (SC-004, plan
     A4, `PROBE hint-solves 100/100`);
   - the ready, not-enough-moves, solved, failed and undecided sentences;
-  - a hint never names a fixed spire or a rock and never changes the fingerprint or the move count.
-- [ ] T-R03G0507-011 [P] [US3] (agent B) `Core/ColorAlchemySpiresFeedback.swift` per contract and research D5, D6.
+  - a hint never names a fixed spire or a rock and never changes the fingerprint or the move count. — Verified
+    2026-12-05: core-host exit 0; PROBE hint-solves 100/100, hint-targets 100/100.
+- [X] T-R03G0507-011 [P] [US3] (agent B) `Core/ColorAlchemySpiresFeedback.swift` per contract and research D5, D6. —
+  Verified 2026-12-05: core-host exit 0; the cell wording has one owner (SpireGuideFeedback.cellName; Scene cellLabel
+  delegates).
 
 ## Phase 6: US4 — Play without colour (P1)
 
 **Goal**: hue clues in the lit path, the fallback notice and the spoken hues. **Independent test**: the CPU twin and
 the greyscale stills.
 
-- [ ] T-R03G0507-012 [P] [US4] (agent D) `SceneTests/ColorAlchemySpiresCluesTests.swift` (write first) and
+- [X] T-R03G0507-012 [P] [US4] (agent D) `SceneTests/ColorAlchemySpiresCluesTests.swift` (write first) and
   `Scene/ColorAlchemySpiresClues.swift` per contract §Scene and research D4, D8:
   - `SpireClueSet.clue(hue:)` equals `HueGlyphClue(step:)` for 0 … 11 and is nil outside; the 12 clues are distinct
     and none is crosshatched; `cell` 0.09, `antialias` 0.08, `darkening` 0.45; `carriesClue` true only for beam,
@@ -137,19 +144,20 @@ the greyscale stills.
   - `SpireComfortMapping.refusalCue`: shakeSpire → shake, lockSpire → lock, flashTray → flashBudget, flashBudget →
     flashBudget, none → none (clarification 2);
   - the fallback notice is "Hue marks need the full renderer." only with clues on and the fallback active;
-  - `settingsLeavePlayAndProgressUnchanged`: on cas-001, cas-041 and cas-081 every `GuideSettings` resolution with
-    every system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
-- [ ] T-R03G0507-013 (lead) `Scene/SpireShading.swift`: `clueCoverage(_:position:normal:hue:)` (0 for a class without
+  - `settingsLeavePlayAndProgressUnchanged`: on cas-001, cas-041 and cas-081 every `GuideSettings` resolution with every
+    system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011). — Verified
+    2026-12-05: scene-host exit 0 (87 tests); PROBE cas-clue-hues levels=3 states=6 pairs=4324.
+- [X] T-R03G0507-013 (lead) `Scene/SpireShading.swift`: `clueCoverage(_:position:normal:hue:)` (0 for a class without
   a clue, `HueGlyphClue.coverage` with `SpireClueSet.cell` and `antialias` otherwise) and a `clueCoverage:` parameter
   of `linear` and `color` (default 0) darkening the linear colour by 1 − 0.45 · coverage before the fit and encode.
   Coverage 0 equals the existing result bit for bit, and the look digest is unchanged (`--name scene-host`, the Spires
-  look and look probe tests).
-- [ ] T-R03G0507-014 [US4] (lead) `Scene/ColorAlchemySpiresInputMap.swift`: `beamPassages(_:level:stacks:)` and the
+  look and look probe tests). — Verified 2026-12-05: scene-host exit 0; look and look probe suites unchanged.
+- [X] T-R03G0507-014 [US4] (lead) `Scene/ColorAlchemySpiresInputMap.swift`: `beamPassages(_:level:stacks:)` and the
   cell value's clause "; beams: b enters hue x, leaves hue y" for every beam whose line contains the cell, in beam
   order, from `ColorAlchemySpiresField.trace` (clarification 4, research D11); labels, actions, beam elements and key
   table unchanged. The lead adds the same clause, computed independently from the level's beams, to the cell value
   reference in `SceneTests/ColorAlchemySpiresInteractionTests.swift`; the pinned interaction digest 3fdf6019… stays
-  (`--name scene-host`).
+  (`--name scene-host`). — Verified 2026-12-05: scene-host exit 0; PROBE interaction-digest 3fdf6019… unchanged.
 - [ ] T-R03G0507-015 [P] [US4] (agent F) `Experience/ColorAlchemySpiresShaders.swift` and
   `Experience/ColorAlchemySpiresLitDrawing.swift` per research D9:
   - program classes `beamClueProgram` 7 (`#define CAS_CLUE`) and `beamHighlightClueProgram` 8 (both defines), added
@@ -164,19 +172,20 @@ the greyscale stills.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 
-- [ ] T-R03G0507-016 [US5] (agent D, in `SceneTests/ColorAlchemySpiresCluesTests.swift`):
+- [X] T-R03G0507-016 [US5] (agent D, in `SceneTests/ColorAlchemySpiresCluesTests.swift`):
   - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat is held at 0;
   - Reduce Flashing: `flashBudget` and `flashTray` give `.outlinedCounter(1.0)`, and
     `GlowSetting.graph(reduceFlashing: true)` holds the flash-limit pass;
   - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
-    (≤ 1e-9, SC-006).
-- [ ] T-R03G0507-017 [P] [US5] (agent E) `SceneTests/ColorAlchemySpiresFirstViewTests.swift` (write first):
+    (≤ 1e-9, SC-006). — Verified 2026-12-05: scene-host exit 0; PROBE cas-flash-trace reduced maxDifference=0.0.
+- [X] T-R03G0507-017 [P] [US5] (agent E) `SceneTests/ColorAlchemySpiresFirstViewTests.swift` (write first):
   - on all 100 levels at 390 × 844 and 844 × 390, the centre of every cell's base top and every tray pad projects at
     least 22 points inside every edge of the interaction's first view (`PROBE first-view 200/200`, SC-008,
     clarification 5);
   - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:)` bit for bit;
   - reset view returns to the first view;
-  - the cell values of cas-021 and cas-061 carry the beam clause with the exact words of clarification 4.
+  - the cell values of cas-021 and cas-061 carry the beam clause with the exact words of clarification 4. — Verified
+    2026-12-05: scene-host exit 0; PROBE first-view 200/200.
 
 ## Phase 8: Views and simulator evidence
 

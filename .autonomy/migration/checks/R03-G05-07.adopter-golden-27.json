@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests",
+  "elapsed_seconds": 7.055,
+  "exit_code": 0,
+  "finished": "2026-12-05T10:30:32+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.adopter-golden-27.log",
+  "log_sha256": "fd7a67dd5d33c7a36f297fcaa27f7b0667e8935dad6bab46488152581f8f29a9",
+  "name": "adopter-golden-27",
+  "started": "2026-12-05T10:30:25+00:00",
+  "timed_out": false
+}
