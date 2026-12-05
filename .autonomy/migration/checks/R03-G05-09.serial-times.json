@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--no-parallel",
+    "--filter",
+    "ColorAlchemySpiresRegressionTests|ColorAlchemySpiresGoldenTests"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --no-parallel --filter 'ColorAlchemySpiresRegressionTests|ColorAlchemySpiresGoldenTests'",
+  "elapsed_seconds": 6.076,
+  "exit_code": 0,
+  "finished": "2026-12-05T14:48:53+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.serial-times.log",
+  "log_sha256": "370a068d9a260ef32d05205286da3d6e7425488052fce56e82ce853cf43f222d",
+  "name": "serial-times",
+  "started": "2026-12-05T14:48:47+00:00",
+  "timed_out": false
+}

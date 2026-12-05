@@ -274,7 +274,8 @@ US2 and US3 (simulator goldens), US4, and US5 last, since its command runs the o
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0509-033 (lead) Measure the new Spires regression suites serially (`swift test --package-path
-  Packages/ExperiencesRound03 --no-parallel --filter
-  "ColorAlchemySpiresRegressionTests|ColorAlchemySpiresGoldenTests"`, `--name serial-times`) and show every test under
-  10 s on the host per FR-R03G0509-012 (partial: only parallel-run times were read).
+- [X] T-R03G0509-033 (lead) Measure the new Spires regression suites serially (`swift test --package-path
+  Packages/ExperiencesRound03 --no-parallel --filter "ColorAlchemySpiresRegressionTests|ColorAlchemySpiresGoldenTests"`,
+  `--name serial-times`) and show every test under 10 s on the host per FR-R03G0509-012 (partial: only parallel-run
+  times were read). — Verified 2026-12-05: serial host run of the 17 regression and golden tests: slowest 0.752 s (the
+  five band cases together), suites 0.856 s and 0.314 s, all under 10 s (`R03-G05-09.serial-times`, exit 0).
