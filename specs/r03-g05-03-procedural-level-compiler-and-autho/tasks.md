@@ -145,7 +145,7 @@
 - [X] T-R03G0503-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`. — Verified 2026-12-04: reference-1 exit 0 (3/3 steps) and reference-2 exit 0 (4/4 steps)
 - [X] T-R03G0503-019 Docs: `docs/automatedtesting.md` (the lifted helpers, the probe, the Color Alchemy Spires
   curriculum resource) and the README R03-G05 row; then `--name docs -- python3 scripts/validate_docs.py`. — Verified 2026-12-04: docs/automatedtesting.md R03-G05-03 entry and README R03-G05 row updated; docs exit 0 (523 dossiers, 0 problems)
-- [ ] T-R03G0503-020 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0503-020 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-04: script-tests exit 0, run alone (ledger tree unchanged)
 - [ ] T-R03G0503-021 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
   check (`--name catalog`), seal and record.
 
