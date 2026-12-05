@@ -257,3 +257,25 @@ final.
 - I4 (evidence): the documented-API check also runs on the two rendering modules this feature touched
   (`api-documented-rendering`, `api-documented-rendering-ui`); `VisualCoreExperienceHost/ScenarioRunner.swift`'s six
   undocumented names predate the feature and are not in its scope.
+
+## Phase 9: Convergence
+
+- [ ] T-R03G0410-031 [P] Lift `PuzzleHintSearch` into the shared packages, tests first: the hint key, its text and
+  the cancellable off-main search; `clear()`, `request(key:search:shown:)` (a stale result is dropped) and
+  `follow(current:)` (clears on another key). Ripple Clockwork, Prism Symphony and Harmonic Archipelago adopt it,
+  replacing `clearHint`, the body of `requestHint`'s search and the hint clause of `follow`, with every public name
+  kept, per FR-R03G0410-012 and the owner reuse ruling of 2026-12-03 (partial).
+- [ ] T-R03G0410-032 [P] Lift the shared action sender and message line, tests first. The sender sends through the
+  port, clears the message, advances the tutorial on acceptance and shows the refusal words; the message line sets
+  the message and its mirror field and announces it. All four presenters adopt it in place of `send` and `say`,
+  per FR-R03G0410-012 (partial).
+- [ ] T-R03G0410-033 [P] Lift the guide's acknowledge decision as a pure function, tests first: dismiss the shown
+  idea card, else take the tutorial from step 3 to 4, else answer "nothing to acknowledge". Prism Symphony and
+  Harmonic Archipelago adopt it; also assess `cancelPointers` and `advanceGestureClocks` and lift them only if one
+  shared type fits all four presenters (record the decision). Per FR-R03G0410-012 (partial).
+- [ ] T-R03G0410-034 Prove T-031 … T-033 as for T-006 and T-008:
+  - API baseline, documented API per touched module, `shared-host-r2` and `shared-rendering-r2`;
+  - for each adopting game: its manifest byte-identical, its presenter and fault suites on sim-27.2 then sim-26.5,
+    and its package manifest `--write` with a `--since`/`--allow` delta;
+  - Archipelago's package manifest rewritten, `app-unit-r2` and `app-ui-r2`, script tests alone;
+  - package READMEs and the testing doc updated; `docs-r2`. Per SC-R03G0410-006 and SC-R03G0410-007 (partial).
