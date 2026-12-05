@@ -219,6 +219,10 @@ MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-co
   digest stays unchanged per FR-R03G0603-010 and Principle XIII reuse (partial). — Verified 2026-12-05: 2026-12-05
   CurriculumText.catalogDigest(id:entries:line:) adopted by all six curricula (not only three);
   digestOverloadEqualsTheLineList passed in host-sim-c1; ci-local-c1 exit 0 with every pinned digest unchanged
-- [ ] T-R03G0603-025 Re-run the evidence after T-023 and T-024: `api`, `documented-api-sim`, `host-sim`, the
-  six-game host run (`host-adopt`), `host-core`, `core-27`, `core-26`, `adopt-27`, the six manifest checks,
-  `ci-local` and the reference regression in two chunks, per SC-R03G0603-008 (partial).
+- [X] T-R03G0603-025 Re-run the evidence after T-023 and T-024: `api`, `documented-api-sim`, `host-sim`, the six-game
+  host run (`host-adopt`), `host-core`, `core-27`, `core-26`, `adopt-27`, the six manifest checks, `ci-local` and the
+  reference regression in two chunks, per SC-R03G0603-008 (partial). — Verified 2026-12-05: 2026-12-05 all exit 0:
+  api-c1, documented-api-sim-c1, host-sim-c1, ci-local-c1 (the whole round-three package, a superset of host-adopt and
+  host-core: 1,562 passing tests, the same count as ci-local), core-27-c1, core-26-c1, adopt-27-c1, adopt-27b-c1,
+  manifest-*-c1 (5; Gradient Locksmith has no package manifest before its X gate), reference-1-c1 and reference-2-c1 (7
+  of 7)
