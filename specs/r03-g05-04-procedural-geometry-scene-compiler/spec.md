@@ -41,8 +41,8 @@ Canonical overrides:
   `ProjectedCoverage` (VisualCoreScenes) and `PartMeshDrawing` (VisualCoreRendering) lifted by R03-G03-04; the scene
   and still patterns of Prism Symphony (R03-G03-04) and Harmonic Archipelago (R03-G04-04).
 - **Reuse rule (owner ruling 2026-12-03: maximal logic in VisualCore):** any helper that a second game would copy goes
-  to VisualCore with tests and an API baseline update. This feature lifts four helpers that four earlier scene
-  compilers already copy (clarification 5); a helper that only this game needs stays in the game.
+  to VisualCore with tests and an API baseline update. This feature lifts the helpers that earlier scene compilers
+  already copy (clarification 5); a helper that only this game needs stays in the game.
 
 ## Clarifications
 
@@ -119,7 +119,9 @@ facts were checked read-only:
     line of a report's description, "invalid mesh" when empty) and `MeshBounds.sphere(enclosing:)` (the bounding
     sphere of the `bounds` copies, the origin and 0 for no vertex). Harmonic Helix, Ripple Clockwork, Prism Symphony
     and Harmonic Archipelago adopt them with one-line forwards; their pinned scene digests prove the texts and
-    spheres unchanged.
+    spheres unchanged. Found while planning: `Mesh.laidFlat()` (positions and normals mapped (x, y, z) → (x, z, −y),
+    the proper rotation that lays an XY extrusion flat) replaces Harmonic Archipelago's crown loop, since the disc
+    glyphs would be its second copy.
   - Out of scope here: glass, hue colour, radial gradients, glow and animation (R03-G05-05); input, picking and
     gesture timing (R03-G05-06); persistence (R03-G05-08).
   Rejected: the compiler in `ColorAlchemySpiresCore` (the rule kernel would gain a geometry dependency); pixel-exact
@@ -376,9 +378,9 @@ regression in two chunks (VisualCore changes); docs check; script tests; converg
 - `Packages/ExperiencesRound03/ColorAlchemySpires/Experience/ColorAlchemySpiresGeometryDrawing.swift` — iOS drawing.
 - `Packages/ExperiencesRound03/ColorAlchemySpires/ExperienceTests/ColorAlchemySpiresStillTests.swift` — stills.
 - `Packages/VisualCore/Sources/VisualCoreScenes/SceneMeshText.swift` (the two error summaries and
-  `MeshReport.firstLine`) and `MeshBounds.sphere(enclosing:)` in `MeshBounds.swift`, with tests in
-  `VisualCoreScenesTests` and the API baseline (clarification 5); one-line forwards in the four earlier scene
-  compilers.
+  `MeshReport.firstLine`), `MeshBounds.sphere(enclosing:)` in `MeshBounds.swift` and `Mesh.laidFlat()` in
+  `MeshPlacement.swift`, with tests in `VisualCoreScenesTests` and the API baseline (clarification 5); one-line
+  forwards in the four earlier scene compilers.
 - Edits: `Package.swift` (the new targets).
 
 ## Assumptions
