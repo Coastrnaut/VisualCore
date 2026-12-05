@@ -26,7 +26,7 @@ public enum MeshOutline {
 }
 // MeshPlacement.swift
 extension Mesh {
-    /// MeshShapes.extrusion(outline:depth:caps: true), laidFlat(), translated(by: centre).
+    /// Mesh.extrusion(outline:depth:caps: true), laidFlat(), translated(by: centre).
     public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
                                  budget: MeshBudget = .default) throws(MeshError) -> Mesh
 }

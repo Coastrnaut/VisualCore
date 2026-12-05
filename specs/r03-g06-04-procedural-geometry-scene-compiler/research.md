@@ -5,8 +5,8 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
 
 ## D0 — Shared pieces reused (nothing new where one exists)
 
-- **Decision:** `MeshShapes.extrusion`, `MeshShapes.tube`, `MeshShapes.revolution`, `Mesh.sphere`,
-  `CurveMeshes.merged`, `Mesh.laidFlat`, `Mesh.translated(by:)`, `Mesh.validate(requireClosed:)`, `Mesh.digest`,
+- **Decision:** `Mesh.extrusion`, `Mesh.tube`, `Mesh.revolution`, `Mesh.sphere`,
+  `Mesh.merged`, `Mesh.laidFlat`, `Mesh.translated(by:)`, `Mesh.validate(requireClosed:)`, `Mesh.digest`,
   `MeshBounds.sphere(enclosing:)`, `MeshError.summary`, `BatchPlanError.summary`, `MeshReport.firstLine`,
   `BatchPlanner.plan`, `RenderFamily.chromaticLogic`, `SphereFraming.authoredCamera`, `ProjectedCoverage`,
   `PartMeshDrawing`, `DepthMeshPass`, `StillImageEncoder`.
@@ -55,7 +55,7 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
 
 ## D5 — Pegs and hub
 
-- **Decision:** peg = `MeshShapes.revolution(profile: (0, 0), (0.04, 0), (0.04, 0.26), (0.07, 0.28), (0.07, 0.34),
+- **Decision:** peg = `Mesh.revolution(profile: (0, 0), (0.04, 0), (0.04, 0.26), (0.07, 0.28), (0.07, 0.34),
   (0, 0.36), segments: row)` translated to (seam radius at the pin's spoke angle, 0). The pins part merges the pegs
   in level order. Hub = `Mesh.sphere(centre: (0, 0.30, 0), radius: 0.30, segments: row)`.
 - **Why:** the stem (radius 0.04) fits the 0.10 seam with 0.01 clearance; neighbouring pegs on seam 0 at S = 12 are

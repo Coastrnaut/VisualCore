@@ -49,11 +49,11 @@ Canonical overrides:
 
 These were answered autonomously under the owner's standing delegation, starting from the recommended option. The
 facts were checked read-only:
-- `MeshShapes.extrusion(outline:depth:caps:budget:)` extrudes a closed XY outline along z (−depth/2 … +depth/2),
+- `Mesh.extrusion(outline:depth:caps:budget:)` extrudes a closed XY outline along z (−depth/2 … +depth/2),
   caps by ear clipping (so a concave outline such as an annular wedge is allowed), `4n + 2n` vertices for n points.
-- `MeshShapes.tube(path:radius:sides:caps:closed:budget:)` needs 2 distinct points; an open capped tube is closed.
-- `MeshShapes.revolution(profile:segments:budget:)` turns a (radius, height) profile about +y; points on the axis
-  become poles. `Mesh.sphere(centre:radius:segments:budget:)` is closed; `CurveMeshes.merged(_:budget:)` concatenates.
+- `Mesh.tube(path:radius:sides:caps:closed:budget:)` needs 2 distinct points; an open capped tube is closed.
+- `Mesh.revolution(profile:segments:budget:)` turns a (radius, height) profile about +y; points on the axis
+  become poles. `Mesh.sphere(centre:radius:segments:budget:)` is closed; `Mesh.merged(_:budget:)` concatenates.
 - `Mesh.laidFlat()` maps (x, y, z) → (x, z, −y); `MeshBounds.sphere(enclosing:)` gives the bounding sphere.
 - The "Chromatic logic" budgets are (instances, draw calls, vertices) tier 0: 2,048, 64, 196,608; tier 1: 1,228,
   64, 117,964; tier 2: 716, 64, 68,812; tier 3: 409, 64, 39,321.

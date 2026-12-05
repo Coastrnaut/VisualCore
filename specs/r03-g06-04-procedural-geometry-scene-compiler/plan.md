@@ -36,8 +36,8 @@ mask are the shared ones (research D0).
 - **Dependencies:**
   - `GradientLocksmithScene`: GradientLocksmithCore (`GradientLocksmithLevel`, `LockWheel`, `WheelKind`, `LockPin`,
     `LockOffsets`, `HueStep`, `GradientLocksmithLock.shown`/`judge`, `GradientLocksmithPuzzle.isBoard`,
-    `LockCurriculum.load()` in tests), VisualCoreScenes (`Mesh`, `MeshShapes.extrusion`/`tube`/`revolution`,
-    `Mesh.sphere`, `CurveMeshes.merged`, `validate`, `digest`, `BatchPlanner`, `RenderFamily.chromaticLogic`,
+    `LockCurriculum.load()` in tests), VisualCoreScenes (`Mesh`, `Mesh.extrusion`/`tube`/`revolution`,
+    `Mesh.sphere`, `Mesh.merged`, `validate`, `digest`, `BatchPlanner`, `RenderFamily.chromaticLogic`,
     `SphereFraming`, `MeshBounds.sphere(enclosing:)`, the summaries and the three new helpers) and VisualCoreMath
     (`Vec2`, `Vec3`, `OrbitCamera`, `StableHash`).
   - `GradientLocksmithExperience`: the scene target plus VisualCoreRendering on iOS only (`RenderScene`,
@@ -114,8 +114,8 @@ GradientLocksmithSceneCompiler
       │── wheel w, sector j, offset r ──▶ MeshOutline.annularSector (spoke (j + r) mod S) ──▶ Mesh.flatPrism ─┐
       │── kind: height; free → handle Mesh.sphere on sector 0; geared → tooth sectors ──▶ Mesh.flatPrism ────┼▶ merged
       │── GradientLocksmithLock.shown(level, offsets, w, p) ──▶ spoke hues of wheel w ────────────────────────┘
-      │── geared wheel k: driver and own mid radius, angle π/4 + kπ/2, sign ──▶ 2 × MeshShapes.tube ──▶ merged
-      │── pins: seam radius, spoke angle ──▶ MeshShapes.revolution per peg ──▶ merged (the pins part)
+      │── geared wheel k: driver and own mid radius, angle π/4 + kπ/2, sign ──▶ 2 × Mesh.tube ──▶ merged
+      │── pins: seam radius, spoke angle ──▶ Mesh.revolution per peg ──▶ merged (the pins part)
       │── GradientLocksmithLock.judge ──▶ per pin holds
       │── hub ──▶ Mesh.sphere
       │── SceneMeshBuild.closed ──▶ BatchPlanner.plan(budget tier k) ──▶ step down a row or refuse
@@ -225,6 +225,39 @@ commits. Lessons applied from R03-G03-04 … R03-G05-04:
   vertex), the handle's bottom pole sits at the block's mid radius (no arc point there), and the crossed belt bars
   lie at two heights;
 - the experience tests run in their own process.
+
+## Analysis amendments (2026-12-05, `/speckit-analyze`)
+
+Checked read-only against `Packages/ExperiencesRound03/Package.swift`, the Gradient Locksmith Core sources
+(`GradientLocksmithLevel`, `GradientLocksmithLock`, `GradientLocksmithPuzzle`, `GradientLocksmithPlay`,
+`GradientLocksmithCurriculum`), the five earlier scene compilers, VisualCoreScenes (`MeshShapes.swift`,
+`CurveMeshes.swift`, `MeshPlacement.swift`, `MeshBounds.swift`, `BatchPlanner.swift`, `SphereFraming.swift`) and
+`docs/apps/*/package-manifest.json`.
+
+- **A1** (spec Clarifications, plan, research, contract, tasks, quickstart): the shapes are extensions on `Mesh`
+  (`Mesh.extrusion`, `Mesh.tube`, `Mesh.revolution`, `Mesh.merged`), not types `MeshShapes`/`CurveMeshes`; every
+  mention was renamed (15 places). The files keep their names.
+- **A2** (tasks T-011): the replay uses `LockCurriculumEntry.turns` (`[LockMove]`) through
+  `GradientLocksmithPuzzle.apply`; the play fingerprint is `GradientLocksmithState.fingerprint`.
+- **A3** (tasks T-007): `FamilyBudget.round3(_:tier:)` throws `BatchPlanError`, so the test calls it with `try`.
+- **Second pass:** no blocker remains; FR-001 … 012 and SC-001 … 008 each have a task.
+- **Facts confirmed:** the five `built` copies (Helix 206, Ripple 306, Prism 300, Archipelago 321, Spires 385) share
+  one body (build; `MeshError` → `.mesh(part:reason:)` with the summary; closed validation → the report's first line),
+  so `SceneMeshBuild.closed` can reproduce their texts; Archipelago's and Spires' `meshed` are the first half;
+  `RenderFamily.chromaticLogic` with the four budgets; `SphereFraming.authoredCamera(centre:radius:)`;
+  `LockCurriculumEntry` has `level`, `target` and `turns`; `GradientLocksmithLevel.startOffsets` and `freeWheels`;
+  wheel 0 is fixed and at least one wheel is free, so at most 4 geared wheels and belts; all five earlier games are
+  packaged (five manifests to rewrite with the forwards).
+- **Game identity and shader signature:** the unique mechanic is turning concentric hue wheels whose geared
+  followers turn with or against their drivers until every seam pin sees its hue step (R03-G06-01, -02); this gate
+  adds no GLSL. The shader signature (iridescent rings, hue transforms, glass and glow) is R03-G06-05's and is
+  demanded there. GLSL ES 3.00 of the shared mesh program is unchanged; the drawing is `@MainActor`, the compiler pure
+  and `Sendable`; no texture is added.
+- **Stale assumptions to verify before execution:** ExperiencesRound03 and VisualCore unchanged since 49cd8ad04
+  apart from spec documents (T-001); the probe's counts (T-002) before the rows are fixed; the scheme
+  `ExperiencesRound03-Package` and the `sim-27.2` and `sim-26.5` destinations resolve (T-019); a Swift enum case
+  `mesh(part:reason:)` witnesses the protocol's static requirement (as `CurriculumManifestFailure` already proves in
+  R03-G06-03).
 
 ## Complexity Tracking
 

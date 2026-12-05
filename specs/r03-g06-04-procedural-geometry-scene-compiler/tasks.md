@@ -50,8 +50,8 @@
   HEAD -- Packages` empty before the edit; the build exit 0.
 - [ ] T-R03G0604-002 (lead) Probe first (research D6): `SceneTests/GradientLocksmithSceneProbeTests.swift` builds the
   largest shape (6 wheels × 12 sectors: wheel 0 fixed, wheel 1 free, wheels 2 … 5 geared; 60 pegs; hub) from the
-  shared shapes (`MeshShapes.extrusion` of the annular sector, `Mesh.sphere`, `MeshShapes.tube`,
-  `MeshShapes.revolution`) with each detail row of clarification 4 and prints `PROBE scene-vertices <row> <count>`.
+  shared shapes (`Mesh.extrusion` of the annular sector, `Mesh.sphere`, `Mesh.tube`,
+  `Mesh.revolution`) with each detail row of clarification 4 and prints `PROBE scene-vertices <row> <count>`.
   Expected: row 0 below 39,321 and the counts falling strictly from row 0 to row 3; otherwise lower only the arc,
   tube, revolution and sphere columns and record it in research D6. Run `--name probe`.
 
@@ -65,7 +65,7 @@
   - `MeshOutline.swift`: `MeshOutline.annularSector(inner:outer:from:to:steps:)`: n + 1 outer points at
     `from + (to − from) k ÷ n`, then n + 1 inner points from `to` back to `from`; throws `.invalidInput` unless the
     radii are finite with 0 ≤ inner < outer, `from` and `to` finite with 0 < to − from ≤ 2π, and steps ≥ 1;
-  - `MeshPlacement.swift`: `Mesh.flatPrism(outline:depth:centre:budget:)` = `MeshShapes.extrusion(outline:, depth:,
+  - `MeshPlacement.swift`: `Mesh.flatPrism(outline:depth:centre:budget:)` = `Mesh.extrusion(outline:, depth:,
     caps: true, budget:)` then `laidFlat()` then `translated(by: centre)` (Spires' `prism` body).
   Tests in `SceneMeshBuildTests.swift`: a test failure enum adopting the protocol by its case; `meshed` maps a budget
   error to its summary; `closed` refuses an open mesh with the report's first line and passes a sphere; the sector's
@@ -114,7 +114,7 @@ Independent test: every scene's batch plan is within its tier's "Chromatic logic
 are exercised with synthetic budgets.
 
 - [ ] T-R03G0604-007 [P] [US2] (agent C) Tests:
-  - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `FamilyBudget.round3(.chromaticLogic, tier:)`; for
+  - `everySceneFitsItsTier`: `vertexCount` and `drawCalls` ≤ `try FamilyBudget.round3(.chromaticLogic, tier:)`; for
     every level tier-3 vertices strictly fewer than tier 0 with the same block, tooth, handle, belt and peg counts;
     prints `PROBE tier3-ratio <max>` (SC-002);
   - `overBudgetStepsDown`: an internal budget just below the tier-0 count gives `detailTier` 1 with the same parts
@@ -143,9 +143,9 @@ compile; refusals.
 - [ ] T-R03G0604-011 [P] [US4] (agent C) Tests:
   - `digestsArePinned`: gl-001, gl-021, gl-041, gl-061 and gl-081 at their target offsets, tier 0; prints
     `PROBE scene-digest <id> <hex>`; the constants are "RECORD" until two host runs agree (SC-005);
-  - `replayGivesOneDigestPerStep`: gl-021's stored turns applied one by one give an equal digest list on a second
-    compile;
-  - `compilingLeavesThePlayStateUnchanged`: the play state's fingerprint before and after (SC-007);
+  - `replayGivesOneDigestPerStep`: gl-021's stored `entry.turns` (`[LockMove]`) applied one by one with
+    `GradientLocksmithPuzzle.apply` give an equal digest list on a second compile;
+  - `compilingLeavesThePlayStateUnchanged`: `GradientLocksmithState.fingerprint` before and after (SC-007);
   - `cacheEqualsCompileAndReuses`: `LockSceneCache` snapshots equal `compile`; over 3 offsets changes the level parts
     are built once per row and only (wheel, offset) rings not yet cached are built (FR-009);
   - `refusals`: tier −1, tier 4, a wrong offsets count, an offset of S, a negative offset, a non-zero fixed wheel and
