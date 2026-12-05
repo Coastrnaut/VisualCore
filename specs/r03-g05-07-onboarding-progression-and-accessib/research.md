@@ -70,8 +70,8 @@ the other hue game; R03-G04-07 Harmonic Archipelago, the latest). Public APIs we
 ## D7 — Tutorial
 
 - **Decision:** `SpireTutorial.contract` (`place` `.move`, `check` `.solveLevel("cas-001")`, `lift`
-  `.solveLevel("cas-002")`, `free` `.acknowledge`) with the US1 texts; events: accepted place and lift → `.moved`; a
-  commit that solves → `.solved(id)`; the acknowledge control → `.acknowledged`; restore by replaying the step count.
+  `.solveLevel("cas-002")`, `free` `.acknowledge`) with the US1 texts; events (`event(for:)`, plan A1): accepted place and
+  lift → `.moved`, every other action nil; the caller reports a commit that solves as `.solved(id)`; the acknowledge control → `.acknowledged`; restore by replaying the step count.
   Instructions only on cas-001 and cas-002; idea cards from the catalog notes.
 - **Rationale:** the Prism and Archipelago contracts in the same form.
 - **Alternatives rejected:** a per-band tutorial (the idea cards carry those teachings).

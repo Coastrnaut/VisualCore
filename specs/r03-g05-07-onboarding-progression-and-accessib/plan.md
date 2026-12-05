@@ -165,8 +165,9 @@ clues off every beam stays in class 2 or 6, whose source is the R03-G05-06 sourc
 clue (clarification 1). The CPU twin `SpireShading.linear(…, clueCoverage:)` applies the same factor, with the coverage
 from `HueGlyphClue.coverage`.
 
-**Celebration.** `setCelebration(factor:)` stores the factor (clamped 1 … 2, non-finite 1); held beam draws write
-`u_core` × factor. Factor 1 writes the unchanged `u_core`, so stills stay byte-identical.
+**Celebration.** `setCelebration(factor:)` stores the factor (clamped 1 … 2, non-finite 1); the look uniforms of the
+beam programs (2, 6, 7, 8) write `u_core` = `look.beamCore` × factor (plan A3). Factor 1 writes the unchanged value,
+so stills stay byte-identical.
 
 ## Context lifecycle
 
@@ -242,6 +243,26 @@ may not fit before the hue changes.
 
 Agents draft in `scratchpad/g0507/<letter>/`. They do not build or commit. The lead installs, builds, retests, ticks
 and commits.
+
+## Analysis amendments (2026-12-05)
+
+Checked against the source of `PrismSymphonyShaders.setClue`, `HarmonicArchipelagoTutorial`,
+`HarmonicArchipelagoClues`, `GuideCelebration.cue`, `HueGlyphClue.coverage`, `ColorAlchemySpiresSolver`
+(`solve`, `movesBetween`), `ColorAlchemySpiresShaders` (`u_core` in the look uniforms) and `Package.swift`.
+
+- **A1 (tutorial event):** `SpireTutorial.event(for action:)` takes the action alone, as Prism's and Archipelago's:
+  accepted places and lifts give `.moved`, every other action nil, and the caller reports a solving commit as
+  `.solved(levelID)`. Contract and research D7 corrected.
+- **A2 (packages):** the Scene target already links VisualCoreParameters; Scene, its tests and the experience tests
+  gain VisualCoreExperience, the experience tests also VisualCoreSimulation (the progress digest). T-002 corrected.
+- **A3 (celebration):** `u_core` is a per-program look uniform written by the look setter, not per draw; the
+  celebration rewrites it on the beam programs 2, 6, 7 and 8 as `look.beamCore` × factor. Plan and T-015 corrected.
+- **A4 (hint proof):** the witness lifts every plinth before it places, so applying one plinth's whole level-3 target
+  can be refused `trayEmpty` while a needed disc still sits on another plinth. The 100-level proof follows the
+  level-2 hint (the witness's first move, always applicable) and re-asks after each move, and checks separately that
+  each level-3 hint equals the witness target of its plinth. SC-004 and T-010 corrected.
+- **A5 (comfort names):** as in Archipelago, `refusalCue(_:)` may stay internal; `cue(_:comfort:)`, `beat`, `notice`
+  and `fallbackNotice` are public.
 
 ## Complexity Tracking
 

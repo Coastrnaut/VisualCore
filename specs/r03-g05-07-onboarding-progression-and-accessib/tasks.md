@@ -44,10 +44,11 @@
   (5f8a7132e; the packages last changed at d5bcfe12e, whose closing checks exit 0). There is no rerun on an unchanged
   commit. Re-read the R03-G05-06 lesson (code added to a shared program changed a still: variants) and the Prism and
   Archipelago -07 amendments. Expected: `git diff 5f8a7132e..HEAD -- Packages` is empty.
-- [ ] T-R03G0507-002 (lead) `Packages/ExperiencesRound03/Package.swift`: ColorAlchemySpiresScene and its tests gain
-  `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice) and
-  `VisualCoreParameters` if not present; Core already has VisualCoreSimulation and Experience already has VisualCoreUI;
-  ColorAlchemySpiresCoreTests gains `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests
+- [ ] T-R03G0507-002 (lead) `Packages/ExperiencesRound03/Package.swift`: ColorAlchemySpiresScene, its tests and the
+  experience tests gain `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice),
+  the experience tests also `VisualCoreSimulation` (the progress digest); Scene already has VisualCoreParameters, Core
+  VisualCoreSimulation and Experience VisualCoreUI (plan A2); ColorAlchemySpiresCoreTests gains
+  `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests
   --package-path Packages/ExperiencesRound03` on the host (`--name host-build`).
 
 ## Phase 2: Foundational (shared VisualCore)
@@ -112,8 +113,9 @@ cas-002 drives the instruction sequence.
     shared out-of-moves text; impossible); `playing` gives nil;
   - hint levels 1 … 3 on cas-001, cas-041 and cas-081 name the witness's first-move plinth, that move (place of kind
     k + 1, or lift), and that plinth's target stack bottom to top with its move count (clarification 3);
-  - on all 100 levels from their start, applying the level-3 hint's target stack as its lifts and places and checking,
-    repeatedly, solves the level within its budget (SC-004, `PROBE hint-solves 100/100`);
+  - on all 100 levels from their start, making the level-2 hint's move and asking again, repeatedly, then checking,
+    solves the level within its budget, and each level-3 hint equals the witness target of its plinth (SC-004, plan
+    A4, `PROBE hint-solves 100/100`);
   - the ready, not-enough-moves, solved, failed and undecided sentences;
   - a hint never names a fixed spire or a rock and never changes the fingerprint or the move count.
 - [ ] T-R03G0507-011 [P] [US3] (agent B) `Core/ColorAlchemySpiresFeedback.swift` per contract and research D5, D6.
@@ -154,8 +156,9 @@ the greyscale stills.
     and encode, the hue being the one the fragment already shades;
   - classes 0 … 6 unchanged after preprocessing (the R03-G05-05 and R03-G05-06 stills byte-identical);
   - `setClues(_ on:)` moves every beam part into class 7 (or 8 while highlighted) and writes
-    `HueClueUniforms.write` on every clue draw; `setCelebration(factor:)` clamped to 1 … 2 (non-finite 1) scales the
-    held beams' `u_core`; factor 1 writes the unchanged value.
+    `HueClueUniforms.write` on every clue draw; `setCelebration(factor:)` clamped to 1 … 2 (non-finite 1) rewrites
+    `u_core` = `look.beamCore` × factor on the beam programs 2, 6, 7 and 8 (plan A3); factor 1 writes the unchanged
+    value.
 
 ## Phase 7: US5 — Calm visuals and a full first view (P2)
 

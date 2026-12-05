@@ -377,8 +377,9 @@ app shell and are passed in by the caller, as is the view's aspect for the first
   fixture of 6 solve sequences gives pinned open sets.
 - **SC-R03G0507-003**: For every one of the 5 status kinds after a check (wrong hue, conflict, out of moves,
   impossible, solved) there is a level state that produces it, and its sentence equals the table entry (5 of 5).
-- **SC-R03G0507-004**: On all 100 catalog levels from their start, following the level-3 hint repeatedly solves the
-  level within its budget, and every hint sentence names a plinth of that level (100 of 100).
+- **SC-R03G0507-004**: On all 100 catalog levels from their start, making the move the level-2 hint names and asking
+  again, repeatedly, solves the level within its budget; every level-3 hint gives the witness target of its plinth,
+  and every hint sentence names a plinth of that level (100 of 100).
 - **SC-R03G0507-005**: In greyscale stills of 3 levels (cas-021 with crossing beams, cas-061 with two heights, cas-081
   on the wide board), the clue coverage of each clued part matches its `HueGlyphClue` twin within 2/255, and two beam
   parts carry equal clues exactly when they carry the same hue.

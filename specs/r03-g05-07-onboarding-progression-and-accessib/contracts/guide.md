@@ -33,8 +33,7 @@ public typealias SpireLevelList = LevelList<SpireLevelRules>
 public enum SpireTutorial {
     public static let contract: TutorialContract            // color-alchemy-spires-basics
     public static func text(stepID: String) -> String
-    public static func event(for action: ColorAlchemySpiresAction, after state: ColorAlchemySpiresState,
-                             levelID: String) -> TutorialEvent?
+    public static func event(for action: ColorAlchemySpiresAction) -> TutorialEvent?   // plan A1
     public static func restore(step: Int) -> TutorialContractProgress
     public static func instruction(progress: TutorialContractProgress, levelID: String, enabled: Bool) -> String?
     public static func ideaCard(levelID: String, progress: SpireProgress, enabled: Bool) -> String?
