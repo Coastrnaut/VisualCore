@@ -265,9 +265,11 @@
   `CarryGesture`, `SelectionHighlight` and `SceneInputRanges`, `Packages/VisualCoreRendering/README.md` for
   `SceneInputHost`, `docs/automatedtesting.md` entry and date. — Verified 2026-12-05: README R03-G05 row and date;
   VisualCore and VisualCoreRendering README sections; docs/automatedtesting.md entry and date
-- [ ] T-R03G0506-031 (lead) Closing checks: VisualCore tests (host), ci-local-a (`ColorAlchemySpires`) and ci-local-b
+- [X] T-R03G0506-031 (lead) Closing checks: VisualCore tests (host), ci-local-a (`ColorAlchemySpires`) and ci-local-b
   (the four adopters); `check_public_api.py`, `check_documented_api.py`; the five package manifests; the reference
-  regression in two chunks; `validate_docs.py`; script tests (alone); `build_catalog.py --check` last before record.
+  regression in two chunks; `validate_docs.py`; script tests (alone); `build_catalog.py --check` last before record. —
+  Verified 2026-12-05: visualcore-tests, ci-local-a, ci-local-b, api, documented-api, docs and catalog run-checks exit
+  0; converge round 2 appended nothing
 - [ ] T-R03G0506-032 [device] Touch latency, carry feel, VoiceOver and hardware keyboard on D1–D3 after
   ImplementationLock-100 (evidence ids D1-R03G0506-01 … D3-R03G0506-01). Not before the lock.
 
