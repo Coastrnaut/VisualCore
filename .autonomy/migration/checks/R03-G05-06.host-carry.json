@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "CarryGestureTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter CarryGestureTests",
+  "elapsed_seconds": 2.282,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:15:12+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.host-carry.log",
+  "log_sha256": "02facc568d8f5d829319392ab97c8d795130ea8bc35048730534bb1ba6019b53",
+  "name": "host-carry",
+  "started": "2026-12-05T09:15:10+00:00",
+  "timed_out": false
+}

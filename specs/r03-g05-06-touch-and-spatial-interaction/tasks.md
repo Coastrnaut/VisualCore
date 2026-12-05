@@ -66,7 +66,7 @@
 
 ## Phase 2: Foundational (shared lifts, blocks every story)
 
-- [ ] T-R03G0506-003 [P] (agent A) `CarryGestureTests.swift`, written first, with `Source = Int`, `Target = Int`:
+- [X] T-R03G0506-003 [P] (agent A) `CarryGestureTests.swift`, written first, with `Source = Int`, `Target = Int`:
   - a tap on `.source(s)`, `.blockedSource(s)` and `.selectable(s)` gives `[.select(s)]`; on `.blocker` nothing; on
     `.empty` `[.clearSelection]`; a double tap on `.empty` resets the orbit (`cameraChanged`);
   - a drag from `.source(s)` past 10 points gives `.select(s)`, then `.hover(t)` for its first target and on every
@@ -77,11 +77,13 @@
   - `.blockedSource(s)` drag gives `.blocked(s)` once and orbits; a drag from `.source` while `ended` gives `.explain`
     once and nothing carried; drags from `.selectable`, `.blocker` and `.empty` orbit at π/600 rad per point within the
     limits;
-  - non-finite locations and timestamps are ignored; two runs of one transcript give equal outputs.
-- [ ] T-R03G0506-004 (agent A) `CarryGesture.swift` per contract and research D1 (the arbiter over
+  - non-finite locations and timestamps are ignored; two runs of one transcript give equal outputs. — Verified
+    2026-12-05: run-check host-carry exit 0 (16 tests)
+- [X] T-R03G0506-004 (agent A) `CarryGesture.swift` per contract and research D1 (the arbiter over
   `GestureDeclaration.sceneDefaults`, `BoundedOrbit` with `CameraGestureMap.standard`, as `TwistControlGesture`).
-  Expected: T-003 passes (`--name host-carry`); `check_documented_api.py --sources Packages/VisualCore/Sources`
-  passes; the lead updates the API baseline.
+  Expected: T-003 passes (`--name host-carry`); `check_documented_api.py --sources Packages/VisualCore/Sources` passes;
+  the lead updates the API baseline. — Verified 2026-12-05: run-check host-carry exit 0; documented API passes; baseline
+  updated
 - [X] T-R03G0506-005 [P] (agent B) `SelectionHighlightTests.swift` and `SceneInputRangesTests.swift`, written first:
   `strength` 0 for NaN, ±∞, −0.1 and 0; 0.5 for 0.5; 1 for 3; `cap` 0.40; `set(key, gain:)` then `strength(for:)` gives
   the strength for the key and 0 for others; `set(nil, …)` and gain 0 clear both; ranges stepTravel 8 … 64, touchRadius
