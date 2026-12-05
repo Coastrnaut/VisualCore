@@ -286,3 +286,21 @@ Independent test: 5 stills per runtime meet the coverage bounds; failure, releas
 
 The MVP is the lifted helpers and US1 + US2 + US3 (a valid, bounded scene for every level). US4 pins determinism,
 the adoption proves the lifts byte-identical, and US5 proves the picture through the GL path.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0604-027 Lift the detail-row fallback that six scene compilers copy (one opaque identity-model `DrawItem`
+  per part, `BatchPlanner.plan`, step to the next row while `.overBudget`, the vertex sum on the last row, any other
+  plan error as `.mesh(part: "scene", reason: summary)`, then `MeshBounds.sphere(enclosing:)`) into VisualCoreScenes
+  as one documented helper with a game-supplied budget refusal (a `SceneMeshFailure` refinement), with its own
+  tests; adopt it in Harmonic Helix, Ripple Clockwork, Prism Symphony, Harmonic Archipelago, Color Alchemy Spires and
+  Gradient Locksmith with every pinned digest and refusal text unchanged (`host-adopt-2`, `host-scene-r4`), rewrite
+  the five earlier package manifests, update the API baseline, README and testing doc, per Constitution XIII / CLAUDE.md
+  rule 13 and clarification 5 (round-three copy check) (partial)
+- [ ] T-R03G0604-028 Remove the one-line `describe(_: MeshError)` and `describe(_: BatchPlanError)` forwarders of
+  Harmonic Helix, Ripple Clockwork, Prism Symphony and Harmonic Archipelago (two of them no longer called) and call
+  the shared `summary` directly, per plan §Lifted helpers (unrequested)
+- [ ] T-R03G0604-029 Correct the belt clearance wording in spec.md FR-R03G0604-005 and research.md D5: the hub
+  (sphere of radius 0.30 at y 0.30, top 0.60) rises above 0.38 but stays within 0.30 of the axis, while every belt
+  runs at least 0.75 − 0.035 from it, so no belt meets it; record the amendment in plan.md §Analysis amendments, per
+  FR-R03G0604-005 (contradicts)
