@@ -1,0 +1,310 @@
+{
+  "curriculum_digest": "552e690df96243839420938270695ffc18610afce1f349d764dd2628af5c80b2",
+  "experience": "r03-g04.harmonic-archipelago",
+  "files": [
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCompiler.swift",
+      "sha256": "9b87de9dd8511dec85ea92b0355d57e392ec7818a4ccaf43c17931cbbb17b9de"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift",
+      "sha256": "903b8e93aa2e9c29cd9e1614a551c92b97cdb38b6c9df635d60012fa869b2a4d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoFeedback.swift",
+      "sha256": "c5d2bcee9b25b843c5306af20c5f3db26f1486d94df3e90cb4907698949faec6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoField.swift",
+      "sha256": "b486e1a508fb12df5e93338334c7612735c7dabfec4870f4676f3765546c5975"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoLevel.swift",
+      "sha256": "61549072ae7cbc5c72d6e341c5ee85dd77e9a517e649c07c21e3c28c5b3555ec"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift",
+      "sha256": "284dabe36498ce617f279b8ec841a4005e58c2596ea11fc8b45c69de39b5ac0a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoProgress.swift",
+      "sha256": "41cec881c1bed54ac3b21709d228df9dd9484a594dc6ccacc6c44cc6fda14246"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPuzzle.swift",
+      "sha256": "46823468ebd99925cd304bcb8741c9cfd84089dd3025ea41e08a195d545a2fca"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoRegression.swift",
+      "sha256": "daa19b23344829fc7e375157a6968cee4d66e9191e89114f9bf90a6ce0e9ac2b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoReplay.swift",
+      "sha256": "c62525203acdbe3f07c7903792add241a3d129436ff64688528b98a7d281f192"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolutions.swift",
+      "sha256": "20aec89656bbb5d20b6ec301de1da60679dcb17cac12b8411832abc86048265c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolver.swift",
+      "sha256": "f96bd4dbd5671b6e69e96b85a18255bcaea9037e37299662ba5ef8f37bf66546"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoTutorial.swift",
+      "sha256": "83e49bc2b0444f6bd670be289350ad2795578e56fcd6102d65a1a86277e487f1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/Resources/HarmonicArchipelagoCurriculum.json",
+      "sha256": "19747ad4df674de37963baa25dd5a3913d00065f6dcce722895e29361659528b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/Fixtures/progress-fixtures.json",
+      "sha256": "a19423e9c6ddab22c353b7ddb519c50c36822bb759312a6699edc0ae4bd742a9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoCompilerTests.swift",
+      "sha256": "7742beda11db6647d577fc3a1201fdb2dd7d57ae3d03a0aa92b854293af4eeed"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoConstraintTests.swift",
+      "sha256": "301f12666715ef125e1082e74358cdb90c138b02b4b48404cbcd81154df99c9d"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoCurriculumTests.swift",
+      "sha256": "57ce31749a4b0bf01d680509b7091f6adaa4c224558e3cd5979a970cf00d4c86"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoFeedbackTests.swift",
+      "sha256": "90b94d56ddcd0210ab557e87b7fa3cd8e034d9dff8d54094abcb477872663f82"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoFieldTests.swift",
+      "sha256": "fd0e561a0fb43f50297a2bc345b721e44b4c0d83fc2218911c98d3fb6670d3dd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoFixtures.swift",
+      "sha256": "5f039e45ecab60348eb84b1bfa822c3955df7474c116f55cafe11cb6af72a154"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoLevelTests.swift",
+      "sha256": "12792b96fcc1e15825553ed8299c4b5dff2ef8bbce678bd5ee9f5b9d74ccc068"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPlayTests.swift",
+      "sha256": "f43554b9131e3aba20348800d2fb82d69c5c12cdc809d781d69de83b53f1ef77"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPrivacyAuditTests.swift",
+      "sha256": "4cb77fb22f7e849dfb6b0a9722dd34e21d8af906b0b16d1a6f04349f1b571844"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoProbeTests.swift",
+      "sha256": "7037ab7cdb95df4d066f810f868e71fe368f2c1a6b6264d4b4805f2003c7568a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoProgressTests.swift",
+      "sha256": "9f3555c100ebae81cf6de6e1772d1358cc6244aa465a9cc19c727723306a51c1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoPuzzleTests.swift",
+      "sha256": "722ee976940f5d80f379aa410071b86383c3579b138e42ffbd790b3db0593a9c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoRegressionTests.swift",
+      "sha256": "a0cddd2e59209622ecb6d9cad8468285ed7764f5ffcef417ec4fabe374bbe10c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoReplayTests.swift",
+      "sha256": "e91808b96c557150011c83360b001aa91577b2ee014045fc28eeae12eb0b87a6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoSolutionsTests.swift",
+      "sha256": "9648c9f19c061097bb857766aeaf5154bd87e2168fd146252710c69f480b73bc"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoSolverTests.swift",
+      "sha256": "ea8dc3f41a72393b1c9aba09a0666c33c85304bf10aa762a89abc1e47240ecc9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/CoreTests/HarmonicArchipelagoTutorialTests.swift",
+      "sha256": "c34ad02c868718442ce97ebcad182975dd77d44dd58f8687386114047c1af57f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoGeometryDrawing.swift",
+      "sha256": "e33a166f8716759ac635cf16b9d9aea6cc343eb7744c55211c77ab01ef230ece"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoGuideViews.swift",
+      "sha256": "a27a811e6ec0e1d61c032b14c9ab10db22b576a575f430f00c74b89fd2150346"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoInputView.swift",
+      "sha256": "261e6c9a6eea1005df1732f32f65125423a2657a1685bf8e396465faf8c1f931"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoLitDrawing.swift",
+      "sha256": "9f5f1f1a95b3278b75e45cecacc5c86374e5c423bdc4668750c2744023921daa"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Experience/HarmonicArchipelagoShaders.swift",
+      "sha256": "61954b2043d917d07e9421d480ea0b75df061dc6015085e9684594da5e035b25"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/Fixtures/golden-frames.json",
+      "sha256": "3a3634e2ab06d5b207f59b2f51720cbab802f572b16a71d77d903d93aeece3cd"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/Fixtures/session-transcript.json",
+      "sha256": "9151fbd7057c60bec72b30a9428484c686189811d2802d3ae51a47c297aa5af9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoGoldenFrameTests.swift",
+      "sha256": "dd83bd7408405f2433af148d2fe218f01b37ddb744fd79b73467515bec82c58b"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoGuideTests.swift",
+      "sha256": "f05e1a05c3ca4e33c8334a5edad9e041603f714c27fdbeee3dfa0a6b0341ecc4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoInputTests.swift",
+      "sha256": "87031dd351aad999ae6133d26f7e713437eccbf9c97beff52fe40348e62743b6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoLitStillTests.swift",
+      "sha256": "5b0f538d30bc5a6dd17814cdb3eae77f320013c23d55f7b815dc6ed530a7b7f5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoLookParityTests.swift",
+      "sha256": "5ee104b2afd40431328a38eb2cd31aa556252570cfa9a701caa677f58b6725e7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoMemoryTests.swift",
+      "sha256": "92c6f753fb52cec49a42009217368aa0e984e125ac8fb88bd809f8c8ab9c0071"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoPersistenceStillTests.swift",
+      "sha256": "63c3b51d1ef13cc3c135f411420cd4612e4349094af125031f8fcbafb417cfff"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoSessionTests.swift",
+      "sha256": "a6b81cb3c462b551a0c908ed2525f6415ccd71bd017cccd10f8bfe820ee22875"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoStillTests.swift",
+      "sha256": "477a6dfd6668634c761999f6fde5bbfafe86587867458e95fbca9f9377803bc9"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/ArchipelagoInterference.swift",
+      "sha256": "9742de56e1fa9702c56d7d02cf56c9c1a1607458831d4938672fedfdd13cc942"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/ArchipelagoShading.swift",
+      "sha256": "50de287fe8bd721251c439b383ad69272fc90283056ce21311014e6eb6236eac"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoClues.swift",
+      "sha256": "c590f01a0a084e2c835720a85f91ff754ae1ca1062d177da1ba40d2eec35b38f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift",
+      "sha256": "d14bd8d9a1814c993a01d15569bca6c6e87c0532917064e2f2665f76f1148b2e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoGolden.swift",
+      "sha256": "166026adff1cba8625b94a72f7095f27bd46be8b03701dd0e8d319878014ccd1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoInputMap.swift",
+      "sha256": "4e7dd9efca2a39a1ba37b3ba898b34d7700e3ee779da578d6f43e22b5c18c575"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoInteraction.swift",
+      "sha256": "ba8ad3d29110609b578111754fbe5d7622f080c2c6e2667961dcb7c22301db6f"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoLook.swift",
+      "sha256": "0dff3454ecc0193de84d67ff6c421e51d33a2ef1d33234ceda05b901d632dce6"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoPicking.swift",
+      "sha256": "4e646d0194dab6de286b858d262c28c087d3c48ce6586afc6a41b6154c800a7c"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSave.swift",
+      "sha256": "1cd42365a0bf5824f6396d5ae29cde109bb67f734d1d7bed9b70e01a7a3238de"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift",
+      "sha256": "b34cb03b8d5ad51cbddb3f11df44897469578e51a70e5fc3c0ea933fcc569f14"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScene.swift",
+      "sha256": "6c48830e5ca6857ad2fab9c95dfa15f6f6fb58dc087c2d8cb3e8d916cccc30d5"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSceneCompiler.swift",
+      "sha256": "af3bfa9441b84d2a9e72d6caf7acfb49fe86b452de380657c695518ab62dc990"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSchemaExample.swift",
+      "sha256": "84dc2b771b06ac7664220e16c99b14b14cf9b6a5066e3e6e92620ed8cd8cb228"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/Fixtures/interaction-transcripts.json",
+      "sha256": "c39940add09d46363cdf78d7c3457983022089b773f952d4507b6d572a5590f1"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/Fixtures/save-fixtures.json",
+      "sha256": "ac4802a82fd37fb66b0f3fafccf2c2ae74c3bb81316f5e32b69fdb93b68cf96a"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoCluesTests.swift",
+      "sha256": "41df18c497eb3be7142b4046c9c5c15ab66c5273fd88f3110df6af2c3c4529b8"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoExperienceCoreTests.swift",
+      "sha256": "d3b9d379e67e2ad7b4197960c868a98f55dbaef554724c6035e5543ee32c52c4"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoFirstViewTests.swift",
+      "sha256": "49aef3757865c72a292d3f82f193eca988435924a2e8a661740e0c04ee20c723"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoGoldenTests.swift",
+      "sha256": "542e805f6463cf64182b23243aab84fb9bf06b02f6315fbf73cf86d3c04c2b06"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoInteractionTests.swift",
+      "sha256": "0295724d51d88b4c3911096295bea76be25ac1547accc2be1d5177332b61746e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoLookTests.swift",
+      "sha256": "5d70313e7b5ce6b64bf0048bcebf83cc946e0bb261d1315b1b29c028739bfb3e"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSaveTests.swift",
+      "sha256": "eacdda756276964de30f61b9a95c7eed75f0de411b93f7d5c6dd64b6700a0e68"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoScenarioTests.swift",
+      "sha256": "2063f5029c111a19611ad9891998f223520bd5d58628e2aa80b6d8463b84eeec"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/SceneTests/HarmonicArchipelagoSceneTests.swift",
+      "sha256": "4f00a18646fdc7a71c37a3002efafb5b7849eef67f0ee06a867e0a8492afbda7"
+    },
+    {
+      "path": "Packages/ExperiencesRound03/HarmonicArchipelago/scenario-manifest.json",
+      "sha256": "24e9170d303dd24f5a3d697abe9fd18c003767d30b4847f3abf2a4394bb33a86"
+    }
+  ],
+  "schema": 1,
+  "shader_pins": {
+    "fragment-island": "53a7cfe18ce5099b72a8cdbb8dd35b52aca6dfcbb65c6e880cac7340c01e7097",
+    "fragment-membrane": "dc057be113cec0a90d761aacd60dd40d1837ac7ef7d15f7595b83c3c9831ab55",
+    "fragment-stone": "c343798111c8c91dd7f43d2dc13a7f7bc96cace5a663cd32706d43b2223b0448",
+    "fragment-storm": "b543f28421a84907c5023fb4764e28a661cc357477aca70710fa3457d8b1a25e",
+    "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7"
+  }
+}
