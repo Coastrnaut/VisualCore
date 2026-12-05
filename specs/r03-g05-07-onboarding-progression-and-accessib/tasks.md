@@ -1,0 +1,246 @@
+# Tasks: R03-G05-07 — Color Alchemy Spires: Onboarding, progression and accessibility
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/guide.md](contracts/guide.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G05-07 --name <check> -- <command>`, with
+  relative paths only and a new name for every run.
+- **Commits:** commit after each task with explicit paths and no trailers; push to `origin main` after
+  `scripts/prepush_scan.py` passes. The API baseline goes with the source that adds new public declarations.
+- **Order:** write the tests before the code they prove. Agents draft both against the contract in parallel.
+- **Ownership (no overlaps):**
+  - The lead owns:
+    - `Packages/ExperiencesRound03/Package.swift` and `PrismSymphony/Experience/PrismSymphonyShaders.swift`;
+    - `Scene/SpireShading.swift`, `Scene/ColorAlchemySpiresInputMap.swift`, and the cell value reference in
+      `SceneTests/ColorAlchemySpiresInteractionTests.swift`;
+    - the API baselines under `docs/api/`, the Prism package manifest, the stills under
+      `docs/apps/color-alchemy-spires/stills-guide/`, and the pinned digests (set after two agreeing host runs);
+    - the documents, every run and every commit.
+  - Agent A drafts `Packages/VisualCoreRendering/Sources/VisualCoreRendering/HueClueUniforms.swift` and
+    `Packages/VisualCoreRendering/Tests/VisualCoreRenderingTests/HueClueUniformsTests.swift`.
+  - Agent B drafts `Core/ColorAlchemySpiresProgress.swift`, `Core/ColorAlchemySpiresTutorial.swift` and
+    `Core/ColorAlchemySpiresFeedback.swift`.
+  - Agent C drafts `CoreTests/ColorAlchemySpiresProgressTests.swift`, `CoreTests/ColorAlchemySpiresTutorialTests.swift`,
+    `CoreTests/ColorAlchemySpiresFeedbackTests.swift` and `CoreTests/Fixtures/progress-fixtures.json`.
+  - Agent D drafts `Scene/ColorAlchemySpiresClues.swift` and `SceneTests/ColorAlchemySpiresCluesTests.swift`.
+  - Agent E drafts `SceneTests/ColorAlchemySpiresFirstViewTests.swift`.
+  - Agent F drafts `Experience/ColorAlchemySpiresShaders.swift`, `Experience/ColorAlchemySpiresLitDrawing.swift` and
+    `Experience/ColorAlchemySpiresGuideViews.swift`.
+  - Agent G drafts `ExperienceTests/ColorAlchemySpiresGuideTests.swift`.
+  - Agents draft in `scratchpad/g0507/<letter>/`. They never build, run tests or commit.
+- **Fixtures and seeds:** the R03-G05-03 curriculum (its manifest seed, unchanged) and fixed JSON fixtures. The models
+  read no random source, so there is no other seed. The still levels are cas-021 (crossing beams), cas-061 (two
+  heights) and cas-081 (the wide board); the portrait still is cas-081 at 390 × 844; the celebration still cas-001.
+- **Tags:** [device] tasks wait for ImplementationLock-100. There are no [owner] tasks. No placeholder levels and no
+  open-ended generation runs.
+- **Paths:** `Core`, `CoreTests`, `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/ColorAlchemySpires/` unless a full path is given.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0507-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering are at R03-G05-06's record
+  (5f8a7132e; the packages last changed at d5bcfe12e, whose closing checks exit 0). There is no rerun on an unchanged
+  commit. Re-read the R03-G05-06 lesson (code added to a shared program changed a still: variants) and the Prism and
+  Archipelago -07 amendments. Expected: `git diff 5f8a7132e..HEAD -- Packages` is empty.
+- [ ] T-R03G0507-002 (lead) `Packages/ExperiencesRound03/Package.swift`: ColorAlchemySpiresScene and its tests gain
+  `.product(name: "VisualCoreExperience", package: visualCore)` (comfort, accessibility choice) and
+  `VisualCoreParameters` if not present; Core already has VisualCoreSimulation and Experience already has VisualCoreUI;
+  ColorAlchemySpiresCoreTests gains `resources: [.copy("Fixtures")]`. Expected: `swift build --build-tests
+  --package-path Packages/ExperiencesRound03` on the host (`--name host-build`).
+
+## Phase 2: Foundational (shared VisualCore)
+
+- [ ] T-R03G0507-003 [P] (agent A) `HueClueUniforms.swift` per contract §VisualCoreRendering and research D2 (the
+  body of `PrismSymphonyShaders.setClue`), with `///` docs (range, cost, determinism), and `HueClueUniformsTests.swift`:
+  on an offscreen program declaring the six uniforms, `on` with cell 0.09, antialias 0.08, darkening 0.45 and no root
+  writes 1, 0.09, 0.08, 0.45, −1, −1; a root writes its shape and pattern raw values; `on` false writes 0 and the
+  values; a cell of 0, a negative and a NaN cell write the switch 0; a program without the uniforms is unaffected (no
+  GL error).
+- [ ] T-R03G0507-004 (lead) Install A; Prism's `setClue` delegates to `HueClueUniforms.write` with `PrismClueSet.cell`,
+  `antialias` and `darkening`. Then run:
+  - `--name shared-27` and `--name shared-26` with `scripts/xcodebuild_package.py --package
+    Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2|sim-26.5 --action test
+    --only-testing VisualCoreRenderingTests/HueClueUniformsTests`;
+  - `--name adopter-27`: the Prism look parity, lit still and guide suites on sim-27.2, unchanged;
+  - update the API baselines with `scripts/check_public_api.py --update` and run `scripts/check_documented_api.py`
+    (`--name api-baseline`).
+
+## Phase 3: US1 — Learn by playing (P1)
+
+**Goal**: the four-step tutorial and the idea cards. **Independent test**: a scripted action list for cas-001 and
+cas-002 drives the instruction sequence.
+
+- [ ] T-R03G0507-005 [P] [US1] (agent C) `CoreTests/ColorAlchemySpiresTutorialTests.swift` (write first):
+  - the contract id is `color-alchemy-spires-basics`, with steps `place`, `check`, `lift` and `free` and the US1
+    texts;
+  - a transcript (accepted place, refused place on a rock (`rock`), undo, commit solving cas-001, a solve of cas-002,
+    acknowledge) shows each instruction once and ends finished;
+  - refusals, undo, redo, restart and commit advance nothing (SC-001);
+  - `restore(step:)` works for 0 … 4;
+  - instructions appear only on cas-001 and cas-002, and only when enabled;
+  - the 8 card levels give their catalog note once, and the `oneBeam` and `liftFirst` levels have no card.
+- [ ] T-R03G0507-006 [P] [US1] (agent B) `Core/ColorAlchemySpiresTutorial.swift` per contract and research D7.
+
+## Phase 4: US2 — Choose a level (P1)
+
+**Goal**: Spires' progress rules and list. **Independent test**: solve sequences against the rule.
+
+- [ ] T-R03G0507-007 [P] [US2] (agent C) `CoreTests/Fixtures/progress-fixtures.json` (schema 1, the Prism form):
+  - 6 solve sequences with their expected open sets (fresh; chain 1 … 5; 10 of band 1 skipping cas-020; all 100; a
+    band-4 skip; unaided marks);
+  - 6 valid progresses with their digests, which the lead fills in after two agreeing host runs;
+  - 5 malformed inputs: `schema(2)`, `unknownLevel("cas-101")`, `duplicate`, `unaidedNotSolved` and
+    `tutorialStep(5)`.
+- [ ] T-R03G0507-008 [P] [US2] (agent C) `CoreTests/ColorAlchemySpiresProgressTests.swift` (write first):
+  - the rule over every prefix (SC-002);
+  - the `SpireLevelRules` values ("cas-", 100, 20, 10, 4, the cards cas-021 cas-022 cas-041 cas-042 cas-061 cas-062
+    cas-081 cas-082, "r3-g05.progress", "Every beam arrives"), with the cards checked against the curriculum ideas;
+  - `PROBE progress-digest <hex>`, the 6 digests and the 5 refusals (SC-007);
+  - the list labels ("Level 23, band 2, solved, unaided").
+- [ ] T-R03G0507-009 [P] [US2] (agent B) `Core/ColorAlchemySpiresProgress.swift`: `SpireLevelRules`, `SpireProgress`
+  and `SpireLevelList` per research D3.
+
+## Phase 5: US3 — Understand what happened (P1)
+
+**Goal**: status sentences and hints. **Independent test**: one state per outcome, and hints on all 100 levels.
+
+- [ ] T-R03G0507-010 [P] [US3] (agent C) `CoreTests/ColorAlchemySpiresFeedbackTests.swift` (write first):
+  - 5 of 5 sentences from constructed states (SC-003) with the exact US3 texts (wrong hue with the judge's arrival and
+    the target, numbered from 1; conflict with both cell labels, the kind and the level, numbered from 1; solved; the
+    shared out-of-moves text; impossible); `playing` gives nil;
+  - hint levels 1 … 3 on cas-001, cas-041 and cas-081 name the witness's first-move plinth, that move (place of kind
+    k + 1, or lift), and that plinth's target stack bottom to top with its move count (clarification 3);
+  - on all 100 levels from their start, applying the level-3 hint's target stack as its lifts and places and checking,
+    repeatedly, solves the level within its budget (SC-004, `PROBE hint-solves 100/100`);
+  - the ready, not-enough-moves, solved, failed and undecided sentences;
+  - a hint never names a fixed spire or a rock and never changes the fingerprint or the move count.
+- [ ] T-R03G0507-011 [P] [US3] (agent B) `Core/ColorAlchemySpiresFeedback.swift` per contract and research D5, D6.
+
+## Phase 6: US4 — Play without colour (P1)
+
+**Goal**: hue clues in the lit path, the fallback notice and the spoken hues. **Independent test**: the CPU twin and
+the greyscale stills.
+
+- [ ] T-R03G0507-012 [P] [US4] (agent D) `SceneTests/ColorAlchemySpiresCluesTests.swift` (write first) and
+  `Scene/ColorAlchemySpiresClues.swift` per contract §Scene and research D4, D8:
+  - `SpireClueSet.clue(hue:)` equals `HueGlyphClue(step:)` for 0 … 11 and is nil outside; the 12 clues are distinct
+    and none is crosshatched; `cell` 0.09, `antialias` 0.08, `darkening` 0.45; `carriesClue` true only for beam,
+    emitter and receiver;
+  - on cas-021, cas-061 and cas-081 at their start and witness stacks, two beam segments, emitters or receivers carry
+    equal clues exactly when they carry the same hue (`PROBE cas-clue-hues`);
+  - `SpireComfortMapping.refusalCue`: shakeSpire → shake, lockSpire → lock, flashTray → flashBudget, flashBudget →
+    flashBudget, none → none (clarification 2);
+  - the fallback notice is "Hue marks need the full renderer." only with clues on and the fallback active;
+  - `settingsLeavePlayAndProgressUnchanged`: on cas-001, cas-041 and cas-081 every `GuideSettings` resolution with
+    every system flag leaves the play fingerprint, move count, status and progress bytes unchanged (FR-011).
+- [ ] T-R03G0507-013 (lead) `Scene/SpireShading.swift`: `clueCoverage(_:position:normal:hue:)` (0 for a class without
+  a clue, `HueGlyphClue.coverage` with `SpireClueSet.cell` and `antialias` otherwise) and a `clueCoverage:` parameter
+  of `linear` and `color` (default 0) darkening the linear colour by 1 − 0.45 · coverage before the fit and encode.
+  Coverage 0 equals the existing result bit for bit, and the look digest is unchanged (`--name scene-host`, the Spires
+  look and look probe tests).
+- [ ] T-R03G0507-014 [US4] (lead) `Scene/ColorAlchemySpiresInputMap.swift`: `beamPassages(_:level:stacks:)` and the
+  cell value's clause "; beams: b enters hue x, leaves hue y" for every beam whose line contains the cell, in beam
+  order, from `ColorAlchemySpiresField.trace` (clarification 4, research D11); labels, actions, beam elements and key
+  table unchanged. The lead adds the same clause, computed independently from the level's beams, to the cell value
+  reference in `SceneTests/ColorAlchemySpiresInteractionTests.swift`; the pinned interaction digest 3fdf6019… stays
+  (`--name scene-host`).
+- [ ] T-R03G0507-015 [P] [US4] (agent F) `Experience/ColorAlchemySpiresShaders.swift` and
+  `Experience/ColorAlchemySpiresLitDrawing.swift` per research D9:
+  - program classes `beamClueProgram` 7 (`#define CAS_CLUE`) and `beamHighlightClueProgram` 8 (both defines), added
+    to `programOrder`; under `CAS_CLUE` only: `#include "vc/hueclue.glsl"`, the six `HueClueUniforms` uniforms and
+    the darkening of the linear colour by 1 − u_clueDark · `vc_hueClueSurface(…, float(hue), u_clueAA)` before the fit
+    and encode, the hue being the one the fragment already shades;
+  - classes 0 … 6 unchanged after preprocessing (the R03-G05-05 and R03-G05-06 stills byte-identical);
+  - `setClues(_ on:)` moves every beam part into class 7 (or 8 while highlighted) and writes
+    `HueClueUniforms.write` on every clue draw; `setCelebration(factor:)` clamped to 1 … 2 (non-finite 1) scales the
+    held beams' `u_core`; factor 1 writes the unchanged value.
+
+## Phase 7: US5 — Calm visuals and a full first view (P2)
+
+- [ ] T-R03G0507-016 [US5] (agent D, in `SceneTests/ColorAlchemySpiresCluesTests.swift`):
+  - Reduce Motion: the shake and lock cues give `.none`, `cameraTransition` is `.cut`, the beat is held at 0;
+  - Reduce Flashing: `flashBudget` and `flashTray` give `.outlinedCounter(1.0)`, and
+    `GlowSetting.graph(reduceFlashing: true)` holds the flash-limit pass;
+  - the reduced celebration at 60 Hz for 2 s through `FlashLimiterModel(limitPerSecond: 0.3)` is never clipped
+    (≤ 1e-9, SC-006).
+- [ ] T-R03G0507-017 [P] [US5] (agent E) `SceneTests/ColorAlchemySpiresFirstViewTests.swift` (write first):
+  - on all 100 levels at 390 × 844 and 844 × 390, the centre of every cell's base top and every tray pad projects at
+    least 22 points inside every edge of the interaction's first view (`PROBE first-view 200/200`, SC-008,
+    clarification 5);
+  - at a square view the interaction's camera equals `SphereFraming.authoredCamera(centre:radius:)` bit for bit;
+  - reset view returns to the first view;
+  - the cell values of cas-021 and cas-061 carry the beam clause with the exact words of clarification 4.
+
+## Phase 8: Views and simulator evidence
+
+- [ ] T-R03G0507-018 [P] (agent F) `Experience/ColorAlchemySpiresGuideViews.swift`:
+  `ColorAlchemySpiresLevelListView` = `LevelListView<SpireLevelRules>`, and `ColorAlchemySpiresGuideView` =
+  `GuidePanelView` with an internal `init()` using the prefix "cas" (the Archipelago file's shape).
+- [ ] T-R03G0507-019 (agent G) `ExperienceTests/ColorAlchemySpiresGuideTests.swift`:
+  - views: 100 cells with labels; a locked tap reports `locked(previous:)`; `PROBE guide-view`; announcements replace
+    each other; the fallback note shows under the unlit fallback with clues on;
+  - clues: lit clue parity against `SpireShading` within 2/255 on cas-021 (tube, emitter, receiver); clues off
+    byte-identical; Reduce Motion frames 0.5 s apart identical (SC-006);
+    `ColorAlchemySpiresLitDrawing.graph(look:reduceFlashing: true)` equals the shared reduced graph;
+    `PROBE progress-digest` equals the host's;
+  - stills (with `VC_WRITE_STILLS`): the clue frames of cas-021, cas-061 and cas-081, the reduced celebration end
+    frame of cas-001 and the first view of cas-081 at 390 × 844, with SHA-256 in the log.
+- [ ] T-R03G0507-020 (lead) Simulator runs of `ColorAlchemySpiresGuideTests`, `ColorAlchemySpiresLookParityTests`,
+  `ColorAlchemySpiresLitStillTests` and `ColorAlchemySpiresInputTests` on sim-27.2 (`--name guide-27`) and sim-26.5
+  (`--name guide-26`). The progress digest must equal the host's; the lit and input stills are unchanged.
+- [ ] T-R03G0507-021 (lead) Stills into `docs/apps/color-alchemy-spires/stills-guide/<runtime>/` with a SHA256SUMS
+  file. Compare them with `scripts/compare_stills.py --dir docs/apps/color-alchemy-spires/stills-guide` (`--name
+  stills-compare`, SC-005, SC-008).
+- [ ] T-R03G0507-022 [device] After ImplementationLock-100, on D1–D3, check Color Alchemy Spires:
+  - the tutorial with VoiceOver;
+  - Dynamic Type at the largest size in the level list;
+  - hue clues with Differentiate Without Color;
+  - Reduce Flashing and Reduce Motion;
+  - the portrait first view on the phone.
+
+  Evidence ids follow the device campaign's manifest. Do not update D3 from iPadOS 26.5.
+
+## Phase 9: Polish and evidence
+
+- [ ] T-R03G0507-023 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+  ColorAlchemySpires` and `--name ci-local-b` with `--filter "HarmonicHelix|PrismSymphony|RippleClockwork|
+  HarmonicArchipelago"`. Expected: the Helix, Ripple, Prism and Archipelago progress digests unchanged.
+- [ ] T-R03G0507-024 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
+  with its `--sources` (`--name api-documented`).
+- [ ] T-R03G0507-025 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCoreRendering changed.
+- [ ] T-R03G0507-026 Docs:
+  - the README R03-G05 row;
+  - `Packages/VisualCoreRendering/README.md` (`HueClueUniforms`);
+  - `docs/automatedtesting.md`;
+  - the Prism package manifest with `scripts/check_package_manifest.py --experience r03-g03.prism-symphony --write`
+    (its shaders delegate);
+  - `scripts/validate_docs.py` (`--name docs`).
+- [ ] T-R03G0507-027 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0507-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
+  `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
+
+## Dependencies
+
+- T-001 → T-002 → Phase 2. Agent A (T-003) comes first; T-004 installs it.
+- B, C, D and E (T-005 … T-012, T-016, T-017) need T-002 only. F (T-015, T-018) needs A's API from the contract and
+  D's `SpireClueSet`. G (T-019) needs B, D, F and T-013.
+- T-014 follows T-012. T-020 and T-021 follow T-019. Phase 9 comes last.
+
+## Parallel example
+
+- **Round 1:** agents A, B, C, D, E and F in one message (F against the contract), while the lead writes Package.swift,
+  `SpireShading` and the input map clause.
+- **Round 2,** after their installs: agent G.
+
+The lead installs, builds, runs, ticks and commits.
+
+## Implementation strategy
+
+1. The shared hue clue writer comes first; Prism's unchanged frames are the first proof.
+2. Then Spires US2 and US3 on the host.
+3. Then US1.
+4. Then the clues, the spoken hues, the comfort and the first view (US4, US5).
+5. Finally, the views with the stills.
