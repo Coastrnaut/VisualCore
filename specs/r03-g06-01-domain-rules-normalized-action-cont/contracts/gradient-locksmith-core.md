@@ -115,6 +115,8 @@ public enum GradientLocksmithLock {
                                                           // order; nil above 4,096 boards
     public static func describe(_ level: GradientLocksmithLevel, offsets: LockOffsets, pin: Int) -> String
     public static func describe(_ level: GradientLocksmithLevel, offsets: LockOffsets, wheel: Int) -> String
+                                     // kind, offset, driver and sign, and the shorter-way turns from its start
+                                     // (RingTurns.distance and plan); the pin form names both hues and glyphs
 }
 ```
 

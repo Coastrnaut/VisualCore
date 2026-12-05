@@ -89,6 +89,9 @@
     order.
   - **Prefix form:** `firstViolation(throughWheel: k)` reports only pins and seam places among wheels 0 … k and
     equals the full judgement at k = W − 1; `prefixOffsets` maps a free-wheel prefix to offsets and k.
+  - **Text:** `describe(pin:)` names the seam, spoke, demanded δ and both hues with `HueStep.name` and glyph text;
+    `describe(wheel:)` names the kind, offset, driver and sign and the shorter-way turns from its start equal to
+    `RingTurns.distance` on every offset of S 3 … 12 (spec §Edge Cases "Accessibility"; FR-R03G0601-005).
   - **Hashes:** `readoutHash` of a fixed board and `judgementDigest` of a small level (≤ 4,096 reachable boards) are
     pinned by the "RECORD" rule; the digest is nil above 4,096 boards.
 - [ ] T-R03G0601-010 [US3] Write `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithLock.swift`

@@ -213,6 +213,39 @@ seam place and lists every one. *Residual risk:* the renderer (R03-G06-04/05) mu
 readable under the sheen, draw pin and conflict states as distinct marks rather than colour blends, and show glyphs;
 that is checked there with CPU coverage masks and screenshots.
 
+## Analysis amendments (`/speckit-analyze`, 2026-12-05)
+
+- A1 (MEDIUM, FR-R03G0601-005, contract, research D5, T-R03G0601-009):
+  - *Finding.* FR-R03G0601-005 requires shorter-way wheel distances from `RingTurns`, but no contract function used
+    them, so the requirement had no consumer and no test.
+  - *Fix.* `GradientLocksmithLock.describe(_:offsets:wheel:)` states the shorter-way turns from the wheel's start
+    through `RingTurns.distance` and `plan`; T-R03G0601-009 tests it on every offset of S 3 … 12.
+- A2 (MEDIUM, spec §Edge Cases "Accessibility", T-R03G0601-009): the text descriptions of pins and wheels were in the
+  contract but no task tested them. T-R03G0601-009 now pins their wording with `HueStep.name` and glyph text.
+- Checked and consistent:
+  - **Signatures:** `HueStep.adding(_:)`, `init(wrapping:)`, `StableHash.sha256Hex(_: [UInt8])`, `CellGrid.pairs`,
+    `RingTurns.distance(from:to:count:)` and `plan(from:to:count:)`, `ProductSearch.run(domainSizes:budget:keepLimit:
+    violated:onSolution:)` with an `Int?` violated index (hence `LockViolation.constraint`), `RefutationChecker.verify`,
+    `PuzzleUniqueness.goal`, and `MoonlitMechanismTrain.distance(_:_:)`, `direction(_:_:)` and
+    `turned(_:phases:by:)` match the contract and research.
+  - **Paths and CI:** `Packages/ExperiencesRound03/Package.swift` declares one library per Core; ci.yml's
+    "ExperiencesRound03 host tests" step runs the package unfiltered; the round-two filter names `MoonlitMechanism`
+    and a separate step runs `MoonlitMechanismRegression`; `MoonlitMechanismCoreTests` is the round-two test target;
+    `check_documented_api.py`, `check_package_manifest.py` and `validate_docs.py` exist.
+  - **Names:** reasons `levelEnded`, `staleTick`, `unknownControl`, `fixedWheel`, `gearedWheel`, `badDirection`,
+    `budgetExhausted`, `nothingToUndo`, `nothingToRedo`; cues `shakeWheel`, `lockWheel`, `showDriver`, `flashBudget`,
+    `none`; `LockReason.pinUnmet` and `conflict`; `LockFailure.noMovesLeft` and `impossible`; hold 8 — the same in
+    spec, data model, contract and tasks.
+  - **Coverage:** 12 of 12 requirements and 8 of 8 success criteria have tasks; US2 has 4 and US3 2 acceptance
+    scenarios, as the tasks cite; every task maps to a story or a requirement; no constitution conflict.
+- Not applicable to this feature (pure logic): GLES shader version, texture and mesh memory, thread affinity, bundle
+  and device identity. The game identity is the catalogue's `r03-g06.gradient-locksmith`, premium.
+
+Stale assumptions to verify before execution:
+- No type named `DriveTree` exists in `Packages` (checked 2026-12-05).
+- Moonlit Mechanism's level still refuses every gear but gear 0 without a lower-index parent.
+- `Packages/VisualCore` is unchanged since the X-R03-G05 follow-through when T-R03G0601-001 runs.
+
 ## Complexity Tracking
 
 None: a new target in an existing package and one shared file, no constitution deviation. The adoption changes no
