@@ -341,7 +341,8 @@ size; save each frame as a PNG with its SHA-256; check coverage with the shared 
    see which wheels have handles or which follow a gear. Each kind has its own shape (low, handled, toothed), and a
    gear's sign is the belt's shape (straight or crossed).
 3. A belt drawn straight through the rings between a driver and a geared wheel two rings out would seem to pin the
-   middle ring; belts arch above every ring they cross, so no ring looks connected to a gear it does not follow.
+   middle ring; belts run straight above every part (from y = 0.445 up), so no ring looks connected to a gear it
+   does not follow.
 
 ## Impossible states
 

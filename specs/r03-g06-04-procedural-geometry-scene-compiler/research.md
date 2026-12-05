@@ -118,5 +118,6 @@ Every decision lists what was chosen, why, and what was rejected. Facts were rea
 
 ## D12 — Test time
 
-- **Decision:** one sweep over 100 levels × 4 tiers at start offsets plus one turned offsets per level; at ≈ 15 k
-  vertices per tier-0 scene it is well inside 30 s on the host (measured once, bounded by arithmetic for CI's 3×).
+- **Decision:** one sweep over 100 levels × (start and target offsets) × 4 tiers = 800 scenes (SC-001); at ≈ 15 k
+  vertices per tier-0 scene it is well inside 30 s on the host (measured once, bounded by arithmetic for CI's 3×);
+  if the measurement says otherwise the sweep is split by band into classes.

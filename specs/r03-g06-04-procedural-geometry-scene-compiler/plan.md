@@ -52,7 +52,8 @@ mask are the shared ones (research D0).
   VisualCore-Package --only-testing VisualCoreScenesTests` for the lifted helpers.
 - **Target platforms:** iOS 26+, macOS 15 host (the experience target compiles to an empty module on macOS).
 - **Performance goals:** one tier-0 compile of the largest curriculum level (gl-082) under 50 ms on the host
-  (printed, not asserted); the 400-scene sweep (100 levels × 4 tiers at start offsets) inside the 30 s class limit.
+  (printed, not asserted); the 800-scene sweep (100 levels × start and target offsets × 4 tiers, SC-001) inside
+  the 30 s class limit.
 - **Constraints:** "Chromatic logic" budgets of tiers 0 … 3; no GPU, time or randomness in the compiler; one writer
   per file.
 - **Scale:** at most 6 wheel parts, 4 belt parts, 1 pins part and 1 hub part: 12 parts and draw calls (≤ 64). Largest
