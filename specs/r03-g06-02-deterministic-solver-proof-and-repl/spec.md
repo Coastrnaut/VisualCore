@@ -324,7 +324,7 @@ changed action changes it.
   - `target`: the offsets;
   - `turns`: the `LockMove`s, plus `turnCount`;
   - `changedWheels`;
-  - `openingSettings`: a count, saturating at 2⁶²;
+  - `openingSettings`: a count, at most S^F ≤ 12⁵ = 248,832, so it never saturates;
   - `isUnique` and `work`;
   - `contrast`: a turn with its reason, or `noContrast`;
   - `certificate`, or nil.
