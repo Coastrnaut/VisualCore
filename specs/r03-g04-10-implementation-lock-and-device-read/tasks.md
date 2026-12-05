@@ -74,13 +74,13 @@
   (`api-baseline`); `check_documented_api.py --sources Packages/VisualCore/Sources` and the rendering sources
   (`api-documented`); adds L11 `RoundThreePackagingChecks` to `scripts/test_scripts.py` with Helix's, Ripple's and
   Prism's package-manifest and device-row classes inheriting it, every method name kept. — Verified 2026-12-04: shared-host, shared-rendering, api-baseline (5,359 declarations), api-documented, api-documented-rendering, api-documented-rendering-ui all exit 0; L11 mixins in 8cc40806f
-- [ ] T-R03G0410-007 [P] Agents E, F, G draft the Helix (L1, L2, L3, L7, L10, and L4/L8 where its types fit), Ripple
-  and Prism (all lifts) adoptions; every public name kept (FR-R03G0410-012; SC-R03G0410-006). Acceptance: T-008.
-- [ ] T-R03G0410-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
+- [X] T-R03G0410-007 [P] Agents E, F, G draft the Helix (L1, L2, L3, L7, L10, and L4/L8 where its types fit), Ripple
+  and Prism (all lifts) adoptions; every public name kept (FR-R03G0410-012; SC-R03G0410-006). Acceptance: T-008. — Verified 2026-12-04: agents E, F, G drafts installed one at a time; every public name kept (forwards and typealiases), Ripple's snapshot key made Hashable at install
+- [X] T-R03G0410-008 Lead installs each adoption alone: `UPDATE_SCENARIO_MANIFEST=1 swift test --package-path
   Packages/ExperiencesRound03 --filter <Game>Scenario`, `git diff --exit-code` on its `scenario-manifest.json`
   (`manifests-identical-<game>`), the game's SaveTests and presenter suites on sim-27.2 and sim-26.5 through its
   regression script (`adoption-<game>-sim27`, `-sim26`), its package manifest `--write` then `--since <base>
-  --allow <adopted files>` (`<game>-package-delta`).
+  --allow <adopted files>` (`<game>-package-delta`). — Verified 2026-12-04: Helix, Ripple, Prism: manifests-identical-<game> exit 0, adoption-<game>-sim27/-sim26 exit 0 (Ripple's iOS 27 rerun alone, -sim27-3), <game>-package-delta exit 0
 
 ## Phase 3: User Story 1 — Harmonic Archipelago opens inside the one app (P1) 🎯 MVP
 

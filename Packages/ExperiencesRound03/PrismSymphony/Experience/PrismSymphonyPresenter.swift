@@ -50,6 +50,14 @@
 // "ps-001", `solved` → "false".
 //
 // No purchase, store, network or clock-driven rule: only presentation reads the event clock (the gesture timeouts).
+//
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts (research R2 L4 … L10): the per-tier snapshot cache is a
+// `TierSnapshotCache`, the outcome, probe values, status line, clue value, non-play refusal words, input source, hint
+// key and comfort are `PuzzleCoreParts`' (and `PuzzleInputSource`, `PuzzleHintKey`, `GuideComfort`'s convenience
+// initializer), the summary is `PuzzleSummaryText` with the prefix "Prism Symphony.", the warmed programs are a
+// `WarmProgramSet`, the effect scene and its drawn state a `LitEffectSlot` that requires a lit frame before probes,
+// and the panel is a `PuzzlePanelScaffold` over a `PuzzleStatusMirror` held by the game's mirror. Words, identifiers,
+// button order, GL call order, probes and digests are unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -79,51 +87,87 @@ struct PrismSymphonyPrismRow: Equatable, Identifiable {
     let start: Int
 }
 
-/// What the controls show: the latest state the presenter described.
+/// What the controls show: the latest state the presenter described. The shared rows (level, moves, status,
+/// watching, message, tutorial, clues, hint level, summary) are the shared `PuzzleStatusMirror` in ``status``; the
+/// prism rows are the game's own.
 @MainActor
 @Observable
 final class PrismSymphonyMirror {
-    /// The open level's number, 1 … 100.
-    var levelNumber: Int = 1
-    /// "Level n of 100".
-    var levelText: String = ""
-    /// "Moves m of b".
-    var movesText: String = ""
-    /// The status line of the shown play: "Solved. <sentence>" while solved, the status sentence otherwise, "Playing"
-    /// while it has nothing to report.
-    var statusText: String = ""
-    /// Whether the shown play is solved.
-    var solved: Bool = false
-    /// The last refusal or announcement in words, nil after an accepted action.
-    var message: String?
-    /// "Step p of n" while watching, else nil.
-    var watchText: String?
-    /// Whether the open level has a kept solution to watch.
-    var hasKept: Bool = false
-    /// Whether the tutorial is on.
-    var tutorialOn: Bool = true
-    /// The clue setting: 0 system, 1 on, 2 off.
-    var clues: Int = 0
-    /// The hint ladder's level, 0 … 3.
-    var hintLevel: Int = 0
+    /// The shared status the panel scaffold reads (R03-G04-10, research R2 L9).
+    let status: PuzzleStatusMirror = PuzzleStatusMirror()
     /// The adjustable prism rows of the shown level.
     var prisms: [PrismSymphonyPrismRow] = []
     /// The selected adjustable prism, nil without one.
     var selectedPrism: Int?
-    /// The spoken summary.
-    var summary: String = ""
+
+    /// The open level's number, 1 … 100 (forwards ``status``).
+    var levelNumber: Int {
+        get { status.levelNumber }
+        set { status.levelNumber = newValue }
+    }
+    /// "Level n of 100" (forwards ``status``).
+    var levelText: String {
+        get { status.levelText }
+        set { status.levelText = newValue }
+    }
+    /// "Moves m of b" (forwards ``status``).
+    var movesText: String {
+        get { status.movesText }
+        set { status.movesText = newValue }
+    }
+    /// The status line of the shown play (forwards ``status``).
+    var statusText: String {
+        get { status.statusText }
+        set { status.statusText = newValue }
+    }
+    /// Whether the shown play is solved (forwards ``status``).
+    var solved: Bool {
+        get { status.solved }
+        set { status.solved = newValue }
+    }
+    /// The last refusal or announcement in words, nil after an accepted action (forwards ``status``).
+    var message: String? {
+        get { status.message }
+        set { status.message = newValue }
+    }
+    /// "Step p of n" while watching, else nil (forwards ``status``).
+    var watchText: String? {
+        get { status.watchText }
+        set { status.watchText = newValue }
+    }
+    /// Whether the open level has a kept solution to watch (forwards ``status``).
+    var hasKept: Bool {
+        get { status.hasKept }
+        set { status.hasKept = newValue }
+    }
+    /// Whether the tutorial is on (forwards ``status``).
+    var tutorialOn: Bool {
+        get { status.tutorialOn }
+        set { status.tutorialOn = newValue }
+    }
+    /// The clue setting: 0 system, 1 on, 2 off (forwards ``status``).
+    var clues: Int {
+        get { status.clues }
+        set { status.clues = newValue }
+    }
+    /// The hint ladder's level, 0 … 3 (forwards ``status``).
+    var hintLevel: Int {
+        get { status.hintLevel }
+        set { status.hintLevel = newValue }
+    }
+    /// The spoken summary (forwards ``status``).
+    var summary: String {
+        get { status.summary }
+        set { status.summary = newValue }
+    }
 }
 
-/// Where an interaction output came from.
-enum PrismSymphonyInputSource: Equatable {
-    /// A canvas touch (the presenter's interaction).
-    case canvas
-    /// The panel's input view (keys, VoiceOver, Switch Control).
-    case panel
-}
+/// Where an interaction output came from: the shared `PuzzleInputSource` (canvas or panel).
+typealias PrismSymphonyInputSource = PuzzleInputSource
 
-/// The key of a drawn scene: the shown level, the shown prism indices, the selection and the tier.
-struct PrismSymphonySnapshotKey: Equatable {
+/// The key of a drawn scene: the shown level, the shown prism indices, the selection and the tier. Hashable for the
+/// shared `TierSnapshotCache` (the selection, only Equatable, is left out of the hash; equal keys still hash equal).
+struct PrismSymphonySnapshotKey: Hashable {
     /// The level id.
     let levelID: String
     /// The prism indices drawn.
@@ -137,15 +181,17 @@ struct PrismSymphonySnapshotKey: Equatable {
     var meshKey: PrismSymphonySnapshotKey {
         PrismSymphonySnapshotKey(levelID: levelID, indices: indices, selection: nil, tier: tier)
     }
+
+    /// Hashes the level id, the indices and the tier. Cost: O(indices).
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(levelID)
+        hasher.combine(indices)
+        hasher.combine(tier)
+    }
 }
 
-/// The play and ladder level a hint sentence belongs to.
-struct PrismSymphonyHintKey: Equatable {
-    /// The fingerprint of the play.
-    let fingerprint: String
-    /// The ladder level, 1 … 3.
-    let level: Int
-}
+/// The play and ladder level a hint sentence belongs to: the shared `PuzzleHintKey`.
+typealias PrismSymphonyHintKey = PuzzleHintKey
 
 /// The presenter of Prism Symphony (see the file header): the lit drawing with its unlit fallback, the input view,
 /// the guide and the level list over a `PrismSymphonyExperienceCore`.
@@ -153,8 +199,6 @@ struct PrismSymphonyHintKey: Equatable {
 public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// The pure core this presenter draws.
     public typealias Core = PrismSymphonyExperienceCore
-    /// The rule refusal codes of the game (`r03-g03.<code>`).
-    typealias Rule = PuzzleRuleCode<PrismCodes>
 
     /// The most cue presentations kept in ``cueLog``.
     static let cueLogLimit: Int = 64
@@ -197,8 +241,9 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private var sceneCache: PrismSceneCache?
     /// The level the scene cache belongs to.
     private var cacheLevelID: String?
-    /// The kept snapshot per tier with its mesh key.
-    private var compiledScenes: [Int: (key: PrismSymphonySnapshotKey, snapshot: PrismSceneSnapshot)] = [:]
+    /// The kept snapshot per tier with its mesh key (the shared `TierSnapshotCache`).
+    private var scenes: TierSnapshotCache<PrismSymphonySnapshotKey, PrismSceneSnapshot> =
+        TierSnapshotCache<PrismSymphonySnapshotKey, PrismSceneSnapshot>()
     /// The snapshot shown now.
     private(set) var currentSnapshot: PrismSceneSnapshot?
     /// The level of ``currentSnapshot``.
@@ -208,21 +253,20 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// The key of ``currentSnapshot`` with the shown selection.
     private(set) var currentKey: PrismSymphonySnapshotKey?
     /// Scene compilations since creation (tests: a frame without a change compiles nothing).
-    private(set) var compileCount: Int = 0
+    var compileCount: Int { scenes.compileCount }
+    /// The effect scene around the lit drawing with the key, tier and orbit it holds; probes wait for a drawn lit
+    /// frame (the shared `LitEffectSlot`, `requiresLitFrame` true).
+    private let slot: LitEffectSlot<EffectScene, PrismSymphonyLitDrawing, PrismSymphonySnapshotKey> =
+        LitEffectSlot(requiresLitFrame: true, lit: PrismSymphonyPresentation.litDrawing(of:))
     /// The effect scene around the lit drawing; nil before setup and after teardown.
-    private(set) var effect: EffectScene?
-    /// The key the drawing holds.
-    private var drawnKey: PrismSymphonySnapshotKey?
-    /// The tier whose look the drawing holds.
-    private var drawnTier: Int?
-    /// The orbit the drawing's camera was made from.
-    private var drawnOrbit: BoundedOrbit?
+    var effect: EffectScene? { slot.effect }
     /// Whether a frame of the lit drawing (not its fallback) has been drawn since the effect scene was made.
-    private(set) var litFrameDrawn: Bool = false
-    /// The programs compiled in `setup`, released in `teardown`.
-    private var warmPrograms: [ShaderProgram] = []
-    /// Why warming a program failed, if it did (the lit drawing then falls back on the first frame).
-    private(set) var warmFailure: String?
+    var litFrameDrawn: Bool { slot.litFrameDrawn }
+    /// The programs compiled in `setup`, released in `teardown` (the shared `WarmProgramSet`).
+    private var warm: WarmProgramSet = WarmProgramSet()
+    /// Why warming a program failed, if it did (the first failure; the lit drawing then falls back on the first
+    /// frame).
+    var warmFailure: String? { warm.failure }
     /// The port of the controls (set by `makeControls`, `send` and `pointer`).
     private weak var port: ExperienceActionPort?
     /// The tutorial step shown (0 turn, 1 check, 2 back, 3 free, 4 done).
@@ -293,16 +337,12 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved.
     static func probeValues(_ core: PrismSymphonyExperienceCore) -> [String: String] {
-        ["level": core.levelID, "solved": isSolved(core.playState.status) ? "true" : "false"]
+        PuzzleCoreParts.probeValues(levelID: core.levelID, solved: isSolved(core.playState.status))
     }
 
-    /// The outcome in words: "solved", "failed" or "not solved yet".
+    /// The outcome in words: "solved", "failed" or "not solved yet" (`PuzzleCoreParts.outcomeText`).
     static func outcomeText(_ core: PrismSymphonyExperienceCore) -> String {
-        switch core.outcome?.code {
-        case PrismSymphonyExperienceCore.solvedCode?: "solved"
-        case PrismSymphonyExperienceCore.failedCode?: "failed"
-        default: "not solved yet"
-        }
+        PuzzleCoreParts.outcomeText(core.outcome)
     }
 
     /// The control and values of a play action of an interaction (the engine supplies the tick).
@@ -339,18 +379,17 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
                           tier: Int) throws -> PrismSceneSnapshot {
         let key: PrismSymphonySnapshotKey = PrismSymphonySnapshotKey(levelID: level.id, indices: settings.indices,
                                                                      selection: nil, tier: tier)
-        if let kept = compiledScenes[tier], kept.key == key { return kept.snapshot }
-        var cache: PrismSceneCache = (cacheLevelID == level.id ? sceneCache : nil) ?? PrismSceneCache(level: level)
-        // Released while the local copy mutates, so the cache's dictionaries are not copied.
-        sceneCache = nil
-        defer {
-            sceneCache = cache
-            cacheLevelID = level.id
+        return try scenes.value(key: key, tier: tier) {
+            var cache: PrismSceneCache = (cacheLevelID == level.id ? sceneCache : nil)
+                ?? PrismSceneCache(level: level)
+            // Released while the local copy mutates, so the cache's dictionaries are not copied.
+            sceneCache = nil
+            defer {
+                sceneCache = cache
+                cacheLevelID = level.id
+            }
+            return try cache.snapshot(settings: settings, tier: tier)
         }
-        let snapshot: PrismSceneSnapshot = try cache.snapshot(settings: settings, tier: tier)
-        compileCount += 1
-        compiledScenes[tier] = (key: key, snapshot: snapshot)
-        return snapshot
     }
 
     /// The panel's input view shown, nil before the first level.
@@ -389,7 +428,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
                 old.cancelGesture()
             })
             activeSource = .canvas
-            drawnOrbit = nil
+            slot.drawnOrbit = nil
         }
         let settings: PrismSettings = shown.watching ? shown.state.settings
             : (activeInteraction?.previewSettings(shown.state) ?? shown.state.settings)
@@ -405,8 +444,8 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     /// The comfort settings of `settings` under this presenter's switches and the system flags.
     private func comfort(_ settings: GuideSettings) -> GuideComfort {
-        GuideComfort(settings: settings, shellReduceFlashing: reduceFlashing ? .on : .off,
-                     shellReduceMotion: reduceMotion ? .on : .off, system: systemFlags())
+        GuideComfort(settings: settings, reduceMotion: reduceMotion, reduceFlashing: reduceFlashing,
+                     system: systemFlags())
     }
 
     // MARK: ExperiencePresenter: GPU
@@ -415,56 +454,43 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// already known. A program that fails is recorded in ``warmFailure``; the lit drawing then takes its unlit
     /// fallback on the first frame.
     public func setup(_ context: RenderContext) throws {
-        releaseWarmPrograms(context.resources)
-        warmFailure = nil
-        for classIndex in PrismSymphonyShaders.classOrder {
-            guard let partClass = PrismPartClass(rawValue: classIndex) else { continue }
-            let source: LitProgramSource = PrismSymphonyShaders.programSource(partClass: partClass)
-            do {
-                let program: ShaderProgram = try context.resources.program(
-                    vertex: source.vertex, fragment: source.fragment, vertexName: source.vertexName,
-                    fragmentName: source.fragmentName)
-                warmPrograms.append(program)
-            } catch {
-                warmFailure = "\(partClass): \(error)"
-            }
-        }
-        if let effect {
-            litFrameDrawn = false
-            try effect.setup(context)
-        } else if let snapshot = currentSnapshot, let level = currentLevel, let settings = currentSettings,
-                  let core = latestCore {
+        warm.warm(Self.warmSources(), registry: context.resources)
+        if try !slot.setUpAgain(context), let snapshot = currentSnapshot, let level = currentLevel,
+           let settings = currentSettings, let core = latestCore {
             _ = try makeEffect(snapshot, level: level, settings: settings, tier: Self.drawTier(core),
                                context: context)
         }
     }
 
+    /// The four lit programs in `PrismSymphonyShaders.classOrder`, each named by its part class (the warming
+    /// failure's text). Cost: O(classes).
+    static func warmSources() -> [(name: String, source: () throws -> LitProgramSource)] {
+        var sources: [(name: String, source: () throws -> LitProgramSource)] = []
+        for classIndex in PrismSymphonyShaders.classOrder {
+            guard let partClass = PrismPartClass(rawValue: classIndex) else { continue }
+            sources.append((name: "\(partClass)",
+                            source: { PrismSymphonyShaders.programSource(partClass: partClass) }))
+        }
+        return sources
+    }
+
     /// Follows the new drawable size.
     public func resize(_ context: RenderContext) {
-        effect?.resize(context)
+        slot.resize(context)
     }
 
     /// The effect scene around a new lit drawing of `snapshot` (of `level` at `settings`) at `tier`'s look, set up
     /// on `context`.
     private func makeEffect(_ snapshot: PrismSceneSnapshot, level: PrismSymphonyLevel, settings: PrismSettings,
                             tier: Int, context: RenderContext) throws -> EffectScene {
-        let made: EffectScene = try PrismSymphonyPresentation.scene(snapshot: snapshot, level: level,
-                                                                    settings: settings, tier: tier,
-                                                                    reduceFlashing: reduceFlashing)
-        try made.setup(context)
-        effect = made
-        drawnKey = currentKey
-        drawnTier = tier
-        drawnOrbit = nil
-        litFrameDrawn = false
-        return made
+        try slot.install(key: currentKey, tier: tier, context: context) {
+            try PrismSymphonyPresentation.scene(snapshot: snapshot, level: level, settings: settings, tier: tier,
+                                                reduceFlashing: reduceFlashing)
+        }
     }
 
     /// The lit drawing inside the effect scene, nil without one.
-    var drawing: PrismSymphonyLitDrawing? {
-        guard let effect else { return nil }
-        return PrismSymphonyPresentation.litDrawing(of: effect)
-    }
+    var drawing: PrismSymphonyLitDrawing? { slot.drawing }
 
     /// Draws the shown play of `core` at the core's tier (see the file header).
     public func draw(_ core: PrismSymphonyExperienceCore, tier: Int, context: RenderContext,
@@ -474,21 +500,21 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         let drawTier: Int = Self.drawTier(core)
         let shown = Self.shown(core)
         let settings: PrismSettings = currentSettings ?? shown.state.settings
-        let scene: EffectScene = try effect ?? makeEffect(snapshot, level: shown.level, settings: settings,
+        let scene: EffectScene = try slot.effect ?? makeEffect(snapshot, level: shown.level, settings: settings,
                                                           tier: drawTier, context: context)
         guard let lit = PrismSymphonyPresentation.litDrawing(of: scene) else { return }
-        if drawnKey?.meshKey != currentKey?.meshKey {
+        if slot.drawnKey?.meshKey != currentKey?.meshKey {
             lit.update(snapshot: snapshot, level: shown.level, settings: settings)
         }
-        drawnKey = currentKey
-        if drawnTier != drawTier {
+        slot.drawnKey = currentKey
+        if slot.drawnTier != drawTier {
             PrismSymphonyPresentation.apply(PrismLookTable.standard.tiers[drawTier], reduceFlashing: reduceFlashing,
                                             to: scene)
-            drawnTier = drawTier
+            slot.drawnTier = drawTier
         }
-        if let canvas, drawnOrbit != canvas.orbit {
+        if let canvas, slot.drawnOrbit != canvas.orbit {
             lit.camera = canvas.camera
-            drawnOrbit = canvas.orbit
+            slot.drawnOrbit = canvas.orbit
         }
         let guide: GuideComfort = comfort(core.settings)
         lit.setHighlight(shownSelection(watching: shown.watching),
@@ -501,7 +527,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         advanceGestureClocks()
         let fellBack: Bool = lit.fallbackReason != nil
         try scene.render(context, frame: frame)
-        litFrameDrawn = lit.fallbackReason == nil
+        slot.noteRendered(lit)
         if fellBack != (lit.fallbackReason != nil) { showGuide(core) }
     }
 
@@ -528,28 +554,16 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// Tears the effect scene and the lit drawing down (every buffer, program and target, the unlit fallback's too),
     /// releases the warmed programs and drops the drawing.
     public func teardown(_ context: RenderContext) {
-        effect?.teardown(context)
-        effect = nil
-        drawnKey = nil
-        drawnTier = nil
-        drawnOrbit = nil
-        litFrameDrawn = false
-        releaseWarmPrograms(context.resources)
-    }
-
-    /// Releases the warmed programs (a program the drawing already released is skipped by the registry).
-    private func releaseWarmPrograms(_ registry: ResourceRegistry) {
-        for program in warmPrograms { registry.release(program) }
-        warmPrograms = []
+        slot.teardown(context)
+        warm.release(context.resources)
     }
 
     /// Releases the drawing's GPU objects (rebuilt from the kept snapshot on the next frame), drops the kept
     /// snapshots of every tier but the shown one and the scene cache (made again at the next compile). Run on the
     /// memory warning.
     public func shedCaches() {
-        drawing?.releaseGPU()
-        let tier: Int? = currentKey?.tier
-        for key in Array(compiledScenes.keys) where key != tier { compiledScenes[key] = nil }
+        slot.shed()
+        scenes.keepOnly(tier: currentKey?.tier)
         sceneCache = nil
         cacheLevelID = nil
     }
@@ -558,7 +572,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// the lit drawing clears black at every tier); none before a frame of the lit drawing has been drawn or while
     /// it falls back to the unlit picture. They do not depend on pixels read back or on the core.
     public func probes(_ core: PrismSymphonyExperienceCore) -> [FrameProbe] {
-        guard litFrameDrawn, let lit = drawing, lit.fallbackReason == nil else { return [] }
+        guard slot.probesAllowed else { return [] }
         return PrismSymphonyFrameProbes.frameProbes
     }
 
@@ -578,7 +592,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
     private static func currentHintKey(_ core: PrismSymphonyExperienceCore) -> PrismSymphonyHintKey? {
         guard core.watchState == nil, core.hintLevel > 0 else { return nil }
-        return PrismSymphonyHintKey(fingerprint: core.playState.fingerprint, level: core.hintLevel)
+        return PuzzleHintKey(fingerprint: core.playState.fingerprint, level: core.hintLevel)
     }
 
     /// The VoiceOver controls of the shown play (`PrismSymphonyInputMap.controls`: every prism, then every ring),
@@ -612,43 +626,38 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         let sentence: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                             settings: shown.state.settings)
         let solved: Bool = Self.isSolved(shown.state.status)
-        mirror.levelNumber = number
-        mirror.levelText = "Level \(number) of \(Self.levelCount)"
-        mirror.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        mirror.solved = solved
-        mirror.statusText = Self.statusText(sentence: sentence, solved: solved)
-        mirror.message = message
-        mirror.watchText = core.watchText
-        mirror.hasKept = core.keptSolution(level: core.levelID) != nil
-        mirror.tutorialOn = core.settings.tutorial
-        mirror.hintLevel = core.hintLevel
-        switch core.settings.clues {
-        case .on: mirror.clues = 1
-        case .off: mirror.clues = 2
-        default: mirror.clues = 0
-        }
+        let status: PuzzleStatusMirror = mirror.status
+        status.levelNumber = number
+        status.levelText = "Level \(number) of \(Self.levelCount)"
+        status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
+        status.solved = solved
+        status.statusText = Self.statusText(sentence: sentence, solved: solved)
+        status.message = message
+        status.watchText = core.watchText
+        status.hasKept = core.keptSolution(level: core.levelID) != nil
+        status.tutorialOn = core.settings.tutorial
+        status.hintLevel = core.hintLevel
+        status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
         refreshRows(core, controls: listed)
         let instruction: String? = PrismTutorial.instruction(progress: PrismTutorial.restore(step: tutorialStep),
                                                              levelID: core.levelID, enabled: core.settings.tutorial)
-        var text: String = "Prism Symphony. Level \(number) of \(Self.levelCount), \(core.levelID). "
-        if let watch = core.watchText, let watching = core.watchState {
-            text += "Watching the kept solution of \(watching.level), \(watch). "
+        let watch: (level: String, step: String)? = core.watchState.flatMap { (watching: PrismWatching) in
+            core.watchText.map { (step: String) in (level: watching.level, step: step) }
         }
-        for control in listed { text += "\(control.label): \(control.value). " }
-        text += "Moves \(shown.state.movesSpent) of \(shown.level.budget). Outcome: \(Self.outcomeText(core))."
-        if let sentence { text += " " + sentence }
-        if let instruction { text += " Tutorial: " + instruction }
-        if let hintText { text += " Hint: " + hintText }
-        if let message { text += " " + message }
-        mirror.summary = text
+        let text: String = PuzzleSummaryText.compose(
+            prefix: "Prism Symphony.", levelNumber: number, levelCount: Self.levelCount, levelID: core.levelID,
+            watch: watch,
+            readings: listed.map { (control: ObjectControl) in (label: control.label, value: control.value) },
+            moves: shown.state.movesSpent, budget: shown.level.budget, outcome: Self.outcomeText(core),
+            sentence: sentence, tutorial: instruction, hint: hintText, message: message)
+        status.summary = text
         showGuide(core)
         return text
     }
 
     /// The status line: "Solved. <sentence>" while solved, the sentence otherwise, "Playing" without one.
     static func statusText(sentence: String?, solved: Bool) -> String {
-        guard let sentence, !sentence.isEmpty else { return solved ? "Solved" : "Playing" }
-        return solved ? "Solved. " + sentence : sentence
+        PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
     }
 
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
@@ -790,7 +799,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// Shows and announces `text` as the message.
     private func say(_ text: String) {
         message = text
-        mirror.message = text
+        mirror.status.message = text
         if let core = latestCore { showGuide(core) }
         guideView.announce(text)
     }
@@ -803,7 +812,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
               explainPlayRefusal: Bool = true) -> ActionResult {
         self.port = port
         message = nil
-        mirror.message = nil
+        mirror.status.message = nil
         let result: ActionResult = port.send(control, values)
         if result.isAccepted {
             advanceTutorial(after: control)
@@ -821,30 +830,27 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
                              explainPlayRefusal: Bool) -> String? {
         guard case .rejected(let rejection) = result else { return nil }
         guard case .rule(let code) = rejection else { return SceneAnnouncements.notPossible }
-        switch code {
-        case Rule.locked:
-            if let core = latestCore, let value = values.first, value.isFinite,
-               case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) {
-                return refusal.text
-            }
-            return "That level is locked."
-        case Rule.noSolution: return "There is no kept solution to watch."
-        case Rule.watchEnd: return "The kept solution has no more steps."
-        case Rule.watching: return "Stop watching first."
-        case Rule.notWhole: return SceneAnnouncements.notPossible
-        default:
-            // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button
-            // gets the same words here.
-            if control.hasPrefix("prism.") || control.hasPrefix("play.") {
-                guard explainPlayRefusal else { return nil }
-                var prism: Int?
-                if control.hasPrefix("prism."), let value = values.first, value.isFinite { prism = Int(value) }
-                return latestCore.map { (core: PrismSymphonyExperienceCore) -> String in
-                    Self.playRefusalText(code, prism: prism, level: core.play.level, status: core.playState.status)
-                }
-            }
-            return SceneAnnouncements.notPossible
+        // The non-play rule codes (locked, no-solution, watch-end, watching, not-whole): the shared words.
+        if let text = PuzzleCoreParts.refusalText(code: code, codes: PrismCodes.self,
+                                                  notPossible: SceneAnnouncements.notPossible,
+                                                  lockedText: { () -> String? in
+            guard let core = latestCore, let value = values.first, value.isFinite,
+                  case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) else { return nil }
+            return refusal.text
+        }) {
+            return text
         }
+        // A play rule's refusal is announced by the interaction's feedback when it came from one; a panel button
+        // gets the same words here.
+        if control.hasPrefix("prism.") || control.hasPrefix("play.") {
+            guard explainPlayRefusal else { return nil }
+            var prism: Int?
+            if control.hasPrefix("prism."), let value = values.first, value.isFinite { prism = Int(value) }
+            return latestCore.map { (core: PrismSymphonyExperienceCore) -> String in
+                Self.playRefusalText(code, prism: prism, level: core.play.level, status: core.playState.status)
+            }
+        }
+        return SceneAnnouncements.notPossible
     }
 
     /// The words of a play rule refusal code `r03-g03.<reason>` (`PrismSymphonyInputMap.refusalText`, the shared "not
@@ -917,7 +923,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 }
 
 /// The control panel of Prism Symphony: labelled buttons only (no segmented picker), each with a fixed accessibility
-/// identifier "ps.<name>", then the guide, the input view and the level list.
+/// identifier "ps.<name>", then the guide, the input view and the level list (the shared `PuzzlePanelScaffold`).
 struct PrismSymphonyControls: View {
     /// What the panel shows.
     let mirror: PrismSymphonyMirror
@@ -934,74 +940,15 @@ struct PrismSymphonyControls: View {
     /// Asks the presenter for the next hint.
     let hintAction: () -> Void
 
-    /// The text size: rows become columns at accessibility sizes.
-
-    /// The widest the panel grows.
-    static let readableWidth: CGFloat = 520
-
-    /// The panel.
+    /// The panel: the shared `PuzzlePanelScaffold` (header, shared button rows with Hint first in the level row,
+    /// hosted views) around the prism rows. The hosted views carry their own identifiers ("ps.guide",
+    /// "ps.input.host", "ps.levels").
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                header
-                ForEach(mirror.prisms) { (row: PrismSymphonyPrismRow) in prismRow(row) }
-                row {
-                    button("Undo", "undo") { sendAction("play.undo", []) }
-                    button("Redo", "redo") { sendAction("play.redo", []) }
-                    button("Restart", "restart") { sendAction("play.restart", []) }
-                    button("Check", "commit") { sendAction("play.commit", []) }
-                }
-                row {
-                    button("Hint", "hint") { hintAction() }
-                    button("Previous level", "previous-level") {
-                        sendAction("level.open", [Double(max(mirror.levelNumber - 1, 1))])
-                    }
-                    button("Next level", "next-level") {
-                        sendAction("level.open", [Double(min(mirror.levelNumber + 1,
-                                                             PrismSymphonyPresenter.levelCount))])
-                    }
-                }
-                row {
-                    button("Watch solution", "watch") { sendAction("watch.start", [Double(mirror.levelNumber)]) }
-                    button("Watch step", "watch-step") { sendAction("watch.step", []) }
-                    button("Stop watching", "watch-stop") { sendAction("watch.stop", []) }
-                }
-                row {
-                    button(mirror.tutorialOn ? "Tutorial: on" : "Tutorial: off", "tutorial") {
-                        sendAction("settings.tutorial", [mirror.tutorialOn ? 0 : 1])
-                    }
-                    button(GuideSettings.cluesTitle(mirror.clues), "clues") {
-                        sendAction("settings.clues", [Double((mirror.clues + 1) % 3)])
-                    }
-                }
-                // The hosted views carry their own identifiers ("ps.guide", "ps.input.host", "ps.levels").
-                HostedUIView(guideView)
-                    .frame(minHeight: 120)
-                HostedUIView(inputHost)
-                    .frame(height: 120)
-                HostedUIView(levelListView)
-                    .frame(height: 260)
-            }
-            .padding(12)
-            .frame(maxWidth: Self.readableWidth, alignment: .leading)
-        }
-    }
-
-    /// The level, moves, status, watching and message lines.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(mirror.levelText).font(.headline)
-                .accessibilityIdentifier(PrismSymphonyPresenter.identifier("level"))
-            Text(mirror.movesText)
-                .accessibilityIdentifier(PrismSymphonyPresenter.identifier("moves"))
-            Text(mirror.statusText)
-                .accessibilityIdentifier(PrismSymphonyPresenter.identifier("status"))
-            if let watch = mirror.watchText {
-                Text(watch).accessibilityIdentifier(PrismSymphonyPresenter.identifier("watch-position"))
-            }
-            if let message = mirror.message {
-                Text(message).accessibilityIdentifier(PrismSymphonyPresenter.identifier("message"))
-            }
+        PuzzlePanelScaffold(mirror: mirror.status, identifier: { PrismSymphonyPresenter.identifier($0) },
+                            hasHint: true, tagsHostedViews: false, levelCount: PrismSymphonyPresenter.levelCount,
+                            send: sendAction, hint: hintAction, guide: HostedUIView(guideView),
+                            input: HostedUIView(inputHost), levels: HostedUIView(levelListView)) {
+            ForEach(mirror.prisms) { (row: PrismSymphonyPrismRow) in prismRow(row) }
         }
     }
 
@@ -1046,4 +993,7 @@ struct PrismSymphonyControls: View {
         PuzzlePanelButton(label, identifier: PrismSymphonyPresenter.identifier(name), title: title, action: action)
     }
 }
+/// The lit drawing reports its fallback and releases its GPU objects as the shared `LitEffectSlot` needs
+/// (R03-G04-10, research R2 L8); `fallbackReason` and `releaseGPU()` are its own public members.
+extension PrismSymphonyLitDrawing: LitFallbackReporting {}
 #endif

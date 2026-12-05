@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g03.prism-symphony",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySchemaExample.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony --since HEAD --allow Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonySchemaExample.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-05T00:01:50+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.prism-package-delta.log",
+  "log_sha256": "738f8fdea1d8b3ecd75e205db6847f2d3bbedf2c13758a0e50983b5119b94854",
+  "name": "prism-package-delta",
+  "started": "2026-12-05T00:01:50+00:00",
+  "timed_out": false
+}

@@ -14,6 +14,8 @@
 // keys, restored, digested with the experience id as domain), so it equals a fresh preparation's digest (the digest
 // covers the level id, the play fingerprint without the last tick, the aided flag, the progress digest and the kept
 // solutions, all equal). Nothing here reads a clock or a random source.
+// R03-G04-10 (T-R03G0410-007): adopts the shared lifts — the restore, envelope and migration example are the shared
+// `SchemaOneExample` (research R2 L1) over this game's id, payload and seed, so every example and digest is unchanged.
 import Foundation
 import PrismSymphonyCore
 import VisualCoreExperience
@@ -37,18 +39,7 @@ extension PrismSymphonyExperienceCore {
     ///
     /// Cost: one migration, one restore and one digest (the catalog is cached per process). Deterministic.
     static func schemaOneRestoredDigest(id: ExperienceID) -> StateDigest? {
-        guard let object = (try? JSONSerialization.jsonObject(with: schemaOnePayload)) as? [String: Any],
-              let upgraded = try? migrations.migrate(object, from: 1),
-              JSONSerialization.isValidJSONObject(upgraded),
-              let migrated = try? JSONSerialization.data(withJSONObject: upgraded, options: [.sortedKeys]),
-              let restored = try? restore(payload: migrated, seed: schemaOneExampleSeed) else { return nil }
-        var builder: DigestBuilder = DigestBuilder(domain: id.rawValue)
-        do {
-            try restored.writeDigest(into: &builder)
-        } catch {
-            return nil
-        }
-        return builder.finish()
+        SchemaOneExample.restoredDigest(Self.self, id: id, payload: schemaOnePayload, seed: schemaOneExampleSeed)
     }
 
     /// The stored example of payload schema 1 (research R4): an `ExperienceSnapshot` of schema version 1 at step 0 with
@@ -58,10 +49,8 @@ extension PrismSymphonyExperienceCore {
     ///
     /// Cost: one migration, one restore, one digest and one envelope check. Deterministic.
     public static func schemaOneExample() -> ExperienceSnapshot? {
-        guard let id = ExperienceID(rawValue: exampleExperienceID),
-              let digest = schemaOneRestoredDigest(id: id) else { return nil }
-        return try? ExperienceSnapshot(experience: id, schemaVersion: 1, seed: schemaOneExampleSeed, stepIndex: 0,
-                                       digest: digest, payload: schemaOnePayload)
+        SchemaOneExample.snapshot(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
+                                  seed: schemaOneExampleSeed)
     }
 
     /// The schema-1 example in the form the app registry's migration check stores (`ExperienceRegistration`'s
@@ -70,7 +59,7 @@ extension PrismSymphonyExperienceCore {
     ///
     /// Cost: as ``schemaOneExample()`` plus one encoding. Deterministic.
     public static func schemaOneMigrationExample() -> MigrationExample? {
-        guard let snapshot = schemaOneExample(), let encoded = try? snapshot.encoded() else { return nil }
-        return MigrationExample(version: 1, snapshot: encoded, expectedDigest: snapshot.digest.hex)
+        SchemaOneExample.migrationExample(Self.self, experienceID: exampleExperienceID, payload: schemaOnePayload,
+                                          seed: schemaOneExampleSeed)
     }
 }

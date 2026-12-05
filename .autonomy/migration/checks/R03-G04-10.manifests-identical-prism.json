@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json"
+  ],
+  "command": "git diff --exit-code Packages/ExperiencesRound03/PrismSymphony/scenario-manifest.json",
+  "elapsed_seconds": 0.009,
+  "exit_code": 0,
+  "finished": "2026-12-04T23:55:22+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.manifests-identical-prism.log",
+  "log_sha256": "9cfe22f716a90dae2d1f3f378ff62d3b97ec8eaacda4b479aa690a59f54f05ad",
+  "name": "manifests-identical-prism",
+  "started": "2026-12-04T23:55:22+00:00",
+  "timed_out": false
+}
