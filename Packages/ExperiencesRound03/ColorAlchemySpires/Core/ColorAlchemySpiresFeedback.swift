@@ -68,10 +68,10 @@ public enum SpireGuideFeedback {
     /// The out-of-moves sentence: the literal of `SceneAnnouncements.outOfMoves` (VisualCoreScenes, R03-G02-06; U+2014
     /// dash, no final stop). Repeated here because the Core target does not depend on VisualCoreScenes; a test checks
     /// equality. Range: fixed text. Cost: O(1). Deterministic.
-    public static let outOfMovesSentence: String = "Out of moves \u{2014} undo or restart to keep playing"
+    public static let outOfMovesSentence: String = GuideSentences.outOfMoves
     /// The sentence of the acknowledge control when no acknowledge step is shown (spec "Invalid actions"). Range:
     /// fixed text. Cost: O(1). Deterministic.
-    public static let nothingToAcknowledge: String = "Nothing to acknowledge."
+    public static let nothingToAcknowledge: String = GuideSentences.nothingToAcknowledge
 
     /// The one sentence of `status` for a play of `level` at `stacks` (spec US3 scenarios 1 … 3, FR-R03G0507-005;
     /// research D5):

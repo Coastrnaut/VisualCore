@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/release_check.py",
+    "--only",
+    "reference-test-anglerendering-ios27",
+    "reference-test-anglerendering-ios26",
+    "projectm-reference-ios27",
+    "projectm-reference-ios26"
+  ],
+  "command": "python3 scripts/release_check.py --only reference-test-anglerendering-ios27 reference-test-anglerendering-ios26 projectm-reference-ios27 projectm-reference-ios26",
+  "elapsed_seconds": 25.859,
+  "exit_code": 0,
+  "finished": "2026-12-05T11:19:27+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.reference-2d.log",
+  "log_sha256": "7df3018361c3988db97fd261145d767e2672e2d11e5181159d35985d10248269",
+  "name": "reference-2d",
+  "started": "2026-12-05T11:19:02+00:00",
+  "timed_out": false
+}

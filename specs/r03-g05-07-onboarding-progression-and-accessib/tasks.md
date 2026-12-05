@@ -301,9 +301,11 @@ The lead installs, builds, runs, ticks and commits.
 
 ## Phase 12: Convergence
 
-- [ ] T-R03G0507-032 Give the two guide sentences one owner the Core targets can read: `GuideSentences.outOfMoves`
-  ("Out of moves — undo or restart to keep playing") and `GuideSentences.nothingToAcknowledge` ("Nothing to
-  acknowledge.") in `VisualCoreSimulation` with `///` docs, a host test and the API baseline; `SteppedControls`'
-  `outOfMoves` in VisualCoreScenes and the `outOfMovesSentence` and `nothingToAcknowledge` of Ripple Clockwork, Prism
-  Symphony, Harmonic Archipelago and Color Alchemy Spires delegate, with every feedback suite unchanged
-  (`--name lift-sentences-host`) per plan: rule 13 (partial: four games and one shared module repeat the literals).
+- [X] T-R03G0507-032 Give the two guide sentences one owner the Core targets can read: `GuideSentences.outOfMoves` ("Out
+  of moves — undo or restart to keep playing") and `GuideSentences.nothingToAcknowledge` ("Nothing to acknowledge.") in
+  `VisualCoreSimulation` with `///` docs, a host test and the API baseline; `SteppedControls`' `outOfMoves` in
+  VisualCoreScenes and the `outOfMovesSentence` and `nothingToAcknowledge` of Ripple Clockwork, Prism Symphony, Harmonic
+  Archipelago and Color Alchemy Spires delegate, with every feedback suite unchanged (`--name lift-sentences-host`) per
+  plan: rule 13 (partial: four games and one shared module repeat the literals). — Verified 2026-12-05:
+  lift-sentences-shared and lift-sentences-host (all five games' host suites, 0 failures) exit 0; api-baseline-4,
+  api-documented-4, reference-1d and reference-2d exit 0; three package manifests rewritten.

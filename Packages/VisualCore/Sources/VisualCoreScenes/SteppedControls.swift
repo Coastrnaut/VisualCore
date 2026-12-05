@@ -12,6 +12,7 @@
 // Screen points have the origin at the top left with y down (`ScreenProjection`). Pure, deterministic `Double`
 // arithmetic; no clock, no randomness, no UIKit.
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Rounds a drag travel to whole dial steps.
 ///
@@ -244,7 +245,7 @@ public enum SceneAnnouncements {
     /// An action after a solved level: "Solved — undo or restart to keep playing".
     public static let solved: String = "Solved \u{2014} undo or restart to keep playing"
     /// An action after a failed level: "Out of moves — undo or restart to keep playing".
-    public static let outOfMoves: String = "Out of moves \u{2014} undo or restart to keep playing"
+    public static let outOfMoves: String = GuideSentences.outOfMoves
 }
 
 extension SceneElement {

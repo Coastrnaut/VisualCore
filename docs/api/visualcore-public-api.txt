@@ -4141,6 +4141,7 @@ VisualCoreSimulation | enum | public enum CurriculumFillError: Error, Sendable, 
 VisualCoreSimulation | enum | public enum CurriculumText
 VisualCoreSimulation | enum | public enum EmitterShape: Sendable, Equatable, Codable
 VisualCoreSimulation | enum | public enum GridNeighbourhood: String, Sendable, Codable, CaseIterable
+VisualCoreSimulation | enum | public enum GuideSentences
 VisualCoreSimulation | enum | public enum HapticKind: String, Sendable, Equatable, CaseIterable
 VisualCoreSimulation | enum | public enum HeightfieldEdges: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum HeightfieldError: Error, Equatable, Sendable
@@ -4762,6 +4763,8 @@ VisualCoreSimulation | let | public static let minSoftening
 VisualCoreSimulation | let | public static let minimumApplicable
 VisualCoreSimulation | let | public static let minimumLength: Double
 VisualCoreSimulation | let | public static let none
+VisualCoreSimulation | let | public static let nothingToAcknowledge: String
+VisualCoreSimulation | let | public static let outOfMoves: String
 VisualCoreSimulation | let | public static let quantaPerUnit: Int64
 VisualCoreSimulation | let | public static let radiusRange: ClosedRange<Double>
 VisualCoreSimulation | let | public static let rateRange: ClosedRange<Double>

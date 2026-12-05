@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/ExperiencesRound03",
+    "--filter",
+    "ColorAlchemySpires|HarmonicHelix|PrismSymphony|RippleClockwork|HarmonicArchipelago"
+  ],
+  "command": "swift test --package-path Packages/ExperiencesRound03 --filter 'ColorAlchemySpires|HarmonicHelix|PrismSymphony|RippleClockwork|HarmonicArchipelago'",
+  "elapsed_seconds": 573.823,
+  "exit_code": 0,
+  "finished": "2026-12-05T11:18:34+00:00",
+  "gate": "R03-G05-07",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-07.lift-sentences-host.log",
+  "log_sha256": "3ebfb628cc79c54f6f5e2f5356c4e0a9312e0e8cd4bce9cce4c5955b65c36d54",
+  "name": "lift-sentences-host",
+  "started": "2026-12-05T11:09:00+00:00",
+  "timed_out": false
+}
