@@ -56,6 +56,11 @@
 // holds a `PuzzleStatusMirror`; the panel is a `PuzzlePanelScaffold` around the dial and selector rows). Every
 // identifier, label, button order, summary, probe and GL call stays as it was.
 // R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
+// R03-G05-10 (T-R03G0510-007, research R2 P6 … P8): the level number and id, the solved flags, the hint key, the
+// probe values and the draw tier come from the `PuzzleExperienceCore` defaults and `QualityTierReading` (the core's
+// conformance is declared in RippleClockworkScenarios.swift), the status rows from `PuzzleStatusMirror.fill`, the
+// guide update from `PuzzleGuideText.show` (no note), the tutorial step from `GuideTutorialSteps`, the hint request
+// from `PuzzleHintSearch.requestNext` and the cue log from `CueLog`; every word, identifier and probe is unchanged.
 #if os(iOS)
 import Foundation
 import RippleClockworkCore
@@ -227,8 +232,10 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
     private(set) var lastCelebration: Double = 1
+    /// The refusal cue presentations, oldest first, at most ``cueLogLimit`` (the shared `CueLog`, R2 P8).
+    private var cues: CueLog<GuideCuePresentation> = CueLog(limit: RippleClockworkPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
-    private(set) var cueLog: [GuideCuePresentation] = []
+    var cueLog: [GuideCuePresentation] { cues.entries }
     /// The progress the level list shows.
     private var listedProgress: ClockProgress = .fresh
 
@@ -239,7 +246,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
         guideView.onHint = { [weak self] in self?.requestHint() }
         levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Self.levelNumber(id) else { return }
+            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
             self.send("level.open", [Double(number)], port: port)
         }
         levelListView.onRefused = { [weak self] refusal in
@@ -249,19 +256,19 @@ final class RippleClockworkPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The level number of a catalog id "rc-NNN", or nil.
+    /// The level number of a catalog id "rc-NNN", or nil (the core's `levelNumber(of:)`, `ClockProgress.number(of:)`).
     static func levelNumber(_ id: String) -> Int? {
-        ClockProgress.number(of: id)
+        Core.levelNumber(of: id)
     }
 
-    /// The catalog id of level `number`: "rc-" and three digits.
+    /// The catalog id of level `number`: "rc-" and three digits (the core's `levelID(of:)`).
     static func levelID(_ number: Int) -> String {
-        ClockProgress.id(of: number)
+        Core.levelID(of: number)
     }
 
-    /// The tier drawn: the core's, clamped to the look table.
+    /// The tier drawn: the core's, clamped to the look table (`QualityTierReading.drawTier(lookCount:)`).
     static func drawTier(_ core: RippleClockworkExperienceCore) -> Int {
-        min(max(core.qualityTier, 0), ClockLookTable.standard.tiers.count - 1)
+        core.drawTier(lookCount: ClockLookTable.standard.tiers.count)
     }
 
     /// Whether `status` is solved.
@@ -270,10 +277,14 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         return false
     }
 
-    /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved.
+    /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved
+    /// (the core's `probeValues`).
     static func probeValues(_ core: RippleClockworkExperienceCore) -> [String: String] {
-        PuzzleCoreParts.probeValues(levelID: core.levelID, solved: isSolved(core.playState.status))
+        core.probeValues
     }
+
+    /// The controls whose accepted send completes tutorial step 0: a dial turn or set and a selector shift.
+    static let tutorialMoveControls: Set<String> = ["dial.turn", "dial.set", "selector.shift"]
 
     /// The outcome in words: "solved", "failed" or "not solved yet".
     static func outcomeText(_ core: RippleClockworkExperienceCore) -> String {
@@ -461,7 +472,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,
     /// the shared `GuideCelebrationClock` (the reduced ramp under Reduce Motion or Reduce Flashing).
     private func celebrationFactor(_ state: RippleClockworkState, time: Double) -> Double {
-        celebration.factor(solved: Self.isSolved(state.status), fingerprint: state.fingerprint, time: time,
+        celebration.factor(solved: Core.isSolved(state), fingerprint: state.fingerprint, time: time,
                            reduced: reduceMotion || reduceFlashing)
     }
 
@@ -508,13 +519,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(ClockLevelList(progress: core.progress), progress: core.progress)
         }
-        hint.follow(current: Self.currentHintKey(core))
-    }
-
-    /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
-    private static func currentHintKey(_ core: RippleClockworkExperienceCore) -> RippleClockworkHintKey? {
-        guard core.watchState == nil, core.hintLevel > 0 else { return nil }
-        return RippleClockworkHintKey(fingerprint: core.playState.fingerprint, level: core.hintLevel)
+        hint.follow(current: core.hintKey)
     }
 
     /// The dial and selector rows of the shown play, with the active interaction's pending turn.
@@ -553,22 +558,12 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         follow(core)
         _ = try? refreshScene(core)
         let shown = core.shown
-        let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed = rows(core)
         let sentence: String? = RippleClockworkCore.ClockFeedback.sentence(for: shown.state.status)
-        let solved: Bool = Self.isSolved(shown.state.status)
         let status: PuzzleStatusMirror = mirror.status
-        status.levelNumber = number
-        status.levelText = "Level \(number) of \(Self.levelCount)"
-        status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        status.solved = solved
-        status.statusText = PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
-        status.message = message
-        status.watchText = core.watchText
-        status.hasKept = core.keptSolution(level: core.levelID) != nil
-        status.tutorialOn = core.settings.tutorial
-        status.hintLevel = core.hintLevel
-        status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
+        status.fill(core: core, levelCount: Self.levelCount, budget: shown.level.budget, sentence: sentence,
+                    message: message)
+        let number: Int = status.levelNumber
         if mirror.dials != listed.dials { mirror.dials = listed.dials }
         if mirror.selectors != listed.selectors { mirror.selectors = listed.selectors }
         let instruction: String? = ClockTutorial.instruction(progress: ClockTutorial.restore(step: tutorialStep),
@@ -595,7 +590,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     }
 
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
-    /// the idea card and the tutorial instruction.
+    /// the idea card and the tutorial instruction (the shared `PuzzleGuideText`, no note).
     private func showGuide(_ core: RippleClockworkExperienceCore) {
         let enabled: Bool = core.settings.tutorial
         let instruction: String? = ClockTutorial.instruction(progress: ClockTutorial.restore(step: tutorialStep),
@@ -605,9 +600,8 @@ final class RippleClockworkPresenter: ExperiencePresenter {
             card = ClockTutorial.ideaCard(levelID: core.levelID, progress: core.progress, enabled: enabled)
         }
         let status: String? = RippleClockworkCore.ClockFeedback.sentence(for: core.shown.state.status)
-        let feedback: String? = message ?? hintText ?? core.watchText ?? status
-        guideView.hintLevel = core.hintLevel
-        guideView.show(instruction: instruction, card: card, feedback: feedback)
+        PuzzleGuideText.show(on: guideView, tutorial: instruction, card: card, status: status, message: message,
+                             hint: hintText, watch: core.watchText, hintLevel: core.hintLevel)
     }
 
     // MARK: Controls
@@ -706,8 +700,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         for item in feedback {
             switch item {
             case .cue(let cue, gear: _):
-                cueLog.append(ClockComfortMapping.cue(cue, comfort: comfort(settings)))
-                if cueLog.count > Self.cueLogLimit { cueLog.removeFirst(cueLog.count - Self.cueLogLimit) }
+                cues.append(ClockComfortMapping.cue(cue, comfort: comfort(settings)))
             case .announce(let text):
                 say(text)
             }
@@ -743,7 +736,7 @@ final class RippleClockworkPresenter: ExperiencePresenter {
         let adapter: String? = PuzzleCoreParts.refusalText(code: code, codes: ClockCodes.self,
                                                            notPossible: SceneAnnouncements.notPossible) {
             guard let core = latestCore, let value = values.first, value.isFinite,
-                  case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) else { return nil }
+                  case .failure(let refusal) = core.progress.open(Core.levelID(of: Int(value))) else { return nil }
             return refusal.text
         }
         if let adapter { return adapter }
@@ -779,16 +772,12 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     // MARK: Tutorial and hints
 
     /// The tutorial's events (R03-G02-07): an accepted turn, set or shift completes step 0; a solve of rc-001 step 1;
-    /// a solve of rc-002 step 2.
+    /// a solve of rc-002 step 2 (the shared `GuideTutorialSteps`).
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        if control == "dial.turn" || control == "dial.set" || control == "selector.shift", tutorialStep == 0 {
-            tutorialStep = 1
-        }
-        if control == "play.commit", Self.isSolved(core.playState.status) {
-            if core.levelID == "rc-001", tutorialStep == 1 { tutorialStep = 2 }
-            if core.levelID == "rc-002", tutorialStep == 2 { tutorialStep = 3 }
-        }
+        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
+                                                  moveControls: Self.tutorialMoveControls, solved: core.isSolved,
+                                                  levelID: core.levelID, first: "rc-001", second: "rc-002")
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step.
@@ -810,14 +799,11 @@ final class RippleClockworkPresenter: ExperiencePresenter {
     }
 
     /// The hint buttons: sends `hint.next` (the core's ladder one level up, capped at 3), then searches the hint
-    /// sentence of the new level for the shown play off the main actor.
+    /// sentence of the new level for the shown play off the main actor (the shared `PuzzleHintSearch.requestNext`).
     func requestHint() {
-        guard let port, let before = latestCore, before.watchState == nil else { return }
-        let result: ActionResult = send("hint.next", [], port: port)
-        guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
-        let play: RippleClockworkPlay = core.play
-        let ladderLevel: Int = key.level
-        hint.request(key: key, search: {
+        hint.requestNext(port: port, core: { self.latestCore }, send: { (port: ExperienceActionPort) -> ActionResult in
+            self.send("hint.next", [], port: port)
+        }, search: { (play: RippleClockworkPlay, ladderLevel: Int) -> String in
             RippleClockworkCore.ClockFeedback.hint(level: play.level, play: play, ladderLevel: ladderLevel).text
         }, shown: { [weak self] in
             guard let self, let core = self.latestCore else { return }

@@ -78,6 +78,13 @@
 // (ArchivedScenarioGameDefaults.swift, the same entries in the same order; Ripple supplies
 // `keptActionCount(_:level:)`), and the frame probes are a `BackdropFrameProbes` pair (top-left, bottom-left,
 // `dark`); scenario-manifest.json and the probes are unchanged.
+// R03-G05-10 (T-R03G0510-007, research R2 P5): the builder constants (seed 0, round 3, playthrough levels 1 … 3,
+// 30 idle steps, 5 reentry cycles, input gap 10), `solvedCode`, `keptActionCount` and the Accessibility prelude are
+// the shared defaults (ArchivedScenarioBuilder+Puzzle.swift, identical values), the six moves are forwarded through
+// `moves` (`ArchivedScenarioMoving`) and the tail's rejection rows are `refuseShared` blocks in their old positions
+// (`.tailRanges(negativeSettings: false)`, `.tailFractions`, `.emptyHistory`, `.adapter(lastLevel: false)`,
+// `.tailValueCounts(hint: true)`); every entry, step count and expectation is unchanged, so scenario-manifest.json
+// regenerates byte-identical. The core reads its quality tier for the presenter's draw tier (`QualityTierReading`).
 import Foundation
 import RippleClockworkCore
 import VisualCoreExperience
@@ -104,6 +111,11 @@ public enum RippleClockworkFrameProbes {
     public static var frameProbes: [FrameProbe] { pair.frameProbes }
 }
 
+/// The presenter's draw tier reads the core's quality tier through the shared `QualityTierReading` (R03-G05-10, R2
+/// P6): `drawTier(lookCount:)` clamps it to the look table, as the presenter's own clamp did. The core keeps its own
+/// clamped setter; the conformance adds no stored state.
+extension RippleClockworkExperienceCore: QualityTierReading {}
+
 #if DEBUG || VISUALCORE_AUTOMATION
 /// The shared scenario script played on Ripple Clockwork's experience core.
 typealias RippleScript = ScenarioScript<RippleClockworkExperienceCore>
@@ -113,19 +125,10 @@ typealias RippleScript = ScenarioScript<RippleClockworkExperienceCore>
 ///
 /// Cost: one build plays a few thousand actions on value copies of the core (milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum RippleClockworkScenarios: ArchivedScenarioGame {
-    /// The seed of every scenario: 0, which opens rc-001 fresh.
-    public static let manifestSeed: UInt64 = 0
-    /// The round of the game in the manifest: 3.
-    public static let manifestRound: Int = 3
-    /// The levels `full-playthrough` wins in order, with `level.open` between them.
-    public static let playthroughLevels: [Int] = [1, 2, 3]
-    /// The idle steps of an analog that proves the digest does not move without an action.
-    public static let idleSteps: Int = 30
-    /// The steps between the input actions of input-response, save-restore and reset.
-    public static let inputGap: Int = 10
-    /// The teardown and reentry cycles of `teardown-reentry`.
-    public static let reentryCycles: Int = 5
+public enum RippleClockworkScenarios: ArchivedScenarioMoving {
+    // `manifestSeed` (0, which opens rc-001 fresh), `manifestRound` (3), `playthroughLevels` ([1, 2, 3]),
+    // `idleSteps` (30), `inputGap` (10) and `reentryCycles` (5) are the shared builder constants (R03-G05-10 P5).
+
     /// The experience id the default manifest is written for: "r03-g02.ripple-clockwork".
     public static let experienceID: String = RippleClockworkExperienceCore.exampleExperienceID
 
@@ -164,8 +167,8 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
     /// The core the scripts play: `RippleClockworkExperienceCore`.
     public typealias Core = RippleClockworkExperienceCore
 
-    /// The outcome code every win must reach: `RippleClockworkExperienceCore.solvedCode` ("level-solved").
-    public static let solvedCode: String = RippleClockworkExperienceCore.solvedCode
+    // `solvedCode` ("level-solved", `RippleClockworkExperienceCore.solvedCode`), `keptActionCount(_:level:)` and the
+    // Accessibility prelude (`settings.clues [1]`, `hint.next`) are the puzzle-core defaults (R03-G05-10 P5).
 
     /// The probes `hero` and the Graphics rows expect: ``RippleClockworkFrameProbes/probes``. Cost: O(1).
     public static var frameProbes: [String: String] { RippleClockworkFrameProbes.probes }
@@ -184,12 +187,6 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
     /// The divergent inverse of ``nudge(_:)`` in Undo/redo: `dial.turn [0, −1]`.
     public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
         ("dial.turn", [0, -1])
-    }
-
-    /// The entries before the Accessibility win: `settings.clues [1]` and `hint.next` (settings and the ladder level
-    /// are not digested; one hint does not make the play aided).
-    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
-        [("settings.clues", [1]), ("hint.next", [])]
     }
 
     /// The invalid-zero-tick injections, refused: `dial.turn [0, 0]` and `selector.shift [0, 0]`.
@@ -214,43 +211,21 @@ public enum RippleClockworkScenarios: ArchivedScenarioGame {
         [("dial.set", [3, 0]), ("selector.shift", [2, 1])]
     }
 
-    /// Wins the open level `number` by its certified witness and `play.commit` (the first move after `firstSteps`
-    /// steps, the others `gap` steps apart).
-    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
-        script.win(number, firstSteps: firstSteps, gap: gap)
-    }
+    // MARK: Protocol moves
 
-    /// The input entries of rc-001 (input-response, save-restore and reset).
-    public static func playInput(_ script: inout ScenarioScript<Core>) {
-        script.playInput()
-    }
-
-    /// The rejection entries on the opening, every one refused.
-    public static func playRejections(_ script: inout ScenarioScript<Core>) {
-        script.playRejections()
-    }
-
-    /// Spends the open level's budget off its witness with ±1 turns of dial 0 and commits, which must fail the level.
-    public static func fail(_ script: inout ScenarioScript<Core>) {
-        script.fail()
-    }
-
-    /// The action count of the kept solution of level `id` on `core` (its commit included), or nil when none is
-    /// kept: what the default `watch` steps through (R03-G04-10 L2). Cost: O(kept solutions).
-    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
-        core.keptSolution(level: id)?.actions.count
-    }
-
-    /// The longest legal sweep of the open level (the first entry after `firstSteps` steps).
-    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
-        script.sweep(firstSteps: firstSteps)
-    }
-
-    /// Sets the open level `number`'s dials to their certified targets, plays the witness's selector shifts and
-    /// commits, which must solve it.
-    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.setToTarget(number)
-    }
+    /// The six moves, each the script's own (see the script's `win(_:firstSteps:gap:)`, `playInput()`,
+    /// `playRejections()`, `fail()`, `sweep(firstSteps:)` and `setToTarget(_:)`); the protocol members `win`,
+    /// `playInput`, `playRejections`, `fail`, `sweep` and `setToTarget` forward to them (`ArchivedScenarioMoving`).
+    /// Cost: O(1).
+    public static let moves: ArchivedScenarioMoves<Core> = ArchivedScenarioMoves(
+        win: { (script: inout RippleScript, number: Int, firstSteps: Int, gap: Int) in
+            script.win(number, firstSteps: firstSteps, gap: gap)
+        },
+        playInput: { (script: inout RippleScript) in script.playInput() },
+        playRejections: { (script: inout RippleScript) in script.playRejections() },
+        fail: { (script: inout RippleScript) in script.fail() },
+        sweep: { (script: inout RippleScript, firstSteps: Int) in script.sweep(firstSteps: firstSteps) },
+        setToTarget: { (script: inout RippleScript, number: Int) in script.setToTarget(number) })
 }
 
 /// Ripple Clockwork's moves on a shared scenario script: the opening, catalog lookups, witness play, the rejection
@@ -334,22 +309,14 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
         refuse("selector.shift", [-1, 1])
         refuse("selector.shift", [0, 2])
         refuse("selector.shift", [0, -2])
-        refuse("level.open", [0])
-        refuse("level.open", [101])
-        refuse("watch.start", [0])
-        refuse("watch.start", [101])
-        refuse("settings.tutorial", [2])
-        refuse("settings.clues", [3])
+        refuseShared(.tailRanges(negativeSettings: false))
         // Fractional values (the core refuses them `r03-g02.not-whole`).
         refuse("dial.turn", [0.5, 1])
         refuse("dial.turn", [0, 0.5])
         refuse("dial.set", [0, 1.5])
         refuse("selector.shift", [0.5, 1])
         refuse("selector.shift", [0, 0.5])
-        refuse("level.open", [1.5])
-        refuse("watch.start", [1.5])
-        refuse("settings.tutorial", [0.5])
-        refuse("settings.clues", [1.5])
+        refuseShared(.tailFractions)
         // The play's own refusals (`r03-g02.<reason>`): a zero or oversized turn, an unknown dial or selector, a step
         // past the dial, a zero shift, a ratio past its end, nothing to undo or redo.
         refuse("dial.turn", [0, 0])
@@ -372,32 +339,16 @@ extension ScenarioScript where Core == RippleClockworkExperienceCore {
             if index == 0 { refuse("selector.shift", [0, -1]) }
             if index == first.allowed.count - 1 { refuse("selector.shift", [0, 1]) }
         }
-        refuse("play.undo")
-        refuse("play.redo")
+        refuseShared(.emptyHistory)
         // The adapter's refusals: a locked level, watching without a kept solution.
-        refuse("level.open", [2])
-        refuse("watch.start", [1])
-        refuse("watch.step")
-        refuse("watch.stop")
+        refuseShared(.adapter(lastLevel: false))
         // Wrong value counts (the engine refuses them `action.wrong-value-count`).
         refuse("dial.turn")
         refuse("dial.turn", [0])
         refuse("dial.turn", [0, 1, 1])
         refuse("dial.set", [0])
         refuse("selector.shift", [0])
-        refuse("play.undo", [1])
-        refuse("play.redo", [1])
-        refuse("play.restart", [1])
-        refuse("play.commit", [1])
-        refuse("level.open")
-        refuse("level.open", [1, 1])
-        refuse("hint.next", [1])
-        refuse("watch.start")
-        refuse("watch.step", [1])
-        refuse("watch.stop", [1])
-        refuse("settings.tutorial")
-        refuse("settings.clues")
-        refuse("settings.clues", [1, 1])
+        refuseShared(.tailValueCounts(hint: true))
     }
 
     /// Spends the open level's whole budget off its witness with ±1 turns of dial 0, then commits, which must fail

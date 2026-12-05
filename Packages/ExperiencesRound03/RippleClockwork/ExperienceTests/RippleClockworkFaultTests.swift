@@ -1,9 +1,13 @@
 // RippleClockworkFaultTests — feature R03-G02-10 T-R03G0210-009 (agent H) (FR-R03G0210-005; SC-R03G0210-003; US1;
-// research R3a, Ripple's analogs of the archived fault table; after HarmonicHelixFaultTests of R03-G01-10). The GL and
+// research R3a, Ripple's analogs of the archived fault table; after HarmonicHelixFaultTests of R03-G01-10); shared
+// bodies since R03-G05-10 (T-R03G0510-007; research R2, lifts P1/P3): F001, F002, F004, F007, F008, F009, F010,
+// F012, F014, F018, F021, F022, F023 and F025 run through `FaultChecks` with this game's nudge (`dial.turn [0, 1]`),
+// win and values; F011, F013, F015, F019 and F024 (input view, lit drawing seam, pointers) stay here on the kit's
+// helpers; the forwarder is `ExperiencePortForwarder<RippleClockworkAction>`. Issue texts are unchanged. The GL and
 // input side of the archived fault cases, one test per GL-side fault kind, named by its two case ids (case f has
 // kind (f − 1) mod 25; the logic invariants of all 50 cases live in the scenario manifest, `fault-01` … `fault-50`,
 // where every GL-side kind is "turn, idle steps"). Every test opens the shell of `RippleClockworkPresenter` with seed 0
-// (`RippleShellTest`, in RippleClockworkPresenterTests.swift) on rc-001 (one dial, gear 0), plays at most a few
+// (`RippleShellTest.kit`, in RippleClockworkPresenterTests.swift) on rc-001 (one dial, gear 0), plays at most a few
 // accepted actions and checks the digest kept and the drawing recovered, or a typed failure:
 //   F001/F026 context recreation      `recreateContext()` mid-level (teardown + setup), frame drawn, digest kept
 //   F002/F027 rapid pause/resume      20 suspend/resume pairs with a frame each, no catch-up, digest kept
@@ -52,35 +56,21 @@ import VisualCoreScenes
 @testable import RippleClockworkExperience
 @testable import RippleClockworkScene
 
-/// Forwards the play actions of an input view's outputs to a port and keeps what was sent (test only).
-@MainActor final class ClockPortForwarder {
-    let port: ExperienceActionPort
-    private(set) var sent: [String] = []
-    private(set) var results: [ActionResult] = []
+/// Forwards the play actions of an input view's outputs to a port and keeps what was sent (test only; the shared
+/// `ExperiencePortForwarder`, lift P3, with `RippleShellTest.control` as its mapping).
+typealias ClockPortForwarder = ExperiencePortForwarder<RippleClockworkAction>
 
-    init(port: ExperienceActionPort) {
-        self.port = port
-    }
-
-    /// Sends every action of `output` through the port, in order.
-    func deliver(_ output: ClockInteractionOutput) {
-        for action in output.actions {
-            let control: RippleShellTest.Control = RippleShellTest.control(action)
-            sent.append("\(control.control) \(control.values)")
-            results.append(port.send(control.control, control.values))
-        }
-    }
-}
-
+/// The GL and input side of the archived fault cases F001 … F050 for Ripple Clockwork, one test per GL-side fault
+/// kind, each with seed 0, the digest kept and the drawing recovered or a typed failure (see the file header).
 @Suite(.serialized) @MainActor struct RippleClockworkFaultTests {
-    /// The suspend/resume pairs of F002.
-    static let pauses: Int = 20
-    /// The frames of the long procedural scene (F025).
-    static let longFrames: Int = 120
-    /// The long scene's frame edge in pixels.
-    static let longEdge: Int = 64
-    /// The first turn of every case.
-    static let turn: RippleShellTest.Control = (control: "dial.turn", values: [0, 1])
+    /// The suspend/resume pairs of F002 (`FaultChecks.pauses`).
+    static let pauses: Int = FaultChecks.pauses
+    /// The frames of the long procedural scene (F025, `FaultChecks.longFrames`).
+    static let longFrames: Int = FaultChecks.longFrames
+    /// The long scene's frame edge in pixels (`FaultChecks.longEdge`).
+    static let longEdge: Int = FaultChecks.longEdge
+    /// The first turn of every case: `RippleShellTest.turn` (`dial.turn [0, 1]`).
+    static let turn: RippleShellTest.Control = RippleShellTest.turn
     /// The level of the input and pointer cases: the opening level.
     static let inputLevel: String = "rc-001"
     /// The arc of one tangential twist move, in step travels (the input tests' twist).
@@ -88,18 +78,21 @@ import VisualCoreScenes
     /// The tangential moves of one twist (2.25 step travels: one turn).
     static let twistMoves: Int = 6
 
+    /// The shell kit.
+    let kit: RippleShellTest.Kit = RippleShellTest.kit
+
     // MARK: - Helpers
 
     /// An input view over rc-001 at its start (the input tests' fixture) whose play actions reach `shell`'s port.
     static func inputView(for shell: RippleShellTest.Shell) throws
         -> (view: RippleClockworkInputView, forwarder: ClockPortForwarder) {
         let fixture: RippleClockworkInputTests.Fixture = try RippleClockworkInputTests.fixture(Self.inputLevel)
-        let core: RippleClockworkExperienceCore = try RippleShellTest.core(shell)
+        let core: RippleClockworkExperienceCore = try RippleShellTest.kit.core(shell)
         #expect(core.levelID == fixture.level.id, "the shell is at \(core.levelID)")
-        let forwarder: ClockPortForwarder = ClockPortForwarder(port: shell.port)
+        let forwarder: ClockPortForwarder = ClockPortForwarder(port: shell.port, map: RippleShellTest.control)
         let interaction: RippleClockworkInteraction = RippleClockworkInputTests.makePure(fixture)
         let handler: @MainActor (ClockInteractionOutput) -> Void = { (output: ClockInteractionOutput) in
-            forwarder.deliver(output)
+            forwarder.deliver(output.actions)
         }
         let view: RippleClockworkInputView = RippleClockworkInputView(interaction: interaction, handler: handler)
         let size: Vec2 = RippleClockworkInputTests.viewport
@@ -145,148 +138,59 @@ import VisualCoreScenes
     // MARK: - F001/F026 EGL context recreation
 
     @Test func contextRecreationF001F026() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F001")
-        _ = try RippleShellTest.still(host)
-        let digest: String = try RippleShellTest.digest(shell)
-        let generation: Int = host.generation
-        host.recreateContext()
-        #expect(host.generation > generation, "a new context generation")
-        #expect(shell.isSetUp, "the presenter was set up again")
-        #expect(shell.state == .active, "state \(shell.state)")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after recreation is blank")
-        #expect(try RippleShellTest.digest(shell) == digest, "recreation changed the digest")
-        #expect(host.resources.stats.leaked == 0, "leaked GL objects after recreation")
-        try RippleShellTest.close(shell, host, label: "F001")
+        try await FaultChecks.contextRecreation(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F002/F027 rapid pause/resume
 
     @Test func rapidPauseResumeF002F027() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F002")
-        let digest: String = try RippleShellTest.digest(shell)
-        let steps: Int = shell.engine.stepIndex
-        for pair in 1...Self.pauses {
-            try shell.suspend()
-            #expect(shell.state == .suspended, "pair \(pair): \(shell.state)")
-            _ = try RippleShellTest.still(host, width: 32, height: 32)
-            try shell.resume()
-        }
-        #expect(shell.state == .active, "state \(shell.state)")
-        #expect(shell.engine.stepIndex == steps, "no catch-up: \(shell.engine.stepIndex) steps, was \(steps)")
-        #expect(try RippleShellTest.digest(shell) == digest, "pausing changed the digest")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after resuming is blank")
-        try RippleShellTest.close(shell, host, label: "F002")
+        try await FaultChecks.rapidPauseResume(kit, nudge: RippleShellTest.nudge, pairs: Self.pauses)
     }
 
     // MARK: - F004/F029 NaN input payload
 
     @Test func nanPayloadF004F029() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        let digest: String = try RippleShellTest.digest(shell)
-        let revision: Int = shell.port.revision
-        let result: ActionResult = shell.handle(control: "dial.turn", values: [0, Double.nan])
-        #expect(result == .rejected(.nonFinite(index: 1)), "NaN turn: \(result.code)")
-        let viaPort: ActionResult = shell.port.send("selector.shift", [Double.nan, 1])
-        #expect(viaPort == .rejected(.nonFinite(index: 0)), "NaN selector: \(viaPort.code)")
-        #expect(try RippleShellTest.digest(shell) == digest, "a refused NaN changed the digest")
-        #expect(shell.port.revision == revision, "a refused action is no revision")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after the refusal is blank")
-        try RippleShellTest.close(shell, host, label: "F004")
+        let turn: RippleShellTest.Control = (control: "dial.turn", values: [0, Double.nan])
+        let shift: RippleShellTest.Control = (control: "selector.shift", values: [Double.nan, 1])
+        let handle: FaultChecks.NaNCase = (control: turn, label: "NaN turn")
+        let port: FaultChecks.NaNCase = (control: shift, label: "NaN selector")
+        try await FaultChecks.nanPayload(kit) { (_: RippleShellTest.Shell) -> (handle: FaultChecks.NaNCase,
+                                                                             port: FaultChecks.NaNCase) in
+            (handle: handle, port: port)
+        }
     }
 
     // MARK: - F007/F032 end-of-level save
 
     @Test func endOfLevelSaveF007F032() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        try RippleShellTest.win(shell, 1)
-        let digest: String = try RippleShellTest.digest(shell)
-        let saved: ExperienceSnapshot = try shell.snapshot()
-        try RippleShellTest.close(shell, host, label: "F007 first")
-
-        let fresh: RippleShellTest.Shell = try await RippleShellTest.open()
-        let freshHost: RenderHost = try RippleShellTest.offscreenHost(fresh)
-        try fresh.restore(saved)
-        #expect(try RippleShellTest.digest(fresh) == digest, "the restored save has another digest")
-        #expect(fresh.engine.outcome?.code == RippleClockworkExperienceCore.solvedCode, "the restored level is solved")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(freshHost)), "the restored frame is blank")
-        try RippleShellTest.close(fresh, freshHost, label: "F007 restored")
+        try await FaultChecks.endOfLevelSave(kit, solvedCode: RippleClockworkExperienceCore.solvedCode,
+                                             win: RippleShellTest.win)
     }
 
     // MARK: - F008/F033 graphics thermal tier switch
 
     @Test func tierSwitchF008F033() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F008")
-        let digest: String = try RippleShellTest.digest(shell)
-        let tiers: [Int] = [0, 3, 0]
-        for tier in tiers {
-            try shell.setQualityTier(tier)
-            #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "tier \(tier): blank frame")
-            #expect(try RippleShellTest.digest(shell) == digest, "tier \(tier) changed the digest")
-        }
-        #expect(host.lastError == nil, "\(String(describing: host.lastError))")
-        try RippleShellTest.close(shell, host, label: "F008")
+        try await FaultChecks.tierSwitch(kit, nudge: RippleShellTest.nudge, tiers: [0, 3, 0])
     }
 
     // MARK: - F009/F034 display rotation
 
     @Test func rotationF009F034() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.laidOutHost(shell.scene, width: 120, height: 260)
-        RippleShellTest.send(shell, [Self.turn], label: "F009")
-        #expect(RippleShellTest.drawLive(host), "portrait frame drawn")
-        let portrait: (width: Int, height: Int) = host.pixelSize
-        let digest: String = try RippleShellTest.digest(shell)
-        host.view.frame = CGRect(x: 0, y: 0, width: 260, height: 120)
-        host.view.layoutIfNeeded()
-        #expect(RippleShellTest.drawLive(host), "landscape frame drawn")
-        let landscape: (width: Int, height: Int) = host.pixelSize
-        #expect(landscape.width == portrait.height && landscape.height == portrait.width,
-                "swapped size: \(landscape) after \(portrait)")
-        let live: (rgba: [UInt8], width: Int, height: Int) = RippleShellTest.livePixels(host)
-        #expect(FrameChecks.isNonBlank(live.rgba, width: live.width, height: live.height), "landscape frame blank")
-        #expect(try RippleShellTest.digest(shell) == digest, "rotation changed the digest")
-        try RippleShellTest.close(shell, host, label: "F009")
+        try await FaultChecks.rotation(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F010/F035 motion reduction
 
     @Test func motionReductionF010F035() async throws {
-        let plain: RippleShellTest.Shell = try await RippleShellTest.open()
-        let reduced: RippleShellTest.Shell = try await RippleShellTest.open(reduceMotion: true)
-        let plainHost: RenderHost = try RippleShellTest.offscreenHost(plain)
-        let reducedHost: RenderHost = try RippleShellTest.offscreenHost(reduced)
-        let plainOpening: String = try RippleShellTest.digest(plain)
-        let reducedOpening: String = try RippleShellTest.digest(reduced)
-        #expect(plainOpening == reducedOpening, "reduce motion changed the opening digest")
-        let script: [RippleShellTest.Control] = [Self.turn, (control: "play.undo", values: []),
-                                                 (control: "play.redo", values: [])]
-        for item in script {
-            RippleShellTest.send(plain, [item], label: "F010 plain")
-            RippleShellTest.send(reduced, [item], label: "F010 reduced")
-            let a: String = try RippleShellTest.digest(plain)
-            let b: String = try RippleShellTest.digest(reduced)
-            #expect(a == b, "\(item.control): reduce motion changed the digest")
-            #expect(RippleShellTest.nonBlank(try RippleShellTest.still(reducedHost)), "\(item.control): blank frame")
-            _ = try RippleShellTest.still(plainHost)
-        }
-        try RippleShellTest.close(plain, plainHost, label: "F010 plain")
-        try RippleShellTest.close(reduced, reducedHost, label: "F010 reduced")
+        try await FaultChecks.motionReduction(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F011/F036 screen reader focus
 
     @Test func screenReaderFocusF011F036() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        _ = try RippleShellTest.still(host)
+        let shell: RippleShellTest.Shell = try await kit.open()
+        let host: RenderHost = try kit.offscreenHost(shell)
+        _ = try kit.still(host)
         let made: (view: RippleClockworkInputView, forwarder: ClockPortForwarder) = try Self.inputView(for: shell)
         let elements: [UIAccessibilityElement] = RippleClockworkInputTests.accessibility(made.view).elements
         let found: UIAccessibilityElement? = RippleClockworkInputTests.element(0, in: elements)
@@ -295,45 +199,17 @@ import VisualCoreScenes
         _ = element.accessibilityActivate()
         #expect(made.forwarder.sent == ["dial.turn [0.0, 1.0]"], "sent \(made.forwarder.sent)")
         #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await RippleShellTest.bareDigest([Self.turn])
-        #expect(try RippleShellTest.digest(shell) == bare, "the accessibility turn differs from dial.turn [0, 1]")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after the turn is blank")
-        try RippleShellTest.close(shell, host, label: "F011")
+        let bare: String = try await kit.bareDigest([Self.turn])
+        #expect(try kit.digest(shell) == bare, "the accessibility turn differs from dial.turn [0, 1]")
+        #expect(kit.nonBlank(try kit.still(host)), "the frame after the turn is blank")
+        try kit.close(shell, host, label: "F011")
     }
 
     // MARK: - F012/F037 corrupt save checksum
 
     @Test func corruptSaveF012F037() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F012")
-        let digest: String = try RippleShellTest.digest(shell)
-        let good: ExperienceSnapshot = try shell.snapshot()
-
-        // A tampered payload under the old checksum: the envelope is refused.
-        let encoded: Data = try good.encoded()
-        let object: Any = try JSONSerialization.jsonObject(with: encoded)
-        var fields: [String: Any] = try #require(object as? [String: Any], "the snapshot is a JSON object")
-        fields["payload"] = #"{"level":"rc-002"}"#
-        let tampered: Data = try JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys])
-        var envelopeError: SnapshotError?
-        do throws(SnapshotError) {
-            _ = try ExperienceSnapshot(data: tampered)
-        } catch {
-            envelopeError = error
-        }
-        #expect(envelopeError == .checksumMismatch, "tampered: \(String(describing: envelopeError))")
-
-        // A well-formed envelope whose payload is not a save: the restore is refused with a typed failure.
-        let broken: ExperienceSnapshot = try ExperienceSnapshot(
-            experience: good.experience, schemaVersion: good.schemaVersion, seed: good.seed, stepIndex: 0,
-            digest: good.digest, payload: Data(#"{"level":"broken","schema":2}"#.utf8))
-        let refused: ExperienceError? = RippleShellTest.refusal { try shell.restore(broken) }
-        #expect(refused?.code == "snapshot.corrupt", "undecodable payload: \(String(describing: refused))")
-        #expect(try RippleShellTest.digest(shell) == digest, "a refused restore changed the digest")
-        #expect(shell.state == .active, "state \(shell.state)")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after the refusal is blank")
-        try RippleShellTest.close(shell, host, label: "F012")
+        try await FaultChecks.corruptSave(kit, nudge: RippleShellTest.nudge,
+                                          tamperedPayload: #"{"level":"rc-002"}"#)
     }
 
     // MARK: - F013/F038 shader variant compile failure
@@ -348,20 +224,20 @@ import VisualCoreScenes
                                                                            look: look, reduceFlashing: false)
         drawing.failSetupForTesting = true
         let host: RenderHost = try RenderHost(scene: drawing)
-        let failed: StillImage = try RippleShellTest.still(host)
+        let failed: StillImage = try kit.still(host)
         #expect(drawing.fallbackReason != nil, "a refused program reports a typed reason")
         #expect(drawing.gpuParts == 0, "no lit part survives the failure")
-        #expect(RippleShellTest.nonBlank(failed), "the unlit fallback draws the scene")
+        #expect(kit.nonBlank(failed), "the unlit fallback draws the scene")
         #expect(host.lastError == nil, "the host keeps drawing: \(String(describing: host.lastError))")
         print("PROBE fault-shader reason=\(drawing.fallbackReason ?? "nil")")
 
         // Retry: a new context is a new attempt at the lit path.
         drawing.failSetupForTesting = false
         host.recreateContext()
-        let retried: StillImage = try RippleShellTest.still(host)
+        let retried: StillImage = try kit.still(host)
         #expect(drawing.fallbackReason == nil, "retry: \(drawing.fallbackReason ?? "")")
         #expect(drawing.gpuParts > 0, "retry built the lit parts")
-        #expect(RippleShellTest.nonBlank(retried), "the retried frame is blank")
+        #expect(kit.nonBlank(retried), "the retried frame is blank")
         host.destroy()
         #expect(drawing.gpuParts == 0, "\(drawing.gpuParts) lit parts after close")
         #expect(host.resources.stats.leaked == 0, "leaked GL objects")
@@ -370,18 +246,7 @@ import VisualCoreScenes
     // MARK: - F014/F039 out of memory warning
 
     @Test func memoryWarningF014F039() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F014")
-        _ = try RippleShellTest.still(host)
-        let digest: String = try RippleShellTest.digest(shell)
-        try shell.shedCaches()
-        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
-        #expect(try RippleShellTest.digest(shell) == digest, "shedding changed the digest")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the frame after the warning is blank")
-        #expect(host.lastError == nil, "\(String(describing: host.lastError))")
-        #expect(host.resources.stats.leaked == 0, "leaked GL objects after the warning")
-        try RippleShellTest.close(shell, host, label: "F014")
+        try await FaultChecks.memoryWarning(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F015/F040 double tap during drag
@@ -390,9 +255,9 @@ import VisualCoreScenes
         let fixture: RippleClockworkInputTests.Fixture = try RippleClockworkInputTests.fixture(Self.inputLevel)
         let twist: (touch: Vec2, events: [PointerEvent]) = try Self.ringTwist(fixture)
         let events: [PointerEvent] = twist.events
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        _ = try RippleShellTest.still(host)
+        let shell: RippleShellTest.Shell = try await kit.open()
+        let host: RenderHost = try kit.offscreenHost(shell)
+        _ = try kit.still(host)
 
         // A tap of a second pointer while the twist is held: exactly what the pure controller decides, never twice.
         let held: Int = events.count - 1
@@ -407,8 +272,8 @@ import VisualCoreScenes
 
         // A full twist, then a double tap on the same ring: the twist's one turn, the taps add none.
         try shell.reset()
-        _ = try RippleShellTest.still(host)
-        let opening: String = try RippleShellTest.digest(shell)
+        _ = try kit.still(host)
+        let opening: String = try kit.digest(shell)
         let end: Double = events[events.count - 1].timestamp
         var sequence: [PointerEvent] = events
         for tap in 0..<2 {
@@ -419,24 +284,14 @@ import VisualCoreScenes
         let turns: Int = Self.pointer(shell, sequence)
         #expect(turns == 1, "twist then double tap: \(turns) accepted turns")
         #expect(Self.pureActions(sequence, fixture: fixture) == 1, "the pure controller makes one turn")
-        #expect(try RippleShellTest.digest(shell) != opening, "the twist's turn changed the digest")
-        try RippleShellTest.close(shell, host, label: "F015")
+        #expect(try kit.digest(shell) != opening, "the twist's turn changed the digest")
+        try kit.close(shell, host, label: "F015")
     }
 
     // MARK: - F018/F043 camera clipping
 
     @Test func cameraClippingF018F043() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F018")
-        let digest: String = try RippleShellTest.digest(shell)
-        let sizes: [(width: Int, height: Int)] = [(32, 640), (640, 32)]
-        for size in sizes {
-            let image: StillImage = try RippleShellTest.still(host, width: size.width, height: size.height)
-            #expect(RippleShellTest.nonBlank(image), "\(size.width) × \(size.height): blank frame")
-        }
-        #expect(try RippleShellTest.digest(shell) == digest, "framing changed the digest")
-        try RippleShellTest.close(shell, host, label: "F018")
+        try await FaultChecks.cameraClipping(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F019/F044 two fingers release simultaneously
@@ -444,9 +299,9 @@ import VisualCoreScenes
     @Test func twoFingerReleaseF019F044() async throws {
         let fixture: RippleClockworkInputTests.Fixture = try RippleClockworkInputTests.fixture(Self.inputLevel)
         let twist: (touch: Vec2, events: [PointerEvent]) = try Self.ringTwist(fixture)
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        _ = try RippleShellTest.still(host)
+        let shell: RippleShellTest.Shell = try await kit.open()
+        let host: RenderHost = try kit.offscreenHost(shell)
+        _ = try kit.still(host)
 
         // Pointer 1 twists ring 0 while pointer 2 rests; both end on the same timestamp.
         let second: Vec2 = Vec2(twist.touch.x + 40, twist.touch.y + 40)
@@ -461,85 +316,38 @@ import VisualCoreScenes
         let accepted: Int = Self.pointer(shell, events)
         #expect(accepted == expected && accepted <= 1, "two-finger release: \(accepted) accepted, pure \(expected)")
 
-        let digest: String = try RippleShellTest.digest(shell)
+        let digest: String = try kit.digest(shell)
         let repeated: [PointerEvent] = [PointerEvent(id: 1, phase: .ended, location: last.location, timestamp: release),
                                         PointerEvent(id: 2, phase: .ended, location: second, timestamp: release)]
         #expect(Self.pointer(shell, repeated) == 0, "repeated ends added a turn")
-        #expect(try RippleShellTest.digest(shell) == digest, "repeated ends changed the digest")
-        try RippleShellTest.close(shell, host, label: "F019")
+        #expect(try kit.digest(shell) == digest, "repeated ends changed the digest")
+        try kit.close(shell, host, label: "F019")
     }
 
     // MARK: - F021/F046 lost GL surface
 
     @Test func lostSurfaceF021F046() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.laidOutHost(shell.scene)
-        RippleShellTest.send(shell, [Self.turn], label: "F021")
-        #expect(RippleShellTest.drawLive(host), "a frame before the loss")
-        let digest: String = try RippleShellTest.digest(shell)
-        host.view.frame = .zero
-        host.view.layoutIfNeeded()
-        #expect(host.pixelSize.width == 0 && host.pixelSize.height == 0, "surface \(host.pixelSize)")
-        #expect(!host.renderOneFrame(present: false), "no frame without a surface")
-        let edge: Double = RippleShellTest.liveEdge
-        host.view.frame = CGRect(x: 0, y: 0, width: edge, height: edge)
-        host.view.layoutIfNeeded()
-        #expect(RippleShellTest.drawLive(host), "a frame after the surface came back")
-        let live: (rgba: [UInt8], width: Int, height: Int) = RippleShellTest.livePixels(host)
-        #expect(FrameChecks.isNonBlank(live.rgba, width: live.width, height: live.height), "the frame is blank")
-        #expect(try RippleShellTest.digest(shell) == digest, "the surface loss changed the digest")
-        try RippleShellTest.close(shell, host, label: "F021")
+        try await FaultChecks.lostSurface(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F022/F047 disk write interruption
 
     @Test func diskWriteInterruptionF022F047() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F022")
-        let previous: ExperienceSnapshot = try shell.snapshot()
-        let previousData: Data = try previous.encoded()
-        RippleShellTest.send(shell, [Self.turn], label: "F022 second")
-        let next: Data = try shell.snapshot().encoded()
-        let interrupted: Data = next.prefix(next.count / 2)
-        var readError: SnapshotError?
-        do throws(SnapshotError) {
-            _ = try ExperienceSnapshot(data: interrupted)
-        } catch {
-            readError = error
-        }
-        #expect(readError?.code == "snapshot.corrupt", "the half-written save: \(String(describing: readError))")
-        let reread: ExperienceSnapshot = try ExperienceSnapshot(data: previousData)
-        try shell.restore(reread)
-        #expect(try RippleShellTest.digest(shell) == previous.digest.hex, "the previous save restores to its digest")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(host)), "the restored frame is blank")
-        try RippleShellTest.close(shell, host, label: "F022")
+        try await FaultChecks.diskWriteInterruption(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F023/F048 restarted process
 
     @Test func restartedProcessF023F048() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        RippleShellTest.send(shell, [Self.turn], label: "F023")
-        let digest: String = try RippleShellTest.digest(shell)
-        let saved: Data = try shell.snapshot().encoded()
-        try RippleShellTest.close(shell, host, label: "F023 before")
-
-        let restarted: RippleShellTest.Shell = try await RippleShellTest.open()
-        let restartedHost: RenderHost = try RippleShellTest.offscreenHost(restarted)
-        try restarted.restore(try ExperienceSnapshot(data: saved))
-        #expect(try RippleShellTest.digest(restarted) == digest, "the restarted shell has another digest")
-        #expect(RippleShellTest.nonBlank(try RippleShellTest.still(restartedHost)), "the restarted frame is blank")
-        try RippleShellTest.close(restarted, restartedHost, label: "F023 after")
+        try await FaultChecks.restartedProcess(kit, nudge: RippleShellTest.nudge)
     }
 
     // MARK: - F024/F049 keyboard focus handoff
 
     @Test func keyboardFocusF024F049() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        _ = try RippleShellTest.still(host)
+        let shell: RippleShellTest.Shell = try await kit.open()
+        let host: RenderHost = try kit.offscreenHost(shell)
+        _ = try kit.still(host)
         let made: (view: RippleClockworkInputView, forwarder: ClockPortForwarder) = try Self.inputView(for: shell)
         made.view.accessibilityFocus(gear: 0)
         #expect(made.view.interaction.selection == 0, "focus selected gear 0")
@@ -554,32 +362,17 @@ import VisualCoreScenes
         }
         #expect(made.forwarder.sent == ["dial.turn [0.0, 1.0]"], "sent \(made.forwarder.sent)")
         #expect(made.forwarder.results == [.accepted], "results \(made.forwarder.results)")
-        let bare: String = try await RippleShellTest.bareDigest([Self.turn])
-        #expect(try RippleShellTest.digest(shell) == bare, "the key turn differs from dial.turn [0, 1]")
-        try RippleShellTest.close(shell, host, label: "F024")
+        let bare: String = try await kit.bareDigest([Self.turn])
+        #expect(try kit.digest(shell) == bare, "the key turn differs from dial.turn [0, 1]")
+        try kit.close(shell, host, label: "F024")
     }
 
     // MARK: - F025/F050 long procedural scene
 
     @Test func longProceduralSceneF025F050() async throws {
-        let shell: RippleShellTest.Shell = try await RippleShellTest.open()
-        let host: RenderHost = try RippleShellTest.offscreenHost(shell)
-        for number in 1...4 { try RippleShellTest.win(shell, number) }
-        RippleShellTest.send(shell, [(control: "level.open", values: [5])], label: "F025")
-        let opened: String = try RippleShellTest.core(shell).levelID
-        #expect(opened == "rc-005", "opened \(opened)")
-        try shell.setQualityTier(0)
-        let digest: String = try RippleShellTest.digest(shell)
-        var last: StillImage?
-        for _ in 0..<Self.longFrames {
-            last = try RippleShellTest.still(host, width: Self.longEdge, height: Self.longEdge)
-        }
-        let image: StillImage = try #require(last, "no frame drawn")
-        #expect(RippleShellTest.nonBlank(image), "frame \(Self.longFrames) is blank")
-        #expect(try RippleShellTest.digest(shell) == digest, "\(Self.longFrames) frames changed the digest")
-        #expect(host.lastError == nil, "\(String(describing: host.lastError))")
-        #expect(host.resources.stats.leaked == 0, "leaked GL objects")
-        try RippleShellTest.close(shell, host, label: "F025")
+        try await FaultChecks.longProceduralScene(kit, win: RippleShellTest.win, wins: 4,
+                                                  open: (control: "level.open", values: [5]), openedID: "rc-005",
+                                                  frames: Self.longFrames, edge: Self.longEdge)
     }
 }
 #endif

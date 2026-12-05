@@ -144,7 +144,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkPresenter.swift",
-      "sha256": "fb333782eda0b849a24749f5012fed87e95e254a7c5b0b95ed886ab95d27d785"
+      "sha256": "4e123cdde666fbd1f754e5d09992e247db75cb2a947aad0cd7c1eb0f63eb6ed4"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Experience/RippleClockworkShaders.swift",
@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkFaultTests.swift",
-      "sha256": "3e6aff315066b4e8ff237fbd28e239c68381b12b267123d079af0b996c7b4d94"
+      "sha256": "b95e59334ac3feaf28d0e395bc8a31611ce44e5a29b9c7661e3dc155801e7707"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkGoldenFrameTests.swift",
@@ -192,7 +192,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkPresenterTests.swift",
-      "sha256": "4c3965ba6ab93979f6a23223448d4cd2b9493d879addbb993e975cc3e0735e84"
+      "sha256": "0ebf753202c9f6352dcc452aef9a5eda2773a18a7eefbb615f0f268e26da71f2"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkSessionTests.swift",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkScenarios.swift",
-      "sha256": "285373249c35f1c779f78a1c1e4ac47f3f9aadc4eb2d4f8598567a250b02dd72"
+      "sha256": "508186893d2974db200969d05ffd9e62e39d0b1126144dfe83cb402fe2e0e44d"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkScene.swift",
@@ -296,7 +296,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkScenarioTests.swift",
-      "sha256": "ddf35ef40eee8da7a116f74a6e5b47965c2e7bfb63eae2145a425808203c10ed"
+      "sha256": "cededc2d3bce99243700a9e703b0d1e40b29770e4886eeb2636b771dce3f2b1e"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/SceneTests/RippleClockworkSceneTests.swift",
