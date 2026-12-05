@@ -55,7 +55,7 @@ Canonical overrides:
 ## Product meaning
 
 A small square of glass plinths floats in the dark. Beams of coloured light cross it: some run along a row from the
-west edge to the east, others up a column from the south edge to the north, each at one of up to three heights. Every
+west edge to the east, others down a column from the north edge to the south, each at one of up to three heights. Every
 beam leaves its source with a fixed hue on a twelve-step colour wheel and must arrive at its receiver with a target
 hue.
 
@@ -88,7 +88,7 @@ The truth is CPU integer arithmetic on the shared hue ring. The renderer only po
   and `failed(.noMovesLeft)` when none remain. A level may carry `certifiedImpossible: true` only in negative fixtures;
   committing on it fails with `.impossible`.
 - **Reported reason.** The first beam in beam order whose arrival hue differs from its target (`wrongHue(beam)`),
-  else the first conflicting neighbour pair in the shared grid's pair order, lowest height first
+  else the first conflicting neighbour pair in the shared grid's pair order, and for that pair the lowest height
   (`conflict(cell, cell, height)`). One reason only; the judgement still carries every beam's arrival hue and every
   conflict.
 - **Puzzle contract.** The `PuzzleRules` state is every buildable plinth's stack (disc kinds bottom to top); the tray
@@ -97,6 +97,46 @@ The truth is CPU integer arithmetic on the shared hue ring. The renderer only po
   lift from an empty stack. The move budget is not part of the puzzle state.
 - **Scope of the archived clarify list.** Only the stored level schema (schema 1, canonical JSON) is decided here;
   camera, gesture timing, geometry, shading, persistence, catalog and resource caps belong to later R03-G05 features.
+
+## Clarifications
+
+### Session 2026-12-04
+
+Answered autonomously under the owner's standing delegation, taking the safest well-supported option each time, as in
+R03-G01-01 … R03-G04-01. Facts checked read-only in committed code: `HueStep` (`init?(_:)`, `init(wrapping:)`,
+`adding(_:)`, `difference(to:)`, `distance(to:)`, `glyph`, `name`; plain-integer coding refusing values outside
+0 … 11), `HueGlyph` (shape 0 … 3, marks 1 … 3, `text`), `PuzzleRules` (`rulesID`, `moves(in:)`,
+`apply(_:to:) -> State?`, `isSolved(_:)`, with `State` and `Move` `Hashable & Codable & Sendable`),
+`StableHash.sha256Hex(_:)`, and Colorfall Canyons' grid: cell = row · columns + column, `neighbours(of:)` in the order
+east, south, west, north, written twice (in `ColorfallCanyonsLevel` and again inside its generator's draft).
+
+- Q: Which way is the board oriented, and in which order are neighbours and pairs listed? → A: As Colorfall Canyons
+  already does: row-major cells (cell = row · columns + column), row 0 at the north edge; the 4-neighbours of a cell in
+  the order east, south, west, north; the neighbour pairs row-major, each cell with its east then its south neighbour.
+  Row beams run west to east and column beams north to south. The shared cell grid gives exactly these, so Colorfall
+  Canyons can adopt it for both of its copies with every pin unchanged.
+  - Rejected: a south-up orientation (it would differ from the only committed grid and block the adoption); eight
+    neighbours (the exclusion is orthogonal, counterexample 3).
+- Q: May two disc kinds of the tray share a transfer? → A: No. Transfers are distinct and stored in ascending order,
+  so a kind is identified by its turn and its colour, the conflict rule (equal δ) is the same as "same kind", and the
+  puzzle never lists two moves that give the same board.
+  - Rejected: repeated transfers (two indistinguishable glass colours, duplicate puzzle moves and a larger search).
+- Q: How do the starting stacks relate to the tray counts? → A: A kind's count is the total number of its discs on the
+  plinths and in the tray. The starting stacks of plinths draw on it, so the tray at the start holds count minus the
+  discs already placed, and a lifted starting disc returns to the tray like any other. Fixed spires never draw on the
+  tray.
+  - Rejected: counts that exclude the starting stacks (the same level would have two readings of its tray).
+- Q: When several neighbour pairs conflict, which one is reported? → A: The first pair in the shared grid's pair order,
+  and for that pair its lowest conflicting height. The judgement lists every conflict (pair and height) in that same
+  order.
+  - Rejected: heights outer (a conflict at height 0 at the far corner would hide one at height 1 beside the first
+    beam, so the reported reason would jump around the board as the player builds).
+- Q: Which boards does the judgement digest of FR-R03G0501-011 cover, and what is the beam trace hash? → A: The digest
+  covers every board reachable from the start by puzzle moves (place and lift, ignoring the budget), visited
+  breadth-first in move order and defined only when there are at most 4,096; it hashes each board's stacks and its
+  judgement. The trace hash of a board hashes, for every beam in beam order, its hue after every cell it crosses in
+  travel order.
+  - Rejected: enumerating every stacking of every plinth (it ignores the tray and grows past any bound).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -108,7 +148,7 @@ A level is stored as versioned data. It holds:
   or a fixed spire with its preset stack;
 - the number of heights (1 … 3);
 - the tray: disc kinds, each with a transfer δ and a count;
-- the beams, each along one row (west to east) or one column (south to north) at one height, with a source hue and a
+- the beams, each along one row (west to east) or one column (north to south) at one height, with a source hue and a
   target hue;
 - the starting stacks of the buildable plinths (usually empty), the move budget and the hold length (7).
 
@@ -246,8 +286,9 @@ with shortest length 3.
 - **FR-R03G0501-004**: Hue arithmetic and glyphs MUST come from the shared hue ring (`HueStep`, `HueGlyph`); the game
   MUST add no hue type, modulo-12 helper or glyph code of its own.
 - **FR-R03G0501-005**: A shared, game-free cell grid in `VisualCoreMath` MUST give the row-major index of a cell, the
-  bounds check, the cells of a row (west to east) and of a column (south to north), and the orthogonal neighbour pairs
-  in a stable order (row-major, east neighbour before north neighbour), with `///` docs, an API baseline update and
+  bounds check, the cells of a row (west to east) and of a column (north to south), the 4-neighbours of a cell in the
+  order east, south, west, north, and the orthogonal neighbour pairs in a stable order (row-major, east neighbour
+  before south neighbour; row 0 is the north edge), with `///` docs, an API baseline update and
   its own tests. Existing grid code that the shared type replaces line for line MUST adopt it with every stored byte,
   digest and pin unchanged; the plan names which.
 - **FR-R03G0501-006**: A beam's arrival hue MUST be its source hue plus, for every cell it crosses in travel order, the
@@ -282,7 +323,7 @@ rows: 2…6, columns: 2…6, heights: 1…3
 cells: row-major list of rows · columns entries, each
        { kind: "plinth" | "rock" | "fixed", stack: [disc kind] (bottom to top, 0…heights; "rock": empty;
          "fixed": 1…heights discs; "plinth": the starting stack, usually empty) }
-tray: [ { transfer: 1…11, count: 1…9 } ] (1…6 kinds; kinds are list indices; transfers may repeat)
+tray: [ { transfer: 1…11, count: 1…9 } ] (1…6 kinds; kinds are list indices; transfers distinct, ascending)
 beams: [ { axis: "row" | "column", index: 0…rows−1 or 0…columns−1, height: 0…heights−1,
            source: 0…11, target: 0…11 } ] (1…12; at most one beam per row or column at each height)
 budget: 1…50 moves; hold: 7; certifiedImpossible: false (true only in negative fixtures)
@@ -293,7 +334,8 @@ Impossible states, each refused:
 - a cell list whose length is not rows · columns, a rock with discs, a fixed spire with no disc, a stack taller than
   the height count, a disc kind outside the tray;
 - starting stacks on plinths that use more discs of a kind than its count (fixed spires do not draw on the tray);
-- a transfer of 0 or ≥ 12, a count of 0, more than 6 kinds;
+- a transfer of 0 or ≥ 12, a count of 0, more than 6 kinds, a repeated transfer or kinds not in ascending transfer
+  order;
 - a beam index outside the board, a height outside the heights, two beams on one line at one height;
 - two fixed spires that already conflict with each other (an unwinnable board);
 - a level whose start already satisfies the win predicate;
