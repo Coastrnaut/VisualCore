@@ -134,8 +134,8 @@
   the level's, its cells equal the line length, and the hues equal the R03-G05-04 beam part's `hues`; every beam copy
   keeps positions, normals, indices and the tube's uv.y, has uv.x 0 / 0.5 / 1 on tube / emitter / receiver vertices
   and cap fans at uv.y 0 and 1; `segment(arc:cells:)` of every tube vertex equals its ring's span (ring i → segment
-  min(i, n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh with a wrong vertex
-  count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4 (base 0,
+  min(i, n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh
+  with a wrong vertex count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4 (base 0,
   disc i of kind k → k + 1, tip 7, tray pad 0, tray disc of slot k → k + 1), codes counted per part equal the disc
   vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`.
 - [ ] T-R03G0505-016 [US2] (agent C) `Scene/SpireBeamShading.swift`: `SpireBeamShading.segment(arc:cells:)` and
