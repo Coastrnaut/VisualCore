@@ -1,0 +1,175 @@
+# Tasks: R03-G06-03 — Gradient Locksmith: procedural level compiler and authored curriculum
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/curriculum.md](contracts/curriculum.md), [quickstart.md](quickstart.md)
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G06-03 --name <check> -- <command>`, with
+  relative paths only.
+- **Commits:** commit after each task with explicit paths and no trailers; push after `prepush_scan.py` passes.
+- **Order:** write the tests before the code they prove.
+- **Ownership (no overlaps):**
+  - The lead owns `Package.swift`, `GradientLocksmithProbeTests.swift`, the generated resource, tuning of
+    `LockCurriculumManifest.standard`'s attempt limits after the first compile, the API baseline, the package
+    manifests, the READMEs, the documents, every run, pin, tick and commit.
+  - Agent A drafts `CurriculumDocument.swift` and `CurriculumDocumentTests.swift`.
+  - Agent B drafts `GradientLocksmithCompiler.swift` and `GradientLocksmithCompilerTests.swift`.
+  - Agent C drafts `GradientLocksmithCurriculum.swift` (types, standard manifest, 10 authored recipes, encoding,
+    digest, load) and `GradientLocksmithCurriculumTests.swift`, against the compiler contract.
+  - Agent D drafts the envelope adoption in the Harmonic Helix and Ripple Clockwork curriculum files; agent E in the
+    Prism Symphony, Harmonic Archipelago and Color Alchemy Spires curriculum files.
+  - Every agent drafts in a scratchpad copy and never builds or commits.
+- **Fixtures:** recipes in code; the standard seed; a small test-only manifest for refusals and exhaustion. Every
+  random draw comes from `SeededRandom` with a derived seed. No placeholder levels. Pins follow the "RECORD" rule.
+- **Paths:** `Sim` is `Packages/VisualCore/Sources/VisualCoreSimulation`; `SimTests` is
+  `Packages/VisualCore/Tests/VisualCoreSimulationTests`; `Core` is
+  `Packages/ExperiencesRound03/GradientLocksmith/Core`; `Tests` is
+  `Packages/ExperiencesRound03/GradientLocksmith/CoreTests`; `R3` is `Packages/ExperiencesRound03`.
+- **Test time:** each test class under 30 s on the host (measured, not asserted on CI).
+- **Device and owner items:** none ([device] and [owner] tags are not used; no device assertion exists for this pure
+  logic feature).
+
+## Phase 1: Setup
+
+- [ ] T-R03G0603-001 Baseline: VisualCore, `docs/api` and the R03-G06-01/02 Gradient Locksmith sources are unchanged
+  since R03-G06-02's record (`git diff --exit-code --stat 8140c7a04` over `Packages/VisualCore/Sources`, `docs/api`
+  and `Core`); record it as `--name baseline`. Re-read research §0.
+- [ ] T-R03G0603-002 (lead) Probe (research D6): `Tests/GradientLocksmithProbeTests.swift` (written in planning)
+  draws 60 rough locks per band shape and prints `PROBE <band> …` lines with work, certificate size, opening count
+  and turns (no wall-clock assertion; it expects only that each shape draws a lock). Evidence: `--name probe`
+  (`--filter GradientLocksmithProbeTests`); the figures agree with research D6.
+
+## Phase 2: Foundational — the shared stored-catalog envelope and its adoptions (US5, blocks the curriculum)
+
+- [ ] T-R03G0603-003 [P] [US5] Write tests first in `SimTests/CurriculumDocumentTests.swift` (agent A): a document
+  of a small `Codable` entry type encodes with a `.sortedKeys` encoder to exactly a hand-written byte string with keys
+  `digest`, `entries`, `id`, `rejections`, `schema`, `seed` and one trailing LF; `decoded` round-trips it (all six
+  fields and `seedValue`) for seeds 0, 1 and `UInt64.max`; refusals: unreadable bytes → `.resource`, `{"schema":2}`
+  → `.schema(2)`, schema 1 with a missing field → `.resource`, a seed "zz" and a non-canonical seed text (upper-case
+  or unpadded hex) → `.resource`.
+- [ ] T-R03G0603-004 [US5] Write `Sim/CurriculumDocument.swift` (agent A) exactly per the contract and research D1,
+  with `///` docs (range, cost, determinism); no existing declaration changes. Evidence: `--name host-sim`
+  (`--filter CurriculumDocumentTests`).
+- [ ] T-R03G0603-005 (lead) API baseline (`python3 scripts/check_public_api.py --update`, then `--name api`; only
+  `CurriculumDocument` and `CurriculumDocumentError` are new); the VisualCore README table row and paragraph;
+  `check_documented_api.py --sources` on `Sim`.
+- [ ] T-R03G0603-006 [P] [US5] (agent D) Adoptions in `R3/HarmonicHelix/Core/HarmonicHelixCurriculum.swift` and
+  `R3/RippleClockwork/Core/RippleClockworkCurriculum.swift`: the private `Probe` and `StoredCurriculum` are removed;
+  `encoded()` builds a `CurriculumDocument<StoredEntry>` and calls `encoded(using:)` with the game's current encoder;
+  `decode` switches on `CurriculumDocument<StoredEntry>.decoded(data, schema: Self.schema)` and maps `.resource` and
+  `.schema(n)` to the game's own cases; the digest check stays. Public API, resources and pins unchanged.
+- [ ] T-R03G0603-007 [P] [US5] (agent E) The same adoption in `R3/PrismSymphony/Core/PrismSymphonyCurriculum.swift`,
+  `R3/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift` and
+  `R3/ColorAlchemySpires/Core/ColorAlchemySpiresCurriculum.swift`.
+- [ ] T-R03G0603-008 (lead) Install T-006 and T-007; `check_package_manifest.py --experience <id> --write` for
+  r03-g01.harmonic-helix, r03-g02.ripple-clockwork, r03-g03.prism-symphony, r03-g04.harmonic-archipelago and
+  r03-g05.color-alchemy-spires. Evidence: `--name host-adopt` (`--filter "HarmonicHelixCoreTests|
+  RippleClockworkCoreTests|PrismSymphonyCoreTests|HarmonicArchipelagoCoreTests|ColorAlchemySpiresCoreTests"`; the
+  per-band byte-equality and pinned digest tests pass unchanged).
+- [ ] T-R03G0603-009 (lead) `R3/Package.swift`: `GradientLocksmithCore` gains
+  `resources: [.copy("Resources/GradientLocksmithCurriculum.json")]`. Until the first compile the file holds `{}` in
+  the working tree only; this task is committed and ticked together with T-R03G0603-015, which replaces the file.
+
+## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair locks (P1) 🎯
+
+- [ ] T-R03G0603-010 [P] [US1] [US3] Write tests first in `Tests/GradientLocksmithCompilerTests.swift` (agent B):
+  - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a geared wheel of each sign, a chain, a fixed ring),
+    `level(from:id:budget:)` gives the recipe's paintings, kinds, drivers, signs, starts and pins exactly.
+  - **Generation.** For each of the 5 standard shapes, 20 seeded `generate` draws give recipes inside the shape
+    (sectors, wheel count, free, geared, chain depth, fixed rings, pins), with aperiodic paintings whose neighbouring
+    sectors differ, distinct hues at every seam place of the target, pins with the target's δ and none on a
+    fixed–fixed seam, a target that is a board and that the judgement opens, and a start whose free turns
+    Σ|turn| lie in the shape's moves; the same seed gives the same recipe.
+  - **Repair.** A fixed band-2 recipe whose pins all sit on seam 0 (spec counterexample 1) becomes unique after at most
+    `maxRepairs` repairs with the added pin on seam 1; one whose competitor matches the target's differences at every
+    unpinned place gives `nil` and is rejected `ambiguous`.
+  - **Acceptance.** Fixed levels give each reason: `targetFails`, `trivial`, `ambiguous`, `outOfBand` (a band-4 start
+    one turn from the target, spec counterexample 3), `overBudget`, and an accepted one whose certificate re-checks to
+    1; on accepted levels of at most 4,096 free settings an in-test brute force with the public judgement agrees.
+  - **Geometry key and ideas.** The key is equal for two levels differing only in id, budget and starts, for a level
+    and its twin with every painting and pin turned by one spoke, and for its twin with every hue plus 1 (spec
+    counterexample 2), and differs when a pin moves; `ideas(_:witness:)` follows the contract's idea-use rules for one
+    level per idea.
+- [ ] T-R03G0603-011 [US1] [US3] Write `Core/GradientLocksmithCompiler.swift` (agent B) per the contract and research
+  D2, D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`,
+  `undecided`, `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`,
+  `untaught`; generated levels through `CurriculumBandFiller.fill`; ids through `CurriculumText.levelID(prefix: "gl",
+  index:)`; `compileBand` uses global level indices so `compile` equals its 5 bands; a geometry key repeated across
+  bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`.
+
+## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
+
+- [ ] T-R03G0603-012 [P] [US2] [US4] [US5] Write tests first in `Tests/GradientLocksmithCurriculumTests.swift`
+  (agent C), compiling each band of the standard manifest once per process (a shared static per band) and printing
+  `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
+  - **Catalog (SC-R03G0603-001, 003).** 100 entries, 20 per band in band order, ids `gl-001` … `gl-100`; every
+    witness verifies with `GradientLocksmithReplay.verify`, and its turns played through `GradientLocksmithPlay`
+    with a commit open the lock with turnCount ≤ budget; 0 duplicate fingerprints and geometry keys.
+  - **Uniqueness (SC-R03G0603-002).** On all 100 loaded levels the solver's certificate re-checks to 1 with
+    `GradientLocksmithReplay.verifyCertificate`; on the levels of at most 4,096 free settings an in-test brute force
+    with the public judgement and `PuzzleValidator.certify` agree.
+  - **Digest and resource (SC-R03G0603-004).** The digest equals a pinned constant ("RECORD" until two host runs
+    agree, printing `PROBE curriculum-digest <value>`); per band (5 test cases) the fresh band's entries encode equal
+    to the resource's; when `VC_WRITE_CURRICULUM` is set, the test writes the fresh full catalog instead of comparing;
+    the stored rejection totals equal the sum of the fresh per-band counts; a changed seed changes a generated level
+    and not the authored ones.
+  - **Teaching (SC-R03G0603-005).** The first 2 entries of each band are the authored recipes in order with their
+    idea and note ("note 1 … 80 characters"); no entry uses an idea before its introduction (contract).
+  - **Progression (SC-R03G0603-006).** Generated turns non-decreasing within each band; band medians strictly rising.
+  - **Variety (FR-R03G0603-011).** Every entry's palette and variety equal `LevelVarietyPlanner.planCurriculum` for
+    the standard seed.
+  - **Refusals (SC-R03G0603-007).** At least 6 with `r3-g06.curriculum`: shape ranges, failing authored recipes, an
+    id that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
+    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
+- [ ] T-R03G0603-013 [US2] [US4] [US5] Write `Core/GradientLocksmithCurriculum.swift` (agent C): the types of the
+  data model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 30;
+  slack 0 … 10"), `LockCurriculumManifest.standard` (id `gradient-locksmith`, a fixed 64-bit seed, the spec band
+  table, 10 authored recipes per the spec's Ideas and research D7), JSON per research D5 through
+  `CurriculumDocument` with `CanonicalJSON.encoder`, the digest of clarification 4 through
+  `CurriculumText.catalogDigest`, `decode` with schema and digest checks, `load()` through
+  `CurriculumText.resourceData(bundle: .module, name:)`.
+
+## Phase 5: Tuning, resource, pins
+
+- [ ] T-R03G0603-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
+  do not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
+  clarification 2 (never the checks), recording each change in research.md §Tuning and the spec table. Evidence: the
+  rejection totals and `PROBE curriculum-compile-seconds`.
+- [ ] T-R03G0603-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
+  digest, and run `--name host-core-r2` (all pass, byte equality holds).
+
+## Phase 6: Platforms, CI, regression and close
+
+- [ ] T-R03G0603-016 Run `--name core-27` and `--name core-26` (Gradient Locksmith core on iOS 27.2 and 26.5; the
+  loaded digest equals the pin), `--name sim-27` and `--name sim-26` (VisualCoreSimulationTests) and `--name adopt-27`
+  (the five earlier cores on iOS 27.2) (SC-R03G0603-004, 008).
+- [ ] T-R03G0603-017 (lead) Run the CI host commands locally: `--name ci-local -- swift test --package-path
+  Packages/ExperiencesRound03` and `--name baseline-host -- swift test --package-path Packages/VisualCore`;
+  `--name documented-api-core` over `Core` and `--name documented-api-sim` over `Sim` (one `--sources` per run);
+  `--name manifest-helix`, `manifest-ripple`, `manifest-prism`, `manifest-archipelago`, `manifest-spires`
+  (`check_package_manifest.py --experience <id>`); the slow type-check scan of the new test files.
+- [ ] T-R03G0603-018 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
+- [ ] T-R03G0603-019 Docs: `docs/automatedtesting.md` (the shared envelope, the probe, the Gradient Locksmith
+  curriculum resource) and the README R03-G06 row; then `--name docs -- python3 scripts/validate_docs.py`.
+- [ ] T-R03G0603-020 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0603-021 (lead) After pushing a commit that holds the resource, read its `ci` run with `gh run list`
+  (never watching a queued run); record the outcome and the `round03-host-tests` job durations, or the run's state if
+  it has not finished, in research.md §Tuning (SC-R03G0603-008).
+- [ ] T-R03G0603-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then the catalog
+  check (`--name catalog`), seal and record.
+
+## Dependencies
+
+- T-001 → T-002 (the probe confirms the shapes) → T-010 … T-013 (agents B and C draft against the settled table).
+- T-003 → T-004 → T-005 → T-008; T-006 and T-007 draft against the contract in parallel with T-003/004 and are
+  installed by T-008 after T-004; T-004 → T-013 (the curriculum uses the shared envelope).
+- T-011 and T-013 → T-009 → T-014 → T-015 → T-016 … T-022.
+
+## Parallel execution
+
+- Agents A, B, C, D and E draft T-003/004, T-010/011, T-012/013, T-006 and T-007 at the same time in scratchpad
+  copies (disjoint files); the lead runs T-001 and T-002 meanwhile and installs A, then D and E, then B with C.
+
+## Implementation strategy
+
+MVP: US1 and US3 (a compiled, proven catalog) once T-011 and T-013 pass `host-core`; then the stored resource and pins
+(US2), the teaching and refusal checks (US4, US5) and the close.
