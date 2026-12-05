@@ -1764,11 +1764,14 @@ VisualCoreExperienceHost | func | public static func opening<P>(_ kit: Experienc
 VisualCoreExperienceHost | func | public static func rapidPauseResume<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
 VisualCoreExperienceHost | func | public static func restartedProcess<P>(_ kit: ExperienceShellKit<P>,
 VisualCoreExperienceHost | func | public static func rotation<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge) async throws
+VisualCoreExperienceHost | func | public static func shaderFallbackAndRetry<P, Drawing: RenderScene & LitFallbackReporting>(
 VisualCoreExperienceHost | func | public static func spelled(_ count: Int) -> String
 VisualCoreExperienceHost | func | public static func text(_ control: Control) -> String
 VisualCoreExperienceHost | func | public static func text(_ key: Key) -> String
 VisualCoreExperienceHost | func | public static func tierSwitch<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
 VisualCoreExperienceHost | func | public static func tiers<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func twoFingerEvents(_ gesture: [PointerEvent], second: Vec2,
+VisualCoreExperienceHost | func | public static func twoFingerRelease<P>(_ kit: ExperienceShellKit<P>, gesture: [PointerEvent], second: Vec2,
 VisualCoreExperienceHost | init | public init()
 VisualCoreExperienceHost | init | public init(_ capabilities: RenderCapabilities)
 VisualCoreExperienceHost | init | public init(_ render: @escaping @MainActor @Sendable (Int, Int) throws(OffscreenRenderError) -> StillImage)

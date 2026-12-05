@@ -330,21 +330,28 @@ US5 and polish seal the gate. The package manifests are written last, after ever
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0510-031 Lift the shader-variant fallback-and-retry body of F013/F038 (identical in Ripple Clockwork,
-  Prism Symphony, Harmonic Archipelago and Color Alchemy Spires, 19 lines each: refused setup, typed reason, no lit
-  part, non-blank unlit still, host keeps drawing, retry on a recreated context, lit parts back, close leaves no lit
-  part and no leaked GL object) into `FaultChecks.shaderFallbackAndRetry` in VisualCoreExperienceHost over the
-  drawing's `failSetupForTesting`, `fallbackReason` and `gpuParts`, with its own test, `///` docs and the API
-  baseline; the four games keep their test method names and only build their drawing per plan research R2 (maximal
-  reuse, owner 2026-12-03) and FR-R03G0510-012 (partial)
-- [ ] T-R03G0510-032 Lift the two-finger release tail of F019/F044 (Ripple Clockwork, Prism Symphony, Harmonic
-  Archipelago, Color Alchemy Spires: a one-pointer gesture plus a resting second pointer ending on the same
-  timestamp, accepted equal to the pure count and at most 1, repeated ends add nothing and keep the digest, close)
-  into `FaultChecks.twoFingerRelease` over the gesture's events, the second location and the game's pure-count and
-  pointer closures; Harmonic Helix adopts it where its spiral drag can be given as events, otherwise its reason is
-  recorded, per plan research R2 and FR-R03G0510-012 (partial)
-- [ ] T-R03G0510-033 Prove T-031 and T-032: the VisualCoreRendering host-suite tests of the new bodies, every
-  adopting game's FaultTests on sim-27.2 and sim-26.5 with unchanged test ids, `check_public_api.py`, the
-  documented-API check per touched module, `check_package_manifest.py --write` for each adopting game with a package
-  delta limited to its FaultTests file, the package README row, and the reference regression in two chunks per
-  SC-R03G0510-006 and constitution XIII (partial)
+- [X] T-R03G0510-031 Lift the shader-variant fallback-and-retry body of F013/F038 (identical in Ripple Clockwork, Prism
+  Symphony, Harmonic Archipelago and Color Alchemy Spires, 19 lines each: refused setup, typed reason, no lit part,
+  non-blank unlit still, host keeps drawing, retry on a recreated context, lit parts back, close leaves no lit part and
+  no leaked GL object) into `FaultChecks.shaderFallbackAndRetry` in VisualCoreExperienceHost over the drawing's
+  `failSetupForTesting`, `fallbackReason` and `gpuParts`, with its own test, `///` docs and the API baseline; the four
+  games keep their test method names and only build their drawing per plan research R2 (maximal reuse, owner 2026-12-03)
+  and FR-R03G0510-012 (partial) — Verified 2026-12-05: 2026-12-05: FaultChecks.shaderFallbackAndRetry
+  (FaultChecks+ShaderAndRelease.swift) adopted by RC, PS, HA, CAS with test names unchanged; conv1-faults-sim27 and
+  -sim26 exit 0
+- [X] T-R03G0510-032 Lift the two-finger release tail of F019/F044 (Ripple Clockwork, Prism Symphony, Harmonic
+  Archipelago, Color Alchemy Spires: a one-pointer gesture plus a resting second pointer ending on the same timestamp,
+  accepted equal to the pure count and at most 1, repeated ends add nothing and keep the digest, close) into
+  `FaultChecks.twoFingerRelease` over the gesture's events, the second location and the game's pure-count and pointer
+  closures; Harmonic Helix adopts it where its spiral drag can be given as events, otherwise its reason is recorded, per
+  plan research R2 and FR-R03G0510-012 (partial) — Verified 2026-12-05: 2026-12-05: FaultChecks.twoFingerRelease and
+  twoFingerEvents adopted by all five round-three games (HH builds its spiral drag as events); conv1-faults-sim27 and
+  -sim26 exit 0 (5 suites, 19 tests each)
+- [X] T-R03G0510-033 Prove T-031 and T-032: the VisualCoreRendering host-suite tests of the new bodies, every adopting
+  game's FaultTests on sim-27.2 and sim-26.5 with unchanged test ids, `check_public_api.py`, the documented-API check
+  per touched module, `check_package_manifest.py --write` for each adopting game with a package delta limited to its
+  FaultTests file, the package README row, and the reference regression in two chunks per SC-R03G0510-006 and
+  constitution XIII (partial) — Verified 2026-12-05: 2026-12-05: conv1-host-rendering-r2 exit 0
+  (FaultChecksShaderAndReleaseTests 5; the first run failed to build on a missing import), conv1-api-baseline,
+  conv1-api-documented, five conv1-delta checks (FaultTests only), README row, conv1-reference-1/2 and
+  conv1-script-tests exit 0

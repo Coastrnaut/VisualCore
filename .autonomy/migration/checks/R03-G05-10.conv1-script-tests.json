@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "python3",
+    "scripts/test_scripts.py"
+  ],
+  "command": "python3 scripts/test_scripts.py",
+  "elapsed_seconds": 351.614,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:19:30+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-script-tests.log",
+  "log_sha256": "1697edbbfbfb2206756aecdb371daf3f44ffcbc5d7830905a972cfb62e609d5e",
+  "name": "conv1-script-tests",
+  "started": "2026-12-05T17:13:39+00:00",
+  "timed_out": false
+}

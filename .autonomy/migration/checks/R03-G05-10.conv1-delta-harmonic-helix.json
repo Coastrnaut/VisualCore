@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g01.harmonic-helix",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixFaultTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix --since HEAD --allow Packages/ExperiencesRound03/HarmonicHelix/ExperienceTests/HarmonicHelixFaultTests.swift",
+  "elapsed_seconds": 0.051,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:12:49+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-delta-harmonic-helix.log",
+  "log_sha256": "5d08bf4f08ccb4a333c701d1ee119ace37292236962438dcbe64b8681bf7e030",
+  "name": "conv1-delta-harmonic-helix",
+  "started": "2026-12-05T17:12:49+00:00",
+  "timed_out": false
+}

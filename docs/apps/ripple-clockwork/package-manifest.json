@@ -160,7 +160,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkFaultTests.swift",
-      "sha256": "b95e59334ac3feaf28d0e395bc8a31611ce44e5a29b9c7661e3dc155801e7707"
+      "sha256": "b55c7b0c5c695228e2f936816757a382dbf592b54ce4affeb3b2379ce3e50862"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/ExperienceTests/RippleClockworkGoldenFrameTests.swift",

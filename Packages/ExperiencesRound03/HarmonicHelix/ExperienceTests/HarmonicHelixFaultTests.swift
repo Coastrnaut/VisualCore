@@ -279,31 +279,20 @@ typealias HelixPortForwarder = ExperiencePortForwarder<HarmonicHelixAction>
     @Test func twoFingerReleaseF019F044() async throws {
         let fixture: HarmonicHelixInputTests.Fixture = try HarmonicHelixInputTests.fixture()
         let drag: (touch: Vec2, step: Vec2) = try Self.spiralDrag(fixture)
-        let shell: HelixShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
-        let second: Vec2 = Vec2(drag.touch.x + 40, drag.touch.y + 40)
-        var events: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: drag.touch, timestamp: 1),
-                                      PointerEvent(id: 2, phase: .began, location: second, timestamp: 1)]
+        var gesture: [PointerEvent] = [PointerEvent(id: 1, phase: .began, location: drag.touch, timestamp: 1)]
         var p: Vec2 = drag.touch
         for i in 1...4 {
             p = Vec2(p.x + drag.step.x, p.y + drag.step.y)
-            events.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
+            gesture.append(PointerEvent(id: 1, phase: .moved, location: p, timestamp: 1 + Double(i) / 60))
         }
-        let release: Double = 1 + 5.0 / 60
-        events.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: release))
-        events.append(PointerEvent(id: 2, phase: .ended, location: second, timestamp: release))
-        let expected: Int = Self.pureActions(events, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, events)
-        #expect(accepted == expected && accepted <= 1, "two-finger release: \(accepted) accepted, pure \(expected)")
-
-        let digest: String = try kit.digest(shell)
-        let repeated: [PointerEvent] = [PointerEvent(id: 1, phase: .ended, location: p, timestamp: release),
-                                        PointerEvent(id: 2, phase: .ended, location: second, timestamp: release)]
-        #expect(Self.pointer(shell, repeated) == 0, "repeated ends added a turn")
-        #expect(try kit.digest(shell) == digest, "repeated ends changed the digest")
-        try kit.close(shell, host, label: "F019")
+        gesture.append(PointerEvent(id: 1, phase: .ended, location: p, timestamp: 1 + 5.0 / 60))
+        // Pointer 1 drags along the spiral while pointer 2 rests; both end on the same timestamp.
+        try await FaultChecks.twoFingerRelease(kit, gesture: gesture,
+                                               second: Vec2(drag.touch.x + 40, drag.touch.y + 40),
+                                               secondBegan: 1,
+                                               pure: { Self.pureActions($0, fixture: fixture) },
+                                               pointer: { Self.pointer($0, $1) },
+                                               repeatedText: "repeated ends added a turn")
     }
 
     // MARK: - F021/F046 lost GL surface

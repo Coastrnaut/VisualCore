@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g04.harmonic-archipelago",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago --since HEAD --allow Packages/ExperiencesRound03/HarmonicArchipelago/ExperienceTests/HarmonicArchipelagoFaultTests.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:12:49+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-delta-harmonic-archipelago.log",
+  "log_sha256": "ebd23dd1c0f131eb4b2cc49f74398863faa79734d5a50acb8b273fb166f1b5c5",
+  "name": "conv1-delta-harmonic-archipelago",
+  "started": "2026-12-05T17:12:49+00:00",
+  "timed_out": false
+}

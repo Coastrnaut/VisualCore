@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-26.5",
+    "--action",
+    "test",
+    "--only-testing",
+    "HarmonicHelixExperienceTests/HarmonicHelixFaultTests",
+    "RippleClockworkExperienceTests/RippleClockworkFaultTests",
+    "PrismSymphonyExperienceTests/PrismSymphonyFaultTests",
+    "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresFaultTests",
+    "--result-name",
+    "r03g0510-conv1-faults26"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-26.5 --action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixFaultTests RippleClockworkExperienceTests/RippleClockworkFaultTests PrismSymphonyExperienceTests/PrismSymphonyFaultTests HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresFaultTests --result-name r03g0510-conv1-faults26",
+  "elapsed_seconds": 45.734,
+  "exit_code": 0,
+  "finished": "2026-12-05T17:11:59+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.conv1-faults-sim26.log",
+  "log_sha256": "745407e66798d791ecfe2245582ee1c05522c7a7b9e508155306bfd858a6f8ba",
+  "name": "conv1-faults-sim26",
+  "started": "2026-12-05T17:11:13+00:00",
+  "timed_out": false
+}

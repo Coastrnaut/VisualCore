@@ -262,25 +262,8 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
                                                                                    settings: fixture.state.settings,
                                                                                    look: look, reduceFlashing: false)
         drawing.setBeat(0)
-        drawing.failSetupForTesting = true
-        let host: RenderHost = try RenderHost(scene: drawing)
-        let failed: StillImage = try kit.still(host)
-        #expect(drawing.fallbackReason != nil, "a refused program reports a typed reason")
-        #expect(drawing.gpuParts == 0, "no lit part survives the failure")
-        #expect(kit.nonBlank(failed), "the unlit fallback draws the scene")
-        #expect(host.lastError == nil, "the host keeps drawing: \(String(describing: host.lastError))")
-        print("PROBE fault-shader reason=\(drawing.fallbackReason ?? "nil")")
-
-        // Retry: a new context is a new attempt at the lit path.
-        drawing.failSetupForTesting = false
-        host.recreateContext()
-        let retried: StillImage = try kit.still(host)
-        #expect(drawing.fallbackReason == nil, "retry: \(drawing.fallbackReason ?? "")")
-        #expect(drawing.gpuParts > 0, "retry built the lit parts")
-        #expect(kit.nonBlank(retried), "the retried frame is blank")
-        host.destroy()
-        #expect(drawing.gpuParts == 0, "\(drawing.gpuParts) lit parts after close")
-        #expect(host.resources.stats.leaked == 0, "leaked GL objects")
+        try FaultChecks.shaderFallbackAndRetry(kit, drawing: drawing, gpuParts: { $0.gpuParts },
+                                               failSetup: { $0.failSetupForTesting = $1 })
     }
 
     // MARK: - F014/F039 out of memory warning
@@ -339,29 +322,12 @@ typealias ArchipelagoPortForwarder = ExperiencePortForwarder<HarmonicArchipelago
     @Test func twoFingerReleaseF019F044() async throws {
         let fixture: HarmonicArchipelagoInputTests.Fixture = try HarmonicArchipelagoInputTests.fixture(Self.inputLevel)
         let drag: (touch: Vec2, events: [PointerEvent]) = try Self.controlDrag(fixture)
-        let shell: ArchipelagoShellTest.Shell = try await kit.open()
-        let host: RenderHost = try kit.offscreenHost(shell)
-        _ = try kit.still(host)
-
         // Pointer 1 drags the island's control while pointer 2 rests; both end on the same timestamp.
-        let second: Vec2 = Vec2(drag.touch.x + 40, drag.touch.y + 40)
-        let last: PointerEvent = drag.events[drag.events.count - 1]
-        var events: [PointerEvent] = [drag.events[0],
-                                      PointerEvent(id: 2, phase: .began, location: second, timestamp: 1)]
-        for index in 1..<(drag.events.count - 1) { events.append(drag.events[index]) }
-        let release: Double = last.timestamp
-        events.append(PointerEvent(id: 1, phase: .ended, location: last.location, timestamp: release))
-        events.append(PointerEvent(id: 2, phase: .ended, location: second, timestamp: release))
-        let expected: Int = Self.pureActions(events, fixture: fixture)
-        let accepted: Int = Self.pointer(shell, events)
-        #expect(accepted == expected && accepted <= 1, "two-finger release: \(accepted) accepted, pure \(expected)")
-
-        let digest: String = try kit.digest(shell)
-        let repeated: [PointerEvent] = [PointerEvent(id: 1, phase: .ended, location: last.location, timestamp: release),
-                                        PointerEvent(id: 2, phase: .ended, location: second, timestamp: release)]
-        #expect(Self.pointer(shell, repeated) == 0, "repeated ends added an action")
-        #expect(try kit.digest(shell) == digest, "repeated ends changed the digest")
-        try kit.close(shell, host, label: "F019")
+        try await FaultChecks.twoFingerRelease(kit, gesture: drag.events,
+                                               second: Vec2(drag.touch.x + 40, drag.touch.y + 40),
+                                               secondBegan: 1,
+                                               pure: { Self.pureActions($0, fixture: fixture) },
+                                               pointer: { Self.pointer($0, $1) })
     }
 
     // MARK: - F021/F046 lost GL surface
