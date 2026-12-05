@@ -253,17 +253,21 @@
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0508-026 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
-  ColorAlchemySpires`, `--name ci-local-b` (the other games, whose privacy audits must still find 0,
-  SC-R03G0508-005) and `--name vc-host -- swift test --package-path
-  Packages/VisualCore`.
-- [ ] T-R03G0508-027 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
-  `--name reference-2`).
-- [ ] T-R03G0508-028 Docs: README R03-G05 row, VisualCore README (`PuzzleExperienceCore`, the kept replay,
-  `PlayRestoreCheck`), `docs/automatedtesting.md` (Spires persistence suites, the lift's unchanged-bytes proof);
-  then `--name docs` (`validate_docs.py`, `validate_autocreator.py`); the package manifest of Color Alchemy Spires if
-  the script knows it.
-- [ ] T-R03G0508-029 Run the script tests on their own: `--name script-tests`.
+- [X] T-R03G0508-026 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+  ColorAlchemySpires`, `--name ci-local-b` (the other games, whose privacy audits must still find 0, SC-R03G0508-005)
+  and `--name vc-host -- swift test --package-path Packages/VisualCore`. — Verified 2026-12-05: ci-local-a exit 0
+  (ColorAlchemySpires); ci-local-b1 (HarmonicHelix|PrismSymphony) and ci-local-b2 (RippleClockwork|HarmonicArchipelago)
+  exit 0, split because ci-local-b took 532 s, including the four earlier privacy audits at 0; vc-host exit 0
+- [X] T-R03G0508-027 VisualCore changed: the reference regression in two chunks (`--name reference-1`,
+  `--name reference-2`). — Verified 2026-12-05: reference-1 and reference-2 exit 0
+- [X] T-R03G0508-028 Docs: README R03-G05 row, VisualCore README (`PuzzleExperienceCore`, the kept replay,
+  `PlayRestoreCheck`), `docs/automatedtesting.md` (Spires persistence suites, the lift's unchanged-bytes proof); then
+  `--name docs` (`validate_docs.py`, `validate_autocreator.py`); the package manifest of Color Alchemy Spires if the
+  script knows it. — Verified 2026-12-05: VisualCore README and docs/automatedtesting.md updated (commit R03-G05-08
+  docs); README R03-G05 row with the record; docs exit 0; validate_autocreator PASS; check_package_manifest does not
+  know r03-g05 yet (until X-R03-G05)
+- [X] T-R03G0508-029 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: script-tests exit
+  0 (run alone)
 - [ ] T-R03G0508-030 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then run
   `build_catalog.py --check` last, seal, record and `next`.
 
