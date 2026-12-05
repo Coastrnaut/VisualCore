@@ -140,7 +140,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
-      "sha256": "91fd9e0d17be3850e37d0fb996515d64ae86e5f3881173fd01bb33c850d8c2b5"
+      "sha256": "38e0c9979d961b19ce6bd6a29cba41ead993d88a1a8a55410f8b282af187790b"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyShaders.swift",
@@ -156,7 +156,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift",
-      "sha256": "affd3aca81330807ce0b5e3951943cd11b7c3ee5aea8e73099a4f699b80bfdfa"
+      "sha256": "6a29444eda7ad74eace6f06765ae1af91280ca91d4d6d128b732426f3cb64c76"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyGoldenFrameTests.swift",
@@ -188,7 +188,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift",
-      "sha256": "493b96580ed3c6cc7d034ef24da78c44a552c8af9a89779708a45e96484f79bf"
+      "sha256": "65a915170f624d63e00bb5ce06918dc01a696e3082a5060b09fa10b1535f10f5"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonySessionTests.swift",
@@ -244,7 +244,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift",
-      "sha256": "24de72a011c537aaa55a301deb12875ba8d8a37893e43c2da1921b568db30f93"
+      "sha256": "fa7276a59757cd92b65bf9b083a9d4bc808aefe5a2b692b09e8db5e635bcc76f"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScene.swift",
@@ -292,7 +292,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyScenarioTests.swift",
-      "sha256": "707a766579020580e3f8985ca86396ccbb01ac6e01196bcec399dd722d65d8e3"
+      "sha256": "c02176779cf5b07403438ca194329983e2eac24901f15b004c4b38e40f1d7e9c"
     },
     {
       "path": "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonySceneTests.swift",

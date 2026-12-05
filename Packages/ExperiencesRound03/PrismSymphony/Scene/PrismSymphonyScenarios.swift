@@ -75,6 +75,12 @@
 // (research R2 L3), and `scenarios()`, `manifest(for:)`, `open`, `reach`, `watch` and the script's `refuse` are the
 // `ArchivedScenarioGame` defaults (R2 L2) over `keptActionCount(_:level:)`; they send the same entries in the same
 // order, so `scenario-manifest.json` regenerates byte-identical.
+//
+// R03-G05-10 (T-R03G0510-007, research R2 P5): the builder constants, `solvedCode`, `keptActionCount` and the
+// Accessibility prelude are the puzzle-core defaults of `ArchivedScenarioBuilder+Puzzle`, the six moves are forwarded
+// through `moves` (`ArchivedScenarioMoving`) and the tail's rejection rows are `refuseShared` blocks in their old
+// positions; every entry, step count and expectation is unchanged, so the manifest still regenerates byte-identical.
+// The core also opts in to `QualityTierReading` here (the presenter's draw tier, research R2 P6).
 import Foundation
 import PrismSymphonyCore
 import VisualCoreExperience
@@ -101,6 +107,10 @@ public enum PrismSymphonyFrameProbes {
     public static var frameProbes: [FrameProbe] { pair.frameProbes }
 }
 
+/// The core's quality tier is readable through the shared `QualityTierReading` (R03-G05-10, research R2 P6): the
+/// presenter draws `drawTier(lookCount:)`, the tier clamped to the look table. `qualityTier` is the core's own member.
+extension PrismSymphonyExperienceCore: QualityTierReading {}
+
 #if DEBUG || VISUALCORE_AUTOMATION
 /// The shared scenario script played on Prism Symphony's experience core.
 typealias PrismScript = ScenarioScript<PrismSymphonyExperienceCore>
@@ -110,26 +120,12 @@ typealias PrismScript = ScenarioScript<PrismSymphonyExperienceCore>
 ///
 /// Cost: one build plays a few thousand actions on value copies of the core (milliseconds plus the digests).
 /// Deterministic; reads no clock and no random source.
-public enum PrismSymphonyScenarios: ArchivedScenarioGame {
+public enum PrismSymphonyScenarios: ArchivedScenarioMoving {
     /// The experience core the scenarios are played on.
     public typealias Core = PrismSymphonyExperienceCore
 
-    /// The seed of every scenario: 0, which opens ps-001 fresh.
-    public static let manifestSeed: UInt64 = 0
-    /// The round of the game in the manifest: 3.
-    public static let manifestRound: Int = 3
-    /// The levels `full-playthrough` wins in order, with `level.open` between them.
-    public static let playthroughLevels: [Int] = [1, 2, 3]
-    /// The idle steps of an analog that proves the digest does not move without an action.
-    public static let idleSteps: Int = 30
-    /// The steps between the input actions of input-response, save-restore and reset.
-    public static let inputGap: Int = 10
-    /// The teardown and reentry cycles of `teardown-reentry`.
-    public static let reentryCycles: Int = 5
     /// The experience id the default manifest is written for: "r03-g03.prism-symphony".
     public static let experienceID: String = PrismSymphonyExperienceCore.exampleExperienceID
-    /// The outcome code of a solved play, `level-solved`.
-    public static let solvedCode: String = PrismSymphonyExperienceCore.solvedCode
     /// The probes the `hero` and Graphics scenarios expect: ``PrismSymphonyFrameProbes/probes``.
     public static let frameProbes: [String: String] = PrismSymphonyFrameProbes.probes
 
@@ -160,12 +156,6 @@ public enum PrismSymphonyScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol values
 
-    /// The action count of the kept solution of level `id` on `core` (its commit included), nil when none is kept:
-    /// what the default `watch` steps through (research R2 L2). Cost: O(1).
-    public static func keptActionCount(_ core: Core, level id: String) -> Int? {
-        core.keptSolution(level: id)?.actions.count
-    }
-
     /// The open level's first adjustable prism (a), or 0 when the level has none (never for the catalog: every
     /// level has an adjustable prism). Cost: O(prisms).
     static func firstAdjustable(_ script: ScenarioScript<Core>) -> Int {
@@ -186,12 +176,6 @@ public enum PrismSymphonyScenarios: ArchivedScenarioGame {
     /// The nudge's inverse: `prism.turn [a, −1]` (a divergent move after an undo). Cost: O(prisms).
     public static func nudgeBack(_ script: ScenarioScript<Core>) -> (control: String, values: [Double]) {
         ("prism.turn", [Double(firstAdjustable(script)), -1])
-    }
-
-    /// The entries before the Accessibility win: `settings.clues [1]` and `hint.next` (neither is digested; one
-    /// hint does not make the play aided). Cost: O(1).
-    public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [(control: String, values: [Double])] {
-        [("settings.clues", [1]), ("hint.next", [])]
     }
 
     /// The invalid zero tick injection: `prism.turn [a, 0]` (`r03-g03.invalidAmount`). Cost: O(prisms).
@@ -218,36 +202,19 @@ public enum PrismSymphonyScenarios: ArchivedScenarioGame {
 
     // MARK: Protocol moves
 
-    /// Wins the open level `number` by its certified witness and `play.commit` (see the script's
-    /// `win(_:firstSteps:gap:)`).
-    public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int) {
-        script.win(number, firstSteps: firstSteps, gap: gap)
-    }
-
-    /// The input entries of ps-001 (see the script's `playInput()`).
-    public static func playInput(_ script: inout ScenarioScript<Core>) {
-        script.playInput()
-    }
-
-    /// The rejection entries on the opening (see the script's `playRejections()`).
-    public static func playRejections(_ script: inout ScenarioScript<Core>) {
-        script.playRejections()
-    }
-
-    /// Spends the open level's budget without solving and commits (see the script's `fail()`).
-    public static func fail(_ script: inout ScenarioScript<Core>) {
-        script.fail()
-    }
-
-    /// The longest legal sweep of the open level (see the script's `sweep(firstSteps:)`).
-    public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int) {
-        script.sweep(firstSteps: firstSteps)
-    }
-
-    /// Sets the open level `number` to its target and commits (see the script's `setToTarget(_:)`).
-    public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int) {
-        script.setToTarget(number)
-    }
+    /// The six moves, each the script's own (see the script's `win(_:firstSteps:gap:)`, `playInput()`,
+    /// `playRejections()`, `fail()`, `sweep(firstSteps:)` and `setToTarget(_:)`); the protocol members `win`,
+    /// `playInput`, `playRejections`, `fail`, `sweep` and `setToTarget` forward to them (`ArchivedScenarioMoving`).
+    /// Cost: O(1).
+    public static let moves: ArchivedScenarioMoves<Core> = ArchivedScenarioMoves(
+        win: { (script: inout PrismScript, number: Int, firstSteps: Int, gap: Int) in
+            script.win(number, firstSteps: firstSteps, gap: gap)
+        },
+        playInput: { (script: inout PrismScript) in script.playInput() },
+        playRejections: { (script: inout PrismScript) in script.playRejections() },
+        fail: { (script: inout PrismScript) in script.fail() },
+        sweep: { (script: inout PrismScript, firstSteps: Int) in script.sweep(firstSteps: firstSteps) },
+        setToTarget: { (script: inout PrismScript, number: Int) in script.setToTarget(number) })
 }
 
 /// Prism Symphony's moves on a shared scenario script: the opening, catalog lookups, witness play, the rejection set
@@ -345,23 +312,13 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
         refuse("prism.set", [24, 0])
         refuse("prism.set", [a, 11])
         refuse("prism.set", [a, -1])
-        refuse("level.open", [0])
-        refuse("level.open", [101])
-        refuse("watch.start", [0])
-        refuse("watch.start", [101])
-        refuse("settings.tutorial", [2])
-        refuse("settings.tutorial", [-1])
-        refuse("settings.clues", [3])
-        refuse("settings.clues", [-1])
+        refuseShared(.tailRanges(negativeSettings: true))
         // Fractional values inside the ranges (the core refuses them `r03-g03.not-whole`).
         refuse("prism.turn", [0.5, 1])
         refuse("prism.turn", [a, 0.5])
         refuse("prism.set", [0.5, 0])
         refuse("prism.set", [a, 1.5])
-        refuse("level.open", [1.5])
-        refuse("watch.start", [1.5])
-        refuse("settings.tutorial", [0.5])
-        refuse("settings.clues", [1.5])
+        refuseShared(.tailFractions)
         // The play's own refusals (`r03-g03.<reason>`): a turn of 0 (`invalidAmount`), a fixed prism (`fixedPrism`),
         // an index past the prism's transfers (`indexOutOfRange`), a prism past the level (`unknownControl`),
         // nothing to undo or redo.
@@ -377,34 +334,17 @@ extension ScenarioScript where Core == PrismSymphonyExperienceCore {
             refuse("prism.turn", [Double(prisms), 1])
             refuse("prism.set", [Double(prisms), 0])
         }
-        refuse("play.undo")
-        refuse("play.redo")
+        refuseShared(.emptyHistory)
         // The adapter's refusals: a locked level (`r03-g03.locked`), watching without a kept solution
         // (`r03-g03.no-solution`).
-        refuse("level.open", [2])
-        refuse("level.open", [100])
-        refuse("watch.start", [1])
-        refuse("watch.step")
-        refuse("watch.stop")
+        refuseShared(.adapter(lastLevel: true))
         // Wrong value counts (the engine refuses them `action.wrong-value-count`).
         refuse("prism.turn")
         refuse("prism.turn", [a])
         refuse("prism.turn", [a, 1, 1])
         refuse("prism.set", [a])
         refuse("prism.set", [a, 0, 0])
-        refuse("play.undo", [1])
-        refuse("play.redo", [1])
-        refuse("play.restart", [1])
-        refuse("play.commit", [1])
-        refuse("level.open")
-        refuse("level.open", [1, 1])
-        refuse("hint.next", [1])
-        refuse("watch.start")
-        refuse("watch.step", [1])
-        refuse("watch.stop", [1])
-        refuse("settings.tutorial")
-        refuse("settings.clues")
-        refuse("settings.clues", [1, 1])
+        refuseShared(.tailValueCounts(hint: true))
     }
 
     /// Spends the open level's whole budget with alternating `prism.turn [a, 1]` and `prism.turn [a, −1]` of its

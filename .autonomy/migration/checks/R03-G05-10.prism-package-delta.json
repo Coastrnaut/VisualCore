@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/check_package_manifest.py",
+    "--experience",
+    "r03-g03.prism-symphony",
+    "--since",
+    "HEAD",
+    "--allow",
+    "Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift",
+    "Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyScenarioTests.swift"
+  ],
+  "command": "python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony --since HEAD --allow Packages/ExperiencesRound03/PrismSymphony/Experience/PrismSymphonyPresenter.swift Packages/ExperiencesRound03/PrismSymphony/Scene/PrismSymphonyScenarios.swift Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyFaultTests.swift Packages/ExperiencesRound03/PrismSymphony/ExperienceTests/PrismSymphonyPresenterTests.swift Packages/ExperiencesRound03/PrismSymphony/SceneTests/PrismSymphonyScenarioTests.swift",
+  "elapsed_seconds": 0.049,
+  "exit_code": 0,
+  "finished": "2026-12-05T15:49:16+00:00",
+  "gate": "R03-G05-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-10.prism-package-delta.log",
+  "log_sha256": "f0b7b4e465dfe96061b98445e5fb84e88ef98c7ae3439bf9d1a0bdb679249dbd",
+  "name": "prism-package-delta",
+  "started": "2026-12-05T15:49:16+00:00",
+  "timed_out": false
+}

@@ -59,6 +59,11 @@
 // and the panel is a `PuzzlePanelScaffold` over a `PuzzleStatusMirror` held by the game's mirror. Words, identifiers,
 // button order, GL call order, probes and digests are unchanged.
 // R03-G04-10 (T-R03G0410-031…033): adopts PuzzleHintSearch, PuzzleMessenger and GuideAcknowledgement.
+// R03-G05-10 (T-R03G0510-007, research R2 P6 … P8): the level number, solved flags, hint key, probe values and draw
+// tier come from the `PuzzleExperienceCore` defaults (`QualityTierReading` for the tier), the status rows from
+// `PuzzleStatusMirror.fill`, the guide update from `PuzzleGuideText.show`, the tutorial step from
+// `GuideTutorialSteps`, the hint request from `PuzzleHintSearch.requestNext` and the cue log from `CueLog`; the
+// mirror's twelve forwarders of `status` are gone (nothing read them). Every word, identifier and probe is unchanged.
 #if os(iOS)
 import Foundation
 import PrismSymphonyCore
@@ -89,8 +94,8 @@ struct PrismSymphonyPrismRow: Equatable, Identifiable {
 }
 
 /// What the controls show: the latest state the presenter described. The shared rows (level, moves, status,
-/// watching, message, tutorial, clues, hint level, summary) are the shared `PuzzleStatusMirror` in ``status``; the
-/// prism rows are the game's own.
+/// watching, message, tutorial, clues, hint level, summary) are the shared `PuzzleStatusMirror` in ``status``, read
+/// and written there; the prism rows are the game's own.
 @MainActor
 @Observable
 final class PrismSymphonyMirror {
@@ -100,67 +105,6 @@ final class PrismSymphonyMirror {
     var prisms: [PrismSymphonyPrismRow] = []
     /// The selected adjustable prism, nil without one.
     var selectedPrism: Int?
-
-    /// The open level's number, 1 … 100 (forwards ``status``).
-    var levelNumber: Int {
-        get { status.levelNumber }
-        set { status.levelNumber = newValue }
-    }
-    /// "Level n of 100" (forwards ``status``).
-    var levelText: String {
-        get { status.levelText }
-        set { status.levelText = newValue }
-    }
-    /// "Moves m of b" (forwards ``status``).
-    var movesText: String {
-        get { status.movesText }
-        set { status.movesText = newValue }
-    }
-    /// The status line of the shown play (forwards ``status``).
-    var statusText: String {
-        get { status.statusText }
-        set { status.statusText = newValue }
-    }
-    /// Whether the shown play is solved (forwards ``status``).
-    var solved: Bool {
-        get { status.solved }
-        set { status.solved = newValue }
-    }
-    /// The last refusal or announcement in words, nil after an accepted action (forwards ``status``).
-    var message: String? {
-        get { status.message }
-        set { status.message = newValue }
-    }
-    /// "Step p of n" while watching, else nil (forwards ``status``).
-    var watchText: String? {
-        get { status.watchText }
-        set { status.watchText = newValue }
-    }
-    /// Whether the open level has a kept solution to watch (forwards ``status``).
-    var hasKept: Bool {
-        get { status.hasKept }
-        set { status.hasKept = newValue }
-    }
-    /// Whether the tutorial is on (forwards ``status``).
-    var tutorialOn: Bool {
-        get { status.tutorialOn }
-        set { status.tutorialOn = newValue }
-    }
-    /// The clue setting: 0 system, 1 on, 2 off (forwards ``status``).
-    var clues: Int {
-        get { status.clues }
-        set { status.clues = newValue }
-    }
-    /// The hint ladder's level, 0 … 3 (forwards ``status``).
-    var hintLevel: Int {
-        get { status.hintLevel }
-        set { status.hintLevel = newValue }
-    }
-    /// The spoken summary (forwards ``status``).
-    var summary: String {
-        get { status.summary }
-        set { status.summary = newValue }
-    }
 }
 
 /// Where an interaction output came from: the shared `PuzzleInputSource` (canvas or panel).
@@ -290,8 +234,10 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     private var celebration: GuideCelebrationClock = GuideCelebrationClock()
     /// The celebration factor of the last frame (tests).
     private(set) var lastCelebration: Double = 1
+    /// The refusal cue presentations, oldest first, at most ``cueLogLimit`` (the shared `CueLog`, R2 P8).
+    private var cues: CueLog<GuideCuePresentation> = CueLog(limit: PrismSymphonyPresenter.cueLogLimit)
     /// The presentations of the refusal cues, oldest first, at most ``cueLogLimit`` (tests and diagnostics).
-    private(set) var cueLog: [GuideCuePresentation] = []
+    var cueLog: [GuideCuePresentation] { cues.entries }
     /// The progress the level list shows.
     private var listedProgress: PrismProgress = .fresh
 
@@ -302,7 +248,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         guideView.onAcknowledge = { [weak self] in self?.acknowledge() }
         guideView.onHint = { [weak self] in self?.requestHint() }
         levelListView.onOpen = { [weak self] (id: String) in
-            guard let self, let port = self.port, let number = Self.levelNumber(id) else { return }
+            guard let self, let port = self.port, let number = Core.levelNumber(of: id) else { return }
             self.send("level.open", [Double(number)], port: port)
         }
         levelListView.onRefused = { [weak self] refusal in
@@ -312,31 +258,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     // MARK: Values read from the core
 
-    /// The level number of a catalog id "ps-NNN", or nil.
-    static func levelNumber(_ id: String) -> Int? {
-        PrismProgress.number(of: id)
-    }
-
-    /// The catalog id of level `number`: "ps-" and three digits.
-    static func levelID(_ number: Int) -> String {
-        PrismProgress.id(of: number)
-    }
-
-    /// The tier drawn: the core's, clamped to the look table.
+    /// The tier drawn: the core's, clamped to the look table (`QualityTierReading.drawTier(lookCount:)`).
     static func drawTier(_ core: PrismSymphonyExperienceCore) -> Int {
-        min(max(core.qualityTier, 0), PrismLookTable.standard.tiers.count - 1)
+        core.drawTier(lookCount: PrismLookTable.standard.tiers.count)
     }
 
-    /// Whether `status` is solved.
-    static func isSolved(_ status: PrismStatus) -> Bool {
-        if case .solved = status { return true }
-        return false
-    }
-
-    /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved.
+    /// The core's state for tests: `level` → the open level id, `solved` → "true" while the open play is solved
+    /// (the core's `probeValues`).
     static func probeValues(_ core: PrismSymphonyExperienceCore) -> [String: String] {
-        PuzzleCoreParts.probeValues(levelID: core.levelID, solved: isSolved(core.playState.status))
+        core.probeValues
     }
+
+    /// The controls whose accepted send completes tutorial step 0: a prism turn or set.
+    static let tutorialMoveControls: Set<String> = ["prism.turn", "prism.set"]
 
     /// The outcome in words: "solved", "failed" or "not solved yet" (`PuzzleCoreParts.outcomeText`).
     static func outcomeText(_ core: PrismSymphonyExperienceCore) -> String {
@@ -532,7 +466,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     /// The celebration glow of `state` at frame time `time`: 1 unless solved; from the first frame that shows a solve,
     /// the shared `GuideCelebrationClock` (the reduced ramp under Reduce Motion or Reduce Flashing).
     private func celebrationFactor(_ state: PrismSymphonyState, time: Double) -> Double {
-        celebration.factor(solved: Self.isSolved(state.status), fingerprint: state.fingerprint, time: time,
+        celebration.factor(solved: Core.isSolved(state), fingerprint: state.fingerprint, time: time,
                            reduced: reduceMotion || reduceFlashing)
     }
 
@@ -584,13 +518,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
             listedProgress = core.progress
             levelListView.update(PrismLevelList(progress: core.progress), progress: core.progress)
         }
-        hints.follow(current: Self.currentHintKey(core))
-    }
-
-    /// The play and ladder level the hint of `core` belongs to (nil while watching or at ladder level 0).
-    private static func currentHintKey(_ core: PrismSymphonyExperienceCore) -> PrismSymphonyHintKey? {
-        guard core.watchState == nil, core.hintLevel > 0 else { return nil }
-        return PuzzleHintKey(fingerprint: core.playState.fingerprint, level: core.hintLevel)
+        hints.follow(current: core.hintKey)
     }
 
     /// The VoiceOver controls of the shown play (`PrismSymphonyInputMap.controls`: every prism, then every ring),
@@ -614,28 +542,19 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
 
     /// The state in words: "Prism Symphony. Level n of 100, ps-00n.", watching, every prism's and ring's VoiceOver
     /// reading (which names the voices A, B and C with their hues), the moves, the outcome and the status sentence,
-    /// then the tutorial instruction, the hint and the last message. Also refreshes the panel and the guide.
+    /// then the tutorial instruction, the hint and the last message. Also refreshes the panel (the shared
+    /// `PuzzleStatusMirror.fill`, then the prism rows) and the guide.
     public func describe(_ core: PrismSymphonyExperienceCore) -> String {
         follow(core)
         _ = try? refreshScene(core)
         let shown = core.shown
-        let number: Int = Self.levelNumber(core.levelID) ?? 0
         let listed: [ObjectControl] = controls(core)
         let sentence: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                             settings: shown.state.settings)
-        let solved: Bool = Self.isSolved(shown.state.status)
         let status: PuzzleStatusMirror = mirror.status
-        status.levelNumber = number
-        status.levelText = "Level \(number) of \(Self.levelCount)"
-        status.movesText = "Moves \(shown.state.movesSpent) of \(shown.level.budget)"
-        status.solved = solved
-        status.statusText = Self.statusText(sentence: sentence, solved: solved)
-        status.message = message
-        status.watchText = core.watchText
-        status.hasKept = core.keptSolution(level: core.levelID) != nil
-        status.tutorialOn = core.settings.tutorial
-        status.hintLevel = core.hintLevel
-        status.clues = PuzzleCoreParts.cluesIndex(core.settings.clues)
+        status.fill(core: core, levelCount: Self.levelCount, budget: shown.level.budget, sentence: sentence,
+                    message: message)
+        let number: Int = status.levelNumber
         refreshRows(core, controls: listed)
         let instruction: String? = PrismTutorial.instruction(progress: PrismTutorial.restore(step: tutorialStep),
                                                              levelID: core.levelID, enabled: core.settings.tutorial)
@@ -653,13 +572,8 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         return text
     }
 
-    /// The status line: "Solved. <sentence>" while solved, the sentence otherwise, "Playing" without one.
-    static func statusText(sentence: String?, solved: Bool) -> String {
-        PuzzleCoreParts.statusText(sentence: sentence, solved: solved)
-    }
-
     /// Shows the guide: the feedback (the last message, the hint, the watching text or the status sentence), over
-    /// the idea card and the tutorial instruction, and the clue-fallback note.
+    /// the idea card and the tutorial instruction, and the clue-fallback note (the shared `PuzzleGuideText`).
     private func showGuide(_ core: PrismSymphonyExperienceCore) {
         let enabled: Bool = core.settings.tutorial
         let instruction: String? = PrismTutorial.instruction(progress: PrismTutorial.restore(step: tutorialStep),
@@ -671,11 +585,10 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         let shown = core.shown
         let status: String? = PrismGuideFeedback.sentence(for: shown.state.status, level: shown.level,
                                                           settings: shown.state.settings)
-        let feedback: String? = message ?? hintText ?? core.watchText ?? status
-        guideView.hintLevel = core.hintLevel
-        guideView.note = PrismComfortMapping.notice(comfort: comfort(core.settings),
-                                                    fallbackActive: drawing?.fallbackReason != nil)
-        guideView.show(instruction: instruction, card: card, feedback: feedback)
+        PuzzleGuideText.show(on: guideView, tutorial: instruction, card: card, status: status, message: message,
+                             hint: hintText, watch: core.watchText, hintLevel: core.hintLevel,
+                             note: PrismComfortMapping.notice(comfort: comfort(core.settings),
+                                                              fallbackActive: drawing?.fallbackReason != nil))
     }
 
     // MARK: Controls
@@ -786,8 +699,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
         for item in feedback {
             switch item {
             case .cue(let cue, prism: _):
-                cueLog.append(PrismComfortMapping.cue(cue, comfort: comfort(settings)))
-                if cueLog.count > Self.cueLogLimit { cueLog.removeFirst(cueLog.count - Self.cueLogLimit) }
+                cues.append(PrismComfortMapping.cue(cue, comfort: comfort(settings)))
             case .announce(let text):
                 say(text)
             }
@@ -824,7 +736,7 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
                                                   notPossible: SceneAnnouncements.notPossible,
                                                   lockedText: { () -> String? in
             guard let core = latestCore, let value = values.first, value.isFinite,
-                  case .failure(let refusal) = core.progress.open(Self.levelID(Int(value))) else { return nil }
+                  case .failure(let refusal) = core.progress.open(Core.levelID(of: Int(value))) else { return nil }
             return refusal.text
         }) {
             return text
@@ -855,16 +767,12 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     // MARK: Tutorial and hints
 
     /// The tutorial's events (R03-G03-07): an accepted turn or set completes step 0; a solve of ps-001 step 1; a solve
-    /// of ps-002 step 2.
+    /// of ps-002 step 2 (the shared `GuideTutorialSteps.advance`).
     private func advanceTutorial(after control: String) {
         guard let core = latestCore else { return }
-        if control == "prism.turn" || control == "prism.set", tutorialStep == 0 {
-            tutorialStep = 1
-        }
-        if control == "play.commit", Self.isSolved(core.playState.status) {
-            if core.levelID == "ps-001", tutorialStep == 1 { tutorialStep = 2 }
-            if core.levelID == "ps-002", tutorialStep == 2 { tutorialStep = 3 }
-        }
+        tutorialStep = GuideTutorialSteps.advance(step: tutorialStep, control: control,
+                                                  moveControls: Self.tutorialMoveControls, solved: core.isSolved,
+                                                  levelID: core.levelID, first: "ps-001", second: "ps-002")
     }
 
     /// The guide's acknowledge button: hides the idea card shown, else acknowledges the tutorial's last step (the
@@ -887,14 +795,12 @@ public final class PrismSymphonyPresenter: ExperiencePresenter {
     }
 
     /// The hint buttons: sends `hint.next` (the core's ladder one level up, capped at 3), then searches the hint
-    /// sentence of the new level for the shown play off the main actor (the shared `PuzzleHintSearch`).
+    /// sentence of the new level for the shown play off the main actor (the shared `PuzzleHintSearch.requestNext`).
     func requestHint() {
-        guard let port, let before = latestCore, before.watchState == nil else { return }
-        let result: ActionResult = send("hint.next", [], port: port)
-        guard result.isAccepted, let core = latestCore, let key = Self.currentHintKey(core) else { return }
-        let play: PrismSymphonyPlay = core.play
-        hints.request(key: key, search: {
-            PrismGuideFeedback.hint(level: play.level, play: play, ladderLevel: key.level).text
+        hints.requestNext(port: port, core: { self.latestCore }, send: { (port: ExperienceActionPort) -> ActionResult in
+            self.send("hint.next", [], port: port)
+        }, search: { (play: PrismSymphonyPlay, ladderLevel: Int) -> String in
+            PrismGuideFeedback.hint(level: play.level, play: play, ladderLevel: ladderLevel).text
         }, shown: { [weak self] in
             if let core = self?.latestCore { self?.showGuide(core) }
         })
