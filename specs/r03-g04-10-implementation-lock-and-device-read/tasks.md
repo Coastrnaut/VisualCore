@@ -139,22 +139,22 @@ rendered first frame and solves ha-001; without the entitlement it is refused; w
 **Independent test**: `verify_experiences.py --only r03-g04.harmonic-archipelago --dry-run` plans the scenarios with
 no content shortfall.
 
-- [ ] T-R03G0410-018 [P] [US2] Agent J drafts `HarmonicArchipelagoScenarioTests.swift` (first): 141 scenarios with
+- [X] T-R03G0410-018 [P] [US2] Agent J drafts `HarmonicArchipelagoScenarioTests.swift` (first): 141 scenarios with
   unique names in order, counts 80 and 50, titles from `HarmonicArchipelagoScenarios.plan`, every entry's control
   declared, every scenario replayed twice to its expected digests and outcome, `completion` and `full-playthrough`
   `level-solved`, `rejection` all refused, manifest < 4 MiB, the committed file equal to a regeneration and
   rewritten only with `UPDATE_SCENARIO_MANIFEST=1`; the schema-1 example of T-009 (SC-R03G0410-002). Acceptance:
-  T-020.
-- [ ] T-R03G0410-019 [P] [US2] Agent H drafts `HarmonicArchipelagoScenarios.swift` per contracts/api.md and research
+  T-020. — Verified 2026-12-04: HarmonicArchipelagoScenarioTests (10 tests, 141 scenarios, schema-1 example) committed d2e42c06c; host-scenarios exit 0
+- [X] T-R03G0410-019 [P] [US2] Agent H drafts `HarmonicArchipelagoScenarios.swift` per contracts/api.md and research
   R3/R3a: `plan` (R03-G04, "ha", the 80 archived seeds), `HarmonicArchipelagoFrameProbes` through L3, the
   conformance's moves on `ScenarioScript<HarmonicArchipelagoExperienceCore>` (witness tunes through
   `HarmonicArchipelagoReplay.tuneActions(for:)`, the target sets through `HarmonicArchipelagoReplay.setActions`, the
   rejection set with `fixedIsland` and `stepOutOfRange`, the injections), the rest from the L2 defaults
-  (FR-R03G0410-005). Acceptance: T-020.
-- [ ] T-R03G0410-020 [US2] Lead installs T-018 and T-019 after T-008, generates
+  (FR-R03G0410-005). Acceptance: T-020. — Verified 2026-12-04: HarmonicArchipelagoScenarios on the L2 defaults (keptActionCount) and the L3 BackdropFrameProbes pair; open/reach/watch/refuse/scenarios/manifest removed; manifest regenerates byte-identical
+- [X] T-R03G0410-020 [US2] Lead installs T-018 and T-019 after T-008, generates
   `HarmonicArchipelago/scenario-manifest.json` with `UPDATE_SCENARIO_MANIFEST=1`, reruns without the switch
   (`host-scenarios`), then the runner's dry run and content audit for the id (`runner-plan`, `content-audit`) (US2;
-  SC-R03G0410-002).
+  SC-R03G0410-002). — Verified 2026-12-04: host-scenarios, runner-plan (9 scenarios planned, no shortfall), content-audit exit 0
 
 ## Phase 5: User Story 3 — The package is accounted for by hash (P2)
 

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "python3",
+    "scripts/verify_experiences.py",
+    "--only",
+    "r03-g04.harmonic-archipelago",
+    "--runtime",
+    "27",
+    "--dry-run"
+  ],
+  "command": "python3 scripts/verify_experiences.py --only r03-g04.harmonic-archipelago --runtime 27 --dry-run",
+  "elapsed_seconds": 0.045,
+  "exit_code": 0,
+  "finished": "2026-12-05T00:09:27+00:00",
+  "gate": "R03-G04-10",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G04-10.runner-plan.log",
+  "log_sha256": "ddb35e02f1a395c0d50ff44f3d8171418cf7c74050cc822b924250b4d8f561ab",
+  "name": "runner-plan",
+  "started": "2026-12-05T00:09:27+00:00",
+  "timed_out": false
+}
