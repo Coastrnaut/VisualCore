@@ -301,7 +301,7 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 `SpireLook` per tier: `tier` (0 … 3), the shared `LitLight` (key direction, intensity, sky and ground ambient,
 specular power and intensity), `glassRimPower` (0.5 … 16) and `glassRimIntensity` (0 … 4) (shared ranges),
 `glassTint` (0 … 1, the share of the disc colour taken from its hue), `filmThickness` (100 … 1,000 nm),
-`filmIndex` (1.0 … 2.5) and `filmStrength` (0 … 1, 0 = no sheen), `beamCore` (emissive gain 0 … 4), `pulseLength`
+`filmIndex` (1.2 … 2.0) and `filmStrength` (0 … 1, 0 = no sheen), `beamCore` (emissive gain 0 … 4), `pulseLength`
 (0.05 … 1, of the beam's arc length), `pulseAmplitude` (0 … 0.5 of the core gain), `rhythmAmplitude` (0 … 0.3 of the
 core gain), `beatPeriod` (60 … 720 frames), the backdrop (`inner` and `outer` linear colours, each channel 0 … 0.05,
 `radius` 0.1 … 2 of the frame's half-diagonal, `falloff` 0.25 … 4), and the shared glow setting (nil for none, else

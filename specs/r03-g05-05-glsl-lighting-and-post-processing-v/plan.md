@@ -231,6 +231,16 @@ Stale assumptions to verify before execution: the beam merge order tube → emit
 (n + 4)(sides + 1) vertices with caps (research D5); the glass cap 0.25 below the soft start 0.275; held beams
 reaching ≥ 0.6 sRGB luminance for every hue (the probe T-002); 480 frames at 128 px staying a short simulator test.
 
+## Implementation decisions
+
+Constants of `SpireShading` as fixed by the probe (T-002, run-check `probe`, 2026-12-05): stoneColor (0.80, 0.86,
+1.00), stoneAlbedo 0.30, stoneCap 0.18; glassWhite (0.90, 0.90, 0.95), glassAlbedo 0.30, glass cap 0.25; tipColor
+(1.00, 0.85, 0.45), tipAlbedo 0.35, tip cap 0.25; rockColor (0.45, 0.40, 0.38), rockAlbedo 0.25, rockCap 0.08;
+beamAlbedo 0.15, dimLevel 0.6, dim cap 0.25. Probe means over 64 normals: held beam 0.689 … 0.791 (peak sRGB
+luminance 0.859 … 0.905), glass 0.144 … 0.148 (max at the 0.25 cap), stone 0.097, tip 0.120, rock 0.040, backdrop
+centre 0.024 — the SC-002 order holds for every hue. The film index range is the shared 1.2 … 2.0 of
+`SurfaceShading.thinFilm` (implement-log I1). The GLSL reads every constant from `SpireShading` (no second copy).
+
 ## Complexity Tracking
 
 None.

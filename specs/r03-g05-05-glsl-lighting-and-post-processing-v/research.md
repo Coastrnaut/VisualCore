@@ -149,3 +149,8 @@ film = `SurfaceShading.thinFilm`, hue(s) = `HueWheel.z12.linear(step: s)`, cosθ
   "cas-look 1", a constants line with the `SpireShading` constants, one line per tier. Digest pinned by the RECORD rule
   (two agreeing host runs), then checked on both simulators.
 - **Rationale:** values in the shared ranges; tuned by the probe and recorded in plan §Implementation decisions.
+
+## Implementation log (2026-12-05)
+
+- **I1** (input schema, data model): `SurfaceShading.thinFilm` accepts film indices 1.2 … 2.0 only, so the look's
+  `filmIndex` range is the shared one (was proposed as 1.0 … 2.5); the refusal case of T-022 uses 2.1.

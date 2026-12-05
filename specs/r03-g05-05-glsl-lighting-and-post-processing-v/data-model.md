@@ -33,7 +33,7 @@ Stateless. `flashes(_:swing:darker:)` (defaults 0.1, 0.8), `mostInWindow(_:windo
 | glassRimIntensity | Double | 0 … 4 | 0.35 |
 | glassTint | Double | 0 … 1 | 0.7 |
 | filmThickness | Double | 100 … 1,000 (nm) | 420 |
-| filmIndex | Double | 1.0 … 2.5 | 1.45 |
+| filmIndex | Double | 1.2 … 2.0 (shared) | 1.45 |
 | filmStrength | Double | 0 … 1 | 0.35 / 0.35 / 0.20 / 0 |
 | beamCore | Double | 0 … 4 | 1.6 |
 | pulseLength | Double | 0.05 … 1 | 0.25 |

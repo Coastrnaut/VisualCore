@@ -41,10 +41,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0505-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G05-04
+- [X] T-R03G0505-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G05-04
   record (git diff of their sources since 7bdd47bd5 is empty); that gate's host, simulator, ci-local and reference
-  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
-- [ ] T-R03G0505-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`. — Verified 2026-12-05: run-check baseline exit 0 (git diff 7bdd47bd5 of the three packages empty); R03-G05-04 record checks reused, no rerun
+- [X] T-R03G0505-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
   VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `ColorAlchemySpiresScene` and its tests
   (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) for `ColorAlchemySpiresExperience` and
   its tests (plus VisualCoreTestSupport); then `SceneTests/ColorAlchemySpiresLookProbeTests.swift` evaluates the
@@ -54,7 +54,7 @@
   (each hue), dim beam (each hue) and the backdrop centre. Accept constants when held beam mean > glass > stone >
   rock > backdrop, every non-emissive max ≤ its cap, held beam peak sRGB luminance ≥ 0.6 for every hue; otherwise
   adjust only the albedos and caps and rerun. Record the constants in plan §Implementation decisions. Run
-  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresLookProbeTests`).
+  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresLookProbeTests`). — Verified 2026-12-05: run-check probe exit 0 (held beam mean 0.689-0.791, peak sRGB 0.859-0.905; glass 0.144-0.148 max 0.25; stone 0.097; rock 0.040; backdrop 0.024); constants in plan Implementation decisions
 
 ## Phase 2: Foundational (shared VisualCore pieces, then the look)
 
@@ -93,7 +93,7 @@
 - [ ] T-R03G0505-010 [P] (agent C) `Scene/ColorAlchemySpiresLook.swift`: `SpireLookError` (reason code
   "r3-g05.look": `.tier`, `.range(field:value:)` with shared refusals prefixed "light.", "glow.", "backdrop.",
   `.codes(part:)`), `SpireLook` (fields and ranges of data-model.md §SpireLook: glassRimPower 0.5 … 16,
-  glassRimIntensity 0 … 4, glassTint 0 … 1, filmThickness 100 … 1,000, filmIndex 1.0 … 2.5, filmStrength 0 … 1,
+  glassRimIntensity 0 … 4, glassTint 0 … 1, filmThickness 100 … 1,000, filmIndex 1.2 … 2.0, filmStrength 0 … 1,
   beamCore 0 … 4, pulseLength 0.05 … 1, pulseAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with pulseAmplitude +
   rhythmAmplitude ≤ 0.8, beatPeriod 60 … 720, backdrop a shared `RadialGradient` with every channel ≤ 0.05, glow a
   shared `GlowSetting` with softStartAbove 0.25, every Double finite), `SpireLookTable.standard` (tier table of
@@ -179,7 +179,7 @@
 - [ ] T-R03G0505-022 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
   `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
   key intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, pulse + rhythm
-  0.85, film index 2.6, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a
+  0.85, film index 2.1, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a
   slow trace from tier 0 reaches tier 1 at frame 30.
 - [ ] T-R03G0505-023 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
   printed equal in look-27 and look-26.
