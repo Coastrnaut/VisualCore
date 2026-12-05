@@ -6225,8 +6225,8 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
 
 class HarmonicArchipelagoRegressionTests(unittest.TestCase):
     """The local Harmonic Archipelago regression command (feature R03-G04-09, T-R03G0409-025/026, User Story 5;
-    FR-R03G0409-011): the planned commands of each part (no presenter run and no package part before R03-G04-10),
-    `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as
+    FR-R03G0409-011; the presenter run and the package part: R03-G04-10, T-R03G0410-013, T-R03G0410-022): the
+    planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as
     NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is spawned); and the
     shared `Settings.for_game` (lift L10) reproducing the three earlier games' settings."""
 
@@ -6240,6 +6240,8 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPersistenceStillTests "
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoStillTests "
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoSessionTests")
+    PRESENTER = ("HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterTests "
+                 "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests")
     STILLS = "docs/apps/harmonic-archipelago/stills-golden"
 
     @classmethod
@@ -6280,14 +6282,19 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
             "# sim27",
             f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
             f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
             "# sim26",
             f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
             f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
+            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
             "# memory",
             f"$ env TEST_RUNNER_HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test "
-            "--only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests",
+            "--only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests "
+            "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterMemoryTests",
             "# stills",
             f"$ python3 scripts/compare_stills.py --dir {self.STILLS}",
+            "# package",
+            "$ python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago",
         ])
         self.assertNotIn("HarmonicArchipelagoMemoryTests", self.SUITES, "the memory suite runs only in its own part")
         self.assertNotIn("GoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
@@ -6296,8 +6303,10 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
         code, out, _ = self.run_main("--dry-run", "--only", "memory")
         self.assertEqual(code, 0)
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
-        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
+        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
+        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
         self.assertNotIn("xcodebuild_package.py", out)
         code, out, calls = self.run_main("--only", "host")
         self.assertEqual(code, 0)
@@ -6305,14 +6314,15 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
         self.assertEqual(out.splitlines()[-2:], ["harmonic-archipelago-regression host: PASS",
                                                   "harmonic-archipelago-regression: PASS"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "package")
+            self.run_main("--only", "memory", "--skip-simulator")
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills"):
+        self.assertEqual(len(calls), 10)
+        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
+        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
             self.assertIn(f"harmonic-archipelago-regression {part}: PASS", out)
         self.assertTrue(out.rstrip().endswith("harmonic-archipelago-regression: PASS"))
 
@@ -6323,7 +6333,8 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
             "Test Case '-[HarmonicArchipelagoExperienceTests.HarmonicArchipelagoGoldenFrameTests testFrames]' "
             "failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 6, "sim27 stops at its failing golden run; sim26, memory and stills still run")
+        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
+                                        "still run")
         self.assertIn("harmonic-archipelago-regression host: FAIL (exit 1; first failing: shippedCatalogPasses)",
                       out)
         self.assertIn("harmonic-archipelago-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
