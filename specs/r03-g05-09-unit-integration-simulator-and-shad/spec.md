@@ -52,8 +52,9 @@ first). Public APIs read in code: `ColorAlchemySpiresSolver.solve(_:start:budget
 changedPlinths, solvingStackings) (Core); `SpireLookTable.standard` with four tiers 0 … 3, `SpirePartClass` (stone 0,
 glass 1, tip 2, rock 3, beam 4, emitter 5, receiver 6), `ColorAlchemySpiresExperienceCore.qualityTiers` 4 and its 13
 control ids (Scene); `ColorAlchemySpiresLitDrawing` (`setBeat`, `setLook`, `gpuParts`, `releaseGPU()`) and
-`ColorAlchemySpiresGeometryDrawing` (`gpuParts`, `releaseGPU()`), `ColorAlchemySpiresShaders` (one vertex stage and
-nine fragment programs: backdrop, spire, rock and beam, their highlight variants and the two beam clue variants) and
+`ColorAlchemySpiresGeometryDrawing` (`gpuParts`, `releaseGPU()`), `ColorAlchemySpiresShaders` (two vertex stages, the
+parts' and the backdrop's, and nine fragment programs: backdrop, spire, rock and beam, their highlight variants and the
+two beam clue variants) and
 `ColorAlchemySpiresInputView` (touch carries, the adjustable plinth elements and the "Lift top disc" action)
 (Experience); Harmonic Archipelago's `ArchipelagoRegression` on the shared `RegressionCheck`, its golden, parity,
 session and memory tests on `RegressionFixtures`, `GoldenFrameSet`, `GoldenFrameRender`, `ParityGrid` and
@@ -72,7 +73,7 @@ session and memory tests on `RegressionFixtures`, `GoldenFrameSet`, `GoldenFrame
   move list with the stored one, since the stored lifts and places are what the replay plays; `fewest` compares the
   move count and changed-plinth count); the host test applies each catalog alteration kind to an in-memory copy and
   expects exactly the named failure; save byte and kept solution reuse the R03-G05-08 strict restore in a Scene host
-  test. The 10 expanded shader sources (the vertex stage and the nine fragment programs, with the shared includes
+  test. The 11 expanded shader sources (the two vertex stages and the nine fragment programs, with the shared includes
   expanded) are pinned by SHA-256 through the shared shader source pins, so an edit of the game's shader or of a shared
   include is named before any frame is compared. Rejected: mutating files on disk (unsafe in a shared tree); pinning
   unexpanded sources (a shared include edit would pass unnamed). Impact: FR-003; SC-002; counterexamples 1 and 2.
@@ -327,8 +328,8 @@ On the simulator each switch is passed with the `TEST_RUNNER_` prefix.
 - **Invalid action:** the session includes a refused action (a stale tick) and checks that the digest is unchanged
   and the refusal is announced.
 - **UI:** this feature changes no interface; the session reads the existing tutorial, status and watching values.
-- **Limits:** 100 levels; 21 golden frames; 28 parity grids; 10 shader pins (the vertex stage and nine fragment
-  programs); 12 session checkpoints; 12 memory cycles.
+- **Limits:** 100 levels; 21 golden frames; 28 parity grids; 11 shader pins (two vertex stages and nine fragment
+  programs; corrected at plan from 10, research P1); 12 session checkpoints; 12 memory cycles.
 
 ## Counterexamples (real cases the feature must catch)
 
