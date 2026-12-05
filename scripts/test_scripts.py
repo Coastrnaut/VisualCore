@@ -5712,28 +5712,32 @@ class AuroraLoomRegressionTests(unittest.TestCase):
         self.assertIn("aurora-loom-regression host: FAIL (exit 1; first failing: unknown)", out)
 
 
-class HarmonicHelixRegressionTests(unittest.TestCase):
-    """The local Harmonic Helix regression command (feature R03-G01-09, T-R03G0109-016/017, User Story 5): the planned
+class GameRegressionScriptCase:
+    """Shared body of a round-three game's regression-command tests (R03-G05-09 lift M7; research D9): the planned
     commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing
     stills folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no
-    process is spawned)."""
+    process is spawned). A subclass also derives from `unittest.TestCase` and sets `TOOL` (the script module), `NAME`
+    (the dashed game name), `MODULE` (the Swift module prefix), `SUITES` and, when the game has them, `PRESENTER`
+    and `EXPERIENCE` (the package part); `HOST_FAILING` names the host test of the failing-part case. Each class keeps
+    its own test methods (names and ids unchanged) calling the `check_*` bodies."""
 
     PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
            "ExperiencesRound03-Package --destination ")
-    SUITES = ("HarmonicHelixCoreTests HarmonicHelixSceneTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixSessionTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixGuideTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixInputTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests "
-              "HarmonicHelixExperienceTests/HarmonicHelixStillTests")
-    PRESENTER = ("HarmonicHelixExperienceTests/HarmonicHelixPresenterTests "
-                 "HarmonicHelixExperienceTests/HarmonicHelixFaultTests")
+    TOOL = ""
+    NAME = ""
+    MODULE = ""
+    SUITES = ""
+    PRESENTER = None
+    EXPERIENCE = None
+    HOST_FAILING = "pinnedDigestMatches"
 
     @classmethod
     def setUpClass(cls):
-        cls.tool = load("harmonic_helix_regression")
+        cls.tool = load(cls.TOOL)
+
+    @property
+    def STILLS(self):
+        return f"docs/apps/{self.NAME}/stills-golden"
 
     def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
         calls = []
@@ -5753,105 +5757,150 @@ class HarmonicHelixRegressionTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
         for runtime in ("ios27", "ios26"):
-            (root / "docs/apps/harmonic-helix/stills-golden" / runtime).mkdir(parents=True)
+            (root / self.STILLS / runtime).mkdir(parents=True)
         return root
 
-    def test_dry_run_prints_the_plan_of_every_part(self):
+    def runs_per_runtime(self):
+        return 3 if self.PRESENTER else 2
+
+    def check_dry_run_plan(self):
         code, out, calls = self.run_main("--dry-run")
         self.assertEqual(code, 0)
         self.assertEqual(calls, [])
-        stills = "TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/harmonic-helix/stills-golden/"
-        golden = "--action test --only-testing HarmonicHelixExperienceTests/HarmonicHelixGoldenFrameTests"
-        self.assertEqual(out.splitlines(), [
-            "# host",
-            "$ swift test --package-path Packages/ExperiencesRound03 --filter HarmonicHelix",
-            "# sim27",
-            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
-            "# sim26",
-            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
-            "# memory",
-            f"$ env TEST_RUNNER_HARMONIC_HELIX_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "HarmonicHelixExperienceTests/HarmonicHelixMemoryTests "
-            "HarmonicHelixExperienceTests/HarmonicHelixPresenterMemoryTests",
-            "# stills",
-            "$ python3 scripts/compare_stills.py --dir docs/apps/harmonic-helix/stills-golden",
-            "# package",
-            "$ python3 scripts/check_package_manifest.py --experience r03-g01.harmonic-helix",
-        ])
-        self.assertNotIn("HarmonicHelixMemoryTests", self.SUITES, "the memory suite runs only in its own part")
+        stills = f"TEST_RUNNER_VC_WRITE_STILLS=/repo/{self.STILLS}/"
+        golden = f"--action test --only-testing {self.MODULE}ExperienceTests/{self.MODULE}GoldenFrameTests"
+        plan = ["# host", f"$ swift test --package-path Packages/ExperiencesRound03 --filter {self.MODULE}"]
+        for part, sim, runtime in (("sim27", "sim-27.2", "ios27"), ("sim26", "sim-26.5", "ios26")):
+            plan += [f"# {part}", f"$ env {stills}{runtime} {self.PKG}{sim} {golden}",
+                     f"$ {self.PKG}{sim} --action test --only-testing {self.SUITES}"]
+            if self.PRESENTER:
+                plan.append(f"$ {self.PKG}{sim} --action test --only-testing {self.PRESENTER}")
+        memory = f"{self.MODULE}ExperienceTests/{self.MODULE}MemoryTests"
+        if self.PRESENTER:
+            memory += f" {self.MODULE}ExperienceTests/{self.MODULE}PresenterMemoryTests"
+        key = self.NAME.upper().replace("-", "_")
+        plan += ["# memory", f"$ env TEST_RUNNER_{key}_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test "
+                 f"--only-testing {memory}",
+                 "# stills", f"$ python3 scripts/compare_stills.py --dir {self.STILLS}"]
+        if self.EXPERIENCE:
+            plan += ["# package", f"$ python3 scripts/check_package_manifest.py --experience {self.EXPERIENCE}"]
+        self.assertEqual(out.splitlines(), plan)
+        self.assertNotIn(f"{self.MODULE}MemoryTests", self.SUITES, "the memory suite runs only in its own part")
+        self.assertNotIn("GoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
 
-    def test_only_and_skip_simulator_select_parts(self):
+    def check_only_and_skip_simulator(self):
         code, out, _ = self.run_main("--dry-run", "--only", "memory")
         self.assertEqual(code, 0)
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
         code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
         self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
         code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
+        local = ["# host", "# stills"] + (["# package"] if self.EXPERIENCE else [])
+        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], local)
         self.assertNotIn("xcodebuild_package.py", out)
         code, out, calls = self.run_main("--only", "host")
         self.assertEqual(code, 0)
         self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
         self.assertEqual(calls[0][1:], (Path("/repo"), None), "the host part runs from the root without a limit")
-        self.assertEqual(out.splitlines()[-2:], ["harmonic-helix-regression host: PASS",
-                                                  "harmonic-helix-regression: PASS"])
+        self.assertEqual(out.splitlines()[-2:], [f"{self.NAME}-regression host: PASS",
+                                                  f"{self.NAME}-regression: PASS"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_main("--only", "memory", "--skip-simulator")
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             self.run_main("--only", "device")
 
-    def test_all_parts_pass_and_simulator_runs_are_limited(self):
+    def check_all_parts_pass_and_limits(self):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 10)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
-            self.assertIn(f"harmonic-helix-regression {part}: PASS", out)
-        self.assertTrue(out.rstrip().endswith("harmonic-helix-regression: PASS"))
+        simulator = 2 * self.runs_per_runtime() + 1
+        local = [None] + ([None] if self.EXPERIENCE else [])
+        self.assertEqual([c[2] for c in calls], [None] + [540] * simulator + local)
+        parts = ("host", "sim27", "sim26", "memory", "stills") + (("package",) if self.EXPERIENCE else ())
+        for part in parts:
+            self.assertIn(f"{self.NAME}-regression {part}: PASS", out)
+        self.assertTrue(out.rstrip().endswith(f"{self.NAME}-regression: PASS"))
 
-    def test_a_failing_part_is_named_and_the_others_still_run(self):
+    def check_failing_part_named(self):
         root = self.stills_root()
         code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
-            "✘ Test pinnedDigestMatches() failed\n",
-            "Test Case '-[HarmonicHelixExperienceTests.HarmonicHelixGoldenFrameTests testFrames]' failed (2 s)."))
+            f"✘ Test {self.HOST_FAILING}() failed\n",
+            f"Test Case '-[{self.MODULE}ExperienceTests.{self.MODULE}GoldenFrameTests testFrames]' failed (2 s)."))
         self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
-                                         "still run")
-        self.assertIn("harmonic-helix-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
-        self.assertIn("harmonic-helix-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
-        self.assertIn("harmonic-helix-regression sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("harmonic-helix-regression: FAIL"))
+        expected = 2 + self.runs_per_runtime() + 2 + (1 if self.EXPERIENCE else 0)
+        self.assertEqual(len(calls), expected, "sim27 stops at its failing golden run; the other parts still run")
+        self.assertIn(f"{self.NAME}-regression host: FAIL (exit 1; first failing: {self.HOST_FAILING})", out)
+        self.assertIn(f"{self.NAME}-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
+        self.assertIn(f"{self.NAME}-regression sim26: PASS", out)
+        self.assertTrue(out.rstrip().endswith(f"{self.NAME}-regression: FAIL"))
         code, out, _ = self.run_main("--only", "stills", root=root, codes=(1,), outputs=("worst 9/255",))
         self.assertEqual(code, 1)
-        self.assertIn("harmonic-helix-regression stills: FAIL (exit 1; first failing: unknown)", out)
+        self.assertIn(f"{self.NAME}-regression stills: FAIL (exit 1; first failing: unknown)", out)
 
-    def test_a_missing_runtime_is_not_run_and_fails(self):
+    def check_missing_runtime(self):
         code, out, calls = self.run_main("--only", "sim26", codes=(1,),
                                          outputs=("no available iPhone simulator for iOS 26.5\n",))
         self.assertEqual(code, 1)
         self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
-        self.assertIn("harmonic-helix-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
+        self.assertIn(f"{self.NAME}-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
         self.assertNotIn("sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("harmonic-helix-regression: FAIL"))
+        self.assertTrue(out.rstrip().endswith(f"{self.NAME}-regression: FAIL"))
 
-    def test_a_missing_stills_folder_is_not_run(self):
+    def check_missing_stills(self):
         code, out, calls = self.run_main("--only", "stills")
         self.assertEqual(code, 1)
         self.assertEqual(calls, [])
-        self.assertIn("harmonic-helix-regression stills: NOT RUN (missing "
-                      "docs/apps/harmonic-helix/stills-golden/ios27, docs/apps/harmonic-helix/stills-golden/ios26)",
+        self.assertIn(f"{self.NAME}-regression stills: NOT RUN (missing {self.STILLS}/ios27, {self.STILLS}/ios26)",
                       out)
 
-    def test_a_run_over_the_limit_names_the_running_test(self):
+    def check_over_limit(self):
         code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
-            "Test Case '-[HarmonicHelixExperienceTests.HarmonicHelixMemoryTests testCycles]' started.\n",))
+            f"Test Case '-[{self.MODULE}ExperienceTests.{self.MODULE}MemoryTests testCycles]' started.\n",))
         self.assertEqual(code, 1)
-        self.assertIn("harmonic-helix-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+        self.assertIn(f"{self.NAME}-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+
+
+class HarmonicHelixRegressionTests(GameRegressionScriptCase, unittest.TestCase):
+    """The local Harmonic Helix regression command (feature R03-G01-09, T-R03G0109-016/017, User Story 5): the planned
+    commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills
+    folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is
+    spawned)."""
+
+    TOOL = "harmonic_helix_regression"
+    NAME = "harmonic-helix"
+    MODULE = "HarmonicHelix"
+    EXPERIENCE = "r03-g01.harmonic-helix"
+    SUITES = ("HarmonicHelixCoreTests HarmonicHelixSceneTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixSessionTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixGuideTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixInputTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixLitStillTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixLookParityTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixPersistenceStillTests "
+              "HarmonicHelixExperienceTests/HarmonicHelixStillTests")
+    PRESENTER = ("HarmonicHelixExperienceTests/HarmonicHelixPresenterTests "
+                 "HarmonicHelixExperienceTests/HarmonicHelixFaultTests")
+
+    def test_dry_run_prints_the_plan_of_every_part(self):
+        self.check_dry_run_plan()
+
+    def test_only_and_skip_simulator_select_parts(self):
+        self.check_only_and_skip_simulator()
+
+    def test_all_parts_pass_and_simulator_runs_are_limited(self):
+        self.check_all_parts_pass_and_limits()
+
+    def test_a_failing_part_is_named_and_the_others_still_run(self):
+        self.check_failing_part_named()
+
+    def test_a_missing_runtime_is_not_run_and_fails(self):
+        self.check_missing_runtime()
+
+    def test_a_missing_stills_folder_is_not_run(self):
+        self.check_missing_stills()
+
+    def test_a_run_over_the_limit_names_the_running_test(self):
+        self.check_over_limit()
 
     def test_output_parsers(self):
         self.assertEqual(self.tool.first_failing("✔ Test a() passed\n✘ Test b() recorded an issue\n✘ Test c("), "b")
@@ -5951,14 +6000,16 @@ class ExperienceRegressionTests(unittest.TestCase):
             self.run_main(self.settings(), "--only", "memory", "--skip-simulator")
 
 
-class RippleClockworkRegressionTests(unittest.TestCase):
+class RippleClockworkRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Ripple Clockwork regression command (feature R03-G02-09, T-R03G0209-021/022, User Story 5; the
-    presenter run and the package part: R03-G02-10, T-R03G0210-021): the planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a
-    missing stills folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner
-    (no process is spawned)."""
+    presenter run and the package part: R03-G02-10, T-R03G0210-021): the planned commands of each part, `--only` and
+    `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as NOT RUN, and the
+    time limit of the simulator parts, all with an injected runner (no process is spawned)."""
 
-    PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
-           "ExperiencesRound03-Package --destination ")
+    TOOL = "ripple_clockwork_regression"
+    NAME = "ripple-clockwork"
+    MODULE = "RippleClockwork"
+    EXPERIENCE = "r03-g02.ripple-clockwork"
     SUITES = ("RippleClockworkCoreTests RippleClockworkSceneTests "
               "RippleClockworkExperienceTests/RippleClockworkGuideTests "
               "RippleClockworkExperienceTests/RippleClockworkInputTests "
@@ -5970,133 +6021,38 @@ class RippleClockworkRegressionTests(unittest.TestCase):
     PRESENTER = ("RippleClockworkExperienceTests/RippleClockworkPresenterTests "
                  "RippleClockworkExperienceTests/RippleClockworkFaultTests")
 
-    @classmethod
-    def setUpClass(cls):
-        cls.tool = load("ripple_clockwork_regression")
-
-    def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
-        calls = []
-
-        def run(cmd, cwd, max_seconds=None):
-            calls.append((list(cmd), cwd, max_seconds))
-            i = len(calls) - 1
-            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
-
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = self.tool.main(list(argv), root=root, run=run)
-        return code, out.getvalue(), calls
-
-    def stills_root(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        for runtime in ("ios27", "ios26"):
-            (root / "docs/apps/ripple-clockwork/stills-golden" / runtime).mkdir(parents=True)
-        return root
-
     def test_dry_run_prints_the_plan_of_every_part(self):
-        code, out, calls = self.run_main("--dry-run")
-        self.assertEqual(code, 0)
-        self.assertEqual(calls, [])
-        stills = "TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/ripple-clockwork/stills-golden/"
-        golden = "--action test --only-testing RippleClockworkExperienceTests/RippleClockworkGoldenFrameTests"
-        self.assertEqual(out.splitlines(), [
-            "# host",
-            "$ swift test --package-path Packages/ExperiencesRound03 --filter RippleClockwork",
-            "# sim27",
-            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
-            "# sim26",
-            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
-            "# memory",
-            f"$ env TEST_RUNNER_RIPPLE_CLOCKWORK_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "RippleClockworkExperienceTests/RippleClockworkMemoryTests "
-            "RippleClockworkExperienceTests/RippleClockworkPresenterMemoryTests",
-            "# stills",
-            "$ python3 scripts/compare_stills.py --dir docs/apps/ripple-clockwork/stills-golden",
-            "# package",
-            "$ python3 scripts/check_package_manifest.py --experience r03-g02.ripple-clockwork",
-        ])
-        self.assertNotIn("RippleClockworkMemoryTests", self.SUITES, "the memory suite runs only in its own part")
-        self.assertNotIn("RippleClockworkGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
+        self.check_dry_run_plan()
 
     def test_only_and_skip_simulator_select_parts(self):
-        code, out, _ = self.run_main("--dry-run", "--only", "memory")
-        self.assertEqual(code, 0)
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
-        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
-        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
-        self.assertNotIn("xcodebuild_package.py", out)
-        code, out, calls = self.run_main("--only", "host")
-        self.assertEqual(code, 0)
-        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
-        self.assertEqual(calls[0][1:], (Path("/repo"), None), "the host part runs from the root without a limit")
-        self.assertEqual(out.splitlines()[-2:], ["ripple-clockwork-regression host: PASS",
-                                                  "ripple-clockwork-regression: PASS"])
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "memory", "--skip-simulator")
+        self.check_only_and_skip_simulator()
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root)
-        self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 10)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
-            self.assertIn(f"ripple-clockwork-regression {part}: PASS", out)
-        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: PASS"))
+        self.check_all_parts_pass_and_limits()
 
     def test_a_failing_part_is_named_and_the_others_still_run(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
-            "✘ Test pinnedDigestMatches() failed\n",
-            "Test Case '-[RippleClockworkExperienceTests.RippleClockworkGoldenFrameTests testFrames]' failed (2 s)."))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
-                                        "still run")
-        self.assertIn("ripple-clockwork-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
-        self.assertIn("ripple-clockwork-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
-        self.assertIn("ripple-clockwork-regression sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: FAIL"))
+        self.check_failing_part_named()
 
     def test_a_missing_runtime_is_not_run_and_fails(self):
-        code, out, calls = self.run_main("--only", "sim26", codes=(1,),
-                                         outputs=("no available iPhone simulator for iOS 26.5\n",))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
-        self.assertIn("ripple-clockwork-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
-        self.assertNotIn("sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("ripple-clockwork-regression: FAIL"))
+        self.check_missing_runtime()
 
     def test_a_missing_stills_folder_is_not_run(self):
-        code, out, calls = self.run_main("--only", "stills")
-        self.assertEqual(code, 1)
-        self.assertEqual(calls, [])
-        self.assertIn("ripple-clockwork-regression stills: NOT RUN (missing "
-                      "docs/apps/ripple-clockwork/stills-golden/ios27, "
-                      "docs/apps/ripple-clockwork/stills-golden/ios26)", out)
+        self.check_missing_stills()
 
     def test_a_run_over_the_limit_names_the_running_test(self):
-        code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
-            "Test Case '-[RippleClockworkExperienceTests.RippleClockworkMemoryTests testCycles]' started.\n",))
-        self.assertEqual(code, 1)
-        self.assertIn("ripple-clockwork-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+        self.check_over_limit()
 
 
-class PrismSymphonyRegressionTests(unittest.TestCase):
+class PrismSymphonyRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Prism Symphony regression command (feature R03-G03-09, T-R03G0309-023/024, User Story 5;
     FR-R03G0309-011; the presenter run and the package part: R03-G03-10, T-R03G0310-020): the planned commands of each
     part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported
     as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is spawned)."""
 
-    PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
-           "ExperiencesRound03-Package --destination ")
+    TOOL = "prism_symphony_regression"
+    NAME = "prism-symphony"
+    MODULE = "PrismSymphony"
+    EXPERIENCE = "r03-g03.prism-symphony"
     SUITES = ("PrismSymphonyCoreTests PrismSymphonySceneTests "
               "PrismSymphonyExperienceTests/PrismSymphonyGuideTests "
               "PrismSymphonyExperienceTests/PrismSymphonyInputTests "
@@ -6108,135 +6064,39 @@ class PrismSymphonyRegressionTests(unittest.TestCase):
     PRESENTER = ("PrismSymphonyExperienceTests/PrismSymphonyPresenterTests "
                  "PrismSymphonyExperienceTests/PrismSymphonyFaultTests")
 
-    @classmethod
-    def setUpClass(cls):
-        cls.tool = load("prism_symphony_regression")
-
-    def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
-        calls = []
-
-        def run(cmd, cwd, max_seconds=None):
-            calls.append((list(cmd), cwd, max_seconds))
-            i = len(calls) - 1
-            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
-
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = self.tool.main(list(argv), root=root, run=run)
-        return code, out.getvalue(), calls
-
-    def stills_root(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        for runtime in ("ios27", "ios26"):
-            (root / "docs/apps/prism-symphony/stills-golden" / runtime).mkdir(parents=True)
-        return root
-
     def test_dry_run_prints_the_plan_of_every_part(self):
-        code, out, calls = self.run_main("--dry-run")
-        self.assertEqual(code, 0)
-        self.assertEqual(calls, [])
-        stills = "TEST_RUNNER_VC_WRITE_STILLS=/repo/docs/apps/prism-symphony/stills-golden/"
-        golden = "--action test --only-testing PrismSymphonyExperienceTests/PrismSymphonyGoldenFrameTests"
-        self.assertEqual(out.splitlines(), [
-            "# host",
-            "$ swift test --package-path Packages/ExperiencesRound03 --filter PrismSymphony",
-            "# sim27",
-            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
-            "# sim26",
-            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
-            "# memory",
-            f"$ env TEST_RUNNER_PRISM_SYMPHONY_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test --only-testing "
-            "PrismSymphonyExperienceTests/PrismSymphonyMemoryTests "
-            "PrismSymphonyExperienceTests/PrismSymphonyPresenterMemoryTests",
-            "# stills",
-            "$ python3 scripts/compare_stills.py --dir docs/apps/prism-symphony/stills-golden",
-            "# package",
-            "$ python3 scripts/check_package_manifest.py --experience r03-g03.prism-symphony",
-        ])
-        self.assertNotIn("PrismSymphonyMemoryTests", self.SUITES, "the memory suite runs only in its own part")
-        self.assertNotIn("PrismSymphonyGoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
+        self.check_dry_run_plan()
 
     def test_only_and_skip_simulator_select_parts(self):
-        code, out, _ = self.run_main("--dry-run", "--only", "memory")
-        self.assertEqual(code, 0)
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
-        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
-        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
-        self.assertNotIn("xcodebuild_package.py", out)
-        code, out, calls = self.run_main("--only", "host")
-        self.assertEqual(code, 0)
-        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
-        self.assertEqual(calls[0][1:], (Path("/repo"), None), "the host part runs from the root without a limit")
-        self.assertEqual(out.splitlines()[-2:], ["prism-symphony-regression host: PASS",
-                                                  "prism-symphony-regression: PASS"])
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "memory", "--skip-simulator")
+        self.check_only_and_skip_simulator()
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root)
-        self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 10)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
-            self.assertIn(f"prism-symphony-regression {part}: PASS", out)
-        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: PASS"))
+        self.check_all_parts_pass_and_limits()
 
     def test_a_failing_part_is_named_and_the_others_still_run(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
-            "✘ Test pinnedDigestMatches() failed\n",
-            "Test Case '-[PrismSymphonyExperienceTests.PrismSymphonyGoldenFrameTests testFrames]' failed (2 s)."))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
-                                        "still run")
-        self.assertIn("prism-symphony-regression host: FAIL (exit 1; first failing: pinnedDigestMatches)", out)
-        self.assertIn("prism-symphony-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
-        self.assertIn("prism-symphony-regression sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: FAIL"))
+        self.check_failing_part_named()
 
     def test_a_missing_runtime_is_not_run_and_fails(self):
-        code, out, calls = self.run_main("--only", "sim26", codes=(1,),
-                                         outputs=("no available iPhone simulator for iOS 26.5\n",))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
-        self.assertIn("prism-symphony-regression sim26: NOT RUN (no available iPhone simulator for iOS 26.5)", out)
-        self.assertNotIn("sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("prism-symphony-regression: FAIL"))
+        self.check_missing_runtime()
 
     def test_a_missing_stills_folder_is_not_run(self):
-        code, out, calls = self.run_main("--only", "stills")
-        self.assertEqual(code, 1)
-        self.assertEqual(calls, [])
-        self.assertIn("prism-symphony-regression stills: NOT RUN (missing "
-                      "docs/apps/prism-symphony/stills-golden/ios27, "
-                      "docs/apps/prism-symphony/stills-golden/ios26)", out)
+        self.check_missing_stills()
 
     def test_a_run_over_the_limit_names_the_running_test(self):
-        code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
-            "Test Case '-[PrismSymphonyExperienceTests.PrismSymphonyMemoryTests testCycles]' started.\n",))
-        self.assertEqual(code, 1)
-        self.assertIn("prism-symphony-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+        self.check_over_limit()
 
 
-
-class HarmonicArchipelagoRegressionTests(unittest.TestCase):
+class HarmonicArchipelagoRegressionTests(GameRegressionScriptCase, unittest.TestCase):
     """The local Harmonic Archipelago regression command (feature R03-G04-09, T-R03G0409-025/026, User Story 5;
-    FR-R03G0409-011; the presenter run and the package part: R03-G04-10, T-R03G0410-013, T-R03G0410-022): the
-    planned commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills folder reported as
-    NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is spawned); and the
-    shared `Settings.for_game` (lift L10) reproducing the three earlier games' settings."""
+    FR-R03G0409-011; the presenter run and the package part: R03-G04-10, T-R03G0410-013, T-R03G0410-022): the planned
+    commands of each part, `--only` and `--skip-simulator`, a failing part named, a missing runtime and a missing stills
+    folder reported as NOT RUN, and the time limit of the simulator parts, all with an injected runner (no process is
+    spawned); and the shared `Settings.for_game` (lift L10) reproducing the three earlier games' settings."""
 
-    PKG = ("python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme "
-           "ExperiencesRound03-Package --destination ")
+    TOOL = "harmonic_archipelago_regression"
+    NAME = "harmonic-archipelago"
+    MODULE = "HarmonicArchipelago"
+    EXPERIENCE = "r03-g04.harmonic-archipelago"
     SUITES = ("HarmonicArchipelagoCoreTests HarmonicArchipelagoSceneTests "
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoGuideTests "
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoInputTests "
@@ -6247,124 +6107,26 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
               "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoSessionTests")
     PRESENTER = ("HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterTests "
                  "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoFaultTests")
-    STILLS = "docs/apps/harmonic-archipelago/stills-golden"
-
-    @classmethod
-    def setUpClass(cls):
-        cls.tool = load("harmonic_archipelago_regression")
-
-    def run_main(self, *argv, root=Path("/repo"), codes=(), outputs=()):
-        calls = []
-
-        def run(cmd, cwd, max_seconds=None):
-            calls.append((list(cmd), cwd, max_seconds))
-            i = len(calls) - 1
-            return (codes[i] if i < len(codes) else 0), (outputs[i] if i < len(outputs) else "")
-
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = self.tool.main(list(argv), root=root, run=run)
-        return code, out.getvalue(), calls
-
-    def stills_root(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        for runtime in ("ios27", "ios26"):
-            (root / self.STILLS / runtime).mkdir(parents=True)
-        return root
+    HOST_FAILING = "shippedCatalogPasses"
 
     def test_dry_run_prints_the_plan_of_every_part(self):
-        code, out, calls = self.run_main("--dry-run")
-        self.assertEqual(code, 0)
-        self.assertEqual(calls, [])
-        stills = f"TEST_RUNNER_VC_WRITE_STILLS=/repo/{self.STILLS}/"
-        golden = ("--action test --only-testing "
-                  "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoGoldenFrameTests")
-        self.assertEqual(out.splitlines(), [
-            "# host",
-            "$ swift test --package-path Packages/ExperiencesRound03 --filter HarmonicArchipelago",
-            "# sim27",
-            f"$ env {stills}ios27 {self.PKG}sim-27.2 {golden}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-27.2 --action test --only-testing {self.PRESENTER}",
-            "# sim26",
-            f"$ env {stills}ios26 {self.PKG}sim-26.5 {golden}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.SUITES}",
-            f"$ {self.PKG}sim-26.5 --action test --only-testing {self.PRESENTER}",
-            "# memory",
-            f"$ env TEST_RUNNER_HARMONIC_ARCHIPELAGO_MEMORY_ISOLATED=1 {self.PKG}sim-27.2 --action test "
-            "--only-testing HarmonicArchipelagoExperienceTests/HarmonicArchipelagoMemoryTests "
-            "HarmonicArchipelagoExperienceTests/HarmonicArchipelagoPresenterMemoryTests",
-            "# stills",
-            f"$ python3 scripts/compare_stills.py --dir {self.STILLS}",
-            "# package",
-            "$ python3 scripts/check_package_manifest.py --experience r03-g04.harmonic-archipelago",
-        ])
-        self.assertNotIn("HarmonicArchipelagoMemoryTests", self.SUITES, "the memory suite runs only in its own part")
-        self.assertNotIn("GoldenFrameTests", self.SUITES, "the golden suite runs only with stills")
+        self.check_dry_run_plan()
 
     def test_only_and_skip_simulator_select_parts(self):
-        code, out, _ = self.run_main("--dry-run", "--only", "memory")
-        self.assertEqual(code, 0)
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# memory"])
-        code, out, _ = self.run_main("--dry-run", "--only", "host", "stills")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills"])
-        code, out, _ = self.run_main("--dry-run", "--skip-simulator")
-        self.assertEqual([l for l in out.splitlines() if l.startswith("#")], ["# host", "# stills", "# package"])
-        self.assertNotIn("xcodebuild_package.py", out)
-        code, out, calls = self.run_main("--only", "host")
-        self.assertEqual(code, 0)
-        self.assertEqual([c[0][:2] for c in calls], [["swift", "test"]])
-        self.assertEqual(out.splitlines()[-2:], ["harmonic-archipelago-regression host: PASS",
-                                                  "harmonic-archipelago-regression: PASS"])
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            self.run_main("--only", "memory", "--skip-simulator")
+        self.check_only_and_skip_simulator()
 
     def test_all_parts_pass_and_simulator_runs_are_limited(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root)
-        self.assertEqual(code, 0, out)
-        self.assertEqual(len(calls), 10)
-        self.assertEqual([c[2] for c in calls], [None, 540, 540, 540, 540, 540, 540, 540, None, None])
-        for part in ("host", "sim27", "sim26", "memory", "stills", "package"):
-            self.assertIn(f"harmonic-archipelago-regression {part}: PASS", out)
-        self.assertTrue(out.rstrip().endswith("harmonic-archipelago-regression: PASS"))
+        self.check_all_parts_pass_and_limits()
 
     def test_a_failing_part_is_named_and_the_others_still_run(self):
-        root = self.stills_root()
-        code, out, calls = self.run_main(root=root, codes=(1, 65), outputs=(
-            "✘ Test shippedCatalogPasses() failed\n",
-            "Test Case '-[HarmonicArchipelagoExperienceTests.HarmonicArchipelagoGoldenFrameTests testFrames]' "
-            "failed (2 s)."))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 8, "sim27 stops at its failing golden run; sim26, memory, stills and package "
-                                        "still run")
-        self.assertIn("harmonic-archipelago-regression host: FAIL (exit 1; first failing: shippedCatalogPasses)",
-                      out)
-        self.assertIn("harmonic-archipelago-regression sim27: FAIL (exit 65; first failing: testFrames)", out)
-        self.assertIn("harmonic-archipelago-regression sim26: PASS", out)
-        self.assertTrue(out.rstrip().endswith("harmonic-archipelago-regression: FAIL"))
+        self.check_failing_part_named()
 
     def test_a_missing_runtime_or_stills_folder_is_not_run(self):
-        code, out, calls = self.run_main("--only", "sim26", codes=(1,),
-                                         outputs=("no available iPhone simulator for iOS 26.5\n",))
-        self.assertEqual(code, 1)
-        self.assertEqual(len(calls), 1, "the second run of the part is not attempted")
-        self.assertIn("harmonic-archipelago-regression sim26: NOT RUN "
-                      "(no available iPhone simulator for iOS 26.5)", out)
-        code, out, calls = self.run_main("--only", "stills")
-        self.assertEqual(code, 1)
-        self.assertEqual(calls, [])
-        self.assertIn(f"harmonic-archipelago-regression stills: NOT RUN (missing {self.STILLS}/ios27, "
-                      f"{self.STILLS}/ios26)", out)
+        self.check_missing_runtime()
+        self.check_missing_stills()
 
     def test_a_run_over_the_limit_names_the_running_test(self):
-        code, out, _ = self.run_main("--only", "memory", codes=(124,), outputs=(
-            "Test Case '-[HarmonicArchipelagoExperienceTests.HarmonicArchipelagoMemoryTests testCycles]' "
-            "started.\n",))
-        self.assertEqual(code, 1)
-        self.assertIn("harmonic-archipelago-regression memory: FAIL (stopped after 540 s; running: testCycles)", out)
+        self.check_over_limit()
 
     def test_for_game_reproduces_the_earlier_games_settings(self):
         shared = load("experience_regression")
@@ -6389,6 +6151,7 @@ class HarmonicArchipelagoRegressionTests(unittest.TestCase):
                               f"{module}ExperienceTests/{module}FaultTests"))
             self.assertEqual(settings.parts, ("host", "sim27", "sim26", "memory", "stills", "package"))
             self.assertEqual(settings.simulator_parts, ("sim27", "sim26", "memory"))
+
 
 class LissajousLabyrinthRegressionTests(unittest.TestCase):
     """The local Lissajous Labyrinth regression command (feature 318, T-R02G0208-006, FR-R02G0208-006, Clarification
