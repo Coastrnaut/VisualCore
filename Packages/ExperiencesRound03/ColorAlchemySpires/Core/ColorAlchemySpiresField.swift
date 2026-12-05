@@ -25,6 +25,14 @@
 // `<stacks>|<arrivals>|<conflicts>|<reason>`, stacks as cells joined by ";" with each stack's kinds comma-separated
 // (an empty stack is empty text), arrivals comma-separated raw hues, conflicts `<first>-<second>.<height>` joined by
 // ";", the reason `hue.<beam>`, `conflict.<first>-<second>.<height>` or `-` when solved.
+//
+// Constraint evaluators — feature R03-G05-02 T-R03G0502-006 (FR-R03G0502-002, 007; research D4; contract
+// specs/r03-g05-02-deterministic-solver-proof-and-repl/contracts/color-alchemy-spires-solver.md), added without
+// editing any line above: `trayHolds` reads `trayLeft`, `beamHolds` the judge's arrival (the last hue of `trace`, or
+// the source of a beam with an empty line), and `pairHolds` the same `disc` test as `conflicts` for one pair at every
+// height. A board of the level is solved by the judge exactly when every tray kind, beam and pair holds; the solver and
+// the certificate checker judge constraints only through them, so the judge, the trace hash and the judgement digest
+// are unchanged.
 
 import Foundation
 import VisualCoreMath
@@ -304,5 +312,46 @@ public enum ColorAlchemySpiresField {
         let kind: Int = stack[height]
         guard kind >= 0, kind < level.tray.count else { return nil }
         return kind
+    }
+}
+
+// MARK: - Constraint evaluators (R03-G05-02)
+
+extension ColorAlchemySpiresField {
+    /// Whether tray kind `kind` is not overdrawn by `stacks`: ``trayLeft(_:stacks:)`` of that kind is at least 0
+    /// (only plinth discs count). True for a kind outside 0 ..< `level.tray.count`.
+    ///
+    /// Range: any integer `kind`, any stacks. Cost: O(cells · heights + kinds). Deterministic; never traps.
+    public static func trayHolds(_ level: ColorAlchemySpiresLevel, kind: Int, stacks: SpireStacks) -> Bool {
+        guard kind >= 0, kind < level.tray.count else { return true }
+        return trayLeft(level, stacks: stacks)[kind] >= 0
+    }
+
+    /// Whether beam `beam` arrives with its target hue: the judge's arrival, the last hue of
+    /// ``trace(_:stacks:beam:)`` (the source when the trace is empty). False for a beam outside 0 ..< beams.
+    ///
+    /// Range: any integer `beam`, any stacks. Cost: O(line length), at most 6 cells. Deterministic; never traps.
+    public static func beamHolds(_ level: ColorAlchemySpiresLevel, beam: Int, stacks: SpireStacks) -> Bool {
+        guard beam >= 0, beam < level.beams.count else { return false }
+        let arrival: HueStep = trace(level, stacks: stacks, beam: beam).last ?? level.beams[beam].source
+        return arrival == level.beams[beam].target
+    }
+
+    /// Whether the neighbour pair `level.grid.pairs[pair]` holds no equal disc kind at any height 0 … heights − 1
+    /// (the test of ``conflicts(_:stacks:)``; rocks never conflict). True for a pair index outside the grid's pairs.
+    ///
+    /// Range: any integer `pair`, any stacks. Cost: O(pairs + heights) (the grid's pair list is built once per call,
+    /// at most 60 pairs, then at most 3 height tests). Deterministic; never traps.
+    public static func pairHolds(_ level: ColorAlchemySpiresLevel, pair: Int, stacks: SpireStacks) -> Bool {
+        let pairs: [CellPair] = level.grid.pairs
+        guard pair >= 0, pair < pairs.count else { return true }
+        let cells: CellPair = pairs[pair]
+        for height in 0..<level.heights {
+            guard let a = disc(level, stacks: stacks, cell: cells.first, height: height),
+                  let b = disc(level, stacks: stacks, cell: cells.second, height: height),
+                  a == b else { continue }
+            return false
+        }
+        return true
     }
 }

@@ -46,7 +46,7 @@
 - [X] T-R03G0502-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
   api`), add a "Bounded stacks" paragraph and a table row to `Packages/VisualCore/README.md`, and record that the
   baseline changed only by `BoundedStacks` (SC-R03G0502-008). — Verified 2026-12-04: api exit 0 (5,398 declarations, undocumented 0; +6 lines, BoundedStacks only); VisualCore README Bounded stacks paragraph and table row
-- [ ] T-R03G0502-005 [P] Write the tests first (agent D) in
+- [X] T-R03G0502-005 [P] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresConstraintTests.swift`:
   - on every stacking (every plinth any rank of `BoundedStacks`, rocks and fixed spires as stored) of every fixture
     with at most 4,096 stackings and of at least 6 small levels, `ColorAlchemySpiresPuzzle.isSolved` holds exactly
@@ -55,16 +55,16 @@
     plinth, a rock in a beam's line, a disc above every beam height, and a beam whose line holds no plinth;
   - a failing judge's reason names a constraint that does not hold: `wrongHue(beam: b)` means `beamHolds(b)` is false,
     and `conflict(c)` means `pairHolds` of c's pair index is false;
-  - out-of-range indices: `trayHolds` and `pairHolds` are true, `beamHolds` is false.
-- [ ] T-R03G0502-006 Write `trayHolds`, `beamHolds` and `pairHolds` in
+  - out-of-range indices: `trayHolds` and `pairHolds` are true, `beamHolds` is false. — Verified 2026-12-04: host-core-r3 exit 0 (ColorAlchemySpiresConstraintTests 9 passed: 12 levels, every stacking, decomposition = isBoard + judge)
+- [X] T-R03G0502-006 Write `trayHolds`, `beamHolds` and `pairHolds` in
   `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresField.swift` (agent B), additively, through
   `trayLeft`, `trace` and the private `disc` (research D4); the judge is not edited. Evidence: `--name host-core --
   swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresCoreTests`. The R03-G05-01
-  fingerprint, trace-hash, judgement-digest and chain pins pass unchanged.
+  fingerprint, trace-hash, judgement-digest and chain pins pass unchanged. — Verified 2026-12-04: host-core exit 1 only on the RECORD digest pin, host-core-r2 and r3 exit 0 (93 tests in 7 suites; R03-G05-01 pins unchanged; field diff additive only)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, early deciding and budget (P1) 🎯
 
-- [ ] T-R03G0502-007 [P] [US1] [US2] Write the tests first (agent D) in
+- [X] T-R03G0502-007 [P] [US1] [US2] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresSolverTests.swift`:
   - on every fixture with at most 4,096 stackings and at least 20 small fixed levels, the result kind, target, move
     count, changed plinths and solving count equal a brute force over all stackings judged with
@@ -79,19 +79,19 @@
     cas-10-impossible gives `unsolvable` with a certificate; a solve from a solving start gives `trivial` with 0 moves;
   - at least 4 refusals carry `r3-g05.solver`: budget 0, budget 100,000,001, a start of the wrong cell count, and a
     start that overdraws a kind or changes a fixed spire;
-  - the R03-G05-01 tests pass unchanged.
-- [ ] T-R03G0502-008 [US1] [US2] Write
+  - the R03-G05-01 tests pass unchanged. — Verified 2026-12-04: host-core-r3 exit 0 (ColorAlchemySpiresSolverTests 17 passed: 26 small levels and 2 fixtures equal brute force; early = plain; cas-10 unsolvable)
+- [X] T-R03G0502-008 [US1] [US2] Write
   `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresSolver.swift` (agent B) per the contract and
   research D1 … D3, D5, D6 and D9 over `ProductSearch` and `BoundedStacks`:
   - plinths in row-major order, each with domain `BoundedStacks.count(kinds, heights)`;
   - constraints: tray kinds, then beams, then `grid.pairs`; the tray at every depth ≥ 1, the others at their depth;
   - "certificate ≤ 65,536 entries"; "counts saturate at 2⁶²";
   - the witness moves lifts first, then places; the contrast per clarification 6.
-  Evidence: `--name host-core-r2`.
+  Evidence: `--name host-core-r2`. — Verified 2026-12-04: host-core-r2 and r3 exit 0, attestation R03-G05-02.host-core-r3
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 
-- [ ] T-R03G0502-009 [P] [US3] [US4] Write the tests first (agent C) in
+- [X] T-R03G0502-009 [P] [US3] [US4] Write the tests first (agent C) in
   `Packages/ExperiencesRound03/ColorAlchemySpires/CoreTests/ColorAlchemySpiresReplayTests.swift`:
   - every certificate of the small levels (and of cas-10-impossible) is accepted by `verifyCertificate`, which returns
     the brute-force count;
@@ -103,14 +103,14 @@
     as one action and a commit give exactly `blocked(reason)`;
   - one level reports `noContrast`;
   - `verify` is true for every witness, and false for a dropped move, a target off by one disc, a witness needing more
-    moves than the budget, and a witness on a `certifiedImpossible` level.
-- [ ] T-R03G0502-010 [US3] [US4] Write
+    moves than the budget, and a witness on a `certifiedImpossible` level. — Verified 2026-12-04: host-core-r3 exit 0 (ColorAlchemySpiresReplayTests 25 passed: certificates prove brute-force counts, tampered refused, contrasts exact, noContrast from a solving start)
+- [X] T-R03G0502-010 [US3] [US4] Write
   `Packages/ExperiencesRound03/ColorAlchemySpires/Core/ColorAlchemySpiresReplay.swift` (agent C) per the contract and
-  research D7 and D8, with its own plinth, constraint and depth computation. Evidence: `--name host-core-r3`.
+  research D7 and D8, with its own plinth, constraint and depth computation. Evidence: `--name host-core-r3`. — Verified 2026-12-04: host-core-r3 exit 0, attestation R03-G05-02.host-core-r3
 
 ## Phase 5: User Story 5 — replay digest and pipeline (P2)
 
-- [ ] T-R03G0502-011 [US5] Add the replay-digest and pipeline tests to `ColorAlchemySpiresReplayTests.swift` (agent
+- [X] T-R03G0502-011 [US5] Add the replay-digest and pipeline tests to `ColorAlchemySpiresReplayTests.swift` (agent
   C):
   - the digest of a fixed 20-action list on cas-08-mixed is pinned by the RECORD rule. The list mixes places, lifts,
     a rejected action, undo, redo, restart and commit;
@@ -119,7 +119,7 @@
   - `PuzzleValidator.certify`, given the start and the witness moves, reports `valid` with shortest equal to the move
     count on at least 5 small levels;
   - `pipelineParts` gives (moves, move count, work).
-  The lead pins the digest after two agreeing host runs. Evidence: `--name host-core-r4`.
+  The lead pins the digest after two agreeing host runs. Evidence: `--name host-core-r4`. — Verified 2026-12-04: digest pinned c428d11d… after the interim run and host-core agreed; host-core-r2/r3 exit 0 (certify agrees on ≥ 5 levels)
 
 ## Phase 6: Platforms, CI, regression and close
 
@@ -131,8 +131,8 @@
 - [ ] T-R03G0502-013 (lead) Confirm the CI coverage (the unfiltered `round03-host-tests` job and the VisualCore job)
   and run the commands locally: `--name ci-local -- swift test --package-path Packages/ExperiencesRound03` and
   `--name baseline-host -- swift test --package-path Packages/VisualCore`.
-- [ ] T-R03G0502-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
-  Packages/ExperiencesRound03/ColorAlchemySpires`.
+- [X] T-R03G0502-014 (lead) Run `--name documented-api -- python3 scripts/check_documented_api.py --sources
+  Packages/ExperiencesRound03/ColorAlchemySpires`. — Verified 2026-12-04: documented-api exit 0, attestation R03-G05-02.documented-api
 - [ ] T-R03G0502-015 Run the reference regression in two chunks: `--name reference-1` and `--name reference-2`.
 - [ ] T-R03G0502-016 Docs: add the bounded-stack piece and the solver commands to `docs/automatedtesting.md` and
   update the R03-G05 row of `README.md`, then run `--name docs -- python3 scripts/validate_docs.py`.
