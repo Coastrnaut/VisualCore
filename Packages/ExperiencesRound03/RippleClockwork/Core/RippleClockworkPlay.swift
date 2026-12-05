@@ -17,6 +17,7 @@
 // (sorted keys) without the last tick. Integers only; no clock, no random source.
 import Foundation
 import VisualCoreMath
+import VisualCoreSimulation
 
 /// Why a commit did not solve while moves remain: exactly one reason, chosen deterministically.
 public enum ClockBlock: Sendable, Equatable {
@@ -323,18 +324,14 @@ public struct RippleClockworkPlay: Sendable {
 // MARK: - Restore (R03-G02-08)
 
 extension RippleClockworkPlay {
-    /// The verdict of ``restoreCheck(level:state:)`` on a stored state (R03-G02-08 research D4, clarification 6).
-    public enum RestoreCheck: Sendable, Equatable {
-        /// The state is a valid play of the level; ``init(level:restoring:)`` accepts it.
-        case valid
-        /// A value is out of range: the level fingerprint differs, a dial step or ratio index count or value is
-        /// outside the level's controls (ratio indices do not wrap), the moves spent are outside 0 … budget, or the
-        /// last tick is negative.
-        case invalidPlay
-        /// The values are in range but the status is neither `playing` nor exactly what a commit at those settings
-        /// and moves spent gives.
-        case statusMismatch
-    }
+    /// The verdict of ``restoreCheck(level:state:)`` on a stored state (R03-G02-08 research D4, clarification 6): the
+    /// shared `PlayRestoreCheck` of VisualCoreSimulation (R03-G05-08 research D1 L3). `valid`: the state is a valid
+    /// play of the level, ``init(level:restoring:)`` accepts it. `invalidPlay`: a value is out of range (the level
+    /// fingerprint differs, a dial step or ratio index count or value is outside the level's controls, ratio indices
+    /// not wrapping, the moves spent are outside 0 … budget, or the last tick is negative). `statusMismatch`: the
+    /// values are in range but the status is neither `playing` nor exactly what a commit at those settings and moves
+    /// spent gives.
+    public typealias RestoreCheck = PlayRestoreCheck
 
     /// Checks whether `state` can be restored as a play of `level`. Range checks first (``RestoreCheck/invalidPlay``):
     /// the level fingerprint equals `level.fingerprint`; one dial step per dial, each in 0 … steps − 1; one ratio index

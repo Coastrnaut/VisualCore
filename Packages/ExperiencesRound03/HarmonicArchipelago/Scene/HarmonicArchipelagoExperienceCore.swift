@@ -56,6 +56,12 @@
 // saved aided flag; watching is never restored. Migration 1 → 2: `HarmonicArchipelagoSave.migrateOneToTwo`; a newer
 // schema is refused by the shared chain. Outcome: `level-solved` while the play is solved, `level-failed` while it
 // has failed, else nil. Integers only.
+//
+// R03-G05-08 T-R03G0508-008 (agent D; research D1 L1): the core conforms to the shared `PuzzleExperienceCore`, whose
+// defaults supply the controls (``gameControls`` then the shared tail), the migrations, the preparation (failure texts
+// from ``displayName`` and ``firstLevelID``), `update(step:)`, `apply`, `reset` (only the session is replaced, so the
+// quality tier is kept), the outcome, the digest, the snapshot, the restore and the read-only views. This file keeps
+// the constants, the four island controls, the play actions, the two texts and the quality tier.
 import Foundation
 import HarmonicArchipelagoCore
 import VisualCoreDiagnostics
@@ -72,7 +78,10 @@ public typealias ArchipelagoWatching = PuzzleWatching<HarmonicArchipelagoAction,
 ///
 /// Cost: O(islands) per action except a commit (one judgement), a solving commit (plus one replay of at most 64
 /// actions) and a level lookup (O(levels)).
-public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
+public struct HarmonicArchipelagoExperienceCore: PuzzleExperienceCore {
+    /// The shared puzzle session game of this core.
+    public typealias Game = HarmonicArchipelagoGame
+
     /// The digest domain: "r03-g04.harmonic-archipelago.v2".
     public static let digestDomain: String = "r03-g04.harmonic-archipelago.v2"
     /// The payload schema of the snapshot: ``HarmonicArchipelagoSave/schema`` (2).
@@ -102,18 +111,22 @@ public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
                                              "island.setPhase", "play.undo", "play.redo", "play.restart",
                                              "play.commit", "level.open", "hint.next", "watch.start", "watch.step",
                                              "watch.stop", "settings.tutorial", "settings.clues"]
+    /// The game's name in the catalog failure texts: "Harmonic Archipelago".
+    public static let displayName: String = "Harmonic Archipelago"
+    /// The opening level, named by the failure text of a catalog without it: "ha-001".
+    public static let firstLevelID: String = "ha-001"
 
     /// The rule refusal codes of the game (`r03-g04.<code>`).
     typealias Rule = PuzzleRuleCode<ArchipelagoCodes>
 
     /// The game state and its rules: the shared session over ``HarmonicArchipelagoGame``.
-    private(set) var session: PuzzleSession<HarmonicArchipelagoGame>
+    public var session: PuzzleSession<HarmonicArchipelagoGame>
     /// The quality tier, 0 … 3 (0 is the richest look); set by the shell through `setQualityTier(_:)`. Presentation
     /// only: not digested, not saved, kept by `reset()`.
     public private(set) var qualityTier: Int = 0
 
     /// A core over `session` at quality tier 0. Cost: O(1).
-    init(session: PuzzleSession<HarmonicArchipelagoGame>) {
+    public init(session: PuzzleSession<HarmonicArchipelagoGame>) {
         self.session = session
     }
 
@@ -134,103 +147,30 @@ public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
         }
     }
 
-    // MARK: Read-only views
+    // MARK: Views the shared defaults do not supply
 
     /// The bundled catalog (shared per process).
     var catalog: ArchipelagoCurriculum { session.catalog }
-    /// The open level id.
-    public var levelID: String { session.levelID }
-    /// The play of the open level.
-    public var play: HarmonicArchipelagoPlay { session.play }
-    /// The progress (R03-G04-07).
-    public var progress: ArchipelagoProgress { session.progress }
-    /// The kept solutions, sorted by level id.
-    public var kept: [ArchipelagoKeptSolution] { session.kept }
-    /// The tutorial and clue settings.
-    public var settings: GuideSettings { session.settings }
-    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
-    /// only by `level.open` (clarification 5). Saved as `play.aided` and digested.
-    public var aided: Bool { session.aided }
-    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
-    public var ladder: HintLadder { session.ladder }
-    /// The watching mode, or nil in play mode.
-    public var watchState: ArchipelagoWatching? { session.watchState }
-
-    /// What the presenter shows (T-R03G0410-036): the watched copy's level and state while watching, else the
-    /// play's, and whether it is the watched copy (``PuzzleSession/shown``). Cost: O(1).
-    public var shown: (level: HarmonicArchipelagoLevel, state: HarmonicArchipelagoState, watching: Bool) {
-        session.shown
-    }
-    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
-    public var dropped: Int { session.dropped }
     /// The effective actions of the current play since its opening or restore (not saved).
     var trace: ArchipelagoTrace { session.trace }
 
-    /// The saved state of this core: the play left when watching, never the watching position or the ladder level.
-    /// Cost: O(k log k) for k kept solutions.
-    public var save: HarmonicArchipelagoSave { session.save }
-
-    /// The current play state. Cost: O(1).
-    public var playState: HarmonicArchipelagoState { session.playState }
-
-    /// The hint ladder's level, 0 … 3 (0 after an opening, a restore and every accepted tune, set, undo, redo or
-    /// restart). Cost: O(1).
-    public var hintLevel: Int { session.hintLevel }
-
-    /// The watching position: actions applied and the solution's action count ("Step p of n"), or nil. Cost: O(1).
-    public var watchPosition: (step: Int, count: Int)? { session.watchPosition }
-
-    /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
-    /// nil when not watching. Cost: O(1).
-    public var watchText: String? { session.watchText }
-
-    /// The kept solution of level `id`, or nil. Cost: O(kept).
-    public func keptSolution(level id: String) -> ArchipelagoKeptSolution? {
-        session.keptSolution(level: id)
-    }
-
-    // MARK: Contract
-
-    /// The migration chain: version 2, step 1 → 2 ``HarmonicArchipelagoSave/migrateOneToTwo(_:)``. Cost: O(1).
-    public static var migrations: MigrationChain { HarmonicArchipelagoSave.migrations }
+    // MARK: Controls
 
     /// `range` as the declared value range of a control. Cost: O(1).
     private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The four island controls, then the shared tail (research D6).
-    private static let declaredControls: [ExperienceControl] = [
+    /// The four island controls of research D6; the shared default `controls` appends the tail
+    /// (`PuzzleCoreParts.tailControls(levelNumbers: 1...100, hints: true)`), in ``actionIDs`` order. Cost: O(1).
+    public static let gameControls: [ExperienceControl] = [
         ExperienceControl(id: "island.tuneMode", ranges: [declared(islandRange), declared(tuneRange)]),
         ExperienceControl(id: "island.tunePhase", ranges: [declared(islandRange), declared(tuneRange)]),
         ExperienceControl(id: "island.setMode", ranges: [declared(islandRange), declared(modeRange)]),
         ExperienceControl(id: "island.setPhase", ranges: [declared(islandRange), declared(stepRange)]),
-    ] + PuzzleCoreParts.tailControls(levelNumbers: levelNumbers, hints: true)
+    ]
 
-    /// The controls of research D6, in ``actionIDs`` order. Cost: O(1).
-    public static var controls: [ExperienceControl] { declaredControls }
-
-    /// Prepares ha-001 fresh over the bundled catalog; every seed prepares the same state.
-    ///
-    /// Cost: the first call loads the catalog; later calls O(levels). Deterministic.
-    /// - Throws: `CancellationError`, or an `ExperienceFailure` when the bundled catalog does not load.
-    public static func prepare(seed: UInt64) async throws -> HarmonicArchipelagoExperienceCore {
-        try Task.checkCancellation()
-        let catalog: ArchipelagoCurriculum
-        do throws(ArchipelagoCurriculumError) {
-            catalog = try ArchipelagoCatalogCache.catalog()
-        } catch {
-            throw ExperienceFailure(code: error.reasonCode, message: "Harmonic Archipelago catalog: \(error)")
-        }
-        guard let core = opening(catalog: catalog) else {
-            throw ExperienceFailure(code: "r03-g04.catalog",
-                                    message: "Harmonic Archipelago catalog has no level ha-001")
-        }
-        return core
-    }
-
-    /// Does nothing: Harmonic Archipelago is turn-based and its state changes only by actions. Cost: O(1).
-    public mutating func update(step: Int) {}
+    // MARK: Quality tier
 
     /// The quality tiers of the game: 4, one per look of the R03-G04-05 look table.
     public static var qualityTiers: Int { 4 }
@@ -240,57 +180,10 @@ public struct HarmonicArchipelagoExperienceCore: ExperienceCore {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Applies one action (see the file header): the declared controls and whole values are checked here, the rest
-    /// is ``PuzzleSession/apply(control:values:move:)``. Cost: O(islands) except a commit's judgement, a solving
-    /// commit's replay and a level lookup.
-    public mutating func apply(_ action: ExperienceAction) -> ActionResult {
-        session.apply(action, controls: Self.declaredControls,
-                      playAction: { (control: String, values: [Int], tick: Int) -> HarmonicArchipelagoAction? in
-                          Self.playAction(control, values, tick: tick)
-                      })
-    }
-
-    /// Returns to the preparation: ha-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,
-    /// not aided, not watching, no dropped count. The quality tier is kept. Cost: O(levels).
-    public mutating func reset() {
-        guard var fresh = Self.opening(catalog: catalog) else { return }
-        fresh.qualityTier = qualityTier
-        self = fresh
-    }
-
-    /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil. Cost: O(1).
-    public var outcome: ExperienceOutcome? { session.outcome }
-
-    /// Writes the digest fields (research D7): the domain, the level id, the play fingerprint, the aided flag, the
-    /// progress digest and the kept solutions (`addKept`: count, then per solution its level, moves, action count and
-    /// each action's JSON). Cost: O(islands + kept actions).
-    public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
-        session.writeDigest(domain: Self.digestDomain, into: &builder)
-    }
-
-    /// The canonical save bytes, ``HarmonicArchipelagoSave/encoded()`` (the play left when watching). Cost: O(save
-    /// size).
-    public func snapshotPayload() throws -> Data {
-        save.encoded()
-    }
-
-    /// Restores a schema 2 payload through ``HarmonicArchipelagoSave/decodeReconciling(_:catalog:)``
-    /// (``PuzzleSession/restore(payload:)``); kept solutions that fail their checks are dropped and counted in
-    /// ``dropped``. The undo history and the trace start empty, the ladder at level 0 with the saved aided flag kept
-    /// by the core, and watching is off.
-    ///
-    /// Cost: as the reconciling decode. Deterministic.
-    /// - Throws: `ArchipelagoSaveRefusal` for a refused save, or the catalog's `ArchipelagoCurriculumError`.
-    public static func restore(payload: Data, seed: UInt64) throws -> HarmonicArchipelagoExperienceCore {
-        let session: PuzzleSession<HarmonicArchipelagoGame> =
-            try PuzzleSession<HarmonicArchipelagoGame>.restore(payload: payload)
-        return HarmonicArchipelagoExperienceCore(session: session)
-    }
-
     // MARK: Actions
 
     /// The play action of an island or play control at `tick`, or nil for another control. Cost: O(1).
-    static func playAction(_ control: String, _ values: [Int], tick: Int) -> HarmonicArchipelagoAction? {
+    public static func playAction(_ control: String, _ values: [Int], tick: Int) -> HarmonicArchipelagoAction? {
         switch control {
         case "island.tuneMode": .tuneMode(island: values[0], by: values[1], tick: tick)
         case "island.tunePhase": .tunePhase(island: values[0], by: values[1], tick: tick)

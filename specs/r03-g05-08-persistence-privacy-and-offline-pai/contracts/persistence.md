@@ -19,6 +19,10 @@ extension KeptSolutions {
 // VisualCoreSimulation — PlayRestoreCheck.swift (new, L3)
 public enum PlayRestoreCheck: Sendable, Equatable { case valid, invalidPlay, statusMismatch }
 
+// VisualCoreSimulation — ReasonCodedError.swift (new, implement round 1): lets the defaulted prepare read a catalog
+// error's code from an untyped throw; each game's curriculum error conforms (unknown errors: "<prefix>.catalog").
+public protocol ReasonCodedError: Error { var reasonCode: String { get } }
+
 // VisualCoreExperience — PuzzleSaveRefusal (addition, L3)
 extension PuzzleSaveRefusal {
     /// Returns for `.valid`; throws `invalidPlay` or `statusMismatch` otherwise.
@@ -52,7 +56,7 @@ public typealias SpireKeptSolution = KeptSolution<ColorAlchemySpiresAction>
 public typealias SpireTrace = ActionTrace<ColorAlchemySpiresAction>
 public enum SpireSolutions {
     public static func verifies(_ solution: SpireKeptSolution, level: ColorAlchemySpiresLevel) -> Bool
-    public static func reconcile(_ kept: [SpireKeptSolution], catalog: ColorAlchemySpiresCurriculum)
+    public static func reconcile(_ kept: [SpireKeptSolution], catalog: SpireCurriculum)
         -> (kept: [SpireKeptSolution], dropped: Int)
 }
 extension ColorAlchemySpiresPlay {

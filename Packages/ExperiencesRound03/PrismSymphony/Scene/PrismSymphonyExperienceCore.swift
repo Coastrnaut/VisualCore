@@ -12,6 +12,11 @@
 // Adoption — feature R03-G04-08 T-R03G0408-031 (agent J): the state and the rules after the whole-number check are
 // VisualCore's `PuzzleSession` over `PrismSymphonyGame` (lifted from this core), with the same refusal order, codes,
 // digest fields and save bytes; this core keeps the controls, the input checks, the quality tier and the forwarding.
+// Adoption — feature R03-G05-08 T-R03G0508-007 (agent C): the core conforms to VisualCore's `PuzzleExperienceCore`;
+// the contract members (controls, migrations, prepare, update, apply, reset, outcome, digest, snapshot, restore) and
+// the read-only views are its defaults, with the same control list and order, failure codes and texts, digest and
+// save bytes. This core keeps its constants, its two prism controls, `playAction`, the two catalog texts and the
+// quality tier.
 //
 // Preparation: the bundled catalog (once per process, `PrismCatalogCache`), level ps-001 fresh, `PrismProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -67,11 +72,17 @@ import VisualCoreSimulation
 public typealias PrismWatching = PuzzleSession<PrismSymphonyGame>.Watching
 
 /// Prism Symphony's experience core: play, hints, progress, kept solutions, watching and settings over the bundled
-/// catalog (see the file header for the actions, the digest and the snapshot).
+/// catalog (see the file header for the actions, the digest and the snapshot). The contract members and the read-only
+/// views (`levelID`, `play`, `progress`, `kept`, `settings`, `aided`, `ladder`, `watchState`, `shown`, `dropped`,
+/// `save`, `playState`, `hintLevel`, `watchPosition`, `watchText`, `keptSolution(level:)`) are the shared defaults of
+/// ``PuzzleExperienceCore``.
 ///
 /// Cost: O(prisms) per action except a solving commit (one replay of at most 64 actions) and a level lookup
 /// (O(levels)).
-public struct PrismSymphonyExperienceCore: ExperienceCore {
+public struct PrismSymphonyExperienceCore: PuzzleExperienceCore {
+    /// The game the shared session plays: ``PrismSymphonyGame``.
+    public typealias Game = PrismSymphonyGame
+
     /// The digest domain: "r03-g03.prism-symphony.v2".
     public static let digestDomain: String = "r03-g03.prism-symphony.v2"
     /// The payload schema of the snapshot: ``PrismSymphonySave/schema`` (2).
@@ -98,19 +109,23 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
     public static let actionIDs: [String] = ["prism.turn", "prism.set", "play.undo", "play.redo", "play.restart",
                                              "play.commit", "level.open", "hint.next", "watch.start", "watch.step",
                                              "watch.stop", "settings.tutorial", "settings.clues"]
+    /// The game's name in the catalog failure texts: "Prism Symphony".
+    public static let displayName: String = "Prism Symphony"
+    /// The level every preparation and reset opens: "ps-001".
+    public static let firstLevelID: String = "ps-001"
 
     /// The rule refusal codes of the game (`r03-g03.<code>`).
     typealias Rule = PuzzleRuleCode<PrismCodes>
 
     /// The shared session: level, play, progress, kept solutions, settings, aided flag, hint ladder, watching state,
     /// dropped count and trace.
-    var session: PuzzleSession<PrismSymphonyGame>
+    public var session: PuzzleSession<PrismSymphonyGame>
     /// The quality tier, 0 … 3 (0 is the richest look); set by the shell through `setQualityTier(_:)`. Presentation
     /// only: not digested, not saved, kept by `reset()`.
     public private(set) var qualityTier: Int = 0
 
     /// A core over `session` at quality tier 0. Cost: O(1).
-    init(session: PuzzleSession<PrismSymphonyGame>) {
+    public init(session: PuzzleSession<PrismSymphonyGame>) {
         self.session = session
     }
 
@@ -123,95 +138,23 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
         }
     }
 
-    // MARK: Read-only views
-
     /// The bundled catalog (shared per process).
     var catalog: PrismCurriculum { session.catalog }
-    /// The open level id.
-    public var levelID: String { session.levelID }
-    /// The play of the open level.
-    public var play: PrismSymphonyPlay { session.play }
-    /// The progress (R03-G03-07).
-    public var progress: PrismProgress { session.progress }
-    /// The kept solutions, sorted by level id.
-    public var kept: [PrismKeptSolution] { session.kept }
-    /// The tutorial and clue settings.
-    public var settings: GuideSettings { session.settings }
-    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
-    /// only by `level.open` (clarification 5). Saved as `play.aided` and digested.
-    public var aided: Bool { session.aided }
-    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
-    public var ladder: HintLadder { session.ladder }
-    /// The watching mode, or nil in play mode.
-    public var watchState: PrismWatching? { session.watchState }
-
-    /// What the presenter shows (T-R03G0410-036): the watched copy's level and state while watching, else the
-    /// play's, and whether it is the watched copy (``PuzzleSession/shown``). Cost: O(1).
-    public var shown: (level: PrismSymphonyLevel, state: PrismSymphonyState, watching: Bool) { session.shown }
-    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
-    public var dropped: Int { session.dropped }
     /// The effective actions of the current play since its opening or restore (not saved).
     var trace: PrismTrace { session.trace }
 
-    /// The saved state of this core: the play left when watching, never the watching position or the ladder level.
-    public var save: PrismSymphonySave { session.save }
-
-    /// The current play state.
-    public var playState: PrismSymphonyState { session.playState }
-
-    /// The hint ladder's level, 0 … 3 (0 after an opening, a restore and every accepted turn, set, undo, redo or
-    /// restart).
-    public var hintLevel: Int { session.hintLevel }
-
-    /// The watching position: actions applied and the solution's action count ("Step p of n"), or nil.
-    public var watchPosition: (step: Int, count: Int)? { session.watchPosition }
-
-    /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
-    /// nil when not watching.
-    public var watchText: String? { session.watchText }
-
-    /// The kept solution of level `id`, or nil. Cost: O(kept).
-    public func keptSolution(level id: String) -> PrismKeptSolution? {
-        session.keptSolution(level: id)
-    }
-
     // MARK: Contract
-
-    /// The migration chain: version 2, step 1 → 2 ``PrismSymphonySave/migrateOneToTwo(_:)``.
-    public static var migrations: MigrationChain { PrismSymphonySave.migrations }
 
     private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The two prism controls, then the shared tail (`PuzzleCoreParts.tailControls`, with `hint.next`).
-    private static let declaredControls: [ExperienceControl] = [
+    /// The two prism controls, before the shared tail (`PuzzleCoreParts.tailControls`, with `hint.next`); the
+    /// default ``controls`` are these and the tail, in ``actionIDs`` order (research D6).
+    public static let gameControls: [ExperienceControl] = [
         ExperienceControl(id: "prism.turn", ranges: [declared(prismRange), declared(turnRange)]),
         ExperienceControl(id: "prism.set", ranges: [declared(prismRange), declared(setRange)]),
-    ] + PuzzleCoreParts.tailControls(levelNumbers: levelNumbers, hints: true)
-
-    /// The controls of research D6, in ``actionIDs`` order.
-    public static var controls: [ExperienceControl] { declaredControls }
-
-    /// Prepares ps-001 fresh over the bundled catalog; every seed prepares the same state.
-    ///
-    /// - Throws: `CancellationError`, or an `ExperienceFailure` when the bundled catalog does not load.
-    public static func prepare(seed: UInt64) async throws -> PrismSymphonyExperienceCore {
-        try Task.checkCancellation()
-        let catalog: PrismCurriculum
-        do throws(PrismCurriculumError) {
-            catalog = try PrismCatalogCache.catalog()
-        } catch {
-            throw ExperienceFailure(code: error.reasonCode, message: "Prism Symphony catalog: \(error)")
-        }
-        guard let core = opening(catalog: catalog) else {
-            throw ExperienceFailure(code: "r03-g03.catalog", message: "Prism Symphony catalog has no level ps-001")
-        }
-        return core
-    }
-
-    /// Does nothing: Prism Symphony is turn-based and its state changes only by actions.
-    public mutating func update(step: Int) {}
+    ]
 
     /// The quality tiers of the game: 4, one per look of the Prism Symphony look table.
     public static var qualityTiers: Int { 4 }
@@ -221,52 +164,10 @@ public struct PrismSymphonyExperienceCore: ExperienceCore {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Applies one action (see the file header): the declared-control check, the whole-number check, then the shared
-    /// session (`PuzzleSession.apply`). Cost: O(prisms) except a solving commit and a level lookup.
-    public mutating func apply(_ action: ExperienceAction) -> ActionResult {
-        session.apply(action, controls: Self.declaredControls,
-                      playAction: { (control: String, values: [Int], tick: Int) -> PrismSymphonyAction? in
-                          Self.playAction(control, values, tick: tick)
-                      })
-    }
-
-    /// Returns to the preparation: ps-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,
-    /// not aided, not watching, no dropped count. The quality tier is kept.
-    public mutating func reset() {
-        guard var fresh = Self.opening(catalog: catalog) else { return }
-        fresh.qualityTier = qualityTier
-        self = fresh
-    }
-
-    /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil.
-    public var outcome: ExperienceOutcome? { session.outcome }
-
-    /// Writes the digest fields (research D7): the domain, the level id, the play fingerprint, the aided flag, the
-    /// progress digest and the kept solutions (`addKept`: count, then per solution its level, moves, action count and
-    /// each action's JSON).
-    public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
-        session.writeDigest(domain: Self.digestDomain, into: &builder)
-    }
-
-    /// The canonical save bytes, ``PrismSymphonySave/encoded()`` (the play left when watching).
-    public func snapshotPayload() throws -> Data {
-        save.encoded()
-    }
-
-    /// Restores a schema 2 payload through ``PrismSymphonySave/decodeReconciling(_:catalog:)``; kept solutions that
-    /// fail their checks are dropped and counted in ``dropped``. The undo history and the trace start empty, the
-    /// ladder at level 0 with the saved aided flag kept by the core, and watching is off.
-    ///
-    /// - Throws: `PrismSaveRefusal` for a refused save, or the catalog's `PrismCurriculumError`.
-    public static func restore(payload: Data, seed: UInt64) throws -> PrismSymphonyExperienceCore {
-        let session: PuzzleSession<PrismSymphonyGame> = try PuzzleSession<PrismSymphonyGame>.restore(payload: payload)
-        return PrismSymphonyExperienceCore(session: session)
-    }
-
     // MARK: Actions
 
     /// The play action of a prism or play control at `tick`, or nil for another control.
-    static func playAction(_ control: String, _ values: [Int], tick: Int) -> PrismSymphonyAction? {
+    public static func playAction(_ control: String, _ values: [Int], tick: Int) -> PrismSymphonyAction? {
         switch control {
         case "prism.turn": .turn(prism: values[0], by: values[1], tick: tick)
         case "prism.set": .set(prism: values[0], index: values[1], tick: tick)

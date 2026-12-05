@@ -14,6 +14,11 @@
 // Adoption — feature R03-G04-08 T-R03G0408-031 (agent N): the state and the rules after the whole-number check are
 // the shared `PuzzleSession` over ``ClockGame`` (`session`); the core forwards its views, with the same codes, refusal
 // order, control list and order, digest and snapshot bytes.
+// Adoption — feature R03-G05-08 T-R03G0508-007 (agent C): the core conforms to VisualCore's `PuzzleExperienceCore`;
+// the contract members (controls, migrations, prepare, update, apply, reset, outcome, digest, snapshot, restore) and
+// the read-only views are its defaults, with the same control list and order, failure codes and texts, digest and
+// save bytes. This core keeps its constants, its three dial and selector controls, `playAction`, the two catalog
+// texts and the quality tier.
 //
 // Preparation: the bundled catalog (once per process, `ClockCatalogCache`), level rc-001 fresh, `ClockProgress.fresh`,
 // a new hint ladder, not aided, the standard settings, no kept solutions. Every seed prepares the same state; reset
@@ -73,10 +78,16 @@ import VisualCoreSimulation
 public typealias ClockWatching = PuzzleWatching<RippleClockworkAction, RippleClockworkPlay>
 
 /// Ripple Clockwork's experience core: play, hints, progress, kept solutions, watching and settings over the bundled
-/// catalog (see the file header for the actions, the digest and the snapshot).
+/// catalog (see the file header for the actions, the digest and the snapshot). The contract members and the read-only
+/// views (`levelID`, `play`, `progress`, `kept`, `settings`, `aided`, `ladder`, `watchState`, `shown`, `dropped`,
+/// `save`, `playState`, `hintLevel`, `watchPosition`, `watchText`, `keptSolution(level:)`) are the shared defaults of
+/// ``PuzzleExperienceCore``.
 ///
 /// Cost: O(1) per action except a solving commit (one replay of at most 64 actions) and a level lookup (O(levels)).
-public struct RippleClockworkExperienceCore: ExperienceCore {
+public struct RippleClockworkExperienceCore: PuzzleExperienceCore {
+    /// The game the shared session plays: ``ClockGame``.
+    public typealias Game = ClockGame
+
     /// The digest domain: "r03-g02.ripple-clockwork.v2".
     public static let digestDomain: String = "r03-g02.ripple-clockwork.v2"
     /// The payload schema of the snapshot: ``RippleClockworkSave/schema`` (2).
@@ -107,19 +118,23 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
     public static let actionIDs: [String] = ["dial.turn", "dial.set", "selector.shift", "play.undo", "play.redo",
                                              "play.restart", "play.commit", "level.open", "hint.next", "watch.start",
                                              "watch.step", "watch.stop", "settings.tutorial", "settings.clues"]
+    /// The game's name in the catalog failure texts: "Ripple Clockwork".
+    public static let displayName: String = "Ripple Clockwork"
+    /// The level every preparation and reset opens: "rc-001".
+    public static let firstLevelID: String = "rc-001"
 
     /// The rule refusal codes of the game (`r03-g02.<code>`).
     typealias Rule = PuzzleRuleCode<ClockCodes>
 
     /// The shared state and rules: open level, play, progress, kept solutions, settings, aided flag, hint ladder,
     /// watching, dropped count and trace.
-    var session: PuzzleSession<ClockGame>
+    public var session: PuzzleSession<ClockGame>
     /// The quality tier, 0 … 3 (0 is the richest look); set by the shell through `setQualityTier(_:)`. Presentation
     /// only: not digested, not saved, kept by `reset()`.
     public private(set) var qualityTier: Int = 0
 
     /// A core over `session` at quality tier 0. Cost: O(1).
-    init(session: PuzzleSession<ClockGame>) {
+    public init(session: PuzzleSession<ClockGame>) {
         self.session = session
     }
 
@@ -130,96 +145,25 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         return RippleClockworkExperienceCore(session: session)
     }
 
-    // MARK: Read-only views
-
     /// The bundled catalog (shared per process).
     var catalog: ClockCurriculum { session.catalog }
-    /// The open level id.
-    public var levelID: String { session.levelID }
-    /// The play of the open level.
-    public var play: RippleClockworkPlay { session.play }
-    /// The progress (R03-G02-07).
-    public var progress: ClockProgress { session.progress }
-    /// The kept solutions, sorted by level id.
-    public var kept: [ClockKeptSolution] { session.kept }
-    /// The tutorial and clue settings.
-    public var settings: GuideSettings { session.settings }
-    /// Whether the current play is aided: the saved flag or-ed with the ladder's mark after each `hint.next`; cleared
-    /// only by `level.open` (clarification 9). Saved as `play.aided` and digested.
-    public var aided: Bool { session.aided }
-    /// The hint ladder of the current play (its level is presentation: not saved, not digested, 0 after a restore).
-    public var ladder: HintLadder { session.ladder }
-    /// The watching mode, or nil in play mode.
-    public var watchState: ClockWatching? { session.watchState }
-
-    /// What the presenter shows (T-R03G0410-036): the watched copy's level and state while watching, else the
-    /// play's, and whether it is the watched copy (``PuzzleSession/shown``). Cost: O(1).
-    public var shown: (level: RippleClockworkLevel, state: RippleClockworkState, watching: Bool) { session.shown }
-    /// The kept solutions dropped by the restore that made this core (diagnostics; not digested, not saved).
-    public var dropped: Int { session.dropped }
     /// The effective actions of the current play since its opening or restore (not saved).
     var trace: ClockTrace { session.trace }
 
-    /// The saved state of this core: the play left when watching, never the watching position or the ladder level.
-    public var save: RippleClockworkSave { session.save }
-
-    /// The current play state.
-    public var playState: RippleClockworkState { session.playState }
-
-    /// The hint ladder's level, 0 … 3 (0 after an opening, a restore and every accepted turn, set, shift, undo, redo
-    /// or restart).
-    public var hintLevel: Int { session.hintLevel }
-
-    /// The watching position: actions applied and the solution's action count ("Step p of n"), or nil.
-    public var watchPosition: (step: Int, count: Int)? { session.watchPosition }
-
-    /// The watching value the UI shows and VoiceOver reads, "Step p of n" (p actions applied of the solution's n), or
-    /// nil when not watching (SC-R03G0208-007).
-    public var watchText: String? { session.watchText }
-
-    /// The kept solution of level `id`, or nil. Cost: O(kept).
-    public func keptSolution(level id: String) -> ClockKeptSolution? {
-        session.keptSolution(level: id)
-    }
-
     // MARK: Contract
-
-    /// The migration chain: version 2, step 1 → 2 ``RippleClockworkSave/migrateOneToTwo(_:)``.
-    public static var migrations: MigrationChain { RippleClockworkSave.migrations }
 
     private static func declared(_ range: ClosedRange<Int>) -> ClosedRange<Double> {
         Double(range.lowerBound)...Double(range.upperBound)
     }
 
-    /// The dial and selector controls, then the shared tail (`PuzzleCoreParts.tailControls`, with `hint.next`).
-    private static let declaredControls: [ExperienceControl] = [
+    /// The dial and selector controls (`selector.shift` third), before the shared tail
+    /// (`PuzzleCoreParts.tailControls`, with `hint.next`); the default ``controls`` are these and the tail, the 14
+    /// controls of research D7 in ``actionIDs`` order.
+    public static let gameControls: [ExperienceControl] = [
         ExperienceControl(id: "dial.turn", ranges: [declared(dialRange), declared(turnRange)]),
         ExperienceControl(id: "dial.set", ranges: [declared(dialRange), declared(setRange)]),
         ExperienceControl(id: "selector.shift", ranges: [declared(selectorRange), declared(shiftRange)]),
-    ] + PuzzleCoreParts.tailControls(levelNumbers: levelNumbers, hints: true)
-
-    /// The 14 controls (research D7), in ``actionIDs`` order.
-    public static var controls: [ExperienceControl] { declaredControls }
-
-    /// Prepares rc-001 fresh over the bundled catalog; every seed prepares the same state.
-    ///
-    /// - Throws: `CancellationError`, or an `ExperienceFailure` when the bundled catalog does not load.
-    public static func prepare(seed: UInt64) async throws -> RippleClockworkExperienceCore {
-        try Task.checkCancellation()
-        let catalog: ClockCurriculum
-        do throws(ClockCurriculumError) {
-            catalog = try ClockCatalogCache.catalog()
-        } catch {
-            throw ExperienceFailure(code: error.reasonCode, message: "Ripple Clockwork catalog: \(error)")
-        }
-        guard let core = opening(catalog: catalog) else {
-            throw ExperienceFailure(code: "r03-g02.catalog", message: "Ripple Clockwork catalog has no level rc-001")
-        }
-        return core
-    }
-
-    /// Does nothing: Ripple Clockwork is turn-based and its state changes only by actions.
-    public mutating func update(step: Int) {}
+    ]
 
     /// The quality tiers of the game: 4, one per look of the Ripple Clockwork look table.
     public static var qualityTiers: Int { 4 }
@@ -229,51 +173,10 @@ public struct RippleClockworkExperienceCore: ExperienceCore {
         qualityTier = min(max(tier, 0), Self.qualityTiers - 1)
     }
 
-    /// Applies one action (see the file header): the declared-control check, the whole-number check, then the shared
-    /// session. Cost: O(1) except a solving commit and a level lookup.
-    public mutating func apply(_ action: ExperienceAction) -> ActionResult {
-        session.apply(action, controls: Self.declaredControls,
-                      playAction: { (control: String, values: [Int], tick: Int) -> RippleClockworkAction? in
-                          Self.playAction(control, values, tick: tick)
-                      })
-    }
-
-    /// Returns to the preparation: rc-001 fresh, fresh progress, no kept solutions, standard settings, a new ladder,
-    /// not aided, not watching, no dropped count. The quality tier is kept.
-    public mutating func reset() {
-        guard var fresh = Self.opening(catalog: catalog) else { return }
-        fresh.qualityTier = qualityTier
-        self = fresh
-    }
-
-    /// `level-solved` while the play is solved, `level-failed` while it has failed, else nil.
-    public var outcome: ExperienceOutcome? { session.outcome }
-
-    /// Writes the digest fields (research D8): the domain, the level id, the play fingerprint, the aided flag, the
-    /// progress digest and the kept solutions (count, then per solution its level, moves, action count and each
-    /// action's JSON).
-    public func writeDigest(into builder: inout DigestBuilder) throws(DigestError) {
-        session.writeDigest(domain: Self.digestDomain, into: &builder)
-    }
-
-    /// The canonical save bytes, ``RippleClockworkSave/encoded()`` (the play left when watching).
-    public func snapshotPayload() throws -> Data {
-        save.encoded()
-    }
-
-    /// Restores a schema 2 payload through the shared session (``RippleClockworkSave/decodeReconciling(_:catalog:)``);
-    /// kept solutions that fail their checks are dropped and counted in ``dropped``. The undo history and the trace
-    /// start empty, the ladder at level 0 with the saved aided flag, and watching is off.
-    ///
-    /// - Throws: `ClockSaveRefusal` for a refused save, or the catalog's `ClockCurriculumError`.
-    public static func restore(payload: Data, seed: UInt64) throws -> RippleClockworkExperienceCore {
-        try RippleClockworkExperienceCore(session: PuzzleSession<ClockGame>.restore(payload: payload))
-    }
-
     // MARK: Actions
 
     /// The play action of a dial, selector or play control at `tick`, or nil for another control.
-    static func playAction(_ control: String, _ values: [Int], tick: Int) -> RippleClockworkAction? {
+    public static func playAction(_ control: String, _ values: [Int], tick: Int) -> RippleClockworkAction? {
         switch control {
         case "dial.turn": .turn(dial: values[0], by: values[1], tick: tick)
         case "dial.set": .set(dial: values[0], step: values[1], tick: tick)

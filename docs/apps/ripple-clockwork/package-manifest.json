@@ -12,7 +12,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkCurriculum.swift",
-      "sha256": "3928bdbcbca60487675ecb65e010eac7ac9485f9938089769d50f70ba297d85d"
+      "sha256": "91441fd42f35fb11d2879732730f4f333186c998b799c1d5c675690e2ab51e53"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkFeedback.swift",
@@ -28,7 +28,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkPlay.swift",
-      "sha256": "f1413b36600ed0151eb267962a5cf085ee0915cf2370b493368185e8571e8b3d"
+      "sha256": "1fc4d3fd1ba9280f34bb116aa1411b2d0f302c56bd68186b887a052f65bc159b"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkProgress.swift",
@@ -48,7 +48,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolutions.swift",
-      "sha256": "ac8f8976cd3980de49ff05528c62ccc734992338f51f187e64e8e8238081bcdd"
+      "sha256": "831a69d6430bd5e89e3c0461657f1e9fe75b26c6de25ec51113301362ce79afc"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Core/RippleClockworkSolver.swift",
@@ -220,7 +220,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkExperienceCore.swift",
-      "sha256": "63a0132e80c9f4de570415d300a06e91019648f737f9f4261a42155d6d6a41f1"
+      "sha256": "c0807967b8949241b9cebaf33591fcdbd9d4224d22e5afd2ca1ffb63deb086ad"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkGolden.swift",
@@ -244,7 +244,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkSave.swift",
-      "sha256": "5ae0d9eb34b5398796ca8e1be42fdbcf94b7da06c0d8135ed13a9395b7c58938"
+      "sha256": "9dc08587cf92f7ff2c30a0cf252215659ddeeaa4d2eae39a441a199fe0f51c36"
     },
     {
       "path": "Packages/ExperiencesRound03/RippleClockwork/Scene/RippleClockworkScenarios.swift",

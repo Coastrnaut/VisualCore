@@ -423,17 +423,13 @@ extension PrismStatus {
 // judgement (`committedStatus`, reused, not copied) gives at those settings and moves spent (else `statusMismatch`).
 // The restored play's undo and redo stacks start empty; its history before the save is not kept.
 
-/// The verdict of ``PrismSymphonyPlay/restoreCheck(level:state:)`` on a stored state (R03-G03-08 research D3).
-public enum PrismRestoreCheck: Sendable, Equatable {
-    /// The state is a valid play of the level; ``PrismSymphonyPlay/init(level:restoring:)`` accepts it.
-    case valid
-    /// A value is out of range: the level fingerprint differs, the index count is not the prism count, an index is
-    /// outside 0 … allowed count − 1, the moves spent are outside 0 … budget, or the last tick is negative.
-    case invalidPlay
-    /// The values are in range but the status is neither `playing` nor exactly what a commit at those settings and
-    /// moves spent gives.
-    case statusMismatch
-}
+/// The verdict of ``PrismSymphonyPlay/restoreCheck(level:state:)`` on a stored state (R03-G03-08 research D3): the
+/// shared `PlayRestoreCheck` of VisualCoreSimulation (R03-G05-08 research D1 L3). `valid`: the state is a valid play
+/// of the level, ``PrismSymphonyPlay/init(level:restoring:)`` accepts it. `invalidPlay`: a value is out of range (the
+/// level fingerprint differs, the index count is not the prism count, an index is outside 0 … allowed count − 1, the
+/// moves spent are outside 0 … budget, or the last tick is negative). `statusMismatch`: the values are in range but
+/// the status is neither `playing` nor exactly what a commit at those settings and moves spent gives.
+public typealias PrismRestoreCheck = PlayRestoreCheck
 
 extension PrismSymphonyPlay {
     /// Checks whether `state` can be restored as a play of `level`. Range checks first

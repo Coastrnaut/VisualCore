@@ -158,11 +158,8 @@ public enum PrismSymphonyGame: PuzzleSessionGame {
         let state: PrismSymphonyState = PrismSymphonyState(
             levelFingerprint: level.fingerprint, settings: PrismSettings(indices: indices),
             movesSpent: movesSpent, lastTick: lastTick, status: status)
-        switch PrismSymphonyPlay.restoreCheck(level: level, state: state) {
-        case .valid: return state
-        case .invalidPlay: throw .invalidPlay
-        case .statusMismatch: throw .statusMismatch
-        }
+        try PrismSaveRefusal.check(PrismSymphonyPlay.restoreCheck(level: level, state: state))
+        return state
     }
 
     /// A fresh play of `level` at its start settings (0 moves, tick 0, `playing`). Cost: O(prisms).

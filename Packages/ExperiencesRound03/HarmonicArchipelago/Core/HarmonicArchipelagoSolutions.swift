@@ -6,7 +6,8 @@
 // each), an undo and a redo move one entry, a restart returns the start settings with no move spent, a commit judges.
 // A stored solution is verified by replay on a fresh play of its level; a stored list is reconciled against the
 // catalog (unknown level, failed replay, over-long or a duplicate level: dropped and counted). Integers only; no
-// clock, no random source.
+// clock, no random source. R03-G05-08 T-R03G0508-008 (agent D): `verifies` and `reconcile` forward to the shared
+// `KeptSolutions.verifies(_:levelID:fresh:apply:solvedMoves:)` and `reconcile(_:levels:verifies:)` (research D1 L2).
 import Foundation
 import VisualCoreSimulation
 
@@ -52,34 +53,38 @@ public typealias ArchipelagoTrace = ActionTrace<HarmonicArchipelagoAction>
 public enum ArchipelagoSolutions {
     /// Whether `solution` is a valid solution of `level`: its level id is the level's id, it holds 1 …
     /// ``KeptSolutions/maxActions`` actions, a fresh play of the level accepts every action in order, and the final
-    /// state is solved with exactly `solution.moves` moves spent. A certified-impossible level never verifies (its
-    /// commit fails). Deterministic; cost O(actions × islands) plus the level fingerprint and the commits'
-    /// judgements.
+    /// state is solved with exactly `solution.moves` moves spent (the shared
+    /// ``KeptSolutions/verifies(_:levelID:fresh:apply:solvedMoves:)``, R03-G05-08 research D1 L2). A
+    /// certified-impossible level never verifies (its commit fails). Deterministic; cost O(actions × islands) plus
+    /// the level fingerprint and the commits' judgements.
     public static func verifies(_ solution: ArchipelagoKeptSolution, level: HarmonicArchipelagoLevel) -> Bool {
-        guard solution.level == level.id, (1...KeptSolutions.maxActions).contains(solution.actions.count) else {
-            return false
-        }
-        var play: HarmonicArchipelagoPlay = HarmonicArchipelagoPlay(level: level)
-        for action in solution.actions {
-            if case .failure = play.apply(action) { return false }
-        }
-        return play.state.status == .solved && play.state.movesSpent == solution.moves
+        KeptSolutions.verifies(
+            solution, levelID: level.id,
+            fresh: { () -> HarmonicArchipelagoPlay in HarmonicArchipelagoPlay(level: level) },
+            apply: { (play: inout HarmonicArchipelagoPlay, action: HarmonicArchipelagoAction) -> Bool in
+                if case .failure = play.apply(action) { return false }
+                return true
+            },
+            solvedMoves: { (play: HarmonicArchipelagoPlay) -> Int? in
+                play.state.status == .solved ? play.state.movesSpent : nil
+            })
     }
 
     /// The solutions of `kept` that name a level of `catalog` and verify against it, one per level, sorted by level
-    /// id, and the number dropped (``KeptSolutions/reconcile(_:verifies:)``). A solution is dropped when it holds more
-    /// than ``KeptSolutions/maxActions`` actions, when its level id is not in the catalog, when it does not verify, or
-    /// when an earlier solution of the same level was kept.
+    /// id, and the number dropped (``KeptSolutions/reconcile(_:levels:verifies:)``: the level map in catalog order,
+    /// first id wins). A solution is dropped when it holds more than ``KeptSolutions/maxActions`` actions, when its
+    /// level id is not in the catalog, when it does not verify, or when an earlier solution of the same level was
+    /// kept.
     /// Deterministic; cost O(catalog entries + Σ verification + k log k).
     public static func reconcile(_ kept: [ArchipelagoKeptSolution], catalog: ArchipelagoCurriculum)
         -> (kept: [ArchipelagoKeptSolution], dropped: Int) {
-        var levels: [String: HarmonicArchipelagoLevel] = [:]
-        for entry in catalog.entries where levels[entry.level.id] == nil {
-            levels[entry.level.id] = entry.level
+        let levels: [(id: String, level: HarmonicArchipelagoLevel)] = catalog.entries.map {
+            (entry: ArchipelagoCurriculumEntry) -> (id: String, level: HarmonicArchipelagoLevel) in
+            (id: entry.level.id, level: entry.level)
         }
-        return KeptSolutions.reconcile(kept) { (solution: ArchipelagoKeptSolution) -> Bool in
-            guard let level = levels[solution.level] else { return false }
-            return verifies(solution, level: level)
+        return KeptSolutions.reconcile(kept, levels: levels) {
+            (solution: ArchipelagoKeptSolution, level: HarmonicArchipelagoLevel) -> Bool in
+            verifies(solution, level: level)
         }
     }
 }

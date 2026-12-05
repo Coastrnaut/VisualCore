@@ -48,32 +48,35 @@ public enum PrismSolutions {
     /// Whether `solution` is a valid solution of `level`: its level id is the level's id, it holds 1 …
     /// ``KeptSolutions/maxActions`` actions, a fresh play of the level accepts every action in order, and the final
     /// state is solved with exactly `solution.moves` moves spent. A certified-impossible level never verifies (its
-    /// commit fails). Deterministic; cost O(actions × prisms) plus the commits' judgements.
+    /// commit fails). The shared replay ``KeptSolutions/verifies(_:levelID:fresh:apply:solvedMoves:)``.
+    /// Deterministic; cost O(actions × prisms) plus the commits' judgements.
     public static func verifies(_ solution: PrismKeptSolution, level: PrismSymphonyLevel) -> Bool {
-        guard solution.level == level.id, (1...KeptSolutions.maxActions).contains(solution.actions.count) else {
-            return false
-        }
-        var play: PrismSymphonyPlay = PrismSymphonyPlay(level: level)
-        for action in solution.actions {
-            if case .failure = play.apply(action) { return false }
-        }
-        return play.state.status == .solved && play.state.movesSpent == solution.moves
+        KeptSolutions.verifies(
+            solution, levelID: level.id,
+            fresh: { () -> PrismSymphonyPlay in PrismSymphonyPlay(level: level) },
+            apply: { (play: inout PrismSymphonyPlay, action: PrismSymphonyAction) -> Bool in
+                if case .failure = play.apply(action) { return false }
+                return true
+            },
+            solvedMoves: { (play: PrismSymphonyPlay) -> Int? in
+                play.state.status == .solved ? play.state.movesSpent : nil
+            })
     }
 
     /// The solutions of `kept` that name a level of `catalog` and verify against it, one per level, sorted by level
-    /// id, and the number dropped (``KeptSolutions/reconcile(_:verifies:)``). A solution is dropped when it holds more
-    /// than ``KeptSolutions/maxActions`` actions, when its level id is not in the catalog, when it does not verify, or
-    /// when an earlier solution of the same level was kept.
+    /// id, and the number dropped (``KeptSolutions/reconcile(_:levels:verifies:)``: a level map in catalog order, the
+    /// first id winning). A solution is dropped when it holds more than ``KeptSolutions/maxActions`` actions, when its
+    /// level id is not in the catalog, when it does not verify, or when an earlier solution of the same level was
+    /// kept.
     /// Deterministic; cost O(catalog entries + Σ verification + k log k).
     public static func reconcile(_ kept: [PrismKeptSolution], catalog: PrismCurriculum)
         -> (kept: [PrismKeptSolution], dropped: Int) {
-        var levels: [String: PrismSymphonyLevel] = [:]
-        for entry in catalog.entries where levels[entry.level.id] == nil {
-            levels[entry.level.id] = entry.level
+        let levels: [(id: String, level: PrismSymphonyLevel)] = catalog.entries.map { entry in
+            (id: entry.level.id, level: entry.level)
         }
-        return KeptSolutions.reconcile(kept) { solution in
-            guard let level = levels[solution.level] else { return false }
-            return verifies(solution, level: level)
+        return KeptSolutions.reconcile(kept, levels: levels) {
+            (solution: PrismKeptSolution, level: PrismSymphonyLevel) -> Bool in
+            verifies(solution, level: level)
         }
     }
 }

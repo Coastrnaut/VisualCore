@@ -141,9 +141,9 @@ public enum HarmonicArchipelagoGame: PuzzleSessionGame {
     }
 
     /// The play stored in `object` (exactly ``playKeys``, a boolean "aided"), rebuilt and checked through
-    /// `HarmonicArchipelagoPlay.restoreCheck` (research D3, D4). A status that is not a string is `damaged`; a string
-    /// that is not a canonical status text is `invalidPlay` (data-model.md §Play status text). Cost: O(islands) plus
-    /// one commit judgement.
+    /// `HarmonicArchipelagoPlay.restoreCheck` and the shared `PuzzleSaveRefusal.check(_:)` (research D3, D4;
+    /// R03-G05-08 research D1 L3). A status that is not a string is `damaged`; a string that is not a canonical status
+    /// text is `invalidPlay` (data-model.md §Play status text). Cost: O(islands) plus one commit judgement.
     /// - Throws: `damaged` for a mistyped value, `invalidPlay` for an unknown status text or a play out of range,
     ///   `statusMismatch` for a status a commit there would not give.
     public static func state(from object: [String: Any], level: HarmonicArchipelagoLevel)
@@ -159,11 +159,8 @@ public enum HarmonicArchipelagoGame: PuzzleSessionGame {
         let state: HarmonicArchipelagoState = HarmonicArchipelagoState(
             levelFingerprint: level.fingerprint, settings: ArchipelagoSettings(modes: modes, steps: steps),
             movesSpent: movesSpent, lastTick: lastTick, status: status)
-        switch HarmonicArchipelagoPlay.restoreCheck(level: level, state: state) {
-        case .valid: return state
-        case .invalidPlay: throw .invalidPlay
-        case .statusMismatch: throw .statusMismatch
-        }
+        try ArchipelagoSaveRefusal.check(HarmonicArchipelagoPlay.restoreCheck(level: level, state: state))
+        return state
     }
 
     /// A fresh play of `level` at its start (start settings, 0 moves, tick 0, `playing`). Cost: O(islands).

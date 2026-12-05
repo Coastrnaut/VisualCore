@@ -8,7 +8,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoCurriculum.swift",
-      "sha256": "151dbc597943fb9312162305230235b4124e738379fb04f0b66bfe026562def4"
+      "sha256": "0f3100a443ee79b0bf30bc1edc602c8d32adeb41b0be01d77c683f2b4da3125a"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoFeedback.swift",
@@ -24,7 +24,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift",
-      "sha256": "284dabe36498ce617f279b8ec841a4005e58c2596ea11fc8b45c69de39b5ac0a"
+      "sha256": "a869040ffe509337149590ab7b7bec2d0b322517f9013a4116f1c43a1ccd85a8"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoProgress.swift",
@@ -44,7 +44,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolutions.swift",
-      "sha256": "20aec89656bbb5d20b6ec301de1da60679dcb17cac12b8411832abc86048265c"
+      "sha256": "24e2c34cbad848ffc9ed3dad049e5ca32b324df75c223915eac986cd9df20547"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Core/HarmonicArchipelagoSolver.swift",
@@ -224,7 +224,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoExperienceCore.swift",
-      "sha256": "41495f6f356eb258c9a52c64570467c81e6bc12e78353b81552f07e4719ef8dd"
+      "sha256": "24660e34ec799b093f223758bfb9f53d1831203ecc1e3763c94e219cf089d46a"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoGolden.swift",
@@ -248,7 +248,7 @@
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoSave.swift",
-      "sha256": "1cd42365a0bf5824f6396d5ae29cde109bb67f734d1d7bed9b70e01a7a3238de"
+      "sha256": "6bfbace57277a25fa9da47099f5239acdce1342ddb4d35ad323e212554d4bfe3"
     },
     {
       "path": "Packages/ExperiencesRound03/HarmonicArchipelago/Scene/HarmonicArchipelagoScenarios.swift",

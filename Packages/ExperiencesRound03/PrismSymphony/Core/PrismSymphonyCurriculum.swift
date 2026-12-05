@@ -145,7 +145,7 @@ public struct PrismBandShape: Sendable, Equatable {
 }
 
 /// Why a manifest, a compilation or a stored catalog was refused. Reason code `r3-g03.curriculum`.
-public enum PrismCurriculumError: Error, Sendable, Equatable {
+public enum PrismCurriculumError: ReasonCodedError, Sendable, Equatable {
     /// The manifest itself: "id", "shapes" (not 5) or "authored" (not 10).
     case manifest(String)
     /// A band shape (0-based band) and the field name that is out of range.

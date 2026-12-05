@@ -161,11 +161,8 @@ public enum ClockGame: PuzzleSessionGame {
         let state: RippleClockworkState = RippleClockworkState(
             levelFingerprint: level.fingerprint, settings: ClockSettings(dialSteps: steps, ratioIndices: ratioIndices),
             movesSpent: movesSpent, lastTick: lastTick, status: status)
-        switch RippleClockworkPlay.restoreCheck(level: level, state: state) {
-        case .valid: return state
-        case .invalidPlay: throw .invalidPlay
-        case .statusMismatch: throw .statusMismatch
-        }
+        try ClockSaveRefusal.check(RippleClockworkPlay.restoreCheck(level: level, state: state))
+        return state
     }
 
     /// The encoder of the JSON forms of statuses: sorted keys, unescaped slashes (actions go through the shared

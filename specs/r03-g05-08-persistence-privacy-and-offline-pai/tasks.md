@@ -84,16 +84,20 @@
   Packages/VisualCore/Sources`). — Verified 2026-12-05: shared-host exit 0 (PlayRestoreCheckTests 3,
   KeptSolutionsReplayTests 9, PuzzleExperienceCoreTests 9, PuzzleSave and PuzzleSession suites); api-baseline and
   api-documented exit 0
-- [ ] T-R03G0508-007 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Core/
+- [X] T-R03G0508-007 [P] (agent C) Prism and Ripple adoption per research D1 in `PrismSymphony/Core/
   PrismSymphonySolutions.swift`, `PrismSymphony/Core/PrismSymphonyPlay.swift`, `PrismSymphony/Scene/
-  PrismSymphonySave.swift`, `PrismSymphony/Scene/PrismSymphonyExperienceCore.swift` and the same four Ripple files:
-  the cores conform to `PuzzleExperienceCore` and delete the defaulted members; `verifies` and `reconcile` forward to
-  L2; `PrismRestoreCheck` and `RippleClockworkPlay.RestoreCheck` become typealiases of `PlayRestoreCheck`;
-  `state(from:level:)` calls `PuzzleSaveRefusal.check`. Every public name stays; no test file changes.
-- [ ] T-R03G0508-008 [P] (agent D) Archipelago adoption, the same edits in `HarmonicArchipelago/Core/
+  PrismSymphonySave.swift`, `PrismSymphony/Scene/PrismSymphonyExperienceCore.swift` and the same four Ripple files: the
+  cores conform to `PuzzleExperienceCore` and delete the defaulted members; `verifies` and `reconcile` forward to L2;
+  `PrismRestoreCheck` and `RippleClockworkPlay.RestoreCheck` become typealiases of `PlayRestoreCheck`;
+  `state(from:level:)` calls `PuzzleSaveRefusal.check`. Every public name stays; no test file changes. — Verified
+  2026-12-05: adopt-host exit 0 (Prism, Ripple, Archipelago suites with pinned digests, fixtures, codes and control
+  lists unchanged); curriculum errors conform to ReasonCodedError; manifest-ripple/prism/archipelago exit 0
+- [X] T-R03G0508-008 [P] (agent D) Archipelago adoption, the same edits in `HarmonicArchipelago/Core/
   HarmonicArchipelagoSolutions.swift`, `HarmonicArchipelago/Core/HarmonicArchipelagoPlay.swift`,
   `HarmonicArchipelago/Scene/HarmonicArchipelagoSave.swift` and `HarmonicArchipelago/Scene/
-  HarmonicArchipelagoExperienceCore.swift` (`ArchipelagoRestoreCheck` a typealias). No test file changes.
+  HarmonicArchipelagoExperienceCore.swift` (`ArchipelagoRestoreCheck` a typealias). No test file changes. — Verified
+  2026-12-05: adopt-host exit 0 (Prism, Ripple, Archipelago suites with pinned digests, fixtures, codes and control
+  lists unchanged); curriculum errors conform to ReasonCodedError; manifest-ripple/prism/archipelago exit 0
 - [ ] T-R03G0508-009 (lead) Prism, Ripple and Archipelago unchanged: `--name adopt-host` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicArchipelago'`: save fixtures, pinned
   digests, codes, control lists); `check_package_manifest.py --experience <id> --write` for r03-g02.ripple-clockwork,
