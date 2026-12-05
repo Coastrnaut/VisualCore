@@ -1,0 +1,258 @@
+# Tasks: R03-G05-05 — Color Alchemy Spires: GLSL lighting and post-processing visual signature
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md),
+[contracts/look.md](contracts/look.md), [quickstart.md](quickstart.md)
+
+## Conventions
+
+- **Evidence:** `python3 scripts/migration_ledger.py run-check --gate R03-G05-05 --name <check> -- <command>`.
+  Environment switches (`TEST_RUNNER_VC_WRITE_STILLS`) go in the environment of a run outside run-check, never in
+  the argv (no home paths in attestations); every argv path is relative; a repeated run takes a new name.
+- **Commits:** commit after each task with explicit paths and no trailers; push after the pre-push scan passes.
+- **Order:** the probe fixes the constants first; tests before the code they prove; agents draft both against the
+  contract in parallel; the shared API of agents A and B is installed first because C–F build against it.
+- **Ownership (no overlaps):**
+  - The lead owns `Packages/ExperiencesRound03/Package.swift`, the probe test
+    `SceneTests/ColorAlchemySpiresLookProbeTests.swift`, `VisualCoreRenderingTests/ShaderBundleTests.swift` (its
+    list), both package READMEs, `docs/api/visualcore-public-api.txt`, the stills under
+    `docs/apps/color-alchemy-spires/stills-lit/`, the pinned look digest, package manifests, documents, runs and
+    commits.
+  - Agent A: `VisualCoreParameters/RadialGradient.swift`, `VisualCoreParametersTests/RadialGradientTests.swift`,
+    `VisualCoreRendering/GLSL/vc/radial.glsl`, `VisualCoreRenderingTests/RadialParityTests.swift`.
+  - Agent B: `VisualCoreTestSupport/FlashCounter.swift`, `VisualCoreTestSupportTests/FlashCounterTests.swift`, and
+    the four adopters `PrismSymphonyLitStillTests.swift`, `RippleClockworkLitStillTests.swift`,
+    `HarmonicHelixLitStillTests.swift`, `HarmonicArchipelagoLitStillTests.swift` (forwards only).
+  - Agent C: `Scene/ColorAlchemySpiresLook.swift`, `Scene/SpireBeamShading.swift`, `Scene/SpireShading.swift`.
+  - Agent D: `SceneTests/ColorAlchemySpiresLookTests.swift`.
+  - Agent E: `Experience/ColorAlchemySpiresShaders.swift`, `Experience/ColorAlchemySpiresLitDrawing.swift`.
+  - Agent F: `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`,
+    `ExperienceTests/ColorAlchemySpiresLitStillTests.swift`.
+- **Fixtures:** the R03-G05-03 curriculum (cas-001, cas-021, cas-041, cas-061, cas-081 at their target stacks; all
+  100 levels at start and target stacks for the sweeps); fixed parity grids (64 × 64; cell formulas in the tests).
+  Nothing is random, so there is no seed.
+- **Tags:** [device] tasks wait for ImplementationLock-100; no [owner] tasks; no placeholder levels and no open-ended
+  generation runs.
+- **Paths:** `Scene`, `SceneTests`, `Experience` and `ExperienceTests` are under
+  `Packages/ExperiencesRound03/ColorAlchemySpires/`.
+- **Lessons carried:** the look's canonical encoding carries its constants line from the start; shaders read caps and
+  constants from the look types (one owner per value); a pass-through graph comes from
+  `EffectGraphDescription.passThrough`; the whole ExperiencesRound03 host run is split by `--filter` (537 s at
+  R03-G05-04); packaged adopters' manifests are rewritten when a hashed file changes.
+
+## Phase 1: Setup
+
+- [ ] T-R03G0505-001 Baseline: ExperiencesRound03, VisualCore and VisualCoreRendering sources are at the R03-G05-04
+  record (git diff of their sources since 7bdd47bd5 is empty); that gate's host, simulator, ci-local and reference
+  checks passed; no rerun on an unchanged commit. Re-read research §0. Run `--name baseline`.
+- [ ] T-R03G0505-002 (lead) Probe first: `Packages/ExperiencesRound03/Package.swift` gains VisualCoreShaderSource,
+  VisualCoreEffectsGraph, VisualCoreParameters and VisualCoreDiagnostics for `ColorAlchemySpiresScene` and its tests
+  (plus VisualCoreTestSupport for the tests), VisualCoreEffects (iOS only) for `ColorAlchemySpiresExperience` and
+  its tests (plus VisualCoreTestSupport); then `SceneTests/ColorAlchemySpiresLookProbeTests.swift` evaluates the
+  research D3 formulas directly on the shared functions (`LitShading`, `SurfaceShading`, `HueWheel.z12`,
+  `TravellingWave`) at the proposed constants over a fixed set of 64 normals facing a fixed view, and prints
+  `PROBE class-luminance <class> mean=<m> max=<x>` for stone, glass (each of the 12 hues), tip, rock, held beam
+  (each hue), dim beam (each hue) and the backdrop centre. Accept constants when held beam mean > glass > stone >
+  rock > backdrop, every non-emissive max ≤ its cap, held beam peak sRGB luminance ≥ 0.6 for every hue; otherwise
+  adjust only the albedos and caps and rerun. Record the constants in plan §Implementation decisions. Run
+  `--name probe` (`swift test --package-path Packages/ExperiencesRound03 --filter ColorAlchemySpiresLookProbeTests`).
+
+## Phase 2: Foundational (shared VisualCore pieces, then the look)
+
+- [ ] T-R03G0505-003 [P] (agent A) Tests first: `Packages/VisualCore/Tests/VisualCoreParametersTests/
+  RadialGradientTests.swift` — `color(at:)` equals mix(inner, outer, clamp(q ÷ radius, 0, 1)^falloff) on a 16 × 16
+  grid within 1e-12; q = 0 gives inner, q ≥ radius gives outer; non-finite q counts as 0; the result is monotone in q
+  per channel when outer ≤ inner; the init refuses NaN, negative and > 1 channels, radius ≤ 0 and falloff ≤ 0 with
+  `.range(field:value:)` naming the first refused field in the order inner r g b, outer r g b, radius, falloff;
+  `uniforms` carry the Float values.
+- [ ] T-R03G0505-004 (agent A) `Packages/VisualCore/Sources/VisualCoreParameters/RadialGradient.swift` per research
+  D1 and contracts/look.md, no new dependency, `///` docs. Expected: T-003 passes (`--name vc-radial`).
+- [ ] T-R03G0505-005 (agent A) `Packages/VisualCoreRendering/Sources/VisualCoreRendering/GLSL/vc/radial.glsl`
+  (`vc_radialGradient`, guard `VC_RADIAL_GLSL`, no includes) and `Packages/VisualCoreRendering/Tests/
+  VisualCoreRenderingTests/RadialParityTests.swift`: a 64 × 64 grid of (q 0 … 1.5, falloff 0.25 … 4) through
+  `FullScreenShaderScene` equals `RadialGradient.color(at:)` within 2/255 per channel (inner and outer chosen so all
+  channels use the range), 0 leaked objects, prints `PROBE radial-parity <maxError>`; the lead adds
+  `vc/radial.glsl` to the `ShaderBundleTests` list. Runs `--name vc-radial-27`, `--name vc-radial-26`.
+- [ ] T-R03G0505-006 [P] (agent B) Tests first: `Packages/VisualCore/Tests/VisualCoreTestSupportTests/
+  FlashCounterTests.swift` — `flashes` gives 0 for a constant series, 0 for one swing, 1 for an up-down pair below
+  0.8, 0 when the darker end is ≥ 0.8, 0 for swings below 0.1, and the counts of the four copies on 6 literal series
+  (literals in the test); `mostInWindow` of a 120-value series with 4 flashes in its first 60 and 1 in its last 60
+  is 4 and of a short series equals `flashes`; `regionMeans` of a 16 × 16 image with region 8 gives 4 means in
+  row-major order; `linearLuminance` of (255, 255, 255) is 1 and of (0, 0, 0) is 0.
+- [ ] T-R03G0505-007 (agent B) `Packages/VisualCore/Sources/VisualCoreTestSupport/FlashCounter.swift` per research
+  D2 ("two counted swings are one flash, the result counted / 2"; defaults swing 0.1, darker 0.8, window 60), `///`
+  docs. Expected: T-006 passes (`--name vc-flash`).
+- [ ] T-R03G0505-008 (agent B) Adoption: in the lit still tests of Prism Symphony, Ripple Clockwork, Harmonic Helix
+  and Harmonic Archipelago, `flashCount`, `worstWindow` (Harmonic Archipelago), `appendRegionMeans` and `luminance`
+  become one-line forwards to `FlashCounter` (no other change); the lead rewrites any package manifest whose hashed
+  file changed. Runs `--name adopters-27` (the four `…LitStillTests` classes on iOS 27.2; split by two classes if it
+  nears 540 s): the flash probes print the same counts as at their records.
+- [ ] T-R03G0505-009 (lead) Public API baseline (`check_public_api.py --update` then `check_public_api.py`),
+  VisualCore README (§Radial gradient, §Flash counter) and VisualCoreRendering README (`vc/radial.glsl`),
+  `check_documented_api.py` per new source directory after C–F install; `--name visualcore-tests` (whole VisualCore
+  suite).
+- [ ] T-R03G0505-010 [P] (agent C) `Scene/ColorAlchemySpiresLook.swift`: `SpireLookError` (reason code
+  "r3-g05.look": `.tier`, `.range(field:value:)` with shared refusals prefixed "light.", "glow.", "backdrop.",
+  `.codes(part:)`), `SpireLook` (fields and ranges of data-model.md §SpireLook: glassRimPower 0.5 … 16,
+  glassRimIntensity 0 … 4, glassTint 0 … 1, filmThickness 100 … 1,000, filmIndex 1.0 … 2.5, filmStrength 0 … 1,
+  beamCore 0 … 4, pulseLength 0.05 … 1, pulseAmplitude 0 … 0.5, rhythmAmplitude 0 … 0.3 with pulseAmplitude +
+  rhythmAmplitude ≤ 0.8, beatPeriod 60 … 720, backdrop a shared `RadialGradient` with every channel ≤ 0.05, glow a
+  shared `GlowSetting` with softStartAbove 0.25, every Double finite), `SpireLookTable.standard` (tier table of
+  data-model.md), `lines()`/`encoded()` ("cas-look 1", the constants line of `SpireShading`, one line per tier, all
+  through `LookEncoding`), `digest`, `glowGraph(tier:reduceFlashing:)` (nil at tier 3), `governor(level:budget:)`,
+  `SpirePartClass` (stone 0, glass 1, tip 2, rock 3, beam 4, emitter 5, receiver 6).
+
+## Phase 3: US1 — Lit glass spires in a luminous night (P1)
+
+**Independent test:** twin properties on the host, then GPU parity on both simulators.
+
+- [ ] T-R03G0505-011 [P] [US1] (agent D) `SceneTests/ColorAlchemySpiresLookTests.swift`, twin tests: no NaN for zero
+  vectors; stone, glass, tip, rock, dim beam, dim emitter and dim receiver linear luminance ≤ their caps (≤ 0.25)
+  over a 32 × 32 angle grid on every tier (specular, rim and sheen included); held beam peak sRGB luminance at tier 0
+  ≥ 0.6 for every hue at a pulse crest; glass rim (normal ⟂ view) brighter than its face-on centre; back-facing light
+  still gives ambient > 0; outputs in 0 … 1; the backdrop equals `RadialGradient.color(at:)` and stays below 0.05
+  luminance for every q.
+- [ ] T-R03G0505-012 [US1] (agent C) `Scene/SpireShading.swift` per research D3 and data-model.md §SpireShading on
+  `LitShading`, `SurfaceShading`, `HueWheel.z12`, `TravellingWave` and `RadialGradient`, with the probe's constants
+  (T-002). Expected: T-011 passes (`--name host-look`).
+- [ ] T-R03G0505-013 [US1] (agent E) `Experience/ColorAlchemySpiresShaders.swift`: shared vertex stage (world
+  position, normal, uv), `cas_shade` (GLSL mirror of the twin; includes `vc/lighting.glsl`, `vc/surface.glsl`,
+  `vc/hue.glsl`, `vc/wave.glsl`, `vc/color.glsl`), `fragment(program:)` with `CAS_PROGRAM` 0 spire, 1 rock, 2 beam,
+  the backdrop vertex and fragment (`vc/radial.glsl`), fragments pre-expanded against
+  `ShaderBundle.visualCoreIncludes`; caps and constants read from `SpireShading` (no second copy).
+- [ ] T-R03G0505-014 [US1] (agent F) `ExperienceTests/ColorAlchemySpiresLookParityTests.swift`: per class a 64 × 64
+  grid through `FullScreenShaderScene` (stone; glass for kinds with turns 1, 4, 7, 11; tip; rock; beam held and dim
+  at hues 0, 3, 6, 9 and beats 0, 120; emitter; receiver; backdrop) equals `SpireShading.color` within 2/255, 0
+  leaks, `PROBE look-parity <class> <maxError>`; prints `PROBE look-digest`. Runs `--name look-27`,
+  `--name look-26`.
+
+## Phase 4: US2 — The beams show their hue transforms (P1)
+
+**Independent test:** segment hues against the field on the host; segment colours in the stills.
+
+- [ ] T-R03G0505-015 [P] [US2] (agent D) Segment tests: over the 200 curriculum scenes (100 levels × start and target
+  stacks) every beam's `SpireBeamUniforms` hues equal [source] + `trace` padded with the last to 7, its target equals
+  the level's, its cells equal the line length, and the hues equal the R03-G05-04 beam part's `hues`; every beam copy
+  keeps positions, normals, indices and the tube's uv.y, has uv.x 0 / 0.5 / 1 on tube / emitter / receiver vertices
+  and cap fans at uv.y 0 and 1; `segment(arc:cells:)` of every tube vertex equals its ring's span (ring i → segment
+  min(i, n): ring 0 is the emitter end, ring i ≥ 1 sits at a cell centre and takes the later segment); a beam mesh with a wrong vertex
+  count throws `.codes(part:)`; disc codes: every plinth, fixed and tray vertex gets the code of research D4 (base 0,
+  disc i of kind k → k + 1, tip 7, tray pad 0, tray disc of slot k → k + 1), codes counted per part equal the disc
+  vertex counts, a moved vertex throws `.codes(part:)`; prints `PROBE segment-sweep scenes=… beams=… vertices=…`.
+- [ ] T-R03G0505-016 [US2] (agent C) `Scene/SpireBeamShading.swift`: `SpireBeamShading.segment(arc:cells:)` and
+  `coded(_:cells:sides:sphereVertices:)` per research D5 ("s · (n + 0.5) < 0.75 − 1e-4"), `SpireDiscCodes.coded(_:
+  level:stacks:)` and `code(uvx:)` per research D4 ("y within 0.08 + 1e-9 of 0.20 + 0.20 i"). Expected: T-015
+  passes (`--name host-look`).
+
+## Phase 5: US3 — Solved beams glow, unsolved ones stay dim (P1)
+
+- [ ] T-R03G0505-017 [P] [US3] (agent D) State tests over the 200 curriculum scenes: `held[b]` equals
+  `beamHolds(level, beam: b, stacks:)`; `allHeld` at every target stacks state; at least one unheld beam at the start
+  stacks of some level (counted); the twin's dim beam never exceeds 0.25 and has no gain term; prints
+  `PROBE states scenes=… unheld=…`.
+- [ ] T-R03G0505-018 [US3] (agent C) `SpireBeamUniforms(level:stacks:)` in `Scene/SpireBeamShading.swift` per
+  research D6. Expected: T-017 passes (`--name host-look`).
+
+## Phase 6: US4 — Pulsing beams and a breathing glow, safely (P1)
+
+- [ ] T-R03G0505-019 [P] [US4] (agent D) Host tests: every tier's glow graph passes `EffectGraphValidator.validate`
+  at 1,290 × 2,796 and 2,048 × 2,732 within the default quota; Reduce Flashing halves intensity and appends the flash
+  limit; tier 3 has no graph; the twin's held beam gain over one beat period (480) changes by at most
+  `TravellingWave.maxStep` per frame at a fixed position; at tier 3 the gain is constant over the period.
+- [ ] T-R03G0505-020 [US4] (agent E) `Experience/ColorAlchemySpiresLitDrawing.swift`: a `RenderScene` on the shared
+  `LitPartDrawing` keyed by `SpireLitKey(kind, index)`; backdrop quad first (depth writes off, centre the projected
+  bounds centre, q by the half-diagonal); program order spire, rock, beam; snapshots from a `SpireSceneCache` at the
+  look's quality tier; coded copies from `SpireDiscCodes` and `SpireBeamShading` rebuilt only for parts whose mesh
+  changed; beam uniforms from `SpireBeamUniforms`; beat as a uniform (`setBeat(_:)`, `setReduceMotion(_:)` holds
+  beat 0); `effectScene(...)` with the tier's graph, `bypassEffects` without glow using
+  `EffectGraphDescription.passThrough`; `update(stacks:)`; `fallbackReason` with the Lambert
+  `ColorAlchemySpiresGeometryDrawing` on a build or draw failure; `codeReason` when a part cannot be coded (that part
+  drawn lit with code 0); seams `failSetupForTesting`, `failAfterBuildsForTesting`; memory-warning release.
+- [ ] T-R03G0505-021 [US4] (agent F) `ExperienceTests/ColorAlchemySpiresLitStillTests.swift`, glow and flash: at
+  1,290 × 1,290 px the 4-px band outside the held beams' silhouettes (`ProjectedCoverage`) gains ≥ 0.02 from the
+  glow and the far backdrop (> 16 px from every part) stays < 0.05 on all 5 levels; over 480 frames at 128 × 128 px
+  for cas-081 every 8 × 8 region shows ≤ 3 flashes in any 60-frame window by `FlashCounter.mostInWindow`; cas-081
+  with Reduce Flashing has no `lastError`, runs the limiter and gains 0.3 … 0.7 of the normal band; with Reduce Motion
+  frames at indices 0 and 137 are byte-equal; probes `glow-band`, `flashes`, `reduce-flashing`, `held-beat`.
+
+## Phase 7: US5 — Adaptive quality, same picture everywhere, real stills (P2)
+
+- [ ] T-R03G0505-022 [P] [US5] (agent D) Host tests: look digest equals a pinned constant (while "RECORD", print
+  `PROBE look-digest` and fail); `look(tier: 4)` refused; at least 6 invalid settings refused with exact errors (NaN
+  key intensity, glass rim power 17, glow intensity 1.6, glow soft start ≤ 0.25, beat period 721, pulse + rhythm
+  0.85, film index 2.6, backdrop channel 0.06); `governor(level:budget:)` gives levels that are valid tiers and a
+  slow trace from tier 0 reaches tier 1 at frame 30.
+- [ ] T-R03G0505-023 [US5] (lead) Pin the digest after two agreeing host runs (`--name host-look-pin`); it must be
+  printed equal in look-27 and look-26.
+- [ ] T-R03G0505-024 [US5] (agent F) In the lit still tests: cas-081 at tiers 0 … 3 keeps SC-002's class order; tier 3
+  band change < 0.005; tier steps 0 → 2 → 3 → 0 rebuild only parts whose detail tier changed and keep
+  `fallbackReason` nil; play fingerprint unchanged after 10 lit frames; a forced program failure gives
+  `fallbackReason` and a non-empty Lambert frame; a snapshot whose plinth mesh is replaced by a shifted one sets
+  `codeReason`, keeps `fallbackReason` nil and draws a non-empty lit frame; `releaseGPU`, a context recreation, a
+  resize to 128 px and back, and the memory warning each redraw the first frame; 0 leaked GPU objects; a beam state
+  change alone rebuilds nothing.
+- [ ] T-R03G0505-025 [US5] (agent F, lead runs) Under `TEST_RUNNER_VC_WRITE_STILLS` the test writes `cas-0X1.png`
+  for the 5 levels (tier 0, target stacks, beat 0, 512 × 512 px), prints `PROBE lit-still <id> sha256=<hex>` and
+  asserts SC-002's order and each held segment's nearest wheel colour (≥ 30 masked pixels); the lead stores them in
+  `docs/apps/color-alchemy-spires/stills-lit/ios27/` and `.../ios26/` and runs `--name stills-compare -- python3
+  scripts/compare_stills.py …` (≤ 2/255 per channel).
+
+## Phase 8: Polish and evidence
+
+- [ ] T-R03G0505-026 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
+  and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
+- [ ] T-R03G0505-027 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
+  Packages/ExperiencesRound03 --filter ColorAlchemySpires` and `--name ci-local-b` with the other games' filter;
+  Prism Symphony's, Ripple Clockwork's and Harmonic Archipelago's look digest tests pass unchanged.
+- [ ] T-R03G0505-028 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
+- [ ] T-R03G0505-029 Docs: README R03-G05 row, `docs/automatedtesting.md` (radial gradient parity, shared flash
+  counter, codes in uv.x), then `--name docs`.
+- [ ] T-R03G0505-030 Run the script tests on their own: `--name script-tests`.
+- [ ] T-R03G0505-031 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then
+  `build_catalog.py --check` (last), seal, record.
+
+## Traceability
+
+| Requirement | Tasks |
+|---|---|
+| FR-R03G0505-001 lighting, shared base | T-002, T-011, T-012, T-013, T-014 |
+| FR-R03G0505-002 glass tint, rim, sheen; stone, rock, tip | T-002, T-011, T-012, T-013 |
+| FR-R03G0505-003 segment hues | T-015, T-016, T-025 |
+| FR-R03G0505-004 beam state as uniforms | T-017, T-018, T-024 |
+| FR-R03G0505-005 held emission, pulse, beat | T-019, T-020, T-021 |
+| FR-R03G0505-006 radial backdrop, shared | T-003, T-004, T-005, T-011, T-021 |
+| FR-R03G0505-007 parity | T-005, T-014 |
+| FR-R03G0505-008 shared glow, emissive pass | T-010, T-019, T-020, T-021 |
+| FR-R03G0505-009 tiers, governor, digest | T-010, T-022, T-023, T-024 |
+| FR-R03G0505-010 truth untouched | T-024 |
+| FR-R03G0505-011 GPU ownership, fallback | T-020, T-024 |
+| FR-R03G0505-012 refusals, stills, flash counter and adoption | T-006, T-007, T-008, T-022, T-025 |
+
+| Success criterion | Tasks |
+|---|---|
+| SC-R03G0505-001 | T-005, T-014 |
+| SC-R03G0505-002 | T-025 |
+| SC-R03G0505-003 | T-015 |
+| SC-R03G0505-004 | T-011, T-017 |
+| SC-R03G0505-005 | T-021, T-024 |
+| SC-R03G0505-006 | T-019, T-021 |
+| SC-R03G0505-007 | T-003, T-006, T-008, T-009, T-022, T-023, T-024, T-027 |
+| SC-R03G0505-008 | T-025, T-026 |
+
+## Dependencies
+
+- T-001 → T-002 (probe, constants) → agents A, B (T-003 … T-008) → T-009 → C–F. The shared API blocks every story.
+- US1 first (the lit drawing needs the shaders); US2 and US3 are pure and parallel with US1; US4 and US5 need T-020.
+- Polish after all stories.
+
+## Parallel execution
+
+- Agents A and B at the same time (disjoint files); C, D, E and F draft against the contract at the same time and
+  are installed after A and B.
+- The lead runs host passes while E's and F's simulator code is installed; iOS 27.2 and 26.5 runs go in parallel.
+
+## Implementation strategy
+
+- **Probe and shared first:** the class constants by probe; the radial gradient and the flash counter in VisualCore,
+  proven on the host and both simulators, and adopted by the four earlier games.
+- **MVP:** US1 + US2 + US3, the lit glass, per-segment hues and held-or-dim beams.
+- **Then:** US4 pulse and safe glow, US5 tiers, determinism and stills.
