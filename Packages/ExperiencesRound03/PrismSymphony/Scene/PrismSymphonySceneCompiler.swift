@@ -39,6 +39,8 @@
 // the layout once per level; voices, rings and links once per detail row; each prism part per (row, prism, setting
 // index). `compile` runs a fresh cache and every part comes from the same builders, so a cache snapshot equals
 // `compile` bit for bit.
+// R03-G05-04 adoption (research D8): `describe` forwards to the shared summaries, mesh reports give `firstLine`,
+// `bounds` is `MeshBounds.sphere(enclosing:)`.
 import Foundation
 import PrismSymphonyCore
 import VisualCoreMath
@@ -305,36 +307,22 @@ public enum PrismSymphonySceneCompiler {
         }
         let report: MeshReport = mesh.validate(requireClosed: true)
         guard report.isValid else {
-            let line: String = report.description.split(separator: "\n").first.map(String.init) ?? "invalid mesh"
+            let line: String = report.firstLine
             throw .mesh(part: name, reason: line)
         }
         return mesh
     }
 
-    /// One line describing a mesh error. Cost: O(1). Deterministic.
+    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
+    /// Cost: O(1). Deterministic.
     static func describe(_ error: MeshError) -> String {
-        switch error {
-        case let .budget(vertices, indices, _):
-            return "mesh budget exceeded: \(vertices) vertices, \(indices) indices"
-        case let .invalidInput(text):
-            return text
-        }
+        error.summary
     }
 
-    /// One line describing a batch-plan error. Cost: O(1). Deterministic.
+    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
+    /// D8). Cost: O(1). Deterministic.
     static func describe(_ error: BatchPlanError) -> String {
-        switch error {
-        case let .invalidBudget(text):
-            return "invalid budget: \(text)"
-        case let .unknownBudget(family, tier):
-            return "no budget for \(family.rawValue) tier \(tier)"
-        case let .invalidItem(item, reason):
-            return "draw item \(item): \(reason)"
-        case let .cap(cap):
-            return "renderer cap \(cap)"
-        case let .overBudget(_, tier, quantity, value, limit):
-            return "tier \(tier) \(quantity) \(value) above \(limit)"
-        }
+        error.summary
     }
 
     // MARK: Bounds and digest
@@ -344,23 +332,7 @@ public enum PrismSymphonySceneCompiler {
     ///
     /// Cost: O(Σ mesh vertices). Deterministic.
     static func bounds(_ parts: [PrismScenePart]) -> (centre: Vec3, radius: Double) {
-        var lo: Vec3 = Vec3(Double.infinity, Double.infinity, Double.infinity)
-        var hi: Vec3 = Vec3(-Double.infinity, -Double.infinity, -Double.infinity)
-        var any: Bool = false
-        for part in parts {
-            for p in part.mesh.positions {
-                any = true
-                lo = Vec3(min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z))
-                hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
-            }
-        }
-        guard any else { return (Vec3(0, 0, 0), 0) }
-        let centre: Vec3 = Vec3((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2)
-        var radius: Double = 0
-        for part in parts {
-            for p in part.mesh.positions { radius = max(radius, (p - centre).length) }
-        }
-        return (centre, radius)
+        MeshBounds.sphere(enclosing: parts.map(\.mesh))
     }
 
     /// The scene digest of research D4. Cost: O(Σ mesh vertices) for the mesh digests. Deterministic.

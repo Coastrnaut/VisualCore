@@ -3,6 +3,9 @@
 // revolution's y axis onto a direction. Lifted from the scene compilers of Harmonic Helix (R03-G01-04) and Ripple
 // Clockwork (R03-G02-04), which had each grown a private copy; new experiences use these instead.
 //
+// `laidFlat()`: feature R03-G05-04 T-R03G0504-003 (research D8), lifted from Harmonic Archipelago's crown, which laid
+// an extruded outline flat on the ground plane.
+//
 // Every function is pure and deterministic (IEEE 754 arithmetic, no fused multiply-add assumed); the meshes validate
 // closed with the shared `validate(requireClosed:)` because the revolution poles sit on the axis.
 
@@ -17,6 +20,26 @@ extension Mesh {
         var moved: Mesh = self
         for i in 0..<moved.positions.count { moved.positions[i] = moved.positions[i] + offset }
         return moved
+    }
+
+    /// This mesh laid flat: every position and normal mapped (x, y, z) → (x, z, −y), a quarter turn about +x
+    /// (determinant +1, so the winding and outward normals are kept); texture coordinates and indices are unchanged.
+    ///
+    /// An extrusion along z thus stands along y, its outline's +y pointing to world −z. Four applications give back
+    /// the original exactly (the map only swaps and negates components). Range: any mesh; positions and normals
+    /// are mapped each on their own, so differing counts never trap. Cost: O(vertices). Deterministic: equal inputs
+    /// give bit-equal results.
+    public func laidFlat() -> Mesh {
+        var mesh: Mesh = self
+        for k in 0..<mesh.positions.count {
+            let p: Vec3 = mesh.positions[k]
+            mesh.positions[k] = Vec3(p.x, p.z, -p.y)
+        }
+        for k in 0..<mesh.normals.count {
+            let n: Vec3 = mesh.normals[k]
+            mesh.normals[k] = Vec3(n.x, n.z, -n.y)
+        }
+        return mesh
     }
 
     /// Two unit vectors e1, e2 such that (e1, `direction`, e2) is right-handed and orthonormal.

@@ -52,7 +52,7 @@
 
 ## Phase 2: Foundational (shared lifts and types)
 
-- [ ] T-R03G0504-003 [P] (agent A) The five lifted helpers per research D8 and the contract:
+- [X] T-R03G0504-003 [P] (agent A) The five lifted helpers per research D8 and the contract:
   `SceneMeshText.swift` with `MeshError.summary` (`.budget(v, i, _)` → "mesh budget exceeded: v vertices, i indices";
   `.invalidInput(t)` → t), `BatchPlanError.summary` (the five texts of the copies) and `MeshReport.firstLine` (the
   first line of `description`, or "invalid mesh"); `MeshBounds.sphere(enclosing:)` (joint box midpoint, largest
@@ -62,7 +62,7 @@
   other field unchanged). Tests in `SceneMeshTextTests.swift`: each summary text per case; `firstLine` of a one-line,
   multi-line and empty description; the sphere of one and of several meshes and of none; `laidFlat` of an extruded
   triangle validates closed with the same winding, and four applications give back the original. `///` on every
-  public declaration. Run `--name host-text`.
+  public declaration. Run `--name host-text`. — Verified 2026-12-05: host-text exit 0, 8 SceneMeshTextTests (summaries, firstLine, sphere(enclosing:), laidFlat); laidFlat maps positions and normals in separate loops so differing counts never trap (implement-log I1); both runtimes in T-019.
 - [ ] T-R03G0504-004 [P] (agent B) `Scene/ColorAlchemySpiresScene.swift`: `SpirePartKind` (plinth, rock, fixed,
   beam, tray), `SpireColorRole`, `SpireScenePart` {kind, index, role, mesh, hues}, `SpireSceneDetail` (`table` rows
   of clarification 4: tier 0 (12, 12, 6), tier 1 (10, 10, 5), tier 2 (8, 8, 4), tier 3 (6, 6, 3), or the probe's
@@ -150,15 +150,15 @@ compile; refusals.
 Independent test: the four earlier compilers forward to the shared helpers with their pinned scene digests and refusal
 texts unchanged.
 
-- [ ] T-R03G0504-014 [P] (agent E) In `HarmonicHelixSceneCompiler.swift` and `RippleClockworkSceneCompiler.swift`:
+- [X] T-R03G0504-014 [P] (agent E) In `HarmonicHelixSceneCompiler.swift` and `RippleClockworkSceneCompiler.swift`:
   `describe(MeshError)` and `describe(BatchPlanError)` become one-line forwards to `.summary`; the report's first
-  line becomes `report.firstLine`. No other change.
-- [ ] T-R03G0504-015 [P] (agent F) In `PrismSymphonySceneCompiler.swift` and `HarmonicArchipelagoSceneCompiler.swift`:
+  line becomes `report.firstLine`. No other change. — Verified 2026-12-05: HarmonicHelix and RippleClockwork forward describe ×2 and the report line; host-adopt exit 0.
+- [X] T-R03G0504-015 [P] (agent F) In `PrismSymphonySceneCompiler.swift` and `HarmonicArchipelagoSceneCompiler.swift`:
   the same forwards, `bounds(parts)` → `MeshBounds.sphere(enclosing: parts.map(\.mesh))`, and Harmonic Archipelago's
-  crown loop → `mesh.laidFlat()`. No other change.
-- [ ] T-R03G0504-016 (lead) Run `--name host-adopt` (the four games' scene tests on the host, digests pinned and
+  crown loop → `mesh.laidFlat()`. No other change. — Verified 2026-12-05: PrismSymphony and HarmonicArchipelago forward describe ×2, the report line and bounds; HA crown uses laidFlat(); the two bounds copies were identical; host-adopt exit 0.
+- [X] T-R03G0504-016 (lead) Run `--name host-adopt` (the four games' scene tests on the host, digests pinned and
   unchanged) and `--name manifest-hh`, `manifest-rc`, `manifest-ps`, `manifest-ha` (`check_package_manifest.py
-  --experience <id> --write` then the check; the rewritten manifests committed with the forwards).
+  --experience <id> --write` then the check; the rewritten manifests committed with the forwards). — Verified 2026-12-05: host-adopt exit 0 (the four games' scene tests with their pinned digests and refusal texts unchanged); manifest-hh, -rc, -ps, -ha exit 0 after --write.
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 

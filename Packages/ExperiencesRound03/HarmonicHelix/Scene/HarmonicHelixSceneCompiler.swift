@@ -27,6 +27,7 @@
 // one line "<kind> <index> <mesh digest>\n" per part. Cache (research D4): ring and volume parts once per detail row;
 // a spiral's tube and marker once per (that spiral's dial steps, tick, detail row), the latest kept per spiral and
 // row. `compile` runs a fresh cache, so a cache snapshot equals `compile` by construction.
+// R03-G05-04 adoption (research D8): `describe` forwards to the shared summaries, mesh reports give `firstLine`.
 import Foundation
 import HarmonicHelixCore
 import VisualCoreMath
@@ -212,7 +213,7 @@ public enum HarmonicHelixSceneCompiler {
         }
         let report: MeshReport = mesh.validate(requireClosed: true)
         guard report.isValid else {
-            let line: String = report.description.split(separator: "\n").first.map(String.init) ?? "invalid mesh"
+            let line: String = report.firstLine
             throw .mesh(part: name, reason: line)
         }
         return mesh
@@ -286,30 +287,16 @@ public enum HarmonicHelixSceneCompiler {
         return (e1, e2)
     }
 
-    /// One line describing a mesh error. Cost: O(1). Deterministic.
+    /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
+    /// Cost: O(1). Deterministic.
     static func describe(_ error: MeshError) -> String {
-        switch error {
-        case let .budget(vertices, indices, _):
-            return "mesh budget exceeded: \(vertices) vertices, \(indices) indices"
-        case let .invalidInput(text):
-            return text
-        }
+        error.summary
     }
 
-    /// One line describing a batch-plan error. Cost: O(1). Deterministic.
+    /// One line describing a batch-plan error: forwards to the shared `BatchPlanError.summary` (R03-G05-04, research
+    /// D8). Cost: O(1). Deterministic.
     static func describe(_ error: BatchPlanError) -> String {
-        switch error {
-        case let .invalidBudget(text):
-            return "invalid budget: \(text)"
-        case let .unknownBudget(family, tier):
-            return "no budget for \(family.rawValue) tier \(tier)"
-        case let .invalidItem(item, reason):
-            return "draw item \(item): \(reason)"
-        case let .cap(cap):
-            return "renderer cap \(cap)"
-        case let .overBudget(_, tier, quantity, value, limit):
-            return "tier \(tier) \(quantity) \(value) above \(limit)"
-        }
+        error.summary
     }
 
     // MARK: Digest

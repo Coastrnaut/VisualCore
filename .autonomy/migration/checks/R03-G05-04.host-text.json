@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneMeshTextTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SceneMeshTextTests",
+  "elapsed_seconds": 6.783,
+  "exit_code": 0,
+  "finished": "2026-12-05T05:31:14+00:00",
+  "gate": "R03-G05-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-04.host-text.log",
+  "log_sha256": "c2e678eb44ee29e095355155a68ec6b232f2a1c810170e1d1ce389d8d68fa5f4",
+  "name": "host-text",
+  "started": "2026-12-05T05:31:08+00:00",
+  "timed_out": false
+}
