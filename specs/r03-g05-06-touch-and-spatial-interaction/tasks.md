@@ -286,3 +286,24 @@ against the contract; once B and C are installed, agents G, H, I, F and K work i
 MVP: the shared carry flow plus US1 (carry to a plinth). Then US2 (lift), US3 (taps, readings, picking and camera),
 US4 (keyboard and VoiceOver), US5 (refusals), the iOS view and highlight, and the four adoptions, each proven by its
 own run-check.
+
+## Phase 10: Convergence
+
+Converge round 1 (2026-12-05): spec, plan, research, data model, contract and tasks against the source and the
+run-check evidence.
+
+- [ ] T-R03G0506-033 Count picks: an internal pick counter in `ColorAlchemySpiresInteraction` and a host test that a
+  touch-down picks once and every carrying move at most once (none while not carrying, none on a tap's end) over the
+  cas-001 and cas-081 carry transcripts (`--name host-pick-cap`) per spec §Non-functional guardrails (Performance),
+  clarification 5 (picking cap) (partial)
+- [ ] T-R03G0506-034 Record the highlight implementation as plan amendment A6 (variant program classes 4 … 6 with
+  `CAS_HIGHLIGHT`; a highlight change rebuilds only the highlighted parts' renderers, no mesh is recoded) and prove it:
+  an iOS test that `setHighlight` changes leave the lit drawing's `codings` count unchanged and build at most the
+  three variant programs (`--name highlight-rebuild-27`) per T-R03G0506-027 "uniforms only, no rebuild", FR-006
+  (contradicts)
+- [ ] T-R03G0506-035 Align `data-model.md` with the source: `SpireCarry` instead of the tuple, the interaction's
+  `aspect`, `SpireInteractionOutput.feedback` (`SpireFeedback`), `SpireKeyCommand.arm` taking the digit 1 … 6, and the
+  armed-kind rule (a kind armed with none left stays armed) per plan: data model, contracts/interaction.md (partial)
+- [ ] T-R03G0506-036 Document the plinth value's "; to place: kind k" suffix (shown while a kind is armed, so
+  VoiceOver hears the adjusted kind) in research D11 and the contract, or remove it; it is not in D11 per
+  FR-R03G0506-008, research D11 (unrequested)
