@@ -225,20 +225,23 @@ the greyscale stills.
 
 ## Phase 9: Polish and evidence
 
-- [ ] T-R03G0507-023 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
+- [X] T-R03G0507-023 Run `--name ci-local-a -- swift test --package-path Packages/ExperiencesRound03 --filter
   ColorAlchemySpires` and `--name ci-local-b` with `--filter "HarmonicHelix|PrismSymphony|RippleClockwork|
-  HarmonicArchipelago"`. Expected: the Helix, Ripple, Prism and Archipelago progress digests unchanged.
-- [ ] T-R03G0507-024 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
-  with its `--sources` (`--name api-documented`).
-- [ ] T-R03G0507-025 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
-  VisualCoreRendering changed.
-- [ ] T-R03G0507-026 Docs:
+  HarmonicArchipelago"`. Expected: the Helix, Ripple, Prism and Archipelago progress digests unchanged. — Verified
+  2026-12-05: ci-local-a and ci-local-b exit 0; the Helix, Ripple, Prism and Archipelago progress digests unchanged
+  (their pinned fixtures pass).
+- [X] T-R03G0507-024 Run `scripts/check_public_api.py` (`--name api-check`) and `scripts/check_documented_api.py`
+  with its `--sources` (`--name api-documented`). — Verified 2026-12-05: api-check and api-documented exit 0.
+- [X] T-R03G0507-025 Run the reference regression in two chunks (`--name reference-1`, `--name reference-2`), since
+  VisualCoreRendering changed. — Verified 2026-12-05: reference-1 and reference-2 exit 0 (7 steps).
+- [X] T-R03G0507-026 Docs:
   - the README R03-G05 row;
   - `Packages/VisualCoreRendering/README.md` (`HueClueUniforms`);
   - `docs/automatedtesting.md`;
   - the Prism package manifest with `scripts/check_package_manifest.py --experience r03-g03.prism-symphony --write`
     (its shaders delegate);
-  - `scripts/validate_docs.py` (`--name docs`).
+  - `scripts/validate_docs.py` (`--name docs`). — Verified 2026-12-05: README row and VisualCoreRendering README
+    (HueClueUniforms), docs/automatedtesting.md, Prism package manifest rewritten (75 files); docs exit 0.
 - [ ] T-R03G0507-027 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0507-028 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then seal, run
   `scripts/build_catalog.py --check` last (`--name catalog`), record, update the README row and push.
