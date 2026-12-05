@@ -202,13 +202,12 @@ public enum ColorAlchemySpiresSceneCompiler {
     }
 
     /// A flat prism: `outline` extruded `depth` with caps, laid flat (`Mesh.laidFlat()`, outline vertex (0, r) to
-    /// world −z) and centred at `centre`.
+    /// world −z) and centred at `centre`: forwards to the shared `Mesh.flatPrism` (R03-G06-04, research D10).
     ///
     /// Range: a simple counter-clockwise outline; `depth` > 0. Cost: O(outline). Deterministic.
     /// - Throws: `MeshError` from the extrusion.
     static func prism(_ outline: [Vec2], depth: Double, centre: Vec3) throws(MeshError) -> Mesh {
-        let mesh: Mesh = try Mesh.extrusion(outline: outline, depth: depth, caps: true)
-        return mesh.laidFlat().translated(by: centre)
+        try Mesh.flatPrism(outline: outline, depth: depth, centre: centre)
     }
 
     /// The base of `cell`: the cut square extruded 0.10, centred at (x, 0.05, z). Not validated alone (its part is).
@@ -366,28 +365,23 @@ public enum ColorAlchemySpiresSceneCompiler {
 
     // MARK: Meshes
 
-    /// Builds a mesh with `make`, converting a build error.
+    /// Builds a mesh with `make`, converting a build error: forwards to the shared `SceneMeshBuild.meshed`
+    /// (R03-G06-04, research D10).
     ///
     /// Cost: the build. Deterministic. - Throws: `.mesh(part: name, reason:)` with `MeshError.summary`.
     static func meshed(_ name: String,
                        _ make: () throws(MeshError) -> Mesh) throws(ColorAlchemySpiresSceneError) -> Mesh {
-        do throws(MeshError) {
-            return try make()
-        } catch {
-            throw .mesh(part: name, reason: error.summary)
-        }
+        try SceneMeshBuild.meshed(name, as: ColorAlchemySpiresSceneError.self, make)
     }
 
-    /// Builds a mesh with `make` and validates it closed.
+    /// Builds a mesh with `make` and validates it closed: forwards to the shared `SceneMeshBuild.closed`
+    /// (R03-G06-04, research D10).
     ///
     /// Cost: the build plus one validation pass. Deterministic.
     /// - Throws: `.mesh(part: name, reason:)` with the build error or the report's first line.
     static func built(_ name: String,
                       _ make: () throws(MeshError) -> Mesh) throws(ColorAlchemySpiresSceneError) -> Mesh {
-        let mesh: Mesh = try meshed(name, make)
-        let report: MeshReport = mesh.validate(requireClosed: true)
-        guard report.isValid else { throw .mesh(part: name, reason: report.firstLine) }
-        return mesh
+        try SceneMeshBuild.closed(name, as: ColorAlchemySpiresSceneError.self, make)
     }
 
     // MARK: Digest
@@ -618,3 +612,6 @@ public struct SpireSceneCache: Sendable {
         return entry
     }
 }
+
+/// The game's scene error as the shared mesh-build failure: `.mesh(part:reason:)` (R03-G06-04, research D10).
+extension ColorAlchemySpiresSceneError: SceneMeshFailure {}

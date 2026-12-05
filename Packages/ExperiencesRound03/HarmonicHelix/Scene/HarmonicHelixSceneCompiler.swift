@@ -199,24 +199,14 @@ public enum HarmonicHelixSceneCompiler {
 
     // MARK: Meshes
 
-    /// Builds a mesh with `make` and validates it closed.
+    /// Builds a mesh with `make` and validates it closed: forwards to the shared `SceneMeshBuild.closed`
+    /// (R03-G06-04, research D10).
     ///
     /// Cost: the build plus one validation pass. Deterministic.
-    /// - Throws: `.mesh(part: name, reason:)` with the build error or the report's first line.
+    /// - Throws: `.mesh(part: name, reason:)` with the build error's summary or the report's first line.
     static func built(_ name: String,
                       _ make: () throws(MeshError) -> Mesh) throws(HarmonicHelixSceneError) -> Mesh {
-        let mesh: Mesh
-        do throws(MeshError) {
-            mesh = try make()
-        } catch {
-            throw .mesh(part: name, reason: describe(error))
-        }
-        let report: MeshReport = mesh.validate(requireClosed: true)
-        guard report.isValid else {
-            let line: String = report.firstLine
-            throw .mesh(part: name, reason: line)
-        }
-        return mesh
+        try SceneMeshBuild.closed(name, as: HarmonicHelixSceneError.self, make)
     }
 
     /// A sphere of `radius` at `centre`: a revolved semicircle of 2 × `capsuleSegments` steps, 2 × `capsuleSegments`
@@ -457,3 +447,7 @@ public struct HelixSceneCache: Sendable {
         return entry
     }
 }
+
+/// `HarmonicHelixSceneError` supplies the `.mesh(part:reason:)` failure of the shared `SceneMeshBuild.closed`
+/// (R03-G06-04, research D10).
+extension HarmonicHelixSceneError: SceneMeshFailure {}

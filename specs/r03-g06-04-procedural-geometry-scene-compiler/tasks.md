@@ -167,16 +167,21 @@ compile; refusals.
 Independent test: the five earlier compilers forward to the shared helpers with their pinned scene digests and
 refusal texts unchanged.
 
-- [ ] T-R03G0604-014 [P] (agent E) In the Harmonic Helix, Ripple Clockwork and Prism Symphony scene compilers:
-  `built(_:_:)` becomes a one-line forward to `SceneMeshBuild.closed(name, as: <Game>SceneError.self, make)`, and
-  each game's scene error gains `extension <Game>SceneError: SceneMeshFailure {}` (in the compiler file). No other
-  change.
-- [ ] T-R03G0604-015 [P] (agent F) In the Harmonic Archipelago and Color Alchemy Spires scene compilers: `built` and
-  `meshed` forward to `SceneMeshBuild.closed`/`meshed`, Spires' `prism` to `Mesh.flatPrism(outline:depth:centre:)`,
-  and the conformances as in T-014. No other change.
-- [ ] T-R03G0604-016 (lead) Run `--name host-adopt` (the five games' scene tests on the host, digests pinned and
-  unchanged) and `--name manifest-g01` … `manifest-g05` (`check_package_manifest.py --experience <id> --write` then
-  the check; the rewritten manifests committed with the forwards).
+- [X] T-R03G0604-014 [P] (agent E) In the Harmonic Helix, Ripple Clockwork and Prism Symphony scene compilers:
+  `built(_:_:)` becomes a one-line forward to `SceneMeshBuild.closed(name, as: <Game>SceneError.self, make)`, and each
+  game's scene error gains `extension <Game>SceneError: SceneMeshFailure {}` (in the compiler file). No other change. —
+  Verified 2026-12-05: Verified 2026-12-05: HarmonicHelix, RippleClockwork and PrismSymphony built forward to
+  SceneMeshBuild.closed with SceneMeshFailure conformances; each describe(MeshError) was already error.summary;
+  host-adopt exit 0.
+- [X] T-R03G0604-015 [P] (agent F) In the Harmonic Archipelago and Color Alchemy Spires scene compilers: `built` and
+  `meshed` forward to `SceneMeshBuild.closed`/`meshed`, Spires' `prism` to `Mesh.flatPrism(outline:depth:centre:)`, and
+  the conformances as in T-014. No other change. — Verified 2026-12-05: Verified 2026-12-05: HarmonicArchipelago and
+  ColorAlchemySpires meshed/built forward to SceneMeshBuild, Spires prism to Mesh.flatPrism; host-adopt exit 0.
+- [X] T-R03G0604-016 (lead) Run `--name host-adopt` (the five games' scene tests on the host, digests pinned and
+  unchanged) and `--name manifest-g01` … `manifest-g05` (`check_package_manifest.py --experience <id> --write` then the
+  check; the rewritten manifests committed with the forwards). — Verified 2026-12-05: Verified 2026-12-05: host-adopt
+  exit 0 (the five games' scene tests, 566 tests, pinned digests and refusal texts unchanged); manifest-g01 … g05 exit 0
+  after --write.
 
 ## Phase 8: User Story 5 — real stills from the GL renderer (P2)
 

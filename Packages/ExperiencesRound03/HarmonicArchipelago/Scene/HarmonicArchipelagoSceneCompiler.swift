@@ -302,31 +302,23 @@ public enum HarmonicArchipelagoSceneCompiler {
 
     // MARK: Meshes
 
-    /// Builds a mesh with `make`, converting a build error.
+    /// Builds a mesh with `make`, converting a build error: forwards to the shared `SceneMeshBuild.meshed`
+    /// (R03-G06-04, research D10).
     ///
-    /// Cost: the build. Deterministic. - Throws: `.mesh(part: name, reason:)` with the build error.
+    /// Cost: the build. Deterministic. - Throws: `.mesh(part: name, reason:)` with `MeshError.summary`.
     static func meshed(_ name: String,
                        _ make: () throws(MeshError) -> Mesh) throws(HarmonicArchipelagoSceneError) -> Mesh {
-        do throws(MeshError) {
-            return try make()
-        } catch {
-            throw .mesh(part: name, reason: describe(error))
-        }
+        try SceneMeshBuild.meshed(name, as: HarmonicArchipelagoSceneError.self, make)
     }
 
-    /// Builds a mesh with `make` and validates it closed.
+    /// Builds a mesh with `make` and validates it closed: forwards to the shared `SceneMeshBuild.closed`
+    /// (R03-G06-04, research D10).
     ///
     /// Cost: the build plus one validation pass. Deterministic.
     /// - Throws: `.mesh(part: name, reason:)` with the build error or the report's first line.
     static func built(_ name: String,
                       _ make: () throws(MeshError) -> Mesh) throws(HarmonicArchipelagoSceneError) -> Mesh {
-        let mesh: Mesh = try meshed(name, make)
-        let report: MeshReport = mesh.validate(requireClosed: true)
-        guard report.isValid else {
-            let line: String = report.firstLine
-            throw .mesh(part: name, reason: line)
-        }
-        return mesh
+        try SceneMeshBuild.closed(name, as: HarmonicArchipelagoSceneError.self, make)
     }
 
     /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
@@ -556,3 +548,6 @@ public struct ArchipelagoSceneCache: Sendable {
         return entry
     }
 }
+
+/// The game's scene error as the shared mesh-build failure: `.mesh(part:reason:)` (R03-G06-04, research D10).
+extension HarmonicArchipelagoSceneError: SceneMeshFailure {}

@@ -299,24 +299,14 @@ public enum RippleClockworkSceneCompiler {
 
     // MARK: Meshes
 
-    /// Builds a mesh with `make` and validates it closed.
+    /// Builds a mesh with `make` and validates it closed: forwards to the shared `SceneMeshBuild.closed`
+    /// (R03-G06-04, research D10).
     ///
     /// Cost: the build plus one validation pass. Deterministic.
-    /// - Throws: `.mesh(part: name, reason:)` with the build error or the report's first line.
+    /// - Throws: `.mesh(part: name, reason:)` with the build error's summary or the report's first line.
     static func built(_ name: String,
                       _ make: () throws(MeshError) -> Mesh) throws(RippleClockworkSceneError) -> Mesh {
-        let mesh: Mesh
-        do throws(MeshError) {
-            mesh = try make()
-        } catch {
-            throw .mesh(part: name, reason: describe(error))
-        }
-        let report: MeshReport = mesh.validate(requireClosed: true)
-        guard report.isValid else {
-            let line: String = report.firstLine
-            throw .mesh(part: name, reason: line)
-        }
-        return mesh
+        try SceneMeshBuild.closed(name, as: RippleClockworkSceneError.self, make)
     }
 
     /// One line describing a mesh error: forwards to the shared `MeshError.summary` (R03-G05-04, research D8).
@@ -506,3 +496,7 @@ public struct ClockSceneCache: Sendable {
         return entry
     }
 }
+
+/// `RippleClockworkSceneError` supplies the `.mesh(part:reason:)` failure of the shared `SceneMeshBuild.closed`
+/// (R03-G06-04, research D10).
+extension RippleClockworkSceneError: SceneMeshFailure {}
