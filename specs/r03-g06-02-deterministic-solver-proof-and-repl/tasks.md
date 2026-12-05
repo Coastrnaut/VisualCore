@@ -57,15 +57,17 @@
   `Packages/VisualCore/README.md`, and record that the baseline diff holds only `PuzzleReplay` (SC-R03G0602-008). —
   Verified 2026-12-05: Verified 2026-12-05: baseline 5843 lines, diff +3 (PuzzleReplay enum, digest, replayed) only;
   VisualCore README row and paragraph; api exit 0
-- [ ] T-R03G0602-005 Add `isBoard(_:)` to
+- [X] T-R03G0602-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPuzzle.swift` (agent B), additively, per the
   contract: true exactly when the offsets count equals the wheel count, every offset is in 0 … S − 1, and the offsets
-  equal `GradientLocksmithLock.prefixOffsets(level, free:)` of their free-wheel values.
-  The judgement and every R03-G06-01 pin stay unchanged (FR-R03G0602-007).
+  equal `GradientLocksmithLock.prefixOffsets(level, free:)` of their free-wheel values. The judgement and every
+  R03-G06-01 pin stay unchanged (FR-R03G0602-007). — Verified 2026-12-05: Verified 2026-12-05: isBoard added in an
+  extension (puzzle body unchanged); boardRuleAcceptsReachableSettingsOnly and gearedFollowerOutOfStepIsNotABoard pass;
+  host-core-r1 exit 0 (81 tests, R03-G06-01 pins unchanged)
 
 ## Phase 3: User Stories 1 and 2 — minimal witness, early deciding and budget (P1) 🎯
 
-- [ ] T-R03G0602-006 [P] [US1] [US2] Write the tests first (agent D) in
+- [X] T-R03G0602-006 [P] [US1] [US2] Write the tests first (agent D) in
   `Packages/ExperiencesRound03/GradientLocksmith/CoreTests/GradientLocksmithSolverTests.swift`:
   - decomposition: on every reachable setting of every fixture with at most 4,096 settings and of at least 6 small
     levels, `GradientLocksmithPuzzle.isSolved` holds exactly when `judge` reports every pin held and no conflict;
@@ -85,8 +87,11 @@
     gl-10-twelve and r03-g06-cx-handedness give `unsolvable` with a certificate; a solve from an opening start gives
     `trivial` with 0 turns;
   - at least 4 refusals carry `r3-g06.solver`: budget 0, budget 100,000,001, a start of the wrong count, and a start
-    that is not a board (budget checked first when both are wrong).
-- [ ] T-R03G0602-007 [US1] [US2] Write
+    that is not a board (budget checked first when both are wrong). — Verified 2026-12-05: Verified 2026-12-05:
+    GradientLocksmithSolverTests 22 tests (decomposition, board rule, brute force on 13 fixtures + 23 small levels,
+    every board as start, counterexamples 1-3, early = plain, hand-worked depths, budget, unsolvable certificates,
+    trivial, 10 refusals); host-core first run failed on one slow #expect literal (split), host-core-r1 exit 0
+- [X] T-R03G0602-007 [US1] [US2] Write
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithSolver.swift` (agent B) per the contract and
   research D1 … D11 over `ProductSearch`, `ProductRefutation` and `RingTurns`:
   - the free wheels in index order, each with domain S, values ascending;
@@ -94,8 +99,10 @@
     `prefixOffsets`;
   - "certificate ≤ 65,536 entries", else nil; counts never saturate (S^F ≤ 248,832);
   - the witness turns free wheel by free wheel with `RingTurns.plan`'s delta; the contrast per clarification 6.
-  Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
-  GradientLocksmithCoreTests`; the R03-G06-01 pins hold in the same run.
+    Evidence: `--name host-core -- swift test --package-path Packages/ExperiencesRound03 --filter
+    GradientLocksmithCoreTests`; the R03-G06-01 pins hold in the same run. — Verified 2026-12-05: Verified 2026-12-05:
+    GradientLocksmithSolver.swift over ProductSearch and RingTurns per contract (+ memberwise inits of LockContrast and
+    LockWitness); host-core-r1 exit 0 (81 tests in 6 suites)
 
 ## Phase 4: User Stories 3 and 4 — proof and rejection case (P1)
 

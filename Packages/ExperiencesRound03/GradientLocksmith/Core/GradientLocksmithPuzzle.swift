@@ -79,3 +79,22 @@ public struct GradientLocksmithPuzzle: PuzzleRules {
         GradientLocksmithLock.judge(level, offsets: state).isOpen
     }
 }
+
+// Board rule — feature R03-G06-02 T-R03G0602-005 (FR-R03G0602-007, 012; clarification 8; second-pass clarification
+// 2; research D11). Additive: the offsets a player can reach from the level's start by puzzle moves.
+extension GradientLocksmithPuzzle {
+    /// Whether `state` is a setting the player can reach: one offset per wheel, each in 0 … S − 1, and equal to
+    /// `GradientLocksmithLock.prefixOffsets(level, free: state's free-wheel offsets).offsets` (free-wheel offsets in
+    /// `level.freeWheels` order), so every fixed wheel sits at its start and every geared wheel where its root free
+    /// wheel's displacement puts it. False for offsets of another lock size; never traps.
+    ///
+    /// Range: any `state`. Cost: O(W · depth) (one ``GradientLocksmithLock/prefixOffsets(_:free:)``).
+    /// Deterministic; depends only on the level and `state`.
+    public func isBoard(_ state: LockOffsets) -> Bool {
+        guard state.wheels.count == level.wheels.count else { return false }
+        for offset in state.wheels where offset < 0 || offset >= level.sectors { return false }
+        var free: [Int] = []
+        for wheel in level.freeWheels { free.append(state.wheels[wheel]) }
+        return GradientLocksmithLock.prefixOffsets(level, free: free).offsets == state
+    }
+}
