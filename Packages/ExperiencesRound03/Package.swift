@@ -51,7 +51,9 @@ let package = Package(
         .target(name: "GradientLocksmithCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
                                .product(name: "VisualCoreSimulation", package: visualCore)],
-                path: "GradientLocksmith/Core"),
+                path: "GradientLocksmith/Core",
+                // R03-G06-03: the compiled and verified curriculum.
+                resources: [.copy("Resources/GradientLocksmithCurriculum.json")]),
         .testTarget(name: "GradientLocksmithCoreTests",
                     dependencies: ["GradientLocksmithCore",
                                    .product(name: "VisualCoreMath", package: visualCore),

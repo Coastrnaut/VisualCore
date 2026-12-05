@@ -128,3 +128,15 @@
 - **Decision:** one band per test case; the brute force with the public judgement and `PuzzleValidator.certify` on
   the levels of at most 4,096 free settings; every certificate re-checked with `verifyCertificate`. Each class stays
   under 30 s on the host (measured; the probe's 300 solves took 0.19 s).
+
+## Tuning (T-R03G0603-014, 2026-12-05)
+
+- **Result: no tuning needed.** The first full compile of the standard manifest filled all 5 bands with the drafted
+  attempts (2,000 per level), authored recipes and band table; nothing was narrowed.
+- **Measured (host, `R03-G06-03.host-core`):** per-band compile 0.23 … 0.75 s, the whole catalog 1.8 … 2.4 s; the
+  Gradient Locksmith core suite 150 tests in 1.4 s, well under 30 s; 94 levels small enough for the brute force.
+- **Rejection totals:** `noCandidate` 37, `invalidLevel` 1; no other reason (every ambiguous draw was repaired).
+- **Progression:** turns per band 1–3, 2–5, 3–6, 4–9, 5–12; generated turns non-decreasing within each band; band
+  medians 2, 3, 4, 5, 7.5 (strictly rising).
+- **Digest:** `86a647185391f4b99ed1193fc8267f733a5542d9b90bf9c411e54df80a36cc80`, equal in the writing run and two
+  host runs, pinned in `GradientLocksmithCurriculumTests.pinnedDigest`; the resource is 79,057 bytes.

@@ -75,13 +75,15 @@
   RippleClockworkCoreTests|PrismSymphonyCoreTests|HarmonicArchipelagoCoreTests|ColorAlchemySpiresCoreTests"`; the
   per-band byte-equality and pinned digest tests pass unchanged). — Verified 2026-12-05: host-adopt exit 0: 5 runs, 830
   tests, byte-equality and pinned digests unchanged; 5 package manifests written
-- [ ] T-R03G0603-009 (lead) `R3/Package.swift`: `GradientLocksmithCore` gains
-  `resources: [.copy("Resources/GradientLocksmithCurriculum.json")]`. Until the first compile the file holds `{}` in
-  the working tree only; this task is committed and ticked together with T-R03G0603-015, which replaces the file.
+- [X] T-R03G0603-009 (lead) `R3/Package.swift`: `GradientLocksmithCore` gains `resources:
+  [.copy("Resources/GradientLocksmithCurriculum.json")]`. Until the first compile the file holds `{}` in the working
+  tree only; this task is committed and ticked together with T-R03G0603-015, which replaces the file. — Verified
+  2026-12-05: Package.swift: GradientLocksmithCore resources [.copy(Resources/GradientLocksmithCurriculum.json)];
+  committed with the generated resource (T-015)
 
 ## Phase 3: User Stories 1 and 3 — a complete catalog of unique, fair locks (P1) 🎯
 
-- [ ] T-R03G0603-010 [P] [US1] [US3] Write tests first in `Tests/GradientLocksmithCompilerTests.swift` (agent B):
+- [X] T-R03G0603-010 [P] [US1] [US3] Write tests first in `Tests/GradientLocksmithCompilerTests.swift` (agent B):
   - **Construction.** For at least 6 fixed recipes (bands 1 … 5, a geared wheel of each sign, a chain, a fixed ring),
     `level(from:id:budget:)` gives the recipe's paintings, kinds, drivers, signs, starts and pins exactly.
   - **Generation.** For each of the 5 standard shapes, 20 seeded `generate` draws give recipes inside the shape
@@ -95,20 +97,22 @@
   - **Acceptance.** Fixed levels give each reason: `targetFails`, `trivial`, `ambiguous`, `outOfBand` (a band-4 start
     one turn from the target, spec counterexample 3), `overBudget`, and an accepted one whose certificate re-checks to
     1; on accepted levels of at most 4,096 free settings an in-test brute force with the public judgement agrees.
-  - **Geometry key and ideas.** The key is equal for two levels differing only in id, budget and starts, for a level
-    and its twin with every painting and pin turned by one spoke, and for its twin with every hue plus 1 (spec
+  - **Geometry key and ideas.** The key is equal for two levels differing only in id, budget and starts, for a level and
+    its twin with every painting and pin turned by one spoke, and for its twin with every hue plus 1 (spec
     counterexample 2), and differs when a pin moves; `ideas(_:witness:)` follows the contract's idea-use rules for one
-    level per idea.
-- [ ] T-R03G0603-011 [US1] [US3] Write `Core/GradientLocksmithCompiler.swift` (agent B) per the contract and research
-  D2, D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`,
-  `undecided`, `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`,
-  `untaught`; generated levels through `CurriculumBandFiller.fill`; ids through `CurriculumText.levelID(prefix: "gl",
-  index:)`; `compileBand` uses global level indices so `compile` equals its 5 bands; a geometry key repeated across
-  bands throws `exhausted` with `["duplicate": 1]`. Evidence: `--name host-core`.
+    level per idea. — Verified 2026-12-05: GradientLocksmithCompilerTests: 16 tests (construction, generation, repair,
+    acceptance, geometry key, ideas) pass in host-core exit 0
+- [X] T-R03G0603-011 [US1] [US3] Write `Core/GradientLocksmithCompiler.swift` (agent B) per the contract and research
+  D2, D3, D8: rejection keys exactly `noCandidate`, `invalidLevel`, `targetFails`, `trivial`, `unsolvable`, `undecided`,
+  `uncertified`, `ambiguous`, `outOfBand`, `overBudget`, `noContrast`, `unverified`, `duplicate`, `untaught`; generated
+  levels through `CurriculumBandFiller.fill`; ids through `CurriculumText.levelID(prefix: "gl", index:)`; `compileBand`
+  uses global level indices so `compile` equals its 5 bands; a geometry key repeated across bands throws `exhausted`
+  with `["duplicate": 1]`. Evidence: `--name host-core`. — Verified 2026-12-05: Core/GradientLocksmithCompiler.swift per
+  contract and research D2, D3, D8; host-core exit 0; documented-api-core exit 0
 
 ## Phase 4: User Stories 2, 4 and 5 — the same catalog everywhere, teaching order, refusals (P1, P2)
 
-- [ ] T-R03G0603-012 [P] [US2] [US4] [US5] Write tests first in `Tests/GradientLocksmithCurriculumTests.swift`
+- [X] T-R03G0603-012 [P] [US2] [US4] [US5] Write tests first in `Tests/GradientLocksmithCurriculumTests.swift`
   (agent C), compiling each band of the standard manifest once per process (a shared static per band) and printing
   `PROBE curriculum-compile-seconds <s>` (no wall-clock assertion):
   - **Catalog (SC-R03G0603-001, 003).** 100 entries, 20 per band in band order, ids `gl-001` … `gl-100`; every
@@ -128,25 +132,30 @@
   - **Progression (SC-R03G0603-006).** Generated turns non-decreasing within each band; band medians strictly rising.
   - **Variety (FR-R03G0603-011).** Every entry's palette and variety equal `LevelVarietyPlanner.planCurriculum` for
     the standard seed.
-  - **Refusals (SC-R03G0603-007).** At least 6 with `r3-g06.curriculum`: shape ranges, failing authored recipes, an
-    id that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band
-    has 1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted.
-- [ ] T-R03G0603-013 [US2] [US4] [US5] Write `Core/GradientLocksmithCurriculum.swift` (agent C): the types of the
-  data model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 30;
-  slack 0 … 10"), `LockCurriculumManifest.standard` (id `gradient-locksmith`, a fixed 64-bit seed, the spec band
-  table, 10 authored recipes per the spec's Ideas and research D7), JSON per research D5 through
-  `CurriculumDocument` with `CanonicalJSON.encoder`, the digest of clarification 4 through
-  `CurriculumText.catalogDigest`, `decode` with schema and digest checks, `load()` through
-  `CurriculumText.resourceData(bundle: .module, name:)`.
+  - **Refusals (SC-R03G0603-007).** At least 6 with `r3-g06.curriculum`: shape ranges, failing authored recipes, an id
+    that is not a slug, a note of 81 characters, a decoded schema 2, a tampered digest; one test manifest whose band has
+    1 attempt fails with `.exhausted` naming the band and rejection counts. Seeds 0 and `UInt64.max` are accepted. —
+    Verified 2026-12-05: GradientLocksmithCurriculumTests pass in host-core and host-core-r2 (exit 0): catalog,
+    uniqueness, digest, resource, teaching, progression, variety, refusals
+- [X] T-R03G0603-013 [US2] [US4] [US5] Write `Core/GradientLocksmithCurriculum.swift` (agent C): the types of the data
+  model ("5 shapes, 10 recipes, slug id", "note 1 … 80 characters", "attempts 1 … 10,000; moves within 1 … 30; slack 0 …
+  10"), `LockCurriculumManifest.standard` (id `gradient-locksmith`, a fixed 64-bit seed, the spec band table, 10
+  authored recipes per the spec's Ideas and research D7), JSON per research D5 through `CurriculumDocument` with
+  `CanonicalJSON.encoder`, the digest of clarification 4 through `CurriculumText.catalogDigest`, `decode` with schema
+  and digest checks, `load()` through `CurriculumText.resourceData(bundle: .module, name:)`. — Verified 2026-12-05:
+  Core/GradientLocksmithCurriculum.swift: types, standard manifest (10 authored recipes), CurriculumDocument storage,
+  digest, load; host-core exit 0
 
 ## Phase 5: Tuning, resource, pins
 
-- [ ] T-R03G0603-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians
-  do not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
+- [X] T-R03G0603-014 (lead) Run the full compile; where a band is exhausted, a test class exceeds 30 s or the medians do
+  not rise, tune only the standard manifest's attempt limits or authored recipes, or narrow a band by the order of
   clarification 2 (never the checks), recording each change in research.md §Tuning and the spec table. Evidence: the
-  rejection totals and `PROBE curriculum-compile-seconds`.
-- [ ] T-R03G0603-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the
-  digest, and run `--name host-core-r2` (all pass, byte equality holds).
+  rejection totals and `PROBE curriculum-compile-seconds`. — Verified 2026-12-05: no tuning needed: all 5 bands filled
+  (rejections noCandidate 37, invalidLevel 1); medians 2,3,4,5,7.5; research §Tuning
+- [X] T-R03G0603-015 (lead) Generate the resource with `VC_WRITE_CURRICULUM`, run the host tests twice, pin the digest,
+  and run `--name host-core-r2` (all pass, byte equality holds). — Verified 2026-12-05: resource written (79,057 bytes);
+  digest 86a64718… equal in 3 runs and pinned; host-core-r2 exit 0
 
 ## Phase 6: Platforms, CI, regression and close
 
