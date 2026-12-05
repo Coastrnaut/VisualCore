@@ -38,17 +38,20 @@
 
 ## Phase 2: Foundational — the shared replay piece and the board rule (blocks every story)
 
-- [ ] T-R03G0602-002 [P] Write the tests first (agent A) in
+- [X] T-R03G0602-002 [P] Write the tests first (agent A) in
   `Packages/VisualCore/Tests/VisualCoreSimulationTests/PuzzleReplayTests.swift`:
   - over a toy counter play (a value type with `apply` adding or refusing), `PuzzleReplay.digest` equals
     `FingerprintChain.digest` of the fingerprints collected by hand: start, then one after every action, so
     actions.count + 1 lines; an empty action list hashes the start alone;
   - one changed action changes the digest; a refused action still appends the unchanged state's fingerprint;
-  - over toy `PuzzleRules`, `replayed` returns the start for no moves, the expected state for a listed sequence, and
-    nil at the first move that `moves(in:)` does not list or `apply` refuses (both cases separately).
-- [ ] T-R03G0602-003 Write `Packages/VisualCore/Sources/VisualCoreSimulation/PuzzleReplay.swift` (agent A) per the
-  contract, with `///` docs giving range, cost and determinism. Evidence: `--name host-sim -- swift test
-  --package-path Packages/VisualCore --filter PuzzleReplayTests`.
+  - over toy `PuzzleRules`, `replayed` returns the start for no moves, the expected state for a listed sequence, and nil
+    at the first move that `moves(in:)` does not list or `apply` refuses (both cases separately). — Verified 2026-12-05:
+    Verified 2026-12-05: PuzzleReplayTests 8 tests (toy counter play digest = hand chain, empty, changed, refused;
+    replayed start/listed/unlisted/refused); host-sim exit 0
+- [X] T-R03G0602-003 Write `Packages/VisualCore/Sources/VisualCoreSimulation/PuzzleReplay.swift` (agent A) per the
+  contract, with `///` docs giving range, cost and determinism. Evidence: `--name host-sim -- swift test --package-path
+  Packages/VisualCore --filter PuzzleReplayTests`. — Verified 2026-12-05: Verified 2026-12-05: PuzzleReplay.swift per
+  contract (digest, replayed), /// docs; host-sim exit 0 (8 tests)
 - [ ] T-R03G0602-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
   api -- python3 scripts/check_public_api.py`), add a "Puzzle replay" paragraph and a table row to
   `Packages/VisualCore/README.md`, and record that the baseline diff holds only `PuzzleReplay` (SC-R03G0602-008).
