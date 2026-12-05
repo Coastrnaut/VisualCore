@@ -52,9 +52,11 @@
   contract, with `///` docs giving range, cost and determinism. Evidence: `--name host-sim -- swift test --package-path
   Packages/VisualCore --filter PuzzleReplayTests`. — Verified 2026-12-05: Verified 2026-12-05: PuzzleReplay.swift per
   contract (digest, replayed), /// docs; host-sim exit 0 (8 tests)
-- [ ] T-R03G0602-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name
-  api -- python3 scripts/check_public_api.py`), add a "Puzzle replay" paragraph and a table row to
-  `Packages/VisualCore/README.md`, and record that the baseline diff holds only `PuzzleReplay` (SC-R03G0602-008).
+- [X] T-R03G0602-004 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api --
+  python3 scripts/check_public_api.py`), add a "Puzzle replay" paragraph and a table row to
+  `Packages/VisualCore/README.md`, and record that the baseline diff holds only `PuzzleReplay` (SC-R03G0602-008). —
+  Verified 2026-12-05: Verified 2026-12-05: baseline 5843 lines, diff +3 (PuzzleReplay enum, digest, replayed) only;
+  VisualCore README row and paragraph; api exit 0
 - [ ] T-R03G0602-005 Add `isBoard(_:)` to
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPuzzle.swift` (agent B), additively, per the
   contract: true exactly when the offsets count equals the wheel count, every offset is in 0 … S − 1, and the offsets

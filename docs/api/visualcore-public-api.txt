@@ -4334,6 +4334,7 @@ VisualCoreSimulation | enum | public enum PuzzleCatalogChecker
 VisualCoreSimulation | enum | public enum PuzzleCatalogIssue: Sendable, Equatable
 VisualCoreSimulation | enum | public enum PuzzleError: Error, Equatable, Sendable
 VisualCoreSimulation | enum | public enum PuzzleGenerator
+VisualCoreSimulation | enum | public enum PuzzleReplay
 VisualCoreSimulation | enum | public enum PuzzleUniqueness: String, Sendable, Codable, CaseIterable
 VisualCoreSimulation | enum | public enum PuzzleValidator
 VisualCoreSimulation | enum | public enum PuzzleVerdict: Sendable, Equatable, Hashable, Codable
@@ -4558,6 +4559,7 @@ VisualCoreSimulation | func | public static func derive(_ seed: UInt64, index: U
 VisualCoreSimulation | func | public static func derive(_ seed: UInt64, label: String) -> UInt64
 VisualCoreSimulation | func | public static func digest(_ fingerprints: [String]) -> String
 VisualCoreSimulation | func | public static func digest(id: String, identities: [String]) -> String
+VisualCoreSimulation | func | public static func digest<Play, Action>(from start: Play, actions: [Action],
 VisualCoreSimulation | func | public static func earliestArrival(in graph: RouteGraph, schedule: RouteSchedule, from: Int, to: Int,
 VisualCoreSimulation | func | public static func factor(strength: Double, delta: Double) -> Double
 VisualCoreSimulation | func | public static func fill<Value: Sendable>(
@@ -4591,6 +4593,7 @@ VisualCoreSimulation | func | public static func plan(_ spec: VarietySpec, seeds
 VisualCoreSimulation | func | public static func planCurriculum(_ spec: VarietySpec, seed: UInt64, bands: Int, perBand: Int) -> [LevelVariety]
 VisualCoreSimulation | func | public static func reconcile<A: TraceableAction, L>(_ kept: [KeptSolution<A>], levels: [(id: String, level: L)],
 VisualCoreSimulation | func | public static func reconcile<A>(_ kept: [KeptSolution<A>], verifies: (KeptSolution<A>) -> Bool)
+VisualCoreSimulation | func | public static func replayed<Rules: PuzzleRules>(_ rules: Rules, moves: [Rules.Move],
 VisualCoreSimulation | func | public static func resourceData(bundle: Bundle, name: String) -> Data?
 VisualCoreSimulation | func | public static func restored(contract: TutorialContract, events: [TutorialEvent],
 VisualCoreSimulation | func | public static func run(domainSizes: [Int], budget: Int, keepLimit: Int,
