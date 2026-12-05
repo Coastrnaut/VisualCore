@@ -80,7 +80,8 @@ Lifted by this feature (D8): `MeshError.summary`, `BatchPlanError.summary`, `Mes
 
 - **Decision:** tier (0 … 3) → `.tier(t)`; then stacks: cell count equal to R · C → else `.stacks(cell: -1, reason:
   "count")`; then per cell in order: a rock with a disc → "rock"; a fixed spire whose stack differs from the level's
-  → "fixed"; more discs than heights → "height"; a kind outside the tray → "kind". Reason code `r3-g05.scene`.
+  → "fixed"; more discs than heights → "height"; a kind outside the tray → "kind"; finally a tray kind the plinths
+  draw below zero → `.stacks(cell: -1, reason: "tray")` (implement-log I2). Reason code `r3-g05.scene`.
 
 ## D8 — Lifted helpers
 

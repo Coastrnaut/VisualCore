@@ -231,8 +231,8 @@ the adoption proves the lifts byte-identical, and US5 proves the picture through
 - [ ] T-R03G0504-026 Confirm with `gh run list` that a `ci` run including the new ColorAlchemySpiresScene and
   ColorAlchemySpiresExperience targets passes, and record the `round03-host-tests` job duration against its 45-minute
   limit (split the job if it is above 80 %) per plan §Test plan (partial)
-- [ ] T-R03G0504-027 Add the overdrawn-tray refusal `.stacks(cell: -1, reason: "tray")` (after the per-cell checks)
-  to research D7 and to the validation rule of contracts/scene.md per implement-log I2 (partial)
-- [ ] T-R03G0504-028 Remove the comment-only `Scene/ColorAlchemySpiresSceneModule.swift` and
+- [X] T-R03G0504-027 Add the overdrawn-tray refusal `.stacks(cell: -1, reason: "tray")` (after the per-cell checks)
+  to research D7 and to the validation rule of contracts/scene.md per implement-log I2 (partial) — Verified 2026-12-05: research D7 and contracts/scene.md name the tray refusal; the refusal tests cover it (host-scene-r4 exit 0).
+- [X] T-R03G0504-028 Remove the comment-only `Scene/ColorAlchemySpiresSceneModule.swift` and
   `Experience/ColorAlchemySpiresExperienceModule.swift`, now that both targets have real sources, per plan §Project
-  Structure (unrequested)
+  Structure (unrequested) — Verified 2026-12-05: both comment-only files removed; host-scene-r4 exit 0 (18 tests, scene and probe suites); the experience target keeps its drawing source.

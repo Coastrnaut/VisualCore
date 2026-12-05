@@ -71,7 +71,8 @@ public struct SpireSceneCache: Sendable {
 
 Rules:
 
-- **Validation order:** research D7; the first bad value throws.
+- **Validation order:** research D7 (tier; cell count; per cell rock, fixed, height, kind; then an overdrawn tray
+  kind as `.stacks(cell: -1, reason: "tray")`); the first bad value throws.
 - **Parts:** cells row-major (plinth, rock or fixed by the cell's kind), beams in level order, then the tray.
 - **Closure:** each part must validate closed, or the compiler throws `.mesh(part: "<kind> <index>", reason:)`.
 - **Budget:** `BatchPlanner.plan` with one `DrawItem` per part (identity model, opaque) against the tier budget of
