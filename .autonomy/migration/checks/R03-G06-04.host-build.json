@@ -1,0 +1,21 @@
+{
+  "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "Packages/VisualCore",
+    "--filter",
+    "SceneMeshBuildTests"
+  ],
+  "command": "swift test --package-path Packages/VisualCore --filter SceneMeshBuildTests",
+  "elapsed_seconds": 7.225,
+  "exit_code": 0,
+  "finished": "2026-12-05T21:31:33+00:00",
+  "gate": "R03-G06-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-04.host-build.log",
+  "log_sha256": "682762b0736526ade2c13b94d19e76b2e12b83f8e063b187e1475015d2e5ef65",
+  "name": "host-build",
+  "started": "2026-12-05T21:31:26+00:00",
+  "timed_out": false
+}

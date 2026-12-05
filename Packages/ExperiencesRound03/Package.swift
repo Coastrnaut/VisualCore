@@ -41,6 +41,9 @@ let package = Package(
         // R03-G06-01: Gradient Locksmith's rule kernel (lock levels, geared wheel turns, pins and seams, play, puzzle
         // contract).
         .library(name: "GradientLocksmithCore", targets: ["GradientLocksmithCore"]),
+        // R03-G06-04: Gradient Locksmith's scene compiler and its GL drawing.
+        .library(name: "GradientLocksmithScene", targets: ["GradientLocksmithScene"]),
+        .library(name: "GradientLocksmithExperience", targets: ["GradientLocksmithExperience"]),
     ],
     dependencies: [
         .package(name: visualCore, path: "../VisualCore"),
@@ -59,6 +62,33 @@ let package = Package(
                                    .product(name: "VisualCoreMath", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
                     path: "GradientLocksmith/CoreTests"),
+        // R03-G06-04: the pure scene compiler (rings of hue blocks, handles, teeth, belts, pegs, hub) and its cache.
+        .target(name: "GradientLocksmithScene",
+                dependencies: ["GradientLocksmithCore",
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "GradientLocksmith/Scene"),
+        .testTarget(name: "GradientLocksmithSceneTests",
+                    dependencies: ["GradientLocksmithScene", "GradientLocksmithCore",
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore),
+                                   .product(name: "VisualCoreSimulation", package: visualCore)],
+                    path: "GradientLocksmith/SceneTests"),
+        // R03-G06-04: draws a scene snapshot through the shared GL path (iOS only; empty on macOS).
+        .target(name: "GradientLocksmithExperience",
+                dependencies: ["GradientLocksmithScene", "GradientLocksmithCore",
+                               .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                        condition: .when(platforms: [.iOS])),
+                               .product(name: "VisualCoreScenes", package: visualCore),
+                               .product(name: "VisualCoreMath", package: visualCore)],
+                path: "GradientLocksmith/Experience"),
+        .testTarget(name: "GradientLocksmithExperienceTests",
+                    dependencies: ["GradientLocksmithExperience", "GradientLocksmithScene", "GradientLocksmithCore",
+                                   .product(name: "VisualCoreRendering", package: "VisualCoreRendering",
+                                            condition: .when(platforms: [.iOS])),
+                                   .product(name: "VisualCoreScenes", package: visualCore),
+                                   .product(name: "VisualCoreMath", package: visualCore)],
+                    path: "GradientLocksmith/ExperienceTests"),
         // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
         .target(name: "ColorAlchemySpiresCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

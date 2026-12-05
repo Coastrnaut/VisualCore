@@ -6,6 +6,9 @@
 // `laidFlat()`: feature R03-G05-04 T-R03G0504-003 (research D8), lifted from Harmonic Archipelago's crown, which laid
 // an extruded outline flat on the ground plane.
 //
+// `flatPrism(outline:depth:centre:budget:)`: feature R03-G06-04 T-R03G0604-003 (research D10), lifted from Color
+// Alchemy Spires' `prism`, which Gradient Locksmith needs as well.
+//
 // Every function is pure and deterministic (IEEE 754 arithmetic, no fused multiply-add assumed); the meshes validate
 // closed with the shared `validate(requireClosed:)` because the revolution poles sit on the axis.
 
@@ -40,6 +43,19 @@ extension Mesh {
             mesh.normals[k] = Vec3(n.x, n.z, -n.y)
         }
         return mesh
+    }
+
+    /// `outline` extruded `depth` with caps, laid flat and moved to `centre`: `Mesh.extrusion(outline:depth:caps:
+    /// true, budget:)`, then ``laidFlat()``, then ``translated(by:)``.
+    ///
+    /// The prism stands along y from centre.y − depth ÷ 2 to centre.y + depth ÷ 2; the outline's x stays x and its
+    /// y points to world −z. Range: as `Mesh.extrusion` (at least 3 distinct finite points, no self-intersection,
+    /// `depth` finite and positive); finite `centre`. Cost: O(outline points). Deterministic: equal inputs give
+    /// bit-equal meshes. - Throws: the extrusion's `MeshError` (`.invalidInput`, `.budget`).
+    public static func flatPrism(outline: [Vec2], depth: Double, centre: Vec3,
+                                 budget: MeshBudget = .default) throws(MeshError) -> Mesh {
+        let mesh: Mesh = try Mesh.extrusion(outline: outline, depth: depth, caps: true, budget: budget)
+        return mesh.laidFlat().translated(by: centre)
     }
 
     /// Two unit vectors e1, e2 such that (e1, `direction`, e2) is right-handed and orthonormal.

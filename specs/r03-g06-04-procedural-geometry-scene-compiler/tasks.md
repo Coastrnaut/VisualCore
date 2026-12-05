@@ -37,27 +37,30 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0604-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
+- [X] T-R03G0604-001 (lead) Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 are unchanged since the
   R03-G06-03 record (49cd8ad04) except spec documents; no baseline rerun on an unchanged commit. Then
   `Packages/ExperiencesRound03/Package.swift`: add the products and targets `GradientLocksmithScene` (path
   `GradientLocksmith/Scene`; deps GradientLocksmithCore, VisualCoreScenes, VisualCoreMath) and
   `GradientLocksmithExperience` (path `GradientLocksmith/Experience`; deps GradientLocksmithScene,
   GradientLocksmithCore, VisualCoreScenes, VisualCoreMath, VisualCoreRendering on iOS only), plus
   `GradientLocksmithSceneTests` (path `GradientLocksmith/SceneTests`) and `GradientLocksmithExperienceTests` (path
-  `GradientLocksmith/ExperienceTests`), in the shape of the Color Alchemy Spires targets. Lesson of R03-G05-04 T-028:
-  no comment-only module file; the targets are added together with their first real sources (the probe and the
-  agents' drafts), so `swift build --build-tests` succeeds without placeholders. Proof: `git diff --stat 49cd8ad04
-  HEAD -- Packages` empty before the edit; the build exit 0.
-- [ ] T-R03G0604-002 (lead) Probe first (research D6): `SceneTests/GradientLocksmithSceneProbeTests.swift` builds the
-  largest shape (6 wheels × 12 sectors: wheel 0 fixed, wheel 1 free, wheels 2 … 5 geared; 60 pegs; hub) from the
-  shared shapes (`Mesh.extrusion` of the annular sector, `Mesh.sphere`, `Mesh.tube`,
-  `Mesh.revolution`) with each detail row of clarification 4 and prints `PROBE scene-vertices <row> <count>`.
-  Expected: row 0 below 39,321 and the counts falling strictly from row 0 to row 3; otherwise lower only the arc,
-  tube, revolution and sphere columns and record it in research D6. Run `--name probe`.
+  `GradientLocksmith/ExperienceTests`), in the shape of the Color Alchemy Spires targets. Lesson of R03-G05-04 T-028: no
+  comment-only module file; the targets are added together with their first real sources (the probe and the agents'
+  drafts), so `swift build --build-tests` succeeds without placeholders. Proof: `git diff --stat 49cd8ad04 HEAD --
+  Packages` empty before the edit; the build exit 0. — Verified 2026-12-05: Verified 2026-12-05: git diff --stat
+  49cd8ad04 HEAD -- Packages empty before the edit; Package.swift has the four targets, added with their first real
+  sources (no comment-only module file); the probe run built the package (exit 0).
+- [X] T-R03G0604-002 (lead) Probe first (research D6): `SceneTests/GradientLocksmithSceneProbeTests.swift` builds the
+  largest shape (6 wheels × 12 sectors: wheel 0 fixed, wheel 1 free, wheels 2 … 5 geared; 60 pegs; hub) from the shared
+  shapes (`Mesh.extrusion` of the annular sector, `Mesh.sphere`, `Mesh.tube`, `Mesh.revolution`) with each detail row of
+  clarification 4 and prints `PROBE scene-vertices <row> <count>`. Expected: row 0 below 39,321 and the counts falling
+  strictly from row 0 to row 3; otherwise lower only the arc, tube, revolution and sphere columns and record it in
+  research D6. Run `--name probe`. — Verified 2026-12-05: Verified 2026-12-05: probe exit 0: PROBE scene-vertices 13,098
+  / 10,602 / 8,242 / 5,898 for rows 0 … 3 (row 0 below 39,321, strictly falling); the rows of clarification 4 stand.
 
 ## Phase 2: Foundational (shared lifts and types)
 
-- [ ] T-R03G0604-003 [P] (agent A) The three lifted helpers per research D10 and the contract:
+- [X] T-R03G0604-003 [P] (agent A) The three lifted helpers per research D10 and the contract:
   - `SceneMeshBuild.swift`: `SceneMeshFailure` (`static func mesh(part: String, reason: String) -> Self`),
     `SceneMeshBuild.meshed(_:as:_:)` (a `MeshError` → `.mesh(part: name, reason: error.summary)`) and
     `closed(_:as:_:)` (meshed, then `validate(requireClosed: true)`; invalid → `.mesh(part: name, reason:
@@ -65,13 +68,15 @@
   - `MeshOutline.swift`: `MeshOutline.annularSector(inner:outer:from:to:steps:)`: n + 1 outer points at
     `from + (to − from) k ÷ n`, then n + 1 inner points from `to` back to `from`; throws `.invalidInput` unless the
     radii are finite with 0 ≤ inner < outer, `from` and `to` finite with 0 < to − from ≤ 2π, and steps ≥ 1;
-  - `MeshPlacement.swift`: `Mesh.flatPrism(outline:depth:centre:budget:)` = `Mesh.extrusion(outline:, depth:,
-    caps: true, budget:)` then `laidFlat()` then `translated(by: centre)` (Spires' `prism` body).
-  Tests in `SceneMeshBuildTests.swift`: a test failure enum adopting the protocol by its case; `meshed` maps a budget
-  error to its summary; `closed` refuses an open mesh with the report's first line and passes a sphere; the sector's
-  point count, its first and last points, counter-clockwise order (positive area), every point at its radius within
-  1e-12, and each refusal; `flatPrism` of a sector validates closed with bottom at centre.y − depth ÷ 2 and equals
-  extrusion + laidFlat + translated bit for bit. `///` on every public declaration. Run `--name host-build`.
+  - `MeshPlacement.swift`: `Mesh.flatPrism(outline:depth:centre:budget:)` = `Mesh.extrusion(outline:, depth:, caps:
+    true, budget:)` then `laidFlat()` then `translated(by: centre)` (Spires' `prism` body). Tests in
+    `SceneMeshBuildTests.swift`: a test failure enum adopting the protocol by its case; `meshed` maps a budget error to
+    its summary; `closed` refuses an open mesh with the report's first line and passes a sphere; the sector's point
+    count, its first and last points, counter-clockwise order (positive area), every point at its radius within 1e-12,
+    and each refusal; `flatPrism` of a sector validates closed with bottom at centre.y − depth ÷ 2 and equals extrusion
+    + laidFlat + translated bit for bit. `///` on every public declaration. Run `--name host-build`. — Verified
+    2026-12-05: Verified 2026-12-05: host-build exit 0, 6 SceneMeshBuildTests (meshed, closed, annularSector layout, pie
+    slice and refusals, flatPrism equal to the three steps); both runtimes in T-019.
 - [ ] T-R03G0604-004 [P] (agent B) `Scene/GradientLocksmithScene.swift`: `LockPartKind` (wheel, belt, pins, hub),
   `LockColorRole`, `LockPinRecord` {pin, seam, spoke, delta, holds}, `LockScenePart` {kind, index, role, mesh, hues
   ("HueStep.rawValue per spoke; wheels only")}, `LockSceneDetail` (`table` rows of clarification 4: tier 0 (8, 12,
