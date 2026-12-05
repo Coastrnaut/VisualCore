@@ -20,7 +20,8 @@ quickstart.md and its run-check record.
 - [x] CHK003 Is the world mapping defined exactly for every valid board (2 … 6 rows and columns, y up, slot spans,
   beam heights)? [Spec §FR-R03G0504-002; clarification 1; research D1]
 - [x] CHK004 Are the slots separated so that no two shapes of one merged part share a position (0.04 between disc
-  slots, 0.02 above the top disc for the tip, 0.02 between tray discs)? [Research D1, D2, D4; plan §Parallel work (weld rule)]
+  slots, 0.02 above the top disc for the tip, 0.02 between tray discs)? [Research D1, D2, D4;
+  plan §Parallel work (weld rule)]
 - [x] CHK005 Is the detail of each tier given as numbers, and is what never shrinks stated (disc side counts, discs,
   beam segments)? [Clarification 4; Spec §FR-R03G0504-003, 007]
 - [x] CHK006 Is the vertex estimate stated and is a probe required before the detail rows are fixed, with the rule
