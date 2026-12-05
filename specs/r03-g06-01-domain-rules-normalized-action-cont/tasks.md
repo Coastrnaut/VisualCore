@@ -214,8 +214,9 @@
   updated; R03-G06-01.docs exit 0
 - [X] T-R03G0601-021 Run the script tests on their own: `--name script-tests`. — Verified 2026-12-05: Verified
   2026-12-05: R03-G06-01.script-tests exit 0, run on their own (ledger tree unchanged)
-- [ ] T-R03G0601-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then
-  `build_catalog.py --check` last, seal and record.
+- [X] T-R03G0601-022 Run `/speckit-converge` and `/speckit-implement` until nothing is appended; then `build_catalog.py
+  --check` last, seal and record. — Verified 2026-12-05: converge rounds 1-3 appended T-023…T-027, all implemented and
+  verified; converge round 4 appended nothing; R03-G06-01.catalog exit 0 last
 
 No `[device]` or `[owner]` task applies: this kernel is pure logic.
 
