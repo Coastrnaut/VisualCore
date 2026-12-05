@@ -98,12 +98,16 @@
   HarmonicArchipelagoExperienceCore.swift` (`ArchipelagoRestoreCheck` a typealias). No test file changes. — Verified
   2026-12-05: adopt-host exit 0 (Prism, Ripple, Archipelago suites with pinned digests, fixtures, codes and control
   lists unchanged); curriculum errors conform to ReasonCodedError; manifest-ripple/prism/archipelago exit 0
-- [ ] T-R03G0508-009 (lead) Prism, Ripple and Archipelago unchanged: `--name adopt-host` (`swift test --package-path
+- [X] T-R03G0508-009 (lead) Prism, Ripple and Archipelago unchanged: `--name adopt-host` (`swift test --package-path
   Packages/ExperiencesRound03 --filter 'PrismSymphony|RippleClockwork|HarmonicArchipelago'`: save fixtures, pinned
   digests, codes, control lists); `check_package_manifest.py --experience <id> --write` for r03-g02.ripple-clockwork,
   r03-g03.prism-symphony and r03-g04.harmonic-archipelago in the same commit, then `--name manifest-ripple`,
-  `manifest-prism`, `manifest-archipelago` without `--write`; one sim-27.2 pass of their experience suites
-  (`--name adopt-sim27`); the API baseline after the adoption.
+  `manifest-prism`, `manifest-archipelago` without `--write`; one sim-27.2 pass of their experience suites (`--name
+  adopt-sim27`); the API baseline after the adoption. — Verified 2026-12-05: adopt-host exit 0;
+  manifest-ripple/prism/archipelago exit 0; API baseline unchanged (api-baseline-2 exit 0); sim-27.2 through each game's
+  regression script (adopt-regr-prism, -ripple, -archipelago exit 0: sim27 and memory PASS, golden stills
+  byte-identical); the whole-target runs adopt-sim27-* failed only with .readback because memory and presenter suites
+  shared a process (testing doc rule)
 
 ## Phase 3: US1 — Come back to the same spires (P1) 🎯 MVP
 
