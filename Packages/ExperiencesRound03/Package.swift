@@ -47,7 +47,9 @@ let package = Package(
         // R03-G05-01: Color Alchemy Spires' pure rule kernel on the shared hue ring and cell grid.
         .target(name: "ColorAlchemySpiresCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),
-                               .product(name: "VisualCoreSimulation", package: visualCore)],
+                               .product(name: "VisualCoreSimulation", package: visualCore),
+                               // R03-G05-09: the shared regression check (pure).
+                               .product(name: "VisualCoreExperience", package: visualCore)],
                 path: "ColorAlchemySpires/Core",
                 // R03-G05-03: the compiled and verified curriculum.
                 resources: [.copy("Resources/ColorAlchemySpiresCurriculum.json")]),
@@ -134,7 +136,9 @@ let package = Package(
                                    // R03-G05-07: the comfort layer and the progress digest.
                                    .product(name: "VisualCoreExperience", package: visualCore),
                                    .product(name: "VisualCoreSimulation", package: visualCore)],
-                    path: "ColorAlchemySpires/ExperienceTests"),
+                    path: "ColorAlchemySpires/ExperienceTests",
+                    // R03-G05-09: the golden-frame manifest and the session transcript.
+                    resources: [.copy("Fixtures")]),
         // R03-G04-01: Harmonic Archipelago's pure rule kernel on the shared standing modes and polyline courses.
         .target(name: "HarmonicArchipelagoCore",
                 dependencies: [.product(name: "VisualCoreMath", package: visualCore),

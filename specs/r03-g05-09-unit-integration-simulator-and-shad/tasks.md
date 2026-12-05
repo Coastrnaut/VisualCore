@@ -48,12 +48,15 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0509-001 Baseline: R03-G05-08 recorded pass; ExperiencesRound03 at its recorded tests. Do not rerun on an
-  unchanged commit. Re-read research §0, P1 and §D9.
-- [ ] T-R03G0509-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `ColorAlchemySpiresCore` gains
+- [X] T-R03G0509-001 Baseline: R03-G05-08 recorded pass; ExperiencesRound03 at its recorded tests. Do not rerun on an
+  unchanged commit. Re-read research §0, P1 and §D9. — Verified 2026-12-05: Verified 2026-12-05: R03-G05-08 recorded
+  pass at 6109c6320; no rerun on the unchanged commit; research §0, P1 and §D9 re-read
+- [X] T-R03G0509-002 (lead) `Packages/ExperiencesRound03/Package.swift`: `ColorAlchemySpiresCore` gains
   `VisualCoreExperience`; `ColorAlchemySpiresExperienceTests` gains `resources: [.copy("Fixtures")]`; seed
   `ExperienceTests/Fixtures/` with the two schema 1 fixtures (empty until generated). Expected: `swift build
-  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`).
+  --build-tests --package-path Packages/ExperiencesRound03` (`--name host-build`). — Verified 2026-12-05: Verified
+  2026-12-05: ColorAlchemySpiresCore gains VisualCoreExperience; ExperienceTests gains resources [.copy("Fixtures")];
+  two schema 1 fixtures seeded; host-build exit=0 (.autonomy/migration/checks/R03-G05-09.host-build.json)
 
 ## Phase 2: Foundational (shared lifts and adoption; block every story)
 
