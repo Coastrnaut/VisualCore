@@ -164,20 +164,20 @@ texts unchanged.
 
 Independent test: 5 stills per runtime meet the coverage bounds; failure, release and rebuild paths hold.
 
-- [ ] T-R03G0504-017 [P] [US5] (agent D) `ExperienceTests/ColorAlchemySpiresStillTests.swift` (iOS only):
+- [X] T-R03G0504-017 [P] [US5] (agent D) `ExperienceTests/ColorAlchemySpiresStillTests.swift` (iOS only):
   `stillsMatchTheCPUCoverage` (the 5 levels at 256 × 256 through `RenderHost.renderOffscreen`; the reference is
   `ProjectedCoverage.mask` of the snapshot's meshes with the camera's `projection(aspect: 1) · view()`; drawn ≥ 0.95,
   stray ≤ 0.02; `PROBE still <id> <runtime> sha256=<hex>`; PNGs under `VC_WRITE_STILLS`) (SC-006);
   `releaseAndRebuild` (release, memory warning, `RenderHost.recreateContext()`); `updateRebuildsOnlyChangedParts`
-  (one plinth's stack); `failureDrawsNothingPartial`.
-- [ ] T-R03G0504-018 [US5] (agent D) `Experience/ColorAlchemySpiresGeometryDrawing.swift`, a `RenderScene` per the
+  (one plinth's stack); `failureDrawsNothingPartial`. — Verified 2026-12-05: sim-27 and sim-26 exit 0, 4 still tests, drawn 1.0 and stray 0.0 for all 5 levels.
+- [X] T-R03G0504-018 [US5] (agent D) `Experience/ColorAlchemySpiresGeometryDrawing.swift`, a `RenderScene` per the
   contract over `PartMeshDrawing<SpirePartKey>` (an internal key of part kind and index) with the colour roles of
-  clarification 5; clear black; the failure seams (internal); memory warning observed from `setup` to `teardown`.
-- [ ] T-R03G0504-019 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing ColorAlchemySpiresSceneTests
+  clarification 5; clear black; the failure seams (internal); memory warning observed from `setup` to `teardown`. — Verified 2026-12-05: sim-27 and sim-26 exit 0 (release, rebuild, update and failure paths).
+- [X] T-R03G0504-019 (lead) Run `--name sim-27` and `--name sim-26` (`--only-testing ColorAlchemySpiresSceneTests
   ColorAlchemySpiresExperienceTests`, the experience class in its own process if needed) and `--name scenes-27`,
   `scenes-26` for `VisualCoreScenesTests` in the VisualCore package scheme. Expected: digests equal to the host, the
   stills pass. Then write the 10 PNGs with `TEST_RUNNER_VC_WRITE_STILLS` and commit them under
-  `docs/apps/color-alchemy-spires/stills/{ios27,ios26}/`.
+  `docs/apps/color-alchemy-spires/stills/{ios27,ios26}/`. — Verified 2026-12-05: sim-27, sim-26 exit 0 with the host's 5 digests; scenes-27, scenes-26 exit 0 (563 tests); stills-27, stills-26 wrote 10 PNGs, equal SHA-256 on both runtimes.
 - [ ] T-R03G0504-020 [device] After ImplementationLock-100: frame time and memory of a band-5 scene on D1–D3 (device
   campaign evidence id to be assigned then). Not done in this gate.
 

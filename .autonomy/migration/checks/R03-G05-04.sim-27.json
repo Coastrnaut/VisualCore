@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorAlchemySpiresSceneTests",
+    "ColorAlchemySpiresExperienceTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorAlchemySpiresSceneTests ColorAlchemySpiresExperienceTests",
+  "elapsed_seconds": 28.332,
+  "exit_code": 0,
+  "finished": "2026-12-05T05:40:29+00:00",
+  "gate": "R03-G05-04",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-04.sim-27.log",
+  "log_sha256": "37b8108b3222fab8062db7339c3b80b5bfdaf291e9504ecaf3cfcda7ac4e03c9",
+  "name": "sim-27",
+  "started": "2026-12-05T05:40:00+00:00",
+  "timed_out": false
+}

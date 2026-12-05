@@ -3097,6 +3097,7 @@ VisualCoreScenes | func | public func height(atX x: Double, z: Double) -> Double
 VisualCoreScenes | func | public func height(column: Int, row: Int) -> Double
 VisualCoreScenes | func | public func hitTest(_ world: Vec2) -> SceneNode?
 VisualCoreScenes | func | public func interleavedPositionNormal() -> [Float]
+VisualCoreScenes | func | public func laidFlat() -> Mesh
 VisualCoreScenes | func | public func level(_ index: Int) -> StreamingLevel
 VisualCoreScenes | func | public func mesh() -> Mesh
 VisualCoreScenes | func | public func mesh() throws(MeshError) -> Mesh
@@ -3245,6 +3246,7 @@ VisualCoreScenes | func | public static func select(_ settings: TerrainSettings,
 VisualCoreScenes | func | public static func smoothMin(_ a: Double, _ b: Double, _ k: Double) -> Double
 VisualCoreScenes | func | public static func smoothUnion(_ a: SDFShape, _ b: SDFShape, radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func sphere(centre: Vec3, radius: Double, segments: Int,
+VisualCoreScenes | func | public static func sphere(enclosing meshes: [Mesh]) -> (centre: Vec3, radius: Double)
 VisualCoreScenes | func | public static func sphere(radius: Double) throws(SDFError) -> SDFShape
 VisualCoreScenes | func | public static func steps(travel: Double, stepTravel: Double, limit: Int) -> Int
 VisualCoreScenes | func | public static func strip(path: [Vec3], width: Double, thickness: Double, up: Vec3, sides: Int, caps: Bool,
@@ -3774,6 +3776,7 @@ VisualCoreScenes | var | public var dusk
 VisualCoreScenes | var | public var edge: [UInt32]?
 VisualCoreScenes | var | public var effectiveMaxEdge: Int
 VisualCoreScenes | var | public var events: [TwistGestureEvent<Control>]
+VisualCoreScenes | var | public var firstLine: String
 VisualCoreScenes | var | public var gesture: String
 VisualCoreScenes | var | public var glowExponent
 VisualCoreScenes | var | public var glowStrength
@@ -3838,6 +3841,7 @@ VisualCoreScenes | var | public var segmentCount: Int
 VisualCoreScenes | var | public var size: Double
 VisualCoreScenes | var | public var size: Vec2
 VisualCoreScenes | var | public var summary: MeshSummary
+VisualCoreScenes | var | public var summary: String
 VisualCoreScenes | var | public var sunColour
 VisualCoreScenes | var | public var sunRadius
 VisualCoreScenes | var | public var tangent: Vec3
