@@ -74,12 +74,14 @@ pin in pin order, translated to the seam radius and the spoke angle; a belt part
 from the driver's mid radius to the geared wheel's; the hub is one sphere.
 
 - Q: How does a wheel or pins vertex tell the shader which block or peg it belongs to? → A: by the merge order and
-  the counts of R03-G06-04, on the CPU, in a copy whose uv.x is code ÷ 16 (exact in float): in a wheel part the first
-  S runs of equal length (one block prism each; the run length is the total of the blocks divided by S, with the
-  remainder belonging to the handle or the teeth) get code spoke + 1 for spoke (j + offset) mod S, the rest code 0; in
-  the pins part the P equal runs (total ÷ P) get codes 1 … P. A count that does not divide is the edge case "part codes
-  cannot be built". Rejected: codes from the vertex angle (a block's gap and the tooth wedges sit on the sector
-  boundary only approximately; the order is exact) and one part per block (up to 72 more draw calls).
+  the counts of R03-G06-04, on the CPU, in a copy whose uv.x is code ÷ 16 for wheels and code ÷ 64 for pins (exact in
+  float; analysis A1): in a wheel part the first
+  S runs of equal length (one block prism each; the run length is one block's exact vertex count, built once from the
+  compiler's own outline call; research D3) get code spoke + 1 for spoke (j + offset) mod S, the rest (handle or
+  teeth) code 0; in the pins part the P runs of one peg's exact vertex count get codes 1 … P. Totals that do not match
+  are the edge case "part codes cannot be built". Rejected: codes from the vertex angle (a block's gap and the tooth
+  wedges sit on the sector boundary only approximately; the order is exact) and one part per block (up to 72 more
+  draw calls).
 - Q: Which part of a peg glows, and in which colour? → A: the head ring: the vertices of the peg's profile at
   y ≥ 0.27 (head points 0.28, 0.34, 0.36; pegs stand on y = 0) emit in the hue-wheel colour of the held pin's `outer`
   hue; the stem is lit silver metal. An unheld pin's whole peg is tinted with its dim hue ((inner + δ) mod 12) and its
@@ -245,7 +247,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - A lock at start offsets where every pin fails: nothing glows; the frame keeps its lit parts and backdrop.
 - A fixed wheel (wheel 0): its blocks are tinted and lit like any other; it has neither handle nor teeth.
 - A normal of zero length must not produce NaN colour; the shared base terms guard it.
-- A view-size change or context loss rebuilds programs, coded mesh copies and glow targets; nothing partial is drawn.
+- A view-size change or context loss rebuilds programs, the GPU buffers of the coded mesh copies and glow targets
+  (the coded copies themselves are CPU data and are kept); nothing partial is drawn.
 - The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the graph,
   passes the scene through without glow and records the error; at the largest supported view (2,048 × 2,732 px) every
   tier's graph fits the default quota.

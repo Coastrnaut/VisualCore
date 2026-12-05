@@ -100,7 +100,7 @@ Packages/ExperiencesRound03/GradientLocksmith/Experience/GradientLocksmithLitDra
 Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithLookParityTests.swift (agent F)
 Packages/ExperiencesRound03/GradientLocksmith/ExperienceTests/GradientLocksmithLitStillTests.swift   (agent F)
 docs/apps/gradient-locksmith/stills-lit/<ios27|ios26>/gl-0X1.png                           (lead) evidence
-docs/apps/color-alchemy-spires/package-manifest.json (when present and a hashed file changed)   (lead) --write
+docs/apps/color-alchemy-spires/package-manifest.json (a hashed file changed)                    (lead) --write
 ```
 
 ## Architecture and data flow
@@ -207,6 +207,40 @@ The lead first runs the probe: the twin's luminance per class at the proposed co
 the class constants and tier values before agents draft against them. Agent A starts first (contract fixed); B waits
 for A's file to be installed; C–F draft against the contract at the same time and are installed after A. Agents draft
 in isolated scratchpad copies, never build, commit or push; the lead installs, builds, retests, ticks and commits.
+
+## Analysis amendments
+
+`/speckit-analyze` on 2026-12-05 cross-checked spec, plan, research, data model, contract, quickstart, checklist and
+tasks against the source (`GradientLocksmithSceneCompiler.wheelMesh` merges S block prisms with sector j at spoke
+(j + offset) mod S, then the handle sphere at spoke offset mod S or S tooth prisms; `pinsMesh` merges one translated
+revolution per pin; `beltMesh` merges two capped two-point tubes; `SceneMeshBuild.closed` validates without changing
+vertices; `LockSceneCache`, `LockPinState` (`inner`, `outer`, `holds`), `LockJudgement.isOpen`,
+`EffectScene.glowWrapped`, `ParityRun`, `StillProbe`, `HueReading`, `LitProgramUniforms.vertex` with `v_world` and
+`scripts/compare_stills.py` exist; Color Alchemy Spires' package manifest exists). Four issues were found and resolved
+in place; no blocker remains.
+
+- **A1 (medium):** clarification 1 kept "code ÷ 16" and "the total divided by S or P" for both parts, while research
+  D3 uses exact counts of one reference block or peg and the pins' scale 64 (the level format's 60 pins); the
+  clarification now says so.
+- **A2 (low):** the resize edge case rebuilt "coded mesh copies"; they are CPU data kept across a resize, only their
+  GPU buffers are rebuilt; spec reworded.
+- **A3 (low):** plan §Project Structure listed the Color Alchemy Spires manifest as "when present"; it is present, so
+  T-006 rewrites it whenever a hashed file changes.
+- **A4 (low):** the scene compiler's header says the handle sits on "sector 0's spoke"; its code places it at spoke
+  offset mod S (sector 0 after the turn). The handle carries code 0 either way; noted for the T-013 angle cross-check,
+  which skips code-0 vertices.
+
+Unique mechanic and shader signature: concentric wheels whose spoke hues turn together, geared wheels following their
+drivers through belts, pins between rings judged by the edge transfer h_next = (h + δ) mod 12 (R03-G06-01); the
+signature is rings of glass blocks tinted with the hue shown at their spoke, held pins as light rings in the outer
+hue beside dim pegs showing the hue they ask for, belts with a travelling pulse from driver to follower, and a hub
+that blazes when the lock opens, over a radial backdrop. No other experience lights a seam pin by a rule verdict.
+
+Stale assumptions to verify before execution: every block of a wheel has the same vertex count at a detail row (one
+annular-sector outline per sector with equal angle and steps); the head ring threshold 0.27 between the stem top 0.26
+and head bottom 0.28; the dim and belt caps 0.25 below the soft start 0.275; ring peak sRGB luminance ≥ 0.6 for every
+hue (the probe T-002); 60 + 12 hue floats within the fragment uniform limit on ANGLE Metal on both runtimes; Color
+Alchemy Spires' stills unchanged by the adoption.
 
 ## Complexity Tracking
 
