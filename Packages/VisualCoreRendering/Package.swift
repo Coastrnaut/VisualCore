@@ -48,7 +48,9 @@ let package = Package(
                                .product(name: "VisualCoreParameters", package: "VisualCore"),
                                .product(name: "VisualCoreSimulation", package: "VisualCore"),
                                // R03-G02-06 T-005: SceneTextSize reads HUDScale.
-                               .product(name: "VisualCoreExperience", package: "VisualCore")]),
+                               .product(name: "VisualCoreExperience", package: "VisualCore"),
+                               // R03-G05-06 T-008: SceneInputHost's pointer events carry Vec2.
+                               .product(name: "VisualCoreMath", package: "VisualCore")]),
         .target(name: "VisualCoreAudio", dependencies: [.product(name: "VisualCoreAudioDSP", package: "VisualCore")],
                 linkerSettings: [.linkedFramework("AVFAudio")]),
         .target(name: "VisualCoreAutomation", dependencies: ["VisualCoreRendering", .product(name: "VisualCoreDiagnostics", package: "VisualCore")]),

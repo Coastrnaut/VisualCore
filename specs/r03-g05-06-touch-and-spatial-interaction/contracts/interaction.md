@@ -55,17 +55,30 @@ when a carry starts (its first target, possibly nil) and when the target changes
 @MainActor public final class SceneInputHost {
     public init()
     public var hasTouches: Bool { get }
+    public var touchCount: Int { get }
+    public func removeAllTouches()
     public func events(for touches: Set<UITouch>, phase: PointerPhase, in view: UIView) -> [PointerEvent]
     public func start(onFocus: @escaping (ObjectIdentifier?) -> Void, onResign: @escaping () -> Void)
     public func stop()
+    @discardableResult
     public func refresh(model: [SceneElement], showsResetView: Bool, in view: UIView,
-                        perform: @escaping (Int, ControlAction) -> Void) -> [Int]
+                        trailing: [UIAccessibilityElement] = [],
+                        perform: @escaping @MainActor (Int, ControlAction) -> Void) -> [Int]
     public func elementID(for identity: ObjectIdentifier?) -> Int?
-    func events(locations: [CGPoint], phase: PointerPhase, timestamps: [Double]) -> [PointerEvent] // internal; tests
+    public var elementModel: [SceneElement] { get }
+    public var objectElements: [UIAccessibilityElement] { get }
+    public var elementIDs: [Int] { get }
+    public var showsResetView: Bool { get }
+    public static func staticTextElements(for entries: [SceneElement], in container: Any) -> [UIAccessibilityElement]
+    func events(locations: [CGPoint], phase: PointerPhase, timestamps: [Double],
+                keys: [ObjectIdentifier]) -> [PointerEvent]                                  // internal; tests
 }
 ```
 
-Rules: research D9. The four earlier input views produce the same outputs and element models after adoption; their
+Rules: research D9. Implementation adjustments (2026-12-05): the test entry takes touch keys so ids persist across
+calls; `trailing:` carries Ripple's part and Helix's ring static elements, republished only when their objects change;
+`staticTextElements(for:in:)` is the shared body of those two views' static-element builders; `onResign` fires only
+while a touch is down; `removeAllTouches()` and `touchCount` replace the views' direct use of their id tables. The four earlier input views produce the same outputs and element models after adoption; their
 simulator input tests are the proof.
 
 ## ColorAlchemySpiresScene

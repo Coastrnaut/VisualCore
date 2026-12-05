@@ -3069,6 +3069,8 @@ VisualCoreScenes | enum | public enum BatchPlanError: Error, Sendable, Equatable
 VisualCoreScenes | enum | public enum BatchPlanner
 VisualCoreScenes | enum | public enum BeamProfile
 VisualCoreScenes | enum | public enum CameraGesture: String, Sendable, CaseIterable
+VisualCoreScenes | enum | public enum CarryGestureEvent<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable, Equatable
+VisualCoreScenes | enum | public enum CarryTarget<Source: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | enum | public enum ControlAction: Sendable, Equatable
 VisualCoreScenes | enum | public enum ControlKind: Sendable, Equatable
 VisualCoreScenes | enum | public enum ConvexHull2D
@@ -3208,6 +3210,7 @@ VisualCoreScenes | func | public func worldTransform() -> Mat3
 VisualCoreScenes | func | public mutating func acquire() -> Int?
 VisualCoreScenes | func | public mutating func advance(to distance: Double, pieceLength: Double) -> SegmentWindowStep
 VisualCoreScenes | func | public mutating func apply(_ outcome: GestureOutcome, kind: CameraGesture, to orbit: inout BoundedOrbit)
+VisualCoreScenes | func | public mutating func cancel() -> CarryGestureOutput<Source, Target>
 VisualCoreScenes | func | public mutating func cancel() -> TwistGestureOutput<Control>
 VisualCoreScenes | func | public mutating func cancelAll() -> [GestureOutcome]
 VisualCoreScenes | func | public mutating func cut(by plane: ClipPlane) throws(ConvexSolidError) -> ConvexCutResult
@@ -3220,6 +3223,7 @@ VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> Bool
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent) -> [Sample]
 VisualCoreScenes | func | public mutating func handle(_ e: PointerEvent, tracker: PointerTracker)
 VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent) -> [GestureOutcome]
+VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent, viewport: Vec2, target: () -> CarryTarget<Source>,
 VisualCoreScenes | func | public mutating func handle(_ event: PointerEvent, viewport: Vec2, target: () -> TwistTarget<Control>,
 VisualCoreScenes | func | public mutating func increment() -> (before: Double, after: Double)?
 VisualCoreScenes | func | public mutating func increment() -> Bool
@@ -3236,6 +3240,7 @@ VisualCoreScenes | func | public mutating func set(index: Int) throws(SceneContr
 VisualCoreScenes | func | public mutating func setDistance(_ distance: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double)
 VisualCoreScenes | func | public mutating func tick(now: Double) -> [GestureOutcome]
+VisualCoreScenes | func | public mutating func time(now: Double) -> CarryGestureOutput<Source, Target>
 VisualCoreScenes | func | public mutating func time(now: Double) -> TwistGestureOutput<Control>
 VisualCoreScenes | func | public mutating func triangle(_ a: UInt32, _ b: UInt32, _ c: UInt32) throws(MeshError)
 VisualCoreScenes | func | public mutating func undo() -> Bool
@@ -3350,6 +3355,7 @@ VisualCoreScenes | init | public init(budget: MeshBudget = .default, weldToleran
 VisualCoreScenes | init | public init(capacity: Int, make: (Int) -> Element)
 VisualCoreScenes | init | public init(columns: Int, rows: Int, cellSize: Double, originX: Double = 0, originZ: Double = 0,
 VisualCoreScenes | init | public init(depth: Int = 100) throws(SpatialControlError)
+VisualCoreScenes | init | public init(events: [CarryGestureEvent<Source, Target>] = [], cameraChanged: Bool = false)
 VisualCoreScenes | init | public init(events: [TwistGestureEvent<Control>] = [], cameraChanged: Bool = false)
 VisualCoreScenes | init | public init(family: RenderFamily, tier: Int, maxInstances: Int, maxDrawCalls: Int,
 VisualCoreScenes | init | public init(from decoder: Decoder) throws
@@ -3386,6 +3392,7 @@ VisualCoreScenes | init | public init(minDuration: Double = 0.5, maxDistance: Do
 VisualCoreScenes | init | public init(mode: Mode = .conservative, maxSteps: Int = 128, maxDistance: Double = 100,
 VisualCoreScenes | init | public init(name: String, start: Double, step: Double, range: ClosedRange<Double>) throws(SpatialControlError)
 VisualCoreScenes | init | public init(normal: Vec3, offset: Double) throws(ConvexSolidError)
+VisualCoreScenes | init | public init(orbit: BoundedOrbit)
 VisualCoreScenes | init | public init(orbit: BoundedOrbit, stepTravel: Double)
 VisualCoreScenes | init | public init(outcome: Outcome, distance: Double, point: Vec3, normal: Vec3, steps: Int, startedInside: Bool)
 VisualCoreScenes | init | public init(pieces: Int, pieceCells: Int, cellSize: Double, levels: Int, levelDistance: Double,
@@ -3709,6 +3716,8 @@ VisualCoreScenes | struct | public struct BatchPlan: Sendable, Equatable
 VisualCoreScenes | struct | public struct BoundedOrbit: Sendable, Equatable
 VisualCoreScenes | struct | public struct CameraGestureMap: Sendable, Equatable
 VisualCoreScenes | struct | public struct CapShape: Sendable, Equatable
+VisualCoreScenes | struct | public struct CarryGesture<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable
+VisualCoreScenes | struct | public struct CarryGestureOutput<Source: Hashable & Sendable, Target: Hashable & Sendable>: Sendable, Equatable
 VisualCoreScenes | struct | public struct CatmullRomSpline: ParametricCurve, Equatable
 VisualCoreScenes | struct | public struct ClipPlane: Sendable, Equatable, Codable
 VisualCoreScenes | struct | public struct ControlCoverage: Sendable, Equatable
@@ -3867,6 +3876,7 @@ VisualCoreScenes | var | public var digest: UInt64
 VisualCoreScenes | var | public var dusk
 VisualCoreScenes | var | public var edge: [UInt32]?
 VisualCoreScenes | var | public var effectiveMaxEdge: Int
+VisualCoreScenes | var | public var events: [CarryGestureEvent<Source, Target>]
 VisualCoreScenes | var | public var events: [TwistGestureEvent<Control>]
 VisualCoreScenes | var | public var firstLine: String
 VisualCoreScenes | var | public var gesture: String
@@ -3882,6 +3892,7 @@ VisualCoreScenes | var | public var indices: [UInt32]
 VisualCoreScenes | var | public var iou: Double
 VisualCoreScenes | var | public var isActive: Bool
 VisualCoreScenes | var | public var isBalanced: Bool
+VisualCoreScenes | var | public var isCarrying: Bool
 VisualCoreScenes | var | public var isClosed: Bool
 VisualCoreScenes | var | public var isComplete: Bool
 VisualCoreScenes | var | public var isContinuous: Bool
@@ -5337,6 +5348,7 @@ VisualCoreUI | class | public final class LevelListView<Rules: LevelProgressRule
 VisualCoreUI | class | public final class PuzzleStatusMirror
 VisualCoreUI | class | public final class RecordingAnnouncementSink: AnnouncementSink
 VisualCoreUI | class | public final class RecordingHapticSink: HapticSink
+VisualCoreUI | class | public final class SceneInputHost
 VisualCoreUI | class | public final class SingleViewHost: UIView
 VisualCoreUI | class | public final class SystemAccessibilityObserver
 VisualCoreUI | class | public final class SystemAnnouncementSink: AnnouncementSink
@@ -5353,6 +5365,8 @@ VisualCoreUI | func | public func acknowledge()
 VisualCoreUI | func | public func announce(_ text: String)
 VisualCoreUI | func | public func cell(id: String) -> LevelListCell?
 VisualCoreUI | func | public func contentSwipeBackDisabled(_ disabled: Bool = true) -> some View
+VisualCoreUI | func | public func elementID(for identity: ObjectIdentifier?) -> Int?
+VisualCoreUI | func | public func events(for touches: Set<UITouch>, phase: PointerPhase, in view: UIView) -> [PointerEvent]
 VisualCoreUI | func | public func existingID(for touch: ObjectIdentifier) -> Int?
 VisualCoreUI | func | public func identifier(number: Int) -> String
 VisualCoreUI | func | public func install(_ view: UIView, cancel: ((UIView) -> Void)? = nil)
@@ -5361,10 +5375,14 @@ VisualCoreUI | func | public func perform(_ effect: PuzzlePanelCommand.Effect)
 VisualCoreUI | func | public func play(_ kind: HapticKind)
 VisualCoreUI | func | public func prepare()
 VisualCoreUI | func | public func refresh()
+VisualCoreUI | func | public func refresh(model: [SceneElement], showsResetView: Bool, in view: UIView,
+VisualCoreUI | func | public func removeAllTouches()
 VisualCoreUI | func | public func requestHint()
 VisualCoreUI | func | public func reset()
 VisualCoreUI | func | public func select(_ id: String)
 VisualCoreUI | func | public func show(instruction: String?, card: String?, feedback: String?)
+VisualCoreUI | func | public func start(onFocus: @escaping (ObjectIdentifier?) -> Void, onResign: @escaping () -> Void)
+VisualCoreUI | func | public func stop()
 VisualCoreUI | func | public func text(for entry: Entry) -> String
 VisualCoreUI | func | public func update(_ list: LevelList<Rules>, progress: LevelProgress<Rules>)
 VisualCoreUI | func | public func updateUIView(_ uiView: UIView, context: Context)
@@ -5397,6 +5415,7 @@ VisualCoreUI | func | public static func sharedRows(levelNumber: Int, tutorialOn
 VisualCoreUI | func | public static func smallestFreeID(_ used: Set<Int>) -> Int
 VisualCoreUI | func | public static func spokenLabel(for state: CodedState) -> String
 VisualCoreUI | func | public static func stacks(at size: DynamicTypeSize) -> Bool
+VisualCoreUI | func | public static func staticTextElements(for entries: [SceneElement], in container: Any)
 VisualCoreUI | func | public static func step(_ category: UIContentSizeCategory) -> Int
 VisualCoreUI | func | public static func systemValues() -> SystemAccessibility
 VisualCoreUI | init | public init()
@@ -5484,11 +5503,15 @@ VisualCoreUI | var | public private(set) var announced: [String]
 VisualCoreUI | var | public private(set) var bandLabels: [UILabel]
 VisualCoreUI | var | public private(set) var cells: [LevelListCell]
 VisualCoreUI | var | public private(set) var current: SystemAccessibility
+VisualCoreUI | var | public private(set) var elementIDs: [Int]
+VisualCoreUI | var | public private(set) var elementModel: [SceneElement]
 VisualCoreUI | var | public private(set) var list: LevelList<Rules>
+VisualCoreUI | var | public private(set) var objectElements: [UIAccessibilityElement]
 VisualCoreUI | var | public private(set) var played: [HapticKind]
 VisualCoreUI | var | public private(set) var progress: LevelProgress<Rules>
 VisualCoreUI | var | public private(set) var shown: UIView?
 VisualCoreUI | var | public private(set) var shownText: String?
+VisualCoreUI | var | public private(set) var showsResetView: Bool
 VisualCoreUI | var | public private(set) var symbol: Symbol
 VisualCoreUI | var | public static var allSolvedHeader: String
 VisualCoreUI | var | public static var defaultIdentifierPrefix: String
@@ -5501,6 +5524,7 @@ VisualCoreUI | var | public var clues: Int
 VisualCoreUI | var | public var commandRows: [[PuzzlePanelCommand]]
 VisualCoreUI | var | public var count: Int
 VisualCoreUI | var | public var hasKept: Bool
+VisualCoreUI | var | public var hasTouches: Bool
 VisualCoreUI | var | public var hintLevel: Int
 VisualCoreUI | var | public var hostedViewIdentifiers: [String]
 VisualCoreUI | var | public var isEmpty: Bool
@@ -5519,5 +5543,6 @@ VisualCoreUI | var | public var shownTitle: String
 VisualCoreUI | var | public var solved: Bool
 VisualCoreUI | var | public var statusText: String
 VisualCoreUI | var | public var summary: String
+VisualCoreUI | var | public var touchCount: Int
 VisualCoreUI | var | public var tutorialOn: Bool
 VisualCoreUI | var | public var watchText: String?

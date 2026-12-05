@@ -92,13 +92,16 @@
 - [X] T-R03G0506-006 (agent B) `SelectionHighlight.swift` and `SceneInputRanges.swift` per contract and research D8.
   Expected: T-005 passes (`--name host-select-ranges`); documented API passes; baseline updated by the lead. — Verified
   2026-12-05: run-check host-select-ranges exit 0 (SelectionHighlight, SceneInputRanges)
-- [ ] T-R03G0506-007 [P] (agent C) `SceneInputHostTests.swift` (iOS simulator): pointer ids smallest free ≥ 1 and
+- [X] T-R03G0506-007 [P] (agent C) `SceneInputHostTests.swift` (iOS simulator): pointer ids smallest free ≥ 1 and
   released on end; events in view points with the touch timestamps (synthetic touches through the internal test entry
   `events(locations:phase:timestamps:)`); `refresh` updates elements in place when ids, kinds and actions are unchanged
   (same objects) and rebuilds otherwise; `elementID(for:)` maps an element identity to its id and nil otherwise;
-  `start`/`stop` add and remove both observers.
-- [ ] T-R03G0506-008 (agent C) `SceneInputHost.swift` per contract and research D9. Expected: T-007 passes on
-  sim-27.2 (`--name ui-host-27`) with `SceneInputBridgeTests`; documented API for `VisualCoreRendering/Sources`.
+  `start`/`stop` add and remove both observers. — Verified 2026-12-05: run-check ui-host-27 exit 0 (13
+  SceneInputHostTests, 12 SceneInputBridgeTests)
+- [X] T-R03G0506-008 (agent C) `SceneInputHost.swift` per contract and research D9. Expected: T-007 passes on sim-27.2
+  (`--name ui-host-27`) with `SceneInputBridgeTests`; documented API for `VisualCoreRendering/Sources`. — Verified
+  2026-12-05: run-check ui-host-27 exit 0; documented API passes; contract updated for the test entry keys, trailing and
+  staticTextElements
 - [ ] T-R03G0506-009 (agent G, after T-006) Adopt B: Prism, Ripple and Archipelago lit drawings keep their public
   `setHighlight`/`setSelection` and store a `SelectionHighlight`; their settings' range constants forward to
   `SceneInputRanges` and checks call `SceneInputRanges.check` in the same order with the same typed errors;

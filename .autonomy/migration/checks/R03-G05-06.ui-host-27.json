@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--result-name",
+    "r03g0506-ui-host-27",
+    "--only-testing",
+    "VisualCoreUITests/SceneInputHostTests",
+    "VisualCoreUITests/SceneInputBridgeTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --result-name r03g0506-ui-host-27 --only-testing VisualCoreUITests/SceneInputHostTests VisualCoreUITests/SceneInputBridgeTests",
+  "elapsed_seconds": 8.485,
+  "exit_code": 0,
+  "finished": "2026-12-05T09:15:47+00:00",
+  "gate": "R03-G05-06",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-06.ui-host-27.log",
+  "log_sha256": "96b09da23a35312f95fc59280f295e06e0cb1f9e9af1aad7c8268061d5dea4ff",
+  "name": "ui-host-27",
+  "started": "2026-12-05T09:15:38+00:00",
+  "timed_out": false
+}
