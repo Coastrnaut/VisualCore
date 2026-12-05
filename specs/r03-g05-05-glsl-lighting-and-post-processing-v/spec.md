@@ -260,8 +260,8 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
   terms MUST be the shared `LitShading`/`vc/lighting.glsl` (no game copy).
 - **FR-R03G0505-002**: Glass discs MUST be tinted with the hue-wheel colour of their kind's turn (`HueWheel.z12` at
   step δ) and add the shared rim emission and, on tiers 0 … 2, the shared thin-film sheen, both kept below the glow's
-  soft start; plinths, fixed-spire bases and the tray MUST be lit pale stone, rocks lit dark stone and fixed-spire
-  tips lit gold, none emitting above the glow's soft start.
+  soft start; plinths, fixed-spire bases and the tray's pads MUST be lit pale stone (the tray's discs are glass),
+  rocks lit dark stone and fixed-spire tips lit gold, none emitting above the glow's soft start.
 - **FR-R03G0505-003**: Every beam segment MUST be drawn in the hue-wheel colour of its hue: segment 0 the source,
   segment j the field's trace after cell j − 1, the emitter sphere the source and the receiver sphere the beam's
   target; the segment of a vertex MUST follow from its arc-length fraction so that each turn sits at a cell centre.
@@ -339,7 +339,8 @@ half-diagonal, t = clamp(q ÷ radius, 0, 1)^falloff and colour = mix(inner, oute
 - **Shared flash counter** (VisualCore test support, proposal): the flashes of a luminance series (swings of at least
   0.1 between local extremes whose darker end is below 0.8; two counted swings are one flash) and the most flashes in
   any window of a given length.
-- **SpireBeamShading**: per beam its segment hues, target hue, cell count and held flag, from the field.
+- **SpireBeamUniforms**: per beam its segment hues, target hue, cell count and held flag, from the field (the
+  segment rule and the beam copies are `SpireBeamShading`).
 - **SpireDiscCodes**: per plinth, fixed and tray part a copy of its mesh whose uv.x carries code ÷ 8 (0 for the base,
   pad or tip; k + 1 for a disc of tray kind k), and per beam a copy whose uv.x marks tube (0), emitter (0.5) or
   receiver (1) (clarifications 1, 2).
