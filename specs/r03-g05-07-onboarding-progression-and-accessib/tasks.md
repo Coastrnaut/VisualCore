@@ -269,3 +269,15 @@ The lead installs, builds, runs, ticks and commits.
 3. Then US1.
 4. Then the clues, the spoken hues, the comfort and the first view (US4, US5).
 5. Finally, the views with the stills.
+
+## Phase 10: Convergence
+
+- [ ] T-R03G0507-029 Lift the comfort beat hold and the clue fallback notice into `VisualCoreExperience`
+  (`GuideComfort.heldBeat(_:)` for `Int` and `Double`, 0 under Reduce Motion and for a non-finite beat, and
+  `GuideComfort.clueNotice(_:fallbackActive:)`, the text when clues resolve to on and the fallback is active, else
+  nil) with `///` docs, host tests and the API baseline; Prism Symphony, Harmonic Archipelago and Color Alchemy Spires
+  delegate their `beat` and `notice` bodies with every probe and pin unchanged (`--name lift-host`: the three games'
+  Clues suites and the shared tests) per plan: rule 13 and the owner's 2026-12-03 reuse ruling (partial: three games
+  repeat the same two bodies).
+- [ ] T-R03G0507-030 Correct the `programBuilds` doc comment of `ColorAlchemySpiresLitDrawing.swift` to the nine
+  program classes 0 … 8 and the backdrop per research D9 (partial: it still names the R03-G05-05 count).
