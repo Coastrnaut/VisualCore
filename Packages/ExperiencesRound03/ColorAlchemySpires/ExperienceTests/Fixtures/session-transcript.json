@@ -1,6 +1,77 @@
 {
   "checkpoints" : [
-
+    {
+      "accessibility" : "status:  | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "9f9c57e2292cebf16ebd76a4ed8b0acbbce86146449b231dc4834869f70d3ca8",
+      "frame" : "7a62c84c6ed8c8350b22c69eb64c126eec989690ffa9eeaf23282acce88440aa",
+      "name" : "fresh"
+    },
+    {
+      "accessibility" : "status: Drag a disc from the tray onto a plinth, or tap a tray disc and then the plinth. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "9f9c57e2292cebf16ebd76a4ed8b0acbbce86146449b231dc4834869f70d3ca8",
+      "frame" : "7a62c84c6ed8c8350b22c69eb64c126eec989690ffa9eeaf23282acce88440aa",
+      "name" : "tutorial"
+    },
+    {
+      "accessibility" : "status: Locked: solve level 1 first. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "9f9c57e2292cebf16ebd76a4ed8b0acbbce86146449b231dc4834869f70d3ca8",
+      "frame" : "7a62c84c6ed8c8350b22c69eb64c126eec989690ffa9eeaf23282acce88440aa",
+      "name" : "stale"
+    },
+    {
+      "accessibility" : "status: Make every beam arrive at the hue its receiver shows, then press Check. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; clashes with row 2 column 2 at level 1; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: kind 1; 0 free; clashes with row 2 column 1 at level 1; clashes with row 2 column 3 at level 1; beams: 2 enters hue 4, leaves hue 8; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; clashes with row 2 column 2 at level 1; beams: 2 enters hue 8, leaves hue 12; to place: kind 1",
+      "core" : "a6625088b987b70fbed4d74ce5fa472addc48e75fefc18dd21fa815fed1d7997",
+      "frame" : "cd52540c94e3eab866967d756b0af02910e7b8a7a6ceff630b18c092110fbc27",
+      "name" : "carry"
+    },
+    {
+      "accessibility" : "status: Make every beam arrive at the hue its receiver shows, then press Check. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8; to place: kind 1",
+      "core" : "3252f0c8a99ae870935d4135f63f5d1ba8a58cb5714107fffc18622bc511082c",
+      "frame" : "4d836a529db1097293dc2ff513beffaf261516a0c12b5523fe9574399ba82bcd",
+      "name" : "voiceover"
+    },
+    {
+      "accessibility" : "status: Beam 1 arrives at hue 6 but needs hue 10. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8; to place: kind 1",
+      "core" : "e74afa83ecd2ddf7085a8c36db12e8d2295f36bd5164a02f85e8f7ef61928a23",
+      "frame" : "4d836a529db1097293dc2ff513beffaf261516a0c12b5523fe9574399ba82bcd",
+      "name" : "check"
+    },
+    {
+      "accessibility" : "status: Make every beam arrive at the hue its receiver shows, then press Check. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: empty; 1 free; beams: 1 enters hue 1, leaves hue 1; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 1, leaves hue 6; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8; to place: kind 1",
+      "core" : "3252f0c8a99ae870935d4135f63f5d1ba8a58cb5714107fffc18622bc511082c",
+      "frame" : "4d836a529db1097293dc2ff513beffaf261516a0c12b5523fe9574399ba82bcd",
+      "name" : "undo"
+    },
+    {
+      "accessibility" : "status: Every beam arrives: solved. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: kind 1; 0 free; beams: 1 enters hue 1, leaves hue 5; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 5, leaves hue 10; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8; to place: kind 1",
+      "core" : "4a6283a69f78d159aacb162e765423ea36a60560b2e049457b89b5c96d95fbc4",
+      "frame" : "913f664835ff23719d6cb2e59b93b5b64e06ba045da57bae6dfe1b8ffefeacb1",
+      "name" : "solve"
+    },
+    {
+      "accessibility" : "status: Every beam arrives: solved. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1; to place: kind 1 | Plinth row 1 column 2: kind 1; 0 free; beams: 1 enters hue 1, leaves hue 5; to place: kind 1 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 5, leaves hue 10; to place: kind 1 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4; to place: kind 1 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4; to place: kind 1 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8; to place: kind 1",
+      "core" : "4a6283a69f78d159aacb162e765423ea36a60560b2e049457b89b5c96d95fbc4",
+      "frame" : "913f664835ff23719d6cb2e59b93b5b64e06ba045da57bae6dfe1b8ffefeacb1",
+      "name" : "save"
+    },
+    {
+      "accessibility" : "status: Every beam arrives: solved. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: kind 1; 0 free; beams: 1 enters hue 1, leaves hue 5 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 5, leaves hue 10 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "4a6283a69f78d159aacb162e765423ea36a60560b2e049457b89b5c96d95fbc4",
+      "frame" : "ecf2032b61ccced8063378f3511c2eb7d1747c9af8aa4b5ac336410fddec4f69",
+      "name" : "restore"
+    },
+    {
+      "accessibility" : "status: Step 0 of 4 | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: kind 1; 0 free; beams: 1 enters hue 1, leaves hue 5 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 5, leaves hue 10 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "4a6283a69f78d159aacb162e765423ea36a60560b2e049457b89b5c96d95fbc4",
+      "frame" : "7a62c84c6ed8c8350b22c69eb64c126eec989690ffa9eeaf23282acce88440aa",
+      "name" : "watch-start"
+    },
+    {
+      "accessibility" : "status: Every beam arrives: solved. | Plinth row 1 column 1: kind 2; 0 free; beams: 1 enters hue 8, leaves hue 1 | Plinth row 1 column 2: kind 1; 0 free; beams: 1 enters hue 1, leaves hue 5 | Plinth row 1 column 3: kind 2; 0 free; beams: 1 enters hue 5, leaves hue 10 | Plinth row 2 column 1: kind 1; 0 free; beams: 2 enters hue 12, leaves hue 4 | Plinth row 2 column 2: empty; 1 free; beams: 2 enters hue 4, leaves hue 4 | Plinth row 2 column 3: kind 1; 0 free; beams: 2 enters hue 4, leaves hue 8",
+      "core" : "4a6283a69f78d159aacb162e765423ea36a60560b2e049457b89b5c96d95fbc4",
+      "frame" : "ecf2032b61ccced8063378f3511c2eb7d1747c9af8aa4b5ac336410fddec4f69",
+      "name" : "watch-end"
+    }
   ],
   "schema" : 1
 }
