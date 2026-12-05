@@ -1484,6 +1484,99 @@ import ColorAlchemySpiresCore
 
     // MARK: T-R03G0505-022 — digest, table, refusals and governor
 
+    /// The hue angle of a linear colour in degrees (0 … 360; 0 for a grey).
+    static func hueAngle(_ c: SIMD3<Double>) -> Double {
+        let hi: Double = max(c.x, c.y, c.z)
+        let lo: Double = min(c.x, c.y, c.z)
+        guard hi - lo > 1e-12 else { return 0 }
+        let d: Double = hi - lo
+        var h: Double
+        if hi == c.x {
+            h = (c.y - c.z) / d
+        } else if hi == c.y {
+            h = 2 + (c.z - c.x) / d
+        } else {
+            h = 4 + (c.x - c.y) / d
+        }
+        h *= 60
+        return h < 0 ? h + 360 : h
+    }
+
+    /// The smallest angle between two hues in degrees.
+    static func hueDistance(_ a: Double, _ b: Double) -> Double {
+        let d: Double = abs(a - b).truncatingRemainder(dividingBy: 360)
+        return min(d, 360 - d)
+    }
+
+    /// The role colour a highlight adds to a class (research D5 of R03-G05-06).
+    static func role(_ partClass: PartClass, hue: Int, look: SpireLook) -> SIMD3<Double> {
+        switch partClass {
+        case .stone: return SpireShading.stoneColor
+        case .glass: return SpireShading.glassTint(hue: hue, look: look)
+        case .tip: return SpireShading.tipColor
+        case .rock: return SpireShading.rockColor
+        case .beam, .emitter, .receiver: return SpireShading.hueColor(hue)
+        }
+    }
+
+    @Test func highlightZeroIsBitEqualToTheUnhighlightedPath() throws {
+        for tier in 0...3 {
+            let look: SpireLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                for held in [false, true] {
+                    for normal in [l, viewer, -l, Self.normalized(l + viewer)] {
+                        for gain in [0.0, -1.0, Double.nan, -Double.infinity] {
+                            let plain: SIMD3<Double> = SpireShading.linear(partClass, normal: normal,
+                                                                           toViewer: viewer, look: look, hue: 5,
+                                                                           arc: 0.4, beat: 2, held: held)
+                            let zero: SIMD3<Double> = SpireShading.linear(partClass, normal: normal,
+                                                                          toViewer: viewer, look: look, hue: 5,
+                                                                          arc: 0.4, beat: 2, held: held,
+                                                                          highlight: gain)
+                            #expect(plain == zero, "tier \(tier) \(partClass) held \(held) gain \(gain)")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func highlightBrightensEveryClassTowardsItsRoleUnderTheSelectionCap() throws {
+        let cap: Double = SelectionHighlight<Int>.cap
+        for tier in 0...3 {
+            let look: SpireLook = try Self.look(tier)
+            let l: SIMD3<Double> = Self.normalized(look.light.keyLight)
+            let viewer: SIMD3<Double> = Self.perpendicular(to: l)
+            for partClass in PartClass.allCases {
+                for held in [false, true] {
+                    for hue in [0, 3, 7] {
+                        let plain: SIMD3<Double> = SpireShading.linear(partClass, normal: -l, toViewer: viewer,
+                                                                       look: look, hue: hue, held: held)
+                        let lit: SIMD3<Double> = SpireShading.linear(partClass, normal: -l, toViewer: viewer,
+                                                                     look: look, hue: hue, held: held,
+                                                                     highlight: 0.5)
+                        let label: String = "tier \(tier) \(partClass) held \(held) hue \(hue)"
+                        #expect(Self.luminance(lit) > Self.luminance(plain), "\(label): brighter")
+                        let added: SIMD3<Double> = lit - plain
+                        let roleHue: Double = Self.hueAngle(Self.role(partClass, hue: hue, look: look))
+                        #expect(Self.hueDistance(Self.hueAngle(added), roleHue) <= 15,
+                                "\(label): the added light keeps the role's hue")
+                        let emissive: Bool = held && [PartClass.beam, .emitter, .receiver].contains(partClass)
+                        if !emissive {
+                            #expect(Self.luminance(lit) <= cap + 1e-12, "\(label): within the selection cap")
+                        }
+                        let encoded: SIMD3<Double> = SpireShading.color(partClass, normal: -l, toViewer: viewer,
+                                                                        look: look, hue: hue, held: held,
+                                                                        highlight: 0.5)
+                        #expect(LightPlane.inUnitRange(encoded), "\(label): \(encoded)")
+                    }
+                }
+            }
+        }
+    }
+
     @Test func lookDigestIsPinned() {
         let digest: String = SpireLookTable.standard.digest
         print("PROBE look-digest \(digest)")

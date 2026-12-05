@@ -55,9 +55,9 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0506-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
+- [X] T-R03G0506-001 Baseline: VisualCore, VisualCoreRendering and ExperiencesRound03 must be unchanged since the
   R03-G05-05 record (2eda8b4b0; `git diff --stat 2eda8b4b0 -- Packages` empty). Do not rerun tests on an unchanged
-  commit.
+  commit. — Verified 2026-12-05: Packages diff against 2eda8b4b0 empty before the first edit
 - [ ] T-R03G0506-002 (lead) `Packages/ExperiencesRound03/Package.swift`:
   - add `resources: [.copy("Fixtures")]` to `ColorAlchemySpiresSceneTests`;
   - add `VisualCoreUI` (`condition: .when(platforms: [.iOS])`) to `ColorAlchemySpiresExperience` and its tests.
@@ -82,12 +82,14 @@
   `GestureDeclaration.sceneDefaults`, `BoundedOrbit` with `CameraGestureMap.standard`, as `TwistControlGesture`).
   Expected: T-003 passes (`--name host-carry`); `check_documented_api.py --sources Packages/VisualCore/Sources`
   passes; the lead updates the API baseline.
-- [ ] T-R03G0506-005 [P] (agent B) `SelectionHighlightTests.swift` and `SceneInputRangesTests.swift`, written first:
-  `strength` 0 for NaN, ±∞, −0.1 and 0; 0.5 for 0.5; 1 for 3; `cap` 0.40; `set(key, gain:)` then
-  `strength(for:)` gives the strength for the key and 0 for others; `set(nil, …)` and gain 0 clear both; ranges
-  stepTravel 8 … 64, touchRadius 22 … 44, highlightGain 0 … 1; `check` false for NaN and outside, true at both ends.
-- [ ] T-R03G0506-006 (agent B) `SelectionHighlight.swift` and `SceneInputRanges.swift` per contract and research D8.
-  Expected: T-005 passes (`--name host-select-ranges`); documented API passes; baseline updated by the lead.
+- [X] T-R03G0506-005 [P] (agent B) `SelectionHighlightTests.swift` and `SceneInputRangesTests.swift`, written first:
+  `strength` 0 for NaN, ±∞, −0.1 and 0; 0.5 for 0.5; 1 for 3; `cap` 0.40; `set(key, gain:)` then `strength(for:)` gives
+  the strength for the key and 0 for others; `set(nil, …)` and gain 0 clear both; ranges stepTravel 8 … 64, touchRadius
+  22 … 44, highlightGain 0 … 1; `check` false for NaN and outside, true at both ends. — Verified 2026-12-05: run-check
+  host-select-ranges exit 0
+- [X] T-R03G0506-006 (agent B) `SelectionHighlight.swift` and `SceneInputRanges.swift` per contract and research D8.
+  Expected: T-005 passes (`--name host-select-ranges`); documented API passes; baseline updated by the lead. — Verified
+  2026-12-05: run-check host-select-ranges exit 0 (SelectionHighlight, SceneInputRanges)
 - [ ] T-R03G0506-007 [P] (agent C) `SceneInputHostTests.swift` (iOS simulator): pointer ids smallest free ≥ 1 and
   released on end; events in view points with the touch timestamps (synthetic touches through the internal test entry
   `events(locations:phase:timestamps:)`); `refresh` updates elements in place when ids, kinds and actions are unchanged
@@ -106,11 +108,13 @@
   forwarding, observers and the accessibility refresh; dispatch, titles and element models stay in each view.
   Expected: the four `*ExperienceTests/*InputTests` classes on sim-27.2 (`--name adopt-c-27`) with their PROBE lines
   equal to the R03-G05-05-era logs; manifests rewritten.
-- [ ] T-R03G0506-011 (lead) `Scene/SpireShading.swift`, `Scene/ColorAlchemySpiresLook.swift`: `highlight:` (default
-  0, bit-equal output) adding strength · role to stone, glass, tip and rock and raising their caps to
+- [X] T-R03G0506-011 (lead) `Scene/SpireShading.swift`, `Scene/ColorAlchemySpiresLook.swift`: `highlight:` (default 0,
+  bit-equal output) adding strength · role to stone, glass, tip and rock and raising their caps to
   `SelectionHighlight.cap`; beams add strength · hue colour (held uncapped; unheld dim cap raised to 0.40) (research
   D5). `SceneTests/ColorAlchemySpiresLookTests.swift`: the look digest `6bb8f349…` unchanged; a new test asserts each
-  class at highlight 0.5 is brighter, hue within 15° of its role, caps ≤ 0.40 (`--name host-look`).
+  class at highlight 0.5 is brighter, hue within 15° of its role, caps ≤ 0.40 (`--name host-look`). — Verified
+  2026-12-05: run-check host-look exit 0 (digest 6bb8f349 unchanged; highlight 0 bit-equal; 0.5 brighter, hue within 15
+  degrees, cap 0.40; ColorAlchemySpiresLook.swift needed no change)
 - [ ] T-R03G0506-012 [P] (agent D) `Scene/ColorAlchemySpiresPicking.swift` per research D2: pickables `.mesh(part.mesh)`
   with ids cell c → c, beam b → 100 + b, tray → 200; `pick(at:…)` through `ScenePicker` and the shared
   `nearestProjectedMesh` fallback over plinths, beams and the tray within `touchRadius` (≥ 22); `slot(atWorldX:kinds:)`

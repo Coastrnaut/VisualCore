@@ -23,11 +23,16 @@
 //   no cap (the glow takes it); the hue is the segment's (beam), the source (emitter) or the target (receiver);
 // - beam, emitter, receiver, dim: capLuminance(h · (beamAlbedo · base + dimLevel) + spec, dimCap 0.25) (clarification
 //   3: the specular is under the cap; no gain term, so a dim beam never pulses);
+// with a highlight (R03-G05-06, research D5) of strength s = `SelectionHighlight.strength(highlight)` > 0, every
+// class adds s · role (stoneColor, the glass tint, tipColor, rockColor, or the hue colour h of a beam class) before
+// its cap, and a capped class's cap rises to `SelectionHighlight.cap` 0.40 (a held beam has no cap); s = 0 takes
+// exactly the unhighlighted path, so its output is bit-equal to R03-G05-05's;
 // then fitted to 0 … 1 by `LitShading.fitted` and sRGB-encoded (`LitShading.encode`). The backdrop is
 // `RadialGradient.color(at: q)` of the look, sRGB-encoded. Nothing here allocates on the heap or reads time,
 // randomness or global state.
 import Foundation
 import VisualCoreParameters
+import VisualCoreScenes
 import VisualCoreShaderSource
 
 /// The CPU twin of the lit spire shading and the backdrop (data-model.md §SpireShading; see the file header for the
@@ -105,25 +110,80 @@ public enum SpireShading {
     ///     non-finite counts as 0). Emitters use 0 and receivers 1 whatever is passed.
     ///   - beat: The integer beat, reduced mod `look.beatPeriod` (held beam classes only; 0 by default).
     ///   - held: True when the beam holds (`SpireBeamUniform.held`); beam classes only (true by default).
+    ///   - highlight: The highlight gain (R03-G05-06), reduced by `SelectionHighlight.strength` to 0 … 1 (0 by
+    ///     default: unhighlighted, bit-equal to R03-G05-05).
     /// - Returns: `LitShading.encode(LitShading.fitted(c))`; each channel in 0 … 1.
     /// - Complexity: O(1): a few square roots, at most five `pow` calls and five cosines or sines. Deterministic.
     public static func color(_ partClass: SpirePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                              look: SpireLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
-                             held: Bool = true) -> SIMD3<Double> {
+                             held: Bool = true, highlight: Double = 0) -> SIMD3<Double> {
         let c: SIMD3<Double> = linear(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
-                                      beat: beat, held: held)
+                                      beat: beat, held: held, highlight: highlight)
         return LitShading.encode(LitShading.fitted(c))
     }
 
     /// The linear colour c of a part class before the fit and encode (see the file header): the value whose
-    /// luminance the caps bound (stone ≤ 0.18, glass, tip and dim beam classes ≤ 0.25, rock ≤ 0.08).
+    /// luminance the caps bound (stone ≤ 0.18, glass, tip and dim beam classes ≤ 0.25, rock ≤ 0.08; each raised to
+    /// `SelectionHighlight.cap` 0.40 while highlighted).
     ///
     /// Range: channels ≥ 0 for any input (the shared terms are non-negative); a held beam class may exceed 1.
-    /// Parameters as ``color(_:normal:toViewer:look:hue:arc:beat:held:)``.
+    /// Parameters as ``color(_:normal:toViewer:look:hue:arc:beat:held:highlight:)``.
     /// Cost: O(1). Deterministic.
     public static func linear(_ partClass: SpirePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
                               look: SpireLook, hue: Int = 0, arc: Double = 0, beat: Int = 0,
-                              held: Bool = true) -> SIMD3<Double> {
+                              held: Bool = true, highlight: Double = 0) -> SIMD3<Double> {
+        let strength: Double = SelectionHighlight<Int>.strength(highlight)
+        guard strength > 0 else {
+            return unhighlighted(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
+                                 beat: beat, held: held)
+        }
+        let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
+        let spec: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal, toViewer: toViewer,
+                                                                               light: look.light))
+        let cap: Double = SelectionHighlight<Int>.cap
+        switch partClass {
+        case .stone:
+            let c: SIMD3<Double> = stoneColor * stoneAlbedo * lit + spec + stoneColor * strength
+            return LitShading.capLuminance(c, cap: max(stoneCap, cap))
+        case .glass:
+            let tint: SIMD3<Double> = glassTint(hue: hue, look: look)
+            let base: SIMD3<Double> = unhighlightedGlass(tint: tint, normal: normal, toViewer: toViewer, look: look,
+                                                         lit: lit, spec: spec)
+            return LitShading.capLuminance(base + tint * strength, cap: max(glassCap, cap))
+        case .tip:
+            let c: SIMD3<Double> = tipColor * tipAlbedo * lit + spec + tipColor * strength
+            return LitShading.capLuminance(c, cap: max(tipCap, cap))
+        case .rock:
+            let c: SIMD3<Double> = rockColor * rockAlbedo * lit + spec + rockColor * strength
+            return LitShading.capLuminance(c, cap: max(rockCap, cap))
+        case .beam, .emitter, .receiver:
+            let h: SIMD3<Double> = hueColor(hue)
+            guard held else {
+                let c: SIMD3<Double> = h * (beamAlbedo * lit + SIMD3<Double>(repeating: dimLevel)) + spec
+                return LitShading.capLuminance(c + h * strength, cap: max(dimCap, cap))
+            }
+            return unhighlighted(partClass, normal: normal, toViewer: toViewer, look: look, hue: hue, arc: arc,
+                                 beat: beat, held: true) + h * strength
+        }
+    }
+
+    /// The glass colour before its cap: tint · glassAlbedo · base + spec + tint · rim + the edge sheen.
+    ///
+    /// Cost: O(1). Deterministic.
+    static func unhighlightedGlass(tint: SIMD3<Double>, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                                   look: SpireLook, lit: SIMD3<Double>, spec: SIMD3<Double>) -> SIMD3<Double> {
+        let cosine: Double = facing(normal: normal, toViewer: toViewer)
+        let rim: Double = rimTerm(normal: normal, toViewer: toViewer, look: look)
+        let edge: Double = Foundation.pow(1 - cosine, sheenEdgePower)
+        let sheen: SIMD3<Double> = film(cosTheta: cosine, look: look) * (look.filmStrength * edge)
+        return tint * glassAlbedo * lit + spec + tint * rim + sheen
+    }
+
+    /// The R03-G05-05 linear colour (no highlight), unchanged term by term.
+    ///
+    /// Cost: O(1). Deterministic.
+    static func unhighlighted(_ partClass: SpirePartClass, normal: SIMD3<Double>, toViewer: SIMD3<Double>,
+                              look: SpireLook, hue: Int, arc: Double, beat: Int, held: Bool) -> SIMD3<Double> {
         let lit: SIMD3<Double> = LitShading.base(normal: normal, toViewer: toViewer, light: look.light)
         let highlight: SIMD3<Double> = SIMD3<Double>(repeating: LitShading.specular(normal: normal,
                                                                                     toViewer: toViewer,
