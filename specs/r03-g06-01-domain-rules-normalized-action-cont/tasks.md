@@ -265,11 +265,13 @@ Coverage:
 
 ## Phase 9: Convergence
 
-- [ ] T-R03G0601-026 Lift the state digest that six games copied (`JSONEncoder` with `.sortedKeys` and
+- [X] T-R03G0601-026 Lift the state digest that six games copied (`JSONEncoder` with `.sortedKeys` and
   `.withoutEscapingSlashes`, no LF, then `StableHash.sha256Hex`, the digest of no bytes if encoding fails) as
   `CanonicalJSON.fingerprint(_:)` in `Packages/VisualCore/Sources/VisualCoreSimulation/CanonicalJSON.swift` with tests,
   the API baseline and the package README; `GradientLocksmithState.fingerprint` in
   `Packages/ExperiencesRound03/GradientLocksmith/Core/GradientLocksmithPlay.swift` forwards to it per plan: maximal
   reuse (partial). Acceptance: `--name host-sim-c2`, `--name api-c2`, `--name host-core-c2` (every pin unchanged),
-  `--name core-27-c2`, `--name core-26-c2`, `--name reference-1-c2`, `--name reference-2-c2`, then
-  `--name script-tests-c2` on their own.
+  `--name core-27-c2`, `--name core-26-c2`, `--name reference-1-c2`, `--name reference-2-c2`, then `--name
+  script-tests-c2` on their own. — Verified 2026-12-05: host-sim-c2 (6 CanonicalJSONTests), api-c2, host-core-c2b (59
+  tests, pins unchanged), core-27-c2 and core-26-c2 (59 each), reference-1-c2, reference-2-c2, script-tests-c2 all exit
+  0

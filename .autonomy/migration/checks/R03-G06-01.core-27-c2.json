@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--action",
+    "test",
+    "--only-testing",
+    "GradientLocksmithCoreTests",
+    "--destination",
+    "sim-27.2",
+    "--result-name",
+    "r03g0601-core-27-c2"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --action test --only-testing GradientLocksmithCoreTests --destination sim-27.2 --result-name r03g0601-core-27-c2",
+  "elapsed_seconds": 36.564,
+  "exit_code": 0,
+  "finished": "2026-12-05T18:40:03+00:00",
+  "gate": "R03-G06-01",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G06-01.core-27-c2.log",
+  "log_sha256": "3b1f048379abf5d0c23ec91c5ed4d8ec9c0b03f402e0f8c75831ecc9a37f0d23",
+  "name": "core-27-c2",
+  "started": "2026-12-05T18:39:26+00:00",
+  "timed_out": false
+}

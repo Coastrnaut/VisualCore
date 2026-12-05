@@ -22,3 +22,7 @@ out, with its reason. None changes a requirement.
   `CanonicalJSON` (`encoder`, `data(_:)`) in VisualCoreSimulation. The 59 core tests pass with every pinned fingerprint
   unchanged, which shows the bytes are identical. The five earlier games keep their private encoders: forwarding them
   would change files of sealed gates and belongs to the next gate that touches each game.
+- **I7 — Convergence round 2 (T-026).** The state fingerprint of every round-three play (sorted keys, unescaped
+  slashes, no LF, SHA-256; the digest of no bytes if encoding fails) is lifted as `CanonicalJSON.fingerprint(_:)`, and
+  Gradient Locksmith's state forwards to it with all pins unchanged. A getter that declares a local struct needs an
+  explicit `return` (the first core run, `host-core-c2`, failed to compile; `host-core-c2b` passes).
