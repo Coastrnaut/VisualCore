@@ -207,12 +207,16 @@
 
 ## Phase 7: US5 — The checks run on every change, from one shared implementation (P2)
 
-- [ ] T-R03G0509-025 [P] [US5] (agent F) `scripts/color_alchemy_spires_regression.py`: `Settings.for_game` settings
+- [X] T-R03G0509-025 [P] [US5] (agent F) `scripts/color_alchemy_spires_regression.py`: `Settings.for_game` settings
   (parts host, sim27, sim26, memory, stills; the golden suite alone with stills, then the other suites except memory;
-  the memory suite alone) and a snippet of its script test class on the M7 mixin.
-- [ ] T-R03G0509-026 [US5] (lead) `scripts/test_scripts.py`: the Spires class on `GameRegressionScriptCase`
-  (dry-run plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the
-  earlier classes unchanged in names and ids; script tests alone (`--name script-tests`).
+  the memory suite alone) and a snippet of its script test class on the M7 mixin. — Verified 2026-12-05: settings only
+  on `Settings.for_game` (parts host, sim27, sim26, memory, stills); its parts passed as `R03-G05-09.sim27-all`,
+  `.sim26-all`, `.memory`, `.stills-b` (exit 0).
+- [X] T-R03G0509-026 [US5] (lead) `scripts/test_scripts.py`: the Spires class on `GameRegressionScriptCase` (dry-run
+  plan, `--only`, `--skip-simulator`, pass, fail naming the part, NOT RUN for a missing runtime); the earlier classes
+  unchanged in names and ids; script tests alone (`--name script-tests`). — Verified 2026-12-05: Spires class and the
+  four earlier classes on `GameRegressionScriptCase`, ids unchanged; 1,170 script tests OK, run alone
+  (`R03-G05-09.script-tests`, exit 0).
 - [ ] T-R03G0509-027 [US5] (lead) Run the five commands (`--name spires-regression`; `--name archipelago-regression`,
   `--name prism-regression`, `--name ripple-regression`, `--name helix-regression` with `--only host`); CI's
   round-three host job runs the new host suites.
