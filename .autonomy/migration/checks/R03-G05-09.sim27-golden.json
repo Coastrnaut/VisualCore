@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "env",
+    "TEST_RUNNER_VC_WRITE_STILLS=docs/apps/color-alchemy-spires/stills-golden/ios27",
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/ExperiencesRound03",
+    "--scheme",
+    "ExperiencesRound03-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests",
+    "ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests"
+  ],
+  "command": "env TEST_RUNNER_VC_WRITE_STILLS=docs/apps/color-alchemy-spires/stills-golden/ios27 python3 scripts/xcodebuild_package.py --package Packages/ExperiencesRound03 --scheme ExperiencesRound03-Package --destination sim-27.2 --action test --only-testing ColorAlchemySpiresExperienceTests/ColorAlchemySpiresGoldenFrameTests ColorAlchemySpiresExperienceTests/ColorAlchemySpiresLookParityTests",
+  "elapsed_seconds": 13.727,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:31:05+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.sim27-golden.log",
+  "log_sha256": "553dcec791a9b289a97c8190f0bf0c9606d3e60680c9790ba3cc78d79179e948",
+  "name": "sim27-golden",
+  "started": "2026-12-05T13:30:51+00:00",
+  "timed_out": false
+}

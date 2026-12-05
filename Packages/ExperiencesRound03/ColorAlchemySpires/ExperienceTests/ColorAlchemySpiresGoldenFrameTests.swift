@@ -59,17 +59,17 @@ import VisualCoreTestSupport
     /// The pinned SHA-256 of each expanded game shader source (UTF-8 bytes, includes resolved); "RECORD" until the
     /// iOS 27.2 run of T-R03G0509-019 fills them from its `PROBE shader-digest` lines.
     static let pinnedShaderDigests: [String: String] = [
-        "vertex": "RECORD",
-        "backdrop-vertex": "RECORD",
-        "fragment-0": "RECORD",
-        "fragment-1": "RECORD",
-        "fragment-2": "RECORD",
-        "fragment-3": "RECORD",
-        "fragment-4": "RECORD",
-        "fragment-5": "RECORD",
-        "fragment-6": "RECORD",
-        "fragment-7": "RECORD",
-        "fragment-8": "RECORD",
+        "vertex": "df297721dc0f58821408f3a4d1bcb5a3614847f6f2b6428097ec6e33a6fe31a7",
+        "backdrop-vertex": "34780b5451d9d51290de2176f21ddfb043909915697b1f978d723afab4dd8800",
+        "fragment-0": "3bbbe6fb469f0782b1561a3fe6e99c656d11cae4b87412452aa89d07f0e6d603",
+        "fragment-1": "bf702ba237f89c5247113b05d2168496066093bf3959a5deeff535b9a574625b",
+        "fragment-2": "24f6e3d89175c7ca2d4e7c94d5c56c123d6028c75ee8d70bce6bbd128fe9990a",
+        "fragment-3": "1350e9c001c703635733055f89c9d88442a88009336b78acd7322970b49f3563",
+        "fragment-4": "c040aef36e8bb0622f37d064bdcc60d741672562d7998aa8afb37348c2e218e1",
+        "fragment-5": "2baff68baa1ff99afe204765d522a92b4c293a9504854228b62822c2a20ebb2a",
+        "fragment-6": "7af152970ea2a308a26757178ed90c48963001bda01f85319e996f746a6459d8",
+        "fragment-7": "2efd75db202676dbc886916bbfe966d1f07b2f03dc08a8c22be08b5ffa1c8be2",
+        "fragment-8": "e6b61481102899d25e055a42cb0dd3ea73a345cfd0bdca12e9e8994bfc8af615",
     ]
 
     // MARK: - Helpers
