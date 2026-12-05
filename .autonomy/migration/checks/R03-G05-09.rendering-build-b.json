@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "python3",
+    "scripts/xcodebuild_package.py",
+    "--package",
+    "Packages/VisualCoreRendering",
+    "--scheme",
+    "VisualCoreRendering-Package",
+    "--destination",
+    "sim-27.2",
+    "--action",
+    "test",
+    "--only-testing",
+    "VisualCoreRenderingTests/PuzzleMemoryCyclesTests"
+  ],
+  "command": "python3 scripts/xcodebuild_package.py --package Packages/VisualCoreRendering --scheme VisualCoreRendering-Package --destination sim-27.2 --action test --only-testing VisualCoreRenderingTests/PuzzleMemoryCyclesTests",
+  "elapsed_seconds": 6.931,
+  "exit_code": 0,
+  "finished": "2026-12-05T13:26:08+00:00",
+  "gate": "R03-G05-09",
+  "ledger": "migration",
+  "log": ".autonomy/logs/migration/R03-G05-09.rendering-build-b.log",
+  "log_sha256": "cbaa5765c065edd8249920d86b16417489efdff0042de2a1a851e716c3b6581c",
+  "name": "rendering-build-b",
+  "started": "2026-12-05T13:26:01+00:00",
+  "timed_out": false
+}
