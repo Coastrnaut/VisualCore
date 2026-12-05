@@ -1942,6 +1942,7 @@ VisualCoreMath | func | public func columnCells(_ column: Int) -> [Int]
 VisualCoreMath | func | public func contains(_ cell: Int) -> Bool
 VisualCoreMath | func | public func cross(_ b: Vec2) -> Double
 VisualCoreMath | func | public func cross(_ b: Vec3) -> Vec3
+VisualCoreMath | func | public func depth(of node: Int) -> Int
 VisualCoreMath | func | public func difference(to other: HueStep) -> Int
 VisualCoreMath | func | public func distance(to b: Vec2) -> Double
 VisualCoreMath | func | public func distance(to other: HueStep) -> Int
@@ -1952,6 +1953,7 @@ VisualCoreMath | func | public func ease(_ t: Double, _ curve: EasingCurve, _ mo
 VisualCoreMath | func | public func encode(to encoder: any Encoder) throws
 VisualCoreMath | func | public func encoded() -> Data
 VisualCoreMath | func | public func fold(_ p: Vec2) -> Vec2
+VisualCoreMath | func | public func followers(of node: Int) -> [Int]
 VisualCoreMath | func | public func framing(at t: Double, curve: EasingCurve = .sine) -> PlaneFraming
 VisualCoreMath | func | public func hash() throws(PolytopeError) -> String
 VisualCoreMath | func | public func hash(ticks: Range<Int64>) throws(HarmonicError) -> String
@@ -1984,6 +1986,7 @@ VisualCoreMath | func | public func projection(aspect: Double) -> Mat4
 VisualCoreMath | func | public func ray(ndc: Vec2, aspect: Double) -> (origin: Vec3, direction: Vec3)
 VisualCoreMath | func | public func reflected(about normal: Vec2) -> Vec2
 VisualCoreMath | func | public func resized(to newSize: Vec2) -> PlaneViewport
+VisualCoreMath | func | public func root(of node: Int) -> Int
 VisualCoreMath | func | public func roots(sounding steps: [HueStep]) -> [HueStep]
 VisualCoreMath | func | public func rotate(_ v: Vec3) -> Vec3
 VisualCoreMath | func | public func row(_ i: Int) -> Vec3
@@ -1993,6 +1996,7 @@ VisualCoreMath | func | public func rowCells(_ row: Int) -> [Int]
 VisualCoreMath | func | public func samples(ticks: Range<Int64>) throws(HarmonicError) -> [HarmonicSample]
 VisualCoreMath | func | public func scaled(by s: Vec2) -> Vec2
 VisualCoreMath | func | public func screen(fromPlane p: Vec2) -> Vec2
+VisualCoreMath | func | public func sign(of node: Int) -> Int
 VisualCoreMath | func | public func signedDistance(_ p: Vec3) -> Double
 VisualCoreMath | func | public func slerp(_ to: Quat, _ t: Double) -> Quat
 VisualCoreMath | func | public func state(at time: Double) -> OrbitState
@@ -2001,6 +2005,7 @@ VisualCoreMath | func | public func steps(root: HueStep) -> [HueStep]
 VisualCoreMath | func | public func sway(limits: ComfortLimits) -> Double
 VisualCoreMath | func | public func terms(tick: Int, drift: Int) -> [Harmonic]
 VisualCoreMath | func | public func time(atTick k: Int) -> Double
+VisualCoreMath | func | public func turned(_ offsets: [Int], node: Int, by turns: Int, moduli: [Int]) -> [Int]
 VisualCoreMath | func | public func view() -> Mat4
 VisualCoreMath | func | public func viewProjection(aspect: Double) -> Mat4
 VisualCoreMath | func | public func viewport(size: Vec2) -> PlaneViewport
@@ -2157,6 +2162,7 @@ VisualCoreMath | init | public init?(controlPoints: [Vec3], samplesPerSpan: Int 
 VisualCoreMath | init | public init?(mode: Int, amplitude: Int, phase: Int)
 VisualCoreMath | init | public init?(origin: Vec2, direction: Vec2)
 VisualCoreMath | init | public init?(origin: Vec3, direction: Vec3)
+VisualCoreMath | init | public init?(parents: [Int?], signs: [Int])
 VisualCoreMath | init | public init?(point: Vec3, normal: Vec3)
 VisualCoreMath | init | public init?(rows: Int, columns: Int)
 VisualCoreMath | init | public init?(semiMajorAxis: Double, eccentricity: Double, inclination: Double, ascendingNode: Double,
@@ -2212,6 +2218,7 @@ VisualCoreMath | let | public let normal: Vec3
 VisualCoreMath | let | public let occluderAngularRadius: Double
 VisualCoreMath | let | public let origin: Vec2
 VisualCoreMath | let | public let origin: Vec3
+VisualCoreMath | let | public let parents: [Int?]
 VisualCoreMath | let | public let periapsisDistance: Double
 VisualCoreMath | let | public let phase: Int
 VisualCoreMath | let | public let phase: Int32
@@ -2234,6 +2241,7 @@ VisualCoreMath | let | public let segmentIndex: Int
 VisualCoreMath | let | public let semiMajorAxis: Double
 VisualCoreMath | let | public let separation: Double
 VisualCoreMath | let | public let shape: Int
+VisualCoreMath | let | public let signs: [Int]
 VisualCoreMath | let | public let size: Vec2
 VisualCoreMath | let | public let sourceAngularRadius: Double
 VisualCoreMath | let | public let span: Double
@@ -2274,6 +2282,7 @@ VisualCoreMath | let | public static let maxCells: Int
 VisualCoreMath | let | public static let maxCoordinate: Double
 VisualCoreMath | let | public static let maxCount: Int
 VisualCoreMath | let | public static let maxIterations
+VisualCoreMath | let | public static let maxNodes: Int
 VisualCoreMath | let | public static let maxPassages
 VisualCoreMath | let | public static let maxStep
 VisualCoreMath | let | public static let maxTick
@@ -2313,6 +2322,7 @@ VisualCoreMath | struct | public struct CourseCapsule: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseClosePair: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseContact: Sendable, Hashable
 VisualCoreMath | struct | public struct CourseSphere: Sendable, Hashable
+VisualCoreMath | struct | public struct DriveTree: Sendable, Hashable
 VisualCoreMath | struct | public struct EclipseBody: Sendable, Equatable
 VisualCoreMath | struct | public struct EclipseVerdict: Sendable, Equatable
 VisualCoreMath | struct | public struct ExactPolytope: Sendable, Equatable

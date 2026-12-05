@@ -16,6 +16,11 @@
 //     count) and more stray cells than the allowance fail `stray` (the count); otherwise the run is won. The report
 //     always lists every pair's error and every key frame's cast and counts (the truth metric), whatever decides.
 // Nothing here reads a clock or a random source, and nothing uses floating point.
+// R03-G06-01 (T-R03G0601-005): distance, direction and turned forward to VisualCoreMath's shared DriveTree (gear 0
+// the only root with link sign +1, every other gear linked to its parent with sign −1); signatures and results are
+// unchanged.
+
+import VisualCoreMath
 
 /// A wall cell or a slot offset: a column and a row (for an offset, from the gear's centre).
 public struct MoonlitMechanismCell: Sendable, Hashable, Codable {
@@ -114,27 +119,38 @@ public enum MoonlitMechanismTrain {
         return r < 0 ? r + modulus : r
     }
 
-    /// The distance of gear `index` from the driver in the train (0 for the driver).
-    public static func distance(_ gears: [MoonlitMechanismGear], _ index: Int) -> Int {
-        var steps: Int = 0
-        var current: Int = index
-        while let parent = gears[current].parent {
-            steps += 1
-            current = parent
+    /// The shared drive tree of the train: each gear follows its parent with link sign −1, the driver (gear 0, the
+    /// only root a valid level has) is a root with sign +1. A precondition failure when the parents do not form a
+    /// tree (a parent outside 0 ..< index, or more than `DriveTree.maxNodes` gears); no committed caller passes such
+    /// gears, since `MoonlitMechanismLevel` validates them. O(gear count).
+    static func driveTree(_ gears: [MoonlitMechanismGear]) -> DriveTree {
+        let parents: [Int?] = gears.map(\.parent)
+        let signs: [Int] = parents.map { $0 == nil ? 1 : -1 }
+        guard let tree = DriveTree(parents: parents, signs: signs) else {
+            preconditionFailure("MoonlitMechanismTrain: the gears' parents do not form a drive tree")
         }
-        return steps
+        return tree
     }
 
-    /// The direction of gear `index`: +1 at an even distance from the driver, −1 at an odd one.
+    /// The distance of gear `index` from the driver in the train (0 for the driver). Computed by the shared
+    /// `DriveTree` of VisualCoreMath (`depth(of:)`).
+    public static func distance(_ gears: [MoonlitMechanismGear], _ index: Int) -> Int {
+        driveTree(gears).depth(of: index)
+    }
+
+    /// The direction of gear `index`: +1 at an even distance from the driver, −1 at an odd one. Computed by the
+    /// shared `DriveTree` of VisualCoreMath (`sign(of:)`, the product of the −1 link signs).
     public static func direction(_ gears: [MoonlitMechanismGear], _ index: Int) -> Int {
-        distance(gears, index) % 2 == 0 ? 1 : -1
+        driveTree(gears).sign(of: index)
     }
 
-    /// The phases after `turns` handle turns (negative turns turn back).
+    /// The phases after `turns` handle turns (negative turns turn back). Every gear moves by its direction from the
+    /// shared `DriveTree` of VisualCoreMath (`sign(of:)`), reduced modulo its teeth.
     public static func turned(_ gears: [MoonlitMechanismGear], phases: [Int], by turns: Int) -> [Int] {
+        let tree: DriveTree = driveTree(gears)
         var result: [Int] = phases
         for index in gears.indices {
-            result[index] = mod(phases[index] + direction(gears, index) * turns, gears[index].teeth)
+            result[index] = mod(phases[index] + tree.sign(of: index) * turns, gears[index].teeth)
         }
         return result
     }

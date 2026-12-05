@@ -21,9 +21,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T-R03G0601-001 Baseline: record the last VisualCore host-full run (`X-R03-G05.visualcore-host`, 2026-12-05) and
-  the follow-through check that covered the later VisualCore test change (`X-R03-G05.followthrough-catalog`) with
-  `git log` on `Packages/VisualCore`; no baseline rerun on an unchanged commit.
+- [X] T-R03G0601-001 Baseline: record the last VisualCore host-full run (`X-R03-G05.visualcore-host`, 2026-12-05) and
+  the follow-through check that covered the later VisualCore test change (`X-R03-G05.followthrough-catalog`) with `git
+  log` on `Packages/VisualCore`; no baseline rerun on an unchanged commit. — Verified 2026-12-05: Verified 2026-12-05:
+  Packages/VisualCore sources last changed at 10f8c998b (git log), before X-R03-G05.visualcore-host exit 0
+  (2026-12-05T17:27); the follow-through test edits are covered by X-R03-G05.followthrough-catalog exit 0; no baseline
+  rerun
 - [ ] T-R03G0601-002 (lead) Edit `Packages/ExperiencesRound03/Package.swift`: add the library product
   `GradientLocksmithCore`, the target `GradientLocksmithCore` (path `GradientLocksmith/Core`, depending on
   VisualCoreMath and VisualCoreSimulation) and the test target `GradientLocksmithCoreTests` (path
@@ -31,28 +34,35 @@
 
 ## Phase 2: Foundational — the shared drive tree and its adoption (blocks every story)
 
-- [ ] T-R03G0601-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DriveTreeTests.swift`
+- [X] T-R03G0601-003 [P] Write tests first in `Packages/VisualCore/Tests/VisualCoreMathTests/DriveTreeTests.swift`
   (agent A, Swift Testing): on every forest of 1 … 6 nodes (every parent choice among smaller indices or none, every
   sign ±1), `root(of:)`, `depth(of:)`, `sign(of:)` (the product of link signs to the root; roots +1) and
-  `followers(of:)` (ascending) equal a brute-force chain walk; `turned(_:node:by:moduli:)` equals moving the node by
-  t and each follower f by sign(f) · sign(node) · t modulo `moduli[f]`, others unchanged, for t in −13 … 13;
-  `init?` refuses unequal counts, more than 64 nodes, a parent not smaller than its index, a negative parent, a sign
-  other than ±1 and a root with sign −1; out-of-range nodes give the documented empty or unchanged result; Moonlit
-  Mechanism's direction rule (+1 at an even depth, −1 at an odd one) equals `sign(of:)` of a tree whose every link
-  sign is −1, copied into the test as a literal reference.
-- [ ] T-R03G0601-004 Write `Packages/VisualCore/Sources/VisualCoreMath/DriveTree.swift` (agent A) following the
-  contract ("parent < index or nil; sign ±1, roots +1; at most 64 nodes"), every declaration with `///` docs giving
-  range, cost and determinism; no import beyond the module's own. Evidence: `--name host-math -- swift test
-  --package-path Packages/VisualCore --filter VisualCoreMathTests`.
-- [ ] T-R03G0601-005 Adopt the shared tree (agent D): `MoonlitMechanismTrain.distance(_:_:)`, `direction(_:_:)` and
-  `turned(_:phases:by:)` keep their public signatures and `///` docs and forward to a `DriveTree` built from the
-  gears' parents with link sign −1 (`depth(of:)`, `sign(of:)`, and the per-gear loop with `sign(of:)` and each gear's
-  teeth). No test file is edited. Evidence: `--name host-adopter -- swift test --package-path
-  Packages/ExperiencesRound02 --filter MoonlitMechanism`; every pin, golden, regression and solver result unchanged.
-- [ ] T-R03G0601-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api
-  -- python3 scripts/check_public_api.py`; the diff names only `DriveTree`) and add its row to
+  `followers(of:)` (ascending) equal a brute-force chain walk; `turned(_:node:by:moduli:)` equals moving the node by t
+  and each follower f by sign(f) · sign(node) · t modulo `moduli[f]`, others unchanged, for t in −13 … 13; `init?`
+  refuses unequal counts, more than 64 nodes, a parent not smaller than its index, a negative parent, a sign other than
+  ±1 and a root with sign −1; out-of-range nodes give the documented empty or unchanged result; Moonlit Mechanism's
+  direction rule (+1 at an even depth, −1 at an odd one) equals `sign(of:)` of a tree whose every link sign is −1,
+  copied into the test as a literal reference. — Verified 2026-12-05: Verified 2026-12-05: DriveTreeTests (11 tests:
+  every forest of 1…6 nodes against a brute-force chain walk, turned for t −13…13, refusals, Moonlit's direction
+  literal) pass in R03-G06-01.host-math exit 0 (292 VisualCoreMath tests in 33 suites)
+- [X] T-R03G0601-004 Write `Packages/VisualCore/Sources/VisualCoreMath/DriveTree.swift` (agent A) following the contract
+  ("parent < index or nil; sign ±1, roots +1; at most 64 nodes"), every declaration with `///` docs giving range, cost
+  and determinism; no import beyond the module's own. Evidence: `--name host-math -- swift test --package-path
+  Packages/VisualCore --filter VisualCoreMathTests`. — Verified 2026-12-05: Verified 2026-12-05: DriveTree.swift
+  installed (no import, overflow-free turned); R03-G06-01.host-math exit 0
+- [X] T-R03G0601-005 Adopt the shared tree (agent D): `MoonlitMechanismTrain.distance(_:_:)`, `direction(_:_:)` and
+  `turned(_:phases:by:)` keep their public signatures and `///` docs and forward to a `DriveTree` built from the gears'
+  parents with link sign −1 (`depth(of:)`, `sign(of:)`, and the per-gear loop with `sign(of:)` and each gear's teeth).
+  No test file is edited. Evidence: `--name host-adopter -- swift test --package-path Packages/ExperiencesRound02
+  --filter MoonlitMechanism`; every pin, golden, regression and solver result unchanged. — Verified 2026-12-05: Verified
+  2026-12-05: MoonlitMechanismTrain distance, direction and turned forward to DriveTree (signatures and docs kept, no
+  test edited); R03-G06-01.host-adopter exit 0 (283 tests in 29 suites, every pin unchanged)
+- [X] T-R03G0601-006 (lead) Update the API baseline (`python3 scripts/check_public_api.py --update`, then `--name api --
+  python3 scripts/check_public_api.py`; the diff names only `DriveTree`) and add its row to
   `Packages/VisualCore/README.md`; if Moonlit Mechanism has a package manifest by then, rewrite it
-  (`check_package_manifest.py --experience … --write`) in the same commit.
+  (`check_package_manifest.py --experience … --write`) in the same commit. — Verified 2026-12-05: Verified 2026-12-05:
+  R03-G06-01.api exit 0 (baseline diff names only DriveTree, 10 lines); Packages/VisualCore/README.md row and section
+  added; Moonlit Mechanism has no package manifest, none rewritten
 
 ## Phase 3: User Story 1 — an exact, versioned lock (P1) 🎯
 
