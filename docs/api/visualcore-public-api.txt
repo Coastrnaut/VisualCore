@@ -668,6 +668,7 @@ VisualCoreExperience | enum | public enum GuideCelebration
 VisualCoreExperience | enum | public enum GuideCuePresentation: Sendable, Equatable
 VisualCoreExperience | enum | public enum GuideRefusalCue: Sendable, Equatable
 VisualCoreExperience | enum | public enum GuideSettingsFormError: Error, Sendable, Equatable
+VisualCoreExperience | enum | public enum GuideTutorialSteps
 VisualCoreExperience | enum | public enum HUDScale
 VisualCoreExperience | enum | public enum HUDScaleError: Error, Sendable, Equatable
 VisualCoreExperience | enum | public enum InventoryError: Error, Sendable, Equatable
@@ -701,6 +702,7 @@ VisualCoreExperience | enum | public enum SessionOpenResult: Sendable, Equatable
 VisualCoreExperience | enum | public enum SessionRefusal: Sendable, Equatable
 VisualCoreExperience | enum | public enum SessionStage: String, Sendable, Codable, CaseIterable
 VisualCoreExperience | enum | public enum SessionState: String, Sendable, Codable, CaseIterable
+VisualCoreExperience | enum | public enum SharedRefusalRows: Sendable, Equatable
 VisualCoreExperience | enum | public enum ShellRoute: Sendable, Equatable, Hashable, Codable
 VisualCoreExperience | enum | public enum SnapshotError: Error, Sendable, Equatable
 VisualCoreExperience | enum | public enum SnapshotMigrationCheck
@@ -714,6 +716,7 @@ VisualCoreExperience | func | public func clueNotice(_ text: String, fallbackAct
 VisualCoreExperience | func | public func diagnostics(gpu: GPUResourceCounts? = nil) -> ExperienceDiagnostics
 VisualCoreExperience | func | public func digest() -> String?
 VisualCoreExperience | func | public func digest() throws(ExperienceError) -> StateDigest
+VisualCoreExperience | func | public func drawTier(lookCount: Int) -> Int
 VisualCoreExperience | func | public func encode(to encoder: any Encoder) throws
 VisualCoreExperience | func | public func encoded() -> Data
 VisualCoreExperience | func | public func encoded() throws -> Data
@@ -774,6 +777,7 @@ VisualCoreExperience | func | public mutating func add(_ value: UInt64)
 VisualCoreExperience | func | public mutating func add(count: Int)
 VisualCoreExperience | func | public mutating func addKept<A: TraceableAction>(_ kept: [KeptSolution<A>])
 VisualCoreExperience | func | public mutating func advance(frame delta: Double) throws(ExperienceError) -> Int
+VisualCoreExperience | func | public mutating func append(_ cue: Cue)
 VisualCoreExperience | func | public mutating func apply(_ action: ExperienceAction) -> ActionResult
 VisualCoreExperience | func | public mutating func apply(_ action: ExperienceAction, controls: [ExperienceControl],
 VisualCoreExperience | func | public mutating func apply(control: String, values: [Int], move: Game.Action?) -> ActionResult?
@@ -791,7 +795,9 @@ VisualCoreExperience | func | public mutating func keepOnly(tier: Int?)
 VisualCoreExperience | func | public mutating func permit(_ operation: ExperienceOperation) throws(ExperienceError)
 VisualCoreExperience | func | public mutating func prepare(seed: UInt64, timeLimit: Duration? = nil) async throws(ExperienceError)
 VisualCoreExperience | func | public mutating func refuse(_ control: String, _ values: [Double] = [])
+VisualCoreExperience | func | public mutating func refuseShared(_ block: SharedRefusalRows)
 VisualCoreExperience | func | public mutating func refusedInjection(_ control: String, _ values: [Double], steps: Int)
+VisualCoreExperience | func | public mutating func removeAll()
 VisualCoreExperience | func | public mutating func require(_ condition: Bool)
 VisualCoreExperience | func | public mutating func reset()
 VisualCoreExperience | func | public mutating func reset() throws(ExperienceError)
@@ -815,7 +821,9 @@ VisualCoreExperience | func | public static func < (lhs: ExperienceID, rhs: Expe
 VisualCoreExperience | func | public static func < (lhs: RegressionFailure, rhs: RegressionFailure) -> Bool
 VisualCoreExperience | func | public static func acceptanceName(_ row: Int) -> String
 VisualCoreExperience | func | public static func acceptanceScenario(row: Int, id: ExperienceID, initial: String) -> ScenarioSpec?
+VisualCoreExperience | func | public static func accessibilityPrelude(_ script: ScenarioScript<Core>) -> [Command]
 VisualCoreExperience | func | public static func actionText<A: Encodable>(_ action: A) -> String
+VisualCoreExperience | func | public static func advance(step: Int, control: String, moveControls: Set<String>, solved: Bool, levelID: String,
 VisualCoreExperience | func | public static func analogLevel(_ number: Int) -> Int
 VisualCoreExperience | func | public static func applyGuideSetting(control: String, value: Int, to settings: inout GuideSettings) -> Bool
 VisualCoreExperience | func | public static func archivedLevel(_ row: Int) -> Int
@@ -838,6 +846,7 @@ VisualCoreExperience | func | public static func decodeReconciling(_ data: Data,
 VisualCoreExperience | func | public static func defaultsPrefix(for id: ExperienceID) -> String
 VisualCoreExperience | func | public static func entry(level: String, failing parts: [(part: String, failed: Bool)]) -> [RegressionFailure]
 VisualCoreExperience | func | public static func factor(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
+VisualCoreExperience | func | public static func fail(_ script: inout ScenarioScript<Core>)
 VisualCoreExperience | func | public static func failures(_ spec: ScenarioSpec, _ observation: ScenarioObservation) -> [String]
 VisualCoreExperience | func | public static func faultArchivedLevel(_ number: Int) -> Int
 VisualCoreExperience | func | public static func faultKind(_ number: Int) -> String
@@ -856,6 +865,7 @@ VisualCoreExperience | func | public static func isBlack(_ rgba: [UInt8], width:
 VisualCoreExperience | func | public static func isLegal(_ operation: ExperienceOperation, in state: ExperienceLifecycleState) -> Bool
 VisualCoreExperience | func | public static func isNonBlank(_ rgba: [UInt8], width: Int, height: Int) -> Bool
 VisualCoreExperience | func | public static func isReservedName(_ name: String) -> Bool
+VisualCoreExperience | func | public static func isSolved(_ state: Game.State) -> Bool
 VisualCoreExperience | func | public static func isValid(_ code: String) -> Bool
 VisualCoreExperience | func | public static func isValidCode(_ code: String) -> Bool
 VisualCoreExperience | func | public static func isValidName(_ name: String) -> Bool
@@ -865,6 +875,8 @@ VisualCoreExperience | func | public static func keptIsValid<A: TraceableAction,
 VisualCoreExperience | func | public static func keptList<A: TraceableAction>(_ kept: [KeptSolution<A>]) -> [Any]
 VisualCoreExperience | func | public static func key(level: String, tier: Int) -> String
 VisualCoreExperience | func | public static func levelID(number: Int) -> String
+VisualCoreExperience | func | public static func levelID(of number: Int) -> String
+VisualCoreExperience | func | public static func levelNumber(of id: String) -> Int?
 VisualCoreExperience | func | public static func limit(requested: Int?, budgetTotal: Int) -> Int
 VisualCoreExperience | func | public static func luma(r: UInt8, g: UInt8, b: UInt8) -> Double
 VisualCoreExperience | func | public static func manifest(for id: ExperienceID) -> ScenarioManifest?
@@ -881,6 +893,8 @@ VisualCoreExperience | func | public static func padded(_ number: Int, _ width: 
 VisualCoreExperience | func | public static func parse(_ environment: [String: String]) -> Result<ScenarioRequest, ScenarioRequestError>?
 VisualCoreExperience | func | public static func pixel(_ rgba: [UInt8], width: Int, height: Int,
 VisualCoreExperience | func | public static func play(_ reason: String) -> String
+VisualCoreExperience | func | public static func playInput(_ script: inout ScenarioScript<Core>)
+VisualCoreExperience | func | public static func playRejections(_ script: inout ScenarioScript<Core>)
 VisualCoreExperience | func | public static func prepare(seed: UInt64) async throws -> Self
 VisualCoreExperience | func | public static func prepare(seed: UInt64, timeLimit: Duration? = nil) async -> Result<Core, ExperienceError>
 VisualCoreExperience | func | public static func probe(_ probe: FrameProbe, rgba: [UInt8], width: Int, height: Int) -> FrameColorClass?
@@ -903,6 +917,7 @@ VisualCoreExperience | func | public static func run<Core: ExperienceCore>(_ cor
 VisualCoreExperience | func | public static func runScenario(_ scenario: ExperienceScenario, id: ExperienceID) async -> ExperienceScenarioResult
 VisualCoreExperience | func | public static func scenarios() -> [ScenarioSpec]
 VisualCoreExperience | func | public static func screenKept<A: TraceableAction, G: PuzzleCodePrefix>(
+VisualCoreExperience | func | public static func setToTarget(_ script: inout ScenarioScript<Core>, _ number: Int)
 VisualCoreExperience | func | public static func settings<G: PuzzleCodePrefix>(_ value: Any?, codes: G.Type)
 VisualCoreExperience | func | public static func shouldClose(liveBytes: Int, limit: Int) -> Bool
 VisualCoreExperience | func | public static func shown(manifest: CatalogManifest, registered: Set<ExperienceID>) -> [ExperienceDescriptor]
@@ -912,12 +927,14 @@ VisualCoreExperience | func | public static func standardScenarios(id: Experienc
 VisualCoreExperience | func | public static func state(from current: [VerifiedTransaction], previous: EntitlementState) -> EntitlementState
 VisualCoreExperience | func | public static func state(manifest: Result<CatalogManifest, CatalogError>, categories: CategoryList?,
 VisualCoreExperience | func | public static func statusText(sentence: String?, solved: Bool) -> String
+VisualCoreExperience | func | public static func sweep(_ script: inout ScenarioScript<Core>, firstSteps: Int)
 VisualCoreExperience | func | public static func tag(forFamily family: String) -> String
 VisualCoreExperience | func | public static func tailControls(levelNumbers: ClosedRange<Int>, hints: Bool) -> [ExperienceControl]
 VisualCoreExperience | func | public static func touchTarget(step: Int, maximum: Double = defaultMaximum) throws(HUDScaleError) -> Double
 VisualCoreExperience | func | public static func validate(control: String, values: [Double], controls: [ExperienceControl]) -> ActionRejection?
 VisualCoreExperience | func | public static func watch(_ script: inout ScenarioScript<Core>, _ number: Int)
 VisualCoreExperience | func | public static func whole(_ value: Double) -> Int?
+VisualCoreExperience | func | public static func win(_ script: inout ScenarioScript<Core>, _ number: Int, firstSteps: Int, gap: Int)
 VisualCoreExperience | init | public init()
 VisualCoreExperience | init | public init(_ control: String, _ values: [Double] = [])
 VisualCoreExperience | init | public init(_ descriptor: ExperienceDescriptor)
@@ -972,6 +989,7 @@ VisualCoreExperience | init | public init(launchMS: Double? = nil, preparationMS
 VisualCoreExperience | init | public init(level: String, part: String)
 VisualCoreExperience | init | public init(level: String, play: Game.State, aided: Bool, progress: LevelProgress<Game.Rules>,
 VisualCoreExperience | init | public init(levels: Int, catalogSHA256: String)
+VisualCoreExperience | init | public init(limit: Int)
 VisualCoreExperience | init | public init(minX: Int, minY: Int, maxX: Int, maxY: Int)
 VisualCoreExperience | init | public init(missingRegistrations: [ExperienceID], unexpectedRegistrations: [ExperienceID], duplicates: [ExperienceID])
 VisualCoreExperience | init | public init(name: String, expected: String, observed: String, pass: Bool)
@@ -997,6 +1015,7 @@ VisualCoreExperience | init | public init(timeline: ReversibleTimeline<State, Co
 VisualCoreExperience | init | public init(tutorial: Bool = true, clues: AccessibilityChoice = .system)
 VisualCoreExperience | init | public init(version: Int, snapshot: Data, expectedDigest: String)
 VisualCoreExperience | init | public init(width: Int, height: Int, sha256: String, nonBlank: Bool, probes: [String: String] = [:])
+VisualCoreExperience | init | public init(win: @escaping @Sendable (inout ScenarioScript<Core>, Int, Int, Int) -> Void,
 VisualCoreExperience | init | public init?(code: String)
 VisualCoreExperience | init | public init?(gameCode: String, levelPrefix: String, seeds: [String])
 VisualCoreExperience | init | public init?(hex: String)
@@ -1049,6 +1068,7 @@ VisualCoreExperience | let | public let expectedDigest: StateDigest?
 VisualCoreExperience | let | public let expectedDigest: String
 VisualCoreExperience | let | public let experience: ExperienceID
 VisualCoreExperience | let | public let experiences: [ExperienceDescriptor]
+VisualCoreExperience | let | public let fail: @Sendable (inout ScenarioScript<Core>) -> Void
 VisualCoreExperience | let | public let failure: ExperienceFailure
 VisualCoreExperience | let | public let failures: [String]
 VisualCoreExperience | let | public let family: String
@@ -1093,6 +1113,7 @@ VisualCoreExperience | let | public let level: Int
 VisualCoreExperience | let | public let level: String
 VisualCoreExperience | let | public let levelPrefix: String
 VisualCoreExperience | let | public let levels: Int
+VisualCoreExperience | let | public let limit: Int
 VisualCoreExperience | let | public let live: Int
 VisualCoreExperience | let | public let log: EventLog<Command>
 VisualCoreExperience | let | public let maxX: Int
@@ -1120,6 +1141,8 @@ VisualCoreExperience | let | public let pattern: String
 VisualCoreExperience | let | public let payload: String
 VisualCoreExperience | let | public let phase: Phase
 VisualCoreExperience | let | public let play: Game.State
+VisualCoreExperience | let | public let playInput: @Sendable (inout ScenarioScript<Core>) -> Void
+VisualCoreExperience | let | public let playRejections: @Sendable (inout ScenarioScript<Core>) -> Void
 VisualCoreExperience | let | public let preparation: Double
 VisualCoreExperience | let | public let probes: [String: String]
 VisualCoreExperience | let | public let probes: [String: String]?
@@ -1155,6 +1178,7 @@ VisualCoreExperience | let | public let seed: UInt32
 VisualCoreExperience | let | public let seed: UInt64
 VisualCoreExperience | let | public let seed: UInt64?
 VisualCoreExperience | let | public let seeds: [String]
+VisualCoreExperience | let | public let setToTarget: @Sendable (inout ScenarioScript<Core>, Int) -> Void
 VisualCoreExperience | let | public let settings: GuideSettings
 VisualCoreExperience | let | public let setup: Double
 VisualCoreExperience | let | public let sha256: String
@@ -1170,6 +1194,7 @@ VisualCoreExperience | let | public let stepIndex: Int
 VisualCoreExperience | let | public let steps: Int
 VisualCoreExperience | let | public let steps: [StepObservation]
 VisualCoreExperience | let | public let summary: String
+VisualCoreExperience | let | public let sweep: @Sendable (inout ScenarioScript<Core>, Int) -> Void
 VisualCoreExperience | let | public let system: Bool
 VisualCoreExperience | let | public let tags: [String]
 VisualCoreExperience | let | public let text: String
@@ -1188,6 +1213,7 @@ VisualCoreExperience | let | public let unexpectedRegistrations: [ExperienceID]
 VisualCoreExperience | let | public let values: [Double]
 VisualCoreExperience | let | public let version: Int
 VisualCoreExperience | let | public let width: Int
+VisualCoreExperience | let | public let win: @Sendable (inout ScenarioScript<Core>, Int, Int, Int) -> Void
 VisualCoreExperience | let | public let writer: String
 VisualCoreExperience | let | public let x: Double
 VisualCoreExperience | let | public let y: Double
@@ -1281,12 +1307,15 @@ VisualCoreExperience | let | public static let version
 VisualCoreExperience | let | public static let wholeLimit: Double
 VisualCoreExperience | let | public static let wobbleSeconds: Double
 VisualCoreExperience | protocol | public protocol ArchivedScenarioGame
+VisualCoreExperience | protocol | public protocol ArchivedScenarioMoving: ArchivedScenarioGame
 VisualCoreExperience | protocol | public protocol ClockSource: Sendable
 VisualCoreExperience | protocol | public protocol ExperienceCore: Sendable
 VisualCoreExperience | protocol | public protocol PuzzleCodePrefix
 VisualCoreExperience | protocol | public protocol PuzzleExperienceCore: ExperienceCore
 VisualCoreExperience | protocol | public protocol PuzzleGame: SendableMetatype
 VisualCoreExperience | protocol | public protocol PuzzleSessionGame: PuzzleGame
+VisualCoreExperience | protocol | public protocol QualityTierReading
+VisualCoreExperience | struct | public struct ArchivedScenarioMoves<Core: ExperienceCore>: Sendable
 VisualCoreExperience | struct | public struct ArchivedScenarioPlan: Sendable, Equatable
 VisualCoreExperience | struct | public struct Artifacts: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct BackdropFrameProbes: Sendable, Equatable
@@ -1297,6 +1326,7 @@ VisualCoreExperience | struct | public struct ConformancePlan: Sendable
 VisualCoreExperience | struct | public struct ConformanceReport: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct ContainerInventory: Sendable
 VisualCoreExperience | struct | public struct ContentRequirement: Sendable, Equatable
+VisualCoreExperience | struct | public struct CueLog<Cue>
 VisualCoreExperience | struct | public struct DigestBuilder: Sendable
 VisualCoreExperience | struct | public struct Digests: Sendable, Equatable, Codable
 VisualCoreExperience | struct | public struct Entry: Sendable, Equatable
@@ -1385,6 +1415,7 @@ VisualCoreExperience | var | public private(set) var core: Core
 VisualCoreExperience | var | public private(set) var core: Core?
 VisualCoreExperience | var | public private(set) var discardedPreparations
 VisualCoreExperience | var | public private(set) var dropped: Int
+VisualCoreExperience | var | public private(set) var entries: [Cue]
 VisualCoreExperience | var | public private(set) var entries: [ScenarioStep]
 VisualCoreExperience | var | public private(set) var fieldCount: Int
 VisualCoreExperience | var | public private(set) var fingerprint: String?
@@ -1416,20 +1447,27 @@ VisualCoreExperience | var | public static var acceptedCode: String
 VisualCoreExperience | var | public static var automationCompiled: Bool
 VisualCoreExperience | var | public static var controls: [ExperienceControl]
 VisualCoreExperience | var | public static var environmentKind: String
+VisualCoreExperience | var | public static var idleSteps: Int
+VisualCoreExperience | var | public static var inputGap: Int
 VisualCoreExperience | var | public static var jsonKeys: Set<String>
 VisualCoreExperience | var | public static var keptKeys: Set<String>
 VisualCoreExperience | var | public static var keys: Set<String>
 VisualCoreExperience | var | public static var locked: String
+VisualCoreExperience | var | public static var manifestRound: Int
+VisualCoreExperience | var | public static var manifestSeed: UInt64
 VisualCoreExperience | var | public static var maxBytes: Int
 VisualCoreExperience | var | public static var migratedVersions: [Int]
 VisualCoreExperience | var | public static var migrations: MigrationChain
 VisualCoreExperience | var | public static var noSolution: String
 VisualCoreExperience | var | public static var notWhole: String
+VisualCoreExperience | var | public static var playthroughLevels: [Int]
 VisualCoreExperience | var | public static var preparationFailedCode: String
 VisualCoreExperience | var | public static var qualityProfile: QualityProfile
 VisualCoreExperience | var | public static var qualityTiers: Int
+VisualCoreExperience | var | public static var reentryCycles: Int
 VisualCoreExperience | var | public static var schema: Int
 VisualCoreExperience | var | public static var schemaVersion: Int
+VisualCoreExperience | var | public static var solvedCode: String
 VisualCoreExperience | var | public static var stepDuration: Double
 VisualCoreExperience | var | public static var watchEnd: String
 VisualCoreExperience | var | public static var watching: String
@@ -1496,6 +1534,7 @@ VisualCoreExperience | var | public var glslVersion: String?
 VisualCoreExperience | var | public var gpuBytes: Int
 VisualCoreExperience | var | public var haptics: Bool?
 VisualCoreExperience | var | public var hapticsOn: Bool
+VisualCoreExperience | var | public var hintKey: PuzzleHintKey?
 VisualCoreExperience | var | public var hintLevel: Int
 VisualCoreExperience | var | public var hostOS: String?
 VisualCoreExperience | var | public var id: String
@@ -1506,6 +1545,8 @@ VisualCoreExperience | var | public var isMatch: Bool
 VisualCoreExperience | var | public var isOriginal: Bool
 VisualCoreExperience | var | public var isRunning: Bool
 VisualCoreExperience | var | public var isSearching: Bool
+VisualCoreExperience | var | public var isShownSolved: Bool
+VisualCoreExperience | var | public var isSolved: Bool
 VisualCoreExperience | var | public var isWithinLimits: Bool
 VisualCoreExperience | var | public var jsonObject: [String: Any]
 VisualCoreExperience | var | public var kept: [KeptSolution<Game.Action>]
@@ -1519,6 +1560,7 @@ VisualCoreExperience | var | public var lastRoute: ShellRoute
 VisualCoreExperience | var | public var launchMS: Double?
 VisualCoreExperience | var | public var leaked: Int
 VisualCoreExperience | var | public var levelID: String
+VisualCoreExperience | var | public var levelNumber: Int
 VisualCoreExperience | var | public var live: Int
 VisualCoreExperience | var | public var lockSHA256: String?
 VisualCoreExperience | var | public var log: String?
@@ -1551,6 +1593,7 @@ VisualCoreExperience | var | public var play: Game.Play
 VisualCoreExperience | var | public var playState: Game.State
 VisualCoreExperience | var | public var preparationMS: Double
 VisualCoreExperience | var | public var prepare: Double?
+VisualCoreExperience | var | public var probeValues: [String: String]
 VisualCoreExperience | var | public var probes: [ProbeResult]
 VisualCoreExperience | var | public var probes: [String: String]
 VisualCoreExperience | var | public var process: String
@@ -1575,6 +1618,7 @@ VisualCoreExperience | var | public var resources: Resources
 VisualCoreExperience | var | public var result: EvidenceResult
 VisualCoreExperience | var | public var result: String
 VisualCoreExperience | var | public var resultBundle: String?
+VisualCoreExperience | var | public var rows: [ScriptedAction]
 VisualCoreExperience | var | public var run: Run
 VisualCoreExperience | var | public var samples: Int
 VisualCoreExperience | var | public var save: PuzzleSave<Game>
@@ -1620,12 +1664,16 @@ VisualCoreExperience | var | public var xcode: String?
 VisualCoreExperience | var | public var y: Double
 VisualCoreExperienceHost | class | public final class ExperienceActionPort
 VisualCoreExperienceHost | class | public final class ExperienceFeedback
+VisualCoreExperienceHost | class | public final class ExperiencePortForwarder<Action>
 VisualCoreExperienceHost | class | public final class ExperienceSession
 VisualCoreExperienceHost | class | public final class ExperienceShell<Presenter: ExperiencePresenter>: Experience
 VisualCoreExperienceHost | class | public final class PuzzleMessenger
 VisualCoreExperienceHost | class | public final class ScenarioRunner
+VisualCoreExperienceHost | enum | public enum ExpectedProbes: Sendable
 VisualCoreExperienceHost | enum | public enum ExperienceHostInfo
+VisualCoreExperienceHost | enum | public enum FaultChecks
 VisualCoreExperienceHost | enum | public enum Key: String, CaseIterable, Sendable
+VisualCoreExperienceHost | enum | public enum PresenterChecks
 VisualCoreExperienceHost | enum | public enum ScenarioPhase: String, Sendable, CaseIterable
 VisualCoreExperienceHost | enum | public enum SessionStrings
 VisualCoreExperienceHost | enum | public enum SessionViewID
@@ -1633,6 +1681,7 @@ VisualCoreExperienceHost | func | public func activate() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func announce(_ text: String, kind: AnnouncementKind)
 VisualCoreExperienceHost | func | public func announce(_ text: String, kind: AnnouncementKind, route: ExperienceFeedback = .shared)
 VisualCoreExperienceHost | func | public func back()
+VisualCoreExperienceHost | func | public func bareDigest(_ controls: [Control]) async throws -> String
 VisualCoreExperienceHost | func | public func beginDeactivation() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func callAsFunction(width: Int, height: Int) throws(OffscreenRenderError) -> StillImage
 VisualCoreExperienceHost | func | public func callAsFunction(width: Int, height: Int, time: Double) throws(OffscreenRenderError) -> StillImage
@@ -1641,6 +1690,12 @@ VisualCoreExperienceHost | func | public func cancelPreparation()
 VisualCoreExperienceHost | func | public func checkpoint()
 VisualCoreExperienceHost | func | public func clear()
 VisualCoreExperienceHost | func | public func close()
+VisualCoreExperienceHost | func | public func close(_ shell: Shell, _ host: RenderHost, label: String) throws
+VisualCoreExperienceHost | func | public func core(_ shell: Shell) throws -> P.Core
+VisualCoreExperienceHost | func | public func deliver<S: Sequence>(_ actions: S) where S.Element == Action
+VisualCoreExperienceHost | func | public func digest(_ shell: Shell) throws -> String
+VisualCoreExperienceHost | func | public func drawLive(_ host: RenderHost) -> Bool
+VisualCoreExperienceHost | func | public func expect(_ condition: Bool, _ text: @autoclosure () -> String)
 VisualCoreExperienceHost | func | public func finishDeactivation() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func flush()
 VisualCoreExperienceHost | func | public func handle(control: String, values: [Double] = []) -> ActionResult
@@ -1648,17 +1703,30 @@ VisualCoreExperienceHost | func | public func handleMemoryWarning()
 VisualCoreExperienceHost | func | public func handlePointer(_ event: PointerEvent, viewSize: Vec2)
 VisualCoreExperienceHost | func | public func haptic(_ kind: HapticKind)
 VisualCoreExperienceHost | func | public func haptic(_ kind: HapticKind, route: ExperienceFeedback = .shared)
+VisualCoreExperienceHost | func | public func id() throws -> ExperienceID
 VisualCoreExperienceHost | func | public func identifier(_ name: String) -> String
+VisualCoreExperienceHost | func | public func laidOutHost(_ scene: any RenderScene, width: Double? = nil,
+VisualCoreExperienceHost | func | public func levelID(_ shell: Shell) throws -> String
+VisualCoreExperienceHost | func | public func livePixels(_ host: RenderHost) -> LivePixels
+VisualCoreExperienceHost | func | public func make(reduceMotion: Bool = false, reduceFlashing: Bool = false) throws -> Shell
 VisualCoreExperienceHost | func | public func makeBody(configuration: Configuration) -> some View
 VisualCoreExperienceHost | func | public func makeCanvasOverlay(_ port: ExperienceActionPort) -> AnyView?
+VisualCoreExperienceHost | func | public func nonBlank(_ image: StillImage) -> Bool
+VisualCoreExperienceHost | func | public func offscreenHost(_ shell: Shell) throws -> RenderHost
 VisualCoreExperienceHost | func | public func open(_ request: ExperienceOpenRequest) async -> SessionOpenResult
+VisualCoreExperienceHost | func | public func open(reduceMotion: Bool = false) async throws -> Shell
 VisualCoreExperienceHost | func | public func pointer(_ event: PointerEvent, viewSize: Vec2, port: ExperienceActionPort)
 VisualCoreExperienceHost | func | public func prepare(seed: UInt64, timeLimit: Duration? = nil) async throws(ExperienceError)
+VisualCoreExperienceHost | func | public func probeClasses(_ probes: [FrameProbe]) -> [String: String]
+VisualCoreExperienceHost | func | public func probeMismatches(_ probes: [FrameProbe], rgba: [UInt8], width: Int, height: Int) -> [String]
 VisualCoreExperienceHost | func | public func probes(_ core: Core) -> [FrameProbe]
 VisualCoreExperienceHost | func | public func recreateContext()
 VisualCoreExperienceHost | func | public func refreshQuality(now: Double? = nil)
+VisualCoreExperienceHost | func | public func refusal(_ body: () throws -> Void) -> ExperienceError?
 VisualCoreExperienceHost | func | public func renderStill(width: Int, height: Int) throws(OffscreenRenderError) -> StillImage
 VisualCoreExperienceHost | func | public func renderStill(width: Int, height: Int, time: Double) throws(OffscreenRenderError) -> StillImage
+VisualCoreExperienceHost | func | public func requestNext(port: ExperienceActionPort?, ready: () -> Bool,
+VisualCoreExperienceHost | func | public func requestNext<Core: PuzzleExperienceCore>(port: ExperienceActionPort?, core: () -> Core?,
 VisualCoreExperienceHost | func | public func reset() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func resize(_ context: RenderContext)
 VisualCoreExperienceHost | func | public func restore(_ snapshot: ExperienceSnapshot) throws(ExperienceError)
@@ -1671,21 +1739,47 @@ VisualCoreExperienceHost | func | public func say(_ text: String)
 VisualCoreExperienceHost | func | public func send(_ control: String, _ values: [Double] = []) -> ActionResult
 VisualCoreExperienceHost | func | public func send(_ control: String, _ values: [Double], port: ExperienceActionPort,
 VisualCoreExperienceHost | func | public func send(_ control: String, at point: CGPoint, in size: CGSize) -> ActionResult
+VisualCoreExperienceHost | func | public func send(_ shell: Shell, _ controls: [Control], label: String)
 VisualCoreExperienceHost | func | public func setQualityTier(_ tier: Int) throws(ExperienceError)
 VisualCoreExperienceHost | func | public func setScenePhase(_ phase: ScenePhaseInput)
 VisualCoreExperienceHost | func | public func shedCaches()
 VisualCoreExperienceHost | func | public func shedCaches() throws(ExperienceError)
 VisualCoreExperienceHost | func | public func snapshot() throws(ExperienceError) -> ExperienceSnapshot
+VisualCoreExperienceHost | func | public func still(_ host: RenderHost, width: Int? = nil, height: Int? = nil) throws -> StillImage
 VisualCoreExperienceHost | func | public func suspend() throws(ExperienceError)
+VisualCoreExperienceHost | func | public static func cameraClipping<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func contextRecreation<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func corruptSave<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func deactivation<P>(_ kit: ExperienceShellKit<P>) async throws
+VisualCoreExperienceHost | func | public static func diskWriteInterruption<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func endOfLevelSave<P>(_ kit: ExperienceShellKit<P>, solvedCode: String,
+VisualCoreExperienceHost | func | public static func firstNonFinite(_ values: [Double]) -> Int
+VisualCoreExperienceHost | func | public static func longProceduralScene<P>(_ kit: ExperienceShellKit<P>, win: ExperienceShellKit<P>.Win,
+VisualCoreExperienceHost | func | public static func lostSurface<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func memoryCycles<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func memoryWarning<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func motionReduction<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func nanPayload<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func opening<P>(_ kit: ExperienceShellKit<P>, openingID: String, solvedCode: String,
+VisualCoreExperienceHost | func | public static func rapidPauseResume<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func restartedProcess<P>(_ kit: ExperienceShellKit<P>,
+VisualCoreExperienceHost | func | public static func rotation<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge) async throws
+VisualCoreExperienceHost | func | public static func spelled(_ count: Int) -> String
+VisualCoreExperienceHost | func | public static func text(_ control: Control) -> String
 VisualCoreExperienceHost | func | public static func text(_ key: Key) -> String
+VisualCoreExperienceHost | func | public static func tierSwitch<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
+VisualCoreExperienceHost | func | public static func tiers<P>(_ kit: ExperienceShellKit<P>, nudge: ExperienceShellKit<P>.Nudge,
 VisualCoreExperienceHost | init | public init()
 VisualCoreExperienceHost | init | public init(_ capabilities: RenderCapabilities)
 VisualCoreExperienceHost | init | public init(_ render: @escaping @MainActor @Sendable (Int, Int) throws(OffscreenRenderError) -> StillImage)
+VisualCoreExperienceHost | init | public init(_ text: String)
 VisualCoreExperienceHost | init | public init(hapticSink: (any HapticSink)? = nil, announcementSink: (any AnnouncementSink)? = nil,
 VisualCoreExperienceHost | init | public init(id: ExperienceID, presenter: Presenter, maxStepsPerFrame: Int = 8)
 VisualCoreExperienceHost | init | public init(id: ExperienceID, seed: UInt64, snapshot: ExperienceSnapshot? = nil,
+VisualCoreExperienceHost | init | public init(id: ExperienceID?, name: String, seed: UInt64 = 0, edge: Int = 96, liveEdge: Double = 128,
 VisualCoreExperienceHost | init | public init(mirror: @escaping @MainActor (String?) -> Void, refresh: @escaping @MainActor () -> Void,
 VisualCoreExperienceHost | init | public init(onCancel: @escaping @MainActor () -> Void)
+VisualCoreExperienceHost | init | public init(port: ExperienceActionPort, map: @escaping @MainActor (Action) -> Control)
 VisualCoreExperienceHost | init | public init(session: ExperienceSession)
 VisualCoreExperienceHost | init | public init(session: ExperienceSession, onRetry: (@MainActor () async -> Void)? = nil)
 VisualCoreExperienceHost | init | public init(snapshotSink: SnapshotSink? = nil)
@@ -1693,17 +1787,23 @@ VisualCoreExperienceHost | init | public init(text: String, onBack: @escaping @M
 VisualCoreExperienceHost | init | public init(timed: @escaping @MainActor @Sendable (Int, Int, Double) throws(OffscreenRenderError) -> StillImage)
 VisualCoreExperienceHost | init | public init(title: String, detail: String, code: String,
 VisualCoreExperienceHost | let | public let accessibilityPrefix: String
+VisualCoreExperienceHost | let | public let edge: Int
 VisualCoreExperienceHost | let | public let frame: (pixels: [UInt8], width: Int, height: Int)?
+VisualCoreExperienceHost | let | public let frameAttempts: Int
 VisualCoreExperienceHost | let | public let id: ExperienceID
+VisualCoreExperienceHost | let | public let liveEdge: Double
 VisualCoreExperienceHost | let | public let make: @MainActor () -> any Experience
 VisualCoreExperienceHost | let | public let observation: ScenarioObservation
 VisualCoreExperienceHost | let | public let port: ExperienceActionPort
 VisualCoreExperienceHost | let | public let presenter: Presenter
 VisualCoreExperienceHost | let | public let probes: [(name: String, expected: String, observed: String)]
 VisualCoreExperienceHost | let | public let process: String
+VisualCoreExperienceHost | let | public let record: (String) -> Void
 VisualCoreExperienceHost | let | public let renderer: RendererRecord?
+VisualCoreExperienceHost | let | public let seed: UInt64
 VisualCoreExperienceHost | let | public let session: ExperienceSession
 VisualCoreExperienceHost | let | public let snapshot: ExperienceSnapshot?
+VisualCoreExperienceHost | let | public let text: String
 VisualCoreExperienceHost | let | public static let applicationNames: [Notification.Name: TimeChangeKind]
 VisualCoreExperienceHost | let | public static let back
 VisualCoreExperienceHost | let | public static let cancel
@@ -1723,14 +1823,24 @@ VisualCoreExperienceHost | protocol | public protocol Experience: AnyObject
 VisualCoreExperienceHost | protocol | public protocol ExperiencePresenter: AnyObject
 VisualCoreExperienceHost | struct | public struct ExperienceHostView: View
 VisualCoreExperienceHost | struct | public struct ExperienceOpenRequest
+VisualCoreExperienceHost | struct | public struct ExperienceShellKit<P: ExperiencePresenter>
+VisualCoreExperienceHost | struct | public struct ExperienceShellKitFailure: Error, Equatable, Sendable, CustomStringConvertible
 VisualCoreExperienceHost | struct | public struct ExperienceStillRenderer: Sendable
 VisualCoreExperienceHost | struct | public struct ScenarioRunResult: Sendable
 VisualCoreExperienceHost | struct | public struct SessionButtonStyle: ButtonStyle
 VisualCoreExperienceHost | struct | public struct SessionFailureView: View
 VisualCoreExperienceHost | struct | public struct SessionMessageView: View
 VisualCoreExperienceHost | struct | public struct SessionPreparingView: View
+VisualCoreExperienceHost | typealias | public typealias Bare = ExperienceEngine<P.Core>
+VisualCoreExperienceHost | typealias | public typealias Control = (control: String, values: [Double])
+VisualCoreExperienceHost | typealias | public typealias Factory = @MainActor (ExperienceID, Bool, Bool) -> Shell
+VisualCoreExperienceHost | typealias | public typealias LivePixels = (rgba: [UInt8], width: Int, height: Int)
+VisualCoreExperienceHost | typealias | public typealias NaNCase = (control: (control: String, values: [Double]), label: String)
+VisualCoreExperienceHost | typealias | public typealias Nudge = @MainActor (Shell) throws -> Control
 VisualCoreExperienceHost | typealias | public typealias RequestMaker = @MainActor (_ seed: UInt64, _ snapshot: ExperienceSnapshot?) -> ExperienceOpenRequest
+VisualCoreExperienceHost | typealias | public typealias Shell = ExperienceShell<P>
 VisualCoreExperienceHost | typealias | public typealias SnapshotSink = @MainActor (ExperienceSnapshot) throws -> Void
+VisualCoreExperienceHost | typealias | public typealias Win = @MainActor (Shell, Int) throws -> Void
 VisualCoreExperienceHost | var | @Entry public var experienceStillRenderer: ExperienceStillRenderer?
 VisualCoreExperienceHost | var | @ObservationIgnored public private(set) var hostsAlive
 VisualCoreExperienceHost | var | @ObservationIgnored public private(set) var lastPerformanceRecord: PerformanceRecord?
@@ -1748,7 +1858,9 @@ VisualCoreExperienceHost | var | public private(set) var isSetUp
 VisualCoreExperienceHost | var | public private(set) var message: String?
 VisualCoreExperienceHost | var | public private(set) var phase: ScenePhaseInput
 VisualCoreExperienceHost | var | public private(set) var renderHost: RenderHost?
+VisualCoreExperienceHost | var | public private(set) var results: [ActionResult]
 VisualCoreExperienceHost | var | public private(set) var revision: Int
+VisualCoreExperienceHost | var | public private(set) var sent: [String]
 VisualCoreExperienceHost | var | public private(set) var state: SessionState
 VisualCoreExperienceHost | var | public private(set) var summary: String
 VisualCoreExperienceHost | var | public private(set) weak var port: ExperienceActionPort?
@@ -1757,6 +1869,7 @@ VisualCoreExperienceHost | var | public var body: some View
 VisualCoreExperienceHost | var | public var budget: ResourceBudget
 VisualCoreExperienceHost | var | public var canvasOverlay: AnyView?
 VisualCoreExperienceHost | var | public var controls: AnyView
+VisualCoreExperienceHost | var | public var description: String
 VisualCoreExperienceHost | var | public var diagnostics: ExperienceDiagnostics
 VisualCoreExperienceHost | var | public var diagnostics: SessionDiagnostics
 VisualCoreExperienceHost | var | public var entitled: Bool
@@ -5177,6 +5290,7 @@ VisualCoreStore | var | public var holdsReads: Bool
 VisualCoreStore | var | public var purchaseScript: PurchaseScript
 VisualCoreStore | var | public var restorable: [VerifiedTransaction]?
 VisualCoreStore | var | public var syncFailure: PurchaseFailure?
+VisualCoreTestSupport | enum | public enum ArchivedScenarioChecks<Game: ArchivedScenarioGame>
 VisualCoreTestSupport | enum | public enum ClockInUpdate: SampleFault
 VisualCoreTestSupport | enum | public enum CoreDriverError: Error, Equatable, Sendable, CustomStringConvertible
 VisualCoreTestSupport | enum | public enum EarlyStop: Sendable, Equatable
@@ -5242,12 +5356,17 @@ VisualCoreTestSupport | func | public static func check(directory: URL, witnesse
 VisualCoreTestSupport | func | public static func checkOrWrite(_ session: [SessionCheckpoint], names: [String], fixture: URL,
 VisualCoreTestSupport | func | public static func checkOrWrite(digests: [String: String], frames: [(key: String, tier: Int)],
 VisualCoreTestSupport | func | public static func clampProblems<Core: ExperienceCore>(_ start: Core, kept: Int = 2,
+VisualCoreTestSupport | func | public static func committedFile(_ manifest: ScenarioManifest, at file: URL,
 VisualCoreTestSupport | func | public static func committedPins(bundle: Bundle, name: String = RegressionFixtures.goldenManifestName,
 VisualCoreTestSupport | func | public static func committedPins(writing: Bool, record: ((String) -> Void)? = nil,
 VisualCoreTestSupport | func | public static func compare(_ a: [UInt8], _ b: [UInt8]) -> ImageDifference
+VisualCoreTestSupport | func | public static func compare(_ first: ArchivedScenarioReplay, _ second: ArchivedScenarioReplay,
+VisualCoreTestSupport | func | public static func constants(id: ExperienceID, controls: Int, prefix: String, firstSeed: String) -> [String]
 VisualCoreTestSupport | func | public static func coverageProblem(name: String, width: Int, height: Int, bytes: Int) -> String
 VisualCoreTestSupport | func | public static func covers(pixels: [UInt8], width: Int, height: Int, grid: Int) -> Bool
 VisualCoreTestSupport | func | public static func cross(_ a: SIMD3<Double>, _ b: SIMD3<Double>) -> SIMD3<Double>
+VisualCoreTestSupport | func | public static func declarations(_ manifest: ScenarioManifest) -> [String]
+VisualCoreTestSupport | func | public static func declaredControls(_ manifest: ScenarioManifest) -> [String]
 VisualCoreTestSupport | func | public static func decode(_ data: Data) throws -> SessionTranscript
 VisualCoreTestSupport | func | public static func describe(_ readings: [Int]) -> String
 VisualCoreTestSupport | func | public static func differences(_ session: [SessionCheckpoint], pinned: SessionTranscript,
@@ -5258,8 +5377,10 @@ VisualCoreTestSupport | func | public static func digestAlterationProblems<Catal
 VisualCoreTestSupport | func | public static func distance(_ a: Double, _ b: Double) -> Double
 VisualCoreTestSupport | func | public static func distinctColors(_ rgba: [UInt8]) -> Int
 VisualCoreTestSupport | func | public static func drifts(_ readings: [Int], bound: Int) -> [String]
+VisualCoreTestSupport | func | public static func encoding(_ manifest: ScenarioManifest, limit: Int = ScenarioManifest.maxBytes) -> [String]
 VisualCoreTestSupport | func | public static func equalityProblems<Core: ExperienceCore>(cores: [(name: String, core: Core)],
 VisualCoreTestSupport | func | public static func expected(level: String, parts: [String]) -> [RegressionFailure]
+VisualCoreTestSupport | func | public static func expectedNames() -> [String]
 VisualCoreTestSupport | func | public static func expectedTable(grid: Int,
 VisualCoreTestSupport | func | public static func expectedTexts(level: String, parts: [String]) -> [String]
 VisualCoreTestSupport | func | public static func fileName(_ index: Int) -> String
@@ -5271,6 +5392,8 @@ VisualCoreTestSupport | func | public static func flipped(_ data: Data, at index
 VisualCoreTestSupport | func | public static func flippedByteProblems<Game: PuzzleGame>(_ data: Data, name: String, catalog: Game.Catalog,
 VisualCoreTestSupport | func | public static func flippedDigest(_ digest: String) -> String
 VisualCoreTestSupport | func | public static func fragmentIssue(name: String, error: any Error) -> String
+VisualCoreTestSupport | func | public static func freshDigest(id: ExperienceID, seed: UInt64) async -> String?
+VisualCoreTestSupport | func | public static func gameCode(of id: ExperienceID) -> String
 VisualCoreTestSupport | func | public static func glslCellPreamble(grid: Int) -> String
 VisualCoreTestSupport | func | public static func gridAngle(_ i: Int, span: Double, count: Int) -> Double
 VisualCoreTestSupport | func | public static func hue(_ c: SIMD3<Double>) -> Double?
@@ -5295,6 +5418,7 @@ VisualCoreTestSupport | func | public static func meanLuminance(_ rgba: [UInt8])
 VisualCoreTestSupport | func | public static func mismatches(_ sources: [(name: String, text: String)], pins: [String: String]) -> [String]
 VisualCoreTestSupport | func | public static func mismatches(frames: [(key: String, tier: Int)], digests: [String: String],
 VisualCoreTestSupport | func | public static func mostInWindow(_ series: [Double], window: Int = 60, swing: Double = 0.1,
+VisualCoreTestSupport | func | public static func names(_ manifest: ScenarioManifest) -> [String]
 VisualCoreTestSupport | func | public static func namingProblems(wanted: Set<String>,
 VisualCoreTestSupport | func | public static func normal(_ x: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func normalized(_ v: SIMD3<Double>, zeroBelow: Double? = nil) -> SIMD3<Double>
@@ -5313,17 +5437,22 @@ VisualCoreTestSupport | func | public static func prepare(seed: UInt64) async th
 VisualCoreTestSupport | func | public static func probeLine(_ probe: String, worst: Int) -> String
 VisualCoreTestSupport | func | public static func probeLine(band: Int, levels: Int, failures: Int) -> String
 VisualCoreTestSupport | func | public static func problems(_ raw: [String: Any], wanted: Set<String>) -> [String]
+VisualCoreTestSupport | func | public static func problems(id: ExperienceID, controls: Int, prefix: String, firstSeed: String,
 VisualCoreTestSupport | func | public static func problems<Core: ExperienceCore>(start: Core, cores: [(name: String, core: Core)],
 VisualCoreTestSupport | func | public static func recordRun(cycles: Int, bound: Int, isolatedKey: String, name: String,
 VisualCoreTestSupport | func | public static func refusal<Game: PuzzleGame>(_ data: Data, catalog: Game.Catalog,
+VisualCoreTestSupport | func | public static func regenerated(_ manifest: ScenarioManifest) -> Data?
 VisualCoreTestSupport | func | public static func regionMeans(rgba: [UInt8], width: Int, height: Int, region: Int) -> [Double]
 VisualCoreTestSupport | func | public static func regressionScript(name: String) -> String
 VisualCoreTestSupport | func | public static func relativePath(name: String, folder: String = fixturesFolder) -> String
+VisualCoreTestSupport | func | public static func replay(_ spec: ScenarioSpec, id: ExperienceID) async throws -> ArchivedScenarioReplay
+VisualCoreTestSupport | func | public static func replays(_ manifest: ScenarioManifest, id: ExperienceID, slice: Int = 0,
 VisualCoreTestSupport | func | public static func restore(payload: Data, seed: UInt64) throws -> Self
 VisualCoreTestSupport | func | public static func ruleCode(_ code: String) -> String
 VisualCoreTestSupport | func | public static func run(cycles: Int, bound: Int, isolated: Bool,
 VisualCoreTestSupport | func | public static func saveRestoreWatch<Host: PuzzleSessionHosting>(
 VisualCoreTestSupport | func | public static func scan(directory: URL) throws -> [(file: String, findings: [String])]
+VisualCoreTestSupport | func | public static func schemaExample(_ example: MigrationExample?, id: ExperienceID) async -> [String]
 VisualCoreTestSupport | func | public static func shaderSources<Part>(vertexName: String = "vertex", vertex: () throws -> String,
 VisualCoreTestSupport | func | public static func snapshotV1(seed: UInt64) -> Data
 VisualCoreTestSupport | func | public static func sourceURL(testFile: String, folder: String, name: String) -> URL
@@ -5332,11 +5461,13 @@ VisualCoreTestSupport | func | public static func staleAndLocked<Host: PuzzleSes
 VisualCoreTestSupport | func | public static func stillsFolderSetting(in environment: [String: String]) -> String?
 VisualCoreTestSupport | func | public static func text(_ digests: [String: String]) -> String
 VisualCoreTestSupport | func | public static func texts(_ failures: [RegressionFailure]) -> [String]
+VisualCoreTestSupport | func | public static func titles() -> [String]
 VisualCoreTestSupport | func | public static func toViewer(_ y: Int) -> SIMD3<Double>
 VisualCoreTestSupport | func | public static func toleranceProblem(name: String, worst: Int) -> String
 VisualCoreTestSupport | func | public static func unreadable(cycle: Int, readings: [Int]) -> String
 VisualCoreTestSupport | func | public static func unrecorded(_ sources: [(name: String, text: String)],
 VisualCoreTestSupport | func | public static func url(bundle: Bundle, name: String, folder: String = fixturesFolder) -> URL?
+VisualCoreTestSupport | func | public static func validity(_ manifest: ScenarioManifest, id: ExperienceID, other: ExperienceID) -> [String]
 VisualCoreTestSupport | func | public static func vertexIssue(name: String, error: any Error) -> String
 VisualCoreTestSupport | func | public static func wanted(_ frames: [GoldenFrame]) -> Set<String>
 VisualCoreTestSupport | func | public static func wanted<Frame>(_ frames: [Frame], key: (Frame) -> String) -> Set<String>
@@ -5349,6 +5480,7 @@ VisualCoreTestSupport | init | public init(checkpoints: [SessionCheckpoint], sch
 VisualCoreTestSupport | init | public init(control: String, values: [Double] = [])
 VisualCoreTestSupport | init | public init(core: Core, tick: Int = 0)
 VisualCoreTestSupport | init | public init(from decoder: any Decoder) throws
+VisualCoreTestSupport | init | public init(initial: String, results: [String], entryDigests: [String], final: String, outcome: String?,
 VisualCoreTestSupport | init | public init(levels: Int, failures: [RegressionFailure], probe: String)
 VisualCoreTestSupport | init | public init(name: String, core: String, frame: String, accessibility: String)
 VisualCoreTestSupport | init | public init(name: String, kind: Kind)
@@ -5408,6 +5540,7 @@ VisualCoreTestSupport | let | public static let writeStillsKey: String
 VisualCoreTestSupport | protocol | public protocol PuzzleSessionHosting: AnyObject
 VisualCoreTestSupport | protocol | public protocol RegressionCurriculum
 VisualCoreTestSupport | protocol | public protocol SampleFault: Sendable
+VisualCoreTestSupport | struct | public struct ArchivedScenarioReplay: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct CoreDriver<Core: ExperienceCore>: Sendable
 VisualCoreTestSupport | struct | public struct ImageDifference: Sendable, Equatable
 VisualCoreTestSupport | struct | public struct PuzzleSessionTail: Sendable, Equatable
@@ -5441,25 +5574,33 @@ VisualCoreTestSupport | var | public static var migrations: MigrationChain
 VisualCoreTestSupport | var | public static var qualityProfile: QualityProfile
 VisualCoreTestSupport | var | public static var qualityTiers: Int
 VisualCoreTestSupport | var | public static var regeneratedNote: String
+VisualCoreTestSupport | var | public static var scenarioCount: Int
 VisualCoreTestSupport | var | public static var stepDuration: Double
 VisualCoreTestSupport | var | public static var stillsFolder: String?
+VisualCoreTestSupport | var | public static var updateVariable: String
 VisualCoreTestSupport | var | public static var writingGoldens: Bool
 VisualCoreTestSupport | var | public static var writtenNote: String
 VisualCoreTestSupport | var | public var accessibility: String
+VisualCoreTestSupport | var | public var afterReset: String
 VisualCoreTestSupport | var | public var checkpoints: [SessionCheckpoint]
 VisualCoreTestSupport | var | public var core: Core
 VisualCoreTestSupport | var | public var core: String
 VisualCoreTestSupport | var | public var description: String
 VisualCoreTestSupport | var | public var ended: Bool
+VisualCoreTestSupport | var | public var entryDigests: [String]
 VisualCoreTestSupport | var | public var failAfterWriting: Bool
+VisualCoreTestSupport | var | public var final: String
 VisualCoreTestSupport | var | public var fixture: URL
 VisualCoreTestSupport | var | public var frame: String
+VisualCoreTestSupport | var | public var initial: String
 VisualCoreTestSupport | var | public var loadFailure: SessionTranscript.LoadFailure
 VisualCoreTestSupport | var | public var maxWatchSteps: Int
 VisualCoreTestSupport | var | public var name: String
 VisualCoreTestSupport | var | public var names: [String]
 VisualCoreTestSupport | var | public var outcome: ExperienceOutcome?
+VisualCoreTestSupport | var | public var outcome: String?
 VisualCoreTestSupport | var | public var probe: String
+VisualCoreTestSupport | var | public var results: [String]
 VisualCoreTestSupport | var | public var schema: Int
 VisualCoreTestSupport | var | public var tick: Int
 VisualCoreTestSupport | var | public var watchLevel: Int
@@ -5479,6 +5620,7 @@ VisualCoreUI | class | public final class SystemHapticSink: HapticSink
 VisualCoreUI | enum | public enum AccessibleColors
 VisualCoreUI | enum | public enum Effect: Equatable, Sendable
 VisualCoreUI | enum | public enum ParameterPanelModel
+VisualCoreUI | enum | public enum PuzzleGuideText
 VisualCoreUI | enum | public enum SceneAccessibility
 VisualCoreUI | enum | public enum SceneKeyCommands
 VisualCoreUI | enum | public enum SceneTextSize
@@ -5491,6 +5633,7 @@ VisualCoreUI | func | public func contentSwipeBackDisabled(_ disabled: Bool = tr
 VisualCoreUI | func | public func elementID(for identity: ObjectIdentifier?) -> Int?
 VisualCoreUI | func | public func events(for touches: Set<UITouch>, phase: PointerPhase, in view: UIView) -> [PointerEvent]
 VisualCoreUI | func | public func existingID(for touch: ObjectIdentifier) -> Int?
+VisualCoreUI | func | public func fill<Core: PuzzleExperienceCore>(core: Core, levelCount: Int, budget: Int, sentence: String?,
 VisualCoreUI | func | public func identifier(number: Int) -> String
 VisualCoreUI | func | public func install(_ view: UIView, cancel: ((UIView) -> Void)? = nil)
 VisualCoreUI | func | public func makeUIView(context: Context) -> UIView
@@ -5523,6 +5666,7 @@ VisualCoreUI | func | public static func containerActions(showsResetView: Bool,
 VisualCoreUI | func | public static func contrastRatio(_ a: UIColor, _ b: UIColor) -> Double
 VisualCoreUI | func | public static func elements(for model: [SceneElement], in container: Any, showsResetView: Bool,
 VisualCoreUI | func | public static func explanation(system: SystemAccessibility) -> String
+VisualCoreUI | func | public static func feedback(status: String?, message: String?, hint: String?, watch: String?) -> String?
 VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat) -> CGRect
 VisualCoreUI | func | public static func grownFrame(_ frame: CGRect, minimum: CGFloat, within bounds: CGSize) -> CGRect
 VisualCoreUI | func | public static func hintValue(_ level: Int) -> String
@@ -5535,6 +5679,7 @@ VisualCoreUI | func | public static func outlineWidth(side: CGFloat) -> CGFloat
 VisualCoreUI | func | public static func paths(_ symbol: Symbol, centre: CGPoint,
 VisualCoreUI | func | public static func rows(_ editor: ParameterEditor) -> [ParameterRow]
 VisualCoreUI | func | public static func sharedRows(levelNumber: Int, tutorialOn: Bool, clues: Int, hasHint: Bool,
+VisualCoreUI | func | public static func show(on guide: GuidePanelView, tutorial: String?, card: String?, status: String?,
 VisualCoreUI | func | public static func smallestFreeID(_ used: Set<Int>) -> Int
 VisualCoreUI | func | public static func spokenLabel(for state: CodedState) -> String
 VisualCoreUI | func | public static func stacks(at size: DynamicTypeSize) -> Bool

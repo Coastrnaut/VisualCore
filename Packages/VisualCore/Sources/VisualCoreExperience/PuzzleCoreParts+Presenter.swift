@@ -13,7 +13,21 @@
 //   comfort         `GuideComfort(settings:reduceMotion:reduceFlashing:system:)`, a forwarding convenience over the
 //                   existing initializer with each Bool mapped to `.on`/`.off` (not a second resolution path).
 //
+// R03-G05-10 (T-R03G0510-004, research R2 P6, agent C) adds the presenter defaults on `PuzzleExperienceCore` that
+// Ripple Clockwork's, Prism Symphony's and Harmonic Archipelago's presenters wrote as static forwarders over their
+// own types, with identical results:
+//   level number    `LevelProgress<Game.Rules>.number(of:)` of the open level id, 0 when it names no level
+//                   (the presenters' `Self.levelNumber(core.levelID) ?? 0`); the static id ↔ number pair;
+//   solved          `Game.end(of:)` is `.solved` (the presenters' `case .solved = status`, which `end(of:)` maps
+//                   one to one in every game), of the play and of the shown state;
+//   hint key        nil while watching or at ladder level 0, else the play's fingerprint and the ladder level (the
+//                   presenters' `currentHintKey`);
+//   draw tier       ``QualityTierReading``: the core's quality tier clamped to 0 … lookCount − 1 (the presenters'
+//                   `drawTier`; Harmonic Helix's too). The quality tier is not a `PuzzleExperienceCore`
+//                   requirement (analysis amendment A1 of R03-G05-08), so a core opts in with an empty conformance.
+//
 // Strings, integers and booleans only; no clock, no random source, no UIKit.
+import VisualCoreSimulation
 
 extension PuzzleCoreParts {
     /// The outcome in words: "solved" for ``solvedCode``, "failed" for ``failedCode``, "not solved yet" otherwise
@@ -111,5 +125,88 @@ extension GuideComfort {
     public init(settings: GuideSettings, reduceMotion: Bool, reduceFlashing: Bool, system: GuideSystemFlags) {
         self.init(settings: settings, shellReduceFlashing: reduceFlashing ? .on : .off,
                   shellReduceMotion: reduceMotion ? .on : .off, system: system)
+    }
+}
+
+// MARK: - Presenter defaults on a puzzle core (R03-G05-10, research R2 P6)
+
+extension PuzzleExperienceCore {
+    /// The level number of catalog id `id` (`LevelProgress<Game.Rules>.number(of:)`: the prefix and three digits
+    /// naming a level 1 … `Game.Rules.levelCount`), or nil.
+    ///
+    /// Cost: O(id length). Deterministic.
+    public static func levelNumber(of id: String) -> Int? {
+        LevelProgress<Game.Rules>.number(of: id)
+    }
+
+    /// The catalog id of level `number` (`LevelProgress<Game.Rules>.id(of:)`: the prefix and three digits).
+    ///
+    /// Cost: O(1). Deterministic.
+    public static func levelID(of number: Int) -> String {
+        LevelProgress<Game.Rules>.id(of: number)
+    }
+
+    /// The number of the open level (``levelNumber(of:)`` of `levelID`), 0 when the id names no level.
+    ///
+    /// Cost: O(id length). Deterministic.
+    public var levelNumber: Int {
+        Self.levelNumber(of: levelID) ?? 0
+    }
+
+    /// Whether play state `state` is solved: `Game.end(of: state)` is `.solved` (the presenters' celebration reads a
+    /// bare state).
+    ///
+    /// Cost: O(1). Deterministic.
+    public static func isSolved(_ state: Game.State) -> Bool {
+        Game.end(of: state) == .solved
+    }
+
+    /// Whether the open play is solved (``isSolved(_:)`` of `playState`).
+    ///
+    /// Cost: O(1). Deterministic.
+    public var isSolved: Bool {
+        Self.isSolved(playState)
+    }
+
+    /// Whether the shown state (the watched copy's while watching, else the play's) is solved.
+    ///
+    /// Cost: O(1). Deterministic.
+    public var isShownSolved: Bool {
+        Self.isSolved(shown.state)
+    }
+
+    /// The probe values of the core for tests: ``PuzzleCoreParts/probeValues(levelID:solved:)`` of the open level
+    /// id and ``isSolved``.
+    ///
+    /// Cost: O(1). Deterministic.
+    public var probeValues: [String: String] {
+        PuzzleCoreParts.probeValues(levelID: levelID, solved: isSolved)
+    }
+
+    /// The key of the hint shown for this core: nil while watching or at ladder level 0, else the play's
+    /// fingerprint (`Game.fingerprint(playState)`) and the ladder level.
+    ///
+    /// Cost: O(state size). Deterministic.
+    public var hintKey: PuzzleHintKey? {
+        guard watchState == nil, hintLevel > 0 else { return nil }
+        return PuzzleHintKey(fingerprint: Game.fingerprint(playState), level: hintLevel)
+    }
+}
+
+/// A core whose quality tier can be read (not set: the game's own setter keeps its clamp).
+///
+/// Cost: O(1). Deterministic.
+public protocol QualityTierReading {
+    /// The quality tier the core holds.
+    var qualityTier: Int { get }
+}
+
+extension QualityTierReading {
+    /// The tier drawn: ``qualityTier`` clamped to 0 … `lookCount` − 1 (0 when `lookCount` is below 1), as
+    /// `min(max(qualityTier, 0), lookCount - 1)` for a positive look count.
+    ///
+    /// Cost: O(1). Deterministic.
+    public func drawTier(lookCount: Int) -> Int {
+        max(min(max(qualityTier, 0), lookCount - 1), 0)
     }
 }

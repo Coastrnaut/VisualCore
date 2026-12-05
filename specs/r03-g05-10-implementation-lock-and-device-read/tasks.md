@@ -60,31 +60,39 @@
 
 ## Phase 2: Foundational — lifts P1 … P8 and the four adoptions (blocks US1 and US2)
 
-- [ ] T-R03G0510-002 [P] Agent A drafts tests first, then P1 `ExperienceShellKit<P: ExperiencePresenter>` (id, make,
+- [X] T-R03G0510-002 [P] Agent A drafts tests first, then P1 `ExperienceShellKit<P: ExperiencePresenter>` (id, make,
   open, core, digest, bare digest, send, refusal, hosts, still, non-blank, probe mismatches and classes, close; no
-  `Testing` import), P2 `PresenterChecks` (opening, tiers, deactivation, memory warning and the 12-cycle memory
-  bodies, issues through a `record` closure) and P3 `FaultChecks` (the twelve shared fault bodies F001, 002, 007,
-  008, 009, 012, 014, 018, 021, 022, 023, 025) with `ExperiencePortForwarder<Action>(map:)`, per contracts/api.md
-  (FR-R03G0510-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0510-003 [P] Agent B drafts tests first, then P4 `ArchivedScenarioChecks<Game: ArchivedScenarioGame>`
+  `Testing` import), P2 `PresenterChecks` (opening, tiers, deactivation, memory warning and the 12-cycle memory bodies,
+  issues through a `record` closure) and P3 `FaultChecks` (the twelve shared fault bodies F001, 002, 007, 008, 009, 012,
+  014, 018, 021, 022, 023, 025) with `ExperiencePortForwarder<Action>(map:)`, per contracts/api.md (FR-R03G0510-012).
+  Acceptance: T-006 `shared-rendering`. — Verified 2026-12-05: Verified 2026-12-05: shared-rendering exit 0 on sim-27.2
+  (ExperienceShellKitTests 7; PresenterChecks and FaultChecks over 14 shared fault ids, F004 and F010 added, implement
+  amendment I1)
+- [X] T-R03G0510-003 [P] Agent B drafts tests first, then P4 `ArchivedScenarioChecks<Game: ArchivedScenarioGame>`
   (count, names, titles, seeds, declared controls, replay twice, size < 4 MiB, regeneration under
   `UPDATE_SCENARIO_MANIFEST=1`, schema example) proved on a test-only counter game, seed 0 (FR-R03G0510-012).
-  Acceptance: T-006 `shared-host`.
-- [ ] T-R03G0510-004 [P] Agent C drafts tests first, then P5 the `ArchivedScenarioGame where Core:
-  PuzzleExperienceCore` defaults (`keptActionCount` from the kept solution, the `[settings.clues 1, hint.next]`
-  prelude, the builder constants, the six move forwarders) and `ScenarioScript.refuseShared`, P6 the presenter
-  defaults on `PuzzleExperienceCore` (`levelNumber`, `drawTier(lookCount:)`, `isSolved`), P7
+  Acceptance: T-006 `shared-host`. — Verified 2026-12-05: Verified 2026-12-05: shared-host exit 0
+  (ArchivedScenarioChecksTests, 11 tests, one planted defect per check)
+- [X] T-R03G0510-004 [P] Agent C drafts tests first, then P5 the `ArchivedScenarioGame where Core: PuzzleExperienceCore`
+  defaults (`keptActionCount` from the kept solution, the `[settings.clues 1, hint.next]` prelude, the builder
+  constants, the six move forwarders) and `ScenarioScript.refuseShared`, P6 the presenter defaults on
+  `PuzzleExperienceCore` (`levelNumber`, `drawTier(lookCount:)`, `isSolved`), P7
   `GuideTutorialSteps.advance(step:control:moveControls:solved:levelID:first:second:)` and
-  `PuzzleHintSearch.requestNext(port:core:search:shown:)`, P8 `CueLog(limit:)` with `append(_:)`
-  (FR-R03G0510-012). Acceptance: T-006 `shared-host`.
-- [ ] T-R03G0510-005 [P] Agent D drafts tests first, then P6 `PuzzleStatusMirror.fill(core:levelCount:sentence:
-  message:)` and P7 `PuzzleGuideText.show(on:tutorial:card:status:message:hint:watch:note:)`; the four earlier
-  games' status fields and guide words reproducible (FR-R03G0510-012). Acceptance: T-006 `shared-rendering`.
-- [ ] T-R03G0510-006 Lead installs T-002 … T-005 (adding `VisualCoreTestSupport` dependencies in the package
-  manifests where the checks are used); `swift test --package-path Packages/VisualCore` (`shared-host`); the
-  VisualCoreRendering tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check
-  (`api-baseline`); `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`,
-  `api-documented-ui`).
+  `PuzzleHintSearch.requestNext(port:core:search:shown:)`, P8 `CueLog(limit:)` with `append(_:)` (FR-R03G0510-012).
+  Acceptance: T-006 `shared-host`. — Verified 2026-12-05: Verified 2026-12-05: shared-host exit 0
+  (ArchivedScenarioPuzzleDefaultsTests, PuzzleCorePresenterDefaultsTests, GuideTutorialStepsTests, CueLogTests);
+  requestNext in shared-rendering (PuzzleHintSearchRequestTests)
+- [X] T-R03G0510-005 [P] Agent D drafts tests first, then P6 `PuzzleStatusMirror.fill(core:levelCount:sentence:
+  message:)` and P7 `PuzzleGuideText.show(on:tutorial:card:status:message:hint:watch:note:)`; the four earlier games'
+  status fields and guide words reproducible (FR-R03G0510-012). Acceptance: T-006 `shared-rendering`. — Verified
+  2026-12-05: Verified 2026-12-05: shared-rendering exit 0 (PuzzleStatusMirrorFillTests 8, PuzzleGuideTextTests 6: each
+  game's block reproduced)
+- [X] T-R03G0510-006 Lead installs T-002 … T-005 (adding `VisualCoreTestSupport` dependencies in the package manifests
+  where the checks are used); `swift test --package-path Packages/VisualCore` (`shared-host`); the VisualCoreRendering
+  tests on sim-27.2 (`shared-rendering`); `check_public_api.py --update` then check (`api-baseline`);
+  `check_documented_api.py` on each touched module (`api-documented`, `api-documented-host`, `api-documented-ui`). —
+  Verified 2026-12-05: Verified 2026-12-05: shared-host, shared-rendering, api-baseline (5,815 declarations),
+  api-documented, api-documented-host, api-documented-ui all exit 0
 - [ ] T-R03G0510-007 [P] Agents L, M, N, O draft the Helix (P1 … P4, P8 and the P6/P7 parts its types fit), Ripple,
   Prism and Archipelago (all lifts) adoptions with the cleanups of research R2 (HA's schema example on L1;
   `FootprintCycles.isolatedKey(game:)` in RC, PS, HA; PS's 12 mirror forwarders replaced by `mirror.status`); every
