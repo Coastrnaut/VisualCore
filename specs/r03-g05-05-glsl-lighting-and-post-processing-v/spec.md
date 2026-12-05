@@ -49,6 +49,62 @@ Canonical overrides:
   `flashLimit`; `HueWheel`/`vc/hue.glsl`; `ShaderMeshRenderer`; `StillCapture`; `ProjectedCoverage`; the core's
   `ColorAlchemySpiresField` (`trace`, `beamHolds`, `judge`, `trayLeft`).
 
+## Clarifications
+
+### Session 2026-12-05
+
+Resolved autonomously (owner rule: no routine questions), recommended option first; rejected alternatives recorded.
+Checked read-only against the shared and game API: `LitShading.base/specular/capLuminance(_:cap:)` and `LitLight` in
+VisualCoreShaderSource; `SurfaceShading.rimEmission(normal:toViewer:power:intensity:)` and
+`thinFilm(cosTheta:thicknessNm:filmIndex:)` (throwing `SurfaceShadingError`) with `vc_rimEmission`/`vc_thinFilm`;
+`HueWheel.z12` with `linear(step:)`, `uniforms` and `vc_hueWheel`; `TravellingWave.gain(core:wave:length:rhythm:
+position:beat:period:)`, `maxStep` and `reducedBeat` with `vc_travellingGain`; `LookEncoding.number/vector/line/
+digest`; `GlowSetting(threshold:knee:intensity:radius:quality:softStartAbove:)` and `graph(reduceFlashing:)`;
+`LitPartDrawing<Key>` with `draw(context:order:uniforms:)`; `FrameTimeGovernor(level:levelCount:budget:)`;
+`ImageStatistics.meanLuminance` and `distinctColors` in VisualCoreTestSupport (no flash counter there yet); the
+R03-G05-04 compiler's parts (plinth = base then discs bottom first; fixed = base, discs, tip; beam =
+`Mesh.merged([tube, emitter, receiver])`; tray = pads and discs in slot order) and the shared `Mesh.tube` layout (one
+ring of sides + 1 vertices per path point with uv = (around-ring fraction, arc-length fraction), then, with caps, two
+cap fans of sides + 1 vertices with uv around (0.5, 0.5)).
+
+- Q: How does a vertex of a plinth, fixed spire or tray part tell the shader which disc kind it belongs to? → A: on
+  the CPU, in a copy of the compiled mesh whose uv.x (unused by the shading) is replaced by code ÷ 8 with code 0 for
+  stone (base, pad, tip) and k + 1 for a disc of tray kind k (0 … 5); multiples of 1/8 are exact in float. The code
+  follows from the vertex position and the R03-G05-04 layout: for plinths and fixed spires a vertex with y within
+  0.08 + 1e-9 of a slot centre 0.20 + 0.20 i (i < stack count) belongs to disc i, a vertex with y ≤ 0.10 + 1e-9 or
+  above the top disc to stone; for the tray a vertex with y ≥ 0.06 − 1e-9 belongs to the disc of the slot whose
+  centre x_k is nearest, lower vertices to the pad. A vertex no rule places is the edge case "disc codes cannot be
+  built". The kinds' turns reach the shader as a uniform array of 6 hue steps. Rejected: a new per-vertex stream (a
+  change to the shared `Mesh` and `ShaderMeshRenderer`) and splitting every disc into its own part (up to 108 more
+  draw calls, beyond the 64-call bound of R03-G05-04).
+- Q: How does a beam vertex tell the shader its segment and whether it is the tube, the emitter or the receiver? →
+  A: in a CPU copy of the beam mesh: uv.y keeps the tube's arc-length fraction (cap fan vertices take 0 at the
+  emitter end and 1 at the receiver end; they lie inside the spheres) and uv.x becomes 0 for the tube, 0.5 for the
+  emitter sphere and 1 for the receiver sphere, assigned by the merge order and the counts (n + 2)(sides + 1) +
+  2(sides + 1) for the tube and the shared sphere count for each sphere. The shader computes the segment from uv.y and
+  the cell count (segment rule above) and reads its hue from a uniform array of 7 hue steps; the emitter takes the
+  source and the receiver the target. Rejected: a per-vertex hue (it would blend two hues across every segment and
+  blur the turn) and one part per segment (up to 84 more draw calls).
+- Q: Does the 0.25 luminance cap of unheld beams and receivers include the specular highlight? → A: yes; the whole
+  linear colour is capped with the shared `LitShading.capLuminance(_:cap: 0.25)` after the specular term, so a dim
+  beam never reaches the glow (soft start 0.55 · (1 − 0.5) = 0.275 at tier 0). The glass rim and sheen are capped the
+  same way at 0.25 so a disc never blooms. Rejected: capping before the specular (a highlight could bloom).
+- Q: Must the lit stills be byte-identical across iOS 27.2 and 26.5? → A: no; each runtime's PNGs and SHA-256 are
+  stored and every pixel may differ by at most 2/255 per channel between the runtimes' images of the same level (the
+  blur's float rounding is not guaranteed equal; Prism Symphony's, Ripple Clockwork's and Harmonic Archipelago's lit
+  stills used the same rule). The look-table digest must be equal everywhere. Stills are drawn at beat 0. Rejected:
+  byte equality.
+- Q: Where do the two shared lifts live, what do they take, and do the four earlier games adopt the flash counter? →
+  A: the radial gradient (`RadialGradient(inner:outer:radius:falloff:)`, a checked value type throwing
+  `RadialGradientError.range(field:value:)`, `color(at q: Double) -> SIMD3<Double>` = mix(inner, outer,
+  clamp(q ÷ radius, 0, 1)^falloff), and `uniforms`) in VisualCoreParameters beside `HueWheel`, with its GLSL twin
+  `vc/radial.glsl` (`vc_radialGradient`) in VisualCoreRendering's `GLSL/vc/` and a simulator parity test; the flash
+  counter (`FlashCounter.flashes(_:swing:darker:)` over a collection of luminances, defaults 0.1 and 0.8, and
+  `FlashCounter.mostInWindow(_:window:)`) in VisualCoreTestSupport. The four lit still tests (Prism Symphony, Ripple
+  Clockwork, Harmonic Helix, Harmonic Archipelago) replace their private `flashCount` bodies with a one-line forward
+  to the shared counter, proven by their flash tests on iOS 27.2 (the same series give the same counts). Rejected: a
+  game copy (owner ruling 2026-12-03) and leaving four copies in place.
+
 ## Product meaning
 
 The look is what makes Color Alchemy Spires recognisable: a board of pale stone plinths stands in a dark violet night
@@ -184,7 +240,7 @@ before and after drawing; five lit PNGs per runtime with their SHA-256.
 - A level whose beams are all unheld at a stacks state: nothing glows; the frame keeps its lit parts and backdrop.
 - A cell with a rock or a fixed spire: rocks are lit stone (no tint); a fixed spire's discs are tinted and lit like
   plinth discs, its tip is lit gold.
-- A tray slot whose kind is exhausted: its empty pad is drawn with its kind's tint, dimmed; the tray never emits.
+- A tray slot whose kind is exhausted: its empty pad is drawn as lit stone (code 0); the tray never emits.
 - A normal of zero length must not produce NaN colour; the shared base terms guard it.
 - A view-size change or context loss rebuilds programs, tinted mesh copies and glow targets; nothing partial is drawn.
 - The glow targets exceed the effect memory quota at a very large view: the shared effect renderer refuses the graph,
@@ -284,8 +340,9 @@ half-diagonal, t = clamp(q ÷ radius, 0, 1)^falloff and colour = mix(inner, oute
   0.1 between local extremes whose darker end is below 0.8; two counted swings are one flash) and the most flashes in
   any window of a given length.
 - **SpireBeamShading**: per beam its segment hues, target hue, cell count and held flag, from the field.
-- **SpireDiscCodes**: per plinth, fixed and tray part a copy of its mesh whose vertices carry the disc kind they belong
-  to (0 for the base, pad or tip).
+- **SpireDiscCodes**: per plinth, fixed and tray part a copy of its mesh whose uv.x carries code ÷ 8 (0 for the base,
+  pad or tip; k + 1 for a disc of tray kind k), and per beam a copy whose uv.x marks tube (0), emitter (0.5) or
+  receiver (1) (clarifications 1, 2).
 - **SpireShading (CPU twin)**: the colour of a part class from the shared base terms plus its tint, sheen and emission
   rules, and the backdrop colour.
 - **ColorAlchemySpiresLitDrawing** (iOS): draws a scene snapshot lit, with disc codes, beam uniforms, beat and
