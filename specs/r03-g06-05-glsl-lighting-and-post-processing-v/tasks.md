@@ -230,14 +230,18 @@
 
 - [ ] T-R03G0605-024 [device] After ImplementationLock-100, on D1–D3: lit frame GPU time per tier, thermal behaviour
   and the look on device screens; evidence ids of the device campaign. Do not update D3 from iPadOS 26.5.
-- [ ] T-R03G0605-025 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
+- [X] T-R03G0605-025 Run ci-local split by game: `--name ci-local-a -- swift test --package-path
   Packages/ExperiencesRound03 --filter "HarmonicHelix|RippleClockwork|PrismSymphony"` and `--name ci-local-b` with
   `--filter "HarmonicArchipelago|ColorAlchemySpires|GradientLocksmith"`; the other games' look digest tests pass
-  unchanged; record the round03 CI job's duration against its 45-minute limit (R03-G06-04 D12: split it by game when
-  it passes 80 %).
+  unchanged; record the round03 CI job's duration against its 45-minute limit (R03-G06-04 D12: split it by game when it
+  passes 80 %). — Verified 2026-12-05: 2026-12-05: ci-local-a exit 0 (117+171+92+122 tests), ci-local-b exit 0
+  (44+150+134+195 tests), the other games' look digests unchanged; round03-host-tests on CI run 47573923455 took 30 min
+  58 s of 45 (69 %, below the 80 % split mark)
 - [ ] T-R03G0605-026 VisualCore changed: run `--name reference-1` and `--name reference-2` (two chunks).
-- [ ] T-R03G0605-027 Docs: README R03-G06 row, `docs/automatedtesting.md` (shared vertex code, its parity and the
-  adoption check), then `--name docs`.
+- [X] T-R03G0605-027 Docs: README R03-G06 row, `docs/automatedtesting.md` (shared vertex code, its parity and the
+  adoption check), then `--name docs`. — Verified 2026-12-05: 2026-12-05: README R03-G06 row (look and VertexCode),
+  docs/automatedtesting.md entry (vertex code, parity, adoption, masks, stills path); docs exit 0 (535 dossiers, 0
+  problems)
 - [ ] T-R03G0605-028 Run the script tests on their own: `--name script-tests`.
 - [ ] T-R03G0605-029 Run `/speckit-converge` and `/speckit-implement` until nothing is appended. Then `build_catalog.py
   --check` (last), seal, record.
